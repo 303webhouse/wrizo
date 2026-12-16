@@ -22,6 +22,7 @@ import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
 import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
+import { makeStudioRouter, STUDIO_ON } from './studio';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -153,6 +154,8 @@ app.use('/api', noAiGate);
 // TRUST S6a: the Tutor's daily count (two totals for the whole app, no account on either) is handed to the Tutor only at the turn-on.
 if (TUTOR_COUNT_ON) setTutorCounter(noteTutorCount);
 app.use('/api', tutorRouter);
+// STUDIO's two routes (Find Places, What's Missing?): an EMPTY router while STUDIO_ON is false (studio.ts). Behind the same No AI gate, which already names both doors.
+app.use('/api', makeStudioRouter({ on: STUDIO_ON }));
 
 // Static app + SPA fallback. API/auth paths never fall through to index.html.
 // (Express 5 rejects the bare '*' route pattern, so use a path-less middleware.)

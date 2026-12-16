@@ -1,0 +1,65 @@
+/* STUDIO · THE FIRST PAIR (behind ?studio=1; reorg/backMenu/StudioFeedback.tsx). Plain, theme-neutral dress on the theme variables the panel already uses: the layout and the words are STUDIO's frames of Dec 13; the Wrizors give each theme its own drawing.
+   Words on paper (her name and her sentence) are slips; the app's own words (the "Asked" lines) are grey with a tag, never on paper. Brass is her own act. Nothing here moves the page: it all lives in the panel and the Board's own canvas. */
+.wz-studio{ display:block; margin:0 0 12px; font-size:12.5px; line-height:1.4; color:var(--text-mid, inherit); }
+.wz-studio-h{ margin:0 0 6px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low, inherit); }
+.wz-studio-over{ display:block; margin:0 0 6px; padding:0; background:none; border:0; text-align:left; font:inherit; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low, inherit); }
+.wz-studio-back{ cursor:pointer; }
+.wz-studio-buttons{ display:flex; gap:8px; flex-wrap:wrap; }
+.wz-studio-btn{ min-height:30px; padding:4px 12px; font:inherit; font-size:12.5px; color:var(--text-hi, inherit); background:transparent; border:1px solid var(--ink-border-strong, currentColor); border-radius:2px; cursor:pointer; }
+.wz-studio-btn:hover:not(:disabled){ border-color:var(--brass, currentColor); }
+.wz-studio-btn:focus-visible, .wz-studio-link:focus-visible, .wz-studio-back:focus-visible{ outline:2px solid var(--brass, currentColor); outline-offset:1px; }
+.wz-studio-btn:disabled{ opacity:.5; cursor:default; }
+.wz-studio-go{ border-color:var(--brass, currentColor); }
+.wz-studio-link{ padding:0; background:none; border:0; font:inherit; color:var(--brass, inherit); text-decoration:underline; cursor:pointer; }
+.wz-studio-added{ margin:8px 0 0; color:var(--text-mid, inherit); }
+.wz-studio-line{ font-size:11.5px; color:var(--text-mid, inherit); }
+.wz-studio-step{ display:flex; flex-direction:column; gap:8px; }
+.wz-studio-pages{ list-style:none; margin:0; padding:0; border-top:1px solid var(--ink-border-strong, currentColor); }
+.wz-studio-page{ display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--ink-border-strong, currentColor); cursor:pointer; }
+.wz-studio-page-name{ flex:1 1 auto; color:var(--text-hi, inherit); }
+.wz-studio-page-words{ flex:none; font-size:11px; color:var(--text-low, inherit); }
+.wz-studio-foot{ display:flex; align-items:center; gap:8px; margin-top:4px; padding-top:8px; border-top:1px solid var(--ink-border-strong, currentColor); }
+.wz-studio-foot .wz-studio-line{ flex:1 1 auto; }
+.wz-studio-rows, .wz-studio-questions{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.wz-studio-row{ display:flex; align-items:flex-start; gap:8px; }
+.wz-studio-row[data-on-board='true'] .wz-studio-slip{ opacity:.6; }
+.wz-studio-box-off{ flex:none; width:13px; height:13px; margin:4px 3px; border:1px dashed var(--text-low, currentColor); box-sizing:border-box; }
+.wz-studio-slip{ flex:1 1 auto; min-width:0; padding:6px 9px; background:#f6efdd; color:#2b2218; border:1px solid #d9c9a3; border-radius:2px; font-family:var(--font-page, Georgia, serif); font-size:12.5px; line-height:1.35; }
+.wz-studio-slip-head{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.wz-studio-slip-name{ font-weight:700; }
+.wz-studio-slip-from{ font-family:var(--font-ui, sans-serif); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; opacity:.7; }
+.wz-studio-asked{ padding:8px; border:1px dashed var(--text-low, currentColor); }
+.wz-studio-asked-line{ margin:4px 0 6px; color:var(--text-mid, inherit); }
+.wz-studio-sides{ display:flex; gap:6px; }
+.wz-studio-sides .wz-studio-slip{ font-size:11.5px; }
+.wz-studio-tag{ display:inline-block; margin:0 8px 0 0; padding:0 5px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-green, #7fb069); border:1px solid var(--accent-green, #7fb069); }
+.wz-studio-q{ display:flex; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--ink-border-strong, currentColor); color:var(--text-mid, inherit); }
+.wz-studio-q-text{ font-size:12.5px; }
+.wz-studio-band{ border-top:1px dashed var(--text-low, #8a8a7a); min-height:24px; background:rgba(120,120,100,.10); }
+.wz-studio-band-label{ display:block; padding:4px 14px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-green, #5d7a3a); }
+
+/* STUDIO's frame 1: the block stands under the talk with a rule above it, the two buttons share the width. A step (the Pages, the list, the questions) takes the panel over, as frames 2 to 6 draw it: while one is open the rest of Feedback is hidden (the panel only; the Board never moves). */
+.wz-studio{ padding:10px 0 0; border-top:1px solid var(--ink-border-strong, currentColor); }
+.wz-studio-buttons .wz-studio-btn{ flex:1 1 0; text-align:left; padding:8px 12px; }
+.wz-tutor-body.wz-studio-step > :not(.wz-studio){ display:none; }
+.wz-tutor-body.wz-studio-step > .wz-studio{ border-top:0; padding-top:0; }
+
+/* frame 5's north mark: the app's own, at the top of the Board's canvas, in the middle. It takes no pointer. The Board's paper is light in all three themes' light tone, so the ink is a mid grey that reads on either. */
+.wz-studio-north{ position:absolute; top:8px; z-index:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:2px; pointer-events:none; color:#8a8577; font:600 11px/1 var(--font-ui, sans-serif); letter-spacing:.08em; }
+
+/* an opened Place Card: its kind, From and Where above her words, in the Card's own ink */
+.wz-studio-facts{ margin:0; padding:10px 22px 0; display:flex; flex-direction:column; gap:4px; font:12px/1.4 var(--font-ui, sans-serif); }
+.wz-studio-facts > div{ display:flex; align-items:baseline; gap:10px; }
+.wz-studio-facts dt{ flex:none; width:3.6em; font-size:10px; letter-spacing:.12em; text-transform:uppercase; opacity:.65; }
+.wz-studio-facts dd{ margin:0; display:flex; align-items:baseline; gap:6px; min-width:0; }
+.wz-studio-fact-clear{ min-width:24px; min-height:24px; padding:0; background:none; border:1px solid transparent; border-radius:2px; color:inherit; font:inherit; cursor:pointer; }
+.wz-studio-fact-clear:hover, .wz-studio-fact-clear:focus-visible{ border-color:currentColor; outline:none; }
+[data-theme='flux'] .wz-studio-north{ top:40px; }   /* under Flux's own hint line, which stands at the top of its Board */
+
+/* the north mark is one size on screen whatever the Board's zoom: the canvas carries its scale (flux3/useFluxCamera.ts, --f3-zoom; absent at true size) and the mark divides it out */
+.wz-studio-north{ transform:translateX(-50%) scale(calc(1 / var(--f3-zoom, 1))); transform-origin:50% 0; font-size:13px; }
+/* a Place Card's Page, under her words: drawing only, so a press on it is a press on the Card */
+.board-text[data-studio-from]::after{ content:attr(data-studio-from); display:block; margin-top:6px; padding-left:16px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:11px/15px var(--font-ui, sans-serif); letter-spacing:.02em; text-transform:none; text-align:left; opacity:.72; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a5a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2'/%3E%3C/svg%3E") left center/11px 11px no-repeat; }
+
+/* Flux prints a Card's position inside its bottom edge (.flux-card-coord, 4px up, 13px tall): the chip ends above it */
+[data-theme='flux'] .board-text[data-studio-from]::after{ border-bottom:14px solid transparent; }

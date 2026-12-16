@@ -123,8 +123,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, onTick, onTag,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag,
 }: {
+  fromPage?: string | null;   // a Place Card's Page (Studio): drawn as a chip under her words by CSS, as `prompt` is, so it is never her text
   onTag?: (tag: string) => void;   // a press on a chip opens that tag's view; absent where a chip is no door
   onTick?: (line: number) => void;   // T6: a press on a tick box turns that line's mark over; absent where the Board cannot be edited
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
@@ -190,6 +191,7 @@ export function BoardTextBox({
       data-talk-card={talk ? '' : undefined}
       style={typeStyle}
       data-prompt={prompt ?? undefined}
+      data-studio-from={fromPage ?? undefined}
       data-marked={textMarks?.length ? '' : undefined}
       dangerouslySetInnerHTML={words()}
     />

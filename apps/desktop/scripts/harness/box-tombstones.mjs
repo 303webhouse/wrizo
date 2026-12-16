@@ -254,6 +254,12 @@ const RAW_BASELINE = {
   // her tags' list (TUTOR-B, T3; after L68's pair, Dec 10): `e.boxes` is the stored list itself, taken only to be compared with the one last looked at (a Board that is written gets a new list). It reads
   // no Card, so there is no tombstone to skip; the Cards are read through liveBoxes (store/cardTags.ts). The same reason as storedCardsMark above.
   'store/tagOps.ts': 1,
+  // STUDIO's Undo (TUTOR-B, Dec 14): the open Board takes away a Card storage has since deleted. `e.boxes` is read raw because the tombstones are exactly what it is looking for (a Card this look held, now stamped deleted or
+  // purged in storage); it reads no live Card from it, and the live ones are read through liveBoxes just above.
+  'components/board/useBoardTakes.ts': 1,
+  // STUDIO's Add to Board (TUTOR-B, Dec 14): a read-modify-write of the Board's own stored list that SPREADS it, so every tombstone and marker already there is carried; the Cards it reads (what is "on this Board", what
+  // goes to What's Missing?) all go through liveBoxes.
+  'reorg/backMenu/StudioFeedback.tsx': 1,
 };
 
 const base = await load();

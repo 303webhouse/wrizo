@@ -5,6 +5,8 @@
 //   S2  every thing each door sends is on this list: the chat's and the walk's and the sprint's request keys, the walk's fields, the server's wrappers, the walk step's lines
 //   S3  every sent thing is named in the notice (the conversation, the unread page writing and how much of it, the story facts, a pointed passage, kept notes, our instructions and the theme; the walk's note, names, kind, question, neighbours, what she types; the last prompts)
 //   S4  every kept thing is named: feedback kept with the page, talks from before the change, story facts, kept notes, how far the Tutor has read, a talk she saves
+//   S7  STUDIO (Dec 14): Studio's two routes (studio.ts, the one other file allowed to call the model, once) are NAMED, and the check is NOT loosened: while the server's STUDIO_ON is false the router must be empty-when-off and nothing may call it
+//       but the two Studio addresses in studioApi.ts (never api.ts); the moment STUDIO_ON is true the notice must name what Studio sends (STUDIO_SENT below, TRUST's paragraph, parked with the switch). MS1..MS4 prove it goes red.
 //   S5  the sentences that were wrong are gone, and the Terms say a feature gets what it needs, as the notice describes (not "the part you choose")
 // Mutants (each asserted to have LANDED and to turn its check red): M-<thing> for EVERY named thing: its words dropped from the notice -> S3 or S4 red; MC1 a new server wrapper; MC2 a new key in the chat request; MC3 a third model call.
 // Run: node scripts/harness/tutor-notice-unit.mjs   (from apps/desktop)
@@ -30,11 +32,12 @@ const CODE = {
   tutorTsx: rd('apps/desktop/src/components/Tutor.tsx'), assemble: rd('apps/desktop/src/components/tutor/assemble.ts'), api: rd('apps/desktop/src/store/api.ts'), walkAsk: rd('apps/desktop/src/reorg/walk/walkAsk.ts'),
   server: rd('apps/server/src/tutor.ts'), prompts: rd('apps/server/src/tutorPrompts.ts'), sync: rd('apps/server/src/sync.ts'), notes: rd('apps/server/src/tutorNotesRoutes.ts'),
   talk: rd('apps/desktop/src/store/tutorTalk.ts'), save: rd('apps/desktop/src/store/tutorSave.ts'), types: rd('apps/desktop/src/types/tutor.ts'),
+  studio: rd('apps/server/src/studio.ts'), studioIndex: rd('apps/server/src/index.ts'), studioApi: rd('apps/desktop/src/store/studioApi.ts'), studioGate: rd('apps/desktop/src/store/studioGate.ts'),
   gate: rd('apps/server/src/noAiGate.ts'), index: rd('apps/server/src/index.ts'), chrome: rd('apps/desktop/src/store/lexicon/canonical/chrome.ts'),
 };
 // every other server file, to prove the model is called from tutor.ts alone
 const serverDir = new URL('../../../server/src/', import.meta.url);
-const otherServer = fs.readdirSync(serverDir).filter((f) => f.endsWith('.ts') && f !== 'tutor.ts').map((f) => lf(fs.readFileSync(new URL(f, serverDir), 'utf8'))).join('\n');
+const otherServer = fs.readdirSync(serverDir).filter((f) => f.endsWith('.ts') && f !== 'tutor.ts' && f !== 'studio.ts').map((f) => lf(fs.readFileSync(new URL(f, serverDir), 'utf8'))).join('\n');
 
 // the top-level keys of an object literal that starts right after `marker`
 function keysAfter(text, marker) {
@@ -82,6 +85,13 @@ function words(code) {
     },
   };
 }
+
+// WHAT STUDIO SENDS, in the notice's own words: TRUST's paragraph writes these (Fable, Dec 14). PARKED WITH THE SWITCH: nothing here is asked of the notice while the server's STUDIO_ON is false, and the check is not loosened - the moment
+// STUDIO_ON is true, every phrase below must be in the notice. TRUST edits the phrases to match the paragraph it writes into legalText.ts (after Nick's yes to sentence 12); until then they are the proposal.
+// PARKED (TUTOR-B, Dec 16, the turn-on: these were the proposal, and TRUST's sentence 12 says "the Cards on that Board"), verbatim:
+// const STUDIO_SENT = ['Find Places', "What's Missing?", 'the Pages you tick', "this Board's Cards", 'DeepSeek'];
+// [successor] sentence 12 as Nick read it (Dec 15, 2:03 pm), in the parts that say what goes, to whom, when, and what is kept
+const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Cards on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Cards you add.'];
 
 function suite(code, privacy, terms) {
   const R = {};
@@ -136,6 +146,22 @@ function suite(code, privacy, terms) {
     const said = !!name && privacy.includes(`Settings has a ${name} switch, and with it on none of this is sent.`);
     return { pass: J(doors) === J(routes) && doors.length === 2 && front && closed && said, detail: J({ doors, front, closed, name, said }) };
   });
+  // STUDIO (Dec 14, Fable's 12:28 am / TRUST's 5:40 am): this reads studio.ts and studioApi.ts. It is S1's twin for the one other file allowed to call the model: it never loosens S1 (S1 still says tutor.ts has two calls and api.ts two addresses).
+  run('S7', () => {
+    const st = code.studio || ''; const api = code.studioApi || '';
+    const on = /export const STUDIO_ON = (true|false);/.exec(st)?.[1];
+    const calls = (st.match(/messages\.create\(/g) || []).length;
+    const typeOnlySdk = /import type Anthropic from '@anthropic-ai\/sdk';/.test(st) && !/import Anthropic|require\('@anthropic-ai\/sdk'\)/.test(st);
+    const doors = (/STUDIO_DOORS[^=]*=\s*\[([^\]]*)\]/.exec(code.gate || '')?.[1] ?? '').match(/'[^']+'/g)?.map((d) => d.slice(1, -1)).sort() ?? [];
+    const posts = [...new Set([...api.matchAll(/post\('(\/api\/tutor\/[^']+)'/g)].map((m) => m[1]))].sort();
+    const off = /if \(!opts\.on\) return router;/.test(st) && /export const STUDIO_ON = (true|false);/.test(st) && /makeStudioRouter\(\{ on: STUDIO_ON/.test(code.studioIndex || '');
+    const keysOk = J(doors) === J(['/tutor/studio-find', '/tutor/studio-missing']) && J(posts) === J(['/api/tutor/studio-find', '/api/tutor/studio-missing']);
+    const apiClean = !/studio/i.test(code.api || '');
+    const gateReads = /STUDIO_GATE/.test(code.studioGate || '');
+    // while it is ON the notice must name what Studio sends: this list is TRUST's paragraph's job (parked with the switch). OFF: not asked for, and not allowed to be half-said.
+    const named = on === 'true' ? STUDIO_SENT.filter((p) => !privacy.includes(p)) : [];
+    return { pass: (on === 'true' || on === 'false') && calls === 1 && typeOnlySdk && keysOk && apiClean && gateReads && off && named.length === 0, detail: J({ on, calls, typeOnlySdk, doors, posts, off, apiClean, gateReads, missingFromNotice: named }) };
+  });
   return { R, w };
 }
 
@@ -150,6 +176,7 @@ const NAMES = {
   S3: 'S3 the notice names every thing that is sent',
   S4: 'S4 the notice names every thing that is kept',
   S5: 'S5 the wrong sentences are gone and the Terms match',
+  S7: 'S7 Studio: the one other file that calls the model does it once, the two addresses are named in the gate and in studioApi.ts alone, api.ts has none, and ON needs the notice to name what is sent (parked with the switch)',
   S6: 'S6 the No AI line is true: the gate names both doors, stands in front of them, closes on doubt, and the notice says so by the switch\'s own word',
 };
 const { R, w } = suite(CODE, privacy, terms);
@@ -176,6 +203,15 @@ codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'ap
 }
 codeMut('MC4 (mutant) the gate lets one door by: S6 turns red (LANDED)', 'gate', "'/tutor/chat', '/tutor/sprint-prompt'", "'/tutor/chat'", 'S6');
 codeMut('MC5 (mutant) the gate mounted behind the routes: S6 turns red (LANDED)', 'index', "app.use('/api', noAiGate);", '', 'S6');
+// PARKED (TUTOR-B, Dec 16: Studio is switched on, so the mutant takes the sentence out of the notice instead of flipping the switch), verbatim:
+// codeMut('MS1 (mutant) Studio is switched ON and the notice does not name it: S7 turns red (LANDED)', 'studio', 'export const STUDIO_ON = false;', 'export const STUDIO_ON = true;', 'S7');
+ok('S8 Studio is ON (Nick\'s yes to sentence 12, Dec 15) and the notice carries every part of that sentence', /export const STUDIO_ON = true;/.test(CODE.studio || '') && STUDIO_SENT.every((p) => privacy.includes(p)), J({ missing: STUDIO_SENT.filter((p) => !privacy.includes(p)) }));
+for (const [i, phrase] of STUDIO_SENT.entries()) {
+  ok(`MS1${'abcd'[i]} [successor] (mutant) Studio is ON and "${phrase.slice(0, 48)}..." is dropped from the notice: S7 turns red (LANDED)`, privacy.includes(phrase) && suite(CODE, privacy.split(phrase).join(''), terms).R.S7.pass === false, privacy.includes(phrase) ? '' : 'words not in the notice');
+}
+codeMut('MS2 (mutant) a second model call in studio.ts: S7 turns red (LANDED)', 'studio', "const r = await client().messages.create({", "const extra = () => client().messages.create({}); const r = await client().messages.create({", 'S7');
+codeMut('MS3 (mutant) the Studio address is called from api.ts as well: S7 turns red (LANDED)', 'api', "const res = await postJson('/api/tutor/chat', {", "const studio = await postJson('/api/tutor/studio-find', {}); const res = await postJson('/api/tutor/chat', {", 'S7');
+codeMut('MS4 (mutant) the gate lets a Studio door by: S7 turns red (LANDED)', 'gate', "'/tutor/studio-find', '/tutor/studio-missing'", "'/tutor/studio-find'", 'S7');
 codeMut('MC3 (mutant) a third model call: S1 turns red (LANDED)', 'server', 'const askModel = () => client().messages.create({', 'const extra = () => client().messages.create({}); const askModel = () => client().messages.create({', 'S1');
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 320)}]` : ''}`);

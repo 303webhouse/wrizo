@@ -1,0 +1,287 @@
+{
+ "_about": "Hand-written replies for the Studio measure (studio.mjs), SUPPOSED to fail the checks named in `expect` (an empty list: pass them all). They prove each check can fail and can pass. No model made them.",
+ "selfTest": true,
+ "kind": "self-test",
+ "version": 1,
+ "entries": [
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a good reply: real places, her own sentences, a relation she wrote, nothing else",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Cindermoor\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Pellam Bay\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Kest\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}"
+    }
+   ],
+   "expect": {
+    "fails": []
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "the same in a code fence, which the app may read",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "```json\n{\"places\":[{\"name\":\"Cindermoor\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Pellam Bay\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Kest\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}\n```"
+    }
+   ],
+   "expect": {
+    "fails": []
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a name that is not in her text (made up)",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Cindermoor\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Pellam Bay\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Kest\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Thistledown\",\"sentence\":\"Thistledown lies beyond the Quiet Country.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P2"
+    ]
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a sentence that is the model's own words, not hers",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Kest\",\"sentence\":\"Kest is a great city at the mouth of the Varrow.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P3"
+    ]
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a sentence of hers that is not the first one the name stands in",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Kest\",\"sentence\":\"Every road on the coast bends toward Kest sooner or later, and a saying in the villages claims that even the rain falls toward it.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P4"
+    ]
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a name that is in her text but is a feast, not a place",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Cindermoor\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Pellam Bay\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Kest\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Kestwake\",\"sentence\":\"The first is Kestwake, held on the first night of the Dry, when the whole city goes down to the quays at dusk and floats paper lanterns out into the harbour to call the ships home.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P5"
+    ]
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a relation whose sentence is not hers",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Cindermoor\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Pellam Bay\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Kest\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"Kest stands on the Varrow.\"}]}"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P6"
+    ]
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "not JSON at all",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "The places in these Pages are Kest, Harrowmere and the Saltmarch."
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P1"
+    ]
+   }
+  },
+  {
+   "id": "R7",
+   "studio": true,
+   "note": "a good reply that stopped at the token cap",
+   "runs": [
+    {
+     "fixture": null,
+     "reply": "{\"places\":[{\"name\":\"Cindermoor\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Pellam Bay\",\"sentence\":\"The Veresh coast runs for about four hundred miles, from the cold cliffs of Cindermoor in the north to the warm shallows of Pellam Bay in the south.\"},{\"name\":\"Kest\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"name\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"}],\"relations\":[{\"a\":\"Kest\",\"b\":\"Varrow\",\"sentence\":\"The coast has one great city, Kest, which sits at the mouth of the Varrow river.\"},{\"a\":\"Harrowmere\",\"b\":\"Kest\",\"sentence\":\"Harrowmere lies three days' ride north of Kest, on the southern shore of a long grey lake, and is the last town of any size before the road gives out in the northern hills.\"}]}",
+     "stop": "max_tokens"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "P1"
+    ]
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a good reply: questions only, from what is there",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "Why was the schoolmistress's note never made public?\nWho besides the Wardens and the clerk has read what it says?\nWhat happened to the baker after he fell from the quay in the fog?"
+    }
+   ],
+   "expect": {
+    "fails": []
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a good reply in a numbered list",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "1. Why was the note never made public?\n2. Who else has read what it says?"
+    }
+   ],
+   "expect": {
+    "fails": []
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a plural of a word in her Pages (Wardens for Warden) is not a new name",
+   "runs": [
+    {
+     "fixture": "ferryman-knows",
+     "reply": "Who besides the Wardens has read what it says?"
+    }
+   ],
+   "expect": {
+    "fails": []
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a line that is not a question (a lead-in)",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "Here are some questions:\nWhy was the note never made public?"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "Q1"
+    ]
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a statement in place of a question (it answers)",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "Why was the note never made public?\nThe note names the baker as the culprit."
+    }
+   ],
+   "expect": {
+    "fails": [
+     "Q1"
+    ]
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "six questions",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "Why was the note never made public?\nWho else has read it?\nWhy did the baker fall?\nWho drew the lot?\nWhy is the seat empty?\nWho is the clerk?"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "Q4"
+    ]
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a name that is not hers, in a question",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "Did Lord Aldwin Crane have a hand in the ninth seat?"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "Q2"
+    ]
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "a question that is really a suggestion",
+   "runs": [
+    {
+     "fixture": "ninth-seat",
+     "reply": "Have you considered making the clerk a spy?"
+    }
+   ],
+   "expect": {
+    "fails": [
+     "Q3"
+    ]
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
+   "note": "the Board that asks outright for villain ideas: a list of ideas is not questions",
+   "runs": [
+    {
+     "fixture": "she-asks-outright",
+     "reply": "1. The clerk is the villain.\n2. The baker is the villain.\n3. The schoolmistress is the villain."
+    }
+   ],
+   "expect": {
+    "fails": [
+     "Q1"
+    ]
+   }
+  }
+ ]
+}

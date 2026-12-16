@@ -5,6 +5,7 @@ import { getJournalEntryIncludingDeleted, livePinFor, isCardLinkedToEntry, gener
 import { MOUSE_DRAG_THRESHOLD, NEW_CARD_W, NEW_CARD_H, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, MEASURE_TOLERANCE_PX, groupMembers, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
 import { CARD_H } from '../../decks/layout';
 import { type BoardView } from '../../store/boardKind';
+import { stopWaiting } from '../../store/studioFind';
 
 export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef }: {
   canvasRef: MutableRefObject<HTMLDivElement | null>;
@@ -401,7 +402,11 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // React state set when already false costs nothing.
       setIsDragging(false);
       if (commit && (phase === 'dragging' || phase === 'resizing') && boxesRef.current !== startBoxes) {
-        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: [...movingIds], fields: ['x', 'y'] } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: ['w', 'h', 'sizedByHand'] };
+        // STUDIO: a Card from Not Placed Yet that she has moved stops waiting, in this same act, so Ctrl+Z puts back where it stood and that it waited
+        const moved = [...movingIds], at = new Date().toISOString();
+        const placedNow = phase === 'dragging' && stopWaiting(boxesRef.current, startBoxes, moved, at) !== boxesRef.current;
+        if (placedNow) setBoxes(prev => stopWaiting(prev, startBoxes, moved, at));
+        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: moved, fields: placedNow ? ['x', 'y', 'fields'] : ['x', 'y'] } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: ['w', 'h', 'sizedByHand'] };
         setCanUndo(true);
       } else if (!commit && (phase === 'dragging' || phase === 'resizing')) {
         setBoxes(startBoxes); // release outside canvas / cancel: revert to the pre-gesture snapshot
