@@ -26,6 +26,9 @@ const shot = ({ theme, room = 'night', over = null }) => async (app) => {
   }
   await app.mouseMove(5, 760);
   await sleep(t.settle);
+  if (theme === 'flux') {   // its doors glitch for a moment every few seconds: the frame is taken just after both read
+    try { await app.waitFor("['[ NEW ]', '[ CONTINUE ]'].every((w) => (document.querySelector('.wz-flux5')?.textContent || '').includes(w))", { label: 'both doors reading', timeout: 12000 }); } catch { /* the frame shows what is there */ }
+  }
   if (over !== null) {
     const at = await app.evalJs(`(() => { const b = [...document.querySelectorAll(${J(t.door)})][${over}]; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (at) await app.mouseMove(at.x, at.y);
