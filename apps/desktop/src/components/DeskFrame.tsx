@@ -310,6 +310,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(stage);
+    const host = stage.closest('.desk-frame-host');   // what stands above the stage can settle late and move it without resizing it: the running sheet's reach is read again
+    if (host) ro.observe(host);
     const onType = (e: KeyboardEvent) => { if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') typed.current = performance.now(); };
     const release = () => { typed.current = 0; if (!held.current) return; held.current = false; apply(); };   // her pointer ends the typing's claim
     document.addEventListener('keydown', onType, true);

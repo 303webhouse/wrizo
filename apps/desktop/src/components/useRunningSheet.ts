@@ -23,9 +23,10 @@ export function useRunningSheet(on: boolean, colRef: RefObject<HTMLElement | nul
     };
     // only a scroll takes the sheet to its end or away from it: her typing lengthens the sheet and must not resize the box
     const onScroll = () => {
-      const s = scroll.scrollTop, last = sheet - room;
-      if (!ended && last > 0 && s >= last - 1) ended = true;
-      else if (ended && s < last - SHEET_END_GAP) ended = false;
+      // read from the scroller itself: the measured sheet can lag a long page whose rows are still being laid out
+      const left = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop;
+      if (!ended && sheet > room + 1 && left <= 1) ended = true;
+      else if (ended && left > SHEET_END_GAP + 1) ended = false;
       paint();
     };
     const measure = () => {
