@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // nomad-glyph-css.mjs - NOMAD'S GLYPHS ON THE REORG'S OWN BUTTONS (S2b; Fable's brief S2: "one file that feeds the rail, the modes, the menus and the splash"; "Glyphs replace the words on screen: a
 // word shows on hover, keyboard focus or long-press. Screen readers always hear the full name").
-// READS   src/nomad/glyphs.ts (FINAL: Nick's Dec 16 set; GLYPHS: the older drawings, still worn by the two places held for him) and the table below (which element wears which, by the set's README).
+// READS   src/nomad/glyphs.ts (FINAL: Nick's Dec 16 set) and the tables below (which element wears which, by the set's README).
 // WRITES  src/styles/nomad-glyphs.css with --write; with --stdout (no flag) prints it. nomad-s2b.mjs G1 fails when the committed sheet is not what this prints.
 // HOW     each glyph is a CSS MASK of its own paths, painted in currentColor, on the element's ::before: no shared component is edited and no glyph can be orange. The sand wobble is drawn INSIDE the
 //         mask's SVG (a CSS filter would run before the mask and distort a plain square). On the rail the old icon is hidden and the word stays beside or under the glyph, so the "Rail names" switch
@@ -18,7 +18,7 @@ const SCOPE = ":root[data-nomad][data-theme='nomad']";
 
 const RAIL = [
   [".wz-reorg-doors > .wz-strip-item[data-category='reorg-docs']", '20-pages'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-projects']", '19-projects'], [".wz-reorg-doors > .wz-strip-item[data-category='plan']", '17-boards'],
-  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", 'Rest'], [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
+  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", '22-shelf'], [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
   [".wz-strip-foot .wz-strip-item[data-category='theme']", '24-themes'], [".wz-strip-foot .wz-strip-item[data-category='settings']", '25-settings'],
 ];
 const TABS = [
@@ -65,9 +65,22 @@ export async function generate() {
   lines.push('/* ---- Search in the top bar ---- */');
   lines.push(`${SCOPE} .reorg-top-search > *{ display:none; }`);
   lines.push(`${SCOPE} .reorg-top-search::before{ ${box(20)}; ${mask('optional-search')}; }`);
-  lines.push('/* ---- the Board: the Connect knob (S5 part 3); its place and colour are nomad-board.css ---- */');
+  lines.push('/* ---- the Board: the Grafts knob (S5 part 3); its place and colour are nomad-board.css ---- */');
   lines.push(`${SCOPE} .board-graft-knob > *{ display:none; }`);
-  lines.push(`${SCOPE} .board-graft-knob::before{ ${box(22)}; ${mask('Connect')}; }`);
+  lines.push(`${SCOPE} .board-graft-knob::before{ ${box(20)}; ${mask('39-grafts')}; }`);
+  lines.push('/* ---- in front of a word: the Front\'s rows, Presets, the Session\'s two rows, the New Page heading. The word stays. ---- */');
+  for (const [sel, name] of [
+    ['.wz-sliver-type > .wz-sliver-h', '31-typeface'], ['.wz-sliver-section:has(> .wz-sliver-fieldset) > .wz-sliver-h', '32-format'], ['#wz-page-kind-label', '33-page-kind'], ['.wz-sliver-templates > .wz-sliver-h', '40-templates'],
+    ['.wz-foot-settings-block:not(:has([data-tracker-switch])) > h4', '34-typewriter'], ['.wz-foot-settings-block:has([data-tracker-switch]) > h4', '35-progress'],
+    ["[data-session-row='progress'] .wz-reorg-default-label", '35-progress'], ["[data-session-row='timer'] .wz-reorg-default-label", '36-timer'], ['[data-new-doors] > .wz-reorg-group-head', '37-new-page'],
+  ]) lines.push(`${SCOPE} ${sel}::before{ ${box(20)}; vertical-align:middle; margin-right:6px; ${mask(name)}; }`);
+  lines.push('/* ---- in place of a drawing of the app\'s: the Progress switch, the plus on New Page ---- */');
+  lines.push(`${SCOPE} .wz-sliver-mode-btn[data-mode-toggle='progress'] > *{ display:none; }`);
+  lines.push(`${SCOPE} .wz-sliver-mode-btn[data-mode-toggle='progress']::before{ ${box(20)}; ${mask('35-progress')}; }`);
+  lines.push(`${SCOPE} .wz-reorg-new[data-new='doc'] > span[aria-hidden]{ display:inline-flex; font-size:0; }`);
+  lines.push(`${SCOPE} .wz-reorg-new[data-new='doc'] > span[aria-hidden]::before{ ${box(20)}; ${mask('37-new-page')}; }`);
+  lines.push('/* ---- at the head of her pinned projects (drawn only when she has one) ---- */');
+  lines.push(`${SCOPE} .wz-reorg-pins::before{ ${box(20)}; display:block; margin:0 auto 6px; ${mask('26-pins')}; }`);
   return lines.join('\n') + '\n';
 }
 

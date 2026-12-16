@@ -43,7 +43,7 @@ const PLACES = [
 ];
 const PLACES_DEC16 = [
   ["data-category='reorg-docs'", '20-pages'], ["data-category='reorg-projects'", '19-projects'], ["data-category='plan'", '17-boards'], ["data-category='journal'", '21-journal'], ["data-category='trash'", '23-trash'],
-  ["data-category='theme'", '24-themes'], ["data-category='settings'", '25-settings'],
+  ["data-category='theme'", '24-themes'], ["data-category='settings'", '25-settings'], ["data-category='reorg-unfiled'", '22-shelf'],
   ["data-mode-key='freewrite'", '12-free-write'], ["data-mode-key='draft'", '13-draft'], ["data-mode-key='revise'", '14-revise'], ["data-mode-key='workshop'", '15-workshop'], ["data-mode-key='publish'", '16-publish'], ['[data-page-plan-door]', '17-boards'],
   ['#wz-sliver-tab-text', '02-text'], ['#wz-sliver-tab-ink', '27-ink'], ['#wz-sliver-tab-parts', '28-sections'], ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-links', '30-sources'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
 ];
@@ -64,7 +64,7 @@ if (sheet !== null && registry !== null) {
   // ok('MUT1 Pages wearing Projects\' glyph turns G2 red', !!words && !!bind && draws(sheet.split(encodeURIComponent(`d="${words.paths[0]}"`)).join(encodeURIComponent(`d="${bind.paths[0]}"`))).length > 0);
   const draws = (css) => PLACES_DEC16.filter(([part, slug]) => { const svg = maskFor(css, part); return !(FINAL[slug] && svg && svg.includes(FINAL[slug])); });
   const wrong = draws(sheet);
-  ok('G2 (successor, Dec 16) every place wears its glyph from the final set, drawn from that glyph\'s own file; the Shelf\'s door is held for Nick (nomad-glyphs-dec16.mjs N7)', wrong.length === 0, wrong.slice(0, 4).map(([p, n]) => `${p} wants ${n}`).join(' | '));
+  ok('G2 (successor, Dec 16) every place wears its glyph from the final set, drawn from that glyph\'s own file, the Shelf\'s door with them', wrong.length === 0, wrong.slice(0, 4).map(([p, n]) => `${p} wants ${n}`).join(' | '));
   ok('MUT1 (successor, Dec 16) Pages wearing Projects\' glyph turns G2 red', !!FINAL['20-pages'] && !!FINAL['19-projects'] && draws(sheet.split(encodeURIComponent(FINAL['20-pages'])).join(encodeURIComponent(FINAL['19-projects']))).length > 0);
   ok('G3 no glyph is orange: each is painted in currentColor', parseRules(sheet).filter((r) => /mask:/.test(r.body)).every((r) => /background(-color)?:currentColor/.test(r.body)) && !/#ff9800|var\(--brass\)|var\(--choice\)/i.test(sheet));
   ok('G4 every rule of the glyph sheet sits under Nomad\'s scope', parseRules(sheet).length > 20 && parseRules(sheet).every((r) => splitList(r.sel).every((s) => s.startsWith(SCOPE))));
