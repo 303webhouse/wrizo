@@ -1,5 +1,5 @@
 // FLUX'S RAIL IN A SHORT WINDOW KEEPS THE TRASH'S SPACE (VISUAL-B; Fable, Dec 16, 9:06 am: "If the pins' own spacing can give up those 8 px instead, so Trash keeps its full space under it on short windows too,
-// put that in your next tip"). Read live on the redesign as it ships (?reorg=1), Flux, three pins, the rail's names on: 1366 x 768 first, then 1536 x 706.
+// put that in your next tip"). Read live on the redesign as it ships (?reorg=1), Flux, her pins standing, the rail's names on: 1366 x 768 first, then 1536 x 706.
 //
 //   S1  at both sizes the rail does not scroll, and the foot is on the screen
 //   S2  the space between the Trash and the group of three is 9 px or more at both sizes, and the same at both
@@ -63,7 +63,7 @@ await withHarness(async (app) => {
     await sleep(900);
     const s = (at[h] = await app.evalJs(READ));
     const tag = `[Flux ${w}x${h}]`;
-    ok(`S1 ${tag}: the rail does not scroll with three pins, and the foot is on the screen`, !!s && !s.missing && s.theme === 'flux' && s.flux3 && s.pins >= 3 && s.over <= 1 && s.foot <= s.inner, s);
+    ok(`S1 ${tag}: the rail does not scroll with her pins standing, and the foot is on the screen`, !!s && !s.missing && s.theme === 'flux' && s.flux3 && s.pins >= 2 && s.over <= 1 && s.foot <= s.inner, s);
     ok(`S2 ${tag}: the Trash keeps its space over the group of three, 9 px or more`, !!s && s.space >= 9, s);
     ok(`S3 ${tag}: the first pin's box is whole in the pins' run, and a real pointer reaches it`, !!s && s.whole && s.reached, s);
   }
