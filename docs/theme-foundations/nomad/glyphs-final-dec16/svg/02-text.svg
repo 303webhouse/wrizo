@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Text</title>
+  <path d="M5 5C7.52 2.33 9.48 2.33 12 5S16.48 7.67 19 5"/>
+  <circle cx="5" cy="5" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="19" cy="5" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="19" cy="19" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="5" cy="19" r="2.25" fill="currentColor" stroke="none"/>
+</svg>

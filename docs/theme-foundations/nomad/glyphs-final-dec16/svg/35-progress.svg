@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Progress</title>
+  <path d="M5 5L19 5L19 19"/>
+  <path d="M10 19L14 19"/>
+  <path d="M5 10L5 14"/>
+  <circle cx="5" cy="5" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="19" cy="5" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="5" cy="19" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="19" cy="19" r="3" fill="currentColor" stroke="none"/>
+</svg>

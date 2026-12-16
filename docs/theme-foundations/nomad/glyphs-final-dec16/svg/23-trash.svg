@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Trash</title>
+  <rect x="5" y="5" width="14" height="14"/>
+  <path d="M2.5 21.5L21.5 2.5"/>
+</svg>

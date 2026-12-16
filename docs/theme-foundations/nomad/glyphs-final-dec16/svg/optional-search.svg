@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Search</title>
+  <path d="M13.12 4.08A8 8 0 0 1 15.75 4.93"/>
+  <path d="M17.56 6.25A8 8 0 0 1 19.19 8.49"/>
+  <path d="M19.88 10.62A8 8 0 0 1 19.88 13.38"/>
+  <path d="M19.19 15.51A8 8 0 0 1 17.56 17.75"/>
+  <path d="M15.75 19.07A8 8 0 0 1 13.12 19.92"/>
+  <path d="M10.88 19.92A8 8 0 0 1 8.25 19.07"/>
+  <path d="M6.44 17.75A8 8 0 0 1 4.81 15.51"/>
+  <path d="M4.12 13.38A8 8 0 0 1 4.12 10.62"/>
+  <path d="M4.81 8.49A8 8 0 0 1 6.44 6.25"/>
+  <path d="M8.25 4.93A8 8 0 0 1 10.88 4.08"/>
+  <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
+</svg>
