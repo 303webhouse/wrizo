@@ -32,7 +32,8 @@ import { leftTabsFor, sectionAllowed, type DrawerKind, type LeftTab } from '../s
 import { SideDrawer, type DrawerTabsConfig } from './SideDrawer';
 import { isArbor2 } from '../arbor2/flag';
 import { arborToolTabs, arborSectionAllowed, type ArborToolTab } from '../arbor2/drawerTabs';
-import { DrawerActions } from './DrawerActions';
+import { DrawerActions, ActionIcons, TagsArea } from './DrawerActions';
+import { setTextV2Slot } from '../reorg/textV2Slot';
 import { TypewriterModeIcon, ProgressModeIcon } from './DrawerIcons';
 import type { PageActions } from '../store/pageActions';
 import { wordCount } from '../store/wordCount';
@@ -45,7 +46,7 @@ import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
-import { textV2On } from '../reorg/textV2';
+import { textV2On, textV2IconsAt } from '../reorg/textV2';
 import { PageSetupZone } from './cascade/PagePanel';
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
@@ -435,7 +436,10 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
-          setup={reorgFront && frontTab === 'text' && front?.entry && !frontKindHead(sliverTheme) && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} /> : null}
+          setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <>
+            {!frontKindHead(sliverTheme) && <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} />}
+            {content.kind === 'draft' && content.actions && textV2IconsAt() === 'foot' && <ActionIcons actions={content.actions} where="foot" />}
+          </> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
@@ -459,12 +463,22 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 /** THE TEXT TAB, PARKED ITEMS (POLISH, Dec 13; Fable's orders of 3:01 am step 6 and 10:32 am): ONE LIT BOX round the style picker and B, I, U (the Wrizors' Nov 30 rule: a 1 px accent border on a slightly lighter ground);
  *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. BEHIND ?textv2=1 ONLY (reorg/textV2.ts); off the switch this is never drawn. Every press is today's own act (the same onFormat). */
 type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>;
-function TextV2Format({ format, t }: { format: V2Format; t: (term: DeskTermId) => string }) {
+function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
   const [pick, setPick] = useState(false);
   const level = format.headingLevel ?? 0;
   const styles = [['para', 'reorgParaP', 0], ['h1', 'reorgParaH1', 1], ['h2', 'reorgParaH2', 2], ['h3', 'reorgParaH3', 3]] as const;
   const current = styles.find((x) => x[2] === level) ?? styles[0];
   const f = (a: FormatAction) => () => format.onFormat(a);
+  // strike, super, sub, the quote and spacing: under More in one column, standing open where the menu is wide enough for two
+  const more = (
+      <div className="wz-sliver-format" data-v2-more-row="" onMouseDown={(e) => e.preventDefault()}>
+        <button type="button" className="mode-tbtn" data-on={format.strikeOn ? 'true' : 'false'} aria-pressed={!!format.strikeOn} title={t('stylingStrike')} onClick={f('strike')}><s>S</s></button>
+        <button type="button" className="mode-tbtn" data-style-pick="sup" data-on={format.supOn ? 'true' : 'false'} aria-pressed={!!format.supOn} title={t('reorgStyleSup')} aria-label={t('reorgStyleSup')} onClick={f('sup')}>x<sup>2</sup></button>
+        <button type="button" className="mode-tbtn" data-style-pick="sub" data-on={format.subOn ? 'true' : 'false'} aria-pressed={!!format.subOn} title={t('reorgStyleSub')} aria-label={t('reorgStyleSub')} onClick={f('sub')}>x<sub>2</sub></button>
+        <button type="button" className="mode-tbtn" data-format-glyph="quote" title={t('draftQuote')} aria-label={t('draftQuote')} onClick={f('quote')}><FormatMark kind="quote" /></button>
+        <button type="button" className="mode-tbtn" title={t('draftSpacing')} onClick={f('spacing')}>&para;</button>
+      </div>
+  );
   return (<>
     <div className="reorg-v2-lit" data-v2-lit="" role="group" onMouseDown={(e) => e.preventDefault()}>
       <div className="reorg-v2-style">
@@ -492,14 +506,9 @@ function TextV2Format({ format, t }: { format: V2Format; t: (term: DeskTermId) =
       <button type="button" className="mode-tbtn" data-format-glyph="align-center" title={t('draftAlignCenter')} aria-label={t('draftAlignCenter')} onClick={f('align-center')}><FormatMark kind="center" /></button>
       <button type="button" className="mode-tbtn" data-format-glyph="align-right" title={t('draftAlignRight')} aria-label={t('draftAlignRight')} onClick={f('align-right')}><FormatMark kind="right" /></button>
     </div>
+    {wide && more}
     <TextFold k="more" on label={t('reorgTextMore')}>
-      <div className="wz-sliver-format" onMouseDown={(e) => e.preventDefault()}>
-        <button type="button" className="mode-tbtn" data-on={format.strikeOn ? 'true' : 'false'} aria-pressed={!!format.strikeOn} title={t('stylingStrike')} onClick={f('strike')}><s>S</s></button>
-        <button type="button" className="mode-tbtn" data-style-pick="sup" data-on={format.supOn ? 'true' : 'false'} aria-pressed={!!format.supOn} title={t('reorgStyleSup')} aria-label={t('reorgStyleSup')} onClick={f('sup')}>x<sup>2</sup></button>
-        <button type="button" className="mode-tbtn" data-style-pick="sub" data-on={format.subOn ? 'true' : 'false'} aria-pressed={!!format.subOn} title={t('reorgStyleSub')} aria-label={t('reorgStyleSub')} onClick={f('sub')}>x<sub>2</sub></button>
-        <button type="button" className="mode-tbtn" data-format-glyph="quote" title={t('draftQuote')} aria-label={t('draftQuote')} onClick={f('quote')}><FormatMark kind="quote" /></button>
-        <button type="button" className="mode-tbtn" title={t('draftSpacing')} onClick={f('spacing')}>&para;</button>
-      </div>
+      {!wide && more}
       <div className="wz-sliver-format reorg-text-notes" onMouseDown={(e) => e.preventDefault()}>
         <button type="button" className="mode-tbtn" data-note-pick="footnote" title={t('reorgNoteFootnote')} aria-label={t('reorgNoteFootnote')} onClick={f('footnote')}>{t('reorgNoteFootnote')}</button>
         <button type="button" className="mode-tbtn" data-note-pick="endnote" title={t('reorgNoteEndnote')} aria-label={t('reorgNoteEndnote')} onClick={f('endnote')}>{t('reorgNoteEndnote')}</button>
@@ -618,6 +627,34 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
   const settings = useWritingSettings();
 
+  // ?textv2=1, second pass: Font and Format stand side by side once the menu has V2_TWO_COLUMNS px of its own inside; narrower, one column. Measured on the body, so it follows the menu, not the window: 310 is between the menu's inside at a 1366 window (291) and at 1920 (332). offsetWidth, so a scrollbar coming and going cannot flip the columns.
+  // (above the early returns: hooks)
+  const v2 = frontTab === 'text' && textV2On();
+  const v2Body = useRef<HTMLDivElement>(null);
+  const [v2Wide, setV2Wide] = useState(false);
+  useLayoutEffect(() => {
+    const el = v2Body.current;
+    if (!v2 || !el || typeof ResizeObserver === 'undefined') return undefined;
+    const read = () => { const cs = getComputedStyle(el); setV2Wide(el.offsetWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) >= V2_TWO_COLUMNS); };
+    read();
+    const ro = new ResizeObserver(read); ro.observe(el);
+    return () => ro.disconnect();
+  }, [v2, content.kind]);
+  const pageIcons = !!frontTab && textV2On() && textV2IconsAt() === 'page' && content.kind === 'draft' ? content.actions : undefined;
+  const pageIconsId = content.kind === 'draft' ? content.pageId : undefined;
+  const pageIconsRef = useRef(pageIcons);
+  pageIconsRef.current = pageIcons;
+  const pageIconsKey = pageIcons && pageIconsId ? `${pageIconsId}|${pageIcons.headerFooter.on}` : '';
+  useEffect(() => {
+    if (!pageIconsKey || !pageIconsId) return undefined;
+    const now = () => pageIconsRef.current!;
+    setTextV2Slot({ entryId: pageIconsId, actions: {
+      onCopy: () => now().onCopy(), onDelete: () => now().onDelete(),
+      tags: { list: [], onAdd: () => {}, onRemove: () => {} },
+      headerFooter: { on: now().headerFooter.on, onToggle: () => now().headerFooter.onToggle() },
+    } });
+    return () => setTextV2Slot(null);
+  }, [pageIconsKey, pageIconsId]);
   if (content.kind === 'empty') return null;
   // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
   // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
@@ -638,7 +675,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body">
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined}>
       {/* the ink zone is real ink (the stratum's tips and colours), not text colour; absent in TEXT, never greyed [Sliver §19] */}
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
 
@@ -649,7 +686,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           headed "Typeface" like every other drawer zone. Absent, never greyed, wherever the host passes no `type` (a
           screenplay page). */}
       {(content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && allowed('typeface') && (
-        <div className="wz-sliver-section wz-sliver-type"><div className="wz-sliver-h">{t('railTypeface')}</div><TypeControl {...content.type} /></div>
+        <div className="wz-sliver-section wz-sliver-type"><div className="wz-sliver-h">{t('railTypeface')}</div><TypeControl {...content.type} scopeIcons={v2} /></div>
       )}
 
       {content.kind === 'freewrite' && content.forwardLock && allowed('forwardLock') && (
@@ -682,7 +719,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           </>) : null}
         </>);
         return (
-        <div className="wz-sliver-section">
+        <div className="wz-sliver-section" data-v2-format={v2 ? '' : undefined}>
           <div className="wz-sliver-h">{t('railFormat')}</div>
           {/* PHASE 1 (S4) - a native disabled fieldset: every button inside (the bullet menu's too) is unusable and announced as unavailable, with
               no per-button wiring to forget. The typing shortcuts are blocked at the same moment by PageEditor's applyRailFormat. */}
@@ -693,7 +730,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
               and collapse whatever text was selected (moved verbatim). */}
           {/* ITEM 83 M5 (R1) — STYLING's B·I·U leads Draft too, so the two
               prose modes read as one hand with different reach. */}
-          {textFolds && textV2On() ? <TextV2Format format={content.format} t={t} /> : (<>
+          {textFolds && textV2On() ? <TextV2Format format={content.format} t={t} wide={v2Wide} /> : (<>
           <div className="wz-sliver-format wz-sliver-format--letters" onMouseDown={e => e.preventDefault()}>
             <button type="button" className="mode-tbtn" data-on={content.format.boldOn ? 'true' : 'false'} aria-pressed={!!content.format.boldOn} title={t('stylingBold')} onClick={() => content.format!.onFormat('bold')}><b>B</b></button>
             <button type="button" className="mode-tbtn" data-on={content.format.italicOn ? 'true' : 'false'} aria-pressed={!!content.format.italicOn} title={t('stylingItalic')} onClick={() => content.format!.onFormat('italic')}><i>I</i></button>
@@ -760,8 +797,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
 
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}
-      {content.kind === 'draft' && content.actions && allowed('actions') && (
-        <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} named={textFolds} /></div>
+      {content.kind === 'draft' && content.actions && allowed('actions') && (v2
+        ? <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.actions} /></TextFold></div>
+        : <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} named={textFolds} /></div>
       )}
 
       {content.kind === 'draft' && allowed('templates') && (
@@ -879,6 +917,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
     </div>
   );
 }
+
+/** ?textv2=1: the menu's own inside width, in px, from which Font and Format stand side by side. Below it a column would be under 194 px, and the Format line (six 26 px buttons and their gap) and a font's name stop fitting. */
+const V2_TWO_COLUMNS = 310;
 
 function SliverToggle({ label, on, onToggle, className }: { label: string; on: boolean; onToggle: () => void; className?: string }) {
   return (

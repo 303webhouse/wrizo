@@ -7,6 +7,7 @@ import { useInstalledFonts, addInstalledFont, queryLocalFamilies, fontIsAvailabl
 import { ROSTER, faceStack, faceNameFromStack, themeDefaultFaceName, deviceFace, storedFaceFor, ensureFaceLoaded, faceForSlug, fontSlug, DEFAULT_FACE_NAME, type StoredFace } from '../store/fontRoster';
 import { stepUp, stepDown, normalizeTypedSize, formatSize } from '../store/fontSize';
 import { isArbor2 } from '../arbor2/flag';
+import { InkTip } from './ink/InkTip';
 
 export interface TypeControlProps {
   form: 'small' | 'full';
@@ -19,6 +20,8 @@ export interface TypeControlProps {
   onSize: (points: number) => void;
   // where words can be highlighted (Draft, a card) the Typeface section carries the two scopes over the roster as a list; absent (Free Write, Revise): the face button [TypeControl §3]
   scope?: TypeScope;
+  /** The Text tab's second pass (?textv2=1): the two scopes are small icons inside the Font box, each naming itself in the small pop-up. */
+  scopeIcons?: boolean;
 }
 
 export interface TypeScope {
@@ -50,8 +53,9 @@ function everydayFaceName(theme?: string, voice?: string): string {
   try { return faceNameFromStack(getComputedStyle(document.documentElement).getPropertyValue('--font-prose')) ?? DEFAULT_FACE_NAME; } catch { return DEFAULT_FACE_NAME; }
 }
 
-export function TypeControl({ form, face, size, onPickFace, onSize, scope }: TypeControlProps) {
+export function TypeControl({ form, face, size, onPickFace, onSize, scope, scopeIcons }: TypeControlProps) {
   const { t } = useDeskLexicon();
+  const fontBoxRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   // in the scoped form the face list is collapsed until the face button is pressed; it stays mounted (hidden), so it is the same list either way [TypeControl §6]
   const [listOpen, setListOpen] = useState(false);
@@ -217,12 +221,14 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope }: Typ
     <div className="wz-type" data-form={form} data-scoped={scope ? 'true' : undefined} role="group" aria-label={t('typeGroup')} ref={rootRef}>
       {scope && (
         <>
-          <div className="wz-type-scopes" role="group" aria-label={t('typeScope')}>
+          {!scopeIcons && <div className="wz-type-scopes" role="group" aria-label={t('typeScope')}>
             <button type="button" className="wz-type-scope" data-scope="selection" data-on={!whole ? 'true' : 'false'} aria-pressed={!whole}
               aria-disabled={!scope.has} onMouseDown={keepFocus} onClick={() => { if (scope.has) setWholeByHand(false); }}>{t('typeScopeSelection')}</button>
             <button type="button" className="wz-type-scope" data-scope="whole" data-on={whole ? 'true' : 'false'} aria-pressed={whole}
               onMouseDown={keepFocus} onClick={() => setWholeByHand(true)}>{scope.wholeLabel}</button>
-          </div>
+          </div>}
+          {(() => {
+            const faceButton = (
           <button
             type="button"
             className="wz-type-face"
@@ -233,6 +239,25 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope }: Typ
             onMouseDown={keepFocus}
             onClick={() => setListOpen((o) => !o)}
           >{brassName ?? currentName}</button>
+            );
+            if (!scopeIcons) return faceButton;
+            return (
+              <div className="reorg-v2-fontbox" data-v2-fontbox="" ref={fontBoxRef}>
+                <InkTip root={fontBoxRef} />
+                {faceButton}
+                <div className="reorg-v2-scopes" role="group" aria-label={t('typeScope')}>
+                  <button type="button" className="reorg-v2-scope" data-scope="selection" data-on={!whole ? 'true' : 'false'} aria-pressed={!whole} aria-disabled={!scope.has}
+                    data-tip={t('typeScopeSelection')} aria-label={t('typeScopeSelection')} onMouseDown={keepFocus} onClick={() => { if (scope.has) setWholeByHand(false); }}>
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2 3.5h12M2 12.5h12" opacity=".45" /><rect x="3.5" y="6" width="9" height="4" fill="currentColor" stroke="none" /></svg>
+                  </button>
+                  <button type="button" className="reorg-v2-scope" data-scope="whole" data-on={whole ? 'true' : 'false'} aria-pressed={whole}
+                    data-tip={scope.wholeLabel} aria-label={scope.wholeLabel} onMouseDown={keepFocus} onClick={() => setWholeByHand(true)}>
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3" y="1.5" width="10" height="13" rx="1" /><path d="M5.5 5h5M5.5 8h5M5.5 11h5" /></svg>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
           <ul className="wz-type-list wz-type-list-inline" role="listbox" aria-label={t('typeFace')} hidden={!listOpen} onMouseDown={keepFocus}>
             {defaultRow(brassKey === DEFAULT_KEY, pickDefault)}
             {ROSTER.map((f) => (

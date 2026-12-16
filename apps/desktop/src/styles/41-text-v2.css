@@ -22,3 +22,41 @@
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.reorg-v2-lit) > .wz-sliver-instruments{ flex:none; margin-top:0; position:relative; }
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-v2-setup) > .wz-v2-setup{ flex:0 0 auto; width:auto; min-width:34px; height:26px; margin:0; padding:0 9px; display:inline-flex; align-items:center; justify-content:center; }
 .wz-v2-setup-pop{ position:absolute; z-index:3; left:12px; right:12px; bottom:calc(100% + 4px); max-height:60vh; overflow:auto; padding:8px 12px; background:var(--desk-ground); border:1px solid var(--ink-border); }
+
+/* SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15, 1:40 pm, and Fable's order of 1:45 pm). Still drawn only under ?textv2=1. */
+
+/* Selection and Whole document: two small icons inside the Font box */
+.reorg-v2-fontbox{ display:flex; align-items:stretch; gap:0; border:1px solid var(--ink-border); min-width:0; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2] .reorg-v2-fontbox > .wz-type-face{ flex:1 1 auto; min-width:0; width:auto; margin:0; border:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.reorg-v2-scopes{ display:flex; align-items:center; gap:0; padding:0 4px; flex:0 0 auto; }
+.reorg-v2-scope{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }
+.reorg-v2-scope:hover, .reorg-v2-scope:focus-visible{ color:var(--text-hi); }
+.reorg-v2-scope[data-on='true']{ color:var(--text-hi); border-color:var(--accent-rest); }
+.reorg-v2-scope[aria-disabled='true']{ opacity:.4; cursor:default; }
+
+/* Font and Format side by side where the menu is wide enough (Sliver.tsx measures it) */
+.wz-sliver-body[data-v2='wide']{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; align-content:start; align-items:start; }
+.wz-sliver-body[data-v2='wide'] > *{ grid-column:1 / -1; min-width:0; }
+.wz-sliver-body[data-v2='wide']:has(> [data-v2-format]) > .wz-sliver-type{ grid-column:1; }
+.wz-sliver-body[data-v2='wide']:has(> .wz-sliver-type) > [data-v2-format]{ grid-column:2; }
+.wz-sliver-body[data-v2='wide'] .reorg-v2-lit, .wz-sliver-body[data-v2='wide'] .reorg-v2-line{ flex-wrap:wrap; }
+.wz-sliver-body[data-v2='wide'] .reorg-v2-style{ flex:1 1 100%; }
+.wz-sliver-body[data-v2='wide'] .wz-type[data-scoped] .wz-type-size{ justify-content:flex-start; }
+/* in the half-width column the three alignments take a line of their own, together, and the five More-row buttons stand closer */
+:root[data-theme] .wz-sliver-body[data-v2='wide'] .reorg-v2-line .reorg-v2-gap{ flex:1 1 100%; min-width:100%; height:0; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row]{ gap:0; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row] .mode-tbtn{ flex:1 1 0; min-width:0; padding:0; }
+
+/* Header and Footer, Copy, Trash: small icons, Trash last, in the menu's foot or beside the page count */
+.reorg-v2-icons{ display:inline-flex; align-items:center; gap:4px; }
+.reorg-v2-icon{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:26px; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-mid); cursor:pointer; }
+.reorg-v2-icon svg{ width:14px; height:14px; }
+.reorg-v2-icon:hover, .reorg-v2-icon:focus-visible{ color:var(--text-hi); }
+.reorg-v2-icon[aria-pressed='true']{ color:var(--text-hi); border-color:var(--accent-rest); }
+.reorg-v2-icons[data-v2-icons='page']{ margin-left:12px; pointer-events:auto; }
+.reorg-v2-icons[data-v2-icons='page'] .reorg-v2-icon{ width:24px; height:20px; border-color:transparent; }
+.reorg-v2-icons[data-v2-icons='page'] .reorg-v2-icon svg{ width:13px; height:13px; }
+.reorg-v2-icons[data-v2-icons='page'] .reorg-v2-icon[aria-pressed='true']{ border-color:var(--accent-rest); }
+
+/* Tags: its own section, closed until she opens it */
+.reorg-v2-tags .wz-actions-tags{ padding-top:8px; }
