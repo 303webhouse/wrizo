@@ -205,10 +205,16 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     let fading = 0;
     const apply = () => {
       const s = stage.getBoundingClientRect();
+      // the running sheet's stage reaches the window's foot, over the frame's own bottom padding; the page's scale is still read from the stage as it was
+      const sheet = stage.hasAttribute('data-sheet');
+      const had = -(parseFloat(stage.style.marginBottom) || 0);
+      const reach = sheet ? Math.max(0, Math.round(window.innerHeight - (s.bottom - had))) : 0;
+      if (reach !== had) stage.style.marginBottom = reach ? `${-reach}px` : '';
+      const tall = s.height - had;
       const page = stage.querySelector<HTMLElement>('.mode-page');
       const col = page?.parentElement;
       const top = page && col ? col.getBoundingClientRect().top - s.top + page.offsetTop : 0;
-      const kRest = pageScaleFor(s.width, s.height, top, window.innerWidth);
+      const kRest = pageScaleFor(s.width, tall, top, window.innerWidth);
       // the strip is fixed at the window's left and stands over the stage's edge: the zoomed page keeps clear of it (pageScale.ts ZOOM_CLEAR)
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const inset = strip && strip.width > 0 ? strip.right - s.left : 0;
@@ -281,7 +287,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');
       const sides = open ? [hands.tools && frontRoom != null ? 'l' : '', hands.tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
       if (sides) stage.setAttribute('data-yield', sides); else stage.removeAttribute('data-yield');
-      const fit = fitScaleFor(s.width, s.height, top);
+      const fit = fitScaleFor(s.width, tall, top);
       // #143: zoomed further so her smaller-laid type reads as large as before; in Flux's Wire In only her words must clear the rail, elsewhere the whole page
       const was = zoomFor(s.width, kRest, inset, fit);
       const words = stage.querySelector<HTMLElement>('.forward-only-editor');
@@ -290,13 +296,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const zoom = zoomForType(was, kRest, s.width, inset, share, flux ? 0 : ZOOM_DOCK_SIDE);
       stage.style.setProperty('--wz-zoom', zoom.toFixed(4));
       // the zoomed sheet stays today's: its layout height is the letter fit's, so painted it is as tall as before the page grew (#133)
-      stage.style.setProperty('--wz-page-hl-zoom', `${pageLayoutHeightFor(s.height, top, fit * (zoom / was)).toFixed(2)}px`);
-      stage.style.setProperty('--wz-page-hl', `${pageLayoutHeightFor(s.height, top, k).toFixed(2)}px`);
+      stage.style.setProperty('--wz-page-hl-zoom', `${pageLayoutHeightFor(tall, top, fit * (zoom / was)).toFixed(2)}px`);
+      stage.style.setProperty('--wz-page-hl', `${pageLayoutHeightFor(tall, top, k).toFixed(2)}px`);
       // where the painted page ends, from the stage's top: the page's drawers stop there, never running past the paper [DeskFrame §4]
       // the running sheet's box stands to the bar at the window's foot, whatever k is (components/useRunningSheet.ts)
-      const sheet = stage.hasAttribute('data-sheet');
-      stage.style.setProperty('--wz-sheet-room', `${(Math.max(0, s.height - Math.max(0, top) - SHEET_BAR) / k).toFixed(2)}px`);
-      stage.style.setProperty('--wz-page-foot', `${(sheet ? s.height - SHEET_BAR : top + pageLayoutHeightFor(s.height, top, k) * k).toFixed(2)}px`);
+      stage.style.setProperty('--wz-sheet-room', `${(Math.max(0, tall + reach - Math.max(0, top) - SHEET_BAR) / k).toFixed(2)}px`);
+      stage.style.setProperty('--wz-page-foot', `${(sheet ? tall + reach - SHEET_BAR : top + pageLayoutHeightFor(tall, top, k) * k).toFixed(2)}px`);
       // a painted size change fires no observer: what measured the old edges (the drawers, the readouts) is told once
       gave.current = sides !== '';
       const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}`;
