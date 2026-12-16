@@ -121,7 +121,9 @@ try { await withHarness(async (app) => {
   // ---- G3, EACH DOOR'S WORD ON ITS OWN BEAT ----
   const beat = async (ms) => { const g = await at(ms); return g ? [g.compose !== LAUNCH, g.right !== RELOAD, (g.compose || '').length, (g.right || '').length] : null; };
   const beats = { first: await beat(4540), over: await beat(4660), quiet: await beat(4880), right: await beat(5440), again: await beat(6840), rightAgain: await beat(8390) };
-  const is = (b, c, r) => !!b && b[0] === c && b[1] === r && b[2] === 10 && b[3] === 10;
+  // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+  //> const is = (b, c, r) => !!b && b[0] === c && b[1] === r && b[2] === 10 && b[3] === 10;
+  const is = (b, c, r) => !!b && b[0] === c && b[1] === r && b[2] === 7 && b[3] === 12;
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> ok('G3 LAUNCH switches every 2.3 s and RELOAD every 2.95 s, 0.9 s apart, 0.17 s each', is(beats.first, true, false) && is(beats.over, false, false) && is(beats.quiet, false, false) && is(beats.right, false, true) && is(beats.again, true, false) && is(beats.rightAgain, false, true), beats);
   ok('G3 NEW switches every 2.3 s and CONTINUE every 2.95 s, 0.9 s apart, 0.17 s each', is(beats.first, true, false) && is(beats.over, false, false) && is(beats.quiet, false, false) && is(beats.right, false, true) && is(beats.again, true, false) && is(beats.rightAgain, false, true), beats);

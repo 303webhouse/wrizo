@@ -25,7 +25,8 @@ const J = (v) => JSON.stringify(v);
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
 // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
 //> const WANT_WORDS = ['Start Writing', 'Resume Writing'];
-const WANT_WORDS = ['New', 'Continue'];
+// Arbor's doors say Write and Resume; the other themes' say New and Continue (Nick, Dec 16)
+const wantOf = (theme) => (theme === 'plateau' ? ['Write', 'Resume'] : ['New', 'Continue']);
 
 // the doors she sees: Arbor's drawn boxes, or the plain row (never the ghost behind a pop-up)
 const DOORS = `[...document.querySelectorAll('.arbor2-front-doors .arbor2-door, .wz-arrival-doors:not(.wz-arrival-doors-ghost) button')].filter((b) => b.getBoundingClientRect().width > 2 && getComputedStyle(b).visibility !== 'hidden')`;
@@ -74,7 +75,9 @@ for (const authed of [false, true]) {
           fs.writeFileSync(path.join(FRAMES, `${theme}-${authed ? 'in' : 'out'}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
           // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
           //> ok(`D1 ${at}: two doors, "Start Writing" then "Resume Writing"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
-          ok(`D1 ${at}: two doors, "New" then "Continue"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
+          // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+          //> ok(`D1 ${at}: two doors, "New" then "Continue"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
+          ok(`D1 ${at}: two doors, ${J(wantOf(theme))}`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(wantOf(theme)), m);
           ok(`D2-B ${at}: each word is drawn whole, inside the window, the doors apart and reached`,
             // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
             //> apart(m.doors) && m.doors.every((d) => d.wordW >= 40 && d.wordH >= 10 && !d.cut && d.inside && d.reached && d.room), m);
