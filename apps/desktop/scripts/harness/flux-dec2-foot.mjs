@@ -49,7 +49,7 @@ const PROBE = `(() => {
     hint: all('.mode-page .flux-readout-hint').filter(seen).map((e) => e.textContent),
     feet: foot.length, foot: R(f), text: f ? f.textContent.replace(/\\s+/g, ' ').trim() : null,
     pg: R(pg), pgSize: pg ? getComputedStyle(pg).fontSize : null, wordsSize: words ? getComputedStyle(words).fontSize : null,
-    pluses: plus.length, plus: R(p), hit,
+    pluses: plus.length, plus: R(p), hit, over: p ? (() => { const r = p.getBoundingClientRect(); const d = (e) => e ? e.tagName + '.' + String(e.className).slice(0, 90) + ' ' + JSON.stringify(R(e)) + ' pe=' + getComputedStyle(e).pointerEvents + ' z=' + getComputedStyle(e).zIndex : null; const chain = []; for (let n = p; n && chain.length < 7; n = n.parentElement) chain.push(d(n)); return { at: document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).slice(0, 7).map(d), chain, win: innerHeight }; })() : null,
     own: all('.wz-quiet-count, [data-plain-tracker]').filter(seen).map((e) => ({ lane: e.hasAttribute('data-plain-tracker') ? 'tracker' : 'quiet', text: e.textContent.replace(/\s+/g, ' ').trim(), plus: !!e.querySelector('[data-flux3-plus]') })),
     box: box ? { rect: R(box), rows: [...box.querySelectorAll('[data-flux3-conn]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()), preview: !!box.querySelector('[data-flux3-port-node]'),
       acts: [...box.querySelectorAll('[data-port-act]')].map((b) => b.getAttribute('data-port-act')).sort() } : null,
@@ -132,7 +132,7 @@ try { await withHarness(async (app) => {
     const s = await open(opts);
     await snap(`foot-lane-${tag}`);
     ok(`LANES ${name}: its line, one hit-testable + in it, and no top line or squares`, lineOk(s) && s.pluses === 1 && s.hit && s.head === 0 && s.squares === 0,
-      { text: s.text, own: s.own, pluses: s.pluses, hit: s.hit, head: s.head, squares: s.squares });
+      { text: s.text, own: s.own, pluses: s.pluses, hit: s.hit, head: s.head, squares: s.squares, over: name === 'Distraction Free' || tag === 'tracker' ? s.over : 0 });
     await press('[data-flux3-plus]'); await sleep(900);
     const o = await S();
     ok(`LANES ${name}: the + opens the box beside the page`, !!o.box && o.box.rows.length === 1 && o.box.rect.l >= o.page.r - 0.5, { box: o.box, page: o.page });
