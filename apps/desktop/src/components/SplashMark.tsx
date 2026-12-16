@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import type { ThemeId } from '../store/theme';
 import { isArbor2 } from '../arbor2/flag';
+import { ArborRhizomeMark } from '../arbor2/splashRhizome';
 import { FLUX3 } from '../flux3/flag';
 import { FluxFive } from '../flux3/FluxFive';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -63,7 +64,12 @@ interface MarkProps {
   onFloorReached: () => void;
 }
 
-function ArborMark({ reduced, width, height, onFloorReached }: MarkProps) {
+// Under the redesign Arbor's splash is the rhizome (v2.1, src/arbor2/splashRhizome.tsx); without it, the sketch and its arrows as they were.
+function ArborMark(props: MarkProps) {
+  return isArbor2() ? <ArborRhizomeMark width={props.width} height={props.height} onFloorReached={props.onFloorReached} /> : <ArborSketchMark {...props} />;
+}
+
+function ArborSketchMark({ reduced, width, height, onFloorReached }: MarkProps) {
   const pathRefs = useRef<Partial<Record<string, SVGPathElement>>>({});
   const outlineRefs = useRef<Partial<Record<ArborStage, SVGGElement>>>({});
   const finalGroupRef = useRef<SVGGElement | null>(null);
