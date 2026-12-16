@@ -18,6 +18,7 @@
 //   SC16 no Card Studio places covers another, as DRAWN on the real Board (Fable, Dec 15, 2:02 pm, mend 1)
 //   SC17 the north mark is one size on screen whatever the Board's zoom (mend 2)
 //   SC18 a Place Card's face shows the chip of the Page it came from; it is drawing only: nothing stored, and a press on it drags and opens the Card (mend 3)
+//   SC19 under the list of Pages stand TRUST's two lines, which name who the Pages go to (Nick's yes to sentence 12), one for each button
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
 import { pathToFileURL } from 'node:url';
@@ -186,6 +187,14 @@ async function run(app, part) {
   const d1 = await studioDom();
   const k1 = keyed(d1);
   ok('SC3b "Read Which Pages?" lists her Pages with their word counts; only the linked World Bible starts ticked (rule c)', !!d1 && d1.view === 'pick' && /Read Which Pages\?/i.test(d1.text) && /World Bible/i.test(d1.text) && /Chapter 2/i.test(d1.text) && /words/i.test(d1.text) && k1['st-wb'] === true && k1['st-c2'] === false && !('st-b' in k1), { d1, k1 });
+  const travels = () => ev("document.querySelector('[data-studio-travels]')?.textContent.trim() ?? null");
+  const tFind = await travels();
+  await press('[data-studio] .wz-studio-btn:not(.wz-studio-go)');   // Cancel
+  await press('[data-studio-missing]');
+  const tMissing = await travels();
+  await press('[data-studio] .wz-studio-btn:not(.wz-studio-go)');
+  await press('[data-studio-find]');
+  ok('SC19 under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
   // SC4: not agreed yet
   await press('[data-studio-go]');
   await sleep(600);

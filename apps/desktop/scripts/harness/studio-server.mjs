@@ -1,7 +1,7 @@
 // BROWSERLESS CHECK for STUDIO'S FIRST PAIR, THE SERVER'S HALF (TUTOR-B; Fable, Dec 14, 2:28 am: "build the first pair, behind ?studio=1, OFF by default"; STUDIO's test list, F:\wrizo-work\fable-orders\studio-first-pair-test-cases.md).
 // The REAL files are run (transpiled, the no-ai-server pattern): apps/server/src/studioDrops.ts (the instructions and the drops), studio.ts (the two routes), noAiGate.ts (the gate), against a STUB ask, so what is tested is
 // the app's own guard and never the model. The seed world is STUDIO's own, made up (SEED in apps/server/scripts/tutor-eval/studio.mjs).
-//   SW1  OFF: STUDIO_ON is false and makeStudioRouter({ on: false }) is an empty router: neither path exists, and no model is reached from it (NA7: the hidden switch off)
+//   SW1  STUDIO_ON is true (the turn-on, Dec 16, with TRUST's sentence 12), and makeStudioRouter({ on: false }) is still an empty router: neither path exists, and no model is reached from it (NA7)
 //   SW2  NO AI: the gate names both Studio doors and answers { configured: false } before any model is reached, and closes when her record cannot be read; the Tutor's own two doors are still the only NO_AI_DOORS (NA1, NA2)
 //   SW3  WHAT GOES (SK1, SK2, SK3, M15): a Find press sends only the Pages in the body; What's Missing? sends those Pages and this Board's Cards; a body with any other key, page or card shape, or over the caps is refused 400 and reaches no model
 //   SW4  FIND PLACES drops (FP1..FP7, AS1, AS3, AS4, AS13): the seven places show with her sentences; a name that is not hers (FP2), a sentence cut short (FP5), a sentence that lacks the name (FP6), a half sentence, a line break inside one, a
@@ -110,8 +110,11 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
   const off = L.studio.makeStudioRouter({ on: false, ask: stub('{}') });
   const a = stub('{}');
   const offRes = [await post(off, FIND, 'w1', { pages: [pageWB] }), await post(off, MISS, 'w1', { pages: [pageWB], cards })];
-  ok(L.studio.STUDIO_ON === false && off.stack.length === 0 && offRes.every((r) => r.none) && a.calls.length === 0,
-    'SW1 OFF: STUDIO_ON is false, the router is empty, neither path exists, and no model is reached (NA7)', JSON.stringify({ on: L.studio.STUDIO_ON, layers: off.stack.length, res: offRes.map((r) => r.status) }));
+  // PARKED (TUTOR-B, Dec 16, the turn-on), verbatim:
+  // ok(L.studio.STUDIO_ON === false && off.stack.length === 0 && offRes.every((r) => r.none) && a.calls.length === 0,
+  //   'SW1 OFF: STUDIO_ON is false, the router is empty, neither path exists, and no model is reached (NA7)',
+  ok(L.studio.STUDIO_ON === true && off.stack.length === 0 && offRes.every((r) => r.none) && a.calls.length === 0,
+    'SW1 [successor] STUDIO_ON is true; with the switch off the router is empty, neither path exists, and no model is reached (NA7)', JSON.stringify({ on: L.studio.STUDIO_ON, layers: off.stack.length, res: offRes.map((r) => r.status) }));
   const idx = fs.readFileSync(path.join(SERVER_SRC, 'index.ts'), 'utf8');
   const gateAt = idx.indexOf("app.use('/api', noAiGate);"); const studioAt = idx.indexOf("app.use('/api', makeStudioRouter({ on: STUDIO_ON }));");
   ok(gateAt >= 0 && studioAt > gateAt && /import \{ makeStudioRouter, STUDIO_ON \} from '\.\/studio'/.test(idx), 'SW1b index.ts mounts the Studio router behind the No AI gate, with the constant and not a literal', JSON.stringify({ gateAt, studioAt }));

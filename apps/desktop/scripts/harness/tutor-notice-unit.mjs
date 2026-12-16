@@ -88,7 +88,10 @@ function words(code) {
 
 // WHAT STUDIO SENDS, in the notice's own words: TRUST's paragraph writes these (Fable, Dec 14). PARKED WITH THE SWITCH: nothing here is asked of the notice while the server's STUDIO_ON is false, and the check is not loosened - the moment
 // STUDIO_ON is true, every phrase below must be in the notice. TRUST edits the phrases to match the paragraph it writes into legalText.ts (after Nick's yes to sentence 12); until then they are the proposal.
-const STUDIO_SENT = ['Find Places', "What's Missing?", 'the Pages you tick', "this Board's Cards", 'DeepSeek'];
+// PARKED (TUTOR-B, Dec 16, the turn-on: these were the proposal, and TRUST's sentence 12 says "the Cards on that Board"), verbatim:
+// const STUDIO_SENT = ['Find Places', "What's Missing?", 'the Pages you tick', "this Board's Cards", 'DeepSeek'];
+// [successor] sentence 12 as Nick read it (Dec 15, 2:03 pm), in the parts that say what goes, to whom, when, and what is kept
+const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Cards on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Cards you add.'];
 
 function suite(code, privacy, terms) {
   const R = {};
@@ -200,7 +203,12 @@ codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'ap
 }
 codeMut('MC4 (mutant) the gate lets one door by: S6 turns red (LANDED)', 'gate', "'/tutor/chat', '/tutor/sprint-prompt'", "'/tutor/chat'", 'S6');
 codeMut('MC5 (mutant) the gate mounted behind the routes: S6 turns red (LANDED)', 'index', "app.use('/api', noAiGate);", '', 'S6');
-codeMut('MS1 (mutant) Studio is switched ON and the notice does not name it: S7 turns red (LANDED)', 'studio', 'export const STUDIO_ON = false;', 'export const STUDIO_ON = true;', 'S7');
+// PARKED (TUTOR-B, Dec 16: Studio is switched on, so the mutant takes the sentence out of the notice instead of flipping the switch), verbatim:
+// codeMut('MS1 (mutant) Studio is switched ON and the notice does not name it: S7 turns red (LANDED)', 'studio', 'export const STUDIO_ON = false;', 'export const STUDIO_ON = true;', 'S7');
+ok('S8 Studio is ON (Nick\'s yes to sentence 12, Dec 15) and the notice carries every part of that sentence', /export const STUDIO_ON = true;/.test(CODE.studio || '') && STUDIO_SENT.every((p) => privacy.includes(p)), J({ missing: STUDIO_SENT.filter((p) => !privacy.includes(p)) }));
+for (const [i, phrase] of STUDIO_SENT.entries()) {
+  ok(`MS1${'abcd'[i]} [successor] (mutant) Studio is ON and "${phrase.slice(0, 48)}..." is dropped from the notice: S7 turns red (LANDED)`, privacy.includes(phrase) && suite(CODE, privacy.split(phrase).join(''), terms).R.S7.pass === false, privacy.includes(phrase) ? '' : 'words not in the notice');
+}
 codeMut('MS2 (mutant) a second model call in studio.ts: S7 turns red (LANDED)', 'studio', "const r = await client().messages.create({", "const extra = () => client().messages.create({}); const r = await client().messages.create({", 'S7');
 codeMut('MS3 (mutant) the Studio address is called from api.ts as well: S7 turns red (LANDED)', 'api', "const res = await postJson('/api/tutor/chat', {", "const studio = await postJson('/api/tutor/studio-find', {}); const res = await postJson('/api/tutor/chat', {", 'S7');
 codeMut('MS4 (mutant) the gate lets a Studio door by: S7 turns red (LANDED)', 'gate', "'/tutor/studio-find', '/tutor/studio-missing'", "'/tutor/studio-find'", 'S7');
