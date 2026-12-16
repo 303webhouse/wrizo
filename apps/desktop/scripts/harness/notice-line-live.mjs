@@ -10,10 +10,12 @@
 //   L7  "Read it" puts it away too
 //   L8  it keeps clear of its corner, in both rooms (Dec 16, found in the frames: it stood on the theme notice's "Turn Off" in Machina, and Arbor's signature was drawn across "Read it"): no part of it meets the theme's own notice, the
 //       signature mark, her page or any button
+//   L9  the same with the theme's own notice up, which stands along the foot for six seconds as a theme opens (L8 alone never saw it: by then it has gone)
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
+process.env.WS_FLOURISH = '1';   // the themes' flourishes as they ship, or their notice never comes up and L9 has nothing to miss
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
@@ -114,6 +116,16 @@ async function perTheme(app, theme, name) {
     ok(`L8: by ${room} it keeps clear of the theme's notice, the signature mark, her page and every button` + tag, !!c8 && c8.inWindow && c8.on.length === 0, c8);
     console.log(`info corner${tag} ${room} ${J(c8)}`);
   }
+
+  // the theme opens again, as it does when the app starts in it, so its notice is up with ours
+  await run(app, `localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 500, unit: 'words' })); localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), instrumentsOn: true, progress: 'words', themeTracker: true })); return true;`);
+  await app.reload();
+  await app.waitFor("!!window.wrizoNoticeLine && !!document.querySelector('.desk-frame-stage .forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page as the theme opens', timeout: 25000 });
+  await run(app, `window.wrizoNoticeLine.signIn(${J({ id: 'n1', email: '', joined: '2026-11-01' })}); return true;`);
+  await app.waitFor("!!document.querySelector('.wz-mode-notice') && !!document.querySelector('[data-notice-line]')", { label: "the theme's notice and ours, both up", timeout: 6000 }).catch(() => {});
+  await sleep(900);
+  const c9 = await corner(app);
+  ok('L9: with the theme\'s own notice up, it keeps clear of it and of its Turn off' + tag, !!c9 && c9.notice && c9.inWindow && c9.on.length === 0, c9);
 
   await focusEditor(app);
   const pressed = await mousePress(app, '[data-notice-close]');
