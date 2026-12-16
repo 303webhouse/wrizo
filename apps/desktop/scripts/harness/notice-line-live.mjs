@@ -8,10 +8,14 @@
 //   L5  the close, pressed with the mouse: the line goes, and her focus stays
 //   L6  it has shown once: a reload later, the same writer is not told again; another writer on the device is
 //   L7  "Read it" puts it away too
+//   L8  it keeps clear of its corner, in both rooms (Dec 16, found in the frames: it stood on the theme notice's "Turn Off" in Machina, and Arbor's signature was drawn across "Read it"): no part of it meets the theme's own notice, the
+//       signature mark, her page or any button
+//   L9  the same with the theme's own notice up, which stands along the foot for six seconds as a theme opens (L8 alone never saw it: by then it has gone)
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
+process.env.WS_FLOURISH = '1';   // the themes' flourishes as they ship, or their notice never comes up and L9 has nothing to miss
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
@@ -54,6 +58,24 @@ const openPage = async (app, id) => {
   await sleep(900);
 };
 
+// what the card stands on, if anything: read in the window as it is
+const corner = (app) => read(app, `(() => { const c = document.querySelector('[data-notice-line]'); if (!c) return null; const a = c.getBoundingClientRect();
+  const meets = (r) => r.width > 0 && r.height > 0 && r.left < a.right - 1 && r.right > a.left + 1 && r.top < a.bottom - 1 && r.bottom > a.top + 1;
+  const drawn = (e) => { if (e.getClientRects().length === 0) return false; for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false; } return true; };
+  const on = [];
+  for (const [what, sel] of [['the theme notice', '.wz-mode-notice'], ['the signature mark', '.brand-mark'], ['her page', '.desk-frame-stage .mode-page']]) {
+    for (const e of document.querySelectorAll(sel)) if (drawn(e) && meets(e.getBoundingClientRect())) on.push(what);
+  }
+  for (const e of document.querySelectorAll('button, a[href], input, [role="button"], [role="tab"]')) if (!c.contains(e) && drawn(e) && getComputedStyle(e).pointerEvents !== 'none' && meets(e.getBoundingClientRect())) on.push('a button: ' + (e.getAttribute('aria-label') || e.textContent.trim() || String(e.className)).slice(0, 40));
+  return { on, inWindow: a.left >= 0 && a.top >= 0 && a.right <= window.innerWidth && a.bottom <= window.innerHeight, notice: !!document.querySelector('.wz-mode-notice') };
+})()`);
+const inRoom = async (app, theme, room) => {
+  await run(app, `document.documentElement.setAttribute('data-room', ${J(room === 'day' ? 'light' : 'dark')}); return true;`);
+  if (theme === 'plateau') await app.waitFor(`document.documentElement.getAttribute('data-arbor2-room') === ${J(room)}`, { label: `Arbor's ${room} room`, timeout: 10000 });
+  if (theme === 'machina') await app.waitFor(`document.documentElement.getAttribute('data-machina2-room') === ${J(room === 'day' ? 'light' : 'dark')}`, { label: `Machina's ${room} room`, timeout: 10000 });
+  await sleep(1500);
+};
+
 async function perTheme(app, theme, name) {
   const tag = ` [${name}]`;
   await app.goto('/');
@@ -87,6 +109,23 @@ async function perTheme(app, theme, name) {
   const tip = await run(app, `const x = document.querySelector('[data-notice-close]'); if (!x) return null; const off = getComputedStyle(x, '::after').content; x.focus({ focusVisible: true }); await new Promise((r) => setTimeout(r, 300));
     const out = { off, on: getComputedStyle(x, '::after').content, fv: x.matches(':focus-visible') }; x.blur(); return out;`);
   ok('L4: the close names itself when the keyboard rests on it, and not before' + tag, !!tip && !String(tip.off).includes('Close') && String(tip.on).includes('Close'), tip);
+
+  for (const room of ['night', 'day']) {
+    await inRoom(app, theme, room);
+    const c8 = await corner(app);
+    ok(`L8: by ${room} it keeps clear of the theme's notice, the signature mark, her page and every button` + tag, !!c8 && c8.inWindow && c8.on.length === 0, c8);
+    console.log(`info corner${tag} ${room} ${J(c8)}`);
+  }
+
+  // the theme opens again, as it does when the app starts in it, so its notice is up with ours
+  await run(app, `localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 500, unit: 'words' })); localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), instrumentsOn: true, progress: 'words', themeTracker: true })); return true;`);
+  await app.reload();
+  await app.waitFor("!!window.wrizoNoticeLine && !!document.querySelector('.desk-frame-stage .forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page as the theme opens', timeout: 25000 });
+  await run(app, `window.wrizoNoticeLine.signIn(${J({ id: 'n1', email: '', joined: '2026-11-01' })}); return true;`);
+  await app.waitFor("!!document.querySelector('.wz-mode-notice') && !!document.querySelector('[data-notice-line]')", { label: "the theme's notice and ours, both up", timeout: 6000 }).catch(() => {});
+  await sleep(900);
+  const c9 = await corner(app);
+  ok('L9: with the theme\'s own notice up, it keeps clear of it and of its Turn off' + tag, !!c9 && c9.notice && c9.inWindow && c9.on.length === 0, c9);
 
   await focusEditor(app);
   const pressed = await mousePress(app, '[data-notice-close]');
