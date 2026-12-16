@@ -133,6 +133,13 @@ try { await withHarness(async (app) => {
     await snap(`foot-lane-${tag}`);
     ok(`LANES ${name}: its line, one hit-testable + in it, and no top line or squares`, lineOk(s) && s.pluses === 1 && s.hit && s.head === 0 && s.squares === 0,
       { text: s.text, own: s.own, pluses: s.pluses, hit: s.hit, head: s.head, squares: s.squares });
+    const LOOK = `(() => { const d = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return e.tagName + '.' + String(e.className).slice(0, 80) + ' ' + [r.left, r.top, r.width, r.height].map(Math.round).join(',') + ' op=' + getComputedStyle(e).opacity + ' pe=' + getComputedStyle(e).pointerEvents + ' z=' + getComputedStyle(e).zIndex; }; const p = document.querySelector('[data-flux3-plus]'); if (!p) return 'no plus'; const r = p.getBoundingClientRect(), st = document.querySelector('.desk-frame-stage'); return { plus: d(p), stage: d(st), style: st && st.getAttribute('style'), col: d(document.querySelector('.mode-pagecol')), zoom: document.querySelector('.mode-pagecol')?.getAttribute('data-zoom'), write: document.documentElement.hasAttribute('data-wz-write'), at: document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).slice(0, 6).map(d), box: !!document.querySelector('[data-flux3-plus-box]') }; })()`;
+    if (tag === 'quiet') {
+      console.log('DF at rest ' + J(await ev(LOOK)));
+      const q = await ev("(() => { const r = document.querySelector('[data-flux3-plus]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+      await app.mouseMove(q.x, q.y); console.log('DF moved ' + J(q) + J(await ev(LOOK)));
+      await sleep(900); console.log('DF moved+900 ' + J(await ev(LOOK)));
+    }
     await press('[data-flux3-plus]'); await sleep(900);
     const o = await S();
     ok(`LANES ${name}: the + opens the box beside the page`, !!o.box && o.box.rows.length === 1 && o.box.rect.l >= o.page.r - 0.5, { box: o.box, page: o.page });
