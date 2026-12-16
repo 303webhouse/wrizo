@@ -1,6 +1,7 @@
 // THE PROJECT ROOM FOR THE OTHER 24 TYPES, LIVE (VISUAL-B, Dec 15; Nick's "Defaults for all", 2:14 pm; Fable, 2:16 pm, item 6: YES, from VISUAL-B's second batch of Dec 10, 9:28 am, behind ?plans=1, Machina first, every word PROPOSED).
 // Every type is made through the Projects guide with trusted pointer presses, one after another. For each:
 //   - the screen opens BY ITSELF only when four or more things arrived (Fable, Dec 10): five types do, and the other nineteen land her on what they made
+//   - a type that brings no Boards shows no Boards heading (Fable, Dec 16, 12:37 am: "leave the heading out")
 //   - its line says the type's word, "new" and the type's line; every card says its own line (for the nineteen, on the first look from the Project's row)
 // The cards are compared by name and line, in any order. Run (the Actions harness):  node apps/desktop/scripts/harness/project-room-all.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -44,7 +45,7 @@ const ROOM = `(() => {
   const r = document.querySelector('[data-project-room]'); if (!r) return null;
   const text = (root, sel) => { const e = root.querySelector(sel); return e ? e.textContent.trim() : null; };
   const cards = (g) => [...r.querySelectorAll('[data-room-group=' + g + '] [data-room-card]')].map((c) => [text(c, '[data-room-card-name]'), text(c, '[data-room-card-line]')]);
-  return { id: r.dataset.projectRoom, line: text(r, '[data-room-line]'), foot: text(r, '[data-room-foot]'), tip: text(r, '[data-room-tip]'), pages: cards('pages'), boards: cards('boards') };
+  return { id: r.dataset.projectRoom, line: text(r, '[data-room-line]'), foot: text(r, '[data-room-foot]'), tip: text(r, '[data-room-tip]'), pages: cards('pages'), boards: cards('boards'), boardsHead: !!r.querySelector('[data-room-group=boards]') };
 })()`;
 
 async function press(app, sel, wait = 500) {
@@ -99,7 +100,7 @@ await withHarness(async (app) => {
     if (!t.auto && made.id !== 'none' && !room) { const l = await look(app, made.id); room = l.room; how = 'first look from its row'; }
     const arrivedRight = t.auto ? !!made.room && made.room.id === made.id : made.room === null;
     ok(`${t.id}: ${t.auto ? 'opens by itself' : 'arrives with no screen; the first look from its row'} with its line and each card's`,
-      made.pressed && made.id !== 'none' && arrivedRight && !!room && room.line === t.line && room.foot === null && room.tip === null && same(room.pages, t.pages) && same(room.boards, t.boards),
+      made.pressed && made.id !== 'none' && arrivedRight && !!room && room.line === t.line && room.foot === null && room.tip === null && same(room.pages, t.pages) && same(room.boards, t.boards) && room.boardsHead === (t.boards.length > 0),
       { how, pressed: made.pressed, atArrival: made.room, room, want: { line: t.line, pages: t.pages, boards: t.boards } });
     await shut(app);
   }
