@@ -88,7 +88,7 @@ function thisWeek(b: ThisWeek) {
 const BACK = ['Back the next day', 'Back in week 1', 'Back in week 4'];
 function comingBack(b: ComingBack) {
   return <>{b.cohorts.map((c) => (
-    <Tile key={c.start} title={`Joined in ${day(c.start).split(' ')[0]}`}>
+    <Tile key={c.start} title={`Joined in ${MONTHS[Number(c.start.slice(5, 7)) - 1] ?? c.start}`}>
       <Big cell={c.joined} line="joined" />
       <Rows rows={c.back.map((cell, i) => ({ key: String(i), name: BACK[i] ?? '', cell }))} />
     </Tile>

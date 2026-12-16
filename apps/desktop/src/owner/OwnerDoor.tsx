@@ -52,6 +52,7 @@ const SAY: Record<string, string> = {
 const STYLE = `
 .owner-door { --od-room: #F3F3F0; --od-card: #FFFFFF; --od-line: #CFCFC8; --od-big: #1E2226; --od-quiet: #6B7178; --od-red: #A2423D; --od-rail: #EAEAE6; --od-hair: #E0E0DA; --od-body: #3D434A; --od-blue: #2F6690; position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: var(--od-room); color: var(--od-big); font-family: system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) { .owner-door { --od-room: #1A1D21; --od-card: #22262B; --od-line: #454C54; --od-big: #E6E8EB; --od-quiet: #969DA5; --od-red: #EC8D85; --od-rail: #15181B; --od-hair: #31363D; --od-body: #C3C8CE; --od-blue: #7FB2DA; } }
+.owner-door h1, .owner-door h2, .owner-door h3 { font-family: system-ui, sans-serif; letter-spacing: normal; }
 .owner-door-card { width: 320px; box-sizing: border-box; padding: 28px; background: var(--od-card); border: 1px solid var(--od-line); border-radius: 16px; display: grid; gap: 14px; text-align: center; }
 .owner-door-card h1 { margin: 0; font-size: 18px; font-weight: 650; }
 .owner-door-card p { margin: 0; font-size: 14px; color: var(--od-quiet); }
