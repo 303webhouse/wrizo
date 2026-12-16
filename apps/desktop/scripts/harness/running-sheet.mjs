@@ -39,7 +39,7 @@ const PROBE = `(() => {
     edTop: e ? e.top : null, edBottom: e ? e.bottom : null,
     headDrawn: drawn(cs.borderTopColor), footDrawn: drawn(cs.borderBottomColor),
     count: nb ? { top: nb.top, bottom: nb.bottom, text: n.textContent } : null,
-    winH: window.innerHeight, deskFoot: Math.min(window.innerHeight, stage.closest(".desk-frame-host")?.getBoundingClientRect().bottom ?? Infinity),
+    winH: window.innerHeight, deskFoot: Math.min(window.innerHeight - 12, stage.closest(".desk-frame-host")?.getBoundingClientRect().bottom ?? Infinity),
     bar: (() => { const a = stage.querySelector(':scope > .desk-frame-rhizome-anchor'); if (!a) return null; const b = getComputedStyle(a, '::before'); return { under: b.content !== 'none' && b.content !== 'normal', h: parseFloat(b.height), over: getComputedStyle(stage, '::after').content }; })(),
     zoom: !!document.querySelector('.mode-pagecol[data-zoom="true"]'), sheet: !!document.querySelector('.mode-pagecol[data-sheet]') };
 })()`;

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR } from '../store/pageScale';
+import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
 import { chromeK } from '../reorg/chromeScale';
@@ -208,7 +208,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // the running sheet's stage reaches the window's foot, over the frame's own bottom padding; the page's scale is still read from the stage as it was
       const sheet = stage.hasAttribute('data-sheet');
       const had = -(parseFloat(stage.style.marginBottom) || 0);
-      const deskFoot = Math.min(window.innerHeight, stage.closest('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity);   // the desk's host clips, and can end short of the window: the bar never runs past it
+      const deskFoot = Math.min(window.innerHeight - SHEET_FOOT_GAP, stage.closest('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity);   // the desk's host clips and ends 11 px short of the window in some themes: the bar never runs past it, and ends at one height in all of them
       const reach = sheet ? Math.max(0, Math.round(deskFoot - (s.bottom - had))) : 0;
       if (reach !== had) stage.style.marginBottom = reach ? `${-reach}px` : '';
       const tall = s.height - had;

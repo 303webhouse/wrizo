@@ -9,6 +9,7 @@ export const TYPE_SCALE = 1.456;
 export const PAGE_FENCE = 40;                                // the small margin below the page (index.css --fx3-paper-fence)
 // the running sheet (Nick, Dec 16; components/useRunningSheet.ts): the slim bar over the window's foot, painted px, and the desk shown under the sheet's bottom edge, page px
 export const SHEET_BAR = 32;
+export const SHEET_FOOT_GAP = 12;   // the bar ends this far above the window's foot in every theme: some themes' desk ends 11 px short of it, and the page is one size in all of them
 export const SHEET_END_GAP = 14;
 // each side, the desk the drawers keep beside the page. 320 (not DRAWER_MIN + the grip, 216): the Sliver's anchor spends part of its side on the
 // strip's gap and its own grip lane, and at wide screens its contents grow with --paper-scale - at 216 a width-bound page (3840) squeezed it to
