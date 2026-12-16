@@ -6,18 +6,6 @@
 import { paintScaleOf } from './paintScale';
 
 const PAD = 12;   // px of the sheet left between the line and its edge, so the line is not glued to the edge it was scrolled to
-
-/** How far her WORDS let the page scroll. The running sheet's scroller also reaches the sheet's own end (components/useRunningSheet.ts), and a page never opens scrolled for blank paper. */
-function wordsRoom(scroller: HTMLElement): number {
-  const col = scroller.closest<HTMLElement>('.mode-pagecol[data-sheet]');
-  if (!col) return scroller.scrollHeight - scroller.clientHeight;
-  const sheet = col.style.getPropertyValue('--wz-sheet-h'), at = scroller.scrollTop;
-  col.style.setProperty('--wz-sheet-h', '0px');
-  const room = scroller.scrollHeight - scroller.clientHeight;
-  col.style.setProperty('--wz-sheet-h', sheet);
-  scroller.scrollTop = at;
-  return room;
-}
 // The rects below are SCREEN px; the scroller moves in the page's own px. Every distance is divided by the painted scale before it scrolls (store/paintScale.ts, #133).
 
 function scrollerOf(el: HTMLElement): HTMLElement | null {
@@ -112,12 +100,9 @@ function restOnce(el: HTMLElement): void {
     // shows its caret rests on the smallest whole line that still shows it.
     const k = paintScaleOf(scroller);
     const need = Math.max(0, scroller.scrollTop + (line.bottom - bottom) / k);
-    const max = wordsRoom(scroller);
-    const rows = [...el.querySelectorAll<HTMLElement>('.wz-row')];
-    const offsets = rows.map((r) => (r.getBoundingClientRect().top - box.top) / k + scroller.scrollTop);
-    // the running sheet's top margin goes by with the words, and no line can be cut inside it: a page that overflows by a line or more goes just as far as its caret's line needs
-    const inMargin = !!scroller.closest('.mode-pagecol[data-sheet]') && rows.length > 0 && need > 0 && Math.min(need, max) <= offsets[0] && max >= (parseFloat(getComputedStyle(rows[0]).lineHeight) || Infinity);
-    const to = inMargin ? Math.min(need, max) : restingScroll(need, max, offsets);
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const offsets = [...el.querySelectorAll<HTMLElement>('.wz-row')].map((r) => (r.getBoundingClientRect().top - box.top) / k + scroller.scrollTop);
+    const to = restingScroll(need, max, offsets);
     if (to !== scroller.scrollTop) scroller.scrollTo({ top: to, behavior: 'instant' as ScrollBehavior });
     snapFirstRow(el, scroller);
   } catch { /* a page that cannot be rested stays where it opened: never an error into the writer's page */ }
