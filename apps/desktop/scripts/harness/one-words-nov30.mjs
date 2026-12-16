@@ -85,7 +85,9 @@ await withHarness(async (app) => {
     // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
     //  ok(`RAIL [${name}]: the places read ${RAIL.join(' · ')}, the foot ${FOOT.join(' · ')}`, same(rail, RAIL) && same(foot, FOOT), { rail, foot });
     // Arbor's diamonds put Trash first at the foot, above Themes and Settings
-    const [places, ends] = theme === 'plateau' ? [RAIL.slice(0, -1), [RAIL[RAIL.length - 1], ...FOOT]] : [RAIL, FOOT];
+    // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+    //> const [places, ends] = theme === 'plateau' ? [RAIL.slice(0, -1), [RAIL[RAIL.length - 1], ...FOOT]] : [RAIL, FOOT];
+    const [places, ends] = [RAIL.slice(0, -1), [RAIL[RAIL.length - 1], ...FOOT]];
     ok(`RAIL [successor] [${name}]: the places read ${places.join(' · ')}, the foot ${ends.join(' · ')}`, same(rail, places) && same(foot, ends), { rail, foot });
 
     const modes = await app.evalJs(words('.reorg-top .desk-mode-tab[data-mode-key]'));

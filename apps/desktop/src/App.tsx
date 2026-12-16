@@ -1,5 +1,6 @@
 import { useWritingGoalMirror } from './store/writingGoalPref';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HashRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTheme } from './store/theme';
 import { isArbor2 } from './arbor2/flag';
@@ -54,7 +55,7 @@ import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
-import { useDeskFrameMounted } from './store/deskFrameActive';
+import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
 import { presetsWouldBeLost } from './reorg/prefsSaved';
@@ -184,8 +185,51 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   const gateActive = useFirstRunGateActive();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { if (!deskFrameActive) setMenuOpen(false); }, [deskFrameActive]);
+  // Nick, Dec 15: with the redesign's rail on screen the "..." is the last square of the rail's foot (store/deskFrameActive.ts has the rail's element). The same button and the same menu; the menu stands beside the rail,
+  // on the body, because the rail clips.
+  const slotEl = useRailMoreSlot();
+  const moreZig = useRailMoreZig();
+  const railSlot = deskFrameActive ? slotEl : null;
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const [menuAt, setMenuAt] = useState<{ left: number; bottom: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!menuOpen || !railSlot) { setMenuAt(null); return; }
+    const place = () => {
+      const b = moreRef.current;
+      if (!b) return;
+      const r = b.getBoundingClientRect(), rail = b.closest('[data-reorg-rail]')?.getBoundingClientRect();
+      setMenuAt({ left: Math.round((rail?.right ?? r.right) + 12), bottom: Math.max(6, Math.round(innerHeight - r.bottom)) });
+    };
+    place();
+    addEventListener('resize', place);
+    return () => removeEventListener('resize', place);
+  }, [menuOpen, railSlot]);
 
   if (gateActive) return null;
+
+  const deskMenu = (inRail: boolean) => (
+    <div className="gh-corner-menu" role="menu" style={inRail ? { position: 'static' } : undefined}>
+      <FullscreenToggle />
+      <SyncIndicator />
+      {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
+    </div>
+  );
+  if (railSlot) {
+    return (
+      <>
+        {createPortal(
+          <button ref={moreRef} type="button" className={`gh-corner-glyph wz-strip-item wz-rail-more${menuOpen ? ' active' : ''}`} data-chrome-receded={isWriting ? 'true' : 'false'}
+            data-zig={moreZig ?? undefined} data-rail-word="Desk menu"
+            aria-label="Desk menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
+            <span className="wz-strip-glyph" aria-hidden="true">⋯</span>
+          </button>, railSlot)}
+        {menuOpen && menuAt && createPortal(
+          <div className="chrome-fade" data-rail-more-menu="" data-chrome-receded={isWriting ? 'true' : 'false'} style={{ position: 'fixed', left: menuAt.left, bottom: menuAt.bottom, zIndex: 50 }}>
+            {deskMenu(true)}
+          </div>, document.body)}
+      </>
+    );
+  }
 
   return (
     <div
@@ -212,13 +256,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
           >
             ⋯
           </button>
-          {menuOpen && (
-            <div className="gh-corner-menu" role="menu">
-              <FullscreenToggle />
-              <SyncIndicator />
-              {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
-            </div>
-          )}
+          {menuOpen && deskMenu(false)}
         </div>
       ) : (
         <>

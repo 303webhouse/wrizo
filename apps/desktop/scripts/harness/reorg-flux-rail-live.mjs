@@ -68,14 +68,18 @@ const gaveRail = (rest, now) => {
   const e = a[2], E = b[2];
   return paper && a[0].join() === b[0].join() && E[0] >= P[0] - 0.5 && E[0] + E[2] <= P[0] + P[2] + 0.5 && Math.abs(E[2] / e[2] - P[2] / p[2]) <= 0.005;
 };
+// PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes; this file reads the named boxes). Was, verbatim:
+//> return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(read), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item')].map(read) }; })()`;
 const DOORS = `(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const read = (b) => { const s = getComputedStyle(b), l = b.querySelector('.wz-strip-label'), ls = l ? getComputedStyle(l) : null, o = b.querySelector('.wz-strip-readout');
     return { cat: b.getAttribute('data-category'), word: (l ? l.textContent : b.textContent || '').trim().toUpperCase(), bg: s.backgroundColor, top: s.borderTopWidth + ' ' + s.borderTopColor, left: s.borderLeftWidth, leftColor: s.borderLeftColor, size: ls && ls.fontSize, tt: ls && ls.textTransform, reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title') }; };
-  return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(read), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item')].map(read) }; })()`;
+  return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(read), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item:not(.wz-rail-more)')].map(read) }; })()`;
 const LIVE = "(() => { const read = (c) => { const b = document.querySelector(`.wz-strip [data-category='${c}']`); if (!b) return null; const o = b.querySelector('.wz-strip-readout'); return { reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title') }; }; return { docs: read('page'), plan: read('plan'), journal: read('journal') }; })()";
 // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Trash is a new rail door, so six doors stand where five did; left at 5, MUT-R2 would pass
 // for the wrong reason): the original, verbatim:
 // const r2 = (x) => !!x && x.doors.length === 5 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
-const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme: five doors, and three named boxes at the foot). Was, verbatim:
+//> const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
@@ -133,7 +137,9 @@ await withHarness(async (app) => {
   // ok('R1 the doors read DOCS · DRIVES · ORPHANS · CIRCUITS · LOG, and the foot SKIN · CONFIG', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['DOCS', 'DRIVES', 'ORPHANS', 'CIRCUITS', 'LOG'], ['SKIN', 'CONFIG']]), d0 && words(d0));
   // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
   //  ok('R1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
-  ok('R1 [successor 2] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
+  // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+  //> ok('R1 [successor 2] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
+  ok('R1 [successor 3] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF, and the foot TRASH · THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF'], ['TRASH', 'THEMES', 'SETTINGS']]), d0 && words(d0));
   ok('R2 every door is a command box: a 1 px #1D4A52 edge, a 2 px left edge, its name in 9 px capitals', r2(d0), d0 && [...d0.doors, ...d0.foot].map((x) => [x.word, x.top, x.left, x.size, x.tt]));
   const faced = d0 && d0.doors.length ? { ...d0, doors: d0.doors.map((x, i) => (i === 0 ? { ...x, top: '2px rgb(118, 118, 118)' } : x)) } : null;
   ok('MUT-R2 the same reading with the browser\'s own button face turns R2\'s test red', !!faced && !r2(faced), faced && faced.doors[0].top);
@@ -158,10 +164,16 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
   // ok('R5 an opened door has the electric-blue left edge #00C2FF', !!o && o.leftColor === CYAN, o && o.leftColor);
   ok('R5-2 [successor] an opened door has one orange line on its left', !!o && o.leftColor === ORANGE, o && o.leftColor);
+  // PARKED Dec 15 (Nick, 1:40 pm: "Let's go with A" for every rail menu, its edge olive in Arbor and the theme's accent elsewhere). Was, verbatim:
+  //> return { bg: s.backgroundColor, edge: s.borderTopWidth + ' ' + s.borderTopColor, rowBg: rs && rs.backgroundColor, rowBorder: rs && rs.borderTopWidth, ink: rs && rs.color, ground: row ? ground(row) : null }; })()`);
   const panelRead = await app.evalJs(`(() => { ${GROUND} const p = document.querySelector('.wz-cascade-panel[data-category]'); if (!p) return null; const s = getComputedStyle(p), row = p.querySelector('.wz-reorg-row-open'); const rs = row ? getComputedStyle(row) : null;
-    return { bg: s.backgroundColor, edge: s.borderTopWidth + ' ' + s.borderTopColor, rowBg: rs && rs.backgroundColor, rowBorder: rs && rs.borderTopWidth, ink: rs && rs.color, ground: row ? ground(row) : null }; })()`);
-  const r6 = (x) => !!x && x.bg === NODE && x.edge === `1px ${NODE_EDGE}` && x.rowBg === 'rgba(0, 0, 0, 0)' && x.rowBorder === '0px' && !!x.ink && !!x.ground && contrast(x.ink, x.ground) >= 4.5;
-  ok('R6 the opened DRIVES pop-out is in node dress (#04141A, a 1 px #7EB4C4 edge), its rows draw no button face, its words 4.5:1 or better', r6(panelRead), panelRead);
+    return { bg: s.backgroundColor, edge: s.borderTopWidth, shadow: s.boxShadow, rowBg: rs && rs.backgroundColor, rowBorder: rs && rs.borderTopWidth, ink: rs && rs.color, ground: row ? ground(row) : null }; })()`);
+  // PARKED Dec 15 (Nick, 1:40 pm: "Let's go with A" for every rail menu, its edge olive in Arbor and the theme's accent elsewhere). Was, verbatim:
+  //> const r6 = (x) => !!x && x.bg === NODE && x.edge === `1px ${NODE_EDGE}` && x.rowBg === 'rgba(0, 0, 0, 0)' && x.rowBorder === '0px' && !!x.ink && !!x.ground && contrast(x.ink, x.ground) >= 4.5;
+  const r6 = (x) => !!x && x.bg === NODE && x.edge === '0px' && /4px 0px 0px 0px inset/.test(x.shadow) && x.rowBg === 'rgba(0, 0, 0, 0)' && x.rowBorder === '0px' && !!x.ink && !!x.ground && contrast(x.ink, x.ground) >= 4.5;
+  // PARKED Dec 15 (Nick, 1:40 pm: "Let's go with A" for every rail menu, its edge olive in Arbor and the theme's accent elsewhere). Was, verbatim:
+  //> ok('R6 the opened DRIVES pop-out is in node dress (#04141A, a 1 px #7EB4C4 edge), its rows draw no button face, its words 4.5:1 or better', r6(panelRead), panelRead);
+  ok('R6 [successor] the opened DRIVES pop-out is in node dress (#04141A, no box, a 4 px accent edge on the rail\'s side), its rows draw no button face, its words 4.5:1 or better', r6(panelRead), panelRead);
   const drivesCount = await app.evalJs("document.querySelector('.wz-cascade-panel [data-reorg-count]')?.textContent ?? null");
   const listCounts = await app.evalJs("(() => { const n = (s) => { const e = document.querySelector(s); return e ? Number(e.getAttribute('data-reorg-docs')) : null; }; return { docs: n(\".wz-reorg-row[aria-current='location'] [data-reorg-docs]\"), log: n(\".wz-reorg-row[data-notebook='true'] [data-reorg-docs]\") }; })()");
   const grey = panelRead ? { ...panelRead, bg: 'rgb(30, 38, 46)', edge: '1px rgb(58, 64, 71)' } : null;
@@ -363,7 +375,9 @@ await withHarness(async (app) => {
   // ok('R11 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, its five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
   // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
   //  ok('R11 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
-  ok('R11 [successor 2] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+  //> ok('R11 [successor 2] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  ok('R11 [successor 3] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF (the Trash is at the foot), with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
 });
 
 ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });

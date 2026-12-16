@@ -66,7 +66,9 @@ await withHarness(async (app) => {
       await sleep(400);
       const s = await app.evalJs(READ);
       const tag = `[${name} ${w}x${h}]`;
-      const same = !!s && s.doors.length === 1 && s.foot.length === 2 && s.foot.every((f) => Math.abs(f.size - s.doors[0]) <= 0.05 && f.whole);
+      // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+      //> const same = !!s && s.doors.length === 1 && s.foot.length === 2 && s.foot.every((f) => Math.abs(f.size - s.doors[0]) <= 0.05 && f.whole);
+      const same = !!s && s.doors.length === 1 && s.foot.length === 3 && s.foot.every((f) => Math.abs(f.size - s.doors[0]) <= 0.05 && f.whole);
       // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
       //  ok(`${theme === 'machina' ? 'F1' : 'F3'} ${tag}: Themes and Settings are drawn at the size of the places' names, and whole`, same, s);
       // Arbor's diamonds: three at the foot (Trash with Themes and Settings), their names beside them

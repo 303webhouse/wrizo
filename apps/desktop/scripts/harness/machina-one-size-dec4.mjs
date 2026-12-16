@@ -74,7 +74,7 @@ const SHAPE = `(() => {
   const root = document.documentElement; const se = document.scrollingElement;
   const rail = vis('[data-reorg-rail]');
   const doors = rail ? [...rail.querySelectorAll('.wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [r.top, r.bottom, r.height]; }) : [];
-  const dots = vis('.gh-corner-glyph'); const dt = dots && dots.getBoundingClientRect().top > innerHeight / 2 ? dots.getBoundingClientRect().top : innerHeight;
+  const dots = vis('.gh-corner-glyph'); const dt = dots && !dots.closest('[data-reorg-rail]') && dots.getBoundingClientRect().top > innerHeight / 2 ? dots.getBoundingClientRect().top : innerHeight;
   return { theme: root.getAttribute('data-theme'), k: parseFloat(root.style.getPropertyValue('--wz-chrome-k')) || 1, attr: root.getAttribute('data-wz-chrome-scale'),
     vw: innerWidth, vh: innerHeight, sh: se.scrollHeight, sw: se.scrollWidth,
     strip: bx('.desk-frame-strip'), door: bx('.wz-reorg-rail button'), bar: bx('.chrome-top.sprint-nav'), tab: bx('.reorg-top .desk-mode-tab[data-mode-key="draft"]'),
@@ -204,9 +204,12 @@ const missing = SIZES.flatMap(([w]) => (read[w] ? Object.keys(read[w].reached).f
 const worn = SIZES.flatMap(([w]) => (read[w] ? Object.values(read[w].shape).map((s) => s.theme) : []));
 ok(`P1 Machina is worn and every view was reached, by real presses, at all three sizes (not reached: ${missing.length})`, missing.length === 0 && worn.length >= 21 && worn.every((t) => t === 'machina'), { missing, worn: [...new Set(worn)] });
 
+// PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes; they stand by the LEFT edge now). Two lines were, verbatim:
+//> const dots = vis('.gh-corner-glyph'); const dt = dots && dots.getBoundingClientRect().top > innerHeight / 2 ? dots.getBoundingClientRect().top : innerHeight;
+//> const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsFromRight: s.vw - s.dots.l } : null);   // the "..." stands by the right edge
 const BOXES = [['page', 'strip', 'w'], ['page', 'door', 'h'], ['page', 'bar', 'h'], ['page', 'tab', 'h'], ['page', 'mark', 'w'], ['page', 'mark', 'h'], ['page', 'dots', 'w'], ['page', 'dots', 'h'],
   ['page', 'search', 'h'], ['page', 'run', 'h'], ['page-front', 'frontTab', 'h'], ['page-back', 'backTab', 'h'], ['split', 'kind', 'h'], ['board', 'strip', 'w'], ['board', 'bar', 'h']];
-const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsFromRight: s.vw - s.dots.l } : null);   // the "..." stands by the right edge
+const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsFromLeft: s.dots.l } : null);   // the "..." stands in the rail, by the left edge
 for (const [w] of SIZES) {
   const R = read[w], b = read[BASE];
   const sh = (k) => (R && R.shape[k]) || null;
