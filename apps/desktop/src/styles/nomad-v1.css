@@ -208,7 +208,7 @@
 :root[data-nomad][data-theme='nomad'] .nomad-here{
   position:fixed; left:20px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:6px; margin:0; border:0; background:none; cursor:pointer; color:var(--text-hi); transition:opacity .7s ease;
 }
-:root[data-nomad][data-theme='nomad'] .nomad-here svg{ width:30px; height:30px; flex:0 0 auto; }
+:root[data-nomad][data-theme='nomad'] .nomad-here svg{ width:20px; height:20px; flex:0 0 auto; }
 :root[data-nomad][data-theme='nomad'] .nomad-here-word{ opacity:0; font:11px/1 var(--font-ui); letter-spacing:.16em; text-transform:uppercase; color:var(--text-mid); white-space:nowrap; transition:opacity .2s ease; }
 :root[data-nomad][data-theme='nomad'] .nomad-here:hover .nomad-here-word, :root[data-nomad][data-theme='nomad'] .nomad-here:focus-visible .nomad-here-word{ opacity:1; }
 :root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-here{ opacity:.05; }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // nomad-glyph-css.mjs - NOMAD'S GLYPHS ON THE REORG'S OWN BUTTONS (S2b; Fable's brief S2: "one file that feeds the rail, the modes, the menus and the splash"; "Glyphs replace the words on screen: a
 // word shows on hover, keyboard focus or long-press. Screen readers always hear the full name").
-// READS   src/nomad/glyphs.ts (the registry: Fable's v3 glyphs and the Wrizors' six) and the table below (which element wears which, the Wrizors' map).
+// READS   src/nomad/glyphs.ts (FINAL: Nick's Dec 16 set; GLYPHS: the older drawings, still worn by the two places held for him) and the table below (which element wears which, by the set's README).
 // WRITES  src/styles/nomad-glyphs.css with --write; with --stdout (no flag) prints it. nomad-s2b.mjs G1 fails when the committed sheet is not what this prints.
 // HOW     each glyph is a CSS MASK of its own paths, painted in currentColor, on the element's ::before: no shared component is edited and no glyph can be orange. The sand wobble is drawn INSIDE the
 //         mask's SVG (a CSS filter would run before the mask and distort a plain square). On the rail the old icon is hidden and the word stays beside or under the glyph, so the "Rail names" switch
@@ -17,49 +17,54 @@ const DESKTOP = path.resolve(here, '..');
 const SCOPE = ":root[data-nomad][data-theme='nomad']";
 
 const RAIL = [
-  [".wz-reorg-doors > .wz-strip-item[data-category='reorg-docs']", 'Words'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-projects']", 'Bind'], [".wz-reorg-doors > .wz-strip-item[data-category='plan']", 'Arrange'],
-  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", 'Remember'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", 'Rest'], [".wz-reorg-doors > .wz-strip-item[data-category='trash']", 'Trash'],
-  [".wz-strip-foot .wz-strip-item[data-category='theme']", 'Vibe'], [".wz-strip-foot .wz-strip-item[data-category='settings']", 'Adjust'],
+  [".wz-reorg-doors > .wz-strip-item[data-category='reorg-docs']", '20-pages'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-projects']", '19-projects'], [".wz-reorg-doors > .wz-strip-item[data-category='plan']", '17-boards'],
+  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", 'Rest'], [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
+  [".wz-strip-foot .wz-strip-item[data-category='theme']", '24-themes'], [".wz-strip-foot .wz-strip-item[data-category='settings']", '25-settings'],
 ];
 const TABS = [
-  [".desk-mode-tab[data-mode-key='freewrite']", 'Wander'], [".desk-mode-tab[data-mode-key='draft']", 'Trek'], [".desk-mode-tab[data-mode-key='revise']", 'Reflect'], [".desk-mode-tab[data-mode-key='workshop']", 'Commune'],
-  [".desk-mode-tab[data-mode-key='publish']", 'Share'], ['.page-plan-door[data-page-plan-door]', 'Arrange'],
-  ['.wz-drawer-tab#wz-sliver-tab-text', 'Text'], ['.wz-drawer-tab#wz-sliver-tab-ink', 'Ink'], ['.wz-drawer-tab#wz-sliver-tab-parts', 'Split'],
-  ['.wz-drawer-tab#wz-tutor-tab-plan', 'Chart'], ['.wz-drawer-tab#wz-tutor-tab-links', 'Spring'], ['.wz-drawer-tab#wz-tutor-tab-tutor', 'Feedback'], ['.wz-drawer-tab#wz-tutor-tab-export', 'Share'],
+  [".desk-mode-tab[data-mode-key='freewrite']", '12-free-write'], [".desk-mode-tab[data-mode-key='draft']", '13-draft'], [".desk-mode-tab[data-mode-key='revise']", '14-revise'], [".desk-mode-tab[data-mode-key='workshop']", '15-workshop'],
+  [".desk-mode-tab[data-mode-key='publish']", '16-publish'], ['.page-plan-door[data-page-plan-door]', '17-boards'],
+  ['.wz-drawer-tab#wz-sliver-tab-text', '02-text'], ['.wz-drawer-tab#wz-sliver-tab-ink', '27-ink'], ['.wz-drawer-tab#wz-sliver-tab-parts', '28-sections'],
+  ['.wz-drawer-tab#wz-tutor-tab-plan', '29-the-plan'], ['.wz-drawer-tab#wz-tutor-tab-links', '30-sources'], ['.wz-drawer-tab#wz-tutor-tab-tutor', '03-feedback'], ['.wz-drawer-tab#wz-tutor-tab-export', '16-publish'],
 ];
 
 async function glyphs() {
   const require = createRequire(path.join(DESKTOP, 'package.json'));
   const { transform } = createRequire(require.resolve('vite'))('esbuild');
   const out = await transform(fs.readFileSync(path.join(DESKTOP, 'src', 'nomad', 'glyphs.ts'), 'utf8'), { loader: 'ts', format: 'esm' });
-  return (await import('data:text/javascript;base64,' + Buffer.from(out.code).toString('base64'))).GLYPHS;
+  return import('data:text/javascript;base64,' + Buffer.from(out.code).toString('base64'));
 }
-/** The glyph as a self-contained SVG: v3's own strokes (24 box, 1.7, round), its dashed paths fainter, the sand wobble inside. */
+/** A glyph of the final set as a self-contained SVG: its file's own root and its file's own drawing. No filter. */
+const finalSvg = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">${inner}</svg>`;
+/** An older glyph as a self-contained SVG: v3's own strokes (24 box, 1.7, round), its dashed paths fainter, the sand wobble inside. */
 function svg(g) {
   const p = (d, extra = '') => `<path d="${d}"${extra}/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><filter id="s"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter><g filter="url(#s)" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${g.paths.map((d) => p(d)).join('')}${g.dashed.map((d) => p(d, ' stroke-opacity=".42"')).join('')}</g></svg>`;
 }
 
 export async function generate() {
-  const all = await glyphs();
+  const { GLYPHS: all, FINAL } = await glyphs();
   const by = (n) => { const g = all.find((x) => x.name === n); if (!g) throw new Error(`no glyph ${n}`); return g; };
-  const mask = (n) => { const url = `url("data:image/svg+xml,${encodeURIComponent(svg(by(n)))}")`; return `-webkit-mask:${url} center / contain no-repeat; mask:${url}; mask-size:contain; mask-position:center; mask-repeat:no-repeat`; };
+  const mask = (n) => { const url = `url("data:image/svg+xml,${encodeURIComponent(FINAL[n] ? finalSvg(FINAL[n]) : svg(by(n)))}")`; return `-webkit-mask:${url} center / contain no-repeat; mask:${url}; mask-size:contain; mask-position:center; mask-repeat:no-repeat`; };
   const box = (size) => `content:''; display:inline-block; flex:0 0 auto; width:${size}px; height:${size}px; background:currentColor`;
   const lines = [`/* NOMAD'S GLYPHS, GENERATED. Do not edit: scripts/nomad-glyph-css.mjs writes this file from src/nomad/glyphs.ts, and nomad-s2b.mjs G1 fails if it drifts. */`];
   lines.push('/* ---- the rail and its foot: the glyph in place of the old icon; the word stays (the Rail names switch hides it as in every theme) ---- */');
   for (const [sel, name] of RAIL) {
     const at = `${SCOPE} .wz-reorg-rail ${sel} > .wz-strip-glyph`;
     lines.push(`${at} > *{ display:none; }`);
-    lines.push(`${at}::before{ ${box(24)}; ${mask(name)}; }`);
+    lines.push(`${at}::before{ ${box(FINAL[name] ? 20 : 24)}; ${mask(name)}; }`);
   }
-  lines.push('/* ---- her place, at the head of the rail: the cairn ---- */');
+  lines.push('/* ---- her place, at the head of the rail: Where you are ---- */');
   lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item > :not(.wz-strip-label):not(.wz-strip-readout){ display:none; }`);
-  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item::before{ ${box(24)}; ${mask('Here')}; }`);
+  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item::before{ ${box(20)}; ${mask('18-where-you-are')}; }`);
   lines.push('/* ---- the modes, the Boards switch and the menu tabs: glyphs only; the word is shrunk, never removed; a pop-up names it (nomad/tabTip.ts) ---- */');
   // only the places in the table lose their word: a tab with no glyph must never go blank
   lines.push(`${TABS.map(([sel]) => `${SCOPE} ${sel}`).join(', ')}{ font-size:0 !important; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:34px; min-height:34px; letter-spacing:.14em; }`);
   lines.push(`${SCOPE} .page-plan-door[data-page-plan-door] > *{ display:none; }`);
-  for (const [sel, name] of TABS) lines.push(`${SCOPE} ${sel}::before{ ${box(22)}; ${mask(name)}; }`);
+  for (const [sel, name] of TABS) lines.push(`${SCOPE} ${sel}::before{ ${box(20)}; ${mask(name)}; }`);
+  lines.push('/* ---- Search in the top bar ---- */');
+  lines.push(`${SCOPE} .reorg-top-search > *{ display:none; }`);
+  lines.push(`${SCOPE} .reorg-top-search::before{ ${box(20)}; ${mask('optional-search')}; }`);
   lines.push('/* ---- the Board: the Connect knob (S5 part 3); its place and colour are nomad-board.css ---- */');
   lines.push(`${SCOPE} .board-graft-knob > *{ display:none; }`);
   lines.push(`${SCOPE} .board-graft-knob::before{ ${box(22)}; ${mask('Connect')}; }`);
