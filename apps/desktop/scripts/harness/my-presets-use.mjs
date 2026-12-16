@@ -10,7 +10,7 @@
 //      D2 a card draws the shape and never a word of a row or a Section
 //      D3 search finds by name and says so when none does; typing there leaves the panel behind it open
 //      D4 looking, Escape and × write nothing
-//      D5 a built-in door in the box takes her to that door
+//      D5 a door with presets shows them in the box (my-presets-one-picker.mjs); Blank and Guide take her to that door
 // MAKE K1 Make Page: a new Page whose Sections have the preset's names, levels, colours and kinds, in order, with no words
 //      K2 its page setup (the header on, empty) and style guide
 //      K3 its Plan: the rows in order and level, the question as the row's hint, the colour, each row joined to its Section
@@ -151,11 +151,16 @@ await withHarness(async (app) => {
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-close]');
   ok('D4: looking, Escape and × write nothing', gone1 && !await has(app, '[data-my-presets]') && J(await app.evalJs(allJs())) === before);
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="story"]');
-  const listed = !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]');
+  // PARKED (PRESETS-B, Dec 15; Fable, 2:16 pm: My Presets as one picker, mockup A1). The line as it stood, verbatim:
+  // const listed = !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]');
+  const listed = await has(app, '[data-my-presets] [data-mine-builtins="story"]') && !await has(app, '[data-door-list="story"]');
+  await press(app, '[data-mine-close]');
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="guide"]');
   const guided = !await has(app, '[data-my-presets]') && await has(app, '.guide-backdrop');
   await app.key('Escape'); await sleep(500);
-  ok('D5: a built-in door in the box closes it and goes to that door: Story opens its list, Guide opens the Guide', listed && guided && !await has(app, '.guide-backdrop'), J({ listed, guided }));
+  // PARKED (the same order). The name as it stood, verbatim:
+  // ok('D5: a built-in door in the box closes it and goes to that door: Story opens its list, Guide opens the Guide',
+  ok('D5 [successor]: in the box, Story shows its presets there and then; Guide closes the box and opens the Guide', listed && guided && !await has(app, '.guide-backdrop'), J({ listed, guided }));
 
   // ---------------------------------------------------------------- Make Page
   const idsBefore = (await app.evalJs(allJs())).map((e) => e.id);

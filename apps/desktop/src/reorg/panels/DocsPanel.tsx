@@ -20,6 +20,7 @@ import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { openInText } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
+import { rememberUsed } from '../doors/doorMemory';
 import { PLANS_GATE } from '../../store/plansGate';
 import { PresetPicker, type PickerDoor } from '../backMenu/PresetPicker';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
@@ -178,6 +179,12 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     setMineOpen(false);
     setDoorAsk(door);
   };
+  // a built-in preset made from the box is that preset's row pressed in its door
+  const makeBuiltInFromMine = (id: string) => {
+    setMineOpen(false);
+    rememberUsed({ kind: 'preset', id });
+    makeFromDoor('preset', id);
+  };
   return (
     <div className="wz-cascade-panel-body wz-reorg-docs">
       {toContinue.length > 0 && (
@@ -198,7 +205,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
         </section>
       )}
       <NewDoors onBlank={() => go({ openText: true })}onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length + myBoards.length, open: () => setMineOpen(true) } : undefined} />
-      {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onMakeBoard={makeBoardFromMine} onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} />}
+      {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onMakeBoard={makeBoardFromMine} onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} onMakeBuiltIn={makeBuiltInFromMine} />}
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
         <div className="wz-reorg-group-head wz-reorg-recent-head">
