@@ -12,14 +12,29 @@ type Door =
 
 const asks = new Map<string, Promise<Door>>();
 
+// THE HALF HOUR. The door is open for 30 minutes from the code the server accepted, and asking does not lengthen it. When it ends the page clears itself: a clock in the page, never a request (each request writes a line in the record).
+// An answer that carries X-Owner-Door-Left says how many seconds remain, and that is counted; without it the 30 minutes are counted here, from the code, or from the first screen if the door was already open.
+const OPEN_FOR_MS = 30 * 60_000;
+const TICK_MS = 5_000;
+let endsAt: number | null = null;
+function heard(res: Response): void {
+  const said = res.headers.get('X-Owner-Door-Left');
+  if (said !== null && /^\d+$/.test(said)) endsAt = Date.now() + Math.min(Number(said) * 1000, OPEN_FOR_MS);
+  else if (endsAt === null) endsAt = Date.now() + OPEN_FOR_MS;
+}
+
 function askScreen(screen: string): Promise<Door> {
   const running = asks.get(screen);
   if (running) return running;
   const ask = (async (): Promise<Door> => {
     try {
       const res = await fetch(`/api/owner/screen/${screen}`, { credentials: 'include' });
-      if (res.status === 200) return { state: 'open', screen, body: (await res.json()) as unknown };
-      if (res.status === 401) return { state: 'code' };
+      if (res.status === 200) {
+        const body = (await res.json()) as unknown;
+        heard(res);
+        return { state: 'open', screen, body };
+      }
+      if (res.status === 401) { endsAt = null; return { state: 'code' }; }
       if (res.status === 404) return { state: 'gone' };
       return { state: 'unavailable' };
     } catch {
@@ -27,14 +42,14 @@ function askScreen(screen: string): Promise<Door> {
     }
   })();
   asks.set(screen, ask);
-  void ask.finally(() => { asks.delete(screen); });
+  void ask.finally(() => { if (asks.get(screen) === ask) asks.delete(screen); });
   return ask;
 }
 
 async function sendCode(code: string): Promise<'right' | 'wrong' | 'locked' | 'gone' | 'unavailable'> {
   try {
     const res = await fetch('/api/owner/code', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-    if (res.status === 204) return 'right';
+    if (res.status === 204) { endsAt = null; heard(res); return 'right'; }
     if (res.status === 401) return 'wrong';
     if (res.status === 429) return 'locked';
     if (res.status === 404) return 'gone';
@@ -50,7 +65,7 @@ async function askLookup(email: string): Promise<LookupAnswer | 'code'> {
   try {
     const res = await fetch('/api/owner/lookup', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
     if (res.status === 200) return (await res.json()) as LookupAnswer;
-    if (res.status === 401) return 'code';
+    if (res.status === 401) { endsAt = null; return 'code'; }
     if (res.status === 400) return say('That doesn’t look like one email address.');
     if (res.status === 404) return say('Looking up an account isn’t turned on.');
     if (res.status === 429) return say('Too many lookups. Try again in a minute.');
@@ -83,13 +98,36 @@ export default function OwnerDoor() {
   const [door, setDoor] = useState<Door>({ state: 'asking' });
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
-  // the screen last asked for: an answer that comes back after another screen was pressed is dropped
+  // the screen last asked for: an answer that comes back after another screen was pressed, or after the half hour ended, is dropped
   const want = useRef(FIRST);
+  const ended = useRef(0);
   const show = useCallback(async (screen: string) => {
     want.current = screen;
+    const turn = ended.current;
     const next = await askScreen(screen);
-    if (want.current === screen) setDoor(next);
+    if (want.current === screen && ended.current === turn) setDoor(next);
   }, []);
+
+  // while numbers are up, the page watches for the end of the half hour; a laptop that slept is caught as it wakes
+  const open = door.state === 'open';
+  useEffect(() => {
+    if (!open) return;
+    const look = () => {
+      if (endsAt === null || Date.now() < endsAt) return;
+      endsAt = null;
+      ended.current += 1;
+      asks.clear();
+      setDoor({ state: 'code' });
+    };
+    const timer = window.setInterval(look, TICK_MS);
+    document.addEventListener('visibilitychange', look);
+    window.addEventListener('focus', look);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', look);
+      window.removeEventListener('focus', look);
+    };
+  }, [open]);
 
   useEffect(() => {
     void show(FIRST);
