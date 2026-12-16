@@ -41,7 +41,7 @@ export const PRIVACY: LegalDoc = {
         'A running total of the words you have written, and which themes you have opened.',
         'Notes the Tutor keeps for you, but only when you say yes.',
         // TRUST S7d (Nick's yes, Dec 15, 2:03 pm: sentence 7): support_copies, legal-pages-unit L12 and L19
-        'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.',
+        'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.',
       ],
     },
     {
