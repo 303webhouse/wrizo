@@ -10,6 +10,7 @@ process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
+process.env.WS_FLOURISH = '1';
 const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -93,7 +94,15 @@ const openPage = async (app, tone) => {
 const suites = {
   notice: async (app) => {
     await room(app, 'dark');
-    await openPage(app, 'dark');
+    // the line stands only where the Rhizome is drawn (Progress in words, the tracker on, a goal), once per opening and for 6 s: seeded off the Page, then read straight after it opens
+    await app.evalJs("location.hash = '#/'"); await sleep(400);
+    await app.evalJs("(() => { window.wrizoCreateJournalPage({ id: 'on-page', text: 'The harbour was quiet when she arrived.', createdAt: '" + AT + "', origin: 'loose', source: 'page', shelved: true }); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-on-page', 'drafting'); const s = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(s, { instrumentsOn: true, progress: 'words', themeTracker: true }); localStorage.setItem('wrizo-writing-settings', JSON.stringify(s)); localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 500, unit: 'words' })); const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.writing; delete p.flourishOff; delete p.distractionFree; localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(p)); localStorage.setItem('wrizo-theme', 'plateau'); localStorage.setItem('wrizo-splash-hold', '50'); history.replaceState(null, '', location.pathname + location.search + '#/page/on-page'); return null; })()");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('[data-mode-notice]')", { label: 'the notice', timeout: 15000 }).catch(() => {});
+    await inject(app);
+    await read(app, '(document.documentElement.setAttribute("data-room", "dark"), await window.__vi.sleep(500), 1)');
+    const where = await read(app, 'window.__n.room()');
+    ok('ROOM: the notice is read by night', where[1] === 'night', where);
     const got = await edges(app, '.wz-mode-notice');
     ok('08: "The Rhizome is on" draws no line', is(got, N), got);
   },
