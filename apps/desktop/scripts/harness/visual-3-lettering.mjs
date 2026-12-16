@@ -116,7 +116,7 @@ await withHarness(async (app) => {
       // PARKED Dec 16 (the Arbor splash v2.1, Nick: one combined fade, his hand-lettered doors). Was, verbatim:
       //> ok(`D3 [${at}]: [successor] the words are typed in Alegreya Sans, 12 px or more, and no ink file is asked for`, d2.length === 2 && d2.every((x) => x.word && /Alegreya Sans/.test(x.word.font) && x.word.size >= 12 && !x.hand.mask), d2.map((x) => x.word && [x.word.font, x.word.size]));
       const inks = [];
-      for (const x of d2) inks.push(x.hand && x.hand.mask ? await v(`fetch(${J(x.hand.mask)}).then((r) => r.blob()).then(createImageBitmap).then((b) => [b.width, b.height], () => null)`) : null);
+      for (const x of d2) inks.push(x.hand && x.hand.mask ? await ev(`fetch(${J(x.hand.mask)}).then((r) => r.blob()).then(createImageBitmap).then((b) => [b.width, b.height], () => null)`) : null);
       ok(`D3 [${at}]: [successor 2] both of his files load, at their own size`, J(inks) === J([[798, 410], [1136, 484]]), inks);
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //ok(`D4 [${at}]: cream at rest, and the drawing takes the button's colour`, d.every((x) => x.colour === CREAM && x.hand && x.hand.ink === CREAM), d.map((x) => [x.colour, x.hand && x.hand.ink]));

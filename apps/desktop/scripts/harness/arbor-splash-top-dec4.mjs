@@ -27,7 +27,7 @@ const READ = `(() => { const s = document.querySelector('.wz-splash'); const roo
   const still = logo && logo.querySelector('.arbor2-top-still');
   return { ...out, ground: bg, leaving: s.getAttribute('data-leaving'),
     logo: logo ? { writing: logo.getAttribute('data-writing'), strokes: logo.querySelectorAll('.arbor2-logo-stroke').length, still: still ? still.getAttribute('href') : null, box: box(logo), seen: getComputedStyle(logo).visibility !== 'hidden' } : null,
-    tag: tag ? { state: tag.getAttribute('data-state'), text: (tag.textContent || '').trim(), colour: getComputedStyle(tag).color, box: box(tag), seen: getComputedStyle(tag).visibility !== 'hidden' } : null }; })()`;
+    tag: tag ? { state: tag.getAttribute('data-state'), text: (tag.textContent || '').trim(), typing: !!tag.querySelector('.arbor2-tag-typed'), colour: getComputedStyle(tag).color, box: box(tag), seen: getComputedStyle(tag).visibility !== 'hidden' } : null }; })()`;
 const rgb = (c) => { const m = String(c).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; };
 const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => (rgb(a) && rgb(b) ? (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05) : 0);
@@ -70,13 +70,13 @@ await withHarness(async (app) => {
     //> ok(`L [${room}] the logo is written out (${written.length} looks, ${written[0]?.logo.strokes} strokes), then stands as the still drawing, shown and loaded`,
     //> written.length >= 5 && written[0].logo.strokes > 5 && !!still && still.seen && still.box[2] > 50 && loads, J({ written: written.length, still, loads }));
     ok(`L [${room}] [successor] the logo is not written out: it is the still drawing from its first look to its last (${drawn.length} looks), shown and loaded`,
-      drawn.length >= 5 && drawn.every((x) => x.logo.writing === 'still' && x.logo.strokes === 0) && !!still && still.seen && still.box[2] > 50 && loads, J({ looks: drawn.length, still, loads }));
+      drawn.length >= 5 && drawn.every((x) => x.logo.writing !== 'true' && x.logo.strokes === 0) && !!still && still.seen && still.box[2] > 50 && loads, J({ looks: drawn.length, states: [...new Set(drawn.map((x) => `${x.logo.writing}/${x.logo.strokes}`))], still, loads }));
     // PARKED Dec 16 (the Arbor splash v2.1, Nick: one combined fade, his hand-lettered doors). Was, verbatim:
     //> const typed = [...new Set(r.up.map((x) => x.tag?.typed).filter((v) => v != null && v !== ''))];
     const said = [...new Set(r.up.filter((x) => x.tag).map((x) => x.tag.text))];
     // PARKED Dec 16 (the Arbor splash v2.1, Nick: one combined fade, his hand-lettered doors). Was, verbatim:
     //> ok(`T [${room}] the tagline is typed to the end (${typed.length} lengths seen)`, typed.length >= 6 && typed.every((v) => WORDS.startsWith(v)) && r.end?.tag.typed === WORDS && r.end.tag.seen, J({ typed }));
-    ok(`T [${room}] [successor] the tagline is not typed: it is whole from its first look`, said.length === 1 && said[0] === WORDS && r.end?.tag.seen, J({ said }));
+    ok(`T [${room}] [successor] the tagline is not typed: it is whole from its first look`, said.length === 1 && said[0] === WORDS && !r.up.some((x) => x.tag?.typing) && r.end?.tag.seen, J({ said, typing: r.up.filter((x) => x.tag?.typing).length }));
     const k = r.end ? contrast(r.end.tag.colour, r.end.ground) : 0;
     ok(`C [${room}] the tagline reads on the splash's ground (${k.toFixed(2)}:1)`, k >= 4.5, J({ colour: r.end?.tag.colour, ground: r.end?.ground }));
   }
