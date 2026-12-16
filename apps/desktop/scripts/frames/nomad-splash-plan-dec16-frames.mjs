@@ -29,12 +29,15 @@ async function plan(app, ctx) {
   const room = ctx.tone === 'light' ? 'light' : 'dark';
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.removeItem('wrizo-splash-force-not-ready'); history.replaceState(null, '', '/?nomad=1#/');");
-  await app.reload();
-  await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
-  await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}')`);
-  await sleep(1800);
-  await app.reload();
-  await waitSoft(app, "!document.querySelector('.wz-splash') && !!document.querySelector('.nomad-front [data-nomad-door] button.hit:not([disabled])')", { label: 'the front door', timeout: 20000 });
+  let up = false;
+  for (let go = 0; go < 4 && !up; go += 1) {
+    await app.reload();
+    await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
+    await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}')`);
+    await sleep(1800);
+    await app.reload();
+    up = await waitSoft(app, "!document.querySelector('.wz-splash') && !!document.querySelector('.nomad-front [data-nomad-door] button.hit:not([disabled])') && document.documentElement.getAttribute('data-nomad-room') === '" + room + "'", { label: 'the front door', timeout: 25000 });
+  }
   await sleep(1200);
   const mark = room === 'light' ? '#6E754F' : '#B7BC9A';
   const ground = room === 'light' ? '#F5F4E6' : '#140708';
