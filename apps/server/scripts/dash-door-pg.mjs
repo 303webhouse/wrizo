@@ -129,6 +129,14 @@ try {
   const bad = [await hit('owner', 'POST', '/lookup', {}), await hit('owner', 'POST', '/lookup', { email: 7 }), await hit('owner', 'POST', '/lookup', { email: 'x'.repeat(400) })];
   ok('D16 the lookup, when it is on too: the five facts for the whole address, "none" for another, and each asking is one line in the record', found.status === 200 && J(found.body) === J({ kind: 'found', madeOn: '2026-12-03', alpha: 'not invited', leftOut: false, state: 'open', lastSignedInOn: null }) && J(none.body) === J({ kind: 'none' }) && (await lines()).length === n2 + 2, { found: found.text, none: none.text });
   ok('D17 nothing that is not one address is asked: empty, a number and a very long text are refused', bad.every((r) => r.status === 400), bad.map((r) => r.status));
+  // ---- it says how long it stays open (NOMAD's ask, Fable Dec 16, 10:36 am: the owner's page clears itself at the half hour) ----
+  const left = (r) => r.headers.get('x-owner-door-left');
+  const atOnce = { code: left(right), screens: SCREENS.map((sc) => left(all[sc])) };
+  clock += 600500;
+  const weekLater = await hit('owner', 'GET', '/screen/this_week');
+  const foundLater = await hit('owner', 'POST', '/lookup', { email });
+  const later = { screen: [weekLater.status, left(weekLater)], lookup: [foundLater.status, left(foundLater)] };
+  ok('D22 the code\'s 204 and every 200 say the whole seconds left: 1800 at once, 1199 after ten minutes and half a second, and asking does not lengthen it', atOnce.code === '1800' && atOnce.screens.every((v) => v === '1800') && J(later) === J({ screen: [200, '1199'], lookup: [200, '1199'] }), { ...atOnce, ...later });
   await new Promise((r) => server.close(r));
   server = await start({});
   clock += 60000;
@@ -150,6 +158,9 @@ try {
   clock += 2 * 60000;
   const again = await hit('owner', 'POST', '/code', { code: code() });
   ok('D20 five wrong codes lock the door for 15 minutes, even against the right one; after that the right one opens it', J(tries) === J([401, 401, 401, 401, 401]) && locked.status === 429 && still.status === 429 && again.status === 204, { tries, locked: locked.status, still: still.status, again: again.status });
+
+  const refused = [...gone, ...shut, wrong, old, odd, twice, ...unknown, noRead, ...noLine, ...bad, lookOff, at31, locked, still];
+  ok('D23 nothing else says it: no refusal, no "Not found" and no "unavailable" carries the header, and the last minute says 60 or less', refused.every((r) => r.headers.get('x-owner-door-left') === null) && at29.headers.get('x-owner-door-left') === '60', { said: refused.map((r) => r.headers.get('x-owner-door-left')).filter((v) => v !== null), at29: at29.headers.get('x-owner-door-left') });
 
   const everything = [...gone, ...shut, wrong, old, odd, right, twice, week, ...Object.values(all), ...unknown, noRead, ...noLine, found, none, ...bad, lookOff, at31, locked].map((r) => r.text).join('\n');
   ok('D21 the secret is in no answer it has given', !everything.includes(RFC), 0);
