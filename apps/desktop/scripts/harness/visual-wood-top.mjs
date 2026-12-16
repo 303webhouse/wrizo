@@ -110,7 +110,10 @@ await withHarness(async (app) => {
       open.push([name, await grip(app, sel, side)]);
       await press(sel, 1400);
     }
-    ok(`W7 [${room}]: pressed open, a handle is flat brass with dark lettering, still cut`, open.every(([, g]) => !!g && g.bg === BRASS && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
+    // PARKED (Nick, Dec 16, 12:33 am: "I don't want any of the tabs to have an orange tab or outline"). The line, verbatim:
+    //  ok(`W7 [${room}]: pressed open, a handle is flat brass with dark lettering, still cut`, open.every(([, g]) => !!g && g.bg === BRASS && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
+    const CLOTHS = ['rgb(86, 99, 46)', 'rgb(168, 57, 47)', 'rgb(127, 160, 188)'];
+    ok(`W7-B [${room}]: pressed open, a handle is its open tab's colour and not brass, its arrow readable, still cut`, open.every(([, g]) => !!g && CLOTHS.includes(g.bg) && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
   }
 
   // W9: what hangs below the bar. The probe is the check's own: any card or menu the bar grows near an end stands where it stands. Each point is read as the bar

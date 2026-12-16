@@ -114,8 +114,9 @@ await withHarness(async (app) => {
     one.border = await app.evalJs("(() => { const s = document.querySelector('.wz-tutor-panel .wz-drawer-slide--right'); if (!s) return null; const c = getComputedStyle(s); return [c.borderTopColor, c.borderTopWidth, c.boxShadow]; })()");
     wood[id] = one;
   }
-  const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id], bg = CLOTHS[id]; return !!w && !!w.border && w[id]['z-index'] === '3' && Object.keys(CLOTHS).every((o) => w[o]['background-color'] === CLOTHS[o]) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === `${bg} 0px 1px 0px 0px inset, ${bg} -1px 0px 0px 0px inset, ${bg} 0px -1px 0px 0px inset`; });
-  ok('AB2-C the open tab keeps its own cloth and comes forward (z-index 3) (PLAN madder, GRAFTS cold blue, TUTOR olive), and the drawer\'s 2 px border is that cloth', woodOk, wood);
+  const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id], bg = CLOTHS[id]; return !!w && !!w.border && w[id]['z-index'] === '3' && Object.keys(CLOTHS).every((o) => w[o]['background-color'] === CLOTHS[o]) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === 'none'; });
+  // PARKED (Nick, Dec 16: 2 px became 1 px; AB2-C read the border as 1 px and 1 px inset in the cloth)
+  ok('AB2-D the open tab keeps its own cloth and comes forward (z-index 3) (PLAN madder, GRAFTS cold blue, TUTOR olive), and the drawer\'s 1 px border is that cloth', woodOk, wood);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['border-top-width', 'border-top-style', 'border-top-color']));
