@@ -123,8 +123,9 @@ await withHarness(async (app) => {
   }
   const woodOk = ['text', 'parts'].every((id) => { const w = wood[id]; if (!w || !w.border) return false;
     const [bg] = OWN[id];
-    return w[id]['z-index'] === '3' && ['text', 'parts'].every((t) => w[t]['background-color'] === OWN[t][0] && (!OWN[t][1] || w[t].color === OWN[t][1])) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === `${bg} 0px 1px 0px 0px inset, ${bg} 1px 0px 0px 0px inset, ${bg} 0px -1px 0px 0px inset`; });
-  ok("AF2-C the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 2 px border is that cloth", woodOk, wood);
+    return w[id]['z-index'] === '3' && ['text', 'parts'].every((t) => w[t]['background-color'] === OWN[t][0] && (!OWN[t][1] || w[t].color === OWN[t][1])) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === 'none'; });
+  // PARKED (Nick, Dec 16: 2 px became 1 px; AF2-C read the border as 1 px and 1 px inset in the cloth). Its name, verbatim: "AF2-C the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 2 px border is that cloth"
+  ok("AF2-D the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 1 px border is that cloth", woodOk, wood);
 
   // AF3: FORMAT
   await tab(app, 'text');

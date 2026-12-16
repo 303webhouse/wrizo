@@ -41,6 +41,12 @@ const PLACES = [
   ["data-mode-key='freewrite'", 'Wander'], ["data-mode-key='draft'", 'Trek'], ["data-mode-key='revise'", 'Reflect'], ["data-mode-key='workshop'", 'Commune'], ["data-mode-key='publish'", 'Share'], ['[data-page-plan-door]', 'Arrange'],
   ['#wz-sliver-tab-text', 'Text'], ['#wz-sliver-tab-ink', 'Ink'], ['#wz-sliver-tab-parts', 'Split'], ['#wz-tutor-tab-plan', 'Chart'], ['#wz-tutor-tab-links', 'Spring'], ['#wz-tutor-tab-tutor', 'Feedback'], ['#wz-tutor-tab-export', 'Share'],
 ];
+const PLACES_DEC16 = [
+  ["data-category='reorg-docs'", '20-pages'], ["data-category='reorg-projects'", '19-projects'], ["data-category='plan'", '17-boards'], ["data-category='journal'", '21-journal'], ["data-category='trash'", '23-trash'],
+  ["data-category='theme'", '24-themes'], ["data-category='settings'", '25-settings'], ["data-category='reorg-unfiled'", '22-shelf'],
+  ["data-mode-key='freewrite'", '12-free-write'], ["data-mode-key='draft'", '13-draft'], ["data-mode-key='revise'", '14-revise'], ["data-mode-key='workshop'", '15-workshop'], ["data-mode-key='publish'", '16-publish'], ['[data-page-plan-door]', '17-boards'],
+  ['#wz-sliver-tab-text', '02-text'], ['#wz-sliver-tab-ink', '27-ink'], ['#wz-sliver-tab-parts', '28-sections'], ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-links', '30-sources'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
+];
 const sheet = read('styles/nomad-glyphs.css');
 const registry = read('nomad/glyphs.ts');
 ok('G0 premise: styles/nomad-glyphs.css exists', sheet !== null);
@@ -49,12 +55,17 @@ if (sheet !== null && registry !== null) {
   let printed = null;
   try { printed = execFileSync(process.execPath, [path.join(DESKTOP, 'scripts', 'nomad-glyph-css.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 }).replace(/\r\n?/g, '\n'); } catch { printed = null; }
   ok('G1 the sheet is exactly what scripts/nomad-glyph-css.mjs prints from the registry (no drift)', printed !== null && printed === sheet);
-  const { GLYPHS } = await loadTs(registry);
-  const draws = (css) => PLACES.filter(([part, name]) => { const g = GLYPHS.find((x) => x.name === name); const svg = maskFor(css, part); return !(g && svg && g.paths.every((d) => svg.includes(`d="${d}"`)) && g.dashed.every((d) => svg.includes(`d="${d}"`))); });
+  const { FINAL } = await loadTs(registry);
+  // PARKED (Dec 16, NOMAD; Fable's 12:49 am: Nick's final glyph set replaces the Wrizors' drawings), verbatim:
+  // const draws = (css) => PLACES.filter(([part, name]) => { const g = GLYPHS.find((x) => x.name === name); const svg = maskFor(css, part); return !(g && svg && g.paths.every((d) => svg.includes(`d="${d}"`)) && g.dashed.every((d) => svg.includes(`d="${d}"`))); });
+  // const wrong = draws(sheet);
+  // ok('G2 every place wears the Wrizors\' glyph, drawn from that glyph\'s own paths (rail, foot, modes, Boards, menu tabs)', wrong.length === 0, wrong.slice(0, 4).map(([p, n]) => `${p} wants ${n}`).join(' | '));
+  // const words = GLYPHS.find((x) => x.name === 'Words'), bind = GLYPHS.find((x) => x.name === 'Bind');
+  // ok('MUT1 Pages wearing Projects\' glyph turns G2 red', !!words && !!bind && draws(sheet.split(encodeURIComponent(`d="${words.paths[0]}"`)).join(encodeURIComponent(`d="${bind.paths[0]}"`))).length > 0);
+  const draws = (css) => PLACES_DEC16.filter(([part, slug]) => { const svg = maskFor(css, part); return !(FINAL[slug] && svg && svg.includes(FINAL[slug])); });
   const wrong = draws(sheet);
-  ok('G2 every place wears the Wrizors\' glyph, drawn from that glyph\'s own paths (rail, foot, modes, Boards, menu tabs)', wrong.length === 0, wrong.slice(0, 4).map(([p, n]) => `${p} wants ${n}`).join(' | '));
-  const words = GLYPHS.find((x) => x.name === 'Words'), bind = GLYPHS.find((x) => x.name === 'Bind');
-  ok('MUT1 Pages wearing Projects\' glyph turns G2 red', !!words && !!bind && draws(sheet.split(encodeURIComponent(`d="${words.paths[0]}"`)).join(encodeURIComponent(`d="${bind.paths[0]}"`))).length > 0);
+  ok('G2 (successor, Dec 16) every place wears its glyph from the final set, drawn from that glyph\'s own file, the Shelf\'s door with them', wrong.length === 0, wrong.slice(0, 4).map(([p, n]) => `${p} wants ${n}`).join(' | '));
+  ok('MUT1 (successor, Dec 16) Pages wearing Projects\' glyph turns G2 red', !!FINAL['20-pages'] && !!FINAL['19-projects'] && draws(sheet.split(encodeURIComponent(FINAL['20-pages'])).join(encodeURIComponent(FINAL['19-projects']))).length > 0);
   ok('G3 no glyph is orange: each is painted in currentColor', parseRules(sheet).filter((r) => /mask:/.test(r.body)).every((r) => /background(-color)?:currentColor/.test(r.body)) && !/#ff9800|var\(--brass\)|var\(--choice\)/i.test(sheet));
   ok('G4 every rule of the glyph sheet sits under Nomad\'s scope', parseRules(sheet).length > 20 && parseRules(sheet).every((r) => splitList(r.sel).every((s) => s.startsWith(SCOPE))));
   const shrunk = ["data-mode-key", 'wz-drawer-tab'].every((p) => has(sheet, p, /font-size\s*:\s*0\b/));
@@ -81,7 +92,8 @@ const mount = read('nomad/mount.tsx');
 const hidesRail = (c) => has(c, '[data-nomad-folds] .wz-reorg-rail', /visibility\s*:\s*hidden/) && has(c, "[data-nomad-here='open'] .wz-reorg-rail", /visibility\s*:\s*visible/);
 ok('H1 the rail folds away, and opens under [data-nomad-here=open] (or while it holds the focus)', !!css && hidesRail(css) && has(css, '.wz-reorg-rail:focus-within', /visibility\s*:\s*visible/));
 ok('H2 the rail is hidden ONLY while the cairn is really on the page (data-nomad-folds is set by the sign itself, and taken off with it)', !!css && !parseRules(css).some((r) => splitList(r.sel).some((s) => /\.wz-reorg-rail$/.test(s) && !s.includes('[data-nomad-folds]')) && /visibility\s*:\s*hidden/.test(r.body)) && !!sign && /setAttribute\('data-nomad-folds'/.test(sign) && /removeAttribute\('data-nomad-folds'/.test(sign));
-ok('H3 the cairn is a button bottom left that says its state and its place, and opens on a press, a keyboard focus or a held press', !!sign && /className="nomad-here"/.test(sign) && /aria-expanded=\{open\}/.test(sign) && /aria-label=\{/.test(sign) && /onClick=/.test(sign) && /onFocus=/.test(sign) && /onContextMenu=/.test(sign) && /glyphByName\('Here'\)/.test(sign) && !!css && has(css, '.nomad-here', /left\s*:/) && has(css, '.nomad-here', /bottom\s*:/) && !!mount && /<HereSign/.test(mount));
+// PARKED (Dec 16, NOMAD; the cairn draws "Where you are" from Nick's final set): the line below read /glyphByName\('Here'\)/.test(sign) where it now reads /FINAL\['18-where-you-are'\]/.test(sign); nothing else of it changed.
+ok('H3 (successor, Dec 16) the cairn is a button bottom left that says its state and its place, and opens on a press, a keyboard focus or a held press', !!sign && /className="nomad-here"/.test(sign) && /aria-expanded=\{open\}/.test(sign) && /aria-label=\{/.test(sign) && /onClick=/.test(sign) && /onFocus=/.test(sign) && /onContextMenu=/.test(sign) && /FINAL\['18-where-you-are'\]/.test(sign) && !!css && has(css, '.nomad-here', /left\s*:/) && has(css, '.nomad-here', /bottom\s*:/) && !!mount && /<HereSign/.test(mount));
 const foldsModes = (c) => has(c, '[data-nomad-folds] .desk-mode-strip', /position\s*:\s*fixed/) && has(c, "[aria-selected='false']", /display\s*:\s*none/) && has(c, '.desk-mode-strip:focus-within', /display\s*:\s*inline-flex/);
 ok('M1 the modes fold into the one she is in, bottom right; focus among them opens them all', !!css && foldsModes(css) && has(css, '[data-nomad-folds] .desk-mode-strip', /right\s*:/) && has(css, '[data-nomad-folds] .desk-mode-strip', /bottom\s*:/));
 // M2: found by the frames: the strip blew out to the LEFT of the pressed mode, so the pointer came to rest on Boards - a second press would have left her page. The mode she is in stays where she pressed it.

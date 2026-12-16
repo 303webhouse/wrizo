@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Start Writing</title>
+  <circle cx="4.75" cy="12" r="2.75" fill="currentColor" stroke="none"/>
+  <path d="M9.75 12L12.33 12"/>
+  <path d="M14.58 12L17.17 12"/>
+  <path d="M19.42 12L22 12"/>
+</svg>

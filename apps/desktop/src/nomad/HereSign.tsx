@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { glyphByName } from './glyphs';
+import { FINAL } from './glyphs';
 import { HERE_ATTR, foldAll } from './folds';
 
 // "HERE", THE CAIRN (S2b; Nick, Nov 28, spec §0d: "The rail folds into Here (the cairn), bottom left. Pressing it (or focus, or a long-press) blows the rail's glyphs up the left edge, a little
@@ -27,7 +27,6 @@ export function HereSign() {
   const [open, setOpen] = useState(false);
   const wasOpen = useRef(false);
   const leave = useRef<number | undefined>(undefined);
-  const glyph = glyphByName('Here');
 
   // is there a rail on this surface, and what is the place called? read on arrival, on each route and every two seconds (no key, no frame loop)
   useEffect(() => {
@@ -74,7 +73,7 @@ export function HereSign() {
       }}
       onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) unfold(); }}
       onContextMenu={(e) => { e.preventDefault(); unfold(); }}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g filter="url(#nomad-sand)" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph?.paths.map((d) => <path key={d} d={d} />)}</g></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="butt" strokeLinejoin="miter" dangerouslySetInnerHTML={{ __html: FINAL['18-where-you-are'] }} />
       <span className="nomad-here-word" aria-hidden="true">{place}</span>
     </button>
   );

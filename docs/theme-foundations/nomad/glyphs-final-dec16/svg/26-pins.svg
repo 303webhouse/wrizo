@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Pins</title>
+  <path d="M4 4.5L20 4.5"/>
+  <path d="M12 4.5L12 9.25"/>
+  <circle cx="12" cy="13.5" r="4.25" fill="currentColor" stroke="none"/>
+</svg>

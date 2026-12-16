@@ -157,7 +157,7 @@ function ProjectRoom({ room }: { room: RoomOpen }) {
           <button type="button" className="wz-room-close" data-room-close="" aria-label={t('guideClose')} data-tip={t('guideClose')} onClick={closeRoom}><span aria-hidden="true">{'×'}</span></button>
         </header>
         {group('pages', t('reorgListDocs'), data.pages)}
-        {group('boards', t('graftGroupBoards'), data.boards)}
+        {data.boards.length > 0 && group('boards', t('graftGroupBoards'), data.boards)}
         {(lines?.tip || lines?.foot) && (
           <footer className="wz-room-foot">
             {lines.tip && <p className="wz-room-tip" data-room-tip=""><StoryMark /><span>{tipBefore}<strong>{t('reorgStoryOpen')}</strong>{tipAfter}</span></p>}
