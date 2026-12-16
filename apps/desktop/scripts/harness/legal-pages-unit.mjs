@@ -58,7 +58,10 @@ const NAMES = {
   L10: 'L10 the notice covers everything the server adds to an account (migrate.ts), the words-written total and themes opened among it',
   L11: 'L11 the notice says sign-out asks the browser to forget its kept copies, and both of the server\'s sign-outs ask it',
   L12: 'L12 every table that holds her rows has words in the notice (accountTables.ts)',
-  L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), each in its section, and the 30 days is the server\'s own',
+  // PARKED (Dec 15, 6:48 pm: sentence 7 mended on Fable's ruling, so "as Nick read them" alone says too much), the old line verbatim:
+  //   L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), each in its section, and the 30 days is the server\'s own',
+  // SUCCESSOR:
+  L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), 7 without its pointer to sentences that are not up (Fable, Dec 15, 6:45 pm), each in its section, and the 30 days is the server\'s own',
   L20: 'L20 sentence 12, Studio, is in the notice word for word as Nick read it (Dec 15, 2:03 pm), before the line that says nothing is sent to DeepSeek if she uses none of these',
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
@@ -108,7 +111,10 @@ const ACCOUNT_TABLE_WORDS = {
 // TRUST (Nick's yes, Dec 15, 2:03 pm; Fable, 2:05 pm): sentences 4, 6 and 7 of notice-sentences-dec13.md, word for word
 const SENTENCE_4 = 'In Settings, "Leave me out of the totals" takes your account out of every count that is made from accounts, from the next week counted. Weeks already counted stay as they were. The two daily counts hold no account, and the storage total measures our own disk, so those are kept whole.';
 const SENTENCE_6 = 'When someone at Wrizo does something on your account, such as restoring your account or setting a password at your request, we record the date, what was done and why. You can see that list in Settings.';
-const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.';
+// PARKED (Fable, Dec 15, 6:45 pm: drop ", as described above"; with sentences 9 to 11 out it points at nothing), the old line verbatim:
+//   const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.';
+// SUCCESSOR:
+const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.';
 // and sentence 12 (the same yes), with DeepSeek named. The Anthropic words are parked beside the paragraph in store/legalText.ts, for the day the maker changes
 const SENTENCE_12 = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
 const FILE_COLUMNS = ['user_id', 'id', 'name', 'mime', 'size', 'sha', 'bytes', 'created_at', 'unnamed_since'];

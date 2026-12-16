@@ -55,7 +55,10 @@ try {
   const shipped = mod.totalsOutRouter();
   const src = strip(read('totalsOutRoutes.ts'));
   const idx = strip(read('index.ts'));
-  ok('T1 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const TOTALS_OUT_ON = false\b/.test(src) && shipped.stack.length === 0 && /app\.use\('\/api', totalsOutRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
+  // PARKED (Dec 15: Nick's yes to the three Settings rows, 2:03 pm; Fable, 2:05 pm: they go on in the notice's own train), the old line verbatim:
+  //   ok('T1 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const TOTALS_OUT_ON = false\b/.test(src) && shipped.stack.length === 0 && /app\.use\('\/api', totalsOutRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
+  // SUCCESSOR:
+  ok('T1 as shipped it is ON (the turn-on): the constant is true, the router built with no options has its routes, and index.ts mounts it without a switch of its own', /export const TOTALS_OUT_ON = true\b/.test(src) && shipped.stack.length > 0 && /app\.use\('\/api', totalsOutRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
 
   const router = mod.totalsOutRouter({ on: true });
   const get = find(router, 'get'), post = find(router, 'post');
