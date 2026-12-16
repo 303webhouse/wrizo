@@ -10,6 +10,8 @@
 //   R7  back at the top, the top edge is drawn again
 //   R8  typing at the end of a long Page does not resize the page
 //   R9  Free Write's zoomed page takes none of it
+//   R10 the bar is at the window's foot, and it is under "p. N of M", never over it
+//   R11 at the top, the first line stands the page's own margin under the top edge
 // Run: node scripts/harness/running-sheet.mjs   (from apps/desktop, dist-web built)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -36,6 +38,8 @@ const PROBE = `(() => {
     edTop: e ? e.top : null, edBottom: e ? e.bottom : null,
     headDrawn: drawn(cs.borderTopColor), footDrawn: drawn(cs.borderBottomColor),
     count: nb ? { top: nb.top, bottom: nb.bottom, text: n.textContent } : null,
+    winH: window.innerHeight,
+    bar: (() => { const a = stage.querySelector(':scope > .desk-frame-rhizome-anchor'); if (!a) return null; const b = getComputedStyle(a, '::before'); return { under: b.content !== 'none' && b.content !== 'normal', h: parseFloat(b.height), over: getComputedStyle(stage, '::after').content }; })(),
     zoom: !!document.querySelector('.mode-pagecol[data-zoom="true"]'), sheet: !!document.querySelector('.mode-pagecol[data-sheet]') };
 })()`;
 
@@ -73,6 +77,8 @@ await withHarness(async (app) => {
     ok(`R1 ${t.name}: at rest the sheet runs to the bar, with no bottom edge drawn`, rest && !rest.footDrawn && rest.stageBottom - rest.bottom >= 0 && rest.stageBottom - rest.bottom <= 34 && rest.h < LETTER - 20, rest);
     ok(`R2 ${t.name}: the page keeps its width`, rest && Math.abs(rest.w - 620) <= 1, rest);
     ok(`R6 ${t.name}: "p. N of M" stands in the bar at the window's foot, under the sheet`, rest && !!rest.count && rest.count.top >= rest.bottom - 3 && rest.count.bottom <= rest.stageBottom + 1, rest);
+    ok(`R10 ${t.name}: the bar is at the window's foot, and under "p. N of M"`, rest && rest.winH - rest.stageBottom <= 2 && rest.bar && rest.bar.under && rest.bar.h >= 28 && rest.bar.h <= 36 && rest.bar.over === 'none', rest);
+    ok(`R11 ${t.name}: the first line stands the page's margin under the top edge`, rest && rest.edTop - rest.top >= 0.85 * 620 / 8.5 * rest.k - 4, rest);
     await scrollTo(100);
     const some = await S();
     ok(`R3 ${t.name}: scrolled 100, the words rise with the sheet and its top edge is no longer drawn`, some && some.scrolled >= 99 && Math.abs((rest.edTop - some.edTop) - some.scrolled * some.k) <= 3 && rest.headDrawn && !some.headDrawn, { rest, some });
