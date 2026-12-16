@@ -48,6 +48,8 @@
 :root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row] .mode-tbtn{ flex:1 1 0; min-width:0; padding:0; }
 
 /* Header and Footer, Forward Lock, Copy All, Trash: small icons, Trash last, in the menu under the folds */
+/* Copy All in the page's right-click menu: a little apart from B, I, U */
+.wz-ctx-pick[data-ctx-pick='copy-all']{ margin-left:10px; display:inline-flex; align-items:center; justify-content:center; }
 .reorg-v2-icons{ display:flex; align-items:center; gap:4px; margin-top:12px; }
 .reorg-v2-icon{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:26px; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-mid); cursor:pointer; }
 .reorg-v2-icon svg{ width:14px; height:14px; }
