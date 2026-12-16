@@ -10,7 +10,7 @@
 //   V8  Support and Access draws the record: UTC time, who, and the screen by its name
 //   V9  a screen that answers null says "not counted yet"
 //   V10 a screen that answers 401 brings back the code box (the half hour is over); one that answers 503 says it can't open
-//   V11 nothing on any screen reads undefined, NaN, null or [object, and no control but the rail's seven is drawn
+//   V11 nothing on any screen reads undefined, NaN, null or [object, and no control but the rail's seven is drawn (successor, Dec 16: and the lookup's two on Support and Access)
 //   V12 the room is dark on a dark device and light on a light one
 // Run (on Actions; on the box only with a grant):  node scripts/harness/nomad-owner-screens.mjs
 process.env.WS_REORG = '1';
@@ -148,7 +148,9 @@ async function scenario(app) {
   ok('V10: a screen that answers 401 brings back the code box; one that answers 503 says it can\'t open', !!late && late.state === 'code' && !!down && down.state === 'unavailable' && down.all.includes('The dashboard can’t open right now.'), { late, down });
 
   const texts = Object.entries(all).map(([name, v]) => ({ name, junk: v ? (v.all.match(/undefined|NaN|\bnull\b|\[object/) || [null])[0] : 'not drawn', others: v ? v.others : null }));
-  ok('V11: nothing on any screen reads undefined, NaN, null or [object, and no control but the rail\'s seven is drawn', texts.every((t) => t.junk === null && t.others === 0), texts);
+  // PARKED Dec 16 (NOMAD, F4): Support and Access gains the lookup's field and button, ordered in TRUST's door plan. The old line, verbatim:
+  // ok('V11: nothing on any screen reads undefined, NaN, null or [object, and no control but the rail\'s seven is drawn', texts.every((t) => t.junk === null && t.others === 0), texts);
+  ok('V11 (successor): nothing on any screen reads undefined, NaN, null or [object, and the only controls but the rail\'s seven are the lookup\'s two, on Support and Access', texts.every((t) => t.junk === null && t.others === (t.name === 'support' ? 2 : 0)), texts);
 
   await read(app, '(window.__own.status.this_week = 0, true)');
   await app.emulateMedia([{ name: 'prefers-color-scheme', value: 'dark' }]);
