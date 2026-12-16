@@ -474,7 +474,8 @@ export async function upsertJournalEntries(userId: string, records: any[], acked
       // THEME-UNLOCK-COUNT: `rowCount` is 0 when the on-conflict WHERE clause above didn't match
       // (a stale updated_at, or a purged row) - the same signal every other reader of this
       // statement's acceptance would use. Only an ACCEPTED write's delta counts.
-      if ((result.rowCount ?? 0) > 0) {
+      // A BIBLIOGRAPHY'S LINES ARE NOT IN HER WORDS TOTAL (Nick, Dec 15), lines she types herself included. The old text above is read whole whatever its layout, so taking the layout off adds only what she types next.
+      if ((result.rowCount ?? 0) > 0 && e.pageSettings?.template !== 'bibliography') {
         wordsDelta += Math.max(0, wordCount(e.text) - oldWords);
       }
     } catch (err) {

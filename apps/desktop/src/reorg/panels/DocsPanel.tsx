@@ -18,6 +18,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { setDocSetting } from '../docSettings';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
+import { wordsInTotal } from '../../store/wordsInTotal';
 import { openInText } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
 import { PLANS_GATE } from '../../store/plansGate';
@@ -71,7 +72,7 @@ function recentDocs(): JournalEntry[] {
 
 /** FLUX: Recent is one row a Doc (the Wrizors' rail pass 1, REAL 2: a set of Tracks is one Doc, as her Drive counts it): its name, its words, and the Track she changed last as the way in. */
 function recentByDoc(t: (k: DeskTermId) => string) {
-  return allDocRows().slice(0, RECENT).map((d) => ({ e: d.lead, title: d.set ? d.set.title : titleOf(d.lead, t), words: d.parts.reduce((n, p) => n + wordCount(p.text), 0), ids: d.parts.map((p) => p.id) }));
+  return allDocRows().slice(0, RECENT).map((d) => ({ e: d.lead, title: d.set ? d.set.title : titleOf(d.lead, t), words: d.parts.reduce((n, p) => n + wordsInTotal(p), 0), ids: d.parts.map((p) => p.id) }));
 }
 
 /** Recent in the chosen order. `recentDocs` is newest first, so a stable sort leaves a tie newest first. */
