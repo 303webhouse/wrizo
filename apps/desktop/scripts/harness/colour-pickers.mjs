@@ -142,7 +142,9 @@ await withHarness(async (app) => {
         // PARKED (Nick approved the wood, Nov 30: the open tab is brass over her own colour; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
         //  ok(`Arbor T${i}: Tab colours swatch ${i + 1} - every folder tab is ${cloth}, its word readable; it is saved`, s.tabs.length >= 2 && s.tabs.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
         const shut = s.tabs.filter((x) => !x.on), open = s.tabs.filter((x) => x.on);
-        ok(`Arbor T${i}-B: Tab colours swatch ${i + 1} - every shut folder tab is ${cloth} and the open ones stay brass, every word readable; it is saved`, shut.length >= 2 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.length >= 1 && open.every((x) => near(x.fill, [242, 162, 58]) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
+        // PARKED (Nick, Dec 15: the open tab keeps its own colour, not brass). The line, verbatim:
+        //  ok(`Arbor T${i}-B: Tab colours swatch ${i + 1} - every shut folder tab is ${cloth} and the open ones stay brass, every word readable; it is saved`, shut.length >= 2 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.length >= 1 && open.every((x) => near(x.fill, [242, 162, 58]) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
+        ok(`Arbor T${i}-C: Tab colours swatch ${i + 1} - every folder tab, shut or open, is ${cloth}, every word readable; it is saved`, shut.length >= 2 && open.length >= 1 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.every((x) => near(x.fill, rgbOf(cloth)) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
       }
       await swatch('tabs', 0);
       const g = await S();
