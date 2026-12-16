@@ -22,6 +22,7 @@ async function box(app, ctx, door) {
   await app.evalJs('document.activeElement?.blur(); null');
   await app.mouseMove(1350, 750);
   await sleep(500);
+  console.log('PICKED ' + door + ' ' + await app.evalJs("JSON.stringify([...document.querySelectorAll('.wz-mine-card')].slice(0, 2).map((c) => { const s = getComputedStyle(c); return [c.getAttribute('aria-pressed'), s.borderTopColor, s.outlineStyle + ' ' + s.outlineColor, c.getAnimations().length, document.documentElement.getAttribute('data-room'), document.documentElement.getAttribute('data-theme')]; }))"));
 }
 
 const screens = Object.fromEntries([['mine', null], ['story', 'story'], ['script', 'script'], ['paper', 'paper'], ['work', 'work']].map(([name, door]) => [`a1-${name}`, (app, ctx) => box(app, ctx, door)]));
