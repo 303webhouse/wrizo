@@ -160,6 +160,21 @@ async function run(app, part) {
 
   return; }
 
+  // ---- SC16b her own Card is DRAWN taller than its stored height ----
+  if (part === 'drawn') {
+  await seed({ studioOn: true });
+  await ev(`window.wrizoPatchEntry('st-b', { boxes: [{ id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen. The fish market opens before light. Three bells for a boat that is late, and nobody sleeps until the last one is in.', x: 0.42, y: 0.3, w: 0.2, h: 0.05, z: 1 }] }); window.wrizoFlushNow(); null`);
+  await app.reload();
+  await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams again');
+  await openBoard();
+  await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1300);
+  await tick('[data-studio-row="Glass Abbey"]');
+  await press('[data-studio-add]'); await sleep(1800);
+  const d = await ev("(() => { const f = (p) => [...document.querySelectorAll('.board-canvas .board-box[data-kind=\"text\"]')].find((e) => (e.textContent || '').trim().startsWith(p)); const v = f('Varn'), a = f('Glass Abbey'); if (!v || !a) return null; const rv = v.getBoundingClientRect(), ra = a.getBoundingClientRect(); return { varnBottom: Math.round(rv.top + Math.max(rv.height, v.querySelector('.board-text').scrollHeight)), abbeyTop: Math.round(ra.top), varnDrawn: Math.round(rv.height), canvas: Math.round(document.querySelector('.board-canvas').getBoundingClientRect().width) }; })()");
+  ok('SC16b her own Varn is stored short and drawn tall: the Glass Abbey starts at the drawn bottom edge, not over her words', !!d && d.varnDrawn > 0.05 * d.canvas + 20 && Math.abs(d.abbeyTop - d.varnBottom) <= 4, { d });
+
+  return; }
+
   // ---- SC3..SC11 ON ----
   await seed({ studioOn: true, seen: '4' });
   await openBoard();
@@ -374,7 +389,7 @@ async function run(app, part) {
   ok('SC0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
 
-for (const part of ['off', 'noai', 'on']) {
+for (const part of ['off', 'noai', 'drawn', 'on']) {
   try { await withHarness((app) => run(app, part)); } catch (e) { ok(`RUN ${part}: the scenario ran to its end`, false, String(e?.stack || e).slice(0, 500)); }
 }
 let fails = 0;
