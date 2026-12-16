@@ -169,7 +169,9 @@ const tabWalk = async (app, maxSteps = 12) => {
 
 await withHarness(async (app) => {
   await freshArrival(app);
-  await app.click('Resume Writing'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> await app.click('Resume Writing'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
+  await app.click('Continue'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
   await app.waitFor("!!document.querySelector('.wz-field')", { label: 'sign-in stage reached' });
 
   const signinWalk = await tabWalk(app, 10);

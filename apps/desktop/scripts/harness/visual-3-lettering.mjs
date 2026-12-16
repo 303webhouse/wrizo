@@ -88,11 +88,15 @@ await withHarness(async (app) => {
     await part(`D ${at}`, async () => {
       await front({ authed, width: size.width, height: size.height });
       const d = await v('doors()'), want = FILES[authed];
-      const d2 = await v('doors2()'), WORDS = ['Start Writing', 'Resume Writing'];
+      // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+      //> const d2 = await v('doors2()'), WORDS = ['Start Writing', 'Resume Writing'];
+      const d2 = await v('doors2()'), WORDS = ['Write', 'Resume'];
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //ok(`D1 [${at}]: two doors, each its own drawing; the word stays in the button, visually hidden; the drawn box is gone`,
       //  d.length === 2 && want.every(([name, file], i) => d[i] && d[i].name === name && d[i].hand && d[i].hand.file === file && d[i].hand.shown && d[i].hand.hidden === 'true' && d[i].wordHidden && !d[i].sketchShown), d.map((x) => ({ name: x.name, hand: x.hand && x.hand.file, wordHidden: x.wordHidden, sketch: x.sketchShown })));
-      ok(`D1 [${at}]: [successor] two doors, "Start Writing" and "Resume Writing", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
+      // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+      //> ok(`D1 [${at}]: [successor] two doors, "Start Writing" and "Resume Writing", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
+      ok(`D1 [${at}]: [successor] two doors, "Write" and "Resume", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
         d2.length === 2 && WORDS.every((w, k) => d2[k] && d2[k].name === w && d2[k].hand && d2[k].hand.ringStyle === 'solid' && d2[k].hand.ringW >= 1 && !d2[k].hand.mask && d2[k].word && d2[k].word.seen && /Alegreya Sans/.test(d2[k].word.font)), d2.map((x) => ({ name: x.name, ring: x.hand && x.hand.ringStyle, mask: x.hand && x.hand.mask, font: x.word && x.word.font })));
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //ok(`D2 [${at}]: each door ${size.w} x ${size.h}, the drawing whole inside it, at least 10 px apart, pressable`,
@@ -141,7 +145,9 @@ await withHarness(async (app) => {
     }
     // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
     //ok('D6 the keyboard reaches Write, then Sign in, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Write|Sign in|Create Account' && seen.every((s) => s.ink === BRASS), seen);
-    ok('D6 [successor] the keyboard reaches Start Writing, then Resume Writing, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Start Writing|Resume Writing|Create Account' && seen.every((s) => s.ink === BRASS), seen);
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> ok('D6 [successor] the keyboard reaches Start Writing, then Resume Writing, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Start Writing|Resume Writing|Create Account' && seen.every((s) => s.ink === BRASS), seen);
+    ok('D6 [successor] the keyboard reaches Write, then Resume, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Write|Resume|Create Account' && seen.every((s) => s.ink === BRASS), seen);
     const nudge = await ev("(() => { const f = document.querySelector('.arbor2-front-doors'); f.setAttribute('data-pulse', '1'); return [...f.querySelectorAll('.arbor2-door-hand')].map((h) => getComputedStyle(h).animationName); })()");
     ok('D7 the nudge animates the drawing itself', nudge.length === 2 && nudge.every((n) => n === 'arbor2-door-nudge'), nudge);
     const hovered = await v('create()');

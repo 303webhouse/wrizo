@@ -43,7 +43,9 @@ const braidSrc = read('nomad/SplashBraid.tsx');
 //   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['Write', 'Sign in'] };
 // PARKED (Dec 9, Braid v5.1: the words stand in the doors' small boxes in Title Case), verbatim:
 //   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['start writing', 'resume writing'] };
-const WORDS = ['Start Writing', 'Resume Writing'];
+// PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+//> const WORDS = ['Start Writing', 'Resume Writing'];
+const WORDS = ['New', 'Continue'];
 const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: WORDS };
 async function render(source, props = {}) {
   const out = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: path.join(SRC, 'nomad'), sourcefile: 'SplashBraid.tsx' }, bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic',
@@ -198,9 +200,13 @@ const G7 = async (source) => {
   //     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
   //     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'start writing'], ['open', 'resume writing']])
   //     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
-  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
+  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'new', 'New'], ['signin', 'continue', 'Continue']])
     && J(front.map((d) => d.paths)) === J(DOOR_GLYPHS) && front.every(pressable) && front.every((d) => d.tip)
-    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
+    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'new'], ['open', 'continue']])
     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
 };
 /* PARKED (Dec 9, Braid v5.1: the doors are two glyphs side by side past the mark), verbatim:
@@ -256,7 +262,9 @@ const G8 = async (source) => {
 }
 {
   const r = await attempt(() => G7(braidSrc));
-  ok('G7 two door glyphs, the page\'s own, named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('G7 two door glyphs, the page\'s own, named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+  ok('G7 two door glyphs, the page\'s own, named New and Continue, "new" and "continue" in their boxes (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
 }
 
 // ================= G9: THE TAGLINE IS FOUR GLYPHS =================

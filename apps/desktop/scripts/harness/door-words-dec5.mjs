@@ -23,7 +23,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
-const WANT_WORDS = ['Start Writing', 'Resume Writing'];
+// PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+//> const WANT_WORDS = ['Start Writing', 'Resume Writing'];
+const WANT_WORDS = ['New', 'Continue'];
 
 // the doors she sees: Arbor's drawn boxes, or the plain row (never the ghost behind a pop-up)
 const DOORS = `[...document.querySelectorAll('.arbor2-front-doors .arbor2-door, .wz-arrival-doors:not(.wz-arrival-doors-ghost) button')].filter((b) => b.getBoundingClientRect().width > 2 && getComputedStyle(b).visibility !== 'hidden')`;
@@ -70,16 +72,24 @@ for (const authed of [false, true]) {
           const at = `${tag} ${w}`;
           const m = await front(w, h);
           fs.writeFileSync(path.join(FRAMES, `${theme}-${authed ? 'in' : 'out'}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
-          ok(`D1 ${at}: two doors, "Start Writing" then "Resume Writing"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
+          // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+          //> ok(`D1 ${at}: two doors, "Start Writing" then "Resume Writing"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
+          ok(`D1 ${at}: two doors, "New" then "Continue"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
           ok(`D2-B ${at}: each word is drawn whole, inside the window, the doors apart and reached`,
-            apart(m.doors) && m.doors.every((d) => d.wordW >= 40 && d.wordH >= 10 && !d.cut && d.inside && d.reached && d.room), m);
+            // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+            //> apart(m.doors) && m.doors.every((d) => d.wordW >= 40 && d.wordH >= 10 && !d.cut && d.inside && d.reached && d.room), m);
+            apart(m.doors) && m.doors.every((d) => d.wordW >= 20 && d.wordH >= 10 && !d.cut && d.inside && d.reached && d.room), m);
           const p3 = await press(1);
           const r3 = p3 && await waitSoft(app, authed ? GONE : SIGNIN, { label: 'resume', timeout: 15000 });
-          ok(`D3 ${at}: Resume Writing ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
+          // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+          //> ok(`D3 ${at}: Resume Writing ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
+          ok(`D3 ${at}: Continue ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
           await front(w, h);
           const p4 = await press(0);
           const r4 = p4 && await waitSoft(app, PAGE, { label: 'a page', timeout: 20000 });
-          ok(`D4 ${at}: Start Writing gives a page to write on`, !!r4, { p4, r4 });
+          // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+          //> ok(`D4 ${at}: Start Writing gives a page to write on`, !!r4, { p4, r4 });
+          ok(`D4 ${at}: New gives a page to write on`, !!r4, { p4, r4 });
         }
         await front(390, 844);
         const m2 = await app.evalJs(`(() => { const cutOf = ${LETTERS}; const b = ${DOORS}[1]; if (!b) return null; const e = b.querySelector('.arbor2-door-word') || b; const before = cutOf(e); e.style.cssText += ';display:inline-block;width:24px;min-height:0;height:8px;overflow:hidden;white-space:nowrap'; return { before, after: cutOf(e), width: Math.round(e.getBoundingClientRect().width) }; })()`);

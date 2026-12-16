@@ -48,7 +48,9 @@ async function run(anon) {
     };
     // the front door's Write: Arbor's and Machina's say Write; Flux's own front says Compose (a real press, as flux-live-successors.mjs)
     // PARKED (was, Dec 6: the door reads Start Writing / Resume Writing since L57, polish/door-words; the old word "Write" no longer starts the door's text): const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
-    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(start writing|write)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(start writing|write)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(new$|write$)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
     const FLUX_DOOR = "document.querySelector('[data-flux-door=compose]:not([data-wait])')";
     const door = async () => {
       await soft(`!!(${FLUX_DOOR}) || !!(${WRITE_BTN})`, 25000);
