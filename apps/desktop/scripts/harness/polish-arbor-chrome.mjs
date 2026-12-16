@@ -35,6 +35,9 @@ const near = (a, b, tol = 0.35) => typeof a === 'number' && Math.abs(a - b) <= t
 // The shipped (pre-POLISH) values, from index.css: .wz-strip-glyph 20.4, svg 21.6, label 10.8; foot 13.668 / 14.472 / 7.236; .desk-mode-tab 10.4.
 const WAS = { glyph: 20.4, svg: 21.6, label: 10.8, footGlyph: 13.668, footSvg: 14.472, footLabel: 7.236, tab: 10.4 };
 const NOW = { glyph: +(WAS.glyph * 1.2).toFixed(3), svg: +(WAS.svg * 1.2).toFixed(3), label: +(WAS.label * 1.2).toFixed(3), tab: +(WAS.tab * 1.2).toFixed(3) };
+// SUCCESSOR (the type scale, Nick's yes of Dec 15, 1:45 pm): the top bar's words stand on the scale, 12 px in Arbor and 11 px in Flux and Machina. P4's and P7's tab sizes are read from here; every other claim in them is unchanged.
+// The originals, verbatim: P4 asked for near(m.tab.size, NOW.tab) (12.48) under the name "the top bar's tabs are 20% bigger (${NOW.tab} px; shipped ${WAS.tab})"; P7 asked for near(m.tab.size, WAS.tab) (10.4) under "top-bar tab ${WAS.tab} px".
+const SCALE_TAB = { arbor: 12, flux: 11, machina: 11 };
 const NAV_MAIN_PX = 51; // the top bar's height on main (measured Oct 27; --fx3-chrome-budget's own comment still says 63 - stale, not this ticket's)
 const BRONZE = 'rgb(143, 122, 76)'; // #8f7a4c, Arbor's decorative line
 
@@ -146,7 +149,7 @@ await withHarness(async (app) => {
       m.clipped.length === 0, JSON.stringify({ clipped: m.clipped, lastItemBottom: m.lastItemBottom, asideBottom: m.aside.bottom }));
 
     // P4
-    ok(`P4 ${tag}: the top bar's tabs are 20% bigger (${NOW.tab} px; shipped ${WAS.tab})`, !!m.tab && near(m.tab.size, NOW.tab), JSON.stringify(m.tab));
+    ok(`P4 ${tag}: the top bar's tabs stand on the type scale (${SCALE_TAB.arbor} px; 12.48 before it)`, !!m.tab && near(m.tab.size, SCALE_TAB.arbor), JSON.stringify(m.tab));
     ok(`P4 ${tag}: the top bar is EXACTLY as tall as main painted it (${NAV_MAIN_PX} px) - the stage sits under it, so a taller bar pushes the PAGE down (the first build of this change did: 6.6 px at 1366, 9 px at 1920)`,
       Math.abs(m.nav.h - NAV_MAIN_PX) <= 0.5, JSON.stringify({ nav: m.nav, kids: m.navKids }));
 
@@ -179,10 +182,10 @@ await withHarness(async (app) => {
   for (const theme of ['flux', 'machina']) {
     await freshProsePage(app, 1366, 768, theme);
     const m = await app.evalJs(MEASURE);
-    ok(`P7 ${theme}: untouched - places ${WAS.glyph} px, foot ${WAS.footGlyph} px (smaller), top-bar tab ${WAS.tab} px, no bronze rule`,
+    ok(`P7 ${theme}: untouched - places ${WAS.glyph} px, foot ${WAS.footGlyph} px (smaller), top-bar tab ${SCALE_TAB[theme]} px (the type scale), no bronze rule`,
       !!m && m.ok === true
         && m.place.every((s) => near(s.glyph, WAS.glyph)) && m.foot.every((s) => near(s.glyph, WAS.footGlyph))
-        && !!m.tab && near(m.tab.size, WAS.tab) && m.aside.right !== BRONZE && m.nav.bottom !== BRONZE,
+        && !!m.tab && near(m.tab.size, SCALE_TAB[theme]) && m.aside.right !== BRONZE && m.nav.bottom !== BRONZE,
       JSON.stringify(m && m.ok ? { place: m.place.map((s) => s.glyph), foot: m.foot.map((s) => s.glyph), tab: m.tab, rail: m.aside.right, nav: m.nav.bottom } : m));
     if (m && m.ok) { await snap(app, `${theme}-1366x768`); papers[`${theme}-1366x768`] = m.paper; }
   }
