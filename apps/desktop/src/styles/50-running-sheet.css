@@ -21,3 +21,5 @@
   left:calc(50% + var(--wz-page-shift, 0px) - var(--wz-page-w) * var(--wz-k) / 2); width:calc(var(--wz-page-w) * var(--wz-k)); box-sizing:border-box;
   background:var(--desk-ground); border-top:1px solid var(--ink-border);
 }
+/* the desk's host clips what runs past it, and it can end short of the window: with a sheet up it reaches the window's foot, or the bar and its words are cut (bug83-count-row) */
+.desk-frame-host:has(.desk-frame-stage--prose[data-sheet]){ min-height:100vh; }
