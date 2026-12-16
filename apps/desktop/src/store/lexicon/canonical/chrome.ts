@@ -1062,6 +1062,8 @@ export const CANONICAL_CHROME = {
   myPresetBackTo: "‹ Back to {name}",   // the Back box on a Board made from a preset (the words a Page's own Back box says)
   myPresetKindProject: "Project",
   myPresetStartProject: "Start Project",
+  myPresetStructures: "Structures",
+  myPresetUseDeck: "Use Preset",
   myPresetProjectCard: "Project · {pages}, {boards}",
   myPresetDocCountOne: "1 Doc",
   myPresetDocCount: "{n} Docs",

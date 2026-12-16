@@ -120,3 +120,6 @@
 [data-theme='machina'] .wz-plan-set-act:hover{ color:var(--text-hi); }
 [data-theme='machina'] .wz-plan-set-act:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-2px; }
 [data-theme='machina'] .wz-plan-set-head{ padding:8px 8px 2px; font-family:var(--font-ui); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low); list-style:none; }
+/* the other pickers beside My Presets: a Board preset's map stands in the card's frame; a door with no picture keeps the pictures' column */
+[data-theme='machina'] .wz-mine-map .wz-bp-map{ align-self:center; width:auto; height:100%; max-width:100%; min-height:0; }
+[data-theme='machina'] .wz-mine-noglyph{ flex:none; width:14px; }
