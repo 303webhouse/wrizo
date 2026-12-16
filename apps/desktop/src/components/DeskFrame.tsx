@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE } from '../store/pageScale';
+import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR } from '../store/pageScale';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
 import { chromeK } from '../reorg/chromeScale';
@@ -293,7 +293,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       stage.style.setProperty('--wz-page-hl-zoom', `${pageLayoutHeightFor(s.height, top, fit * (zoom / was)).toFixed(2)}px`);
       stage.style.setProperty('--wz-page-hl', `${pageLayoutHeightFor(s.height, top, k).toFixed(2)}px`);
       // where the painted page ends, from the stage's top: the page's drawers stop there, never running past the paper [DeskFrame §4]
-      stage.style.setProperty('--wz-page-foot', `${(top + pageLayoutHeightFor(s.height, top, k) * k).toFixed(2)}px`);
+      // the running sheet's box stands to the bar at the window's foot, whatever k is (components/useRunningSheet.ts)
+      const sheet = stage.hasAttribute('data-sheet');
+      stage.style.setProperty('--wz-sheet-room', `${(Math.max(0, s.height - Math.max(0, top) - SHEET_BAR) / k).toFixed(2)}px`);
+      stage.style.setProperty('--wz-page-foot', `${(sheet ? s.height - SHEET_BAR : top + pageLayoutHeightFor(s.height, top, k) * k).toFixed(2)}px`);
       // a painted size change fires no observer: what measured the old edges (the drawers, the readouts) is told once
       gave.current = sides !== '';
       const key = `${k.toFixed(4)} ${shift.toFixed(2)} ${sides}`;

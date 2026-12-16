@@ -7,6 +7,9 @@ export const PAGE_H_BASE = LETTER_IN_BASE * LETTER_H_IN;     // 803.5px
 // #143 (Nick, Nov 27): her type is laid out for this page scale, so there a point paints as a CSS point (13-desk-frame.css --wz-pt holds the same number)
 export const TYPE_SCALE = 1.456;
 export const PAGE_FENCE = 40;                                // the small margin below the page (index.css --fx3-paper-fence)
+// the running sheet (Nick, Dec 16; components/useRunningSheet.ts): the slim bar over the window's foot, painted px, and the desk shown under the sheet's bottom edge, page px
+export const SHEET_BAR = 32;
+export const SHEET_END_GAP = 14;
 // each side, the desk the drawers keep beside the page. 320 (not DRAWER_MIN + the grip, 216): the Sliver's anchor spends part of its side on the
 // strip's gap and its own grip lane, and at wide screens its contents grow with --paper-scale - at 216 a width-bound page (3840) squeezed it to
 // 144px (64e5b7f9), at 260 to 172px (7ff7b8ea), its own buttons clipped both times. 320 leaves it ~210 and the Tutor its DRAWER_MIN floor.
