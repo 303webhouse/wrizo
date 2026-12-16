@@ -119,8 +119,18 @@ const LINE_H = 0.0215;   // a Card line in the Board's own type, measured on the
 const CHARS_PER_LINE = 26;
 /** the height a card of this text needs at CARD_W (normalized to the page width, as every Card is) */
 export const cardHeight = (text: string): number => Math.max(1, text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / CHARS_PER_LINE)), 0)) * LINE_H + 0.03;
-const rectOf = (b: Pick<Box, 'x' | 'y' | 'w' | 'h'>) => ({ l: b.x, t: b.y, r: b.x + b.w, b: b.y + b.h });
-const overlap = (p: Pick<Box, 'x' | 'y' | 'w' | 'h'>, q: Pick<Box, 'x' | 'y' | 'w' | 'h'>): boolean => { const a = rectOf(p), c = rectOf(q); return a.l < c.r - 0.001 && c.l < a.r - 0.001 && a.t < c.b - 0.001 && c.t < a.b - 0.001; };
+/** How the Cards are DRAWN, as the screen measures them, all in the Board's own units (fractions of its width). A Card is often drawn taller than its stored height, and a theme may draw a header above it and a footer under it. */
+export interface Drawn {
+  /** the drawn top and bottom of a box that is on the Board already, header and footer included */
+  of: (b: Box) => { top: number; bottom: number };
+  /** the header above and the footer under a new Card (0 where the theme draws none) */
+  above: number; below: number;
+  /** the drawn height of a new Card that holds this text */
+  textH: (text: string) => number;
+}
+const AS_STORED: Drawn = { of: (b) => ({ top: b.y, bottom: b.y + b.h }), above: 0, below: 0, textH: cardHeight };
+/** everything a new Card must not cover: her Cards of words, her placed Pages and her drawings (a connection and a kind's definition are not drawn as Cards) */
+const solid = (boxes: readonly Box[]): Box[] => boxes.filter((b) => (b.kind === 'text' || b.kind === 'page-pin' || b.kind === 'ink') && !b.deletedAt && !b.purgedAt);
 
 export interface PlanInput {
   /** the ticked rows to add */
@@ -131,12 +141,15 @@ export interface PlanInput {
   now: string;
   newId: () => string;
   titleOf: (pageId: string) => string;
+  /** how the Cards are drawn now; absent (no screen), stored heights and the estimate stand in */
+  drawn?: Drawn;
 }
 export interface Plan { cards: Box[]; placed: string[]; waiting: string[]; disagree: Disagreement[] }
 
 /** Make the Cards for the ticked rows. A row already on the Board is skipped (SP2). Placement follows only what her sentences state; a pair whose Pages disagree waits. */
 export function planCards(input: PlanInput): Plan {
   const live = liveText(input.held);
+  const drawn = input.drawn ?? AS_STORED;
   const rows = input.rows.filter((r, i, all) => !onThisBoard(input.held, r.name) && all.findIndex((x) => x.name === r.name) === i);
   const disagree = disagreements(input.relations);
   const bothWait = new Set(disagree.flatMap((d) => [d.a, d.b]));
@@ -147,11 +160,16 @@ export function planCards(input: PlanInput): Plan {
   const placed: string[] = []; const waiting: string[] = [];
   const mk = (r: StudioRow, x: number, y: number, waits = false): Box => {
     const text = `${r.name}\n${r.sentence}`;
-    return { id: input.newId(), kind: 'text', x, y, w: CARD_W, h: cardHeight(text), z: z0 + made.length + 1, text, cardKind: STUDIO_KIND_ID, fields: { [STUDIO_FIELD_ID]: { e: r.pageId }, ...(waits ? { [STUDIO_WHERE_ID]: STUDIO_WAITING } : {}) }, updatedAt: input.now };
+    return { id: input.newId(), kind: 'text', x, y, w: CARD_W, h: drawn.textH(text), z: z0 + made.length + 1, text, cardKind: STUDIO_KIND_ID, fields: { [STUDIO_FIELD_ID]: { e: r.pageId }, ...(waits ? { [STUDIO_WHERE_ID]: STUDIO_WAITING } : {}) }, updatedAt: input.now };
   };
   // a Card that names a place already standing is placed from; passes repeat while a placement unlocks another
   const todo = [...rows]; const wait: StudioRow[] = [];
-  const edge = (): Box[] => [...live, ...made];
+  const edge = (): Box[] => [...solid(input.held), ...made];
+  const extent = (b: Box) => (made.includes(b) ? { top: b.y - drawn.above, bottom: b.y + b.h + drawn.below } : drawn.of(b));
+  const inTheWay = (x: number, y: number, h: number): Box | undefined => edge().find((e) => {
+    const s = extent(e);
+    return x < e.x + e.w - 0.001 && e.x < x + CARD_W - 0.001 && y - drawn.above < s.bottom - 0.0004 && s.top < y + h + drawn.below - 0.0004;
+  });
   let progressed = true;
   while (todo.length && progressed) {
     progressed = false;
@@ -161,15 +179,18 @@ export function planCards(input: PlanInput): Plan {
       const rel = input.relations.map((x) => ({ x, st: stated(x) })).find((y) => y.st && y.st.placed === r.name && stands.has(y.st.ref));
       if (!rel || !rel.st) continue;
       const base = stands.get(rel.st.ref)!;
-      const h = cardHeight(`${r.name}\n${r.sentence}`);
+      const h = drawn.textH(`${r.name}\n${r.sentence}`);
       let x = base.x; let y = base.y;
       const d = rel.st.dir;
-      if (d === 'inside') { x = base.x + 0.02; y = base.y + base.h * 0.65; }
-      else {
+      if (d === 'inside') {
+        // touching the bottom edge of the Card it is inside, never over it; under whatever already stands there
+        x = base.x + 0.02; y = extent(base).bottom + drawn.above;
+        for (let hit = inTheWay(x, y, h); hit; hit = inTheWay(x, y, h)) y = extent(hit).bottom + drawn.above;
+      } else {
         for (let k = 1; k <= 4; k++) {
           x = base.x + (d === 'east' ? (CARD_W + CARD_GAP) * k : d === 'west' ? -(CARD_W + CARD_GAP) * k : 0);
-          y = base.y + (d === 'south' ? (base.h + CARD_GAP) * k : d === 'north' ? -(h + CARD_GAP) * k : 0);
-          if (!edge().some((e) => overlap({ x, y, w: CARD_W, h }, e))) break;
+          y = base.y + (d === 'south' ? (extent(base).bottom - base.y + drawn.above + CARD_GAP) * k : d === 'north' ? -(h + drawn.below + CARD_GAP) * k : 0);
+          if (!inTheWay(x, y, h)) break;
           if (k === 4) { x = Number.NaN; }
         }
         if (Number.isNaN(x) || x < 0 || y < 0) continue;   // no free place in that direction on the page: it waits, never moves a card of hers
@@ -180,12 +201,14 @@ export function planCards(input: PlanInput): Plan {
     }
   }
   wait.push(...todo);
-  const bottom = Math.max(0, ...edge().map((b) => b.y + b.h));
-  const rowY = bottom + 0.1;
-  let wx = 0.05;
+  const bottom = Math.max(0, ...edge().map((b) => extent(b).bottom));
+  let rowY = bottom + 0.1;
+  let wx = 0.05; let rowBottom = rowY;
   for (const r of wait) {
+    if (wx + CARD_W > 1.001) { wx = 0.05; rowY = rowBottom + drawn.above + CARD_GAP; }   // the row stays inside the Board's width
     const card = mk(r, wx, rowY, true);
     made.push(card); waiting.push(r.name);
+    rowBottom = Math.max(rowBottom, extent(card).bottom);
     wx += CARD_W + CARD_GAP;
   }
   return { cards: made, placed, waiting, disagree };
