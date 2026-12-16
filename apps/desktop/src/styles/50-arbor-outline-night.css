@@ -1,0 +1,24 @@
+/* THE OUTLINE DIET, THE NINE (Nick and Fable, Dec 15, 6:48 pm). Arbor by night only; by day, Flux and Machina read nothing here. A box whose fill is already its edge draws no line at rest; a line that comes back
+   under the pointer or on focus stays theirs. Check: scripts/harness/arbor-outline-nine-live.mjs. */
+/* 01 New Board: the preset boxes' green (26-new-doors.css) */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-cascade-action.wz-cascade-action-door{ background:#4B5329; color:#FFF8EA; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-cascade-action.wz-cascade-action-door:not(:hover):not(:focus-visible){ border-color:transparent; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-cascade-action.wz-cascade-action-door:is(:hover, :focus-visible){ border-color:rgba(255,248,234,.8); }
+/* 02 the Order chip */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-sections-sort:not(:hover):not(:focus-visible){ border-color:transparent; }
+/* 03 the paper thumbnails. A Book keeps its spine; a Deck keeps its lines, which are what draws the stack. */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-thumb[data-thumb='board']{ border-color:transparent; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-thumb[data-thumb='book']{ border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; }
+/* 04 a Project's square of initials */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-reorg-box--row{ border-color:transparent; }
+/* 05 a Shelf row's buttons: the line is for the pointer */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-reorg-icon-btn:not(:hover):not(:focus-visible){ border-color:transparent; }
+/* 06 the menu buttons: a faint fill. A chosen one (.active) keeps its own line. */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-cascade-action:not(.wz-cascade-action-door):not(.active):not(:hover):not(:focus-visible){ border-color:transparent; background-color:rgba(255,248,234,.07); }
+/* 07 the Back menu's sorts: no line, and the chosen one is filled */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-assets-sort > button:not(:hover):not(:focus-visible){ border-color:transparent; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-assets-sort > button[aria-pressed='true']{ background-color:rgba(255,248,234,.1); }
+/* 08 "The Rhizome is on" */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-mode-notice{ border-color:transparent; }
+/* 09 an open Board's outer line. It is written inline on the element, so this has to say !important. The zoom buttons keep theirs. */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .board-canvas-wrap{ border-color:transparent !important; }
