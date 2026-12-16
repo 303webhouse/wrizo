@@ -373,8 +373,11 @@ const wordRows = strip(read('store/lexicon/overrides/oneWords.ts')), canon = str
 //   const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\)\.toLowerCase\(\), t\('authDoorResume'\)\.toLowerCase\(\)\]\}/.test(host)
 //     && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
 //   ok('W1 the two door words are the shared rows of the one words table, and the splash reads them and sets them lowercase: one line changes one', doorWords(mark, wordRows));
+// PARKED (Dec 16, 2:15 pm: Flux's two doors are its own words, so each shared row is one line with a cell for Arbor and one for Machina; Nomad reads the plain table under it). Was, verbatim:
+//> const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\), t\('authDoorResume'\)\]\}/.test(host)
+//>   && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
 const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\), t\('authDoorResume'\)\]\}/.test(host)
-  && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
+  && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: \\{ a: '[^']+', m: '[^']+' \\},`, 'm').test(rows));
 ok('W1 the two door words are the shared rows of the one words table, and the splash reads them as written: one line changes one', doorWords(mark, wordRows));
 
 // ================= T: TIME =================
