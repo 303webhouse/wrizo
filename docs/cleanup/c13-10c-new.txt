@@ -2385,3 +2385,6 @@ supportCopyLimit=You have sent five today. Try again tomorrow.
 supportCopyTooBig=This is too large to send.
 supportCopyFailed=Not sent. Nothing was kept.
 graftNoBoards=No boards here yet.
+noticeChangedLine=We changed our Privacy notice on {day}.
+noticeChangedRead=Read it
+noticeChangedClose=Close

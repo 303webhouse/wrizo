@@ -1536,6 +1536,10 @@ export const CANONICAL_CHROME = {
   settingsDeleteWriteTo: 'To bring your account back within 14 days, write to {address}.',
   settingsPrivacy: 'Privacy notice',
   settingsTerms: 'Terms',
+  // TRUST (Dec 15): the line that says the Privacy notice changed
+  noticeChangedLine: 'We changed our Privacy notice on {day}.',
+  noticeChangedRead: 'Read it',
+  noticeChangedClose: 'Close',
   alphaCardAsk: 'Help us learn how Wrizo is used? You are one of the invited writers. If you say yes, Wrizo notes which doors you open, and on which days, so we can see what helps and what gets in the way. It never notes what you write or the names of anything you make. You can turn this off in {place} at any time, and that deletes what we have. When the Alpha ends, all of it is deleted.',
   alphaCardYes: 'Yes, help',
   alphaCardNo: 'No thanks',
