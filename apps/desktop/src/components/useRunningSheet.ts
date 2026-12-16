@@ -34,7 +34,11 @@ export function useRunningSheet(on: boolean, colRef: RefObject<HTMLElement | nul
       let end = 0;
       for (const c of Array.from(scroll.children) as HTMLElement[]) {
         // the ink layer is as tall as the box and more: it asks for as far as her strokes reach
-        if (c.classList.contains('wz-ink-sheet')) { end = Math.max(end, parseFloat(c.style.getPropertyValue('--wz-ink-foot')) || 0); continue; }
+        if (c.classList.contains('wz-ink-sheet')) {
+          const foot = parseFloat(c.style.getPropertyValue('--wz-ink-foot')) || 0;   // it carries the layer's spare run under the strokes, which its negative margin names: that is not drawing
+          if (foot) end = Math.max(end, foot - Math.max(0, -(parseFloat(getComputedStyle(c).marginBottom) || 0)));
+          continue;
+        }
         if (getComputedStyle(c).position === 'absolute') continue;
         end = Math.max(end, c.offsetTop + c.offsetHeight);
       }

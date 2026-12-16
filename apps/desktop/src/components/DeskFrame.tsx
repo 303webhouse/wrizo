@@ -209,7 +209,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const sheet = stage.hasAttribute('data-sheet');
       const had = -(parseFloat(stage.style.marginBottom) || 0);
       const deskFoot = Math.min(window.innerHeight - SHEET_FOOT_GAP, stage.closest('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity);   // the desk's host clips and ends 11 px short of the window in some themes: the bar never runs past it, and ends at one height in all of them
-      const reach = sheet ? Math.max(0, Math.round(deskFoot - (s.bottom - had))) : 0;
+      const reach = sheet ? Math.max(0, Math.round((deskFoot - (s.bottom - had)) * 100) / 100) : 0;   // to a hundredth: a whole-pixel reach left the page 1 px taller in one theme than another
       if (reach !== had) stage.style.marginBottom = reach ? `${-reach}px` : '';
       const tall = s.height - had;
       const page = stage.querySelector<HTMLElement>('.mode-page');
