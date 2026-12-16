@@ -96,21 +96,35 @@ await withHarness(async (app) => {
   // const want = { text: ['rgb(86, 99, 46)', '#56632E', null], parts: ['rgb(127, 160, 188)', '#7FA0BC', 'rgb(43, 29, 18)'] };
   // const clothOk = Object.entries(want).every(([id, [bg, hex, ink]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && String(cloth[id].edge).toUpperCase() === hex && cloth[id].tab['z-index'] === '3' && (!ink || cloth[id].tab.color === ink));
   // ok("AF2 the cloths: FORMAT olive, SECTIONS cold blue with walnut words; the open tab comes forward (z-index 3) and the drawer's edge takes its cloth", clothOk, cloth);
-  const room = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
-  const edge = room === 'night' ? 'rgb(242, 162, 58)' : 'rgb(179, 107, 11)';
+  // PARKED (Nick, Dec 15, 1:40 pm: the border takes the open tab's colour again, thinner, and the open tab keeps its own colour; Fable's order of Dec 15, 1:45 pm). The check of his Nov 30 brass, verbatim:
+  //  const room = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
+  //  const edge = room === 'night' ? 'rgb(242, 162, 58)' : 'rgb(179, 107, 11)';
+  //  const wood = {};
+  //  for (const id of ['text', 'parts']) {
+  //    await tab(app, id);
+  //    const one = {};
+  //    for (const t of ['text', 'parts']) one[t] = { ...await app.evalJs(CS('#wz-sliver-tab-' + t, ['background-color', '-webkit-text-fill-color', 'color', 'z-index'])), layer: await app.evalJs(CS('#wz-sliver-tab-' + t, ['content', 'background-color'], '::before')) };
+  //    one.outline = await app.evalJs("(() => { const s = document.querySelector('.desk-frame-sliver-anchor .wz-drawer-slide--left'); return s ? getComputedStyle(s).boxShadow : null; })()");
+  //    wood[id] = one;
+  //  }
+  //  const SHUT = { text: ['rgb(86, 99, 46)', null], parts: ['rgb(127, 160, 188)', 'rgb(43, 29, 18)'] };
+  //  const brass = (t) => (t.layer && t.layer.content !== 'none' ? t.layer['background-color'] : t['background-color']) === 'rgb(242, 162, 58)' && t['background-color'] === edge && t['-webkit-text-fill-color'] === 'rgb(43, 26, 12)' && t['z-index'] === '3';
+  //  const woodOk = ['text', 'parts'].every((id) => { const other = id === 'text' ? 'parts' : 'text', w = wood[id], [bg, ink] = SHUT[other];
+  //    return !!w && brass(w[id]) && w[other]['background-color'] === bg && (!ink || w[other].color === ink) && String(w.outline).split(edge).length - 1 === 3; });
+  //  ok("AF2-B the open tab is brass and comes forward (z-index 3), the one not open keeps its cloth (FORMAT olive; SECTIONS cold blue with walnut words), and a brass outline runs round the drawer", woodOk, { room, wood });
   const wood = {};
+  const OWN = { text: ['rgb(86, 99, 46)', null], parts: ['rgb(127, 160, 188)', 'rgb(43, 29, 18)'] };
   for (const id of ['text', 'parts']) {
     await tab(app, id);
     const one = {};
-    for (const t of ['text', 'parts']) one[t] = { ...await app.evalJs(CS('#wz-sliver-tab-' + t, ['background-color', '-webkit-text-fill-color', 'color', 'z-index'])), layer: await app.evalJs(CS('#wz-sliver-tab-' + t, ['content', 'background-color'], '::before')) };
-    one.outline = await app.evalJs("(() => { const s = document.querySelector('.desk-frame-sliver-anchor .wz-drawer-slide--left'); return s ? getComputedStyle(s).boxShadow : null; })()");
+    for (const t of ['text', 'parts']) one[t] = await app.evalJs(CS('#wz-sliver-tab-' + t, ['background-color', 'color', 'z-index']));
+    one.border = await app.evalJs("(() => { const s = document.querySelector('.desk-frame-sliver-anchor .wz-drawer-slide--left'); if (!s) return null; const c = getComputedStyle(s); return [c.borderTopColor, c.borderTopWidth, c.boxShadow]; })()");
     wood[id] = one;
   }
-  const SHUT = { text: ['rgb(86, 99, 46)', null], parts: ['rgb(127, 160, 188)', 'rgb(43, 29, 18)'] };
-  const brass = (t) => (t.layer && t.layer.content !== 'none' ? t.layer['background-color'] : t['background-color']) === 'rgb(242, 162, 58)' && t['background-color'] === edge && t['-webkit-text-fill-color'] === 'rgb(43, 26, 12)' && t['z-index'] === '3';
-  const woodOk = ['text', 'parts'].every((id) => { const other = id === 'text' ? 'parts' : 'text', w = wood[id], [bg, ink] = SHUT[other];
-    return !!w && brass(w[id]) && w[other]['background-color'] === bg && (!ink || w[other].color === ink) && String(w.outline).split(edge).length - 1 === 3; });
-  ok("AF2-B the open tab is brass and comes forward (z-index 3), the one not open keeps its cloth (FORMAT olive; SECTIONS cold blue with walnut words), and a brass outline runs round the drawer", woodOk, { room, wood });
+  const woodOk = ['text', 'parts'].every((id) => { const w = wood[id]; if (!w || !w.border) return false;
+    const [bg] = OWN[id];
+    return w[id]['z-index'] === '3' && ['text', 'parts'].every((t) => w[t]['background-color'] === OWN[t][0] && (!OWN[t][1] || w[t].color === OWN[t][1])) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === `${bg} 0px 1px 0px 0px inset, ${bg} 1px 0px 0px 0px inset, ${bg} 0px -1px 0px 0px inset`; });
+  ok("AF2-C the open tab keeps its own cloth and comes forward (z-index 3) (FORMAT olive; SECTIONS cold blue with walnut words), and the drawer's 2 px border is that cloth", woodOk, wood);
 
   // AF3: FORMAT
   await tab(app, 'text');

@@ -9,6 +9,10 @@ import { removeBoardPreset, renameBoardPreset, restoreBoardPreset, saveBoardPres
 import { removeProjectPreset, renameProjectPreset, restoreProjectPreset, saveProjectPreset, useMyProjectPresets, type MyProjectPreset } from './myProjectPresets';
 import { PresetEditor } from './PresetEditor';
 import { INSIDE_GLYPH, PresetInside } from './PresetInside';
+import { noteDoor } from '../../store/alphaRecord';
+import { DECKS } from '../../decks/library';
+import { PRESETS, presetParts } from '../docKinds';
+import { DOOR_FAMILY, DOOR_LISTS, isListed, libraryItems, type ListedDoor } from '../doors/doorData';
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
 // and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.
@@ -60,14 +64,15 @@ function plotOf(p: MyBoardPreset): { left: number; top: number; width: number; h
   return p.cards.slice(0, 40).map((c) => ({ left: (c.x / right) * 100, top: (c.y / bottom) * 100, width: (c.w / right) * 100, height: (c.h / bottom) * 100, colour: c.colour }));
 }
 
-export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, onMakeBoard, projects, onStartProject }: {
+export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, onClose, boards, onMakeBoard, projects, onStartProject }: {
   title: DeskTermId; action: DeskTermId; onUse?: (preset: MyPreset) => void; onClose: () => void;
   /** Board presets among her cards ("beside") or alone ("only"); absent: Page presets alone */
   boards?: 'beside' | 'only'; onMakeBoard?: (preset: MyBoardPreset) => void;
   /** her Project presets alone (the New Project guide's door) */
   projects?: boolean; onStartProject?: (preset: MyProjectPreset) => void;
-  /** the New Page box only: the built-in doors beside her presets; a press goes to that door */
+  /** the New Page box only: the built-in doors beside her presets. With `onMakeBuiltIn` a door that has presets shows them here, as cards (one picker, A1); any other door press goes to that door. */
   onDoor?: (door: PickerDoor) => void;
+  onMakeBuiltIn?: (presetId: string) => void;
 }) {
   const { t } = useDeskLexicon();
   const pages = useMyPresets();
@@ -84,6 +89,8 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
   renamingRef.current = renaming;
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  const [door, setDoor] = useState<ListedDoor | null>(null);   // the built-in door whose presets the box is showing; null: My Presets
+  const [pickedBuiltIn, setPickedBuiltIn] = useState<string | null>(null);
   const [gone, setGone] = useState<Shown | null>(null);   // the one delete that can still be undone
   const undo = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { if (gone) undo.current?.focus(); }, [gone]);
@@ -117,6 +124,16 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
 
   const q = query.trim().toLowerCase();
   const shown = q ? all.filter((x) => nameOf(x).toLowerCase().includes(q)) : all;
+  // a door's presets: its own five in the rail's order, then the rest of its family
+  const doorIds: readonly string[] = door ? [...DOOR_LISTS[door], ...libraryItems(t, DECKS).filter((x) => x.kind === 'preset' && x.family === DOOR_FAMILY[door] && !(DOOR_LISTS[door] as readonly string[]).includes(x.id)).map((x) => x.id)] : [];
+  const builtIns = doorIds.flatMap((id) => PRESETS.filter((x) => x.id === id)).filter((x) => !q || x.label.toLowerCase().includes(q));
+  const builtIn = builtIns.find((x) => x.id === pickedBuiltIn) ?? builtIns[0] ?? null;
+  const goTo = (next: ListedDoor | null): void => {
+    if (next && next !== door) noteDoor(`new:${next}`);
+    setDoor(next); setPickedBuiltIn(null); setQuery(''); setGone(null); setFull(false); setRenaming(null);
+    field.current?.focus();
+  };
+  const pressDoor = (d: PickerDoor): void => { if (onMakeBuiltIn && isListed(d)) goTo(d); else onDoor?.(d); };
   // after a delete nothing is chosen until she picks: the next card would otherwise slide under her pointer with its own Delete, and a double press would take two
   const chosen = shown.find((x) => x.id === picked) ?? (gone ? null : shown[0] ?? null);
   const count = (n: number, one: DeskTermId, many: DeskTermId): string => (n === 1 ? t(one) : t(many).replace('{n}', String(n)));
@@ -192,10 +209,41 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
         <div className="wz-mine-body">
           {onDoor && (
             <ul className="wz-mine-doors">
-              {DOORS.map(([d, word, path]) => <li key={d}><button type="button" className="wz-mine-door" data-mine-door={d} onClick={() => onDoor(d)}><Glyph d={path} /><span>{t(word)}</span></button></li>)}
-              <li className="wz-mine-here" data-mine-here="" aria-current="true"><MineGlyph /><span>{t('myPresets')}</span><span data-mine-total="">{all.length}</span></li>
+              {DOORS.map(([d, word, path]) => <li key={d}><button type="button" className="wz-mine-door" data-mine-door={d} aria-current={door === d ? 'true' : undefined} onClick={() => pressDoor(d)}><Glyph d={path} /><span>{t(word)}</span></button></li>)}
+              {door
+                ? <li className="wz-mine-mine"><button type="button" className="wz-mine-door" data-mine-back="" onClick={() => goTo(null)}><MineGlyph /><span>{t('myPresets')}</span><span>{all.length}</span></button></li>
+                : <li className="wz-mine-here" data-mine-here="" aria-current="true"><MineGlyph /><span>{t('myPresets')}</span><span data-mine-total="">{all.length}</span></li>}
             </ul>
           )}
+          {door ? (
+          <div className="wz-mine-main" data-mine-builtins={door}>
+            <div className="wz-mine-headrow">
+              <div className="wz-pfs-colhead">{t(DOORS.find(([d]) => d === door)![1])}</div>
+            </div>
+            {!builtIns.length && <p className="wz-mine-none" data-mine-none="">{t('myPresetNoMatch')}</p>}
+            <ul className="wz-mine-cards">
+              {builtIns.map((x) => {
+                const parts = presetParts(x, 'none');
+                return (
+                  <li key={x.id} className="wz-mine-cell">
+                    <button type="button" className="wz-mine-card" data-mine-builtin={x.id} aria-pressed={builtIn?.id === x.id} onClick={() => setPickedBuiltIn(x.id)}>
+                      <span className="wz-mine-map" aria-hidden="true">
+                        {parts.slice(0, SHOWN_LINES).map((name, i) => <span key={i} className="wz-mine-bar" style={{ width: `${Math.min(92, 34 + name.length * 2)}%`, '--bar': presetBar(undefined) } as CSSProperties} />)}
+                      </span>
+                      <span className="wz-mine-name">{x.label}</span>
+                      <span className="wz-mine-kind"><span data-mine-kind="">{count(parts.length, 'myPresetCardSectionOne', 'myPresetCardSections')}</span></span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <PresetsHeldNote className="wz-mine-held" />
+            <div className="wz-pfs-foot wz-mine-foot">
+              <span className="wz-pfs-footnote" data-mine-sum="">{builtIn ? t('myPresetSum').replace('{name}', () => builtIn.label).replace('{facts}', () => count(presetParts(builtIn, 'none').length, 'myPresetSectionOne', 'myPresetSections')) : ''}</span>
+              <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!builtIn} onClick={() => { if (builtIn) onMakeBuiltIn?.(builtIn.id); }}>{t(action)}</button>
+            </div>
+          </div>
+          ) : (
           <div className="wz-mine-main">
             <div className="wz-mine-headrow">
               <div className="wz-pfs-colhead">{t('myPresets')}</div>
@@ -302,6 +350,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
               <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!usable} onClick={() => { if (!chosen) return; if (chosen.project) onStartProject?.(chosen.project); else if (chosen.board) onMakeBoard?.(chosen.board); else onUse?.(chosen.preset); }}>{t(projects ? 'myPresetStartProject' : useWord)}</button>
             </div>
           </div>
+          )}
         </div>
         <InkTip root={root} />
       </div>

@@ -90,20 +90,32 @@ await withHarness(async (app) => {
   // // const clothOk = Object.entries(want).every(([id, [bg, hex]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && String(cloth[id].edge).toUpperCase() === hex && cloth[id].tab['z-index'] === '3');
   // const clothOk = Object.entries(want).every(([id, [bg]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && cloth[id].edge === bg && cloth[id].tab['z-index'] === '3');
   // ok('AB2 the cloths: PLAN madder, GRAFTS cold blue, TUTOR olive; the open tab comes forward (z-index 3) and the drawer\'s edge takes its cloth', clothOk, cloth);
-  const room = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
-  const edge = room === 'night' ? 'rgb(242, 162, 58)' : 'rgb(179, 107, 11)';
+  // PARKED (Nick, Dec 15, 1:40 pm: the border takes the open tab's colour again, thinner, and the open tab keeps its own colour; Fable's order of Dec 15, 1:45 pm). The check of his Nov 30 brass, verbatim:
+  //  const room = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
+  //  const edge = room === 'night' ? 'rgb(242, 162, 58)' : 'rgb(179, 107, 11)';
+  //  const CLOTHS = { plan: 'rgb(168, 57, 47)', links: 'rgb(127, 160, 188)', tutor: 'rgb(86, 99, 46)' };
+  //  const wood = {};
+  //  for (const id of Object.keys(CLOTHS)) {
+  //    await tab(app, id);
+  //    const one = {};
+  //    for (const t of Object.keys(CLOTHS)) one[t] = { ...await app.evalJs(CS('#wz-tutor-tab-' + t, ['background-color', '-webkit-text-fill-color', 'z-index'])), layer: await app.evalJs(CS('#wz-tutor-tab-' + t, ['content', 'background-color'], '::before')) };
+  //    one.outline = await app.evalJs("(() => { const s = document.querySelector('.wz-tutor-panel .wz-drawer-slide--right'); return s ? getComputedStyle(s).boxShadow : null; })()");
+  //    wood[id] = one;
+  //  }
+  //  const brass = (t) => (t.layer && t.layer.content !== 'none' ? t.layer['background-color'] : t['background-color']) === 'rgb(242, 162, 58)' && t['background-color'] === edge && t['-webkit-text-fill-color'] === 'rgb(43, 26, 12)' && t['z-index'] === '3';
+  //  const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id]; return !!w && brass(w[id]) && Object.keys(CLOTHS).filter((o) => o !== id).every((o) => w[o]['background-color'] === CLOTHS[o]) && String(w.outline).split(edge).length - 1 === 3; });
+  //  ok('AB2-B the open tab is brass and comes forward (z-index 3), the others keep their cloth (PLAN madder, GRAFTS cold blue, TUTOR olive), and a brass outline runs round the drawer', woodOk, { room, wood });
   const CLOTHS = { plan: 'rgb(168, 57, 47)', links: 'rgb(127, 160, 188)', tutor: 'rgb(86, 99, 46)' };
   const wood = {};
   for (const id of Object.keys(CLOTHS)) {
     await tab(app, id);
     const one = {};
-    for (const t of Object.keys(CLOTHS)) one[t] = { ...await app.evalJs(CS('#wz-tutor-tab-' + t, ['background-color', '-webkit-text-fill-color', 'z-index'])), layer: await app.evalJs(CS('#wz-tutor-tab-' + t, ['content', 'background-color'], '::before')) };
-    one.outline = await app.evalJs("(() => { const s = document.querySelector('.wz-tutor-panel .wz-drawer-slide--right'); return s ? getComputedStyle(s).boxShadow : null; })()");
+    for (const t of Object.keys(CLOTHS)) one[t] = await app.evalJs(CS('#wz-tutor-tab-' + t, ['background-color', 'z-index']));
+    one.border = await app.evalJs("(() => { const s = document.querySelector('.wz-tutor-panel .wz-drawer-slide--right'); if (!s) return null; const c = getComputedStyle(s); return [c.borderTopColor, c.borderTopWidth, c.boxShadow]; })()");
     wood[id] = one;
   }
-  const brass = (t) => (t.layer && t.layer.content !== 'none' ? t.layer['background-color'] : t['background-color']) === 'rgb(242, 162, 58)' && t['background-color'] === edge && t['-webkit-text-fill-color'] === 'rgb(43, 26, 12)' && t['z-index'] === '3';
-  const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id]; return !!w && brass(w[id]) && Object.keys(CLOTHS).filter((o) => o !== id).every((o) => w[o]['background-color'] === CLOTHS[o]) && String(w.outline).split(edge).length - 1 === 3; });
-  ok('AB2-B the open tab is brass and comes forward (z-index 3), the others keep their cloth (PLAN madder, GRAFTS cold blue, TUTOR olive), and a brass outline runs round the drawer', woodOk, { room, wood });
+  const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id], bg = CLOTHS[id]; return !!w && !!w.border && w[id]['z-index'] === '3' && Object.keys(CLOTHS).every((o) => w[o]['background-color'] === CLOTHS[o]) && w.border[0] === bg && w.border[1] === '1px' && String(w.border[2]) === `${bg} 0px 1px 0px 0px inset, ${bg} -1px 0px 0px 0px inset, ${bg} 0px -1px 0px 0px inset`; });
+  ok('AB2-C the open tab keeps its own cloth and comes forward (z-index 3) (PLAN madder, GRAFTS cold blue, TUTOR olive), and the drawer\'s 2 px border is that cloth', woodOk, wood);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['border-top-width', 'border-top-style', 'border-top-color']));

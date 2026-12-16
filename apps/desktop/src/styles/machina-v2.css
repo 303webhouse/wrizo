@@ -122,6 +122,9 @@
 :root[data-machina2][data-theme='machina'] .desk-mode-tab.active{ border-bottom-color:var(--brass); }
 :root[data-machina2][data-theme='machina'] .wz-drawer-tab{ background:none; border:0; border-bottom:1px solid var(--ink-border); }
 :root[data-machina2][data-theme='machina'] .wz-drawer-tab[data-on='true']{ color:var(--text-hi); border-bottom:2px solid var(--brass); }
+/* the Back menu's fourth tab, "Before You Publish" (there while the publishing sheet is open), takes a line of its own: in a quarter of the menu its words stacked in three and ran over the Search box (Nick's yes, Dec 15) */
+:root[data-machina2][data-theme='machina'] .wz-tutor-panel[data-back-tab] .wz-drawer-tabs{ flex-wrap:wrap; }
+:root[data-machina2][data-theme='machina'] .wz-tutor-panel[data-back-tab] .wz-drawer-tab:nth-child(4){ flex-basis:100%; }
 :root[data-machina2][data-theme='machina'] .wz-strip-item.active{ border-left-color:var(--brass); }
 
 /* ---------- §3 TYPE: chrome Plex Sans 12-13 px; headings Plex Sans caps .12 em ---------- */

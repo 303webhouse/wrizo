@@ -417,7 +417,9 @@ async function partI(text = pageActionsSrc) {
   };
 }
 function partJ(act = actionsSrc, pa = pageActionsSrc, sliver = sliverSrc, c = css) {
-  const order = [...act.matchAll(/data-action="([a-z-]+)"/g)].map((m) => m[1]);
+  // SUPERSEDED (Dec 15, CHAT 1 for POLISH's Text tab second pass `8cb061ac0`, cleared by Fable 6:48 pm: the module now also draws the second pass's icons behind `?textv2=1`, so the Actions row is read from DrawerActions' own function, and Delete is one `TrashButton` whose click is the same requestDelete call; every Delete control in the module must be that button). The original, verbatim:
+  // const order = [...act.matchAll(/data-action="([a-z-]+)"/g)].map((m) => m[1]);
+  const order = [...act.slice(act.indexOf('export function DrawerActions')).matchAll(/data-action="([a-z-]+)"/g)].map((m) => m[1]);
   const sendBtn = act.slice(act.indexOf('data-confirm="delete"'), act.indexOf('data-confirm="delete"') + 160);
   const deleteBtn = act.slice(act.indexOf('data-action="delete"'), act.indexOf('data-action="header-footer"'));
   const tableOrder = sliver.indexOf("allowed('actions')") > sliver.indexOf("allowed('format')") && sliver.indexOf("allowed('actions')") < sliver.indexOf("allowed('templates')");
@@ -429,7 +431,9 @@ function partJ(act = actionsSrc, pa = pageActionsSrc, sliver = sliverSrc, c = cs
     order,
     asksFirst: /onClick=\{\(\) => toggle\('delete'\)\}/.test(deleteBtn) && !/actions\.onDelete/.test(deleteBtn) && (act.match(/actions\.onDelete\(\)/g) || []).length === 1 && /actions\.onDelete\(\)/.test(sendBtn.length ? act.slice(act.indexOf('data-confirm="delete"')) : ''),
     // one-dialog (Oct 16): the Delete icon asks through the standard requestDelete dialog; the module's ONE onDelete call sits inside it; no in-page confirm survives
-    asksViaGate: /onClick=\{\(\) => requestDelete\(\(\) => actions\.onDelete\(\)\)\}/.test(deleteBtn) && (act.match(/actions\.onDelete\(\)/g) || []).length === 1 && !/data-confirm="delete"|role="alertdialog"/.test(act),
+    // SUPERSEDED (Dec 15, CHAT 1 for POLISH's Text tab second pass `8cb061ac0`, cleared by Fable 6:48 pm: the module now also draws the second pass's icons behind `?textv2=1`, so the Actions row is read from DrawerActions' own function, and Delete is one `TrashButton` whose click is the same requestDelete call; every Delete control in the module must be that button). The original, verbatim:
+    // asksViaGate: /onClick=\{\(\) => requestDelete\(\(\) => actions\.onDelete\(\)\)\}/.test(deleteBtn) && (act.match(/actions\.onDelete\(\)/g) || []).length === 1 && !/data-confirm="delete"|role="alertdialog"/.test(act),
+    asksViaGate: /function TrashButton\([^\n]*\n\s*return <button type="button" \{\.\.\.attrs\} onClick=\{\(\) => requestDelete\(\(\) => actions\.onDelete\(\)\)\}/.test(act) && (act.match(/data-action="delete"/g) || []).length > 0 && (act.match(/data-action="delete"/g) || []).length === (act.match(/<TrashButton actions=\{actions\} className="[a-z0-9-]+" data-action="delete"/g) || []).length && (act.match(/actions\.onDelete\(\)/g) || []).length === 1 && !/data-confirm="delete"|role="alertdialog"/.test(act),
     escCancels: /e\.key === 'Escape' && open\) \{ e\.stopPropagation\(\); setOpen\(null\);/.test(act),
     focusKeep: /open === 'delete'\) keepRef\.current\?\.focus\(\)/.test(act),
     confirmWords: /t\('actionDeleteConfirm'\)/.test(act) && /t\('actionDeleteYes'\)/.test(act) && /t\('actionDeleteKeep'\)/.test(act),

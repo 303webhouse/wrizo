@@ -18,6 +18,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { normalizeEmail, readLine } from './set-password.mjs';
+import { noteAfter } from './staff-note.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -49,7 +50,9 @@ async function main() {
   // Railway's Postgres is reached over TLS with a self-signed chain (db.ts does the same).
   const pool = new Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 1 });
   try {
-    console.log(await restoreAccount(pool, email));
+    const result = await restoreAccount(pool, email);
+    console.log(result);
+    if (result === 'restored') await noteAfter(pool, email, 'account_restored', 'restored at your request');   // Q14: the list she can see in Settings
   } catch (err) {
     console.error(`Could not finish (${err && err.code ? err.code : 'error'}). Nothing was changed.`);
     process.exitCode = 1;

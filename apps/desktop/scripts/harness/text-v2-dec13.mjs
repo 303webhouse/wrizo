@@ -8,6 +8,14 @@
 //   TV6  NO CONTROL IS COVERED: every control wholly inside the menu's body and every foot control is the thing at its own centre
 //   TV7  PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the folds, the style menu and Page Setup open and close; the editor is the same node
 //   TV8  Page Setup: the foot's icon opens the page's setup in place and the old setup zone is not drawn
+// THE SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15 and Fable's order of 1:45 pm), still behind the switch:
+//   TV9   Selection and Whole document are two small icons inside the Font box, no words drawn; each names itself on hover and to a screen reader; the two large buttons are not drawn
+//   TV10  the two icons are the same choice as the two buttons were: with words highlighted a press on either makes it the scope
+//   TV11  Font and Format stand one under the other in the narrow menu and side by side once the menu is as wide as it is at 1920 (361 px), with strike, super, sub and the quote out of More; narrow again, they stack again
+//   TV12  Tags is its own section, closed when the menu opens; a tag added there is stored on the page; reopened, the section is closed again (nothing new is saved); the Actions buttons are not drawn
+//   TV13  Header and Footer, Forward Lock, Copy and Trash are small icons in the foot after Find, Trash last; Header and Footer stores what today's button stores; Forward Lock turns the app's one setting off and on; Trash asks first
+//   TV14  with &texticons=page the same four stand beside the page count and not in the foot, and the page's rects are the same as with them in the foot
+//   TV15  the switch OFF: none of it is drawn; the two scope buttons and the four Actions buttons stand as today
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/text-v2-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -38,14 +46,14 @@ async function seed(app) {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
   await app.waitFor("(JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]')).some((d) => /^top-drawer-/.test(d.id))", { label: 'Top Drawer', timeout: 30000 });
-  const ids = ['tv-misc', ...ACTS.flatMap(([a]) => [`tv-${a}-off`, `tv-${a}-on`])];
+  const ids = ['tv-misc', 'tv-tags', 'tv-hf-off', 'tv-hf-on', ...ACTS.flatMap(([a]) => [`tv-${a}-off`, `tv-${a}-on`])];
   await app.evalJs(`(() => { for (const id of ${JSON.stringify(ids)}) window.wrizoCreateJournalPage({ id, text: '${TEXT}', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); return true; })()`);
 }
 async function openAt(app, id, v2) {
   await app.emulateDpr(1, 1366, 768);
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
   await app.evalJs("window.wrizoTheme.set('machina'); null");
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 ? '&textv2=1' : ''}#/page/${id}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 ? '&textv2=1' : ''}${v2 === 'page' ? '&texticons=page' : ''}#/page/${id}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -146,10 +154,100 @@ await withHarness(async (app) => {
   const same = await app.evalJs("!!document.querySelector('.forward-only-editor').__tvMark");
   ok('TV7 PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the folds, the style menu and Page Setup open and close; the editor is the same node', m2 === during && m2 === after && same, { m2, during, after, same });
   ok('TV8 Page Setup: the foot\'s icon opens the page\'s setup in place (and closes it again); the old setup zone is not drawn', pop.pop === true && closed === true && pop.oldZone === false, { pop, closed });
+
+  // TV9: the scope icons
+  await openAt(app, 'tv-misc', true);
+  const ico = await app.evalJs(`(() => { const box = document.querySelector('.wz-sliver [data-v2-fontbox]'); const bs = box ? [...box.querySelectorAll('[data-scope]')] : [];
+    const b = box ? box.getBoundingClientRect() : null;
+    return { face: !!(box && box.querySelector('.wz-type-face')), big: document.querySelectorAll('.wz-sliver .wz-type-scope').length,
+      icons: bs.map((e) => { const r = e.getBoundingClientRect(); return { k: e.getAttribute('data-scope'), w: Math.round(r.width), inside: r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1, words: e.textContent.trim(), aria: e.getAttribute('aria-label') || '', tip: e.getAttribute('data-tip') || '', svg: !!e.querySelector('svg') }; }) }; })()`);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-fontbox] [data-scope=whole]')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); null"); await sleep(300);
+  const popWord = await app.evalJs("(document.querySelector('[data-ink-pop]') || {}).textContent || null");
+  ok('TV9 Selection and Whole document are two small icons inside the Font box, no words drawn; each names itself on hover and to a screen reader; the two large buttons are not drawn',
+    ico.face === true && ico.big === 0 && ico.icons.length === 2 && ico.icons.every((i) => i.svg && i.words === '' && i.w <= 28 && i.inside && i.aria.length > 2 && i.tip === i.aria) && popWord === ico.icons.find((i) => i.k === 'whole').tip, { ico, popWord });
+
+  // TV10: the icons are the choice
+  await app.evalJs("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.textContent.indexOf('Second'); if (i >= 0) { getSelection().setBaseAndExtent(n, i, n, i + 6); return true; } } return false; })()");
+  await sleep(600);
+  const SC = "(() => [...document.querySelectorAll('.wz-sliver [data-v2-fontbox] [data-scope]')].filter((e) => e.getAttribute('data-on') === 'true').map((e) => e.getAttribute('data-scope')).join(','))()";
+  const s0 = await app.evalJs(SC);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-fontbox] [data-scope=whole]')?.click(); null"); await sleep(300);
+  const s1 = await app.evalJs(SC);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-fontbox] [data-scope=selection]')?.click(); null"); await sleep(300);
+  const s2 = await app.evalJs(SC);
+  ok('TV10 the two icons are the choice the two buttons were: with words highlighted Selection stands, a press on Whole document takes it, a press on Selection takes it back', s0 === 'selection' && s1 === 'whole' && s2 === 'selection', { s0, s1, s2 });
+
+  // TV11: one column, two columns, one again
+  const COLS = `(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body'); const a = body && body.querySelector('.wz-sliver-type'); const f = body && body.querySelector('[data-v2-format]'); if (!a || !f) return null; const ra = a.getBoundingClientRect(), rf = f.getBoundingClientRect(); const row = f.querySelector('[data-v2-more-row]');
+    return { mode: body.getAttribute('data-v2'), inner: body.clientWidth, stacked: rf.top >= ra.bottom - 1, beside: rf.left >= ra.right - 1 && Math.abs(rf.top - ra.top) <= 4, rowInFold: !!(row && row.closest('[data-text-fold-body]')), alignRows: new Set([...f.querySelectorAll('[data-format-glyph^="align-"]')].map((e) => Math.round(e.getBoundingClientRect().top))).size, over: [...body.querySelectorAll('.wz-sliver-type button, [data-v2-format] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > body.getBoundingClientRect().right + 1; }).length }; })()`;
+  await openAt(app, 'tv-misc', true);
+  const c0 = await app.evalJs(COLS);
+  await app.evalJs("(() => { const st = document.createElement('style'); st.id = 'tv-wide'; st.textContent = '.wz-sliver .wz-sliver-panel{ width:361px !important; left:0 !important; right:auto !important; max-width:none !important; }'; document.head.appendChild(st); return null; })()"); await sleep(700);
+  const c1 = await app.evalJs(COLS);
+  await app.evalJs("document.getElementById('tv-wide')?.remove(); null"); await sleep(700);
+  const c2 = await app.evalJs(COLS);
+  ok('TV11 Font and Format stand one under the other in the narrow menu and side by side once the menu is wide, with strike, super, sub and the quote out of More and nothing past the menu\'s edge; narrow again, they stack again',
+    !!c0 && !!c1 && !!c2 && c0.mode === 'narrow' && c0.stacked && c0.rowInFold && c1.mode === 'wide' && c1.beside && !c1.rowInFold && c1.over === 0 && c1.alignRows === 1 && c2.mode === 'narrow' && c2.stacked, { c0, c1, c2 });
+
+  // TV12: Tags
+  await openAt(app, 'tv-tags', true);
+  const TG = "(() => { const b = document.querySelector('.wz-sliver [data-text-fold=tags]'); return { there: !!b, open: b ? b.getAttribute('aria-expanded') : null, actions: document.querySelectorAll('.wz-sliver .wz-actions').length }; })()";
+  const t0 = await app.evalJs(TG);
+  await app.evalJs("document.querySelector('.wz-sliver [data-text-fold=tags]')?.click(); null"); await sleep(300);
+  await app.evalJs("(() => { const i = document.querySelector('.wz-sliver [data-text-fold-body=tags] .wz-actions-tag-input'); if (!i) return false; i.focus(); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'harbour'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()"); await sleep(300);
+  await app.evalJs("document.querySelector('.wz-sliver [data-text-fold-body=tags] .wz-actions-tag-input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); null"); await sleep(500);
+  const tagged = await entry(app, 'tv-tags');
+  await openAt(app, 'tv-tags', true);
+  const t1 = await app.evalJs(TG);
+  ok('TV12 Tags is its own section, closed when the menu opens; a tag added there is stored on the page; reopened, the section is closed again; the Actions buttons are not drawn',
+    t0.there && t0.open === 'false' && t0.actions === 0 && !!tagged && (JSON.parse(tagged).tags || []).includes('harbour') && t1.there && t1.open === 'false', { t0, t1, tagged: (tagged || '').slice(0, 300) });
+
+  // TV13: the icons in the foot
+  await openAt(app, 'tv-hf-off', false);
+  const hfBase = await entry(app, 'tv-hf-off');
+  await app.evalJs("document.querySelector('.wz-sliver [data-action=header-footer]')?.click(); null");
+  const hfOff = await entry(app, 'tv-hf-off', hfBase);
+  await openAt(app, 'tv-hf-on', true);
+  const FI = `(() => { const g = document.querySelector('.wz-sliver-instruments [data-v2-icons=foot]'); const find = document.querySelector('.wz-sliver-instruments [data-front-find]');
+    return { acts: g ? [...g.querySelectorAll('[data-action]')].map((b) => b.getAttribute('data-action')) : null, tips: g ? [...g.querySelectorAll('[data-action]')].every((b) => (b.getAttribute('data-tip') || '').length > 2 && b.getAttribute('data-tip') === b.getAttribute('aria-label')) : false, afterFind: !!(g && find && (find.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING)) }; })()`;
+  const fi = await app.evalJs(FI);
+  const rectFoot = await app.evalJs(PAGE);
+  await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=header-footer]')?.click(); null");
+  const hfOn = await entry(app, 'tv-hf-on', hfBase.replace('tv-hf-off', 'tv-hf-on'));
+  const norm2 = (x) => (x || '').split('tv-hf-off').join('@').split('tv-hf-on').join('@');
+  const LK = "(() => { const b = document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=forward-lock]'); return { saved: localStorage.getItem('wrizo-forward-lock'), pressed: b ? b.getAttribute('aria-pressed') : null }; })()";
+  const l0 = await app.evalJs(LK);
+  await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=forward-lock]')?.click(); null"); await sleep(300);
+  const l1 = await app.evalJs(LK);
+  await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=forward-lock]')?.click(); null"); await sleep(300);
+  const l2 = await app.evalJs(LK);
+  const dialogs0 = await app.evalJs("document.querySelectorAll('[role=dialog], [role=alertdialog]').length");
+  await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=delete]')?.click(); null"); await sleep(500);
+  const asked = await app.evalJs("({ dialogs: document.querySelectorAll('[role=dialog], [role=alertdialog]').length, hash: location.hash })");
+  const still = await entry(app, 'tv-hf-on');
+  ok('TV13 Header and Footer, Forward Lock, Copy and Trash are small icons in the foot after Find, Trash last, each naming itself; Header and Footer stores what today\'s button stores; Forward Lock turns the setting off and on; Trash asks first',
+    l0.pressed === 'true' && l1.pressed === 'false' && l1.saved === '0' && l2.pressed === 'true' && l2.saved === '1' &&
+    JSON.stringify(fi.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && fi.tips && fi.afterFind && !!hfOff && norm2(hfOff) !== norm2(hfBase) && norm2(hfOff) === norm2(hfOn) && asked.dialogs > dialogs0 && /tv-hf-on/.test(asked.hash) && !!still && !JSON.parse(still).deletedAt, { fi, dialogs0, asked, hfOff: norm2(hfOff).slice(0, 300), hfOn: norm2(hfOn).slice(0, 300) });
+
+  // TV14: the other place
+  await openAt(app, 'tv-misc', true);
+  const rectFootMisc = await app.evalJs(PAGE);
+  await openAt(app, 'tv-misc', 'page');
+  const pg = await app.evalJs(`(() => { const g = [...document.querySelectorAll('[data-v2-icons=page]')].filter((e) => e.getBoundingClientRect().width > 0); const e = g[0]; const c = e && e.previousElementSibling; const r = e && e.getBoundingClientRect(); const cr = c && c.getBoundingClientRect(); const paper = document.querySelector('.mode-page');
+    return { n: g.length, foot: document.querySelectorAll('[data-v2-icons=foot]').length, acts: e ? [...e.querySelectorAll('[data-action]')].map((b) => b.getAttribute('data-action')) : null, byCount: !!(c && c.classList.contains('wz-pagecount') && r.left >= cr.right), onScreen: !!(r && r.right <= innerWidth && r.bottom <= innerHeight), inPaper: !!(e && paper && paper.contains(e)) }; })()`);
+  const rectPage = await app.evalJs(PAGE);
+  ok('TV14 with &texticons=page the same four stand beside the page count and not in the foot, and the page\'s rects are the same as with them in the foot',
+    pg.n === 1 && pg.foot === 0 && JSON.stringify(pg.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && pg.byCount && pg.onScreen && !pg.inPaper && rectPage === rectFootMisc, { pg, rectPage, rectFootMisc, rectFoot });
+
+  // TV15: off
+  await openAt(app, 'tv-misc', false);
+  const o2 = await app.evalJs(`(() => ({ fontbox: !!document.querySelector('[data-v2-fontbox]'), icons: document.querySelectorAll('[data-v2-icons]').length, attr: document.querySelector('.wz-sliver-panel .wz-sliver-body')?.hasAttribute('data-v2'), tags: !!document.querySelector('.wz-sliver [data-text-fold=tags]'), big: [...document.querySelectorAll('.wz-sliver .wz-type-scope')].map((e) => e.textContent.trim().length > 2), acts: [...document.querySelectorAll('.wz-sliver .wz-actions-row [data-action]')].map((e) => e.getAttribute('data-action')) }))()`);
+  ok('TV15 the switch OFF: none of the second pass is drawn; the two scope buttons and the four Actions buttons stand as today',
+    o2.fontbox === false && o2.icons === 0 && o2.attr === false && o2.tags === false && JSON.stringify(o2.big) === '[true,true]' && JSON.stringify(o2.acts) === JSON.stringify(['tags', 'copy', 'delete', 'header-footer']), o2);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 7 + ACTS.length;
+const EXPECTED = 14 + ACTS.length;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nTEXT-V2-DEC13 VERIFY: PASS (${checks.length} checks)`

@@ -291,5 +291,6 @@ export const FLUX_OVERRIDES = {
     reorgViewGroupBy: 'Group by circuit',
     reorgViewPlace: 'Place on a doc',
     reorgViewNoPlan: 'No plan yet. A doc gets one from its Plan tab.',
+    settingsSendCopyNote: 'Sends one copy of the Doc or Circuit you have open, so we can look into what went wrong. We keep it 30 days at most.',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

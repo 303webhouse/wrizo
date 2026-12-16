@@ -514,7 +514,10 @@ const screens = {
     // PARKED 2026-11-10 (SUPERSEDED - FABLE RULED, Nov 10, 1:50 pm, (i): B's drawer ground is lifted just enough to stand 6.0 L* off the dark page - #231811 -> #241811 (L* 9.55 against the page's 3.55: 6.00; 6.1 as r13 rounds)). Original, verbatim:
     // const want = BROWNS.b, dark = t.tone === 'dark', ok = {}, floors = [];
     // SUCCESSOR: B's table with the drawer ground lifted to #241811 (every other token as B; the floors read on the lifted ground)
-    const want = { ...BROWNS.b, drawer: '#241811' }, dark = t.tone === 'dark', ok = {}, floors = [];
+    // PARKED 2026-12-15 (SUPERSEDED - Nick, Dec 15, 1:40 pm: "I like the darker menu for everything"; the Front and Back menus take the Settings menu's ground, #110A06 by night, and no longer stand off the dark page). Original, verbatim:
+    // const want = { ...BROWNS.b, drawer: '#241811' }, dark = t.tone === 'dark', ok = {}, floors = [];
+    // SUCCESSOR: B's table with the drawer ground the Settings menu's
+    const want = { ...BROWNS.b, drawer: '#110A06' }, dark = t.tone === 'dark', ok = {}, floors = [];
     ok['brown attribute b'] = t.brown === 'b';
     ok['no Night browns row'] = !rows;
     ok.tokens = Object.entries(want.room).every(([k, v]) => t.room[k] === v) && t.drawer === want.drawer && (!dark || Object.entries(want.page).every(([k, v]) => t.page[k] === v));

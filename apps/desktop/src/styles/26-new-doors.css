@@ -129,18 +129,19 @@
 .wz-doors-board{ margin:3px 0 0; padding:5px 1px 2px; border:0; border-top:1px solid; background:none; color:inherit; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
 .wz-doors button:focus-visible, .wz-doors input:focus-visible, .wz-doors-foot button:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 
+/* THE OUTLINE DIET (Nick, Dec 15): a box whose own fill differs from the ground under it draws no line at rest; the fill is its edge. Where the fill IS the ground (Flux in the dark; Machina's light list) the line stays, and so does every search field's. */
 /* ---- Machina: the tab's own ground; steel cards with corner ticks ---- */
 [data-theme='machina'] .wz-doors, [data-theme='machina'] .wz-doors-foot{ color:var(--text-hi); font-family:var(--font-contentLabel); }
 [data-theme='machina'] .wz-doors-foot{ background:var(--chrome-surface); border-top:1px solid var(--ink-border); }
-[data-theme='machina'] .wz-door{ background-color:#1A1D25; border-color:#5E6677; color:#E8ECF1;
+[data-theme='machina'] .wz-door{ background-color:#1A1D25; border-color:transparent; color:#E8ECF1;
   background-image:linear-gradient(#9DB8CF,#9DB8CF), linear-gradient(#9DB8CF,#9DB8CF), linear-gradient(#9DB8CF,#9DB8CF), linear-gradient(#9DB8CF,#9DB8CF);
   background-repeat:no-repeat; background-size:8px 2px, 2px 8px, 8px 2px, 2px 8px; background-position:0 0, 0 0, 100% 100%, 100% 100%; }
 [data-theme='machina'] .wz-door-art{ stroke:#9DB8CF; stroke-width:1.1; stroke-linecap:square; stroke-linejoin:miter; }
 [data-theme='machina'] .wz-door-hint{ color:#B4BECB; }
-[data-theme='machina'] .wz-door:hover, [data-theme='machina'] .wz-door:focus-visible, [data-theme='machina'] .wz-door[aria-expanded='true']{ border-color:#9DB8CF; }
+[data-theme='machina'] .wz-door:hover, [data-theme='machina'] .wz-door:focus-visible{ border-color:#9DB8CF; }
 [data-theme='machina'] .wz-door[aria-expanded='true']::before{ background:#9DB8CF; }
-[data-theme='machina'] .wz-door[aria-expanded='true']::after{ background:#1A1D25; border-color:#9DB8CF; }
-[data-theme='machina'] .wz-doors-list{ background:#1A1D25; border-color:#9DB8CF; color:#E8ECF1; }
+[data-theme='machina'] .wz-door[aria-expanded='true']::after{ background:#1A1D25; border-color:transparent; }
+[data-theme='machina'] .wz-doors-list{ background:#1A1D25; border-color:transparent; color:#E8ECF1; }
 [data-theme='machina'] .wz-doors-list .wz-door-pick-size{ color:#B4BECB; }
 [data-theme='machina'] .wz-door-pick:hover, [data-theme='machina'] .wz-door-more:hover{ box-shadow:inset 2px 0 0 #9DB8CF; }
 [data-theme='machina'] .wz-doors-list button:focus-visible{ outline-color:#9DB8CF; outline-offset:-2px; }   /* the list is dark steel in both lights */
@@ -175,7 +176,7 @@
 .wz-doors-which{ margin:1px 0 0; line-height:0; }
 .wz-doors-sr{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .wz-doors-hand{ display:inline-block; width:146px; height:33px; color:#FFF3DC; background-color:currentColor; -webkit-mask:url('../assets/arbor-hand-which-door.png') center / contain no-repeat; mask:url('../assets/arbor-hand-which-door.png') center / contain no-repeat; }   /* Nick's drawing, never redrawn */
-:root[data-arbor2][data-theme='plateau'] .wz-door{ background:#4B5329; border-color:rgba(255,248,234,.8); color:#FFF8EA; transition:box-shadow .18s ease; }
+:root[data-arbor2][data-theme='plateau'] .wz-door{ background:#4B5329; border-color:transparent; color:#FFF8EA; transition:box-shadow .18s ease; }
 :root[data-arbor2][data-theme='plateau'] .wz-door-word{ font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'] .wz-door-hint{ font-style:italic; color:#F6EFDD; }
 :root[data-arbor2][data-theme='plateau'] .wz-door:hover, :root[data-arbor2][data-theme='plateau'] .wz-door:focus-visible{ box-shadow:inset 0 0 0 1.5px var(--brass); border-color:var(--brass); }
@@ -183,9 +184,10 @@
 :root[data-arbor2][data-theme='plateau'] .wz-door[aria-expanded='true']{ background:#3F4622; transform:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-door[aria-expanded='true']::before{ background:var(--brass); }
 :root[data-arbor2][data-theme='plateau'] .wz-door[aria-expanded='true']::after{ background:#3F4622; }
-:root[data-arbor2][data-theme='plateau'] .wz-doors-list{ background:#3F4622; border-color:rgba(255,248,234,.8); }
+:root[data-arbor2][data-theme='plateau'] .wz-doors-list{ background:#3F4622; border-color:transparent; }
 :root[data-arbor2][data-theme='plateau'] .wz-door-pick:hover, :root[data-arbor2][data-theme='plateau'] .wz-door-more:hover{ box-shadow:inset 2px 0 0 var(--brass); }
 :root[data-arbor2][data-theme='plateau'] .wz-doors-more, :root[data-arbor2][data-theme='plateau'] .wz-more-search{ border-color:rgba(255,248,234,.8); background:#4B5329; }
+:root[data-arbor2][data-theme='plateau'] .wz-doors-more{ border-color:transparent; }   /* a filled box: its fill is its edge. The search field keeps its line */
 :root[data-arbor2][data-theme='plateau'] .wz-doors-foot{ background:var(--chrome-surface); color:var(--text-hi); font-family:var(--font-prose); border-top:1px solid var(--ink-border); }
 :root[data-arbor2][data-theme='plateau'] .wz-doors-board{ border-top-color:var(--ink-border); }
 :root[data-arbor2][data-theme='plateau'] .wz-doors button:focus-visible, :root[data-arbor2][data-theme='plateau'] .wz-doors input:focus-visible{ outline-color:#FFF8EA; }
@@ -203,7 +205,7 @@
 
 /* ---- THE LIGHT VERSIONS (presets-look-part2-brief-nov28.md section D, from the app's own light tokens) ---- */
 /* Machina's light room */
-:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door{ background-color:#EDEFF1; border-color:#7C848C; color:#23272B; background-image:linear-gradient(#3F6183,#3F6183), linear-gradient(#3F6183,#3F6183), linear-gradient(#3F6183,#3F6183), linear-gradient(#3F6183,#3F6183); }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door{ background-color:#EDEFF1; border-color:transparent; color:#23272B; background-image:linear-gradient(#3F6183,#3F6183), linear-gradient(#3F6183,#3F6183), linear-gradient(#3F6183,#3F6183), linear-gradient(#3F6183,#3F6183); }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door-art{ stroke:#3F6183; }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door-hint{ color:#5E666E; }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door:is(:hover, :focus-visible, [aria-expanded='true']){ border-color:#3F6183; }
@@ -239,17 +241,19 @@
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors{ background-image:linear-gradient(90deg, rgba(85,134,140,.14) 1px, transparent 1px), linear-gradient(rgba(85,134,140,.14) 1px, transparent 1px); }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors .wz-reorg-group-head{ color:#17313A; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors-foot{ border-top-color:#B7C9CC; }
-:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door{ background:#F7FAFA; border-color:#55868C; color:#17313A; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door{ background:#F7FAFA; border-color:transparent; color:#17313A; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-bar{ background:#DCE8EA; border-bottom-color:#006E91; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-channel, :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-hint{ color:#24505C; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-art{ stroke:#006E91; filter:none; }
-:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door:is(:hover, :focus-visible, [aria-expanded='true']){ border-color:#006E91; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door[aria-expanded='true']{ border-color:transparent; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door:is(:hover, :focus-visible){ border-color:#006E91; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door[aria-expanded='true']::before{ background:#006E91; }
-:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door[aria-expanded='true']::after{ background:#F7FAFA; border-color:#006E91; }
-:root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors-list{ background:#F7FAFA; border-color:#006E91; color:#17313A; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door[aria-expanded='true']::after{ background:#F7FAFA; border-color:transparent; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors-list{ background:#F7FAFA; border-color:transparent; color:#17313A; }
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-doors-list, .wz-more) .wz-door-pick-size{ color:#24505C; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-pick:hover, :root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-more:hover{ box-shadow:inset 2px 0 0 #006E91; }
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-doors-more, .wz-more-search){ border-color:#55868C; background:#F7FAFA; color:#17313A; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors-more{ border-color:transparent; }
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-doors, .wz-doors-foot) :is(button, input):focus-visible{ outline-color:#006E91; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors-board{ border-top-color:#B7C9CC; color:#17313A; }
 /* Arbor by day: the presets' olive alcove stays olive; the tab's foot takes the day's wood line */
