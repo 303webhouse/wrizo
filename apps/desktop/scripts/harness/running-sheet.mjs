@@ -10,7 +10,7 @@
 //   R7  back at the top, the top edge is drawn again
 //   R8  typing at the end of a long Page does not resize the page
 //   R9  Free Write's zoomed page takes none of it
-//   R10 the bar is at the window's foot, and it is under "p. N of M", never over it
+//   R10 the bar is at the window's foot (the foot of the desk, which may end a few px short of it), and it is under "p. N of M", never over it
 //   R11 at the top, the first line stands the page's own margin under the top edge
 //   R12 at his window (2044x998 at 125%) the bar is at the window's foot too
 // Run: node scripts/harness/running-sheet.mjs   (from apps/desktop, dist-web built)
@@ -39,7 +39,7 @@ const PROBE = `(() => {
     edTop: e ? e.top : null, edBottom: e ? e.bottom : null,
     headDrawn: drawn(cs.borderTopColor), footDrawn: drawn(cs.borderBottomColor),
     count: nb ? { top: nb.top, bottom: nb.bottom, text: n.textContent } : null,
-    winH: window.innerHeight,
+    winH: window.innerHeight, deskFoot: Math.min(window.innerHeight, stage.closest(".desk-frame-host")?.getBoundingClientRect().bottom ?? Infinity),
     bar: (() => { const a = stage.querySelector(':scope > .desk-frame-rhizome-anchor'); if (!a) return null; const b = getComputedStyle(a, '::before'); return { under: b.content !== 'none' && b.content !== 'normal', h: parseFloat(b.height), over: getComputedStyle(stage, '::after').content }; })(),
     zoom: !!document.querySelector('.mode-pagecol[data-zoom="true"]'), sheet: !!document.querySelector('.mode-pagecol[data-sheet]') };
 })()`;
@@ -78,7 +78,7 @@ await withHarness(async (app) => {
     ok(`R1 ${t.name}: at rest the sheet runs to the bar, with no bottom edge drawn`, rest && !rest.footDrawn && rest.stageBottom - rest.bottom >= 0 && rest.stageBottom - rest.bottom <= 34 && rest.h < LETTER - 20, rest);
     ok(`R2 ${t.name}: the page keeps its width`, rest && Math.abs(rest.w - 620) <= 1, rest);
     ok(`R6 ${t.name}: "p. N of M" stands in the bar at the window's foot, under the sheet`, rest && !!rest.count && rest.count.top >= rest.bottom - 3 && rest.count.bottom <= rest.stageBottom + 1, rest);
-    ok(`R10 ${t.name}: the bar is at the window's foot, and under "p. N of M"`, rest && rest.winH - rest.stageBottom <= 2 && rest.bar && rest.bar.under && rest.bar.h >= 28 && rest.bar.h <= 36 && rest.bar.over === 'none', rest);
+    ok(`R10 ${t.name}: the bar is at the window's foot, and under "p. N of M"`, rest && Math.abs(rest.deskFoot - rest.stageBottom) <= 2 && rest.winH - rest.stageBottom <= 16 && rest.bar && rest.bar.under && rest.bar.h >= 28 && rest.bar.h <= 36 && rest.bar.over === 'none', rest);
     ok(`R11 ${t.name}: the first line stands the page's margin under the top edge`, rest && rest.edTop - rest.top >= 0.85 * 620 / 8.5 * rest.k - 4, rest);
     await scrollTo(100);
     const some = await S();
@@ -106,7 +106,7 @@ await withHarness(async (app) => {
     await open(t, `rs-short-${t.id}`);
     await sleep(2500);
     const his = await S();
-    ok(`R12 ${t.name}: at his window the bar is at the window's foot`, his && Math.abs(his.winH - his.stageBottom) <= 2 && Math.abs(his.stageBottom - his.bottom - 32) <= 3, his);
+    ok(`R12 ${t.name}: at his window the bar is at the window's foot`, his && Math.abs(his.deskFoot - his.stageBottom) <= 2 && his.winH - his.stageBottom <= 16 && Math.abs(his.stageBottom - his.bottom - 32) <= 3, his);
   }
   await app.emulateDpr(1, 1366, 768);
 

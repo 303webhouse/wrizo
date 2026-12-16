@@ -208,7 +208,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // the running sheet's stage reaches the window's foot, over the frame's own bottom padding; the page's scale is still read from the stage as it was
       const sheet = stage.hasAttribute('data-sheet');
       const had = -(parseFloat(stage.style.marginBottom) || 0);
-      const reach = sheet ? Math.max(0, Math.round(window.innerHeight - (s.bottom - had))) : 0;
+      const deskFoot = Math.min(window.innerHeight, stage.closest('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity);   // the desk's host clips, and can end short of the window: the bar never runs past it
+      const reach = sheet ? Math.max(0, Math.round(deskFoot - (s.bottom - had))) : 0;
       if (reach !== had) stage.style.marginBottom = reach ? `${-reach}px` : '';
       const tall = s.height - had;
       const page = stage.querySelector<HTMLElement>('.mode-page');
