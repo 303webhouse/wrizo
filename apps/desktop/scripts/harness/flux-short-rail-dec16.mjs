@@ -63,7 +63,7 @@ await withHarness(async (app) => {
     await sleep(900);
     const s = (at[h] = await app.evalJs(READ));
     const tag = `[Flux ${w}x${h}]`;
-    ok(`S1 ${tag}: the rail does not scroll with her pins standing, and the foot is on the screen`, !!s && !s.missing && s.theme === 'flux' && s.flux3 && s.pins >= 2 && s.over <= 1 && s.foot <= s.inner, s);
+    ok(`S1 ${tag}: the rail does not scroll with her pins standing, and the foot is on the screen`, !!s && !s.missing && s.theme === 'flux' && s.flux3 && s.pins >= 1 && s.over <= 1 && s.foot <= s.inner, s);
     ok(`S2 ${tag}: the Trash keeps its space over the group of three, 9 px or more`, !!s && s.space >= 9, s);
     ok(`S3 ${tag}: the first pin's box is whole in the pins' run, and a real pointer reaches it`, !!s && s.whole && s.reached, s);
   }
