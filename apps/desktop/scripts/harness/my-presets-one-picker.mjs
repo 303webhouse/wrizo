@@ -48,7 +48,7 @@ const openBox = async (app) => { await openDocs(app); if (!await has(app, '[data
 const look = (app) => app.evalJs(`(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
   return { current: [...d.querySelectorAll('.wz-mine-doors [aria-current="true"]')].map((e) => e.getAttribute('data-mine-door') || (e.hasAttribute('data-mine-here') ? 'mine' : '?')),
     head: t(d.querySelector('.wz-mine-main .wz-pfs-colhead')),
-    cards: [...d.querySelectorAll('.wz-mine-card')].map((c) => ({ name: t(c.querySelector('.wz-mine-name')), kind: t(c.querySelector('[data-mine-kind]')), on: c.getAttribute('aria-pressed'), bars: c.querySelectorAll('.wz-mine-bar').length, map: c.querySelector('.wz-mine-map')?.textContent })),
+    cards: [...d.querySelectorAll('.wz-mine-card')].map((c) => ({ name: t(c.querySelector('.wz-mine-name')), kind: t(c.querySelector('[data-mine-kind]')), on: c.getAttribute('aria-pressed'), line: getComputedStyle(c).borderTopColor, anim: c.getAnimations().map((x) => x.transitionProperty || x.animationName).join(','), bars: c.querySelectorAll('.wz-mine-bar').length, map: c.querySelector('.wz-mine-map')?.textContent })),
     sum: t(d.querySelector('[data-mine-sum]')), use: t(d.querySelector('[data-mine-use]')), none: t(d.querySelector('[data-mine-none]')),
     add: !!d.querySelector('[data-mine-new]'), acts: d.querySelectorAll('.wz-mine-act').length }; })()`);
 const cardNamed = async (app, name) => {
@@ -92,9 +92,9 @@ await withHarness(async (app) => {
   const s = await look(app);
   ok('P2: Story in the column keeps the box open and shows Story\'s presets as cards, the rail door\'s five first and in its order; Story is the one marked',
     hit.pressed && !!s && J(s.current) === J(['story']) && s.head === 'Story' && rail.length === 5 && J(s.cards.slice(0, 5).map((c) => c.name)) === J(rail), J({ rail, hit, s }));
-  ok('P3: a built-in card says what it is and how many Sections and draws them as bars; the foot says the chosen one\'s Sections and that none of it is her writing; no New Preset, Edit or Delete here',
+  ok('P3: a built-in card says what it is and how many Sections and draws them as bars; the chosen one wears the line her own chosen card wears; the foot says the chosen one\'s Sections and that none of it is her writing; no New Preset, Edit or Delete here',
     !!s && s.cards.length >= 5 && s.cards.every((c) => /^Page · (1 Section|\d+ Sections)$/.test(c.kind || '') && c.bars >= 1 && c.map === '') && s.cards[0].on === 'true'
-    && s.sum === `${rail[0]}: ${(s.cards[0].kind || '').replace('Page · ', '')}. None of your writing.` && s.use === 'Make Page' && !s.add && s.acts === 0, J(s));
+    && s.cards[0].line === a.cards[0].line && s.cards[0].line !== s.cards[1].line && s.sum === `${rail[0]}: ${(s.cards[0].kind || '').replace('Page · ', '')}. None of your writing.` && s.use === 'Make Page' && !s.add && s.acts === 0, J(s));
 
   let narrowed = null, nothing = null;
   if (s) {
