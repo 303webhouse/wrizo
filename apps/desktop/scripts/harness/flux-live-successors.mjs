@@ -30,7 +30,7 @@
 //   SL-GRIP          (row 14, drawers L6) an open drawer's tab is the choice cyan, never brass, and differs from the closed tab
 //   SL-PROGRESS      (row 16, drawers L9) DOCS' Show the meter reports its state and writes the setting; no Typewriter toggle in TEXT
 //   SL-FONTS         (row 41, th2 R2) the chrome's two faces, Rajdhani and Chakra Petch, are really loaded on the front door
-//   SL-PAPER         (row 43, polish-arbor-chrome P8) the paper is the same size in Flux, Arbor and Machina at 1366 x 768, each on its own default
+//   SL-PAPER         (row 43, polish-arbor-chrome P8) the paper is the same width in Flux, Arbor and Machina at 1366 x 768, each on its own default, and ends at the same foot (MOVED ON PURPOSE, Dec 16: the running sheet ends at the bar, and Arbor's page starts 1 px higher; before, the same height)
 // A read of the live build; no clock. Run: node scripts/harness/flux-live-successors.mjs   (from apps/desktop; Actions harness or a box turn)
 process.env.WS_REORG = '1';
 process.env.WS_FLUX3 = 'default';
@@ -400,10 +400,12 @@ await withHarness(async (app) => {
     const sizes = {};
     for (const theme of ['flux', 'plateau', 'machina']) {
       await open('sl-2', { theme });
-      sizes[theme] = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return { w: r.width, h: r.height }; })()");
+      sizes[theme] = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return { w: r.width, h: r.height, foot: r.bottom }; })()");
     }
     const near = (a, b) => Math.abs(a - b) <= 0.6;
-    ok('SL-PAPER the paper is the same size in Flux, Arbor and Machina at 1366 x 768, each on its own default', near(sizes.flux.w, sizes.plateau.w) && near(sizes.flux.h, sizes.plateau.h) && near(sizes.flux.w, sizes.machina.w) && near(sizes.flux.h, sizes.machina.h), sizes);
+    // MOVED ON PURPOSE (Nick, Dec 16: the running sheet). As it stood, verbatim:
+    //   ok('SL-PAPER the paper is the same size in Flux, Arbor and Machina at 1366 x 768, each on its own default', near(sizes.flux.w, sizes.plateau.w) && near(sizes.flux.h, sizes.plateau.h) && near(sizes.flux.w, sizes.machina.w) && near(sizes.flux.h, sizes.machina.h), sizes);
+    ok('SL-PAPER the paper is the same width in Flux, Arbor and Machina at 1366 x 768, each on its own default, and ends at the same foot', near(sizes.flux.w, sizes.plateau.w) && near(sizes.flux.foot, sizes.plateau.foot) && near(sizes.flux.w, sizes.machina.w) && near(sizes.flux.foot, sizes.machina.foot), sizes);
     await ev("localStorage.setItem('wrizo-theme', 'flux'); null");
   });
   await section(['SL-POPOUT'], async () => {

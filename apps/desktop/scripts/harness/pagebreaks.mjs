@@ -52,7 +52,9 @@ function lib() {
     if (line >= u.n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; } br.push(u.base + u.starts[line]); used = 0; j = line; } return br; };
   // the live Draft page's own walk (framed only: the live page IS the letter page there)
   L.liveWalk = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const page = ed.closest('.mode-page'); const ps = getComputedStyle(page);
-    const li = parseFloat(ps.getPropertyValue('--wz-letter-in')) || (620 / 8.5); const H = 11 * li - (parseFloat(ps.paddingTop) || 0) - (parseFloat(ps.paddingBottom) || 0);
+    // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - the page's .85in margins stand inside its scroller, so they go by with the words; the top one is measured there and the bottom one is its twin). As it stood, verbatim:
+    //   const H = 11 * li - (parseFloat(ps.paddingTop) || 0) - (parseFloat(ps.paddingBottom) || 0);
+    const li = parseFloat(ps.getPropertyValue('--wz-letter-in')) || (620 / 8.5); const margins = page.closest('.mode-pagecol[data-sheet]') ? 2 * (parseFloat(getComputedStyle(ed.closest('.mode-scroll')).paddingTop) || 0) : (parseFloat(ps.paddingTop) || 0) + (parseFloat(ps.paddingBottom) || 0); const H = 11 * li - margins;
     const rows = [...ed.children].filter((r) => r.classList.contains('wz-row')); let base = 0; const us = rows.map((r) => { const u = L.rowUnit(r); u.base = base; base += r.textContent.length + 1; return u; });
     return { H, breaks: L.walk(us, H), rows: rows.length }; };
   L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
