@@ -13,6 +13,7 @@
 //   F1  the bottom of the rail: Trash alone, a space, then Themes, Settings and the three dots, in that order, whole and on screen
 //   F2  there is one three-dot button, it stands in the rail and not in the top bar
 //   F3  it opens what the top bar's opened: the same menu, with Full Screen in it, on screen, on top, beside the rail; a second press shuts it
+//   F4  at rest the three dots wear the box their neighbour Settings wears: the same lines on the same sides, none of their own
 //   T1  Search stands at the top bar's right end (the room the dots used to take is given up)
 //   T2  the top bar itself keeps its box: the same rect with the move's rule on and off
 //   G1  nothing glows behind the current writing mode: no shadow, no pool, no text shadow
@@ -85,6 +86,8 @@ await withHarness(async (app) => {
     ok(`F1 [${name}]: Trash alone at the foot, a space, then Themes, Settings and the three dots, whole and on screen`,
       !!r && r.trashInFoot && !!t && !!th && !!se && !!d && r.dotsInRail && t.top < th.top && th.top < se.top && se.top < d.top && space !== null && space >= (theme === 'plateau' ? 0 : 10) && se.top - t.top > se.top - th.top + 14 && d.bottom <= r.inner && r.over <= 1, { ...r, space });
     ok(`F2 [${name}]: one three-dot button, in the rail and not in the top bar`, !!r && r.count === 1 && r.dotsInRail && !r.dotsInBar && /⋯/.test(r.dotsText || ''), r);
+    const boxes = await app.evalJs("(() => { const one = (b) => { if (!b) return null; const s = getComputedStyle(b); return ['Top', 'Right', 'Bottom', 'Left'].map((d) => { const w = parseFloat(s['border' + d + 'Width']) || 0, c = s['border' + d + 'Color']; return s['border' + d + 'Style'] === 'none' || !w || /, 0\\)$/.test(c) || c === 'transparent' ? 'none' : 'line'; }).join(' '); }; const rail = document.querySelector('[data-reorg-rail]'); if (!rail) return null; return { dots: one(rail.querySelector('.wz-rail-more')), settings: one(rail.querySelector('button[data-category=\"settings\"]')) }; })()");
+    ok(`F4 [${name}]: at rest the three dots wear the same box as Settings`, !!boxes && !!boxes.dots && boxes.dots === boxes.settings, boxes);
     await click(app, '.gh-corner-glyph'); await sleep(500);
     const menu = await app.evalJs(MENU);
     await click(app, '.gh-corner-glyph'); await sleep(350);
