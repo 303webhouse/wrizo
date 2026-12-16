@@ -330,7 +330,9 @@ const G11 = async (source) => {
         && Math.abs(middle - Math.max(glyph + 29, MARK_FOOT + 6 + d.plate[2] / 2)) < 0.2
         // at the picture's own size and in a 1366 window the box keeps the page's own place, centred under its glyph
         && (width < 600 || Math.abs(middle - (glyph + 29)) < 0.2)
-        && d.plate[0] >= MARK_FOOT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+        // PARKED (Dec 16, the doors say new and continue: "new" makes a box narrower than its glyph, which centred under it starts inside the glyph's width). Was, verbatim:
+        //> && d.plate[0] >= MARK_FOOT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+        && d.plate[0] >= MARK_FOOT && (d.plate[0] <= glyph || Math.abs(middle - (glyph + 29)) < 0.2) && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
         && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3];
     });
     // the picture's own size keeps the page's own box: 13 px words, 64 below the glyph's corner, 24 tall
