@@ -194,7 +194,7 @@ export const MACHINA_OVERRIDES = {
     reorgSplitOpen: 'Open Beside',
     reorgSplitLabel: 'Opened Beside',
     reorgAssetsOwnBoard: "This Doc's Board",
-    settingsSendCopyNote: 'Sends one copy of the Doc or Board you have open, so we can look into what went wrong. We keep it 30 days at most.',
+    settingsSendCopyNote: 'Sends one copy of the Doc or Plan you have open, so we can look into what went wrong. We keep it 30 days at most.',
     // VISUAL's narrow window (Dec 3): Machina's word for a Page
     pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
     partToPages: 'Your Docs',
