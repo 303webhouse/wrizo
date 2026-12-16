@@ -25,8 +25,8 @@ const J = (v) => JSON.stringify(v);
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
 // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
 //> const WANT_WORDS = ['Start Writing', 'Resume Writing'];
-// Arbor's doors say Write and Resume; the other themes' say New and Continue (Nick, Dec 16)
-const wantOf = (theme) => (theme === 'plateau' ? ['Write', 'Resume'] : ['New', 'Continue']);
+// Arbor's doors say Write and Resume; Flux's say Enter and Reboot; Machina's say New and Continue (Nick, Dec 16)
+const wantOf = (theme) => (theme === 'plateau' ? ['Write', 'Resume'] : theme === 'flux' ? ['Enter', 'Reboot'] : ['New', 'Continue']);
 
 // the doors she sees: Arbor's drawn boxes, or the plain row (never the ghost behind a pop-up)
 const DOORS = `[...document.querySelectorAll('.arbor2-front-doors .arbor2-door, .wz-arrival-doors:not(.wz-arrival-doors-ghost) button')].filter((b) => b.getBoundingClientRect().width > 2 && getComputedStyle(b).visibility !== 'hidden')`;
@@ -86,13 +86,13 @@ for (const authed of [false, true]) {
           const r3 = p3 && await waitSoft(app, authed ? GONE : SIGNIN, { label: 'resume', timeout: 15000 });
           // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
           //> ok(`D3 ${at}: Resume Writing ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
-          ok(`D3 ${at}: Continue ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
+          ok(`D3 ${at}: the second door ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
           await front(w, h);
           const p4 = await press(0);
           const r4 = p4 && await waitSoft(app, PAGE, { label: 'a page', timeout: 20000 });
           // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
           //> ok(`D4 ${at}: Start Writing gives a page to write on`, !!r4, { p4, r4 });
-          ok(`D4 ${at}: New gives a page to write on`, !!r4, { p4, r4 });
+          ok(`D4 ${at}: the first door gives a page to write on`, !!r4, { p4, r4 });
         }
         await front(390, 844);
         const m2 = await app.evalJs(`(() => { const cutOf = ${LETTERS}; const b = ${DOORS}[1]; if (!b) return null; const e = b.querySelector('.arbor2-door-word') || b; const before = cutOf(e); e.style.cssText += ';display:inline-block;width:24px;min-height:0;height:8px;overflow:hidden;white-space:nowrap'; return { before, after: cutOf(e), width: Math.round(e.getBoundingClientRect().width) }; })()`);

@@ -16,7 +16,7 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const J = JSON.stringify;
 // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
 //> const LAUNCH = '[ LAUNCH ]', RELOAD = '[ RELOAD ]';
-const LAUNCH = '[ NEW ]', RELOAD = '[ CONTINUE ]';
+const LAUNCH = '[ ENTER ]', RELOAD = '[ REBOOT ]';
 const REST = 7401;
 const wasAnon = process.env.WS_ANON;
 
@@ -104,7 +104,7 @@ try { await withHarness(async (app) => {
   const w2 = await at(REST, DRAWING);
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> ok('W2 signed out: the doors read [ LAUNCH ] and [ RELOAD ], and are named so', isLive && !!w2 && !!w2.compose && !!w2.login && w2.compose.cmd === LAUNCH && w2.login.cmd === RELOAD && w2.compose.label === 'Launch' && w2.login.label === 'Reload',
-  ok('W2 signed out: the doors read [ NEW ] and [ CONTINUE ], and are named so', isLive && !!w2 && !!w2.compose && !!w2.login && w2.compose.cmd === LAUNCH && w2.login.cmd === RELOAD && w2.compose.label === 'New' && w2.login.label === 'Continue',
+  ok('W2 signed out: the doors read [ ENTER ] and [ REBOOT ], and are named so', isLive && !!w2 && !!w2.compose && !!w2.login && w2.compose.cmd === LAUNCH && w2.login.cmd === RELOAD && w2.compose.label === 'Enter' && w2.login.label === 'Reboot',
     w2 && { compose: w2.compose, login: w2.login });
 
   // ---- G2, THE REST GLITCH ----
@@ -123,10 +123,10 @@ try { await withHarness(async (app) => {
   const beats = { first: await beat(4540), over: await beat(4660), quiet: await beat(4880), right: await beat(5440), again: await beat(6840), rightAgain: await beat(8390) };
   // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
   //> const is = (b, c, r) => !!b && b[0] === c && b[1] === r && b[2] === 10 && b[3] === 10;
-  const is = (b, c, r) => !!b && b[0] === c && b[1] === r && b[2] === 7 && b[3] === 12;
+  const is = (b, c, r) => !!b && b[0] === c && b[1] === r && b[2] === 9 && b[3] === 10;
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> ok('G3 LAUNCH switches every 2.3 s and RELOAD every 2.95 s, 0.9 s apart, 0.17 s each', is(beats.first, true, false) && is(beats.over, false, false) && is(beats.quiet, false, false) && is(beats.right, false, true) && is(beats.again, true, false) && is(beats.rightAgain, false, true), beats);
-  ok('G3 NEW switches every 2.3 s and CONTINUE every 2.95 s, 0.9 s apart, 0.17 s each', is(beats.first, true, false) && is(beats.over, false, false) && is(beats.quiet, false, false) && is(beats.right, false, true) && is(beats.again, true, false) && is(beats.rightAgain, false, true), beats);
+  ok('G3 ENTER switches every 2.3 s and REBOOT every 2.95 s, 0.9 s apart, 0.17 s each', is(beats.first, true, false) && is(beats.over, false, false) && is(beats.quiet, false, false) && is(beats.right, false, true) && is(beats.again, true, false) && is(beats.rightAgain, false, true), beats);
 
   // ---- L1, the clock really runs at rest; then a press stops it ----
   await open();
@@ -142,7 +142,7 @@ try { await withHarness(async (app) => {
   const after = await watch(6000);
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> ok('S1 she presses RELOAD: no glitch behind the sign-in pop-up, and none when she comes back to the doors', popped && silent(behind) && back && silent(after), { popped, behind, back, after });
-  ok('S1 she presses CONTINUE: no glitch behind the sign-in pop-up, and none when she comes back to the doors', popped && silent(behind) && back && silent(after), { popped, behind, back, after });
+  ok('S1 she presses REBOOT: no glitch behind the sign-in pop-up, and none when she comes back to the doors', popped && silent(behind) && back && silent(after), { popped, behind, back, after });
 
   // ---- S2, FLICKER OFF; S3, REDUCED MOTION; S4, DISTRACTION FREE ----
   for (const [name, opts, wait] of [['S2 Flicker off', { flicker: false }, 10000], ['S3 reduced motion', { reduced: true }, 7000], ['S4 Distraction Free', { quiet: true }, 7000]]) {
@@ -161,7 +161,7 @@ try { await withHarness(async (app) => {
   const si = await at(REST, DRAWING);
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> ok('W3 signed in: [ LAUNCH ] and [ RELOAD ]', !!si && !!si.compose && !!si.resume && si.compose.cmd === LAUNCH && si.resume.cmd === RELOAD && si.resume.label === 'Reload', si && { compose: si.compose, resume: si.resume });
-  ok('W3 signed in: [ NEW ] and [ CONTINUE ]', !!si && !!si.compose && !!si.resume && si.compose.cmd === LAUNCH && si.resume.cmd === RELOAD && si.resume.label === 'Continue', si && { compose: si.compose, resume: si.resume });
+  ok('W3 signed in: [ ENTER ] and [ REBOOT ]', !!si && !!si.compose && !!si.resume && si.compose.cmd === LAUNCH && si.resume.cmd === RELOAD && si.resume.label === 'Reboot', si && { compose: si.compose, resume: si.resume });
 }); } catch (e) { ok('the run finished', false, e.message); }
 process.env.WS_ANON = wasAnon;
 
