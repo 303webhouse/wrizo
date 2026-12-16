@@ -6,8 +6,10 @@
 //   N4  Search in the top bar wears his Search glyph (Fable, 12:49 am)
 //   N5  each of those is 20 px, drawn with the files' own line (2 units, flat ends, sharp corners), with no sand filter
 //   N6  the cairn (HereSign) draws "Where you are" from the same table, with no sand filter
-//   N7  HELD for Nick: the Shelf's door and the Grafts knob still wear the old drawings
-//   N8  HELD for Nick: the words each place is called by are unchanged
+//   N7  nothing is held (Nick, Dec 16, 1:04 am: "1-3 Defaults"): the Shelf's door and the Grafts knob wear his drawings
+//   N8  no word is renamed for a glyph: the hover words stay the app's (Presets, Font, Plan; 1:04 am)
+//   N11 every other place the app has for one wears it: Font, Format, Page Kind, Presets, Typewriter, Progress, Timer, New Page, Pins ("NOMAD: build every slot", 1:04 am)
+//   N12 a glyph in front of a word is 20 px and leaves the word standing
 //   N9  NOT YET: the splash and the theme tile draw what they drew (Fable: "Plan the splash; do not build it yet")
 //   N10 every rule that draws one sits under Nomad and paints in currentColor
 //   MUT a single coordinate changed in one drawing turns N1 red
@@ -79,13 +81,22 @@ ok('N5 each is 20 px, on the files\' own line (2 units, flat ends, sharp corners
 const sign = read('nomad/HereSign.tsx');
 ok('N6 the cairn draws "Where you are" from the same table, with the files\' own line and no sand filter', /FINAL\['18-where-you-are'\]/.test(sign) && /strokeWidth="2"/.test(sign) && /strokeLinecap="butt"/.test(sign) && !/nomad-sand|glyphByName/.test(sign));
 
-const held = (part, firstPath) => { const d = drawn(part); return !!d && d.svg.includes(`d="${firstPath}"`) && d.svg.includes('feDisplacementMap'); };
-ok('N7 HELD for Nick: the Shelf\'s door and the Grafts knob still wear the old drawings', held("data-category='reorg-unfiled'", 'M3.2 19 L20.8 18.8') && held('.board-graft-knob::before', 'M17.4 12 a5.4 5.4 0 1 0 -10.8 0 a5.4 5.4 0 1 0 10.8 0'));
+const wears = (part, slug) => { const d = drawn(part); return !!d && !!files[slug] && d.svg.includes(files[slug]) && !/filter/.test(d.svg) && /width:20px; height:20px/.test(d.body); };
+ok('N7 nothing is held: the Shelf\'s door and the Grafts knob wear his drawings, at 20 px', wears("data-category='reorg-unfiled'", '22-shelf') && wears('.board-graft-knob::before', '39-grafts'));
 const slice = (re) => (re.exec(glyphSrc) || [''])[0];
 const words = slice(/export const WORD_GLYPH: Record<string, string> = \{[\s\S]*?\n\};/);
-ok('N8 HELD for Nick: the words each place is called by are unchanged', sha(words) === '5a97802e13a90f99', sha(words));
+ok('N8 no word is renamed for a glyph: the hover words stay the app\'s', sha(words) === '5a97802e13a90f99', sha(words));
 const old = slice(/export const GLYPHS: Glyph\[\] = \[[\s\S]*?\n\];/);
 ok('N9 NOT YET: the splash and the theme tile draw what they drew', sha(old) === '1aa9b9de1405de89' && /glyphByName\(stage\.name\)/.test(read('nomad/SplashBraid.tsx')) && /glyphByName\(n\.name\)/.test(read('nomad/Plate.tsx')) && !/FINAL/.test(read('nomad/SplashBraid.tsx') + read('nomad/Plate.tsx')), sha(old));
+const IN_FRONT = [
+  ['.wz-sliver-type > .wz-sliver-h', '31-typeface'], ['.wz-sliver-section:has(> .wz-sliver-fieldset) > .wz-sliver-h', '32-format'], ['#wz-page-kind-label', '33-page-kind'], ['.wz-sliver-templates > .wz-sliver-h', '40-templates'],
+  ['.wz-foot-settings-block:not(:has([data-tracker-switch])) > h4', '34-typewriter'], ['.wz-foot-settings-block:has([data-tracker-switch]) > h4', '35-progress'],
+  ["[data-session-row='progress'] .wz-reorg-default-label", '35-progress'], ["[data-session-row='timer'] .wz-reorg-default-label", '36-timer'], ['[data-new-doors] > .wz-reorg-group-head', '37-new-page'],
+];
+const ALONE = [["[data-mode-toggle='progress']", '35-progress'], [".wz-reorg-new[data-new='doc'] > span[aria-hidden]", '37-new-page'], ['.wz-reorg-pins::before', '26-pins']];
+const bare11 = [...IN_FRONT, ...ALONE].filter(([p, s]) => !wears(p, s));
+ok('N11 every other place the app has for one wears it: the Front\'s rows, Presets, the Session\'s two rows, the Progress switch, New Page, Pins', bare11.length === 0, bare11.slice(0, 4).map(([p, s]) => `${p} wants ${s}`).join(' | '));
+ok('N12 a glyph in front of a word is 20 px and leaves the word standing', IN_FRONT.every(([p]) => { const d = drawn(p); return !!d && /margin-right:6px/.test(d.body) && !rules.some((r) => splitList(r.sel).some((x) => x.startsWith(SCOPE) && x.endsWith(p)) && /display\s*:\s*none|font-size\s*:\s*0/.test(r.body)); }));
 const masked = rules.filter((r) => /mask:/.test(r.body));
 ok('N10 every rule that draws one sits under Nomad and paints in currentColor', masked.length >= PLACES.length && masked.every((r) => /background:currentColor/.test(r.body) && splitList(r.sel).every((s) => s.startsWith(SCOPE))) && !/#ff9800|var\(--brass\)|var\(--choice\)/i.test(sheet));
 
@@ -93,5 +104,5 @@ const bent = { ...files, '27-ink': files['27-ink'].replace('17.5 12', '17.6 12')
 ok('MUT one coordinate changed in one drawing turns N1 red', bent['27-ink'] !== files['27-ink'] && wrongIn(bent).join() === '27-ink');
 
 const failed = results.filter((r) => !r.pass).length;
-console.log(failed === 0 && results.length === 12 ? `\nNOMAD-GLYPHS-DEC16 VERIFY: PASS (${results.length} checks)` : `\nNOMAD-GLYPHS-DEC16 VERIFY: FAIL (${failed} of ${results.length})`);
-process.exit(failed === 0 && results.length === 12 ? 0 : 1);
+console.log(failed === 0 && results.length === 14 ? `\nNOMAD-GLYPHS-DEC16 VERIFY: PASS (${results.length} checks)` : `\nNOMAD-GLYPHS-DEC16 VERIFY: FAIL (${failed} of ${results.length})`);
+process.exit(failed === 0 && results.length === 14 ? 0 : 1);
