@@ -4,7 +4,8 @@
 //   T   the page wears Arbor, in the room asked for
 //   M1  Front: whichever tab is open wears its own colour, not brass
 //   M2  Front: the tabs that are not open keep theirs
-//   M3  Front: the menu's border is the open tab's colour, 2 px (the box's own 1 px and 1 px inside it), for each of the three tabs; nothing inside is painted over it
+//   M3  Front: the menu's border is the open tab's colour, 1 px and nothing more (Nick, Dec 16, 12:33 am: "as thin as possible without completely losing the outline color"), for each of the three tabs
+//   G   the menu's edge tab (› or ‹): wood while the menu is shut, the open tab's colour while it is open, whichever tab that is; no orange on it or on any folder tab (Nick, Dec 16)
 //   M4  Back: as M1
 //   M5  Back: as M2
 //   M6  Back: as M3
@@ -28,6 +29,10 @@ const rgb = (c) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?
 const lum = (c) => { const [r, g, b] = rgb(c).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const BRASS = 'rgb(242, 162, 58)';
+const WOOD = { day: 'rgb(70, 81, 42)', night: 'rgb(134, 100, 63)' };
+const ORANGE = /242, 162, 58|179, 107, 11/;
+const dressed = (app, menu) => app.evalJs(`(() => { const g = document.querySelector('${menu.grip}'); const look = (e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopWidth === '0px' ? '' : s.borderTopColor, s.boxShadow].join(' | '); };
+  return { bg: g ? getComputedStyle(g).backgroundColor : null, grip: g ? look(g) : null, tabs: [...document.querySelectorAll('${menu.row} .wz-drawer-tab')].map(look) }; })()`);
 const BAR = '.chrome-top.sprint-nav';
 const CLOTH = { 'wz-sliver-tab-text': 'rgb(86, 99, 46)', 'wz-sliver-tab-parts': 'rgb(127, 160, 188)', 'wz-sliver-tab-ink': 'rgb(168, 57, 47)', 'wz-tutor-tab-tutor': 'rgb(86, 99, 46)', 'wz-tutor-tab-links': 'rgb(127, 160, 188)', 'wz-tutor-tab-plan': 'rgb(168, 57, 47)' };
 const MENUS = [
@@ -41,12 +46,15 @@ const frame = (app, slide, side) => app.evalJs(`(() => { const e = document.quer
   return { shadow: s.boxShadow, widths: ['Top', '${side}', 'Bottom'].map((x) => s['border' + x + 'Width']), colours: ['Top', '${side}', 'Bottom'].map((x) => s['border' + x + 'Color']), left: r.left, top: r.top, w: r.width, ground: s.backgroundColor }; })()`);
 const framed = (fr, colour, side) => {
   if (!fr) return false;
-  const x = side === 'Left' ? '1px' : '-1px';
-  return fr.widths.every((w) => w === '1px') && fr.colours.every((c) => c === colour) && fr.shadow === [`${colour} 0px 1px 0px 0px inset`, `${colour} ${x} 0px 0px 0px inset`, `${colour} 0px -1px 0px 0px inset`].join(', ');
+  // PARKED (Nick, Dec 16: 2 px became 1 px). The two lines, verbatim:
+  //  const x = side === 'Left' ? '1px' : '-1px';
+  //  return fr.widths.every((w) => w === '1px') && fr.colours.every((c) => c === colour) && fr.shadow === [`${colour} 0px 1px 0px 0px inset`, `${colour} ${x} 0px 0px 0px inset`, `${colour} 0px -1px 0px 0px inset`].join(', ');
+  return fr.widths.every((w) => w === '1px') && fr.colours.every((c) => c === colour) && fr.shadow === 'none';
 };
 const ownCloth = (list) => list.filter((t) => !t.on).every((t) => t.fill === CLOTH[t.id] && t.edge === CLOTH[t.id]);
 const wearsOwn = (t) => !!t && t.fill === CLOTH[t.id] && t.edge === CLOTH[t.id];
 // anything inside the menu that paints into the border's inner pixel (a child's rule or fill is drawn over its parent's inset shadow, and breaks the line)
+// (no longer called: it guarded the border's second pixel, which was drawn inside the box; a 1 px border is the box's own and nothing inside can paint on it)
 const painters = (app, slide, side) => app.evalJs(`(() => { const s = document.querySelector('${slide}'); if (!s) return null; const r = s.getBoundingClientRect(); const none = (c) => c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
   return [...s.querySelectorAll('*')].filter((e) => { const cs = getComputedStyle(e), b = e.getBoundingClientRect(); if (!b.width || !b.height || cs.visibility === 'hidden') return false;
     const painted = ['Top', 'Bottom'].some((x) => parseFloat(cs['border' + x + 'Width']) > 0 && !none(cs['border' + x + 'Color'])) || !none(cs.backgroundColor);
@@ -81,6 +89,8 @@ await withHarness(async (app) => {
     let frontGround = null, backGround = null;
     for (const menu of MENUS) {
       const [a, b, c] = menu.n;
+      const shut = await dressed(app, menu);
+      ok(`G [${room}] ${menu.name}: shut, the edge tab is wood`, shut.bg === WOOD[room], shut);
       await press(menu.grip, 1400);
       await app.mouseMove(700, 420); await sleep(500);
       const first = await tabs(app, menu.row);
@@ -91,12 +101,18 @@ await withHarness(async (app) => {
       for (const t of order) {
         if (t !== was) { await press(`#${t.id}`, 1400); await app.mouseMove(700, 420); await sleep(500); }
         const now = await tabs(app, menu.row);
-        seen.push({ id: t.id, tabs: now, frame: await frame(app, menu.slide, menu.side), over: await painters(app, menu.slide, menu.side) });
+        seen.push({ id: t.id, tabs: now, frame: await frame(app, menu.slide, menu.side), worn: await dressed(app, menu) });
       }
       ok(`M${a} [${room}] ${menu.name}: whichever tab is open wears its own colour, not brass`, seen.length === 3 && seen.every((x) => wearsOwn(x.tabs.find((t) => t.on && t.id === x.id))), seen.map((x) => x.tabs));
       ok(`M${b} [${room}] ${menu.name}: the tabs that are not open keep their colour`, seen.length === 3 && seen.every((x) => x.tabs.length === 3 && ownCloth(x.tabs)), seen.map((x) => x.tabs));
-      for (const x of seen) ok(`M${c} [${room}] ${menu.name}: with ${x.id.replace(/^.*-tab-/, '')} open the border is that tab's colour, 2 px`, framed(x.frame, CLOTH[x.id], menu.side), x.frame);
-      ok(`M${c}-whole [${room}] ${menu.name}: nothing inside the menu is painted over the border`, seen.every((x) => Array.isArray(x.over) && x.over.length === 0), seen.map((x) => x.over));
+      for (const x of seen) {
+        const tab = x.id.replace(/^.*-tab-/, '');
+        ok(`M${c} [${room}] ${menu.name}: with ${tab} open the border is that tab's colour, 1 px`, framed(x.frame, CLOTH[x.id], menu.side), x.frame);
+        ok(`G [${room}] ${menu.name}: with ${tab} open the edge tab is that tab's colour`, x.worn.bg === CLOTH[x.id], x.worn);
+        ok(`G [${room}] ${menu.name}: with ${tab} open there is no orange on the edge tab or on any folder tab`, !!x.worn.grip && x.worn.tabs.length === 3 && ![x.worn.grip, ...x.worn.tabs].some((s) => ORANGE.test(s)), x.worn);
+      }
+      // PARKED (Nick, Dec 16: the border's second pixel is gone, so there is nothing left to paint over). The line, verbatim:
+      //  ok(`M${c}-whole [${room}] ${menu.name}: nothing inside the menu is painted over the border`, seen.every((x) => Array.isArray(x.over) && x.over.length === 0), seen.map((x) => x.over));
       if (menu.name === 'Front') {
         const one = seen[0], fr = one?.frame, row = one?.tabs ?? [];
         const from = fr && row.length ? (Math.min(...row.map((t) => t.left)) - fr.left) / fr.w : null;
@@ -114,10 +130,10 @@ await withHarness(async (app) => {
     for (const menu of MENUS) {
       await press(menu.grip, 1400);
       await app.mouseMove(700, 420); await sleep(500);
-      hers.push({ side: menu.side, tabs: await tabs(app, menu.row), frame: await frame(app, menu.slide, menu.side) });
+      hers.push({ side: menu.side, tabs: await tabs(app, menu.row), frame: await frame(app, menu.slide, menu.side), grip: (await dressed(app, menu)).bg });
       await press(menu.grip, 1400);
     }
-    ok(`M7 [${room}]: with a tab colour of her own, the tabs and the border wear it`, hers.every((h) => h.tabs.length === 3 && h.tabs.every((t) => t.fill === 'rgb(47, 93, 140)') && framed(h.frame, 'rgb(47, 93, 140)', h.side)), hers);
+    ok(`M7 [${room}]: with a tab colour of her own, the tabs, the border and the open edge tab wear it`, hers.every((h) => h.tabs.length === 3 && h.tabs.every((t) => t.fill === 'rgb(47, 93, 140)') && h.grip === 'rgb(47, 93, 140)' && framed(h.frame, 'rgb(47, 93, 140)', h.side)), hers);
 
     const rail = {};
     await visit(app, 'plateau', room);
