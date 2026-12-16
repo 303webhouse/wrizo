@@ -117,9 +117,17 @@ const FRONT_BAR = ':root[data-theme] .wz-sliver[data-thin-bar] > .wz-sliver-pane
 const barRulesIn = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2].trim()]).filter(([sel]) => /::-webkit-scrollbar/.test(sel));
 const frontBarOnly = (text) => { const r = barRulesIn(text); return r.length === 1 && r[0][0] === FRONT_BAR && /^width:\s*0;\s*height:\s*0;?$/.test(r[0][1]); };
 const frontBarFile = readFileSync(join(here, '..', '..', 'src', 'styles', '36-front-bar.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const t5c = exceptionBlock.length > 0 && frontBarOnly(outsideException) && frontBarOnly(frontBarFile) && appWideSel.every((x) => webkitSelectors.includes(x)) && webkitSelectors.filter((x) => x.startsWith(EXC + '::-webkit-scrollbar')).length === 3
-  && webkitSelectors.every((x) => appWideSel.includes(x) || x.startsWith(EXC + '::-webkit-scrollbar')) && exceptionRules.some(([x, b]) => x === '::-webkit-scrollbar-button' && /display:\s*none/.test(b));
-ok('T5-C [successor, back-three]: the webkit mechanism lives inside @supports selector(::-webkit-scrollbar){} (the app-wide bar, no arrows, and the page\'s own three) and, outside it, in ONE named place only: styles/36-front-bar.css takes the native bar off the redesigned Front menu (width and height 0)',
+// PARKED Dec 16 (Nick, 12:33 am, scroll bars as small as they can be: the thumb takes a wider state under the pointer and while dragged, so the app-wide bar and the page's each gain two selectors, -thumb:hover and -thumb:active). Was, verbatim:
+//> const t5c = exceptionBlock.length > 0 && frontBarOnly(outsideException) && frontBarOnly(frontBarFile) && appWideSel.every((x) => webkitSelectors.includes(x)) && webkitSelectors.filter((x) => x.startsWith(EXC + '::-webkit-scrollbar')).length === 3
+//>   && webkitSelectors.every((x) => appWideSel.includes(x) || x.startsWith(EXC + '::-webkit-scrollbar')) && exceptionRules.some(([x, b]) => x === '::-webkit-scrollbar-button' && /display:\s*none/.test(b));
+//> ok('T5-C [successor, back-three]: the webkit mechanism lives inside @supports selector(::-webkit-scrollbar){} (the app-wide bar, no arrows, and the page\'s own three) and, outside it, in ONE named place only: styles/36-front-bar.css takes the native bar off the redesigned Front menu (width and height 0)',
+//>   t5c, JSON.stringify({ outside: barRulesIn(outsideException), inside: webkitSelectors }));
+const thumbStates = ['::-webkit-scrollbar-thumb:hover', '::-webkit-scrollbar-thumb:active'];
+const appWideAll = [...appWideSel, ...thumbStates];
+const pageAll = ['::-webkit-scrollbar', '::-webkit-scrollbar-track', '::-webkit-scrollbar-thumb', ...thumbStates].map((x) => EXC + x);
+const t5c = exceptionBlock.length > 0 && frontBarOnly(outsideException) && frontBarOnly(frontBarFile) && [...appWideAll, ...pageAll].every((x) => webkitSelectors.includes(x))
+  && webkitSelectors.length === appWideAll.length + pageAll.length && exceptionRules.some(([x, b]) => x === '::-webkit-scrollbar-button' && /display:\s*none/.test(b));
+ok('T5-C [successor, thin bars]: the webkit mechanism lives inside @supports selector(::-webkit-scrollbar){} (the app-wide bar, no arrows, and the page\'s own, each with its thumb wider under the pointer and while dragged: exactly those selectors) and, outside it, in ONE named place only: styles/36-front-bar.css takes the native bar off the redesigned Front menu (width and height 0)',
   t5c, JSON.stringify({ outside: barRulesIn(outsideException), inside: webkitSelectors }));
 const resetRule = exceptionRules.find(([s]) => s === EXC);
 ok('T5 [successor]: the exception RESETS scrollbar-width and scrollbar-color to auto on that element (the pseudo rules are ignored wherever either is set - the dead-code trap this ticket\'s one-mechanism note records)',

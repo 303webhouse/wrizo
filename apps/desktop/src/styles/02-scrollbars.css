@@ -1,4 +1,4 @@
-/* Scrollbars, app-wide: thin, quiet, square and theme-toned. Declared on every element, not only :root, because scrollbar-width does not reliably inherit in Chromium [scrollbars §1] */
+/* Scrollbars, app-wide: thin, quiet, square and theme-toned. As small as they can be (Nick, Dec 16): the thumb paints 3 px inside the same 10 px box and 6 px under the pointer or while dragged, and no track is drawn (a track colour, where one is set, is the colour of the ground the bar lies on). The whole 10 px takes a drag. Declared on every element, not only :root, because scrollbar-width does not reliably inherit in Chromium [scrollbars §1] */
 /* #128 (Nick, Nov 24; Fable 11:28 am, RULED: every scroller shows track and thumb only, no arrow buttons, in every theme). In Chromium the standard
    properties draw the NATIVE bar, and the native bar carries arrow buttons no CSS can hide: ::-webkit-scrollbar-button (like every ::-webkit-scrollbar
    rule) is ignored wherever scrollbar-width or scrollbar-color is set (scrollbar-arrows-128.mjs, run 45461540607: Machina's Front menu, pressed at
@@ -16,11 +16,13 @@
 }
 .board-text{ --wz-sb-thumb: var(--ink-on-card-low); --wz-sb-track: transparent; }
 @supports selector(::-webkit-scrollbar){
-  /* #128: the pseudo-elements draw every bar - 10 px (the native thin width it replaces), a square thumb inset 2 px, no buttons */
+  /* #128: the pseudo-elements draw every bar - a 10 px box (the native thin width it replaces), a square thumb, no buttons. The thumb's clear borders leave 3 px of paint, upright or sideways; under the pointer they leave 6. */
   *{ scrollbar-width:auto; scrollbar-color:auto; }
   ::-webkit-scrollbar{ width:10px; height:10px; }
   ::-webkit-scrollbar-track{ background:var(--wz-sb-track, transparent); }
-  ::-webkit-scrollbar-thumb{ background:var(--wz-sb-thumb, var(--ink-border-strong)); background-clip:padding-box; border:2px solid transparent; border-radius:0; }
+  ::-webkit-scrollbar-thumb{ background:var(--wz-sb-thumb, var(--ink-border-strong)); background-clip:padding-box; border:solid transparent; border-width:4px 3px 3px 4px; border-radius:0; }
+  ::-webkit-scrollbar-thumb:hover{ border-width:2px; }
+  ::-webkit-scrollbar-thumb:active{ border-width:2px; }
   ::-webkit-scrollbar-corner{ background:transparent; }
   ::-webkit-scrollbar-button{ display:none; width:0; height:0; }
   /* the page: .mode-scroll sits inside the scaled page, so its bar is 10px divided by the applied scale, painted back to 10px [scrollbars §4] */
@@ -30,7 +32,9 @@
   .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar{ width:var(--wz-sb-w); }
   .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar-track{ background:transparent; }
   /* (#128: the thumb reads --wz-sb-thumb, so a rule that clears the page's bar - Wire In's - clears it through the property, as scrollbar-color did) */
-  .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar-thumb{ background:var(--wz-sb-thumb, var(--ink-on-paper-low)); background-clip:padding-box; border:0; border-left:calc(4px / var(--wz-sb-k)) solid transparent; border-radius:0; }
+  .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar-thumb{ background:var(--wz-sb-thumb, var(--ink-on-paper-low)); background-clip:padding-box; border:0; border-left:calc(var(--wz-sb-w) - max(1px, round(nearest, calc(3px / var(--wz-sb-k)), 1px))) solid transparent; border-radius:0; }
+  .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar-thumb:hover{ border-left-width:calc(var(--wz-sb-w) - max(1px, round(nearest, calc(6px / var(--wz-sb-k)), 1px))); }
+  .desk-frame-stage--prose .mode-scroll::-webkit-scrollbar-thumb:active{ border-left-width:calc(var(--wz-sb-w) - max(1px, round(nearest, calc(6px / var(--wz-sb-k)), 1px))); }
 }
 /* (The per-element `::-webkit-scrollbar-thumb` colour and hover-darken rules that used to follow were dead under Chromium >= 121 wherever
    scrollbar-color was set; #128 makes the pseudo-elements the mechanism again, through the two properties above, not through those rules.) */
