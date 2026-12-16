@@ -209,7 +209,7 @@ export type DeskTermId =
   // MY PRESETS, BOARDS: Save as Preset on a Board and her Board presets' cards
   | 'myPresetKindBoard' | 'myPresetMakeBoard' | 'myPresetBoardCards' | 'myPresetBoardCardOne' | 'myPresetCardCount' | 'myPresetCardCountOne' | 'myPresetLaneCount' | 'myPresetLaneCountOne' | 'myPresetTypeCount' | 'myPresetTypeCountOne' | 'myPresetAskCount' | 'myPresetAskCountOne' | 'myPresetFirstCount' | 'myPresetFirstNone' | 'myPresetKeptBoard' | 'myPresetKeptLanes' | 'myPresetKeptPlaces' | 'myPresetKeptTypes' | 'myPresetKeptCardAsks' | 'myPresetKeptFirsts' | 'myPresetLeftCardText' | 'myPresetLeftCardTextSub' | 'myPresetLeftValues' | 'myPresetLeftPictures' | 'myPresetLeftPages' | 'myPresetTickHint' | 'myPresetTick' | 'myPresetBlankCard' | 'myPresetSumFirsts' | 'myPresetSumFirstOne' | 'myPresetSumKept' | 'myPresetRename' | 'myPresetRenameField' | 'myPresetNoneBoard'
   | 'myPresetBackTo'
-  | 'myPresetKindProject' | 'myPresetStartProject' | 'myPresetProjectCard' | 'myPresetDocCountOne' | 'myPresetDocCount' | 'myPresetBoardsOne' | 'myPresetBoards' | 'myPresetUnnamedDoc' | 'myPresetUnnamedBoard' | 'myPresetPlanKept' | 'myPresetKeptNames' | 'myPresetNameCountOne' | 'myPresetNameCount' | 'myPresetKeptDocs' | 'myPresetKeptEachBoard' | 'myPresetKeptLinks' | 'myPresetKeptBox' | 'myPresetLeftAllText' | 'myPresetLeftAllTextSub' | 'myPresetLeftBoxPicture' | 'myPresetLeftOther' | 'myPresetSumNames' | 'myPresetNoneProject'
+  | 'myPresetKindProject' | 'myPresetStartProject' | 'myPresetStructures' | 'myPresetUseDeck' | 'myPresetProjectCard' | 'myPresetDocCountOne' | 'myPresetDocCount' | 'myPresetBoardsOne' | 'myPresetBoards' | 'myPresetUnnamedDoc' | 'myPresetUnnamedBoard' | 'myPresetPlanKept' | 'myPresetKeptNames' | 'myPresetNameCountOne' | 'myPresetNameCount' | 'myPresetKeptDocs' | 'myPresetKeptEachBoard' | 'myPresetKeptLinks' | 'myPresetKeptBox' | 'myPresetLeftAllText' | 'myPresetLeftAllTextSub' | 'myPresetLeftBoxPicture' | 'myPresetLeftOther' | 'myPresetSumNames' | 'myPresetNoneProject'
   | 'myPresetInside' | 'myPresetInsideDocs' | 'myPresetInsideBoards' | 'myPresetInsideSections' | 'myPresetInsideLanes' | 'myPresetInsideKinds' | 'myPresetInsideCards' | 'myPresetInsideBlankOne' | 'myPresetInsideBlank' | 'myPresetInsideWith' | 'myPresetInsideClose'
   // MY PRESETS (P2): the picker (mockup A1) and its two doors
   | 'myPresets' | 'myPresetDelete' | 'myPresetDeleted' | 'myPresetBlank' | 'myPresetNewPage' | 'myPresetSearch' | 'myPresetMakePage' | 'myPresetFill' | 'myPresetCardRows' | 'myPresetCardRowOne' | 'myPresetCardSections' | 'myPresetCardSectionOne' | 'myPresetQuestions' | 'myPresetMade' | 'myPresetSum' | 'myPresetSumAsk' | 'myPresetSumAskOne' | 'myPresetSumColours' | 'myPresetSumColourOne' | 'myPresetNone' | 'myPresetNoMatch' | 'myPresetFilled' | 'myPresetFilledOne'
@@ -774,6 +774,7 @@ export type DeskTermId =
   | 'startBusy' | 'startBusyTry'
   | 'settingsPrivacy' | 'settingsTerms' | 'settingsDeleteWriteTo'
   // TRUST Q5: the Alpha record's one-time card, and its switch in Settings
+  | 'noticeChangedLine' | 'noticeChangedRead' | 'noticeChangedClose'
   | 'alphaCardAsk' | 'alphaCardYes' | 'alphaCardNo' | 'alphaCardFailed' | 'settingsShareDoors' | 'settingsShareDoorsNote'
   // TRUST S7a Q12: the "Leave me out of the totals" switch in Settings (store/totalsOut.ts); the words are Nick's to read before any turn-on
   | 'settingsTotalsOut' | 'settingsTotalsOutNote'
@@ -985,6 +986,17 @@ export type DeskTermId =
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
   | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
   | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
+  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
+  | 'guideProjRoomArtLine' | 'guideProjRoomArtStatement' | 'guideProjRoomArtList' | 'guideProjRoomArtPieces' | 'guideProjRoomArtSketches' | 'guideProjRoomInvLine' | 'guideProjRoomInvPage' | 'guideProjRoomInvSources'
+  | 'guideProjRoomInvTimeline' | 'guideProjRoomInvFacts' | 'guideProjRoomWorkLine' | 'guideProjRoomWorkBrief' | 'guideProjRoomWorkStatus' | 'guideProjRoomWorkMinutes' | 'guideProjRoomWorkStake' | 'guideProjRoomResLine'
+  | 'guideProjRoomResNotes' | 'guideProjRoomResClippings' | 'guideProjRoomTheLine' | 'guideProjRoomThePage' | 'guideProjRoomTheBoard' | 'guideProjRoomClsLine' | 'guideProjRoomClsAssignment' | 'guideProjRoomClsNotes'
+  | 'guideProjRoomClsHandouts' | 'guideProjRoomMemLine' | 'guideProjRoomMemPage' | 'guideProjRoomMemMap' | 'guideProjRoomGrLine' | 'guideProjRoomGrPage' | 'guideProjRoomGrBoard' | 'guideProjRoomGrFunder'
+  | 'guideProjRoomCrsLine' | 'guideProjRoomCrsSyllabus' | 'guideProjRoomCrsWeek' | 'guideProjRoomCrsHandouts' | 'guideProjRoomTvLine' | 'guideProjRoomTvBible' | 'guideProjRoomTvPilot' | 'guideProjRoomPoLine'
+  | 'guideProjRoomPoPage' | 'guideProjRoomPoOrder' | 'guideProjRoomPoImages' | 'guideProjRoomNfLine' | 'guideProjRoomNfPage' | 'guideProjRoomNfInterviews' | 'guideProjRoomBpLine' | 'guideProjRoomBpProposal'
+  | 'guideProjRoomBpCase' | 'guideProjRoomBpBoard' | 'guideProjRoomBkLine' | 'guideProjRoomBkProposal' | 'guideProjRoomBkSample' | 'guideProjRoomBkComparable' | 'guideProjRoomPlLine' | 'guideProjRoomPlSpec'
+  | 'guideProjRoomPlPress' | 'guideProjRoomPlFaq' | 'guideProjRoomBlLine' | 'guideProjRoomBlPost' | 'guideProjRoomBlIdeas' | 'guideProjRoomNlLine' | 'guideProjRoomNlIssue' | 'guideProjRoomNlIdeas'
+  | 'guideProjRoomColLine' | 'guideProjRoomColPage' | 'guideProjRoomColIdeas' | 'guideProjRoomShLine' | 'guideProjRoomShEpisode' | 'guideProjRoomShIdeas' | 'guideProjRoomStoLine' | 'guideProjRoomStoPage'
+  | 'guideProjRoomStoOrder' | 'guideProjRoomEsLine' | 'guideProjRoomEsPage' | 'guideProjRoomEsOrder' | 'guideProjRoomJobLine' | 'guideProjRoomJobLetter' | 'guideProjRoomJobBio'
   // THE TABLETOP CAMPAIGN TYPE (build step 3, slice T1; behind ?plans=1)
   | 'guideProjWhyTabletop' | 'guideProjPageCampaignBible' | 'guideProjPageSessionNotes' | 'guideProjPageHouseRules'
   | 'guideProjPagePlayerHandout' | 'guideProjBoardTtWorld' | 'guideProjBoardTtPeople' | 'guideProjBoardTtPlaces'

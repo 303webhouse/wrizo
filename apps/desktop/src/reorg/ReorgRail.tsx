@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -17,6 +17,7 @@ import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
+import { setRailMoreSlot, setRailMoreZig } from '../store/deskFrameActive';
 import { REORG } from './flag';
 import { noteDoor } from '../store/alphaRecord';   // TRUST Q5: counts a place she opens, only for a writer who said yes
 import { useChromeScale } from './chromeScale';
@@ -30,7 +31,7 @@ import './parts';   // a side-effect import on purpose: the Parts layer installs
 // DeskFrame track (84 px), under the same `.wz-strip` root (so the Cascade's keystroke dissolve still knows its own DOM), and every door opens a
 // pop-out through the Cascade's own state machine (Cascade.tsx: one pop-out at a time, Escape, the two-drawer law, the exit slide). Four groups,
 // clearly set apart (Nick, Nov 11): where she is · her pins · the places · THEME, SETTINGS. Nothing here writes.
-// THE ORDER (Nick, Dec 4; it was Pages first from Nov 30), the same in every theme: Projects, Pages, Boards, a break, Journal, Shelf, Trash, then Themes, Settings at the foot.
+// THE ORDER (Nick, Dec 4, and his foot of Dec 15), the same in every theme: Projects, Pages, Boards, a break, Journal, Shelf; at the foot the Trash alone, a space, then Themes, Settings and the three dots.
 // The break is its own element, .wz-rail-break, so each theme draws it its own way (30-rail-pins.css has the plain line).
 
 // ARBOR (spec §2, the rail-tab rule, Nick Nov 8): each door stands in its own CLOTH - olive, cold blue or madder - drawn by 25-reorg-arbor-rail.css; Machina
@@ -96,13 +97,6 @@ export function ReorgRail({ entry, open, toggle, travel, reads = null }: { entry
   // Flux's readings join the memo by VALUE (the foot's object is new each render; its words are not)
   const readSig = reads ? Object.values(reads).map((r) => `${r.count}\u0001${r.hint}`).join('\u0002') : '';
   return <RailBody entry={entry} open={open} toggle={stableToggle} sig={railSignature(entry)} reads={reads} readSig={readSig} />;
-}
-
-// THE OPENED RAIL MENU'S THREE DESIGNS (VISUAL-B; Nick, Dec 13, 2:58 am; Fable, 3b): ?railmenu=a|b|c puts data-rail-menu on the page once at load, and styles/49-rail-menu-options.css dresses the menu by it. Not for a train:
-// with no such query nothing is set and the menu is today's. A URL query only, like ?reorg: no stored flag.
-if (typeof document !== 'undefined' && typeof location !== 'undefined') {
-  const railMenu = new URLSearchParams(location.search).get('railmenu');
-  if (railMenu === 'a' || railMenu === 'b' || railMenu === 'c') document.documentElement.setAttribute('data-rail-menu', railMenu);
 }
 
 const RailBody = memo(RailBodyImpl, (a, b) => a.open === b.open && a.sig === b.sig && a.readSig === b.readSig);
@@ -189,6 +183,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const wood = arbor && pergola;
   const away = wood && (open !== null || hands.tools);
   const zig = (i: number): 'l' | 'r' | undefined => (wood ? (i % 2 ? 'r' : 'l') : undefined);
+  // the three dots at the foot are App.tsx's button: it is told its side of the zigzag, and told again when her Pergola switch turns
+  const moreSide = zig(3) ?? null;
+  useLayoutEffect(() => { setRailMoreZig(moreSide); }, [moreSide]);
   const flux = theme === 'flux';
   // THE LOG ONCE (Fable, Nov 23, 6:14 pm; the L2 plan's "duplicate-Log fix"): in Flux, on a Log page, her place IS the LOG door, so it wears the place mark and the separate place box (which would read LOG again) is not drawn
   const logIsHere = flux && here === NOTEBOOK;
@@ -250,11 +247,13 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       {/* the plain rail: her pins, then the places. The diamonds: the places first, the pins carrying the same zigzag on */}
       {wood ? <>{placesSection()}{pinsSection()}</> : <>{pinsSection()}{placesSection()}</>}
       {menu && menuPin ? <PinMenu pin={menuPin} name={nameOfPin(menuPin)} at={menu} onClose={closeMenu} /> : null}
-      {/* 4. THEME, SETTINGS: today's two pop-outs, unchanged (on the diamonds the Trash stands with them) */}
+      {/* 4. THE FOOT (Nick, Dec 15), every theme: the Trash alone, a space, then Themes, Settings and the three dots. The dots are App.tsx's own corner button, put into this group (store/deskFrameActive.ts). */}
       <div className="wz-strip-foot">
         <div className="wz-strip-sep" role="separator" aria-orientation="horizontal" />
-        <div className="wz-strip-section">
-          {wood && doors.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
+        <div className="wz-strip-section wz-rail-foot-trash">
+          {doors.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
+        </div>
+        <div className="wz-strip-section wz-rail-foot-group" ref={setRailMoreSlot}>
           {foot.map((f, i) => (
             <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} data-zig={zig(i + 1)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => { if (open !== f.id) noteDoor(`rail:${f.id}`); toggle(f.id); }} title={f.read?.hint}>
               <span className="wz-strip-glyph" aria-hidden="true">{f.icon}</span>
@@ -279,11 +278,11 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     );
   }
 
-  /* 3. the places, each a pop-out (the Trash also keeps its row at the foot of the Shelf's) */
+  /* 3. the places, each a pop-out (the Trash is a place too, and stands alone at the foot; it also keeps its row at the foot of the Shelf's) */
   function placesSection() {
     return (
       <div key="places" className="wz-strip-section wz-reorg-doors">
-        {(wood ? doors.filter((d) => d.id !== 'trash') : doors).flatMap((d, i) => [
+        {doors.filter((d) => d.id !== 'trash').flatMap((d, i) => [
           ...(d.id === 'journal' ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
           placeButton(d, zig(i)),
         ])}

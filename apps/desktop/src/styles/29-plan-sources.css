@@ -14,12 +14,12 @@
 .wz-plan-board-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-ui); font-size:15px; font-weight:600; color:var(--text-hi); }
 .wz-plan-board-note{ grid-column:2 / -1; font-family:var(--font-ui); font-size:11.5px; color:var(--text-mid); }
 
-.wz-sources{ display:flex; flex-direction:column; padding:0 14px 8px; }
+.wz-sources{ display:flex; flex-direction:column; padding:0 12px 8px; }   /* was 0 14 8 (POLISH, Dec 13: the steps) */
 .wz-source-group{ border-top:1px solid var(--ink-border-strong); }
 .wz-source-head{ display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:0 4px; background:none; border:0; text-align:left; font-family:var(--font-ui); font-size:13px; color:var(--text-hi); cursor:pointer; }
 .wz-source-head:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
 .wz-source-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-source-count{ flex:1 1 auto; font-size:11.5px; color:var(--text-mid); }
 .wz-source-fold{ flex:none; font-size:10px; color:var(--text-mid); }
-.wz-sources .wz-links-list{ margin:0 0 6px; }
+.wz-sources .wz-links-list{ margin:0 0 8px; }   /* was 6 */
 .wz-source-board > .wz-back-boardhead{ margin-top:0; min-height:32px; font-family:var(--font-ui); font-size:13px; color:var(--text-mid); }

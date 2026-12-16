@@ -139,7 +139,9 @@ await withHarness(async (app) => {
     const [where] = of('where'), places = of('place'), pins = of('pin'), foot = of('foot');
     const brief = (list) => list.map((i) => ({ id: i.id, x: Math.round(i.x), y: Math.round(i.y), w: Math.round(i.w), h: Math.round(i.h) }));
     ok(`D1 [${room}]: every item is a diamond to a pointer`, items.length >= 12 && items.every(diamond), items.filter((i) => !diamond(i)).map((i) => ({ id: i.id, w: i.w, h: i.h, middle: i.middle, points: i.points, corners: i.corners })));
-    ok(`D2 [${room}]: neighbours alternate and share edges (but across the break); the pins carry the zigzag on`, places.length === 5 && pins.length >= 4 && foot.length === 3 && zig([...places, ...pins]) && zig(foot), brief([...places, ...pins, ...foot]));
+    // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three"; the three dots joined the foot). Was, verbatim:
+    //   ok(`D2 [${room}]: neighbours alternate and share edges (but across the break); the pins carry the zigzag on`, places.length === 5 && pins.length >= 4 && foot.length === 3 && zig([...places, ...pins]) && zig(foot), brief([...places, ...pins, ...foot]));
+    ok(`D2 [${room}]: neighbours alternate and share edges (but across the break, and the space under the Trash); the pins carry the zigzag on [successor, Dec 15]`, places.length === 5 && pins.length >= 4 && foot.length === 3 && zig([...places, ...pins]) && zig(foot.slice(1)) && foot[1].y - foot[0].y > 30, brief([...places, ...pins, ...foot]));
     const br = await app.evalJs(BREAK);
     ok(`D17 [${room}]: half a diamond of room, and no line, between Boards and Journal`, gap(places, br), { br, run: brief(places) });
     ok(`D3 [${room}]: her Project (larger), the five places, her pins, then Trash, Themes, Settings at the foot`,
@@ -318,8 +320,9 @@ await withHarness(async (app) => {
   await press(door('theme'), 900);
   await app.mouseMove(800, 420); await sleep(500);
   const back = await app.evalJs(READ);
+  // Dec 15: in D12 one term was turned round on purpose, was `plain.trashAmongPlaces`: the Trash stands alone at the rail's foot in every theme now, the plain rail included (Nick, 1:40 pm)
   ok('D12: Customize has "Pergola", first and on; off gives the plain rail back, kept after a reload; the page never moves',
-    sw?.rows[0] === 'pergola' && sw.on === 'true' && /^Pergola/.test(sw.word || '') && !!plain && !plain.pergola && plain.cloth === 'blue' && plain.trashAmongPlaces && !clear(plain.panel)
+    sw?.rows[0] === 'pergola' && sw.on === 'true' && /^Pergola/.test(sw.word || '') && !!plain && !plain.pergola && plain.cloth === 'blue' && !plain.trashAmongPlaces && !clear(plain.panel)
     && !!kept && !kept.pergola && !!back && back.items.length >= 12 && back.items.every(diamond) && JSON.stringify(on?.page) === JSON.stringify(plainPage) && JSON.stringify(on?.page) === JSON.stringify(back.page),
     { sw, plain, kept, pages: [on?.page, plainPage, back?.page] });
 

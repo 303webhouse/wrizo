@@ -1,4 +1,4 @@
-import { LEGAL_FACTS as F } from './legalFacts';
+import { LEGAL_FACTS as F, dayInWords } from './legalFacts';
 
 // TRUST T4: THE PRIVACY NOTICE AND THE TERMS, in plain words (Fable, Dec 1, 9:31 pm: "write them in plain words, saying only what the app really does"; they are not read by a lawyer before the Alpha of twelve invited writers, and one reads them
 // before any public launch or any school, D13). Every statement here is a fact checked against the code, EXCEPT the lines marked PROMISE, which are Wrizo's word, not the program's: they need Nick's yes. The numbers come from legalFacts.ts and are
@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 15, 2026';   // (Dec 6 before sentences 4, 6 and 7: the totals switch, the staff list, the support copy)
+const PRIVACY_UPDATED = `Last changed: ${dayInWords(F.privacyChangedOn)}, ${F.privacyChangedOn.slice(0, 4)}`;   // to move it, move privacyChangedOn in legalFacts.ts
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';
@@ -73,6 +73,10 @@ export const PRIVACY: LegalDoc = {
         `The Tutor. When you send the Tutor a message, it goes to DeepSeek, a company in China, which writes the reply. With it go the conversation so far and the writing on that page that the Tutor has not read yet. The first time, that is the whole page, up to about ${F.tutorFirstReadChars.toLocaleString('en-US')} characters. Your saved story facts for that Project and any notes you let the Tutor keep go too. If you point at a passage, that goes as well.`,
         "The Guide's walk. When you ask for help with a step, DeepSeek gets your note for that step and what you type there. It also gets the name of the structure and of the step, the kind of work, the step's question and explanation, and the names of the steps around it.",
         'Writing prompts. When you ask the Tutor for one, DeepSeek gets the last three prompts it gave you, so it does not repeat itself. None of your writing goes with that.',
+        // STUDIO (Nick's yes, Dec 15, 2:03 pm: sentence 12; legal-pages-unit L20). It stands before the line below so "If you use none of these" covers it. It goes live only in the change that turns Studio on.
+        // PARKED, THE ANTHROPIC WORDS, verbatim, for the day the maker changes:
+        //   "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to Anthropic, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
+        "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
         `With these go our own instructions to the Tutor, which change a little with your theme. DeepSeek's terms for apps built on it do not say whether it trains its models on what we send, or how long it keeps it. Its privacy policy does not cover what apps like Wrizo send. Its terms are under Chinese law. If you use none of these, nothing is sent to DeepSeek.`,
         // the switch's own word (lexicon settingsNoAi); the promise is the server's gate (noAiGate.ts), which tutor-notice-unit.mjs ties to this line
         'Settings has a No AI switch, and with it on none of this is sent.',

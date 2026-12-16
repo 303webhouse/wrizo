@@ -62,6 +62,7 @@ const NAMES = {
   //   L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), each in its section, and the 30 days is the server\'s own',
   // SUCCESSOR:
   L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), 7 without its pointer to sentences that are not up (Fable, Dec 15, 6:45 pm), each in its section, and the 30 days is the server\'s own',
+  L20: 'L20 sentence 12, Studio, is in the notice word for word as Nick read it (Dec 15, 2:03 pm), before the line that says nothing is sent to DeepSeek if she uses none of these',
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
@@ -114,6 +115,8 @@ const SENTENCE_6 = 'When someone at Wrizo does something on your account, such a
 //   const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.';
 // SUCCESSOR:
 const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.';
+// and sentence 12 (the same yes), with DeepSeek named. The Anthropic words are parked beside the paragraph in store/legalText.ts, for the day the maker changes
+const SENTENCE_12 = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
 const FILE_COLUMNS = ['user_id', 'id', 'name', 'mime', 'size', 'sha', 'bytes', 'created_at', 'unnamed_since'];
 const FILE_WORDS = [
   'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it.',
@@ -245,6 +248,11 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const found = { four: lineIn('What you can do', SENTENCE_4), six: lineIn('Who else gets to see it', SENTENCE_6), seven: lineIn('What we keep', SENTENCE_7) };
     const days = num(srcR('apps/server/src/supportCopies.ts'), /SUPPORT_KEEP_DAYS = (\d+)/);
     return { pass: Object.values(found).every(Boolean) && SENTENCE_7.includes(`${days} days`), detail: J({ ...found, days }) };
+  });
+  run('L20', () => {
+    const body = T.PRIVACY.sections.find((x) => x.heading === 'Who else gets to see it')?.body ?? [];
+    const at = body.indexOf(SENTENCE_12); const none = body.findIndex((x) => x.includes('If you use none of these, nothing is sent to DeepSeek.'));
+    return { pass: at >= 0 && none > at, detail: J({ at, none }) };
   });
   run('L13', () => {
     const p = joined(T.PRIVACY);
@@ -388,6 +396,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   await mut('ML15 (mutant) a number of days for the maker: L16 turns red (LANDED)', 'text', 'or how long it keeps it.', 'and that it deletes it within 30 days.', 'L16');
   await mut('ML16 (mutant) the maker named without its country: L16 turns red (LANDED)', 'text', 'it goes to DeepSeek, a company in China, which writes the reply.', 'it goes to DeepSeek, which writes the reply.', 'L16');
   await mut('ML19 (mutant) sentence 4 without its clause about the storage total: L19 turns red (LANDED)', 'text', ', and the storage total measures our own disk, so those are kept whole', '', 'L19');
+  // the words changed here must be found in the LIVE sentence first: the Anthropic words parked in a comment beside it share most of the sentence, and a mutant of the comment proves nothing
+  await mut('ML20 (mutant) Studio with its maker named without its country: L20 turns red (LANDED)', 'text', 'the Pages you tick go to DeepSeek, a company in China, which reads them', 'the Pages you tick go to DeepSeek, which reads them', 'L20');
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }

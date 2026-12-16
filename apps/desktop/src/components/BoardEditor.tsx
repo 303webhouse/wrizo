@@ -116,6 +116,7 @@ import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel } from '../reorg/CardFields';
 import { PLANS_GATE } from '../store/plansGate';
+import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
@@ -139,6 +140,7 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
+import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
@@ -1425,6 +1427,7 @@ export function BoardEditor({ id }: { id: string }) {
                   sourceEntryId={box.sourceEntryId}
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
+                  fromPage={placeChip(id, boxes, box)}
                   prompt={greyToShow(box)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                   onTag={openTag}
@@ -1531,6 +1534,9 @@ export function BoardEditor({ id }: { id: string }) {
             </div>
           );
         })}
+        {/* STUDIO (behind ?studio=1): NOT PLACED YET, a band under the Cards that wait; nothing at all without the switch or without such Cards */}
+        {!isSystemBoard && <NotPlacedBand boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
+        {!isSystemBoard && <NorthMark boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
         {/* VISUAL 1a.3 - the drawing over the Board: nothing at all until this Board has ink or the INK tab is out. In ink it takes the pointer, and nothing reaches the cards or the canvas under it */}
         {!isSystemBoard && (boardStrokes.length > 0 || inkNow === 'ink') && (
           <div ref={boardInkRef} className="wz-board-ink-sheet" data-ink={inkNow === 'ink' ? 'true' : 'false'} data-ink-paint="layout"
@@ -1575,7 +1581,7 @@ export function BoardEditor({ id }: { id: string }) {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} />,
         panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
-      } : null)}
+      } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
       talk={popupBox.talk}
       tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined}
@@ -1654,7 +1660,7 @@ export function BoardEditor({ id }: { id: string }) {
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="myPresets" action="myPresetMakeBoard" boards="only" onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });

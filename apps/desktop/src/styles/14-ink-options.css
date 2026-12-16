@@ -59,7 +59,7 @@
    `--accent-rest` treatment, since none of these three is a persistent
    "where you are" state the way the typewriter's OWN on/off is — they're
    just quiet triggers for a popover, closer kin to `.wz-sliver-grip`. */
-.wz-sliver-instruments{ margin-top:10px; padding-top:10px; border-top:1px solid var(--ink-border); }
+.wz-sliver-instruments{ margin-top:12px; padding-top:12px; border-top:1px solid var(--ink-border); }   /* was 10 and 10 (POLISH, Dec 13: the steps) */
 .wz-sliver-instruments-row{ display:flex; align-items:center; gap:8px; }
 .wz-sliver-instruments-btn{ width:26px; height:26px; display:flex; align-items:center; justify-content:center;
   background:none; border:1px solid var(--ink-border); color:var(--text-low); cursor:pointer; transition:.15s; }
@@ -93,8 +93,8 @@
    specificity (2 classes vs 1) without touching `.mode-settings`'s base
    rule, so ModeStage's own (still-live, legacy/unframed-only) gear popover
    is untouched. */
-.wz-sliver-instruments .mode-settings{ position:static; top:auto; right:auto; width:auto; margin-top:10px; box-shadow:none; }
-.wz-sliver-instruments-panel{ margin-top:10px; }
+.wz-sliver-instruments .mode-settings{ position:static; top:auto; right:auto; width:auto; margin-top:12px; box-shadow:none; }
+.wz-sliver-instruments-panel{ margin-top:12px; }   /* was 10 */
 .wz-foot-settings-block + .wz-foot-settings-block{ margin-top:14px; padding-top:10px; border-top:1px solid var(--ink-border); }
 .wz-sliver-instruments .mode-settings h4{ color:var(--accent-rest); }
 /* TU1 S2 — the Tutor (components/Tutor.tsx). The sliver's own class family,
@@ -220,7 +220,7 @@
 }
 @keyframes wz-help-popin{ from{ opacity:0; } to{ opacity:1; } }
 
-.wz-tutor-section{ display:flex; flex-direction:column; gap:6px; }
+.wz-tutor-section{ display:flex; flex-direction:column; gap:8px; }   /* was 6 (POLISH, Dec 13: the steps) */
 .wz-tutor-h{ font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-mid); }
 .wz-tutor-obs{ font-size:13px; color:var(--text-mid); line-height:1.4; }
 .wz-tutor-empty{ font-size:12px; color:var(--text-low); }
@@ -348,7 +348,7 @@
    convo block above is the whole visual demotion needed — no new
    grouping wrapper, no second heading, nothing that could itself grow a
    private scroll region. */
-.wz-tutor-sections{ display:flex; flex-direction:column; gap:14px; border-top:1px solid var(--ink-border); padding-top:14px; }
+.wz-tutor-sections{ display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--ink-border); padding-top:12px; }   /* was 14 and 14 (POLISH, Dec 13: the steps) */
 /* TU2 S5 — the session meter's foot line. The fade itself is ordinary CSS
    (opacity transition on the `data-fading` toggle Tutor.tsx sets), but the
    ELEMENT'S OWN REMOVAL from the DOM is never left to CSS alone — Tutor.tsx

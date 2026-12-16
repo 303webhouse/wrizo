@@ -9,6 +9,8 @@ export interface AuthUser {
   id: string;
   email: string;
   name?: string | null;
+  /** The day the account was made (YYYY-MM-DD), from /auth/me only. Read by store/noticeLine.ts. */
+  joined?: string;
 }
 
 export interface SyncResponse {

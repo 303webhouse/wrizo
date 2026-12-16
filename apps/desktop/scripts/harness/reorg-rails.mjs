@@ -338,11 +338,19 @@ await withHarness(async (app) => {
   //  && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
   //  && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'])
   //  && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
-  ok('S1 [successor 3]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
+  // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+  //> ok('S1 [successor 3]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
+  ok('S1 [successor 4]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF · TRASH, THEMES, SETTINGS, every word from the lexicon',
     !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
-    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
-    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'])
-    && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
+    // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+    //> && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
+    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled]])
+    // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+    //> && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'])
+    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf'])
+    // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+    //> && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
+    && JSON.stringify(shell.foot) === JSON.stringify([['trash', words30.trash], ['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
   const letters = (n) => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
   ok('S2: where she is = the open page\'s Project (Top Drawer, by Machina\'s root word): its two letters, marked as the location',
     !!shell && !!shell.where && shell.where.id === ids.topDrawer && shell.where.name === shell.words.root && shell.where.letters === letters(shell.words.root) && shell.where.current === 'location', JSON.stringify(shell && shell.where));

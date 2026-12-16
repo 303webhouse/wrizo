@@ -761,7 +761,7 @@
 :root[data-arbor2][data-theme='plateau'] .wz-tutor-convo-row{ align-items:center; }
 
 /* THE TOOLS FOOTER: the "..." row takes the panel's inner padding, so its first button is not cut by the panel's edge line */
-:root[data-arbor2][data-theme='plateau'] .wz-sliver-instruments{ padding-left:14px; padding-right:14px; }
+:root[data-arbor2][data-theme='plateau'] .wz-sliver-instruments{ padding-left:12px; padding-right:12px; }   /* was 14 (POLISH, Dec 13: the steps) */
 
 /* THE FORMS' QUIET TEXT (the Wrizors: "New here? Create an account" and the sign-up subtitle measured ~4.4-4.5:1 at the glow's brightest; the
    floor is law): the threshold's quiet ink one step lighter, #8C8070 -> #A09482 */

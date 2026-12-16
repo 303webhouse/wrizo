@@ -93,6 +93,8 @@ function regenerateSession(req: Request): Promise<void> {
 }
 
 interface UserRow {
+  /** Only on /me's row. */
+  joined?: string;
   id: string;
   email: string;
   pass_hash: string;
@@ -241,7 +243,8 @@ authRouter.get('/me', asyncHandler(async (req: Request, res: Response) => {
     return;
   }
   const { rows } = await pool.query<UserRow>(
-    `select id, email, pass_hash, name from users where id = $1 and account_deleted_at is null`,
+    // the day she joined, for the app's one line when the Privacy notice has changed (desktop store/noticeLine.ts)
+    `select id, email, pass_hash, name, to_char(created_at at time zone 'UTC', 'YYYY-MM-DD') as joined from users where id = $1 and account_deleted_at is null`,
     [req.session.userId],
   );
   const user = rows[0];
@@ -250,5 +253,5 @@ authRouter.get('/me', asyncHandler(async (req: Request, res: Response) => {
     res.status(401).json({ error: 'Not authenticated' });
     return;
   }
-  res.json({ id: user.id, email: user.email, name: user.name });
+  res.json({ id: user.id, email: user.email, name: user.name, joined: user.joined });
 }));

@@ -9,7 +9,7 @@
 .wz-back-headx{ position:static; flex:none; }
 .wz-back-asset-kind{ margin-left:auto; flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
 
-.wz-back-plan{ display:flex; flex-direction:column; gap:8px; padding:16px 14px; }
+.wz-back-plan{ display:flex; flex-direction:column; gap:8px; padding:16px 12px; }   /* was 16 14 (POLISH, Dec 13: the steps) */
 .wz-back-quiet{ font-family:var(--font-ui); font-size:12px; color:var(--text-low); }
 /* BEFORE YOU EXPORT (the Back menu tab while the publishing sheet is open): quiet lines, each a count she can press */
 .reorg-bx{ display:flex; flex-direction:column; gap:8px; padding:16px 14px; }

@@ -497,11 +497,15 @@ function partM(tutor = tutorSrc, tabs = tabsSrc, note = noteSrc, c = css) {
   const overlay = ruleBody(c, '.wz-drawer-tabnotes{');
   return {
     defaultTutor: /useState<RightTab>\('tutor'\)/.test(tutor),
-    bodyOnTutorTab: /\{rightTab === 'tutor' && \(\n\s*<div className="wz-tutor-body">/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel \/>\}/.test(tutor),
+    // SUPERSEDED (Dec 16, CHAT 1 for TUTOR-B's Studio `966d56c04`, cleared by Fable 4:14 am: the Tutor's body keeps its place inside `rightTab === 'tutor'` and takes one more class while a Studio step is open, so its className is an expression). The original, verbatim:
+    // bodyOnTutorTab: /\{rightTab === 'tutor' && \(\n\s*<div className="wz-tutor-body">/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel \/>\}/.test(tutor),
+    bodyOnTutorTab: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel \/>\}/.test(tutor),
     // successor (ARBOR, Nov 10): the links pane may carry Arbor's only= (flux passes undefined) - the claim is still "only on the links tab"
     bodyOnTutorTabB: /\{rightTab === 'tutor' && \(\n\s*<div className="wz-tutor-body">/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
     // successor (INK, Nov 22, train I2): with the Back menu on, Arbor's only= filter is not given (the pane is the reorg's own): `only={arbor2 && !back ? ... : undefined}`
-    bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className="wz-tutor-body">/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
+    // SUPERSEDED (Dec 16, CHAT 1 for TUTOR-B's Studio `966d56c04`, cleared by Fable 4:14 am: the Tutor's body keeps its place inside `rightTab === 'tutor'` and takes one more class while a Studio step is open, so its className is an expression). The original, verbatim:
+    // bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className="wz-tutor-body">/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
+    bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
     noteOnlyWhenWords: /notes: linksNote \? \{ links: <DrawerNote label=\{t\('drawerLinksNoteLabel'\)\}>\{linksNote\}<\/DrawerNote> \} : undefined/.test(tutor),
     tabWords: /label: t\('tutorTabTutor'\)/.test(tutor) && /label: t\('drawerLinks'\)/.test(tutor) && /label: t\('drawerRightTabsLabel'\)/.test(tutor),
     escCloses: /e\.key === 'Escape' && open\) \{ e\.stopPropagation\(\); setOpen\(false\); \}/.test(note),
@@ -723,7 +727,9 @@ await mutant('Arbor\'s helpGrafts copy is edited [help-buttons successor]', asyn
 }, (r) => r.arborVal !== 'Grafts join pages, cards and boards.');
 await mutant('the right drawer gains a third tab', async () => partL(mutate(setText, "['tutor', 'links'] as const", "['tutor', 'links', 'more'] as const")), (l) => l.tabs.length !== 2);
 await mutant('the Tutor opens on the links tab', async () => partM(mutate(tutorSrc, "useState<RightTab>('tutor')", "useState<RightTab>('links')")), (m) => m.defaultTutor === false);
-await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "{rightTab === 'tutor' && (\n            <div className=\"wz-tutor-body\">", "{(\n            <div className=\"wz-tutor-body\">")), (m) => m.bodyOnTutorTab === false);
+// SUPERSEDED (Dec 16, CHAT 1 for TUTOR-B's Studio `966d56c04`, cleared by Fable 4:14 am: the Tutor's body keeps its place inside `rightTab === 'tutor'` and takes one more class while a Studio step is open, so its className is an expression). The original, verbatim:
+// await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "{rightTab === 'tutor' && (\n            <div className=\"wz-tutor-body\">", "{(\n            <div className=\"wz-tutor-body\">")), (m) => m.bodyOnTutorTab === false);
+await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutorSrc, "{rightTab === 'tutor' && (\n            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>", "{(\n            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>")), (m) => m.bodyOnTutorTab === false);
 // SUPERSEDED (help-buttons): the ternary this anchored on is gone - the "?"
 // renders unconditionally now, so there is no longer a "theme has no
 // explainer" state to force. Kept verbatim, no longer run:

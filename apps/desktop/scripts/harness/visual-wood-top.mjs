@@ -5,7 +5,7 @@
 //   W1  the top bar's two bottom corners are cut away (nothing of the bar is there), and the rest of the bar stands
 //   W2  the current mode has no box and hangs nothing below the bar; no other mode wears a mark
 //   W3  a flat brass "/" (2.5 x 17, at 45 degrees) sits about 14 px left of the current mode's word
-//   W4  by day the current word is the bright one; by night it is brass #FFC067 with the soft glow
+//   W4  by day the current word is the bright one; by night it is brass #FFC067, with no glow (it wore a soft glow until Nick's note of Dec 15)
 //   W5  shut handles are wood (olive by day, brown by night) and their arrows read
 //   W6  each handle is cut at its outer bottom corner, and only there
 //   W7  pressed open, a handle is flat brass #F2A23A with dark lettering
@@ -94,8 +94,11 @@ await withHarness(async (app) => {
     ok(`W2 [${room}]: the current mode has no box and hangs nothing below the bar; no other mode wears a mark`, !!on && poolOk && on.edges.every((e) => e === 'none' || clear(e)) && (!on.mark || on.mark.within) && m.filter((x) => !x.on).every((x) => !x.mark) && m.length >= 3, m);
     ok(`W3 [${room}]: a flat brass "/" sits about 14 px left of the current mode's word`, !!on?.mark && Math.abs(on.mark.w - 2.5) < 0.6 && Math.abs(on.mark.h - 17) < 1 && on.mark.bg === BRASS && on.mark.img === 'none' && on.mark.deg === 45 && on.mark.gap >= 10 && on.mark.gap <= 18, on?.mark ?? null);
     const quiet = m.filter((x) => !x.on);
-    ok(`W4 [${room}]: ${room === 'day' ? 'the current word is the bright one' : 'the current word is brass #FFC067 with the soft glow'}`,
-      !!on && quiet.length >= 2 && (room === 'day' ? quiet.every((q) => lum(on.color) > lum(q.color) || (rgb(q.color)?.[3] ?? 1) < 1) && lum(on.color) > 0.75 : on.color === 'rgb(255, 192, 103)' && /rgba\(255, 176, 74, 0\.28\)/.test(on.glow)),
+    // PARKED Dec 15 (Nick, 1:40 pm: "let's get rid of the orange glow behind the highlighted writing mode. Keep the brass caret"). Was, verbatim:
+    //   ok(`W4 [${room}]: ${room === 'day' ? 'the current word is the bright one' : 'the current word is brass #FFC067 with the soft glow'}`,
+    //     !!on && quiet.length >= 2 && (room === 'day' ? quiet.every((q) => lum(on.color) > lum(q.color) || (rgb(q.color)?.[3] ?? 1) < 1) && lum(on.color) > 0.75 : on.color === 'rgb(255, 192, 103)' && /rgba\(255, 176, 74, 0\.28\)/.test(on.glow)),
+    ok(`W4 [${room}]: ${room === 'day' ? 'the current word is the bright one' : 'the current word is brass #FFC067 with no glow [successor, Dec 15]'}`,
+      !!on && quiet.length >= 2 && (room === 'day' ? quiet.every((q) => lum(on.color) > lum(q.color) || (rgb(q.color)?.[3] ?? 1) < 1) && lum(on.color) > 0.75 : on.color === 'rgb(255, 192, 103)' && on.glow === 'none' && clear(on.bg)),
       { on: on && [on.color, on.glow], quiet: quiet.map((q) => q.color) });
 
     const shut = [];
