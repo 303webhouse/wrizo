@@ -247,9 +247,14 @@ async function light(app, theme) {
   const ratios = await read(app, 'window.__d.contrast()');
   await press(app, '[data-door="story"]');
   const list = await read(app, "(() => { const l = document.querySelector('[data-door-list]'); return { bg: getComputedStyle(l).backgroundColor, ink: getComputedStyle(l.querySelector('.wz-door-pick-size')).color }; })()");
-  const want = theme === 'machina' ? { bg: 'rgb(237, 239, 241)', edge: 'rgb(124, 132, 140)', hint: 'rgb(94, 102, 110)', art: 'rgb(63, 97, 131)', list: 'rgb(244, 245, 246)' }
-    : theme === 'flux' ? { bg: 'rgb(247, 250, 250)', edge: 'rgb(85, 134, 140)', hint: 'rgb(36, 80, 92)', art: 'rgb(0, 110, 145)', list: 'rgb(247, 250, 250)' }
-    : { bg: 'rgb(75, 83, 41)', edge: 'rgba(255, 248, 234, 0.8)', hint: 'rgb(246, 239, 221)', art: null, list: 'rgb(63, 70, 34)' };
+  // PARKED 2026-12-15 (PRESETS-B, the outline diet; Nick, Dec 15, 1:40 pm: no border round a preset box whose fill is already its edge). The lines as they stood, verbatim; live successor below:
+  // const want = theme === 'machina' ? { bg: 'rgb(237, 239, 241)', edge: 'rgb(124, 132, 140)', hint: 'rgb(94, 102, 110)', art: 'rgb(63, 97, 131)', list: 'rgb(244, 245, 246)' }
+  //   : theme === 'flux' ? { bg: 'rgb(247, 250, 250)', edge: 'rgb(85, 134, 140)', hint: 'rgb(36, 80, 92)', art: 'rgb(0, 110, 145)', list: 'rgb(247, 250, 250)' }
+  //   : { bg: 'rgb(75, 83, 41)', edge: 'rgba(255, 248, 234, 0.8)', hint: 'rgb(246, 239, 221)', art: null, list: 'rgb(63, 70, 34)' };
+  const clear = 'rgba(0, 0, 0, 0)';   // successor: at rest the card draws no line in any light version
+  const want = theme === 'machina' ? { bg: 'rgb(237, 239, 241)', edge: clear, hint: 'rgb(94, 102, 110)', art: 'rgb(63, 97, 131)', list: 'rgb(244, 245, 246)' }
+    : theme === 'flux' ? { bg: 'rgb(247, 250, 250)', edge: clear, hint: 'rgb(36, 80, 92)', art: 'rgb(0, 110, 145)', list: 'rgb(247, 250, 250)' }
+    : { bg: 'rgb(75, 83, 41)', edge: clear, hint: 'rgb(246, 239, 221)', art: null, list: 'rgb(63, 70, 34)' };
   ok('LIGHT: the cards and the open list wear the light version (Arbor\'s alcove stays olive), every card word 4.5:1 or better [' + theme + ']',
     day.bg === want.bg && day.edge === want.edge && day.hint === want.hint && (want.art === null || day.art === want.art) && list.bg === want.list && ratios.every((r) => r >= 4.5), { day, list, ratios });
   await frame(app, 'doors-' + theme + '-light-story');

@@ -39,7 +39,7 @@
 .wz-bp.wz-bp--tab .wz-bp-grid{ grid-template-columns:minmax(0, 1fr); gap:8px; }
 
 /* Machina: steel */
-[data-theme='machina'] .wz-bp-card{ background:#1A1D25; border-color:#3A4150; color:#E8ECF1; }
+[data-theme='machina'] .wz-bp-card{ background:#1A1D25; border-color:transparent; color:#E8ECF1; }
 [data-theme='machina'] .wz-bp-card:hover, [data-theme='machina'] .wz-bp-card:focus-visible{ border-color:#9DB8CF; }
 [data-theme='machina'] .wz-bp-line, [data-theme='machina'] .wz-bp-makes, [data-theme='machina'] .wz-bp-kicker{ color:#B4BECB; }
 [data-theme='machina'] .wz-bp-makes{ font-family:var(--font-chromeLabel); }
@@ -50,11 +50,11 @@
 :root[data-flux3][data-theme='flux'] .wz-bp-card{ background:#04141A; border-color:#3F7480; color:#E6FBFF; }
 :root[data-flux3][data-theme='flux'] .wz-bp-card:hover, :root[data-flux3][data-theme='flux'] .wz-bp-card:focus-visible{ border-color:#6FE7F5; }
 :root[data-flux3][data-theme='flux'] :is(.wz-bp-makes, .wz-bp-kicker){ color:#9FD8E2; font-family:var(--font-chromeLabel); letter-spacing:.06em; }
-:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-card{ background:#F7FAFA; border-color:#55868C; color:#17313A; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-card{ background:#F7FAFA; border-color:transparent; color:#17313A; }
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-bp-makes, .wz-bp-kicker){ color:#24505C; }
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-bp-card:hover, .wz-bp-card:focus-visible){ border-color:#006E91; }
 /* Arbor: bookplates on the olive */
-:root[data-arbor2][data-theme='plateau'] .wz-bp-card{ background:#3F4622; border-color:rgba(255,248,234,.5); color:#FFF8EA; font-family:var(--font-prose); }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-card{ background:#3F4622; border-color:transparent; color:#FFF8EA; font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-card:hover, :root[data-arbor2][data-theme='plateau'] .wz-bp-card:focus-visible{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-makes{ font-style:italic; color:#F6EFDD; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-kicker{ color:#FFF8EA; }
