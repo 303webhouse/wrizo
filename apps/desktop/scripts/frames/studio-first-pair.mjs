@@ -68,6 +68,19 @@ async function addFive(app, name) {
   if (await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await click(app, '.wz-tutor-grip'); await sleep(900); }
   if (await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) fail(name, { why: 'the menu did not shut' });
 }
+/** the pairs of Cards, one of them Studio's, that overlap as drawn, a theme's header and footer included (Fable, Dec 15, 2:02 pm, mend 1) */
+const coveredPairs = (app) => app.evalJs(`(() => {
+  const all = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')].map((b) => {
+    const t = b.querySelector('.board-text'); let r = b.getBoundingClientRect(); let top = r.top, bottom = r.bottom;
+    b.querySelectorAll('.flux3-node-h, .flux3-node-f, .flux3-node-t').forEach((f) => { const q = f.getBoundingClientRect(); if (q.height) { top = Math.min(top, q.top); bottom = Math.max(bottom, q.bottom); } });
+    return { name: (t?.textContent || '').trim().slice(0, 16), place: !!t?.hasAttribute('data-studio-from'), l: r.left, r: r.right, t: top, b: bottom };
+  });
+  const out = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const p = all[i], q = all[j];
+    if ((p.place || q.place) && p.l < q.r - 1 && q.l < p.r - 1 && p.t < q.b - 1 && q.t < p.b - 1) out.push(p.name + ' / ' + q.name); }
+  if (all.filter((c) => c.place).length !== 5) out.push('expected five Cards with a Page chip, saw ' + all.filter((c) => c.place).length);
+  return out;
+})()`);
 /** is every Card seen (its middle and its four corners are a Card to the pointer) and is the band's label inside the Board's frame */
 const wholeBoard = (app) => app.evalJs(`(() => {
   const cards = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')];
@@ -103,6 +116,8 @@ const screens = {
     let fit = await wholeBoard(app);
     for (let k = 0; k < 8 && !fit.ok; k += 1) { await app.keyCombo('-', { ctrl: true }); await sleep(700); fit = await wholeBoard(app); }
     const s = await state(app);
+    const covered = await coveredPairs(app);
+    if (covered.length) fail('studio-5-board-after-add', { why: 'a Card covers another, as drawn', covered });
     if (s.cards !== 7 || s.band !== '2' || !fit.ok) fail('studio-5-board-after-add', { ...s, fit });
     say('studio-5-board-after-add', { ...s, fit, tone: ctx.tone });
   },
