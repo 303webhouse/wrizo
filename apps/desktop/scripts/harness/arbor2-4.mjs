@@ -193,9 +193,13 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
     //   !l.tabs.text && !l.tabs.type && l.tabs.format?.bg === BRASS && l.tabs.format?.color === WALNUT5 && l.tabs.ink?.bg === MADDER && l.tabs.ink?.color === CREAM5 && l.gripLbg === BRASS, JSON.stringify({ tabs: l.tabs, grip: l.gripLbg }));
     // SUCCESSOR K1l: FORMAT (the open tab) in its own olive cloth with a cream word, INK madder (cream), no brass and no underline on either
     // tab; no TEXT or FONT tab; the open OPENER is still brass.
-    ok(`K1l [${room}] Tools' tabs on Free Write: the open FORMAT in its olive cloth (cream word), INK madder (cream), no brass on any tab, no TEXT or FONT tab; the open opener is brass`,
+    // SUPERSEDED (Dec 16, CHAT 1 for FIX's `b3d49e976`, cleared by Fable 5:25 am; Nick, Dec 16, 12:33 am: "I don't want any of the tabs to have an orange tab or outline"): an open handle takes its open tab's colour where the menu has cloth tabs, and stays wood where it has none, as this one. The original, verbatim:
+    // ok(`K1l [${room}] Tools' tabs on Free Write: the open FORMAT in its olive cloth (cream word), INK madder (cream), no brass on any tab, no TEXT or FONT tab; the open opener is brass`,
+    // !l19.tabs.text && !l19.tabs.type && !!l19.tabs.format?.on && l19.tabs.format?.bg === OLIVE_CLOTH && l19.tabs.format?.color === CREAM5 && l19.tabs.ink?.bg === MADDER && l19.tabs.ink?.color === CREAM5
+    // && [l19.tabs.format, l19.tabs.ink].every((t) => !!t && t.bg !== BRASS && t.color !== BRASS && !/underline/.test(String(t.deco))) && l19.gripLbg === BRASS, JSON.stringify({ tabs: l19.tabs, grip: l19.gripLbg }));
+    ok(`K1l [${room}] Tools' tabs on Free Write: the open FORMAT in its olive cloth (cream word), INK madder (cream), no brass on any tab, no TEXT or FONT tab; the open opener is wood here, not brass (this menu has no cloth tab of its own to take)`,
       !l19.tabs.text && !l19.tabs.type && !!l19.tabs.format?.on && l19.tabs.format?.bg === OLIVE_CLOTH && l19.tabs.format?.color === CREAM5 && l19.tabs.ink?.bg === MADDER && l19.tabs.ink?.color === CREAM5
-        && [l19.tabs.format, l19.tabs.ink].every((t) => !!t && t.bg !== BRASS && t.color !== BRASS && !/underline/.test(String(t.deco))) && l19.gripLbg === BRASS, JSON.stringify({ tabs: l19.tabs, grip: l19.gripLbg }));
+        && [l19.tabs.format, l19.tabs.ink].every((t) => !!t && t.bg !== BRASS && t.color !== BRASS && !/underline/.test(String(t.deco))) && l19.gripLbg === (room === 'night' ? 'rgb(134, 100, 63)' : 'rgb(70, 81, 42)') && l19.gripLbg !== BRASS, JSON.stringify({ tabs: l19.tabs, grip: l19.gripLbg }));
     await snap(app, `item2-${room}-tools-open`);
     await clickSel(app, '.wz-sliver-grip'); await sleep(500);
 
