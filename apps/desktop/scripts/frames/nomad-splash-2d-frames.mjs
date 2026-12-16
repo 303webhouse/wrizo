@@ -30,12 +30,12 @@ const say = async (app, name, ctx, extra = {}) => {
   console.log(name, ctx.tone, seen, JSON.stringify(extra));
 };
 
-// the run, held at `ms` after the drawing appears (every animation paused where it stands)
+// the run, held at `ms` from its start: the job will not photograph the opening splash itself, so the front door's own drawing (the same one, finished) is set running again and stopped there
 const held = (ms, name) => async (app, ctx) => {
-  await wear(app, ctx, { hold: true });
-  const up = await waitSoft(app, "!!document.querySelector('.wz-splash .wz-nomad-splash')", { label: 'the splash', timeout: 20000 });
-  await sleep(ms);
-  await app.evalJs('document.getAnimations().forEach((a) => a.pause())');
+  const room = await wear(app, ctx);
+  const up = await waitSoft(app, "!document.querySelector('.wz-splash') && !!document.querySelector('.nomad-front svg.wz-nomad-splash.still') && document.documentElement.getAttribute('data-nomad-room') === '" + room + "'", { label: 'the front door', timeout: 25000 });
+  await app.evalJs(`(() => { const s = document.querySelector('.nomad-front svg.wz-nomad-splash'); s.classList.remove('still'); s.getBoundingClientRect();
+    s.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = ${ms}; }); })()`);
   await sleep(300);
   await say(app, name, ctx, { up });
 };

@@ -403,10 +403,10 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
       <path className="horizon" d={`M${CROP_X} ${HZ + 0.5} C 400 ${HZ - 1}, 900 ${HZ + 1.5}, ${CROP_X + CROP_W} ${HZ}`} stroke={`url(#ns-line-${mode})`} />
       {dry.map((s, i) => <path key={i} className="ch" d={s.d} strokeWidth={s.w} strokeOpacity={s.o} />)}
       {lit.map((s) => <path key={s.d} className="lit" d={s.d} strokeWidth={s.w} strokeOpacity={s.o} style={at(s.at)} />)}
+      {/* a patch of bare sand under each glyph, so the channels do not run through it; outside the glyph's group, so its glow does not light the sand */}
+      {STAGES.map((stage) => <path key={stage.slug} className="seat" d={seat(stage.x, stage.y, stage.w * 0.62, stage.h * 0.68)} />)}
       {STAGES.map((stage, i) => (
         <g key={stage.slug} className="stage" data-stage={stage.name} data-glyph={stage.slug} data-x={one(stage.x)} data-y={one(stage.y)} data-w={one(stage.w)} style={at(stageAt[i])}>
-          {/* a patch of bare sand under the glyph, so the channels do not run through it */}
-          <path className="seat" d={seat(stage.x, stage.y, stage.w * 0.62, stage.h * 0.68)} />
           <Glyph parts={drawn(stage.slug)} to={stage.to} weight={ms(Math.max(0.8, (2 * stage.w) / 24) * 0.8)} />
         </g>
       ))}

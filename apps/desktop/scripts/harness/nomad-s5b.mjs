@@ -299,7 +299,9 @@ const G8 = async (source) => {
     // PARKED (Dec 10, Nick: 22 px glyphs on a phone), verbatim:
     //   const stands = doors.every((d, i) => near(d.glyphAt, [DOOR_X + i * DOOR_STEP, DOOR_Y], 0.2));
     // the first where the page puts it, the second 84 on; on a 320 phone, where two 22 px glyphs would stand under 2 px apart, the second is 12.5 further right (5 px between them)
-    const right = width === 245 ? 12.5 : 0;
+    // PARKED (Dec 16, plan 2d: his two door glyphs are each 20 wide, so two 22 px glyphs on a 320 phone would stand 0.9 px apart; the second goes 15.2 further right for its 5 px), verbatim:
+    //   const right = width === 245 ? 12.5 : 0;
+    const right = width === 245 ? 15.2 : 0;
     // and only the two phone widths grow their glyphs
     const stands = doors.every((d, i) => near(d.glyphAt, [DOOR_X + i * (DOOR_STEP + right), DOOR_Y], 0.2) && d.grown === width < 600);
     const square = doors.every((d) => d.box[2] === d.box[3] && d.box[2] >= 76 && d.box[2] * width / 900 >= 44 && Math.abs(d.box[1] + d.box[3] / 2 - (DOOR_Y + 30)) < 0.6);
