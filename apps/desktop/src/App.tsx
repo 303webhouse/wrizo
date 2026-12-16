@@ -1,6 +1,8 @@
 import { useWritingGoalMirror } from './store/writingGoalPref';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import { OWNER_GATE } from './owner/gate';
+const OwnerDoor = lazy(() => import('./owner/OwnerDoor'));
 import { useTheme } from './store/theme';
 import { isArbor2 } from './arbor2/flag';
 import { INTAKE_GATE } from './store/intakeGate';
@@ -502,6 +504,8 @@ export function App() {
         {/* THE FIRST-TIME INTAKE (FIX piece E), on a device that asked with ?intake=1 */}
         {INTAKE_GATE && <Route path="/intake" element={<Intake />} />}
         {INTAKE_GATE && <Route path="/intake/tiles" element={<IntakeTiles />} />}
+        {/* THE OWNER'S PAGE (NOMAD, F3): off until the dashboard's door is turned on; loaded only when it is asked for */}
+        {OWNER_GATE && <Route path="/owner" element={<Suspense fallback={null}><OwnerDoor /></Suspense>} />}
         {/* TRUST T4: the privacy notice and the terms: plain routes, read before there is an account, so no sign-in stands in front of them */}
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/terms" element={<LegalPage kind="terms" />} />
