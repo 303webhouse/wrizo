@@ -41,3 +41,5 @@
 :root:root:root[data-rail-more] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:14px; }
 :root:root:root[data-rail-more][data-theme='plateau'] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:18px; }
 :root:root:root[data-rail-more] .chrome-top.sprint-nav[data-reorg-top-row] > .sprint-actions:not(:has(> :not([data-top-strut]))){ margin-left:-14px; }
+/* Machina's foot buttons draw no box: the dots arrive with the top bar glyph's 1px one, and put it down here. */
+:root:root:root:root[data-theme='machina'] .wz-reorg-rail:not([data-pergola]) .gh-corner-glyph.wz-rail-more{ border:0; border-left:2px solid transparent; border-radius:0; }
