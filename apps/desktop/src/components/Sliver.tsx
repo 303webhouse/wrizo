@@ -33,7 +33,6 @@ import { SideDrawer, type DrawerTabsConfig } from './SideDrawer';
 import { isArbor2 } from '../arbor2/flag';
 import { arborToolTabs, arborSectionAllowed, type ArborToolTab } from '../arbor2/drawerTabs';
 import { DrawerActions, ActionIcons, TagsArea } from './DrawerActions';
-import { setTextV2Slot } from '../reorg/textV2Slot';
 import { TypewriterModeIcon, ProgressModeIcon } from './DrawerIcons';
 import type { PageActions } from '../store/pageActions';
 import { wordCount } from '../store/wordCount';
@@ -46,7 +45,7 @@ import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
-import { textV2On, textV2IconsAt } from '../reorg/textV2';
+import { textV2On } from '../reorg/textV2';
 import { PageSetupZone } from './cascade/PagePanel';
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
@@ -438,7 +437,6 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
           setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <>
             {!frontKindHead(sliverTheme) && <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} />}
-            {content.kind === 'draft' && content.actions && textV2IconsAt() === 'foot' && <ActionIcons actions={content.actions} where="foot" />}
           </> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
@@ -640,21 +638,6 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
   }, [v2, content.kind]);
-  const pageIcons = !!frontTab && textV2On() && textV2IconsAt() === 'page' && content.kind === 'draft' ? content.actions : undefined;
-  const pageIconsId = content.kind === 'draft' ? content.pageId : undefined;
-  const pageIconsRef = useRef(pageIcons);
-  pageIconsRef.current = pageIcons;
-  const pageIconsKey = pageIcons && pageIconsId ? `${pageIconsId}|${pageIcons.headerFooter.on}` : '';
-  useEffect(() => {
-    if (!pageIconsKey || !pageIconsId) return undefined;
-    const now = () => pageIconsRef.current!;
-    setTextV2Slot({ entryId: pageIconsId, actions: {
-      onCopy: () => now().onCopy(), onDelete: () => now().onDelete(),
-      tags: { list: [], onAdd: () => {}, onRemove: () => {} },
-      headerFooter: { on: now().headerFooter.on, onToggle: () => now().headerFooter.onToggle() },
-    } });
-    return () => setTextV2Slot(null);
-  }, [pageIconsKey, pageIconsId]);
   if (content.kind === 'empty') return null;
   // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
   // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
@@ -798,7 +781,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}
       {content.kind === 'draft' && content.actions && allowed('actions') && (v2
-        ? <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.actions} /></TextFold></div>
+        ? <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.actions} /></TextFold><ActionIcons actions={content.actions} /></div>
         : <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} named={textFolds} /></div>
       )}
 

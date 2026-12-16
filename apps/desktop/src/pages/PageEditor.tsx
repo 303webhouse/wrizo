@@ -58,6 +58,8 @@ import type { Stroke } from '../types';
 import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
+import { textV2On } from '../reorg/textV2';
+import { CopyIcon } from '../components/DrawerIcons';
 import { BoardEditor } from '../components/BoardEditor';
 import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
@@ -1254,6 +1256,8 @@ function PageEditorView({ id }: { id: string }) {
         { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
         { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
       ] },
+      // ?textv2=1: Copy All on a line of its own under the three; it copies the whole page, as the Front menu's icon does
+      ...(textV2On() ? [null, { group: dt('railActions'), picks: [{ id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } }] }] : []),
     ]);
     return true;
   };

@@ -47,16 +47,12 @@
 :root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row]{ gap:0; }
 :root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row] .mode-tbtn{ flex:1 1 0; min-width:0; padding:0; }
 
-/* Header and Footer, Copy, Trash: small icons, Trash last, in the menu's foot or beside the page count */
-.reorg-v2-icons{ display:inline-flex; align-items:center; gap:4px; }
+/* Header and Footer, Forward Lock, Copy All, Trash: small icons, Trash last, in the menu under the folds */
+.reorg-v2-icons{ display:flex; align-items:center; gap:4px; margin-top:12px; }
 .reorg-v2-icon{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:26px; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-mid); cursor:pointer; }
 .reorg-v2-icon svg{ width:14px; height:14px; }
 .reorg-v2-icon:hover, .reorg-v2-icon:focus-visible{ color:var(--text-hi); }
 .reorg-v2-icon[aria-pressed='true']{ color:var(--text-hi); border-color:var(--accent-rest); }
-.reorg-v2-icons[data-v2-icons='page']{ margin-left:12px; pointer-events:auto; }
-.reorg-v2-icons[data-v2-icons='page'] .reorg-v2-icon{ width:24px; height:20px; border-color:transparent; }
-.reorg-v2-icons[data-v2-icons='page'] .reorg-v2-icon svg{ width:13px; height:13px; }
-.reorg-v2-icons[data-v2-icons='page'] .reorg-v2-icon[aria-pressed='true']{ border-color:var(--accent-rest); }
 
 /* Tags: its own section, closed until she opens it */
 .reorg-v2-tags .wz-actions-tags{ padding-top:8px; }

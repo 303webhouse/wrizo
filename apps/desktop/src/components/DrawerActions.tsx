@@ -36,12 +36,12 @@ function TrashButton({ actions, ...attrs }: { actions: PageActions } & React.But
   return <button type="button" {...attrs} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>;
 }
 
-export function ActionIcons({ actions, where }: { actions: PageActions; where: 'foot' | 'page' }) {
+export function ActionIcons({ actions }: { actions: PageActions }) {
   const { t } = useDeskLexicon();
   const ref = useRef<HTMLSpanElement>(null);
   const lock = useForwardLock();
   return (
-    <span ref={ref} className="reorg-v2-icons" data-v2-icons={where} role="group" aria-label={t('railActions')} onMouseDown={e => e.preventDefault()}>
+    <span ref={ref} className="reorg-v2-icons" data-v2-icons="menu" role="group" aria-label={t('railActions')} onMouseDown={e => e.preventDefault()}>
       <InkTip root={ref} />
       <button type="button" className="reorg-v2-icon" data-action="header-footer" aria-pressed={actions.headerFooter.on}
         data-tip={t('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
