@@ -349,7 +349,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                   aria-label={`${folded.has(r.boxId) ? t('reorgPlanUnfold') : t('reorgPlanFold')}: ${r.number}`} onClick={() => toggleFold(r.boxId)}>{folded.has(r.boxId) ? '▸' : '▾'}</button>
               )}
               {r.isPin || r.isInk ? (
-                <span className="wz-graft-title wz-back-plan-name" data-plan-name="">{r.isInk ? t('reorgSketch') : (r.title || t('reorgUntitled'))}</span>
+                <span className="wz-graft-title wz-back-plan-name" data-plan-name="" title={r.isInk ? t('reorgSketch') : (r.title || t('reorgUntitled'))}>{r.isInk ? t('reorgSketch') : (r.title || t('reorgUntitled'))}</span>
               ) : asks ? (
                 <span className="wz-story-name" key={`${r.boxId}:${r.title}`} data-says={r.title}>
                   <textarea rows={1} className="wz-back-plan-name wz-back-plan-input" data-plan-name="" defaultValue={r.title}
@@ -362,7 +362,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                     onBlur={(e) => { const v = e.target.value; if (snap.boardId) writeBoxes(renamePlanRow(boxesNow(), r.boxId, v)); }} />
                 </span>
               ) : (
-                <input type="text" className="wz-back-plan-name wz-back-plan-input" data-plan-name="" defaultValue={r.title} key={`${r.boxId}:${r.title}`}
+                <input type="text" className="wz-back-plan-name wz-back-plan-input" data-plan-name="" title={r.title || undefined} defaultValue={r.title} key={`${r.boxId}:${r.title}`}
                   aria-label={`${t('reorgPlanRename')}: ${r.number}`}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); }
