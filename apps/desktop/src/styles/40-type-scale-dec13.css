@@ -9,7 +9,8 @@
 :root:root:root[data-theme='plateau'] .desk-mode-tab{ font-size:var(--type-ui); line-height:15px; }   /* was 12.48px / 400; 88 texts */
 :root:root:root[data-theme='plateau'] .sprint-nav .page-plan-door{ font-size:var(--type-ui); }   /* was 12.48px / 400: the Boards door stays the tabs' size */
 :root:root:root[data-theme='plateau'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 72 texts */
-:root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:var(--type-label) !important; }   /* was 10px / 600; 39 texts */
+:root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:var(--type-ui) !important; font-weight:var(--type-w-body) !important; }   /* was 10px / 600; 39 texts. The top bar's words in size and weight (Nick, Dec 15, 6:41 pm) */
+:root:root:root[data-theme='plateau'] .wz-sections-place{ font-size:var(--type-read); font-weight:var(--type-w-body); }   /* was 15px / 600: the Project's name, a step smaller and not bold, so the panel's title leads (Nick, Dec 15, 6:41 pm) */
 :root:root:root[data-theme='plateau'] .desk-mode-tab.active{ font-size:var(--type-ui); line-height:15px; }   /* the line height holds the tab at 33 px, so the bar and the page under it do not move a pixel (cd2, fx3 and reorg-arbor-top-live pin that) */   /* was 12.48px / 400; 22 texts */
 :root:root:root[data-theme='plateau'] .reorg-part-foot-end{ font-size:var(--type-label); }   /* was 9.35px / 400; 22 texts */
 :root:root:root[data-theme='plateau'] .wz-graft-place{ font-size:var(--type-label); }   /* was 10.5px / 400; 12 texts */
@@ -37,7 +38,7 @@
 :root:root:root[data-theme='flux'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 71 texts */
 :root:root:root[data-theme='flux'] .flux3-glitchbar-count{ font-size:var(--type-label); }   /* was 10px / 600; 44 texts */
 :root:root:root[data-theme='flux'] .flux3-foot-links{ font-size:var(--type-label); }   /* was 10px / 600; 44 texts */
-:root:root:root[data-theme='flux'] .wz-drawer-tab{ font-size:var(--type-label); }   /* was 10.5px / 400; 33 texts */
+:root:root:root[data-theme='flux'] .wz-drawer-tab{ font-size:var(--type-label); font-weight:var(--type-w-body) !important; }   /* was 10.5px / 400; 33 texts. The Front menu's tabs had a 600 of their own; the top bar's words are 400 (Nick, Dec 15, 6:41 pm) */
 :root:root:root[data-theme='flux'] .desk-mode-tab.active{ font-size:var(--type-label); }   /* was 10.4px / 400; 22 texts */
 :root:root:root[data-theme='flux'] .btn-quiet.page-plan-door{ font-size:var(--type-label); font-weight:var(--type-w-body); }   /* was 10.4px / 500; 22 texts */
 :root:root:root[data-theme='flux'] .reorg-part-foot-end{ font-size:var(--type-label); }   /* was 9.35px / 400; 22 texts */
