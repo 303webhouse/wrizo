@@ -2,8 +2,9 @@
 // The routes are TRUST's (TRUST-door-routes-for-NOMAD-dec15.md). EVERY SUCCESSFUL GET OF A SCREEN WRITES A LINE IN THE RECORD OF OPENINGS, so a screen is asked for once, when it is opened: no prefetch, no polling, no refetch on focus,
 // and a second ask while the first is still on its way joins it. The code is held in this component's state while it is typed and nowhere else.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Navigate } from 'react-router-dom';
-import { OwnerScreens } from './OwnerScreens';
+import { OwnerScreens, type LookupAnswer } from './OwnerScreens';
 
 type Door =
   | { state: 'asking' | 'code' | 'wrong' | 'locked' | 'unavailable' | 'gone' }
@@ -43,6 +44,20 @@ async function sendCode(code: string): Promise<'right' | 'wrong' | 'locked' | 'g
   }
 }
 
+// The account lookup. The address goes in the body and nowhere else. A 404 here can be the lookup's own switch, off, so it is a sentence and not the front door.
+async function askLookup(email: string): Promise<LookupAnswer | 'code'> {
+  const say = (words: string): LookupAnswer => ({ kind: 'say', words });
+  try {
+    const res = await fetch('/api/owner/lookup', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+    if (res.status === 200) return (await res.json()) as LookupAnswer;
+    if (res.status === 401) return 'code';
+    if (res.status === 400) return say('That doesn’t look like one email address.');
+    if (res.status === 404) return say('Looking up an account isn’t turned on.');
+    if (res.status === 429) return say('Too many lookups. Try again in a minute.');
+  } catch { /* the sentence below */ }
+  return say('The lookup can’t answer right now.');
+}
+
 const SAY: Record<string, string> = {
   wrong: 'That code didn’t work.',
   locked: 'Try again in 15 minutes.',
@@ -80,6 +95,22 @@ export default function OwnerDoor() {
     void show(FIRST);
   }, [show]);
 
+  const look = useCallback(async (email: string) => {
+    const got = await askLookup(email);
+    if (got !== 'code') return got;
+    setDoor({ state: 'code' });
+    return null;
+  }, []);
+
+  // while the owner's page is up, the app behind it takes no focus and no presses
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!layer) return;
+    const behind = Array.from(document.body.children).filter((e) => e !== layer && !e.hasAttribute('inert'));
+    behind.forEach((e) => e.setAttribute('inert', ''));
+    return () => { behind.forEach((e) => e.removeAttribute('inert')); };
+  }, [layer]);
+
   const submit = useCallback(async (e: { preventDefault(): void }) => {
     e.preventDefault();
     if (sending || code.length !== 6) return;
@@ -94,11 +125,11 @@ export default function OwnerDoor() {
   if (door.state === 'gone') return <Navigate to="/" replace />;
   if (door.state === 'asking') return null;
   const box = door.state === 'code' || door.state === 'wrong';
-  return (
-    <div className="owner-door" data-owner-door={door.state}>
+  return createPortal(
+    <div className="owner-door" ref={setLayer} data-owner-door={door.state}>
       <style>{STYLE}</style>
       {door.state === 'open' ? (
-        <OwnerScreens screen={door.screen} data={door.body} onGo={(screen) => { if (screen !== door.screen || want.current !== door.screen) void show(screen); }} />
+        <OwnerScreens screen={door.screen} data={door.body} look={look} onGo={(screen) => { if (screen !== door.screen || want.current !== door.screen) void show(screen); }} />
       ) : (
         <form className="owner-door-card" onSubmit={(e) => { void submit(e); }}>
           <h1>Wrizo · Owner</h1>
@@ -113,6 +144,7 @@ export default function OwnerDoor() {
           )}
         </form>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
