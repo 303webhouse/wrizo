@@ -1,12 +1,12 @@
 // TRUST: WHO IS OWED THE LINE THAT SAYS THE PRIVACY NOTICE CHANGED. The notice promises "we will tell you inside Wrizo" (Fable, Dec 15, 6:45 pm: build it). It is owed to a signed-in writer whose account is as old as the change or older
 // (/auth/me says the day she joined), until she closes it or opens the notice from it. That she has is kept on this device, per account, and nowhere else. scripts/harness/notice-line-unit.mjs holds the rules.
-// THE NEXT TIME THE NOTICE CHANGES IN A WAY THAT MATTERS: move NOTICE_CHANGED_ON with PRIVACY_UPDATED (legalText.ts), and everyone is told once more.
-export const NOTICE_CHANGED_ON = '2026-12-15';
+// THE NEXT TIME THE NOTICE CHANGES IN A WAY THAT MATTERS: move privacyChangedOn in legalFacts.ts. The notice's own date moves with it, and everyone is told once more.
+import { LEGAL_FACTS, dayInWords } from './legalFacts';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const NOTICE_CHANGED_ON: string = LEGAL_FACTS.privacyChangedOn;
+
 export function noticeDay(): string {
-  const [, month, day] = NOTICE_CHANGED_ON.split('-');
-  return MONTHS[Number(month) - 1] + ' ' + Number(day);
+  return dayInWords(NOTICE_CHANGED_ON);
 }
 
 const key = (id: string): string => 'wrizo-notice-told:' + id;

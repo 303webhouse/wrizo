@@ -1,4 +1,4 @@
-import { LEGAL_FACTS as F } from './legalFacts';
+import { LEGAL_FACTS as F, dayInWords } from './legalFacts';
 
 // TRUST T4: THE PRIVACY NOTICE AND THE TERMS, in plain words (Fable, Dec 1, 9:31 pm: "write them in plain words, saying only what the app really does"; they are not read by a lawyer before the Alpha of twelve invited writers, and one reads them
 // before any public launch or any school, D13). Every statement here is a fact checked against the code, EXCEPT the lines marked PROMISE, which are Wrizo's word, not the program's: they need Nick's yes. The numbers come from legalFacts.ts and are
@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 15, 2026';   // (Dec 6 before sentences 4, 6 and 7: the totals switch, the staff list, the support copy)
+const PRIVACY_UPDATED = `Last changed: ${dayInWords(F.privacyChangedOn)}, ${F.privacyChangedOn.slice(0, 4)}`;   // to move it, move privacyChangedOn in legalFacts.ts
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';

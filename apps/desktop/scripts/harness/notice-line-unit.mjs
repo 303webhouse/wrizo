@@ -6,6 +6,7 @@
 //   N4  put away for one writer on one device, it is still owed by another; a device that will not store anything does not throw
 //   N5  the server says the day she joined, as a day and no finer, to her own session only (/auth/me); nothing new is saved
 //   N6  it is mounted beside the routes, waits while she free-writes and while the Alpha card is up, takes no focus, and its words are the ones declared
+//   N7  (Dec 16, Fable 4:14 am) the date is written once, in legalFacts.ts, and the notice and the line both read it; a writer who closed the line for December 15 is told once more for December 16, and then not again
 // Run: node scripts/harness/notice-line-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,16 +31,33 @@ globalThis.localStorage = {
   getItem: (k) => { if (refuse) throw new Error('refused'); return kept.has(k) ? kept.get(k) : null; },
   setItem: (k, v) => { if (refuse) throw new Error('refused'); kept.set(k, String(v)); },
 };
-const out = ts.transpileModule(storeSrc, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
-const m = { exports: {} };
-new Function('require', 'module', 'exports', out)((p) => { throw new Error('unexpected import ' + p); }, m, m.exports);
-const N = m.exports;
+const load = (src, mods = {}) => {
+  const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const m = { exports: {} };
+  new Function('require', 'module', 'exports', out)((p) => { if (p in mods) return mods[p]; throw new Error('unexpected import ' + p); }, m, m.exports);
+  return m.exports;
+};
+const F = load(srcD('store/legalFacts.ts') || '');
+const N = load(storeSrc, { './legalFacts': F });
 
 const legal = srcD('store/legalText.ts') || '';
-const said = /const PRIVACY_UPDATED = 'Last changed: ([A-Z][a-z]+) (\d+), (\d{4})';/.exec(legal);
+// PARKED (Dec 16: the date is no longer a literal in legalText.ts), the old line verbatim:
+//   const said = /const PRIVACY_UPDATED = 'Last changed: ([A-Z][a-z]+) (\d+), (\d{4})';/.exec(legal);
+// SUCCESSOR, read from the notice as she is shown it:
+const T = load(legal, { './legalFacts': F });
+const said = /^Last changed: ([A-Z][a-z]+) (\d+), (\d{4})$/.exec(T.PRIVACY.updated);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const iso = said ? `${said[3]}-${String(MONTHS.indexOf(said[1]) + 1).padStart(2, '0')}-${said[2].padStart(2, '0')}` : null;
 ok('N1 the day the line speaks of is the Privacy notice\'s own date', !!iso && N.NOTICE_CHANGED_ON === iso && N.noticeDay() === `${said[1]} ${said[2]}`, { iso, on: N.NOTICE_CHANGED_ON, day: N.noticeDay?.() });
+
+const day = /['"`]\d{4}-\d{2}-\d{2}['"`]/;
+const once = { facts: F.LEGAL_FACTS.privacyChangedOn, notInLine: !day.test(storeSrc), notInText: !/PRIVACY_UPDATED = 'Last changed/.test(legal) };
+kept.set('wrizo-notice-told:w15', '2026-12-15');
+const again = N.owesNoticeLine({ id: 'w15', joined: '2026-11-01' });
+N.noticeTold('w15');
+const then = N.owesNoticeLine({ id: 'w15', joined: '2026-11-01' });
+ok('N7 the date is written once, in legalFacts.ts; closed for December 15, the line is owed once more for December 16 and then not again', once.facts === '2026-12-16' && N.NOTICE_CHANGED_ON === once.facts && once.notInLine && once.notInText && again && !then, { ...once, on: N.NOTICE_CHANGED_ON, again, then });
+kept.clear();
 
 const on = N.NOTICE_CHANGED_ON;
 const u = (joined, id = 'w1') => ({ id, email: '', joined });
