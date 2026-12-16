@@ -77,7 +77,9 @@ const LIVE = "(() => { const read = (c) => { const b = document.querySelector(`.
 // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Trash is a new rail door, so six doors stand where five did; left at 5, MUT-R2 would pass
 // for the wrong reason): the original, verbatim:
 // const r2 = (x) => !!x && x.doors.length === 5 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
-const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme: five doors, and three named boxes at the foot). Was, verbatim:
+//> const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
