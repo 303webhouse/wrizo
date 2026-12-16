@@ -2476,3 +2476,6 @@ guideProjRoomEsOrder=Your essays in the order you will try
 guideProjRoomJobLine=for applications you adapt
 guideProjRoomJobLetter=Why this role, why you, the ask
 guideProjRoomJobBio=A short one and a long one
+noticeChangedLine=We changed our Privacy notice on {day}.
+noticeChangedRead=Read it
+noticeChangedClose=Close

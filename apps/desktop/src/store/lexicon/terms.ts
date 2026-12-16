@@ -774,6 +774,7 @@ export type DeskTermId =
   | 'startBusy' | 'startBusyTry'
   | 'settingsPrivacy' | 'settingsTerms' | 'settingsDeleteWriteTo'
   // TRUST Q5: the Alpha record's one-time card, and its switch in Settings
+  | 'noticeChangedLine' | 'noticeChangedRead' | 'noticeChangedClose'
   | 'alphaCardAsk' | 'alphaCardYes' | 'alphaCardNo' | 'alphaCardFailed' | 'settingsShareDoors' | 'settingsShareDoorsNote'
   // TRUST S7a Q12: the "Leave me out of the totals" switch in Settings (store/totalsOut.ts); the words are Nick's to read before any turn-on
   | 'settingsTotalsOut' | 'settingsTotalsOutNote'
