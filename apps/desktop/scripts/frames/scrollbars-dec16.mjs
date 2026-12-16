@@ -15,7 +15,7 @@ async function open(app, ctx, id, ready) {
   await app.evalJs(`(() => { const W = window;
     const page = (id, text, extra) => W.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', ...extra });
     const drawer = W.wrizoCreateDrawer('Fiction'); const mill = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(mill.id, drawer.id);
-    for (let i = 1; i <= 28; i++) { const p = W.wrizoCreateProject('Story ' + i); W.wrizoSetProjectDrawer(p.id, drawer.id); }
+    for (let i = 1; i <= 28; i++) { const d = W.wrizoCreateDrawer('Story ' + i); const p = W.wrizoCreateProject('Story ' + i); W.wrizoSetProjectDrawer(p.id, d.id); }
     page('sf-1', ${q(TEXT)}, { origin: 'project', projectId: mill.id, orderIndex: 0 });
     for (let i = 1; i <= 40; i++) page('sf-p' + i, 'Morning ' + i + '\\nThe second morning.', { origin: 'loose' });
     W.wrizoCreateJournalPage({ id: 'sf-board', text: 'Board', pageType: 'board', createdAt: '2026-04-01T00:00:00.000Z', origin: null,
