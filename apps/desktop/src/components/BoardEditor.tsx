@@ -324,7 +324,6 @@ export function BoardEditor({ id }: { id: string }) {
   const [deckWizardOpen, setDeckWizardOpen] = useState(() => !!unborn?.descriptor.deck);
   const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
   const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
-  const [startGuide, setStartGuide] = useState(false);   // the Presets window opens on its Guide: that door was pressed in My Presets' box
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
   // (a graft needs the row: an unborn board is born by its first box, in the effect below the autosave).
   const place = usePlace();
@@ -1656,7 +1655,7 @@ export function BoardEditor({ id }: { id: string }) {
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); }, guide: () => { setMyBoardsOpen(false); setStartGuide(true); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
@@ -1664,7 +1663,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startGuide={startGuide} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); setStartGuide(false); }} />
+        <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

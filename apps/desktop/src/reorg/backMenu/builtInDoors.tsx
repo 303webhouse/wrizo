@@ -12,7 +12,7 @@ import { presetBar } from './myPresets';
 import { GENRE_SETS, PLAN_PRESETS, type PlanPreset } from './planPresets';
 
 // THE BUILT-INS BESIDE MY PRESETS (PRESETS-B, Dec 15; mockup A1: "the built-in doors down the left, My Presets under them, in one picker"). Each place that opens PresetPicker.tsx hands it its own doors from here:
-// the Plan tab its structures and sets, a Board the doors of its Presets window, the New Project guide its first answers. (The New Page box's doors are the picker's own.)
+// the Plan tab its structures and sets, a Board the doors of its Presets window (all but the Guide, which opens only from its own door in that window), the New Project guide its first answers. (The New Page box's doors are the picker's own.)
 // Nothing here writes: a door's `use` is the host's, and it is the same act as pressing that preset where it has always stood.
 
 export interface BuiltInCard { id: string; name: string; kind: string; sum: string; map: ReactNode }
@@ -57,7 +57,7 @@ const BOARD_DOORS: [keyof typeof DOOR_ROOMS, DeskTermId, string][] = [
   ['work', 'doorWork', 'M2 4.5h10v8H2zM5 4.5v-2h4v2'],
 ];
 
-export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual?: readonly VisualRow[]; leadRoom?: DeckRoom; use: (deckId: string) => void; guide: () => void }): BuiltInDoor[] {
+export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual?: readonly VisualRow[]; leadRoom?: DeckRoom; use: (deckId: string) => void }): BuiltInDoor[] {
   // the window's own groups and order, a Board's kind's group first (components/BoardPresets.tsx)
   const behind = (door: keyof typeof DOOR_ROOMS): DeckDefinition[] => {
     const own = DOOR_ROOMS[door];
@@ -80,7 +80,6 @@ export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual
       id: 'visual', word: t('visualHeading'), path: 'M2 2.5h10v9H2z', ...act,
       cards: () => (o.visual ?? []).map((v) => ({ id: v.id, name: t(v.nameTerm), kind: t(v.makesTerm), sum: t(v.note.line), map: <CardMap shape={visualMap(v, t)} /> })),
     }] : []),
-    { id: 'guide', word: t('guideRow'), path: GUIDE_PATH, go: o.guide },
   ];
 }
 
