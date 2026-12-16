@@ -53,8 +53,9 @@ async function plan(app, ctx) {
     s.insertAdjacentHTML('beforeend', ${JSON.stringify(svg)});
     return { room: document.documentElement.getAttribute('data-nomad-room'), drawn: s.querySelectorAll('[data-plan] g').length, mark: !!s.querySelector('.mark') }; })()`);
   console.log('splash-plan', ctx.tone, JSON.stringify(seen));
-  if (!seen || seen.drawn !== 11 || !seen.mark) throw new Error('the plan did not draw over the front door');
+  if (!seen || seen.drawn !== 11 || !seen.mark) { const why = await app.evalJs("JSON.stringify({ at: location.href.replace(location.origin, ''), splash: !!document.querySelector('.wz-splash'), front: !!document.querySelector('.nomad-front'), svg: document.querySelectorAll('svg.wz-nomad-splash').length, arrival: !!document.querySelector('.wz-arrival'), theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), text: (document.body.innerText || '').slice(0, 160) })"); throw new Error('the plan did not draw over the front door: ' + JSON.stringify(seen) + ' ' + why + ' up=' + up); }
   await sleep(500);
 }
 
-export default { 'splash-plan': plan };
+// the job's first screen has not reached the front door twice: a screen that only warms it goes first
+export default { 'splash-warm': async (app, ctx) => { try { await plan(app, ctx); } catch (e) { console.log('warm: ' + e.message); } }, 'splash-plan': plan };
