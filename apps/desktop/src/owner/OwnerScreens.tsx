@@ -175,7 +175,7 @@ function Lookup({ look }: { look: Look }) {
     <form className="od-look" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
       <label>
         <span>The email the writer wrote from</span>
-        <input data-owner-email value={email} inputMode="email" autoComplete="off" spellCheck={false}
+        <input data-owner-email value={email} inputMode="email" autoComplete="off"
           onChange={(e) => { edits.current += 1; setEmail(e.target.value); setAnswer(null); }} />
       </label>
       <button type="submit" data-owner-look disabled={asking || !email.trim()}>Look up</button>
