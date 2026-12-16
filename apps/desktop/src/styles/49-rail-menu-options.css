@@ -37,6 +37,11 @@
   :root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:4px; }
 }
 
+/* Flux at 1536 x 706 with three pins was 8 px too tall and scrolled (machina-foot-names-dec2 F2; Fable, Dec 16, 7:36 am): the space between the Trash and the group of three gives up 8 px there, and nothing else moves */
+@media (max-height:740px){
+  :root:root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-rail-foot-group{ margin-top:2px; }
+}
+
 /* 4. THE TOP BAR'S END: with the dots in the rail, the room kept for them and for the old Pages button's empty place is given up, so the modes, Boards and Search stand at the bar's right end. The bar's own box is unchanged. */
 :root:root:root[data-rail-more] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:14px; }
 :root:root:root[data-rail-more][data-theme='plateau'] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:18px; }
