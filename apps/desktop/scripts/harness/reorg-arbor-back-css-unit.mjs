@@ -154,7 +154,10 @@ function suite(css) {
     // the successor: what an opener wears is said once, in 35-arbor-wood.css (wood while shut, flat brass while open); no rule in this sheet paints the Tutor opener
     const here = rs.filter((x) => /\.wz-tutor-grip/.test(topSplit(x.sel).map((p) => p.split(' ').pop()).join(' ')) && /(^|;|\s)(background|border-color)\s*:/.test(x.body));
     const wood = rd('styles/35-arbor-wood.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
-    const brass = /\.wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\{ background:#F2A23A; border-color:#F2A23A; color:#2B1A0C;/.test(wood);
+    // PARKED (Nick, Dec 16, 12:33 am: "I don't want any of the tabs to have an orange tab or outline"). The line, verbatim:
+    // const brass = /\.wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\{ background:#F2A23A; border-color:#F2A23A; color:#2B1A0C;/.test(wood);
+    // its successor: the open Tutor opener wears its open tab's cloth (olive for the first), and no opener rule in the wood sheet is brass
+    const brass = /\.wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\)\{ background:#56632E; border-color:#56632E;/.test(wood) && !/grip[^{}]*\{[^{}]*#F2A23A/.test(wood);
     return { pass: here.length === 0 && brass, detail: J({ here: here.map((x) => x.sel.slice(0, 90)), brass }) };
   });
   t('CHIPS', () => {
