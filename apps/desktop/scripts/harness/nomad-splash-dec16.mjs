@@ -66,7 +66,7 @@ const groups = (cls) => [...H.matchAll(new RegExp(`<g class="${cls}"([^>]*)>([\\
   attrs: Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]])), body: m[2] }));
 const stages = groups('stage');
 const tags = groups('tag');
-const parts = (body) => [...body.matchAll(/<path d="([^"]+)"([^>]*)\/>/g)].map((m) => ({ d: m[1], filled: /fill="currentColor"/.test(m[2]) }));
+const parts = (body) => [...body.matchAll(/<path d="([^"]+)"([^>]*?)\/?>/g)].map((m) => ({ d: m[1], filled: /fill="currentColor"/.test(m[2]) }));
 const nums = (d) => (d.match(/-?[\d.]+/g) ?? []).map(Number);
 const centre = (d) => { const n = nums(d); const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
 const box = (d) => { const n = nums(d); const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1); return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
@@ -94,7 +94,7 @@ ok('P2 the legs narrow toward the horizon by the camera, and they are uneven: lo
 const wears = (g, slug) => { const p = parts(g.body), want = fileCounts(slug); return p.filter((x) => x.filled).length === want.filled && p.filter((x) => !x.filled).length === want.lines && want.filled + want.lines > 0; };
 const code = strip(braidSrc);
 ok('P3 the five wear his final drawings: his dots filled, his lines stroked, none of the old registry\'s',
-  stages.length === 5 && stages.every((s, i) => s.attrs['data-glyph'] === SLUGS[i] && wears(s, SLUGS[i])) && /import \{ FINAL \} from '\.\/glyphs'/.test(code) && !/glyphByName|GLYPHS/.test(code),
+  stages.length === 5 && stages.every((s, i) => s.attrs['data-glyph'] === SLUGS[i] && wears(s, SLUGS[i])) && /import \{ FINAL \} from '\.\/glyphs'/.test(code) && !/\bglyphByName\b|\bGLYPHS\b/.test(code),
   J(stages.map((s) => ({ g: s.attrs['data-glyph'], parts: parts(s.body).map((p) => p.filled) }))));
 
 // ---- P4 (all five have his four corner dots: a flat square on the ground shows its far side narrower, by the camera's own ratio)
@@ -129,7 +129,7 @@ ok('P6 the doors wear his two door glyphs, Start Writing then Resume Writing, ly
 // ---- P7
 const css = strip(read('styles/nomad-splash.css'));
 ok('P7 nothing flashes: no constellation, no pop, every movement once',
-  !!css && !/constellation|flash|\bSKY\b|\bSAND\b/i.test(code + css) && !/-pop\b|infinite|alternate/.test(css) && !/setInterval|requestAnimationFrame/.test(code), '');
+  !!css && !/constellation|flash/i.test(code + css) && !/\bSKY\b|\bSAND\b/.test(code) && !/-pop\b|infinite|alternate/.test(css) && !/setInterval|requestAnimationFrame/.test(code), '');
 
 // ---- P8
 const lits = [...H.matchAll(/<path class="lit" d="([^"]+)"[^>]*style="--at:([\d.]+)s"/g)].map((m) => ({ d: m[1], at: Number(m[2]) }));

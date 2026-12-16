@@ -19,6 +19,8 @@
 //   T1  4.1 s, then the app is told; reduced motion shows the finished frame and tells it at once
 //   T2  no frame loop: nothing repeats, and the one timer is cleared
 //   C1  no colour in the drawing; night and day from the stylesheet; orange only on the route, a lit stage, the tagline, the spark and a pressed door
+//   (Dec 16, plan 2d, Nick: "let's scrap the constellations altogether ... I think we could move forward after that". Twelve uneven turns, his five final path glyphs at five of them, the tagline as his four glyphs
+//   far out, his two door glyphs; all laid on the ground by the one camera. G1, G2, G3, G6, G7, G9 and T1 as written for v5.1 are parked beside their successors; nomad-splash-dec16.mjs holds the rest of the plan.)
 //   MUT mutants each turn their own line red
 // Run: node apps/desktop/scripts/harness/nomad-s5b.mjs  ->  "NOMAD-S5B VERIFY: PASS (n checks)" or "NOMAD-S5B VERIFY: FAIL (x of n)".
 import fs from 'node:fs';
@@ -83,7 +85,7 @@ const doorsOf = (html) => [...html.matchAll(/<g ([^>]*data-nomad-door="[^"]*"[^>
   const text = /<text ([^>]*)>([^<]*)$/.exec(tip);
   return {
     id: attr(m[1], 'data-nomad-door'), button: /<button ([^>]*?)\/?>/.exec(reach)?.[1] ?? '',
-    word: text?.[2] ?? '',
+    word: text?.[2] ?? '', reach,
     paths: [...reach.matchAll(/<path d="([^"]*)"/g)].map((p) => p[1]),
     rects: [...reach.matchAll(/<rect ([^>]*?)\/?>/g)].map((r) => r[1]),
     // its glyph's corner, and its press area (a button's box on the front door, an undrawn rect in the splash)
@@ -115,6 +117,7 @@ const viewBox = (html) => (/viewBox="([^"]*)"/.exec(html)?.[1] ?? '').split(/\s+
 const near = (a, b, d = 2.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= d;
 
 const G = {
+/* PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim:
   G1: (html) => {
     const s = stagesOf(html);
     return J(s.map((g) => g.name)) === J(NODES.map((n) => n[0])) && s.every((g, i) => {
@@ -144,6 +147,7 @@ const G = {
     return s.length === 4 && s.every((g, i) => (i === 0 || g.at > s[i - 1].at) && Math.abs(g.at - atStage(g)) < 0.2) && Math.abs(s[3].at - 2.95) < 0.02
       && /<g class="pop"[^>]*data-stage="Final draft"|data-stage="Final draft"[^>]*>\s*<g class="pop"/.test(html);
   },
+*/
   G4: (html) => {
     const [x0, y0, w, h] = viewBox(html), all = [...litOf(html).flatMap((l) => l.pts), ...dryOf(html).flat(), ...oneOf(html, 'mark'), ...oneOf(html, 'tag')], s = stagesOf(html);
     return w > 0 && all.length > 600 && all.every(([x, y]) => x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h)
@@ -153,6 +157,7 @@ const G = {
   //   G5: (html) => !/<text[\s>]/.test(html) && /^<svg [^>]*role="img"[^>]*aria-label="Wrizo: from Ideas to Final Draft"|^<svg [^>]*aria-label="Wrizo: from Ideas to Final Draft"[^>]*role="img"/.test(html),
   G5: (html) => (html.match(/<text[\s>]/g) ?? []).length === doorsOf(html).length && !/<text[^>]*>[^<]*(Text|Feedback|Page|Final)/.test(html)
     && /^<svg [^>]*role="img"[^>]*aria-label="Wrizo: for humans who write"|^<svg [^>]*aria-label="Wrizo: for humans who write"[^>]*role="img"/.test(html),
+/* PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim:
   G6: (html) => {
     const mark = oneOf(html, 'mark'), tag = oneOf(html, 'tag'), lit = litOf(html), s = stagesOf(html);
     // PARKED (Dec 9, Braid v5.1: the tagline is four glyphs, fewer points than twenty letters), verbatim:
@@ -162,12 +167,60 @@ const G = {
     return mark.some((p) => near(p, tail, 6)) && mark.every(([x, y]) => y > 300 && x < 683)
       && tag.every(([x, y]) => x > last.x + 12 && Math.abs(y - last.y) < 30);
   },
+*/
 };
 const html = await attempt(() => render(braidSrc));
+/* PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim:
 for (const [name, line] of [['G1', 'the four stages where the camera puts them, with the registry\'s glyphs'], ['G2', 'one brass route leaves the tail and passes them in order, 0.95 to 2.95 s'],
   ['G3', 'each stage lights as the route reaches it, and the last pops'], ['G4', 'everything stays inside the splash\'s box'], ['G5', 'no stage words; one name for a screen reader'],
   ['G6', 'the mark lies on the sand with its tail on the route\'s start; the tagline stands right of Final draft']]) {
   const r = await attempt(() => G[name](html));
+  ok(`${name} ${line}`, r === true, r === true || r === false ? '' : String(r));
+}
+*/
+// plan 2d's own turns, written out here: the five with a glyph (the ground's X and z), the tail's tip, and the tagline's four on the far sand
+const TURNS_2D = [['Ideas', '01-ideas', -2.6, 4.8], ['Text', '02-text', 3.6, 8.6], ['Feedback', '03-feedback', 1.2, 13.0], ['Page', '04-page', -1.5, 24.0], ['Final Draft', '05-final-draft', 1.4, 52.0]];
+const TAG_2D = [['08-for', 3.7], ['09-humans', 5.85], ['10-who', 8.0], ['11-write', 10.15]].map(([g, X]) => [g, X, 47]);
+const START_2D = [-0.6, 3.9];
+// a stage or a tagline glyph is one group now, his drawing inside it as plain outlines
+const groupsOf = (html, cls) => [...html.matchAll(new RegExp(`<g class="${cls}"([^>]*)>([\\s\\S]*?)</g>`, 'g'))].map((m) => ({
+  name: attr(m[1], 'data-stage'), glyph: attr(m[1], 'data-glyph'), x: Number(attr(m[1], 'data-x')), y: Number(attr(m[1], 'data-y')), at: secs(m[1], '--at'),
+  paths: [...m[2].matchAll(/<path d="([^"]*)"/g)].map((q) => q[1]) }));
+const G2D = {
+  // G1 (plan 2d): his five, named, at their turns, each wearing its own final drawing
+  G1: (html) => {
+    const s = groupsOf(html, 'stage');
+    return s.length === 5 && s.every((g, i) => { const [name, glyph, X, Z] = TURNS_2D[i]; return g.name === name && g.glyph === glyph && near([g.x, g.y], proj(X, Z), 1) && g.paths.length >= 4; });
+  },
+  // G2 (plan 2d): one brass route leaves the tail, passes them in order, from 1.0 s to 4.9 s without a gap
+  G2: (html) => {
+    const lit = litOf(html), s = groupsOf(html, 'stage');
+    if (lit.length < 150 || s.length !== 5) return false;
+    const joined = lit.every((l, i) => i === 0 || near(l.pts[0], lit[i - 1].pts[lit[i - 1].pts.length - 1], 0.2));
+    const times = lit.every((l, i) => i === 0 || (l.at > lit[i - 1].at && l.at - lit[i - 1].at < 0.16));
+    const all = lit.flatMap((l) => l.pts);
+    let from = 0;
+    const passes = s.every((g) => { const k = all.findIndex((q, i) => i >= from && near(q, [g.x, g.y], 3)); if (k < 0) return false; from = k; return true; });
+    return joined && times && passes && near(lit[0].pts[0], proj(...START_2D), 3) && Math.abs(lit[0].at - 1.0) < 0.02 && lit[lit.length - 1].at <= 4.9 && lit[lit.length - 1].at > 4.6;
+  },
+  // G3 (plan 2d): each lights as the route reaches it; nothing pops
+  G3: (html) => {
+    const s = groupsOf(html, 'stage'), lit = litOf(html);
+    const atStage = (g) => { const hit = lit.find((l) => l.pts.some((q) => near(q, [g.x, g.y], 3))); return hit ? hit.at : NaN; };
+    return s.length === 5 && s.every((g, i) => (i === 0 || g.at > s[i - 1].at) && Math.abs(g.at - atStage(g)) < 0.2) && Math.abs(s[4].at - 4.9) < 0.02 && !/class="pop"/.test(html);
+  },
+  // G6 (plan 2d): the mark lies on the sand with its tail on the route's start; the tagline stands right of Final Draft at about its depth
+  G6: (html) => {
+    const mark = oneOf(html, 'mark'), lit = litOf(html), s = groupsOf(html, 'stage'), tag = groupsOf(html, 'tag');
+    if (mark.length < 200 || !lit.length || s.length !== 5 || tag.length !== 4) return false;
+    const tail = lit[0].pts[0], last = s[4];
+    return mark.some((q) => near(q, tail, 6)) && mark.every(([x, y]) => y > 300 && x < 683) && tag.every((g) => g.x > last.x + 12 && Math.abs(g.y - last.y) < 30);
+  },
+};
+for (const [name, line, fn] of [['G1', 'his five path glyphs at their turns, each wearing its own final drawing (plan 2d)', G2D.G1], ['G2', 'one brass route leaves the tail and passes them in order, 1.0 to 4.9 s (plan 2d)', G2D.G2],
+  ['G3', 'each stage lights as the route reaches it, and nothing pops (plan 2d)', G2D.G3], ['G4', 'everything stays inside the splash\'s box', G.G4], ['G5', 'no stage words; one name for a screen reader', G.G5],
+  ['G6', 'the mark lies on the sand with its tail on the route\'s start; the tagline stands right of Final Draft (plan 2d)', G2D.G6]]) {
+  const r = await attempt(() => fn(html));
   ok(`${name} ${line}`, r === true, r === true || r === false ? '' : String(r));
 }
 
@@ -198,8 +251,14 @@ const G7 = async (source) => {
   //     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
   //     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'start writing'], ['open', 'resume writing']])
   //     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
+  // PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html: his two final door glyphs), verbatim:
+  // return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
+  // && J(front.map((d) => d.paths)) === J(DOOR_GLYPHS) && front.every(pressable) && front.every((d) => d.tip)
+  // && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
+  // && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
+  const his = (d, glyph) => d.paths.length === 4 && new RegExp(`data-glyph="${glyph}"`).test(d.reach);
   return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
-    && J(front.map((d) => d.paths)) === J(DOOR_GLYPHS) && front.every(pressable) && front.every((d) => d.tip)
+    && his(front[0], '06-start-writing') && his(front[1], '07-resume-writing') && front.every(pressable) && front.every((d) => d.tip)
     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
 };
@@ -256,7 +315,7 @@ const G8 = async (source) => {
 }
 {
   const r = await attempt(() => G7(braidSrc));
-  ok('G7 two door glyphs, the page\'s own, named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+  ok('G7 two door glyphs, his own two (plan 2d), named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
 }
 
 // ================= G9: THE TAGLINE IS FOUR GLYPHS =================
@@ -279,9 +338,20 @@ const G9 = (drawing) => {
   const got = oneOf(drawing, 'tag'), want = pageTag();
   return got.length === want.length && want.every((p, i) => near(p, got[i], 0.05));
 };
+/* PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim:
 {
   const r = await attempt(() => G9(html));
   ok('G9 the tagline is the page\'s four brass glyphs (for, humans, who, write), where the page lays them', r === true, r === true || r === false ? '' : String(r));
+}
+*/
+// G9 (plan 2d): his four tagline glyphs, in order, each where the camera lays it on the far sand
+const G9_2D = (drawing) => {
+  const tag = groupsOf(drawing, 'tag');
+  return tag.length === 4 && tag.every((g, i) => { const [glyph, X, Z] = TAG_2D[i]; return g.glyph === glyph && near([g.x, g.y], proj(X, Z), 1) && g.paths.length >= 2; }) && !oneOf(drawing, 'tag').length;
+};
+{
+  const r = await attempt(() => G9_2D(html));
+  ok('G9 the tagline is his four brass glyphs (for, humans, who, write), where the camera lays them (plan 2d)', r === true, r === true || r === false ? '' : String(r));
 }
 
 // ================= G10: THE AFTERGLOW =================
@@ -367,8 +437,12 @@ const code = strip(braidSrc);
 // PARKED (Dec 5, Braid v4: the run is 4.1 s), verbatim:
 //   ok('T1 about 3.4 s then the app is told; reduced motion shows the finished frame and tells it at once',
 //     /const FLOOR_MS = 3400;/.test(code) && /if \(reduced\) \{\s*onFloorReached\(\);\s*return undefined;\s*\}/.test(code) && /setTimeout\(onFloorReached, FLOOR_MS\)/.test(code)
-ok('T1 4.1 s then the app is told; reduced motion shows the finished frame and tells it at once',
-  /const FLOOR_MS = 4100;/.test(code) && /if \(reduced\) \{\s*onFloorReached\(\);\s*return undefined;\s*\}/.test(code) && /setTimeout\(onFloorReached, FLOOR_MS\)/.test(code)
+// PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html: the run is 6.1 s), verbatim:
+// ok('T1 4.1 s then the app is told; reduced motion shows the finished frame and tells it at once',
+//   /const FLOOR_MS = 4100;/.test(code) && /if \(reduced\) \{\s*onFloorReached\(\);\s*return undefined;\s*\}/.test(code) && /setTimeout\(onFloorReached, FLOOR_MS\)/.test(code)
+//     && typeof still === 'string' && /class="wz-nomad-splash still"/.test(still) && /class="wz-nomad-splash"/.test(String(html)));
+ok('T1 6.1 s then the app is told; reduced motion shows the finished frame and tells it at once',
+  /const FLOOR_MS = 6100;/.test(code) && /if \(reduced\) \{\s*onFloorReached\(\);\s*return undefined;\s*\}/.test(code) && /setTimeout\(onFloorReached, FLOOR_MS\)/.test(code)
     && typeof still === 'string' && /class="wz-nomad-splash still"/.test(still) && /class="wz-nomad-splash"/.test(String(html)));
 ok('T2 no frame loop, and the one timer is cleared', !!code && !/setInterval|requestAnimationFrame/.test(code) && /clearTimeout/.test(code) && (code.match(/setTimeout/g) ?? []).length === 1);
 
@@ -398,14 +472,19 @@ ok('C1 no colour in the drawing; night and day from the stylesheet; orange only 
 
 // ================= MUT =================
 const muts = [
-  ['G1', async () => !G.G1(await render(braidSrc.replace('const HZ = 300', 'const HZ = 340')))],
+  // PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim: ['G1', async () => !G.G1(await render(braidSrc.replace('const HZ = 300', 'const HZ = 340')))],
+  ['G1', async () => !G2D.G1(await render(braidSrc.replace('const HZ = 300', 'const HZ = 340')))],
   // PARKED (Dec 5, Braid v4), verbatim: ['G2', async () => !G.G2(await render(braidSrc.replace('const T0 = 0.55', 'const T0 = 0.9')))],
-  ['G2', async () => !G.G2(await render(braidSrc.replace('const T0 = 0.95', 'const T0 = 1.3')))],
+  // PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim: ['G2', async () => !G.G2(await render(braidSrc.replace('const T0 = 0.95', 'const T0 = 1.3')))],
+  ['G2', async () => !G2D.G2(await render(braidSrc.replace('const T0 = 1.0;', 'const T0 = 1.3;')))],
   ['G4', async () => !G.G4(await render(braidSrc.replace('const CROP_W = ', 'const CROP_W = 0.4 * ')))],
-  ['G6', async () => !G.G6(await render(braidSrc.replace('const TIP: Pt = [1061, 39]', 'const TIP: Pt = [300, 300]')))],
+  // PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim: ['G6', async () => !G.G6(await render(braidSrc.replace('const TIP: Pt = [1061, 39]', 'const TIP: Pt = [300, 300]')))],
+  ['G6', async () => !G2D.G6(await render(braidSrc.replace('const TIP: Pt = [1061, 39]', 'const TIP: Pt = [300, 300]')))],
   // PARKED (Dec 9, Braid v5.1: the doors' glyphs are the page's own), verbatim: ['G7', async () => !(await G7(braidSrc.replace("'Begin'", "'Here'")))],
-  ['G7', async () => !(await G7(braidSrc.replace('M3 15.2 a1.5', 'M3 15.4 a1.5')))],
-  ['G9', async () => !G9(await render(braidSrc.replace('const WF = 2.8', 'const WF = 1.3')))],
+  // PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim: ['G7', async () => !(await G7(braidSrc.replace('M3 15.2 a1.5', 'M3 15.4 a1.5')))],
+  ['G7', async () => !(await G7(braidSrc.replace("start: '06-start-writing'", "start: '11-write'")))],
+  // PARKED (Dec 16, plan 2d: Nick's yes in NOMAD's window; the picture is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html), verbatim: ['G9', async () => !G9(await render(braidSrc.replace('const WF = 2.8', 'const WF = 1.3')))],
+  ['G9', async () => !G9_2D(await render(braidSrc.replace("['08-for', '09-humans',", "['09-humans', '08-for',")))],
   ['G10', async () => !G10(html, sheet().replace('#E8975A', '#E8975B'))],
   ['G11', async () => (await G11(braidSrc.replace('const TIP_PX = 12', 'const TIP_PX = 6'))) !== true],
   ['G11', async () => (await G11(braidSrc.replace('MARK_FOOT + 6 + plate.width / 2', '0'))) !== true],

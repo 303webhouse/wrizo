@@ -42,14 +42,16 @@
 .wz-nomad-splash .ch{ stroke:var(--ns-channel); }
 .wz-nomad-splash .mark{ fill:var(--ns-mark); animation:wz-nomad-splash-wipe .65s ease-in-out .15s backwards; }
 /* the tagline: his four glyphs on the far sand, one after another as the path arrives */
-.wz-nomad-splash .tag{ color:#FF9800; filter:drop-shadow(0 0 3px rgba(255,152,0,.45)); opacity:0; animation:wz-nomad-splash-on .26s ease var(--at) forwards; }
+.wz-nomad-splash .tag{ color:#FF9800; stroke:#FF9800; filter:drop-shadow(0 0 3px rgba(255,152,0,.45)); opacity:0; animation:wz-nomad-splash-on .26s ease var(--at) forwards; }
 .wz-nomad-splash .spark{ fill:#FF9800; opacity:.4; filter:drop-shadow(0 0 6px rgba(255,152,0,.8)); animation:wz-nomad-splash-spark .53s linear .82s backwards; }
 .wz-nomad-splash .lit{ stroke:#FF9800; opacity:0; animation:wz-nomad-splash-on .01s linear var(--at) forwards; }
 /* a glyph waits faint in the sand until the path reaches it, then wears brass; nothing flashes (Nick, Dec 16) */
-.wz-nomad-splash .stage{ color:var(--ns-glyph); animation:wz-nomad-splash-stage .28s ease var(--at) forwards; }
+/* each glyph group wears its ink twice: its colour, which his drawings paint with, and the same as its stroke, which is what can be read off the group */
+.wz-nomad-splash .stage{ color:var(--ns-glyph); stroke:var(--ns-glyph); animation:wz-nomad-splash-stage .28s ease var(--at) forwards; }
 .wz-nomad-splash .seat{ fill:var(--ns-ground); opacity:.85; stroke:none; }
 
-/* the doors: two glyphs. They blow in from the left like sand and stay; a glyph's name shows in a small box under it on hover and on Tab */
+/* the doors: his two door glyphs. They blow in from the left like sand and stay; a glyph's name shows in a small box under it on hover and on Tab, in lowercase (Nick, Dec 6; the words are the
+   shared rows, New and Continue since his Dec 16 ruling) */
 .wz-nomad-splash .door{ pointer-events:none; }
 .wz-nomad-splash .door.live{ pointer-events:auto; }
 .wz-nomad-splash rect.hit{ fill:transparent; stroke:none; }
@@ -57,22 +59,22 @@
 .wz-nomad-splash .door button.hit{ all:unset; display:block; width:100%; height:100%; cursor:pointer; }
 .wz-nomad-splash .door button.hit:disabled{ cursor:default; }
 .wz-nomad-splash .door .dg, .wz-nomad-splash .door .tip{ pointer-events:none; }
-.wz-nomad-splash .dg{ color:var(--ns-mark); animation:wz-nomad-splash-blow .32s ease-in-out var(--at) backwards; }
+.wz-nomad-splash .dg{ color:var(--ns-mark); stroke:var(--ns-mark); animation:wz-nomad-splash-blow .32s ease-in-out var(--at) backwards; }
 .wz-nomad-splash .door .tip{ opacity:0; transition:opacity .15s; }
 .wz-nomad-splash .door .tip rect{ fill:var(--ns-ground); stroke:var(--ns-mark); stroke-width:1; }
-.wz-nomad-splash .door .tip text{ fill:var(--ns-mark); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; letter-spacing:.06em; }
+.wz-nomad-splash .door .tip text{ fill:var(--ns-mark); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; letter-spacing:.06em; text-transform:lowercase; }
 .wz-nomad-splash .door.live:hover .tip, .wz-nomad-splash .door:has(button:focus-visible) .tip{ opacity:1; }
-.wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:has(button:focus-visible) .dg{ color:var(--ns-door-hi); }
-.wz-nomad-splash .door.live:active .dg{ color:var(--ns-press); }
+.wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:has(button:focus-visible) .dg{ color:var(--ns-door-hi); stroke:var(--ns-door-hi); }
+.wz-nomad-splash .door.live:active .dg{ color:var(--ns-press); stroke:var(--ns-press); }
 
 /* the finished frame: the front door, behind the sign-in panel, and reduced motion */
 .wz-nomad-splash.still .lit{ opacity:1; animation:none; }
-.wz-nomad-splash.still .stage{ color:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); animation:none; }
+.wz-nomad-splash.still .stage{ color:#FF9800; stroke:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); animation:none; }
 .wz-nomad-splash.still .tag{ opacity:1; animation:none; }
 .wz-nomad-splash.still .mark, .wz-nomad-splash.still .spark, .wz-nomad-splash.still .dg{ animation:none; }
 
 @keyframes wz-nomad-splash-on{ to{ opacity:1; } }
-@keyframes wz-nomad-splash-stage{ to{ color:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); } }
+@keyframes wz-nomad-splash-stage{ to{ color:#FF9800; stroke:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); } }
 @keyframes wz-nomad-splash-wipe{ from{ clip-path:inset(-10px 100% -10px -10px) fill-box; } to{ clip-path:inset(-10px -10px -10px -10px) fill-box; } }
 @keyframes wz-nomad-splash-spark{ 0%{ opacity:0; } 25%{ opacity:1; } 100%{ opacity:.4; } }
 @keyframes wz-nomad-splash-blow{ from{ opacity:0; transform:translateX(-12px); } }

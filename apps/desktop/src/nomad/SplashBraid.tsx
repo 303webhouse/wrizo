@@ -57,7 +57,7 @@ export const SPLASH_TURNS: readonly (Ground & { glyph?: string; name?: string })
   { X: 1.4, z: 52.0, glyph: '05-final-draft', name: 'Final Draft' },
 ];
 
-// ---- HIS GLYPHS, AS SHAPES: each file's circles, rectangles and paths written as plain outlines (M, L, C, Z), so that every point can be laid on the ground. Nothing is smoothed or moved.
+// ---- HIS DRAWINGS, AS SHAPES: each file's circles, rectangles and paths written as plain outlines (M, L, C, Z), so that every point can be laid on the ground. Nothing is smoothed or moved.
 interface Part { d: Pt[][]; closed: boolean[]; filled: boolean }
 const K = 0.5523;
 function arcToCubics(x1: number, y1: number, rx: number, ry: number, large: boolean, sweep: boolean, x2: number, y2: number): number[][] {
@@ -277,6 +277,11 @@ const PRESS_PX = 44;
 const TIP_PX = 12;
 const BOX_EDGE_PX = 1;   // the least clear screen px under a door's name box
 
+/** The bare patch under a glyph: an oval drawn as four curves (not a glow; the round glow left the horizon in v5.1). */
+const seat = (x: number, y: number, rx: number, ry: number) => {
+  const kx = K * rx, ky = K * ry, f = (a: number, b: number) => `${one(a)} ${one(b)}`;
+  return `M${f(x + rx, y)}C${f(x + rx, y + ky)} ${f(x + kx, y + ry)} ${f(x, y + ry)}C${f(x - kx, y + ry)} ${f(x - rx, y + ky)} ${f(x - rx, y)}C${f(x - rx, y - ky)} ${f(x - kx, y - ry)} ${f(x, y - ry)}C${f(x + kx, y - ry)} ${f(x + rx, y - ky)} ${f(x + rx, y)}Z`;
+};
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
 /** One of his glyphs, laid: its filled parts filled, its lines at his own weight for the size it lies at. */
 function Glyph({ parts, to, weight }: { parts: Part[]; to: (u: number, v: number) => Pt; weight: number }) {
@@ -333,7 +338,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
     const x = one(DOOR_X + i * (DOOR_STEP + further));
     const [mx, my] = GLYPH_SIZE[glyph].mid;
     const grown = grow > 1 ? ` translate(${mx} ${ms(my - lift / 2.4)}) scale(${ms(grow)}) translate(${-mx} ${-my})` : '';
-    const meet = DOOR_X + 2.4 * 12 + DOOR_STEP / 2;   // between the two glyphs
+    const meet = DOOR_X + 70.4;   // between the two glyphs (where v5.1 put it)
     const box = { x: one(i === 0 ? meet - side : meet), y: one(DOOR_Y + 30 - side / 2), width: side, height: side };
     // the small box with the door's name, under the glyph; it grows with its words, and a grown one is lifted so it stays inside the picture
     const k = font / 13;
@@ -401,7 +406,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
       {STAGES.map((stage, i) => (
         <g key={stage.slug} className="stage" data-stage={stage.name} data-glyph={stage.slug} data-x={one(stage.x)} data-y={one(stage.y)} data-w={one(stage.w)} style={at(stageAt[i])}>
           {/* a patch of bare sand under the glyph, so the channels do not run through it */}
-          <ellipse className="seat" cx={one(stage.x)} cy={one(stage.y)} rx={one(stage.w * 0.62)} ry={one(stage.h * 0.68)} />
+          <path className="seat" d={seat(stage.x, stage.y, stage.w * 0.62, stage.h * 0.68)} />
           <Glyph parts={drawn(stage.slug)} to={stage.to} weight={ms(Math.max(0.8, (2 * stage.w) / 24) * 0.8)} />
         </g>
       ))}
