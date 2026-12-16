@@ -5225,3 +5225,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing run; the five box-only files were offered with the ask and not run.
 **Open:** L84 (`train-l84-1`) goes next on the same yes. VISUAL-B is to look at the rail rule.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l83-68656e752/`, `docs/evidence/l83-pair/`.
+
+## (406) TRAIN L84 IS LIVE: `git e4246543e (train-l84-1) · railway 85d1a151-1046-42ac-9c99-4c11502640ee`, bundle `index-EJ4UcRzM`, smoke PASS 6/6, served files identical to the tested build — 2026-12-16T20:20Z / Dec 16, 1:20 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-EJ4UcRzM`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L83 `68656e752` / `2333f032-8d86-47f4-af5b-fc42c494eca5`. Deployed straight after L83 on the same yes from Nick, typed in chat 1's own window ("Deploy both", Dec 16).
+**What is in it:** FIX `b3d49e976` (1 px menu outlines, no orange tabs). POLISH `42459cbb5` (Text tab icons and Copy All). VISUAL-B `c3867daf7` (scroll bars), `a73cc89af` (no "BOARDS · 0"). NOMAD `724bc6682` (glyphs, with `30062698f`). On the train: `e4246543e` (`arbor2-4` K1l follows the open handle without orange; check only). No server change.
+**The tests:** full pair 49796857373 on `873a21bfb`: 933/936 on each leg. Its three reds, each on both legs: `drawers-p1` and `machina-foot-names-dec2` (both as in L83, mended and fixed there) and `arbor2-4` K1l (a pin on the brass handle `b3d49e976` removed on Nick's word; mended). Then: the guards, the rail-foot files and `drawers-p1` on `554c7e0f8`, 83/83 on both legs (49824520630); `arbor2-4` on the deployed tip, clean on both legs (49837262307); browserless green on `554c7e0f8` (49824560707), and the deployed tip is that plus the one check.
+**On the box:** nothing run.
+**Open:** `rhizome-d4-intake` R2 is with TUTOR-B to steady. VISUAL-B is to look at L83's rail rule. Railway stops reading `railway.json` on 2027-01-01.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l84-e4246543e/`, `docs/evidence/l84-pair/`.
