@@ -207,10 +207,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const s = stage.getBoundingClientRect();
       // the running sheet's stage reaches the window's foot, over the frame's own bottom padding; the page's scale is still read from the stage as it was
       const sheet = stage.hasAttribute('data-sheet');
-      const had = -(parseFloat(stage.style.marginBottom) || 0);
+      const asked = -(parseFloat(stage.style.marginBottom) || 0);
+      // as it stands now, which is what `s` was measured with: Distraction Free puts a 1 ms transition on everything, so the margin asked for is not the margin yet
+      const had = Math.max(0, -(parseFloat(getComputedStyle(stage).marginBottom) || 0));
       const deskFoot = Math.min(window.innerHeight - SHEET_FOOT_GAP, stage.closest('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity);   // the desk's host clips and ends 11 px short of the window in some themes: the bar never runs past it, and ends at one height in all of them
       const reach = sheet ? Math.max(0, Math.round((deskFoot - (s.bottom - had)) * 100) / 100) : 0;   // to a hundredth: a whole-pixel reach left the page 1 px taller in one theme than another
-      if (reach !== had) stage.style.marginBottom = reach ? `${-reach}px` : '';
+      if (reach !== asked) stage.style.marginBottom = reach ? `${-reach}px` : '';
       const tall = s.height - had;
       const page = stage.querySelector<HTMLElement>('.mode-page');
       const col = page?.parentElement;
