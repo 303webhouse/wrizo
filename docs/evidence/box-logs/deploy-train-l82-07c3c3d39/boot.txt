@@ -1,0 +1,6 @@
+﻿Starting Container
+[migrate] added column users.totals_out_at
+[migrate] added table staff_actions
+[migrate] added table support_copies
+[migrate] done: 3 added
+Writer Studio server listening on :8080
