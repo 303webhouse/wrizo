@@ -55,7 +55,7 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: 'tn-pin', text: ${J(PIN)}, createdAt: at(1), source: 'page', origin: 'loose' });
     board('tn-one', 'Acts', 1, [row('tn-long', ${J(LONG)}, 0), row('tn-short', 'The Warden', 1)]);
     W.wrizoPairing.pair('tn-one', parts[0]);
-    W.wrizoPinPageToBoard('tn-one', 'tn-pin');
+    W.wrizoPinPageToBoard('tn-pin', 'tn-one');
     W.wrizoFlushNow();
     return { parts, pinned: (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'tn-one').boxes || []).find((b) => b.kind !== 'text' && JSON.stringify(b).includes('tn-pin'))?.id ?? null };
   })()`);
