@@ -12,6 +12,7 @@
 //   R9  Free Write's zoomed page takes none of it
 //   R10 the bar is at the window's foot, and it is under "p. N of M", never over it
 //   R11 at the top, the first line stands the page's own margin under the top edge
+//   R12 at his window (2044x998 at 125%) the bar is at the window's foot too
 // Run: node scripts/harness/running-sheet.mjs   (from apps/desktop, dist-web built)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -99,6 +100,15 @@ await withHarness(async (app) => {
     for (const word of ['and ', 'then ', 'it ', 'rained']) { for (const ch of word) await app.type(ch); await sleep(350); heights.push((await S()).h); }
     ok(`R8 ${t.name}: typing at the end of a long Page does not resize the page`, typedFrom && heights.every((h) => Math.abs(h - typedFrom.h) <= 1), { from: typedFrom && typedFrom.h, heights });
   }
+
+  await app.emulateDpr(1.25, 2044, 998);
+  for (const t of THEMES) {
+    await open(t, `rs-short-${t.id}`);
+    await sleep(2500);
+    const his = await S();
+    ok(`R12 ${t.name}: at his window the bar is at the window's foot`, his && Math.abs(his.winH - his.stageBottom) <= 2 && Math.abs(his.stageBottom - his.bottom - 32) <= 3, his);
+  }
+  await app.emulateDpr(1, 1366, 768);
 
   const arbor = THEMES[0];
   await ev("location.hash = '#/'"); await sleep(200);

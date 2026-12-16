@@ -29,7 +29,12 @@ const MEASURE = () => `(() => {
   if (sel && sel.rangeCount && ed.contains(sel.anchorNode)) { const rg = sel.getRangeAt(0); const rs = rg.getClientRects(); const r0 = rs.length ? rs[rs.length - 1] : null; if (r0 && r0.height > 0) caret = { top: r0.top, bottom: r0.bottom }; else { const ae = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement; const row = ae && ae.closest ? ae.closest('.wz-row') : null; if (row) { const b = row.getBoundingClientRect(); caret = { top: b.top, bottom: b.bottom }; } } }
   const topRow = rows.find((r) => r.getBoundingClientRect().bottom > box.top + 0.5) || null;   // the first line that shows at the top of the sheet
   const rowH = rows.length ? rows.reduce((m, r) => Math.max(m, r.getBoundingClientRect().height), 0) : 0;
-  return { scrollTop: sc.scrollTop, clientH: sc.clientHeight, scrollH: sc.scrollHeight, overflow: sc.scrollHeight - sc.clientHeight, clipTop: box.top, clipBottom: box.bottom, rowH, nRows: rows.length, ink, caret,
+  // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - a short Page's sheet is a Letter tall, so its scroller always scrolls to the sheet's end). "Overflows its sheet" is read from the words and the room
+  // kept under them, which is what the scroller's own height was before. The reading as it stood, verbatim:
+  //   overflow: sc.scrollHeight - sc.clientHeight
+  let end = 0;
+  for (const c of sc.children) { if (c.classList.contains('wz-ink-sheet') || getComputedStyle(c).position === 'absolute') continue; end = Math.max(end, c.offsetTop + c.offsetHeight); }
+  return { scrollTop: sc.scrollTop, clientH: sc.clientHeight, scrollH: sc.scrollHeight, overflow: Math.round(end + parseFloat(getComputedStyle(sc).paddingBottom) - sc.clientHeight), clipTop: box.top, clipBottom: box.bottom, rowH, nRows: rows.length, ink, caret,
     firstTop: first ? first.getBoundingClientRect().top : null, topCut: topRow ? box.top - topRow.getBoundingClientRect().top : null, theme: document.documentElement.getAttribute('data-theme'), flag: document.documentElement.hasAttribute('data-flux3'), active: document.activeElement ? document.activeElement.className : null };
 })()`;
 
