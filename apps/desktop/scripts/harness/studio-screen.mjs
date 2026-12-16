@@ -15,6 +15,9 @@
 //   SC13 a waiting Card she MOVES stops waiting by itself (d, SP5): the marker field goes, its link stays, the band goes; Ctrl+Z puts it back where it was and waiting
 //   SC15 the OPENED waiting Card, with no ?plans=1: its kind Place, From (her Page) and Where stand above her words, and Where clears by hand there; a Card of hers shows none of it
 //   SC14 every question dropped (WM6): the app's own line, not an empty list
+//   SC16 no Card Studio places covers another, as DRAWN on the real Board (Fable, Dec 15, 2:02 pm, mend 1)
+//   SC17 the north mark is one size on screen whatever the Board's zoom (mend 2)
+//   SC18 a Place Card's face shows the chip of the Page it came from; it is drawing only: nothing stored, and a press on it drags and opens the Card (mend 3)
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
 import { pathToFileURL } from 'node:url';
@@ -196,11 +199,38 @@ async function run(app, part) {
   const mine = cards.filter((c) => c.kind === 'studio-place');
   ok('SC6a three ticks and Add to Board: three Cards stand beside hers, drawn on the Board and stored, each with its name and her sentence and the link to its Page', /Add to Board · 3/.test(d3.text) && mine.length === 3 && ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass'].every((n) => mine.some((c) => c.name === n && S.includes(c.text.split('\n')[1]) && c.fields?.['studio-from']?.e === 'st-wb')) && after.length === before.length + 3 && cards.length === 5, { before, after, mine });
   ok('SC6b PAGE IS PRIMARY: the Board\'s own rect did not change when the panel added them', J(rect0) === J(rect1) && !!rect0, { rect0, rect1 });
+  // the Cards as drawn, in the canvas's own px
+  const drawnCards = () => ev("(() => [...document.querySelectorAll('.board-canvas .board-box[data-kind=\"text\"]')].map((b) => { const r = b.getBoundingClientRect(); const t = b.querySelector('.board-text'); return { id: b.dataset.boxId, name: (t?.textContent || '').trim().slice(0, 14), l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.top + Math.max(r.height, t ? t.scrollHeight : 0)) }; }))()");
+  const drawn1 = await drawnCards();
+  const placeIds = new Set(mine.map((c) => c.id));
+  const covered = [];
+  for (let i = 0; i < drawn1.length; i += 1) for (let j = i + 1; j < drawn1.length; j += 1) {
+    const p = drawn1[i], q = drawn1[j];
+    if ((placeIds.has(p.id) || placeIds.has(q.id)) && p.l < q.r - 1 && q.l < p.r - 1 && p.t < q.b - 1 && q.t < p.b - 1) covered.push(`${p.name} / ${q.name}`);
+  }
+  const varnD = drawn1.find((c) => c.id === 'st-varn'); const abbeyD = drawn1.find((c) => c.name.startsWith('Glass Abbey'));
+  ok('SC16 as drawn, no Card Studio placed covers another Card, hers included, and the Glass Abbey starts at the bottom edge of her Varn', drawn1.length === 5 && covered.length === 0 && !!varnD && !!abbeyD && Math.abs(abbeyD.t - varnD.b) <= 4, { covered, varnD, abbeyD, drawn1 });
+  // the chip
+  const chips = () => ev("[...document.querySelectorAll('.board-canvas .board-box[data-kind=\"text\"]')].map((b) => { const t = b.querySelector('.board-text'); const c = getComputedStyle(t, '::after'); return { id: b.dataset.boxId, attr: t.getAttribute('data-studio-from'), content: c.content, display: c.display, fits: t.scrollHeight <= t.clientHeight + 2 }; })");
+  const chip1 = await chips();
+  ok('SC18a each Place Card\'s face shows its Page, "World Bible", inside the Card with room for it; her own two Cards show none; nothing of it is stored', chip1.length === 5 && chip1.every((c) => (placeIds.has(c.id) ? c.attr === 'World Bible' && c.content === '"World Bible"' && c.display === 'block' && c.fits : c.attr === null)) && mine.every((c) => !c.text.includes('World Bible')), { chip1 });
   const west = mine.find((c) => c.name === "Orrin's Ford"); const north = mine.find((c) => c.name === 'Kettle Pass'); const inside = mine.find((c) => c.name === 'Glass Abbey');
-  ok('SC6c Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey tucks inside Varn (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y > 0.4 && inside.y < 0.52, { west, north, inside });
+  // PARKED (Fable, Dec 15, 2:02 pm, mend 1: "inside" no longer tucks over her Card), verbatim:
+  // ok('SC6c Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey tucks inside Varn (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y > 0.4 && inside.y < 0.52, { west, north, inside });
+  ok('SC6c [successor] Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey under Varn\'s bottom edge (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y >= 0.5195, { west, north, inside });
   const added = await ev("document.querySelector('[data-studio-added]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
   ok('SC6d the panel says "3 Cards added · Undo"', /^3 Cards added · Undo$/.test(added ?? ''), added);
   const north1 = await northMark();
+  // SC17 the north mark at another zoom
+  const northSize = () => ev("(() => { const n = document.querySelector('.board-canvas [data-studio-north]'); if (!n) return null; const r = n.getBoundingClientRect(); return { h: Math.round(r.height * 10) / 10, w: Math.round(r.width * 10) / 10, zoom: Number(document.querySelector('.board-canvas').style.getPropertyValue('--f3-zoom') || 1) }; })()");
+  const size1 = await northSize();
+  await ev('document.activeElement && document.activeElement.blur(); null');
+  for (let k = 0; k < 3; k += 1) { await app.keyCombo('-', { ctrl: true }); await sleep(700); }
+  const size2 = await northSize();
+  await app.keyCombo('0', { ctrl: true }); await sleep(900);
+  const size3 = await northSize();
+  ok('SC17 the north mark is one readable size on screen, at true size, with the Board zoomed out and back again', !!size1 && !!size2 && !!size3 && size1.zoom === 1 && size2.zoom < 0.75 && size3.zoom === 1 && size1.h >= 20 && Math.abs(size2.h - size1.h) <= 1.5 && Math.abs(size2.w - size1.w) <= 1.5, { size1, size2, size3 });
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
   // SC7 Undo
   await press('[data-studio-undo]');
   await sleep(1500);
@@ -281,6 +311,30 @@ async function run(app, part) {
   if (openedW) { await press('.board-popup-done'); await sleep(3200); }
   const w3 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
   ok('SC15a the opened waiting Card shows Place, From her Page and Where, with no ?plans=1; Where clears by hand there: the marker goes, the link stays, the Card stays where it stood, the band goes', J(f1) === J(['Kind: Place', 'From: World Bible', 'Where: Not placed yet']) && cleared && J(f2) === J(['Kind: Place', 'From: World Bible']) && !!w3 && !('studio-where' in (w3.fields || {})) && w3.fields?.['studio-from']?.e === 'st-wb' && w3.x === w0.x && w3.y === w0.y && (await band()) === null, { openedW, f1, cleared, f2, w3, w0 });
+  // SC18b the chip is the Card's own face: a press on it drags and opens the Card
+  const onChip = () => ev("(() => { const b = [...document.querySelectorAll('.board-canvas .board-box[data-kind=\"text\"]')].find((e) => (e.textContent || '').trim().startsWith('Salt Marsh')); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + 40, y = r.bottom - 14; const h = document.elementFromPoint(x, y); return { x, y, face: !!h && h === b.querySelector('.board-text') }; })()");
+  const c0 = await onChip();
+  if (c0) {
+    await sleep(300);
+    await app.mouseMove(c0.x, c0.y);
+    for (const n of [1, 2]) {
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: c0.x, y: c0.y, button: 'left', buttons: 1, clickCount: n, pointerType: 'mouse' });
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: c0.x, y: c0.y, button: 'left', buttons: 0, clickCount: n, pointerType: 'mouse' });
+    }
+  }
+  const chipOpened = !!c0 && await until("!!document.querySelector('.board-popup-done')", 'the Card opened from its chip', 8000);
+  if (chipOpened) { await press('.board-popup-done'); await sleep(3200); }
+  const g0 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
+  const c1b = await onChip();
+  if (c1b) {
+    await sleep(300);
+    await app.mouseMove(c1b.x, c1b.y); await app.mouseDown(c1b.x, c1b.y);
+    for (let i = 1; i <= 12; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c1b.x + (60 * i) / 12, y: c1b.y + (40 * i) / 12, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(30); }
+    await app.mouseUp(c1b.x + 60, c1b.y + 40);
+    await sleep(3200);
+  }
+  const g1 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
+  ok('SC18b a press on the chip is a press on the Card: a double press opens it and a drag moves it', !!c0 && c0.face && chipOpened && !!g0 && !!g1 && (g1.x !== g0.x || g1.y !== g0.y), { c0, chipOpened, g0, g1 });
   const openedHers = await openCard('Varn');
   const f3 = openedHers ? await facts() : 'not opened';
   if (openedHers) { await press('.board-popup-done'); await sleep(900); }
