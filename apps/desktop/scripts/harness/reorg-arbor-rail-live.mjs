@@ -71,9 +71,11 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 const OLIVE = 'rgb(86, 99, 46)', BLUE = 'rgb(127, 160, 188)', CREAM = 'rgb(239, 228, 203)', WALNUT = 'rgb(43, 29, 18)';
 const tx = (m) => { const x = /matrix\(([^)]+)\)/.exec(m || ''); return x ? +x[1].split(',')[4] : 0; };
 
+// PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes; this file reads the named boxes). Was, verbatim:
+//> return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(one), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item')].map(one) }; })()`;
 const DOORS = `(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null;
   const one = (b) => { const s = getComputedStyle(b); const l = b.querySelector('.wz-strip-label'); return { cat: b.getAttribute('data-category'), word: (l ? l.textContent : b.textContent || '').trim(), cloth: b.getAttribute('data-cloth'), pressed: b.getAttribute('aria-pressed'), tx: s.transform, bg: s.backgroundColor, ink: l ? getComputedStyle(l).color : s.color }; };
-  return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(one), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item')].map(one) }; })()`;
+  return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(one), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item:not(.wz-rail-more)')].map(one) }; })()`;
 const PANEL = "(() => { const p = document.querySelector('.wz-cascade-panel'); return p ? { cat: p.getAttribute('data-category'), shadow: getComputedStyle(p).boxShadow } : null; })()";
 const PAGE = "(() => { const p = document.querySelector('.mode-page'); if (!p) return null; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); })()";
 // #142: the page gave way to a rail pop-out: from the left only (same top, height and right edge, no wider), its column's layout untouched and its words scaled with the
@@ -101,7 +103,9 @@ async function visit(app, search, theme = 'plateau') {
 // const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['blue', 'olive', 'blue', 'madder', 'olive']) && d.foot.every((x) => !x.cloth);
 // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
 //  const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['blue', 'olive', 'madder', 'olive', 'blue', 'blue']) && d.foot.every((x) => !x.cloth);
-const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['olive', 'blue', 'madder', 'olive', 'blue', 'blue']) && d.foot.every((x) => !x.cloth);
+// PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+//> const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['olive', 'blue', 'madder', 'olive', 'blue', 'blue']) && d.foot.every((x) => !x.cloth);
+const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['olive', 'blue', 'madder', 'olive', 'blue']) && JSON.stringify(d.foot.map((x) => x.cloth || null)) === JSON.stringify(['blue', null, null]);
 
 // A8/A9: the Box settings' swatches, read from the opened DRAWERS (PROJECTS) pop-out; and the rail's boxes as drawn
 const BOXSET = "(() => { const s = [...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')]; return { swatches: s.map((b) => [String(b.getAttribute('data-swatch')).toUpperCase(), b.getAttribute('title')]), own: !!document.querySelector('[data-box-own-colour]') }; })()";
@@ -154,12 +158,16 @@ await withHarness(async (app) => {
   //  ok('A1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
   // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
   //  ok('A1 [Pergola off] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', plainRail && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
-  ok('A1 [Pergola off, successor] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', plainRail && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
+  // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+  //> ok('A1 [Pergola off, successor] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', plainRail && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
+  ok('A1 [Pergola off, successor 2] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF, and the foot TRASH · THEMES · SETTINGS', plainRail && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF'], ['TRASH', 'THEMES', 'SETTINGS']]), words(d0));
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A2 [successor] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
   // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
   //  ok('A2 [Pergola off] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', plainRail && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
-  ok('A2 [Pergola off, successor] each door wears its cloth (PROJECTS olive, PAGES blue, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', plainRail && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+  //> ok('A2 [Pergola off, successor] each door wears its cloth (PROJECTS olive, PAGES blue, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', plainRail && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  ok('A2 [Pergola off, successor 2] each door wears its cloth (PROJECTS olive, PAGES blue, BOARDS madder, JOURNAL olive, SHELF blue; at the foot TRASH blue, the rest none)', plainRail && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
   const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 4 ? { ...x, cloth: 'olive' } : x)) } : null;
   ok('MUT-A2 [successor] the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[4].word.toUpperCase() === 'SHELF' && shelfOlive.doors[4].cloth !== (d0 && d0.doors[4].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
 
@@ -193,11 +201,15 @@ await withHarness(async (app) => {
   // cloth still stands out (at least 1 px) and reaches no further than its pop-out's edge; its mutant, MUT-A4-B, the cloth read 12 px out, turns red.
   const a4orig = !!p4 && p4.pressed === 'true' && Math.abs(tx(p4.tx) - 12) <= 0.5 && p4.bg === OLIVE && p4.ink === CREAM && contrast(p4.ink, p4.bg) >= 4.5 && !!panel && panel.cat === 'reorg-projects' && /rgb\(86, 99, 46\) 0px 0px 0px 3px inset/.test(panel.shadow);
   const a4geo = await app.evalJs("(() => { const d = document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]'), p = document.querySelector('.wz-cascade-panel[data-category]'); if (!d || !p) return null; return { clothRight: Math.round(d.getBoundingClientRect().right * 10) / 10, panelLeft: Math.round(p.getBoundingClientRect().left * 10) / 10 }; })()");
-  const a4b = (p, g) => !!p && p.pressed === 'true' && tx(p.tx) >= 1 && !!g && g.clothRight <= g.panelLeft + 0.5 && p.bg === OLIVE && p.ink === CREAM && contrast(p.ink, p.bg) >= 4.5 && !!panel && panel.cat === 'reorg-projects' && /rgb\(86, 99, 46\) 0px 0px 0px 3px inset/.test(panel.shadow);
+  // PARKED Dec 15 (Nick, 1:40 pm: "Let's go with A" for every rail menu, its edge olive in Arbor and the theme's accent elsewhere). Was, verbatim:
+  //> const a4b = (p, g) => !!p && p.pressed === 'true' && tx(p.tx) >= 1 && !!g && g.clothRight <= g.panelLeft + 0.5 && p.bg === OLIVE && p.ink === CREAM && contrast(p.ink, p.bg) >= 4.5 && !!panel && panel.cat === 'reorg-projects' && /rgb\(86, 99, 46\) 0px 0px 0px 3px inset/.test(panel.shadow);
+  const a4b = (p, g) => !!p && p.pressed === 'true' && tx(p.tx) >= 1 && !!g && g.clothRight <= g.panelLeft + 0.5 && p.bg === OLIVE && p.ink === CREAM && contrast(p.ink, p.bg) >= 4.5 && !!panel && panel.cat === 'reorg-projects' && /rgb\((86, 99, 46|109, 124, 60)\) 4px 0px 0px 0px inset/.test(panel.shadow);
   if (process.env.HARNESS_PARKED === '1') console.log(`${a4b(p4, a4geo) ? 'PASS' : 'FAIL'} PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read ${a4orig}) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth into its pop-out's rows; live successor: A4-B`);
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A4-B DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', a4b(p4, a4geo), { p4, a4geo, panel });
-  ok('A4-B [Pergola off] DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', plainRail && a4b(p4, a4geo), { p4, a4geo, panel });
+  // PARKED Dec 15 (Nick, 1:40 pm: "Let's go with A" for every rail menu, its edge olive in Arbor and the theme's accent elsewhere). Was, verbatim:
+  //> ok('A4-B [Pergola off] DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', plainRail && a4b(p4, a4geo), { p4, a4geo, panel });
+  ok('A4-B [Pergola off, successor] DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 4 px in olive on the rail\'s side', plainRail && a4b(p4, a4geo), { p4, a4geo, panel });
   const a4over = a4geo ? { ...a4geo, clothRight: a4geo.clothRight + 9 } : null;
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('MUT-A4-B the reading with the cloth 12 px out (9 px further, over its pop-out) turns A4-B\'s test red', !!a4over && a4b(p4, a4geo) !== a4b(p4, a4over) && !a4b(p4, a4over), a4over);
@@ -258,7 +270,9 @@ await withHarness(async (app) => {
   // ok('A6 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
   // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
   //  ok('A6 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
-  ok('A6 [successor 2] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
+  // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
+  //> ok('A6 [successor 2] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
+  ok('A6 [successor 3] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF (the Trash is at the foot), no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
   await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.click(); null"); await sleep(700);
   await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
   const bm = await app.evalJs(BOXSET);

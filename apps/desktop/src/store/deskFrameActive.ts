@@ -45,6 +45,16 @@ function subscribeSlot(listener: () => void): () => void {
   slotListeners.add(listener);
   return () => { slotListeners.delete(listener); };
 }
+// which side of the diamonds' zigzag the dots stand on ('l' or 'r'; null off the diamonds): the rail says, and says again when her Pergola switch turns
+let railMoreZig: string | null = null;
+export function setRailMoreZig(side: string | null): void {
+  if (side === railMoreZig) return;
+  railMoreZig = side;
+  slotListeners.forEach(l => l());
+}
+export function useRailMoreZig(): string | null {
+  return useSyncExternalStore(subscribeSlot, () => railMoreZig);
+}
 export function useRailMoreSlot(): HTMLElement | null {
   return useSyncExternalStore(subscribeSlot, () => railMoreSlot);
 }

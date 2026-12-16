@@ -10,7 +10,7 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
 const DOORS = { pages: 'reorg-docs', boards: 'plan', settings: 'settings' };
-const PROPOSED = "[data-reorg-rail] .wz-strip-item:is(:active, [aria-pressed='true']){ box-shadow:inset 2.5px 2.5px 0 rgba(0,0,0,.55), inset -2px -2px 0 color-mix(in srgb, var(--accent-rest) 60%, transparent) !important; }";
+const PROPOSED = "[data-reorg-rail] button[data-category]:is(:active, [aria-pressed='true']){ box-shadow:inset 2.5px 2.5px 0 rgba(0,0,0,.55), inset -2px -2px 0 color-mix(in srgb, var(--accent-rest) 60%, transparent) !important; }";
 
 async function open(app, ctx) {
   const room = ctx.theme === 'plateau' ? `&arbor2room=${ctx.tone === 'dark' ? 'night' : 'day'}` : '';   // Arbor's dark is its night room

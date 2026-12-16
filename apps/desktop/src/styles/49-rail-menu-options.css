@@ -30,11 +30,11 @@
 :root:root:root:root[data-theme] .wz-reorg-rail:not([data-pergola]) .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:44px; }
 :root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:6px; }
 @media (max-height:800px){
-  :root:root:root:root:root[data-theme] .wz-reorg-rail:not([data-pergola]):has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:30px; }
+  :root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-strip-sep{ display:none; }
 }
 @media (max-height:740px){
+  :root:root:root:root:root[data-theme] .wz-reorg-rail:not([data-pergola]):has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:30px; }
   :root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:4px; }
-  :root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-strip-sep{ display:none; }
 }
 
 /* 4. THE TOP BAR'S END: with the dots in the rail, the room kept for them and for the old Pages button's empty place is given up, so the modes, Boards and Search stand at the bar's right end. The bar's own box is unchanged. */

@@ -55,7 +55,7 @@ import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
-import { useDeskFrameMounted, useRailMoreSlot } from './store/deskFrameActive';
+import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
 import { presetsWouldBeLost } from './reorg/prefsSaved';
@@ -188,6 +188,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   // Nick, Dec 15: with the redesign's rail on screen the "..." is the last square of the rail's foot (store/deskFrameActive.ts has the rail's element). The same button and the same menu; the menu stands beside the rail,
   // on the body, because the rail clips.
   const slotEl = useRailMoreSlot();
+  const moreZig = useRailMoreZig();
   const railSlot = deskFrameActive ? slotEl : null;
   const moreRef = useRef<HTMLButtonElement>(null);
   const [menuAt, setMenuAt] = useState<{ left: number; bottom: number } | null>(null);
@@ -218,7 +219,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       <>
         {createPortal(
           <button ref={moreRef} type="button" className={`gh-corner-glyph wz-strip-item wz-rail-more${menuOpen ? ' active' : ''}`} data-chrome-receded={isWriting ? 'true' : 'false'}
-            data-zig={railSlot.dataset.moreZig || undefined} data-rail-word="Desk menu"
+            data-zig={moreZig ?? undefined} data-rail-word="Desk menu"
             aria-label="Desk menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
             <span className="wz-strip-glyph" aria-hidden="true">⋯</span>
           </button>, railSlot)}

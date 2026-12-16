@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -17,7 +17,7 @@ import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
-import { setRailMoreSlot } from '../store/deskFrameActive';
+import { setRailMoreSlot, setRailMoreZig } from '../store/deskFrameActive';
 import { REORG } from './flag';
 import { noteDoor } from '../store/alphaRecord';   // TRUST Q5: counts a place she opens, only for a writer who said yes
 import { useChromeScale } from './chromeScale';
@@ -183,6 +183,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const wood = arbor && pergola;
   const away = wood && (open !== null || hands.tools);
   const zig = (i: number): 'l' | 'r' | undefined => (wood ? (i % 2 ? 'r' : 'l') : undefined);
+  // the three dots at the foot are App.tsx's button: it is told its side of the zigzag, and told again when her Pergola switch turns
+  const moreSide = zig(3) ?? null;
+  useLayoutEffect(() => { setRailMoreZig(moreSide); }, [moreSide]);
   const flux = theme === 'flux';
   // THE LOG ONCE (Fable, Nov 23, 6:14 pm; the L2 plan's "duplicate-Log fix"): in Flux, on a Log page, her place IS the LOG door, so it wears the place mark and the separate place box (which would read LOG again) is not drawn
   const logIsHere = flux && here === NOTEBOOK;
@@ -250,7 +253,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
         <div className="wz-strip-section wz-rail-foot-trash">
           {doors.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
         </div>
-        <div className="wz-strip-section wz-rail-foot-group" data-more-zig={zig(3)} ref={setRailMoreSlot}>
+        <div className="wz-strip-section wz-rail-foot-group" ref={setRailMoreSlot}>
           {foot.map((f, i) => (
             <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} data-zig={zig(i + 1)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => { if (open !== f.id) noteDoor(`rail:${f.id}`); toggle(f.id); }} title={f.read?.hint}>
               <span className="wz-strip-glyph" aria-hidden="true">{f.icon}</span>
