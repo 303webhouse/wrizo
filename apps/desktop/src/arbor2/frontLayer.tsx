@@ -174,7 +174,7 @@ function Tagline({ now }: { now: number }) {
   );
 }
 
-// The doors' words are typed, in Alegreya Sans, until Nick writes "Start Writing" and "Resume Writing" by hand (Nick, Dec 5; piece B). His old drawings (box and word, public/brand/arbor2/hand/) are kept, unused.
+// Arbor's doors say Write and Resume (Nick, Dec 16; the other themes' say New and Continue), typed in Alegreya Sans until the splash that brings his hand-lettering of both. His old drawings (box and word, public/brand/arbor2/hand/) are kept, unused.
 type Door = { word: string; cls: string; disabled: boolean; onClick: () => void };
 
 // ---- THE DOORS ----
@@ -197,9 +197,9 @@ function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onCreate, 
     return () => { armed.current = false; ts.forEach((x) => window.clearTimeout(x)); window.removeEventListener('keydown', act, true); window.removeEventListener('pointerdown', act, true); };
   }, [mode, phase === 'wait']);   // eslint-disable-line react-hooks/exhaustive-deps
   const doors: Door[] = [
-    { word: t('authDoorStart'), cls: 'wz-arrival-write', disabled: mode === 'splash' || !ready || landing, onClick: onWrite },
-    ...(authed === true ? [{ word: t('authDoorResume'), cls: 'wz-arrival-open', disabled: mode === 'splash' || !ready || landing, onClick: onOpen }]
-      : authed === false ? [{ word: t('authDoorResume'), cls: 'wz-arrival-signin', disabled: mode === 'splash' || !ready, onClick: onLogin }] : []),
+    { word: t('authDoorWrite'), cls: 'wz-arrival-write', disabled: mode === 'splash' || !ready || landing, onClick: onWrite },
+    ...(authed === true ? [{ word: t('splashDoorResume'), cls: 'wz-arrival-open', disabled: mode === 'splash' || !ready || landing, onClick: onOpen }]
+      : authed === false ? [{ word: t('splashDoorResume'), cls: 'wz-arrival-signin', disabled: mode === 'splash' || !ready, onClick: onLogin }] : []),
   ];
   return (
     <div className="arbor2-front-doors" data-phase={phase} data-pulse={pulse} data-mode={mode} data-reduced={seq.reduced ? 'true' : undefined}>

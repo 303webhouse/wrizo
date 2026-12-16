@@ -1897,8 +1897,8 @@ mobileNewHere=New to Wrizo? Start on your computer: write your first 100 words t
 # NOMAD's splash (Dec 5): the second door's word when signed in
 authDoorOpen=Open
 # THE INTAKE'S TWO DOORS (piece B, Dec 5; Nick)
-authDoorStart=Start Writing
-authDoorResume=Resume Writing
+authDoorStart=New
+authDoorResume=Continue
 # TRUST piece D (Dec 5): the one question about words written signed out (components/KeptWordsAsk.tsx), and the line when a browser has no room
 keptWordsOne=1 page was written on this device while signed out ({when}).
 keptWordsOne@flux=1 doc was written on this device while signed out ({when}).

@@ -175,7 +175,8 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
   // D1 (FIX; Nick, Dec 6: Flux's doors are Start Writing and Resume Writing, the words of every other front door): the words come from authDoorStart / authDoorResume; the brackets and capitals stay this drawing's
   //> const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authSignIn').toUpperCase()} ]`, compose: `[ ${t('splashDoorCompose').toUpperCase()} ]`, resume: `[ ${t('splashDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };   // SUPERSEDED, kept verbatim: [ LOG IN ] / [ COMPOSE ] / [ RESUME ]
   //> const words = { ...login: `[ ${t('authDoorResume').toUpperCase()} ]`, compose: `[ ${t('authDoorStart').toUpperCase()} ]`, resume: `[ ${t('authDoorResume').toUpperCase()} ]` };   // SUPERSEDED by v6.4 (Dec 9): [ START WRITING ] / [ RESUME WRITING ] stay the words of every other front door and of the sign-in pop-out
-  const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('splashFluxReload').toUpperCase()} ]`, compose: `[ ${t('splashFluxLaunch').toUpperCase()} ]`, resume: `[ ${t('splashFluxReload').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };
+  // (Dec 16, Nick 2:04 pm: Flux's doors say what Machina's say, New and Continue; splashFluxLaunch and splashFluxReload are unread)
+  const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authDoorResume').toUpperCase()} ]`, compose: `[ ${t('authDoorStart').toUpperCase()} ]`, resume: `[ ${t('authDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };
   const wordsRef = useRef(words);
   wordsRef.current = words;
   const authedRef = useRef(authed);
@@ -483,8 +484,8 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
           {/* PARKED (D1, Dec 6; the doors stood left and right of the drawing's middle, LOG IN / RESUME at [56, 466] and COMPOSE at [996, 446]):
           authed ? door('resume', [56, 466, 272, 48], [70, 500], t('splashDoorResume'), onResume) : door('login', [56, 466, 272, 48], [70, 500], t('authSignIn'), onLogin)
           door('compose', [996, 446, 268, 48], [1010, 480], t('splashDoorCompose'), onCompose) */}
-          {door('compose', [xs - 14, dy - 34, reach.start + 28, 48], [xs, dy], t('splashFluxLaunch'), onCompose)}
-          {authed ? door('resume', [xr - 14, dy - 34, reach.right + 28, 48], [xr, dy], t('splashFluxReload'), onResume) : door('login', [xr - 14, dy - 34, reach.right + 28, 48], [xr, dy], t('splashFluxReload'), onLogin)}
+          {door('compose', [xs - 14, dy - 34, reach.start + 28, 48], [xs, dy], t('authDoorStart'), onCompose)}
+          {authed ? door('resume', [xr - 14, dy - 34, reach.right + 28, 48], [xr, dy], t('authDoorResume'), onResume) : door('login', [xr - 14, dy - 34, reach.right + 28, 48], [xr, dy], t('authDoorResume'), onLogin)}
           <g ref={measureRef} visibility="hidden" aria-hidden="true">
             <text data-m="start" x={0} y={0} style={cmdStyle}>{words.compose}</text>
             <text data-m="right" x={0} y={0} style={cmdStyle}>{words.login}</text>

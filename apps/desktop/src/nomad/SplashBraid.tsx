@@ -271,7 +271,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
         {/* the button already says the name to a screen reader */}
         <g className="tip" aria-hidden="true">
           <rect x={one(middle - plate.width / 2)} y={top} width={plate.width} height={plate.height} />
-          <text x={middle} y={one(top + 16.5 * k)} textAnchor="middle" style={{ fontSize: `${font}px` }}>{word}</text>
+          <text x={middle} y={one(top + 16.5 * k)} textAnchor="middle" style={{ fontSize: `${font}px` }}>{word.toLowerCase()}</text>
         </g>
       </g>
     );
