@@ -46,6 +46,15 @@ const shots = {
     await app.keyCombo('['); await sleep(1200);
     await app.mouseMove(Math.round((await app.evalJs('innerWidth')) * 0.55), 300); await sleep(500);
   },
+  async pages(app) {
+    await press(app, '.nomad-here');
+    await press(app, ".wz-strip-item[data-category='reorg-docs']");
+    await sleep(900);
+    await app.evalJs("(() => { const b = document.querySelector('[data-session-fold]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); return 1; })()");
+    await sleep(600);
+    await app.evalJs("document.querySelector('[data-reorg-group=session]')?.scrollIntoView({ block: 'end' }); 1");
+    await sleep(500);
+  },
   async back(app) {
     await app.keyCombo(']'); await sleep(1200);
     await app.mouseMove(Math.round((await app.evalJs('innerWidth')) * 0.45), 300); await sleep(500);
