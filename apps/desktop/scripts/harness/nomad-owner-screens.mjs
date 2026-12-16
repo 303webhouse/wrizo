@@ -11,7 +11,7 @@
 //   V9  a screen that answers null says "not counted yet"
 //   V10 a screen that answers 401 brings back the code box (the half hour is over); one that answers 503 says it can't open
 //   V11 nothing on any screen reads undefined, NaN, null or [object, and no control but the rail's seven is drawn
-//   V12 the door carries the dark set's rule and colours (how it looks dark is read in the frames)
+//   V12 the room is dark on a dark device and light on a light one
 // Run (on Actions; on the box only with a grant):  node scripts/harness/nomad-owner-screens.mjs
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -74,8 +74,9 @@ const STUB = `(() => {
 const calls = (app) => read(app, 'window.__own.calls.slice()');
 const clear = (app) => read(app, '(window.__own.calls.length = 0)');
 const seen = (app) => read(app, `(() => { const d = document.querySelector('[data-owner-door]'); if (!d) return null; const m = d.querySelector('[data-owner-screen]');
+  const named = (b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
   return { state: d.getAttribute('data-owner-door'), screen: m ? m.getAttribute('data-owner-screen') : null, text: m ? m.innerText.replace(/\\s+/g, ' ') : '', all: d.innerText.replace(/\\s+/g, ' '),
-    nav: [...d.querySelectorAll('[data-owner-go]')].map((b) => b.textContent.trim()), marked: [...d.querySelectorAll('[data-owner-go][aria-current="page"]')].map((b) => b.textContent.trim()),
+    nav: [...d.querySelectorAll('[data-owner-go]')].map(named), marked: [...d.querySelectorAll('[data-owner-go][aria-current="page"]')].map(named),
     others: [...d.querySelectorAll('button, a[href], input, select, textarea')].filter((e) => !e.hasAttribute('data-owner-go')).length,
     room: getComputedStyle(d).backgroundColor }; })()`);
 const go = async (app, hash) => { await run(app, `location.hash = ${J(hash)}; return true;`); await sleep(1500); };
@@ -150,11 +151,13 @@ async function scenario(app) {
   ok('V11: nothing on any screen reads undefined, NaN, null or [object, and no control but the rail\'s seven is drawn', texts.every((t) => t.junk === null && t.others === 0), texts);
 
   await read(app, '(window.__own.status.this_week = 0, true)');
-  await app.emulateMedia?.({ colorScheme: 'dark' });
+  await app.emulateMedia([{ name: 'prefers-color-scheme', value: 'dark' }]);
   await reopen(app);
   const dark = await seen(app);
-  const rules = await read(app, `[...document.querySelectorAll('[data-owner-door] style')].map((e) => e.textContent).join(' ')`);
-  ok('V12: the dark set is there for a dark device', !!dark && dark.state === 'open' && /prefers-color-scheme:\s*dark/.test(rules) && rules.includes('#1A1D21') && rules.includes('#22262B'), { room: dark?.room });
+  await app.emulateMedia([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await sleep(400);
+  const light = await seen(app);
+  ok('V12: the room is dark on a dark device and light on a light one', !!dark && dark.state === 'open' && dark.room === 'rgb(26, 29, 33)' && !!light && light.room === 'rgb(243, 243, 240)', { dark: dark?.room, light: light?.room });
 }
 
 await withHarness(async (app) => {
