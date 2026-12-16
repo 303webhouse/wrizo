@@ -70,11 +70,12 @@ const typeCode = async (app) => {
   await sleep(300);
   return press(app, '[data-owner-send]');
 };
-const fresh = async (app, path) => {
-  await app.goto(path);
-  await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1')");
+// the switch is read from location.search, which sits BEFORE the hash, and app.goto puts its argument after it: so the address is set whole, then reloaded
+const fresh = async (app, search) => {
+  await app.goto('/');
+  await app.evalJs(`localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); history.replaceState(null, '', ${J(`/${search}#/`)})`);
   await app.reload();
-  await app.waitFor("!!document.querySelector('.wz-arrival') && typeof window.wrizoFlushNow === 'function'", { label: `the app at ${path}`, timeout: 30000 });
+  await app.waitFor("!!document.querySelector('.wz-arrival') && typeof window.wrizoFlushNow === 'function'", { label: `the app at /${search}`, timeout: 30000 });
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs(STUB);
   await sleep(1500);
@@ -82,7 +83,7 @@ const fresh = async (app, path) => {
 
 async function scenario(app) {
   // D1
-  await fresh(app, '/');
+  await fresh(app, '?reorg=1');
   await go(app, '#/owner');
   const d1 = await door(app);
   const c1 = await calls(app);
@@ -90,7 +91,7 @@ async function scenario(app) {
   ok('D1: without the switch, #/owner draws nothing of the door, asks /api/owner nothing, and the door\'s code is not downloaded', d1 === null && c1.length === 0 && loaded.length === 0, { d1, c1, loaded });
 
   // D2
-  await fresh(app, '/?owner=1');
+  await fresh(app, '?reorg=1&owner=1');
   await clear(app);
   await go(app, '#/owner');
   const d2 = await door(app);
