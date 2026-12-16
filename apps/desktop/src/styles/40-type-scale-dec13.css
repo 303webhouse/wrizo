@@ -7,6 +7,7 @@
 /* Arbor */
 /* the two cloth tabs (Back and Front menus) answer to rules with an id in them (arbor-v2.css); the scale wins here by !important, named on purpose */
 :root:root:root[data-theme='plateau'] .desk-mode-tab{ font-size:var(--type-ui); line-height:15px; }   /* was 12.48px / 400; 88 texts */
+:root:root:root[data-theme='plateau'] .sprint-nav .page-plan-door{ font-size:var(--type-ui); }   /* was 12.48px / 400: the Boards door stays the tabs' size */
 :root:root:root[data-theme='plateau'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 72 texts */
 :root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:var(--type-label) !important; }   /* was 10px / 600; 39 texts */
 :root:root:root[data-theme='plateau'] .desk-mode-tab.active{ font-size:var(--type-ui); line-height:15px; }   /* the line height holds the tab at 33 px, so the bar and the page under it do not move a pixel (cd2, fx3 and reorg-arbor-top-live pin that) */   /* was 12.48px / 400; 22 texts */
@@ -75,7 +76,7 @@
 /* THIRD LAYER (what the second frames run still measured off the scale; !important where a rule with more selectors sits above this file, named on purpose).
    NOT touched, named for Nick: Flux's capital rail words (9 px / 700) and its glitch switch (9.5 px), Machina's wordmark (13 px / 500). */
 :root:root:root[data-theme='flux'] .wz-pagecount, :root:root:root[data-theme='flux'] .flux3-foot .wz-pagecount{ font-size:var(--type-label) !important; }   /* was 10px / 600; 26 texts */
-:root:root:root[data-theme='flux'] .flux3-tele, :root:root:root[data-theme='flux'] .flux3-tele *{ font-size:var(--type-label) !important; }   /* was 10.5px / 600; 45 texts */
+:root:root:root[data-theme='flux'] .flux3-tele, :root:root:root[data-theme='flux'] .flux3-tele *:not(sup){ font-size:var(--type-label) !important; }   /* was 10.5px / 600; 45 texts */
 :root:root:root .wz-assets-sort button{ font-size:var(--type-label) !important; }   /* was 10px / 400; 8 texts */
 :root:root:root .board-zoom button{ font-size:var(--type-label) !important; }   /* was 11.5px / 400; 6 texts */
 :root:root:root .reorg-search-scope button{ font-size:var(--type-label) !important; }   /* was 10.5px / 400; 3 to 4 texts */
