@@ -1,7 +1,14 @@
 // THE OWNER'S SEVEN SCREENS (NOMAD, F3 slice 3), drawn from what /api/owner/screen/<name> answers (TRUST-door-routes-for-NOMAD-dec15.md), after the skeleton Fable accepted (ops/dash-ui-skeleton/).
 // Every count is a cell { kind, value, of, text }. These screens show a cell's words and work nothing out: no floor, no share, no total. What they do is format (digit grouping, bytes, dates) and size a bar or a line from the exact cells.
-// This file asks for nothing itself: OwnerDoor.tsx does the asking, once per screen opened.
-import type { ReactNode } from 'react';
+// This file asks for nothing itself: OwnerDoor.tsx does the asking, once per screen opened and once per press of the lookup's button.
+import { useRef, useState, type ReactNode } from 'react';
+
+/** What the account lookup can come back as: TRUST's two answers, or a sentence for a refusal. */
+export type LookupAnswer =
+  | { kind: 'found'; madeOn: string; alpha: string; leftOut: boolean; state: string; lastSignedInOn: string | null }
+  | { kind: 'none' }
+  | { kind: 'say'; words: string };
+type Look = (email: string) => Promise<LookupAnswer | null>;
 
 interface Cell { kind: 'exact' | 'none' | 'under5' | 'atleast' | 'soon'; value: number | null; of: number | null; text: string }
 interface Line { cell: Cell; trend: Cell[] }
@@ -131,16 +138,62 @@ function upkeep(b: Upkeep) {
     </> : <p>not counted yet</p>}</Tile>
   </>;
 }
-function support(b: Support) {
-  return <Tile title="Who opened the dashboard" wide>
+const STATE_NAMES: Record<string, string> = { open: 'Open', deleted: 'Deleted', 'waiting to be purged': 'Waiting to be deleted' };
+function answered(a: LookupAnswer): ReactNode {
+  if (a.kind === 'say') return <p>{a.words}</p>;
+  if (a.kind !== 'found') return <p>No account found</p>;
+  const facts = [
+    ['Account', STATE_NAMES[a.state] ?? a.state],
+    ['Made', day(a.madeOn)],
+    ['Last signed in', a.lastSignedInOn ? day(a.lastSignedInOn) : 'No sign-in day kept yet'],
+    ['Alpha', a.alpha],
+    ['Totals', a.leftOut ? 'Left out of the totals' : 'Counted in the totals'],
+  ];
+  return <dl className="od-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+}
+
+/** The address is held here while this screen is up and nowhere else; leaving the screen unmounts it. */
+function Lookup({ look }: { look: Look }) {
+  const [email, setEmail] = useState('');
+  const [answer, setAnswer] = useState<LookupAnswer | null>(null);
+  const [asking, setAsking] = useState(false);
+  const flying = useRef(false);
+  const edits = useRef(0);
+  const ask = async () => {
+    if (flying.current || !email.trim()) return;
+    flying.current = true;
+    setAsking(true);
+    setAnswer(null);
+    const mine = edits.current;
+    const got = await look(email);
+    flying.current = false;
+    setAsking(false);
+    // an address changed while the answer was on its way: the answer is about the old one
+    if (edits.current === mine) setAnswer(got);
+  };
+  return <Tile title="Is an account active?">
+    <form className="od-look" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
+      <label>
+        <span>The email the writer wrote from</span>
+        <input data-owner-email value={email} inputMode="email" autoComplete="off" spellCheck={false}
+          onChange={(e) => { edits.current += 1; setEmail(e.target.value); setAnswer(null); }} />
+      </label>
+      <button type="submit" data-owner-look disabled={asking || !email.trim()}>Look up</button>
+    </form>
+    <div aria-live="polite">{answer && <div data-owner-answer>{answered(answer)}</div>}</div>
+  </Tile>;
+}
+
+function support(b: Support, look: Look) {
+  return <><Lookup look={look} /><section className="od-tile two"><h2>Who opened the dashboard</h2>
     {b.opened.length === 0 ? <p>No one has opened it yet</p> : (
       <ul className="od-log">{b.opened.map((r, i) => <li key={`${r.at}-${i}`}><span>{stamp(r.at)}</span><b>{r.who}</b><span>{OWNER_SCREENS.find((s) => s.id === r.screen)?.name ?? (r.screen === 'sign_in' ? 'Sign-in' : r.screen)}</span></li>)}</ul>
     )}
     <p>Every sign-in and every screen opened. Added to, never changed.</p>
-  </Tile>;
+  </section></>;
 }
 
-function body(screen: string, b: unknown): ReactNode {
+function body(screen: string, b: unknown, look: Look): ReactNode {
   if (b === null || b === undefined) return <Tile title="This screen" wide><p>not counted yet</p></Tile>;
   switch (screen) {
     case 'this_week': return thisWeek(b as ThisWeek);
@@ -149,7 +202,7 @@ function body(screen: string, b: unknown): ReactNode {
     case 'doors': return doors(b as Doors);
     case 'first_steps': return firstSteps(b as FirstSteps);
     case 'upkeep': return upkeep(b as Upkeep);
-    case 'support': return support(b as Support);
+    case 'support': return support(b as Support, look);
     default: return null;
   }
 }
@@ -169,6 +222,16 @@ const STYLE = `
 .od-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .od-tile { background: var(--od-card); border: 1px solid var(--od-hair); border-radius: 14px; padding: 16px 18px; min-width: 0; }
 .od-tile.wide { grid-column: 1 / -1; }
+.od-tile.two { grid-column: span 2; }
+.od-look { display: grid; gap: 10px; }
+.od-look label { display: grid; gap: 6px; font-size: 12px; color: var(--od-quiet); }
+.od-look input { box-sizing: border-box; width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--od-line); border-radius: 10px; background: transparent; color: var(--od-big); font: inherit; font-size: 14px; }
+.od-look button { height: 38px; border: 0; border-radius: 10px; background: var(--od-big); color: var(--od-card); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.od-look button:disabled { opacity: 0.4; cursor: default; }
+.od-facts { margin: 14px 0 0; }
+.od-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--od-hair); font-size: 13px; }
+.od-facts dt { color: var(--od-quiet); }
+.od-facts dd { margin: 0; font-weight: 600; text-align: right; }
 .od-tile h2 { margin: 0 0 12px; font-size: 13px; font-weight: 500; color: var(--od-quiet); }
 .od-tile h3 { margin: 14px 0 2px; font-size: 13px; font-weight: 600; }
 .od-tile p { margin: 6px 0; font-size: 12px; color: var(--od-quiet); }
@@ -184,10 +247,10 @@ const STYLE = `
 .od-steps li { grid-template-columns: 1fr 160px 110px; }
 .od-rows b, .od-steps b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .od-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 900px) { .od-grid { grid-template-columns: minmax(0, 1fr); } .od-rail { width: 172px; } }
+@media (max-width: 900px) { .od-grid { grid-template-columns: minmax(0, 1fr); } .od-tile.two { grid-column: auto; } .od-rail { width: 172px; } }
 `;
 
-export function OwnerScreens({ screen, data, onGo }: { screen: string; data: unknown; onGo: (screen: string) => void }) {
+export function OwnerScreens({ screen, data, onGo, look }: { screen: string; data: unknown; onGo: (screen: string) => void; look: Look }) {
   const here = OWNER_SCREENS.find((s) => s.id === screen) ?? OWNER_SCREENS[0];
   return <>
     <style>{STYLE}</style>
@@ -201,7 +264,7 @@ export function OwnerScreens({ screen, data, onGo }: { screen: string; data: unk
     </nav>
     <main className="od-main" data-owner-screen={screen}>
       <div className="od-top"><h1>{here.name}</h1><span>{here.ask}</span></div>
-      <div className="od-grid">{body(screen, data)}</div>
+      <div className="od-grid">{body(screen, data, look)}</div>
     </main>
   </>;
 }
