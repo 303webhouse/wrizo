@@ -49,6 +49,8 @@ export interface DeckWizardProps {
   visual?: readonly VisualRow[];
   // MY PRESETS - her saved Board presets, offered in the library. ABSENT = no such door here (the new-project door, and without ?plans=1).
   onMine?: () => void;
+  // MY PRESETS - open with the Guide already standing (its door in My Presets' box was pressed).
+  startGuide?: boolean;
   // MY PRESETS - save this Board as a preset. ABSENT = no Board to save here, or no such door.
   onSaveAs?: () => void;
   // step 4 S1 - what this Board's KIND offers first: the door that stands open, and the group first within it. Absent = every door shut, as before.
@@ -60,7 +62,7 @@ type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom, onMine, onSaveAs }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom, onMine, onSaveAs, startGuide }: DeckWizardProps) {
   const mineCount = useMyBoardPresets().length;
   const { t } = useDeskLexicon();
   const machina = useTheme() === 'machina';
@@ -73,7 +75,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   const [step, setStep] = useState<Step>(() => (startDeck && startDeck.questions.length > 0 && firstOpen(startDeck, seeded) >= 0
     ? { kind: 'question', deck: startDeck, index: firstOpen(startDeck, seeded), answers: seeded, note: null }
     : { kind: 'library' }));
-  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(!!startGuide);
   const [door, setDoor] = useState<BoardDoor | null>(firstDoor ?? null);   // the Presets view's open door, kept across a question and the Guide
   const helpDoorRef = useRef<HTMLButtonElement>(null);
   // MACHINA: Intake replaces the Forms list while open, so the Intake row is unmounted; when Intake closes, focus goes back to its row on the Forms list that returns.

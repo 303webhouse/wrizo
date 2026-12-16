@@ -202,7 +202,9 @@ await withHarness(async (app) => {
   await press(app, '[data-plan-my-presets]');
   await pickCard(app, COLUMN);
   const f1 = await app.evalJs("(() => { const d = document.querySelector('[data-my-presets]'); return d ? { title: d.querySelector('.wz-pfs-title')?.textContent, doors: d.querySelectorAll('[data-mine-door]').length, use: d.querySelector('[data-mine-use]')?.textContent, off: d.querySelector('[data-mine-use]')?.disabled } : null; })()");
-  ok('F1: the Plan tab\'s "My Presets" stands under the structures; its box has no doors column and says "Fill Plan"; a preset with no rows cannot fill', J(order) === J(['COMPARE', 'MINE', 'SECTIONS', 'SAVE']) && !!f1 && f1.title === 'My Presets' && f1.doors === 0 && f1.use === 'Fill Plan' && f1.off === true, J({ order, f1 }));
+  // [THE OTHER PICKERS, Fable Dec 15 6:45 pm: the Plan tab's box is the one picker, with its structures and sets beside My Presets; SUCCESSOR below]
+  // ok('F1: the Plan tab\'s "My Presets" stands under the structures; its box has no doors column and says "Fill Plan"; a preset with no rows cannot fill', J(order) === J(['COMPARE', 'MINE', 'SECTIONS', 'SAVE']) && !!f1 && f1.title === 'My Presets' && f1.doors === 0 && f1.use === 'Fill Plan' && f1.off === true, J({ order, f1 }));
+  ok('F1: the Plan tab\'s "My Presets" stands under the structures; its box has Structures and Genre Sets beside her presets and says "Fill Plan"; a preset with no rows cannot fill', J(order) === J(['COMPARE', 'MINE', 'SECTIONS', 'SAVE']) && !!f1 && f1.title === 'Presets' && f1.doors === 2 && f1.use === 'Fill Plan' && f1.off === true, J({ order, f1 }));
   await pickCard(app, MYSTERY);
   const pagesBefore = (await app.evalJs(allJs())).filter((e) => e.pageType !== 'board' && !e.deletedAt).length;
   await press(app, '[data-mine-use]'); await sleep(900);

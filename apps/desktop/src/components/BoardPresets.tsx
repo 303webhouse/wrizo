@@ -23,7 +23,7 @@ export type BoardDoor = 'story' | 'script' | 'paper' | 'work' | 'visual';
 type Door = BoardDoor | 'guide';
 
 // which of the deck groups (decks/formCounts.ts) stand behind each door, and the small heading where a door holds two
-const DOOR_ROOMS: Readonly<Record<Exclude<BoardDoor, 'visual'>, readonly DeckRoom[]>> = {
+export const DOOR_ROOMS: Readonly<Record<Exclude<BoardDoor, 'visual'>, readonly DeckRoom[]>> = {
   story: ['fiction', 'speculative', 'every'], script: ['screen'], paper: ['academy'], work: ['business', 'newsroom'],
 };
 const ROOM_HEAD: Partial<Record<DeckRoom, DeskTermId>> = { business: 'deckRoomBusiness', newsroom: 'deckRoomNewsroom' };

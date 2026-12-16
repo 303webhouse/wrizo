@@ -22,6 +22,7 @@ import { roomSize } from '../room/roomData';
 import { InkTip } from '../../components/ink/InkTip';
 import { PLANS_GATE } from '../../store/plansGate';
 import { PresetPicker } from '../backMenu/PresetPicker';
+import { projectDoors } from '../backMenu/builtInDoors';
 import { SaveProjectPreset } from '../backMenu/SaveProjectPreset';
 import { makeProjectFromPreset, useMyProjectPresets } from '../backMenu/myProjectPresets';
 
@@ -137,7 +138,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
       {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
         projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)),
           ...(ownOn ? { mine: { count: mineCount, open: () => { setGuideOpen(false); setMineOpen(true); } } } : {}) }} />}
-      {mineOpen && <PresetPicker title="myPresets" action="myPresetStartProject" projects onClose={() => setMineOpen(false)} onStartProject={(preset) => arriveFromMine(makeProjectFromPreset(preset, t('reorgUntitled')).openId)} />}
+      {mineOpen && <PresetPicker title="reorgPlanPresets" action="myPresetStartProject" projects builtInDoors={projectDoors(t, { start: (id, pilot) => { setMineOpen(false); arrive(startProject(id, null, readTicksNow().plan, t, pilot), id); }, guide: () => { setMineOpen(false); setGuideOpen(true); } })} onClose={() => setMineOpen(false)} onStartProject={(preset) => arriveFromMine(makeProjectFromPreset(preset, t('reorgUntitled')).openId)} />}
       {saving && <SaveProjectPreset drawerId={saving} onClose={() => setSaving(null)} onSaved={(name) => { setSaving(null); setSaved(name); }} />}
       {pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
