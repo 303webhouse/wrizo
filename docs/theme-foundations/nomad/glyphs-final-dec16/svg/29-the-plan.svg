@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>The Plan</title>
+  <path d="M5.3 15.35L7.1 12.7"/>
+  <path d="M8.4 10.8L10.2 8.15"/>
+  <path d="M13.8 8.15L15.6 10.8"/>
+  <path d="M16.9 12.7L18.7 15.35"/>
+  <circle cx="3.5" cy="18" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="12" cy="5.5" r="2.25" fill="currentColor" stroke="none"/>
+  <circle cx="20.5" cy="18" r="2.25" fill="currentColor" stroke="none"/>
+</svg>

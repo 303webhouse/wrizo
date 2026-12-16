@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
+  <title>Timer</title>
+  <path d="M4 4.5L20 4.5"/>
+  <path d="M12 4.5L15.9 11.83"/>
+  <circle cx="17.87" cy="15.54" r="3.25" fill="currentColor" stroke="none"/>
+  <path d="M4.83 14.74A12.5 12.5 0 0 0 8.18 16.4"/>
+  <path d="M10.43 16.9A12.5 12.5 0 0 0 14.17 16.81"/>
+</svg>
