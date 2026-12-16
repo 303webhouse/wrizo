@@ -1,10 +1,19 @@
-// S7 · Support and Access. MADE-UP: nothing here is a real writer, and no address is shown anywhere.
+// S7 · Support and Access. MADE-UP: nothing here is a real writer or a real opening of the dashboard, and no address or name is shown anywhere. What is built, and no more (Fable, Dec 15, 2:12 pm), in TRUST's own shapes (TRUST-door-routes-for-NOMAD-dec15.md):
+//   opened = GET /api/owner/screen/support: rows of { at, who, screen }, newest first. `at` is a UTC stamp; `who` is a plain label, never an address; `screen` is one of the eight words dash.opened takes.
+//   answer = POST /api/owner/lookup: { kind: 'found', madeOn, alpha, leftOut, state, lastSignedInOn } or { kind: 'none' }. state is 'open' | 'deleted' | 'waiting to be purged'; lastSignedInOn is a day or null.
+// The titles and lines around them are the screen's own words.
 globalThis.DASH = globalThis.DASH || { fixtures: {} };
 globalThis.DASH.fixtures.s7 = {
-  find: { title: 'Find an account', placeholder: 'The writer’s email, exactly as she gave it', hint: 'One account at a time, only when she has written in. No list, no browsing.', ask: 'Can this writer be helped without opening her work?',
-    account: { shown: 'her email shows here', rows: [['Joined', 'Oct 14'], ['Last signed in', 'Dec 9'], ['Pages · Boards', '12 · 3'], ['Status', 'Open'], ['Alpha record', 'Said yes']], reset: 'Send Password Reset', recover: 'Recover Deleted Account',
-      note: 'Recover works for 14 days after she asks to be deleted. Nothing here opens her work or signs in as her.' } },
-  copies: { title: 'Copies she sent', sub: 'Kept for the case, deleted after 30 days', rows: [['Dec 10', '1 Page', 'deleted Jan 9']], open: 'Open', ask: 'Can support see the problem without entering her account?' },
-  staff: { title: 'Staff actions on her account', sub: 'She sees this same list in her Settings', rows: [['Dec 10', 'Read her support copy', 'she asked for help'], ['Dec 9', 'Sent a password reset', 'she asked by email']], ask: 'Can she check what was done, and why?' },
-  audit: { title: 'Who looked at what here', sub: 'Every sign-in and screen opened; added to, never changed', rows: [['Today 11:20 pm', 'Nick', 'Support and Access'], ['Today 11:18 pm', 'Nick', 'This Week']], ask: 'Who looked?' },
+  find: { title: 'Look up an account', sub: 'One account at a time, to see if it is active. No list, no browsing.', field: 'The email the writer wrote from', ask: 'Is this writer’s account active?',
+    note: 'Each look is written in the record before anything is shown. No writing, no name and no address comes back.', none: 'No account found' },
+  answer: { kind: 'found', madeOn: '2026-10-14', alpha: 'said yes', leftOut: false, state: 'open', lastSignedInOn: '2026-12-09' },
+  record: { title: 'Who opened the dashboard', sub: 'Every sign-in and every screen opened. Added to, never changed.', none: 'No one has opened it yet', ask: 'Who looked, and when?' },
+  opened: [
+    { at: '2026-12-15T20:41:12Z', who: 'owner', screen: 'support' },
+    { at: '2026-12-15T20:39:50Z', who: 'owner', screen: 'this_week' },
+    { at: '2026-12-15T20:39:31Z', who: 'owner', screen: 'sign_in' },
+    { at: '2026-12-13T16:07:03Z', who: 'owner', screen: 'upkeep' },
+    { at: '2026-12-13T16:05:44Z', who: 'owner', screen: 'doors' },
+    { at: '2026-12-13T16:05:20Z', who: 'owner', screen: 'sign_in' },
+  ],
 };

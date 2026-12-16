@@ -101,7 +101,7 @@
   var NAV = [['s1', 'This Week', 'calendar'], ['s2', 'Coming Back', 'undo'], ['s3', 'Writing', 'pencil'], ['s4', 'Doors', 'door'], ['s5', 'First Steps', 'stairs'], ['s6', 'Upkeep', 'shield'], ['s7', 'Support and Access', 'buoy']];
   var HEAD = {
     s1: ['This Week', 'Is Wrizo alive and healthy?'], s2: ['Coming Back', 'Do new writers return?'], s3: ['Writing', 'How often, how long, how soon they start.'], s4: ['Doors', 'What is used, and what never is.'],
-    s5: ['First Steps', 'Where do newcomers stop?'], s6: ['Upkeep', 'Is the Tutor’s use in hand, and is Wrizo safe tonight?'], s7: ['Support and Access', 'Who asked for help, and who looked at what.']
+    s5: ['First Steps', 'Where do newcomers stop?'], s6: ['Upkeep', 'Is the Tutor’s use in hand, and is Wrizo safe tonight?'], s7: ['Support and Access', 'Is an account active, and who opened the dashboard?']
   };
   function rail(id, theme) {
     var dark = theme === 'dark';
@@ -254,19 +254,37 @@
       '</div></div>';
   };
 
+  // S7: the account lookup's five facts and TRUST's record of who opened the dashboard (readOpened). Read-only: nothing here acts, and only the five named facts are drawn, whatever else an answer carries.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayShown(day) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(day);
+    return m ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : esc(day);
+  }
+  function stampShown(at) {
+    var m = /^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(at);
+    return m ? MONTHS[+m[1] - 1] + ' ' + (+m[2]) + ' · ' + m[3] + ' UTC' : esc(at);
+  }
+  var OPENED_NAMES = { sign_in: 'Sign-in', this_week: 'This Week', coming_back: 'Coming Back', writing: 'Writing', doors: 'Doors', first_steps: 'First Steps', upkeep: 'Upkeep', support: 'Support and Access' };
+  var STATE_NAMES = { open: 'Open', deleted: 'Deleted', 'waiting to be purged': 'Waiting to be deleted' };
   SCREEN.s7 = function (d) {
-    var a = d.find.account;
-    var find = '<div class="field">' + ico('mail') + '<span>' + esc(d.find.placeholder) + '</span></div><p class="cap">' + esc(d.find.hint) + '</p>' +
-      '<div class="acct"><p class="who">' + ico('user') + '<code>' + esc(a.shown) + '</code></p><dl>' + a.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      '<div class="btns"><span class="btn">' + ico('mail') + esc(d.find.account.reset) + '</span><span class="btn off">' + ico('undo') + esc(d.find.account.recover) + '</span></div><p class="cap">' + esc(a.note) + '</p></div>';
-    function list(rows) { return '<ul class="log">' + rows.map(function (r) { return '<li>' + r.map(function (c, i) { return '<span class="c' + i + '">' + esc(c) + '</span>'; }).join('') + '</li>'; }).join('') + '</ul>'; }
-    return '<div class="grid g-support">' +
-      card({ title: d.find.title, icon: 'search', ask: d.find.ask, cls: 'tall', body: find }) +
-      '<div class="col-tiles">' +
-        card({ title: d.copies.title, icon: 'copy', sub: d.copies.sub, ask: d.copies.ask, body: '<ul class="log">' + d.copies.rows.map(function (r) { return '<li><span class="c0">' + esc(r[0]) + '</span><span class="c1">' + esc(r[1]) + '</span><span class="c2">' + esc(r[2]) + '</span><span class="open">' + esc(d.copies.open) + '</span></li>'; }).join('') + '</ul>' }) +
-        card({ title: d.staff.title, icon: 'list', sub: d.staff.sub, ask: d.staff.ask, body: list(d.staff.rows) }) +
-        card({ title: d.audit.title, icon: 'shield', sub: d.audit.sub, ask: d.audit.ask, body: list(d.audit.rows) }) +
-      '</div></div>';
+    var a = d.answer, facts;
+    if (a.kind !== 'found') facts = '<p class="cap">' + esc(d.find.none) + '</p>';
+    else facts = '<dl>' + [
+      ['Account', esc(STATE_NAMES[a.state] || a.state)],
+      ['Made', dayShown(a.madeOn)],
+      ['Last signed in', a.lastSignedInOn ? dayShown(a.lastSignedInOn) : 'No sign-in day kept yet'],
+      ['Alpha', esc(a.alpha)],
+      ['Totals', a.leftOut ? 'Left out of the totals' : 'Counted in the totals']
+    ].map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+    var find = '<div class="field">' + ico('search') + '<span>' + esc(d.find.field) + '</span></div>' +
+      '<div class="acct">' + facts + '<p class="cap">' + esc(d.find.note) + '</p></div>';
+    var record = d.opened.length === 0 ? '<p class="cap">' + esc(d.record.none) + '</p>' : '<ul class="log">' + d.opened.map(function (r) {
+      return '<li><span class="c0">' + stampShown(r.at) + '</span><span class="c1">' + esc(r.who) + '</span><span class="c2">' + esc(OPENED_NAMES[r.screen] || r.screen) + '</span></li>';
+    }).join('') + '</ul>';
+    return '<div class="grid g2">' +
+      card({ title: d.find.title, icon: 'search', sub: d.find.sub, ask: d.find.ask, body: find }) +
+      card({ title: d.record.title, icon: 'shield', sub: d.record.sub, ask: d.record.ask, body: record }) +
+      '</div>';
   };
 
   // ---- the whole screen: the rail, the header, the made-up ribbon ----

@@ -245,3 +245,4 @@ b { font-weight: 600; }
 .asks-side .two .spark.mini { width: 120px; }
 .big.sm { font-size: 22px; }
 .tile-row.sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.app[data-screen="s7"] .log li { grid-template-columns: 142px 66px 1fr; }
