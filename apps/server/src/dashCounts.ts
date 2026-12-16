@@ -30,6 +30,9 @@ const DOORS: readonly string[] = ALPHA_DOORS;
 
 const WROTE = 'words > 0';
 const CONSENTED = 'alpha_consent_at is not null';
+// S7a Q12 "Leave me out of the totals": an account that is out is in no count made from accounts, from the week counted after she turns it on; a week already stored is never recounted. The visit, Tutor and storage totals hold no account (or measure the disk) and never read it.
+const NOT_OUT = 'totals_out_at is null';
+const NOT_OUT_SESSIONS = 'user_id not in (select id from users where totals_out_at is not null)';
 const IN_WEEK = 'started_at >= $1::timestamptz and started_at < $2::timestamptz';
 const OPEN_ACCOUNTS = 'created_at < $2::timestamptz';
 const DISTINCT_DAYS = "count(distinct (started_at at time zone 'UTC')::date)";
@@ -67,7 +70,7 @@ export async function weekCounts(db: Queryable, weekStart: string): Promise<Week
             count(*) filter (where created_at >= $1::timestamptz and created_at < $2::timestamptz)::int as joined,
             count(*) filter (where account_deleted_at >= $1::timestamptz and account_deleted_at < $2::timestamptz)::int as leaving,
             count(*) filter (where ${OPEN_ACCOUNTS} and ${CONSENTED})::int as alpha_open
-       from users`, p)).rows[0];
+       from users where ${NOT_OUT}`, p)).rows[0];
 
   const tot = (await db.query(
     `select count(distinct user_id)::int as writers,
@@ -75,26 +78,26 @@ export async function weekCounts(db: Queryable, weekStart: string): Promise<Week
             coalesce(sum(duration_sec), 0)::bigint as secs, coalesce(sum(words), 0)::bigint as words,
             percentile_cont(0.5) within group (order by duration_sec) as mid_secs,
             percentile_cont(0.5) within group (order by words) as mid_words
-       from sessions_log where ${IN_WEEK} and ${WROTE}`, p)).rows[0];
+       from sessions_log where ${IN_WEEK} and ${WROTE} and ${NOT_OUT_SESSIONS}`, p)).rows[0];
 
   const days = (await db.query(
     `select count(*) filter (where days = 1)::int as d1, count(*) filter (where days between 2 and 3)::int as d23, count(*) filter (where days >= 4)::int as d4
-       from (select user_id, ${DISTINCT_DAYS} as days from sessions_log where ${IN_WEEK} and ${WROTE} group by user_id) x`, p)).rows[0];
+       from (select user_id, ${DISTINCT_DAYS} as days from sessions_log where ${IN_WEEK} and ${WROTE} and ${NOT_OUT_SESSIONS} group by user_id) x`, p)).rows[0];
 
-  const surfaceRows = (await db.query(`select surface, count(distinct user_id)::int as n from sessions_log where ${IN_WEEK} and ${WROTE} group by surface`, p)).rows;
+  const surfaceRows = (await db.query(`select surface, count(distinct user_id)::int as n from sessions_log where ${IN_WEEK} and ${WROTE} and ${NOT_OUT_SESSIONS} group by surface`, p)).rows;
   const surfaces: Record<string, number> = Object.fromEntries(SURFACES.map((w) => [w, 0]));
   for (const row of surfaceRows) if (SURFACES.includes(row.surface)) surfaces[row.surface] = num(row.n);
 
   const doorRows = (await db.query(
     `select e.door, count(distinct e.user_id)::int as n from alpha_events e join users u on u.id = e.user_id
-      where e.at >= $1::date and e.at < $2::date and ${CONSENTED} group by e.door`, p)).rows;
+      where e.at >= $1::date and e.at < $2::date and ${CONSENTED} and u.${NOT_OUT} group by e.door`, p)).rows;
   const doors: Record<string, number> = Object.fromEntries(DOORS.map((w) => [w, 0]));
   for (const row of doorRows) if (DOORS.includes(row.door)) doors[row.door] = num(row.n);
 
   // the time from the desk to the first key: the desk time is text, so a bad one is left out here, never an error in the query
   const keyRows = (await db.query(
     `select user_id, desk_opened_at, first_keystroke_at from sessions_log
-      where ${IN_WEEK} and ${WROTE} and desk_opened_at is not null and first_keystroke_at is not null`, p)).rows;
+      where ${IN_WEEK} and ${WROTE} and ${NOT_OUT_SESSIONS} and desk_opened_at is not null and first_keystroke_at is not null`, p)).rows;
   const seconds: number[] = [];
   const keyWriters = new Set<string>();
   for (const row of keyRows) {
@@ -164,7 +167,7 @@ export async function dayTutor(db: Queryable, day: string): Promise<TutorDay> {
 export async function monthCohort(db: Queryable, monthStart: string): Promise<Cohort> {
   const [from, to] = span(monthStart, 'month');
   const row = (await db.query(
-    `with j as (select id, (created_at at time zone 'UTC')::date as jd from users where created_at >= $1::timestamptz and created_at < $2::timestamptz),
+    `with j as (select id, (created_at at time zone 'UTC')::date as jd from users where created_at >= $1::timestamptz and created_at < $2::timestamptz and ${NOT_OUT}),
           d as (select distinct user_id, (started_at at time zone 'UTC')::date as wd from sessions_log where ${WROTE})
      select count(*)::int as joined,
             count(*) filter (where exists (select 1 from d where d.user_id = j.id and d.wd - j.jd between ${DAY1[0]} and ${DAY1[1]}))::int as day1,
