@@ -10,6 +10,8 @@
 //   O7  a device holding only a blank Page holds no writing: Write opens the 100-word screen
 //   O8  390 x 844, a device with nothing on it: the phone's line and Sign In, no doors
 //   O9  390 x 844, a device holding a Page she wrote signed out: her doors are there, not the phone's line
+//   O10 that device at 1366: Arbor's Create Account link is there, and it opens the create-account box, not the 100-word screen
+//   O11 that device: the sign-in pop-up's way to a new account opens the create-account box, not the 100-word screen
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/intake-on-dec16.mjs
 process.env.WS_REORG = '1';
@@ -102,6 +104,24 @@ await withHarness(async (app) => {
   await front('', { page: '   ' });
   const o7 = await write();
   ok('O7 a device holding only a blank Page holds no writing: Write opens the 100-word screen', toIntake(o7), o7);
+
+  const BOX = `({ stage: document.querySelector('.wz-arrival')?.getAttribute('data-stage') ?? null, hash: location.hash, intake: !!document.querySelector('.wz-intake') })`;
+  await front('', { page: HERS });
+  await soft("!!document.querySelector('.arbor2-door-create:not([disabled])')");
+  const linkThere = await ev(STATE);
+  const linkPressed = await press('.arbor2-door-create');
+  await soft("document.querySelector('.wz-arrival')?.getAttribute('data-stage') === 'account'");
+  const o10 = await ev(BOX);
+  ok('O10 a device holding a Page she wrote signed out: Arbor\'s Create Account link is there and opens the create-account box, not the 100-word screen', linkThere.pages.includes(HERS) && linkThere.create && linkPressed && o10.stage === 'account' && !o10.intake && o10.hash !== '#/intake', { linkThere, linkPressed, o10 });
+
+  await front('', { page: HERS });
+  const signinPressed = await press('.wz-arrival-signin');
+  await soft("!!document.querySelector('.wz-popout-switch')");
+  const offered = await ev("({ intake: !!document.querySelector('.wz-popout-intake'), words: (document.querySelector('.wz-popout-switch')?.textContent || '').replace(/\\s+/g, ' ').trim() })");
+  const switchPressed = await press('.wz-popout-switch');
+  await soft("document.querySelector('.wz-arrival')?.getAttribute('data-stage') === 'account'");
+  const o11 = await ev(BOX);
+  ok('O11 that device: the sign-in pop-up\'s way to a new account opens the create-account box, not the 100-word screen', signinPressed && !offered.intake && !/100 words/.test(offered.words) && switchPressed && o11.stage === 'account' && !o11.intake && o11.hash !== '#/intake', { signinPressed, offered, switchPressed, o11 });
 
   await app.emulateDpr(1, 390, 844);
   await front('', { phone: true });

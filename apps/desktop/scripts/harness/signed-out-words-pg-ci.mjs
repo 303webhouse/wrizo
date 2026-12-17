@@ -292,6 +292,8 @@ await scenario('I', async (h) => {
   const wrote = await h.ev("!!window.wrizoIntake && (window.wrizoIntake.write({ text: 'ZZ-I kept intake words', theme: 'machina' }), true)");
   ok('I1 the intake has its own record', wrote && (await h.onDevice('ZZ-I')));
   ok('I2 in no synced collection', wrote && !(await h.inWorking('ZZ-I')));
+  // SUCCESSOR, Dec 17 (FIX, the intake on for everyone): with it on, a device holding only the intake's words goes back to the 100-word screen with them. I4 reads the ordinary Create Account, so from this reload the device is off.
+  await h.ev("localStorage.setItem('wrizo-intake', '0'); true");
   await h.reload();
   ok('I3 it survives a reload', wrote && (await h.onDevice('ZZ-I')));
   const made = await h.createAccount();

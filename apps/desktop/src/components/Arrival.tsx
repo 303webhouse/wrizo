@@ -524,7 +524,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
             {/* a11y audit A2 (Blocker, WCAG 2.1.1 Keyboard) — was a <span onClick>,
                 unreachable by keyboard. A real <button>; index.css resets its
                 chrome so nothing looks different. */}
-            {INTAKE_GATE ? (
+            {/* a device that holds Pages she wrote signed out keeps Create Account itself: it is how she keeps them, with no 100 words to write first */}
+            {INTAKE_GATE && !hasSignedOutWriting() ? (
               <button type="button" className="wz-link wz-popout-switch wz-popout-intake" onClick={() => { setError(''); navigate('/intake'); }}>{t('authIntakeNew')} <b>{t('authIntakeWrite')}</b></button>
             ) : (
               <button type="button" className="wz-link wz-popout-switch" onClick={() => { setError(''); setStage('account'); }}>{t('authNewHere')}</button>
