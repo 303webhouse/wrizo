@@ -7,12 +7,21 @@ const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelecto
 
 async function room(app, ctx) {
   const day = ctx.tone === 'light';
+  if (ctx.theme === 'nomad') {
+    await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(day ? 'light' : 'dark')}); true`);
+    await sleep(500);
+    const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-nomad-room')]");
+    console.log('nomad', ctx.tone, J(worn));
+    if (worn[0] !== 'nomad') throw new Error('not wearing Nomad: ' + J(worn));
+    return;
+  }
   await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(day ? 'light' : 'dark')}); true`);
   if (ctx.theme === 'plateau') await app.waitFor(`document.documentElement.getAttribute('data-arbor2-room') === ${J(day ? 'day' : 'night')}`, { label: `Arbor's ${day ? 'day' : 'night'} room`, timeout: 10000 });
   if (ctx.theme === 'machina') await app.waitFor(`document.documentElement.getAttribute('data-machina2-room') === ${J(day ? 'light' : 'dark')}`, { label: `Machina's ${day ? 'day' : 'night'} room`, timeout: 10000 });
 }
 
 async function open(app, ctx) {
+  if (ctx.theme === 'nomad') await app.evalJs("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); true");
   await app.evalJs(`(() => {
     const W = window;
     W.wrizoCreateJournalPage({ id: 'fr-ch1', text: 'Salt on his coat when he came in, and the lamp already lit. She did not ask where he had been.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' });
@@ -24,14 +33,14 @@ async function open(app, ctx) {
       { id: 'n4', kind: 'text', x: 0.05, y: 0.45, w: 0.3, h: 0.1, z: 4, text: 'Chapter two opens on the lamp, not the door', madeAt: new Date(Date.now() - 120000).toISOString() },
     ] });
     W.wrizoFlushNow(); return true; })()`);
-  await app.evalJs("localStorage.setItem('wrizo-mode-page-fr-ch1', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/fr-ch1'); true");
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-fr-ch1', 'drafting'); history.replaceState(null, '', '/?reorg=1" + (ctx.theme === 'nomad' ? '&nomad=1' : '') + "#/page/fr-ch1'); true");
   await app.reload();
   await app.waitFor("!!document.querySelector('[data-reorg-rail]') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 });
   await room(app, ctx);
   await sleep(1800);
 }
 
-export default {
+const screens = {
   'notes-popout': async (app, ctx) => {
     await open(app, ctx);
     if (!(await click(app, '[data-reorg-rail] [data-category="journal"]'))) throw new Error('no Notes door on the rail');
@@ -62,3 +71,6 @@ export default {
     await sleep(1500);
   },
 };
+
+for (const k of Object.keys(screens)) { const run = screens[k]; screens[k.replace('notes-', 'nomad-')] = (app, ctx) => run(app, { ...ctx, theme: 'nomad' }); }
+export default screens;
