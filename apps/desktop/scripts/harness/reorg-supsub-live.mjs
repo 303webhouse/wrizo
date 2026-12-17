@@ -36,7 +36,9 @@ async function openAt(app, theme, reorg) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. SS1 reads the old Text tab's one styling row (the new tab keeps the two under More: TV2, TV3.sup, TV3.sub). It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0#/page/ss-1'); null`);
-  await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0&textv2=0#/page/ss-1'); null`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
+//   await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0&textv2=0#/page/ss-1'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0#/page/ss-1'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -64,9 +66,13 @@ const PAINT = "(() => { const one = (sel) => { const e = document.querySelector(
 await withHarness(async (app) => {
   await seed(app);
   await openAt(app, 'machina', true);
-  const row = await app.evalJs(ROW);
-  ok('SS1 the styling row holds B I U S and then Superscript and Subscript, in that order',
-    !!row && JSON.stringify(row.slice(0, 6)) === JSON.stringify(['B', 'I', 'U', 'S', 'sup', 'sub']), { row });
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. SS1 read the old tab's one styling row.) As it stood, verbatim:
+//   const row = await app.evalJs(ROW);
+//   ok('SS1 the styling row holds B I U S and then Superscript and Subscript, in that order',
+//     !!row && JSON.stringify(row.slice(0, 6)) === JSON.stringify(['B', 'I', 'U', 'S', 'sup', 'sub']), { row });
+  const row = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-more-row] button')].map((x) => x.getAttribute('data-style-pick') || (x.textContent || '').trim())");
+  ok('SS1 [successor] More\'s styling row holds S and then Superscript and Subscript, in that order',
+    !!row && JSON.stringify(row.slice(0, 3)) === JSON.stringify(['S', 'sup', 'sub']), { row });
 
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__ssMark = 1; " + PAGE);
   await app.evalJs(selectIn('H2O', 1, 2)); await sleep(300);

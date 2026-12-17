@@ -67,7 +67,6 @@ export const FLUX_REORG_WORDS = {
   reorgAddExistingBoard: 'Existing circuit',
   reorgAddSearchBoards: 'Find a circuit',
   reorgAssetsSortProject: 'By drive',
-  reorgParaPicker: 'Paragraph style',
   reorgTextSymbols: 'Insert symbol',
   reorgSplitNoTypewriter: 'Wire In is off in a split: unplug first.',
   reorgListTitle: 'Drive',

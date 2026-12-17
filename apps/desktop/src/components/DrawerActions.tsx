@@ -11,7 +11,7 @@ import { useForwardLock, setForwardLock } from '../store/forwardLock';
 
 type Open = 'tags' | null;
 
-/** The Text tab's second pass (?textv2=1): the page's tags on their own, for the Tags section; the same list, the same add and remove. */
+/** The Front menu's Text tab: the page's tags on their own, for the Tags section; the same list, the same add and remove. */
 export function TagsArea({ actions }: { actions: PageActions }) {
   const { t } = useDeskLexicon();
   const [draft, setDraft] = useState('');
@@ -30,8 +30,8 @@ export function TagsArea({ actions }: { actions: PageActions }) {
   );
 }
 
-/** The Text tab's second pass (?textv2=1): Header and Footer, Forward Lock (the app's one setting, a padlock shut or open), Copy and Trash as small icons, Trash last; each names itself in the small pop-up. Delete asks through the one dialog every delete uses. */
-/** A Page's one Delete: the Actions row and the second pass's icon are both this button, so there is one way into the "Send to Trash?" dialog. */
+/** The Front menu's Text tab: Header and Footer, Forward Lock (the app's one setting, a padlock shut or open), Copy and Trash as small icons, Trash last; each names itself in the small pop-up. Delete asks through the one dialog every delete uses. */
+/** A Page's one Delete: the Actions row and the Text tab's icon are both this button, so there is one way into the "Send to Trash?" dialog. */
 function TrashButton({ actions, ...attrs }: { actions: PageActions } & React.ButtonHTMLAttributes<HTMLButtonElement> & { [k: `data-${string}`]: string | undefined }) {
   return <button type="button" {...attrs} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>;
 }
@@ -56,14 +56,11 @@ export function ActionIcons({ actions }: { actions: PageActions }) {
   );
 }
 
-export function DrawerActions({ actions, named = false }: { actions: PageActions; named?: boolean }) {
+export function DrawerActions({ actions }: { actions: PageActions }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState<Open>(null);
   const [tagDraft, setTagDraft] = useState('');
   const tagInputRef = useRef<HTMLInputElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-  // with the redesign's menu (named) the four are drawings alone, each naming itself in the small pop-up under a pointer and the keyboard's focus; elsewhere the browser's own hint, as before
-  const naming = (id: 'actionTags' | 'actionCopy' | 'actionDelete' | 'actionHeaderFooter') => (named ? { 'data-tip': t(id) } : { title: t(id) });
 
   useEffect(() => { if (open === 'tags') tagInputRef.current?.focus(); }, [open]);
 
@@ -79,16 +76,15 @@ export function DrawerActions({ actions, named = false }: { actions: PageActions
   };
 
   return (
-    <div className="wz-actions" data-named={named ? '' : undefined} onKeyDown={onKeyDown}>
-      {named && <InkTip root={rowRef} />}
-      <div ref={rowRef} className="wz-actions-row" role="group" aria-label={t('railActions')}>
+    <div className="wz-actions" onKeyDown={onKeyDown}>
+      <div className="wz-actions-row" role="group" aria-label={t('railActions')}>
         <button type="button" className="wz-action-btn" data-action="tags" aria-expanded={open === 'tags'} aria-pressed={open === 'tags'}
-          {...naming('actionTags')} aria-label={t('actionTags')} onClick={() => toggle('tags')}><TagsIcon /></button>
+          title={t('actionTags')} aria-label={t('actionTags')} onClick={() => toggle('tags')}><TagsIcon /></button>
         <button type="button" className="wz-action-btn" data-action="copy"
-          {...naming('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
-        <TrashButton actions={actions} className="wz-action-btn" data-action="delete" {...naming('actionDelete')} aria-label={t('actionDelete')} />
+          title={t('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
+        <TrashButton actions={actions} className="wz-action-btn" data-action="delete" title={t('actionDelete')} aria-label={t('actionDelete')} />
         <button type="button" className="wz-action-btn" data-action="header-footer" aria-pressed={actions.headerFooter.on}
-          {...naming('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
+          title={t('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
       </div>
 
       {open === 'tags' && (
