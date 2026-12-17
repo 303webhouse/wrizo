@@ -1,4 +1,4 @@
-import { dropSyncBase, getSyncBase, setSyncBase } from './persistence/syncBase';
+import { dropSyncBase, getSyncBase, setBoardBase, setSyncBase } from './persistence/syncBase';
 import { getDirtyRecords, markClean, applyRemoteRecords, markAllJournalEntriesDirty, getJournalEntries, getSystemKind, applyAcknowledgedPurged, type DirtyRecords } from './persistence';
 import { getClientBuild, buildIsStale } from './clientBuild';
 import { isStaleClient, markStaleClient } from './staleClient';
@@ -203,17 +203,17 @@ function pack(items: PushItem[]): PushItem[][] {
 
 function cleanBatch(batch: PushItem[], rejectedIds: ReadonlySet<string> = EMPTY_SET): void {
   const still = stampMap(getDirtyRecords());
-  const pages: Array<{ id: string; text: string; stillDirty: boolean }> = [];
+  const pages: Array<{ id: string; text: string; rec: PushItem['rec']; stillDirty: boolean }> = [];
   markClean(batch.filter(i => {
     const key = recordKey(i.coll, i.rec.id);
     if (rejectedIds.has(key)) return false;
     const cur = still.get(key);
     const clean = cur === undefined || cur === i.rec.updatedAt;
-    if (i.coll === 'journalEntries') pages.push({ id: i.rec.id, text: String((i.rec as { text?: unknown }).text ?? ''), stillDirty: !clean });
+    if (i.coll === 'journalEntries') pages.push({ id: i.rec.id, text: String((i.rec as { text?: unknown }).text ?? ''), rec: i.rec, stillDirty: !clean });
     return clean;
   }).map(i => ({ collection: i.coll, id: i.rec.id })));
   // #79 - after a push landed: a page that is clean again no longer needs its base; a page the writer kept typing in while the push was out still has unsynced words, and the server now holds the text that was pushed, which is its new base
-  for (const p of pages) { if (p.stillDirty) setSyncBase(p.id, p.text); else dropSyncBase(p.id); }
+  for (const p of pages) { if (p.stillDirty) { setSyncBase(p.id, p.text); setBoardBase(p.rec as Parameters<typeof setBoardBase>[0]); } else dropSyncBase(p.id); }
 }
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
