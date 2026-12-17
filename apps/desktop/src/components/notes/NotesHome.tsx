@@ -19,7 +19,7 @@ import { placesBut } from '../../store/lastPlaces';
 import { entryName } from '../../reorg/pins';
 import { projectOfEntry } from '../../reorg/railData';
 import { useWhereSheIs } from '../../reorg/ReorgRail';
-import { TopRail } from '../../reorg/TopRail';
+import { TopRail, useReorgTop } from '../../reorg/TopRail';
 import { Editor } from '../../reorg/tags/TagView';
 import { DeskFrame, useDeskFrameViewport } from '../DeskFrame';
 import { useCascade } from '../Cascade';
@@ -79,9 +79,10 @@ function holdsMore(): boolean {
 
 export function NotesHome({ id }: { id: string }) {
   const [asBoard, setAsBoard] = useState(false);
+  const redesign = useReorgTop();   // built into today's bars; the old look keeps the Board it had
   const entry = getJournalEntry(id);
   if (!entry || entry.deletedAt) return <Navigate to="/" replace />;
-  if (asBoard) return <BoardEditor key={id} id={id} />;
+  if (asBoard || !redesign) return <BoardEditor key={id} id={id} />;
   return <Home entry={entry} onBoard={() => { flushNow(); setAsBoard(true); }} />;
 }
 
