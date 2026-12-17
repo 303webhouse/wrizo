@@ -637,6 +637,7 @@ await withHarness(async (app) => {
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('S5 (b): DeskRail\'s own "Journal" nav item — untouched code, same navigate(\'/journal\') call — now lands on the Journal Board',
   //>   deskRailJournalRoute.startsWith('#/page/'), deskRailJournalRoute);
+  await app.evalJs('window.wrizoFlushNow(); null');   // the Board is made on this first visit, and a save is debounced
   ok('S5 (b) [successor]: DeskRail\'s Notes item lands on the Notes Board', deskRailJournalRoute.startsWith('#/page/') && deskRailJournalRoute.includes(await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find((e) => (e.boxes||[]).some((b) => b.systemKind === 'notes')) || {}).id || 'none'")), deskRailJournalRoute);
   const legacyRoomGone = await app.evalJs("!document.querySelector('.journal-new-page') && !document.querySelector('.journal-row')");
   ok('S5 (b): the retired room\'s own DOM (.journal-new-page/.journal-row) is genuinely absent — not just unlinked, gone',

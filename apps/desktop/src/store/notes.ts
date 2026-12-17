@@ -61,7 +61,7 @@ export function addNote(text: string, opts: { from?: string | null; id?: string;
   const now = new Date().toISOString();
   const box: Box = {
     id: opts.id ?? generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
-    h: Math.min(estimateTextBoxHeight(words), MAX_PORTED_TEXT_H), z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: words,
+    h: Math.min(estimateTextBoxHeight(words), MAX_PORTED_TEXT_H), z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: opts.id ? text : words,   // a phone note's words are kept exactly as she typed them
     updatedAt: now, madeAt: opts.at ?? now, ...(opts.from ? { fromPage: opts.from } : {}),
   };
   saveJournalEntry({ ...board, boxes: [...all, box] });

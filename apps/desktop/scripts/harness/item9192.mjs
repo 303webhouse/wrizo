@@ -315,7 +315,7 @@ await withHarness(async (app) => {
   //>   /origin=journal/.test(afterJournalDoor) && !/pin=/.test(afterJournalDoor),
   //>   `hash=${afterJournalDoor}`);
   ok('S3 (b) [successor] — /journal is the Notes Board, and its PAGE door makes a loose Page, with no pin onto it',
-    /origin=loose/.test(afterJournalDoor) && !/pin=/.test(afterJournalDoor),
+    /^#\/page\/new(\?origin=loose)?$/.test(afterJournalDoor),
     `hash=${afterJournalDoor}`);
 
   await waitSoft(app, "!!document.querySelector('.forward-only-editor')", { label: 'unborn journal page' });

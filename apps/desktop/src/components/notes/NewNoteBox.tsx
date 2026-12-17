@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { getJournalEntry, getSystemKind } from '../../store/persistence';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { addNote, undoNote, type NoteAt } from '../../store/notes';
-import { NEW_NOTE } from '../../store/newNote';
+import { NEW_NOTE, openNewNote } from '../../store/newNote';
 import { NoteGlyph } from './NoteGlyph';
 
 // NEW NOTE (TRUST, slice 1; the picture wrizors-dec16-notes R5): a box over her Page. The Page stays mounted and where it is; Keep puts the note in Notes and puts her caret back. Words she has not kept stay in the box for the next time
@@ -35,6 +35,15 @@ const goBack = (spot: Spot): void => {
 
 const UNDO_MS = 8000;
 
+// THE KEY: Alt J (Option J on a Mac, which types a character for it, so it is matched on the key itself and the character is stopped). From her Page, a Card or nowhere in particular; never from any other field.
+const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+const HERS = '.forward-only-editor, .script-el, .board-popup-editor';
+const isTheKey = (e: KeyboardEvent): boolean => {
+  if (e.code !== 'KeyJ' || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || e.isComposing) return false;
+  const at = e.target instanceof Element ? e.target : null;
+  return !at?.closest(FIELD) || !!at.closest(HERS);
+};
+
 export function NewNoteBox() {
   const { t } = useDeskLexicon();
   const { pathname } = useLocation();
@@ -48,6 +57,11 @@ export function NewNoteBox() {
     const on = () => { setOpen((was) => { if (!was) spot.current = spotNow(); return true; }); };
     window.addEventListener(NEW_NOTE, on);
     return () => window.removeEventListener(NEW_NOTE, on);
+  }, []);
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if (!isTheKey(e)) return; e.preventDefault(); openNewNote(); };
+    window.addEventListener('keydown', on, true);
+    return () => window.removeEventListener('keydown', on, true);
   }, []);
   useEffect(() => {
     if (!open) return undefined;
