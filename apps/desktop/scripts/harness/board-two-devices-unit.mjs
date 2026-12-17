@@ -12,6 +12,8 @@
 //   B8  the phone put the Board itself in the Trash while the desk was offline adding a Card: the Board stays in the Trash, and the Card is in it, for when she restores it
 //   B9  both rewrote the same Card: the account and both devices end with the same words
 //   B10 once they agree, they are quiet: further rounds store nothing
+//   B11 the phone saved a Card first and the desk, offline since before it, added one later: the desk's push is the newer one and must not take the phone's Card away
+//   B12 the phone moved the Board into a Project while the desk was offline adding a Card: the move stands, and the Card is there
 // Run: node scripts/harness/board-two-devices-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -192,6 +194,22 @@ await run('B10', async () => {
   const before = stored;
   for (let i = 0; i < 3; i += 1) await settle(A, B);
   ok('B10: once they have settled they are quiet: eighteen more rounds store nothing', stored === before, { stored: stored - before });
+});
+await run('B11', async () => {
+  const { A, B } = await start();
+  await B.edit(add('phone')); await B.sync();
+  await A.edit(add('desk')); await A.sync();
+  await settle(A, B);
+  ok('B11: a Card added offline AFTER the phone saved is the newer push, and the phone\'s Card is still there', allAre(A, B, 'desk + old + other + phone'), all(A, B));
+});
+await run('B12', async () => {
+  const { A, B } = await start();
+  await A.edit(add('desk')); await A.sync(false);
+  B.on(); B.m.saveJournalEntry({ ...B.m.getJournalEntry('b'), projectId: 'a-project' }); B.m.flushNow(); await sleep(15); await B.sync();
+  await settle(A, B);
+  A.on();
+  const s = { ...all(A, B), accountIn: rows.get('b')?.rec.projectId ?? null, deskIn: A.m.getJournalEntry('b')?.projectId ?? null };
+  ok('B12: a Board the phone moved into a Project stays there, with the Card the desk added offline', s.accountIn === 'a-project' && s.deskIn === 'a-project' && s.account === 'desk + old + other' && s.desk === s.account && s.phone === s.account, s);
 });
 
 console.log(fails ? `\nBOARD-TWO-DEVICES VERIFY: FAIL - ${fails}/${count} failed` : `\nBOARD-TWO-DEVICES VERIFY: PASS (${count} checks)`);
