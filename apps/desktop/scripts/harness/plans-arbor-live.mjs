@@ -14,7 +14,7 @@
 import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_PLACE = '1';
-const WANT = 16;
+const WANT = 17;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,8 +68,10 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
-  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
-  await app.evalJs(`window.wrizoCreateJournalPage({ id: 'pg-1', text: 'A page she is on', createdAt: ${q(AT)}, source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'bd-1', text: 'People of Corrow', createdAt: ${q(AT)}, source: 'page', origin: 'loose', pageType: 'board', boxes: ${JSON.stringify(BOXES)} }); window.wrizoFlushNow(); null`);
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoParts === 'object' && typeof window.wrizoCreateBinder === 'function'", { label: 'the seams' });
+  await app.evalJs(`window.wrizoCreateJournalPage({ id: 'pg-1', text: 'A page she is on', createdAt: ${q(AT)}, source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'bd-1', text: 'People of Corrow', createdAt: ${q(AT)}, source: 'page', origin: 'loose', pageType: 'board', boxes: ${JSON.stringify(BOXES)} }); const W = window, drawer = W.wrizoCreateDrawer('Arbor drawer').id, doc = W.wrizoCreateBinder('Tidebreak', 'book', drawer).id, id = W.wrizoParts.newPart(doc); W.wrizoPatchEntry(id, { text: 'one two three four five' }); W.wrizoParts.renamePart(id, 'Low Water'); W.wrizoSetBook = id; window.wrizoFlushNow(); null`);
+  // the Analyze card stands on a Section of a book, so one is made through the seams
+  const section = await app.evalJs('window.wrizoSetBook');
 
   for (const room of ['night', 'day']) {
     const tag = ` [Arbor, ${room}]`, here = `plateau|${room}`;
@@ -90,11 +92,11 @@ await withHarness(async (app) => {
     const mine = await look(app, '.wz-mine');
     ok(`MINE the Pages pop-out has My Presets, and it opens a box on a solid ground${tag}`, worn === here && !!mineDoor.pressed && !!mine && mine.solid && mine.edge >= 1 && mine.display === 'flex', { worn, mineDoor, mine });
 
-    worn = await open(app, 'pg-1', { room });
+    worn = await open(app, section, { room });
     const fb = await back(app, 'tutor');
-    const anCard = await look(app, '.wz-an-card');
-    const anOpen = await press(app, '.wz-an-card', 1100);
-    const drawer = await look(app, '.wz-an');
+    const anCard = await look(app, '[data-analyze-card]');
+    const anOpen = await press(app, '[data-analyze-card]', 1100);
+    const drawer = await look(app, '[data-analyze]');
     ok(`ANALYZE Feedback has the Analyze My Project card with its edge, and it opens the drawer over the Page${tag}`, worn === here && !!anCard && anCard.edge >= 1 && !!anOpen.pressed && !!drawer && drawer.position === 'fixed' && drawer.solid, { worn, fb, anCard, anOpen, drawer });
 
     worn = await open(app, 'bd-1', { room });
