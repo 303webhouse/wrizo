@@ -20,6 +20,12 @@
 //   TV16  Copy All is in the right-click menu over the page's words, on the line of B, I, U and last on it (on a second line the name of B, which shows as the menu opens, stood on top of it), in Arbor, Machina and Flux; it copies the whole page, not the highlighted words
 //   TV17  the switch OFF: the right-click menu is today's, B, I, U and nothing else
 //   TV15  the switch OFF: none of it is drawn; the two scope buttons and the four Actions buttons stand as today
+// THE TURN-ON (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is ON for everyone, ?textv2=0 is the way back). "The switch ON" above is now the app as it opens; "the switch OFF" is ?textv2=0.
+// TV1, TV15 and TV17, and the switch-off halves of TV3 and TV13, open with &textv2=0 now; their lines are unchanged. SUPERSEDED, verbatim, the address they opened with: `/?reorg=1&arbor2=0#/page/${id}` with no textv2 at all.
+//   TV18  nothing in the address and nothing kept on the device: the new Text tab is drawn, and Copy All is in the right-click menu
+//   TV19  ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it
+//   TV20  Free Write keeps its Page Setup: with the new Text tab, the foot's icon is there too and opens it (in Machina the old zone stood on Free Write's Text tab, and a Journal page has no Sections tab to reach it from)
+//   TV21  headings 4 to 6 keep their two steps: on a heading line + and - stand in the lit box, a press on - from H3 stores H4 and the picker names it H4, and + takes it back to H3; on a plain line they are not drawn
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/text-v2-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -57,7 +63,7 @@ async function openAt(app, id, v2, theme = 'machina') {
   await app.emulateDpr(1, 1366, 768);
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 ? '&textv2=1' : ''}${v2 === 'page' ? '&texticons=page' : ''}#/page/${id}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 === 'bare' ? '' : v2 ? '&textv2=1' : '&textv2=0'}${v2 === 'page' ? '&texticons=page' : ''}#/page/${id}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -269,10 +275,72 @@ await withHarness(async (app) => {
   const askedOff = await app.evalJs(RIGHT); await sleep(500);
   const mOff = await app.evalJs(MENU);
   ok('TV17 the switch OFF: the right-click menu is today\'s, B, I, U and nothing else', !!mOff && JSON.stringify(mOff.rows) === JSON.stringify(['bold+italic+underline']), { askedOff, mOff });
+
+  // TV18: as the app opens for a writer
+  const WHICH = "(() => ({ lit: !!document.querySelector('.wz-sliver [data-v2-lit]'), old: !!document.querySelector('.wz-sliver [data-text-fold=\"paragraph\"]'), kept: localStorage.getItem('wrizo-textv2') }))()";
+  await app.evalJs("localStorage.removeItem('wrizo-textv2'); null");
+  await openAt(app, 'tv-misc', 'bare');
+  const bare = await app.evalJs(WHICH);
+  const askedBare = await app.evalJs(RIGHT); await sleep(500);
+  const mBare = await app.evalJs(MENU);
+  ok('TV18 nothing in the address and nothing kept on the device: the new Text tab is drawn, and Copy All is in the right-click menu',
+    bare.lit === true && bare.old === false && bare.kept === null && !!mBare && JSON.stringify(mBare.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { bare, askedBare, mBare });
+
+  // TV19: the way back, kept on the device
+  await openAt(app, 'tv-misc', false);
+  const back0 = await app.evalJs(WHICH);
+  await openAt(app, 'tv-misc', 'bare');
+  const back1 = await app.evalJs(WHICH);
+  await openAt(app, 'tv-misc', true);
+  const back2 = await app.evalJs(WHICH);
+  await openAt(app, 'tv-misc', 'bare');
+  const back3 = await app.evalJs(WHICH);
+  ok('TV19 ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it',
+    back0.lit === false && back0.kept === '0' && back1.lit === false && back1.old === true && back2.lit === true && back2.kept === null && back3.lit === true && back3.kept === null, { back0, back1, back2, back3 });
+
+  // TV20: Free Write's Page Setup
+  await openAt(app, 'tv-misc', true);
+  await app.evalJs('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="freewrite"]\')?.click(); null'); await sleep(1000);
+  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); }
+  await app.evalJs("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(500);
+  const fw0 = await app.evalJs(`(() => ({ mode: document.querySelector('.reorg-top .desk-mode-tab[aria-selected=true]')?.getAttribute('data-mode-key') || null, tab: document.getElementById('wz-sliver-tab-text')?.getAttribute('aria-selected') || null, icon: !!document.querySelector('.wz-sliver-instruments [data-v2-setup]') }))()`);
+  await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(600);
+  const fw1 = await app.evalJs(`(() => ({ zones: document.querySelectorAll('.wz-sliver .wz-page-setup').length, inPop: !!document.querySelector('[data-v2-setup-pop] .wz-page-setup') }))()`);
+  ok('TV20 Free Write keeps its Page Setup: with the new Text tab the foot\'s icon is there and opens it',
+    fw0.mode === 'freewrite' && fw0.tab === 'true' && fw0.icon === true && fw1.inPop === true && fw1.zones === 1, { fw0, fw1 });
+
+  // TV21: headings 4 to 6
+  await app.evalJs("window.wrizoCreateJournalPage({ id: 'tv-h4', text: 'Alpha line', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
+  await openAt(app, 'tv-h4', true);
+  const HS = `(() => ({ word: (document.querySelector('.wz-sliver [data-v2-style] span') || {}).textContent || null, steps: [...document.querySelectorAll('.wz-sliver [data-v2-lit] [data-heading-step]')].map((b) => b.getAttribute('data-heading-step')).join(',') }))()`;
+  const textOf = async (want) => {
+    let t = null;
+    for (let i = 0; i < 12; i += 1) {
+      const v = await entry(app, 'tv-h4');
+      t = v ? JSON.parse(v).text : null;
+      if (t === want) break;
+    }
+    return t;
+  };
+  await app.evalJs(selectAllText); await sleep(500);
+  const h0 = await app.evalJs(HS);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-style]')?.click(); null"); await sleep(250);
+  await app.evalJs("document.querySelector('.wz-sliver [data-para-pick=h3]')?.click(); null"); await sleep(600);
+  const t3 = await textOf('### Alpha line');
+  await app.evalJs(selectAllText); await sleep(500);
+  const h3 = await app.evalJs(HS);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-lit] [data-heading-step=down]')?.click(); null"); await sleep(600);
+  const t4 = await textOf('#### Alpha line');
+  await app.evalJs(selectAllText); await sleep(500);
+  const h4 = await app.evalJs(HS);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-lit] [data-heading-step=up]')?.click(); null"); await sleep(600);
+  const t3b = await textOf('### Alpha line');
+  ok('TV21 headings 4 to 6 keep their two steps: none on a plain line; on H3 - stores H4 and the picker names it H4; + takes it back to H3',
+    h0.steps === '' && t3 === '### Alpha line' && h3.steps === 'up,down' && t4 === '#### Alpha line' && h4.word === 'H4' && h4.steps === 'up,down' && t3b === '### Alpha line', { h0, t3, h3, t4, h4, t3b });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 16 + ACTS.length;
+const EXPECTED = 20 + ACTS.length;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nTEXT-V2-DEC13 VERIFY: PASS (${checks.length} checks)`
