@@ -5233,3 +5233,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing run.
 **Open:** `rhizome-d4-intake` R2 is with TUTOR-B to steady. VISUAL-B is to look at L83's rail rule. Railway stops reading `railway.json` on 2027-01-01.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l84-e4246543e/`, `docs/evidence/l84-pair/`.
+
+## (407) TRAIN L85 IS LIVE: `git ad70fbe53 (train-l85-1) · railway c868b1e9-ee4b-4f07-b8a9-ea1436f082b6`, bundle `index-Da7E-jUi`, smoke PASS 6/6, served files identical to the tested build — 2026-12-17T02:39Z / Dec 16, 7:39 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-Da7E-jUi`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L84 `e4246543e` / `85d1a151-1046-42ac-9c99-4c11502640ee`. Deployed on Nick's standing yes, typed in chat 1's own window on Dec 16: "Standing yes: deploy every train Fable has cleared as soon as its checks are green, until I say stop."
+**What is in it:** FIX `5689e41ea`, the running sheet (the page keeps its width and type, stands to a slim bar at the window's foot and scrolls as a Letter sheet). Nothing else. No server change.
+**The tests:** full pair 49938482935 on the deployed tip `ad70fbe53`: 937/937 on each leg, no reds. Browserless green (49938488145). Both `tsc` clean.
+**On the box:** nothing run. The five box-only files, `typing-latency-scroll` among them, have not been run on this tip; a box turn needs Nick's word and is not part of the standing yes.
+**Open:** train five, as its tips are named and read (Fable, Dec 16, 6:19, 6:29 and 6:55 pm).
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l85-ad70fbe53/`, `docs/evidence/l85-pair/`.
