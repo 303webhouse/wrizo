@@ -16,6 +16,7 @@ import { cardTypeStyle } from '../../store/fontRoster';
 import { firstLine } from '../../store/entryText';
 import { routeForEntry } from '../../store/routeForEntry';
 import { placesBut } from '../../store/lastPlaces';
+import { markNotesOpened } from '../../store/notesOpened';
 import { entryName } from '../../reorg/pins';
 import { projectOfEntry } from '../../reorg/railData';
 import { useWhereSheIs } from '../../reorg/ReorgRail';
@@ -136,6 +137,8 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   useEffect(() => subscribe(() => { if (!editingRef.current) setTick((n) => n + 1); }), []);
   const foot = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  // she has opened Notes: what the pop-out counts as new starts again from here, and from where she leaves
+  useEffect(() => { markNotesOpened(); return markNotesOpened; }, []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => getNotes(), [tick]);

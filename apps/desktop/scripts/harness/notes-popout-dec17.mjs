@@ -105,7 +105,7 @@ await withHarness(async (app) => {
     await js(app, "location.hash = '#/page/po-a'; null"); await sleep(1800);
     await shut(app); await rail(app);
     await shut(app);
-    await js(app, "localStorage.setItem('wrizo-notes-opened', new Date(Date.now() - 60000).toISOString()); null");
+    await js(app, "localStorage.setItem('wrizo-notes-opened', new Date().toISOString()); null");
     await add(app, 'A fifth note, after she last opened Notes.');
     await add(app, 'And a sixth.');
     await rail(app);
