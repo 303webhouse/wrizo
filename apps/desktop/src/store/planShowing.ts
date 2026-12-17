@@ -3,13 +3,13 @@ import { addPageLink, createJournalPage, flushNow, generateId, getJournalEntry, 
 import { getOrCreatePlanBoard } from './persistence/planPairing';
 import { cache } from './persistence/core';
 import { withNamedKind } from './boardKind';
-import { PLANS_GATE } from './plansGate';
+import { plansOn } from './plansGate';
 import { seriesPlanIds } from './seriesPlan';
 import { getTheme } from './theme';
 
 // THE PLAN SHOWING (step 4 S2; Fable, Dec 7, 7:12 am): which of a Page's Plans the Plan tab draws. The tab, its ticks, its foot count and Feedback's count all read it HERE; so do the acts that add rows.
-// The export, the Walk and the Project guide stay on the Page's first Plan (planBoardId). The choice is this DEVICE's (localStorage): nothing of it is saved on the Page. Off the switch, or in Arbor or Flux, it is the first Plan.
-export const severalPlansOn = (): boolean => PLANS_GATE && getTheme() === 'machina';
+// The export, the Walk and the Project guide stay on the Page's first Plan (planBoardId). The choice is this DEVICE's (localStorage): nothing of it is saved on the Page. Where Plans is off (the switch, or her theme), it is the first Plan.
+export const severalPlansOn = (): boolean => plansOn(getTheme());
 
 const KEY = (pageId: string): string => `wrizo-plan-showing-${pageId}`;
 const listeners = new Set<() => void>();

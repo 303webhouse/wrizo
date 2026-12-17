@@ -20,7 +20,7 @@ import { projectType } from '../projects/projectTypes';
 import { holdArrival, openRoom, useRoomOn } from '../room/roomDoor';
 import { roomSize } from '../room/roomData';
 import { InkTip } from '../../components/ink/InkTip';
-import { PLANS_GATE } from '../../store/plansGate';
+import { plansOn } from '../../store/plansGate';
 import { PresetPicker } from '../backMenu/PresetPicker';
 import { projectDoors } from '../backMenu/builtInDoors';
 import { SaveProjectPreset } from '../backMenu/SaveProjectPreset';
@@ -68,7 +68,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
   const roomOn = useRoomOn();
   const { pathname } = useLocation();
   const theme = useTheme();
-  const ownOn = PLANS_GATE && theme === 'machina';
+  const ownOn = plansOn(theme);
   const mineCount = useMyProjectPresets().length;
   const [mineOpen, setMineOpen] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);

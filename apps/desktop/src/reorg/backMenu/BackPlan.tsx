@@ -29,7 +29,7 @@ import { setDocSetting } from '../docSettings';
 import { openWalk } from '../walk/walkDoor';
 import { walkSteps } from '../walk/stepModel';
 import { splitOutlineText } from '../../store/outlineRow';
-import { PLANS_GATE } from '../../store/plansGate';
+import { plansOn } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 import { PlanFromSections } from './PlanFromSections';
 import { SaveAsPreset } from './SaveAsPreset';
@@ -94,7 +94,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const { t } = useDeskLexicon();
   // THE PLAN'S BASICS are Machina's alone (Fable, Dec 7: "Arbor and Flux draw this tab too"): the switch and the theme, so Arbor and Flux read the Plan as it was
   const theme = useTheme();
-  const plans = PLANS_GATE && theme === 'machina';
+  const plans = plansOn(theme);
   const navigate = useNavigate();
   const pageId = entry.id;
   // a chapter made from a session (Session to Story): its rows are whole questions, so each name wraps; everywhere else a name is one line, as before
