@@ -6,9 +6,12 @@
 //   MUT      each rule, given the old line back, goes red
 // Run:  node apps/desktop/scripts/harness/plans-gate-unit.mjs
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { srcText } from '../global-css.mjs';
 
 const src = new URL('../../src/', import.meta.url);
-const rd = (p) => fs.readFileSync(new URL(p, src), 'utf8').replace(/\r\n/g, '\n');
+// the Board's source is read as the join of its parts (srcText), as every Board reader does (c13-10g)
+const rd = (p) => srcText(fileURLToPath(src), p).replace(/\r\n/g, '\n');
 const files = fs.readdirSync(src, { recursive: true }).map((p) => String(p).replace(/\\/g, '/')).filter((p) => /\.tsx?$/.test(p));
 const all = Object.fromEntries(files.map((p) => [p, rd(p)]));
 const code = (t) => t.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
