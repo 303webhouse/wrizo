@@ -18,6 +18,7 @@ import { stageCascadeHandoff, takeCascadeHandoff } from '../store/planTrail';
 import { FLUX3 } from '../flux3/flag';
 import { useTheme } from '../store/theme';
 import { sectionsOf, journalMembers } from '../store/place';
+import { NoteGlyph } from './notes/NoteGlyph';
 import { railReadout, railHint } from '../store/fluxReadouts';
 import { useThemePrefs } from '../store/themePrefs';
 import { useLastTouched } from '../flux3/lastTouched';
@@ -109,7 +110,7 @@ const SECTION_A: CategorySpec[] = [
 ];
 // the Trash sits at the very foot of the strip (SECTION_TRASH below), not in section C [Cascade §2]
 const SECTION_C: CategorySpec[] = [
-  { id: 'journal', labelTerm: 'drawerPlaceJournal', icon: <ThemeIcon id="log" fallback={<JournalIcon />} /> },
+  { id: 'journal', labelTerm: 'drawerPlaceNotes', icon: <NoteGlyph /> },
 ];
 const SECTION_D: CategorySpec[] = [
   { id: 'settings', labelTerm: 'stripSettings', icon: <ThemeIcon id="config" fallback={<SettingsIcon />} /> },
@@ -126,7 +127,7 @@ const SECTION_TRASH: CategorySpec[] = [
 
 function panelTitleTerm(category: CategoryId): DeskTermId {
   switch (category) {
-    case 'journal': return 'drawerPlaceJournal';
+    case 'journal': return 'drawerPlaceNotes';
     case 'page': return 'drawerPage';
     case 'plan': return 'stripPlan';
     case 'drawers': return 'drawerPlaceDrawers';

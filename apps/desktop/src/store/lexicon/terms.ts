@@ -48,7 +48,7 @@ export type DeskTermId =
   // them VERBATIM as the strip's own Journal/Page/Shelf/Drawers section
   // labels (canon A11's roster uses the same words), rather than mint
   // duplicate strings for the same vocabulary.
-  | 'drawerPage' | 'drawerPlaceNotes' | 'drawerPlaceJournal' | 'drawerPlaceShelf' | 'drawerPlaceDrawers'
+  | 'drawerPage' | 'drawerPlaceNotes' | 'notesNew' | 'notesKeep' | 'notesPlaceholder' | 'notesKept' | 'notesClose' | 'notesOpen' | 'notesNone' | 'notesFrom' | 'notesMovedOne' | 'notesMovedMany' | 'notesPutBack' | 'emptyTrashJournalOne' | 'emptyTrashJournalMany' | 'drawerPlaceJournal' | 'drawerPlaceShelf' | 'drawerPlaceDrawers'
   // AB3 S2 — the Page face (components/PageFace.tsx).
   | 'pageFaceStar' | 'pageFaceStarred' | 'pageFaceAddTag' | 'pageFaceAdd'
   | 'pageFacePortToBoard'

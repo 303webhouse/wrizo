@@ -226,7 +226,9 @@ const RAW_BASELINE = {
   // 'store/persistence.ts': 32,        // 30 + connector-b's describeEnd, which reads the OTHER end's box and refuses a tombstoned / purged one itself
   // PARKED 2026-12-16 (TRUST, Notes slice 0 line 2: one Board, two devices). The entry as it stood, verbatim:
   // 'store/persistence.ts': 33,        // 32 + storedCardsMark: it hands back the stored list itself, only to be compared with the one last looked at; it reads no Card, so there is no tombstone to skip
-  'store/persistence.ts': 38,        // 33 + the two-device Board merge (syncApply mergeBoardInto, 3, and stampAhead, 1) and its base (syncBase, 1). All must see everything stored: a tombstone or a marker one copy has and the other has not IS the merge, and the base marks every Card so a deleted one is not taken for a new one
+  // PARKED 2026-12-17 (TRUST, Notes slice 1). The entry as it stood, verbatim:
+  // 'store/persistence.ts': 38,        // 33 + the two-device Board merge (syncApply mergeBoardInto, 3, and stampAhead, 1) and its base (syncBase, 1). All must see everything stored: a tombstone or a marker one copy has and the other has not IS the merge, and the base marks every Card so a deleted one is not taken for a new one
+  'store/persistence.ts': 39,        // 38 + saveBoardBoxes on a Notes Board: it hands the stored list to `dated`, which only looks up each Card's made-on time by id and shows none of them
                                     // + delete-for-good's clearReferencesTo (ledger 107): it REWRITES a board's stored array - the pins to a purged entry and
                                     //   their connectors become purge markers - so it must see every tombstone and marker already there and carry them
   'components/ConnectionsDrawerPanel.tsx': 1,   // connector-b: the board's own published snapshot (the editor's LIVE boxes), handed to getLinkPeersOfCard

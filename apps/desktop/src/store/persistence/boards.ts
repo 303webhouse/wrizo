@@ -92,7 +92,15 @@ export function createBoardPage(binderId: string, title?: string): JournalEntry 
 export function saveBoardBoxes(id: string, boxes: Box[], restored?: readonly string[]): void {
   const latest = getJournalEntry(id);
   if (!latest) return;
-  saveJournalEntry({ ...latest, boxes: carryHiddenOnSave(latest.boxes, boxes, new Date().toISOString(), new Set(restored ?? [])) });
+  const now = new Date().toISOString();
+  const next = carryHiddenOnSave(latest.boxes, boxes, now, new Set(restored ?? []));
+  saveJournalEntry({ ...latest, boxes: getSystemKind(latest) === 'notes' ? dated(next, latest.boxes, now) : next });
+}
+
+// A Card she makes on the Notes Board itself is a note too, so it is dated as it is first saved; a later save keeps that time.
+function dated(next: Box[], stored: Box[] | undefined, now: string): Box[] {
+  const was = new Map((stored ?? []).map(b => [b.id, b.madeAt]));
+  return next.map(b => (b.kind !== 'text' || b.madeAt || isHiddenSelf(b) ? b : { ...b, madeAt: was.get(b.id) ?? now }));
 }
 
 // A card is deleted: STAMP IT IN PLACE (deletedAt + updatedAt), keep it in `boxes`. Connections and board-meta are never tombstoned - a connection is hidden by its endpoint and returns with it.

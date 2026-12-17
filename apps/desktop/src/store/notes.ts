@@ -1,5 +1,5 @@
 import type { Box, JournalEntry } from '../types';
-import { cache, clone, generateId } from './persistence/core';
+import { cache, clone, generateId, flushNow } from './persistence/core';
 import { saveJournalEntry } from './persistence/journal';
 import { getSystemKind } from './persistence/systemBoards';
 import { restoreEntry } from './persistence/restore';
@@ -128,4 +128,13 @@ export function putJournalBack(): number {
   const ids = movedIds();
   for (const id of ids) restoreEntry(id);
   return ids.length;
+}
+
+// Harness door: read her notes, and run the move (which in the app waits for a signed-in first pull).
+if (typeof window !== 'undefined') {
+  (window as unknown as { wrizoNotes?: unknown }).wrizoNotes = {
+    list: getNotes,
+    move: () => { const n = moveJournalToTrash(); flushNow(); return n; },
+    told: () => journalMove()?.told ?? false,
+  };
 }

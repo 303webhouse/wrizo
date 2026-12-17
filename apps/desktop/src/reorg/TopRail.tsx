@@ -1,3 +1,5 @@
+import { openNewNote } from '../store/newNote';
+import { NoteGlyph } from '../components/notes/NoteGlyph';
 import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
@@ -203,6 +205,16 @@ function ConnectList({ board, served, onClose }: { board: JournalEntry; served: 
   );
 }
 
+// New Note, on every top bar: an icon alone, named on hover and to a screen reader
+function NoteDoor() {
+  const { t } = useDeskLexicon();
+  return (
+    <button type="button" className="reorg-top-search reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}>
+      <NoteGlyph size={15} />
+    </button>
+  );
+}
+
 // the search door: on a page it opens the reorg's search in the Back menu (reorg/search/, starting on This Doc); a Board has no search yet, so
 // there it still says so
 function SearchDoor({ live = false }: { live?: boolean }) {
@@ -349,7 +361,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{stages}</div>
-      <SearchDoor live />
+      <NoteDoor /><SearchDoor live />
     </div>
   );
 }
@@ -372,7 +384,7 @@ function ViewTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'en
       </nav>
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
-      <SearchDoor />
+      <NoteDoor /><SearchDoor />
     </div>
   );
 }
@@ -421,7 +433,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
       </span>
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
-      <SearchDoor />
+      <NoteDoor /><SearchDoor />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { railHint, railReadout } from '../store/fluxReadouts';
 import { isDefaultRoot, JOURNAL, UNSORTED } from '../store/place';
 import { usePlace } from '../store/usePlace';
 import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
+import { NoteGlyph } from '../components/notes/NoteGlyph';
 import { setOpenList, setPinView, useOpenList, useRailMemory } from './railMemory';
 import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
@@ -24,7 +25,7 @@ import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
 import { useCustomOn } from '../store/themeCustom';
 import { ThemeIcon as SetIcon } from '../components/ThemeIcon';
-import { JournalIcon as ArborJournalIcon, PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon, TrashIcon as ArborTrashIcon } from '../components/Cascade';
+import { PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon, TrashIcon as ArborTrashIcon } from '../components/Cascade';
 import './parts';   // a side-effect import on purpose: the Parts layer installs its harness door (window.wrizoParts) when the bundle loads; nothing here draws it yet (the Parts list is POLISH's)
 
 // THE REORG'S RAIL (phase 2, behind ?reorg=1 in Machina; frames rail-1d R1 to R3). It replaces the strip's CONTENT only: it renders in the same
@@ -191,7 +192,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const logIsHere = flux && here === NOTEBOOK;
   // FLUX: every door counts what the reorg's OWN lists show (a set of Tracks is one Doc; the Log is the Notebook, its loose pages are Orphans), read when the rail
   // renders (a new place, page or open door), never per key; L2's sentence frames. The live rail's page counts would contradict DRIVES' rows (the frames on 5fa0119c).
-  const hintWords = { doc: t('drawerPage'), circuit: t('stripPlan'), rack: t('drawerPlaceDrawers'), log: t('drawerPlaceJournal') };
+  const hintWords = { doc: t('drawerPage'), circuit: t('stripPlan'), rack: t('drawerPlaceDrawers'), log: t('drawerPlaceNotes') };
   const place = usePlace();
   const counts = flux && reads ? railCounts(place, here, memory.pins) : null;
   const placeRead: RailRead | null = counts ? { count: railReadout(counts.held.docs + counts.held.boards), hint: railHint('place', counts.held.docs + counts.held.boards, here != null && here !== NOTEBOOK ? 'drawer' : 'journal', hintWords) } : null;
@@ -202,7 +203,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, read: counts ? { count: railReadout(counts.drives + (counts.logPinned ? 1 : 0)), hint: drivesHint } : undefined },
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
       { id: 'plan', label: t('stripPlan'), icon: <SetIcon id="circuits" fallback={<ArborPlanIcon />} />, lit: true, read: counts ? { count: railReadout(counts.circuits), hint: railHint('circuits', counts.circuits, place.kind === 'drawer' ? 'drawer' : 'journal', hintWords) } : undefined },
-      { id: 'journal', label: t('drawerPlaceJournal'), icon: <SetIcon id="log" fallback={<ArborJournalIcon />} />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('log', counts.log, 'journal', hintWords) } : undefined },
+      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('log', counts.log, 'journal', hintWords) } : undefined },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
       // the Trash carries no count: a place, not a nag (TrashPanel's own law)
       { id: 'trash', label: t('drawerPlaceTrash'), icon: <SetIcon id="trash" fallback={<ArborTrashIcon />} />, lit: true },
@@ -214,7 +215,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, cloth: 'olive' },
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <ArborPageIcon />, lit: true, cloth: 'blue' },
       { id: 'plan', label: t('stripPlan'), icon: <ArborPlanIcon />, lit: true, cloth: 'madder' },
-      { id: 'journal', label: t('drawerPlaceJournal'), icon: <ArborJournalIcon />, lit: true, cloth: 'olive' },
+      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true, cloth: 'olive' },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, cloth: 'blue' },
       { id: 'trash', label: t('drawerPlaceTrash'), icon: <ArborTrashIcon />, lit: true, cloth: 'blue' },
     ]
@@ -222,7 +223,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true },
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <DocsIcon />, lit: true },
       { id: 'plan', label: t('stripPlan'), icon: <BoardsIcon />, lit: true },
-      { id: 'journal', label: t('drawerPlaceJournal'), icon: <NotesIcon />, lit: true },
+      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true },
       { id: 'trash', label: t('drawerPlaceTrash'), icon: <BinIcon />, lit: true },
     ];
@@ -324,7 +325,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 }
 
 // Machina's stroke (1.25, square caps, mitred), drawn from the frames: a doc, two stacked boxes, a tray, a half-filled circle, two sliders; then three linked
-// squares (Boards), a bound book (Journal) and a bin (Trash).
+// squares (Boards) and a bin (Trash). Notes' mark is its own file (components/notes/NoteGlyph.tsx).
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">{children}</svg>
 );
@@ -334,7 +335,6 @@ function UnfiledIcon() { return svg(<><path d="M4 13l2.5-7h11l2.5 7v6H4z" /><pat
 function ThemeIcon() { return svg(<><circle cx="12" cy="12" r="7.5" /><path d="M12 4.5v15" /></>); }
 function SettingsIcon() { return svg(<><path d="M4 8h16M4 16h16" /><circle cx="9" cy="8" r="1.8" fill="var(--wz-reorg-rail-bg, transparent)" /><circle cx="15" cy="16" r="1.8" fill="var(--wz-reorg-rail-bg, transparent)" /></>); }
 function BoardsIcon() { return svg(<><path d="M4 4h6v6H4zM14 4h6v6h-6zM9 14h6v6H9z" /><path d="M10 7h4M7 10l3 4M17 10l-3 4" /></>); }
-function NotesIcon() { return svg(<><path d="M6 3h12v18H6z" /><path d="M9 3v18M12 8h3" /></>); }
 function BinIcon() { return svg(<><path d="M5 7h14M10 7V4h4v3M7 7v13h10V7" /></>); }
 function ListIcon() { return svg(<path d="M6 8h12M6 12h12M6 16h12" />); }
 function BoxesIcon() { return svg(<><path d="M6 6h5v5H6zM13 6h5v5h-5zM6 13h5v5H6zM13 13h5v5h-5z" /></>); }

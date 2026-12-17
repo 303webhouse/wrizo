@@ -294,7 +294,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
             <div className="wz-journal-row" role="listitem" data-journal-book="true">{/* NOT a .wz-section-row: that class is a BOARD's row (data-entry-id, the grip, the drag reorder, the X) and every reader of the list counts it - the Journal is no board in this list */}
               <button type="button" className="wz-section-open wz-place-page-row" onClick={() => { flushNow(); navigate('/journal'); }}>
                 <span className="wz-thumb" data-thumb="book" aria-hidden="true" />
-                <span className="wz-thumb-text"><span className="wz-place-page-title">{t('drawerPlaceJournal')}</span></span>
+                <span className="wz-thumb-text"><span className="wz-place-page-title">{t('drawerPlaceNotes')}</span></span>
               </button>
             </div>
           </div>

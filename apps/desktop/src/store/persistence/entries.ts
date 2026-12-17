@@ -59,10 +59,13 @@ export function getDeletedEntries(): JournalEntry[] {
 // qualifyingPagesFor, JournalEntry.tsx's own membership line) picks up the
 // amendment uniformly — "one truth, every surface," the SAME discipline
 // qualifyingPagesFor's own header comment already names.
-export function inJournalView(e: JournalEntry): boolean {
-  if (e.origin === 'journal') return e.projectId == null;
-  if (e.origin != null) return false; // explicit 'project' | 'loose' — never
-  return e.projectId == null && !e.shelved; // A2 grandfather — untouched (legacy null-origin rows)
+// SUPERSEDED 2026-12-17 (TRUST, Notes slice 1; Nick's ruling of Dec 16): Notes replaced the Journal, so no Page is journal-homed. What was here, verbatim:
+//   if (e.origin === 'journal') return e.projectId == null;
+//   if (e.origin != null) return false; // explicit 'project' | 'loose' — never
+//   return e.projectId == null && !e.shelved; // A2 grandfather — untouched (legacy null-origin rows)
+// A Page born in the Journal, and a very old one with no origin, is loose writing: it is on the Shelf.
+export function inJournalView(_e: JournalEntry): boolean {
+  return false;
 }
 
 // The Journal stream — every page that belongs there (see inJournalView).
