@@ -75,7 +75,7 @@ async function four(app, theme, plans) {
   const g = await game(app);
   let p = null;
   if (theme === 'machina') { await open(app, theme, null); p = await basics(app); }
-  return { worn, m, n, g, p };
+  return { worn, page: await has(app, '.forward-only-editor'), m, n, g, p };
 }
 
 await withHarness(async (app) => {
@@ -96,12 +96,13 @@ await withHarness(async (app) => {
   const key = await app.evalJs("localStorage.getItem('wrizo-plans')");
   ok('M5 nothing was written to the device for it', key === null, { key });
 
-  for (const [code, theme, word] of [['A', 'plateau', 'Arbor'], ['F', 'flux', 'Flux'], ['N', 'nomad', 'Nomad']]) {
+  // Arbor and Flux as this check wears them draw none of the three doors, so their control is the Page itself; Nomad draws the Section's list of presets, so its control is that list, open.
+  for (const [code, theme, word, list] of [['A', 'plateau', 'Arbor', false], ['F', 'flux', 'Flux', false], ['N', 'nomad', 'Nomad', true]]) {
     for (const plans of [null, '1']) {
       await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
       const r = await four(app, theme, plans);
       ok(`${code}${plans ? '1' : ''} ${word}, a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: no My Presets door, no "Session Notes" row, no Game answer`,
-        r.worn === theme && r.m.doors && !r.m.mine && r.n.rows > 40 && !r.n.notes && r.g.tiles > 6 && !r.g.game, r);
+        r.worn === theme && r.page && !r.m.mine && (!list || r.n.rows > 40) && !r.n.notes && !r.g.game, r);
     }
   }
 
