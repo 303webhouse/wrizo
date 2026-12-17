@@ -196,7 +196,9 @@ await withHarness(async (app) => {
   ok('K5 Presets lists academic 7, business 9, web 7, creative 11 (the live 3, 4, 4, 3 first, then the first slice\'s 4, 5, 3, 8: PRESETS-B, Nov 23); Memo adds Header, Purpose, Discussion, Action Needed AFTER her six Parts (which keep their order and every word), empty, in APA\'s Page Setup; she stays on her page',
     // PARKED (PRESETS-B, Dec 1, the second wave: sixteen presets join the Presets list, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>JSON.stringify(groups) === JSON.stringify([['academic', 7], ['business', 9], ['web', 7], ['creative', 11]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
-    JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
+    // PARKED (PRESETS-B, Dec 16: Plans is on in Machina for everyone, so "Session Notes" is in the creative group). The former line, verbatim:
+    //>JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
+    JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 19]]) && order5.length === 10 && order5.slice(0, 6).map((o) => o[0]).join() === order.map((o) => o[0]).join()
       && order5.slice(6).map((o) => o[1]).join('|') === 'Header|Purpose|Discussion|Action Needed' && Object.keys(t5a).every((id) => t5b[id] === t5a[id]) && ps5.length === 4 && ps5.every((p) => p[0] === 2 && p[1] === 12 && p[2] === '') && /wb-1/.test(await app.evalJs('location.hash')), { groups, order5, ps5 });
 
   // ---- STRUCTURE -------------------------------------------------------------------------------------------------------------------------
