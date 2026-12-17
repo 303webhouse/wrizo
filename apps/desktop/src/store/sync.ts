@@ -1,5 +1,4 @@
-import { dropSyncBase, getSyncBase, setSyncBase } from './persistence/syncBase';
-import { setBoardBase } from './persistence/boardBase';
+import { dropSyncBase, getSyncBase, setBoardBase, setSyncBase } from './persistence/syncBase';
 import { getDirtyRecords, markClean, applyRemoteRecords, markAllJournalEntriesDirty, getJournalEntries, getSystemKind, applyAcknowledgedPurged, type DirtyRecords } from './persistence';
 import { getClientBuild, buildIsStale } from './clientBuild';
 import { isStaleClient, markStaleClient } from './staleClient';

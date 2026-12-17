@@ -1,5 +1,4 @@
-import { noteSyncBase } from './syncBase';
-import { setBoardBase } from './boardBase';
+import { noteSyncBase, setBoardBase } from './syncBase';
 import { cloneJson } from './cloneJson';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { reportFlushFailed, reportFlushOk, reportStorageUsage } from '../storageHealth';

@@ -1,11 +1,10 @@
-import { clearSyncBases, getSyncBase, noteSyncBase, setSyncBase } from './syncBase';
+import { type BoardBase, BOARD_OWN, canon, clearSyncBases, getBoardBase, getSyncBase, markOf, noteSyncBase, setBoardBase, setSyncBase } from './syncBase';
 import { carrySky } from '../keptSky';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { clearProofingLocal } from '../proofing';
 import { setTutorDisclosureSeen } from '../tutorDisclosure';
 import { clearRailLocal } from '../../reorg/railSavedKey';
 import { changedAt, isHiddenSelf, isPurged, mergeBoxLists } from '../boxTombstones';
-import { type BoardBase, BOARD_OWN, canon, getBoardBase, markOf, setBoardBase } from './boardBase';
 import { type CollectionName, COLLECTIONS, DIRTY_KEY, KEYS, cache, clone, dirty, flushTimers, isUnflushed, lastRaw, notify, onDisk, onDiskText, persistDirty, scheduleFlush, setPreFlush } from './core';
 import { mergeText } from '../textMerge';
 import { mergeScriptDocs } from '../scriptMerge';
