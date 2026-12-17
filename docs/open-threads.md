@@ -5262,3 +5262,11 @@ On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00
 **On the box:** nothing run on this tip.
 **Open:** train seven (L88), TRUST `c3c44e259` alone, `train-l88-1` @ `66e29c54c`, its pair running. Then train eight.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l87-b854f600b/`, `docs/evidence/l87-pair/`.
+
+## (411) TRAIN L88 IS LIVE: `git 66e29c54c (train-l88-1) · railway 2c446a59-1ab2-44ae-9c75-11e5f45b1dd5`, bundle `index-Cv0WDquo`, smoke PASS 6/6, served files identical to the tested build — 2026-12-17T17:42Z / Dec 17, 10:42 am MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-Cv0WDquo`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L87 `b854f600b` / `b8b43533-4aed-43cc-813f-d6cd4941b918`. Deployed on Nick's standing yes, on Fable's order of 9:15 am.
+**What is in it:** TRUST `c3c44e259`, Notes slice 0: a Board edited on two devices keeps both devices' Cards, and a system mark the app does not know is filled with nothing. No server change.
+**The tests:** full pair 50073458081 on `66e29c54c`: parked leg 947/947, default leg 945/946 with one red, `item211` 1/78 (C1); on the same leg `arbor2-9-unit` printed PASS 16 and then hung to the 900 s limit. Both alone on both legs on `66e29c54c` (50101931574): green, `item211` 78 and 83, `arbor2-9-unit` 16 and 16.
+**On the box:** nothing run.
+**Open:** train eight (FIX, INK, NOMAD, POLISH), per Fable's 9:15 am list.
+**Not tried:** by Nick on the live site, or on two real devices. Evidence: `docs/evidence/box-logs/deploy-train-l88-66e29c54c/`, `docs/evidence/l88-pair/`.
