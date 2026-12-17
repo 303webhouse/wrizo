@@ -1,5 +1,4 @@
-/* THE TEXT TAB, PARKED ITEMS, BEHIND ?textv2=1 (POLISH, Dec 13; Fable's orders 3:01 am step 6 and 10:32 am (c)). Every rule here answers to a class that is drawn ONLY under the switch (reorg/textV2.ts), so with the switch off nothing here matches.
-   Sizes and gaps are the scale's (11/12/13; 4-8-12-16-24-32). */
+/* THE FRONT MENU'S TEXT TAB (POLISH, Dec 13 to Dec 17): the lit box, the one line of lists and alignment, the folds, the Font box's two scope icons, the four icons under the folds and the Page Setup box on the foot. */
 
 /* ONE LIT BOX: the style picker and B, I, U in a 1 px accent border on a slightly lighter ground (the Wrizors' Nov 30 rule for a menu's one first thing) */
 .reorg-v2-lit{ display:flex; align-items:center; gap:4px; padding:4px; border:1px solid var(--accent-rest); background:color-mix(in srgb, var(--text-hi) 5%, var(--desk-ground)); }
@@ -25,7 +24,7 @@
 :root[data-theme] .wz-sliver-panel .wz-sliver-instruments:has(.wz-v2-setup){ position:relative; }
 .wz-v2-setup-pop{ position:absolute; z-index:3; left:12px; right:12px; bottom:calc(100% + 4px); max-height:60vh; overflow:auto; padding:8px 12px; background:var(--desk-ground); border:1px solid var(--ink-border); }
 
-/* SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15, 1:40 pm, and Fable's order of 1:45 pm). Still drawn only under ?textv2=1. */
+/* SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15, 1:40 pm, and Fable's order of 1:45 pm). */
 
 /* Selection and Whole document: two small icons inside the Font box */
 .reorg-v2-fontbox{ display:flex; align-items:stretch; gap:0; border:1px solid var(--ink-border); min-width:0; }

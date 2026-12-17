@@ -45,7 +45,6 @@ import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
-import { textV2On } from '../reorg/textV2';
 import { PageSetupZone } from './cascade/PagePanel';
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
@@ -435,7 +434,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
-          setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <>
+          setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') ? <>
             {!frontKindHead(sliverTheme) && <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} />}
           </> : null}
           hasMilestones={hasMilestones}
@@ -458,8 +457,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 
 /** Line icons for the Draft strip. Alignment is a stack of lines. Indent is
  *  those lines with an arrow, so it does not read as Back or as a tab key. */
-/** THE TEXT TAB, PARKED ITEMS (POLISH, Dec 13; Fable's orders of 3:01 am step 6 and 10:32 am): ONE LIT BOX round the style picker and B, I, U (the Wrizors' Nov 30 rule: a 1 px accent border on a slightly lighter ground);
- *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. On by default; ?textv2=0 draws the old tab instead (reorg/textV2.ts). Every press is today's own act (the same onFormat). */
+/** THE FRONT MENU'S TEXT TAB (POLISH, Dec 13; Fable's orders of 3:01 am step 6 and 10:32 am): ONE LIT BOX round the style picker and B, I, U (the Wrizors' Nov 30 rule: a 1 px accent border on a slightly lighter ground);
+ *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. Every press is the drawer's own act (the same onFormat). */
 type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>;
 function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
   const [pick, setPick] = useState(false);
@@ -521,7 +520,7 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
   </>);
 }
 
-/** The Text tab's foot icon for Page Setup (?textv2=1 only): the same zone the tab carries inline today, opened from the foot beside Find. */
+/** The Text tab's foot icon for Page Setup, beside Find: Page Setup's own zone, opened from the foot. */
 function V2PageSetup({ entryId, fallback, label }: { entryId: string; fallback: JournalEntry; label: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -630,9 +629,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
   const settings = useWritingSettings();
 
-  // ?textv2=1, second pass: Font and Format stand side by side once the menu has V2_TWO_COLUMNS px of its own inside; narrower, one column. Measured on the body, so it follows the menu, not the window: 310 is between the menu's inside at a 1366 window (291) and at 1920 (332). offsetWidth, so a scrollbar coming and going cannot flip the columns.
+  // The Front menu's Text tab: Font and Format stand side by side once the menu has V2_TWO_COLUMNS px of its own inside; narrower, one column. Measured on the body, so it follows the menu, not the window: 310 is between the menu's inside at a 1366 window (291) and at 1920 (332). offsetWidth, so a scrollbar coming and going cannot flip the columns.
   // (above the early returns: hooks)
-  const v2 = frontTab === 'text' && textV2On();
+  const v2 = frontTab === 'text';
   const v2Body = useRef<HTMLDivElement>(null);
   const [v2Wide, setV2Wide] = useState(false);
   useLayoutEffect(() => {
@@ -655,8 +654,6 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
   // Revise EDIT); the host lends its flush and, on a prose page, its split at the caret
   const partsStage: PartsStage | null = content.kind === 'freewrite' ? 'sprint' : content.kind === 'draft' ? 'build' : content.kind === 'revise' ? 'edit' : null;
-  // the Team B restyle (slice 5): the TEXT tab's folds, only in the reorg's Front menu (frontTab is set only behind ?reorg=1 in Machina)
-  const textFolds = !!frontTab;
   // the Team B restyle: the Doc's kind at the tab's head opens today's style guide and templates, through the host's own acts (Draft passes them)
   const docMenu = content.kind === 'draft' ? { styleGuide: content.styleGuide, onPickStyleGuide: content.onPickStyleGuide, templates: content.templates } : undefined;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
@@ -718,7 +715,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
               and collapse whatever text was selected (moved verbatim). */}
           {/* ITEM 83 M5 (R1) — STYLING's B·I·U leads Draft too, so the two
               prose modes read as one hand with different reach. */}
-          {textFolds && textV2On() ? <TextV2Format format={content.format} t={t} wide={v2Wide} /> : (<>
+          {v2 ? <TextV2Format format={content.format} t={t} wide={v2Wide} /> : (<>
           <div className="wz-sliver-format wz-sliver-format--letters" onMouseDown={e => e.preventDefault()}>
             <button type="button" className="mode-tbtn" data-on={content.format.boldOn ? 'true' : 'false'} aria-pressed={!!content.format.boldOn} title={t('stylingBold')} onClick={() => content.format!.onFormat('bold')}><b>B</b></button>
             <button type="button" className="mode-tbtn" data-on={content.format.italicOn ? 'true' : 'false'} aria-pressed={!!content.format.italicOn} title={t('stylingItalic')} onClick={() => content.format!.onFormat('italic')}><i>I</i></button>
@@ -729,33 +726,12 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
                 has learned. The glyph wears its own mark (<s>) exactly as B/I/U
                 wear theirs — the control demonstrates itself. */}
             <button type="button" className="mode-tbtn" data-on={content.format.strikeOn ? 'true' : 'false'} aria-pressed={!!content.format.strikeOn} title={t('stylingStrike')} onClick={() => content.format!.onFormat('strike')}><s>S</s></button>
-            {/* SUPERSCRIPT AND SUBSCRIPT (reorg-plan-v2, INK queue item 2): two more in the styling row, only in the reorg's Front menu; stored as ^sup^ and ~sub~ in the words (store/markRuns.ts) */}
-            {textFolds && <button type="button" className="mode-tbtn" data-style-pick="sup" data-on={content.format.supOn ? 'true' : 'false'} aria-pressed={!!content.format.supOn} title={t('reorgStyleSup')} aria-label={t('reorgStyleSup')} onClick={() => content.format!.onFormat('sup')}>x<sup>2</sup></button>}
-            {textFolds && <button type="button" className="mode-tbtn" data-style-pick="sub" data-on={content.format.subOn ? 'true' : 'false'} aria-pressed={!!content.format.subOn} title={t('reorgStyleSub')} aria-label={t('reorgStyleSub')} onClick={() => content.format!.onFormat('sub')}>x<sub>2</sub></button>}
-            {!textFolds && headingControls}
+            {headingControls}
           </div>
-          {/* THE TEAM B RESTYLE (slice 5): behind ?reorg=1 the heading and the paragraph rows fold under "Paragraph"; off the switch they stand as today */}
-          <TextFold k="paragraph" on={textFolds} label={t('reorgTextParagraph')}>
-          {/* THE P / H1 / H2 / H3 PICKER (reorg-plan-v2, INK queue item 1; the stage menus: "a small Paragraph picker, quiet by default, for writers exporting to Substack or WordPress"): it SETS the level of every line the selection touches (store/draftFormat.ts) */}
-          {textFolds && (
-            <div className="wz-sliver-format reorg-para-picker" role="group" aria-label={t('reorgParaPicker')} data-para-picker onMouseDown={e => e.preventDefault()}>
-              {([['para', 'P', 'reorgParaP', 0], ['h1', 'H1', 'reorgParaH1', 1], ['h2', 'H2', 'reorgParaH2', 2], ['h3', 'H3', 'reorgParaH3', 3]] as const).map(([act, glyph, word, level]) => {
-                const on = (content.format!.headingLevel ?? 0) === level;
-                return <button key={act} type="button" className="mode-tbtn" data-para-pick={act} data-on={on ? 'true' : 'false'} aria-pressed={on} title={t(word)} aria-label={t(word)} onClick={() => content.format!.onFormat(act)}>{glyph}</button>;
-              })}
-              {/* A10: no row of its own for "H". On a heading line, the two steps through all six levels stand at the end of this row */}
-              {content.format.headingLevel ? (<>
-                <button type="button" className="mode-tbtn" data-heading-step="up" title={t('draftHeadingUp')} aria-label={t('draftHeadingUp')} onClick={() => content.format!.onFormat('heading-up')}>+</button>
-                <button type="button" className="mode-tbtn" data-heading-step="down" title={t('draftHeadingDown')} aria-label={t('draftHeadingDown')} onClick={() => content.format!.onFormat('heading-down')}>&minus;</button>
-              </>) : null}
-            </div>
-          )}
           {/* lists and quotes ride the existing `- ` and `> ` conventions; indent and alignment are line-prefix directives (store/draftFormat.ts documents why they are not metadata) [Sliver §22] */}
           <div className="wz-sliver-format" onMouseDown={e => e.preventDefault()}>
             <BulletControl onFormat={content.format!.onFormat} t={t} />
-            {textFolds
-              ? <button type="button" className="mode-tbtn" data-format-glyph="quote" title={t('draftQuote')} aria-label={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}><FormatMark kind="quote" /></button>
-              : <button type="button" className="mode-tbtn" title={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}>&ldquo;</button>}
+            <button type="button" className="mode-tbtn" title={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}>&ldquo;</button>
             {/* outdent, the exact decrement of Indent (floored at zero, counted in leading tabs, one shared helper); outdent before indent so the pair reads left to right [Sliver §23] */}
             <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={() => content.format!.onFormat('outdent')}><FormatMark kind="outdent" /></button>
             <button type="button" className="mode-tbtn" data-format-glyph="indent" title={t('draftIndent')} aria-label={t('draftIndent')} onClick={() => content.format!.onFormat('indent')}><FormatMark kind="indent" /></button>
@@ -766,17 +742,6 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
             <button type="button" className="mode-tbtn" data-format-glyph="align-center" title={t('draftAlignCenter')} aria-label={t('draftAlignCenter')} onClick={() => content.format!.onFormat('align-center')}><FormatMark kind="center" /></button>
             <button type="button" className="mode-tbtn" data-format-glyph="align-right" title={t('draftAlignRight')} aria-label={t('draftAlignRight')} onClick={() => content.format!.onFormat('align-right')}><FormatMark kind="right" /></button>
           </div>
-          </TextFold>
-          {textFolds && (
-            <TextFold k="more" on label={t('reorgTextMore')}>
-              {/* FOOTNOTE AND ENDNOTE (reorg-plan-v2, INK queue item 3): a [^1] marker after the caret's words and an empty note line at the Part's end; stored as plain text (reorg/footnotes.ts) */}
-              <div className="wz-sliver-format reorg-text-notes" onMouseDown={e => e.preventDefault()}>
-                <button type="button" className="mode-tbtn" data-note-pick="footnote" title={t('reorgNoteFootnote')} aria-label={t('reorgNoteFootnote')} onClick={() => content.format!.onFormat('footnote')}>{t('reorgNoteFootnote')}</button>
-                <button type="button" className="mode-tbtn" data-note-pick="endnote" title={t('reorgNoteEndnote')} aria-label={t('reorgNoteEndnote')} onClick={() => content.format!.onFormat('endnote')}>{t('reorgNoteEndnote')}</button>
-              </div>
-              <TextFold k="symbols" on label={t('reorgTextSymbols')}><SymbolPicker /></TextFold>
-            </TextFold>
-          )}
           </>)}
           </fieldset>
         </div>
@@ -787,7 +752,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}
       {content.kind === 'draft' && content.actions && allowed('actions') && (v2
         ? <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.actions} /></TextFold><ActionIcons actions={content.actions} /></div>
-        : <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} named={textFolds} /></div>
+        : <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} /></div>
       )}
 
       {content.kind === 'draft' && allowed('templates') && (
@@ -900,13 +865,11 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
         </div>
       )}
       {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
-      {/* THE REORG'S FRONT MENU: Page setup moves in at the foot of TEXT (from the rail's Pages pop-out, which the reorg's rail no longer has); the same zone, the same act */}
-      {frontTab === 'text' && frontEntry && !frontKindHead(theme) && !(textFolds && textV2On()) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} switches />}
     </div>
   );
 }
 
-/** ?textv2=1: the menu's own inside width, in px, from which Font and Format stand side by side. Below it a column would be under 194 px, and the Format line (six 26 px buttons and their gap) and a font's name stop fitting. */
+/** The Text tab: the menu's own inside width, in px, from which Font and Format stand side by side. Below it a column would be under 194 px, and the Format line (six 26 px buttons and their gap) and a font's name stop fitting. */
 const V2_TWO_COLUMNS = 310;
 
 function SliverToggle({ label, on, onToggle, className }: { label: string; on: boolean; onToggle: () => void; className?: string }) {
