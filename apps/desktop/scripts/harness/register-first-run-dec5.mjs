@@ -28,6 +28,7 @@ const STATE = `(() => ({
 
 async function scenario(label, body) {
   try {
+    process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads Create Account from the front door after a signed-out Page: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
     await withHarness(async (app) => {
       const ev = (js) => app.evalJs(js);
       const wait = (expr, what, timeout = 20000) => app.waitFor(expr, { label: what, timeout });

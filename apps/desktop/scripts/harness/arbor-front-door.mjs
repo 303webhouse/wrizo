@@ -33,6 +33,7 @@ const press = async (app, sel) => {
   await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(700); return true;
 };
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the sign-up face, opened from the sign-in panel's own link: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1400, 900);
   const front = async () => {

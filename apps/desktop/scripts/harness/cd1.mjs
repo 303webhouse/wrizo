@@ -76,6 +76,7 @@ const freshScriptPage = async (app) => {
 
 const openSliver = (app) => app.evalJs("document.querySelector('.wz-sliver-grip')?.click()");
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. S6 reads her SAVED goal on a Page that Write opened, and with the intake on a signed-in Write carries the visit's 250 words in front of it (intake-250.mjs reads that): its device holds the way back, ?intake=0.
 await withHarness(async (app) => {
   // ==========================================================================
   // S9 geometry — the paper's rect is byte-identical closed/open/dissolved.

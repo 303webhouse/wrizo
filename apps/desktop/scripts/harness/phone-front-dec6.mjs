@@ -72,6 +72,7 @@ await withHarness(async (app) => {
 
   await open(390, { gate: false });
   const off = await js(SEE);
+  // SUCCESSOR (FIX, Dec 16: the first-time intake is on for everyone): "intake OFF" is now a device holding the way back (wrizo-intake = 0, set in open() above; it used to be a device holding nothing). The claim is unchanged.
   ok('F3 390 px, intake OFF: today\'s doors, no phone front', !off.front && off.start, off);
 
   await open(390, { anon: false });
