@@ -178,6 +178,8 @@ export function reconcileSystemBoard(boardId: string): Box[] | null {
   if (!board || board.pageType !== 'board') return null;
   const kind = getSystemKind(board);
   if (!kind) return null;
+  // A MARK THIS APP DOES NOT KNOW is a later app's system Board (Notes is the first): it is filled with nothing and nothing is taken off it. Without this it fell through to the Trash's rule below and every deleted Page was pinned onto it.
+  if (kind !== 'journal' && kind !== 'trash' && kind !== 'shelf') return null;
 
   const boxes = board.boxes ?? [];
   const qualifying = qualifyingPagesFor(kind, boardId);
