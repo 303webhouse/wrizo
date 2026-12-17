@@ -25,6 +25,15 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-filter-tags-list button:hover, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-filter-tags-list button:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-rail-tip[data-filter-tip]{ z-index:9001; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-filter-count{ font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; color:var(--text-mid); }
+/* Flux's top bar comes down to 29 px over the Board, so its row sits on the Board's edge; and a colour here is Flux's own mark, the letter over its signal's 3 px bar */
+[data-theme='flux'] .board-filter{ bottom:calc(100% - 1px); height:28px; }
+[data-theme='flux'] .board-filter-btn .wz-back-tag{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:16px; height:20px; border-bottom:3px solid transparent; }
+[data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='a']{ border-bottom-color:var(--reorg-tag-a-edge); }
+[data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='b']{ border-bottom-color:var(--reorg-tag-b-edge); }
+[data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='c']{ border-bottom-color:var(--reorg-tag-c-edge); }
+[data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='d']{ border-bottom-color:var(--reorg-tag-d-edge); }
+[data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='e']{ border-bottom-color:var(--reorg-tag-e-edge); }
+[data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='f']{ border-bottom-color:var(--reorg-tag-f-edge); }
 /* Arbor and Flux say the row's words in their own faces; the mono is Machina's */
 :is([data-theme='plateau'], [data-theme='flux']) :is(.board-filter-chip, .board-filter-tags input, .board-filter-tags-list button, .board-filter-count){ font-family:var(--font-chromeLabel); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-box[data-filtered-out='true'], :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-sb-card[data-filtered-out='true']{ opacity:.28; }
