@@ -3,7 +3,7 @@
 //   for Arbor by day and by night:
 //   A1  a tag on a Card draws as a chip and a "[ ]" line as a box; a press ticks her line
 //   A2  "#" in a Card's editor offers her tags; the list is painted, its words read against it, and its row is in reach
-//   A3  the Board's funnel is in reach; the row opens with every control in reach, and picking her tag dims exactly the other Card
+//   A3  the Board's funnel is in reach; the row opens with every control in reach, its words in this theme's face, and picking her tag dims exactly the other Card
 //   A4  Search has its Tags tab; her tag's row is in reach and its name reads against its ground
 //   A5  her tag's view draws its Cards, each inside the screen, their words reading against their ground
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
@@ -25,7 +25,7 @@ const CARDS = [
   card('n-a', 'the bell at low water #odren', 0.05, 0.1),
   card('n-b', '[ ] call the guild #odren', 0.37, 0.1),
   card('n-c', 'no tag at all', 0.69, 0.1),
-  card('n-d', 'a note', 0.05, 0.5),
+  card('n-d', 'a note', 0.05, 0.31),   // inside the canvas at 1366: lower down it cannot be opened
 ];
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), `notes-${THEME.name}-dec16-frames`);
 
@@ -109,8 +109,9 @@ try {
       const took = await press('[data-filter-tag="odren"]');
       const dim = await ev("Object.fromEntries([...document.querySelectorAll('.board-canvas .board-box[data-box-id]')].map((b) => [b.dataset.boxId, getComputedStyle(b).opacity]))");
       const chipReads = await reads('[data-filter-tag-chip="odren"] span');
+      const faces = await ev("(() => { const f = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : null; }; return [f('.board-filter-chip'), f('.board-filter-count')]; })()");
       await shot(`${label}-3-filter`);
-      ok(`${T} A3 the funnel opens a row in reach, and her tag dims the Cards that do not say it`, funnel && controls.length >= 9 && controls.every(Boolean) && add && took && chipReads >= 4.5 && dim['n-a'] === '1' && dim['n-b'] === '1' && dim['n-c'] === '0.28', { funnel, controls, add, took, chipReads, dim });
+      ok(`${T} A3 the funnel opens a row in reach, in this theme's face, and her tag dims the Cards that do not say it`, funnel && controls.length >= 9 && controls.every(Boolean) && add && took && chipReads >= 4.5 && faces.every((f) => !!f && !/mono|courier/i.test(f)) && dim['n-a'] === '1' && dim['n-b'] === '1' && dim['n-c'] === '0.28', { funnel, controls, add, took, chipReads, faces, dim });
 
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
