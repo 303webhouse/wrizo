@@ -129,6 +129,44 @@ await withHarness(async (app) => {
     ok('B7: Keep with nothing written keeps nothing', open && (await notes(app))?.length === 0, { open });
     await boxShut(app);
   });
+  // THE KEY (Fable, Dec 17, 6:22 am): Alt J, Option J on a Mac, matched on the key's place (a Mac types a character for it), and never from a field that is not her Page or a Card.
+  await one('K1: Alt J on her Page opens New Note, and types nothing', async () => {
+    const before = await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return null; window.__ed = e; e.focus(); window.__jTaken = null; window.addEventListener('keydown', (ev) => { if (ev.code === 'KeyJ') window.__jTaken = ev.defaultPrevented; }); return { words: e.textContent, focused: document.activeElement === e }; })()");
+    await key(app, '\u2206', 'KeyJ', 74, 1);
+    const open = await boxOpen(app);
+    const got = await app.evalJs("({ taken: window.__jTaken, words: window.__ed ? window.__ed.textContent : null })");
+    ok('K1: Alt J on her Page opens New Note, and types nothing', before?.focused && open && got.taken === true && got.words === before.words, { before, open, got });
+    await boxShut(app);
+  });
+  await one('K2: Alt J with nothing focused opens it too', async () => {
+    await app.evalJs("document.activeElement && document.activeElement.blur(); null");
+    await key(app, 'j', 'KeyJ', 74, 1);
+    const open = await boxOpen(app);
+    ok('K2: Alt J with nothing focused opens it too', open);
+    await boxShut(app);
+  });
+  await one('K3: Alt J in any other field opens nothing and takes nothing', async () => {
+    const got = [];
+    for (const make of ["document.createElement('input')", "document.createElement('textarea')", "Object.assign(document.createElement('div'), { contentEditable: 'true', textContent: 'x' })"]) {
+      await app.evalJs(`(() => { const f = ${make}; f.id = 'nt-other'; f.style.cssText = 'position:fixed;left:4px;top:4px;width:80px;height:24px;z-index:99999'; document.body.appendChild(f); f.focus(); window.__jTaken = null; })()`);
+      await key(app, 'j', 'KeyJ', 74, 1);
+      await sleep(500);
+      got.push(await app.evalJs("(() => { const r = { on: document.activeElement?.id === 'nt-other', open: !!document.querySelector('[data-new-note]'), taken: window.__jTaken }; document.getElementById('nt-other')?.remove(); return r; })()"));
+      await boxShut(app);
+    }
+    ok('K3: Alt J in any other field opens nothing and takes nothing', got.length === 3 && got.every((g) => g.on && !g.open && g.taken === false), got);
+  });
+  await one('K4: only Alt and that key: not with Ctrl (AltGr) and not with Shift', async () => {
+    const got = [];
+    for (const mods of [3, 9, 5]) {
+      await app.evalJs("document.activeElement && document.activeElement.blur(); null");
+      await key(app, 'j', 'KeyJ', 74, mods);
+      await sleep(500);
+      got.push(await there(app, '[data-new-note]'));
+      await boxShut(app);
+    }
+    ok('K4: only Alt and that key: not with Ctrl (AltGr) and not with Shift', got.length === 3 && got.every((open) => !open), got);
+  });
   await one('P1: the pop-out lists her newest notes, newest first', async () => {
     await keep(app, 'first of two'); await keep(app, 'second of two');
     await click(app, door('journal')); await sleep(1100);
