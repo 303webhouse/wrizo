@@ -297,8 +297,11 @@ await withHarness(async (app) => {
   for (const theme of ['plateau', 'flux']) {
     await openPlan(app, p3, { plans: '1', theme });
     const m = await app.evalJs(`(() => ({ worn: document.documentElement.getAttribute('data-theme'), plan: !!document.querySelector('[data-back-plan]'), mark: document.querySelector('[data-back-plan]')?.hasAttribute('data-plan-basics'), basics: !!document.querySelector('[data-plan-empty-basics], [data-plan-empty-type], [data-plan-empty-sections], [data-plan-from-sections], [data-plan-count], [data-plan-nosec], .wz-back-plan-plus, .wz-plan-edge, .wz-plan-doors'), quiet: !!document.querySelector('[data-back-plan-empty]'), ph: document.querySelector('[data-plan-add]')?.getAttribute('placeholder'), key: localStorage.getItem('wrizo-plans') }))()`);
-    ok(`M1 [${theme}]: switch ON in ${theme} (worn read back: ${m.worn}) - the Plan tab is there and none of the basics is drawn: its quiet line, no doors, no "+", no tag, no foot line, today's field words`,
-      m.worn === theme && m.plan === true && !m.mark && !m.basics && m.quiet === true && m.ph === W.oldHint && m.key === '1', J(m));
+    // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor draws the basics; Flux does not yet). The former lines, verbatim:
+    //>ok(`M1 [${theme}]: switch ON in ${theme} (worn read back: ${m.worn}) - the Plan tab is there and none of the basics is drawn: its quiet line, no doors, no "+", no tag, no foot line, today's field words`,
+    //>m.worn === theme && m.plan === true && !m.mark && !m.basics && m.quiet === true && m.ph === W.oldHint && m.key === '1', J(m));
+    ok(`M1 [${theme}] [successor]: switch ON in ${theme} (worn read back: ${m.worn}) - ${theme === 'plateau' ? 'Arbor draws the Plan basics, as Machina does (Dec 17)' : 'the Plan tab is there and none of the basics is drawn: its quiet line, no doors, no "+", no tag, no foot line, today\'s field words'}`,
+      theme === 'plateau' ? m.worn === theme && m.plan === true && m.mark === true && m.basics === true && m.key === '1' : m.worn === theme && m.plan === true && !m.mark && !m.basics && m.quiet === true && m.ph === W.oldHint && m.key === '1', J(m));
   }
 
   // ---------------------------------------------------------------- law L, switch on

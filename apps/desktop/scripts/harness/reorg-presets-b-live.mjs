@@ -133,7 +133,9 @@ async function menuLaws(app, leg, tag, w, loads) {
   await openPresets(app);
   const picks = await app.evalJs(PICKS), groups = await app.evalJs(GROUPS), rows = await app.evalJs(ROWSOF);
   const wantIds = new Set(NEW_PRESETS.map((p) => p.id));
-  const extra = leg === 'machina' ? ['session-notes'] : [];   // Plans is on in Machina (Dec 17): Session Notes is in its creative group, with a "?" of its own
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Session Notes is in its creative group in Arbor as well, with a "?" of its own). The former line, verbatim:
+  //>const extra = leg === 'machina' ? ['session-notes'] : [];   // Plans is on in Machina (Dec 17): Session Notes is in its creative group, with a "?" of its own
+  const extra = leg === 'machina' || leg === 'arbor' ? ['session-notes'] : [];   // Plans is on in Machina and in Arbor (Dec 17): Session Notes is in its creative group, with a "?" of its own
   ok(`${tag}1 ${L}: the Presets list holds the ${LIVE_STANDARD.length + NEW_PRESETS.length} standard picks in four groups (7, 9, 7, 11), the twenty new among them`,
     // PARKED (PRESETS-B, Dec 1, the second wave: sixteen presets join the Presets list, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length && [...wantIds].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
