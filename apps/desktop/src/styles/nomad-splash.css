@@ -50,7 +50,7 @@
 .wz-nomad-splash .stage{ color:var(--ns-glyph); stroke:var(--ns-glyph); animation:wz-nomad-splash-stage .28s ease var(--at) forwards; }
 .wz-nomad-splash .seat{ fill:var(--ns-ground); opacity:.85; stroke:none; }
 
-/* the doors: his two door glyphs. They blow in from the left like sand and stay; a glyph's name shows in a small box under it on hover and on Tab, in lowercase (Nick, Dec 6; the words are the
+/* the doors: his two door glyphs. They blow in from the left like sand and stay; a glyph's name shows in a small box under it on hover and on Tab, in lowercase (Nick, Dec 6; the drawing lowers the
    shared rows, New and Continue since his Dec 16 ruling) */
 .wz-nomad-splash .door{ pointer-events:none; }
 .wz-nomad-splash .door.live{ pointer-events:auto; }
@@ -62,7 +62,7 @@
 .wz-nomad-splash .dg{ color:var(--ns-mark); stroke:var(--ns-mark); animation:wz-nomad-splash-blow .32s ease-in-out var(--at) backwards; }
 .wz-nomad-splash .door .tip{ opacity:0; transition:opacity .15s; }
 .wz-nomad-splash .door .tip rect{ fill:var(--ns-ground); stroke:var(--ns-mark); stroke-width:1; }
-.wz-nomad-splash .door .tip text{ fill:var(--ns-mark); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; letter-spacing:.06em; text-transform:lowercase; }
+.wz-nomad-splash .door .tip text{ fill:var(--ns-mark); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; letter-spacing:.06em; }
 .wz-nomad-splash .door.live:hover .tip, .wz-nomad-splash .door:has(button:focus-visible) .tip{ opacity:1; }
 .wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:has(button:focus-visible) .dg{ color:var(--ns-door-hi); stroke:var(--ns-door-hi); }
 .wz-nomad-splash .door.live:active .dg{ color:var(--ns-press); stroke:var(--ns-press); }
