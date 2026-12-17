@@ -64,6 +64,7 @@ const FRONT = `(() => {
     plain: seen(document.querySelector('.wz-arrival .wz-hero')), write: seen(document.querySelector('.wz-arrival .wz-arrival-write')), hash: location.hash };
 })()`;
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the two glyph doors, at phone widths too, and Write opening a Page: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 15000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };

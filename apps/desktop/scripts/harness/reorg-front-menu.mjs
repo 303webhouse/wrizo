@@ -119,7 +119,9 @@ async function open(app, theme, reorg, id, w = 1366) {
   // await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0' : '/?arbor2=0'}#/page/${id}'); null`);
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. F3 and F4 read the old Text tab's sections and the Page setup drawn open at its foot (the new tab's Page Setup: TV8, TV20, front-setup-whole-dec4). It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}'); null`);
-  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0&textv2=0' : '/?arbor2=0&flux3=0&textv2=0'}#/page/${id}'); null`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
+//   await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0&textv2=0' : '/?arbor2=0&flux3=0&textv2=0'}#/page/${id}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.desk-frame-strip')", { label: `the surface ${id}`, timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -135,7 +137,10 @@ const DRAWER = () => `${NORM()}(document.querySelector('.wz-sliver')?.outerHTML 
 const TABS = "[...document.querySelectorAll('.wz-sliver [role=\"tab\"]')].map((b) => ({ id: (b.id || '').replace('wz-sliver-tab-', ''), word: (b.textContent || '').trim(), on: b.getAttribute('aria-selected') === 'true' }))";
 // the drawer's sections by their headings (the same reading in both switch states), and whether Page setup is there
 const SECTIONS = "(() => { const body = document.querySelector('.wz-sliver .wz-sliver-body'); if (!body) return null; return [...body.querySelectorAll(':scope > .wz-sliver-section, :scope > div > .wz-sliver-section')].map((s) => (s.querySelector('.wz-sliver-h')?.textContent || s.className).trim()); })()";
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Page setup is not drawn until its icon is pressed.) As it stood, verbatim:
+// const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
 const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
+const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
 const pick = (tab) => `document.querySelector('#wz-sliver-tab-${tab}')?.click(); null`;
 
@@ -198,7 +203,9 @@ await withHarness(async (app) => {
   // ok('F1 a Draft Part: the tabs read TEXT · PARTS (no INK), TEXT selected', JSON.stringify(tabs.map((x) => x.id)) === '["text","parts"]' && tabs[0].on && !tabs[1].on, tabs);
   ok('F1 [VISUAL 1a.3 successor] a Draft Part: the tabs read TEXT · INK · PARTS, TEXT selected', JSON.stringify(tabs.map((x) => x.id)) === '["text","ink","parts"]' && tabs[0].on && !tabs[1].on && !tabs[2].on, tabs);
   const onSections = {};
-  onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. ) As it stood, verbatim:
+//   onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
+  onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
   await open(app, 'machina', true, 'tr-l-1'); await openDrawer(app);
   tabs = await app.evalJs(TABS);
   onSections.freewrite = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
@@ -215,7 +222,9 @@ await withHarness(async (app) => {
   ok('F2 [successor]: a Free Write page (SPRINT) with the switch on draws no Front menu: no drawer, no tab, and no pen (the page never goes into ink)',
     !fwGrip && Array.isArray(tabs) && tabs.length === 0 && inst0 !== 'ink' && inst1 !== 'ink' && inst2 !== 'ink', { fwGrip, tabs, inst0, inst1, inst2 });
   await open(app, 'machina', true, 'tr-top-s'); await openDrawer(app);
-  onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. ) As it stood, verbatim:
+//   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
+  onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
   // SUPERSEDED (SPRINT HAS NO MENUS (Nick, Nov 20, 1:13 and 1:20 pm; Fable 5:05 pm: behind the reorg's switch, Machina): with the switch on, a Free Write page draws no Front menu at all, so no TEXT, INK or PARTS tab and no pen: the Free Write page has no TEXT tab to compare). The original, verbatim:
   // ok('F3 [Draft Part, Free Write page, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Page setup at its foot',
   //   ['draft', 'freewrite', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(offSections[s]) && onSections[s].setup), { offSections, onSections });
@@ -244,10 +253,21 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 5, 1:27 pm: "Page Kind"): as it stood, verbatim:
   // ok('F3 [successor 5]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Pages Kind", "Forms" headed "Presets"), then Page setup; Find stands at the foot of the menu, beside the three dots',
   // ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(presetsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, footFind });
-  ok('F3 [successor 6]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets"), then Page setup; Find stands at the foot of the menu, beside the three dots',
-    ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(presetsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, footFind });
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F3 read Page setup drawn open and an Actions heading.) As it stood, verbatim:
+//   ok('F3 [successor 6]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets"), then Page setup; Find stands at the foot of the menu, beside the three dots',
+//     ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(presetsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, footFind });
+  // the new tab has no "Actions" heading: that section is the Tags fold with the four icons under it, so its first heading is Tags
+  const tagsWord = (list) => presetsWord(list).map((h) => (h === offActions ? 'Tags' : h));
+  const offActions = await (async () => { await open(app, 'machina', false, SURFACES.draft); await openDrawer(app); return app.evalJs("(document.querySelector('.wz-sliver .wz-sliver-actions .wz-sliver-h')?.textContent || '').trim()"); })();
+  ok('F3 [successor 7]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page setup behind the foot\'s icon; Find stands at the foot of the menu',
+    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(tagsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
 
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
+//   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
+//   const s0 = await app.evalJs(COLLECTIONS);
+//   const pressed =
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
+  await app.evalJs("document.querySelector('.wz-sliver [data-v2-setup]')?.click(); null"); await sleep(600);
   const s0 = await app.evalJs(COLLECTIONS);
   const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
   await sleep(500);

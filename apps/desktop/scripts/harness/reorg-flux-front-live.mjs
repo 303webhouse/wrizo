@@ -78,7 +78,9 @@ async function open(app, id, { w = 1366, lift = LIFT, flux3 = true, theme = 'flu
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. FF2 and FF19 read the old Text tab's folds and its COMMANDS buttons. It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await app.evalJs(`history.replaceState(null, '', '/?reorg=${reorg}&arbor2=0${flux3 ? '&flux3=1' : '&flux3=0'}${lift ? '&reorglift=' + lift : ''}#/page/${id}')`);
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=${reorg}&arbor2=0&textv2=0${flux3 ? '&flux3=1' : '&flux3=0'}${lift ? '&reorglift=' + lift : ''}#/page/${id}')`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
+//   await app.evalJs(`history.replaceState(null, '', '/?reorg=${reorg}&arbor2=0&textv2=0${flux3 ? '&flux3=1' : '&flux3=0'}${lift ? '&reorglift=' + lift : ''}#/page/${id}')`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=${reorg}&arbor2=0${flux3 ? '&flux3=1' : '&flux3=0'}${lift ? '&reorglift=' + lift : ''}#/page/${id}')`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -103,8 +105,12 @@ await withHarness(async (app) => {
   // ok('FF1 [VISUAL 1a.3 successor] the tab row reads MARKUP, INK, TRACKS and MARKUP is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'MARKUP,INK,TRACKS' && tabs[0].on === true && !tabs[1].on, tabs);
   ok('FF1 [one-words successor] the tab row reads TEXT, INK, SECTIONS and TEXT is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'TEXT,INK,SECTIONS' && tabs[0].on === true && !tabs[1].on, tabs);
 
-  const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('.wz-sliver-format--letters .mode-tbtn').length, folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
-  ok('FF2 MARKUP holds Typeface, the marks and the folds; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks >= 6 && markup.folds.includes('paragraph') && markup.folds.includes('more') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The marks are in the lit box.) As it stood, verbatim:
+//   const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('.wz-sliver-format--letters .mode-tbtn').length, folds:
+  const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('[data-v2-lit] > .mode-tbtn').length, folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The Paragraph fold is gone.) As it stood, verbatim:
+//   ok('FF2 MARKUP holds Typeface, the marks and the folds; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks >= 6 && markup.folds.includes('paragraph') && markup.folds.includes('more') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
+  ok('FF2 [successor] MARKUP holds Typeface, B, I, U and the folds More and Tags; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
 
   const barTab = await app.evalJs(CS('#wz-sliver-tab-text', ['width', 'height', 'background-color'], '::before'));
   const edgeTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-top-color', 'text-transform']));
@@ -113,7 +119,9 @@ await withHarness(async (app) => {
   const blockTab = await app.evalJs(CS('#wz-sliver-tab-text', ['content'], '::before'));
   for (let i = 0; i < 2; i += 1) { await app.evalJs("(() => { for (const b of document.querySelectorAll('.wz-sliver-panel [data-text-fold][aria-expanded=\"false\"]')) b.click(); return null; })()"); await sleep(250); }
   const rawMarkup = await app.evalJs(RAW);
-  const frontEdge = await app.evalJs(CS('.wz-action-btn', ['border-top-color']));
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The Front menu draws no COMMANDS buttons now.) As it stood, verbatim:
+//   const frontEdge = await app.evalJs(CS('.wz-action-btn', ['border-top-color']));
+  const frontCmds = await app.evalJs("({ icons: document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]').length, old: document.querySelectorAll('.wz-sliver-panel .wz-action-btn').length })");
   const mid = await app.evalJs(PAGE);
 
   await tab(app, 'parts');
@@ -302,7 +310,9 @@ await withHarness(async (app) => {
   // ok('FF11 piece OFF without the door: with only the top bar lifted, the drawer has no TRACKS tab', !!off && off.grip === true && off.parts === false && off.list === false, off);
   ok('FF11 [successor] with ?reorg=0 the drawer has no TRACKS tab', !!off && off.grip === true && off.parts === false && off.list === false, off);
 
-  ok('FF19 the COMMANDS edges are #5F8F95 in the Front menu, and today\'s drawer keeps its own', !!frontEdge && frontEdge['border-top-color'] === 'rgb(95, 143, 149)' && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontEdge, todayEdge });
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. FF19 read the COMMANDS edges in the Front menu.) As it stood, verbatim:
+//   ok('FF19 the COMMANDS edges are #5F8F95 in the Front menu, and today\'s drawer keeps its own', !!frontEdge && frontEdge['border-top-color'] === 'rgb(95, 143, 149)' && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontEdge, todayEdge });
+  ok('FF19 [successor] the Front menu draws the four icons and no COMMANDS button, and today\'s drawer keeps its own edge', !!frontCmds && frontCmds.icons === 4 && frontCmds.old === 0 && !!todayEdge && todayEdge['border-top-color'] !== 'rgb(95, 143, 149)', { frontCmds, todayEdge });
   await open(app, 'ff-1', { flux3: false });
   await drawer(app);
   const plain = await app.evalJs("({ flux3: document.documentElement.hasAttribute('data-flux3'), grip: !!document.querySelector('.wz-sliver-grip'), parts: !!document.querySelector('#wz-sliver-tab-parts'), list: !!document.querySelector('.reorg-parts') })");

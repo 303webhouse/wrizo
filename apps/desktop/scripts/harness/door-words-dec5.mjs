@@ -15,6 +15,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
+// SUCCESSOR, Dec 17 (FIX, the intake on for everyone): this file reads the front door's doors and links as they stand with the intake off. A new device with the intake on is read in intake-on-dec16.mjs.
+process.env.WS_INTAKE = '0';
 
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'door-words');
 fs.mkdirSync(FRAMES, { recursive: true });

@@ -65,7 +65,9 @@ async function openText(app, reorg) {
   await app.evalJs("window.wrizoTheme.set('machina'); null");
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. This file reads the old Text tab's Paragraph fold. It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0' : '/?arbor2=0'}#/page/wt-1'); null`);
-  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&textv2=0' : '/?arbor2=0&textv2=0'}#/page/wt-1'); null`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
+//   await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&textv2=0' : '/?arbor2=0&textv2=0'}#/page/wt-1'); null`);
+  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0' : '/?arbor2=0'}#/page/wt-1'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -83,29 +85,53 @@ const FOLDS = `(() => { const s = document.querySelector('.wz-sliver'); if (!s) 
 await withHarness(async (app) => {
   await seed(app);
   await openText(app, true);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. X1 and X2 read the Paragraph fold.) As it stood, verbatim:
+//   const f0 = await app.evalJs(FOLDS);
+//   ok('X1 BUILD, the TEXT tab: Bold, Italic, Underline, Strike shown; "Paragraph" and "More" folded, nothing of theirs drawn',
+//     !!f0 && f0.style.length === 4 && !!f0.paragraph && f0.paragraph.word === 'Paragraph' && f0.paragraph.expanded === 'false' && !f0.paragraph.drawn
+//       && !!f0.more && f0.more.word === 'More' && f0.more.expanded === 'false' && !f0.more.drawn, f0);
+//
+//   const r0 = await app.evalJs(PAGE);
+//   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__btMark = 1; return null; })()");
+//   await app.evalJs("document.querySelector('[data-text-fold=\"paragraph\"]')?.click(); null"); await sleep(300);
+//   const f1 = await app.evalJs(FOLDS);
+//   const r1 = await app.evalJs(PAGE);
+//   await app.evalJs(caretAt(3)); await sleep(150);
+//   await app.evalJs(press('[data-text-fold-body="paragraph"] .mode-tbtn[title="Block quote"]'));
+//   await storedIs(app, '> Chapter one');
+//   const quoted = await app.evalJs(STORED);
+//   const want = ['outdent', 'indent', 'align-left', 'align-center', 'align-right'];
+//   ok('X2 Paragraph opened holds today\'s controls (heading, bullets, quote, outdent, indent, spacing, the alignments); its Quote still quotes the caret\'s line',
+//     !!f1 && f1.paragraph.expanded === 'true' && f1.paragraph.drawn && want.every((w) => f1.paraControls.includes(w)) && f1.paraControls.length >= 9 && quoted === '> Chapter one', { f1, quoted });
   const f0 = await app.evalJs(FOLDS);
-  ok('X1 BUILD, the TEXT tab: Bold, Italic, Underline, Strike shown; "Paragraph" and "More" folded, nothing of theirs drawn',
-    !!f0 && f0.style.length === 4 && !!f0.paragraph && f0.paragraph.word === 'Paragraph' && f0.paragraph.expanded === 'false' && !f0.paragraph.drawn
-      && !!f0.more && f0.more.word === 'More' && f0.more.expanded === 'false' && !f0.more.drawn, f0);
+  const lit = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-lit] > .mode-tbtn')].map((b) => (b.firstElementChild || {}).tagName || null)");
+  ok('X1 [successor] BUILD, the TEXT tab: the style picker with Bold, Italic, Underline shown; "More" folded, nothing of it drawn; no Paragraph fold',
+    !!f0 && JSON.stringify(lit) === JSON.stringify(['B', 'I', 'U']) && f0.paragraph === null
+      && !!f0.more && f0.more.word === 'More' && f0.more.expanded === 'false' && !f0.more.drawn, { f0, lit });
 
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__btMark = 1; return null; })()");
-  await app.evalJs("document.querySelector('[data-text-fold=\"paragraph\"]')?.click(); null"); await sleep(300);
+  await app.evalJs("document.querySelector('[data-text-fold=\"more\"]')?.click(); null"); await sleep(300);
   const f1 = await app.evalJs(FOLDS);
+  const ctl = await app.evalJs("(() => ({ line: [...document.querySelectorAll('.wz-sliver .reorg-v2-line [data-format-glyph]')].map((b) => b.getAttribute('data-format-glyph')), more: [...document.querySelectorAll('.wz-sliver [data-v2-more-row] .mode-tbtn')].length }))()");
   const r1 = await app.evalJs(PAGE);
   await app.evalJs(caretAt(3)); await sleep(150);
-  await app.evalJs(press('[data-text-fold-body="paragraph"] .mode-tbtn[title="Block quote"]'));
+  await app.evalJs(press('.wz-sliver [data-v2-more-row] [data-format-glyph="quote"]'));
   await storedIs(app, '> Chapter one');
   const quoted = await app.evalJs(STORED);
   const want = ['outdent', 'indent', 'align-left', 'align-center', 'align-right'];
-  ok('X2 Paragraph opened holds today\'s controls (heading, bullets, quote, outdent, indent, spacing, the alignments); its Quote still quotes the caret\'s line',
-    !!f1 && f1.paragraph.expanded === 'true' && f1.paragraph.drawn && want.every((w) => f1.paraControls.includes(w)) && f1.paraControls.length >= 9 && quoted === '> Chapter one', { f1, quoted });
+  ok('X2 [successor] bullets, outdent, indent and the alignments stand on one line; More opened, the Quote still quotes the caret\'s line',
+    !!f1 && f1.more.expanded === 'true' && f1.more.drawn && want.every((w) => ctl.line.includes(w)) && ctl.line.includes('bullet') && ctl.more === 5 && quoted === '> Chapter one', { f1, ctl, quoted });
+
 
   // undo the quote through the same control, so the next check starts from the plain line
   await app.evalJs(caretAt(3)); await sleep(150);
-  await app.evalJs(press('[data-text-fold-body="paragraph"] .mode-tbtn[title="Block quote"]')); await storedIs(app, 'Chapter one');
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. More is already open here.) As it stood, verbatim:
+//   await app.evalJs(press('[data-text-fold-body="paragraph"] .mode-tbtn[title="Block quote"]')); await storedIs(app, 'Chapter one');
+//   const plain = await app.evalJs(STORED);
+//   await app.evalJs("document.querySelector('[data-text-fold=\"more\"]')?.click(); null"); await sleep(250);
+  await app.evalJs(press('.wz-sliver [data-v2-more-row] [data-format-glyph="quote"]')); await storedIs(app, 'Chapter one');
   const plain = await app.evalJs(STORED);
-  await app.evalJs("document.querySelector('[data-text-fold=\"more\"]')?.click(); null"); await sleep(250);
   await app.evalJs("document.querySelector('[data-text-fold=\"symbols\"]')?.click(); null"); await sleep(250);
   const syms = await app.evalJs("[...document.querySelectorAll('[data-text-fold-body=\"symbols\"] [data-symbol]')].map((b) => b.getAttribute('data-symbol'))");
   await app.evalJs(caretAt('Chapter'.length)); await sleep(150);
@@ -129,10 +155,15 @@ await withHarness(async (app) => {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
   const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
   const used = ['components/Sliver.tsx', 'reorg/TextFolds.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
-  const need = ['reorgTextParagraph', 'reorgTextMore', 'reorgTextSymbols', 'reorgTextSymbolAria'];
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The word Paragraph fold's key goes with the fold.) As it stood, verbatim:
+//   const need = ['reorgTextParagraph', 'reorgTextMore', 'reorgTextSymbols', 'reorgTextSymbolAria'];
+  const need = ['reorgTextMore', 'reorgTextSymbols', 'reorgTextSymbolAria'];
   const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
-  const title = ["reorgTextParagraph: 'Paragraph'", "reorgTextMore: 'More'", "reorgTextSymbols: 'Insert Symbol'"].filter((s) => !canon.includes(s));
-  ok('W1 every new word is a lexicon key; the folds read Paragraph, More, Insert Symbol', missing.length === 0 && title.length === 0, { missing, title });
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. With it.) As it stood, verbatim:
+//   const title = ["reorgTextParagraph: 'Paragraph'", "reorgTextMore: 'More'", "reorgTextSymbols: 'Insert Symbol'"].filter((s) => !canon.includes(s));
+//   ok('W1 every new word is a lexicon key; the folds read Paragraph, More, Insert Symbol', missing.length === 0 && title.length === 0, { missing, title });
+  const title = ["reorgTextMore: 'More'", "reorgTextSymbols: 'Insert Symbol'"].filter((s) => !canon.includes(s));
+  ok('W1 [successor] every word of the folds is a lexicon key; the folds read More, Insert Symbol', missing.length === 0 && title.length === 0, { missing, title });
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);

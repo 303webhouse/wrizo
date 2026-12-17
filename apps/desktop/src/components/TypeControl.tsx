@@ -20,7 +20,7 @@ export interface TypeControlProps {
   onSize: (points: number) => void;
   // where words can be highlighted (Draft, a card) the Typeface section carries the two scopes over the roster as a list; absent (Free Write, Revise): the face button [TypeControl §3]
   scope?: TypeScope;
-  /** The Text tab's second pass (?textv2=1): the two scopes are small icons inside the Font box, each naming itself in the small pop-up. */
+  /** The Front menu's Text tab: the two scopes are small icons inside the Font box, each naming itself in the small pop-up. */
   scopeIcons?: boolean;
 }
 

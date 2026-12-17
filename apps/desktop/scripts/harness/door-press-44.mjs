@@ -58,6 +58,7 @@ for (const authed of [false, true]) {
     const tag = `[${theme} ${authed ? 'signed in' : 'signed out'}]`;
     const DOORS = doorsOf(sel);
     try {
+      process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the two doors on a narrow window, which a new phone no longer shows: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
       await withHarness(async (app) => {
         const front = async (w, h) => {
           await app.emulateDpr(1, w, h);

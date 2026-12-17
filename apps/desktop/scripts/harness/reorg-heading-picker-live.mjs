@@ -16,7 +16,10 @@ const q = (s) => JSON.stringify(s);
 const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`;
 const STORED = "((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'hp-1') || {}).text ?? null)";
 const PAGE = "(() => ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }).join('|'))()";
-const PICKER = "(() => { const g = document.querySelector('.wz-sliver [data-para-picker]'); if (!g) return null; return [...g.querySelectorAll('[data-para-pick]')].map((b) => [b.getAttribute('data-para-pick'), (b.textContent || '').trim(), b.getAttribute('aria-pressed')]); })()";
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker read was the Paragraph fold's row.) As it stood, verbatim:
+// const PICKER = "(() => { const g = document.querySelector('.wz-sliver [data-para-picker]'); if (!g) return null; return [...g.querySelectorAll('[data-para-pick]')].map((b) => [b.getAttribute('data-para-pick'), (b.textContent || '').trim(), b.getAttribute('aria-pressed')]); })()";
+// the picker is a menu: opened for the reading if it is shut, and shut again
+const PICKER = "(async () => { const t = document.querySelector('.wz-sliver [data-v2-style]'); if (!t) return null; if (t.getAttribute('aria-expanded') !== 'true') { t.click(); await new Promise((r) => setTimeout(r, 250)); } const out = [...document.querySelectorAll('.wz-sliver [data-para-pick]')].map((b) => [b.getAttribute('data-para-pick'), (b.textContent || '').trim(), b.getAttribute('data-on')]); t.click(); await new Promise((r) => setTimeout(r, 250)); return out; })()";
 
 async function seed(app) {
   await app.emulateDpr(1, 1920, 1080);
@@ -34,7 +37,9 @@ async function openAt(app, theme, reorg) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. This file reads the picker inside the old Text tab's Paragraph fold (the new tab's picker: TV3.h1 to h3, TV4). It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0#/page/hp-1'); null`);
-  await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0&textv2=0#/page/hp-1'); null`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
+//   await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0&textv2=0#/page/hp-1'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0#/page/hp-1'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -58,20 +63,27 @@ async function stored(app, until) {
   }
   return app.evalJs(STORED);
 }
-const press = (act) => click(`.wz-sliver [data-para-pick="${act}"]`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. A pick opens the menu first.) As it stood, verbatim:
+// const press = (act) => click(`.wz-sliver [data-para-pick="${act}"]`);
+const press = (act) => `(async () => { const t = document.querySelector('.wz-sliver [data-v2-style]'); if (!t) return false; if (t.getAttribute('aria-expanded') !== 'true') { t.click(); await new Promise((r) => setTimeout(r, 250)); } const b = document.querySelector('.wz-sliver [data-para-pick="${act}"]'); if (!b || b.disabled) return false; b.click(); return true; })()`;
 
 await withHarness(async (app) => {
   await seed(app);
   await openAt(app, 'machina', true);
   await openFold(app);
   const p0 = await app.evalJs(PICKER);
-  const order = await app.evalJs("(() => { const f = document.querySelector('.wz-sliver [data-text-fold-body=\"paragraph\"]'); if (!f) return null; const pk = f.querySelector('[data-para-picker]'), hd = f.querySelector('.wz-sliver-format:not([data-para-picker])'); return !!pk && !!hd && !!(pk.compareDocumentPosition(hd) & Node.DOCUMENT_POSITION_FOLLOWING) && !!hd.querySelector('.mode-tbtn'); })()");
-  // PARKED 2026-12-03 (POLISH, item 3, A10/C4: no row of its own for "H" or for the three dots; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
-  // ok('PK1 the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the old H, + and -; P is the pressed one on a plain line',
-  // !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true, { p0, order });
-  const loneH = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"paragraph\"] button')].filter((b) => (b.textContent || '').trim() === 'H').length");
-  ok('PK1 [successor] the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the lists row, and no "H" button of its own; P is the pressed one on a plain line',
-    !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true && loneH === 0, { p0, order, loneH });
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. PK1 read the Paragraph fold.) As it stood, verbatim:
+//   const order = await app.evalJs("(() => { const f = document.querySelector('.wz-sliver [data-text-fold-body=\"paragraph\"]'); if (!f) return null; const pk = f.querySelector('[data-para-picker]'), hd = f.querySelector('.wz-sliver-format:not([data-para-picker])'); return !!pk && !!hd && !!(pk.compareDocumentPosition(hd) & Node.DOCUMENT_POSITION_FOLLOWING) && !!hd.querySelector('.mode-tbtn'); })()");
+//   // PARKED 2026-12-03 (POLISH, item 3, A10/C4: no row of its own for "H" or for the three dots; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+//   // ok('PK1 the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the old H, + and -; P is the pressed one on a plain line',
+//   // !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true, { p0, order });
+//   const loneH = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"paragraph\"] button')].filter((b) => (b.textContent || '').trim() === 'H').length");
+//   ok('PK1 [successor] the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the lists row, and no "H" button of its own; P is the pressed one on a plain line',
+//     !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true && loneH === 0, { p0, order, loneH });
+  const loneH = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-format] button')].filter((b) => (b.textContent || '').trim() === 'H').length");
+  ok('PK1 [successor 2] the style picker, opened, lists Paragraph, H1, H2, H3 in that order, and there is no "H" button of its own; Paragraph is the lit one on a plain line',
+    !!p0 && JSON.stringify(p0.map((b) => b[0])) === JSON.stringify(['para', 'h1', 'h2', 'h3']) && p0.every((b) => b[1].length > 0) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && loneH === 0, { p0, loneH });
+
 
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__hpMark = 1; " + PAGE);
   await app.evalJs(caretIn('Second')); await sleep(300);
@@ -100,9 +112,13 @@ await withHarness(async (app) => {
   ok('PK4 PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the picks; the editor is the same node', mark === after && same, { mark, after, same });
 
   await openAt(app, 'machina', false); await openFold(app);
-  const off = await app.evalJs("!!document.querySelector('.wz-sliver [data-para-picker]')");
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. PK5 looks for the picker that exists.) As it stood, verbatim:
+//   const off = await app.evalJs("!!document.querySelector('.wz-sliver [data-para-picker]')");
+//   await openAt(app, 'plateau', true); await openFold(app);
+//   const plateau = await app.evalJs("!!document.querySelector('.wz-sliver [data-para-picker]')");
+  const off = await app.evalJs("!!document.querySelector('.wz-sliver [data-v2-style]')");
   await openAt(app, 'plateau', true); await openFold(app);
-  const plateau = await app.evalJs("!!document.querySelector('.wz-sliver [data-para-picker]')");
+  const plateau = await app.evalJs("!!document.querySelector('.wz-sliver [data-v2-style]')");
   ok('PK5 no picker outside the switch: with ?reorg off in Machina, and with it on in Plateau, the picker is not there', off === false && plateau === false, { off, plateau });
 });
 

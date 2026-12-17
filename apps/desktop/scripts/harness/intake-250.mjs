@@ -55,13 +55,15 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
 
-  await front('?arbor2room=day');
+  //>  await front('?arbor2room=day');   // SUPERSEDED (FIX, Dec 16: the first-time intake is on for everyone): off is now asked for, kept verbatim
+  await front('?intake=0&arbor2room=day');
   const before1 = await ev(SAVED);
   const pressed1 = await write();
   await app.typeKeys('one two three four five ');
   await sleep(1500);
   const row1 = await ev(ROW);
-  ok('S1 without ?intake=1 nothing changes: Write opens a Page with no visit goal and no plain row', pressed1 && row1 === null && (await ev(SAVED)).goal === before1.goal, { pressed1, row1 });
+  //>  ok('S1 without ?intake=1 nothing changes: Write opens a Page with no visit goal and no plain row', pressed1 && row1 === null && (await ev(SAVED)).goal === before1.goal, { pressed1, row1 });   // SUPERSEDED (FIX, Dec 16: the first-time intake is on for everyone), kept verbatim
+  ok('S1 [successor, Dec 16] with ?intake=0 the door is as it was: Write opens a Page with no visit goal and no plain row', pressed1 && row1 === null && (await ev(SAVED)).goal === before1.goal, { pressed1, row1 });
 
   await front('?intake=1&arbor2room=day');
   const before = await ev(SAVED);

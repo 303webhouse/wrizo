@@ -38,3 +38,6 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview :is(button, select, input, .wz-tagview-card):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
 /* Nomad's Cards are words on the room itself: its tag list and a tag's Cards take the room's ink and ground, or they are light on cream by night */
 :root[data-theme='nomad'] :is(.wz-tag-picker, .wz-tagview-card){ --card-stock:var(--ink-900); --ink-on-card:var(--text-hi); --card-hairline:var(--ink-border); }
+/* Arbor's bar holds quiet buttons: a tag's view's Close wears the Search button's dress (25-reorg-arbor-top.css .reorg-top-search), or it is a dark box by day */
+:root[data-arbor2][data-theme='plateau'] .wz-tagview-host .reorg-top-right > .wz-tagview-back{ box-sizing:border-box; height:24px; padding:0 9px; display:inline-flex; align-items:center; background:none; border:1px solid var(--text-mid); border-radius:0; color:var(--text-mid); }
+:root[data-arbor2][data-theme='plateau'] .wz-tagview-host .reorg-top-right > .wz-tagview-back:hover{ color:var(--text-hi); border-color:var(--text-hi); }

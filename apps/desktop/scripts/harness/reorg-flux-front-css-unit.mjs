@@ -208,7 +208,9 @@ function suite(front, tags, sliver, ftabs, words) {
     const retire = sliver.includes('frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))');
     // SUPERSEDED (Dec 14, CHAT 1 for POLISH's Text tab `a3537649a`: `!(textFolds && textV2On())` joins the line; off, it is true). The original, verbatim:
     // const setup = sliver.includes("{frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone");
-    const setup = sliver.includes("{frontTab === 'text' && frontEntry && !frontKindHead(theme) && !(textFolds && textV2On()) && <PageSetupZone");
+    // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted, and with it its inline Page setup line; Page setup on the Text tab is the foot's icon, under the same one rule, frontKindHead.) The original, verbatim:
+    // const setup = sliver.includes("{frontTab === 'text' && frontEntry && !frontKindHead(theme) && !(textFolds && textV2On()) && <PageSetupZone");
+    const setup = sliver.includes("{!frontKindHead(sliverTheme) && <V2PageSetup");
     const imported = /import \{[^}]*\bfrontKindHead\b[^}]*\} from '\.\.\/reorg\/frontTabs';/.test(sliver);
     return { pass: helper && word && retire && setup && imported, detail: J({ helper, word, retire, setup, imported }) };
   });
@@ -313,7 +315,9 @@ const MUT = [
   ['Presets stay on MARKUP', 'SITES', 'sliver', (t) => t.replace('section, frontKindHead(theme))', () => "section, theme === 'plateau')")],
   // SUPERSEDED (Dec 14, CHAT 1, with the SETUP line above). The original, verbatim:
   // ['Frame stays on MARKUP', 'SITES', 'sliver', (t) => t.replace('!frontKindHead(theme) && <PageSetupZone', () => "theme !== 'plateau' && <PageSetupZone")],
-  ['Frame stays on MARKUP', 'SITES', 'sliver', (t) => t.replace('!frontKindHead(theme) && !(textFolds && textV2On()) && <PageSetupZone', () => "theme !== 'plateau' && <PageSetupZone")],
+  // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted, and with it its inline Page setup line; Page setup on the Text tab is the foot's icon, under the same one rule, frontKindHead.) The original, verbatim:
+  // ['Frame stays on MARKUP', 'SITES', 'sliver', (t) => t.replace('!frontKindHead(theme) && !(textFolds && textV2On()) && <PageSetupZone', () => "theme !== 'plateau' && <PageSetupZone")],
+  ['Frame stays on MARKUP', 'SITES', 'sliver', (t) => t.replace('!frontKindHead(sliverTheme) && <V2PageSetup', () => "sliverTheme !== 'plateau' && <V2PageSetup")],
   ['the rule also takes Machina', 'SITES', 'ftabs', (t) => t.replace("theme === 'plateau' || theme === 'flux';", () => "theme === 'plateau' || theme === 'flux' || theme === 'machina';")],
   ['the row goes back to its wide left', 'ROOM', 'front', (t) => t.replace('padding-left:calc(7px + var(--part-level, 0) * 14px)', () => 'padding-left:calc(12px + var(--part-level, 0) * 14px)')],
   ['the row\'s "..." widens', 'ROOM', 'front', (t) => t.replace(`${SC} .reorg-parts-more{ width:20px; margin-right:0; }`, () => `${SC} .reorg-parts-more{ width:26px; margin-right:4px; }`)],
