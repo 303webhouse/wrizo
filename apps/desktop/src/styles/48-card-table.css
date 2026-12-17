@@ -21,3 +21,6 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-ct-empty, :is([data-theme='machina'], [data-theme='plateau']) .wz-ct [data-gone]{ color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .board-table button:focus-visible, :is([data-theme='machina'], [data-theme='plateau']) .wz-ct-add:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-1px; }
 :is([data-theme='machina'], [data-theme='plateau']) .board-table .board-projection-empty{ padding:10px 12px; margin:0; }
+
+/* Arbor's own: the Table is written in Arbor's chrome face (Machina's is its mono) */
+[data-theme='plateau'] .board-table{ font-family:var(--font-ui); }
