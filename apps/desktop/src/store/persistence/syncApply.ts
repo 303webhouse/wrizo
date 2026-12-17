@@ -4,7 +4,8 @@ import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from
 import { clearProofingLocal } from '../proofing';
 import { setTutorDisclosureSeen } from '../tutorDisclosure';
 import { clearRailLocal } from '../../reorg/railSavedKey';
-import { mergeBoxLists } from '../boxTombstones';
+import { changedAt, isHiddenSelf, isPurged, mergeBoxLists } from '../boxTombstones';
+import { type BoardBase, BOARD_OWN, canon, getBoardBase, markOf, setBoardBase } from './boardBase';
 import { type CollectionName, COLLECTIONS, DIRTY_KEY, KEYS, cache, clone, dirty, flushTimers, isUnflushed, lastRaw, notify, onDisk, onDiskText, persistDirty, scheduleFlush, setPreFlush } from './core';
 import { mergeText } from '../textMerge';
 import { mergeScriptDocs } from '../scriptMerge';
@@ -69,8 +70,10 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         const idx = collection.findIndex(r => r.id === rec.id);
         if (idx >= 0) {
           const loc = collection[idx] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
-          if (mergeBoxesInto(loc, loc, rem)) changed = true;
+          const board = mergeBoardInto(loc, rem);
+          if (board ? board.changed : mergeBoxesInto(loc, loc, rem)) changed = true;
           if (mergeRemoteTextInto(loc, rem)) changed = true;
+          if (board && stampAhead(loc, rem, board.base)) changed = true;
           // the goals unite; the words and who wins them stay as above. The time moves only when this copy already beats the pulled one, so a push already on its way cannot leave the goals behind.
           const sky = carrySky(loc, rem);
           if (sky) { loc.pageSettings = sky; if (loc.updatedAt > rem.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString(); changed = true; }
@@ -89,7 +92,13 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         const loc = collection[index] as unknown as JournalEntry, inc = incoming as unknown as JournalEntry;
         if (loc.pageType === 'board' && (loc.boxes || inc.boxes)) {
           const merged = mergeBoxLists(inc.boxes, loc.boxes);
-          if (JSON.stringify(merged) !== JSON.stringify(inc.boxes ?? [])) { inc.boxes = merged; dirty[name].add(rec.id); persistDirty(); }
+          if (JSON.stringify(merged) !== JSON.stringify(inc.boxes ?? [])) {
+            inc.boxes = merged;
+            inc.updatedAt = new Date(Date.parse(rec.updatedAt) + 1).toISOString();   // the account takes only a newer stamp
+            noteSyncBase(rec.id, inc.text);
+            setBoardBase(rec as unknown as JournalEntry);
+            dirty[name].add(rec.id); persistDirty();
+          }
         }
         const sky = carrySky(inc, loc);
         if (sky) { inc.pageSettings = sky; sendSkyBack(name, inc, rec as unknown as JournalEntry); }
@@ -137,6 +146,58 @@ function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry): boolean {
   const now = new Date().toISOString();
   loc.updatedAt = now > rem.updatedAt ? now : new Date(Date.parse(rem.updatedAt) + 1).toISOString();
   if (r.kept) announceKeptBoth(loc.id);
+  return true;
+}
+
+// ONE BOARD, TWO DEVICES. A Board with an unsynced edit HERE used to keep only its own live Cards and its older time: a Card the other device had just made was not taken in, and the push that followed was either refused (hers never
+// reached the account) or stored over it (the other device's was lost). Now the two copies merge against the Board's base (boardBase.ts): a Card new over there is taken in, a Card taken off here stays off, a Card or a field only the
+// other side changed is theirs, and what both changed is this device's (a newer per-Card time still wins). No base kept: every live Card of both is kept. The Trash, the Journal and the Shelf are filled by the app and keep the old rule.
+// Null: not a Board this applies to.
+function mergeBoardInto(loc: JournalEntry, rem: JournalEntry): { changed: boolean; base: BoardBase | null } | null {
+  if (loc.pageType !== 'board' || rem.pageType !== 'board') return null;
+  const mine = loc.boxes ?? [], theirs = rem.boxes ?? [];
+  if (mine.concat(theirs).some(b => b.kind === 'board-meta' && ['journal', 'trash', 'shelf'].includes(String(b.systemKind)))) return null;
+  const base = getBoardBase(loc.id);
+  const theirsById = new Map(theirs.map(b => [b.id, b]));
+  const primary = mine.map(p => {
+    const s = theirsById.get(p.id);
+    return s && base && !isPurged(p) && changedAt(s) === changedAt(p) && markOf(p) === base.cards[p.id] ? s : p;
+  });
+  const merged = mergeBoxLists(primary, theirs);
+  const held = new Set(merged.map(b => b.id));
+  const hasMeta = merged.some(b => b.kind === 'board-meta');
+  const pinned = new Set(merged.filter(b => b.kind === 'page-pin' && !isHiddenSelf(b)).map(b => b.entryId));
+  for (const s of theirs) {
+    if (held.has(s.id) || isHiddenSelf(s)) continue;
+    if (base && base.cards[s.id] === markOf(s)) continue;                        // taken off here, outright, and untouched over there
+    if ((s.kind === 'board-meta' && hasMeta) || (s.kind === 'page-pin' && s.entryId && pinned.has(s.entryId))) continue;
+    merged.push(s);
+  }
+  let changed = canon(merged) !== canon(mine);
+  if (changed) loc.boxes = merged;
+  if (rem.updatedAt >= loc.updatedAt) {
+    const L = loc as unknown as Record<string, unknown>, R = rem as unknown as Record<string, unknown>;
+    // with no base, the one field taken is the Trash: a Board put there on the other device must not be brought back by a Card
+    const keys = base ? new Set([...Object.keys(L), ...Object.keys(R)]) : new Set(rem.deletedAt && !loc.deletedAt ? ['deletedAt'] : []);
+    for (const k of keys) {
+      if (BOARD_OWN.has(k) || markOf(L[k]) === markOf(R[k]) || (base && markOf(L[k]) !== (base.fields[k] ?? ''))) continue;
+      if (R[k] === undefined) delete L[k]; else L[k] = clone(R[k]);
+      changed = true;
+    }
+  }
+  setBoardBase(rem);   // the pulled copy is the new base: the same pull merges once
+  return { changed, base };
+}
+
+// The merged Board is stamped newer than the pulled copy when it holds anything that copy does not, or the account refuses it. Only her words, her Cards, the Trash mark and fields SHE changed here count, so an echo of this device's own push is left alone.
+function stampAhead(loc: JournalEntry, rem: JournalEntry, base: BoardBase | null): boolean {
+  if (loc.updatedAt > rem.updatedAt) return false;
+  const L = loc as unknown as Record<string, unknown>, R = rem as unknown as Record<string, unknown>;
+  const cards = (e: JournalEntry) => canon((e.boxes ?? []).slice().sort((a, b) => (a.id < b.id ? -1 : 1)));
+  const fieldHers = !!base && Object.keys({ ...L, ...R }).some(k => !BOARD_OWN.has(k) && markOf(L[k]) !== markOf(R[k]) && markOf(L[k]) !== (base.fields[k] ?? ''));
+  if (loc.text === rem.text && markOf(L.deletedAt) === markOf(R.deletedAt) && cards(loc) === cards(rem) && !fieldHers) return false;
+  const now = new Date().toISOString();
+  loc.updatedAt = now > rem.updatedAt ? now : new Date(Date.parse(rem.updatedAt) + 1).toISOString();
   return true;
 }
 

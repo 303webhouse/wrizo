@@ -62,9 +62,10 @@ export function getSyncBase(id: string): string | null {
 /** Dropped whoever wrote it: this window may never have seen the page's base (another window of the app wrote it), and it is still removed. */
 export function dropSyncBase(id: string): void {
   try {
-    localStorage.removeItem(PAGE + id);
+    const ids = [id, id + '#board'];   // a Board's Card marks go with its text base (boardBase.ts)
+    for (const k of ids) localStorage.removeItem(PAGE + k);
     const ix = readIndex();
-    if (ix.some((e) => e[0] === id)) writeIndex(ix.filter((e) => e[0] !== id));
+    if (ix.some((e) => ids.includes(e[0]))) writeIndex(ix.filter((e) => !ids.includes(e[0])));
   } catch { /* ignore */ }
 }
 

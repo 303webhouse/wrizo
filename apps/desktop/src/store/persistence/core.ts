@@ -1,4 +1,5 @@
 import { noteSyncBase } from './syncBase';
+import { setBoardBase } from './boardBase';
 import { cloneJson } from './cloneJson';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { reportFlushFailed, reportFlushOk, reportStorageUsage } from '../storageHealth';
@@ -385,7 +386,10 @@ export function upsert<T extends { id: string; updatedAt: string }>(
   record.updatedAt = new Date().toISOString();
   const index = collection.findIndex(r => r.id === record.id);
   // #79: the page is about to go dirty for the first time since its last sync: keep the text it has NOW (the server's, as this device last saw it) as the base of a later merge (persistence/syncBase.ts)
-  if (name === 'journalEntries' && index >= 0 && !dirty[name].has(record.id)) noteSyncBase(record.id, (collection[index] as unknown as { text?: unknown }).text);
+  if (name === 'journalEntries' && index >= 0 && !dirty[name].has(record.id)) {
+    noteSyncBase(record.id, (collection[index] as unknown as { text?: unknown }).text);
+    setBoardBase(collection[index] as unknown as JournalEntry);
+  }
   if (index >= 0) {
     collection[index] = record;
   } else {
