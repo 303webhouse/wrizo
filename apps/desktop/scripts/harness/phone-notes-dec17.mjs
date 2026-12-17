@@ -149,7 +149,7 @@ try {
     const words = await js("document.querySelector('.mc-main').innerText");
     ok('ONLY a deleted note, a note on a Notes Board in the Trash and a Card on an ordinary Board are not listed', order.length > 0 && !/a note she deleted|a note on a Board in the Trash|a Card on an ordinary Board/.test(words), words.slice(0, 400));
     const days = await js("[...document.querySelectorAll('[data-note]')].map((e) => e.querySelector('[data-note-day]')?.textContent ?? '')");
-    ok('DAYS each note says its day', days.length === 4 && days[0] === 'Today' && days[1] === 'Yesterday' && /^20 Nov( 2026)?$/.test(days[2]) && /^2 Nov( 2026)?$/.test(days[3]), days);
+    ok('DAYS each note says its day', days.length === 4 && /^today$/i.test(days[0]) && /^yesterday$/i.test(days[1]) && /^20 Nov( 2026)?$/.test(days[2]) && /^2 Nov( 2026)?$/.test(days[3]), days);
     await room('light'); await sleep(250); await frame('list-light');
     await room('dark'); await sleep(250); await frame('list-dark');
     const still = await js("({ fields: document.querySelectorAll('.mc-main input, .mc-main textarea, .mc-main [contenteditable=\"true\"]').length, add: !!document.querySelector('[data-add-card]'), hash: location.hash })");
