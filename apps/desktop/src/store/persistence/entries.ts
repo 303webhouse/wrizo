@@ -156,9 +156,11 @@ export function getShelfEntries(): JournalEntry[] {
 // becomes un-filed-and-unpinned CORRECTLY leaves (T3 includes it — heads
 // to the Shelf). Still deliberately NOT origin-aware beyond what T3 itself
 // already is — untouched from pre-B2 behavior otherwise.
+// Since Notes replaced the Journal these Pages are on the Shelf too; the Spread and the notebook's order walk them as before.
+const bornInJournal = (e: JournalEntry): boolean => e.origin === 'journal' || (e.origin == null && !e.shelved);
 export function getNotebookPages(): JournalEntry[] {
   return sortNotebook(
-    cache.journalEntries.filter(e => !e.deletedAt && e.projectId == null && !belongsOnShelf(e) && e.pageType !== 'board').map(clone),
+    cache.journalEntries.filter(e => !e.deletedAt && e.projectId == null && (bornInJournal(e) || !belongsOnShelf(e)) && e.pageType !== 'board').map(clone),
   );
 }
 

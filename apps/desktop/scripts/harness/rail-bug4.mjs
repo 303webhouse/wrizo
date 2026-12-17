@@ -58,8 +58,11 @@ await withHarness(async (app) => {
       // a control: the count is not vacuous - the same page, the same word, found somewhere at all, or the rail itself read
       await app.evalJs("location.hash = '#/journal'");
       await sleep(1200);
-      const onList = JSON.parse(await app.evalJs(COUNT(word)));
-      ok(`${label}: baseline - on the Journal list the word "${word}" is found (the counter can see it), once or more`, onList.length >= 1, JSON.stringify({ count: onList.length, hits: onList }));
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> const onList = JSON.parse(await app.evalJs(COUNT(word)));
+      //> ok(`${label}: baseline - on the Journal list the word "${word}" is found (the counter can see it), once or more`, onList.length >= 1, JSON.stringify({ count: onList.length, hits: onList }));
+      const onList = JSON.parse(await app.evalJs(COUNT('Notes')));
+      ok(`${label}: baseline [Notes successor] - at /journal, which is Notes, the word "Notes" is found (the counter can see it), once or more`, onList.length >= 1, JSON.stringify({ count: onList.length, hits: onList }));
       await app.evalJs(`location.hash = '#/page/rb4-${theme}'`);
       await app.waitFor(`!!document.querySelector('${ED}')`, { label: `${label} Journal page, again` });
       await sleep(800);

@@ -112,7 +112,9 @@ await withHarness(async (app) => {
   // ok('check 2: DeskRail label renders exactly the lexicon projection for its term', journalRailLabel === journalLexiconVal, `${journalRailLabel} vs ${journalLexiconVal}`);
   const railLabelsByName = await app.evalJs("[...document.querySelectorAll('.desk-rail-item .desk-rail-label')].map(el => el.textContent)");
   const journalLexiconVal = await app.evalJs("window.wrizoLexicon.t('journal')");
-  ok('check 2 [big-projects-1a successor]: DeskRail has a Journal item whose label is exactly the lexicon projection for its term - found by NAME, not by position', railLabelsByName.includes(journalLexiconVal), `${JSON.stringify(railLabelsByName)} vs ${journalLexiconVal}`);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('check 2 [big-projects-1a successor]: DeskRail has a Journal item whose label is exactly the lexicon projection for its term - found by NAME, not by position', railLabelsByName.includes(journalLexiconVal), `${JSON.stringify(railLabelsByName)} vs ${journalLexiconVal}`);
+  ok('check 2 [Notes successor]: DeskRail has a New Note item and a Notes item, found by NAME, and no Journal item', railLabelsByName.includes('New Note') && railLabelsByName.includes('Notes') && !railLabelsByName.includes(journalLexiconVal), `${JSON.stringify(railLabelsByName)} vs ${journalLexiconVal}`);
 
   // ARCHIVED PARK (#13 step 14): archive/th1.mjs.parked.md record 2
   const drawersLexiconMany = await app.evalJs("window.wrizoLexicon.tMany('drawer')");

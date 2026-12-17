@@ -203,7 +203,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, read: counts ? { count: railReadout(counts.drives + (counts.logPinned ? 1 : 0)), hint: drivesHint } : undefined },
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
       { id: 'plan', label: t('stripPlan'), icon: <SetIcon id="circuits" fallback={<ArborPlanIcon />} />, lit: true, read: counts ? { count: railReadout(counts.circuits), hint: railHint('circuits', counts.circuits, place.kind === 'drawer' ? 'drawer' : 'journal', hintWords) } : undefined },
-      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('log', counts.log, 'journal', hintWords) } : undefined },
+      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('notes', counts.log, 'journal', hintWords) } : undefined },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
       // the Trash carries no count: a place, not a nag (TrashPanel's own law)
       { id: 'trash', label: t('drawerPlaceTrash'), icon: <SetIcon id="trash" fallback={<ArborTrashIcon />} />, lit: true },

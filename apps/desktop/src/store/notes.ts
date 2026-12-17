@@ -134,6 +134,7 @@ export function putJournalBack(): number {
 if (typeof window !== 'undefined') {
   (window as unknown as { wrizoNotes?: unknown }).wrizoNotes = {
     list: getNotes,
+    add: (text: string) => { addNote(text); flushNow(); },
     move: () => { const n = moveJournalToTrash(); flushNow(); return n; },
     told: () => journalMove()?.told ?? false,
     // as if this account had not been moved yet: the harness is signed in, so the move has already run by the time it can seed anything
