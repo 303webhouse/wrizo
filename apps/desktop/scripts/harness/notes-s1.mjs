@@ -9,6 +9,7 @@
 //   B3  Ctrl + Enter keeps the note: the box goes, the note has her words, the time and that Page, and nothing is added to the Page
 //   B4  her caret is back in the Page
 //   B5  she is told it was kept, with Undo; Undo takes it back, and nothing is left in the Trash
+//   B5b the words she took back are in the box again
 //   B6  Escape shuts the box and keeps nothing; the words are there when she opens it again
 //   B7  Keep with nothing written keeps nothing
 //   P1  the pop-out lists her newest notes, newest first
@@ -109,6 +110,10 @@ await withHarness(async (app) => {
   });
   await one('B6: Escape shuts the box and keeps nothing; the words are there when she opens it again', async () => {
     await click(app, '[data-top-notes]'); await boxOpen(app);
+    const undone = await app.evalJs("document.querySelector('[data-new-note] textarea')?.value ?? null");
+    ok('B5b: the words she took back are in the box again', undone === 'the lamp in chapter two', { undone });
+    await app.evalJs(`(() => { const t = document.querySelector('[data-new-note] textarea'); if (!t) return; Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ''); t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); })()`);
+    await sleep(200);
     await app.type('half a thought'); await sleep(200);
     await key(app, 'Escape', 'Escape', 27); await sleep(400);
     const shut = !(await there(app, '[data-new-note]')), none = (await notes(app))?.length === 0;
@@ -136,7 +141,7 @@ await withHarness(async (app) => {
     const got = await app.evalJs("({ path: location.hash, words: document.body.innerText })");
     boardPath = got.path;
     ok('P2: Open Notes shows them on the Notes Board', /^#\/page\//.test(got.path) && got.path !== '#/page/nt-a' && /first of two/.test(got.words) && /second of two/.test(got.words), { path: got.path, words: got.words.slice(0, 300) });
-    ok('P3: the Notes Board is not called the Journal', /Notes/.test(got.words) && !/Journal/.test(got.words), got.words.slice(0, 500));
+    ok('P3: the Notes Board is not called the Journal', /Notes/i.test(got.words) && !/Journal|Notebook/i.test(got.words), got.words.slice(0, 500));
   });
   await one('D1: /journal goes to the same Board', async () => {
     await app.evalJs("location.hash = '#/page/nt-a'; null"); await sleep(1500);
@@ -151,18 +156,10 @@ await withHarness(async (app) => {
     ok('D4: no Notebook among her Projects', got.rows > 0 && !got.notebook, got);
     await click(app, door('reorg-projects')); await sleep(650);
   });
-  await one('S1: a Page born in the Journal is on the Shelf\'s list', async () => {
-    await app.evalJs("window.wrizoCreateJournalPage({ id: 'nt-j', text: 'Kept from the old Journal', source: 'page', origin: 'journal' }); window.wrizoFlushNow(); null");
-    await sleep(500);
-    await click(app, door('reorg-unfiled')); await sleep(1200);
-    const words = await app.evalJs(`document.querySelector('.wz-cascade-panel[data-category="reorg-unfiled"]')?.textContent || ''`);
-    ok('S1: a Page born in the Journal is on the Shelf\'s list', /Kept from the old Journal/.test(words), words.slice(0, 400));
-    await click(app, door('reorg-unfiled')); await sleep(650);
-  });
   await one('M1: after the move she is told once, with how many, and Put Them Back', async () => {
-    await app.evalJs("window.wrizoCreateJournalPage({ id: 'nt-k', text: 'Another from the old Journal', source: 'page', origin: 'journal' }); window.wrizoFlushNow(); null");
-    const n = await app.evalJs('window.wrizoNotes ? window.wrizoNotes.move() : null');
+    await app.evalJs("window.wrizoCreateJournalPage({ id: 'nt-j', text: 'Kept from the old Journal', source: 'page', origin: 'journal' }); window.wrizoCreateJournalPage({ id: 'nt-k', text: 'Another from the old Journal', source: 'page', origin: 'journal' }); window.wrizoNotes && window.wrizoNotes.unmark(); null");
     await onPage(app);
+    const n = await app.evalJs("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => (e.id === 'nt-j' || e.id === 'nt-k') && e.deletedAt).length");
     const said = await text(app, '[data-notes-moved]');
     ok('M1: after the move she is told once, with how many, and Put Them Back', n === 2 && /\b2\b/.test(said) && /Journal/.test(said) && (await there(app, '[data-notes-moved] [data-notes-put-back]')), { n, said });
   });
@@ -180,14 +177,23 @@ await withHarness(async (app) => {
     await onPage(app);
     const pressed = await click(app, '[data-notes-moved] [data-notes-put-back]'); await sleep(700);
     const back = await app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => (e.id === 'nt-j' || e.id === 'nt-k') && !e.deletedAt).length`);
-    ok('M3: Put Them Back brings them back and the line goes', pressed && !(await there(app, '[data-notes-moved]')), { pressed, back });
+    ok('M3: Put Them Back brings them back and the line goes', pressed && back === 2 && !(await there(app, '[data-notes-moved]')), { pressed, back });
   });
   await one('M4: told, it does not come again', async () => {
     await onPage(app);
     ok('M4: told, it does not come again', (await app.evalJs("!!window.wrizoNotes && window.wrizoNotes.told()")) === true && !(await there(app, '[data-notes-moved]')));
   });
+  await one('S1: a Page born in the Journal is on the Shelf\'s list', async () => {
+    await onPage(app);
+    await click(app, door('reorg-unfiled')); await sleep(1200);
+    const words = await app.evalJs(`document.querySelector('.wz-cascade-panel[data-category="reorg-unfiled"]')?.textContent || ''`);
+    ok('S1: a Page born in the Journal is on the Shelf\'s list', /Kept from the old Journal/.test(words), words.slice(0, 400));
+    await click(app, door('reorg-unfiled')); await sleep(650);
+  });
   await one('D3: Drawers, Create New: New Note', async () => {
     await app.evalJs("location.hash = '#/drawers'; null"); await sleep(1800);
+    await app.evalJs(`(() => { const c = [...document.querySelectorAll('.dz-caret')].find((x) => x.textContent === '▸'); if (c) (c.closest('button') || c).click(); })()`);
+    await sleep(500);
     await app.evalJs(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /Create New/.test(x.textContent || '')); if (b) b.click(); })()`);
     await sleep(400);
     const got = await app.evalJs(`(() => { const all = [...document.querySelectorAll('.dz-createnew button')].map((b) => (b.textContent || '').trim()); const b = [...document.querySelectorAll('.dz-createnew button')].find((x) => (x.textContent || '').trim() === 'New Note'); if (b) b.click(); return all; })()`);

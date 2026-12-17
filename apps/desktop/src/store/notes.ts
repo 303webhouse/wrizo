@@ -136,5 +136,10 @@ if (typeof window !== 'undefined') {
     list: getNotes,
     move: () => { const n = moveJournalToTrash(); flushNow(); return n; },
     told: () => journalMove()?.told ?? false,
+    // as if this account had not been moved yet: the harness is signed in, so the move has already run by the time it can seed anything
+    unmark: () => {
+      for (const e of notesRows()) saveJournalEntry({ ...clone(e), boxes: (clone(e).boxes ?? []).map((b) => { if (b.kind !== 'board-meta') return b; const { journalMoved: _was, ...rest } = b; return rest; }) });
+      flushNow();
+    },
   };
 }

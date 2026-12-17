@@ -9,7 +9,7 @@ import { entryName, pinFirstPageOnce, pinStands, usePins, type Pin } from './pin
 import { PinMenu } from './PinMenu';
 import { allPinsOf, getSavedRail, movePinSaved } from './railSaved';
 import { railHint, railReadout } from '../store/fluxReadouts';
-import { isDefaultRoot, JOURNAL, UNSORTED } from '../store/place';
+import { isDefaultRoot, UNSORTED } from '../store/place';
 import { usePlace } from '../store/usePlace';
 import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
 import { NoteGlyph } from '../components/notes/NoteGlyph';
@@ -61,8 +61,8 @@ export function useProjectName(): (id: string | null) => string {
 export function useWhereSheIs(entry: JournalEntry): string | null {
   const place = usePlace();
   if (!getSystemKind(entry)) return projectOfEntry(entry);
-  if (place.kind === 'journal' && place.id === JOURNAL) return NOTEBOOK;
-  return place.id === UNSORTED ? null : place.id;
+  // a loose place was called the Journal; since Notes replaced it, that is the Shelf
+  return place.kind === 'journal' || place.id === UNSORTED ? null : place.id;
 }
 
 const fill = (s: string, name: string): string => s.replace('{name}', name);
