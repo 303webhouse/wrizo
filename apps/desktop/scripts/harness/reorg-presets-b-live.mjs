@@ -133,14 +133,21 @@ async function menuLaws(app, leg, tag, w, loads) {
   await openPresets(app);
   const picks = await app.evalJs(PICKS), groups = await app.evalJs(GROUPS), rows = await app.evalJs(ROWSOF);
   const wantIds = new Set(NEW_PRESETS.map((p) => p.id));
+  const extra = leg === 'machina' ? ['session-notes'] : [];   // Plans is on in Machina (Dec 17): Session Notes is in its creative group, with a "?" of its own
   ok(`${tag}1 ${L}: the Presets list holds the ${LIVE_STANDARD.length + NEW_PRESETS.length} standard picks in four groups (7, 9, 7, 11), the twenty new among them`,
     // PARKED (PRESETS-B, Dec 1, the second wave: sixteen presets join the Presets list, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length && [...wantIds].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
-    Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length && [...wantIds].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
+    // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so Machina's list holds Session Notes too). The former lines, verbatim:
+    //>Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length && [...wantIds].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
+    Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length + extra.length && [...wantIds, ...extra].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
       // PARKED (PRESETS-B, Dec 1, the second wave: sixteen presets join the Presets list, Fable, Dec 1 8:52 pm). The original, verbatim:
       //>&& JSON.stringify(groups) === JSON.stringify([['academic', 7], ['business', 9], ['web', 7], ['creative', 11]]), { n: picks && picks.length, groups });
-      && JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]), { n: picks && picks.length, groups });
-  const bad = (rows || []).filter((r) => (wantIds.has(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
+      // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so Machina's creative group is 19). The former lines, verbatim:
+      //>&& JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]), { n: picks && picks.length, groups });
+      && JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18 + extra.length]]), { n: picks && picks.length, groups });
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so Session Notes wears a "?" in Machina). The former lines, verbatim:
+  //>const bad = (rows || []).filter((r) => (wantIds.has(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
+  const bad = (rows || []).filter((r) => (wantIds.has(r.id) || extra.includes(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
   ok(`${tag}2 ${L}: each of the twenty new presets wears a "?" beside its name, on the same line and drawn; the live fourteen stay a lone button`,
     (rows || []).length === picks.length && bad.length === 0, { bad: bad.slice(0, 4) });
   const wrong = [];
@@ -209,8 +216,11 @@ await withHarness(async (app) => {
   const planNames = await app.evalJs("[...document.querySelectorAll('[data-plan-preset]')].map((b) => b.textContent.trim())");
   const planRows = await app.evalJs(`(() => [...document.querySelectorAll('[data-plan-preset]')].map((b) => { const li = b.closest('li'); const n = li && li.querySelector('[data-preset-note]'); return { id: b.getAttribute('data-plan-preset'), note: n ? n.getAttribute('data-preset-note') : null }; }))()`);
   const newIds = new Set(NEW_PLAN.map((p) => p.id));
-  ok('P1 PLAN @' + w + ': the Presets list holds fifteen (the live three, then the twelve); a "?" beside each new one and none beside the live three',
-    Array.isArray(planNames) && planNames.length === 15 && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so the Mystery set closes the list). The former lines, verbatim:
+  //>ok('P1 PLAN @' + w + ': the Presets list holds fifteen (the live three, then the twelve); a "?" beside each new one and none beside the live three',
+  //>  Array.isArray(planNames) && planNames.length === 15 && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
+  ok('P1 [successor] PLAN @' + w + ': the Presets list holds sixteen (the live three, the twelve, then Mystery); a "?" beside each of the twelve and none beside the others',
+    Array.isArray(planNames) && planNames.length === 16 && planNames[15] === 'Mystery' && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
   const planWrong = [];
   const planBoxes = [];
   for (const p of NEW_PLAN) {

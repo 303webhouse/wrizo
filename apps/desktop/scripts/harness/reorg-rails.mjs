@@ -588,12 +588,24 @@ await withHarness(async (app) => {
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
   const boxFor = await app.evalJs("document.querySelector('[data-box-settings]')?.dataset.boxSettings ?? null");
   ok('B3: on a Grants page, Box settings is Grants\'', boxFor === ids.grants, String(boxFor));
+  // Plans is on in Machina (Dec 17): a New Board door asks its name and kind first. This presses "Make Board" and reads what was made; the caller puts that Board in the Trash from another page, so what follows reads the fixture as it was.
+  const makeBoard = async () => {
+    const asked = await app.evalJs("!!document.querySelector('[data-new-board]')");
+    await click('[data-new-board-make]'); await sleep(1500);
+    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
+    return { asked, made };
+  };
+  const trash = (b) => (b.made ? app.evalJs(`window.wrizoPatchEntry(${q(b.made.id)}, { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); true`) : null);
   // L6: + New board in Top Drawer's list, + New doc in Grants' (today's own route: an unborn page in the set)
   await openPage(app, 'machina', true);
   await click('[data-reorg-rail] [data-reorg-where]'); await sleep(600);
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so + New Board asks first). The former lines, verbatim:
+  //>await click('.wz-reorg-list [data-new="board"]'); await sleep(900);
+  //>const l6a = await app.evalJs('location.hash');
   await click('.wz-reorg-list [data-new="board"]'); await sleep(900);
-  const l6a = await app.evalJs('location.hash');
+  const l6a = await makeBoard();
   await openPage(app, 'machina', true);
+  await trash(l6a);
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
   await click(`[data-reorg-project="${ids.grants}"] .wz-reorg-row-open`); await sleep(600);
   await click('.wz-reorg-list [data-new="doc"]'); await sleep(900);
@@ -604,8 +616,11 @@ await withHarness(async (app) => {
   const setsNow = () => app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').filter((p) => p.drawerId === ${q(ids.grants)} && !p.deletedAt).map((p) => ({ id: p.id, title: p.title }))`);
   const grantsSets6 = await setsNow();
   const newSet6 = (/[?&]binder=([^&]+)/.exec(l6b) || [])[1];
-  ok('L6 [successor]: + New board in Top Drawer\'s list opens an unborn board in its app-made set; + New doc in Grants\' (no app-made set) opens an unborn doc in a NEW set of Grants made by today\'s "+ New set" (titled Untitled), never in Budget, so the page is a Doc of its own',
-    l6a === `#/page/new?kind=board&binder=${ids.topSet}` && /^#\/page\/new\?binder=/.test(l6b) && !!newSet6 && ![ids.budget, ids.moods].includes(newSet6)
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so + New Board asks first and the Board is born at "Make Board"). The former lines, verbatim:
+  //>ok('L6 [successor]: + New board in Top Drawer\'s list opens an unborn board in its app-made set; + New doc in Grants\' (no app-made set) opens an unborn doc in a NEW set of Grants made by today\'s "+ New set" (titled Untitled), never in Budget, so the page is a Doc of its own',
+  //>  l6a === `#/page/new?kind=board&binder=${ids.topSet}` && /^#\/page\/new\?binder=/.test(l6b) && !!newSet6 && ![ids.budget, ids.moods].includes(newSet6)
+  ok('L6 [successor 2]: + New board in Top Drawer\'s list asks first, and "Make Board" makes the board in its app-made set; + New doc in Grants\' (no app-made set) opens an unborn doc in a NEW set of Grants made by today\'s "+ New set" (titled Untitled), never in Budget, so the page is a Doc of its own',
+    l6a.asked && !!l6a.made && l6a.made.pageType === 'board' && l6a.made.projectId === ids.topSet && /^#\/page\/new\?binder=/.test(l6b) && !!newSet6 && ![ids.budget, ids.moods].includes(newSet6)
     && grantsSets6.some((s) => s.id === newSet6 && s.title === 'Untitled'), JSON.stringify({ l6a, l6b, grantsSets6 }));
   // L8: + New board in Grants' list lands as a Board with no Doc (a new set of boards only); a new Doc abandoned leaves just its one empty set
   await openPage(app, 'machina', true);
@@ -613,17 +628,35 @@ await withHarness(async (app) => {
   const entries8 = await app.evalJs("localStorage.getItem('writer-studio-journal-entries')");
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
   await click(`[data-reorg-project="${ids.grants}"] .wz-reorg-row-open`); await sleep(600);
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so + New Board asks first: Cancel leaves nothing, and "Make Board" makes the set and the Board together). The former lines, verbatim:
+  //>await click('.wz-reorg-list [data-new="board"]'); await sleep(900);
+  //>const l8 = await app.evalJs('location.hash');
+  //>await openPage(app, 'machina', true);   // she leaves the unborn board without a keystroke
+  //>await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()');
+  //>const after8 = await setsNow();
+  //>const entries8b = await app.evalJs("localStorage.getItem('writer-studio-journal-entries')");
+  //>const newSet8 = (/[?&]binder=([^&]+)/.exec(l8) || [])[1];
+  //>const added8 = after8.filter((s) => !before8.some((b) => b.id === s.id));
+  //>ok('L8: + New board in Grants\' list opens an unborn board in a NEW set (a set of boards only: a Board with no Doc); left without a keystroke, it leaves exactly that one empty set (titled Untitled) and no page',
+  //>  /^#\/page\/new\?kind=board&binder=/.test(l8) && !!newSet8 && ![ids.budget, ids.moods, newSet6].includes(newSet8) && added8.length === 1 && added8[0].id === newSet8 && added8[0].title === 'Untitled' && entries8 === entries8b,
+  //>  JSON.stringify({ l8, added8, entriesSame: entries8 === entries8b }));
   await click('.wz-reorg-list [data-new="board"]'); await sleep(900);
-  const l8 = await app.evalJs('location.hash');
-  await openPage(app, 'machina', true);   // she leaves the unborn board without a keystroke
+  const asked8 = await app.evalJs("!!document.querySelector('[data-new-board]')");
+  await click('[data-new-board-cancel]'); await sleep(600);
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()');
-  const after8 = await setsNow();
+  const cancelled8 = await setsNow();
   const entries8b = await app.evalJs("localStorage.getItem('writer-studio-journal-entries')");
-  const newSet8 = (/[?&]binder=([^&]+)/.exec(l8) || [])[1];
+  if (!(await app.evalJs(LIST))) { await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600); await click(`[data-reorg-project="${ids.grants}"] .wz-reorg-row-open`); await sleep(600); }
+  await click('.wz-reorg-list [data-new="board"]'); await sleep(900);
+  const l8 = await makeBoard();
+  await openPage(app, 'machina', true);
+  await trash(l8);
+  const after8 = await setsNow();
+  const newSet8 = l8.made?.projectId;
   const added8 = after8.filter((s) => !before8.some((b) => b.id === s.id));
-  ok('L8: + New board in Grants\' list opens an unborn board in a NEW set (a set of boards only: a Board with no Doc); left without a keystroke, it leaves exactly that one empty set (titled Untitled) and no page',
-    /^#\/page\/new\?kind=board&binder=/.test(l8) && !!newSet8 && ![ids.budget, ids.moods, newSet6].includes(newSet8) && added8.length === 1 && added8[0].id === newSet8 && added8[0].title === 'Untitled' && entries8 === entries8b,
-    JSON.stringify({ l8, added8, entriesSame: entries8 === entries8b }));
+  ok('L8 [successor]: + New board in Grants\' list asks first and Cancel leaves no set and no page; "Make Board" makes the board in a NEW set of its own (titled Untitled: a Board with no Doc), and exactly that one set',
+    asked8 && cancelled8.length === before8.length && entries8 === entries8b && l8.asked && l8.made?.pageType === 'board' && !!newSet8 && ![ids.budget, ids.moods, newSet6].includes(newSet8) && added8.length === 1 && added8[0].id === newSet8 && added8[0].title === 'Untitled',
+    JSON.stringify({ asked8, l8, added8, entriesSame: entries8 === entries8b }));
 
   // ---- STEP 4: Box settings ----------------------------------------------------------------------------------------------------------
   await openPage(app, 'machina', true);
@@ -722,8 +755,13 @@ await withHarness(async (app) => {
   // await fromDocs('board', () => click('[data-new-kind="board"]'));
   await openPage(app, 'machina', true);
   await click('[data-reorg-rail] [data-category="plan"]'); await sleep(900);
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so the New Board door asks first). The former lines, verbatim:
+  //>await click('.desk-frame-cascade-anchor .wz-cascade-action-door'); await sleep(1000);
+  //>routes.board = await app.evalJs('location.hash');
   await click('.desk-frame-cascade-anchor .wz-cascade-action-door'); await sleep(1000);
-  routes.board = await app.evalJs('location.hash');
+  const boardDoor = await makeBoard();
+  await openPage(app, 'machina', true);
+  await trash(boardDoor);
   await fromDocs('screenplay', () => click('[data-door="script"]'), () => click('[data-door-preset="screenplay-feature"]'));
   await fromDocs('research-paper', () => click('[data-new-kind="more"]'), async () => { await app.evalJs("document.querySelector('[data-more-search]')?.focus()"); await app.typeKeys('research paper'); }, () => click('[data-more-result="deck:research-paper"]'));
   const S = ids.topSet;
@@ -762,11 +800,17 @@ await withHarness(async (app) => {
   //   && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
   //   && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   //   JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 5]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door an unborn board; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so the New Board door asks first and the Board is born at "Make Board"). The former lines, verbatim:
+  //>ok('D1 [successor 5]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door an unborn board; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  //>  !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
+  //>  && routes.blank === `#/page/new?binder=${S}&in=text` && routes.board === `#/page/new?kind=board&binder=${S}`
+  //>  && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  //>  JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
+  ok('D1 [successor 6]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door asks first and "Make Board" makes a board in that set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
     !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
-    && routes.blank === `#/page/new?binder=${S}&in=text` && routes.board === `#/page/new?kind=board&binder=${S}`
+    && routes.blank === `#/page/new?binder=${S}&in=text` && boardDoor.asked && boardDoor.made?.pageType === 'board' && boardDoor.made?.projectId === S
     && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
-    JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
+    JSON.stringify({ kinds: d0 && d0.kinds, routes, boardDoor, bornScreen, bornResearch }));
   // D2: Recent - touch three pages in a known order through the app's own seam, then read
   // (the open page re-saves itself ~1.1 s after it mounts, so the touch comes after the page settles and with no reload after it)
   await openPage(app, 'machina', true);
