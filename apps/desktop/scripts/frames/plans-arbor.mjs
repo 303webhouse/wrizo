@@ -1,6 +1,6 @@
 // PLANS AND MY PRESETS IN ARBOR, for looking (PRESETS-B, Dec 17; Fable, 1:51 pm: "then Arbor's dress"). Each screen Plans adds, in both rooms: the frames job's tone is set as the room (dark = night, light = day) and read back.
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=plateau -f widths=1366 -f tones=dark,light \
-//      -f screens_file=apps/desktop/scripts/frames/plans-arbor.mjs -f screens=new-page,my-presets,preset-editor,empty-plan,new-board,kind-menu,game,room,plan-rows,plan-menu,story,analyze
+//      -f screens_file=apps/desktop/scripts/frames/plans-arbor.mjs -f screens=new-page,my-presets,preset-editor,empty-plan,new-board,kind-menu,game,room,plan-rows,plan-menu,story,analyze,table,card-fields
 // A frame is a LOOK, never a verdict. Seeded through the app's own seams and the app's own doors, never raw collection writes.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
@@ -49,7 +49,29 @@ const make = async (app, ctx) => {
   await click(app, '[data-guide] [data-guide-start]', 3000);
 };
 
+// a Board with two kinds of Card, for the Table and for a Card's fields (the shape card-table-live.mjs seeds)
+const T0 = '2026-04-01T00:00:00.000Z';
+const card = (id, text, at, extra = {}) => ({ id, kind: 'text', x: 0.04 + (at % 4) * 0.23, y: 0.08 + Math.floor(at / 4) * 0.2, w: 0.2, h: 0.14, z: 1, text, updatedAt: T0, ...extra });
+const def = (id, name, fields) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T0, cardKindDef: { id, name, fields } });
+const BOXES = [
+  card('odren', 'Ser Odren', 0, { cardKind: 'p', fields: { role: 'Guild captain', home: { e: 'pl-board', b: 'greyholm' } } }),
+  card('ilse', 'Ilse Varro', 1, { cardKind: 'p', fields: { role: 'Smith' } }),
+  card('greyholm', 'Greyholm', 2, { cardKind: 'pl' }),
+  card('loose', 'A loose thought', 3),
+  { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: T0 },
+  def('p', 'Person', [{ id: 'role', name: 'Role', type: 'text' }, { id: 'home', name: 'Home', type: 'link', to: 'pl' }]), def('pl', 'Place', []),
+];
+const board = async (app, ctx) => {
+  await app.evalJs(`(() => { const has = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => e.id);
+    if (!has.includes('pl-board')) window.wrizoCreateJournalPage({ id: 'pl-board', text: 'People of Corrow', createdAt: ${q(T0)}, source: 'page', origin: 'loose', pageType: 'board', boxes: ${JSON.stringify(BOXES)} });
+    window.wrizoFlushNow(); return true; })()`);
+  await at(app, ctx, "!!document.querySelector('[data-box-id], [data-card-table]')", 'pl-board');
+  if (!(await app.evalJs("!!document.querySelector('[data-card-table]')"))) await click(app, '.show-as [data-board-mode-tab="table"]', 1100);
+};
+
 const screens = {
+  table: async (app, ctx) => { await board(app, ctx); await settle(app); },
+  'card-fields': async (app, ctx) => { await board(app, ctx); await click(app, '[data-table-row="odren"] .wz-ct-name', 1400); await settle(app); },
   'new-page': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await settle(app); },
   'my-presets': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await click(app, '[data-new-kind="mine"]', 1200); await settle(app); },
   'preset-editor': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await click(app, '[data-new-kind="mine"]', 1200); await click(app, '[data-mine-new]', 1200); await settle(app); },
