@@ -115,7 +115,9 @@ await withHarness(async (app) => {
     const back = await app.evalJs(words('.desk-frame-host .wz-drawer-tabs [role="tab"][id$="-tab-plan"], .desk-frame-host .wz-drawer-tabs [role="tab"][id$="-tab-links"], .desk-frame-host .wz-drawer-tabs [role="tab"][id$="-tab-tutor"]'));
     // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
     // ok(`BACK [${name}]: the Back menu's tabs read The Plan · Sources · Feedback`, same(back, ['The Plan', 'Sources', 'Feedback']), { back });
-    ok(`BACK [${name}]: the Back menu's tabs read Plan · Sources · Feedback`, same(back, ['Plan', 'Sources', 'Feedback']), { back });
+    // PARKED 2026-12-17 (TRUST, Notes slice 3: the Back menu middle tab is Notes; Fable, Dec 17, 1:51 pm). The check as it stood, verbatim; live successor below:
+    //> ok(`BACK [${name}]: the Back menu's tabs read Plan · Sources · Feedback`, same(back, ['Plan', 'Sources', 'Feedback']), { back });
+    ok(`BACK [${name}] [successor 2]: the Back menu's tabs read Plan · Notes · Feedback`, same(back, ['Plan', 'Notes', 'Feedback']), { back });
     await press(app, '.desk-frame-host .wz-tutor-grip');
     await sleep(700);
 

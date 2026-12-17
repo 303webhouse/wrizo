@@ -88,8 +88,11 @@ await withHarness(async (app) => {
   // PARKED (POLISH, Dec 9; the NAME is "Plan" and a sentence takes "a Plan", "your Plan" or "its Plan" - Fable, 6:00 pm; mend asked 10:30 pm). The former, verbatim:
   //>ok('FB1 [successor] the tab row reads THE PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
   //>  Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'THE PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
-  ok('FB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // PARKED 2026-12-17 (TRUST, Notes slice 3: the Back menu middle tab is Notes; Fable, Dec 17, 1:51 pm). The check as it stood, verbatim; live successor below:
+  //> ok('FB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
+  //>   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('FB1 [successor 3] the tab row reads PLAN, NOTES, FEEDBACK, in that order, and the drawer opens on NOTES',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['background-color', 'border-top-color', 'border-top-width', 'border-top-style']));

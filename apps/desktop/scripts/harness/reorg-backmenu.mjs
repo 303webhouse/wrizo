@@ -130,9 +130,13 @@ await withHarness(async (app) => {
   // ok('T1: switch on in Machina - the tab row reads The Plan, Sources, Feedback in that order, named by the lexicon, and the drawer opens on SOURCES',
   // !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['The Plan', 'Sources', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
   // && tabs.label === 'The Plan, Sources and Feedback', JSON.stringify(tabs));
-  ok('T1: switch on in Machina - the tab row reads Plan, Sources, Feedback in that order, named by the lexicon, and the drawer opens on SOURCES',
-    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Sources', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
-    && tabs.label === 'Plan, Sources and Feedback', JSON.stringify(tabs));
+  // PARKED 2026-12-17 (TRUST, Notes slice 3: the Back menu middle tab is Notes; Fable, Dec 17, 1:51 pm). The check as it stood, verbatim; live successor below:
+  //> ok('T1: switch on in Machina - the tab row reads Plan, Sources, Feedback in that order, named by the lexicon, and the drawer opens on SOURCES',
+  //>   !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Sources', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
+  //>   && tabs.label === 'Plan, Sources and Feedback', JSON.stringify(tabs));
+  ok('T1 [successor 2]: switch on in Machina - the tab row reads Plan, Notes, Feedback in that order, named by the lexicon, and the drawer opens on NOTES',
+    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
+    && tabs.label === 'Plan, Notes and Feedback', JSON.stringify(tabs));
   await tab(app, 'tutor');
   const onBody = await app.evalJs(BODY);
   // SUPERSEDED (the FEEDBACK lens frame, Fable, Nov 20, 11:15 pm; Nick's F2: in BUILD the Back menu's FEEDBACK is Structure / Tone / Consistency 'replacing the asks', plus Ask Your Own: the tab is no longer today's Tutor moved whole). The original, verbatim:
