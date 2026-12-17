@@ -366,7 +366,7 @@ function ProjectScreen({ t, words, id }: { t: T; words: Words; id: string }): Re
 
 function Find({ t, words, q }: { t: T; words: Words; q: string }): ReactNode {
   const hits = useMemo(() => findLines(q, words.untitled), [q, words.untitled]);
-  const kinds: Record<'doc' | 'board' | 'card', DeskTermId> = { doc: 'mobileDoc', board: 'mobileBoard', card: 'mobileCard' };
+  const kinds: Record<'doc' | 'board' | 'card' | 'note', DeskTermId> = { doc: 'mobileDoc', board: 'mobileBoard', card: 'mobileCard', note: 'drawerPlaceNotes' };
   return (
     <>
       <Head t={t} title={`${t('mobileFind')}: ${q}`} />

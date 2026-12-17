@@ -120,7 +120,7 @@ try {
     await room('dark'); await sleep(250); await frame('dark');
     const names = lamp.map((r) => r.split(' = ')[0]);
     const at = (w) => names.findIndex((n) => n.includes(w));
-    ok('FN2 two or more notes with the word are listed newest first, after the Docs that have it', at('A page about the lamp') >= 0 && at('The lamp flickers') > at('A page about the lamp') && at('Harbour names') > at('The lamp flickers') && at('Ask who keeps the lamp') > at('Harbour names'), names);
+    ok('FN2 two or more notes with the word are listed newest first, after the Docs that have it', at('A page about the lamp') >= 0 && at('The lamp flickers') > at('A page about the lamp') && at('Annet, Gugh') > at('The lamp flickers') && at('Ask who keeps the lamp') > at('Annet, Gugh'), names);
     ok('FN3 a deleted note and a note on a Notes Board in the Trash are not found', !names.some((n) => /she deleted|Board in the Trash/.test(n)), names);
     const named = await ask('notes');
     ok('FN3b the Notes Board\'s own name is not a find on its own', named.length === 0, named);
