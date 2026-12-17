@@ -1,6 +1,6 @@
 // PLANS AND MY PRESETS IN ARBOR, for looking (PRESETS-B, Dec 17; Fable, 1:51 pm: "then Arbor's dress"). Each screen Plans adds, in both rooms: the frames job's tone is set as the room (dark = night, light = day) and read back.
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=plateau -f widths=1366 -f tones=dark,light \
-//      -f screens_file=apps/desktop/scripts/frames/plans-arbor.mjs -f screens=new-page,my-presets,empty-plan,new-board,game,room,plan-rows,story,analyze
+//      -f screens_file=apps/desktop/scripts/frames/plans-arbor.mjs -f screens=new-page,my-presets,preset-editor,empty-plan,new-board,kind-menu,game,room,plan-rows,plan-menu,story,analyze
 // A frame is a LOOK, never a verdict. Seeded through the app's own seams and the app's own doors, never raw collection writes.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
@@ -52,6 +52,16 @@ const make = async (app, ctx) => {
 const screens = {
   'new-page': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await settle(app); },
   'my-presets': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await click(app, '[data-new-kind="mine"]', 1200); await settle(app); },
+  'preset-editor': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await click(app, '[data-new-kind="mine"]', 1200); await click(app, '[data-mine-new]', 1200); await settle(app); },
+  'kind-menu': async (app, ctx) => { await at(app, ctx, RAIL); await click(app, '[data-reorg-rail] [data-category="plan"]', 1100); await click(app, '.wz-cascade-panel .wz-cascade-action-door', 1100); await click(app, '[data-new-board-make]', 2200); await click(app, '[data-board-kind-chip]', 900); await settle(app); },
+  'plan-menu': async (app, ctx) => {
+    await make(app, ctx);
+    const id = await sectionOf(app, 'Campaign Bible');
+    await at(app, ctx, GRIP, id);
+    await back(app, 'plan');
+    await click(app, '.wz-plan-switch-btn', 900);
+    await settle(app);
+  },
   'empty-plan': async (app, ctx) => { await at(app, ctx, GRIP); await back(app, 'plan'); await settle(app); },
   'new-board': async (app, ctx) => { await at(app, ctx, RAIL); await click(app, '[data-reorg-rail] [data-category="plan"]', 1100); await click(app, '.wz-cascade-panel .wz-cascade-action-door', 1100); await settle(app); },
   game: async (app, ctx) => { await at(app, ctx, RAIL); await guide(app); await settle(app); },
@@ -80,7 +90,7 @@ const screens = {
     await make(app, ctx);
     const id = await sectionOf(app, 'Campaign Bible');
     await at(app, ctx, GRIP, id);
-    await back(app, 'feedback');
+    await back(app, 'tutor');
     await click(app, '.wz-an-card', 1200);
     await settle(app);
   },

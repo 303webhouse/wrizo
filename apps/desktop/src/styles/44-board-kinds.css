@@ -80,3 +80,6 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-pic{ display:flex; flex-direction:column; gap:4px; padding:10px; min-height:96px; border:1px solid var(--ink-border); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-pic > i{ display:block; height:6px; background:var(--text-hi); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-pic > i[data-meet-bar='hers']{ background:var(--ink-border-strong); }
+
+/* Arbor's own: the name is written in Arbor's chrome face (Machina's is its mono) */
+[data-theme='plateau'] .wz-newboard-name{ font-family:var(--font-ui); }
