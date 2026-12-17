@@ -1,0 +1,149 @@
+// PLANS AND MY PRESETS IN ARBOR, LIVE (PRESETS-B; Fable, Dec 17, 1:51 pm: "the one gate that takes a theme, then Arbor's dress"). A device that asked for nothing, in Arbor. Each check chooses its room and reads back the room
+// the screen wears. "Dressed" is measured, not assumed: the Plans sheets are what give these boxes their position, their ground and their edge, and an undressed one has none of them.
+//   in each room, night and day:
+//     PLAN    an empty Plan says "This Page has no Plan yet." and its first door is a filled button
+//     BOARD   the New Board door asks first, in a dialog over the screen on a solid ground, and the name is written in Arbor's face
+//     MINE    the Pages pop-out has My Presets, and it opens a box on a solid ground
+//     ANALYZE Feedback has the Analyze My Project card with its edge, and it opens the drawer over the Page
+//     TABLE   a Board with kinds of Card has the Table view, in Arbor's face
+//     FIELDS  a row of it opens the Card with its fields in a second column
+//   once: ROOM Game then Start opens the Project room, dressed · STORY Session to Story stands on the Session Notes Page and opens its box
+//         OFF  ?plans=0 in Arbor: none of it · OTHERS Flux and Nomad, asked for nothing: no My Presets, no three doors on an empty Plan
+// Every press is a trusted pointer event on a control shown to be reached first. Seeding goes through the app's seams.
+// Run (the Actions harness):  node apps/desktop/scripts/harness/plans-arbor-live.mjs
+import { withHarness } from '../runtime-verify.mjs';
+
+process.env.WS_PLACE = '1';
+const WANT = 16;
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]` : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+
+const AT = '2026-04-01T00:00:00.000Z';
+const card = (id, text, at, extra = {}) => ({ id, kind: 'text', x: 0.04 + (at % 4) * 0.23, y: 0.08, w: 0.2, h: 0.14, z: 1, text, updatedAt: AT, ...extra });
+const def = (id, name, fields) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id, name, fields } });
+const BOXES = [
+  card('odren', 'Ser Odren', 0, { cardKind: 'p', fields: { role: 'Guild captain' } }),
+  card('ilse', 'Ilse Varro', 1, { cardKind: 'p' }),
+  { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT },
+  def('p', 'Person', [{ id: 'role', name: 'Role', type: 'text' }]),
+];
+
+async function press(app, sel, wait = 600) {
+  const at = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return { why: 'absent' }; const r0 = e.getBoundingClientRect(); const x0 = Math.round(r0.left + r0.width / 2), y0 = Math.round(r0.top + r0.height / 2); const h0 = r0.width && r0.height ? document.elementFromPoint(x0, y0) : null; if (!(h0 && (e === h0 || e.contains(h0)))) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no box' }; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return (hit && (e === hit || e.contains(hit))) ? { x, y } : { why: 'covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'), at: [x, y] }; })()`);
+  if (!at || at.why) return at || { why: 'null' };
+  await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);
+  return { pressed: true };
+}
+
+// open a Page or a Board in a theme; in Arbor the room is chosen here, and what the screen wears is returned
+async function open(app, id, { theme = 'plateau', room = 'night', plans = null } = {}) {
+  await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
+  await app.evalJs(`window.wrizoFlushNow && window.wrizoFlushNow(); window.wrizoTheme.set(${q(theme)}); localStorage.removeItem('wrizo-plans'); localStorage.setItem('wrizo-mode-page-' + ${q(id)}, 'drafting'); history.replaceState(null, '', '/?reorg=1${plans === null ? '' : `&plans=${plans}`}#/page/' + ${q(id)}); null`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('[data-reorg-rail], [data-box-id], [data-card-table]')", { label: `${id} in ${theme}`, timeout: 20000 }).catch(() => {});
+  try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* what follows records it */ }
+  await sleep(900);
+  if (theme === 'plateau') {
+    await app.evalJs(`document.documentElement.setAttribute('data-room', ${q(room === 'night' ? 'dark' : 'light')}); null`);
+    await app.waitFor(`document.documentElement.getAttribute('data-arbor2-room') === ${q(room)}`, { label: `Arbor's ${room} room`, timeout: 10000 }).catch(() => {});
+    await sleep(500);
+  }
+  return app.evalJs("[window.wrizoTheme.get(), window.wrizoTheme.get() === 'plateau' ? document.documentElement.getAttribute('data-arbor2-room') : '-'].join('|')");
+}
+const look = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(); const a = (s.backgroundColor.match(/[\\d.]+/g) || []).map(Number); return { position: s.position, display: s.display, solid: a.length === 3 || (a.length === 4 && a[3] > 0.9), edge: parseFloat(s.borderTopWidth) || 0, face: s.fontFamily, w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+const uiFace = (app) => app.evalJs("(() => { const p = document.createElement('i'); p.style.fontFamily = 'var(--font-ui)'; document.body.appendChild(p); const f = getComputedStyle(p).fontFamily; p.remove(); return f; })()");
+const back = async (app, tab) => {
+  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
+  return press(app, `#wz-tutor-tab-${tab}`, 900);
+};
+const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
+const planHead = (app) => app.evalJs("(document.querySelector('.wz-plan-empty-head') || {}).textContent || null");
+
+await withHarness(async (app) => {
+  await app.emulateDpr(1, 1920, 1080);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
+  try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
+  await app.evalJs(`window.wrizoCreateJournalPage({ id: 'pg-1', text: 'A page she is on', createdAt: ${q(AT)}, source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'bd-1', text: 'People of Corrow', createdAt: ${q(AT)}, source: 'page', origin: 'loose', pageType: 'board', boxes: ${JSON.stringify(BOXES)} }); window.wrizoFlushNow(); null`);
+
+  for (const room of ['night', 'day']) {
+    const tag = ` [Arbor, ${room}]`, here = `plateau|${room}`;
+    let worn = await open(app, 'pg-1', { room });
+    const tab = await back(app, 'plan');
+    const head = await planHead(app), first = await look(app, '.wz-plan-empty-first');
+    ok(`PLAN an empty Plan says "This Page has no Plan yet." and its first door is a filled button${tag}`, worn === here && head === 'This Page has no Plan yet.' && !!first && first.solid, { worn, tab, head, first });
+
+    worn = await open(app, 'pg-1', { room });
+    const boards = await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);
+    const door = await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
+    const scrim = await look(app, '.wz-newboard-scrim'), box = await look(app, '.wz-newboard'), name = await look(app, '.wz-newboard-name'), ui = await uiFace(app);
+    ok(`BOARD the New Board door asks first, in a dialog over the screen on a solid ground, the name in Arbor's face${tag}`, worn === here && !!scrim && scrim.position === 'fixed' && !!box && box.solid && box.edge >= 1 && !!name && name.face === ui, { worn, boards, door, scrim, box, name, ui });
+
+    worn = await open(app, 'pg-1', { room });
+    await docs(app);
+    const mineDoor = await press(app, '[data-new-kind="mine"]', 1100);
+    const mine = await look(app, '.wz-mine');
+    ok(`MINE the Pages pop-out has My Presets, and it opens a box on a solid ground${tag}`, worn === here && !!mineDoor.pressed && !!mine && mine.solid && mine.edge >= 1 && mine.display === 'flex', { worn, mineDoor, mine });
+
+    worn = await open(app, 'pg-1', { room });
+    const fb = await back(app, 'tutor');
+    const anCard = await look(app, '.wz-an-card');
+    const anOpen = await press(app, '.wz-an-card', 1100);
+    const drawer = await look(app, '.wz-an');
+    ok(`ANALYZE Feedback has the Analyze My Project card with its edge, and it opens the drawer over the Page${tag}`, worn === here && !!anCard && anCard.edge >= 1 && !!anOpen.pressed && !!drawer && drawer.position === 'fixed' && drawer.solid, { worn, fb, anCard, anOpen, drawer });
+
+    worn = await open(app, 'bd-1', { room });
+    const view = (await app.evalJs("!!document.querySelector('[data-card-table]')")) ? { pressed: true } : await press(app, '.show-as [data-board-mode-tab="table"]', 1100);
+    const table = await look(app, '.board-table'), ui2 = await uiFace(app);
+    ok(`TABLE a Board with kinds of Card has the Table view, in Arbor's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
+    const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
+    const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
+    ok(`FIELDS a row of it opens the Card with its fields in a second column${tag}`, !!rowOpen.pressed && !!facts && facts.display === 'grid' && !!panel && !!popup && popup.display === 'grid', { rowOpen, facts, panel, popup });
+  }
+
+  // ---------------------------------------------------------------- the Project room, then Session to Story
+  let worn = await open(app, 'pg-1', { room: 'day' });
+  const steps = [
+    await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 900),
+    await press(app, '[data-new=project]', 900),
+    await press(app, '[data-guide] [data-guide-more]'),
+    await press(app, '[data-guide] [data-guide-option=game]', 800),
+    await press(app, '[data-guide] [data-guide-start]', 2800),
+  ];
+  const roomBox = await look(app, '.wz-room'), sheet = await look(app, '.wz-room-sheet');
+  ok('ROOM Game then Start opens the Project room, dressed [Arbor, day]', worn === 'plateau|day' && !!roomBox && roomBox.position === 'fixed' && roomBox.solid && !!sheet && sheet.edge >= 1, { worn, steps, roomBox, sheet });
+  const session = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
+  worn = session ? await open(app, session, { room: 'night' }) : null;
+  const storyBtn = session ? await press(app, `[data-story-open=${q(session)}]`, 900) : { why: 'no Session Notes Page' };
+  const storyBox = await look(app, '.wz-story-box');
+  ok('STORY Session to Story stands on the Session Notes Page and opens its box [Arbor, night]', worn === 'plateau|night' && !!storyBtn.pressed && !!storyBox && storyBox.position === 'fixed' && storyBox.solid, { worn, session, storyBtn, storyBox });
+
+  // ---------------------------------------------------------------- the switch, and the two themes that wait for their dress
+  worn = await open(app, 'pg-1', { room: 'night', plans: 0 });
+  await back(app, 'plan');
+  const offHead = await planHead(app);
+  worn = await open(app, 'pg-1', { room: 'night', plans: 0 });
+  await docs(app);
+  const offMine = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
+  ok('OFF ?plans=0 in Arbor: no three doors on an empty Plan, no My Presets', worn === 'plateau|night' && offHead === null && !offMine, { worn, offHead, offMine });
+  for (const [id, name] of [['flux', 'Flux'], ['nomad', 'Nomad']]) {
+    // ?plans=1 takes the ?plans=0 above back, and is what a device that asked for Plans says
+    worn = await open(app, 'pg-1', { theme: id, plans: 1 });
+    await back(app, 'plan');
+    const h = await planHead(app);
+    worn = await open(app, 'pg-1', { theme: id, plans: 1 });
+    await docs(app);
+    const m = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
+    ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn === `${id}|-` && h === null && !m, { worn, h, m });
+  }
+  return checks;
+});
+
+const passed = checks.filter((c) => c.pass).length;
+console.log(passed === checks.length && checks.length === WANT ? `\nPLANS-ARBOR-LIVE VERIFY: PASS (${checks.length} checks)` : `\nPLANS-ARBOR-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length && checks.length === WANT ? 0 : 1);
