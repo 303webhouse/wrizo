@@ -31,7 +31,7 @@ const has = (app, sel) => app.evalJs(`!!document.querySelector(${q(sel)})`);
 async function open(app, theme, plans) {
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
   const nomad = theme === 'nomad';
-  await app.evalJs(`window.wrizoFlushNow && window.wrizoFlushNow(); localStorage.setItem('wrizo-theme', ${q(theme)}); ${nomad ? "localStorage.setItem('wrizo-nomad', '1');" : ''} localStorage.setItem('wrizo-mode-page-${PAGE}', 'drafting'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0${nomad ? '&nomad=1' : ''}${plans === null ? '' : `&plans=${plans}`}#/page/${PAGE}'); null`);
+  await app.evalJs(`window.wrizoFlushNow && window.wrizoFlushNow(); localStorage.setItem('wrizo-theme', ${q(theme)}); ${nomad ? "localStorage.setItem('wrizo-nomad', '1');" : ''} localStorage.setItem('wrizo-mode-page-${PAGE}', 'drafting'); history.replaceState(null, '', '/?reorg=1${theme === 'plateau' ? '' : '&arbor2=0'}${theme === 'flux' ? '' : '&flux3=0'}${nomad ? '&nomad=1' : ''}${plans === null ? '' : `&plans=${plans}`}#/page/${PAGE}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: `the page in ${theme}`, timeout: 20000 }).catch(() => {});
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* what follows records it */ }
@@ -96,13 +96,13 @@ await withHarness(async (app) => {
   const key = await app.evalJs("localStorage.getItem('wrizo-plans')");
   ok('M5 nothing was written to the device for it', key === null, { key });
 
-  // Arbor and Flux as this check wears them draw none of the three doors, so their control is the Page itself; Nomad draws the Section's list of presets, so its control is that list, open.
-  for (const [code, theme, word, list] of [['A', 'plateau', 'Arbor', false], ['F', 'flux', 'Flux', false], ['N', 'nomad', 'Nomad', true]]) {
+  // Arbor and Flux are worn as they are live (the redesigns, which have all three doors), so each door is its own control. Nomad is read at the Section's list of presets, which is the door it draws here.
+  for (const [code, theme, word, all] of [['A', 'plateau', 'Arbor', true], ['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
     for (const plans of [null, '1']) {
       await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
       const r = await four(app, theme, plans);
       ok(`${code}${plans ? '1' : ''} ${word}, a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: no My Presets door, no "Session Notes" row, no Game answer`,
-        r.worn === theme && r.page && !r.m.mine && (!list || r.n.rows > 40) && !r.n.notes && !r.g.game, r);
+        r.worn === theme && r.page && (!all || (r.m.doors && r.g.tiles > 6)) && !r.m.mine && r.n.rows > 40 && !r.n.notes && !r.g.game, r);
     }
   }
 
