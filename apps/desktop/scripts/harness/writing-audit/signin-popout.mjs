@@ -61,6 +61,7 @@ const check = (id, pass, detail) => { results.push({ id, pass }); console.log(`P
 const PX = `const px = (el, prop) => { const s = getComputedStyle(el)[prop]; if (!/^rgb/.test(s)) return null; const p = s.replace(/[^0-9.,]/g, '').split(',').map((x) => parseFloat(x)); return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
   const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = px(e, 'backgroundColor'); if (c && c.a >= 0.99) return c.rgb; } return [0, 0, 0]; };`;
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the pop-out's in-place swap to the sign-up face: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   const d = makeDriver(app, cfg);
   await d.boot();

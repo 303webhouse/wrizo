@@ -36,6 +36,7 @@ const rgb = (s) => (String(s).match(/[0-9.]+/g) || []).slice(0, 3).map(Number);
 const lum = (s) => { const [r, g, b] = rgb(s).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads all three faces of the pop-out, sign-up among them: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 8000) => { try { await app.waitFor(expr, { timeout, label: expr.slice(0, 60) }); return true; } catch { return false; } };

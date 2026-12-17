@@ -44,13 +44,13 @@ await withHarness(async (app) => {
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(1200); return true;
   };
   // the front door, with the address's query as asked. keep = the device as it stands; page = a Page made through the app's own seam, with these words, before the door is read
-  const front = async (query, { keep = false, page = null, phone = false } = {}) => {
+  const front = async (query, { keep = false, page: hers = null, phone = false } = {}) => {
     if (!keep) await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); Storage.prototype.setItem = () => {}; null`);   // the leaving document flushes its cache on the way out: it must not write the last case's Pages back
     await ev(`history.replaceState(null, '', ${J(`/${query}#/`)}); null`);
     await app.reload();
-    if (page !== null) {
+    if (hers !== null) {
       await soft("typeof window.wrizoCreateJournalPage === 'function'", 25000);
-      await ev(`window.wrizoCreateJournalPage({ text: ${J(page)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
+      await ev(`window.wrizoCreateJournalPage({ text: ${J(hers)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
       await app.reload();
     }
     await soft("!document.querySelector('.wz-splash')", 25000);

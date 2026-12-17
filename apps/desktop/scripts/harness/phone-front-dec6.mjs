@@ -34,7 +34,7 @@ await withHarness(async (app) => {
     await phone(w); await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(100);
     await app.goto('/');
-    await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${gate ? "localStorage.setItem('wrizo-intake','1');" : ''} ${owner ? "localStorage.setItem('wz.owner','someone');" : ''} true`);
+    await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${gate ? "localStorage.setItem('wrizo-intake','1');" : "localStorage.setItem('wrizo-intake','0');"} ${owner ? "localStorage.setItem('wz.owner','someone');" : ''} true`);
     await app.reload();
     await until("!document.querySelector('.wz-splash')", 30000);
     // a front is up when the phone's own is drawn, or the Write door is drawn solid (the doors fade in a few seconds after the splash), or the sign-in form stands
@@ -66,6 +66,7 @@ await withHarness(async (app) => {
 
   await open(390, { gate: false });
   const off = await js(SEE);
+  // SUCCESSOR (FIX, Dec 16: the first-time intake is on for everyone): "intake OFF" is now a device holding the way back (wrizo-intake = 0, set in open() above; it used to be a device holding nothing). The claim is unchanged.
   ok('F3 390 px, intake OFF: today\'s doors, no phone front', !off.front && off.start, off);
 
   await open(390, { anon: false });

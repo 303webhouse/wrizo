@@ -36,6 +36,7 @@ const STATE = `(() => {
 async function run(anon) {
   process.env.WS_ANON = anon ? '1' : '0';
   const who = anon ? 'signed out' : 'signed in, empty account';
+  process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the theme chooser on a signed-out first Write: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const S = () => ev(STATE);

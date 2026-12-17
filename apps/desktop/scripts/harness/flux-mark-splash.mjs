@@ -159,7 +159,8 @@ try { await withHarness(async (app) => {
   await open();
   const inRun = await soft('!!document.querySelector(".wz-flux5")', 4000);
   if (inRun) { await sleep(300); await app.key('Enter'); }
-  ok('MS11 Enter during the run means COMPOSE', inRun && await soft("/^#\\/page\\//.test(location.hash) && !!document.querySelector('.forward-only-editor')", 6000), await ev('location.hash'));
+  //>  ok('MS11 Enter during the run means COMPOSE', inRun && await soft("/^#\\/page\\//.test(location.hash) && !!document.querySelector('.forward-only-editor')", 6000), await ev('location.hash'));   // SUPERSEDED (FIX, Dec 16: the first-time intake is on for everyone), kept verbatim
+  ok('MS11 [successor, Dec 16] Enter during the run means LAUNCH: a new writer gets the 100-word screen', inRun && await soft("location.hash === '#/intake' && /0 of 100 words/.test(document.body.innerText)", 6000), await ev('location.hash'));
 
   await open();
   const skipRun = await soft('!!document.querySelector(".wz-flux5")', 4000);

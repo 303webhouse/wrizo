@@ -71,6 +71,7 @@ const SHARP = (png, rects) => `(async () => {
   return { picture: read(R.picture, R.panel), panel: read({ l: R.panel.l + 2, t: R.panel.t + 2, r: R.panel.r - 2, b: R.panel.b - 2 }, null) };
 })()`;
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads every pop-out over a splash, sign-up among them: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 20000) => { try { await app.waitFor(expr, { label: expr.slice(0, 70), timeout }); return true; } catch { return false; } };

@@ -47,7 +47,8 @@ await withHarness(async (app) => {
   }
 
   // the intake off: today's phone, nothing new on it
-  await js("localStorage.clear(); localStorage.setItem('wrizo-theme', 'plateau'); true");
+  //>  await js("localStorage.clear(); localStorage.setItem('wrizo-theme', 'plateau'); true");   // SUPERSEDED (FIX, Dec 16: the first-time intake is on for everyone): a device holding nothing now has it on, kept verbatim
+  await js("localStorage.clear(); localStorage.setItem('wrizo-intake', '0'); localStorage.setItem('wrizo-theme', 'plateau'); true");
   await open();
   const offIn = await js("(() => { const m = document.querySelector('.mc-signin'); return m ? [...m.querySelectorAll('a, button, input')].map((e) => e.innerText.trim()) : null; })()");
   ok('N-OFF intake off, signed out: the line is nowhere, and Sign In the one thing to press', !(await said()) && Array.isArray(offIn) && offIn.length === 1 && offIn[0] === 'Sign In', { offIn });
