@@ -5270,3 +5270,11 @@ On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00
 **On the box:** nothing run.
 **Open:** train eight (FIX, INK, NOMAD, POLISH), per Fable's 9:15 am list.
 **Not tried:** by Nick on the live site, or on two real devices. Evidence: `docs/evidence/box-logs/deploy-train-l88-66e29c54c/`, `docs/evidence/l88-pair/`.
+
+## (412) TRAIN L89 IS LIVE: `git 86346e3b7 (train-l89-1) · railway e760a9f0-106a-40a9-af81-c752cc5ba349`, bundle `index-BsyDcRuh`, smoke PASS 6/6, served files identical to the tested build — 2026-12-17T20:58Z / Dec 17, 1:58 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-BsyDcRuh`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L88 `66e29c54c` / `2c446a59-1ab2-44ae-9c75-11e5f45b1dd5`. Deployed on Nick's standing yes, on Fable's order of 1:51 pm.
+**What is in it:** FIX `63fd3eb0a`: the first-time intake is on for everyone (a device that already holds Pages written signed out keeps Write and Create Account). INK `0f8842ea9`: a tag's view's Close is quiet in Arbor. NOMAD `e85362b9b`: the open Card's words read by night; `9d8d07387`: a line in docs/deploy.md. POLISH `2ff641fd3`: the old Text tab is deleted, with its `?textv2=0` switch. No server change.
+**The tests:** full pair 50118996746 on `86346e3b7`: CLEAN, 949/949 on each leg. Browserless green (50118989822).
+**On the box:** nothing run.
+**Open:** train nine, TRUST `228ed02c8` alone; then train ten, PRESETS-B `ded4adaa1`. Per Fable's 1:51 pm.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l89-86346e3b7/`, `docs/evidence/l89-pair/`.
