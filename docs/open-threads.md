@@ -5249,3 +5249,8 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing run before the deploy.
 **Open:** train six, from the tips Fable names READ.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l86-b3c08e68a/`, `docs/evidence/l86-pair/`.
+
+## (409) THE OWED BOX TURNS: L85 against L84, then `splash` on L86 — Dec 17 11:10 to 11:21 UTC / 4:10 to 4:21 am MT (chat 1)
+On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00 am MT.") and Fable's order of 4:04 am. Card off, headless, two turns (11:10:00 to 11:12:26 and 11:12:37 to 11:21:11 UTC), both released. No deploy during a turn.
+`typing-latency-scroll`, L85 `ad70fbe53` / L84 `e4246543e` / L84 / L85: PASS 10 checks on all four. `glitch-meter` PASS 31 on both, `polish10-12-part2` PASS 21 on both, `typewriter-fade` PASS 6 on both, `rhizome-latency` PASS 27 on both (bar, work + frame, median: L85 rest 2.7, flash 2.7, fade 2.6 ms; L84 rest 2.8, flash 2.8, fade 2.5 ms). `splash` on L86 `b3c08e68a`: PASS 90.
+**What it says:** the running sheet shows no slow-down and no scroll jump on the box, on what these files read. Outputs: `docs/evidence/box-logs/speed-dec17-l85-l84/`.
