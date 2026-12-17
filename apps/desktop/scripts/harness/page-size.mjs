@@ -765,7 +765,9 @@ await withHarness(async (app) => {
         // await app.evalJs(`localStorage.setItem('wrizo-typewriter-page-${did}', 'off')`);
         await app.evalJs(`localStorage.setItem('wrizo-mode-page-${did}', 'drafting')`);
         if (!(await openPage(app, did))) { ident[skin][iw] = null; continue; }
-        const normal = await app.evalJs(IDENT_PROBE);
+        // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - scrolled to its end the box is 14 px shorter, to show the sheet's bottom edge): a Draft page's box is read with the page at its top. As it stood: `const normal = await app.evalJs(IDENT_PROBE);`
+        const atTop = async () => { await app.evalJs("(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; return true; })()"); await sleep(400); return app.evalJs(IDENT_PROBE); };
+        const normal = await atTop();
         // MI (the mutant, once): Flux dark's page padding widened 90px - the identity below must catch it (asserted to have LANDED)
         let mutated = null;
         if (th.id === 'flux' && tone === 'dark' && iw === 1366) {
@@ -778,7 +780,7 @@ await withHarness(async (app) => {
         // Flux keeps its claim (a Draft page with its stored value ON never zooms); Arbor's and Machina's zoom is Free Write.
         if (th.id === 'flux') await app.evalJs(`localStorage.setItem('wrizo-mode-page-${did}', 'drafting'); localStorage.setItem('wrizo-typewriter-page-${did}', 'on')`);
         else await app.evalJs(`localStorage.setItem('wrizo-mode-page-${did}', 'journal')`);
-        const zoomed = (await openPage(app, did)) ? await app.evalJs(IDENT_PROBE) : null;
+        const zoomed = (await openPage(app, did)) ? (th.id === 'flux' ? await atTop() : await app.evalJs(IDENT_PROBE)) : null;   // Flux's is a Draft page too
         // MIZ (the mutant, once) [Wire In successor]: the zoom attribute written onto Flux dark's column while the probe reads - the no-zoom read below must go RED (the attribute is put back as it was)
         if (th.id === 'flux' && tone === 'dark' && iw === 1366 && zoomed) {
           identMZ.fluxDark1366 = await app.evalJs(`(() => { const c = document.querySelector('.mode-pagecol'); if (!c) return null; const was = c.getAttribute('data-zoom'); c.setAttribute('data-zoom', 'true'); const r = ${IDENT_PROBE}; if (was == null) c.removeAttribute('data-zoom'); else c.setAttribute('data-zoom', was); return r; })()`);

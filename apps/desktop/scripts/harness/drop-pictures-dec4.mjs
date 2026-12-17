@@ -213,7 +213,9 @@ try {
       Math.abs(card.x - d.where.fx) < 0.01 && Math.abs(card.y - d.where.fy) < 0.01 && Math.abs(card.h - (0.3 * 0.75 + 0.02)) < 0.005 &&
       !!sent && sent.length <= 2 * 1024 * 1024 && !!dims && dims.width === 2560 && dims.height === 1920 && !sent.includes('GPSMARK') && A.names.get(card.file.slice(5)) === 'photo.jpg' && (await drawn()) === 1 && !d.line,
       { where: d.where, card, bytes: sent?.length, dims, name: card && A.names.get(card.file.slice(5)), line: d.line });
-    const synced = await (async () => { for (let i = 0; i < 40; i++) { const r = A.rows.journalEntries.get('b-drop')?.row; if (r?.boxes?.some((b) => b.file)) return true; await sleep(250); } return false; })();
+    // PARKED Dec 16 (the Arbor splash v2.1 is shorter, so the drop comes sooner after the app starts). The app pushes on a 20 s tick: the wait has to hold one whole tick. Was, verbatim:
+    //> const synced = await (async () => { for (let i = 0; i < 40; i++) { const r = A.rows.journalEntries.get('b-drop')?.row; if (r?.boxes?.some((b) => b.file)) return true; await sleep(250); } return false; })();
+    const synced = await (async () => { for (let i = 0; i < 110; i++) { const r = A.rows.journalEntries.get('b-drop')?.row; if (r?.boxes?.some((b) => b.file)) return true; await sleep(250); } return false; })();
     ok('DROP the Card reaches her account', synced);
 
     // TWO

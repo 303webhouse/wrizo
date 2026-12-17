@@ -56,12 +56,12 @@
 [data-theme='flux'] .brand-mark::before{ content:'WRIZO'; }
 [data-theme='flux'] .brand-mark.flux5-appmark::before{ content:none; }   /* the redesign's mark is its own drawing (S5, flux3/fluxMark.tsx) */
 
-[data-theme='flux'] .board-canvas{ --card-stock:#0E1E31; --card-hairline:rgba(var(--flux-glow-rgb), .55); --ink-on-card:#E8F6FA; --ink-on-card-low:#57D0F5; --ink-on-card-meta:#8FD6EE; --badge-on-card:#57D0F5; }
+[data-theme='flux'] :is(.board-canvas, .wz-tagview-card){ --card-stock:#0E1E31; --card-hairline:rgba(var(--flux-glow-rgb), .55); --ink-on-card:#E8F6FA; --ink-on-card-low:#57D0F5; --ink-on-card-meta:#8FD6EE; --badge-on-card:#57D0F5; }
 [data-theme='flux'] .board-text, [data-theme='flux'] .board-ink-canvas{ border:1px solid var(--card-hairline); box-shadow:0 0 0 1px rgba(var(--flux-glow-rgb), .08), 0 6px 18px rgba(0, 0, 0, .45); }
 /* Flux marks a card's first line by colour only: capitals, spacing or another face would widen the line and make the card taller; a skin changes only the skin [flux-v2 §5] */
 [data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }
 /* A11 (Nick, Dec 2): a card's default ground is white on a light Board and dark (above) on a dark one; its inks go dark with it, the first line and the position in the glow's deeper shade */
-[data-theme='flux'][data-page='light'] .board-canvas{ --card-stock:#FFFFFF; --card-hairline:rgba(0, 113, 156, .6); --ink-on-card:#0F2430; --ink-on-card-low:#00566F; --ink-on-card-meta:#3F5D6B; --badge-on-card:#00566F; }
+[data-theme='flux'][data-page='light'] :is(.board-canvas, .wz-tagview-card){ --card-stock:#FFFFFF; --card-hairline:rgba(0, 113, 156, .6); --ink-on-card:#0F2430; --ink-on-card-low:#00566F; --ink-on-card-meta:#3F5D6B; --badge-on-card:#00566F; }
 [data-theme='flux'][data-page='light'] .board-text, [data-theme='flux'][data-page='light'] .board-ink-canvas{ box-shadow:0 0 0 1px rgba(0, 113, 156, .12), 0 6px 18px rgba(12, 40, 56, .18); }
 [data-theme='flux'][data-page='light'] .board-text::first-line{ color:color-mix(in srgb, var(--flux-glow-deep) 80%, #000); }
 [data-theme='flux'][data-page='light'] .board-canvas .flux-card-coord{ color:color-mix(in srgb, var(--flux-glow-deep) 80%, #000); }

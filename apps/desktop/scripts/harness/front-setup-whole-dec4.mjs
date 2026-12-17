@@ -1,6 +1,8 @@
 // THE FRONT MENU'S PAGE SETUP IS WHOLE (Fable, Dec 4, 4:03 am, on FIX's Machina sweep: "Page Setup must be whole inside the menu at 1366, 1920 and 2560,
 // on a screenplay and on a prose Page. Red first, with a real pointer on Wide"; "4, the 11 px darker band along the bottom, right of the rail: find what draws it and take it out").
-// Machina draws Page Setup at the foot of the Front menu's TEXT tab. Arbor and Flux head it behind the kind button on the SECTIONS tab; where a Page there offers none, that is printed and not counted.
+// SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and there Page Setup opens from an icon at the tab's foot, so Machina's reads press that icon first; the readings are unchanged). The line as it stood, verbatim:
+// // Machina draws Page Setup at the foot of the Front menu's TEXT tab. Arbor and Flux head it behind the kind button on the SECTIONS tab; where a Page there offers none, that is printed and not counted.
+// Machina opens Page Setup from the icon at the foot of the Front menu's TEXT tab. Arbor and Flux head it behind the kind button on the SECTIONS tab; where a Page there offers none, that is printed and not counted.
 //   S1  nothing of Page Setup runs past either side of the menu
 //   S2  Wide is pressed with a real pointer, and the Page saves it
 //   S3  Machina, wider than 1366: no Form's name is cut short (at 1366 a screenplay's desk is 163 px; printed, not counted)
@@ -86,7 +88,7 @@ try { await withHarness(async (app) => {
     const shut = await ev(MEASURE);
     if (theme === 'machina') foot(`${w} ${kind}`, await ev(FOOT));
     await press("document.querySelector('.wz-sliver-grip')", 'the Front grip');
-    if (theme === 'machina') await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+    if (theme === 'machina') { await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab'); await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon'); }
     else {
       await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
       if (await ev("!!document.querySelector('[data-doc-kind]')")) { await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button'); await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup'); }

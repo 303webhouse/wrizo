@@ -7,6 +7,7 @@
 //   SC2  a page that fits (one line fewer) opens at its top too (the control: nothing to scroll)
 //   SC3  a page far longer than its sheet opens scrolled and rests on a whole line (the first line that shows begins at the sheet's top edge; the caret's line is not asserted: a long page's rows are laid out lazily, so its scroll height under-counts before and after)
 //   SC4  typing at the end of the just-over page brings the caret's line into view (the browser's own scroll for a typed letter is untouched): after a key, the caret line lies inside the scroller
+//   SC5  (the running sheet, Dec 16) a page whose words overflow by a line or so opens with its caret's line in view, scrolled no further than its words overflow: the sheet's blank end is never what it scrolls for
 //   MUT  the reader goes RED on the reading of the old behaviour: the measured scrollTop of a page opened with the caret's scroll left in (a probe that scrolls the page by the overflow, as the browser did) is not 0
 // The page is made to overflow by less than a line by measurement: a ladder of one-line rows is opened until the overflow (scrollHeight - clientHeight) is above 0 and at most one row.
 // Run: node scripts/harness/page-open-scroll.mjs (from apps/desktop; a box turn or Actions)
@@ -29,7 +30,13 @@ const MEASURE = () => `(() => {
   if (sel && sel.rangeCount && ed.contains(sel.anchorNode)) { const rg = sel.getRangeAt(0); const rs = rg.getClientRects(); const r0 = rs.length ? rs[rs.length - 1] : null; if (r0 && r0.height > 0) caret = { top: r0.top, bottom: r0.bottom }; else { const ae = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement; const row = ae && ae.closest ? ae.closest('.wz-row') : null; if (row) { const b = row.getBoundingClientRect(); caret = { top: b.top, bottom: b.bottom }; } } }
   const topRow = rows.find((r) => r.getBoundingClientRect().bottom > box.top + 0.5) || null;   // the first line that shows at the top of the sheet
   const rowH = rows.length ? rows.reduce((m, r) => Math.max(m, r.getBoundingClientRect().height), 0) : 0;
-  return { scrollTop: sc.scrollTop, clientH: sc.clientHeight, scrollH: sc.scrollHeight, overflow: sc.scrollHeight - sc.clientHeight, clipTop: box.top, clipBottom: box.bottom, rowH, nRows: rows.length, ink, caret,
+  // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - a short Page's sheet is a Letter tall, so its scroller always scrolls to the sheet's end). "Overflows its sheet" is read from the words and the room
+  // kept under them, which is what the scroller's own height was before. The reading as it stood, verbatim:
+  //   overflow: sc.scrollHeight - sc.clientHeight
+  const col = sc.closest('.mode-pagecol[data-sheet]');
+  let words = sc.scrollHeight;
+  if (col) { const h = col.style.getPropertyValue('--wz-sheet-h'), at = sc.scrollTop; col.style.setProperty('--wz-sheet-h', '0px'); words = sc.scrollHeight; col.style.setProperty('--wz-sheet-h', h); sc.scrollTop = at; }
+  return { scrollTop: sc.scrollTop, clientH: sc.clientHeight, scrollH: sc.scrollHeight, overflow: words - sc.clientHeight, clipTop: box.top, clipBottom: box.bottom, rowH, nRows: rows.length, ink, caret,
     firstTop: first ? first.getBoundingClientRect().top : null, topCut: topRow ? box.top - topRow.getBoundingClientRect().top : null, theme: document.documentElement.getAttribute('data-theme'), flag: document.documentElement.hasAttribute('data-flux3'), active: document.activeElement ? document.activeElement.className : null };
 })()`;
 
@@ -94,6 +101,9 @@ try { await withHarness(async (app) => {
       const far = await openN(cfg, 90);
       const c = far.m && far.m.caret;
       ok('SC3 [Flux ?flux3=1] a page far longer than its sheet opens scrolled, and RESTS ON A WHOLE LINE: the first line that shows begins at the top edge of the sheet (nothing of it cut). (The line the caret is on is NOT asserted: the rows of a long page are laid out lazily, so its scroll height under-counts, before and after this change.)', !!far.m && far.m.scrollTop > 0 && far.m.topCut !== null && Math.abs(far.m.topCut) <= 1, JSON.stringify(far.m && { scrollTop: far.m.scrollTop, topCut: far.m.topCut, caret: far.m.caret, clip: [far.m.clipTop, far.m.clipBottom] }));
+      const over = await openN(cfg, L ? L.n + 1 : 15);
+      const o = over.m;
+      ok('SC5 [Flux ?flux3=1] a page whose words overflow by a line or so opens with its caret\'s line in view, scrolled no further than its words overflow', !!o && o.overflow > 0 && !!o.caret && o.caret.bottom <= o.clipBottom + 1 && o.scrollTop <= o.overflow + 1, JSON.stringify(o && { scrollTop: o.scrollTop, overflow: o.overflow, rowH: o.rowH, caret: o.caret, clip: [o.clipTop, o.clipBottom] }));
       // typing at the end of the just-over page
       const typed = await openN(cfg, L ? L.n : 14);
       await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); return true; })()");

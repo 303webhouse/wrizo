@@ -12,7 +12,7 @@
 //   CU6  UNDO (TK5, TK6): takes back exactly the Cards that press made (a tombstone, as a deleted Card is), and nothing else changes: her Cards and the kind's definition are the same objects
 //   CU7  THE PAGES THAT START TICKED (Fable's (c)): one Page this Board sits under starts ticked; none, or more than one, and nothing starts ticked
 //   CU8  NOTHING IS KEPT (M17, M18): the press inputs are frozen and survive untouched (no Page, no row, no tick is written), and the Cards are the only new boxes besides the one kind definition
-//   CU9  THE DEVICE SWITCH (NA7): off with nothing said, on with ?studio=1 (kept on this device), off again with ?studio=0; storage that cannot be read is off
+//   CU9  THE DEVICE SWITCH (NA7): ON with nothing said (Nick, Dec 16, 6:18 pm: what is decided goes live for everyone), off with ?studio=0 and STAYS off on this device, on again with ?studio=1; storage that cannot be read is as everyone else, on
 //   MUT  mutants: the whole-sentence rule dropped, "On this Board" by lower case, a guessed placement, Undo of every Card, the disagreement ignored, the tick for several Pages: each turns its own check RED
 // RED on the tree without the build. Run (from apps/desktop): node scripts/harness/studio-client-unit.mjs
 import fs from 'node:fs';
@@ -192,14 +192,23 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
     const g = load(gateSrc, { location: { search }, localStorage });
     return { on: g.STUDIO_GATE, store };
   };
-  ok(mk('', null).on === false, 'CU9a off with nothing said (OFF by default)', '');
+  // PARKED (TUTOR-B, Dec 16; Nick's standing rule of 6:18 pm and Fable's order of 6:20 pm: Studio is on for everyone), verbatim:
+  //   ok(mk('', null).on === false, 'CU9a off with nothing said (OFF by default)', '');
+  ok(mk('', null).on === true, 'CU9a on with nothing said (ON for everyone)', '');
   const on = mk('?studio=1', null);
   ok(on.on === true && on.store.get('wrizo-studio') === '1', 'CU9b ?studio=1 turns it on for this device and keeps it on this device', '');
   ok(mk('', '1').on === true, 'CU9c later loads without the query still read it on', '');
   const off = mk('?studio=0', '1');
-  ok(off.on === false && !off.store.has('wrizo-studio'), 'CU9d ?studio=0 turns it off again and forgets it', '');
+  // PARKED (TUTOR-B, Dec 16, the same order: with the default on, forgetting the off would turn Studio back on at the next load), verbatim:
+  //   ok(off.on === false && !off.store.has('wrizo-studio'), 'CU9d ?studio=0 turns it off again and forgets it', '');
+  ok(off.on === false && off.store.get('wrizo-studio') === '0', 'CU9d ?studio=0 turns it off and this device keeps the off', '');
+  ok(mk('', '0').on === false, 'CU9f later loads without the query still read it off', '');
+  const back = mk('?studio=1', '0');
+  ok(back.on === true && back.store.get('wrizo-studio') === '1', 'CU9g ?studio=1 turns it on again for a device that had said off', '');
   const g = load(gateSrc, { location: { get search() { throw new Error('blocked'); } }, localStorage: {} });
-  ok(g.STUDIO_GATE === false, 'CU9e a browser that will not let it read its own address or storage is off', '');
+  // PARKED (TUTOR-B, Dec 16, the same order), verbatim:
+  //   ok(g.STUDIO_GATE === false, 'CU9e a browser that will not let it read its own address or storage is off', '');
+  ok(g.STUDIO_GATE === true, 'CU9e a browser that will not let it read its own address or storage gets what everyone gets: on', '');
 }
 
 

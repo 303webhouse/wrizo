@@ -2,6 +2,7 @@
 // Reads the sources, runs the pure modules through esbuild, and plants mutants in memory (no file is touched). No browser, no box turn.
 //   G1-G7  the gate: ?nomad=1 turns Nomad on for THIS device only (localStorage, nothing on the account); a device without it never sees the id;
 //          the desktop app (Electron) waits; ?nomad=0 clears it (test-only); no window is a plain "off", never a throw.
+//          (Since Dec 16 Nomad is open on every browser: G4 and G6 as written are parked beside their successors; a device that never asked sees it, and ?nomad=0 turns it off and is remembered.)
 //   T1-T3  the theme seam: 'nomad' joins the union, but isRegistered takes it only through the gate; the other three ids are untouched; a stored
 //          'nomad' on an ungated device loads as Arbor's look and is NEVER overwritten.
 //   C1-C6  the contrast floors, computed from the stylesheet's own tokens in both rooms: her words >= 13.9, labels >= 4.5, marks >= 3, text is ink or
@@ -105,11 +106,17 @@ if (gateSrc !== null) {
   const b = await gate(gateSrc, { location: loc(''), localStorage: store({ 'wrizo-nomad': '1' }), navigator: BROWSER, window: {} });
   ok('G3 a later load with no query stays on (remembered)', b.on === true);
   const c = await gate(gateSrc, { location: loc(''), localStorage: store(), navigator: BROWSER, window: {} });
-  ok('G4 a device that never asked: Nomad stays hidden', c.on === false);
+  // PARKED (Dec 16: Nomad is open for everyone, Nick 6:18 pm and Fable 6:20 pm; ?nomad=0 is the way back and is remembered), verbatim:
+  //   ok('G4 a device that never asked: Nomad stays hidden', c.on === false);
+  ok('G4 a device that never asked: Nomad is there (open for everyone since Dec 16), and nothing is written', c.on === true && !(c.ls && c.ls._m.has('wrizo-nomad')));
   const d = await gate(gateSrc, { location: loc('?nomad=1'), localStorage: store(), navigator: ELECTRON, window: {} });
   ok('G5 the desktop app (Electron) waits: ?nomad=1 does nothing there', d.on === false && !(d.ls && d.ls._m.has('wrizo-nomad')));
   const e = await gate(gateSrc, { location: loc('?nomad=0'), localStorage: store({ 'wrizo-nomad': '1' }), navigator: BROWSER, window: {} });
-  ok('G6 ?nomad=0 (test-only) clears it', e.on === false && !(e.ls && e.ls._m.has('wrizo-nomad')));
+  // PARKED (Dec 16: Nomad is open for everyone, Nick 6:18 pm and Fable 6:20 pm; ?nomad=0 is the way back and is remembered), verbatim:
+  //   ok('G6 ?nomad=0 (test-only) clears it', e.on === false && !(e.ls && e.ls._m.has('wrizo-nomad')));
+  ok('G6 ?nomad=0 turns it off on this device and remembers that', e.on === false && !!e.ls && e.ls._m.get('wrizo-nomad') === '0');
+  const e2 = await gate(gateSrc, { location: loc(''), localStorage: store({ 'wrizo-nomad': '0' }), navigator: BROWSER, window: {} });
+  ok('G6b ...a later load with no query stays off', e2.on === false);
   const f = await gate(gateSrc, {});
   ok('G7 no window, no location: a plain off, never a throw (a Node read of the source)', f.on === false && !f.threw, JSON.stringify(f.threw ?? f.on));
 } else for (const n of ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7']) ok(`${n} (needs store/nomadGate.ts)`, false);

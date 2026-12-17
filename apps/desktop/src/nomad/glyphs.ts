@@ -130,7 +130,7 @@ export const glyphForWord = (word: string): Glyph | undefined => { const n = WOR
 // THE FINAL SET (Nick approved it Dec 16, 2026: "I approve it all. Let's ship it."). Each value is what its file holds inside the <svg>, character for character, from
 // docs/theme-foundations/nomad/glyphs-final-dec16/svg/ - never redrawn, never smoothed (no sand filter), currentColor only; drawn on the files' own root: a 24-unit box, stroke 2, flat ends, sharp
 // corners, shown at 20 px. nomad-glyphs-dec16.mjs compares every entry with its file. Which place wears which is in scripts/nomad-glyph-css.mjs (and HereSign.tsx, for the cairn).
-// GLYPHS above still draws the splash and the theme tile, until the splash is built.
+// GLYPHS above still draws the theme tile; the splash wears FINAL since it was built as plan 2d (Dec 16).
 export const FINAL: Record<string, string> = {
   "01-ideas": "<circle cx=\"5\" cy=\"5\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>\n  <circle cx=\"19\" cy=\"5\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>\n  <circle cx=\"19\" cy=\"19\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>\n  <circle cx=\"5\" cy=\"19\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>",
   "02-text": "<path d=\"M5 5C7.52 2.33 9.48 2.33 12 5S16.48 7.67 19 5\"/>\n  <circle cx=\"5\" cy=\"5\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>\n  <circle cx=\"19\" cy=\"5\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>\n  <circle cx=\"19\" cy=\"19\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>\n  <circle cx=\"5\" cy=\"19\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>",

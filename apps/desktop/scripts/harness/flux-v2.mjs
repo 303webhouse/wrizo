@@ -507,7 +507,9 @@ function cssChecks(css) {
   keep('BR1', !!brand && /-webkit-mask:\s*none/.test(brand.body) && /mask:\s*none/.test(brand.body) && /color:\s*var\(--orange\)/.test(brand.body) && /top:\s*\d+px/.test(brand.body) && /left:\s*\d+px/.test(brand.body)
     && /\[data-theme='flux'\] \.brand-mark::before\{\s*content:\s*'WRIZO'/.test(css), brand ? brand.body.slice(0, 120) : 'no Flux .brand-mark rule');
   // BD1 - a board card is a dark-glass node inside the canvas: dark stock, a cyan edge, light ink, a cyan uppercase first line (its title)
-  const nodeTok = rules(css).find((x) => x.sel === "[data-theme='flux'] .board-canvas");
+  // SUPERSEDED (Dec 17, train L87; check only: INK's 1409b7fe5 gives a tag's view the same Card tokens, so the Board's rule names both), kept verbatim:
+  // const nodeTok = rules(css).find((x) => x.sel === "[data-theme='flux'] .board-canvas");
+  const nodeTok = rules(css).find((x) => x.sel === "[data-theme='flux'] :is(.board-canvas, .wz-tagview-card)");
   const nodeStock = nodeTok && /--card-stock:\s*(#[0-9a-f]{6})/i.exec(nodeTok.body);
   const nodeInk = nodeTok && /--ink-on-card:\s*(#[0-9a-f]{6})/i.exec(nodeTok.body);
   const firstLine = rules(css).find((x) => x.sel === "[data-theme='flux'] .board-text::first-line");

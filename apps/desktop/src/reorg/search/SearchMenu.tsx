@@ -10,7 +10,7 @@ import { partsOfDoc } from '../partsSeam';
 import { REACHES, runSearch, snippet, type Hit, type HitGroup, type Reach } from './searchFind';
 import { closeSearch, doReplace, doUndoReplace, openMore, setReplaceWith, setSearchCur, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace, useSearch } from './searchStore';
 import { TagList } from './TagList';
-import { NOTES_GATE } from '../../store/notesGate';
+import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { useSearchMarks } from './searchMarks';
 
@@ -37,7 +37,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
   const s = useSearch();
   // the Tags tab (T3): with ?notes=1, in Machina; elsewhere the search is as it was
   const theme = useTheme();
-  const tagsHere = NOTES_GATE && theme === 'machina';
+  const tagsHere = notesIn(theme);
   const onTags = tagsHere && s.tags;
   const finding = onTags ? '' : s.q;
   const field = useRef<HTMLInputElement>(null);

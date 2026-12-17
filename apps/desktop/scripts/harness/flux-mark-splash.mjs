@@ -145,10 +145,16 @@ try { await withHarness(async (app) => {
   //>  ok('MS8 [successor] the doors are not live before 4.3 s', late && late.compose && late.compose.wait, late && late.compose);
   //>  ok('MS8 [successor 2] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ COMPOSE ]', late && late.compose);   // SUPERSEDED (Dec 6, FIX D1: the word is [ START WRITING ]), kept verbatim
   //>  ok('MS8 [successor 3] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ START WRITING ]', late && late.compose);   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
-  ok('MS8 [successor 4] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ LAUNCH ]', late && late.compose);
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('MS8 [successor 4] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ LAUNCH ]', late && late.compose);
+  // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+  //> ok('MS8 [successor 5] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ NEW ]', late && late.compose);
+  ok('MS8 [successor 6] the doors are not live a tenth of a second before they open (3.64 s; the short word has typed by then)', late && late.compose && late.compose.wait && '[ ENTER ]'.startsWith(late.compose.cmd), late && late.compose);
   //>  ok('MS9 signed out: [ LOG IN ] and [ COMPOSE ], live, with focus on COMPOSE', end && end.login && end.login.cmd === '[ LOG IN ]' && !end.login.wait && end.compose && end.compose.cmd === '[ COMPOSE ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
   //>  ok('MS9 [successor D1] signed out: [ RESUME WRITING ] and [ START WRITING ], live, with focus on START WRITING', end && end.login && end.login.cmd === '[ RESUME WRITING ]' && !end.login.wait && end.compose && end.compose.cmd === '[ START WRITING ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
-  ok('MS9 [successor v6.4] signed out: [ RELOAD ] and [ LAUNCH ], live, with focus on LAUNCH', end && end.login && end.login.cmd === '[ RELOAD ]' && !end.login.wait && end.compose && end.compose.cmd === '[ LAUNCH ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('MS9 [successor v6.4] signed out: [ RELOAD ] and [ LAUNCH ], live, with focus on LAUNCH', end && end.login && end.login.cmd === '[ RELOAD ]' && !end.login.wait && end.compose && end.compose.cmd === '[ LAUNCH ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });
+  ok('MS9 [successor Dec 16] signed out: [ REBOOT ] and [ ENTER ], live, with focus on ENTER', end && end.login && end.login.cmd === '[ REBOOT ]' && !end.login.wait && end.compose && end.compose.cmd === '[ ENTER ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });
   // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); "doors with no box": the ring is gone, V6-DOORS and V6-TAB below are its successors). The old line, verbatim.
   //>  ok('MS10 the focus ring is 2 px or more on screen', end && end.ringPx >= 2, end && end.ringPx);
   // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); V6-REST below is the successor: the doors stand where they stood through the whole ending). The old lines, verbatim.
@@ -182,7 +188,9 @@ try { await withHarness(async (app) => {
   const behind = await ev("(() => { const c = document.querySelector('.wz-popout-chart .wz-flux5'); if (!c) return null; const lit = (n) => getComputedStyle(n).visibility !== 'hidden' && n.getClientRects().length > 0; return { doors: [...c.querySelectorAll('[data-flux-door] .cmd')].map((n) => n.textContent.trim()), words: [...c.querySelectorAll('text')].filter((n) => n.textContent.trim() && !n.closest('[data-flux-door]') && lit(n)).length }; })()");
   //>  ok('SP12 the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ LOG IN ]') && behind.doors.includes('[ COMPOSE ]'), behind);   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
   //>  ok('SP12 [successor D1] the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ RESUME WRITING ]') && behind.doors.includes('[ START WRITING ]'), behind);   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
-  ok('SP12 [successor v6.4] the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ RELOAD ]') && behind.doors.includes('[ LAUNCH ]'), behind);
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('SP12 [successor v6.4] the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ RELOAD ]') && behind.doors.includes('[ LAUNCH ]'), behind);
+  ok('SP12 [successor Dec 16] the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ REBOOT ]') && behind.doors.includes('[ ENTER ]'), behind);
 
   await open({ anon: false, hold: '50' });
   await soft("typeof window.wrizoCreateJournalPage === 'function'", 20000);
@@ -196,7 +204,9 @@ try { await withHarness(async (app) => {
   const signedIn = inLive ? await at(DONE + 1) : null;
   //>  ok('MS14 signed in: [ RESUME ] takes LOG IN\'s place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RESUME ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
   //>  ok('MS14 [successor D1] signed in: [ RESUME WRITING ] takes the right-hand door place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RESUME WRITING ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
-  ok('MS14 [successor v6.4] signed in: [ RELOAD ] takes the right-hand door place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RELOAD ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('MS14 [successor v6.4] signed in: [ RELOAD ] takes the right-hand door place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RELOAD ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });
+  ok('MS14 [successor Dec 16] signed in: [ REBOOT ] takes the right-hand door place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ REBOOT ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });
   ok('MS15 RESUME opens her last doc', inLive && await pressDoor('resume') && await soft("location.hash === '#/page/ms-last'", 5000), await ev('location.hash'));
 
   // REDUCED MOTION AND SMALL WINDOWS
@@ -296,7 +306,9 @@ try { await withHarness(async (app) => {
   console.log(`INFO live after ${took} ms, reading "${clock && clock.cmd}"`);
   //>  ok('V6-LIVE the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ COMPOSE ]', { took, cmd: clock && clock.cmd });   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
   //>  ok('V6-LIVE [successor D1] the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ START WRITING ]', { took, cmd: clock && clock.cmd });   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
-  ok('V6-LIVE [successor v6.4] the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ LAUNCH ]', { took, cmd: clock && clock.cmd });
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('V6-LIVE [successor v6.4] the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ LAUNCH ]', { took, cmd: clock && clock.cmd });
+  ok('V6-LIVE [successor Dec 16] the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ ENTER ]', { took, cmd: clock && clock.cmd });
 
   // THE DOORS: no box; cyan on hover, brass on press, the hover colour on Tab focus only
   await openFront();

@@ -20,9 +20,9 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 await withHarness(async (app) => {
   const js = (e) => app.evalJs(e);
   const until = async (expr, ms = 9000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* the page is changing */ } await sleep(120); } return false; };
-  const open = async () => {
+  const open = async (query = '') => {
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(100);
-    await app.cdp('Page.navigate', { url: `${app.base}/m/index.html` }); await sleep(250);
+    await app.cdp('Page.navigate', { url: `${app.base}/m/index.html${query}` }); await sleep(250);
     await until("document.querySelector('.mc-signin, .mc-bar')"); await sleep(500);
   };
   const said = () => js(`document.body.innerText.includes(${J('Start on your computer')})`);
@@ -48,7 +48,9 @@ await withHarness(async (app) => {
 
   // the intake off: today's phone, nothing new on it
   await js("localStorage.clear(); localStorage.setItem('wrizo-theme', 'plateau'); true");
-  await open();
+  // PARKED Dec 16 (Nick's rule, Fable 6:20 pm: the intake's switch comes off). Off is asked for with ?intake=0, off before and after the flip. Was, verbatim:
+  //> await open();
+  await open('?intake=0');
   const offIn = await js("(() => { const m = document.querySelector('.mc-signin'); return m ? [...m.querySelectorAll('a, button, input')].map((e) => e.innerText.trim()) : null; })()");
   ok('N-OFF intake off, signed out: the line is nowhere, and Sign In the one thing to press', !(await said()) && Array.isArray(offIn) && offIn.length === 1 && offIn[0] === 'Sign In', { offIn });
 

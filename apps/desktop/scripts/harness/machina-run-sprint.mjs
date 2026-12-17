@@ -3,7 +3,7 @@
 // This reads REAL PIXELS (hit tests and computed styles all said "visible"): the readout's own rect shot with it shown and with it hidden. Real app, signed out, Sprint = Free Write.
 //   R  the Run is painted in Sprint, at rest and after typing, at 1366 x 768, 1536 x 706 and 1920 x 1080
 //   E  the sheet stands (the zoomed page stays paper, r10) and ends where the Draft page ends: 40 px above the stage's foot, above the readout
-//   D  in Draft the Run is painted, in the very rect it has in Sprint (the control)
+//   D  in Draft the Run is painted, in the running sheet's slim bar at the desk's foot (MOVED ON PURPOSE, Nick, Dec 16: "the word bar and p. N of M go in a slim bar over the window's foot"; before, Draft's Run had the very rect it has in Sprint)
 //   PL with the Run turned off, Machina's plain row is painted in Sprint
 //   DF under Distraction Free, the still word count is painted in Sprint
 //   N  with progress turned off there is no readout and the sheet runs to the foot, as it did
@@ -75,7 +75,9 @@ try { await withHarness(async (app) => {
     await open({ w, h, mode: 'drafting' });
     const draft = await painted('.machina-run');
     const d = await ev(GEO('.machina-run'));
-    ok(`D [${w}] in Draft the Run is painted, in the rect it has in Sprint`, draft && !d.write && J(d.readout) === J(g.readout), J({ draft, run: d.readout }));
+    // MOVED ON PURPOSE (Nick, Dec 16: the running sheet). As it stood, verbatim:
+    //   ok(`D [${w}] in Draft the Run is painted, in the rect it has in Sprint`, draft && !d.write && J(d.readout) === J(g.readout), J({ draft, run: d.readout }));
+    ok(`D [${w}] in Draft the Run is painted, inside the slim bar at the desk's foot`, draft && !d.write && !!d.readout && !!d.stage && h - d.stage[3] <= 16 && d.readout[1] >= d.stage[3] - 33 && d.readout[3] <= d.stage[3], J({ draft, run: d.readout, stage: d.stage }));
   }
 
   await open({ runOff: true });

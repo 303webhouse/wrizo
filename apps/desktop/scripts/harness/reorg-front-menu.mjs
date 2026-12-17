@@ -117,7 +117,9 @@ async function open(app, theme, reorg, id, w = 1366) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
   // SUPERSEDED (Nov 22, the Flux redesign is on by default: this file was written for the Flux of before, so its own address carries the pin ?flux3=0, as the Arbor files carry ?arbor2=0). The line as it stood, verbatim:
   // await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0' : '/?arbor2=0'}#/page/${id}'); null`);
-  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}'); null`);
+// SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. F3 and F4 read the old Text tab's sections and the Page setup drawn open at its foot (the new tab's Page Setup: TV8, TV20, front-setup-whole-dec4). It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
+// await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0&textv2=0' : '/?arbor2=0&flux3=0&textv2=0'}#/page/${id}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.desk-frame-strip')", { label: `the surface ${id}`, timeout: 15000 }).catch(() => {});
   await sleep(900);

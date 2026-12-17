@@ -132,6 +132,8 @@ await scenario("DT-SIT Flux's one sitting is never saved as her desk's theme, an
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const stamped = (id) => ({ deskTheme: { id, at: '2026-12-02T10:00:00.000Z' } });
 const sat = (from) => ({ 'wrizo-theme': 'flux', 'wrizo-flux-sitting': JSON.stringify({ from }) });   // a device that took the sitting, opened again in a new tab
+// PARKED (NOMAD, Dec 16: Nomad is open for everyone, so a device takes 'nomad'; the fall-back to Machina is now a device that said ?nomad=0). The old scenario, verbatim:
+/*
 await scenario("DT-BACK a later open puts her earlier theme back without saving it: the pick from her second desk stands", async () => {
   const got = [];
   for (const from of ['machina', 'nomad']) {   // 'nomad' is a theme this device no longer takes: the fall-back to Machina is a putting-back too
@@ -142,6 +144,19 @@ await scenario("DT-BACK a later open puts her earlier theme back without saving 
     got.push({ from, worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id });
   }
   return [got.every((g) => g.worn === 'machina' && g.fact === 'plateau' && g.account === 'plateau'), JSON.stringify(got)];
+});
+*/
+await scenario("DT-BACK a later open puts her earlier theme back without saving it: the pick from her second desk stands (Nomad open: worn as Nomad; a device that said ?nomad=0 falls back to Machina)", async () => {
+  const got = [];
+  // [the theme she sat from, what this device keeps, what she wears after]
+  for (const [from, keys, want] of [['machina', {}, 'machina'], ['nomad', {}, 'nomad'], ['nomad', { 'wrizo-nomad': '0' }, 'machina']]) {
+    const m = await open({ ...sat(from), ...keys }, stamped('plateau'));
+    m.sit.endFluxSittingAtBoot();
+    await wait(20);
+    await m.prefs.syncPrefs();
+    got.push({ from, off: !!keys['wrizo-nomad'], want, worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id });
+  }
+  return [got.every((g) => g.worn === g.want && g.fact === 'plateau' && g.account === 'plateau'), JSON.stringify(got)];
 });
 await scenario("DT-GOOD Flux is saved as her desk's theme once the server says it is hers for good, only while she wears it", async () => {
   const m = await open({ 'wrizo-theme': 'machina' }, stamped('machina'));

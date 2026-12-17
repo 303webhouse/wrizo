@@ -885,16 +885,23 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door:disabled{ opacity:1; }
 /* PIECE B (Dec 5): the box and the word are drawn here, in the button's colour, until Nick writes "Start Writing" and "Resume Writing" by hand: Alegreya Sans, on two lines where one will not go.
    The size follows the drawing (--arbor2-u is one of its units), never under 12 px. */
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ position:absolute; inset:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 2px; border:1.5px solid currentColor; pointer-events:none; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ display:block; text-align:center; font-family:'Alegreya Sans', var(--font-ui); font-size:max(12px, calc(var(--arbor2-u) * 92)); line-height:1.05; }
+/* SPLASH v2.1 (Dec 16): each door is Nick's own drawing of it, box and word, as one mask filled with the door's colour. */
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ position:absolute; inset:0; box-sizing:border-box; border:0; pointer-events:none; background-color:currentColor;
+  -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; -webkit-mask-size:contain; mask-size:contain; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door[data-door='write'] .arbor2-door-hand{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-write.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-write.png'); }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door[data-door='second'] .arbor2-door-hand{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-resume.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-resume.png'); }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 /* on a phone the drawing's box is 50 x 22: two lines of 12 px do not sit in it, so the drawn box grows 5 px up and down (the press area is the door's own, unchanged) */
 @media (max-width:480px){ :root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ inset:-5px 0; } }
 /* THE DOORS' PRESS AREA ON A NARROW WINDOW (Fable, Dec 6, 4:55 am; POLISH): under 600 px each door is pressable across 44 px or more. The pad is clear and the drawing does not move. It hangs UP from 5 px under the door, so it stops short of "Create Account" under the second door. */
 @media (max-width:599.98px){ :root[data-arbor2][data-theme='plateau'] .arbor2-door::after{ top:auto; bottom:-5px; translate:-50% 0; width:max(100%, 44px); height:46px; } }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='wait'] :is(.arbor2-door, .arbor2-door-create){ visibility:hidden; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create){ opacity:0; transform:translateY(6px); animation:arbor2-door-rise .42s ease-out calc(var(--arbor2-door-i) * .15s) forwards; }
-@keyframes arbor2-door-rise{ to{ opacity:1; transform:none; } }
+:root[data-arbor2][data-theme='plateau'] .arbor2-top[data-phase='wait'] .arbor2-top-logo{ visibility:hidden; }
+/* the logo, the tagline and the doors: one rise, together (6 px, 0.7 s), begun where the run's clock stands */
+:root[data-arbor2][data-theme='plateau'] :is(.arbor2-top[data-phase='in'] :is(.arbor2-top-logo, .arbor2-top-tagline), .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create)){
+  animation:arbor2-front-in .7s cubic-bezier(.5, 1, .89, 1) var(--arbor2-in-at, 0ms) both; animation-play-state:var(--arbor2-in-play, running); }
+@keyframes arbor2-front-in{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
 /* THE NUDGE (Nick, kept; Fable Nov 4): 5 s after the doors arrive, then every 30 s, one gentle cream -> brass -> cream brightening of the
    outline (1.6 s, one rise and one fall: never a flash); any act stops it (frontLayer.tsx). The svg is remounted per pulse, so it plays once. */
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='shown']:not([data-pulse='0']) .arbor2-door-hand{ animation:arbor2-door-nudge 1.6s ease-in-out 1; }
