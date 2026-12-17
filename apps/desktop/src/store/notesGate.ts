@@ -18,7 +18,7 @@ function read(): boolean {
 /** Tags and finding notes are on unless this device turned them off. Decided once, at load. */
 export const NOTES_GATE: boolean = read();
 
-const DRESSED: readonly string[] = ['machina', 'plateau', 'flux'];
+const DRESSED: readonly string[] = ['machina', 'plateau', 'flux', 'nomad'];
 
 /** Tags and finding notes are drawn here: on for this device, and in a theme that is dressed for them. */
 export const notesIn = (theme: string | null | undefined): boolean => NOTES_GATE && !!theme && DRESSED.includes(theme);
