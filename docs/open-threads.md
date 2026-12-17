@@ -5241,3 +5241,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing run. The five box-only files, `typing-latency-scroll` among them, have not been run on this tip; a box turn needs Nick's word and is not part of the standing yes.
 **Open:** train five, as its tips are named and read (Fable, Dec 16, 6:19, 6:29 and 6:55 pm).
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l85-ad70fbe53/`, `docs/evidence/l85-pair/`.
+
+## (408) TRAIN L86 IS LIVE: `git b3c08e68a (train-l86-1) · railway 5860c3ba-9a9f-44bd-9cfc-ecdcd54bab60`, bundle `index-TssQRGwY`, smoke PASS 6/6, served files identical to the tested build — 2026-12-17T11:08Z / Dec 17, 4:08 am MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-TssQRGwY`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L85 `ad70fbe53` / `c868b1e9-ee4b-4f07-b8a9-ea1436f082b6`. Deployed on Nick's standing yes (typed in chat 1's own window on Dec 16), after Fable's read of `b3c08e68a` (Dec 17, 4:04 am).
+**What is in it:** VISUAL-B `05b5f405f`: the front doors' new words (New and Continue; Flux says Enter and Reboot), Arbor's splash v2.1, and VISUAL-B's rule for Flux's short rail in place of chat 1's. No server change.
+**The tests:** full pair 49962283372 on `2af034fa3`: 938/939 on each leg, one red on both, `splash-popout-blur` [Flux] B2 account. Traced: Flux's create-account box covers both door words and the check had been passing on 6 px of the bracket of `[ LAUNCH ]`. Check-only mend `b3c08e68a`, read by Fable; green on both legs, 72/72 (50017374098). Browserless green (50017378601).
+**On the box:** nothing run before the deploy.
+**Open:** train six, from the tips Fable names READ.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l86-b3c08e68a/`, `docs/evidence/l86-pair/`.
