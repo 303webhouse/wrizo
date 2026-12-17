@@ -88,14 +88,18 @@ for (const authed of [false, true]) {
             const y = d ? (edge === 'top' ? d.y - d.up + 1 : d.y + d.down - 1) : 0;
             if (d) await pressAt(d.x, y);
             const done = !!d && await waitSoft(app, authed ? GONE : SIGNIN, { label: 'resume', timeout: 12000 });
-            ok(`T3 ${at}: a press at the ${edge} edge of Resume Writing's area ${authed ? 'leaves the front door' : 'opens sign-in'}`, done && d.tall >= 44, { d, y, done });
+            // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+            //> ok(`T3 ${at}: a press at the ${edge} edge of Resume Writing's area ${authed ? 'leaves the front door' : 'opens sign-in'}`, done && d.tall >= 44, { d, y, done });
+            ok(`T3 ${at}: a press at the ${edge} edge of the second door's area ${authed ? 'leaves the front door' : 'opens sign-in'}`, done && d.tall >= 44, { d, y, done });
           }
           for (const edge of ['top', 'bottom']) {
             const m0 = await front(w, h);
             const p0 = m0.doors[0];
             if (p0) await pressAt(p0.x, edge === 'top' ? p0.y - p0.up + 1 : p0.y + p0.down - 1);
             const page = !!p0 && await waitSoft(app, PAGE, { label: 'a page', timeout: 20000 });
-            ok(`T3 ${at}: a press at the ${edge} edge of Start Writing's area gives a page to write on`, page && p0.tall >= 44, { p0, page });
+            // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+            //> ok(`T3 ${at}: a press at the ${edge} edge of Start Writing's area gives a page to write on`, page && p0.tall >= 44, { p0, page });
+            ok(`T3 ${at}: a press at the ${edge} edge of the first door's area gives a page to write on`, page && p0.tall >= 44, { p0, page });
           }
         }
         const m1 = await front(390, 844);

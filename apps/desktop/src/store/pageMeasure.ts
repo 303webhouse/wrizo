@@ -22,12 +22,12 @@ const TOP: Level[] = [
   { tag: 'div', cls: 'mode-row', style: '', data: { 'data-framed': 'true' } },
 ];
 // attributes of the live chain that say where the page is (zoomed, which sheet), never how its lines lay out
-const DROP = new Set(['data-zoom', 'data-page', 'data-scrolled', 'data-writing', 'contenteditable']);
+const DROP = new Set(['data-zoom', 'data-page', 'data-scrolled', 'data-writing', 'contenteditable', 'data-sheet', 'data-sheet-under', 'data-sheet-runs']);
 
 // what changes while she writes but never lays a line out: the Typewriter's own variables (written on the scroller and the column per key) and
 // the page's focus class. Left in, they would re-key the copy and rebuild it at every pause [pageMeasure §1b]
 const VOLATILE_CLASS = new Set(['focused']);
-const steadyStyle = (s: string) => s.split(';').map((d) => d.trim()).filter((d) => d && !d.startsWith('--tw')).join('; ');
+const steadyStyle = (s: string) => s.split(';').map((d) => d.trim()).filter((d) => d && !d.startsWith('--tw') && !d.startsWith('--wz-sheet')).join('; ');
 
 /** The live chain from .mode-pagecol down to the editor (outermost first). Null when the editor is not in a page column. */
 export function liveChain(ed: HTMLElement): Level[] | null {

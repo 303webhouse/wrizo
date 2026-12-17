@@ -131,13 +131,17 @@ await withHarness(async (app) => {
     //   ok('H2 Write and Sign in can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Write|Sign in' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
     // PARKED (Dec 9, Braid v5.1: the names are Start Writing and Resume Writing, and a press area is 44 px or more), verbatim:
     //   ok('H2 start writing and resume writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'start writing|resume writing' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
-    ok('H2 Start Writing and Resume Writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Start Writing|Resume Writing' && d.every((x) => x.reached && x.h >= 44 && x.w >= 44 && x.shown === 1), JSON.stringify(d));
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> ok('H2 Start Writing and Resume Writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Start Writing|Resume Writing' && d.every((x) => x.reached && x.h >= 44 && x.w >= 44 && x.shown === 1), JSON.stringify(d));
+    ok('H2 new and continue can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'new|continue' && d.every((x) => x.reached && x.h >= 44 && x.w >= 44 && x.shown === 1), JSON.stringify(d));
     // PARKED (Dec 9, Braid v5.1: the two glyphs stand side by side), verbatim:
     //   // H16 (Nick's D2, Dec 6): stacked on the right of the mark, left-aligned, the first above the second, their press areas not overlapping
     //   const markRight = await ev("Math.round(document.querySelector('.nomad-front .wz-nomad-splash path.mark').getBoundingClientRect().right)");
     //   ok('H16 the doors are stacked to the right of the mark: left-aligned, start writing above resume writing, press areas apart', d.length === 2 && Math.abs(d[0].l - d[1].l) <= 1 && d[0].t + d[0].h <= d[1].t + 1 && d[0].l > markRight && d[1].y - d[0].y >= 24, JSON.stringify({ markRight, doors: d.map((x) => [x.id, x.l, x.t, x.w, x.h]) }));
     const markRight = await ev("Math.round(document.querySelector('.nomad-front .wz-nomad-splash path.mark').getBoundingClientRect().right)");
-    ok('H16 the two glyphs stand side by side past the mark, Start Writing first, their press areas apart', d.length === 2 && d[0].glyph.l > markRight && d[0].glyph.l + d[0].glyph.w < d[1].glyph.l && Math.abs(d[0].glyph.t - d[1].glyph.t) <= 12 && d[0].l + d[0].w <= d[1].l + 1,
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> ok('H16 the two glyphs stand side by side past the mark, Start Writing first, their press areas apart', d.length === 2 && d[0].glyph.l > markRight && d[0].glyph.l + d[0].glyph.w < d[1].glyph.l && Math.abs(d[0].glyph.t - d[1].glyph.t) <= 12 && d[0].l + d[0].w <= d[1].l + 1,
+    ok('H16 the two glyphs stand side by side past the mark, new first, their press areas apart', d.length === 2 && d[0].glyph.l > markRight && d[0].glyph.l + d[0].glyph.w < d[1].glyph.l && Math.abs(d[0].glyph.t - d[1].glyph.t) <= 12 && d[0].l + d[0].w <= d[1].l + 1,
       JSON.stringify({ markRight, doors: d.map((x) => [x.id, x.glyph, x.l, x.w]) }));
     await app.mouseMove(d[0].x, d[0].y); await sleep(400);
     const over = (await ev(FRONT)).doors;
@@ -289,7 +293,9 @@ await withHarness(async (app) => {
     //   ok('H13 signed in, the second door says Open, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Open' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
     // PARKED (Dec 9, Braid v5.1: the name is as the words table writes it), verbatim:
     //   ok('H13 signed in, the second door says resume writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'resume writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
-    ok('H13 signed in, the second door says Resume Writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Resume Writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> ok('H13 signed in, the second door says Resume Writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Resume Writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    ok('H13 signed in, the second door says continue, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'continue' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
     process.env.WS_ANON = '1';
   });
   // H14, H15 (the first screenshots: the doors' words came out in the fallback face, and by day the picture was lost on the home screen's dark ground)

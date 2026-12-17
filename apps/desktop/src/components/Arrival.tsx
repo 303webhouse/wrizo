@@ -48,7 +48,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   // "Sign in." on the intake's screen comes here asking for the sign-in box
   // THE INTAKE'S ACCOUNT STEP (FIX piece E, behind ?intake=1): "Pick Your Theme ›" comes here asking for the account box, over the doors, with her words waiting. Both faces then take the intake's road.
   const [intakeFlow] = useState(() => INTAKE_GATE && !!(location.state as { intakeAccount?: boolean } | null)?.intakeAccount);
-  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : intakeFlow ? 'account' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin ? 'signin' : 'doors'));
+  // /m/'s Sign In (/?back=m) comes here asking for the sign-in box too: with the intake on, a phone's front would otherwise be that same button again
+  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : intakeFlow ? 'account' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin || new URLSearchParams(window.location.search).get('back') === 'm' ? 'signin' : 'doors'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -526,7 +527,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
                 chrome so nothing looks different. */}
             {/* a device that holds Pages she wrote signed out keeps Create Account itself: it is how she keeps them, with no 100 words to write first */}
             {INTAKE_GATE && !hasSignedOutWriting() ? (
-              <button type="button" className="wz-link wz-popout-switch wz-popout-intake" onClick={() => { setError(''); navigate('/intake'); }}>{t('authIntakeNew')} <b>{t('authIntakeWrite')}</b></button>
+              /* under 600 px the 100 words are written on a computer (the phone's front says so): no way into that screen from a phone */
+              !narrow && <button type="button" className="wz-link wz-popout-switch wz-popout-intake" onClick={() => { setError(''); navigate('/intake'); }}>{t('authIntakeNew')} <b>{t('authIntakeWrite')}</b></button>
             ) : (
               <button type="button" className="wz-link wz-popout-switch" onClick={() => { setError(''); setStage('account'); }}>{t('authNewHere')}</button>
             )}

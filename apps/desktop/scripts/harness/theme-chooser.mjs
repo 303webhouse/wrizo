@@ -49,7 +49,9 @@ async function run(anon) {
     };
     // the front door's Write: Arbor's and Machina's say Write; Flux's own front says Compose (a real press, as flux-live-successors.mjs)
     // PARKED (was, Dec 6: the door reads Start Writing / Resume Writing since L57, polish/door-words; the old word "Write" no longer starts the door's text): const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
-    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(start writing|write)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(start writing|write)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(new$|write$)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
     const FLUX_DOOR = "document.querySelector('[data-flux-door=compose]:not([data-wait])')";
     const door = async () => {
       await soft(`!!(${FLUX_DOOR}) || !!(${WRITE_BTN})`, 25000);
@@ -92,11 +94,17 @@ async function run(anon) {
     //>    && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
     //>    && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
     //>    && a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
-    ok(`C1 [1,500 successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and Flux the one shut tile`,
+    // PARKED, NOT DELETED (NOMAD, Dec 16; Nick 6:18 pm and Fable 6:20 pm: Nomad is open for everyone, so its tile is the third). The old lines, verbatim, then the successor.
+    //>  ok(`C1 [1,500 successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and Flux the one shut tile`,
+    //>  a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
+    //>  && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
+    //>  && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
+    //>  && a.text.includes('At 1,500 words') && !a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+    ok(`C1 [Nomad open successor] [${who}] the first Write shows the chooser with its words, three tiles named for their themes (Nomad too), the first focused, and Flux the one shut tile`,
       a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
       && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
-      && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
-      && a.text.includes('At 1,500 words') && !a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+      && J(names) === J(['Start in Arbor', 'Start in Machina', 'Start in Nomad']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›') && a.text.includes('Start in Nomad ›')
+      && a.text.includes('At 1,500 words') && !a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
 
     await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9);
     const t = await S();

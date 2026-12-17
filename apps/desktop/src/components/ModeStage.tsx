@@ -32,6 +32,7 @@ import { useZoomEntry } from './useZoomEntry';
 import { ZOOM_ANCHOR } from '../store/pageScale';
 import { usePageBreaks } from './usePageBreaks';
 import { PageCount } from './PageCount';
+import { useRunningSheet } from './useRunningSheet';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { Seg } from './settings/Seg';
 import { progressOptions, PageToneRow } from './settings/rows';
@@ -228,6 +229,8 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   // the zoom: on the framed prose page Typewriter scales the same page ~1.6x by a transform, so no line reflows and the editor never unmounts (page primacy's one exception); entering tucks both drawers [ModeStage §7]
   const zoomed = !!framed && typewriterRun;
   const pagecolRef = useRef<HTMLDivElement>(null);
+  // the running sheet: every framed prose page drawn as a box, so never the zoom and never Nomad (Nick, Dec 16)
+  useRunningSheet(!!framed && !typewriterRun && stageTheme !== 'nomad', pagecolRef, scrollRef);
   // entering the zoom: the drawers tuck, a focus stranded in one goes to the page, and the caret and the page's edge are said to have moved [useZoomEntry; ModeStage §7, §8]
   useZoomEntry(zoomed, scrollRef, '.forward-only-editor');
   // memoized so useChromeDissolve's rootRef keeps its identity (a fresh array each render tore down the edge-dwell listener); on the framed desk the root element joins, so --fade-dur reaches chrome outside the host [ModeStage §9]

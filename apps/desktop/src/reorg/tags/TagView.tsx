@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { NOTES_GATE } from '../../store/notesGate';
+import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { flushNow, getJournalEntry, getProject, saveBoardBoxes, subscribe } from '../../store/persistence';
 import { DeskFrame, useDeskFrameViewport } from '../../components/DeskFrame';
@@ -49,7 +49,7 @@ const Icon = ({ of }: { of: Act | 'close' }) => <svg width="18" height="18" view
 export function TagView() {
   const { tag: asked = '' } = useParams<{ tag: string }>();
   const theme = useTheme();
-  if (!NOTES_GATE || theme !== 'machina') return <Navigate to="/" replace />;
+  if (!notesIn(theme)) return <Navigate to="/" replace />;
   return <View key={tagKey(asked)} asked={asked} />;
 }
 

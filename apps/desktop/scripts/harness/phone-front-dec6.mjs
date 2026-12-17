@@ -34,13 +34,17 @@ await withHarness(async (app) => {
     await phone(w); await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(100);
     await app.goto('/');
-    await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${gate ? "localStorage.setItem('wrizo-intake','1');" : "localStorage.setItem('wrizo-intake','0');"} ${owner ? "localStorage.setItem('wz.owner','someone');" : ''} true`);
-    await app.reload();
+    await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${gate ? "localStorage.setItem('wrizo-intake','1');" : ''} ${owner ? "localStorage.setItem('wz.owner','someone');" : ''} true`);
+    // PARKED Dec 16 (Nick's rule, Fable 6:20 pm: the intake's switch comes off). Off is asked for with ?intake=0, which is off before and after the flip; no key at all is off only before it. Was, for both, verbatim:
+    //> await app.reload();
+    if (gate) await app.reload(); else { await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(100); await app.cdp('Page.navigate', { url: `${app.base}/?intake=0` }); await sleep(300); }
     await until("!document.querySelector('.wz-splash')", 30000);
     // a front is up when the phone's own is drawn, or the Write door is drawn solid (the doors fade in a few seconds after the splash), or the sign-in form stands
     await until("document.querySelector('.wz-phonefront, .wz-popout') || (() => { const e = document.querySelector('.wz-arrival-write'); if (!e) return false; const s = getComputedStyle(e); return s.visibility === 'visible' && parseFloat(s.opacity) > 0.95 && e.getBoundingClientRect().width > 0; })()", 40000);
     await sleep(1200);
   };
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. In SEE, was, verbatim:
+  //> start: door(/^start writing$/i), resume: door(/^resume writing$/i),
   const SEE = `(() => {
     const vis = (e) => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.5 && b.width > 0 && b.height > 0; };
     const f = document.querySelector('.wz-phonefront');
@@ -50,7 +54,7 @@ await withHarness(async (app) => {
     const door = (re) => [...document.querySelectorAll('button, a')].some((e) => vis(e) && re.test((e.innerText || '').trim()));
     return { front: !!f, press, lines: lines.length, size: lines[0] ? parseFloat(getComputedStyle(lines[0]).fontSize) : 0,
       whole: !!(l && l.left >= 0 && l.right <= innerWidth && l.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth),
-      start: door(/^start writing$/i), resume: door(/^resume writing$/i), create: door(/^create account$/i), write: door(/^write$/i), vw: innerWidth };
+      start: door(/^(write|new)$/i), resume: door(/^(resume|continue)$/i), create: door(/^create account$/i), write: door(/^write$/i), vw: innerWidth };
   })()`;
 
   for (const w of [390, 599]) {
@@ -62,7 +66,9 @@ await withHarness(async (app) => {
 
   await open(600);
   const r600 = await js(SEE);
-  ok('F2 600 px, intake on: the doors are as today (Start Writing there), no phone front', !r600.front && r600.start, r600);
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('F2 600 px, intake on: the doors are as today (Start Writing there), no phone front', !r600.front && r600.start, r600);
+  ok('F2 600 px, intake on: the doors are as today (the first door there), no phone front', !r600.front && r600.start, r600);
 
   await open(390, { gate: false });
   const off = await js(SEE);

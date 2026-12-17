@@ -90,22 +90,36 @@ await withHarness(async (app) => {
     await part(`D ${at}`, async () => {
       await front({ authed, width: size.width, height: size.height });
       const d = await v('doors()'), want = FILES[authed];
-      const d2 = await v('doors2()'), WORDS = ['Start Writing', 'Resume Writing'];
+      // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+      //> const d2 = await v('doors2()'), WORDS = ['Start Writing', 'Resume Writing'];
+      const d2 = await v('doors2()'), WORDS = ['Write', 'Resume'];
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //ok(`D1 [${at}]: two doors, each its own drawing; the word stays in the button, visually hidden; the drawn box is gone`,
       //  d.length === 2 && want.every(([name, file], i) => d[i] && d[i].name === name && d[i].hand && d[i].hand.file === file && d[i].hand.shown && d[i].hand.hidden === 'true' && d[i].wordHidden && !d[i].sketchShown), d.map((x) => ({ name: x.name, hand: x.hand && x.hand.file, wordHidden: x.wordHidden, sketch: x.sketchShown })));
-      ok(`D1 [${at}]: [successor] two doors, "Start Writing" and "Resume Writing", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
-        d2.length === 2 && WORDS.every((w, k) => d2[k] && d2[k].name === w && d2[k].hand && d2[k].hand.ringStyle === 'solid' && d2[k].hand.ringW >= 1 && !d2[k].hand.mask && d2[k].word && d2[k].word.seen && /Alegreya Sans/.test(d2[k].word.font)), d2.map((x) => ({ name: x.name, ring: x.hand && x.hand.ringStyle, mask: x.hand && x.hand.mask, font: x.word && x.word.font })));
+      // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+      //> ok(`D1 [${at}]: [successor] two doors, "Start Writing" and "Resume Writing", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
+      // PARKED Dec 16 (the Arbor splash v2.1, Nick: one combined fade, his hand-lettered doors). Was, verbatim:
+      //> ok(`D1 [${at}]: [successor] two doors, "Write" and "Resume", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
+      //> d2.length === 2 && WORDS.every((w, k) => d2[k] && d2[k].name === w && d2[k].hand && d2[k].hand.ringStyle === 'solid' && d2[k].hand.ringW >= 1 && !d2[k].hand.mask && d2[k].word && d2[k].word.seen && /Alegreya Sans/.test(d2[k].word.font)), d2.map((x) => ({ name: x.name, ring: x.hand && x.hand.ringStyle, mask: x.hand && x.hand.mask, font: x.word && x.word.font })));
+      ok(`D1 [${at}]: [successor 2] two doors, "Write" and "Resume", each drawn in his own hand, the word kept in the button for a screen reader and not drawn twice`,
+        d2.length === 2 && WORDS.every((w, k) => d2[k] && d2[k].name === w && d2[k].hand && String(d2[k].hand.mask || '').includes(`/brand/arbor2/hand/arbor-hand-${w.toLowerCase()}.png`) && d2[k].hand.ringStyle === 'none' && d2[k].word && !d2[k].word.seen), d2.map((x) => ({ name: x.name, mask: x.hand && x.hand.mask, seen: x.word && x.word.seen })));
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //ok(`D2 [${at}]: each door ${size.w} x ${size.h}, the drawing whole inside it, at least 10 px apart, pressable`,
       //  d.length === 2 && d.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && x.hand.size === 'contain' && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d[1].box.x - d[0].box.r >= 10, d.map((x) => x.box));
-      ok(`D2 [${at}]: [successor] each door ${size.w} x ${size.h}, the box whole inside it, the word whole inside the box and not cut, at least 10 px apart, pressable`,
-        d2.length === 2 && d2.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && x.word && x.word.inside && !x.word.cut && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d2[1].box.x - d2[0].box.r >= 10, d2.map((x) => ({ box: x.box, word: x.word && { inside: x.word.inside, cut: x.word.cut, size: x.word.size } })));
+      // PARKED Dec 16 (the Arbor splash v2.1, Nick: one combined fade, his hand-lettered doors). Was, verbatim:
+      //> ok(`D2 [${at}]: [successor] each door ${size.w} x ${size.h}, the box whole inside it, the word whole inside the box and not cut, at least 10 px apart, pressable`,
+      //> d2.length === 2 && d2.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && x.word && x.word.inside && !x.word.cut && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d2[1].box.x - d2[0].box.r >= 10, d2.map((x) => ({ box: x.box, word: x.word && { inside: x.word.inside, cut: x.word.cut, size: x.word.size } })));
+      ok(`D2 [${at}]: [successor 2] each door ${size.w} x ${size.h}, his drawing over the whole of it, at least 10 px apart, pressable`,
+        d2.length === 2 && d2.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d2[1].box.x - d2[0].box.r >= 10, d2.map((x) => ({ box: x.box, hand: x.hand && x.hand.box })));
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //const loaded = [];
       //for (let i = 0; i < d.length; i++) loaded.push(d[i].hand ? await v(`load(${J(d[i].hand.url)})`) : null);
       //ok(`D3 [${at}]: both ink files load, at their own size`, want.every(([, , w, h], i) => loaded[i] && loaded[i].w === w && loaded[i].h === h), loaded);
-      ok(`D3 [${at}]: [successor] the words are typed in Alegreya Sans, 12 px or more, and no ink file is asked for`, d2.length === 2 && d2.every((x) => x.word && /Alegreya Sans/.test(x.word.font) && x.word.size >= 12 && !x.hand.mask), d2.map((x) => x.word && [x.word.font, x.word.size]));
+      // PARKED Dec 16 (the Arbor splash v2.1, Nick: one combined fade, his hand-lettered doors). Was, verbatim:
+      //> ok(`D3 [${at}]: [successor] the words are typed in Alegreya Sans, 12 px or more, and no ink file is asked for`, d2.length === 2 && d2.every((x) => x.word && /Alegreya Sans/.test(x.word.font) && x.word.size >= 12 && !x.hand.mask), d2.map((x) => x.word && [x.word.font, x.word.size]));
+      const inks = [];
+      for (const x of d2) inks.push(x.hand && x.hand.mask ? await ev(`fetch(${J(x.hand.mask)}).then((r) => r.blob()).then(createImageBitmap).then((b) => [b.width, b.height], () => null)`) : null);
+      ok(`D3 [${at}]: [successor 2] both of his files load, at their own size`, J(inks) === J([[798, 410], [1136, 484]]), inks);
       // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
       //ok(`D4 [${at}]: cream at rest, and the drawing takes the button's colour`, d.every((x) => x.colour === CREAM && x.hand && x.hand.ink === CREAM), d.map((x) => [x.colour, x.hand && x.hand.ink]));
       ok(`D4 [${at}]: [successor] cream at rest: the word and the box take the button's colour`, d2.length === 2 && d2.every((x) => x.colour === CREAM && x.hand && x.hand.ring === CREAM && x.word && x.word.ink === CREAM), d2.map((x) => [x.colour, x.hand && x.hand.ring, x.word && x.word.ink]));
@@ -143,7 +157,9 @@ await withHarness(async (app) => {
     }
     // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
     //ok('D6 the keyboard reaches Write, then Sign in, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Write|Sign in|Create Account' && seen.every((s) => s.ink === BRASS), seen);
-    ok('D6 [successor] the keyboard reaches Start Writing, then Resume Writing, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Start Writing|Resume Writing|Create Account' && seen.every((s) => s.ink === BRASS), seen);
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> ok('D6 [successor] the keyboard reaches Start Writing, then Resume Writing, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Start Writing|Resume Writing|Create Account' && seen.every((s) => s.ink === BRASS), seen);
+    ok('D6 [successor] the keyboard reaches Write, then Resume, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Write|Resume|Create Account' && seen.every((s) => s.ink === BRASS), seen);
     const nudge = await ev("(() => { const f = document.querySelector('.arbor2-front-doors'); f.setAttribute('data-pulse', '1'); return [...f.querySelectorAll('.arbor2-door-hand')].map((h) => getComputedStyle(h).animationName); })()");
     ok('D7 the nudge animates the drawing itself', nudge.length === 2 && nudge.every((n) => n === 'arbor2-door-nudge'), nudge);
     const hovered = await v('create()');

@@ -1,7 +1,9 @@
 // PAGE SETUP ON A PAGE WHOSE SETTINGS ARE ONLY PARTLY WRITTEN (Fable, Dec 3, 5:31 pm: "Nick switched from Arbor to Machina and got a blank screen, and it stays blank after a refresh").
 // The line: PagePanel.tsx, `current.lineSpacing.toFixed(1)`. A Page may hold a kind, a template or a style guide and nothing else (the sample seed saves them that way: the same two acts as here,
 // a Page created through the seam and then its settings patched). Page Setup read such a record as whole, and one throw blanks the window.
-// Machina draws Page Setup at the foot of the Front menu's TEXT tab; Arbor and Flux behind the Front menu's kind button. Each is opened with a real pointer.
+// SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and there Page Setup opens from an icon at the tab's foot, so P1 and P3 press that icon first; their readings are unchanged). The line as it stood, verbatim:
+// // Machina draws Page Setup at the foot of the Front menu's TEXT tab; Arbor and Flux behind the Front menu's kind button. Each is opened with a real pointer.
+// Machina draws Page Setup behind the icon at the foot of the Front menu's TEXT tab; Arbor and Flux behind the Front menu's kind button. Each is opened with a real pointer.
 //   P0  the Page holds the partial record (the case is real)
 //   P1  Machina: TEXT open, Page Setup stands, line spacing reads 1.6 and Normal is chosen; nothing thrown
 //   P2  Machina: after a reload on that Page the app still draws
@@ -64,6 +66,7 @@ try { await withHarness(async (app) => {
   await open('machina', 'ps-machina');
   const grip = await frontOpen();
   const tab = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+  await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
   const s1 = await state();
   ok('P1 [Machina]: the TEXT tab opens, Page Setup stands and reads 1.6 and Normal, nothing thrown', reads(s1, 'machina'), J({ grip, tab, ...s1 }));
 
@@ -74,6 +77,7 @@ try { await withHarness(async (app) => {
 
   await frontOpen();
   await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+  await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
   const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
   const saved = await ev('window.wrizoFlushNow(); true').then(() => app.localJSON('writer-studio-journal-entries')).then((rows) => ((rows || []).find((r) => r.id === 'ps-machina') || {}).pageSettings || null).catch((e) => String(e));
   ok('P3 [Machina]: pressing Narrow saves a whole record, her kind kept', narrow && !!saved && saved.margins === 'narrow' && saved.lineSpacing === 1.6 && saved.kind === 'research' && !!saved.pageNumbers && !!saved.headers && !!saved.footers, J({ narrow, saved }));

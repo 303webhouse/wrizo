@@ -170,7 +170,9 @@ const tabWalk = async (app, maxSteps = 12) => {
 process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the sign-up face, opened from the sign-in panel's own link: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   await freshArrival(app);
-  await app.click('Resume Writing'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> await app.click('Resume Writing'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
+  await app.click('Continue'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
   await app.waitFor("!!document.querySelector('.wz-field')", { label: 'sign-in stage reached' });
 
   const signinWalk = await tabWalk(app, 10);

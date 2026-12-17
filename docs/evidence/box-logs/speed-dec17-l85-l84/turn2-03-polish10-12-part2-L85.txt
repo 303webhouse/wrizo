@@ -1,0 +1,23 @@
+PASS  Arbor dark (the baseline) measured: 5 cards on the board
+PASS  [Arbor light] every card's width and height equals Arbor's (+-1 px)
+PASS  [Arbor light] the gaps between cards equal Arbor's (side by side 65.3, stacked 87.0)
+PASS  [Arbor light] the board's padding (canvas inside its wrap) equals Arbor's
+PASS  [Arbor light] the board's drawing width equals Arbor's
+PASS  [Flux dark] every card's width and height equals Arbor's (+-1 px)
+PASS  [Flux dark] the gaps between cards equal Arbor's (side by side 65.3, stacked 87.0)
+PASS  [Flux dark] the board's padding (canvas inside its wrap) equals Arbor's
+PASS  [Flux dark] the board's drawing width equals Arbor's
+PASS  [Flux light] every card's width and height equals Arbor's (+-1 px)
+PASS  [Flux light] the gaps between cards equal Arbor's (side by side 65.3, stacked 87.0)
+PASS  [Flux light] the board's padding (canvas inside its wrap) equals Arbor's
+PASS  [Flux light] the board's drawing width equals Arbor's
+PASS  [Machina dark] every card's width and height equals Arbor's (+-1 px)
+PASS  [Machina dark] the gaps between cards equal Arbor's (side by side 65.3, stacked 87.0)
+PASS  [Machina dark] the board's padding (canvas inside its wrap) equals Arbor's
+PASS  [Machina dark] the board's drawing width equals Arbor's
+PASS  [Machina light] every card's width and height equals Arbor's (+-1 px)
+PASS  [Machina light] the gaps between cards equal Arbor's (side by side 65.3, stacked 87.0)
+PASS  [Machina light] the board's padding (canvas inside its wrap) equals Arbor's
+PASS  [Machina light] the board's drawing width equals Arbor's
+MEASURED {"Arbor dark":{"wrap":{"l":150,"t":105,"w":1100,"h":731},"canvas":{"l":151,"t":106,"w":1088,"h":783.359375},"cards":{"g1":{"l":194.515625,"t":149.515625,"w":282.875,"h":152.3125},"g2":{"l":542.671875,"t":149.515625,"w":282.875,"h":152.3125},"g3":{"l":890.828125,"t":149.515625,"w":282.875,"h":152.3125},"g4":{"l":194.515625,"t":388.875,"w":282.875,"h":152.3125},"g5":{"l":542.671875,"t":388.875,"w":282.875,"h":152.3125},"g6":{"l":890.828125,"t":388.875,"w":282.875,"h":152.3125},"g7":{"l":194.515625,"t":650,"w":282.875,"h":152.3125}},"diag":{"fam":"\"EB Garamond Variable\", Georgia, serif","loaded":"Figtree Variable,EB Garamond Variable","g4sh":150,"g4cw":281}},"Arbor light":{"wrap":{"l":150,"t":105,"w":1100,"h":731},"canvas":{"l":151,"t":106,"w":1088,"h":783.359375},"cards":{"g1":{"l":194.515625,"t":149.515625,"w":282.875,"h":152.3125},"g2":{"l":542.671875,"t":149.515625,"w":282.875,"h":152.3125},"g3":{"l":890.828125,"t":149.515625,"w":282.875,"h":152.3125},"g4":{"l":194.515625,"t":388.875,"w":282.875,"h":152.3125},"g5":{"l":542.671875,"t":388.875,"w":282.875,"h":152.3125},"g6":{"l":890.828125,"t":388.875,"w":282.875,"h":152.3125},"g7":{"l":194.515625,"t":650,"w":282.875,"h":152.3125}},"diag":{"fam":"\"EB Garamond Variable\", Georgia, serif","loaded":"Figtree Variable,EB Garamond Variable","g4sh":150,"g4cw":281}},"Flux dark":{"wrap":{"l":150,"t":106,"w":1100,"h":731},"canvas":{"l":151,"t":107,"w":1088,"h":783.359375},"cards":{"g1":{"l":194.515625,"t":150.515625,"w":282.875,"h":1
+POLISH10-12 PART 2 VERIFY: PASS (21 checks)

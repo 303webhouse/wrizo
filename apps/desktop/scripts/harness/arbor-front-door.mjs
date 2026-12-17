@@ -24,7 +24,9 @@ const SIGNIN = "(() => ({ email: !!document.querySelector(\".wz-arrival input.wz
 const SIGNUP = "(() => ({ invite: [...document.querySelectorAll('.wz-arrival .wz-sub')].length > 0, name: !!document.querySelector(\".wz-arrival input.wz-field[autocomplete='given-name']\") }))()";
 // PARKED 2026-12-05 (POLISH, piece B: the second door reads "Resume Writing", and signed out it is the sign-in door). The line as it stood, verbatim; live successor below:
 //   const r1ok = (m) => !!m && m.theme === 'plateau' && m.arbor === 'true' && !m.splash && m.front && m.legacy.length === 0 && m.doors.some((d) => d.word === 'Sign in');
-const r1ok = (m) => !!m && m.theme === 'plateau' && m.arbor === 'true' && !m.splash && m.front && m.legacy.length === 0 && m.doors.some((d) => d.word === 'Resume Writing') && m.doors.some((d) => d.word === 'Start Writing');
+// PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+//> const r1ok = (m) => !!m && m.theme === 'plateau' && m.arbor === 'true' && !m.splash && m.front && m.legacy.length === 0 && m.doors.some((d) => d.word === 'Resume Writing') && m.doors.some((d) => d.word === 'Start Writing');
+const r1ok = (m) => !!m && m.theme === 'plateau' && m.arbor === 'true' && !m.splash && m.front && m.legacy.length === 0 && m.doors.some((d) => d.word === 'Resume') && m.doors.some((d) => d.word === 'Write');
 const press = async (app, sel) => {
   const at = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
   if (!at) return false;

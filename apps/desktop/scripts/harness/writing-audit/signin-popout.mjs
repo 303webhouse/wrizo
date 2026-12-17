@@ -50,7 +50,12 @@ if (!THEMES[cfg.theme]) { console.error('WA_THEME must be plateau, flux or machi
 const TAG = `${THEMES[cfg.theme].label}/${cfg.tone}`;
 // PARKED (was, Dec 6: Arbor and Machina's signed-out sign-in door is the one Resume Writing door since L57, polish/door-words; the panel's own button still reads Sign in / Log in): const WORDS = { plateau: { door: 'Sign in', tag: null }, flux: { door: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Sign in', tag: null } }[cfg.theme];
 // PARKED (was, Dec 6, my first successor; Flux's signed-out door also reads Resume Writing since the door words, its panel's button keeps Log in): const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Log in', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
-const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Resume Writing', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
+// PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+//> const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Resume Writing', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
+// PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+//> const ARBOR_DOOR = /arbor2=0/.test(process.env.WS_URL_SEARCH || '') ? 'Continue' : 'Resume';
+const ARBOR_DOOR = cfg.flag === 'on' ? 'Resume' : 'Continue';
+const WORDS = { plateau: { door: ARBOR_DOOR, button: 'Sign in', tag: null }, flux: { door: 'Reboot', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Continue', button: 'Sign in', tag: null } }[cfg.theme];
 const lum = ([r, g, b]) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
 const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
@@ -108,7 +113,9 @@ await withHarness(async (app) => {
   // PARKED 2026-12-09 (as above): the line below began `const p2a = w.door === WORDS.door && w.button`; only Flux's drawn door is compared without its capitals
   // PARKED 2026-12-10 (FIX; Flux's splash v6.4, Nick's words: the front's two doors read LAUNCH and RELOAD, so Flux's flag-on door is no longer "Resume Writing"). The old line, verbatim:
   //  const doorSays = FLUX_ON ? String(w.door).toLowerCase() === WORDS.door.toLowerCase() : w.door === WORDS.door;
-  const doorSays = FLUX_ON ? String(w.door).toLowerCase() === 'reload' : w.door === WORDS.door;
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> const doorSays = FLUX_ON ? String(w.door).toLowerCase() === 'reload' : w.door === WORDS.door;
+  const doorSays = FLUX_ON ? String(w.door).toLowerCase().includes('reboot') : w.door === WORDS.door;
   const p2a = doorSays && w.button === WORDS.button && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
   const e = await ev(`(() => { ${PX} const f = [...document.querySelectorAll('.wz-popout .wz-field')].pop(); const p = document.querySelector('.wz-popout'); return { edge: px(f, 'borderTopColor').rgb, edgeW: getComputedStyle(f).borderTopWidth, field: bgOf(f), panel: bgOf(p) }; })()`);
   const rField = ratio(e.edge, e.field), rPanel = ratio(e.edge, e.panel);
@@ -125,7 +132,9 @@ await withHarness(async (app) => {
   // check('P7-B', veilOkB && !!realWrite && sp.ghost === realWrite, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} against the real door ${JSON.stringify(realWrite)}`);
   // PARKED 2026-12-10 (FIX, with the line above): in Flux the old hero's ghost doors are never seen (09-board-card.css hides it); what stands behind the panel is the splash's own still picture, so ITS door is the one held to the front's words. The old line, verbatim:
   //  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? String(sp.ghost).toLowerCase() === String(realWrite).toLowerCase() : sp.ghost === realWrite;
-  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'launch' : sp.ghost === realWrite;
+  // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+  //> const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'launch' : sp.ghost === realWrite;
+  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
   check('P7-B', veilOkB && !!realWrite && ghostOk, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} (seen ${sp.ghostSeen}); the picture's door ${JSON.stringify(sp.chartWrite)} against the real door ${JSON.stringify(realWrite)}`);
   const same = (a, h) => !!a && hex(a) === h;
   const p8 = cfg.theme === 'plateau' ? sp.ph === 'rgb(156, 144, 129)' : cfg.theme === 'machina' ? same(sp.edge, '#9AA1A8') && same(sp.link, '#9AA1A8') && sp.ph === 'rgb(154, 161, 168)' : cfg.theme === 'flux' ? same(sp.edge, '#5F8F95') && same(sp.link, '#9AD7EA') && same(sp.tag, '#7EB4C4') && same(sp.panelEdge, '#7EB4C4') && sp.panelEdgeW === '1px' && sp.br.toUpperCase() === '#7EB4C4' && same(sp.head, '#E7F4F1') && same(sp.typed, '#E7F4F1') : true;
