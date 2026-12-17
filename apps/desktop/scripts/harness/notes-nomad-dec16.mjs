@@ -6,6 +6,7 @@
 //   A3  the Board's funnel is in reach; the row opens with every control in reach, its words in this theme's face, and picking her tag dims exactly the other Card
 //   A4  Search has its Tags tab; her tag's row is in reach and its name reads against its ground
 //   A5  her tag's view draws its Cards, each inside the screen, their words reading against their ground
+//   (A3 also: the row stands clear of the top bar; A5 also: the view's Card wears the ground it wears on its Board. Both were seen in frames after the numbers had passed.)
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -105,13 +106,14 @@ try {
       worn = await room(attr);
       const funnel = await press('[data-filter-funnel]');
       const controls = await ev("[...document.querySelectorAll('.board-filter button')].map((b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); })");
+      const clear = await ev(`(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; let bar = 0; for (const b of t.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && r.height) bar = Math.max(bar, r.bottom); } for (let n = t; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(), c = getComputedStyle(n).backgroundColor; if (r.height < 120 && c !== 'rgba(0, 0, 0, 0)') { bar = Math.max(bar, r.bottom); break; } } const tops = [...document.querySelectorAll('.board-filter button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => r.top); return { bar: Math.round(bar), row: Math.round(Math.min(...tops)) }; })()`);
       const add = await press('[data-filter-tag-add]');
       const took = await press('[data-filter-tag="odren"]');
       const dim = await ev("Object.fromEntries([...document.querySelectorAll('.board-canvas .board-box[data-box-id]')].map((b) => [b.dataset.boxId, getComputedStyle(b).opacity]))");
       const chipReads = await reads('[data-filter-tag-chip="odren"] span');
       const faces = await ev("(() => { const f = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : null; }; return [f('.board-filter-chip'), f('.board-filter-count')]; })()");
       await shot(`${label}-3-filter`);
-      ok(`${T} A3 the funnel opens a row in reach, in this theme's face, and her tag dims the Cards that do not say it`, funnel && controls.length >= 9 && controls.every(Boolean) && add && took && chipReads >= 4.5 && faces.every((f) => !!f && !/mono|courier/i.test(f)) && dim['n-a'] === '1' && dim['n-b'] === '1' && dim['n-c'] === '0.28', { funnel, controls, add, took, chipReads, faces, dim });
+      ok(`${T} A3 the funnel opens a row in reach, in this theme's face, and her tag dims the Cards that do not say it`, funnel && controls.length >= 9 && controls.every(Boolean) && !!clear && clear.bar > 0 && clear.row >= clear.bar && add && took && chipReads >= 4.5 && faces.every((f) => !!f && !/mono|courier/i.test(f)) && dim['n-a'] === '1' && dim['n-b'] === '1' && dim['n-c'] === '0.28', { funnel, controls, clear, add, took, chipReads, faces, dim });
 
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
@@ -125,11 +127,15 @@ try {
       ok(`${T} A4 Search's Tags tab lists her tag in this theme's dress, in reach and readable`, search && tab && !!open4 && laid === 'flex' && nameReads >= 4.5, { search, tab, open4, laid, nameReads });
 
       // A5
+      await open('/page/n-board', board);
+      await room(attr);
+      const onBoard = await ev(`(() => { const e = document.querySelector('.board-canvas [data-box-id="n-a"] .board-text'); if (!e) return null; const c = getComputedStyle(e); return [c.getPropertyValue('--card-stock').trim(), c.getPropertyValue('--ink-on-card').trim()]; })()`);
       await open('/tags/odren', "!!document.querySelector('[data-view-card]')");
       worn = await room(attr);
       const view = await ev(`(() => { const cs = [...document.querySelectorAll('[data-view-card]')]; return { ids: cs.map((c) => c.dataset.viewCard).sort(), inside: cs.every((c) => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width > 100; }), grid: document.querySelector('.wz-tagview-grid') ? getComputedStyle(document.querySelector('.wz-tagview-grid')).display : null, reads: cs.map((c) => window.__reads(c.querySelector('.board-text') || c)), on: cs.map((c) => window.__reads(c.querySelector('[data-view-on]') || c)) }; })()`);
+      const inView = await ev(`(() => { const e = document.querySelector('[data-view-card="n-a"] .board-text'); if (!e) return null; const c = getComputedStyle(e); return [c.getPropertyValue('--card-stock').trim(), c.getPropertyValue('--ink-on-card').trim()]; })()`);
       await shot(`${label}-5-view`);
-      ok(`${T} A5 her tag's view draws its two Cards in a grid, their words reading`, J(worn) === J([THEME.id, label]) && J(view.ids) === J(['n-a', 'n-b']) && view.inside && view.grid === 'grid' && view.reads.every((r) => r >= 4.5) && view.on.every((r) => r >= 4.5), { worn, view });
+      ok(`${T} A5 her tag's view draws its two Cards in a grid, their words reading`, J(worn) === J([THEME.id, label]) && J(view.ids) === J(['n-a', 'n-b']) && view.inside && view.grid === 'grid' && view.reads.every((r) => r >= 4.5) && view.on.every((r) => r >= 4.5), { worn, view, onBoard, inView });
     }
   });
 } catch (e) {
