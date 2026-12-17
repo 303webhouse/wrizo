@@ -34,7 +34,9 @@ const INKED = `(() => {
 })()`;
 
 const PAPER = "(() => { const r = document.querySelector('.mode-page')?.getBoundingClientRect(); return r ? [r.left, r.top, r.width, r.height].map(Math.round).join(',') : null; })()";
-const SPARE = "(() => { const s = document.querySelector('.mode-scroll'); return s ? s.scrollHeight - s.clientHeight : null; })()";
+// MOVED ON PURPOSE (Nick, Dec 16: the running sheet scrolls to a Letter page's end by itself): what her DRAWING asks to scroll is read with the sheet's own length at 0. As it stood, verbatim:
+//   const SPARE = "(() => { const s = document.querySelector('.mode-scroll'); return s ? s.scrollHeight - s.clientHeight : null; })()";
+const SPARE = "(() => { const s = document.querySelector('.mode-scroll'); if (!s) return null; const c = s.closest('.mode-pagecol'), was = c ? c.style.getPropertyValue('--wz-sheet-h') : ''; if (c) c.style.setProperty('--wz-sheet-h', '0px'); const n = s.scrollHeight - s.clientHeight; if (c) { if (was) c.style.setProperty('--wz-sheet-h', was); else c.style.removeProperty('--wz-sheet-h'); } return n; })()";
 
 mkdirSync(FRAMES, { recursive: true });
 

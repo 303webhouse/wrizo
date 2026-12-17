@@ -263,8 +263,12 @@ await withHarness(async (app) => {
   // successor: the rail populating moves nothing - the page is the SAME page: same top, same height, same centre (the zoom is about the centre), it is not zoomed in Draft, and it was the Typewriter's zoom (wider) in Free Write
   const dxC = (r) => r.left + r.width / 2;
   const draftZoom = await app.evalJs("document.querySelector('.mode-pagecol')?.getAttribute('data-zoom') ?? null");
-  ok('PAGE IS PRIMARY [Free Write = Typewriter successor]: across a mode switch with the rail populated the page keeps its top, its height and its centre (Free Write\'s rect is the Typewriter\'s zoom of the same page, Draft\'s is the normal page, not zoomed), so nothing the rail did moved it',
-    !!pageRectBefore && !!pageRectAfter && pageRectBefore.top === pageRectAfter.top && pageRectBefore.height === pageRectAfter.height && Math.abs(dxC(pageRectBefore) - dxC(pageRectAfter)) <= 1 && pageRectBefore.width > pageRectAfter.width && draftZoom !== 'true',
+  // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - Draft's column runs to the desk's foot, the Typewriter's stops at the stage's; the same move as ab1's). As it stood, verbatim:
+  //   ok('PAGE IS PRIMARY [Free Write = Typewriter successor]: across a mode switch with the rail populated the page keeps its top, its height and its centre (Free Write\'s rect is the Typewriter\'s zoom of the same page, Draft\'s is the normal page, not zoomed), so nothing the rail did moved it',
+  //     !!pageRectBefore && !!pageRectAfter && pageRectBefore.top === pageRectAfter.top && pageRectBefore.height === pageRectAfter.height && Math.abs(dxC(pageRectBefore) - dxC(pageRectAfter)) <= 1 && pageRectBefore.width > pageRectAfter.width && draftZoom !== 'true',
+  const deskFoot = await app.evalJs("Math.min(innerHeight - 12, document.querySelector('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity)");
+  ok('PAGE IS PRIMARY [running-sheet successor]: across a mode switch with the rail populated the page keeps its top and its centre (Free Write\'s rect is the Typewriter\'s zoom of the same page, Draft\'s is the normal page, not zoomed), and Draft\'s column runs to the desk\'s foot',
+    !!pageRectBefore && !!pageRectAfter && pageRectBefore.top === pageRectAfter.top && Math.abs(pageRectAfter.top + pageRectAfter.height - deskFoot) <= 2 && Math.abs(dxC(pageRectBefore) - dxC(pageRectAfter)) <= 1 && pageRectBefore.width > pageRectAfter.width && draftZoom !== 'true',
     `${JSON.stringify(pageRectBefore)} -> ${JSON.stringify(pageRectAfter)} zoom=${String(draftZoom)}`);
 
   // === S3 — Bold writes ** conventions into entry.text (the storage ruling
