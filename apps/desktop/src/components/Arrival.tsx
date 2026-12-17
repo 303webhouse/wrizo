@@ -16,7 +16,7 @@ import { useDeskFrameViewport } from './DeskFrame';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { getCurrentUser } from '../store/currentUser';
-import { hasSignedInBefore, readIntake, whenKeptWordsSettled, type Road } from '../store/deviceWords';
+import { hasSignedInBefore, hasSignedOutWriting, readIntake, whenKeptWordsSettled, type Road } from '../store/deviceWords';
 import { raiseShelfNote } from '../store/intakeShelfNote';
 import { cache } from '../store/persistence/core';
 import { runAuthCall } from '../store/authSubmit';
@@ -136,7 +136,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   // (a reset link opened on a device that is still signed in keeps its face: she is choosing a new password, not opening her work)
   useEffect(() => { if (authState === 'authed') setStage((s) => (s === 'reset' ? s : 'doors')); }, [authState]);
   const framed = useDeskFrameViewport();
-  // THE PHONE'S FRONT (Fable, Dec 6, 4:55 am): behind ?intake=1, under 600 px a device with no account has no 100-word screen to go to, so `/` is the phone's own line and Sign In, not the doors
+  // THE PHONE'S FRONT (Fable, Dec 6, 4:55 am): with the intake on, under 600 px a device with no account and no writing of hers has no 100-word screen to go to, so `/` is the phone's own line and Sign In, not the doors
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 600);
   useEffect(() => { const on = () => setNarrow(window.innerWidth < 600); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
   // THE INTAKE'S MACHINA PICK (Fable, Dec 6, 8:37 pm, build A): her pick is WORN at the account step, on this device only, nothing saved (the claim saves it, deviceWords.ts); Machina's own splash plays once over the step, then its box. Leaving puts the device's own theme back.
@@ -148,7 +148,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     return () => wearTheme(null);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const intro = intakeFlow && intakePick === 'machina' && !introDone && !prefersReducedMotion();
-  const phoneFront = INTAKE_GATE && narrow && stage === 'doors' && authState === 'anon' && getCurrentUser() === null && !hasSignedInBefore();
+  const phoneFront = INTAKE_GATE && narrow && stage === 'doors' && authState === 'anon' && getCurrentUser() === null && !hasSignedInBefore() && !hasSignedOutWriting();
   // ARBOR v2 MOCKUP r14 (Fable, Nov 1: "retire the Arrival screen in Arbor under the flag. The splash's Sign in door opens the existing
   // sign-in / sign-up forms (keep the invite-code field)"). Under the flag in Arbor, the threshold's hero (its logo, tagline, load bar and
   // doors) is not drawn: the splash's own finished frame stays as the front door - the same drawing at the same size and place on the same
@@ -249,8 +249,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   }, [fluxFive, stage, ready]);
 
   const writeDoor = async () => {
-    // THE INTAKE (FIX piece E, behind ?intake=1): Write on a device that has never signed in opens the 100-word screen. A device that has (TRUST's hasSignedInBefore: an account's marks are on it) goes on as it always did.
-    if (INTAKE_GATE && getCurrentUser() === null && !hasSignedInBefore()) { navigate('/intake'); return; }
+    // THE INTAKE (FIX piece E; on for everyone since Dec 16): Write on a device that has never signed in and holds no writing of hers opens the 100-word screen. A device that has signed in (TRUST's hasSignedInBefore), or that already holds Pages she wrote signed out (hasSignedOutWriting: the screen would stand between her and them), goes on as it always did.
+    if (INTAKE_GATE && getCurrentUser() === null && !hasSignedInBefore() && !hasSignedOutWriting()) { navigate('/intake'); return; }
     // B10.1 - derived per account, after the first pull (see store/firstRun.ts). Synchronous in every case but one: a signed-in
     // writer whose flag is unset and whose first pull has not landed yet.
     // The same quiet state and the doors disabled, but only when the wait is real (a flash on every Write would be noise).

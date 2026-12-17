@@ -58,6 +58,11 @@ export function hasSignedInBefore(): boolean {
   return readOwner() !== null || isSignedOutHere() || read(LAST_SYNC_KEY) !== null;
 }
 
+/** A device that never signed in and already holds writing of hers, made before the intake was in front of Write. She keeps her doors: the 100-word screen is for someone with nothing here yet. */
+export function hasSignedOutWriting(): boolean {
+  return writingIn(unsentRecords()).length > 0;
+}
+
 // ---- what is set aside --------------------------------------------------------------------------------------------------
 
 function readAside(): Aside[] {
