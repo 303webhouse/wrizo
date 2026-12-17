@@ -106,7 +106,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgDocMany: '{n} pages',
   reorgPinsLabel: 'Pinned projects',
   reorgBackPlan: 'Plan',
-  reorgBackTabsLabel: 'Plan, Sources and Feedback',
+  reorgBackTabsLabel: 'Plan, Notes and Feedback',
   reorgBackExport: { f: 'Before you publish', m: 'Before You Publish' },
   reorgBxNoneTicked: 'Nothing is ticked to go out. Tick at least one Section to export.',
   reorgBxPlanOne: '{n} Plan row with no Section',
