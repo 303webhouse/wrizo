@@ -53,7 +53,9 @@ await withHarness(async (app) => {
   // ── Case 1 — Write -> Free Write, typewriter on, never a journal surface ────
   {
     await freshArrival(app, { anon: false });
-    await app.click('Start Writing');
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> await app.click('Start Writing');
+    await app.click('New');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Write -> THE Page' });
     await sleep(300);
     const w = await app.evalJs(`({
@@ -104,7 +106,9 @@ await withHarness(async (app) => {
       window.wrizoCreateJournalPage({ id: 'hb2-board', text: 'The latest board', pageType: 'board', boxes: [{ id: 'x', kind: 'text', x: 0.2, y: 0.2, w: 0.2, h: 0.15, z: 1, text: 'b' }], projectId: null, createdAt: now, origin: null });
     })()`);
     const resumeTarget = await app.evalJs("window.wrizoResume ? window.wrizoResume().route : null");
-    await app.click('Resume Writing');
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> await app.click('Resume Writing');
+    await app.click('Continue');
     await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Open resumes the last Board' });
     await sleep(200);
     const r = await app.evalJs("({ hash: location.hash, board: !!document.querySelector('.board-canvas'), journalChrome: !!document.querySelector('.entry-edit') })");
@@ -117,7 +121,9 @@ await withHarness(async (app) => {
     await freshArrival(app, { anon: false });
     const nothing = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').length === 0) && (JSON.parse(localStorage.getItem('writer-studio-projects')||'[]').length === 0) && (window.wrizoResume ? window.wrizoResume() === null : true)");
     ok('S1 case 3 precondition: genuinely nothing to resume (zero entries, zero projects, resume target null)', nothing === true, String(nothing));
-    await app.click('Resume Writing');
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> await app.click('Resume Writing');
+    await app.click('Continue');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Open no-resume -> Free Write' });
     await sleep(300);
     const o = await app.evalJs(`({
@@ -145,7 +151,9 @@ await withHarness(async (app) => {
     // 4a — resuming a legacy journal-origin entry lands on THE Page (routeForEntry),
     // never the retired journal surface.
     const resumeRoute = await app.evalJs("window.wrizoResume ? window.wrizoResume().route : null");
-    await app.click('Resume Writing');
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> await app.click('Resume Writing');
+    await app.click('Continue');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Open resumes legacy journal entry -> THE Page' });
     await sleep(200);
     const a = await app.evalJs("({ hash: location.hash, editor: !!document.querySelector('.forward-only-editor'), journalChrome: !!document.querySelector('.entry-edit') })");

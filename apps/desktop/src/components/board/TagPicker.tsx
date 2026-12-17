@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, ty
 import { createPortal } from 'react-dom';
 import { getCaretOffset } from '../../store/caretOffset';
 import { offerTags, tagsFor, typingTag, type HerTag, type TagAt } from '../../store/cardTags';
-import { NOTES_GATE } from '../../store/notesGate';
+import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { useDeskLexicon } from '../../store/deskLexicon';
 
@@ -26,7 +26,7 @@ export function useTagPicker({ elRef, textRef, card, host, pick }: {
 }): ReactNode {
   const theme = useTheme();
   const { t } = useDeskLexicon();
-  const on = NOTES_GATE && theme === 'machina' && !!card;
+  const on = notesIn(theme) && !!card;
   const [offer, setOffer] = useState<Offer | null>(null);
   const offerRef = useRef<Offer | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);

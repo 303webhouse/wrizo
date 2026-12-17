@@ -71,7 +71,10 @@ try {
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J({ id: 't-board', text: 'Tag board', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: CARDS })}); window.wrizoFlushNow(); null`);
 
-    await open('');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('');
+    // SUCCESSOR (off is asked for now):
+    await open('&notes=0');
     await openCard('t-m');
     await type(' #od');
     const offList = await list();
@@ -170,12 +173,22 @@ try {
     ok('A2 Tab picks the lit one; Enter closes the list and starts a new line', !!chosen && chosen !== 'new' && picked.toLowerCase().endsWith(` #${chosen}`) && open2 && closed && a2.words.endsWith([' #o', 'k'].join(String.fromCharCode(10))), a2);
     await closeCard();
 
-    await ev("window.wrizoTheme.set('plateau'); null");
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   await ev("window.wrizoTheme.set('plateau'); null");
+    // SUCCESSOR:
+    await ev("window.wrizoTheme.set('flux'); null");
     await sleep(1500);
     await openCard('t-m');
     await type(' #od');
-    const arbor = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
-    ok('N1 Arbor with the switch on: no list', arbor.worn === 'plateau' && arbor.list === null, arbor);
+    // PARKED (Dec 16: tags are dressed in Arbor), the old lines verbatim:
+    //   const arbor = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
+    //   ok('N1 Arbor with the switch on: no list', arbor.worn === 'plateau' && arbor.list === null, arbor);
+    // SUCCESSOR:
+    const other = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('N1 Flux with the switch on: no list', other.worn === 'flux' && other.list === null, other);
+    // SUCCESSOR:
+    ok('N1 Flux with the switch on: her list is offered', other.worn === 'flux' && !!other.list && other.list.rows.some(([t]) => t === 'odren'), other);
   });
 } catch (e) {
   fails += 1;

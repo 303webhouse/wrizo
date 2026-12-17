@@ -111,7 +111,10 @@ try {
       return null;
     })()`);
 
-    await open('/tags/idea', '');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('/tags/idea', '');
+    // SUCCESSOR (off is asked for now):
+    await open('/tags/idea', '&notes=0');
     ok('V0 switch off: no view at a tag\'s address', (await view()) === null);
 
     const before = await store();

@@ -66,7 +66,10 @@ await withHarness(async (app) => {
   const shot = async (name) => fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   const wear = async (theme, on) => {
     await ev("location.hash = '#/'"); await sleep(400);
-    await ev(`localStorage.setItem('wrizo-theme', '${theme}'); ${on ? "localStorage.setItem('wrizo-notes', '1')" : "localStorage.removeItem('wrizo-notes')"}; null`);
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await ev(`localStorage.setItem('wrizo-theme', '${theme}'); ${on ? "localStorage.setItem('wrizo-notes', '1')" : "localStorage.removeItem('wrizo-notes')"}; null`);
+    // SUCCESSOR (off is asked for now):
+    await ev(`localStorage.setItem('wrizo-theme', '${theme}'); localStorage.setItem('wrizo-notes', '${on ? '1' : '0'}'); null`);
     await app.reload();
     await app.waitFor("!document.querySelector('.wz-splash') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'splash gone', timeout: 20000 }).catch(() => {});
   };
@@ -377,17 +380,26 @@ await withHarness(async (app) => {
   ok('F8 at 1920 the row stands above the Board and every control is in reach', !!wide.row && wide.row[1] >= 0 && wide.row[1] + wide.row[3] <= wide.board[1] && wide.controls.every(Boolean), { row: wide.row, board: wide.board, controls: wide.controls });
   await app.emulateDpr(1, 1366, 768);
 
-  for (const theme of ['plateau', 'flux']) {
+  // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+  //   for (const theme of ['plateau', 'flux']) {
+  // SUCCESSOR:
+  for (const theme of ['flux']) {
     await wear(theme, true);
     await enter();
     const o = await S();
-    ok(`F7 [${theme}] the switch on: nothing is drawn`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null, o);
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok(`F7 [${theme}] the switch on: nothing is drawn`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null, o);
+    // SUCCESSOR:
+    ok(`F7 [${theme}] the switch on: the funnel stands, and no row is open until she presses it`, o.theme === theme && !!o.cards.c1 && !!o.funnel && !o.row && o.gather === null, o);
   }
 });
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
 // SUPERSEDED (Dec 10, the notes walk's mends): const EXPECTED = 34;
-const EXPECTED = 39;
+// PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+//   const EXPECTED = 39;
+// SUCCESSOR:
+const EXPECTED = 38;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-FILTER-T5 VERIFY: PASS (${count} checks)` : `\nBOARD-FILTER-T5 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

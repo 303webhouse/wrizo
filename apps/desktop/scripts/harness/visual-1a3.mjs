@@ -187,9 +187,11 @@ await withHarness(async (app) => {
   for (const theme of ['machina', 'flux']) {
     await boot(app);
     const dark = await run(app, `window.wrizoThemePrefs.set({ page: 'dark' }); const id = await window.__vi3.buildPage(${JSON.stringify(theme)}, 'Words.'); window.wrizoThemePrefs.set({ page: 'dark' }); await window.__vi.sleep(2200); await window.__vi3.inkOnPaper(); return id;`);
-    await app.penStroke('.wz-ink-sheet', [{ x: 0.3, y: 0.5 }, { x: 0.6, y: 0.5 }]);
+    // MOVED ON PURPOSE (the running sheet, Dec 16: the ink sheet is 560 px tall here, so a level hairline at its middle lies exactly between two pixel rows and no pixel of it is solid). The stroke leans a few px. As it stood, verbatim:
+    //  await app.penStroke('.wz-ink-sheet', [{ x: 0.3, y: 0.5 }, { x: 0.6, y: 0.5 }]);
+    await app.penStroke('.wz-ink-sheet', [{ x: 0.3, y: 0.5 }, { x: 0.6, y: 0.51 }]);
     await sleep(900);
-    const page = await run(app, `return window.__vi3.sheetInk(${JSON.stringify(dark)}, '.ink-committed');`);
+    const page =await run(app, `return window.__vi3.sheetInk(${JSON.stringify(dark)}, '.ink-committed');`);
     ok(`N1 [${theme}]: on a dark page the default ink paints light, the walnut chip matches, and the stroke still says walnut`, page.stored === 'walnut' && page.lum > 0.6 && page.swatchLum > 0.6, page);
     await run(app, "window.wrizoThemePrefs.set({ page: 'light' }); await window.__vi.sleep(900);");
     const relit = await run(app, "return window.__vi3.painted('.ink-committed');");

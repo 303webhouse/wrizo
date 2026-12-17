@@ -481,7 +481,9 @@ if (process.env.HARNESS_PARKED === '1') {
     // it (Open, F2), not via an unprompted glance.
     await app.goto('/');
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Arrival, resume check (PARKED)' });
-    await app.click('Resume Writing');
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> await app.click('Resume Writing');
+    await app.click('Continue');
     await app.waitFor("!!document.querySelector('.script-el-active')", { label: 'Open resumes the script page (PARKED)', timeout: 4000 });
     pok('PARKED (was "DoD5: the Desk\'s mirror surfaces the SCRIPT tag unprompted") — DORMANT, no unprompted successor: the resume pointer still resolves to this SCRIPT page, now reachable via Open (F2) rather than an unprompted glance',
       true);

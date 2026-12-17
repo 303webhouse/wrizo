@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import '../styles/nomad-splash.css';
-import { glyphByName } from './glyphs';
+import { FINAL } from './glyphs';
 import { NOMAD_MARK_PATH } from './NomadMark';
 
-// NOMAD'S SPLASH, "Braid" v5.1 (Nick, Dec 9: the splashes are final; the picture is the Wrizors' concept page nomad-splash-v5-1-concept.html, its camera, channels, glyphs and timing kept): her WRIZO mark
-// lies on the sand at the near left; a brass spark at the tip of the O's tail; the route leaves it, changing channels through four stages (no stage words, the glyphs from the one registry), Final draft
-// popping while "for humans who write" is drawn beside it as four brass glyphs, under an afterglow on the horizon; then two door glyphs blow in past the mark and stay: the pen touching down (Start
-// Writing) and the line carried on after a break (Resume Writing), each name in a small box under its glyph on hover and on Tab. One drawing, three places: `splash` plays it; `door` is its finished frame
-// on the front door, the doors live; `still` is the finished frame behind the sign-in panel. Fetched only by a gated device wearing Nomad (components/SplashMark NomadSplash). All of its motion is the
-// stylesheet's, one pass each: no frame loop, one timer. No colour here: styles/nomad-splash.css gives it day or night.
+// NOMAD'S SPLASH, plan 2d (Nick, Dec 16: "Much better" to 2b and 2c, then "let's scrap the constellations altogether because the path is kind of already doing that work. I think we could move forward
+// after that"; the moving mockup is reports/NOMAD-splash-plan-2/nomad-splash-plan-2d.html). One camera, one vanishing point on the horizon. His WRIZO mark lies on the sand at the near left; a brass spark at
+// the tip of the O's tail; the path leaves it and climbs the dune in twelve uneven switchbacks that narrow toward the horizon by the camera alone, his five path glyphs (Ideas, Text, Feedback, Page, Final
+// Draft) at five of the turns, Final Draft far out under the horizon with "for humans who write" beside it as his four glyphs; then his two door glyphs. Every glyph and the mark are laid on the ground point by
+// point through the camera: his shapes are never redrawn. Nothing flashes. One drawing, three places: `splash` plays it; `door` is its finished frame on the front door, the doors live; `still` is the
+// finished frame behind the sign-in panel. Fetched only by a gated device wearing Nomad (components/SplashMark NomadSplash). All of its motion is the stylesheet's, one pass each: no frame loop, one timer.
+// No colour here: styles/nomad-splash.css gives it day or night.
 const CX = 683;
 const HZ = 300;
 const F = 600;
@@ -19,97 +20,204 @@ const CROP_X = 233;
 const CROP_Y = 160;
 const CROP_W = 900;
 const CROP_H = 720;
-// seconds from the start: the mark 0.15 to 0.8, the spark 0.82, the route T0 to T1, the tagline after it, the doors from DOORS_AT; the app is told at FLOOR_MS
-const FLOOR_MS = 4100;
-const T0 = 0.95;
-const T1 = 2.95;
-const DOORS_AT = 3.25;
-const STEPS = 60;   // each channel is drawn in sixty steps; every loop below is counted by it or by a fixed table
+// seconds from the start: the mark 0.15 to 0.8, the spark 0.82, the path T0 to T1 (an even pace on the ground, so it slows on the screen as it goes far), the tagline from TAG_AT, the doors from DOORS_AT;
+// the app is told at FLOOR_MS
+const FLOOR_MS = 6100;
+const T0 = 1.0;
+const T1 = 4.9;
+const TAG_AT = 4.8;
+const DOORS_AT = 5.25;
+const STEPS = 90;   // each leg is drawn in ninety steps; every loop below is counted by it or by a fixed table
 
 type Pt = [number, number];
-/** One channel on the ground: from (ax, az) to (bx, bz) (across, depth), its bow, the two phases of its meander (the picture's own draws), and how much of it there is (a dead end stops short). */
-type Row = [ax: number, az: number, bx: number, bz: number, bow: number, ph: number, ph2: number, cut: number];
-/** Where the route starts: the tip of the O's tail. */
-const S0: Pt = [-0.6, 3.9];
-const sw = (rest: [bx: number, bz: number, bow: number, ph: number, ph2: number, cut: number]): Row => [S0[0], S0[1], ...rest];
-
-const LIT: Row[] = [
-  sw([1.7, 5.6, -1.1, 5.303, 4.76, 1]),
-  [1.7, 5.6, -1.9, 8.6, 0.9, 0.9148, 2.8569, 1],
-  [-1.9, 8.6, 2.1, 14, -1.3, 0.2864, 1.2776, 1],
-  [2.1, 14, 0.9, 38, 1.6, 3.7535, 2.1648, 1],
-];
-const DRY: Row[] = [
-  sw([1.7, 5.6, -1.1, 5.303, 4.76, 1]),
-  sw([1.7, 5.6, 0.5577, 0.8438, 5.3219, 1]),
-  sw([1.7, 5.6, -1.9, 6.0039, 5.9524, 1]),
-  sw([1.7, 5.6, -0.8999, 1.4944, 3.4178, 1]),
-  [1.7, 5.6, -1.9, 8.6, 0.9, 0.9148, 2.8569, 1],
-  [1.7, 5.6, -1.9, 8.6, -1.1072, 3.6496, 1.2231, 1],
-  [1.7, 5.6, -1.9, 8.6, 0.9459, 0.9305, 3.8683, 1],
-  [1.7, 5.6, -1.9, 8.6, 0.7068, 6.1484, 2.8656, 1],
-  [-1.9, 8.6, 2.1, 14, -1.3, 0.2864, 1.2776, 1],
-  [-1.9, 8.6, 2.1, 14, 1.5687, 0.4214, 2.0448, 1],
-  [-1.9, 8.6, 2.1, 14, -1.6522, 4.7972, 4.0492, 1],
-  [-1.9, 8.6, 2.1, 14, -0.3123, 0.57, 5.2884, 1],
-  [2.1, 14, 0.9, 38, 1.6, 3.7535, 2.1648, 1],
-  [2.1, 14, 0.9, 38, -1.8808, 2.5041, 5.0204, 1],
-  [2.1, 14, 0.9, 38, -1.1254, 6.0615, 3.385, 1],
-  [2.1, 14, 0.9, 38, 0.0214, 0.1988, 6.0841, 1],
-  // channels that pass a stage by
-  sw([-1.9, 8.6, -2.6, 5.8823, 1.4338, 1]),
-  [1.7, 5.6, 2.1, 14, -2.6, 2.7081, 1.85, 1],
-  [-1.9, 8.6, 0.9, 38, 2.4, 6.1882, 4.0628, 1],
-  // and dead ends
-  [1.7, 5.6, 0.1473, 11.1671, 1.4772, 1.0438, 1.2047, 0.8035],
-  [1.7, 5.6, 0.5818, 12.7005, -1.3781, 4.692, 3.136, 0.8829],
-  [-1.9, 8.6, -2.7405, 13.8669, -0.5641, 4.8065, 4.9798, 0.6376],
-  [-1.9, 8.6, -0.2919, 20.5354, 0.1449, 0.3148, 0.9717, 0.8892],
-  [2.1, 14, 0.6522, 22.2135, 0.5146, 5.2808, 2.3421, 0.8542],
-  // two short dead ends off the tail, so the start braids too
-  sw([-2.9, 5.0, -0.9, 2.1, 3.3, 0.7]),
-  sw([2.6, 4.4, 0.8, 4.4, 1.9, 0.75]),
-];
-const STAGES: { name: string; x: number; z: number }[] = [
-  { name: 'Text', x: 1.7, z: 5.6 },
-  { name: 'Feedback', x: -1.9, z: 8.6 },
-  { name: 'Page', x: 2.1, z: 14 },
-  { name: 'Final draft', x: 0.9, z: 38 },
-];
-
-const proj = ([x, z]: Pt): Pt => [CX + (F * x) / z, HZ + (F * CH) / z];
+/** A place on the ground: X across, z away from her. */
+interface Ground { X: number; z: number }
+const proj = ({ X, z }: Ground): Pt => [CX + (F * X) / z, HZ + (F * CH) / z];
+const zAt = (y: number) => (F * CH) / (y - HZ);
+const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const one = (v: number) => Math.round(v * 10) / 10;
 const ms = (v: number) => Math.round(v * 1000) / 1000;
-// the hand-drawn waver, worked into the points themselves (a filter over two thousand strokes would be repainted all through the reveal); it depends on the place alone, so channels still meet
-const waver = ([x, y]: Pt): Pt => [one(x + 1.2 * Math.sin(x * 0.071 + y * 0.113)), one(y + 0.9 * Math.sin(x * 0.097 - y * 0.061))];
 
-/** The channel's points on the ground, as the picture lays them. */
-function ground([ax, az, bx, bz, bow, ph, ph2, cut]: Row): Pt[] {
-  const pts: Pt[] = [];
-  for (let k = 0; k <= STEPS; k += 1) {
-    const t = k / STEPS;
-    const z = az * (bz / az) ** t;
-    const arc = Math.sin(Math.PI * t);
-    const lat = bow * arc * (1 + 0.25 * Math.sin(3 * Math.PI * t + ph)) + 0.1 * Math.sin(7 * t + ph2) * arc;
-    pts.push([ax + (bx - ax) * t + lat * z ** 0.35, z]);
+/** Where the path starts: the tip of the O's tail. */
+const S0: Ground = { X: -0.6, z: 3.9 };
+/** The way up the dune (Nick, Dec 16: "too uniform, and too wide as they go toward the horizon ... a great distance being traveled"). Twelve turns, uneven: long legs and short, one that runs on past a bend. */
+export const SPLASH_TURNS: readonly (Ground & { glyph?: string; name?: string })[] = [
+  { X: -2.6, z: 4.8, glyph: '01-ideas', name: 'Ideas' },
+  { X: 3.1, z: 5.9 },
+  { X: -0.9, z: 7.0 },
+  { X: 3.6, z: 8.6, glyph: '02-text', name: 'Text' },
+  { X: -2.8, z: 10.8 },
+  { X: 1.2, z: 13.0, glyph: '03-feedback', name: 'Feedback' },
+  { X: -3.4, z: 16.5 },
+  { X: 2.6, z: 20.0 },
+  { X: -1.5, z: 24.0, glyph: '04-page', name: 'Page' },
+  { X: 3.8, z: 30.0 },
+  { X: 0.4, z: 36.0 },
+  { X: -2.6, z: 43.0 },
+  { X: 1.4, z: 52.0, glyph: '05-final-draft', name: 'Final Draft' },
+];
+
+// ---- HIS DRAWINGS, AS SHAPES: each file's circles, rectangles and paths written as plain outlines (M, L, C, Z), so that every point can be laid on the ground. Nothing is smoothed or moved.
+interface Part { d: Pt[][]; closed: boolean[]; filled: boolean }
+const K = 0.5523;
+function arcToCubics(x1: number, y1: number, rx: number, ry: number, large: boolean, sweep: boolean, x2: number, y2: number): number[][] {
+  // the SVG arc (no rotation in his files) as cubics of a quarter turn or less
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const s = Math.max(1, Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry)));
+  rx *= s; ry *= s;
+  const num = rx * rx * ry * ry - rx * rx * dy * dy - ry * ry * dx * dx;
+  const co = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, num / (rx * rx * dy * dy + ry * ry * dx * dx)));
+  const cx = co * ((rx * dy) / ry) + (x1 + x2) / 2, cy = co * (-(ry * dx) / rx) + (y1 + y2) / 2;
+  const ang = (ux: number, uy: number, vx: number, vy: number) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  const a1 = ang(1, 0, (dx - co * ((rx * dy) / ry) + 0) / rx, (dy + co * ((ry * dx) / rx)) / ry);
+  let da = ang((dx - co * ((rx * dy) / ry)) / rx, (dy + co * ((ry * dx) / rx)) / ry, (-dx - co * ((rx * dy) / ry)) / rx, (-dy + co * ((ry * dx) / rx)) / ry);
+  if (!sweep && da > 0) da -= 2 * Math.PI;
+  if (sweep && da < 0) da += 2 * Math.PI;
+  const n = Math.min(4, Math.max(1, Math.ceil(Math.abs(da) / (Math.PI / 2))));
+  const out: number[][] = [];
+  const t = (4 / 3) * Math.tan(da / n / 4);
+  for (let i = 0; i < n; i += 1) {
+    const b1 = a1 + (da * i) / n, b2 = a1 + (da * (i + 1)) / n;
+    const p1 = [cx + rx * Math.cos(b1), cy + ry * Math.sin(b1)], p2 = [cx + rx * Math.cos(b2), cy + ry * Math.sin(b2)];
+    out.push([p1[0] - t * rx * Math.sin(b1), p1[1] + t * ry * Math.cos(b1), p2[0] + t * rx * Math.sin(b2), p2[1] - t * ry * Math.cos(b2), p2[0], p2[1]]);
   }
-  return pts.slice(0, Math.floor((STEPS + 1) * cut));
+  return out;
 }
-const line = (pts: Pt[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
+/** One file's drawing as outlines: each sub-path a list of points, cubic segments as their three points after the first. */
+function shapes(markup: string): Part[] {
+  const parts: Part[] = [];
+  const attr = (tag: string, name: string) => Number((new RegExp(`\\s${name}="([-\\d.]+)"`).exec(tag) ?? [])[1] ?? 0);
+  const filled = (tag: string) => /fill="currentColor"/.test(tag);
+  for (const tag of markup.match(/<(circle|rect|path)\b[^>]*>/g) ?? []) {
+    if (tag.startsWith('<circle')) {
+      const cx = attr(tag, 'cx'), cy = attr(tag, 'cy'), r = attr(tag, 'r'), k = K * r;
+      parts.push({ d: [[[cx + r, cy], [cx + r, cy + k], [cx + k, cy + r], [cx, cy + r], [cx - k, cy + r], [cx - r, cy + k], [cx - r, cy], [cx - r, cy - k], [cx - k, cy - r], [cx, cy - r], [cx + k, cy - r], [cx + r, cy - k], [cx + r, cy]]], closed: [true], filled: filled(tag) });
+    } else if (tag.startsWith('<rect')) {
+      const x = attr(tag, 'x'), y = attr(tag, 'y'), w = attr(tag, 'width'), h = attr(tag, 'height');
+      const L = (a: Pt, b: Pt): Pt[] => [[a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3], [a[0] + (2 * (b[0] - a[0])) / 3, a[1] + (2 * (b[1] - a[1])) / 3], b];
+      const c: Pt[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+      parts.push({ d: [[c[0], ...L(c[0], c[1]), ...L(c[1], c[2]), ...L(c[2], c[3]), ...L(c[3], c[4])]], closed: [true], filled: filled(tag) });
+    } else {
+      const tk = (/\sd="([^"]+)"/.exec(tag)?.[1] ?? '').match(/[MLCSAZ]|-?[\d.]+(?:e-?\d+)?/g) ?? [];
+      const subs: Pt[][] = [], closed: boolean[] = [];
+      let i = 0, cmd = '', x = 0, y = 0, c2: Pt | null = null, run: Pt[] = [];
+      const num = () => Number(tk[i++]);
+      const line = (bx: number, by: number) => { run.push([x + (bx - x) / 3, y + (by - y) / 3], [x + (2 * (bx - x)) / 3, y + (2 * (by - y)) / 3], [bx, by]); x = bx; y = by; c2 = null; };
+      for (let guard = 0; i < tk.length && guard < 400; guard += 1) {
+        if (/[A-Z]/.test(tk[i])) cmd = tk[i++];
+        if (cmd === 'M') { if (run.length > 1) { subs.push(run); closed.push(false); } x = num(); y = num(); run = [[x, y]]; c2 = null; cmd = 'L'; }
+        else if (cmd === 'L') line(num(), num());
+        else if (cmd === 'C' || cmd === 'S') {
+          const a: Pt = cmd === 'C' ? [num(), num()] : (c2 ? [2 * x - c2[0], 2 * y - c2[1]] : [x, y]);
+          const b: Pt = [num(), num()], e: Pt = [num(), num()];
+          run.push(a, b, e); x = e[0]; y = e[1]; c2 = b;
+        } else if (cmd === 'A') {
+          const rx = num(), ry = num(); num(); const large = num() === 1, sweep = num() === 1, ex = num(), ey = num();
+          for (const q of arcToCubics(x, y, rx, ry, large, sweep, ex, ey)) run.push([q[0], q[1]], [q[2], q[3]], [q[4], q[5]]);
+          x = ex; y = ey; c2 = null;
+        } else if (cmd === 'Z') { if (run.length > 1) { subs.push(run); closed.push(true); } run = [[x, y]]; cmd = ''; }
+        else i += 1;
+      }
+      if (run.length > 1) { subs.push(run); closed.push(false); }
+      parts.push({ d: subs, closed, filled: filled(tag) });
+    }
+  }
+  return parts;
+}
+/** A part with every point moved by `to`, as an outline. */
+const outline = (p: Part, to: (u: number, v: number) => Pt) => p.d.map((sub, s) => {
+  const q = sub.map(([u, v]) => to(u, v).map((n) => n.toFixed(2)).join(' '));
+  let d = `M${q[0]}`;
+  for (let k = 1; k + 2 < q.length + 1; k += 3) d += `C${q[k]} ${q[k + 1]} ${q[k + 2]}`;
+  return p.closed[s] ? `${d}Z` : d;
+}).join('');
 
-// the dry channels: nearer is wider; one that runs out of the window fades before its side and is not drawn past it
+/** A glyph lying on the ground: its middle at (X, z), Wg across. Seen from here it lies long, like lettering on a road, so the far ones can still be read. */
+interface Laid { slug: string; X: number; z: number; x: number; y: number; w: number; h: number; to: (u: number, v: number) => Pt }
+function lay(slug: string, X: number, z: number, Wg: number): Laid {
+  const [x, y] = proj({ X, z });
+  const w = (F * Wg) / z, h = w * (0.62 - 0.2 * clamp((z - 4.8) / 40));
+  const zNear = zAt(y + h / 2), zFar = zAt(y - h / 2), X0 = X - Wg / 2;
+  // a flat square on the ground: u across, v toward her, seen through the camera
+  return { slug, X, z, x, y, w, h, to: (u, v) => proj({ X: X0 + (u / 24) * Wg, z: zFar - (v / 24) * (zFar - zNear) }) };
+}
+// A far glyph is a little larger on the ground than a near one, or Page and Final Draft would vanish; its shape is his, laid down by the camera alone.
+const STAGES = SPLASH_TURNS.filter((t) => t.glyph).map((t) => ({ name: t.name ?? '', ...lay(t.glyph ?? '', t.X, t.z, 0.8 * (t.z / 4.8) ** 0.45) }));
+const TAGLINE = ['08-for', '09-humans', '10-who', '11-write'].map((slug, i) => lay(slug, 3.7 + i * 2.15, 47, 1.85));
+
+// ---- THE PATH: a smooth way through the turns on the ground (centripetal Catmull-Rom), with a small wander that grows with distance, seen through the camera
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+function route(nodes: Ground[], wander: number, phase: number): { ground: Pt[]; at: number[] } {
+  const P: Pt[] = nodes.map((n) => [n.X, n.z]);
+  const n = P.length;
+  const pts: Pt[] = [[2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]], ...P, [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]]];
+  const d = (a: Pt, b: Pt) => Math.sqrt(Math.hypot(b[0] - a[0], (b[1] - a[1]) * 0.5)) || 1e-4;
+  const out: Pt[] = [], at: number[] = [];
+  for (let i = 1; i + 2 < pts.length; i += 1) {
+    const [p0, p1, p2, p3] = [pts[i - 1], pts[i], pts[i + 1], pts[i + 2]];
+    const t0 = 0, t1 = d(p0, p1), t2 = t1 + d(p1, p2), t3 = t2 + d(p2, p3);
+    for (let k = i === 1 ? 0 : 1; k <= STEPS; k += 1) {
+      const t = t1 + ((t2 - t1) * k) / STEPS;
+      const L = (a: Pt, b: Pt, ta: number, tb: number): Pt => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
+      const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
+      const g = L(L(A1, A2, t0, t2), L(A2, A3, t1, t3), t1, t2);
+      const env = Math.sin((Math.PI * k) / STEPS), s = out.length * 0.06 + phase;
+      g[0] += env * wander * Math.sqrt(g[1]) * (Math.sin(s * 1.7) + 0.5 * Math.sin(s * 4.1 + 1.3));
+      out.push(g);
+    }
+    at.push(out.length - 1);
+  }
+  return { ground: out, at };
+}
+const screen = (g: Pt) => proj({ X: g[0], z: g[1] });
+// the far sand is fainter, so the eye reads distance
+const haze = (y: number) => 0.38 + 0.62 * clamp((y - HZ) / 240);
+
+const WAY = route([S0, ...SPLASH_TURNS], 0.045, 0.4);
+// time runs with distance on the ground: a short start and stop, an even pace between
+const LEN: number[] = [0];
+for (let i = 1; i < WAY.ground.length; i += 1) LEN.push(LEN[i - 1] + Math.hypot(WAY.ground[i][0] - WAY.ground[i - 1][0], (WAY.ground[i][1] - WAY.ground[i - 1][1]) * 0.6));
+const TOTAL = LEN[LEN.length - 1];
+const EASE = 0.1, EDGE = EASE / (2 * (1 - EASE));
+const timeAt = (len: number) => {
+  const s = len / TOTAL;
+  const k = s < EDGE ? Math.sqrt(s * 2 * EASE * (1 - EASE)) : s > 1 - EDGE ? 1 - Math.sqrt((1 - s) * 2 * EASE * (1 - EASE)) : s * (1 - EASE) + EASE / 2;
+  return ms(T0 + k * (T1 - T0));
+};
+// the brass path in fours of steps, nearer is wider, each appearing when the walk reaches it
+const lit: { d: string; w: number; o: number; at: number }[] = [];
+for (let i = 0; i + 1 < WAY.ground.length; i += 4) {
+  const part = WAY.ground.slice(i, i + 5);
+  const depth = part.reduce((sum, p) => sum + p[1], 0) / part.length;
+  const pts = part.map(screen);
+  lit.push({ d: pts.map((p, k) => `${k ? 'L' : 'M'}${one(p[0])} ${one(p[1])}`).join(' '), w: one(Math.max(0.6, 11 / depth)), o: ms(0.85 * haze(pts[0][1])), at: timeAt(LEN[i]) });
+}
+const stageAt = SPLASH_TURNS.map((t, i) => (t.glyph ? timeAt(LEN[WAY.at[i]]) : -1)).filter((v) => v >= 0);
+
+// the dry channels: other ways up the same dune, some cut short, some running on to the horizon; one that runs out of the window fades before its side and is not drawn past it
+const dryRoutes: Pt[][] = [];
+for (let j = 0; j < 7; j += 1) {
+  const nodes: Ground[] = [S0];
+  SPLASH_TURNS.forEach((t) => { if (!t.glyph && rnd() < 0.3) return; nodes.push({ X: t.X + (rnd() - 0.5) * (1.2 + t.z * 0.06), z: t.z * (1 + (rnd() - 0.5) * 0.14) }); });
+  if (j < 3) nodes.push({ X: (rnd() - 0.5) * 4, z: 75 + rnd() * 30 }, { X: (rnd() - 0.5) * 3, z: 140 + rnd() * 60 });
+  const cut = j >= 5 ? 0.35 + rnd() * 0.4 : 1;
+  const g = route(nodes, 0.06, rnd() * 9).ground;
+  dryRoutes.push(g.slice(0, Math.floor(g.length * cut)));
+}
+const T = SPLASH_TURNS;
+const SIDE: [Ground, Ground][] = [[S0, { X: -7, z: 4.6 }], [S0, { X: 6, z: 4.4 }], [T[1], { X: 9, z: 7.5 }], [T[0], { X: -8, z: 6.5 }], [T[4], { X: -11, z: 14 }], [T[7], { X: 12, z: 28 }], [T[9], { X: 14, z: 48 }]];
+for (const [a, b] of SIDE) dryRoutes.push(route([a, { X: (a.X + b.X) / 2 + (rnd() - 0.5) * 1.5, z: (a.z + b.z) / 2 }, b], 0.06, rnd() * 9).ground);
 const dry: { d: string; w: number; o: number }[] = [];
-for (const row of DRY) {
-  const g = ground(row);
-  let run: Pt[] = [], look = '';
-  let w = 0, o = 0;
-  const close = () => { if (run.length > 1) dry.push({ d: line(run), w, o }); run = []; };
+for (const g of dryRoutes) {
+  let run: Pt[] = [], look = '', w = 0, o = 0;
+  const close = () => { if (run.length > 1) dry.push({ d: run.map((p, k) => `${k ? 'L' : 'M'}${one(p[0])} ${one(p[1])}`).join(' '), w, o }); run = []; };
   for (let i = 1; i < g.length; i += 1) {
-    const a = waver(proj(g[i - 1])), b = waver(proj(g[i]));
+    const a = screen(g[i - 1]), b = screen(g[i]);
     const inside = [a, b].every(([x, y]) => x >= CROP_X + 2 && x <= CROP_X + CROP_W - 2 && y <= CROP_Y + CROP_H - 2);
     const edge = Math.min(a[0], b[0]) - CROP_X, far = CROP_X + CROP_W - Math.max(a[0], b[0]);
-    const nw = Math.round(Math.max(0.5, (1.6 * 3.6) / ((g[i - 1][1] + g[i][1]) / 2)) * 5) / 5;
-    const no = Math.round(Math.max(0, Math.min(1, Math.min(edge, far) / 90)) * 4) / 4;
+    const nw = Math.round(Math.max(0.5, 4.8 / ((g[i - 1][1] + g[i][1]) / 2)) * 5) / 5;
+    const no = Math.round(Math.max(0, Math.min(1, Math.min(edge, far) / 90)) * haze(a[1]) * 10) / 10;
     if (!inside) { close(); look = ''; continue; }
     if (`${nw}/${no}` !== look) { close(); run = [a]; look = `${nw}/${no}`; w = nw; o = no; }
     run.push(b);
@@ -117,25 +225,8 @@ for (const row of DRY) {
   close();
 }
 
-// the brass route: in fours of steps, each appearing when the route's own length on the ground reaches it; a stage lights when its leg ends
-const grounds = LIT.map(ground);
-const stepLength = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], (b[1] - a[1]) * 0.35);
-const total = grounds.reduce((sum, g) => sum + g.slice(1).reduce((s, p, i) => s + stepLength(g[i], p), 0), 0);
-const lit: { d: string; w: number; at: number }[] = [];
-const stageAt: number[] = [];
-let clock = T0;
-for (const g of grounds) {
-  for (let i = 0; i + 1 < g.length; i += 4) {
-    const part = g.slice(i, i + 5);
-    const depth = part.reduce((s, p) => s + p[1], 0) / part.length;
-    lit.push({ d: line(part.map((p) => waver(proj(p)))), w: one(Math.max(0.7, (2.6 * 3.6) / depth)), at: ms(clock) });
-    clock += ((T1 - T0) * part.slice(1).reduce((s, p, k) => s + stepLength(part[k], p), 0)) / total;
-  }
-  stageAt.push(ms(clock));
-}
-
-// ---- THE MARK AND THE TAGLINE LIE ON THE SAND (Nick, Dec 5): every point of their outlines is put on the ground and seen through the same camera ----
-/** An outline (absolute M H V L C Q Z only: the mark and the letters give nothing else) with every point moved by `to`. */
+// ---- THE MARK LIES ON THE SAND (Nick, Dec 5): every point of its outline is put on the ground and seen through the same camera
+/** An outline (absolute M H V L C Q Z only: the mark gives nothing else) with every point moved by `to`. */
 function mapPath(d: string, to: (u: number, v: number) => Pt): string {
   const tk = d.match(/[MLHVCQZz]|-?[\d.]+(?:e-?\d+)?/g) ?? [];
   let i = 0, cx = 0, cy = 0, cmd = '', out = '';
@@ -153,48 +244,32 @@ function mapPath(d: string, to: (u: number, v: number) => Pt): string {
   }
   return out;
 }
-// the mark: 1.6 units across the sand, its depth in proportion; the tip of the O's tail lands on the route's start
+// the mark: 1.6 units across the sand, its depth in proportion; the tip of the O's tail lands on the path's start
 const MWG = 1.6;
 const MDG = (MWG * 545) / 1079;
 const TIP: Pt = [1061, 39];
-const mxL = S0[0] - (TIP[0] / 1079) * MWG;
-const mzFar = S0[1] + (TIP[1] / 545) * MDG;
-const markD = mapPath(NOMAD_MARK_PATH, (u, v) => proj([mxL + (u / 1079) * MWG, mzFar - (v / 545) * MDG]));
-// the tagline (Nick, Dec 5 and Dec 9): right of Final draft, in brass, on the far sand, as four glyphs in the stages' own hand: for, humans, who, write. The exact camera would squash it to a hairline there,
-// so the plane is softened: the strokes lean as the mark does, narrow a little as they recede and flatten by half. It is a drawing, not a word of the app's; the picture's own name reads the four words.
-const WORD_GLYPHS: [width: number, d: string][] = [
-  [18, 'M2 9 C3 17.5 15 17.5 16 9 M9 4.6 L9 5.4'],
-  [20, 'M3 6 C3 3.3 7 3.3 7 6 C7 8.7 3 8.7 3 6 M5 9.6 L5 20 M13 6 C13 3.3 17 3.3 17 6 C17 8.7 13 8.7 13 6 M15 9.6 L15 20 M5 13.6 C8 16.4 12 16.4 15 13.6'],
-  [16, 'M4 8 C4 2.7 12 2.7 12 8 C12 13.3 4 13.3 4 8 M8 12.2 L8 16.8 M8 19.6 L8 20.2'],
-  [23, 'M1 15 C4 7.5 6 7.5 7 13 C8 18.5 10 18.5 11.5 13 C13 7.5 15 7.5 16 13 C17 17.5 19.5 17.5 22 11'],
-];
-const WF = 2.8, GAP = 5, KY = 2.6;   // wide, tall and well apart, so they read from the near sand
-let tagSrc = '', pen = 0;
-for (const [w, d] of WORD_GLYPHS) {
-  tagSrc += `${d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_m, a: string, b: string) => `${(Number(a) * WF + pen).toFixed(2)} ${(20 - (20 - Number(b)) * KY).toFixed(2)}`)} `;
-  pen += w * WF + GAP * 3;
-}
-const TAGW = pen - GAP * 3;
-const [fdx, fdy] = proj([0.9, 38]);
-const TX0 = fdx + 30, TBASE = fdy + 6, TSX = 0.6, TSY = 0.5, LEAN = -0.48, TAPER = 0.02;
-const tagD = mapPath(tagSrc, (u, v) => {
-  const up = 20 - v;   // how far up the letter (away from her, into the distance)
-  const k = 1 - (TAPER * up) / 18, mid = TAGW / 2;
-  return [TX0 + mid * TSX + (u - mid) * TSX * k - up * TSY * LEAN, TBASE - up * TSY];
-});
-const [sparkX, sparkY] = waver(proj(S0));
-// the doors (v5.1): two glyphs, upright, side by side just past the mark, both played on the tagline's "write" line. The first glyph's corner is 40 right of the mark as it lies (right edge 591.1) and 8% down
-// it (742.5 to 848.2); the second is DOOR_STEP on. Drawn at 2.4.
+const mxL = S0.X - (TIP[0] / 1079) * MWG;
+const mzFar = S0.z + (TIP[1] / 545) * MDG;
+const markD = mapPath(NOMAD_MARK_PATH, (u, v) => proj({ X: mxL + (u / 1079) * MWG, z: mzFar - (v / 545) * MDG }));
+const [sparkX, sparkY] = proj(S0);
+
+// the doors (v5.1's places): his two door glyphs, side by side just past the mark, lying on the near sand. The first glyph's corner is 40 right of the mark as it lies (right edge 591.1) and 8% down it; the
+// second is DOOR_STEP on. Drawn at 2.4, and laid down by the camera where they stand (FLAT: how much shorter than wide they look there).
 const DOOR_X = 631.1, DOOR_Y = 750.9, DOOR_STEP = 84;
+const FLAT = 0.6;
 // ON A PHONE (Nick, Dec 10: 22 px): the wider glyph is never under GLYPH_PX on the screen, each grown about its own middle; where that would bring the two within GLYPH_GAP_PX, the second stands further right
 // and where a grown glyph would come within GLYPH_OVER_PX of its name box (a 320 phone, where the box is lifted to stay in the picture), both stand higher
 const GLYPH_PX = 22, GLYPH_GAP_PX = 5, GLYPH_OVER_PX = 3;
-const GLYPH_SIZE = { start: { wide: 18.6, mid: [12.3, 12.05], foot: 16.7 }, resume: { wide: 20.2, mid: [12.1, 13.1], foot: 16.9 } };   // each drawing's width, middle and lowest point, in its own units
+// each drawing's width, middle and lowest point, in its own units, as it lies
+const GLYPH_SIZE = { start: { wide: 20, mid: [12, 12], foot: 12 + 2.75 * FLAT }, resume: { wide: 20, mid: [12, 12], foot: 12 + 2.75 * FLAT } };
 // the mark's right edge at the height the doors' name boxes stand (798 units down and lower; higher up its pen tip reaches 591.1)
 const MARK_FOOT = 546;
-const DOOR_GLYPHS = {
-  start: ['M3 15.2 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0', 'M7.6 14.6 C9.6 8.6 11.4 8.6 12.4 13 C13.4 17.4 15.2 17.4 16.6 13 C17.8 9.2 19.6 7.8 21.6 7.4'],
-  resume: ['M2 14.6 C4 8.6 5.8 8.6 6.8 13 C7.3 15.2 7.9 16.4 8.8 16.9', 'M13.2 16.4 C14.2 15.2 14.8 13.2 15.4 11.4 C16.2 9.2 17.6 8.4 18.6 10.4 C19.6 12.4 20.8 12.6 22.2 9.6'],
+const DOOR_GLYPHS = { start: '06-start-writing', resume: '07-resume-writing' } as const;
+/** A door glyph, in its own 24 units, laid on the ground where it stands: shorter than wide, and its far edge a little narrower (the camera's own ratio there). */
+const doorTo = (u: number, v: number): Pt => {
+  const yAt = (vv: number) => DOOR_Y + 2.4 * (12 + (vv - 12) * FLAT);
+  const k = zAt(yAt(12)) / zAt(yAt(v));
+  return [12 + (u - 12) * k, 12 + (v - 12) * FLAT];
 };
 // a press area is not drawn: a square at least this many screen px on a side, whatever size the picture is, so a phone's finger finds it; the two meet between the glyphs and never overlap
 const PRESS_PX = 44;
@@ -202,7 +277,19 @@ const PRESS_PX = 44;
 const TIP_PX = 12;
 const BOX_EDGE_PX = 1;   // the least clear screen px under a door's name box
 
+/** The bare patch under a glyph: an oval drawn as four curves (not a glow; the round glow left the horizon in v5.1). */
+const seat = (x: number, y: number, rx: number, ry: number) => {
+  const kx = K * rx, ky = K * ry, f = (a: number, b: number) => `${one(a)} ${one(b)}`;
+  return `M${f(x + rx, y)}C${f(x + rx, y + ky)} ${f(x + kx, y + ry)} ${f(x, y + ry)}C${f(x - kx, y + ry)} ${f(x - rx, y + ky)} ${f(x - rx, y)}C${f(x - rx, y - ky)} ${f(x - kx, y - ry)} ${f(x, y - ry)}C${f(x + kx, y - ry)} ${f(x + rx, y - ky)} ${f(x + rx, y)}Z`;
+};
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
+/** One of his glyphs, laid: its filled parts filled, its lines at his own weight for the size it lies at. */
+function Glyph({ parts, to, weight }: { parts: Part[]; to: (u: number, v: number) => Pt; weight: number }) {
+  return <>{parts.map((p, i) => (p.filled
+    ? <path key={i} d={outline(p, to)} fill="currentColor" stroke="none" />
+    : <path key={i} d={outline(p, to)} stroke="currentColor" strokeWidth={weight} strokeLinecap="butt" strokeLinejoin="miter" />))}</>;
+}
+const drawn = (slug: string) => shapes(FINAL[slug] ?? '');
 
 export interface BraidProps {
   reduced: boolean;
@@ -251,7 +338,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
     const x = one(DOOR_X + i * (DOOR_STEP + further));
     const [mx, my] = GLYPH_SIZE[glyph].mid;
     const grown = grow > 1 ? ` translate(${mx} ${ms(my - lift / 2.4)}) scale(${ms(grow)}) translate(${-mx} ${-my})` : '';
-    const meet = DOOR_X + 70.4;   // between the two glyphs
+    const meet = DOOR_X + 70.4;   // between the two glyphs (where v5.1 put it)
     const box = { x: one(i === 0 ? meet - side : meet), y: one(DOOR_Y + 30 - side / 2), width: side, height: side };
     // the small box with the door's name, under the glyph; it grows with its words, and a grown one is lifted so it stays inside the picture
     const k = font / 13;
@@ -265,13 +352,13 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
         {button
           ? <foreignObject {...box}><button type="button" className="hit" aria-label={word} disabled={!live} onClick={press} /></foreignObject>
           : <rect className="hit" {...box} />}
-        <g className="dg" style={at(ms(DOORS_AT + i * 0.16))}>
-          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)${grown}`}>{DOOR_GLYPHS[glyph].map((d) => <path key={d} d={d} />)}</g>
+        <g className="dg" data-glyph={DOOR_GLYPHS[glyph]} style={at(ms(DOORS_AT + i * 0.16))}>
+          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)${grown}`}><Glyph parts={drawn(DOOR_GLYPHS[glyph])} to={doorTo} weight={1.3} /></g>
         </g>
         {/* the button already says the name to a screen reader */}
         <g className="tip" aria-hidden="true">
           <rect x={one(middle - plate.width / 2)} y={top} width={plate.width} height={plate.height} />
-          <text x={middle} y={one(top + 16.5 * k)} textAnchor="middle" style={{ fontSize: `${font}px` }}>{word}</text>
+          <text x={middle} y={one(top + 16.5 * k)} textAnchor="middle" style={{ fontSize: `${font}px` }}>{word.toLowerCase()}</text>
         </g>
       </g>
     );
@@ -315,21 +402,21 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
       </g>
       <path className="horizon" d={`M${CROP_X} ${HZ + 0.5} C 400 ${HZ - 1}, 900 ${HZ + 1.5}, ${CROP_X + CROP_W} ${HZ}`} stroke={`url(#ns-line-${mode})`} />
       {dry.map((s, i) => <path key={i} className="ch" d={s.d} strokeWidth={s.w} strokeOpacity={s.o} />)}
-      {lit.map((s) => <path key={s.at} className="lit" d={s.d} strokeWidth={s.w} style={at(s.at)} />)}
-      {STAGES.map((stage, i) => {
-        const [x, y] = proj([stage.x, stage.z]);
-        const scale = 1.7 * Math.max(0.95, Math.min(1.9, 6.2 / stage.z ** 0.62));
-        return (
-          <g key={stage.name} className="stage" data-stage={stage.name} data-x={one(x)} data-y={one(y)} data-scale={ms(scale)} style={at(stageAt[i])} transform={`translate(${one(x)} ${one(y)}) scale(${ms(scale)}) translate(-12 -12)`}>
-            <g className="pop">
-              {(glyphByName(stage.name)?.paths ?? []).map((d) => <path key={d} d={d} />)}
-            </g>
-          </g>
-        );
-      })}
+      {lit.map((s) => <path key={s.d} className="lit" d={s.d} strokeWidth={s.w} strokeOpacity={s.o} style={at(s.at)} />)}
+      {/* a patch of bare sand under each glyph, so the channels do not run through it; outside the glyph's group, so its glow does not light the sand */}
+      {STAGES.map((stage) => <path key={stage.slug} className="seat" d={seat(stage.x, stage.y, stage.w * 0.62, stage.h * 0.68)} />)}
+      {STAGES.map((stage, i) => (
+        <g key={stage.slug} className="stage" data-stage={stage.name} data-glyph={stage.slug} data-x={one(stage.x)} data-y={one(stage.y)} data-w={one(stage.w)} style={at(stageAt[i])}>
+          <Glyph parts={drawn(stage.slug)} to={stage.to} weight={ms(Math.max(0.8, (2 * stage.w) / 24) * 0.8)} />
+        </g>
+      ))}
       <path className="mark" d={markD} fillRule="evenodd" />
-      <path className="tag" d={tagD} />
-      <circle className="spark" cx={sparkX} cy={sparkY} r={5} />
+      {TAGLINE.map((g, i) => (
+        <g key={g.slug} className="tag" data-glyph={g.slug} data-x={one(g.x)} data-y={one(g.y)} style={at(ms(TAG_AT + i * 0.11))}>
+          <Glyph parts={drawn(g.slug)} to={g.to} weight={ms(Math.max(0.7, (2 * g.w) / 24) * 0.8)} />
+        </g>
+      ))}
+      <circle className="spark" cx={one(sparkX)} cy={one(sparkY)} r={5} />
       {doors && door(0, 'write', 'start', words[0], onWrite)}
       {doors && door(1, authed ? 'open' : 'signin', 'resume', words[1], onSecond)}
     </svg>

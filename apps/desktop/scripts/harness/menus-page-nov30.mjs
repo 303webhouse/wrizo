@@ -2,7 +2,9 @@
 // a right-click on SELECTED words offers what the B I U bar offers, and nothing that hides the browser's own spelling suggestions.
 // Read live in each theme on the redesign as it ships (?reorg=1), at 1366 x 768, on a Page of a Project in Draft.
 //
-//   P1  right-click on a selection of two words or more, with the pointer on it: a menu opens with Bold, Italic and Underline, and it is an overlay (the page never moved)
+// SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and with it Copy All is last in this menu, TV16; P1 and P4 count four). The line as it stood, verbatim:
+// //   P1  right-click on a selection of two words or more, with the pointer on it: a menu opens with Bold, Italic and Underline, and it is an overlay (the page never moved)
+//   P1  right-click on a selection of two words or more, with the pointer on it: a menu opens with Bold, Italic, Underline and, last, Copy All, and it is an overlay (the page never moved)
 //   P2  Bold, from the menu, does what the bar's B does: the same words are wrapped, and nothing else changed
 //   P3  the browser keeps its own menu where ours would hide spelling suggestions: a single selected word, a caret, and a click off the selection open nothing of ours (the event is not cancelled)
 //   P4  the menu key and Shift+F10 open it for the same selection
@@ -80,8 +82,11 @@ await withHarness(async (app) => {
     await select(app, 0, 10); await sleep(300);             // "Alpha beta"
     const cancelled = await rightClick(app, true); await sleep(400);
     const list = await app.evalJs(LIST);
-    ok(`P1 [${name}]: a right-click on two selected words opens Bold, Italic, Underline, and the page never moved`,
-      cancelled && list.length === 3 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
+    // SUPERSEDED (as above). The lines as they stood, verbatim:
+    // ok(`P1 [${name}]: a right-click on two selected words opens Bold, Italic, Underline, and the page never moved`,
+    //   cancelled && list.length === 3 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
+    ok(`P1 [successor] [${name}]: a right-click on two selected words opens Bold, Italic, Underline and Copy All, and the page never moved`,
+      cancelled && list.length === 4 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && /^(Copy|Clone) page text/.test(list[3]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
     // the same menu, Bold picked (the bar's B through the bar's door)
     // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
     // await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null");
@@ -113,7 +118,9 @@ await withHarness(async (app) => {
     const k2 = await key(app, 'f10'); await sleep(300);
     const byF10 = await app.evalJs(LIST);
     await esc(app); await sleep(300);
-    ok(`P4 [${name}]: the menu key and Shift+F10 open it for the selection`, k1 && k2 && byKey.length === 3 && same(byKey, byF10), { k1, k2, byKey, byF10 });
+    // SUPERSEDED (as above). The line as it stood, verbatim:
+    // ok(`P4 [${name}]: the menu key and Shift+F10 open it for the selection`, k1 && k2 && byKey.length === 3 && same(byKey, byF10), { k1, k2, byKey, byF10 });
+    ok(`P4 [successor] [${name}]: the menu key and Shift+F10 open it for the selection, Copy All last`, k1 && k2 && byKey.length === 4 && /^(Copy|Clone) page text/.test(byKey[3]) && same(byKey, byF10), { k1, k2, byKey, byF10 });
 
     await open(app, theme, 'journal');
     await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"freewrite\"]')?.click(); null"); await sleep(1200);

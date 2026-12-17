@@ -119,6 +119,20 @@ await withHarness(async (app) => {
       off = await ev(SHARP(await app.screenshot(), rects));
       await ev("document.getElementById('blur-off')?.remove(); document.getElementById('no-caret')?.remove()");
       await sleep(150);
+      // (Dec 17, train L86; check only) a tall panel can cover every sharp thing in the picture: Flux's create-account box stands over both door words, and this read was passing on 6 px of the bracket of [ LAUNCH ], which [ ENTER ] does not reach.
+      // Where the picture outside the panel has nothing to measure, both of its shots are taken again with the panel not drawn and nothing left out. The panel's own read stays from the shots above; every other face reads as it did.
+      if (off.picture.sharp <= 6) {
+        const whole = { ...rects, panel: { l: -1000, t: -1000, r: -990, b: -990 } };
+        const addStyle = (id, css) => ev(`(() => { const s = document.createElement('style'); s.id = ${J(id)}; s.textContent = ${J(css)}; document.head.appendChild(s); })()`);
+        await addStyle('no-panel', '.wz-popout, .wz-popout *{ visibility:hidden !important; }');
+        await sleep(250);
+        on = { ...on, picture: (await ev(SHARP(await app.screenshot(), whole))).picture };
+        await addStyle('blur-off', `${PICTURE}{ filter:none !important; }`);
+        await sleep(250);
+        off = { ...off, picture: (await ev(SHARP(await app.screenshot(), whole))).picture };
+        await ev("document.getElementById('blur-off')?.remove(); document.getElementById('no-panel')?.remove()");
+        await sleep(250);
+      }
     }
     ok(`[${tag}] B2 ${name}: on screen the picture's sharpest edges fall to half or less with its blur, and the panel's stay sharp`,
       !!on && !!off && off.picture.n > 2000 && off.picture.sharp > 6 && on.picture.sharp <= off.picture.sharp * 0.5 && off.panel.sharp > 6 && on.panel.sharp >= off.panel.sharp * 0.9,

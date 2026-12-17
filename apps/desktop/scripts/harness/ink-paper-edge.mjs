@@ -33,7 +33,7 @@ const OLD = { points: [{ x: 0.2, y: 0.06 }, { x: 0.5, y: 0.06 }], tip: 'marker',
 const GEOM = `(() => { const q = (s) => document.querySelector(s); const p = q('.mode-page'), sc = q('.mode-scroll'), sh = q('.wz-ink-sheet'), ed = q('.forward-only-editor'); if (!p || !sc || !sh || !ed) return null;
   const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   const s = R(sh); const pt = parseFloat(getComputedStyle(sh).paddingTop) || 0; const oy = pt && sh.offsetWidth ? pt * (s.w / sh.offsetWidth) : 0;
-  return { page: R(p), scroll: R(sc), sheet: s, ed: R(ed), oy, scrollTop: sc.scrollTop, bar: sc.offsetWidth - sc.clientWidth, k: sc.offsetWidth ? R(sc).w / sc.offsetWidth : 1 }; })()`;
+  return { page: R(p), scroll: R(sc), sheet: s, ed: R(ed), oy, padT: (parseFloat(getComputedStyle(sc).paddingTop) || 0) * (sc.offsetWidth ? R(sc).w / sc.offsetWidth : 1), scrollTop: sc.scrollTop, bar: sc.offsetWidth - sc.clientWidth, k: sc.offsetWidth ? R(sc).w / sc.offsetWidth : 1 }; })()`;
 const RECTS = "JSON.stringify(['.mode-page', '.mode-scroll', '.forward-only-editor'].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10) : null; }))";
 const strokes = async (app, id) => { await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null'); await sleep(350); return app.evalJs(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${id}') || {}).strokes || [])`); };
 const toScreen = (g, pt) => ({ x: g.sheet.l + pt.x * g.sheet.w, y: g.sheet.t + g.oy + pt.y * g.sheet.w });
@@ -103,7 +103,7 @@ await withHarness(async (app) => {
     ok(on('H1 her stroke in the column is seen where its stored numbers put it'), await seen(app, mid.x, mid.y), { mid, g });
 
     const y = g.scroll.t + (g.scroll.b - g.scroll.t) * 0.5;
-    const spot = { L: { x: g.page.l + (g.sheet.l - g.page.l) * 0.5, y }, R: { x: g.sheet.r + (g.page.r - g.sheet.r) * 0.45, y: y + 40 }, T: { x: g.sheet.l + g.sheet.w * 0.7, y: g.page.t + (g.scroll.t - g.page.t) * 0.5 } };
+    const spot = { L: { x: g.page.l + (g.sheet.l - g.page.l) * 0.5, y }, R: { x: g.sheet.r + (g.page.r - g.sheet.r) * 0.45, y: y + 40 }, T: { x: g.sheet.l + g.sheet.w * 0.7, y: g.page.t + (g.scroll.t + g.padT - g.page.t) * 0.5 } };   // MOVED ON PURPOSE (Nick, Dec 16: the running sheet's top margin is the scroller's own padding, so it goes by with the words); was y: g.page.t + (g.scroll.t - g.page.t) * 0.5
     const drew = {};
     for (const key of ['L', 'R', 'T']) {
       const before = (await strokes(app, id)).length;

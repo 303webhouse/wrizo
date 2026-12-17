@@ -299,7 +299,9 @@ await withHarness(async (app) => {
     const tiles = [...String(got.theme).matchAll(/class="wz-theme-card wz-theme-card-([a-z]+)/g)].map((m) => m[1]).join(',');
     // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
     //>  ok(`O1b [${theme}]: the theme pop-out holds the five tiles, in order`, tiles === 'arbor,machina,flux,nomad,volant', tiles);
-    ok(`O1b [D11 successor] [${theme}]: the theme pop-out holds the three tiles, in order`, tiles === 'arbor,machina,flux', tiles);
+    // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+    //>  ok(`O1b [D11 successor] [${theme}]: the theme pop-out holds the three tiles, in order`, tiles === 'arbor,machina,flux', tiles);
+    ok(`O1b [Nomad open successor] [${theme}]: the theme pop-out holds the four tiles, in order`, tiles === 'arbor,machina,flux,nomad', tiles);
     for (const k of bad.slice(0, 2)) console.log(`DIFF ${theme}.${k} ${Buffer.from(String(got[k]), 'utf8').toString('base64')}`);
     if (theme !== 'machina') {
       await openPage(app, theme, true);

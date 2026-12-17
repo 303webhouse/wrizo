@@ -18,7 +18,7 @@ import { TypeControl } from '../TypeControl';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
-import { NOTES_GATE } from '../../store/notesGate';
+import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
@@ -55,7 +55,7 @@ export function BoardCardPopup({
   // a tick line's Enter, only where the boxes are drawn (behind ?notes=1, in Machina, a Card of her own); read at the key, since the editor's listeners are set up once
   const worn = useTheme();
   const tickKeysRef = useRef(false);
-  tickKeysRef.current = NOTES_GATE && worn === 'machina' && !!tagCard;
+  tickKeysRef.current = notesIn(worn) && !!tagCard;
   const elRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef(initialText);
   const { t: lex } = useLexicon();

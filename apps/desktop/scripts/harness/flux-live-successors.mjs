@@ -30,7 +30,7 @@
 //   SL-GRIP          (row 14, drawers L6) an open drawer's tab is the choice cyan, never brass, and differs from the closed tab
 //   SL-PROGRESS      (row 16, drawers L9) DOCS' Show the meter reports its state and writes the setting; no Typewriter toggle in TEXT
 //   SL-FONTS         (row 41, th2 R2) the chrome's two faces, Rajdhani and Chakra Petch, are really loaded on the front door
-//   SL-PAPER         (row 43, polish-arbor-chrome P8) the paper is the same size in Flux, Arbor and Machina at 1366 x 768, each on its own default
+//   SL-PAPER         (row 43, polish-arbor-chrome P8) the paper is the same width in Flux, Arbor and Machina at 1366 x 768, each on its own default, and ends at the same foot (MOVED ON PURPOSE, Dec 16: the running sheet ends at the bar, and Arbor's page starts 1 px higher; before, the same height)
 // A read of the live build; no clock. Run: node scripts/harness/flux-live-successors.mjs   (from apps/desktop; Actions harness or a box turn)
 process.env.WS_REORG = '1';
 process.env.WS_FLUX3 = 'default';
@@ -358,8 +358,11 @@ await withHarness(async (app) => {
     await sleep(500);
     const openColour = await ev("(() => { const g = document.querySelector('.wz-sliver-grip'); return g ? getComputedStyle(g).color : null; })()");
     ok('SL-GRIP an open drawer\'s tab is the choice cyan, never brass, and differs from the closed tab', openColour === 'rgb(0, 194, 255)' && closed !== openColour, { closed, openColour });
-    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body > .wz-sliver-section')].map((s) => [...s.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)) || (s.querySelector('.wz-sliver-fieldset, .wz-sliver-format--letters') ? 'format' : 'other')).filter((x) => x !== 'other')");
-    ok('SL-ORDER MARKUP\'s sections run Typeface, Format, Commands, with no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format', 'wz-sliver-actions']), order);
+    // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone; it draws no Commands section, its acts are icons under the folds). The lines as they stood, verbatim:
+    //>    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body > .wz-sliver-section')].map((s) => [...s.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)) || (s.querySelector('.wz-sliver-fieldset, .wz-sliver-format--letters') ? 'format' : 'other')).filter((x) => x !== 'other')");
+    //>    ok('SL-ORDER MARKUP\'s sections run Typeface, Format, Commands, with no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format', 'wz-sliver-actions']), order);
+    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body .wz-sliver-type, .wz-sliver-panel .wz-sliver-body [data-v2-lit], .wz-sliver-panel .wz-sliver-body .wz-sliver-actions, .wz-sliver-panel .wz-sliver-body .wz-sliver-templates, .wz-sliver-panel .wz-sliver-body .wz-sliver-page-kind')].map((e) => e.hasAttribute('data-v2-lit') ? 'format' : [...e.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)))");
+    ok('SL-ORDER [successor] MARKUP runs Typeface, then Format, with no Commands section and no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format']), order);
     const head = await ev("(document.querySelector('.wz-sliver-panel .wz-sliver-type .wz-sliver-h') || {}).textContent || null");
     await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null");
     await sleep(400);
@@ -400,10 +403,12 @@ await withHarness(async (app) => {
     const sizes = {};
     for (const theme of ['flux', 'plateau', 'machina']) {
       await open('sl-2', { theme });
-      sizes[theme] = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return { w: r.width, h: r.height }; })()");
+      sizes[theme] = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return { w: r.width, h: r.height, foot: r.bottom }; })()");
     }
     const near = (a, b) => Math.abs(a - b) <= 0.6;
-    ok('SL-PAPER the paper is the same size in Flux, Arbor and Machina at 1366 x 768, each on its own default', near(sizes.flux.w, sizes.plateau.w) && near(sizes.flux.h, sizes.plateau.h) && near(sizes.flux.w, sizes.machina.w) && near(sizes.flux.h, sizes.machina.h), sizes);
+    // MOVED ON PURPOSE (Nick, Dec 16: the running sheet). As it stood, verbatim:
+    //   ok('SL-PAPER the paper is the same size in Flux, Arbor and Machina at 1366 x 768, each on its own default', near(sizes.flux.w, sizes.plateau.w) && near(sizes.flux.h, sizes.plateau.h) && near(sizes.flux.w, sizes.machina.w) && near(sizes.flux.h, sizes.machina.h), sizes);
+    ok('SL-PAPER the paper is the same width in Flux, Arbor and Machina at 1366 x 768, each on its own default, and ends at the same foot', near(sizes.flux.w, sizes.plateau.w) && near(sizes.flux.foot, sizes.plateau.foot) && near(sizes.flux.w, sizes.machina.w) && near(sizes.flux.foot, sizes.machina.foot), sizes);
     await ev("localStorage.setItem('wrizo-theme', 'flux'); null");
   });
   await section(['SL-POPOUT'], async () => {
