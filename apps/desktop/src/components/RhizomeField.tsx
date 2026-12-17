@@ -69,6 +69,9 @@ function rectsInStage(selectors: string[], stage: DOMRect): Rect[] {
 const PATCH_PAD = 44, PATCH_BLUR = 22, PATCH_RADIUS = 36;
 // the patch's top and bottom edges move in steps of PATCH_STEP px (outward, so her lines are always inside): the bitmap is rebuilt a few lines at a time, not at every new line (Fable, Dec 6 7:45 am)
 const PATCH_STEP = 96;
+// an edge comes back in only when it stands a step AND a wrap's ride clear of her lines: at a wrap her column stands about 75 px taller until the scroll has carried the line up, and with less slack than that the edge
+// stepped out at every new line and back in after it, a whole bitmap each way (rhizome-d4-intake R3)
+const PATCH_RIDE = 96;
 // the vines' root stands at ROOT_AT of the page's height from its top (TOUR roots at the middle of her lines, y 300 of 768, above the page's middle): a fixed place on the page, so it never moves as she types
 const ROOT_AT = 0.34;
 // the first-run screen's own words (its head lines, count and sign-in line, and the close mark) each get a small soft hole of their own, so the field can run under the whole window (Fable, Dec 6 6:55 am, item 2)
@@ -98,9 +101,9 @@ function measure(svg: SVGSVGElement, paper: HTMLElement, prev: Measured | null =
     }
     ed = new DOMRect(l, t, Math.max(0, r - l), Math.max(0, b - t));
   }
-  // the edges step outward and, once set, stay while they still hold her lines without standing a step and a bit clear of them (an edge hovering on a step never flaps)
+  // the edges step outward and, once set, stay while they still hold her lines without standing a step and a ride clear of them (an edge hovering on a step never flaps)
   const stepEdge = (raw: number, was: number | undefined, up: boolean): number => {
-    if (was !== undefined && (up ? was <= raw && raw - was < PATCH_STEP + 24 : was >= raw && was - raw < PATCH_STEP + 24)) return was;
+    if (was !== undefined && (up ? was <= raw && raw - was < PATCH_STEP + PATCH_RIDE : was >= raw && was - raw < PATCH_STEP + PATCH_RIDE)) return was;
     return (up ? Math.floor(raw / PATCH_STEP) : Math.ceil(raw / PATCH_STEP)) * PATCH_STEP;
   };
   const patch: Rect | null = ed && ed.width >= 40 && ed.height >= 20
