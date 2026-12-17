@@ -1069,8 +1069,11 @@ if (process.env.HARNESS_PARKED === '1') {
   // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
   //>  pok('PARKED (was "S3 (theme-picker successor) [Machina successor]: exactly three theme cards render; absent, not grayed") - VISUAL 2 (flourish-spec §3): Nomad and Volant stand there, shut; live successor: S3 [tiles successor]',
   //>    themeCardNames.names === 'Arbor,Machina,Flux,Nomad,Volant', String(themeCardNames.names));
-  pok('PARKED (was "S3 (theme-picker successor) [Machina successor]: exactly three theme cards render; absent, not grayed") - VISUAL 2 (flourish-spec §3): D11 (Dec 2): the greyed tiles are no longer drawn; live successor: S3 [D11 successor]',
-    themeCardNames.names === 'Arbor,Machina,Flux', String(themeCardNames.names));
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone, so the picker holds four tiles). The old lines, verbatim, then the successor.
+  //>  pok('PARKED (was "S3 (theme-picker successor) [Machina successor]: exactly three theme cards render; absent, not grayed") - VISUAL 2 (flourish-spec §3): D11 (Dec 2): the greyed tiles are no longer drawn; live successor: S3 [D11 successor]',
+  //>    themeCardNames.names === 'Arbor,Machina,Flux', String(themeCardNames.names));
+  pok('PARKED (was "S3 (theme-picker successor) [Machina successor]: exactly three theme cards render; absent, not grayed") - VISUAL 2 (flourish-spec §3): D11 (Dec 2): the greyed tiles are no longer drawn; then Nomad open (Dec 16): live successor: S3 [Nomad open successor]',
+    themeCardNames.names === 'Arbor,Machina,Flux,Nomad', String(themeCardNames.names));
   // DISPLAY PASS (aa11f58) - TWO parks: the CD3 canon (b) Y-position checks at 1100 and 2200, superseded when the smaller mode tabs
   // moved the paper a further 2px. Records byte-frozen; probes re-verify the new truth (12px) from the default section's own reads.
   // PAGE-SIZE'S PARK AUDIT (Oct 24) - FIVE parks: S1/S5's gate-floor claim (the column is no longer the paper) and the four CD3 canon (b) byte-identity

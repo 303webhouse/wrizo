@@ -384,7 +384,9 @@ if (process.env.HARNESS_PARKED === '1') {
     names.startsWith('Arbor,Machina,Flux'), names);
   // PARKED, NOT DELETED (FIX, Dec 3; D11: the greyed tiles are not drawn). The old line, verbatim, then the successor.
   //>  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - VISUAL 2: they stand there, shut; live successor: D1 [tiles successor]', names === 'Arbor,Machina,Flux,Nomad,Volant', names);
-  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - D11 (Dec 2): the greyed tiles are no longer drawn; live successor: D1 [D11 successor]', names === 'Arbor,Machina,Flux', names);
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone, so the picker holds four tiles). The old lines, verbatim, then the successor.
+  //>  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - D11 (Dec 2): the greyed tiles are no longer drawn; live successor: D1 [D11 successor]', names === 'Arbor,Machina,Flux', names);
+  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - D11 (Dec 2): the greyed tiles are no longer drawn; the D11 three-tile list, then Nomad open (Dec 16): live successor: D1 [Nomad open successor]', names === 'Arbor,Machina,Flux,Nomad', names);
   pok('PARKED (was "D7: the reduced-motion block ... disables the Flux tick animation" and "D7: the SAME still rules ... tick") - VISUAL 2: the tick is gone; live successors: D7 [tiles successor]', !CSS.includes('wz-theme-plate-tick'), '');
   pok('PARKED (was "D8: a real pointer move onto the Flux card grants a pulse" and "D8: the pulse ends on its own") - VISUAL 2: CHECKPOINT fills instead; live successors: D8 [tiles successor]', !CSS.includes('wz-theme-glitching'), '');
   // eslint-disable-next-line no-console
