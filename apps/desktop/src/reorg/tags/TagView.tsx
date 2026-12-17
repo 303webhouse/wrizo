@@ -274,7 +274,7 @@ function View({ asked }: { asked: string }) {
 }
 
 /** The Card's own editor, as on its Board: her words are saved there, a moment after she stops and when it closes. */
-function Editor({ at, onClose }: { at: CardAt; onClose: () => void }) {
+export function Editor({ at, onClose }: { at: CardAt; onClose: () => void }) {
   const [box] = useState<Box | undefined>(() => liveBoxes(getJournalEntry(at.boardId)?.boxes).find((b) => b.id === at.boxId));
   const pending = useRef<string | null>(null);
   const timer = useRef(0);
