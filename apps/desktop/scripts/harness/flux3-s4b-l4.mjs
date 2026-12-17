@@ -183,9 +183,13 @@ try { await withHarness(async (app) => {
   // const mut = await ev("(() => { const h = document.querySelector('[data-flux3-dochead]'); if (!h) return null; h.style.height = (h.getBoundingClientRect().height + 40) + 'px'; return true; })()");
   // const cm = await ev('window.__l4.clear()');
   // ok('CLEAR-MUT the reader can go red: the same header 40 px taller reads as covering', mut === true && !clearOf(cm), { mut, cm });
-  const mut = await ev("(() => { const h = document.querySelector('[data-flux3-foot]'); if (!h) return null; h.style.position = 'relative'; h.style.top = '-60px'; return true; })()");
+  // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - the footer stands in the bar at the window's foot, and at 2560 a whole Letter sheet ends well above it, so 60 px no longer reaches the page). As it stood, verbatim:
+  //   const mut = await ev("(() => { const h = document.querySelector('[data-flux3-foot]'); if (!h) return null; h.style.position = 'relative'; h.style.top = '-60px'; return true; })()");
+  //   ok('CLEAR-MUT2 [successor] the reader can go red: the same footer lifted 60 px reads as covering the page',
+  const f0 = await footOf();
+  const mut = await ev(`(() => { const h = document.querySelector('[data-flux3-foot]'); if (!h) return null; h.style.position = 'relative'; h.style.top = '-${Math.max(60, Math.ceil(f0 ? f0.top - f0.pageBottom + 20 : 0))}px'; return true; })()`);
   const cm = await footOf();
-  ok('CLEAR-MUT2 [successor] the reader can go red: the same footer lifted 60 px reads as covering the page', mut === true && !!cm && !(cm.top >= cm.pageBottom - 0.5), { mut, cm });
+  ok('CLEAR-MUT3 [successor] the reader can go red: the same footer lifted onto the sheet reads as covering the page', mut === true && !!cm && !(cm.top >= cm.pageBottom - 0.5), { mut, cm });
 
   // INFO (no check): Fable's 1366 frame, the frames job's own scene (its doc, in Draft, at 1366 x 768), with the flag and without: where the header ends, where the
   // scroller clips, where the first row stands and how far the page rests scrolled (a line cut at the clip edge is the scroll's, not the header's)

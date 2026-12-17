@@ -52,11 +52,17 @@ try {
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J({ id: 't-board', text: 'Tag board', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: CARDS })}); window.wrizoFlushNow(); null`);
 
-    await open('');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('');
+    // SUCCESSOR (off is asked for now):
+    await open('&notes=0');
     const off = await faces();
     const kept = await stored();
     const offKey = await ev("localStorage.getItem('wrizo-notes')");
-    ok('O1 switch off: no chip anywhere, and the device holds no wrizo-notes', Object.values(off).every((f) => f.chips.length === 0) && offKey === null, { offKey, chips: Object.values(off).map((f) => f.chips) });
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   ok('O1 switch off: no chip anywhere, and the device holds no wrizo-notes', Object.values(off).every((f) => f.chips.length === 0) && offKey === null, { offKey, chips: Object.values(off).map((f) => f.chips) });
+    // SUCCESSOR (off is asked for now):
+    ok('O1 switch off (?notes=0): no chip anywhere, and the device keeps it off', Object.values(off).every((f) => f.chips.length === 0) && offKey === '0', { offKey, chips: Object.values(off).map((f) => f.chips) });
 
     await open('&notes=1');
     const on = await faces();
@@ -82,12 +88,21 @@ try {
     }
 
     const others = {};
-    for (const theme of ['plateau', 'flux']) {
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   for (const theme of ['plateau', 'flux']) {
+    // SUCCESSOR:
+    for (const theme of ['flux']) {
       await ev(`window.wrizoTheme.set('${theme}'); null`);
       await sleep(1200);
       others[theme] = { worn: await ev("document.documentElement.getAttribute('data-theme')"), chips: await ev("document.querySelectorAll('.wz-tag').length"), cards: await ev("document.querySelectorAll('.board-canvas .board-text').length") };
     }
-    ok('N3 Arbor and Flux with the switch on draw today\'s Card', Object.entries(others).every(([t, v]) => v.worn === t && v.chips === 0 && v.cards >= 6), others);
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   ok('N3 Arbor and Flux with the switch on draw today\'s Card', Object.entries(others).every(([t, v]) => v.worn === t && v.chips === 0 && v.cards >= 6), others);
+    // SUCCESSOR:
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('N3 Flux with the switch on draws today\'s Card', Object.entries(others).every(([t, v]) => v.worn === t && v.chips === 0 && v.cards >= 6), others);
+    // SUCCESSOR:
+    ok('N3 Flux with the switch on draws her tags as chips', Object.entries(others).every(([t, v]) => v.worn === t && v.chips > 0 && v.cards >= 6), others);
     await ev("window.wrizoTheme.set('machina'); null");
     await sleep(800);
 
