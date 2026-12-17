@@ -9,6 +9,9 @@
 //   R1  the redraw never rides the key: a letter typed in the same task leaves every vine path as it was; the drawing moves in the frames after it
 //   A1  the frame is real: the field is on screen, the vines are many and visible, the page wears Arbor (plateau) and the room read back is the room asked for
 //   P1  the seed's clock is held (below): the same case loaded again draws the same plant
+//   R3  (the first-run screen only) a line that wraps does not step the patch out and back in: her column's bottom jumps about 75 px at a wrap until the scroll has carried the line up, so the patch's edge must keep
+//       more slack than that jump. R2 sees this only when a frame happens to catch the jump (it failed trains L66, L72, L74, L82 now and then); R3 types a line at a time and lets every jump be seen.
+//   R3c (the first-run screen only) R3's control: the edge still comes back in when her column really is shorter. A patch that never stepped in would pass R3 and hide the vines for good.
 //   The page is 1366 x 768 at dpr 1. Every number printed in the detail is what the page said.
 //   THE SEED'S CLOCK (Fable, Dec 10, 10:35 pm): the vines' seed holds the moment the app loaded (RhizomeField's SESSION_START = Date.now()), so every run
 //   drew a different plant and G2's and S2's counts failed now and then on an unlucky one (trains L66, L72, L74). Date.now answers one fixed moment while
@@ -215,6 +218,39 @@ await withHarness(async (app) => {
           r.key === r.a && r.frame === r.a && first >= 1, J({ a: r.a, key: r.key, frame: r.frame, firstChangedFrameAfter: first, frames: r.later.length }));
       }
     } catch (e) { ok(`A1 ${tag}: the case ran`, false, String((e && e.message) || e).slice(0, 200)); }
+  }
+  if (MODE === 'intake') {
+    const tag = 'intake night, a line at a time';
+    try {
+      await app.goto('/');
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=night#/intake'); null`);
+      await app.reload(); await soft("!document.querySelector('.wz-splash')", 25000); await soft("!!document.querySelector('.wz-intake .forward-only-editor')", 25000); await sleep(1200);
+      await ev("document.querySelector('.wz-intake .forward-only-editor').focus(); null"); await app.cdp('Input.insertText', { text: words(60) }); await sleep(5000);
+      const worn = await soft("!!document.querySelector('.wz-rhizome-field[data-soft=true][data-patch]')", 15000);
+      await ev(`(() => { const f = document.querySelector('.wz-rhizome-field'), sc = document.querySelector('.wz-intake .forward-only-editor').closest('.mode-scroll');
+        const W = (window.__r3 = { on: true, edges: [], s0: sc ? sc.scrollTop : 0, sc: () => (sc ? sc.scrollTop : 0) });
+        const tick = () => { if (!W.on) return; const p = f.getAttribute('data-patch'); if (p) { const b = Number(p.split(',')[3]); if (W.edges[W.edges.length - 1] !== b) W.edges.push(b); } requestAnimationFrame(tick); };
+        tick(); return null; })()`);
+      // ten times: a word long enough to take a line of its own (its wrap is read at the jump, by the editor's own resize), time for the line to ride up, then one read at rest. The field reads her column again on an input
+      // event; her editor takes its keys itself, so the check sends that event: in her day it comes from a chrome change or the count's width, whenever those happen to move
+      for (let k = 0; k < 10; k++) {
+        await app.cdp('Input.insertText', { text: ' ' + 'wordword'.repeat(10) + k }); await sleep(1500);
+        await ev("document.body.dispatchEvent(new Event('input', { bubbles: true })); null"); await sleep(800);
+      }
+      const r = await ev('(window.__r3.on = false, { edges: window.__r3.edges, rode: Math.round(window.__r3.sc() - window.__r3.s0) })');
+      const e = r.edges; let turns = 0;
+      for (let i = 2; i < e.length; i++) if ((e[i] - e[i - 1]) * (e[i - 1] - e[i - 2]) < 0) turns += 1;
+      ok(`R3 ${tag}: a wrap does not step the patch out and back in - ten lines typed and ridden up (more than 200 px of scroll), and the patch's bottom edge turned round at most once`,
+        worn && e.length > 0 && r.rode > 200 && turns <= 1, J({ worn, rode: r.rode, turns, edges: e }));
+      const before = (await ev(READ)).patch;
+      await ev("document.querySelector('.wz-intake .forward-only-editor').style.transform = 'translateY(-100px)'; null");
+      await sleep(3000);
+      const after = (await ev(READ)).patch;
+      await ev("document.querySelector('.wz-intake .forward-only-editor').style.transform = ''; null");
+      const foot = (q) => (q ? Number(q.split(',')[3]) : null);
+      ok(`R3c ${tag}: the edge still comes in - her column drawn 100 px higher, and the patch's bottom edge follows it up by a step or more`,
+        foot(before) != null && foot(after) != null && foot(after) <= foot(before) - 96, J({ before, after }));
+    } catch (e) { ok(`R3 ${tag}: the case ran`, false, String((e && e.message) || e).slice(0, 200)); }
   }
 }, { label: 'rhizome-d4' });
 
