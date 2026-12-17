@@ -21,6 +21,8 @@
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.reorg-v2-lit) > .wz-drawer-body{ flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; }
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.reorg-v2-lit) > .wz-sliver-instruments{ flex:none; margin-top:0; position:relative; }
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-v2-setup) > .wz-v2-setup{ flex:0 0 auto; width:auto; min-width:34px; height:26px; margin:0; padding:0 9px; display:inline-flex; align-items:center; justify-content:center; }
+/* the Setup box stands on the foot wherever the icon is drawn: a screenplay and Revise have no lit box, and without this the box opened above the window */
+:root[data-theme] .wz-sliver-panel .wz-sliver-instruments:has(.wz-v2-setup){ position:relative; }
 .wz-v2-setup-pop{ position:absolute; z-index:3; left:12px; right:12px; bottom:calc(100% + 4px); max-height:60vh; overflow:auto; padding:8px 12px; background:var(--desk-ground); border:1px solid var(--ink-border); }
 
 /* SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15, 1:40 pm, and Fable's order of 1:45 pm). Still drawn only under ?textv2=1. */

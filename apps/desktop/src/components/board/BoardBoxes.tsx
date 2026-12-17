@@ -12,7 +12,7 @@ import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
 import { chipHtml } from './tagChips';
 import { useTagPress } from './useTagPress';
-import { NOTES_GATE } from '../../store/notesGate';
+import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { tickHtml } from './tickMarks';
 import { useTickPress } from './useTickPress';
@@ -149,7 +149,7 @@ export function BoardTextBox({
   // const words = (): { __html: string } => ({ __html: textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null) });
   // [successor] the same drawing; with ?notes=1 in Machina, her tags then drawn as chips (components/board/tagChips.ts). A ported Card carries none.
   const theme = useTheme();
-  const chips = NOTES_GATE && theme === 'machina' && !sourceEntryId;
+  const chips = notesIn(theme) && !sourceEntryId;
   // her bold and italic are laid OVER the usual drawing, never instead of it: drawn from the stored text, a Card's backslashes showed (TRUST, Dec 10)
   const usual = decorateMarkdownForCard(initialText, null);
   const drawn = textMarks?.length ? markedOver(usual, textMarks) : usual;

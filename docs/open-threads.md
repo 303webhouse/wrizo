@@ -5233,3 +5233,24 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing run.
 **Open:** `rhizome-d4-intake` R2 is with TUTOR-B to steady. VISUAL-B is to look at L83's rail rule. Railway stops reading `railway.json` on 2027-01-01.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l84-e4246543e/`, `docs/evidence/l84-pair/`.
+
+## (407) TRAIN L85 IS LIVE: `git ad70fbe53 (train-l85-1) · railway c868b1e9-ee4b-4f07-b8a9-ea1436f082b6`, bundle `index-Da7E-jUi`, smoke PASS 6/6, served files identical to the tested build — 2026-12-17T02:39Z / Dec 16, 7:39 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-Da7E-jUi`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L84 `e4246543e` / `85d1a151-1046-42ac-9c99-4c11502640ee`. Deployed on Nick's standing yes, typed in chat 1's own window on Dec 16: "Standing yes: deploy every train Fable has cleared as soon as its checks are green, until I say stop."
+**What is in it:** FIX `5689e41ea`, the running sheet (the page keeps its width and type, stands to a slim bar at the window's foot and scrolls as a Letter sheet). Nothing else. No server change.
+**The tests:** full pair 49938482935 on the deployed tip `ad70fbe53`: 937/937 on each leg, no reds. Browserless green (49938488145). Both `tsc` clean.
+**On the box:** nothing run. The five box-only files, `typing-latency-scroll` among them, have not been run on this tip; a box turn needs Nick's word and is not part of the standing yes.
+**Open:** train five, as its tips are named and read (Fable, Dec 16, 6:19, 6:29 and 6:55 pm).
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l85-ad70fbe53/`, `docs/evidence/l85-pair/`.
+
+## (408) TRAIN L86 IS LIVE: `git b3c08e68a (train-l86-1) · railway 5860c3ba-9a9f-44bd-9cfc-ecdcd54bab60`, bundle `index-TssQRGwY`, smoke PASS 6/6, served files identical to the tested build — 2026-12-17T11:08Z / Dec 17, 4:08 am MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-TssQRGwY`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L85 `ad70fbe53` / `c868b1e9-ee4b-4f07-b8a9-ea1436f082b6`. Deployed on Nick's standing yes (typed in chat 1's own window on Dec 16), after Fable's read of `b3c08e68a` (Dec 17, 4:04 am).
+**What is in it:** VISUAL-B `05b5f405f`: the front doors' new words (New and Continue; Flux says Enter and Reboot), Arbor's splash v2.1, and VISUAL-B's rule for Flux's short rail in place of chat 1's. No server change.
+**The tests:** full pair 49962283372 on `2af034fa3`: 938/939 on each leg, one red on both, `splash-popout-blur` [Flux] B2 account. Traced: Flux's create-account box covers both door words and the check had been passing on 6 px of the bracket of `[ LAUNCH ]`. Check-only mend `b3c08e68a`, read by Fable; green on both legs, 72/72 (50017374098). Browserless green (50017378601).
+**On the box:** nothing run before the deploy.
+**Open:** train six, from the tips Fable names READ.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l86-b3c08e68a/`, `docs/evidence/l86-pair/`.
+
+## (409) THE OWED BOX TURNS: L85 against L84, then `splash` on L86 — Dec 17 11:10 to 11:21 UTC / 4:10 to 4:21 am MT (chat 1)
+On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00 am MT.") and Fable's order of 4:04 am. Card off, headless, two turns (11:10:00 to 11:12:26 and 11:12:37 to 11:21:11 UTC), both released. No deploy during a turn.
+`typing-latency-scroll`, L85 `ad70fbe53` / L84 `e4246543e` / L84 / L85: PASS 10 checks on all four. `glitch-meter` PASS 31 on both, `polish10-12-part2` PASS 21 on both, `typewriter-fade` PASS 6 on both, `rhizome-latency` PASS 27 on both (bar, work + frame, median: L85 rest 2.7, flash 2.7, fade 2.6 ms; L84 rest 2.8, flash 2.8, fade 2.5 ms). `splash` on L86 `b3c08e68a`: PASS 90.
+**What it says:** the running sheet shows no slow-down and no scroll jump on the box, on what these files read. Outputs: `docs/evidence/box-logs/speed-dec17-l85-l84/`.

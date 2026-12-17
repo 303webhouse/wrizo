@@ -120,7 +120,7 @@ import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
-import { NOTES_GATE } from '../store/notesGate';
+import { notesIn } from '../store/notesGate';
 import { cardMatches, filtering, isCard, NO_FILTER, tagsOnCards, type BoardFilter } from '../store/boardFilter';
 import { BoardFilterRow } from './board/BoardFilter';
 import { useBoardSave } from './board/useBoardSave';
@@ -280,7 +280,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState<BoardFilter>(NO_FILTER);
   const [filterOnly, setFilterOnly] = useState(false);
-  const filterHere = NOTES_GATE && theme === 'machina' && !isSystemBoard;
+  const filterHere = notesIn(theme) && !isSystemBoard;
   const filterAll = filterHere ? boxes.filter(isCard) : [];
   const filterCards = filterAll.filter(b => !(b.kind === 'page-pin' && b.onCanvas === false));   // what stands on the canvas: what is counted and gathered
   const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterAll.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;

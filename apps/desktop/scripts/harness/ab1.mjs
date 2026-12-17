@@ -146,8 +146,12 @@ await withHarness(async (app) => {
   //     `${JSON.stringify(textRectBefore)} -> ${JSON.stringify(textRectAfterModeSwitch)}`);
   const draftZoomAfter = await app.evalJs("document.querySelector('.mode-pagecol')?.getAttribute('data-zoom') ?? null");
   const cx = (r) => r.left + r.width / 2;
-  ok('PAGE IS PRIMARY [Free Write = Typewriter successor]: across a mode-strip toggle the page keeps its top, its height and its centre (Free Write\'s rect is the Typewriter\'s zoom of the same page, Draft\'s is the normal page, not zoomed), so the strip moved nothing',
-    !!textRectBefore && !!textRectAfterModeSwitch && textRectBefore.top === textRectAfterModeSwitch.top && textRectBefore.height === textRectAfterModeSwitch.height && Math.abs(cx(textRectBefore) - cx(textRectAfterModeSwitch)) <= 1 && textRectBefore.width > textRectAfterModeSwitch.width && draftZoomAfter !== 'true',
+  // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - Draft's column runs to the window's foot, the Typewriter's stops at the stage's). As it stood, verbatim:
+  //   ok('PAGE IS PRIMARY [Free Write = Typewriter successor]: across a mode-strip toggle the page keeps its top, its height and its centre (Free Write\'s rect is the Typewriter\'s zoom of the same page, Draft\'s is the normal page, not zoomed), so the strip moved nothing',
+  //     !!textRectBefore && !!textRectAfterModeSwitch && textRectBefore.top === textRectAfterModeSwitch.top && textRectBefore.height === textRectAfterModeSwitch.height && Math.abs(cx(textRectBefore) - cx(textRectAfterModeSwitch)) <= 1 && textRectBefore.width > textRectAfterModeSwitch.width && draftZoomAfter !== 'true',
+  const winFoot = await app.evalJs("Math.min(innerHeight - 12, document.querySelector('.desk-frame-host')?.getBoundingClientRect().bottom ?? Infinity)");   // the foot of the desk: it may end a few px short of the window
+  ok('PAGE IS PRIMARY [running-sheet successor]: across a mode-strip toggle the page keeps its top and its centre (Free Write\'s rect is the Typewriter\'s zoom of the same page, Draft\'s is the normal page, not zoomed), and Draft\'s column runs to the window\'s foot',
+    !!textRectBefore && !!textRectAfterModeSwitch && textRectBefore.top === textRectAfterModeSwitch.top && Math.abs(textRectAfterModeSwitch.top + textRectAfterModeSwitch.height - winFoot) <= 2 && Math.abs(cx(textRectBefore) - cx(textRectAfterModeSwitch)) <= 1 && textRectBefore.width > textRectAfterModeSwitch.width && draftZoomAfter !== 'true',
     `${JSON.stringify(textRectBefore)} -> ${JSON.stringify(textRectAfterModeSwitch)} zoom=${String(draftZoomAfter)}`);
 
   // FX3 S5 — "PAGE IS PRIMARY: the page rect is byte-identical while the

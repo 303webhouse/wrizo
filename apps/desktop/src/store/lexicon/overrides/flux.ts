@@ -244,6 +244,9 @@ export const FLUX_OVERRIDES = {
     keptWordsMany: '{n} docs were written on this device while signed out ({when}).',
     // THE SIGN-IN POP-OUT: Flux's own words (the node's tag, and LOG IN for the sign-in door and the panel's button; the capitals and the brackets are the stylesheet's)
     authSignIn: 'Log in',
+    // THE TWO DOORS (Nick, Dec 16, 2:15 pm). Flux's own words: the shared rows in oneWords.ts carry no Flux cell.
+    authDoorStart: 'Enter',
+    authDoorResume: 'Reboot',
     cascadeSettingsSignOut: 'Log Out',   // the sheet (S5): the sign-in form's button and the settings row say Log in / Log out in Flux
     authPanelTag: 'N.01 · INPUT',
     // THE DOOR CARDS: the Board tick's word. It sits here, in the live table, so Flux says Circuit with the reorg's words on or off

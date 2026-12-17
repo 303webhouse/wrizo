@@ -1,0 +1,23 @@
+/* THE RUNNING SHEET (Nick, Dec 16, 12:33 am: "Running sheet for sure"). The framed prose page keeps its width and its type; its box stands from its top to a slim bar over the window's foot, and the
+   sheet it shows is a Letter page, or as long as her words (components/useRunningSheet.ts). The page's top and bottom margins move inside the scroller, so they go by with the words. Never the
+   Typewriter's zoom, and never Nomad, whose page is not a box. */
+.desk-frame-stage--prose .mode-pagecol[data-sheet]:not([data-zoom='true']) .mode-page{
+  height:var(--wz-sheet-hl, var(--wz-page-hl)); flex:0 0 auto; margin-bottom:0; padding-top:0; padding-bottom:0;
+}
+.desk-frame-stage--prose .mode-pagecol[data-sheet]:not([data-zoom='true']) .mode-page > .mode-page-title{ padding-top:calc(var(--wz-letter-in) * .85); }
+.desk-frame-stage--prose .mode-pagecol[data-sheet]:not([data-zoom='true']) .mode-page > .mode-scroll{ padding-top:calc(var(--wz-letter-in) * .85); }
+.desk-frame-stage--prose .mode-pagecol[data-sheet]:not([data-zoom='true']) .mode-page > .mode-page-title + .mode-scroll{ padding-top:0; }
+/* the scroller is as long as the sheet, so a short Page scrolls to its bottom edge */
+.desk-frame-stage--prose .mode-pagecol[data-sheet]:not([data-zoom='true']) .mode-scroll::after{
+  content:''; position:absolute; top:0; left:0; width:1px; height:var(--wz-sheet-h, 0px); pointer-events:none;
+}
+/* an edge is drawn only where the sheet really ends: each theme draws its edge as a border, a ring or a glow, so the border goes clear and the rest is clipped at that side */
+.desk-frame-stage--prose .mode-pagecol[data-sheet][data-sheet-under]:not([data-zoom='true']) .mode-page{ border-top-color:transparent !important; clip-path:inset(1px -90px -90px -90px); }
+.desk-frame-stage--prose .mode-pagecol[data-sheet][data-sheet-runs]:not([data-zoom='true']) .mode-page{ border-bottom-color:transparent !important; clip-path:inset(-90px -90px 0 -90px); }
+.desk-frame-stage--prose .mode-pagecol[data-sheet][data-sheet-under][data-sheet-runs]:not([data-zoom='true']) .mode-page{ clip-path:inset(1px -90px 0 -90px); }
+/* THE BAR over the window's foot, the page's painted width: the word bar and "p. N of M" stand in it. It is the first thing drawn in their own lane, so it is under them. */
+.desk-frame-stage--prose[data-sheet] > .desk-frame-rhizome-anchor::before{
+  content:''; position:absolute; bottom:0; height:var(--wz-sheet-bar, 32px); pointer-events:none; z-index:0;
+  left:calc(50% + var(--wz-page-shift, 0px) - var(--wz-page-w) * var(--wz-k) / 2); width:calc(var(--wz-page-w) * var(--wz-k)); box-sizing:border-box;
+  background:var(--desk-ground); border-top:1px solid var(--ink-border);
+}

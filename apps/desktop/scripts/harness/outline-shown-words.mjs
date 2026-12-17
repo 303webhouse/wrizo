@@ -45,7 +45,10 @@ try {
       await app.waitFor("!!document.querySelector('[data-board-projection=outline] [data-outline-input=\"o-a\"]')", { label: `${T}: the Outline`, timeout: 10000 });
       await sleep(600);
       const worn = await ev("({ theme: localStorage.getItem('wrizo-theme'), room: document.documentElement.getAttribute('data-room'), notes: localStorage.getItem('wrizo-notes') })");
-      ok(`[${T}] the theme is worn${theme === 'plateau' ? ' by day' : ''} and the notes switch is off`, worn.theme === theme && worn.notes === null && (theme !== 'plateau' || worn.room === 'light'), worn);
+      // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+      //   ok(`[${T}] the theme is worn${theme === 'plateau' ? ' by day' : ''} and the notes switch is off`, worn.theme === theme && worn.notes === null && (theme !== 'plateau' || worn.room === 'light'), worn);
+      // SUCCESSOR (off is asked for now):
+      ok(`[${T}] the theme is worn${theme === 'plateau' ? ' by day' : ''} and the notes switch is off`, worn.theme === theme && worn.notes === '0' && (theme !== 'plateau' || worn.room === 'light'), worn);
 
       const s = await rows();
       ok(`[${T}] S the Outline shows no stored backslash and no mark, in the title or the text`,

@@ -459,7 +459,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 /** Line icons for the Draft strip. Alignment is a stack of lines. Indent is
  *  those lines with an arrow, so it does not read as Back or as a tab key. */
 /** THE TEXT TAB, PARKED ITEMS (POLISH, Dec 13; Fable's orders of 3:01 am step 6 and 10:32 am): ONE LIT BOX round the style picker and B, I, U (the Wrizors' Nov 30 rule: a 1 px accent border on a slightly lighter ground);
- *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. BEHIND ?textv2=1 ONLY (reorg/textV2.ts); off the switch this is never drawn. Every press is today's own act (the same onFormat). */
+ *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. On by default; ?textv2=0 draws the old tab instead (reorg/textV2.ts). Every press is today's own act (the same onFormat). */
 type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>;
 function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
   const [pick, setPick] = useState(false);
@@ -481,7 +481,7 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
     <div className="reorg-v2-lit" data-v2-lit="" role="group" onMouseDown={(e) => e.preventDefault()}>
       <div className="reorg-v2-style">
         <button type="button" className="reorg-v2-style-btn" data-v2-style="" aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((o) => !o)}>
-          <span>{t(current[1])}</span><span aria-hidden="true">▾</span>
+          <span>{level > 3 ? `H${level}` : t(current[1])}</span><span aria-hidden="true">▾</span>
         </button>
         {pick && (
           <div className="reorg-v2-style-menu" role="menu">
@@ -494,6 +494,11 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
       <button type="button" className="mode-tbtn" data-on={format.boldOn ? 'true' : 'false'} aria-pressed={!!format.boldOn} title={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
       <button type="button" className="mode-tbtn" data-on={format.italicOn ? 'true' : 'false'} aria-pressed={!!format.italicOn} title={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
       <button type="button" className="mode-tbtn" data-on={format.underlineOn ? 'true' : 'false'} aria-pressed={!!format.underlineOn} title={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
+      {/* on a heading line, today's two steps through all six levels (the picker lists three) */}
+      {level ? (<>
+        <button type="button" className="mode-tbtn" data-heading-step="up" title={t('draftHeadingUp')} aria-label={t('draftHeadingUp')} onClick={f('heading-up')}>+</button>
+        <button type="button" className="mode-tbtn" data-heading-step="down" title={t('draftHeadingDown')} aria-label={t('draftHeadingDown')} onClick={f('heading-down')}>&minus;</button>
+      </>) : null}
     </div>
     <div className="wz-sliver-format reorg-v2-line" onMouseDown={(e) => e.preventDefault()}>
       <BulletControl onFormat={format.onFormat} t={t} />

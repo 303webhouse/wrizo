@@ -63,7 +63,10 @@ try {
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J({ id: 't-board', text: 'Tick board', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: CARDS })}); window.wrizoCreateJournalPage({ id: 't-page', text: 'Chapter one.', createdAt: '${AT}', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null`);
 
-    await open('');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('');
+    // SUCCESSOR (off is asked for now):
+    await open('&notes=0');
     const off = await faces();
     ok('O1 switch off: no box anywhere', Object.values(off).every((f) => f.boxes.length === 0) && (await ev("document.querySelectorAll('.wz-tick-box, .wz-tick-done').length")) === 0, off);
 
@@ -141,10 +144,20 @@ try {
       J(listFace.boxes) === J(['false', 'true', 'false']) && listFace.marks.length >= 3 && listFace.marks.every((w) => w === 0) && bullets.every((c) => c === 'none')
       && lt === ['- [x] pasted', '* [x] starred', `${B}- ${B}[ ${B}] typed`].join(String.fromCharCode(10)), { listFace, bullets, lt });
 
-    await ev("window.wrizoTheme.set('plateau'); null");
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   await ev("window.wrizoTheme.set('plateau'); null");
+    // SUCCESSOR:
+    await ev("window.wrizoTheme.set('flux'); null");
     await sleep(1500);
-    const arbor = { worn: await ev("document.documentElement.getAttribute('data-theme')"), boxes: await ev("document.querySelectorAll('.wz-tick-box').length"), cards: await ev("document.querySelectorAll('.board-canvas .board-text').length") };
-    ok('N6 Arbor with the switch on draws today\'s Card', arbor.worn === 'plateau' && arbor.boxes === 0 && arbor.cards >= 4, arbor);
+    // PARKED (Dec 16: tags are dressed in Arbor), the old lines verbatim:
+    //   const arbor = { worn: await ev("document.documentElement.getAttribute('data-theme')"), boxes: await ev("document.querySelectorAll('.wz-tick-box').length"), cards: await ev("document.querySelectorAll('.board-canvas .board-text').length") };
+    //   ok('N6 Arbor with the switch on draws today\'s Card', arbor.worn === 'plateau' && arbor.boxes === 0 && arbor.cards >= 4, arbor);
+    // SUCCESSOR:
+    const other = { worn: await ev("document.documentElement.getAttribute('data-theme')"), boxes: await ev("document.querySelectorAll('.wz-tick-box').length"), cards: await ev("document.querySelectorAll('.board-canvas .board-text').length") };
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('N6 Flux with the switch on draws today\'s Card', other.worn === 'flux' && other.boxes === 0 && other.cards >= 4, other);
+    // SUCCESSOR:
+    ok('N6 Flux with the switch on draws her boxes', other.worn === 'flux' && other.boxes > 0 && other.cards >= 4, other);
     await ev("window.wrizoTheme.set('machina'); null");
 
     await app.emulateDpr(1, 1920, 1080);

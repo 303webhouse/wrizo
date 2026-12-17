@@ -7,11 +7,14 @@
 //   D4  her marks are runs (bold, italic, underline, strike, superscript, subscript, a font and size), and what is not a mark stays text ("2 * 3 * 4", a typed \*)
 //   D5  headings, bullets, quotes, alignment and indents are Word's own (styles, numbering, alignment, indents), a blank line ends a paragraph
 //   D6  markup characters, control characters and half a surrogate pair cannot break the file; her words stay words
-//   D7  footnotes and endnotes are numbered as the other formats number them, raised where she cited them
+//   D7  her footnotes and endnotes are Word's own: a reference where she cited them, the note in Word's footnotes and endnotes parts, endnotes numbered i, ii, iii
 //   D8  US Letter, one-inch margins, a page number in the foot; nothing she did not write: no author, no comments, no tracked changes, no date field
 //   D9  the Sections she ticked, in the Page's order; none ticked makes no file; a screenplay or board part keeps its marks as characters
+//   D10 a note's own marks are runs; one note cited twice is one Word note; a note cited nowhere still goes out; the count runs across Sections and starts again for the ticked ones
+//   D11 (control) a Page with no notes is written exactly as it was before Word took footnotes
 // Run: node scripts/harness/prose-docx-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -25,7 +28,7 @@ const run = (src, mods) => {
   return module.exports;
 };
 const checks = [];
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const done = () => {
   for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${JSON.stringify(c.detail).slice(0, 900)}]`}`);
@@ -90,6 +93,7 @@ const wellFormed = (xml) => {
   return '';
 };
 const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const texts = (xml) => [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => unesc(m[1])).join('');
 const attr = (s, name) => (new RegExp(`${name}="([^"]*)"`).exec(s || '') || [])[1];
 const paragraphs = (doc) => [...doc.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g)].map(([, p]) => {
   const pPr = (/<w:pPr>([\s\S]*?)<\/w:pPr>/.exec(p) || [])[1] || '';
@@ -132,7 +136,9 @@ try {
   ok('D2: every XML part is well-formed', names.length > 0 && faults.length === 0, faults);
 
   const got = (all?.ps ?? []).map((p) => p.text).filter((t) => t !== '');
-  const want = ['The Long Day', 'The Plan', '1 The wait', '1.1 The boat', 'Morning', 'The ferry is late.1 She waits.i', '1 Again.', 'Evening', 'Nobody comes.', 'i The last note.', 'Assets', 'Ferry notes', 'Salt and rope.'];
+  // PARKED (SUPERSEDED, Dec 16, Word's own footnotes): the notes and their numbers are no longer words of the document. The old line, verbatim:
+  // const want = ['The Long Day', 'The Plan', '1 The wait', '1.1 The boat', 'Morning', 'The ferry is late.1 She waits.i', '1 Again.', 'Evening', 'Nobody comes.', 'i The last note.', 'Assets', 'Ferry notes', 'Salt and rope.'];
+  const want = ['The Long Day', 'The Plan', '1 The wait', '1.1 The boat', 'Morning', 'The ferry is late. She waits.', 'Evening', 'Nobody comes.', 'Assets', 'Ferry notes', 'Salt and rope.'];
   const heads = ['The Long Day', 'The Plan', 'Morning', 'Evening', 'Assets', 'Ferry notes'].map((t) => find(all.ps, t)?.style);
   ok('D3: her words in the export\'s order, under her own headings', JSON.stringify(got) === JSON.stringify(want) && JSON.stringify(heads) === JSON.stringify(['Heading1', 'Heading2', 'Heading2', 'Heading3', 'Heading2', 'Heading3']), { got, heads });
 
@@ -160,10 +166,20 @@ try {
     bad.length === 0 && !!find(n.ps, 'T<&>"') && !!find(n.ps, 'N<&>') && n.ps.some((p) => p.text === 'a < b && "c" > d </w:t></w:r></w:p> bell � half 𝄞 whole\ttab'),
     { bad, texts: n.ps.map((p) => p.text) });
 
-  const cited = find(all.ps, 'The ferry is late.1 She waits.i');
-  const raised = cited?.runs.filter((r) => r.on === 'sup').map((r) => r.text);
-  ok('D7: footnotes 1, 2, 3 and endnotes i, ii, iii, raised where she cited them', JSON.stringify(raised) === JSON.stringify(['1', 'i']) && find(all.ps, '1 Again.')?.runs[0]?.on === 'sup' && find(all.ps, 'i The last note.')?.runs[0]?.on === 'sup', { raised });
-
+  // PARKED (SUPERSEDED, Dec 16, Word's own footnotes; Fable, Dec 3, 3:18 am: "a paper's footnotes should be real ones"). The old lines, verbatim:
+  // const cited = find(all.ps, 'The ferry is late.1 She waits.i');
+  // const raised = cited?.runs.filter((r) => r.on === 'sup').map((r) => r.text);
+  // ok('D7: footnotes 1, 2, 3 and endnotes i, ii, iii, raised where she cited them', JSON.stringify(raised) === JSON.stringify(['1', 'i']) && find(all.ps, '1 Again.')?.runs[0]?.on === 'sup' && find(all.ps, 'i The last note.')?.runs[0]?.on === 'sup', { raised });
+  const fnXml = all.z.files['word/footnotes.xml'] ?? '', enXml = all.z.files['word/endnotes.xml'] ?? '';
+  const noteText = (xml, kind, id) => { const m = new RegExp(`<w:${kind} w:id="${id}">([\\s\\S]*?)</w:${kind}>`).exec(xml); return m ? texts(m[1]) : null; };
+  const relsXml = all.z.files['word/_rels/document.xml.rels'], typesXml = all.z.files['[Content_Types].xml'];
+  ok('D7: her footnote and her endnote are Word\'s own, referenced where she cited them, endnotes numbered i, ii, iii',
+    /The ferry is late\.<\/w:t><\/w:r>(<w:r>(<w:rPr>[^]*?<\/w:rPr>)?)<w:footnoteReference w:id="1"\/>/.test(all.doc) && /She waits\.<\/w:t><\/w:r>(<w:r>(<w:rPr>[^]*?<\/w:rPr>)?)<w:endnoteReference w:id="1"\/>/.test(all.doc)
+      && noteText(fnXml, 'footnote', 1) === ' Again.' && noteText(enXml, 'endnote', 1) === ' The last note.' && /<w:footnoteRef\/>/.test(fnXml) && /<w:endnoteRef\/>/.test(enXml)
+      && /w:type="separator"/.test(fnXml) && /w:type="continuationSeparator"/.test(fnXml) && /w:type="separator"/.test(enXml)
+      && /<w:endnotePr><w:numFmt w:val="lowerRoman"\/><\/w:endnotePr>/.test(all.doc)
+      && /Target="footnotes\.xml"/.test(relsXml) && /Target="endnotes\.xml"/.test(relsXml) && /\/word\/footnotes\.xml/.test(typesXml) && /\/word\/endnotes\.xml/.test(typesXml),
+    { names, fn: fnXml.slice(-400), en: enXml.slice(-300), doc: all.doc.slice(0, 900) });
   const sect = (/<w:sectPr>[\s\S]*<\/w:sectPr>/.exec(all.doc) || [''])[0];
   const everything = Object.values(all.z.files).join('\n');
   ok('D8: US Letter, one-inch margins, a page number in the foot, and nothing she did not write',
@@ -178,6 +194,24 @@ try {
     JSON.stringify(some.ps.map((p) => p.text).filter(Boolean)) === JSON.stringify(['The Long Day', 'Evening', 'Nobody comes.']) && none === null
       && board.ps.map((p) => p.text).join('\n').includes('**stars** # not a heading') && board.ps.every((p) => !p.style && !p.num),
     { some: some.ps.map((p) => p.text), none: none === null, board: board.ps.map((p) => [p.text, p.style, p.num]) });
+
+  const two = [
+    part('x', '', `One.${mark('1')} Again, the same.${mark('1')}`, { notes: [note('1', false, 'With *care*.'), note('9', false, 'Cited nowhere.')] }),
+    part('y', '', `Two.${mark('1')}`, { notes: [note('1', false, 'The second Section\'s own.')] }),
+  ];
+  const both = make(null, two), alone = make(null, two, ['y']);
+  const bf = both.z.files['word/footnotes.xml'] ?? '', af = alone.z.files['word/footnotes.xml'] ?? '';
+  const one1 = find(both.ps, 'One. Again, the same.1');
+  ok('D10: a note\'s marks are runs, one note cited twice is one Word note, a note cited nowhere still goes out, and the count runs across Sections and starts again for the ticked ones',
+    (both.doc.match(/<w:footnoteReference /g) || []).length === 2 && /<w:footnoteReference w:id="2"\/>/.test(both.doc) && one1?.runs.some((r) => r.text === '1' && r.on === 'sup')
+      && /<w:i\/><\/w:rPr><w:t xml:space="preserve">care<\/w:t>/.test(bf) && !bf.includes('Cited nowhere') && !!find(both.ps, 'Cited nowhere.') && noteText(bf, 'footnote', 2) === ' The second Section\'s own.'
+      && (alone.doc.match(/<w:footnoteReference /g) || []).length === 1 && noteText(af, 'footnote', 1) === ' The second Section\'s own.' && !('word/endnotes.xml' in both.z.files)
+      && Object.values(both.z.files).every((x) => wellFormed(x) === ''),
+    { texts: both.ps.map((p) => p.text), bf: bf.slice(-500), af: af.slice(-300) });
+
+  const bare = make('The Long Day', [part('a', 'Morning', '**Late** again.\n\n- rope\n- salt\n\n> said', { txt: '' })]);
+  const sum = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${bare.z.files[n]}`).join('\n')).digest('hex');
+  ok('D11 (control): a Page with no notes is written exactly as it was', sum === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42', { sum, names: Object.keys(bare.z.files) });
 } catch (e) {
   for (const name of NAMES) if (!checks.some((c) => c.name.startsWith(name + ':'))) ok(`${name}: it ran`, false, String((e && e.stack) || e).slice(0, 600));
 }
