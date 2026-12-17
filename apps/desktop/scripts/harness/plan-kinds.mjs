@@ -112,11 +112,14 @@ await withHarness(async (app) => {
   const hashId = () => app.evalJs("(location.hash.match(/#\\/page\\/([^?]+)/) || [])[1] || null");
 
   // ---------------------------------------------------------------- OFF
-  await open('pk-page');
+  // PARKED, NOT DELETED (Fable, Dec 16, 6:20 pm: Plans is on for a device that asked for nothing, so "off" is now asked for at O1 and O2). The former opening line of each, verbatim; both checks are unchanged:
+  //>  await open('pk-page');
+  //>  await open('pk-story');
+  await open('pk-page', { plans: '0' });
   await newBoardFromProject();
   const o1 = { dialog: await app.evalJs(DIALOG), hash: await app.evalJs('location.hash'), chip: await app.evalJs(CHIP) };
   ok('O1: switch OFF - "+ New board" goes to the unborn Board as before, with no dialog and no kind chip', !o1.dialog && /#\/page\/new\?.*kind=board/.test(o1.hash) && !o1.chip, J(o1));
-  await open('pk-story');
+  await open('pk-story', { plans: '0' });
   const o2 = { view: await app.evalJs(VIEW), chip: await app.evalJs(CHIP), meta: await app.evalJs(META('pk-story')) };
   ok('O2: switch OFF - a Board that says storyboard opens in Open and keeps its value', o2.view === 'open' && !o2.chip && o2.meta?.boardKind === 'storyboard' && !('homeView' in o2.meta), J(o2));
   const o3 = [];
