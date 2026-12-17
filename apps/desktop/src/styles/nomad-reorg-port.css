@@ -125,8 +125,8 @@
 :root[data-nomad][data-theme='nomad'] .reorg-top-drop-new{ border-bottom: 0; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-drop-said{ padding: 8px 14px 10px; border-top: 0; font-size: 12px; line-height: 1.4; white-space: normal; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-search-wrap{ position: relative; flex: none; display: flex; align-items: center; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-search{ height: 24px; width: 28px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 0; color: var(--text-mid); cursor: pointer; padding: 0; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-search:hover{ color: var(--text-hi); }
+:root[data-nomad][data-theme='nomad'] :is(.reorg-top-search, .reorg-top-notes){ height: 24px; width: 28px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 0; color: var(--text-mid); cursor: pointer; padding: 0; }
+:root[data-nomad][data-theme='nomad'] :is(.reorg-top-search, .reorg-top-notes):hover{ color: var(--text-hi); }
 :root[data-nomad][data-theme='nomad'] .reorg-top-soon{ position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; white-space: nowrap; padding: 6px 10px; border: 0; font-family: var(--font-ui); font-size: 12px; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts{ display: flex; flex-direction: column; gap: 4px; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-head{ padding: 2px 0 6px; font-family: var(--font-chromeLabel, monospace); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-mid); }

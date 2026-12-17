@@ -209,7 +209,7 @@ function ConnectList({ board, served, onClose }: { board: JournalEntry; served: 
 function NoteDoor() {
   const { t } = useDeskLexicon();
   return (
-    <button type="button" className="reorg-top-search reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}>
+    <button type="button" className="reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}>
       <NoteGlyph size={15} />
     </button>
   );
@@ -399,6 +399,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const [navRef, fit] = useCrumbFit();
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
+  const notesBoard = getSystemKind(latest) === 'notes';   // Notes serves no Doc: no "no page yet", nothing to connect
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
@@ -419,18 +420,18 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
         <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
-        <Sep glyph={own ? '//' : undefined} />
-        <span className="reorg-top-place" data-top-place>{place}</span>
+        {!notesBoard && <Sep glyph={own ? '//' : undefined} />}
+        {!notesBoard && <span className="reorg-top-place" data-top-place>{place}</span>}
         {boardAfter}
       </nav>
-      <span className="reorg-top-connect-wrap">
+      {!notesBoard && <span className="reorg-top-connect-wrap">
         <button type="button" className={`reorg-top-connect${docs.length ? ' is-icon' : ''}`} data-top-connect aria-expanded={connecting}
           aria-label={docs.length ? t('reorgTopConnect') : undefined} title={docs.length ? t('reorgTopConnectAnother') : undefined}
           onClick={() => setConnecting((v) => !v)}>
           {docs.length ? '+' : t('reorgTopConnect')}
         </button>
         {connecting && <ConnectList board={latest} served={new Set(docs.map((d) => d.id))} onClose={() => setConnecting(false)} />}
-      </span>
+      </span>}
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
       <NoteDoor /><SearchDoor />

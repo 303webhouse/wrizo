@@ -40,9 +40,9 @@
 :root[data-flux3][data-theme='flux'] .reorg-top-drop-new{ border-bottom:0; color:var(--line-active); }
 :root[data-flux3][data-theme='flux'] .reorg-top-drop-said{ padding:8px 14px 10px; border-top:1px solid #1F5560; font-size:12px; line-height:1.4; color:var(--text-hi); white-space:normal; }
 :root[data-flux3][data-theme='flux'] .reorg-top-search-wrap{ position:relative; flex:none; display:flex; align-items:center; }
-:root[data-flux3][data-theme='flux'] .reorg-top-search{ height:24px; width:28px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--text-mid); border-radius:0; color:var(--text-mid); cursor:pointer; padding:0; }
-:root[data-flux3][data-theme='flux'] .reorg-top-search:hover{ color:var(--text-hi); border-color:var(--text-hi); }
-:root[data-flux3][data-theme='flux'] .reorg-top-search:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
+:root[data-flux3][data-theme='flux'] :is(.reorg-top-search, .reorg-top-notes){ height:24px; width:28px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--text-mid); border-radius:0; color:var(--text-mid); cursor:pointer; padding:0; }
+:root[data-flux3][data-theme='flux'] :is(.reorg-top-search, .reorg-top-notes):hover{ color:var(--text-hi); border-color:var(--text-hi); }
+:root[data-flux3][data-theme='flux'] :is(.reorg-top-search, .reorg-top-notes):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
 :root[data-flux3][data-theme='flux'] .reorg-top-soon{ position:absolute; top:calc(100% + 10px); right:0; z-index:60; white-space:nowrap; padding:6px 10px; background:#04141A; border:1px solid #7EB4C4; color:var(--text-hi); font-family:var(--font-ui); font-size:12px; }
 :root[data-flux3][data-theme='flux'] .reorg-top-part-count{ border:0; background:none; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer; }
 :root[data-flux3][data-theme='flux'] .reorg-top-part-count:hover, :root[data-flux3][data-theme='flux'] .reorg-top-part-count.is-open{ text-decoration:underline; }
@@ -53,10 +53,10 @@
 /* ---- FLUX'S DRESS (flux-reorg-spec section 3; the Wrizors' Flux Back menu pass 1, REAL 2) ---- */
 /* the rail keeps ONE row and its height in every stage (Publish included): no part of the crumb may wrap or drop below the strip, and nothing in it is a browser button (law 1: the bar never grows, so the page never moves) */
 :root[data-flux3][data-theme='flux'] .reorg-top-names, :root[data-flux3][data-theme='flux'] .reorg-top-part{ flex-wrap:nowrap; }
-:root[data-flux3][data-theme='flux'] :is(.reorg-top-name-btn, .reorg-top-part-count, .reorg-top-connect, .reorg-top-search){ background:none; border:0; font:inherit; color:inherit; }
-:root[data-flux3][data-theme='flux'] .reorg-top-connect, :root[data-flux3][data-theme='flux'] .reorg-top-search{ border:1px solid #5F8F95; color:var(--text-hi); }
-:root[data-flux3][data-theme='flux'] :is(.reorg-top-connect, .reorg-top-search):hover{ border-color:#7EB4C4; }
-:root[data-flux3][data-theme='flux'] :is(.reorg-top-name-btn, .reorg-top-part-count, .reorg-top-connect, .reorg-top-search):focus-visible{ outline:1px solid var(--line-active); outline-offset:2px; }
+:root[data-flux3][data-theme='flux'] :is(.reorg-top-name-btn, .reorg-top-part-count, .reorg-top-connect, .reorg-top-search, .reorg-top-notes){ background:none; border:0; font:inherit; color:inherit; }
+:root[data-flux3][data-theme='flux'] .reorg-top-connect, :root[data-flux3][data-theme='flux'] :is(.reorg-top-search, .reorg-top-notes){ border:1px solid #5F8F95; color:var(--text-hi); }
+:root[data-flux3][data-theme='flux'] :is(.reorg-top-connect, .reorg-top-search, .reorg-top-notes):hover{ border-color:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] :is(.reorg-top-name-btn, .reorg-top-part-count, .reorg-top-connect, .reorg-top-search, .reorg-top-notes):focus-visible{ outline:1px solid var(--line-active); outline-offset:2px; }
 /* the top bar's Back button (shown on a trip to another page): node dress, one line, never wider than its word */
 :root[data-flux3][data-theme='flux'] .reorg-top-back{ flex:none; height:24px; padding:0 9px; margin-right:12px; box-sizing:border-box; display:inline-flex; align-items:center; background:#04141A; border:1px solid #7EB4C4; border-radius:0; font-family:var(--font-chromeLabel, monospace); font-size:11px; color:var(--text-hi); white-space:nowrap; cursor:pointer; }
 :root[data-flux3][data-theme='flux'] .reorg-top-back:hover{ border-color:var(--line-active); }
