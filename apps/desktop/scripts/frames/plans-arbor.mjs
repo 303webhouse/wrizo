@@ -1,0 +1,89 @@
+// PLANS AND MY PRESETS IN ARBOR, for looking (PRESETS-B, Dec 17; Fable, 1:51 pm: "then Arbor's dress"). Each screen Plans adds, in both rooms: the frames job's tone is set as the room (dark = night, light = day) and read back.
+//   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=plateau -f widths=1366 -f tones=dark,light \
+//      -f screens_file=apps/desktop/scripts/frames/plans-arbor.mjs -f screens=new-page,my-presets,empty-plan,new-board,game,room,plan-rows,story,analyze
+// A frame is a LOOK, never a verdict. Seeded through the app's own seams and the app's own doors, never raw collection writes.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+const click = async (app, sel, wait = 900) => { const hit = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return false; e.click(); return true; })()`); if (!hit) console.log(`  absent: ${sel}`); await sleep(wait); return hit; };
+const rows = (app) => app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]').filter((x) => !x.deletedAt); return { sets: g('writer-studio-projects'), entries: g('writer-studio-journal-entries') }; })()");
+const sectionOf = async (app, title) => { const s = await rows(app); const set = s.sets.find((p) => p.title === title); const e = set && s.entries.find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; };
+
+async function at(app, ctx, ready, page = 'pl-page') {
+  await app.emulateDpr(1, 1366, 768);
+  await app.evalJs(`(() => { const has = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => e.id);
+    if (!has.includes('pl-page')) window.wrizoCreateJournalPage({ id: 'pl-page', text: 'The harbour was quiet when she arrived.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' });
+    window.wrizoFlushNow(); localStorage.removeItem('wrizo-plans'); return true; })()`);
+  await app.evalJs(`localStorage.setItem('wrizo-mode-page-' + ${q(page)}, 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/' + ${q(page)}); null`);
+  await app.reload();
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await app.waitFor(ready, { label: 'the page', timeout: 15000 }).catch(() => {});
+  await sleep(1500);
+  const want = ctx.tone === 'dark' ? 'night' : 'day';
+  await app.evalJs(`document.documentElement.setAttribute('data-room', ${q(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
+  await sleep(1200);
+  const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-arbor2-room')].join('|')");
+  console.log(`  worn: ${worn} (asked plateau|${want})`);
+}
+async function settle(app) {
+  await app.evalJs('document.activeElement?.blur(); null');
+  await app.mouseMove(1350, 750);
+  await sleep(700);
+}
+const RAIL = "!!document.querySelector('[data-reorg-rail]')";
+const GRIP = "!!document.querySelector('.wz-tutor-grip')";
+const docs = async (app) => { if (!(await app.evalJs(`!!document.querySelector('[data-new-doors] [data-door="story"]')`))) await click(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
+const guide = async (app) => {
+  if (!(await app.evalJs("!!document.querySelector('.wz-reorg-projects')"))) await click(app, '[data-reorg-rail] [data-category="reorg-projects"]', 1100);
+  await click(app, '[data-new=project]', 1100);
+  await click(app, '[data-guide] [data-guide-more]', 800);
+};
+const back = async (app, tab) => {
+  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click(app, '.wz-tutor-grip', 900);
+  await click(app, `#wz-tutor-tab-${tab}`, 1100);
+};
+const make = async (app, ctx) => {
+  if (await sectionOf(app, 'Campaign Bible')) return;
+  await at(app, ctx, RAIL);
+  await guide(app);
+  await click(app, '[data-guide] [data-guide-option=game]', 900);
+  await click(app, '[data-guide] [data-guide-start]', 3000);
+};
+
+const screens = {
+  'new-page': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await settle(app); },
+  'my-presets': async (app, ctx) => { await at(app, ctx, RAIL); await docs(app); await click(app, '[data-new-kind="mine"]', 1200); await settle(app); },
+  'empty-plan': async (app, ctx) => { await at(app, ctx, GRIP); await back(app, 'plan'); await settle(app); },
+  'new-board': async (app, ctx) => { await at(app, ctx, RAIL); await click(app, '[data-reorg-rail] [data-category="plan"]', 1100); await click(app, '.wz-cascade-panel .wz-cascade-action-door', 1100); await settle(app); },
+  game: async (app, ctx) => { await at(app, ctx, RAIL); await guide(app); await settle(app); },
+  room: async (app, ctx) => {
+    await at(app, ctx, RAIL);
+    await guide(app);
+    await click(app, '[data-guide] [data-guide-option=game]', 900);
+    await click(app, '[data-guide] [data-guide-start]', 3200);
+    await settle(app);
+  },
+  'plan-rows': async (app, ctx) => {
+    await make(app, ctx);
+    const id = await sectionOf(app, 'Campaign Bible');
+    await at(app, ctx, GRIP, id);
+    await back(app, 'plan');
+    await settle(app);
+  },
+  story: async (app, ctx) => {
+    await make(app, ctx);
+    const id = await sectionOf(app, 'Session Notes');
+    await at(app, ctx, GRIP, id);
+    await click(app, `[data-story-open=${q(id)}]`, 900);
+    await settle(app);
+  },
+  analyze: async (app, ctx) => {
+    await make(app, ctx);
+    const id = await sectionOf(app, 'Campaign Bible');
+    await at(app, ctx, GRIP, id);
+    await back(app, 'feedback');
+    await click(app, '.wz-an-card', 1200);
+    await settle(app);
+  },
+};
+
+export default screens;
