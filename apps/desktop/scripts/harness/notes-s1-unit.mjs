@@ -9,6 +9,7 @@
 //   N8  Download Everything has her notes' words
 //   N9  a Notes Board with a note on it is writing of hers (sign-out and the device's claim); one with none is not
 //   N10 a note copied to another Board keeps when it was made and the Page it came from
+//   N11 a Card she makes on the Notes Board itself is dated as it is saved, and a later save keeps that time
 //   M1  the move puts her unfiled Journal Pages in the Trash, and nothing else: not a Page in a Project, a loose Page, a very old Page with no origin, a Page pinned on a Board, or a Board
 //   M2  once per account: a second run moves nothing, a Page she restored stays, a Journal Page that arrives later stays
 //   M3  Put Them Back restores the Pages the move took, and not a Page she deleted herself
@@ -157,6 +158,17 @@ await run('N10: a note copied to another Board keeps when it was made and the Pa
   const was = m.getJournalEntry(at.boardId).boxes.find((x) => x.id === at.boxId);
   const copy = m.copyCardToBoard(at.boardId, at.boxId, 'dest');
   return [!!copy && copy.madeAt === was.madeAt && copy.fromPage === 'ch1', { copy }];
+});
+
+await run('N11: a Card she makes on the Notes Board itself is dated as it is saved, and a later save keeps that time', async (m) => {
+  const at = m.addNote('first');
+  const b = m.getJournalEntry(at.boardId);
+  m.saveBoardBoxes(at.boardId, [...m.liveBoxes(b.boxes), card('typed-there', 'made on the Board')]);
+  const one = m.getJournalEntry(at.boardId).boxes.find((x) => x.id === 'typed-there').madeAt;
+  await sleep(12);
+  m.saveBoardBoxes(at.boardId, m.liveBoxes(m.getJournalEntry(at.boardId).boxes).map((x) => (x.id === 'typed-there' ? { ...card('typed-there', 'made on the Board, then more') } : x)));
+  const two = m.getJournalEntry(at.boardId).boxes.find((x) => x.id === 'typed-there');
+  return [!Number.isNaN(Date.parse(one)) && two.madeAt === one && two.text === 'made on the Board, then more', { one, two }];
 });
 
 await run('M1: the move puts her unfiled Journal Pages in the Trash, and nothing else', async (m) => {
