@@ -46,6 +46,8 @@
   --signal-live:#6E754F;
   --nomad-calm:radial-gradient(ellipse closest-side, #F5F4E6 0, #F5F4E6 84%, rgba(245, 244, 230, 0) 100%);
 }
+/* THE OPEN CARD (Fable, Dec 17, item 5; INK's frame): the open Card is portaled to the body, outside the Board, and keeps the cream stock (--card-stock, #FBF6EA); by night --ink-on-card followed the room's light ink (#F0E9D6), 1.1:1. In both rooms it takes the day room's ink, so her words, the caret, the eyebrow and the X are dark on the cream (Machina's #103 was the same class). */
+:root[data-nomad][data-theme='nomad'] .board-popup-backdrop{ --ink-on-card:#1F2415; --ink-on-card-low:#50573A; }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
 /* NOTHING OF THE APP'S COVERS THE ROOM (Dec 3): .desk-frame-host paints --desk-ground over the whole window, which hid the horizon, the ember and the sky from S1 on; here the ground under it is body's own */
