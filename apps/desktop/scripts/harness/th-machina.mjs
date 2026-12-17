@@ -314,11 +314,18 @@ await withHarness(async (app) => {
   //>    pk1(pkA), JSON.stringify(pkA));
   //>  await frame(app, 'picker-arbor');
   //>  // the mutant: the live Machina card forced locked, read by the same reader and judged by the same rule
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+  //>  const pk1 = (cards) => {
+  //>    const by = (n) => cards.find((c) => c.name === n);
+  //>    const m = by('Machina');
+  //>    return cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux' && !!m && !m.locked && !m.disabled && m.note === null && m.units === 20 && m.notch
+  //>      && ['Flux'].every((n) => by(n).locked && by(n).disabled && by(n).note === null);
+  //>  };
   const pk1 = (cards) => {
     const by = (n) => cards.find((c) => c.name === n);
     const m = by('Machina');
-    return cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux' && !!m && !m.locked && !m.disabled && m.note === null && m.units === 20 && m.notch
-      && ['Flux'].every((n) => by(n).locked && by(n).disabled && by(n).note === null);
+    return cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad' && !!m && !m.locked && !m.disabled && m.note === null && m.units === 20 && m.notch
+      && ['Flux'].every((n) => by(n).locked && by(n).disabled && by(n).note === null) && !!by('Nomad') && !by('Nomad').locked && !by('Nomad').disabled;
   };
   ok('PK1 [D11 successor]: under Arbor the picker lists Arbor, Machina, Flux in order; the Machina card draws its 20-unit Run plate and notch, and (no unlock data reachable) reads OPEN with no lock and no guessed count; Flux stays locked',
     pk1(pkA), JSON.stringify(pkA));

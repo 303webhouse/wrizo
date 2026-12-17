@@ -10,7 +10,7 @@
 //   N8  no word is renamed for a glyph: the hover words stay the app's (Presets, Font, Plan; 1:04 am)
 //   N11 every other place the app has for one wears it: Font, Format, Page Kind, Presets, Typewriter, Progress, Timer, New Page, Pins ("NOMAD: build every slot", 1:04 am)
 //   N12 a glyph in front of a word is 20 px and leaves the word standing
-//   N9  NOT YET: the splash and the theme tile draw what they drew (Fable: "Plan the splash; do not build it yet")
+//   N9  (Dec 16, the splash built as plan 2d on Nick's yes) the theme tile draws what it drew; the splash wears his final drawings and none of the old (the old line is parked beside it)
 //   N10 every rule that draws one sits under Nomad and paints in currentColor
 //   MUT a single coordinate changed in one drawing turns N1 red
 // Run: node apps/desktop/scripts/harness/nomad-glyphs-dec16.mjs  ->  "NOMAD-GLYPHS-DEC16 VERIFY: PASS (n checks)" or "NOMAD-GLYPHS-DEC16 VERIFY: FAIL (x of n)".
@@ -87,7 +87,10 @@ const slice = (re) => (re.exec(glyphSrc) || [''])[0];
 const words = slice(/export const WORD_GLYPH: Record<string, string> = \{[\s\S]*?\n\};/);
 ok('N8 no word is renamed for a glyph: the hover words stay the app\'s', sha(words) === '5a97802e13a90f99', sha(words));
 const old = slice(/export const GLYPHS: Glyph\[\] = \[[\s\S]*?\n\];/);
-ok('N9 NOT YET: the splash and the theme tile draw what they drew', sha(old) === '1aa9b9de1405de89' && /glyphByName\(stage\.name\)/.test(read('nomad/SplashBraid.tsx')) && /glyphByName\(n\.name\)/.test(read('nomad/Plate.tsx')) && !/FINAL/.test(read('nomad/SplashBraid.tsx') + read('nomad/Plate.tsx')), sha(old));
+// PARKED (Dec 16: the splash is built as plan 2d, Nick's yes in NOMAD's window), verbatim:
+//   ok('N9 NOT YET: the splash and the theme tile draw what they drew', sha(old) === '1aa9b9de1405de89' && /glyphByName\(stage\.name\)/.test(read('nomad/SplashBraid.tsx')) && /glyphByName\(n\.name\)/.test(read('nomad/Plate.tsx')) && !/FINAL/.test(read('nomad/SplashBraid.tsx') + read('nomad/Plate.tsx')), sha(old));
+ok('N9 the theme tile draws what it drew; the splash wears his final drawings and none of the old', sha(old) === '1aa9b9de1405de89' && /glyphByName\(n\.name\)/.test(read('nomad/Plate.tsx')) && !/FINAL/.test(read('nomad/Plate.tsx'))
+  && /import \{ FINAL \} from '\.\/glyphs'/.test(read('nomad/SplashBraid.tsx')) && !/\bglyphByName\b|\bGLYPHS\b/.test(read('nomad/SplashBraid.tsx')), sha(old));
 const IN_FRONT = [
   ['.wz-sliver-type > .wz-sliver-h', '31-typeface'], ['.wz-sliver-section:has(> .wz-sliver-fieldset) > .wz-sliver-h', '32-format'], ['#wz-page-kind-label', '33-page-kind'], ['.wz-sliver-templates > .wz-sliver-h', '40-templates'],
   ['.wz-foot-settings-block:not(:has([data-tracker-switch])) > h4', '34-typewriter'], ['.wz-foot-settings-block:has([data-tracker-switch]) > h4', '35-progress'],

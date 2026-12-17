@@ -83,7 +83,10 @@ try {
       window.wrizoApplyRemoteBoard(${J({ id: 'k-two', text: 'Research', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: '2026-04-02T00:00:00.000Z', boxes: TWO })});
       window.wrizoCreateJournalPage({ id: 'k-page', text: 'A page that says #idea', createdAt: ${J(AT)}, source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null`);
 
-    await open('/page/k-page', '');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('/page/k-page', '');
+    // SUCCESSOR (off is asked for now):
+    await open('/page/k-page', '&notes=0');
     await search();
     const off = await menu();
     ok('S0 switch off: three reaches and no Tags tab', off?.tabs.length === 3 && !off.tabs.some(([t]) => t === 'Tags'), off?.tabs);
@@ -93,14 +96,23 @@ try {
     const keysBefore = await keys();
     const on = await menu();
     const others = {};
-    for (const theme of ['plateau', 'flux']) {
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   for (const theme of ['plateau', 'flux']) {
+    // SUCCESSOR:
+    for (const theme of ['flux']) {
       await ev(`window.wrizoTheme.set('${theme}'); null`);
       await sleep(900);
       others[theme] = (await menu())?.tabs.map(([t]) => t) ?? null;
     }
     await ev("window.wrizoTheme.set('machina'); null");
     await sleep(900);
-    ok('S1 a fourth tab, "Tags", in Machina; Arbor and Flux show none', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !t || !t.includes('Tags')), { machina: on?.tabs, others });
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   ok('S1 a fourth tab, "Tags", in Machina; Arbor and Flux show none', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !t || !t.includes('Tags')), { machina: on?.tabs, others });
+    // SUCCESSOR:
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('S1 a fourth tab, "Tags", in Machina; Flux shows none', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !t || !t.includes('Tags')), { machina: on?.tabs, others });
+    // SUCCESSOR:
+    ok('S1 a fourth tab, "Tags", in Machina and in Flux', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !!t && t.includes('Tags')), { machina: on?.tabs, others });
 
     await type('[data-search-q]', 'gate');
     await press('[data-search-tags]');

@@ -87,7 +87,11 @@ await withHarness(async (app) => {
   await app.keyCombo('['); await sleep(1100); await away();
   seen.front = await app.evalJs(WORDS('.wz-sliver-panel'));
   chosen.kind = await app.evalJs(CHOSEN(".wz-sliver-page-kind .wz-page-setup-chip[aria-checked='true']"));
+  // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and there Page Setup opens from an icon at the tab's foot, so Margins is read with it open and it is shut again for G2). The line below is as it stood; the two presses are new.
+  const setupIcon = '.wz-sliver-panel [data-v2-setup]';
+  await press(setupIcon); await away();
   chosen.margins = await app.evalJs(CHOSEN(".wz-sliver-panel .wz-page-setup-chip[aria-checked='true']:not([data-page-kind])"));
+  await press(setupIcon); await away();
   const front = await app.evalJs(BARE('.wz-sliver-panel'));
   const g2 = front ? await rightClick(front) : null;
   ok('G2 and inside the open Front menu', !!front && g2?.taken === false, JSON.stringify({ front, g2 }));

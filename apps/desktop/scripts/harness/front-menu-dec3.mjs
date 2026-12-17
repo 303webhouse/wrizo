@@ -57,7 +57,9 @@ await withHarness(async (app) => {
 
   for (const [theme, name] of THEMES) {
     await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
-    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/fm-${theme}'); null`);
+// SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. This file reads the old Text tab's folds, its heading row and its four Actions. It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
+// await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/fm-${theme}'); null`);
+    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1&textv2=0#/page/fm-${theme}'); null`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1200);

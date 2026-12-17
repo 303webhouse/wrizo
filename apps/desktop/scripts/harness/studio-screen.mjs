@@ -1,6 +1,7 @@
 // STUDIO · THE FIRST PAIR, THE SCREEN (TUTOR-B; Fable, Dec 14, 2:28 am; STUDIO's frames of Dec 13 and test list). The real app, a real pointer, the Machina theme; the two Studio addresses are stood in (SPY) so NO AI IS CALLED, and every
 // request to them is counted. The world is STUDIO's made up one (SEED in apps/server/scripts/tutor-eval/studio.mjs): a World Bible, Chapter 2, and a Board of two Cards in a Project.
-//   SC1  OFF (no ?studio=1 on this device): the Board's Feedback tab has no Studio line, no button, and not one Studio request is made
+//   SC1  OFF (this device said ?studio=0): the Board's Feedback tab has no Studio line, no button, and not one Studio request is made
+//   SC1b EVERYONE (a device that has said nothing; Nick, Dec 16, 6:18 pm): the two buttons are there, and drawing them makes no Studio request
 //   SC2  ON but "No AI" on (NA7): nothing drawn, no request; the Not Placed Yet band stays when Cards wait there (point 8)
 //   SC3  ON: the two buttons; a press shows "Read Which Pages?" with her Pages and their word counts; the Page the Board is linked to starts ticked, the others do not (rule c)
 //   SC4  she has not agreed (the version she saw is before 5): Find sends nothing and the agreement shows (TutorAgree); after "I Agree" one press sends one request, with ONLY the ticked Page (SK1)
@@ -105,10 +106,10 @@ async function run(app, part) {
   };
   const keyed = (d, prefix) => Object.fromEntries((d?.ticks ?? []).filter((t) => t.k).map((t) => [t.k, t.on]));
 
-  const seed = async ({ studioOn, noAi = false, seen = '5' }) => {
+  const seed = async ({ studioOn, saidOff = false, noAi = false, seen = '5' }) => {
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', ${J(seen)}); ${studioOn ? "localStorage.setItem('wrizo-studio','1');" : ''} null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', ${J(seen)}); ${studioOn ? "localStorage.setItem('wrizo-studio','1');" : saidOff ? "localStorage.setItem('wrizo-studio','0');" : ''} null`);
     await app.reload();
     await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
     // Case > Saltwater: two Pages, and a Board of two Cards that is linked to the World Bible
@@ -137,10 +138,21 @@ async function run(app, part) {
 
   // ---- SC1 OFF ----
   if (part === 'off') {
-  await seed({ studioOn: false });
+  // PARKED (TUTOR-B, Dec 16; Studio is on for everyone, so a device with nothing said is SC1b's and "off" is a device that said so), verbatim:
+  //   await seed({ studioOn: false });
+  await seed({ studioOn: false, saidOff: true });
   await openBoard();
   const off = { dom: await studioDom(), calls: await studio(), words: await ev("/Find Places|What's Missing\\?/.test(document.querySelector('.wz-tutor-panel')?.innerText ?? '')") };
   ok('SC1 OFF: no Studio line or button on the Board\'s Feedback tab, and not one Studio request', off.dom === null && off.words === false && off.calls.length === 0, off);
+
+  return; }
+
+  // ---- SC1b EVERYONE ----
+  if (part === 'everyone') {
+  await seed({ studioOn: false });
+  await openBoard();
+  const all = { kept: await ev("localStorage.getItem('wrizo-studio')"), dom: await studioDom(), calls: await studio() };
+  ok('SC1b EVERYONE: on a device that has said nothing, Find Places and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('Find Places') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
 
   return; }
 
@@ -398,7 +410,7 @@ async function run(app, part) {
   ok('SC0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
 
-for (const part of ['off', 'noai', 'drawn', 'on']) {
+for (const part of ['off', 'everyone', 'noai', 'drawn', 'on']) {
   try { await withHarness((app) => run(app, part)); } catch (e) { ok(`RUN ${part}: the scenario ran to its end`, false, String(e?.stack || e).slice(0, 500)); }
 }
 let fails = 0;

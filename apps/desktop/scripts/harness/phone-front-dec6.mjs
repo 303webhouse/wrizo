@@ -35,7 +35,9 @@ await withHarness(async (app) => {
     await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(100);
     await app.goto('/');
     await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${gate ? "localStorage.setItem('wrizo-intake','1');" : ''} ${owner ? "localStorage.setItem('wz.owner','someone');" : ''} true`);
-    await app.reload();
+    // PARKED Dec 16 (Nick's rule, Fable 6:20 pm: the intake's switch comes off). Off is asked for with ?intake=0, which is off before and after the flip; no key at all is off only before it. Was, for both, verbatim:
+    //> await app.reload();
+    if (gate) await app.reload(); else { await app.cdp('Page.navigate', { url: 'about:blank' }); await sleep(100); await app.cdp('Page.navigate', { url: `${app.base}/?intake=0` }); await sleep(300); }
     await until("!document.querySelector('.wz-splash')", 30000);
     // a front is up when the phone's own is drawn, or the Write door is drawn solid (the doors fade in a few seconds after the splash), or the sign-in form stands
     await until("document.querySelector('.wz-phonefront, .wz-popout') || (() => { const e = document.querySelector('.wz-arrival-write'); if (!e) return false; const s = getComputedStyle(e); return s.visibility === 'visible' && parseFloat(s.opacity) > 0.95 && e.getBoundingClientRect().width > 0; })()", 40000);
