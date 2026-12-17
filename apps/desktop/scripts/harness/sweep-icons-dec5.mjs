@@ -57,7 +57,9 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     await app.goto('/');
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. A1, A2 and A4 read the old Text tab's four Actions, and S4 its Page Setup drawn open (the new tab's icons: TV13). The device keeps the way back, as ?textv2=0 would leave it. It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); true`);
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-textv2','0'); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); true`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. No device keeps the old tab.) As it stood, verbatim:
+//     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-textv2','0'); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); true`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); true`);
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
     await ev("(() => { const p = window.wrizoCreateProject('The Mill'); ['si-draft'].forEach((id, i) => window.wrizoCreateJournalPage({ id, text: 'The rain had not stopped for three days.', createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i })); window.wrizoFlushNow(); return true; })()");
@@ -68,8 +70,12 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     // ---- A: the Actions ----
     await menuOpen();
     await press(q('#wz-sliver-tab-text'), 600);
-    const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length)[${i}]`;
-    const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The four Actions are the new tab's icons; A1 to A4 read them as they read the old four.) As it stood, verbatim:
+//     const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length)[${i}]`;
+//     const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
+    await ev("(() => { document.querySelector('.wz-sliver-panel [data-v2-icons]')?.scrollIntoView({ block: 'center' }); return null; })()"); await sleep(300);
+    const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]')].filter((e) => e.getClientRects().length)[${i}]`;
+    const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
     ok(`A1 [${name}] the four Actions are drawings: no word on any, each named to a screen reader`, acts.length === 4 && acts.every((a) => a.text === '' && a.icon && !!a.label), acts);
     const hovered = [];
     for (let i = 0; i < acts.length; i += 1) hovered.push(await hover(act(i)));
@@ -134,7 +140,11 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     await openPage('si-draft', 'drafting');
     await menuOpen();
     const setupThere = () => ev("!![...document.querySelectorAll('.wz-page-setup')].find((e) => e.getClientRects().length)");
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Machina opens Page Setup from the foot's icon.) As it stood, verbatim:
+//     await press(q('#wz-sliver-tab-text'), 600);
+//     if (!(await setupThere())) {
     await press(q('#wz-sliver-tab-text'), 600);
+    if (await ev("!!document.querySelector('.wz-sliver-panel [data-v2-setup]')")) await press(q('.wz-sliver-panel [data-v2-setup]'), 700);
     if (!(await setupThere())) {
       await press(q('.wz-sliver-panel [role="tablist"] button:nth-child(3)'), 600);
       if (await ev("!!document.querySelector('[data-doc-kind]')")) await press(q('[data-doc-kind]'), 700);

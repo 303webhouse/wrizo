@@ -26,6 +26,9 @@
 //   TV19  ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it
 //   TV20  a Journal page keeps its Page Setup: it has no Sections tab, so in Machina the new Text tab's foot icon is the one way to it, and it opens it (Free Write draws no Front menu at all)
 //   TV21  headings 4 to 6 keep their two steps: on a heading line + and - stand in the lit box, a press on - from H3 stores H4 and the picker names it H4, and + takes it back to H3; on a plain line they are not drawn
+// THE DELETION (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it.) There is one Text tab. TV1, TV15, TV17 and TV19 read the old one and are parked where they stood; TV3 and TV13
+// compared a press with the old tab's press and now read what the press stores. Added:
+//   TV22  there is no way back: ?textv2=0 in the address, and a device that kept it from before, draw the new Text tab with Copy All in the right-click menu
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/text-v2-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -63,7 +66,9 @@ async function openAt(app, id, v2, theme = 'machina') {
   await app.emulateDpr(1, 1366, 768);
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 === 'bare' ? '' : v2 ? '&textv2=1' : '&textv2=0'}${v2 === 'page' ? '&texticons=page' : ''}#/page/${id}'); null`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Only TV22 asks for textv2 now.) As it stood, verbatim:
+//   await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 === 'bare' ? '' : v2 ? '&textv2=1' : '&textv2=0'}${v2 === 'page' ? '&texticons=page' : ''}#/page/${id}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0${v2 === false ? '&textv2=0' : ''}${v2 === 'page' ? '&texticons=page' : ''}#/page/${id}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -100,11 +105,12 @@ const COVER = `(() => { const body = document.querySelector('.wz-sliver-panel .w
 await withHarness(async (app) => {
   await seed(app);
 
-  // TV1 / TV2: the two states, read on one page
-  await openAt(app, 'tv-misc', false);
-  await openFolds(app);
-  const off = await app.evalJs(`(() => ({ lit: !!document.querySelector('.wz-sliver [data-v2-lit]'), line: !!document.querySelector('.wz-sliver .reorg-v2-line'), setup: !!document.querySelector('.wz-sliver [data-v2-setup]'), para: !!document.querySelector('.wz-sliver [data-text-fold="paragraph"]'), picker: !!document.querySelector('.wz-sliver [data-para-picker]'), zoneToday: !!document.querySelector('.wz-sliver .wz-page-setup') }))()`);
-  ok('TV1 the switch OFF is today\'s menu: no lit box, no second line, no Page Setup icon at the foot; the Paragraph fold and its picker are there', off.lit === false && off.line === false && off.setup === false && off.para === true && off.picker === true, off);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV1: there is no switch-off menu to read.) As it stood, verbatim:
+//   // TV1 / TV2: the two states, read on one page
+//   await openAt(app, 'tv-misc', false);
+//   await openFolds(app);
+//   const off = await app.evalJs(`(() => ({ lit: !!document.querySelector('.wz-sliver [data-v2-lit]'), line: !!document.querySelector('.wz-sliver .reorg-v2-line'), setup: !!document.querySelector('.wz-sliver [data-v2-setup]'), para: !!document.querySelector('.wz-sliver [data-text-fold="paragraph"]'), picker: !!document.querySelector('.wz-sliver [data-para-picker]'), zoneToday: !!document.querySelector('.wz-sliver .wz-page-setup') }))()`);
+//   ok('TV1 the switch OFF is today\'s menu: no lit box, no second line, no Page Setup icon at the foot; the Paragraph fold and its picker are there', off.lit === false && off.line === false && off.setup === false && off.para === true && off.picker === true, off);
 
   await openAt(app, 'tv-misc', true);
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__tvMark = 1; " + PAGE);
@@ -115,19 +121,44 @@ await withHarness(async (app) => {
     !!on.lit && JSON.stringify(on.lit) === JSON.stringify(['style', 'B', 'I', 'U']) && !!on.line && on.line.filter((x) => /^(outdent|indent|align-left|align-center|align-right)$/.test(x)).length === 5 && on.line.length >= 6
       && !!on.more && ['S', 'sup', 'sub', 'quote'].every((x) => on.more.includes(x)) && on.para === false && on.pickerOld === false, on);
 
-  // TV3: each control, with the switch on, changes the page as today's control does with it off
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV3 compared each press with the old tab's press.) As it stood, verbatim:
+//   // TV3: each control, with the switch on, changes the page as today's control does with it off
+//   for (const [act] of ACTS) {
+//     await openAt(app, `tv-${act}-off`, false);
+//     const base = await entry(app, `tv-${act}-off`);
+//     const pO = await press(app, act, false);
+//     const offOut = await entry(app, `tv-${act}-off`, base);
+//     await openAt(app, `tv-${act}-on`, true);
+//     const pN = await press(app, act, true);
+//     const onOut = await entry(app, `tv-${act}-on`, base.replace(`tv-${act}-off`, `tv-${act}-on`));
+//     const norm = (s) => (s || '').split(`tv-${act}-off`).join('@').split(`tv-${act}-on`).join('@');
+//     ok(`TV3.${act} the control is pressed with the switch on and today's with it off: the stored page is the same, and it changed`,
+//       pO === true && pN === true && !!offOut && norm(offOut) === norm(onOut) && norm(offOut) !== norm(base), { pO, pN, base: norm(base).slice(0, 300), offOut: norm(offOut).slice(0, 300), onOut: norm(onOut).slice(0, 300) });
+//   }
+  // TV3 [successor]: each control, pressed with all of the page selected, stores what the old tab's control stored
+  const WANT = {
+    bold: '**Alpha line**\n**Second line**\n**Third line**',
+    italic: '*Alpha line*\n*Second line*\n*Third line*',
+    underline: '__Alpha line__\n__Second line__\n__Third line__',
+    strike: '~~Alpha line~~\n~~Second line~~\n~~Third line~~',
+    sup: '^Alpha line^\n^Second line^\n^Third line^',
+    sub: '~Alpha line~\n~Second line~\n~Third line~',
+    h1: '# Alpha line\n# Second line\n# Third line',
+    h2: '## Alpha line\n## Second line\n## Third line',
+    h3: '### Alpha line\n### Second line\n### Third line',
+    'align-center': '>< Alpha line\n>< Second line\n>< Third line',
+    indent: '\tAlpha line\n\tSecond line\n\tThird line',
+  };
   for (const [act] of ACTS) {
-    await openAt(app, `tv-${act}-off`, false);
-    const base = await entry(app, `tv-${act}-off`);
-    const pO = await press(app, act, false);
-    const offOut = await entry(app, `tv-${act}-off`, base);
-    await openAt(app, `tv-${act}-on`, true);
+    const id = `tv-${act}-on`;
+    await openAt(app, id, true);
+    const base = await entry(app, id);
     const pN = await press(app, act, true);
-    const onOut = await entry(app, `tv-${act}-on`, base.replace(`tv-${act}-off`, `tv-${act}-on`));
-    const norm = (s) => (s || '').split(`tv-${act}-off`).join('@').split(`tv-${act}-on`).join('@');
-    ok(`TV3.${act} the control is pressed with the switch on and today's with it off: the stored page is the same, and it changed`,
-      pO === true && pN === true && !!offOut && norm(offOut) === norm(onOut) && norm(offOut) !== norm(base), { pO, pN, base: norm(base).slice(0, 300), offOut: norm(offOut).slice(0, 300), onOut: norm(onOut).slice(0, 300) });
+    const out = await entry(app, id, base);
+    const stored = out ? JSON.parse(out).text : null;
+    ok(`TV3.${act} [successor] the control, pressed with the page selected, stores what the old tab's control stored`, pN === true && stored === WANT[act], { pN, stored, want: WANT[act] });
   }
+
 
   // TV4: the style picker names the line's style
   await openAt(app, 'tv-misc', true);
@@ -212,18 +243,25 @@ await withHarness(async (app) => {
   ok('TV12 Tags is its own section, closed when the menu opens; a tag added there is stored on the page; reopened, the section is closed again; the Actions buttons are not drawn',
     t0.there && t0.open === 'false' && t0.actions === 0 && !!tagged && (JSON.parse(tagged).tags || []).includes('harbour') && t1.there && t1.open === 'false', { t0, t1, tagged: (tagged || '').slice(0, 300) });
 
-  // TV13: the icons in the foot
-  await openAt(app, 'tv-hf-off', false);
-  const hfBase = await entry(app, 'tv-hf-off');
-  await app.evalJs("document.querySelector('.wz-sliver [data-action=header-footer]')?.click(); null");
-  const hfOff = await entry(app, 'tv-hf-off', hfBase);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV13's Header and Footer half compared the icon with the old tab's button.) As it stood, verbatim:
+//   // TV13: the icons in the foot
+//   await openAt(app, 'tv-hf-off', false);
+//   const hfBase = await entry(app, 'tv-hf-off');
+//   await app.evalJs("document.querySelector('.wz-sliver [data-action=header-footer]')?.click(); null");
+//   const hfOff = await entry(app, 'tv-hf-off', hfBase);
+  // TV13: the icons under the folds
+  await openAt(app, 'tv-hf-on', true);
+  const hfBase = await entry(app, 'tv-hf-on');
   await openAt(app, 'tv-hf-on', true);
   const FI = `(() => { const all = document.querySelectorAll('.wz-sliver [data-v2-icons]'); const g = document.querySelector('.wz-sliver .wz-sliver-body [data-v2-icons=menu]'); const under = (k) => { const f = document.querySelector('.wz-sliver [data-text-fold=' + k + ']'); return !!(g && f && (f.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && g.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 1); };
     return { groups: all.length, inFoot: document.querySelectorAll('.wz-sliver-instruments [data-v2-icons]').length, drawn: g ? g.getBoundingClientRect().height > 10 : false, acts: g ? [...g.querySelectorAll('[data-action]')].map((b) => b.getAttribute('data-action')) : null, tips: g ? [...g.querySelectorAll('[data-action]')].every((b) => (b.getAttribute('data-tip') || '').length > 2 && b.getAttribute('data-tip') === b.getAttribute('aria-label')) : false, underMore: under('more'), underTags: under('tags') }; })()`;
   const fi = await app.evalJs(FI);
   await app.evalJs("document.querySelector('.wz-sliver [data-v2-icons] [data-action=header-footer]')?.click(); null");
-  const hfOn = await entry(app, 'tv-hf-on', hfBase.replace('tv-hf-off', 'tv-hf-on'));
-  const norm2 = (x) => (x || '').split('tv-hf-off').join('@').split('tv-hf-on').join('@');
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. With it.) As it stood, verbatim:
+//   const hfOn = await entry(app, 'tv-hf-on', hfBase.replace('tv-hf-off', 'tv-hf-on'));
+//   const norm2 = (x) => (x || '').split('tv-hf-off').join('@').split('tv-hf-on').join('@');
+  const hfOn = await entry(app, 'tv-hf-on', hfBase);
+  const hfSet = hfOn ? (JSON.parse(hfOn).pageSettings || {}) : {};
   const LK = "(() => { const b = document.querySelector('.wz-sliver [data-v2-icons] [data-action=forward-lock]'); return { saved: localStorage.getItem('wrizo-forward-lock'), pressed: b ? b.getAttribute('aria-pressed') : null }; })()";
   const l0 = await app.evalJs(LK);
   await app.evalJs("document.querySelector('.wz-sliver [data-v2-icons] [data-action=forward-lock]')?.click(); null"); await sleep(300);
@@ -234,9 +272,13 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-sliver [data-v2-icons] [data-action=delete]')?.click(); null"); await sleep(500);
   const asked = await app.evalJs("({ dialogs: document.querySelectorAll('[role=dialog], [role=alertdialog]').length, hash: location.hash })");
   const still = await entry(app, 'tv-hf-on');
-  ok('TV13 Header and Footer, Forward Lock, Copy All and Trash are small icons in the Front menu under More and Tags, none in the foot, Trash last, each naming itself; Header and Footer stores what today\'s button stores; Forward Lock turns the setting off and on; Trash asks first',
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. With it.) As it stood, verbatim:
+//   ok('TV13 Header and Footer, Forward Lock, Copy All and Trash are small icons in the Front menu under More and Tags, none in the foot, Trash last, each naming itself; Header and Footer stores what today\'s button stores; Forward Lock turns the setting off and on; Trash asks first',
+//     l0.pressed === 'true' && l1.pressed === 'false' && l1.saved === '0' && l2.pressed === 'true' && l2.saved === '1' &&
+//     JSON.stringify(fi.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && fi.tips && fi.groups === 1 && fi.inFoot === 0 && fi.drawn && fi.underMore && fi.underTags && !!hfOff && norm2(hfOff) !== norm2(hfBase) && norm2(hfOff) === norm2(hfOn) && asked.dialogs > dialogs0 && /tv-hf-on/.test(asked.hash) && !!still && !JSON.parse(still).deletedAt, { fi, dialogs0, asked, hfOff: norm2(hfOff).slice(0, 300), hfOn: norm2(hfOn).slice(0, 300) });
+  ok('TV13 [successor] Header and Footer, Forward Lock, Copy All and Trash are small icons in the Front menu under More and Tags, none in the foot, Trash last, each naming itself; Header and Footer turns both on for the page; Forward Lock turns the setting off and on; Trash asks first',
     l0.pressed === 'true' && l1.pressed === 'false' && l1.saved === '0' && l2.pressed === 'true' && l2.saved === '1' &&
-    JSON.stringify(fi.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && fi.tips && fi.groups === 1 && fi.inFoot === 0 && fi.drawn && fi.underMore && fi.underTags && !!hfOff && norm2(hfOff) !== norm2(hfBase) && norm2(hfOff) === norm2(hfOn) && asked.dialogs > dialogs0 && /tv-hf-on/.test(asked.hash) && !!still && !JSON.parse(still).deletedAt, { fi, dialogs0, asked, hfOff: norm2(hfOff).slice(0, 300), hfOn: norm2(hfOn).slice(0, 300) });
+    JSON.stringify(fi.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && fi.tips && fi.groups === 1 && fi.inFoot === 0 && fi.drawn && fi.underMore && fi.underTags && hfSet.headers?.on === true && hfSet.footers?.on === true && asked.dialogs > dialogs0 && /tv-hf-on/.test(asked.hash) && !!still && !JSON.parse(still).deletedAt, { fi, dialogs0, asked, hfBase: (hfBase || '').slice(0, 300), hfOn: (hfOn || '').slice(0, 300) });
 
   // TV14: one place only
   await openAt(app, 'tv-misc', true);
@@ -247,11 +289,12 @@ await withHarness(async (app) => {
   ok('TV14 there is one place for the icons: &texticons=page changes nothing, nothing is drawn beside the page count, and the page\'s rects do not move',
     pg.menu === 1 && pg.all === 1 && pg.byCount === 0 && rectParam === rectPlain, { pg, rectParam, rectPlain });
 
-  // TV15: off
-  await openAt(app, 'tv-misc', false);
-  const o2 = await app.evalJs(`(() => ({ fontbox: !!document.querySelector('[data-v2-fontbox]'), icons: document.querySelectorAll('[data-v2-icons]').length, attr: document.querySelector('.wz-sliver-panel .wz-sliver-body')?.hasAttribute('data-v2'), tags: !!document.querySelector('.wz-sliver [data-text-fold=tags]'), big: [...document.querySelectorAll('.wz-sliver .wz-type-scope')].map((e) => e.textContent.trim().length > 2), acts: [...document.querySelectorAll('.wz-sliver .wz-actions-row [data-action]')].map((e) => e.getAttribute('data-action')) }))()`);
-  ok('TV15 the switch OFF: none of the second pass is drawn; the two scope buttons and the four Actions buttons stand as today',
-    o2.fontbox === false && o2.icons === 0 && o2.attr === false && o2.tags === false && JSON.stringify(o2.big) === '[true,true]' && JSON.stringify(o2.acts) === JSON.stringify(['tags', 'copy', 'delete', 'header-footer']), o2);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV15: there is no switch-off tab.) As it stood, verbatim:
+//   // TV15: off
+//   await openAt(app, 'tv-misc', false);
+//   const o2 = await app.evalJs(`(() => ({ fontbox: !!document.querySelector('[data-v2-fontbox]'), icons: document.querySelectorAll('[data-v2-icons]').length, attr: document.querySelector('.wz-sliver-panel .wz-sliver-body')?.hasAttribute('data-v2'), tags: !!document.querySelector('.wz-sliver [data-text-fold=tags]'), big: [...document.querySelectorAll('.wz-sliver .wz-type-scope')].map((e) => e.textContent.trim().length > 2), acts: [...document.querySelectorAll('.wz-sliver .wz-actions-row [data-action]')].map((e) => e.getAttribute('data-action')) }))()`);
+//   ok('TV15 the switch OFF: none of the second pass is drawn; the two scope buttons and the four Actions buttons stand as today',
+//     o2.fontbox === false && o2.icons === 0 && o2.attr === false && o2.tags === false && JSON.stringify(o2.big) === '[true,true]' && JSON.stringify(o2.acts) === JSON.stringify(['tags', 'copy', 'delete', 'header-footer']), o2);
 
   // TV16, TV17: the right-click menu over the page's words. Only the first line is highlighted, so what is copied says whether it was the page or the selection.
   const RIGHT = `(() => { window.__copied = null; try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copied = String(t); return Promise.resolve(); } } }); } catch { return 'no-stub'; }
@@ -271,10 +314,11 @@ await withHarness(async (app) => {
   }
   ok('TV16 Copy All is in the right-click menu over the page\'s words, last on the line of B, I, U, with no name tip on top of it as the menu opens, in Arbor, Machina and Flux; it is an icon that names itself, and it copies the whole page, not the highlighted words',
     seen.every((x) => !!x.menu && JSON.stringify(x.menu.rows) === JSON.stringify(['bold+italic+underline+copy-all']) && x.menu.uncovered && x.menu.icon && x.menu.word === '' && (x.menu.tip || '').length > 2 && x.menu.tip === x.menu.label && /Alpha line/.test(x.copied || '') && /Third line/.test(x.copied || '')), seen);
-  await openAt(app, 'tv-misc', false);
-  const askedOff = await app.evalJs(RIGHT); await sleep(500);
-  const mOff = await app.evalJs(MENU);
-  ok('TV17 the switch OFF: the right-click menu is today\'s, B, I, U and nothing else', !!mOff && JSON.stringify(mOff.rows) === JSON.stringify(['bold+italic+underline']), { askedOff, mOff });
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV17: there is no switch-off menu.) As it stood, verbatim:
+//   await openAt(app, 'tv-misc', false);
+//   const askedOff = await app.evalJs(RIGHT); await sleep(500);
+//   const mOff = await app.evalJs(MENU);
+//   ok('TV17 the switch OFF: the right-click menu is today\'s, B, I, U and nothing else', !!mOff && JSON.stringify(mOff.rows) === JSON.stringify(['bold+italic+underline']), { askedOff, mOff });
 
   // TV18: as the app opens for a writer
   const WHICH = "(() => ({ lit: !!document.querySelector('.wz-sliver [data-v2-lit]'), old: !!document.querySelector('.wz-sliver [data-text-fold=\"paragraph\"]'), kept: localStorage.getItem('wrizo-textv2') }))()";
@@ -286,17 +330,29 @@ await withHarness(async (app) => {
   ok('TV18 nothing in the address and nothing kept on the device: the new Text tab is drawn, and Copy All is in the right-click menu',
     bare.lit === true && bare.old === false && bare.kept === null && !!mBare && JSON.stringify(mBare.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { bare, askedBare, mBare });
 
-  // TV19: the way back, kept on the device
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV19: the way back is what this tip removes.) As it stood, verbatim:
+//   // TV19: the way back, kept on the device
+//   await openAt(app, 'tv-misc', false);
+//   const back0 = await app.evalJs(WHICH);
+//   await openAt(app, 'tv-misc', 'bare');
+//   const back1 = await app.evalJs(WHICH);
+//   await openAt(app, 'tv-misc', true);
+//   const back2 = await app.evalJs(WHICH);
+//   await openAt(app, 'tv-misc', 'bare');
+//   const back3 = await app.evalJs(WHICH);
+//   ok('TV19 ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it',
+//     back0.lit === false && back0.kept === '0' && back1.lit === false && back1.old === true && back2.lit === true && back2.kept === null && back3.lit === true && back3.kept === null, { back0, back1, back2, back3 });
+  // TV22: no way back
+  await app.evalJs("localStorage.setItem('wrizo-textv2', '0'); null");
+  await openAt(app, 'tv-misc', 'bare');
+  const kept = await app.evalJs(WHICH);
   await openAt(app, 'tv-misc', false);
-  const back0 = await app.evalJs(WHICH);
-  await openAt(app, 'tv-misc', 'bare');
-  const back1 = await app.evalJs(WHICH);
-  await openAt(app, 'tv-misc', true);
-  const back2 = await app.evalJs(WHICH);
-  await openAt(app, 'tv-misc', 'bare');
-  const back3 = await app.evalJs(WHICH);
-  ok('TV19 ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it',
-    back0.lit === false && back0.kept === '0' && back1.lit === false && back1.old === true && back2.lit === true && back2.kept === null && back3.lit === true && back3.kept === null, { back0, back1, back2, back3 });
+  const asked0 = await app.evalJs(WHICH);
+  const askedRight = await app.evalJs(RIGHT); await sleep(500);
+  const m0 = await app.evalJs(MENU);
+  ok('TV22 there is no way back: a device that kept ?textv2=0 from before, and ?textv2=0 in the address, draw the new Text tab, with Copy All in the right-click menu',
+    kept.lit === true && kept.old === false && asked0.lit === true && asked0.old === false && !!m0 && JSON.stringify(m0.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { kept, asked0, askedRight, m0 });
+
 
   // TV20: a Journal page's Page Setup (no origin given: the seam's own default is a Journal page)
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'tv-journal', text: 'Alpha line', createdAt: '2026-04-01T00:00:00.000Z', source: 'page' }); window.wrizoFlushNow(); null");
@@ -338,7 +394,9 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 20 + ACTS.length;
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Four checks parked, one added.) As it stood, verbatim:
+// const EXPECTED = 20 + ACTS.length;
+const EXPECTED = 17 + ACTS.length;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nTEXT-V2-DEC13 VERIFY: PASS (${checks.length} checks)`
