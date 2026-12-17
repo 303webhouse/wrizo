@@ -24,7 +24,7 @@
 // TV1, TV15 and TV17, and the switch-off halves of TV3 and TV13, open with &textv2=0 now; their lines are unchanged. SUPERSEDED, verbatim, the address they opened with: `/?reorg=1&arbor2=0#/page/${id}` with no textv2 at all.
 //   TV18  nothing in the address and nothing kept on the device: the new Text tab is drawn, and Copy All is in the right-click menu
 //   TV19  ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it
-//   TV20  Free Write keeps its Page Setup: with the new Text tab, the foot's icon is there too and opens it (in Machina the old zone stood on Free Write's Text tab, and a Journal page has no Sections tab to reach it from)
+//   TV20  a Journal page keeps its Page Setup: it has no Sections tab, so in Machina the new Text tab's foot icon is the one way to it, and it opens it (Free Write draws no Front menu at all)
 //   TV21  headings 4 to 6 keep their two steps: on a heading line + and - stand in the lit box, a press on - from H3 stores H4 and the picker names it H4, and + takes it back to H3; on a plain line they are not drawn
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/text-v2-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -298,16 +298,14 @@ await withHarness(async (app) => {
   ok('TV19 ?textv2=0 turns it off and the device keeps that for the next open without it; ?textv2=1 turns it on again and forgets it',
     back0.lit === false && back0.kept === '0' && back1.lit === false && back1.old === true && back2.lit === true && back2.kept === null && back3.lit === true && back3.kept === null, { back0, back1, back2, back3 });
 
-  // TV20: Free Write's Page Setup
-  await openAt(app, 'tv-misc', true);
-  await app.evalJs('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="freewrite"]\')?.click(); null'); await sleep(1000);
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); }
-  await app.evalJs("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(500);
-  const fw0 = await app.evalJs(`(() => ({ mode: document.querySelector('.reorg-top .desk-mode-tab[aria-selected=true]')?.getAttribute('data-mode-key') || null, tab: document.getElementById('wz-sliver-tab-text')?.getAttribute('aria-selected') || null, icon: !!document.querySelector('.wz-sliver-instruments [data-v2-setup]') }))()`);
+  // TV20: a Journal page's Page Setup (no origin given: the seam's own default is a Journal page)
+  await app.evalJs("window.wrizoCreateJournalPage({ id: 'tv-journal', text: 'Alpha line', createdAt: '2026-04-01T00:00:00.000Z', source: 'page' }); window.wrizoFlushNow(); null");
+  await openAt(app, 'tv-journal', 'bare');
+  const j0 = await app.evalJs(`(() => ({ tab: document.getElementById('wz-sliver-tab-text')?.getAttribute('aria-selected') || null, sections: !!document.getElementById('wz-sliver-tab-parts'), icon: !!document.querySelector('.wz-sliver-instruments [data-v2-setup]') }))()`);
   await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(600);
-  const fw1 = await app.evalJs(`(() => ({ zones: document.querySelectorAll('.wz-sliver .wz-page-setup').length, inPop: !!document.querySelector('[data-v2-setup-pop] .wz-page-setup') }))()`);
-  ok('TV20 Free Write keeps its Page Setup: with the new Text tab the foot\'s icon is there and opens it',
-    fw0.mode === 'freewrite' && fw0.tab === 'true' && fw0.icon === true && fw1.inPop === true && fw1.zones === 1, { fw0, fw1 });
+  const j1 = await app.evalJs(`(() => ({ zones: document.querySelectorAll('.wz-sliver .wz-page-setup').length, inPop: !!document.querySelector('[data-v2-setup-pop] .wz-page-setup') }))()`);
+  ok('TV20 a Journal page keeps its Page Setup: it has no Sections tab, and the new Text tab\'s foot icon is there and opens it',
+    j0.sections === false && j0.icon === true && j1.inPop === true && j1.zones === 1, { j0, j1 });
 
   // TV21: headings 4 to 6
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'tv-h4', text: 'Alpha line', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
