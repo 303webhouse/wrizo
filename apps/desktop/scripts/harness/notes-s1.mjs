@@ -157,7 +157,7 @@ await withHarness(async (app) => {
     await click(app, door('reorg-projects')); await sleep(650);
   });
   await one('M1: after the move she is told once, with how many, and Put Them Back', async () => {
-    await app.evalJs("window.wrizoCreateJournalPage({ id: 'nt-j', text: 'Kept from the old Journal', source: 'page', origin: 'journal' }); window.wrizoCreateJournalPage({ id: 'nt-k', text: 'Another from the old Journal', source: 'page', origin: 'journal' }); window.wrizoNotes && window.wrizoNotes.unmark(); null");
+    await app.evalJs("window.wrizoCreateJournalPage({ id: 'nt-j', text: 'Kept from the old Journal', source: 'page', origin: 'journal' }); window.wrizoCreateJournalPage({ id: 'nt-k', text: 'Another from the old Journal', source: 'page', origin: 'journal' }); window.wrizoNotes && window.wrizoNotes.unmark(); window.wrizoNotes && window.wrizoNotes.move(); null");   // the harness has the automatic move off (__wrizoNoBootstrap); big-projects-1a E6 holds it on
     await onPage(app);
     const n = await app.evalJs("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => (e.id === 'nt-j' || e.id === 'nt-k') && e.deletedAt).length");
     const said = await text(app, '[data-notes-moved]');

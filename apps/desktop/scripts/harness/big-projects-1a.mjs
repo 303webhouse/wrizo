@@ -334,7 +334,9 @@ ok('P6 reorder is on POINTER events (the pop-out handles pointerdown / pointermo
 ok('P7 X is setPageHome(id, "journal") through place.moveToJournal and never a delete: the pop-out calls moveToJournal and imports no delete function', /moveToJournal/.test(popout) && !/softDelete|purge|deleteEntry/.test(popout), '');
 ok('P8 the views never write: the pop-out does not import saveJournalEntry or any writer other than reorderSections / moveToJournal / createSet / ensureSet', !/saveJournalEntry|patchJournalEntry|saveProject/.test(popout) && /reorderSections/.test(popout), '');
 ok('P9 /shelf redirects (the door is gone, the old route does not 404): App.tsx routes /shelf to a Navigate', /path="\/shelf" element=\{<Navigate to="\/journal" replace \/>\}/.test(app), '');
-ok('P10 (Fable Oct 19: no Shelf door from chrome) the narrow chrome has NO Shelf item and links nowhere at /shelf or /shelf-board; its Journal item opens the Journal PLACE (setPlace) and navigates to /journal; App.tsx keeps the /shelf-board bridge for harness reach only', exists('components/DeskRail.tsx') && !/key: 'shelf'/.test(deskRail) && !/shelf-board/.test(deskRail) && /it\.key === 'journal'\) setPlace\(placeUid\(\), \{ kind: 'journal'/.test(deskRail) && /path="\/shelf-board" element=\{<ShelfBoardGate \/>\}/.test(app), '');
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> ok('P10 (Fable Oct 19: no Shelf door from chrome) the narrow chrome has NO Shelf item and links nowhere at /shelf or /shelf-board; its Journal item opens the Journal PLACE (setPlace) and navigates to /journal; App.tsx keeps the /shelf-board bridge for harness reach only', exists('components/DeskRail.tsx') && !/key: 'shelf'/.test(deskRail) && !/shelf-board/.test(deskRail) && /it\.key === 'journal'\) setPlace\(placeUid\(\), \{ kind: 'journal'/.test(deskRail) && /path="\/shelf-board" element=\{<ShelfBoardGate \/>\}/.test(app), '');
+ok('P10 [successor] the narrow chrome has NO Shelf item and links nowhere at /shelf or /shelf-board; its item in the Journal\'s place navigates to /journal, which is the Notes Board, and opens no Journal place; App.tsx keeps the /shelf-board bridge for harness reach only', exists('components/DeskRail.tsx') && !/key: 'shelf'/.test(deskRail) && !/shelf-board/.test(deskRail) && !/kind: 'journal'/.test(deskRail) && /to: '\/journal'/.test(deskRail) && /getOrCreateNotesBoard\(\)/.test(app) && /path="\/shelf-board" element=\{<ShelfBoardGate \/>\}/.test(app), '');
 ok('P15 (Fable Oct 19) the rows/grid toggle is HIDDEN until step 4, not disabled: the pop-out renders no view toggle at all', exists('components/SectionsPopout.tsx') && !/wz-sections-views|sectionsGrid|sectionsRows|data-v=/.test(popout), '');
 ok('P11 the bootstrap is a component mounted once beside the routes, gated on the FIRST PULL, and skipped for a device that signed out', /PlaceBootstrap/.test(app) && /whenFirstPulled/.test(rd('components/PlaceBootstrap.tsx')) && /isSignedOutHere/.test(rd('components/PlaceBootstrap.tsx')), '');
 ok('P12 the harness double switches the bootstrap OFF by default (window.__wrizoNoBootstrap) so the ~150 other harness accounts are not given a Top Drawer; this file sets WS_PLACE=1', /__wrizoNoBootstrap/.test(rv) && /WS_PLACE/.test(rv) && /__wrizoNoBootstrap/.test(rd('components/PlaceBootstrap.tsx')), '');
@@ -448,11 +450,17 @@ async function part2() {
     await sleep(2500);
     const afterBoot = { drawers: (await drw()).filter((d) => !d.deletedAt), projects: await proj(), pages: await rows() };
     const resumeNew = await app.evalJs('window.wrizoResume ? window.wrizoResume() : "no-seam"');
-    ok('E6 a brand-new account (zero Drawers) is given Top Drawer and its one set - and nothing else - after the first pull; it still has no work and no resume target',
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('E6 a brand-new account (zero Drawers) is given Top Drawer and its one set - and nothing else - after the first pull; it still has no work and no resume target',
+    //>   afterBoot.drawers.length === 1 && afterBoot.drawers[0].name === 'Top Drawer' && /^top-drawer-/.test(afterBoot.drawers[0].id)
+    //>     && afterBoot.projects.length === 1 && /^top-set-/.test(afterBoot.projects[0].id) && afterBoot.projects[0].drawerId === afterBoot.drawers[0].id
+    //>     && afterBoot.pages.length === 0 && resumeNew === null,
+    //>   JSON.stringify({ drawers: afterBoot.drawers.map((d) => d.id), projects: afterBoot.projects.map((p) => p.id), pages: afterBoot.pages.length, resumeNew }));
+    ok('E6 [successor] a brand-new account (zero Drawers) is given Top Drawer, its one set and its empty Notes Board (which carries the once-only mark) - and nothing else - after the first pull; it still has no work and no resume target',
       afterBoot.drawers.length === 1 && afterBoot.drawers[0].name === 'Top Drawer' && /^top-drawer-/.test(afterBoot.drawers[0].id)
         && afterBoot.projects.length === 1 && /^top-set-/.test(afterBoot.projects[0].id) && afterBoot.projects[0].drawerId === afterBoot.drawers[0].id
-        && afterBoot.pages.length === 0 && resumeNew === null,
-      JSON.stringify({ drawers: afterBoot.drawers.map((d) => d.id), projects: afterBoot.projects.map((p) => p.id), pages: afterBoot.pages.length, resumeNew }));
+        && afterBoot.pages.length === 1 && afterBoot.pages[0].pageType === 'board' && afterBoot.pages[0].boxes.length === 1 && afterBoot.pages[0].boxes[0].systemKind === 'notes' && resumeNew === null,
+      JSON.stringify({ drawers: afterBoot.drawers.map((d) => d.id), projects: afterBoot.projects.map((p) => p.id), pages: afterBoot.pages, resumeNew }));
     await fresh(); await sleep(2000); await seedFerry();
     const beforeReload = (await rows()).filter((e) => e.id.startsWith('bp-')).map((e) => [e.id, e.projectId]).sort();
     await app.reload(); await sleep(2500);

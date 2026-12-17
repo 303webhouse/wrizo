@@ -74,7 +74,9 @@ await withHarness(async (app) => {
   // ==========================================================================
   // S2 — journal-origin AND loose both open in THE Page, with the right home.
   // ==========================================================================
-  for (const [id, homeLabel, desc] of [['fx14-journal', 'Journal', 'a journal-origin'], ['fx14-loose', 'Loose', 'a loose']]) {
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> for (const [id, homeLabel, desc] of [['fx14-journal', 'Journal', 'a journal-origin'], ['fx14-loose', 'Loose', 'a loose']]) {
+  for (const [id, homeLabel, desc] of [['fx14-journal', 'Loose', 'a journal-origin'], ['fx14-loose', 'Loose', 'a loose']]) {   // successor: a Page born in the old Journal is loose
     await app.evalJs(`location.hash = '#/page/${id}'`);
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: `THE Page mounted (${desc})` });
     await sleep(200);
@@ -95,33 +97,38 @@ await withHarness(async (app) => {
   await freshDesk(app, 1400, 900);
   await app.goto('/drawers');
   await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'DeskRail Catch reachable' });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await app.evalJs("document.querySelector('.desk-rail-catch').click()");
+  //> await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Catch landed on THE Page' });
+  //> const catchHash = await app.evalJs('location.hash');
+  //> const catchNoJournalSurface = await app.evalJs("!document.querySelector('.entry-edit')");
+  //> // PB1 (item 71) — RE-POINTED, and the old form is quoted here because it did
+  //> // something worse than fail: it kept PASSING by accident. Catch now lands on
+  //> // the unborn address `#/page/new?origin=journal`, and the original regex
+  //> //   /^#\/page\/[^/]+$/.test(catchHash)
+  //> // matches that string, because `new?origin=journal` contains no slash. The
+  //> // claim's SUBJECT — Catch reaches THE Page and never the retired Journal
+  //> // surface — is intact and asserted below in BOTH stages: the unborn address
+  //> // first, then the room's own address once the first word births it. Live
+  //> // successor for the whole birth mechanism: pb1.mjs.
+  //> ok('S1: Catch (DeskRail) lands on THE Page — unborn first (/page/new, no row yet, PB1), never the retired Journal surface',
+  //>   /^#\/page\/new(\?|$)/.test(catchHash) && catchNoJournalSurface === true, catchHash);
+  //> // The first word births the row; only then does an id exist to read.
+  //> await app.evalJs("document.querySelector('.forward-only-editor').focus()");
+  //> await app.typeKeys('Caught');
+  //> await app.waitFor("location.hash.indexOf('#/page/') === 0 && location.hash.indexOf('#/page/new') !== 0", { label: 'Catch page born (address names the room)' });
+  //> const bornHash = await app.evalJs('location.hash');
+  //> ok('S1: and once it has a word the address names the room — /page/:id, still never the Journal surface',
+  //>   /^#\/page\/[^/?]+$/.test(bornHash) && (await app.evalJs("!document.querySelector('.entry-edit')")) === true, bornHash);
+  //> const catchId = bornHash.replace(/^#\/page\//, '');
+  //> await sleep(500); // past the debounced flush
+  //> const catchEntry = await app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === ${JSON.stringify(catchId)})`);
+  //> ok('S1: Catch preserves origin semantics — still stamps origin:\'journal\', still untyped (only its destination is THE Page now)',
+  //>   catchEntry?.origin === 'journal' && catchEntry?.pageType == null, JSON.stringify(catchEntry));
   await app.evalJs("document.querySelector('.desk-rail-catch').click()");
-  await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Catch landed on THE Page' });
-  const catchHash = await app.evalJs('location.hash');
-  const catchNoJournalSurface = await app.evalJs("!document.querySelector('.entry-edit')");
-  // PB1 (item 71) — RE-POINTED, and the old form is quoted here because it did
-  // something worse than fail: it kept PASSING by accident. Catch now lands on
-  // the unborn address `#/page/new?origin=journal`, and the original regex
-  //   /^#\/page\/[^/]+$/.test(catchHash)
-  // matches that string, because `new?origin=journal` contains no slash. The
-  // claim's SUBJECT — Catch reaches THE Page and never the retired Journal
-  // surface — is intact and asserted below in BOTH stages: the unborn address
-  // first, then the room's own address once the first word births it. Live
-  // successor for the whole birth mechanism: pb1.mjs.
-  ok('S1: Catch (DeskRail) lands on THE Page — unborn first (/page/new, no row yet, PB1), never the retired Journal surface',
-    /^#\/page\/new(\?|$)/.test(catchHash) && catchNoJournalSurface === true, catchHash);
-  // The first word births the row; only then does an id exist to read.
-  await app.evalJs("document.querySelector('.forward-only-editor').focus()");
-  await app.typeKeys('Caught');
-  await app.waitFor("location.hash.indexOf('#/page/') === 0 && location.hash.indexOf('#/page/new') !== 0", { label: 'Catch page born (address names the room)' });
-  const bornHash = await app.evalJs('location.hash');
-  ok('S1: and once it has a word the address names the room — /page/:id, still never the Journal surface',
-    /^#\/page\/[^/?]+$/.test(bornHash) && (await app.evalJs("!document.querySelector('.entry-edit')")) === true, bornHash);
-  const catchId = bornHash.replace(/^#\/page\//, '');
-  await sleep(500); // past the debounced flush
-  const catchEntry = await app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === ${JSON.stringify(catchId)})`);
-  ok('S1: Catch preserves origin semantics — still stamps origin:\'journal\', still untyped (only its destination is THE Page now)',
-    catchEntry?.origin === 'journal' && catchEntry?.pageType == null, JSON.stringify(catchEntry));
+  await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'New Note opened' });
+  ok('S1 [successor]: the rail\'s first button opens New Note over the screen she is on, and makes no Page',
+    (await app.evalJs('location.hash')) === '#/drawers' && (await app.evalJs("!document.querySelector('.entry-edit') && (JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').every((e) => e.pageType === 'board'))")) === true, await app.evalJs('location.hash'));
 
   // The Page pop-out's own door: "New Page". Reach the pop-out from a stable page
   // underfoot (the Catch section's freshDesk cleared the S3/S2 seeds), then click it.

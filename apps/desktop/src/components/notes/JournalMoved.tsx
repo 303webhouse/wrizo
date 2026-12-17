@@ -13,7 +13,8 @@ export function JournalMoved({ signedIn }: { signedIn: boolean }) {
   const [, again] = useReducer((n: number) => n + 1, 0);
   useEffect(() => subscribe(again), []);
   useEffect(() => {
-    if (!signedIn) return undefined;
+    // Test-only, as PlaceBootstrap: scripts/runtime-verify.mjs signs every harness boot in, and the move would take the Journal Pages a harness seeds. WS_PLACE=1 leaves it on (big-projects-1a E6 holds it); notes-s1 runs it through its seam.
+    if (!signedIn || (window as unknown as { __wrizoNoBootstrap?: boolean }).__wrizoNoBootstrap === true) return undefined;
     const tryIt = () => {
       if (!firstPullDone() || journalMove()) return;
       moveJournalToTrash(/^#\/page\/([^/?]+)/.exec(window.location.hash)?.[1] ?? null);

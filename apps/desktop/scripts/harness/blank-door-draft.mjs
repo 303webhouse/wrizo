@@ -110,7 +110,9 @@ await withHarness(async (app) => {
     await app.waitFor("location.hash.includes('/page/new')", { label: 'the Journal new page', timeout: 10000 }).catch(() => {});
     await sleep(1500);
     const b5 = { hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
-    ok('B5 [plateau] the Journal\'s own New Page (its address, no Blank card) still opens in Free Write', b5.hash.includes('origin=journal') && same(b5.stage, ['freewrite']), b5);
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('B5 [plateau] the Journal\'s own New Page (its address, no Blank card) still opens in Free Write', b5.hash.includes('origin=journal') && same(b5.stage, ['freewrite']), b5);
+    ok('B5 [plateau] [successor] the address the Journal\'s New Page had makes a loose Page, which opens in Draft like any other', b5.hash.includes('origin=journal') && same(b5.stage, ['draft']), b5);
 
     // B6: a Story from the same card (control)
     await from(app, 'bd-proj');
