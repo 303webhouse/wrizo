@@ -1,6 +1,7 @@
 // THE "ADD A FONT..." FIELD AND ITS TWO BUTTONS WEAR THE THEME (Fable, Dec 4, 2:11 pm: "Yes, dress the 'Add a font...' field and its two buttons in each theme's own controls, as your
 // native-controls tip did (L34). Red first, pictures in the three themes, both rooms in Arbor.") Pressing the row opened a bare white browser field and two grey browser buttons.
 // The Front menu, the font list and "Add a font..." are each pressed with a real pointer, after being shown to be on top where they are pressed.
+// SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and it draws the two scope choices as icons). The measure is still the scope button as the theme dresses it: where none is drawn, one is put in the same place for the length of the read and taken out again. No check's line changed.
 //   N1  the field is the theme's: a solid edge in the colour of the menu's own scope buttons, no ground of the browser's, the faces' size and ink
 //   N2  both buttons are the theme's: the scope buttons' edge, lettering, size and ink, no browser face
 //   N3  what she types, the faint hint and the buttons' words can be read against the menu (4.5 : 1; the hint 3 : 1)
@@ -22,7 +23,8 @@ const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_
 fs.mkdirSync(FRAMES, { recursive: true });
 
 const FORM = `(() => { const list = document.querySelector('.wz-sliver .wz-type-list'); const form = list && list.querySelector('.wz-type-addform'); if (!form) return null;
-  const input = form.querySelector('.wz-type-addinput'); const buttons = [...form.querySelectorAll('button')]; const scope = document.querySelector('.wz-sliver .wz-type-scope[data-on="false"]'); const face = list.querySelector('.wz-type-row:not([data-current="true"])');
+  const input = form.querySelector('.wz-type-addinput'); const buttons = [...form.querySelectorAll('button')]; let scope = document.querySelector('.wz-sliver .wz-type-scope[data-on="false"]'); let probe = null; if (!scope) { probe = scope = document.createElement('button'); probe.className = 'wz-type-scope'; probe.setAttribute('data-on', 'false'); list.parentElement.appendChild(probe); } const face = list.querySelector('.wz-type-row:not([data-current="true"])');
+  const scopeLook = (() => { const s = getComputedStyle(scope); return { style: s.borderTopStyle, edge: s.borderTopColor, bg: s.backgroundColor, ink: s.color, family: s.fontFamily, size: s.fontSize, radius: s.borderTopLeftRadius }; })(); if (probe) probe.remove();
   const rgb = (c) => { const x = document.createElement('canvas').getContext('2d'); x.canvas.width = x.canvas.height = 1; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
   const ground = (el) => { const layers = []; for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c[3] > 0) { layers.push(c); if (c[3] >= 0.999) break; } } return layers.reverse().reduce((u, t) => over(t, u), [255, 255, 255, 1]); };
@@ -32,7 +34,7 @@ const FORM = `(() => { const list = document.querySelector('.wz-sliver .wz-type-
   const box = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
   return { input: Object.assign(look(input), { box: box(input), read: ratio(getComputedStyle(input).color, input), hint: ratio(getComputedStyle(input, '::placeholder').color, input) }),
     buttons: buttons.map((b) => Object.assign(look(b), { words: b.textContent.trim(), box: box(b), read: ratio(getComputedStyle(b).color, b) })),
-    scope: scope ? look(scope) : null, face: face ? look(face) : null, list: box(list), form: box(form), listSpill: list.scrollWidth - list.clientWidth }; })()`;
+    scope: scopeLook, face: face ? look(face) : null, list: box(list), form: box(form), listSpill: list.scrollWidth - list.clientWidth }; })()`;
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);

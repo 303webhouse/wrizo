@@ -358,8 +358,11 @@ await withHarness(async (app) => {
     await sleep(500);
     const openColour = await ev("(() => { const g = document.querySelector('.wz-sliver-grip'); return g ? getComputedStyle(g).color : null; })()");
     ok('SL-GRIP an open drawer\'s tab is the choice cyan, never brass, and differs from the closed tab', openColour === 'rgb(0, 194, 255)' && closed !== openColour, { closed, openColour });
-    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body > .wz-sliver-section')].map((s) => [...s.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)) || (s.querySelector('.wz-sliver-fieldset, .wz-sliver-format--letters') ? 'format' : 'other')).filter((x) => x !== 'other')");
-    ok('SL-ORDER MARKUP\'s sections run Typeface, Format, Commands, with no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format', 'wz-sliver-actions']), order);
+    // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone; it draws no Commands section, its acts are icons under the folds). The lines as they stood, verbatim:
+    //>    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body > .wz-sliver-section')].map((s) => [...s.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)) || (s.querySelector('.wz-sliver-fieldset, .wz-sliver-format--letters') ? 'format' : 'other')).filter((x) => x !== 'other')");
+    //>    ok('SL-ORDER MARKUP\'s sections run Typeface, Format, Commands, with no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format', 'wz-sliver-actions']), order);
+    const order = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body .wz-sliver-type, .wz-sliver-panel .wz-sliver-body [data-v2-lit], .wz-sliver-panel .wz-sliver-body .wz-sliver-actions, .wz-sliver-panel .wz-sliver-body .wz-sliver-templates, .wz-sliver-panel .wz-sliver-body .wz-sliver-page-kind')].map((e) => e.hasAttribute('data-v2-lit') ? 'format' : [...e.classList].find((c) => /^wz-sliver-(type|actions|templates|page-kind)$/.test(c)))");
+    ok('SL-ORDER [successor] MARKUP runs Typeface, then Format, with no Commands section and no Presets or kind row among them', JSON.stringify(order) === JSON.stringify(['wz-sliver-type', 'format']), order);
     const head = await ev("(document.querySelector('.wz-sliver-panel .wz-sliver-type .wz-sliver-h') || {}).textContent || null");
     await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null");
     await sleep(400);
