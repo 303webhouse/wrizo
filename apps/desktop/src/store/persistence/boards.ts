@@ -92,14 +92,22 @@ export function createBoardPage(binderId: string, title?: string): JournalEntry 
 export function saveBoardBoxes(id: string, boxes: Box[], restored?: readonly string[]): void {
   const latest = getJournalEntry(id);
   if (!latest) return;
-  saveJournalEntry({ ...latest, boxes: carryHiddenOnSave(latest.boxes, boxes, new Date().toISOString(), new Set(restored ?? [])) });
+  const now = new Date().toISOString();
+  const next = carryHiddenOnSave(latest.boxes, boxes, now, new Set(restored ?? []));
+  saveJournalEntry({ ...latest, boxes: getSystemKind(latest) === 'notes' ? dated(next, latest.boxes, now) : next });
+}
+
+// A Card she makes on the Notes Board itself is a note too, so it is dated as it is first saved; a later save keeps that time.
+function dated(next: Box[], stored: Box[] | undefined, now: string): Box[] {
+  const was = new Map((stored ?? []).map(b => [b.id, b.madeAt]));
+  return next.map(b => (b.kind !== 'text' || b.madeAt || isHiddenSelf(b) ? b : { ...b, madeAt: was.get(b.id) ?? now }));
 }
 
 // A card is deleted: STAMP IT IN PLACE (deletedAt + updatedAt), keep it in `boxes`. Connections and board-meta are never tombstoned - a connection is hidden by its endpoint and returns with it.
 // Returns the ids actually tombstoned. A system board's cards are derived, so nothing is stashed there.
 export function stashDeletedBoxes(boardId: string, ids: readonly string[]): string[] {
   const board = getJournalEntry(boardId);
-  if (!board || board.pageType !== 'board' || getSystemKind(board)) return [];
+  if (!board || board.pageType !== 'board' || (getSystemKind(board) ?? 'notes') !== 'notes') return [];   // a note is deleted like any Card; the other system Boards' Cards are derived
   const now = new Date().toISOString();
   const want = new Set(ids);
   const done: string[] = [];
@@ -140,7 +148,7 @@ export function purgeDeletedBox(boardId: string, boxId: string): boolean {
 export function getTrashedCards(): { boardId: string; boardTitle: string; box: Box }[] {
   const out: { boardId: string; boardTitle: string; box: Box }[] = [];
   for (const e of cache.journalEntries) {
-    if (e.deletedAt || e.pageType !== 'board' || getSystemKind(e) !== undefined) continue;
+    if (e.deletedAt || e.pageType !== 'board' || (getSystemKind(e) ?? 'notes') !== 'notes') continue;
     for (const b of e.boxes ?? []) {
       if (isTombstoned(b) && b.kind !== 'connection' && b.kind !== 'board-meta') out.push({ boardId: e.id, boardTitle: e.text.trim() ? e.text.trim().split('\n')[0].slice(0, 60) : 'Untitled board', box: clone(b) });
     }

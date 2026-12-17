@@ -376,10 +376,14 @@ await withHarness(async (app) => {
     // SUPERSEDED (Free Write = Typewriter, Nick, Nov 19, 2:10 pm; Fable's ruling): a stored per-page Typewriter value no longer zooms a Draft page (it is read by nothing); the page is zoomed by being in Free Write. The original line, verbatim:
     // await app.evalJs(`localStorage.setItem('wrizo-typewriter-page-${pid('plateau')}', 'on')`);
     await app.evalJs(`localStorage.setItem('wrizo-mode-page-${pid('plateau')}', 'journal')`);
+    // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the survey opened from the Journal pop-out; the pop-out in that place is Notes, which opens none. The same survey opens from the Boards pop-out, on a Board connected to the Page. The lines as they stood, verbatim:
+    //   await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]')?.click()"); await sleep(200);
+    //   await app.evalJs("document.querySelector('.wz-cascade-link')?.click()"); await sleep(250);
+    await app.evalJs(`(() => { if (window.__dmSurvey) return true; window.wrizoCreateJournalPage({ id: 'dm-survey-board', text: 'Survey Board', pageType: 'board', boxes: [], createdAt: new Date().toISOString(), origin: null, source: 'page' }); window.wrizoPinPageToBoard('${pid('plateau')}', 'dm-survey-board'); window.wrizoFlushNow(); window.__dmSurvey = true; return true; })()`);
     if (!(await openPage(app, pid('plateau')))) return null;
     const g = await app.evalJs(GEO);
-    await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]')?.click()"); await sleep(200);
-    await app.evalJs("document.querySelector('.wz-cascade-link')?.click()"); await sleep(250);
+    await app.evalJs("document.querySelector('.wz-strip-item[data-category=plan]')?.click()"); await sleep(300);
+    await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'dm-survey-board')?.querySelector('.wz-cascade-boardrow-open')?.click(); null"); await sleep(300);
     const survey = await app.evalJs("!!document.querySelector('.wz-cascade-survey')");
     await app.evalJs("document.querySelector('.wz-cascade-dock-btn')?.click()"); await sleep(300);
     const docked = await app.evalJs("document.querySelector('.wz-cascade-survey')?.dataset.docked ?? null");

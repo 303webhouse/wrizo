@@ -36,7 +36,9 @@ import { srcText } from '../global-css.mjs';
 
 // #13 step 12c: the narrow rail's roster, read against DeskRail's own source (the Library stub is expected only while the source lists it)
 const LIB_SLOT_12C = /key: 'library'/.test(srcText(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src'), 'components/DeskRail.tsx'));
-const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['Catch', 'Journal', 'Drawers', 'Library'] : ['Catch', 'Journal', 'Drawers']);
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['Catch', 'Journal', 'Drawers', 'Library'] : ['Catch', 'Journal', 'Drawers']);
+const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['New Note', 'Notes', 'Drawers', 'Library'] : ['New Note', 'Notes', 'Drawers']);   // New Note and Notes where Catch and the Journal stood
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -110,7 +112,9 @@ const shelfBoardBoxes = async (app) => {
   return (await app.evalJs('window.wrizoBoard()')) || [];
 };
 const journalBoardBoxes = async (app) => {
-  await app.goto('/journal');
+  // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): a Page born in the Journal is loose writing, on the Shelf's Board. The line as it stood, verbatim:
+  //   await app.goto('/journal');
+  await app.goto('/shelf-board');
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Journal Board mounted' });
   await sleep(250);
   return (await app.evalJs('window.wrizoBoard()')) || [];
@@ -204,8 +208,12 @@ await withHarness(async (app) => {
   ok('T3: starring does NOT disqualify — the starred-but-otherwise-qualifying page is ALSO on the Shelf', shelfPinnedT3.includes('b2-t3-starred'), JSON.stringify(shelfPinnedT3));
   ok('T3: a DELETED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-deleted'), JSON.stringify(shelfPinnedT3));
   ok('T3: a PROJECT-HOMED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-projecthomed'), JSON.stringify(shelfPinnedT3));
-  ok('T3: a JOURNAL-HOMED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-journalhomed'), JSON.stringify(shelfPinnedT3));
-  ok('T3: starring does NOT rescue an otherwise-disqualified (journal-homed) page — it stays OFF the Shelf', !shelfPinnedT3.includes('b2-t3-starred-disqualified'), JSON.stringify(shelfPinnedT3));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('T3: a JOURNAL-HOMED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-journalhomed'), JSON.stringify(shelfPinnedT3));
+  ok('T3 [Notes successor]: a Page born in the Journal is loose writing, and is on the Shelf', shelfPinnedT3.includes('b2-t3-journalhomed'), JSON.stringify(shelfPinnedT3));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('T3: starring does NOT rescue an otherwise-disqualified (journal-homed) page — it stays OFF the Shelf', !shelfPinnedT3.includes('b2-t3-starred-disqualified'), JSON.stringify(shelfPinnedT3));
+  ok('T3 [Notes successor]: a starred Page born in the Journal is on the Shelf too', shelfPinnedT3.includes('b2-t3-starred-disqualified'), JSON.stringify(shelfPinnedT3));
   ok('T3: a page PINNED to a user board never qualifies for the Shelf ("zero user-board pins")', !shelfPinnedT3.includes('b2-t3-tobepinned'), JSON.stringify(shelfPinnedT3));
   ok('T3: the Shelf Board itself and the user board never card themselves/each other', !shelfPinnedT3.includes('b2-t3-userboard') && !shelfPinnedT3.some((id) => id === shelfEntryRow?.id), JSON.stringify(shelfPinnedT3));
 
@@ -531,7 +539,10 @@ await withHarness(async (app) => {
   const homeZoneInitial = await app.evalJs(`({
     journalChecked: [...document.querySelectorAll('.wz-places-home label')].find(l => l.textContent.trim() === ${JSON.stringify('Journal')})?.querySelector('input')?.checked,
   })`);
-  ok('S4: the Home zone shows Journal checked as CURRENT FACT on a fresh journal-origin page', homeZoneInitial.journalChecked === true, JSON.stringify(homeZoneInitial));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S4: the Home zone shows Journal checked as CURRENT FACT on a fresh journal-origin page', homeZoneInitial.journalChecked === true, JSON.stringify(homeZoneInitial));
+  const homeZoneNow = await app.evalJs("(() => { const ls = [...document.querySelectorAll('.wz-places-home label')]; const on = ls.find((l) => l.querySelector('input')?.checked); return { on: on ? on.textContent.trim() : null, labels: ls.map((l) => l.textContent.trim()) }; })()");
+  ok('S4 [Notes successor]: the Home zone shows Loose checked on a fresh Page born in the Journal, and offers no Journal', homeZoneNow.on === 'Loose' && !homeZoneNow.labels.includes('Journal'), JSON.stringify(homeZoneNow));
 
   // Selecting a different home (a NEW drawer, inline) performs the real
   // filing act. A16 assert: origin untouched, projectId now set.
@@ -854,8 +865,11 @@ await withHarness(async (app) => {
     tiles: document.querySelectorAll('.wz-drawers-tile').length,
     bodyText: document.querySelector('.wz-cascade-panel-body')?.innerText ?? '',
   })`);
-  ok('S7 [big-projects-1a successor]: the Drawers tab is the place switcher - Drawers then Journals; the Zeta and Alpha projects sit in no Drawer, so they surface as the virtual Unsorted entry; the Journal is listed; there is NO Shelf entry and no tile anywhere',
-    JSON.stringify(switcherState.groups) === JSON.stringify(['drawers', 'journals']) && switcherState.items.includes('Unsorted') && switcherState.items.includes('Journal') && !switcherState.items.includes('Shelf') && switcherState.tiles === 0, JSON.stringify(switcherState));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S7 [big-projects-1a successor]: the Drawers tab is the place switcher - Drawers then Journals; the Zeta and Alpha projects sit in no Drawer, so they surface as the virtual Unsorted entry; the Journal is listed; there is NO Shelf entry and no tile anywhere',
+  //>   JSON.stringify(switcherState.groups) === JSON.stringify(['drawers', 'journals']) && switcherState.items.includes('Unsorted') && switcherState.items.includes('Journal') && !switcherState.items.includes('Shelf') && switcherState.tiles === 0, JSON.stringify(switcherState));
+  ok('S7 [Notes successor]: the Drawers tab is the place switcher; the Zeta and Alpha projects sit in no Drawer, so they surface as the virtual Unsorted entry; the place with no Project is listed by its own name, no Journal is; and there is no tile anywhere',
+    JSON.stringify(switcherState.groups) === JSON.stringify(['drawers', 'journals']) && switcherState.items.includes('Unsorted') && switcherState.items.includes('Unfiled') && !switcherState.items.includes('Journal') && switcherState.tiles === 0, JSON.stringify(switcherState));
   ok('S7 [big-projects-1a successor]: no digit anywhere in the switcher\'s own text - zero counts/badges/timestamps', !/\d/.test(switcherState.bodyText), switcherState.bodyText);
 
   // ==========================================================================
@@ -957,8 +971,11 @@ await withHarness(async (app) => {
   //   JSON.stringify(legacyFloorShapeB2.railLabels));
   ok(`S8 @ ${LEGACY_W}px [c13-12c successor]: DeskRail's roster is Catch, Journal, Drawers - the Library stub stands only while DeskRail's source still lists it (before the delete), never after - the Shelf item is gone`,
     roster12c(legacyFloorShapeB2.railLabels, LIB_SLOT_12C), JSON.stringify({ labels: legacyFloorShapeB2.railLabels, libSlotInSource: LIB_SLOT_12C }));
-  ok('S8 [c13-12c successor mutant]: the roster reader is red on a Library stub the source no longer lists, on a missing Drawers item and on a Shelf item, and green on Catch, Journal, Drawers',
-    !roster12c(['Catch', 'Journal', 'Drawers', 'Library'], false) && !roster12c(['Catch', 'Journal'], false) && !roster12c(['Catch', 'Journal', 'Shelf', 'Drawers'], false) && roster12c(['Catch', 'Journal', 'Drawers'], false), '');
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S8 [c13-12c successor mutant]: the roster reader is red on a Library stub the source no longer lists, on a missing Drawers item and on a Shelf item, and green on Catch, Journal, Drawers',
+  //>   !roster12c(['Catch', 'Journal', 'Drawers', 'Library'], false) && !roster12c(['Catch', 'Journal'], false) && !roster12c(['Catch', 'Journal', 'Shelf', 'Drawers'], false) && roster12c(['Catch', 'Journal', 'Drawers'], false), '');
+  ok('S8 [Notes successor mutant]: the roster reader is red on a Library stub the source no longer lists, on a missing Drawers item and on a Shelf item, and green on New Note, Notes, Drawers',
+    !roster12c(['New Note', 'Notes', 'Drawers', 'Library'], false) && !roster12c(['New Note', 'Notes'], false) && !roster12c(['New Note', 'Notes', 'Shelf', 'Drawers'], false) && roster12c(['New Note', 'Notes', 'Drawers'], false), '');
 
   // DeskRail's own 'shelf' nav item still bridges correctly at the legacy
   // width too (it's a plain navigate('/shelf') call, untouched code).
@@ -970,10 +987,15 @@ await withHarness(async (app) => {
   // const deskRailShelfRoute = await app.evalJs('location.hash');
   // ok('S8: DeskRail\'s own "Shelf" nav item — untouched code, same navigate(\'/shelf\') call — now lands on the Shelf Board',
   //   deskRailShelfRoute.startsWith('#/page/'), deskRailShelfRoute);
-  await app.evalJs("[...document.querySelectorAll('.desk-rail-item')].find(b => b.textContent.includes('Journal')).click()");
-  await app.waitFor("!!document.querySelector('.board-page, .board-canvas')", { label: 'DeskRail Journal item lands on the Board (legacy)' });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await app.evalJs("[...document.querySelectorAll('.desk-rail-item')].find(b => b.textContent.includes('Journal')).click()");
+  //> await app.waitFor("!!document.querySelector('.board-page, .board-canvas')", { label: 'DeskRail Journal item lands on the Board (legacy)' });
+  //> const deskRailJournalRoute = await app.evalJs('location.hash');
+  //> ok('S8 [big-projects-1a successor]: DeskRail\'s "Journal" nav item lands on the Journal board (and opens the Journal place)', deskRailJournalRoute.startsWith('#/page/'), deskRailJournalRoute);
+  await app.evalJs("[...document.querySelectorAll('.desk-rail-item')].find(b => b.textContent.includes('Notes') && !b.classList.contains('desk-rail-catch')).click()");
+  await app.waitFor("/^#\\/page\\//.test(location.hash) && !!document.querySelector('.board-page, .board-canvas')", { label: 'DeskRail Notes item lands on the Board (legacy)' });
   const deskRailJournalRoute = await app.evalJs('location.hash');
-  ok('S8 [big-projects-1a successor]: DeskRail\'s "Journal" nav item lands on the Journal board (and opens the Journal place)', deskRailJournalRoute.startsWith('#/page/'), deskRailJournalRoute);
+  ok('S8 [Notes successor]: DeskRail\'s "Notes" nav item lands on the Notes Board', deskRailJournalRoute.startsWith('#/page/'), deskRailJournalRoute);
 
   return checks;
 });

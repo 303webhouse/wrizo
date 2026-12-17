@@ -46,7 +46,9 @@ const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
 const boards = () => rows('journalEntries').filter((r) => r.pageType === 'board' && !r.deletedAt);
 const cardsWithText = (text) => boards().flatMap((b) => (b.boxes || []).filter((x) => x.text === text).map((x) => ({ board: b, box: x })));
 const pagesWithText = (text) => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt && r.text === text);
-const journalNotes = (text) => pagesWithText(text).filter((r) => r.origin === 'journal' && r.projectId === null && r.id.startsWith('n-'));
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> const journalNotes = (text) => pagesWithText(text).filter((r) => r.origin === 'journal' && r.projectId === null && r.id.startsWith('n-'));
+const journalNotes = (text) => cardsWithText(text).filter((c) => c.box.id.startsWith('n-') && (c.board.boxes || []).some((b) => b.kind === 'board-meta' && b.systemKind === 'notes')).map((c) => c.box);   // successor: an unfiled phone note is a Card in Notes, under its own id
 const landed = (text) => cardsWithText(text).length + pagesWithText(text).length;   // wherever it went
 
 const T = (n) => new Date(Date.UTC(2026, 10, 20, 9, n)).toISOString();
@@ -306,15 +308,21 @@ try {
     await send('Lamp signals', 'two flashes, then dark');
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok('TITLE a titled note lands as one Card: the title, then her words', cardsWithText('Lamp signals\ntwo flashes, then dark').length === 1, JSON.stringify(boards().flatMap((b) => (b.boxes || []).map((x) => x.text)).filter((x) => /flashes|Lamp signals/.test(x))));
-    ok('TITLE a titled note lands as one Journal Page: the title, then her words', journalNotes('Lamp signals\ntwo flashes, then dark').length === 1 && landed('Lamp signals\ntwo flashes, then dark') === 1, JSON.stringify(rows('journalEntries').map((r) => r.text).filter((x) => /flashes|Lamp signals/.test(x || ''))));
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('TITLE a titled note lands as one Journal Page: the title, then her words', journalNotes('Lamp signals\ntwo flashes, then dark').length === 1 && landed('Lamp signals\ntwo flashes, then dark') === 1, JSON.stringify(rows('journalEntries').map((r) => r.text).filter((x) => /flashes|Lamp signals/.test(x || ''))));
+    ok('TITLE a titled note lands as one note: the title, then her words', journalNotes('Lamp signals\ntwo flashes, then dark').length === 1 && landed('Lamp signals\ntwo flashes, then dark') === 1, JSON.stringify(rows('journalEntries').map((r) => r.text).filter((x) => /flashes|Lamp signals/.test(x || ''))));
     await send('Only a title here', '');
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok('TITLE a title alone is a note', cardsWithText('Only a title here').length === 1);
-    ok('TITLE a title alone is a Journal Page', journalNotes('Only a title here').length === 1);
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('TITLE a title alone is a Journal Page', journalNotes('Only a title here').length === 1);
+    ok('TITLE a title alone is a note in Notes', journalNotes('Only a title here').length === 1);
     await send('', 'no title, just this');
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok('TITLE with no title her words are stored as typed', cardsWithText('no title, just this').length === 1);
-    ok('TITLE with no title her words are stored as typed, on a Journal Page', journalNotes('no title, just this').length === 1);
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('TITLE with no title her words are stored as typed, on a Journal Page', journalNotes('no title, just this').length === 1);
+    ok('TITLE with no title her words are stored as typed, in Notes', journalNotes('no title, just this').length === 1);
     await js("document.querySelector('[data-sheet-back]')?.click()");
 
     // ASK (Fable, Nov 26): a send asks the account yes or no; it does not download it
@@ -322,19 +330,27 @@ try {
     await send('', 'asked, not downloaded');
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok('ASK a sent note downloads nothing of the whole account; the account is asked yes or no', cardsWithText('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${cardsWithText('asked, not downloaded').length}`);
-    ok('ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no', journalNotes('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${landed('asked, not downloaded')}`);
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no', journalNotes('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${landed('asked, not downloaded')}`);
+    ok('ASK a sent unfiled note downloads nothing of the whole account; the account is asked yes or no', journalNotes('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${landed('asked, not downloaded')}`);
     await js("document.querySelector('[data-sheet-back]')?.click()");
 
     await goto('#/desk'); await click('.mc-plus');
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok('SENDTO from Desk it reads Mobile; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Mobile' && document.querySelector('[data-send]').disabled === true"));
-    ok('SENDTO from Desk it reads Journal; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Journal' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('SENDTO from Desk it reads Journal; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Journal' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    ok('SENDTO from Desk it reads Notes; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Notes' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
     await click('[data-change]');
     const choices = await js("({ first: document.querySelector('.mc-pick [data-place]')?.textContent, firstIs: document.querySelector('.mc-pick [data-place]')?.dataset.place, mobile: !!document.querySelector('.mc-pick [data-place=\"b-mobile\"]') })");
-    ok('SENDTO the first choice is the Journal, and her Mobile Board is listed with her Boards', choices.first === 'Journal' && choices.firstIs === 'journal' && choices.mobile, JSON.stringify(choices));
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('SENDTO the first choice is the Journal, and her Mobile Board is listed with her Boards', choices.first === 'Journal' && choices.firstIs === 'journal' && choices.mobile, JSON.stringify(choices));
+    ok('SENDTO the first choice is Notes, and her Mobile Board is listed with her Boards', choices.first === 'Notes' && choices.firstIs === 'journal' && choices.mobile, JSON.stringify(choices));
     await clickText('[data-place-doc]', 'Opening lines');
     const leave = await js("[...document.querySelectorAll('.mc-pick .mc-btn')].map((b) => b.textContent)");
-    ok('SENDTO a Doc with no Board offers her Boards or the Journal', leave.join(' · ') === 'Boards · Journal' || leave.join(' · ') === 'Canvases · Journal', JSON.stringify(leave));
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('SENDTO a Doc with no Board offers her Boards or the Journal', leave.join(' · ') === 'Boards · Journal' || leave.join(' · ') === 'Canvases · Journal', JSON.stringify(leave));
+    ok('SENDTO a Doc with no Board offers her Boards or Notes', leave.join(' · ') === 'Boards · Notes' || leave.join(' · ') === 'Canvases · Notes', JSON.stringify(leave));
     await click('[data-sheet-back]');
 
     // SEND TO DESK (Fable, Dec 1, 8:55 pm, step 1): ON YOUR DESK is the Doc she was last working in at the desk. Her one set is The Salt Road, with two Boards, so Send To lists them and nothing lands until she picks one.
@@ -375,7 +391,9 @@ try {
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // const got = cardsWithText('from the train, no signal');
     // ok('WAIT it is on the account exactly once, on the Board named Mobile', got.length === 1 && got[0].board.text === 'Mobile' && got[0].board.projectId === null, `copies=${got.length} board=${got[0]?.board.text}`);
-    ok('WAIT it is on the account exactly once, as a Journal Page with the note\'s own id', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1 && journalNotes('from the train, no signal')[0].id === JSON.parse(kept[1]).notes[0].id, `pages=${pagesWithText('from the train, no signal').length} cards=${cardsWithText('from the train, no signal').length}`);
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('WAIT it is on the account exactly once, as a Journal Page with the note\'s own id', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1 && journalNotes('from the train, no signal')[0].id === JSON.parse(kept[1]).notes[0].id, `pages=${pagesWithText('from the train, no signal').length} cards=${cardsWithText('from the train, no signal').length}`);
+    ok('WAIT it is on the account exactly once, as a note with the note\'s own id', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1 && journalNotes('from the train, no signal')[0].id === JSON.parse(kept[1]).notes[0].id, `pages=${pagesWithText('from the train, no signal').length} cards=${cardsWithText('from the train, no signal').length}`);
     ok('WAIT no copy of it is left waiting on the phone', (await waitingKeys()).every((k) => k === 'wrizo.mobile.account'), JSON.stringify(await waitingKeys()));
     // TWICE: the very same note (same id), put back in the queue as if the answer had been lost
     await js(`localStorage.setItem(${JSON.stringify(kept[0])}, ${JSON.stringify(kept[1])})`);
@@ -383,9 +401,13 @@ try {
     ok('TWICE the same note is taken as already sent', await until(`!localStorage.getItem(${JSON.stringify(kept[0])})`, 'the repeat to clear', 30000));
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok('TWICE one note sent twice makes one Card', cardsWithText('from the train, no signal').length === 1, `copies=${cardsWithText('from the train, no signal').length}`);
-    ok('TWICE one note sent twice makes one Journal Page', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1, `copies=${landed('from the train, no signal')}`);
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('TWICE one note sent twice makes one Journal Page', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1, `copies=${landed('from the train, no signal')}`);
+    ok('TWICE one note sent twice makes one note', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1, `copies=${landed('from the train, no signal')}`);
     await goto('#/library/projects'); await click('[data-row="notebook"]');
-    ok('JOURNAL the phone lists the note in the Journal', await until("document.body.innerText.includes('from the train, no signal')", 'the note in the Journal', 5000), await text());
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('JOURNAL the phone lists the note in the Journal', await until("document.body.innerText.includes('from the train, no signal')", 'the note in the Journal', 5000), await text());
+    ok('JOURNAL [successor] the phone has no Notebook row, and the note is in Notes on her account (the phone lists her notes from slice 3)', !(await js("!!document.querySelector('[data-row=\"notebook\"]')")) && journalNotes('from the train, no signal').length === 1);
     await goto('#/desk');
     // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
     // ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
@@ -437,7 +459,9 @@ try {
       ok('WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', q1.length === 1 && q1[0].text === 'Writing on the bus, the window fogged.' && q1[0].to.kind === 'unfiled' && landed('Writing on the bus, the window fogged.') === 0 && landed('Writing on the bus,') === 0 && pages() === before && A.asked === 0, `queued=${JSON.stringify(q1.map((n) => n.text))} asked=${A.asked} pages=${pages() - before}`);
       await reload();   // closed mid-writing
       for (let i = 0; i < 60 && journalNotes('Writing on the bus, the window fogged.').length === 0; i++) await sleep(500);
-      ok('WRITE closed mid-writing, her words go to the Journal when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> ok('WRITE closed mid-writing, her words go to the Journal when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
+      ok('WRITE closed mid-writing, her words go to Notes when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
       const mine = 'First line of the page.\n\n  A second paragraph, kept as typed.  ';
       await openWrite();
       const blank = await js(`document.querySelector('${PAD}').value`);
@@ -445,7 +469,9 @@ try {
       const back = await until("document.querySelector('[data-write]') && document.querySelector('.mc-bar')", 'the Desk after Done', 8000);
       for (let i = 0; i < 60 && journalNotes(mine).length === 0; i++) await sleep(500);
       await sleep(1500); await signal(); await sleep(1500);
-      ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
+      ok('WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
       const count = pages();
       await openWrite(); await write('never mind'); await write(''); await click('.mc-head .mc-back');
       await until("document.querySelector('[data-write]')", 'the Desk after Back', 8000); await sleep(2500);
@@ -457,7 +483,7 @@ try {
       ok('WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', marked && journalNotes('left by Back, with no signal').length === 1, `marked=${marked} pages=${journalNotes('left by Back, with no signal').length}`);
       ok('WRITE the writing page fits: nothing sideways, targets 48px or more', problems.length === 0, problems.join(' ; '));
     } else {
-      for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words go to the Journal when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
+      for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words go to Notes when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one note of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
     }
     await goto('#/desk');
 
@@ -466,9 +492,9 @@ try {
       const CANVAS = 'canvas[data-sketch-page]';
       const NAMES = {
         door: 'SKETCH the + sheet offers Sketch while the note is empty, a full-size target; typing takes it away',
-        bare: 'SKETCH it is a bare pad: Back, Undo and Done, "Journal" under the name, no bottom bar, nothing to undo yet',
+        bare: 'SKETCH it is a bare pad: Back, Undo and Done, "Shelf" under the name, no bottom bar, nothing to undo yet',
         held: 'SKETCH what she draws is on the phone at each stroke, and nothing of it reaches the account while she draws',
-        done: 'SKETCH Undo takes the last stroke; Done makes one Journal Page of the strokes, measured in page widths, with no words',
+        done: 'SKETCH Undo takes the last stroke; Done makes one loose Page of the strokes, measured in page widths, with no words',
         empty: 'SKETCH an empty pad leaves nothing, on the phone or the account',
         wait: 'SKETCH with no signal the drawing waits with its mark, named Sketch, and is sent when the signal returns',
         seen: 'SKETCH a page that holds only a drawing is listed on the phone and shown there',
@@ -514,7 +540,9 @@ try {
         // PARKED 2026-12-04 (Fable, Dec 4, 8:32 pm: "Wall · List, Sketch, Add Photo (a camera), Add Card as its icon alone, Undo in Sketch"). The line as it stood, verbatim; live successor follows:
         // ok(NAMES.bare, !bare.bar && bare.back && bare.undo === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify(bare));
         const undoSign = await js("(() => { const e = document.querySelector('[data-undo]'); return e ? { shown: e.innerText.trim(), name: e.getAttribute('aria-label') } : null; })()");
-        ok(NAMES.bare, !bare.bar && bare.back && undoSign?.shown === '' && undoSign.name === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify({ ...bare, undoSign }));
+        // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+        //> ok(NAMES.bare, !bare.bar && bare.back && undoSign?.shown === '' && undoSign.name === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify({ ...bare, undoSign }));
+        ok(NAMES.bare, !bare.bar && bare.back && undoSign?.shown === '' && undoSign.name === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Shelf' && bare.scroll === 'none', JSON.stringify({ ...bare, undoSign }));
         problems.length = 0;
         const before = drawings().length;
         await stroke([0.1, 0.1], [0.9, 0.1]); await stroke([0.2, 0.3], [0.2, 0.8]);
@@ -529,7 +557,9 @@ try {
         const made = drawings().filter((r) => r.id.startsWith('n-') && r.strokes.length === 1);
         const pts = made[0]?.strokes[0].points ?? [];
         const measured = pts.length > 1 && Math.abs(pts[0].x - 0.1) < 0.01 && Math.abs(pts[0].y - 0.1) < 0.01 && Math.abs(pts.at(-1).x - 0.9) < 0.01;
-        ok(NAMES.done, drawings().length === before + 1 && made.length === 1 && made[0].text === '' && made[0].origin === 'journal' && made[0].projectId === null && measured && (await queued()).length === 0, JSON.stringify({ added: drawings().length - before, first: pts[0], last: pts.at(-1), text: made[0]?.text }));
+        // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+        //> ok(NAMES.done, drawings().length === before + 1 && made.length === 1 && made[0].text === '' && made[0].origin === 'journal' && made[0].projectId === null && measured && (await queued()).length === 0, JSON.stringify({ added: drawings().length - before, first: pts[0], last: pts.at(-1), text: made[0]?.text }));
+        ok(NAMES.done, drawings().length === before + 1 && made.length === 1 && made[0].text === '' && made[0].origin === 'loose' && made[0].projectId === null && measured && (await queued()).length === 0, JSON.stringify({ added: drawings().length - before, first: pts[0], last: pts.at(-1), text: made[0]?.text, origin: made[0]?.origin }));
         const count = drawings().length;
         await openPad(); await stroke([0.1, 0.1], [0.3, 0.3]); await press('[data-undo]'); await press('.mc-head .mc-back'); await sleep(2500);
         ok(NAMES.empty, (await queued()).length === 0 && drawings().length === count, JSON.stringify({ queued: (await queued()).length, added: drawings().length - count }));
@@ -720,14 +750,14 @@ if (process.env.HARNESS_PARKED === '1') {
   pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Page row says Page and when, a Board row says Board and when'));
   pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Sources', green('KIND Sources: cards and Boards say which they are'));
   pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Board'));
-  pok("PARKED (was \"TITLE a titled note lands as one Card: the title, then her words\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a titled note lands as one Journal Page: the title, then her words", green("TITLE a titled note lands as one Journal Page: the title, then her words"));
-  pok("PARKED (was \"TITLE a title alone is a note\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a title alone is a Journal Page", green("TITLE a title alone is a Journal Page"));
-  pok("PARKED (was \"TITLE with no title her words are stored as typed\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE with no title her words are stored as typed, on a Journal Page", green("TITLE with no title her words are stored as typed, on a Journal Page"));
-  pok("PARKED (was \"ASK a sent note downloads nothing of the whole account; the account is asked yes or no\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no", green("ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no"));
-  pok("PARKED (was \"SENDTO from Desk it reads Mobile; she is never made to file first\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: SENDTO from Desk it reads Journal; she is never made to file first", green("SENDTO from Desk it reads Journal; she is never made to file first"));
+  pok("PARKED (was \"TITLE a titled note lands as one Card: the title, then her words\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a titled note lands as one note: the title, then her words", green("TITLE a titled note lands as one note: the title, then her words"));
+  pok("PARKED (was \"TITLE a title alone is a note\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a title alone is a note in Notes", green("TITLE a title alone is a note in Notes"));
+  pok("PARKED (was \"TITLE with no title her words are stored as typed\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE with no title her words are stored as typed, in Notes", green("TITLE with no title her words are stored as typed, in Notes"));
+  pok("PARKED (was \"ASK a sent note downloads nothing of the whole account; the account is asked yes or no\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: ASK a sent unfiled note downloads nothing of the whole account; the account is asked yes or no", green("ASK a sent unfiled note downloads nothing of the whole account; the account is asked yes or no"));
+  pok("PARKED (was \"SENDTO from Desk it reads Mobile; she is never made to file first\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: SENDTO from Desk it reads Notes; she is never made to file first", green("SENDTO from Desk it reads Notes; she is never made to file first"));
   pok("PARKED (was \"WAIT nothing reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT nothing of it reached the account, as a Page or a Card", green("WAIT nothing of it reached the account, as a Page or a Card"));
-  pok("PARKED (was \"WAIT it is on the account exactly once, on the Board named Mobile\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT it is on the account exactly once, as a Journal Page with the note's own id", green("WAIT it is on the account exactly once, as a Journal Page with the note's own id"));
-  pok("PARKED (was \"TWICE one note sent twice makes one Card\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TWICE one note sent twice makes one Journal Page", green("TWICE one note sent twice makes one Journal Page"));
+  pok("PARKED (was \"WAIT it is on the account exactly once, on the Board named Mobile\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT it is on the account exactly once, as a note with the note's own id", green("WAIT it is on the account exactly once, as a note with the note's own id"));
+  pok("PARKED (was \"TWICE one note sent twice makes one Card\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TWICE one note sent twice makes one note", green("TWICE one note sent twice makes one note"));
   pok("PARKED (was \"MOBILE after she renames it, the next note makes a new Mobile Board\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made", green("MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made"));
   pok("PARKED (was \"LOOK dark: Machina's blue-black room and bars\" and the rest of LOOK, run with Arbor chosen) — SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: follow my desk); live successor: the same names, run with Machina chosen", green("LOOK dark: Machina's blue-black room and bars") && green('LOOK the light room: a light room between the same dark bars'));
   pok("PARKED (was \"OUT nothing of it ever reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT nothing of it ever reached the account, as a Page or a Card", green("OUT nothing of it ever reached the account, as a Page or a Card"));

@@ -10,6 +10,7 @@ import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes } from '../store/boxTombstones';
 import type { NoteTarget } from './noteQueue';
 import { homeForPhoto } from './mobileBoard';
+import { addNote as keepNote } from '../store/notes';
 
 export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; madeAt: string; to: NoteTarget }
 export type AddResult = 'added' | 'already' | 'no-place';
@@ -30,12 +31,12 @@ function boardHolding(id: string): string | null {
   return getJournalEntries().find((e) => e.pageType === 'board' && !e.deletedAt && !e.purgedAt && (e.boxes ?? []).some((b) => b.id === id))?.id ?? null;
 }
 
-/** The note as a Page born in the Journal (the desk's createJournalPage, with the note's id and the time she wrote it). */
-function journalPage(note: NoteToAdd): JournalEntry {
-  return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'journal', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
+/** A drawing as a loose Page, on her Shelf, with the note's id and the time she drew it. */
+function drawingPage(note: NoteToAdd): JournalEntry {
+  return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'loose', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
 }
 
-/** Deliver a note to its place: the Board she picked, else a new Journal Page. */
+/** Deliver a note to its place: the Board she picked, else her Notes (a drawing: a Page on the Shelf). */
 export function deliverNote(note: NoteToAdd): Delivery {
   const toBoard = note.to.kind === 'board' && !note.strokes?.length ? note.to.id : null;
   const has = boardHolding(note.id);
@@ -51,7 +52,11 @@ export function deliverNote(note: NoteToAdd): Delivery {
     if (r === 'no-place') throw new Error('no Board for the photo');
     return { result: r, entryId: home, rerouted: true };
   }
-  saveJournalEntry(journalPage(note));
+  if (!note.strokes?.length) {
+    const kept = keepNote(note.text, { id: note.id, at: note.madeAt });
+    if (kept) return { result: 'added', entryId: kept.boardId, rerouted: toBoard !== null };
+  }
+  saveJournalEntry(drawingPage(note));
   return { result: 'added', entryId: note.id, rerouted: toBoard !== null };
 }
 

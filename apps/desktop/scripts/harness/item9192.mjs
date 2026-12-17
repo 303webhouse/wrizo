@@ -263,8 +263,13 @@ await withHarness(async (app) => {
   // Nothing is written until a word — PB1 still holds through the new door.
   const rowsBeforeWord = await app.evalJs(
     `JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]').length`);
-  ok('S2 (c) — the door itself writes NOTHING (PB1 survives item 91)',
-    rowsBeforeWord === 1, `rows=${rowsBeforeWord} (the seeded board only)`);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S2 (c) — the door itself writes NOTHING (PB1 survives item 91)',
+  //>   rowsBeforeWord === 1, `rows=${rowsBeforeWord} (the seeded board only)`);
+  const hersBeforeWord = await app.evalJs(
+    `JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]').filter((e) => !(e.boxes || []).some((b) => b.systemKind === 'notes')).length`);
+  ok('S2 (c) [successor] — the door itself writes NOTHING (PB1 survives item 91); the account\'s own empty Notes Board is not counted',
+    hersBeforeWord === 1, `rows=${rowsBeforeWord}, hers=${hersBeforeWord} (the seeded board only)`);
 
   await waitSoft(app, "!!document.querySelector('.forward-only-editor')", { label: 'unborn page surface' });
   await app.evalJs("document.querySelector('.forward-only-editor')?.focus()");
@@ -305,8 +310,12 @@ await withHarness(async (app) => {
   ok('S3 (a) — the Journal board\'s PAGE → opens an unborn page, not the landing',
     /\/page\/new/.test(afterJournalDoor),
     `hash=${afterJournalDoor}`);
-  ok('S3 (b) — as a JOURNAL-origin page (membership), and NOT as a pin onto a derived board',
-    /origin=journal/.test(afterJournalDoor) && !/pin=/.test(afterJournalDoor),
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S3 (b) — as a JOURNAL-origin page (membership), and NOT as a pin onto a derived board',
+  //>   /origin=journal/.test(afterJournalDoor) && !/pin=/.test(afterJournalDoor),
+  //>   `hash=${afterJournalDoor}`);
+  ok('S3 (b) [successor] — /journal is the Notes Board, and its PAGE door makes a loose Page, with no pin onto it',
+    /^#\/page\/new(\?origin=loose)?$/.test(afterJournalDoor),
     `hash=${afterJournalDoor}`);
 
   await waitSoft(app, "!!document.querySelector('.forward-only-editor')", { label: 'unborn journal page' });
@@ -323,8 +332,12 @@ await withHarness(async (app) => {
     `(JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]')`
     + ".find(e => (e.text||'').trim() === 'Born from the Journal board.') || {}).id || ''");
   const journalPins = await boardPins(app, journalBoardId);
-  ok('S3 (c) — the page the Journal board made appears ON the Journal board, by membership',
-    !!journalBornId && journalPins.includes(journalBornId),
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S3 (c) — the page the Journal board made appears ON the Journal board, by membership',
+  //>   !!journalBornId && journalPins.includes(journalBornId),
+  //>   `bornId=${journalBornId} pins=${JSON.stringify(journalPins)}`);
+  ok('S3 (c) [successor] — that Page is born loose and is not put on the Notes Board (notes are Cards)',
+    !!journalBornId && !journalPins.includes(journalBornId),
     `bornId=${journalBornId} pins=${JSON.stringify(journalPins)}`);
 
   // ==========================================================================

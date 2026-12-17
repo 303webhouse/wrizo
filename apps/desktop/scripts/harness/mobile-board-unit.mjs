@@ -358,96 +358,216 @@ await scenario('MB-ASK-NOANSWER the account cannot be asked (404, or no yes or n
 const pagesOf = (a) => [...a.rows.journalEntries.values()].map((v) => v.row).filter((r) => r.pageType !== 'board');
 const later = async () => { await wait(5); return new Date().toISOString(); };
 
-await scenario('MJ-NEW an unfiled note is a new Journal Page: the note id, her words, only the keys a Journal Page born at the desk carries, and no Board', async () => {
+// PARKED 2026-12-17 (TRUST, Notes slice 1: an unfiled phone note is a Card in Notes, under its own id). The scenarios as they stood, verbatim; live successors below, under the same names' first words:
+//> await scenario('MJ-NEW an unfiled note is a new Journal Page: the note id, her words, only the keys a Journal Page born at the desk carries, and no Board', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   const r = await sends(m, note('n-1', 'A title\nfirst thought'));
+//>   const row = a.get('n-1');
+//>   const inJournal = m.rail.notebookMembers().some((e) => e.id === 'n-1');
+//>   const keys = row ? Object.keys(row).sort().join() : '';
+//>   const desk = Object.keys(m.store.createJournalPage()).sort().join();
+//>   return [r === 'sent' && !!row && row.origin === 'journal' && row.projectId === null && row.source === 'page' && row.text === 'A title\nfirst thought' && row.createdAt === T0 && row.pageSettings?.size === 11 && keys === desk && inJournal && a.boards().length === 0,
+//>     `${r}; page=${!!row} origin=${row?.origin} inJournal=${inJournal} boards=${a.boards().length} keys=${keys} desk=${desk}`];
+//> });
+//>
+//> await scenario('MJ-EACH two notes are two Journal Pages', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   await sends(m, note('n-1', 'one')); const r = await sends(m, note('n-2', 'two'));
+//>   const ids = pagesOf(a).map((p) => p.id).sort().join();
+//>   return [r === 'sent' && ids === 'n-1,n-2' && a.boards().length === 0, `${r}; pages=${ids} boards=${a.boards().length}`];
+//> });
+//>
+//> await scenario('MJ-OLD-MOBILE her old Mobile Board is left as it is; a note she addresses to it still makes a Card there', async () => {
+//>   const a = makeAccount(); a.put('journalEntries', board('b-desk', 'Mobile'));
+//>   const m = await phone(a);
+//>   const r1 = await sends(m, note('n-1', 'unfiled'));
+//>   const untouched = a.get('b-desk').boxes.length === 0 && a.get('b-desk').updatedAt === T0;
+//>   const r2 = await sends(m, note('n-2', 'on that board', { kind: 'board', id: 'b-desk' }));
+//>   const cards = a.get('b-desk').boxes.map((b) => b.id).join();
+//>   return [r1 === 'sent' && r2 === 'sent' && untouched && cards === 'n-2' && a.get('n-1')?.origin === 'journal' && a.get('n-2') === null && a.boards().length === 1, `${r1} / ${r2}; untouched=${untouched} cards=${cards} page n-1=${a.get('n-1')?.origin}`];
+//> });
+//>
+//> await scenario('MJ-GONE a note whose Board was deleted at the desk becomes a Journal Page', async () => {
+//>   const a = makeAccount(); a.put('journalEntries', board('b-x', 'Chapter notes'));
+//>   const m = await phone(a);
+//>   await sends(m, note('n-0', 'seen while it lived', { kind: 'board', id: 'b-x' }));
+//>   const now = await later();
+//>   a.put('journalEntries', { ...a.get('b-x'), deletedAt: now, updatedAt: now });
+//>   const r = await sends(m, note('n-1', 'after it went', { kind: 'board', id: 'b-x' }));
+//>   return [r === 'sent' && a.get('n-1')?.origin === 'journal' && !!a.get('b-x').deletedAt && a.get('b-x').boxes.map((b) => b.id).join() === 'n-0' && a.boards().length === 1, `${r}; page=${a.get('n-1')?.origin}; deleted Board still deleted=${!!a.get('b-x').deletedAt}`];
+//> });
+//>
+//> await scenario('MJ-ASK a Journal note is sent without downloading the account; the account is asked yes or no', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   await sends(m, note('n-0', 'the phone has now synced'));
+//>   a.wholeReads = 0; a.asked = 0;
+//>   const r = await sends(m, note('n-1', 'x'));
+//>   return [r === 'sent' && a.wholeReads === 0 && a.asked >= 1 && a.get('n-1')?.origin === 'journal', `${r}; whole-account downloads=${a.wholeReads} asked=${a.asked}`];
+//> });
+//>
+//> await scenario('MJ-LOSTACK the answer was lost and she edited the Page at the desk: the resend adds nothing and keeps her edit', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   a.dropAfterPush = true;
+//>   const r1 = await sends(m, note('n-1', 'x'));
+//>   const now = await later();
+//>   if (a.get('n-1')) a.put('journalEntries', { ...a.get('n-1'), text: 'edited at the desk', updatedAt: now });
+//>   await wait(5);
+//>   const r2 = await sends(m, note('n-1', 'x'));
+//>   return [r2 === 'sent' && pagesOf(a).length === 1 && a.get('n-1')?.text === 'edited at the desk' && a.boards().length === 0, `first: ${r1}; resend: ${r2}; pages=${pagesOf(a).length} words=${a.get('n-1')?.text}`];
+//> });
+//>
+//> await scenario('MJ-DELETED the answer was lost and she deleted the Page: the resend leaves it deleted', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   a.dropAfterPush = true;
+//>   await sends(m, note('n-1', 'x'));
+//>   const now = await later();
+//>   if (a.get('n-1')) a.put('journalEntries', { ...a.get('n-1'), deletedAt: now, updatedAt: now });
+//>   await wait(5);
+//>   const r = await sends(m, note('n-1', 'x'));
+//>   return [r === 'sent' && !!a.get('n-1')?.deletedAt && pagesOf(a).length === 1 && a.boards().length === 0, `${r}; deleted=${!!a.get('n-1')?.deletedAt} pages=${pagesOf(a).length}`];
+//> });
+//>
+//> await scenario('MJ-PURGED the answer was lost and she deleted the Page for good: it is not brought back', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   a.dropAfterPush = true;
+//>   await sends(m, note('n-1', 'x'));
+//>   const now = await later();
+//>   if (a.get('n-1')) a.put('journalEntries', { id: 'n-1', text: '', projectId: null, deletedAt: now, purgedAt: now, createdAt: T0, updatedAt: now });
+//>   await wait(5);
+//>   const r = await sends(m, note('n-1', 'x'));
+//>   return [r === 'sent' && !!a.get('n-1')?.purgedAt && a.get('n-1').text === '' && pagesOf(a).length === 1 && a.boards().length === 0, `${r}; purged=${!!a.get('n-1')?.purgedAt} words="${a.get('n-1')?.text}"`];
+//> });
+//>
+//> await scenario('MJ-STALE the push failed: the resend lands one Journal Page', async () => {
+//>   const a = makeAccount(); const m = await phone(a);
+//>   a.failPush = true;
+//>   const r1 = await sends(m, note('n-1', 'x'));
+//>   a.failPush = false;
+//>   await wait(5);
+//>   const r2 = await sends(m, note('n-1', 'x'));
+//>   return [r1.startsWith('waits') && r2 === 'sent' && pagesOf(a).length === 1 && a.get('n-1')?.origin === 'journal', `first: ${r1}; resend: ${r2}; pages=${pagesOf(a).length}`];
+//> });
+//>
+//> await scenario('MJ-STALE-GONE the push failed, then she deleted that Board: it stays deleted and the note becomes a Journal Page', async () => {
+//>   const a = makeAccount(); a.put('journalEntries', board('b-x', 'Chapter notes'));
+//>   const m = await phone(a);
+//>   a.failPush = true;
+//>   await sends(m, note('n-1', 'x', { kind: 'board', id: 'b-x' }));
+//>   a.failPush = false;
+//>   const now = await later();
+//>   a.put('journalEntries', { ...a.get('b-x'), deletedAt: now, updatedAt: now });
+//>   await wait(5);
+//>   const r = await sends(m, note('n-1', 'x', { kind: 'board', id: 'b-x' }));
+//>   return [r === 'sent' && !!a.get('b-x').deletedAt && a.get('n-1')?.origin === 'journal' && a.cardsWithId('n-1').length === 0, `${r}; deleted Board still deleted=${!!a.get('b-x').deletedAt}; page=${a.get('n-1')?.origin}`];
+//> });
+//>
+//> await scenario('MJ-LOSTACK-GONE answer lost, then she deleted the Board: nothing is added again, and the next note leaves it deleted', async () => {
+//>   const a = makeAccount(); a.put('journalEntries', board('b-x', 'Chapter notes'));
+//>   const m = await phone(a);
+//>   await sends(m, note('n-0', 'x', { kind: 'board', id: 'b-x' }));
+//>   await wait(5);
+//>   a.dropAfterPush = true;
+//>   await sends(m, note('n-1', 'x', { kind: 'board', id: 'b-x' }));
+//>   const now = await later();
+//>   a.put('journalEntries', { ...a.get('b-x'), deletedAt: now, updatedAt: now });
+//>   await wait(5);
+//>   const r1 = await sends(m, note('n-1', 'x', { kind: 'board', id: 'b-x' }));
+//>   await wait(5);
+//>   const r2 = await sends(m, note('n-2', 'x', { kind: 'board', id: 'b-x' }));
+//>   return [r1 === 'sent' && r2 === 'sent' && a.cardsWithId('n-1').length === 1 && a.get('n-1') === null && !!a.get('b-x').deletedAt && a.get('n-2')?.origin === 'journal', `resend: ${r1}; next: ${r2}; deleted Board still deleted=${!!a.get('b-x').deletedAt}; next note page=${a.get('n-2')?.origin}`];
+//> });
+//>
+//>
+const notesOf = (a) => a.boards().filter((b) => (b.boxes || []).some((x) => x.systemKind === 'notes'));
+const cardOf = (a, id) => notesOf(a).flatMap((b) => b.boxes).find((x) => x.id === id) ?? null;
+const atDesk = (a, id, change, now) => { const b = notesOf(a).find((r) => r.boxes.some((x) => x.id === id)); if (b) a.put('journalEntries', { ...b, updatedAt: now, boxes: b.boxes.map((x) => (x.id === id ? change(x) : x)) }); };
+
+await scenario('MJ-NEW an unfiled note is a Card in Notes: the note id, her words, made when she wrote it, and no Page', async () => {
   const a = makeAccount(); const m = await phone(a);
   const r = await sends(m, note('n-1', 'A title\nfirst thought'));
-  const row = a.get('n-1');
-  const inJournal = m.rail.notebookMembers().some((e) => e.id === 'n-1');
-  const keys = row ? Object.keys(row).sort().join() : '';
-  const desk = Object.keys(m.store.createJournalPage()).sort().join();
-  return [r === 'sent' && !!row && row.origin === 'journal' && row.projectId === null && row.source === 'page' && row.text === 'A title\nfirst thought' && row.createdAt === T0 && row.pageSettings?.size === 11 && keys === desk && inJournal && a.boards().length === 0,
-    `${r}; page=${!!row} origin=${row?.origin} inJournal=${inJournal} boards=${a.boards().length} keys=${keys} desk=${desk}`];
+  const c = cardOf(a, 'n-1');
+  return [r === 'sent' && c?.kind === 'text' && c.text === 'A title\nfirst thought' && c.madeAt === T0 && a.get('n-1') === null && notesOf(a).length === 1 && a.boards().length === 1 && pagesOf(a).length === 0,
+    `${r}; card=${JSON.stringify(c)} boards=${a.boards().length} pages=${pagesOf(a).length}`];
 });
 
-await scenario('MJ-EACH two notes are two Journal Pages', async () => {
+await scenario('MJ-EACH two notes are two Cards on the one Notes Board', async () => {
   const a = makeAccount(); const m = await phone(a);
   await sends(m, note('n-1', 'one')); const r = await sends(m, note('n-2', 'two'));
-  const ids = pagesOf(a).map((p) => p.id).sort().join();
-  return [r === 'sent' && ids === 'n-1,n-2' && a.boards().length === 0, `${r}; pages=${ids} boards=${a.boards().length}`];
+  return [r === 'sent' && !!cardOf(a, 'n-1') && !!cardOf(a, 'n-2') && notesOf(a).length === 1 && pagesOf(a).length === 0, `${r}; notes boards=${notesOf(a).length} pages=${pagesOf(a).length}`];
 });
 
-await scenario('MJ-OLD-MOBILE her old Mobile Board is left as it is; a note she addresses to it still makes a Card there', async () => {
+await scenario('MJ-OLD-MOBILE her old Mobile Board is left as it is by an unfiled note; a note she addresses to it still makes a Card there', async () => {
   const a = makeAccount(); a.put('journalEntries', board('b-desk', 'Mobile'));
   const m = await phone(a);
   const r1 = await sends(m, note('n-1', 'unfiled'));
   const untouched = a.get('b-desk').boxes.length === 0 && a.get('b-desk').updatedAt === T0;
   const r2 = await sends(m, note('n-2', 'on that board', { kind: 'board', id: 'b-desk' }));
   const cards = a.get('b-desk').boxes.map((b) => b.id).join();
-  return [r1 === 'sent' && r2 === 'sent' && untouched && cards === 'n-2' && a.get('n-1')?.origin === 'journal' && a.get('n-2') === null && a.boards().length === 1, `${r1} / ${r2}; untouched=${untouched} cards=${cards} page n-1=${a.get('n-1')?.origin}`];
+  return [r1 === 'sent' && r2 === 'sent' && untouched && cards === 'n-2' && !!cardOf(a, 'n-1') && !cardOf(a, 'n-2') && a.boards().length === 2, `${r1} / ${r2}; untouched=${untouched} cards=${cards}`];
 });
 
-await scenario('MJ-GONE a note whose Board was deleted at the desk becomes a Journal Page', async () => {
+await scenario('MJ-GONE a note whose Board was deleted at the desk is a Card in Notes', async () => {
   const a = makeAccount(); a.put('journalEntries', board('b-x', 'Chapter notes'));
   const m = await phone(a);
   await sends(m, note('n-0', 'seen while it lived', { kind: 'board', id: 'b-x' }));
   const now = await later();
   a.put('journalEntries', { ...a.get('b-x'), deletedAt: now, updatedAt: now });
   const r = await sends(m, note('n-1', 'after it went', { kind: 'board', id: 'b-x' }));
-  return [r === 'sent' && a.get('n-1')?.origin === 'journal' && !!a.get('b-x').deletedAt && a.get('b-x').boxes.map((b) => b.id).join() === 'n-0' && a.boards().length === 1, `${r}; page=${a.get('n-1')?.origin}; deleted Board still deleted=${!!a.get('b-x').deletedAt}`];
+  return [r === 'sent' && !!cardOf(a, 'n-1') && !!a.get('b-x').deletedAt && a.get('b-x').boxes.map((b) => b.id).join() === 'n-0', `${r}; note=${!!cardOf(a, 'n-1')}; deleted Board still deleted=${!!a.get('b-x').deletedAt}`];
 });
 
-await scenario('MJ-ASK a Journal note is sent without downloading the account; the account is asked yes or no', async () => {
+await scenario('MJ-ASK a note is sent without downloading the account; the account is asked yes or no', async () => {
   const a = makeAccount(); const m = await phone(a);
   await sends(m, note('n-0', 'the phone has now synced'));
   a.wholeReads = 0; a.asked = 0;
   const r = await sends(m, note('n-1', 'x'));
-  return [r === 'sent' && a.wholeReads === 0 && a.asked >= 1 && a.get('n-1')?.origin === 'journal', `${r}; whole-account downloads=${a.wholeReads} asked=${a.asked}`];
+  return [r === 'sent' && a.wholeReads === 0 && a.asked >= 1 && !!cardOf(a, 'n-1'), `${r}; whole-account downloads=${a.wholeReads} asked=${a.asked}`];
 });
 
-await scenario('MJ-LOSTACK the answer was lost and she edited the Page at the desk: the resend adds nothing and keeps her edit', async () => {
+await scenario('MJ-LOSTACK the answer was lost and she edited the note at the desk: the resend adds nothing and keeps her edit', async () => {
   const a = makeAccount(); const m = await phone(a);
   a.dropAfterPush = true;
   const r1 = await sends(m, note('n-1', 'x'));
   const now = await later();
-  if (a.get('n-1')) a.put('journalEntries', { ...a.get('n-1'), text: 'edited at the desk', updatedAt: now });
+  atDesk(a, 'n-1', (x) => ({ ...x, text: 'edited at the desk', updatedAt: now }), now);
   await wait(5);
   const r2 = await sends(m, note('n-1', 'x'));
-  return [r2 === 'sent' && pagesOf(a).length === 1 && a.get('n-1')?.text === 'edited at the desk' && a.boards().length === 0, `first: ${r1}; resend: ${r2}; pages=${pagesOf(a).length} words=${a.get('n-1')?.text}`];
+  return [r2 === 'sent' && a.cardsWithId('n-1').length === 1 && cardOf(a, 'n-1')?.text === 'edited at the desk' && pagesOf(a).length === 0, `first: ${r1}; resend: ${r2}; words=${cardOf(a, 'n-1')?.text}`];
 });
 
-await scenario('MJ-DELETED the answer was lost and she deleted the Page: the resend leaves it deleted', async () => {
+await scenario('MJ-DELETED the answer was lost and she deleted the note: the resend leaves it deleted', async () => {
   const a = makeAccount(); const m = await phone(a);
   a.dropAfterPush = true;
   await sends(m, note('n-1', 'x'));
   const now = await later();
-  if (a.get('n-1')) a.put('journalEntries', { ...a.get('n-1'), deletedAt: now, updatedAt: now });
+  atDesk(a, 'n-1', (x) => ({ ...x, deletedAt: now, updatedAt: now }), now);
   await wait(5);
   const r = await sends(m, note('n-1', 'x'));
-  return [r === 'sent' && !!a.get('n-1')?.deletedAt && pagesOf(a).length === 1 && a.boards().length === 0, `${r}; deleted=${!!a.get('n-1')?.deletedAt} pages=${pagesOf(a).length}`];
+  return [r === 'sent' && a.cardsWithId('n-1').length === 1 && !!cardOf(a, 'n-1')?.deletedAt && pagesOf(a).length === 0, `${r}; deleted=${!!cardOf(a, 'n-1')?.deletedAt}`];
 });
 
-await scenario('MJ-PURGED the answer was lost and she deleted the Page for good: it is not brought back', async () => {
+await scenario('MJ-PURGED the answer was lost and she deleted the note for good: it is not brought back', async () => {
   const a = makeAccount(); const m = await phone(a);
   a.dropAfterPush = true;
   await sends(m, note('n-1', 'x'));
   const now = await later();
-  if (a.get('n-1')) a.put('journalEntries', { id: 'n-1', text: '', projectId: null, deletedAt: now, purgedAt: now, createdAt: T0, updatedAt: now });
+  atDesk(a, 'n-1', (x) => ({ id: x.id, kind: x.kind, x: 0, y: 0, w: 0, h: 0, z: 0, purgedAt: now }), now);
   await wait(5);
   const r = await sends(m, note('n-1', 'x'));
-  return [r === 'sent' && !!a.get('n-1')?.purgedAt && a.get('n-1').text === '' && pagesOf(a).length === 1 && a.boards().length === 0, `${r}; purged=${!!a.get('n-1')?.purgedAt} words="${a.get('n-1')?.text}"`];
+  return [r === 'sent' && a.cardsWithId('n-1').length === 1 && !!cardOf(a, 'n-1')?.purgedAt && !cardOf(a, 'n-1')?.text && pagesOf(a).length === 0, `${r}; card=${JSON.stringify(cardOf(a, 'n-1'))}`];
 });
 
-await scenario('MJ-STALE the push failed: the resend lands one Journal Page', async () => {
+await scenario('MJ-STALE the push failed: the resend lands one note', async () => {
   const a = makeAccount(); const m = await phone(a);
   a.failPush = true;
   const r1 = await sends(m, note('n-1', 'x'));
   a.failPush = false;
   await wait(5);
   const r2 = await sends(m, note('n-1', 'x'));
-  return [r1.startsWith('waits') && r2 === 'sent' && pagesOf(a).length === 1 && a.get('n-1')?.origin === 'journal', `first: ${r1}; resend: ${r2}; pages=${pagesOf(a).length}`];
+  return [r1.startsWith('waits') && r2 === 'sent' && a.cardsWithId('n-1').length === 1 && !!cardOf(a, 'n-1'), `first: ${r1}; resend: ${r2}; cards=${a.cardsWithId('n-1').length}`];
 });
 
-await scenario('MJ-STALE-GONE the push failed, then she deleted that Board: it stays deleted and the note becomes a Journal Page', async () => {
+await scenario('MJ-STALE-GONE the push failed, then she deleted that Board: it stays deleted and the note is a Card in Notes', async () => {
   const a = makeAccount(); a.put('journalEntries', board('b-x', 'Chapter notes'));
   const m = await phone(a);
   a.failPush = true;
@@ -457,7 +577,7 @@ await scenario('MJ-STALE-GONE the push failed, then she deleted that Board: it s
   a.put('journalEntries', { ...a.get('b-x'), deletedAt: now, updatedAt: now });
   await wait(5);
   const r = await sends(m, note('n-1', 'x', { kind: 'board', id: 'b-x' }));
-  return [r === 'sent' && !!a.get('b-x').deletedAt && a.get('n-1')?.origin === 'journal' && a.cardsWithId('n-1').length === 0, `${r}; deleted Board still deleted=${!!a.get('b-x').deletedAt}; page=${a.get('n-1')?.origin}`];
+  return [r === 'sent' && !!a.get('b-x').deletedAt && a.cardsWithId('n-1').length === 1 && !!cardOf(a, 'n-1'), `${r}; deleted Board still deleted=${!!a.get('b-x').deletedAt}; in Notes=${!!cardOf(a, 'n-1')}`];
 });
 
 await scenario('MJ-LOSTACK-GONE answer lost, then she deleted the Board: nothing is added again, and the next note leaves it deleted', async () => {
@@ -473,7 +593,7 @@ await scenario('MJ-LOSTACK-GONE answer lost, then she deleted the Board: nothing
   const r1 = await sends(m, note('n-1', 'x', { kind: 'board', id: 'b-x' }));
   await wait(5);
   const r2 = await sends(m, note('n-2', 'x', { kind: 'board', id: 'b-x' }));
-  return [r1 === 'sent' && r2 === 'sent' && a.cardsWithId('n-1').length === 1 && a.get('n-1') === null && !!a.get('b-x').deletedAt && a.get('n-2')?.origin === 'journal', `resend: ${r1}; next: ${r2}; deleted Board still deleted=${!!a.get('b-x').deletedAt}; next note page=${a.get('n-2')?.origin}`];
+  return [r1 === 'sent' && r2 === 'sent' && a.cardsWithId('n-1').length === 1 && !cardOf(a, 'n-1') && !!a.get('b-x').deletedAt && !!cardOf(a, 'n-2'), `resend: ${r1}; next: ${r2}; deleted Board still deleted=${!!a.get('b-x').deletedAt}; next note in Notes=${!!cardOf(a, 'n-2')}`];
 });
 
 // PARKED (HARNESS_PARKED=1): the scenarios retired above (each kept verbatim as comments where it stood); a record reads its live successor's own verdict.

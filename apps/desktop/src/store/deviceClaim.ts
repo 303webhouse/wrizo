@@ -47,7 +47,10 @@ const someLive = (v: unknown): boolean => Array.isArray(v) && v.some((b) => !!b 
 
 /** Writing she would call hers: a Page or Board with words, ink or Cards, a draft with words, a named Project or Drawer. Not what is deleted, blank, or built by the app. */
 export function isWriting(collection: string, record: MaybeWriting): boolean {
-  if (record.deletedAt || record.purgedAt || record.systemKind) return false;
+  if (record.deletedAt || record.purgedAt) return false;
+  // her notes are Cards on a system Board: it is writing once it holds one
+  if (record.systemKind === 'notes') return someLive(Array.isArray(record.boxes) ? record.boxes.filter((b) => (b as { kind?: unknown } | null)?.kind === 'text') : null);
+  if (record.systemKind) return false;
   if (collection === 'journalEntries') return said(record.text) || some(record.strokes) || someLive(record.boxes);
   if (collection === 'drafts') return said(record.text);
   if (collection === 'projects') return said(record.title);

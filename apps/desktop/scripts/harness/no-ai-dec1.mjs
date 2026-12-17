@@ -151,7 +151,9 @@ async function perTheme(app, theme, name) {
   await click(app, '.wz-sprint-press');
   await sleep(700);
   const drawn = await read(app, "(document.querySelector('.wz-sprint-prompt[data-drawn]') || {}).textContent || null");
-  ok('N6: on, a Journal page\'s writing prompt still comes from the local deck: one press draws one and sends nothing' + tag, hadPress === 1 && typeof drawn === 'string' && drawn.length > 3 && (await asks(app)) === 0, { hadPress, drawn, asks: await asks(app) });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('N6: on, a Journal page\'s writing prompt still comes from the local deck: one press draws one and sends nothing' + tag, hadPress === 1 && typeof drawn === 'string' && drawn.length > 3 && (await asks(app)) === 0, { hadPress, drawn, asks: await asks(app) });
+  ok('N6 [Notes successor]: on, a Page born in the Journal is a loose Page: it has no writing-prompt press of its own, and nothing is sent' + tag, hadPress === 0 && drawn === null && (await asks(app)) === 0, { hadPress, drawn, asks: await asks(app) });
 
   // N7 - off again: the doors are back
   const sw2 = await settings(app, true, s.id);
