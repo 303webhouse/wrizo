@@ -235,7 +235,11 @@ const RAW_BASELINE = {
   'store/boardKind.ts': 2,           // step 4 S1 (FIX, Dec 9): withNamedKind spreads the caller's own list the same way when it adds the board-meta (it read 1). W1: withHomeView's spread of the caller's own list when it adds the board-meta (a WRITE path: it must carry every tombstone it was handed; its kind / home-view reads go through liveBoxes)
   'store/boardStructure.ts': 1,      // a spread of the caller's own list
   // TRUST piece D (Dec 5): deviceClaim's isWriting asks whether a Page has any Card she would call hers; it filters out tombstones, purge markers and connections itself (someLive) - it reads no stored entry's order or place and writes nothing
-  'store/deviceClaim.ts': 1,
+  // PARKED 2026-12-17 (TRUST, Notes slice 1). The entry as it stood, verbatim:
+  // 'store/deviceClaim.ts': 1,
+  'store/deviceClaim.ts': 3,         // 1 + isWriting's line for a Notes Board: it keeps only the text Cards and hands them to someLive, which drops tombstones and markers itself
+  // Notes (TRUST, slice 1): a board-meta lookup, and three read-modify-writes of a Notes Board that SPREAD or map the stored list (keep a note, Undo, mark the move), so every tombstone is carried; her notes themselves are read through liveBoxes
+  'store/notes.ts': 4,
   'store/childSteps.ts': 1,          // Add scenes: addChildren's `[...boxes, ...made]` - a pure spread of the caller's own list (it reads no stored entry); the board appends only `added`, never this whole list
   'store/pageExport.ts': 1,          // the board-meta lookup (lane titles) - the cards themselves go through liveBoxes
   'store/unbornPage.ts': 3,          // building a NEW page's boxes (writes)

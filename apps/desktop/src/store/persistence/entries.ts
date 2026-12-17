@@ -75,7 +75,7 @@ export function getJournalPages(): JournalEntry[] {
 
 // --- B2 — T3, the Shelf's law (this ticket's own brief, S1/S3) -----------
 // A page belongs on the Shelf iff ALL hold: not deleted; not a system
-// board; no project home; not journal-homed; and it appears as a page-pin
+// board; no project home (a Journal Page is one of these since Notes replaced the Journal); and it appears as a page-pin
 // card on ZERO user boards (membership is connection). Starred status is
 // irrelevant — attention is not organization. This SUPERSEDES the legacy
 // `shelved`-flag definition (getShelfPages, retired below) — the flag
@@ -109,7 +109,6 @@ export function belongsOnShelf(e: JournalEntry): boolean {
   // byte-behaviour-identical to today until a real pairing exists.
   if (isPairedPlanBoard(e.id)) return false;
   if (e.projectId != null) return false; // no project home
-  if (inJournalView(e)) return false; // not journal-homed
   if (isPinnedOnAnyUserBoard(e.id)) return false; // zero user-board pins
   return true; // starred is irrelevant, per T3's own words
 }
@@ -422,7 +421,7 @@ export function storedRowToken(id: string): { row: unknown; at: string | null } 
 // a soft delete (a synced row travels its deletion, never a hard delete); every getter already filters deletedAt [persistence §26]
 export function softDeleteEntry(id: string): void {
   const entry = getJournalEntry(id);
-  if (!entry) return;
+  if (!entry || getSystemKind(entry) === 'notes') return; // her notes are Cards: the Board that holds them is never put in the Trash
   // BM1 S2 — "deleting a plan board unpairs (page's planBoardId nulls, page
   // untouched)." Do this BEFORE marking deleted so the page's pointer is
   // cleaned up exactly once. Deleting a PAGE that owns a plan board needs no

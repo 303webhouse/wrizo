@@ -215,6 +215,7 @@ export const CANONICAL_CHROME = {
   pageHomeJournal: 'Journal',
   pageHomeProject: '{drawer name}',
   pageHomeAlso: 'Also in the Journal.', // MOCKUP — stays untouched for now
+  drawerPlaceNotes: 'Notes',
   drawerPlaceJournal: 'Journal',
   drawerPlaceShelf: 'Shelf',
   drawerPlaceDrawers: 'Drawers',

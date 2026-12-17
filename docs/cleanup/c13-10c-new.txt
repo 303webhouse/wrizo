@@ -2479,3 +2479,4 @@ guideProjRoomJobBio=A short one and a long one
 noticeChangedLine=We changed our Privacy notice on {day}.
 noticeChangedRead=Read it
 noticeChangedClose=Close
+drawerPlaceNotes=Notes

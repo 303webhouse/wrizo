@@ -12,7 +12,7 @@
 //   M1  the move puts her unfiled Journal Pages in the Trash, and nothing else: not a Page in a Project, a loose Page, a very old Page with no origin, a Page pinned on a Board, or a Board
 //   M2  once per account: a second run moves nothing, a Page she restored stays, a Journal Page that arrives later stays
 //   M3  Put Them Back restores the Pages the move took, and not a Page she deleted herself
-//   M4  she is told once: the count is there until she has been told, on any device
+//   M4  she is told once: the count is there, not told, until she has been told on this device
 //   M5  with no Journal Pages at all, the move is still marked done, so a Page that arrives later is not taken
 //   S1  a Journal Page she restores, or one an old phone sends, is on the Shelf
 //   S2  a very old Page with no origin is on the Shelf

@@ -99,7 +99,7 @@ export function saveBoardBoxes(id: string, boxes: Box[], restored?: readonly str
 // Returns the ids actually tombstoned. A system board's cards are derived, so nothing is stashed there.
 export function stashDeletedBoxes(boardId: string, ids: readonly string[]): string[] {
   const board = getJournalEntry(boardId);
-  if (!board || board.pageType !== 'board' || getSystemKind(board)) return [];
+  if (!board || board.pageType !== 'board' || (getSystemKind(board) ?? 'notes') !== 'notes') return [];   // a note is deleted like any Card; the other system Boards' Cards are derived
   const now = new Date().toISOString();
   const want = new Set(ids);
   const done: string[] = [];
@@ -140,7 +140,7 @@ export function purgeDeletedBox(boardId: string, boxId: string): boolean {
 export function getTrashedCards(): { boardId: string; boardTitle: string; box: Box }[] {
   const out: { boardId: string; boardTitle: string; box: Box }[] = [];
   for (const e of cache.journalEntries) {
-    if (e.deletedAt || e.pageType !== 'board' || getSystemKind(e) !== undefined) continue;
+    if (e.deletedAt || e.pageType !== 'board' || (getSystemKind(e) ?? 'notes') !== 'notes') continue;
     for (const b of e.boxes ?? []) {
       if (isTombstoned(b) && b.kind !== 'connection' && b.kind !== 'board-meta') out.push({ boardId: e.id, boardTitle: e.text.trim() ? e.text.trim().split('\n')[0].slice(0, 60) : 'Untitled board', box: clone(b) });
     }
