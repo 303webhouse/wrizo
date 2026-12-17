@@ -107,7 +107,7 @@ await withHarness(async (app) => {
 
   const BOX = `({ stage: document.querySelector('.wz-arrival')?.getAttribute('data-stage') ?? null, hash: location.hash, intake: !!document.querySelector('.wz-intake') })`;
   await front('', { page: HERS });
-  await soft("!!document.querySelector('.arbor2-door-create:not([disabled])')");
+  await soft(`${STATE}.create`, 20000);   // the link comes in with the doors: read once it is drawn
   const linkThere = await ev(STATE);
   const linkPressed = await press('.arbor2-door-create');
   await soft("document.querySelector('.wz-arrival')?.getAttribute('data-stage') === 'account'");
