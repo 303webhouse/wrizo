@@ -34,6 +34,9 @@
 [data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='d']{ border-bottom-color:var(--reorg-tag-d-edge); }
 [data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='e']{ border-bottom-color:var(--reorg-tag-e-edge); }
 [data-theme='flux'] .board-filter-btn .wz-back-tag[data-colour-slot='f']{ border-bottom-color:var(--reorg-tag-f-edge); }
+/* Nomad's top bar comes down to 16 px over the Board, so its row sits half on the Board's edge; and its first colour has no fill, so it keeps its edge */
+[data-theme='nomad'] .board-filter{ bottom:calc(100% - 13px); height:28px; }
+[data-theme='nomad'] .board-filter-btn .wz-back-tag[data-colour-slot='a']{ box-shadow:inset 0 0 0 1px var(--reorg-tag-a-edge); color:var(--text-hi); }
 /* Arbor, Flux and Nomad say the row's words in their own faces; the mono is Machina's */
 :is([data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) :is(.board-filter-chip, .board-filter-tags input, .board-filter-tags-list button, .board-filter-count){ font-family:var(--font-chromeLabel); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-box[data-filtered-out='true'], :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-sb-card[data-filtered-out='true']{ opacity:.28; }
