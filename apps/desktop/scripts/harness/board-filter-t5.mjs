@@ -387,7 +387,10 @@ await withHarness(async (app) => {
     await wear(theme, true);
     await enter();
     const o = await S();
-    ok(`F7 [${theme}] the switch on: nothing is drawn`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null, o);
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok(`F7 [${theme}] the switch on: nothing is drawn`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null, o);
+    // SUCCESSOR:
+    ok(`F7 [${theme}] the switch on: the funnel stands, and no row is open until she presses it`, o.theme === theme && !!o.cards.c1 && !!o.funnel && !o.row && o.gather === null, o);
   }
 });
 

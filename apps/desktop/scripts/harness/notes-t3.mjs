@@ -109,7 +109,10 @@ try {
     // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
     //   ok('S1 a fourth tab, "Tags", in Machina; Arbor and Flux show none', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !t || !t.includes('Tags')), { machina: on?.tabs, others });
     // SUCCESSOR:
-    ok('S1 a fourth tab, "Tags", in Machina; Flux shows none', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !t || !t.includes('Tags')), { machina: on?.tabs, others });
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('S1 a fourth tab, "Tags", in Machina; Flux shows none', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !t || !t.includes('Tags')), { machina: on?.tabs, others });
+    // SUCCESSOR:
+    ok('S1 a fourth tab, "Tags", in Machina and in Flux', on?.tabs.length === 4 && on.tabs[3][0] === 'Tags' && Object.values(others).every((t) => !!t && t.includes('Tags')), { machina: on?.tabs, others });
 
     await type('[data-search-q]', 'gate');
     await press('[data-search-tags]');

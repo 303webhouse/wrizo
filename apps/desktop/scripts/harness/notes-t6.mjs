@@ -154,7 +154,10 @@ try {
     //   ok('N6 Arbor with the switch on draws today\'s Card', arbor.worn === 'plateau' && arbor.boxes === 0 && arbor.cards >= 4, arbor);
     // SUCCESSOR:
     const other = { worn: await ev("document.documentElement.getAttribute('data-theme')"), boxes: await ev("document.querySelectorAll('.wz-tick-box').length"), cards: await ev("document.querySelectorAll('.board-canvas .board-text').length") };
-    ok('N6 Flux with the switch on draws today\'s Card', other.worn === 'flux' && other.boxes === 0 && other.cards >= 4, other);
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('N6 Flux with the switch on draws today\'s Card', other.worn === 'flux' && other.boxes === 0 && other.cards >= 4, other);
+    // SUCCESSOR:
+    ok('N6 Flux with the switch on draws her boxes', other.worn === 'flux' && other.boxes > 0 && other.cards >= 4, other);
     await ev("window.wrizoTheme.set('machina'); null");
 
     await app.emulateDpr(1, 1920, 1080);

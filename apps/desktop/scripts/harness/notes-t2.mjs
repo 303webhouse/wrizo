@@ -185,7 +185,10 @@ try {
     //   ok('N1 Arbor with the switch on: no list', arbor.worn === 'plateau' && arbor.list === null, arbor);
     // SUCCESSOR:
     const other = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
-    ok('N1 Flux with the switch on: no list', other.worn === 'flux' && other.list === null, other);
+    // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
+    //   ok('N1 Flux with the switch on: no list', other.worn === 'flux' && other.list === null, other);
+    // SUCCESSOR:
+    ok('N1 Flux with the switch on: her list is offered', other.worn === 'flux' && !!other.list && other.list.rows.some(([t]) => t === 'odren'), other);
   });
 } catch (e) {
   fails += 1;
