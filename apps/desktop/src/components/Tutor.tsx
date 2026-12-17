@@ -975,7 +975,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     label: t('drawerRightTabsLabel'),
   } : undefined;
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
-    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
+    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
     onChange: setRightTab,
     label: t('reorgBackTabsLabel'),
@@ -1323,7 +1323,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
           {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}
           {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
-            help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> : undefined} />}
+            help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? <HelpButton helpKey="helpGrafts" subjectLabel={t(back ? 'drawerPlaceNotes' : 'drawerLinks')} /> : undefined} />}
           </SideDrawer>
           )}
         </div>

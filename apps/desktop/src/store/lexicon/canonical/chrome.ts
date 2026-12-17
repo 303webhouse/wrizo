@@ -224,6 +224,7 @@ export const CANONICAL_CHROME = {
   notesOpen: 'Open Notes',
   notesNone: 'No notes yet.',
   notesFrom: 'From {name}',
+  notesFromThisPage: 'From This Page',
   notesMovedOne: 'Notes has taken the Journal’s place. Your Journal Page is in the Trash.',
   notesMovedMany: 'Notes has taken the Journal’s place. Your {n} Journal Pages are in the Trash.',
   notesPutBack: 'Put Them Back',

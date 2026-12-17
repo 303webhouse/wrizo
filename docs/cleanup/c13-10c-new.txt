@@ -2490,6 +2490,7 @@ notesClose=Close
 notesOpen=Open Notes
 notesNone=No notes yet.
 notesFrom=From {name}
+notesFromThisPage=From This Page
 notesMovedOne=Notes has taken the Journal’s place. Your Journal Page is in the Trash.
 notesMovedOne@flux=Notes has taken the Log’s place. Your Log Doc is in the Trash.
 notesMovedMany=Notes has taken the Journal’s place. Your {n} Journal Pages are in the Trash.
