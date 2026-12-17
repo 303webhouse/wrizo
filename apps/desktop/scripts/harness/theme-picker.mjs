@@ -136,8 +136,11 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
   //>  ok('D1 [tiles successor]: five tiles, in narrative order (Arbor, Machina, Flux, Nomad, Volant), the last two shut',
   //>    cards.length === 5 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && cards.slice(3).every((c) => c.locked && c.disabled), JSON.stringify(cards));
-  ok('D1 [D11 successor]: three tiles, in narrative order (Arbor, Machina, Flux); no greyed Nomad or Fugue tile',
-    cards.length === 3 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux', JSON.stringify(cards));
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+  //>  ok('D1 [D11 successor]: three tiles, in narrative order (Arbor, Machina, Flux); no greyed Nomad or Fugue tile',
+  //>    cards.length === 3 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux', JSON.stringify(cards));
+  ok('D1 [Nomad open successor]: four tiles, in narrative order (Arbor, Machina, Flux, Nomad); no greyed Fugue tile',
+    cards.length === 4 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad', JSON.stringify(cards));
 
   // D2 — the current theme (Arbor) is unlocked
   const arbor = cards.find((c) => c.name === 'Arbor');
@@ -221,12 +224,19 @@ await withHarness(async (app) => {
   // const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
   const focusedBeforeTab = await app.evalJs("document.activeElement?.getAttribute('aria-label') ?? null");
   const walk = [];
-  for (let i = 0; i < 3; i += 1) {
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+  //>  for (let i = 0; i < 3; i += 1) {
+  //>    for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 });
+  //>    walk.push(await app.evalJs("(() => { const c = document.activeElement?.className || ''; const m = /wz-theme-card-(arbor|machina|flux|nomad|volant)/.exec(String(c)); return m ? m[1] : null; })()"));
+  //>  }
+  //>  ok('D6 [panel successor]: a real (CDP-trusted) Shift+Tab walk back from the Page toggle takes the three open cards, none of them a shut one',
+  //>    focusedBeforeTab === 'Light' && walk.join() === 'flux,machina,arbor', JSON.stringify({ focusedBeforeTab, walk }));
+  for (let i = 0; i < 4; i += 1) {
     for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 });
     walk.push(await app.evalJs("(() => { const c = document.activeElement?.className || ''; const m = /wz-theme-card-(arbor|machina|flux|nomad|volant)/.exec(String(c)); return m ? m[1] : null; })()"));
   }
-  ok('D6 [panel successor]: a real (CDP-trusted) Shift+Tab walk back from the Page toggle takes the three open cards, none of them a shut one',
-    focusedBeforeTab === 'Light' && walk.join() === 'flux,machina,arbor', JSON.stringify({ focusedBeforeTab, walk }));
+  ok('D6 [Nomad open successor]: a real (CDP-trusted) Shift+Tab walk back from the Page toggle takes the four open cards, last first, none of them a shut one',
+    focusedBeforeTab === 'Light' && walk.join() === 'nomad,flux,machina,arbor', JSON.stringify({ focusedBeforeTab, walk }));
   // (fixture, Nov 30: the old forward walk ended on the current theme's tile and the checks below start from there. The walk back ends on Arbor,
   // where the Enter below would pick Arbor, so focus is put back on the Flux tile. No assertion changed.)
   await app.evalJs("(() => { const c = document.querySelector('.wz-theme-card-flux'); c?.scrollIntoView({ block: 'nearest' }); c?.focus(); })()");
@@ -254,12 +264,20 @@ await withHarness(async (app) => {
   //>  const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
   //>  ok('D6 [v3 successor]: a shut card (Nomad) refuses focus outright, and a trusted Enter/Space afterward changes nothing',
   //>    focusedNomad === false && themeAfter === 'flux', JSON.stringify({ focusedNomad, themeAfter }));
-  const unbuilt = await app.evalJs("document.querySelectorAll('.wz-theme-card-nomad, .wz-theme-card-volant').length");
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+  //>  const unbuilt = await app.evalJs("document.querySelectorAll('.wz-theme-card-nomad, .wz-theme-card-volant').length");
+  //>  await trustedKey('Enter', 'Enter', 13, '\r');
+  //>  await trustedKey(' ', 'Space', 32, ' ');
+  //>  const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
+  //>  ok('D6 [D11 successor]: no unbuilt tile stands to be focused, and a trusted Enter/Space on the current tile changes nothing',
+  //>    unbuilt === 0 && themeAfter === 'flux', JSON.stringify({ unbuilt, themeAfter }));
+  const unbuilt = await app.evalJs("document.querySelectorAll('.wz-theme-card-volant').length");
+  const nomadOpen = await app.evalJs("(() => { const n = document.querySelector('.wz-theme-card-nomad'); return !!n && !n.disabled && !n.classList.contains('locked'); })()");
   await trustedKey('Enter', 'Enter', 13, '\r');
   await trustedKey(' ', 'Space', 32, ' ');
   const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
-  ok('D6 [D11 successor]: no unbuilt tile stands to be focused, and a trusted Enter/Space on the current tile changes nothing',
-    unbuilt === 0 && themeAfter === 'flux', JSON.stringify({ unbuilt, themeAfter }));
+  ok('D6 [Nomad open successor]: no unbuilt tile stands to be focused (Nomad is built and open), and a trusted Enter/Space on the current tile changes nothing',
+    unbuilt === 0 && nomadOpen === true && themeAfter === 'flux', JSON.stringify({ unbuilt, nomadOpen, themeAfter }));
 
   // D8 — note (e): the Flux card's hover glitch is a single, rate-limited pulse, not an infinite
   // loop. Flux is the CURRENT theme at this point in the scenario (set via D5 above), so it is

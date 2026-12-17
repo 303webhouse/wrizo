@@ -411,8 +411,11 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
   //>  ok('S3 (theme-picker successor) [tiles successor]: five tiles render (Arbor, Machina, Flux, Nomad, Volant); the last two are shut',
   //>    themeCards.length === 5 && themeCards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && themeCards.slice(3).every((c) => c.locked && c.disabled), JSON.stringify(themeCards));
-  ok('S3 (theme-picker successor) [D11 successor]: three tiles render (Arbor, Machina, Flux); no greyed tile',
-    themeCards.length === 3 && themeCards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux', JSON.stringify(themeCards));
+  // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+  //>  ok('S3 (theme-picker successor) [D11 successor]: three tiles render (Arbor, Machina, Flux); no greyed tile',
+  //>    themeCards.length === 3 && themeCards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux', JSON.stringify(themeCards));
+  ok('S3 (theme-picker successor) [Nomad open successor]: four tiles render (Arbor, Machina, Flux, Nomad); no greyed tile',
+    themeCards.length === 4 && themeCards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad', JSON.stringify(themeCards));
   const arborCard = themeCards.find((c) => c.name === 'Arbor');
   ok('S3 (theme-picker successor): Arbor (the fixture\'s current theme) reads unlocked - not .locked, not disabled, aria-pressed="true"',
     arborCard?.locked === false && arborCard?.disabled === false && arborCard?.pressed === 'true', JSON.stringify(arborCard));

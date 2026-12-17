@@ -121,16 +121,22 @@ await withHarness(async (app) => {
       // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
       //>  const grid = l.rects.length === 5 && xs.length === 2 && ys[0] === ys[1] && ys[2] === ys[3] && ys[0] < ys[2] && ys[2] < ys[4] && Math.round(l.rects[4].x) === xs[0];
       //>  ok(`H1 [${theme} ${width}]: five tiles, two across, in narrative order`, l.names === NAMES && grid, { names: l.names, xs, ys });
-      const grid = l.rects.length === 3 && xs.length === 2 && ys[0] === ys[1] && ys[0] < ys[2] && Math.round(l.rects[2].x) === xs[0];
-      ok(`H1 [D11 successor] [${theme} ${width}]: three tiles, two across, in narrative order`, l.names === 'Arbor,Machina,Flux' && grid, { names: l.names, xs, ys });
+      // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+      //>  const grid = l.rects.length === 3 && xs.length === 2 && ys[0] === ys[1] && ys[0] < ys[2] && Math.round(l.rects[2].x) === xs[0];
+      //>  ok(`H1 [D11 successor] [${theme} ${width}]: three tiles, two across, in narrative order`, l.names === 'Arbor,Machina,Flux' && grid, { names: l.names, xs, ys });
+      const grid = l.rects.length === 4 && xs.length === 2 && ys[0] === ys[1] && ys[2] === ys[3] && ys[0] < ys[2] && Math.round(l.rects[2].x) === xs[0];
+      ok(`H1 [Nomad open successor] [${theme} ${width}]: four tiles, two across, in narrative order`, l.names === 'Arbor,Machina,Flux,Nomad' && grid, { names: l.names, xs, ys });
       // PARKED 2026-11-30 (Nick's Nov 30 review §7: the themes come first, the Page and room rows under them, then Distraction Free and Customize). The panel now scrolls to the rows under the tiles. Original, verbatim:
       // ok(`H2 [${theme} ${width}x${height}]: each tile ${tall} tall and all five show without scrolling`, l.rects.length === 5 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.scroll[0] <= l.scroll[1] && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
       // SUCCESSOR: the same sizes, and all five tiles whole in the panel as it opens (what is under them may be scrolled to)
       // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
       //>  ok(`H2b [${theme} ${width}x${height}]: each tile ${tall} tall and all five are whole in the panel as it opens`, l.rects.length === 5 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
       //>  ok(`H3 [${theme} ${width}]: titles centred, and large`, l.titles.length === 5 && l.titles.every((t) => t && t.dx <= 3 && t.dy <= 6) && l.titles.slice(0, 4).every((t, i) => t.size >= (i === 1 ? 15 : 26)), l.titles);
-      ok(`H2b [D11 successor] [${theme} ${width}x${height}]: each tile ${tall} tall and all three are whole in the panel as it opens`, l.rects.length === 3 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
-      ok(`H3 [D11 successor] [${theme} ${width}]: titles centred, and large`, l.titles.length === 3 && l.titles.every((t) => t && t.dx <= 3 && t.dy <= 6) && l.titles.slice(0, 4).every((t, i) => t.size >= (i === 1 ? 15 : 26)), l.titles);
+      // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+      //>  ok(`H2b [D11 successor] [${theme} ${width}x${height}]: each tile ${tall} tall and all three are whole in the panel as it opens`, l.rects.length === 3 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
+      //>  ok(`H3 [D11 successor] [${theme} ${width}]: titles centred, and large`, l.titles.length === 3 && l.titles.every((t) => t && t.dx <= 3 && t.dy <= 6) && l.titles.slice(0, 4).every((t, i) => t.size >= (i === 1 ? 15 : 26)), l.titles);
+      ok(`H2b [Nomad open successor] [${theme} ${width}x${height}]: each tile ${tall} tall and all four are whole in the panel as it opens`, l.rects.length === 4 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
+      ok(`H3 [Nomad open successor] [${theme} ${width}]: titles centred, and large`, l.titles.length === 4 && l.titles.every((t) => t && t.dx <= 3 && t.dy <= 6) && l.titles.slice(0, 4).every((t, i) => t.size >= (i === 1 ? 15 : 26)), l.titles);
       if (width === 1366) {
         const m = await vt(`mark(${J(theme === 'plateau' ? 'arbor' : theme)})`);
         ok(`H4 [${theme}]: the current tile is marked (${theme === 'flux' ? 'cyan, with its orange bar on the left' : 'brass'})`, m.pressed === 'true' && (theme === 'flux' ? m.border === 'rgb(0, 194, 255)' && m.bar === '4px' : m.border !== 'rgba(0, 0, 0, 0)'), m);
@@ -140,7 +146,10 @@ await withHarness(async (app) => {
         //>    ok(`C1 [${theme}] ${who}: grey, can't be opened, "Not yet available" on a band in the panel's colour that reads, named for a screen reader, with its picture`,
         //>      !!c && c.disabled && c.locked && /grayscale/.test(c.filter) && c.band === 'Not yet available' && c.bandSeen && c.bandFilter === 'none' && c.panelColour && c.contrast >= 4.5 && c.label === `${who}: not yet available` && c.pics >= 4, c);
         //>  }
-        ok(`C1 [D11 successor] [${theme}]: no greyed Nomad or Fugue tile is drawn`, (await ev("document.querySelectorAll('.wz-theme-card-nomad, .wz-theme-card-volant').length")) === 0);
+        // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+        //>  ok(`C1 [D11 successor] [${theme}]: no greyed Nomad or Fugue tile is drawn`, (await ev("document.querySelectorAll('.wz-theme-card-nomad, .wz-theme-card-volant').length")) === 0);
+        const c1 = await ev("(() => { const n = document.querySelectorAll('.wz-theme-card-nomad'); return { nomad: n.length, shut: !!n[0] && (n[0].disabled || n[0].classList.contains('locked') || n[0].getAttribute('aria-disabled') === 'true'), fugue: document.querySelectorAll('.wz-theme-card-volant').length }; })()");
+        ok(`C1 [Nomad open successor] [${theme}]: Nomad's tile is drawn and open; no greyed Fugue tile`, !!c1 && c1.nomad === 1 && !c1.shut && c1.fugue === 0, c1);
       }
     });
   }
@@ -160,7 +169,9 @@ await withHarness(async (app) => {
     //>    await ev(`document.querySelector('.wz-theme-card-${k}')?.click(); true`); await sleep(300);
     //>  }
     //>  ok('C3: clicking Nomad and Volant opens nothing', (await ev("document.documentElement.getAttribute('data-theme')")) === 'machina' && (await ev("document.querySelectorAll('.wz-theme-card').length")) === 5);
-    ok('C3 [D11 successor]: three tiles, none for Nomad or Fugue, and her theme stands', (await ev("document.documentElement.getAttribute('data-theme')")) === 'machina' && (await ev("document.querySelectorAll('.wz-theme-card').length")) === 3);
+    // PARKED, NOT DELETED (NOMAD, Dec 17; L87: Nomad is open for everyone since Dec 16, so the picker holds four tiles, Arbor, Machina, Flux, Nomad, and still no Fugue). The old lines, verbatim, then the successor.
+    //>  ok('C3 [D11 successor]: three tiles, none for Nomad or Fugue, and her theme stands', (await ev("document.documentElement.getAttribute('data-theme')")) === 'machina' && (await ev("document.querySelectorAll('.wz-theme-card').length")) === 3);
+    ok('C3 [Nomad open successor]: four tiles, Nomad among them and none for Fugue, and her theme stands', (await ev("document.documentElement.getAttribute('data-theme')")) === 'machina' && (await ev("document.querySelectorAll('.wz-theme-card').length")) === 4 && (await ev("document.querySelectorAll('.wz-theme-card-volant').length")) === 0);
     for (const k of ['arbor', 'machina', 'flux']) { await hover(k); await sleep(900); rects.push(await vt('paper()')); }
     await away(); await sleep(500);
     // SUPERSEDED (#142, Nick, Nov 26: a rail pop-out never covers the page; in Draft the page gives way from the rail's side while it is open). The original, verbatim:
