@@ -108,6 +108,7 @@ await withHarness(async (app) => {
     const l = await ev(LAYER);
     ok(`[${tag}] B1 ${name}: the picture is blurred 8 px, nothing live blurs the backdrop, the layer is the theme's dim, above the picture and under the panel, over the whole door`, !!l && l.pop === name && blurred(l, t), l);
     const rects = await ev(RECTS);
+    if (t.name === 'Flux') console.log('DIAG', name, JSON.stringify(await ev(`(() => { const R = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }; const p = document.querySelector('.wz-popout'); return { panel: p && R(p), chart: [...document.querySelectorAll('.wz-popout-chart')].map(R), words: [...document.querySelectorAll('.wz-popout-chart text, .wz-popout-chart .cmd')].filter((e) => (e.textContent || '').trim() && !e.closest('[visibility=hidden]')).map((e) => [e.textContent.trim().slice(0, 40), ...R(e)]) }; })()`)));
     let on = null, off = null;
     if (rects && rects.panel) {
       // the field's caret blinks between the two shots and is among the panel's sharpest edges: not drawn for the pair
