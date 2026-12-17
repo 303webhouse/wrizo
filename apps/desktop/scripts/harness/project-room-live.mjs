@@ -126,8 +126,11 @@ await withHarness(async (app) => {
   const rowPress = await openFromRow(app, drawer.id);
   const later = await app.evalJs(ROOM);
   const lc = (g) => (later ? later[g].cards : []);
-  ok('ROW her Project\'s row has a door named for it (the Notebook\'s has none); opened from the row there is no type line, no "new", no card lines and no foot, and each card says what it holds',
-    !!mine && !!mine.door && mine.door.label === 'Open the Project Room for Tabletop Campaign' && mine.door.tip === mine.door.label && mine.door.words === '' && !!book && book.door === null
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('ROW her Project\'s row has a door named for it (the Notebook\'s has none); opened from the row there is no type line, no "new", no card lines and no foot, and each card says what it holds',
+  //>   !!mine && !!mine.door && mine.door.label === 'Open the Project Room for Tabletop Campaign' && mine.door.tip === mine.door.label && mine.door.words === '' && !!book && book.door === null
+  ok('ROW [Notes successor] her Project\'s row has a door named for it (and no Notebook row is listed: the Journal is gone); opened from the row there is no type line, no "new", no card lines and no foot, and each card says what it holds',
+    !!mine && !!mine.door && mine.door.label === 'Open the Project Room for Tabletop Campaign' && mine.door.tip === mine.door.label && mine.door.words === '' && !book
       && !!rowPress.pressed && !!later && later.line === 'Project' && later.foot === null && later.tip === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
       && J(lc('pages').map((c) => c.name)) === J(PAGE_NAMES) && J(lc('boards').map((c) => c.name)) === J(BOARD_NAMES)
       && J(lc('pages').map((c) => c.count)) === J(['6 Sections', '1 Section', '3 Sections', '4 Sections'])

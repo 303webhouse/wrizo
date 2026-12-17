@@ -550,7 +550,7 @@ export function App() {
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/drawers" element={<DrawersPage />} />
-        <Route path="/shelf" element={<Navigate to="/journal" replace />} />
+        <Route path="/shelf" element={<Navigate to="/shelf-board" replace />} />
         <Route path="/shelf-board" element={<ShelfBoardGate />} />
         <Route path="/project/new" element={<CreateProject />} />
         {/* #13 step 12a: the old project screens are gone; their routes stay only as a redirect to a live surface (store/legacyProjectRoute.ts) */}
