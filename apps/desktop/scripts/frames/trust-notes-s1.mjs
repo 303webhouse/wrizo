@@ -64,7 +64,7 @@ const screens = {
   'notes-moved': async (app, ctx) => {
     await app.evalJs("window.wrizoCreateJournalPage({ id: 'fr-j1', text: 'Monday, early', origin: 'journal', source: 'page' }); window.wrizoCreateJournalPage({ id: 'fr-j2', text: 'Tuesday, late', origin: 'journal', source: 'page' }); window.wrizoFlushNow(); true");
     await open(app, ctx);
-    await app.evalJs("window.wrizoNotes.unmark(); true");
+    await app.evalJs("window.wrizoNotes.unmark(); window.wrizoNotes.move(); true");
     await app.reload();
     await app.waitFor("!!document.querySelector('[data-notes-moved]') && !document.querySelector('.wz-splash')", { label: 'the line about the move', timeout: 25000 });
     await room(app, ctx);
