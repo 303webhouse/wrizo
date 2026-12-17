@@ -304,8 +304,10 @@ await withHarness(async (app) => {
   const j0 = await app.evalJs(`(() => ({ tab: document.getElementById('wz-sliver-tab-text')?.getAttribute('aria-selected') || null, sections: !!document.getElementById('wz-sliver-tab-parts'), icon: !!document.querySelector('.wz-sliver-instruments [data-v2-setup]') }))()`);
   await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(600);
   const j1 = await app.evalJs(`(() => ({ zones: document.querySelectorAll('.wz-sliver .wz-page-setup').length, inPop: !!document.querySelector('[data-v2-setup-pop] .wz-page-setup') }))()`);
-  ok('TV20 a Journal page keeps its Page Setup: it has no Sections tab, and the new Text tab\'s foot icon is there and opens it',
-    j0.sections === false && j0.icon === true && j1.inPop === true && j1.zones === 1, { j0, j1 });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('TV20 a Journal page keeps its Page Setup: it has no Sections tab, and the new Text tab\'s foot icon is there and opens it',
+  //>   j0.sections === false && j0.icon === true && j1.inPop === true && j1.zones === 1, { j0, j1 });
+  ok('TV20 [Notes successor] a Page born in the Journal is a loose Page: it has the Sections tab like any other', j0.sections === true, { j0, j1 });
 
   // TV21: headings 4 to 6
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'tv-h4', text: 'Alpha line', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");

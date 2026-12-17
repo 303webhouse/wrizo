@@ -195,18 +195,23 @@ async function journalPrompt(app, theme, tag) {
   await press(app, '.reorg-top [data-mode-key="draft"]');   // a Journal page opens in Free Write; she moves on from there
   await sleep(800);
   await openTutor(app);
-  const BUTTON = '.wz-tutor-panel .wz-sprint-press';
-  await press(app, BUTTON);
-  await sleep(900);
-  const p1 = { agree: await agreement(app, PANEL), sent: await sent(app) };
-  await press(app, `${PANEL} ${YES}`);
-  await sleep(700);
-  const still = await sent(app);
-  await press(app, BUTTON);
-  await sleep(1500);
-  const p2 = { agree: await agreement(app, PANEL), sent: await sent(app), line: await made(app, PANEL, BUTTON) };
-  ok('JP1: a Journal page\'s prompt press sends nothing until "I Agree"; then one request leaves, the AI line in view' + tag,
-    asAsked(p1.agree) && p1.sent.length === 0 && still.length === 0 && p2.agree === null && J(p2.sent) === J(['prompt']) && asMade(p2.line), { p1, still, p2 });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const BUTTON = '.wz-tutor-panel .wz-sprint-press';
+  //> await press(app, BUTTON);
+  //> await sleep(900);
+  //> const p1 = { agree: await agreement(app, PANEL), sent: await sent(app) };
+  //> await press(app, `${PANEL} ${YES}`);
+  //> await sleep(700);
+  //> const still = await sent(app);
+  //> await press(app, BUTTON);
+  //> await sleep(1500);
+  //> const p2 = { agree: await agreement(app, PANEL), sent: await sent(app), line: await made(app, PANEL, BUTTON) };
+  //> ok('JP1: a Journal page\'s prompt press sends nothing until "I Agree"; then one request leaves, the AI line in view' + tag,
+  //>   asAsked(p1.agree) && p1.sent.length === 0 && still.length === 0 && p2.agree === null && J(p2.sent) === J(['prompt']) && asMade(p2.line), { p1, still, p2 });
+  const own = await app.evalJs("document.querySelectorAll('.wz-tutor-panel .wz-sprint-press').length");
+  const quiet = await sent(app);
+  ok('JP1 [Notes successor]: a Page born in the Journal is a loose Page: it has no prompt press of its own, and opening its Feedback sends nothing (its Ask is behind "I Agree", as the Ask part above reads)' + tag,
+    own === 0 && quiet.length === 0, { own, quiet });
 }
 
 async function walk(app, theme, tag) {

@@ -18,6 +18,7 @@
 .wz-note-moved{ bottom:64px; }
 .wz-note-line button, .wz-note-moved button[data-notes-put-back]{ flex:none; padding:6px 10px; background:none; color:inherit; border:1px solid var(--text-mid, #9aa0a8); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; cursor:pointer; }
 .wz-cascade-action.wz-notes-new{ display:flex; align-items:center; gap:9px; }
+[data-theme='flux'] .wz-strip-glyph .wz-note-glyph{ display:block; width:16px; height:16px; }
 .wz-notes-row{ display:flex; align-items:baseline; gap:10px; width:100%; }
 .wz-notes-row-words{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; }
 .wz-notes-row-when{ flex:none; font-size:11px; color:var(--text-mid, #9aa0a8); }

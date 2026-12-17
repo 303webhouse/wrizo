@@ -101,7 +101,7 @@ export function NewNoteBox() {
               e.stopPropagation();
               if (e.nativeEvent.isComposing) return;
               if (e.key === 'Escape') { e.preventDefault(); setOpen(false); }
-              else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); keep(); }
+              else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); keep(); }
             }}>
             <div className="wz-note-head">
               <NoteGlyph />
