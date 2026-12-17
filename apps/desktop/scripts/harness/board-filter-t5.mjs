@@ -380,7 +380,10 @@ await withHarness(async (app) => {
   ok('F8 at 1920 the row stands above the Board and every control is in reach', !!wide.row && wide.row[1] >= 0 && wide.row[1] + wide.row[3] <= wide.board[1] && wide.controls.every(Boolean), { row: wide.row, board: wide.board, controls: wide.controls });
   await app.emulateDpr(1, 1366, 768);
 
-  for (const theme of ['plateau', 'flux']) {
+  // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+  //   for (const theme of ['plateau', 'flux']) {
+  // SUCCESSOR:
+  for (const theme of ['flux']) {
     await wear(theme, true);
     await enter();
     const o = await S();
@@ -390,7 +393,10 @@ await withHarness(async (app) => {
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
 // SUPERSEDED (Dec 10, the notes walk's mends): const EXPECTED = 34;
-const EXPECTED = 39;
+// PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+//   const EXPECTED = 39;
+// SUCCESSOR:
+const EXPECTED = 38;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-FILTER-T5 VERIFY: PASS (${count} checks)` : `\nBOARD-FILTER-T5 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

@@ -173,12 +173,19 @@ try {
     ok('A2 Tab picks the lit one; Enter closes the list and starts a new line', !!chosen && chosen !== 'new' && picked.toLowerCase().endsWith(` #${chosen}`) && open2 && closed && a2.words.endsWith([' #o', 'k'].join(String.fromCharCode(10))), a2);
     await closeCard();
 
-    await ev("window.wrizoTheme.set('plateau'); null");
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   await ev("window.wrizoTheme.set('plateau'); null");
+    // SUCCESSOR:
+    await ev("window.wrizoTheme.set('flux'); null");
     await sleep(1500);
     await openCard('t-m');
     await type(' #od');
-    const arbor = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
-    ok('N1 Arbor with the switch on: no list', arbor.worn === 'plateau' && arbor.list === null, arbor);
+    // PARKED (Dec 16: tags are dressed in Arbor), the old lines verbatim:
+    //   const arbor = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
+    //   ok('N1 Arbor with the switch on: no list', arbor.worn === 'plateau' && arbor.list === null, arbor);
+    // SUCCESSOR:
+    const other = { worn: await ev("document.documentElement.getAttribute('data-theme')"), list: await list() };
+    ok('N1 Flux with the switch on: no list', other.worn === 'flux' && other.list === null, other);
   });
 } catch (e) {
   fails += 1;

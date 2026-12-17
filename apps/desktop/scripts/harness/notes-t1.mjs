@@ -88,12 +88,18 @@ try {
     }
 
     const others = {};
-    for (const theme of ['plateau', 'flux']) {
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   for (const theme of ['plateau', 'flux']) {
+    // SUCCESSOR:
+    for (const theme of ['flux']) {
       await ev(`window.wrizoTheme.set('${theme}'); null`);
       await sleep(1200);
       others[theme] = { worn: await ev("document.documentElement.getAttribute('data-theme')"), chips: await ev("document.querySelectorAll('.wz-tag').length"), cards: await ev("document.querySelectorAll('.board-canvas .board-text').length") };
     }
-    ok('N3 Arbor and Flux with the switch on draw today\'s Card', Object.entries(others).every(([t, v]) => v.worn === t && v.chips === 0 && v.cards >= 6), others);
+    // PARKED (Dec 16: tags are dressed in Arbor), the old line verbatim:
+    //   ok('N3 Arbor and Flux with the switch on draw today\'s Card', Object.entries(others).every(([t, v]) => v.worn === t && v.chips === 0 && v.cards >= 6), others);
+    // SUCCESSOR:
+    ok('N3 Flux with the switch on draws today\'s Card', Object.entries(others).every(([t, v]) => v.worn === t && v.chips === 0 && v.cards >= 6), others);
     await ev("window.wrizoTheme.set('machina'); null");
     await sleep(800);
 
