@@ -126,11 +126,13 @@ try {
     const row = await js(`(() => { const e = document.querySelector('[data-notes]'); if (!e) return null; const w = document.querySelector('[data-write]'); const b = e.getBoundingClientRect(); return { says: e.textContent.trim(), sign: !!e.querySelector('svg'), tall: Math.round(b.height), under: !!w && b.top > w.getBoundingClientRect().bottom }; })()`);
     ok("ROW the Desk has a Notes row under Write: the word, the note's sign, 48px or more", row && row.says === 'Notes' && row.sign && row.tall >= 48 && row.under, row);
 
-    // no notes yet
+    // no notes yet (the desk she signed in at has made her empty Notes Board; looking must add none)
+    await sleep(2500);
+    const hadBoards = markedBoards().length;
     await click('[data-notes]', 2000);
     await sleep(2500);
-    const empty = await js("({ hash: location.hash, cards: document.querySelectorAll('.mc-main .mc-card').length, says: document.querySelector('.mc-main .mc-body > .mc-dim')?.textContent ?? '', made: (localStorage.getItem('writer-studio-journal-entries') || '').includes('\"systemKind\":\"notes\"') })");
-    ok('EMPTY with no notes it opens on "nothing here", and looking makes no Notes Board', empty.hash === '#/notes' && empty.cards === 0 && empty.says.length > 0 && !empty.made && markedBoards().length === 0, { ...empty, onServer: markedBoards().length });
+    const empty = await js("({ hash: location.hash, cards: document.querySelectorAll('.mc-main .mc-card').length, says: document.querySelector('.mc-main .mc-body > .mc-dim')?.textContent ?? '' })");
+    ok('EMPTY with no notes it opens on "nothing here", and looking makes no Notes Board', empty.hash === '#/notes' && empty.cards === 0 && empty.says.length > 0 && markedBoards().length === hadBoards, { ...empty, before: hadBoards, after: markedBoards().length });
 
     // her notes arrive
     seedNotes();

@@ -129,6 +129,12 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-card-open .mc-card-name { font-size: 18px; }
 .mc-card-open .mc-card-body { font-size: 16px; }
 
+/* her notes: the door on the Desk, and the list (a long note is cut at six lines; it opens whole) */
+.mc-notes-door { margin: -8px 0 22px; }
+.mc-shell .mc-notes .mc-card { min-height: 0; }
+.mc-notes .mc-card-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.mc-shell .mc-notes .mc-where { color: var(--mc-cardsub); }
+
 /* a note still waiting */
 .mc-waiting { margin-bottom: 18px; }
 .mc-note { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--mc-line); }
