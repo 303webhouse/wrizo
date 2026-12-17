@@ -41,6 +41,8 @@ await withHarness(async (app) => {
     await until("document.querySelector('.wz-phonefront, .wz-popout') || (() => { const e = document.querySelector('.wz-arrival-write'); if (!e) return false; const s = getComputedStyle(e); return s.visibility === 'visible' && parseFloat(s.opacity) > 0.95 && e.getBoundingClientRect().width > 0; })()", 40000);
     await sleep(1200);
   };
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. In SEE, was, verbatim:
+  //> start: door(/^start writing$/i), resume: door(/^resume writing$/i),
   const SEE = `(() => {
     const vis = (e) => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.5 && b.width > 0 && b.height > 0; };
     const f = document.querySelector('.wz-phonefront');
@@ -50,7 +52,7 @@ await withHarness(async (app) => {
     const door = (re) => [...document.querySelectorAll('button, a')].some((e) => vis(e) && re.test((e.innerText || '').trim()));
     return { front: !!f, press, lines: lines.length, size: lines[0] ? parseFloat(getComputedStyle(lines[0]).fontSize) : 0,
       whole: !!(l && l.left >= 0 && l.right <= innerWidth && l.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth),
-      start: door(/^start writing$/i), resume: door(/^resume writing$/i), create: door(/^create account$/i), write: door(/^write$/i), vw: innerWidth };
+      start: door(/^(write|new)$/i), resume: door(/^(resume|continue)$/i), create: door(/^create account$/i), write: door(/^write$/i), vw: innerWidth };
   })()`;
 
   for (const w of [390, 599]) {
@@ -62,7 +64,9 @@ await withHarness(async (app) => {
 
   await open(600);
   const r600 = await js(SEE);
-  ok('F2 600 px, intake on: the doors are as today (Start Writing there), no phone front', !r600.front && r600.start, r600);
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('F2 600 px, intake on: the doors are as today (Start Writing there), no phone front', !r600.front && r600.start, r600);
+  ok('F2 600 px, intake on: the doors are as today (the first door there), no phone front', !r600.front && r600.start, r600);
 
   await open(390, { gate: false });
   const off = await js(SEE);
