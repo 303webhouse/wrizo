@@ -188,7 +188,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgSearchNoProject: 'You are in no Project.',
   reorgSearchLineDoc: 'The words of this Page, by Section',
   reorgSearchLineProject: { a: 'Its Pages and Boards', f: 'Its Pages and boards', m: 'Its Pages and Boards' },
-  reorgSearchLineAll: { a: 'Every Project, the Journal and Shelf', f: 'Every project, the Journal and the Shelf', m: 'Every Project, the Journal and Shelf' },
+  reorgSearchLineAll: { a: 'Every Project and Shelf', f: 'Every project and the Shelf', m: 'Every Project and Shelf' },   // Notes slice 3: there is no Journal to search; was 'Every Project, the Journal and Shelf' (a, m), 'Every project, the Journal and the Shelf' (f)
   reorgSearchInDoc: '{n} in this Page',
   reorgSearchPart: 'Section {n}',
   reorgSearchDocHead: 'Page · {name}',
