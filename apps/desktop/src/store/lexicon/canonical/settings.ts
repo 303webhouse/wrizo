@@ -148,10 +148,10 @@ export const CANONICAL_SETTINGS = {
   authIntakeWrite: 'Write your first 100 words ›',
   authBack: '← back',
   authPanelTag: 'Input',
-  authDoorStart: 'Start Writing',
-  authDoorResume: 'Resume Writing',
+  authDoorStart: 'New',
+  authDoorResume: 'Continue',
   authDoorWrite: 'Write',
-  authDoorOpen: 'Open',   // (unread since Dec 6: Nomad's second door says Resume Writing, signed in or out)
+  authDoorOpen: 'Open',   // (unread since Dec 6: Nomad's second door says authDoorResume, signed in or out)
   authDoorCreate: 'Create Account',   // under Arbor's Sign in door (arbor-lettering-brief §2)
   authEmailPlaceholder: 'you@example.com',
   authPasswordPlaceholder: 'password',

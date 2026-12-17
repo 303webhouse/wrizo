@@ -43,7 +43,9 @@ const braidSrc = read('nomad/SplashBraid.tsx');
 //   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['Write', 'Sign in'] };
 // PARKED (Dec 9, Braid v5.1: the words stand in the doors' small boxes in Title Case), verbatim:
 //   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['start writing', 'resume writing'] };
-const WORDS = ['Start Writing', 'Resume Writing'];
+// PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+//> const WORDS = ['Start Writing', 'Resume Writing'];
+const WORDS = ['New', 'Continue'];
 const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: WORDS };
 async function render(source, props = {}) {
   const out = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: path.join(SRC, 'nomad'), sourcefile: 'SplashBraid.tsx' }, bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic',
@@ -198,9 +200,13 @@ const G7 = async (source) => {
   //     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
   //     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'start writing'], ['open', 'resume writing']])
   //     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
-  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
+  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'new', 'New'], ['signin', 'continue', 'Continue']])
     && J(front.map((d) => d.paths)) === J(DOOR_GLYPHS) && front.every(pressable) && front.every((d) => d.tip)
-    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
+    // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+    //> && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
+    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'new'], ['open', 'continue']])
     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
 };
 /* PARKED (Dec 9, Braid v5.1: the doors are two glyphs side by side past the mark), verbatim:
@@ -256,7 +262,9 @@ const G8 = async (source) => {
 }
 {
   const r = await attempt(() => G7(braidSrc));
-  ok('G7 two door glyphs, the page\'s own, named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+  // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
+  //> ok('G7 two door glyphs, the page\'s own, named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+  ok('G7 two door glyphs, the page\'s own, named New and Continue, "new" and "continue" in their boxes (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
 }
 
 // ================= G9: THE TAGLINE IS FOUR GLYPHS =================
@@ -312,17 +320,25 @@ const G10 = (drawing, text) => {
 // the mark's right edge at the height the boxes stand (798 units down and lower, measured off the mark as it lies)
 const MARK_FOOT = 546;
 const G11 = async (source) => {
-  for (const width of BOXES) {
-    const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
+  // read with the doors' own words, and with a long pair too: only a long word makes a box wide enough to be pushed off the mark, and the push still has to hold
+  // PARKED (Dec 16, the doors say new and continue), the loop's first two lines, verbatim:
+  //> for (const width of BOXES) {
+  //>   const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
+  for (const [width, words] of BOXES.flatMap((w) => [[w, WORDS], [w, ['Start Writing', 'Resume Writing']]])) {
+    const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8, words }));
     if (doors.length !== 2) return false;
     // centred under its glyph, unless that would lay it over the mark: then it starts 6 past the mark, still under the glyph
     const good = doors.every((d, i) => {
-      const glyph = DOOR_X + i * DOOR_STEP, middle = d.plate[0] + d.plate[2] / 2;
+      // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+      //> const glyph = DOOR_X + i * DOOR_STEP, middle = d.plate[0] + d.plate[2] / 2;
+      const glyph = d.glyphAt[0], middle = d.plate[0] + d.plate[2] / 2;
       return d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - middle) < 0.2
         && Math.abs(middle - Math.max(glyph + 29, MARK_FOOT + 6 + d.plate[2] / 2)) < 0.2
         // at the picture's own size and in a 1366 window the box keeps the page's own place, centred under its glyph
         && (width < 600 || Math.abs(middle - (glyph + 29)) < 0.2)
-        && d.plate[0] >= MARK_FOOT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+        // PARKED (Dec 16, the doors say new and continue: "new" makes a box narrower than its glyph, which centred under it starts inside the glyph's width). Was, verbatim:
+        //> && d.plate[0] >= MARK_FOOT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+        && d.plate[0] >= MARK_FOOT && (d.plate[0] <= glyph || Math.abs(middle - (glyph + 29)) < 0.2) && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
         && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3];
     });
     // the picture's own size keeps the page's own box: 13 px words, 64 below the glyph's corner, 24 tall
@@ -357,8 +373,11 @@ const wordRows = strip(read('store/lexicon/overrides/oneWords.ts')), canon = str
 //   const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\)\.toLowerCase\(\), t\('authDoorResume'\)\.toLowerCase\(\)\]\}/.test(host)
 //     && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
 //   ok('W1 the two door words are the shared rows of the one words table, and the splash reads them and sets them lowercase: one line changes one', doorWords(mark, wordRows));
+// PARKED (Dec 16, 2:15 pm: Flux's two doors are its own words, so each shared row is one line with a cell for Arbor and one for Machina; Nomad reads the plain table under it). Was, verbatim:
+//> const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\), t\('authDoorResume'\)\]\}/.test(host)
+//>   && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
 const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\), t\('authDoorResume'\)\]\}/.test(host)
-  && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
+  && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: \\{ a: '[^']+', m: '[^']+' \\},`, 'm').test(rows));
 ok('W1 the two door words are the shared rows of the one words table, and the splash reads them as written: one line changes one', doorWords(mark, wordRows));
 
 // ================= T: TIME =================

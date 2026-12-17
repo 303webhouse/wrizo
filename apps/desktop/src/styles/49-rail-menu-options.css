@@ -37,9 +37,11 @@
   :root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:4px; }
 }
 
-/* Flux at 1536 x 706 with three pins was 8 px too tall and scrolled (machina-foot-names-dec2 F2; Fable, Dec 16, 7:36 am): the space between the Trash and the group of three gives up 8 px there, and nothing else moves */
+/* Flux at 1536 x 706 with her pins standing is 8 px too tall (machina-foot-names-dec2 F2). The pins' own spacing gives up those 8 px - 3 under their rule, 5 from their least height, with the grid's top padding and
+   their bottom padding closed so the first box stays whole - and the Trash keeps the space under it that it has at 768 (Fable, Dec 16, 9:06 am). Checked by scripts/harness/flux-short-rail-dec16.mjs. */
 @media (max-height:740px){
-  :root:root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-rail-foot-group{ margin-top:2px; }
+  :root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-reorg-pins{ min-height:39px; padding-bottom:0; margin-bottom:0; }
+  :root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-reorg-pins .wz-reorg-pin-grid{ padding-top:2px; }
 }
 
 /* 4. THE TOP BAR'S END: with the dots in the rail, the room kept for them and for the old Pages button's empty place is given up, so the modes, Boards and Search stand at the bar's right end. The bar's own box is unchanged. */
