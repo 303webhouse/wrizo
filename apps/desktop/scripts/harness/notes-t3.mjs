@@ -83,7 +83,10 @@ try {
       window.wrizoApplyRemoteBoard(${J({ id: 'k-two', text: 'Research', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: '2026-04-02T00:00:00.000Z', boxes: TWO })});
       window.wrizoCreateJournalPage({ id: 'k-page', text: 'A page that says #idea', createdAt: ${J(AT)}, source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null`);
 
-    await open('/page/k-page', '');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('/page/k-page', '');
+    // SUCCESSOR (off is asked for now):
+    await open('/page/k-page', '&notes=0');
     await search();
     const off = await menu();
     ok('S0 switch off: three reaches and no Tags tab', off?.tabs.length === 3 && !off.tabs.some(([t]) => t === 'Tags'), off?.tabs);

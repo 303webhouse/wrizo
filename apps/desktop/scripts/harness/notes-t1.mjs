@@ -52,11 +52,17 @@ try {
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J({ id: 't-board', text: 'Tag board', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: CARDS })}); window.wrizoFlushNow(); null`);
 
-    await open('');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('');
+    // SUCCESSOR (off is asked for now):
+    await open('&notes=0');
     const off = await faces();
     const kept = await stored();
     const offKey = await ev("localStorage.getItem('wrizo-notes')");
-    ok('O1 switch off: no chip anywhere, and the device holds no wrizo-notes', Object.values(off).every((f) => f.chips.length === 0) && offKey === null, { offKey, chips: Object.values(off).map((f) => f.chips) });
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   ok('O1 switch off: no chip anywhere, and the device holds no wrizo-notes', Object.values(off).every((f) => f.chips.length === 0) && offKey === null, { offKey, chips: Object.values(off).map((f) => f.chips) });
+    // SUCCESSOR (off is asked for now):
+    ok('O1 switch off (?notes=0): no chip anywhere, and the device keeps it off', Object.values(off).every((f) => f.chips.length === 0) && offKey === '0', { offKey, chips: Object.values(off).map((f) => f.chips) });
 
     await open('&notes=1');
     const on = await faces();

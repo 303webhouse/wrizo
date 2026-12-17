@@ -66,7 +66,10 @@ await withHarness(async (app) => {
   const shot = async (name) => fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   const wear = async (theme, on) => {
     await ev("location.hash = '#/'"); await sleep(400);
-    await ev(`localStorage.setItem('wrizo-theme', '${theme}'); ${on ? "localStorage.setItem('wrizo-notes', '1')" : "localStorage.removeItem('wrizo-notes')"}; null`);
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await ev(`localStorage.setItem('wrizo-theme', '${theme}'); ${on ? "localStorage.setItem('wrizo-notes', '1')" : "localStorage.removeItem('wrizo-notes')"}; null`);
+    // SUCCESSOR (off is asked for now):
+    await ev(`localStorage.setItem('wrizo-theme', '${theme}'); localStorage.setItem('wrizo-notes', '${on ? '1' : '0'}'); null`);
     await app.reload();
     await app.waitFor("!document.querySelector('.wz-splash') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'splash gone', timeout: 20000 }).catch(() => {});
   };

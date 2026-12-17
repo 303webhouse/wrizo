@@ -63,7 +63,10 @@ try {
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J({ id: 't-board', text: 'Tick board', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: CARDS })}); window.wrizoCreateJournalPage({ id: 't-page', text: 'Chapter one.', createdAt: '${AT}', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null`);
 
-    await open('');
+    // PARKED (Dec 16: Nick's standing rule, the notes switch is on by default), the old line verbatim:
+    //   await open('');
+    // SUCCESSOR (off is asked for now):
+    await open('&notes=0');
     const off = await faces();
     ok('O1 switch off: no box anywhere', Object.values(off).every((f) => f.boxes.length === 0) && (await ev("document.querySelectorAll('.wz-tick-box, .wz-tick-done').length")) === 0, off);
 
