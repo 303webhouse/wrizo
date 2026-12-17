@@ -806,8 +806,8 @@ await withHarness(async (app) => {
   //>  && routes.blank === `#/page/new?binder=${S}&in=text` && routes.board === `#/page/new?kind=board&binder=${S}`
   //>  && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   //>  JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 6]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door asks first and "Make Board" makes a board in that set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
-    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
+  ok('D1 [successor 6]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More and My Presets, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door asks first and "Make Board" makes a board in that set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more', 'mine'])
     && routes.blank === `#/page/new?binder=${S}&in=text` && boardDoor.asked && boardDoor.made?.pageType === 'board' && boardDoor.made?.projectId === S
     && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
     JSON.stringify({ kinds: d0 && d0.kinds, routes, boardDoor, bornScreen, bornResearch }));

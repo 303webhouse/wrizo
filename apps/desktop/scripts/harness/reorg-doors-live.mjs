@@ -218,7 +218,7 @@ async function suite(app, theme) {
   const asked = await read(app, '!!document.querySelector("[data-new-board]")');
   if (theme === 'machina') { await press(app, '[data-new-board-make]'); await sleep(1500); }
   const board = await read(app, 'location.hash');
-  const made = theme === 'machina' ? await read(app, `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? (e.pageType ?? null) : null; })()`) : null;
+  const madeBoard = theme === 'machina' ? await read(app, `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? (e.pageType ?? null) : null; })()`) : null;
   await backTo(app, id);
   await press(app, '[data-new-kind="guide"]'); await sleep(900);
   const guide = await read(app, '!!document.querySelector("[data-guide-panel], .wz-guide-panel, [role=dialog]")');
@@ -226,7 +226,7 @@ async function suite(app, theme) {
   // ok('OTHER: Blank opens an unborn page, New Board an unborn board, Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && /kind=board/.test(board) && guide, { blank, board, guide });
   // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so in Machina the New Board door asks first). The former lines, verbatim:
   //>ok('OTHER [successor]: Blank opens an unborn page, the Boards pop-out\'s New Board door an unborn board, Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && /kind=board/.test(board) && guide, { blank, board, guide });
-  ok('OTHER [successor 2]: Blank opens an unborn page, the Boards pop-out\'s New Board door a new board (unborn; in Machina it asks first and "Make Board" makes it), Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && (theme === 'machina' ? asked && made === 'board' : !asked && /kind=board/.test(board)) && guide, { blank, board, asked, made, guide });
+  ok('OTHER [successor 2]: Blank opens an unborn page, the Boards pop-out\'s New Board door a new board (unborn; in Machina it asks first and "Make Board" makes it), Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && (theme === 'machina' ? asked && madeBoard === 'board' : !asked && /kind=board/.test(board)) && guide, { blank, board, asked, madeBoard, guide });
 }
 
 async function still(app, theme) {
