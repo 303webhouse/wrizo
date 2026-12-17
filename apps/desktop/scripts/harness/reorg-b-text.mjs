@@ -104,9 +104,9 @@ await withHarness(async (app) => {
 //   ok('X2 Paragraph opened holds today\'s controls (heading, bullets, quote, outdent, indent, spacing, the alignments); its Quote still quotes the caret\'s line',
 //     !!f1 && f1.paragraph.expanded === 'true' && f1.paragraph.drawn && want.every((w) => f1.paraControls.includes(w)) && f1.paraControls.length >= 9 && quoted === '> Chapter one', { f1, quoted });
   const f0 = await app.evalJs(FOLDS);
-  const lit = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-lit] > .mode-tbtn')].map((b) => b.getAttribute('title'))");
+  const lit = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-lit] > .mode-tbtn')].map((b) => (b.firstElementChild || {}).tagName || null)");
   ok('X1 [successor] BUILD, the TEXT tab: the style picker with Bold, Italic, Underline shown; "More" folded, nothing of it drawn; no Paragraph fold',
-    !!f0 && JSON.stringify(lit) === JSON.stringify(['Bold', 'Italic', 'Underline']) && f0.paragraph === null
+    !!f0 && JSON.stringify(lit) === JSON.stringify(['B', 'I', 'U']) && f0.paragraph === null
       && !!f0.more && f0.more.word === 'More' && f0.more.expanded === 'false' && !f0.more.drawn, { f0, lit });
 
   const r0 = await app.evalJs(PAGE);

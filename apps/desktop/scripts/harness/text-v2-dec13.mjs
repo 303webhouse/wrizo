@@ -350,6 +350,7 @@ await withHarness(async (app) => {
   const asked0 = await app.evalJs(WHICH);
   const askedRight = await app.evalJs(RIGHT); await sleep(500);
   const m0 = await app.evalJs(MENU);
+  await app.evalJs("localStorage.removeItem('wrizo-textv2'); null");   // so a red here stays TV22's own
   ok('TV22 there is no way back: a device that kept ?textv2=0 from before, and ?textv2=0 in the address, draw the new Text tab, with Copy All in the right-click menu',
     kept.lit === true && kept.old === false && asked0.lit === true && asked0.old === false && !!m0 && JSON.stringify(m0.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { kept, asked0, askedRight, m0 });
 
