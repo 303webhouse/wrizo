@@ -150,10 +150,10 @@ function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry): boolean {
 
 // ONE BOARD, TWO DEVICES. A Board with an unsynced edit HERE used to keep only its own live Cards and its older time: a Card the other device had just made was not taken in, and the push that followed was either refused (hers never
 // reached the account) or stored over it (the other device's was lost). Now the two copies merge against the Board's base (boardBase.ts): a Card new over there is taken in, a Card taken off here stays off, a Card or a field only the
-// other side changed is theirs, and what both changed is this device's (a newer per-Card time still wins). No base kept: every live Card of both is kept. The Trash, the Journal and the Shelf are filled by the app and keep the old rule.
-// Null: not a Board this applies to.
+// other side changed is theirs, and what both changed is this device's (a newer per-Card time still wins). No base kept: every live Card of both is kept. The Trash, the Journal and the Shelf are filled by the app and keep the old rule, and so
+// does a Board either copy has in the Trash (a phone note whose Board was deleted must become a Journal Page, not a Card in the Trash: mobile-board-unit MJ-STALE-GONE). Null: not a Board this applies to.
 function mergeBoardInto(loc: JournalEntry, rem: JournalEntry): { changed: boolean; base: BoardBase | null } | null {
-  if (loc.pageType !== 'board' || rem.pageType !== 'board') return null;
+  if (loc.pageType !== 'board' || rem.pageType !== 'board' || loc.deletedAt || rem.deletedAt) return null;
   const mine = loc.boxes ?? [], theirs = rem.boxes ?? [];
   if (mine.concat(theirs).some(b => b.kind === 'board-meta' && ['journal', 'trash', 'shelf'].includes(String(b.systemKind)))) return null;
   const base = getBoardBase(loc.id);
@@ -176,10 +176,8 @@ function mergeBoardInto(loc: JournalEntry, rem: JournalEntry): { changed: boolea
   if (changed) loc.boxes = merged;
   if (rem.updatedAt >= loc.updatedAt) {
     const L = loc as unknown as Record<string, unknown>, R = rem as unknown as Record<string, unknown>;
-    // with no base, the one field taken is the Trash: a Board put there on the other device must not be brought back by a Card
-    const keys = base ? new Set([...Object.keys(L), ...Object.keys(R)]) : new Set(rem.deletedAt && !loc.deletedAt ? ['deletedAt'] : []);
-    for (const k of keys) {
-      if (BOARD_OWN.has(k) || markOf(L[k]) === markOf(R[k]) || (base && markOf(L[k]) !== (base.fields[k] ?? ''))) continue;
+    for (const k of base ? new Set([...Object.keys(L), ...Object.keys(R)]) : []) {
+      if (BOARD_OWN.has(k) || markOf(L[k]) === markOf(R[k]) || markOf(L[k]) !== (base!.fields[k] ?? '')) continue;
       if (R[k] === undefined) delete L[k]; else L[k] = clone(R[k]);
       changed = true;
     }
@@ -188,13 +186,13 @@ function mergeBoardInto(loc: JournalEntry, rem: JournalEntry): { changed: boolea
   return { changed, base };
 }
 
-// The merged Board is stamped newer than the pulled copy when it holds anything that copy does not, or the account refuses it. Only her words, her Cards, the Trash mark and fields SHE changed here count, so an echo of this device's own push is left alone.
+// The merged Board is stamped newer than the pulled copy when it holds anything that copy does not, or the account refuses it. Only her words, her Cards and fields SHE changed here count, so an echo of this device's own push is left alone.
 function stampAhead(loc: JournalEntry, rem: JournalEntry, base: BoardBase | null): boolean {
   if (loc.updatedAt > rem.updatedAt) return false;
   const L = loc as unknown as Record<string, unknown>, R = rem as unknown as Record<string, unknown>;
   const cards = (e: JournalEntry) => canon((e.boxes ?? []).slice().sort((a, b) => (a.id < b.id ? -1 : 1)));
   const fieldHers = !!base && Object.keys({ ...L, ...R }).some(k => !BOARD_OWN.has(k) && markOf(L[k]) !== markOf(R[k]) && markOf(L[k]) !== (base.fields[k] ?? ''));
-  if (loc.text === rem.text && markOf(L.deletedAt) === markOf(R.deletedAt) && cards(loc) === cards(rem) && !fieldHers) return false;
+  if (loc.text === rem.text && cards(loc) === cards(rem) && !fieldHers) return false;
   const now = new Date().toISOString();
   loc.updatedAt = now > rem.updatedAt ? now : new Date(Date.parse(rem.updatedAt) + 1).toISOString();
   return true;

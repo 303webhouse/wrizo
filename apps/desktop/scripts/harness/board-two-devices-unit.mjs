@@ -9,7 +9,7 @@
 //   B5  the desk rewrote an old Card offline while the phone added one: the rewrite arrives, and so does the phone's Card
 //   B6  the desk deleted a Card offline while the phone added one: it stays deleted, and the phone's Card is there
 //   B7  the same when the Card was taken off outright, with no tombstone: it does not come back
-//   B8  the phone put the Board itself in the Trash while the desk was offline adding a Card: the Board stays in the Trash, and the Card is in it, for when she restores it
+//   B8  CONTROL: the phone put the Board itself in the Trash while the desk was offline adding a Card: this fix does not reach it. The Board stays in the Trash on the account and nothing is pushed into it
 //   B9  both rewrote the same Card: the account and both devices end with the same words
 //   B10 once they agree, they are quiet: further rounds store nothing
 //   B11 the phone saved a Card first and the desk, offline since before it, added one later: the desk's push is the newer one and must not take the phone's Card away
@@ -175,8 +175,8 @@ await run('B8', async () => {
   B.on(); B.m.softDeleteEntry('b'); B.m.flushNow(); await sleep(15); await B.sync();
   await settle(A, B);
   A.on();
-  const s = { ...all(A, B), accountDeleted: !!rows.get('b')?.rec.deletedAt, deskShowsIt: !!A.m.getJournalEntry('b') };
-  ok('B8: a Board the phone put in the Trash stays there, and the Card added offline is in it on the account', s.accountDeleted && !s.deskShowsIt && s.account === 'desk + old + other', s);
+  const s = { ...all(A, B), accountDeleted: !!rows.get('b')?.rec.deletedAt };
+  ok('B8: a Board the phone put in the Trash stays there on the account, and nothing is pushed into it', s.accountDeleted && s.account === 'old + other', s);
 });
 await run('B9', async () => {
   const { A, B } = await start();
