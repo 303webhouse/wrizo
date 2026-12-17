@@ -773,7 +773,9 @@ await withHarness(async (app) => {
   await sleep(150);
   await app.evalJs("document.querySelector('.wz-cascade-dock-btn').click()"); // dock
   await sleep(200);
-  await app.evalJs("document.querySelector('.wz-cascade-survey .wz-cascade-dock-btn').click()"); // explicit dismiss
+  // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): a Board's survey has a Back button of the same class before its Close. The line as it stood, verbatim:
+  //   await app.evalJs("document.querySelector('.wz-cascade-survey .wz-cascade-dock-btn').click()"); // explicit dismiss
+  await app.evalJs("document.querySelector('.wz-cascade-survey .wz-cascade-dock-btn:not(.wz-cascade-survey-back)').click()"); // explicit dismiss
   await sleep(200);
   // ARCHIVED PARK (#13 step 14): archive/cd2.mjs.parked.md record 11
   const dismissedDocked = await app.evalJs(`({

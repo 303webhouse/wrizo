@@ -208,8 +208,12 @@ await withHarness(async (app) => {
   ok('T3: starring does NOT disqualify — the starred-but-otherwise-qualifying page is ALSO on the Shelf', shelfPinnedT3.includes('b2-t3-starred'), JSON.stringify(shelfPinnedT3));
   ok('T3: a DELETED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-deleted'), JSON.stringify(shelfPinnedT3));
   ok('T3: a PROJECT-HOMED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-projecthomed'), JSON.stringify(shelfPinnedT3));
-  ok('T3: a JOURNAL-HOMED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-journalhomed'), JSON.stringify(shelfPinnedT3));
-  ok('T3: starring does NOT rescue an otherwise-disqualified (journal-homed) page — it stays OFF the Shelf', !shelfPinnedT3.includes('b2-t3-starred-disqualified'), JSON.stringify(shelfPinnedT3));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('T3: a JOURNAL-HOMED page never qualifies for the Shelf', !shelfPinnedT3.includes('b2-t3-journalhomed'), JSON.stringify(shelfPinnedT3));
+  ok('T3 [Notes successor]: a Page born in the Journal is loose writing, and is on the Shelf', shelfPinnedT3.includes('b2-t3-journalhomed'), JSON.stringify(shelfPinnedT3));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('T3: starring does NOT rescue an otherwise-disqualified (journal-homed) page — it stays OFF the Shelf', !shelfPinnedT3.includes('b2-t3-starred-disqualified'), JSON.stringify(shelfPinnedT3));
+  ok('T3 [Notes successor]: a starred Page born in the Journal is on the Shelf too', shelfPinnedT3.includes('b2-t3-starred-disqualified'), JSON.stringify(shelfPinnedT3));
   ok('T3: a page PINNED to a user board never qualifies for the Shelf ("zero user-board pins")', !shelfPinnedT3.includes('b2-t3-tobepinned'), JSON.stringify(shelfPinnedT3));
   ok('T3: the Shelf Board itself and the user board never card themselves/each other', !shelfPinnedT3.includes('b2-t3-userboard') && !shelfPinnedT3.some((id) => id === shelfEntryRow?.id), JSON.stringify(shelfPinnedT3));
 
@@ -864,8 +868,8 @@ await withHarness(async (app) => {
   // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
   //> ok('S7 [big-projects-1a successor]: the Drawers tab is the place switcher - Drawers then Journals; the Zeta and Alpha projects sit in no Drawer, so they surface as the virtual Unsorted entry; the Journal is listed; there is NO Shelf entry and no tile anywhere',
   //>   JSON.stringify(switcherState.groups) === JSON.stringify(['drawers', 'journals']) && switcherState.items.includes('Unsorted') && switcherState.items.includes('Journal') && !switcherState.items.includes('Shelf') && switcherState.tiles === 0, JSON.stringify(switcherState));
-  ok('S7 [Notes successor]: the Drawers tab is the place switcher; the Zeta and Alpha projects sit in no Drawer, so they surface as the virtual Unsorted entry; the Shelf is listed by its name, no Journal is; and there is no tile anywhere',
-    JSON.stringify(switcherState.groups) === JSON.stringify(['drawers', 'journals']) && switcherState.items.includes('Unsorted') && switcherState.items.includes('Shelf') && !switcherState.items.includes('Journal') && switcherState.tiles === 0, JSON.stringify(switcherState));
+  ok('S7 [Notes successor]: the Drawers tab is the place switcher; the Zeta and Alpha projects sit in no Drawer, so they surface as the virtual Unsorted entry; the place with no Project is listed by its own name, no Journal is; and there is no tile anywhere',
+    JSON.stringify(switcherState.groups) === JSON.stringify(['drawers', 'journals']) && switcherState.items.includes('Unsorted') && switcherState.items.includes('Unfiled') && !switcherState.items.includes('Journal') && switcherState.tiles === 0, JSON.stringify(switcherState));
   ok('S7 [big-projects-1a successor]: no digit anywhere in the switcher\'s own text - zero counts/badges/timestamps', !/\d/.test(switcherState.bodyText), switcherState.bodyText);
 
   // ==========================================================================

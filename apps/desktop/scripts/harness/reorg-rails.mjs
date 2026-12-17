@@ -306,7 +306,10 @@ await withHarness(async (app) => {
     if (theme !== 'machina') {
       await openPage(app, theme, true);
       const on = await captureSurfaces(app);
-      const badOn = diffOf(on, theme);
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> const badOn = diffOf(on, theme);
+      // One ruled difference in Flux with the switch on: the switcher's last place is called by the Shelf door's own name, which is Orphans there and Unfiled with the switch off.
+      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('>Orphans</button>').join('>Unfiled</button>') } : on, theme);
       ok(`O2 [${theme}]: switch ON in ${theme} - still main's DOM exactly (the rail is Machina's alone)`, golden && badOn.length === 0, badOn.join(','));
     }
   }
