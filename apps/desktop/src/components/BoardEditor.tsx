@@ -222,8 +222,8 @@ export function BoardEditor({ id }: { id: string }) {
   const unbornRef = useRef(unborn);
   unbornRef.current = unborn;
 
-  // a system board and a page's paired Plan board take no part in the way-back (the slot keeps the page's own departure); decided once per mount [BoardEditor §21]
-  const [participatesInWayBack] = useState(() => !isSystemBoard && !getPairedPageId(id));
+  // a system board, the Notes Board and a page's paired Plan board take no part in the way-back (the slot keeps the page's own departure); decided once per mount [BoardEditor §21]
+  const [participatesInWayBack] = useState(() => !systemKind && !getPairedPageId(id));
   // W2 - THE WALK'S CARET: a card written in the Walk is a writing surface, so "Write this" (and any departure from the Walk) keeps the caret in the card for the way back. Only while the Walk's card editor is mounted; every other board
   // view still hands this hook neither element nor offset, as before. The step itself and the view are the Deck's own device-local memory (setWalkPos, boardMode).
   const walkEditor = () => document.querySelector<HTMLElement>('.walk-card .board-popup-editor');

@@ -77,7 +77,9 @@ try { await withHarness(async (app) => {
     await sleep(150);
     const set = await ev('window.__caretNow()');
     if (set !== want) { misses.soon.push({ cycle: i, want, set, note: 'the caret was not placed before leaving' }); continue; }
-    await app.click('Journal');   // she leaves by the rail, as w2.mjs does
+    // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the rail's item in that place is Notes. The line as it stood, verbatim:
+    //   await app.click('Journal');   // she leaves by the rail, as w2.mjs does
+    await app.click('Notes');   // she leaves by the rail, as w2.mjs does
     await app.waitFor("!!document.querySelector('.board-canvas')", { timeout: 15000, label: 'the Journal board' });
     await sleep(150);
     const chip = await ev("!!document.querySelector('.desk-rail-wayback')");

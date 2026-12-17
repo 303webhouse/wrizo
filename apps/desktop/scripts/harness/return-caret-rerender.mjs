@@ -53,7 +53,9 @@ try { await withHarness(async (app) => {
   await sleep(150);
   await ev(`document.querySelector('.forward-only-editor').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.__setCaretAt('.forward-only-editor', ${WANT}); true`);   // as a writer places it: a press first
   await sleep(200);
-  await app.click('Journal');   // she leaves by the rail, as w2.mjs does
+  // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the rail's item in that place is Notes. The line as it stood, verbatim:
+  //   await app.click('Journal');   // she leaves by the rail, as w2.mjs does
+  await app.click('Notes');   // she leaves by the rail, as w2.mjs does
   await app.waitFor("!!document.querySelector('.board-canvas')", { timeout: 15000, label: 'the Journal board' });
   await sleep(200);
   await ev("document.querySelector('.desk-rail-wayback').click(); true");
