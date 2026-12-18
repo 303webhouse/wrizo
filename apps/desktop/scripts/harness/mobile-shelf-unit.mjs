@@ -103,11 +103,17 @@ scenario('SH-OPEN every listed Doc opens with its Parts, a loose page too', () =
   const own = h.docView(loose.id, 'Untitled');
   return [views.every((v) => v && v.parts.length > 0) && novel.parts.map((p) => p.id).join() === [p1, p2].join() && own.parts[0].id === loose.id && own.setId === null && novel.setId === made.id, `Parts: ${views.map((v) => v?.parts.length).join()}`];
 });
-scenario('SH-PROJECT a Project lists its Docs and Boards; Unfiled lists loose pages and Boards', () => {
-  const projects = h.projectLines('Notebook', 'Top Drawer');
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> scenario('SH-PROJECT a Project lists its Docs and Boards; Unfiled lists loose pages and Boards', () => {
+//>   const projects = h.projectLines('Notebook', 'Top Drawer');
+//>   const inside = h.projectContents(drawer.id, 'Untitled');
+//>   const un = h.unfiledLines('Untitled');
+//>   return [projects.some((p) => p.name === 'Novels') && projects.at(-1).name === 'Notebook' && names(inside.docs) === 'The Salt Road' && names(inside.boards) === 'Research wall' && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && !un.docs.some((d) => d.id === jot.id), `projects: ${names(projects)}; unfiled docs ${un.docs.length}, boards ${un.boards.length}`];
+scenario('SH-PROJECT [successor] a Project lists its Docs and Boards; there is no Notebook, and Unfiled lists loose pages (a Page born in the Journal too) and Boards', () => {
+  const projects = h.projectLines('Notes', 'Top Drawer');
   const inside = h.projectContents(drawer.id, 'Untitled');
   const un = h.unfiledLines('Untitled');
-  return [projects.some((p) => p.name === 'Novels') && projects.at(-1).name === 'Notebook' && names(inside.docs) === 'The Salt Road' && names(inside.boards) === 'Research wall' && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && !un.docs.some((d) => d.id === jot.id), `projects: ${names(projects)}; unfiled docs ${un.docs.length}, boards ${un.boards.length}`];
+  return [projects.some((p) => p.name === 'Novels') && !projects.some((p) => p.id === 'notebook') && names(inside.docs) === 'The Salt Road' && names(inside.boards) === 'Research wall' && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && un.docs.some((d) => d.id === jot.id), `projects: ${names(projects)}; unfiled docs ${un.docs.length}, boards ${un.boards.length}`];
 });
 scenario('SH-FIND Find reaches Parts, loose pages and cards, never anything deleted', () => {
   const at = (q) => h.findLines(q, 'Untitled');
@@ -139,7 +145,9 @@ scenario('SH-PLACES a loose page offers the Boards linked to it, never every Boa
 scenario('SH-PINS her pinned Projects in her order, an unpinned one left out', () => {
   const rail = { pins: { [drawer.id]: { order: 1, at: '2026-11-01T00:00:00.000Z' }, notebook: { order: 0, at: '2026-11-01T00:00:00.000Z' }, gone: { order: 2, at: '2026-11-01T00:00:00.000Z', removedAt: '2026-11-02T00:00:00.000Z' } }, boxes: {} };
   const p = h.pinnedLines(rail, 'Notebook', 'Top Drawer').map((x) => x.name).join();
-  return [p === 'Notebook,Novels' && h.pinnedLines(null, 'Notebook', 'Top Drawer').length === 0, p];
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> return [p === 'Notebook,Novels' && h.pinnedLines(null, 'Notebook', 'Top Drawer').length === 0, p];
+  return [p === 'Novels' && h.pinnedLines(null, 'Notes', 'Top Drawer').length === 0, p];   // successor: a pin left on the old Notebook shows nothing
 });
 scenario('SH-READONLY nothing above wrote anything', () => [snapshot() === before, snapshot() === before ? 'unchanged' : 'CHANGED']);
 

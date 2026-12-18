@@ -1,7 +1,7 @@
 /* ANALYZE MY PROJECT (build step 5, the first slice; drawings F18 and F19): a card at the top of Feedback and a drawer beside the Back menu, over the page. Machina, behind ?plans=1 (components render nothing otherwise). */
 [data-theme='machina'] .wz-an-card{ display:block; width:100%; box-sizing:border-box; margin:0 0 10px; padding:10px 12px; text-align:left; background:var(--chrome-surface); border:1px solid var(--brass); color:var(--text-hi); font-family:var(--font-ui); cursor:pointer; }
 [data-theme='machina'] .wz-an-card:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
-[data-theme='machina'] .wz-an-card-name{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
+[data-theme='machina'] .wz-an-card-name{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:400; }
 [data-theme='machina'] .wz-an-card-line{ display:block; margin-top:4px; font-size:11.5px; line-height:1.4; color:var(--text-mid); }
 [data-theme='machina'] .wz-an-icon{ flex:none; }
 /* the panel's dock button stands in the top corner: the card starts below it */

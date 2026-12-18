@@ -309,17 +309,46 @@ await withHarness(async (app) => {
   // OWN routeFor already had the correct predicate pre-migration; this
   // proves the MIGRATED call still produces the SAME correct result via
   // real navigation) and an untyped entry. --------------------------------
-  for (const [id, entryText, expectHash, label] of [
-    ['j6-b3-untyped', 'An Untyped Recent Page', '#/page/j6-b3-untyped', "S2/FX14 successor CascadePanels.tsx: the Journal category's own 'recent' list travels an UNTYPED entry to /page/:id now (routeForEntry unconditional; original parked in SECTION B)"],
-    ['j6-b3-typed', 'A Typed Recent Page', '#/page/j6-b3-typed', "S2 CascadePanels.tsx (migrated routeFor -> routeForEntry): the Journal category's own 'recent' list travels a TYPED entry to /page/:id"],
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> for (const [id, entryText, expectHash, label] of [
+  //>   ['j6-b3-untyped', 'An Untyped Recent Page', '#/page/j6-b3-untyped', "S2/FX14 successor CascadePanels.tsx: the Journal category's own 'recent' list travels an UNTYPED entry to /page/:id now (routeForEntry unconditional; original parked in SECTION B)"],
+  //>   ['j6-b3-typed', 'A Typed Recent Page', '#/page/j6-b3-typed', "S2 CascadePanels.tsx (migrated routeFor -> routeForEntry): the Journal category's own 'recent' list travels a TYPED entry to /page/:id"],
+  //> ]) {
+  //>   // A fully fresh setup per entry (rather than reusing one session across
+  //>   // both clicks) -- simpler and more robust than trying to navigate the
+  //>   // cascade panel back open after the first click travels away from it.
+  //>   await freshDesk(app, LAPTOP_W, 900);
+  //>   await seedFromDesk(app, `(() => {
+  //>     const now = new Date().toISOString();
+  //>     window.wrizoCreateJournalPage({ id: ${JSON.stringify(id)}, text: ${JSON.stringify(entryText)}, ${id === 'j6-b3-typed' ? "pageType: 'note', " : ''}origin: 'journal', createdAt: now, origin: null });
+  //>   })()`);
+  //>   await app.reload();
+  //>   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after B3 seed' });
+  //>   await app.waitFor("!!document.querySelector('.wz-arrival-write:not([disabled])')", { label: 'Write door enabled (#92: a click on a disabled door does nothing)' });
+  //>   await app.evalJs("document.querySelector('.wz-arrival-write').click()");
+  //>   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'B3 scratch loose page mounted' });
+  //>   await sleep(300);
+  //>   await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]').click()"); // Journal category, index 0
+  //>   await app.waitFor("document.querySelectorAll('.wz-cascade-list-item').length >= 1", { label: 'Journal recent list populated' });
+  //>   const idx = await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-item')].findIndex(el => el.textContent.includes(${JSON.stringify(entryText)}))`);
+  //>   if (idx < 0) {
+  //>     const titles = await app.evalJs("[...document.querySelectorAll('.wz-cascade-list-title')].map(b => b.textContent)");
+  //>     ok(label, false, `list item not found; titles=${JSON.stringify(titles)}`);
+  //>     continue;
+  //>   }
+  //>   await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-title')][${idx}].click()`);
+  //>   await sleep(300);
+  //>   const hash = await app.evalJs('location.hash');
+  //>   ok(label, hash === expectHash, hash);
+  //> }
+  for (const [id, entryText, label] of [
+    ['j6-b3-untyped', 'An Untyped Recent Page', 'S2/Notes successor: an UNTYPED Page born in the Journal is no row in the Notes pop-out, and its own address opens it at /page/:id'],
+    ['j6-b3-typed', 'A Typed Recent Page', 'S2/Notes successor: a TYPED Page born in the Journal is no row in the Notes pop-out, and its own address opens it at /page/:id'],
   ]) {
-    // A fully fresh setup per entry (rather than reusing one session across
-    // both clicks) -- simpler and more robust than trying to navigate the
-    // cascade panel back open after the first click travels away from it.
     await freshDesk(app, LAPTOP_W, 900);
     await seedFromDesk(app, `(() => {
       const now = new Date().toISOString();
-      window.wrizoCreateJournalPage({ id: ${JSON.stringify(id)}, text: ${JSON.stringify(entryText)}, ${id === 'j6-b3-typed' ? "pageType: 'note', " : ''}origin: 'journal', createdAt: now, origin: null });
+      window.wrizoCreateJournalPage({ id: ${JSON.stringify(id)}, text: ${JSON.stringify(entryText)}, ${id === 'j6-b3-typed' ? "pageType: 'note', " : ''}createdAt: now, origin: null });
     })()`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after B3 seed' });
@@ -327,18 +356,14 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-arrival-write').click()");
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'B3 scratch loose page mounted' });
     await sleep(300);
-    await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]').click()"); // Journal category, index 0
-    await app.waitFor("document.querySelectorAll('.wz-cascade-list-item').length >= 1", { label: 'Journal recent list populated' });
-    const idx = await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-item')].findIndex(el => el.textContent.includes(${JSON.stringify(entryText)}))`);
-    if (idx < 0) {
-      const titles = await app.evalJs("[...document.querySelectorAll('.wz-cascade-list-title')].map(b => b.textContent)");
-      ok(label, false, `list item not found; titles=${JSON.stringify(titles)}`);
-      continue;
-    }
-    await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-title')][${idx}].click()`);
+    await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]').click()");
+    await app.waitFor("!!document.querySelector('[data-notes-open]')", { label: 'Notes pop-out open' });
+    const listed = await app.evalJs(`[...document.querySelectorAll('.wz-cascade-list-item')].some(el => el.textContent.includes(${JSON.stringify(entryText)}))`);
+    await app.evalJs(`location.hash = '#/page/${id}'`);
+    await app.waitFor("!!document.querySelector('.forward-only-editor, .script-el, .board-canvas')", { label: 'the Page at its own address' });
     await sleep(300);
     const hash = await app.evalJs('location.hash');
-    ok(label, hash === expectHash, hash);
+    ok(label, listed === false && hash === `#/page/${id}`, JSON.stringify({ listed, hash }));
   }
 
   // --- B4: ProjectHome.tsx's pageRoute call sites (now routeForEntry) --

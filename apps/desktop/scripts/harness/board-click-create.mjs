@@ -277,8 +277,10 @@ await withHarness(async (app) => {
     await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50');");
     await app.reload(); await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
     await waitSoft(app, "!document.querySelector('.wz-splash')", { timeout: 14000 });
-    await app.evalJs("location.hash = '#/journal'");
-    const sys = await waitSoft(app, "!!document.querySelector('.board-canvas')", { label: 'the Journal board', timeout: 9000 });
+    // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): /journal is the Notes Board, an ordinary Board; the Shelf's is a system Board. The line as it stood, verbatim:
+    //   await app.evalJs("location.hash = '#/journal'");
+    await app.evalJs("location.hash = '#/shelf-board'");
+    const sys = await waitSoft(app, "!!document.querySelector('.board-canvas')", { label: 'the system Board', timeout: 9000 });
     await sleep(900);
     const sp2 = sys ? await emptyPoint(app) : null;
     if (!sp2) ok('C8: a system board (Journal) with an empty point on its canvas', false, String(sys));

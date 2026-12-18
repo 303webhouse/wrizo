@@ -137,9 +137,12 @@ async function scenario(app) {
 
   const jBefore = await app.evalJs("window.wrizoDerived.journal().length");
   const sBefore = await app.evalJs("window.wrizoDerived.shelf()");
-  ok('S2 membership: bm1-journal is in the Journal, bm1-loose on the Shelf (baseline)',
-    (await app.evalJs("window.wrizoDerived.journal().includes('bm1-journal')")) === true
-    && sBefore.includes('bm1-loose'), `shelf=${JSON.stringify(sBefore)}`);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S2 membership: bm1-journal is in the Journal, bm1-loose on the Shelf (baseline)',
+  //>   (await app.evalJs("window.wrizoDerived.journal().includes('bm1-journal')")) === true
+  //>   && sBefore.includes('bm1-loose'), `shelf=${JSON.stringify(sBefore)}`);
+  ok('S2 membership [Notes successor]: nothing is in the Journal; bm1-journal and bm1-loose are both on the Shelf (baseline)',
+    jBefore === 0 && sBefore.includes('bm1-journal') && sBefore.includes('bm1-loose'), `shelf=${JSON.stringify(sBefore)}`);
 
   // Lazy birth: planBoardId is null until the FIRST flip, then set; idempotent.
   const lazyBefore = await app.evalJs("window.wrizoPairing.planBoardId('bm1-journal')");

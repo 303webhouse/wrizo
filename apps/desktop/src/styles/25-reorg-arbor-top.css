@@ -46,9 +46,9 @@
 :root[data-arbor2][data-theme='plateau'] .reorg-top-drop-new{ border-bottom:0; color:var(--accent-rest); }
 :root[data-arbor2][data-theme='plateau'] .reorg-top-drop-said{ padding:8px 14px 10px; border-top:1px solid var(--ink-border); font-size:12px; line-height:1.4; color:var(--text-mid); white-space:normal; }
 :root[data-arbor2][data-theme='plateau'] .reorg-top-search-wrap{ position:relative; flex:none; display:flex; align-items:center; }
-:root[data-arbor2][data-theme='plateau'] .reorg-top-search{ height:24px; width:28px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--text-mid); border-radius:0; color:var(--text-mid); cursor:pointer; padding:0; }
-:root[data-arbor2][data-theme='plateau'] .reorg-top-search:hover{ color:var(--text-hi); border-color:var(--text-hi); }
-:root[data-arbor2][data-theme='plateau'] .reorg-top-search:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
+:root[data-arbor2][data-theme='plateau'] :is(.reorg-top-search, .reorg-top-notes){ height:24px; width:28px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--text-mid); border-radius:0; color:var(--text-mid); cursor:pointer; padding:0; }
+:root[data-arbor2][data-theme='plateau'] :is(.reorg-top-search, .reorg-top-notes):hover{ color:var(--text-hi); border-color:var(--text-hi); }
+:root[data-arbor2][data-theme='plateau'] :is(.reorg-top-search, .reorg-top-notes):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
 :root[data-arbor2][data-theme='plateau'] .reorg-top-soon{ position:absolute; top:calc(100% + 10px); right:0; z-index:60; white-space:nowrap; padding:6px 10px; background:var(--chrome-surface); border:1px solid #23272B; color:var(--text-mid); font-family:var(--font-ui); font-size:12px; }
 :root[data-arbor2][data-theme='plateau'] .reorg-part-arrows{ position:absolute; z-index:3; width:0; pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .reorg-part-arrow{ position:absolute; left:-11px; width:22px; height:22px; box-sizing:border-box; padding:0; margin:0; display:flex; align-items:center; justify-content:center; border:1px solid var(--ink-border-strong); border-radius:0; background:var(--chrome-surface); color:var(--text-mid); cursor:pointer; pointer-events:auto; }

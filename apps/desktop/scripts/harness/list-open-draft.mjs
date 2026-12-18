@@ -175,7 +175,9 @@ await withHarness(async (app) => {
   const born = { pressed: pressedNew, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
   // PARKED, NOT DELETED (FIX, Dec 13; Nick, 2:58 am: "creating a Blank page from the rail shouldn't take the User to Free Write mode but to Draft mode"). The check as it stood, verbatim; live successor below. The Journal's own New Page is checked in blank-door-draft.mjs (B5):
   //> ok('L13 [New] a brand-new Journal page, no row yet, opens in Free Write', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['freewrite']), born);
-  ok('L13 [successor] [New] the rail\'s Blank card, pressed from a Journal page, opens the brand-new page in Draft', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['draft']), born);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('L13 [successor] [New] the rail\'s Blank card, pressed from a Journal page, opens the brand-new page in Draft', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['draft']), born);
+  ok('L13 [successor 2] [New] the rail\'s Blank card, pressed from a Page born in the old Journal, opens a brand-new loose page in Draft', born.pressed === true && born.hash.includes('/page/new') && !born.hash.includes('origin=journal') && same(born.stage, ['draft']), born);
   await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); if (e) e.focus(); return !!e; })()");
   await app.typeKeys('Fresh words');
   await sleep(1500);

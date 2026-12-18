@@ -344,30 +344,33 @@ await withHarness(async (app) => {
   await app.waitFor("document.querySelectorAll('.wz-strip-item').length === 7", { label: 'strip mounted (FX9 successor)' });
   await clickCategory(app, 'journal');
   await sleep(250);
-  const recentFold = await app.evalJs(`(() => {
-    const fold = document.querySelector('.wz-cascade-panel .wz-fold');
-    const header = fold ? fold.querySelector('.wz-fold-header') : null;
-    return fold ? { isButton: header?.tagName === 'BUTTON', ariaExpanded: header?.getAttribute('aria-expanded'), dataCollapsed: fold.dataset.collapsed, hasChevron: !!header?.querySelector('.wz-fold-chevron'), childCount: header?.children.length } : null;
-  })()`);
-  ok('S1 [big-projects-1a successor]: the Journal panel\'s Recent list keeps its fold - a real <button> header with aria-expanded and a chevron, exactly two children (the title and the chevron, no count), expanded by default (five or fewer items)',
-    !!recentFold && recentFold.isButton && recentFold.ariaExpanded === 'true' && recentFold.dataCollapsed === 'false' && recentFold.hasChevron && recentFold.childCount === 2, JSON.stringify(recentFold));
-  const recentRect = await app.evalJs("(() => { const h = document.querySelector('.wz-cascade-panel .wz-fold-header'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()");
-  if (recentRect) { await clickAt(app, Math.round(recentRect.x + recentRect.w / 2), Math.round(recentRect.y + recentRect.h / 2)); await sleep(250); }
-  const recentAfterClick = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
-  ok('S1 [big-projects-1a successor]: a genuinely trusted click at the Recent header\'s CENTER collapses it - the whole row is the hit target', recentAfterClick === 'true', String(recentAfterClick));
-  const recentChevron = await app.evalJs("getComputedStyle(document.querySelector('.wz-cascade-panel .wz-fold-chevron')).color");
-  ok('S1 [big-projects-1a successor]: the chevron reads quiet olive (--accent-rest) at rest, never brass', recentChevron === 'rgb(150, 160, 90)', String(recentChevron));
-  await clickCategory(app, 'journal'); await sleep(200); await clickCategory(app, 'journal'); await sleep(250);
-  const recentAfterReopen = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
-  ok('S2 [big-projects-1a successor]: the collapsed Recent fold survives a cascade close and reopen (no reload)', recentAfterReopen === 'true', String(recentAfterReopen));
-  await app.reload();
-  await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'FX9 successor board after reload' });
-  await sleep(250);
-  await app.waitFor("document.querySelectorAll('.wz-strip-item').length === 7", { label: 'strip mounted (FX9 successor, after reload)' });
-  await clickCategory(app, 'journal');
-  await sleep(250);
-  const recentAfterReload = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
-  ok('S2 [big-projects-1a successor]: and survives a FULL reload', recentAfterReload === 'true', String(recentAfterReload));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const recentFold = await app.evalJs(`(() => {
+  //>   const fold = document.querySelector('.wz-cascade-panel .wz-fold');
+  //>   const header = fold ? fold.querySelector('.wz-fold-header') : null;
+  //>   return fold ? { isButton: header?.tagName === 'BUTTON', ariaExpanded: header?.getAttribute('aria-expanded'), dataCollapsed: fold.dataset.collapsed, hasChevron: !!header?.querySelector('.wz-fold-chevron'), childCount: header?.children.length } : null;
+  //> })()`);
+  //> ok('S1 [big-projects-1a successor]: the Journal panel\'s Recent list keeps its fold - a real <button> header with aria-expanded and a chevron, exactly two children (the title and the chevron, no count), expanded by default (five or fewer items)',
+  //>   !!recentFold && recentFold.isButton && recentFold.ariaExpanded === 'true' && recentFold.dataCollapsed === 'false' && recentFold.hasChevron && recentFold.childCount === 2, JSON.stringify(recentFold));
+  //> const recentRect = await app.evalJs("(() => { const h = document.querySelector('.wz-cascade-panel .wz-fold-header'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()");
+  //> if (recentRect) { await clickAt(app, Math.round(recentRect.x + recentRect.w / 2), Math.round(recentRect.y + recentRect.h / 2)); await sleep(250); }
+  //> const recentAfterClick = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
+  //> ok('S1 [big-projects-1a successor]: a genuinely trusted click at the Recent header\'s CENTER collapses it - the whole row is the hit target', recentAfterClick === 'true', String(recentAfterClick));
+  //> const recentChevron = await app.evalJs("getComputedStyle(document.querySelector('.wz-cascade-panel .wz-fold-chevron')).color");
+  //> ok('S1 [big-projects-1a successor]: the chevron reads quiet olive (--accent-rest) at rest, never brass', recentChevron === 'rgb(150, 160, 90)', String(recentChevron));
+  //> await clickCategory(app, 'journal'); await sleep(200); await clickCategory(app, 'journal'); await sleep(250);
+  //> const recentAfterReopen = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
+  //> ok('S2 [big-projects-1a successor]: the collapsed Recent fold survives a cascade close and reopen (no reload)', recentAfterReopen === 'true', String(recentAfterReopen));
+  //> await app.reload();
+  //> await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'FX9 successor board after reload' });
+  //> await sleep(250);
+  //> await app.waitFor("document.querySelectorAll('.wz-strip-item').length === 7", { label: 'strip mounted (FX9 successor, after reload)' });
+  //> await clickCategory(app, 'journal');
+  //> await sleep(250);
+  //> const recentAfterReload = await app.evalJs("(document.querySelector('.wz-cascade-panel .wz-fold') || {dataset: {}}).dataset.collapsed");
+  //> ok('S2 [big-projects-1a successor]: and survives a FULL reload', recentAfterReload === 'true', String(recentAfterReload));
+  const notesFold = await app.evalJs("({ notes: !!document.querySelector('.wz-cascade-panel [data-notes-open]'), fold: !!document.querySelector('.wz-cascade-panel .wz-fold') })");
+  ok('S1 [Notes successor]: the pop-out in the Journal\'s place is Notes, which lists her newest notes flat: it has no Recent fold to collapse', notesFold.notes === true && notesFold.fold === false, JSON.stringify(notesFold));
   const foldSrc = (await import('node:fs')).readFileSync(new URL('../../src/store/sectionFold.ts', import.meta.url), 'utf8');
   ok('S2 [big-projects-1a successor]: the count rule is unchanged - six or fewer items open expanded, seven or more collapsed (FOLD_DEFAULT_THRESHOLD = 6, collapsed when itemCount > threshold); the Drawers Loose group that exercised it live is retired, so the rule is pinned at its source',
     /export const FOLD_DEFAULT_THRESHOLD = 6;/.test(foldSrc) && /itemCount > FOLD_DEFAULT_THRESHOLD/.test(foldSrc), '');

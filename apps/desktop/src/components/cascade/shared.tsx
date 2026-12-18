@@ -1,3 +1,4 @@
+import { getOrCreateNotesBoard } from '../../store/notes';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import { firstLine, plainLines } from '../../store/entryText';
@@ -27,6 +28,9 @@ export type CategoryId = 'journal' | 'page' | 'plan' | 'drawers' | 'trash' | 'se
 export function openJournalBoard(navigate: NavigateFunction): void {
   const board = getOrCreateSystemBoard('journal');
   navigate(`/page/${board.id}`);
+}
+export function openNotesBoard(navigate: NavigateFunction): void {
+  navigate(`/page/${getOrCreateNotesBoard().id}`);
 }
 export function openTrashBoard(navigate: NavigateFunction): void {
   const board = getOrCreateSystemBoard('trash');

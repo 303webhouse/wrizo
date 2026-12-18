@@ -19,6 +19,9 @@ import { AlphaCard } from './components/AlphaCard';
 import { NoticeLine } from './components/NoticeLine';
 import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
+import { NewNoteBox } from './components/notes/NewNoteBox';
+import { JournalMoved } from './components/notes/JournalMoved';
+import { getOrCreateNotesBoard } from './store/notes';
 import { TagView } from './reorg/tags/TagView';
 import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
@@ -107,7 +110,7 @@ import { PLANS_GATE } from './store/plansGate';
 // sees it after the bridge.
 function JournalBoardGate() {
   const location = useLocation();
-  const board = getOrCreateSystemBoard('journal');
+  const board = getOrCreateNotesBoard();   // Notes stands where the Journal stood: every old link to /journal lands on it
   return <Navigate to={`/page/${board.id}`} replace state={location.state} />;
 }
 
@@ -498,6 +501,8 @@ export function App() {
       <HashRouter>
         {/* EVERYTHING ROUND THE PAGE IS COVERED TOO (components/Boundary.tsx): a part that cannot be drawn takes only its own place, a pop-up closes, decoration shows nothing */}
         <Covered part="desk-rail"><DeskRail /></Covered>
+        <NewNoteBox />
+        <JournalMoved signedIn={authState === 'authed'} />
         <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
         <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
         {/* The splash, mounted at the app root rather than on a route: it belongs to every app OPENING, not to '/'. It renders once per load, is pointer-events:none throughout, and dims whatever is mounted behind it (Arrival at boot). `ready` is Arrival's own boot-bar derivation (authState !== 'loading'), so the splash holds longer while the app is not ready. [App §5] */}
@@ -545,7 +550,7 @@ export function App() {
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/drawers" element={<DrawersPage />} />
-        <Route path="/shelf" element={<Navigate to="/journal" replace />} />
+        <Route path="/shelf" element={<Navigate to="/shelf-board" replace />} />
         <Route path="/shelf-board" element={<ShelfBoardGate />} />
         <Route path="/project/new" element={<CreateProject />} />
         {/* #13 step 12a: the old project screens are gone; their routes stay only as a redirect to a live surface (store/legacyProjectRoute.ts) */}

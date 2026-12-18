@@ -87,7 +87,7 @@ const cardText = (c: Box): string => (c.kind === 'page-pin' ? titleOfText(c.entr
 export function Companion(): ReactNode {
   const { t } = useDeskLexicon();
   const lex = useLexicon();
-  const words: Words = { untitled: t('reorgUntitled'), notebook: lex.t('journal'), root: t('placeRootName') };
+  const words: Words = { untitled: t('reorgUntitled'), notebook: t('drawerPlaceNotes'), root: t('placeRootName') };
   const [, bump] = useReducer((n: number) => n + 1, 0);
   const [who, setWho] = useState<Who | null>(null);
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
@@ -164,7 +164,7 @@ export function Companion(): ReactNode {
     <div className="mc-shell">
       <main className="mc-main" id="mc-main" data-bare={bare || undefined}>
         {route.at === 'write' && <Write t={t} onLeave={leavePage} />}
-        {route.at === 'sketch' && <Sketch t={t} place={words.notebook} onLeave={leavePage} />}
+        {route.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {route.at === 'library' && <Library t={t} words={words} tab={route.tab} />}
         {route.at === 'project' && <ProjectScreen t={t} words={words} id={route.id} />}

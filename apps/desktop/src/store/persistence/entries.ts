@@ -59,10 +59,13 @@ export function getDeletedEntries(): JournalEntry[] {
 // qualifyingPagesFor, JournalEntry.tsx's own membership line) picks up the
 // amendment uniformly — "one truth, every surface," the SAME discipline
 // qualifyingPagesFor's own header comment already names.
-export function inJournalView(e: JournalEntry): boolean {
-  if (e.origin === 'journal') return e.projectId == null;
-  if (e.origin != null) return false; // explicit 'project' | 'loose' — never
-  return e.projectId == null && !e.shelved; // A2 grandfather — untouched (legacy null-origin rows)
+// SUPERSEDED 2026-12-17 (TRUST, Notes slice 1; Nick's ruling of Dec 16): Notes replaced the Journal, so no Page is journal-homed. What was here, verbatim:
+//   if (e.origin === 'journal') return e.projectId == null;
+//   if (e.origin != null) return false; // explicit 'project' | 'loose' — never
+//   return e.projectId == null && !e.shelved; // A2 grandfather — untouched (legacy null-origin rows)
+// A Page born in the Journal, and a very old one with no origin, is loose writing: it is on the Shelf.
+export function inJournalView(_e: JournalEntry): boolean {
+  return false;
 }
 
 // The Journal stream — every page that belongs there (see inJournalView).
@@ -75,7 +78,7 @@ export function getJournalPages(): JournalEntry[] {
 
 // --- B2 — T3, the Shelf's law (this ticket's own brief, S1/S3) -----------
 // A page belongs on the Shelf iff ALL hold: not deleted; not a system
-// board; no project home; not journal-homed; and it appears as a page-pin
+// board; no project home (a Journal Page is one of these since Notes replaced the Journal); and it appears as a page-pin
 // card on ZERO user boards (membership is connection). Starred status is
 // irrelevant — attention is not organization. This SUPERSEDES the legacy
 // `shelved`-flag definition (getShelfPages, retired below) — the flag
@@ -109,7 +112,6 @@ export function belongsOnShelf(e: JournalEntry): boolean {
   // byte-behaviour-identical to today until a real pairing exists.
   if (isPairedPlanBoard(e.id)) return false;
   if (e.projectId != null) return false; // no project home
-  if (inJournalView(e)) return false; // not journal-homed
   if (isPinnedOnAnyUserBoard(e.id)) return false; // zero user-board pins
   return true; // starred is irrelevant, per T3's own words
 }
@@ -154,9 +156,11 @@ export function getShelfEntries(): JournalEntry[] {
 // becomes un-filed-and-unpinned CORRECTLY leaves (T3 includes it — heads
 // to the Shelf). Still deliberately NOT origin-aware beyond what T3 itself
 // already is — untouched from pre-B2 behavior otherwise.
+// Since Notes replaced the Journal these Pages are on the Shelf too; the Spread and the notebook's order walk them as before.
+const bornInJournal = (e: JournalEntry): boolean => e.origin === 'journal' || (e.origin == null && !e.shelved);
 export function getNotebookPages(): JournalEntry[] {
   return sortNotebook(
-    cache.journalEntries.filter(e => !e.deletedAt && e.projectId == null && !belongsOnShelf(e) && e.pageType !== 'board').map(clone),
+    cache.journalEntries.filter(e => !e.deletedAt && e.projectId == null && (bornInJournal(e) || !belongsOnShelf(e)) && e.pageType !== 'board').map(clone),
   );
 }
 
@@ -422,7 +426,7 @@ export function storedRowToken(id: string): { row: unknown; at: string | null } 
 // a soft delete (a synced row travels its deletion, never a hard delete); every getter already filters deletedAt [persistence §26]
 export function softDeleteEntry(id: string): void {
   const entry = getJournalEntry(id);
-  if (!entry) return;
+  if (!entry || getSystemKind(entry) === 'notes') return; // her notes are Cards: the Board that holds them is never put in the Trash
   // BM1 S2 — "deleting a plan board unpairs (page's planBoardId nulls, page
   // untouched)." Do this BEFORE marking deleted so the page's pointer is
   // cleaned up exactly once. Deleting a PAGE that owns a plan board needs no

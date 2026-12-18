@@ -108,7 +108,9 @@ await withHarness(async (app) => {
   await sleep(900);
   await press(app, DOOR);
   const h8 = await hash(app);
-  ok('B8 the Journal\'s own Board is as before: a Journal Page, no pair, no pin', /\/page\/new/.test(h8) && /origin=journal/.test(h8) && !h8.includes('pair=') && !h8.includes('pin='), { h8 });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('B8 the Journal\'s own Board is as before: a Journal Page, no pair, no pin', /\/page\/new/.test(h8) && /origin=journal/.test(h8) && !h8.includes('pair=') && !h8.includes('pin='), { h8 });
+  ok('B8 [successor] /journal is the Notes Board, and a Page started there is a loose Page: no pair, no pin', /^#\/page\/new(\?origin=loose)?$/.test(h8), { h8 });
 
   await app.evalJs("location.hash = '#/page/pb-p'; null");
   await soft(app, `!!document.querySelector('${SWITCH}')`, 'the page and its switch');

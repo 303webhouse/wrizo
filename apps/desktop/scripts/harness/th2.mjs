@@ -112,8 +112,12 @@ await withHarness(async (app) => {
   // ok('check 2 [big-projects-1a successor]: DeskRail renders Flux terms (Journal->Log, Drawers->Racks) and carries no Shelf/Cache item',
   //   railLabels.includes('Log') && !railLabels.includes('Cache') && railLabels.includes('Racks'),
   //   JSON.stringify(railLabels));
-  ok('check 2 [drive successor]: DeskRail renders Flux terms (Journal->Log, Drawers->Drives) and carries no Shelf/Cache item',
-    railLabels.includes('Log') && !railLabels.includes('Cache') && railLabels.includes('Drives'),
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('check 2 [drive successor]: DeskRail renders Flux terms (Journal->Log, Drawers->Drives) and carries no Shelf/Cache item',
+  //>   railLabels.includes('Log') && !railLabels.includes('Cache') && railLabels.includes('Drives'),
+  //>   JSON.stringify(railLabels));
+  ok('check 2 [Notes successor]: DeskRail renders Flux terms (Drawers->Drives) beside Notes, and carries no Log and no Shelf/Cache item',
+    railLabels.includes('Notes') && !railLabels.includes('Log') && !railLabels.includes('Cache') && railLabels.includes('Drives'),
     JSON.stringify(railLabels));
   // B1 park sweep — "canonical route /journal still resolves ... (URL stays
   // canonical)" is PARKED below (A4, quoted verbatim): retirement-by-

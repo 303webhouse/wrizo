@@ -199,6 +199,10 @@ export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESE
 
 /** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
 export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };
+/** Where an added preset is offered. One with no rule is offered everywhere; a rule is asked each time a list is drawn, so it follows a change of theme. The preset stays in PRESETS, so what was made from it still reads. */
+const PRESET_HERE = new Map<string, () => boolean>();
+export function setPresetHere(id: string, here: () => boolean): void { PRESET_HERE.set(id, here); }
+export function presetHere(id: string): boolean { return PRESET_HERE.get(id)?.() ?? true; }
 export function addPresets(more: readonly Preset[]): void {
   for (const p of more) if (!PRESETS.some((x) => x.id === p.id)) (PRESETS as Preset[]).push(p);
 }

@@ -58,7 +58,7 @@ const one = (n: number, w: string): string => `${n} ${n === 1 ? singular(w) : pl
 
 /** The hover hint that names what a rail box's count counts (a bare number is only true when its scope is clear). where: unfiled (the Journal) or inside a rack (a Drawer). Sentence frames live here; the
  *  nouns arrive in `words`. */
-export type RailHintKind = 'docs' | 'circuits' | 'log' | 'place' | 'voice' | 'tone' | 'drives' | 'recent';
+export type RailHintKind = 'docs' | 'circuits' | 'log' | 'notes' | 'place' | 'voice' | 'tone' | 'drives' | 'recent';
 export function railHint(kind: RailHintKind, n: number | string, where: 'journal' | 'drawer', words: RailHintWords, total?: number): string {
   const num = typeof n === 'number' ? n : 0;
   const rack = singular(words.rack);
@@ -69,6 +69,7 @@ export function railHint(kind: RailHintKind, n: number | string, where: 'journal
   if (kind === 'docs') return `${one(num, words.doc)} ${scope}`;
   if (kind === 'circuits') return `${one(num, words.circuit)} ${scope}`;
   if (kind === 'log') return `${one(num, words.doc)} in the ${words.log}`;
+  if (kind === 'notes') return one(num, words.log);   // the reorg's Notes door: "3 notes"
   if (kind === 'place') {
     const pair = num === 1 ? `1 ${singular(words.doc)} or ${singular(words.circuit)}` : `${num} ${plural(words.doc)} and ${plural(words.circuit)}`;
     return `${pair} ${scope}`;

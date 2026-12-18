@@ -64,6 +64,47 @@ await withHarness(async (app) => {
   })()`);
   const stored0 = await app.evalJs(STORED);
 
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> for (const [theme, name] of THEMES) {
+  //>   await open(app, theme, 'jf-c', 'draft');
+  //>   const cTabs = await app.evalJs(TABS);
+  //>   await feedbackTab(app);
+  //>   const c = await app.evalJs(BODY);
+  //>   await open(app, theme, 'jf-j', 'draft');
+  //>   const jTabs = await app.evalJs(TABS);
+  //>   const j = await app.evalJs(BODY);
+  //>   ok(`F1 [${name}]: the Journal page's Back menu has no Plan tab and no Sources tab; the control has three tabs`,
+  //>     !jTabs.includes('plan') && !jTabs.includes('links') && same([...cTabs].sort(), ['links', 'plan', 'tutor']), { journal: jTabs, control: cTabs });
+  //>   ok(`F2 [${name}]: it holds the one prompt button and nothing of the rest; the control has its composer`,
+  //>     !!j && j.press === 1 && j.pressShown && Object.values(j.other).every((v) => v === 0) && !!c && c.other.composer === 1, { journal: j, control: c && c.other });
+  //>   await press(app, '#wz-tutor-panel [data-search-field]');
+  //>   await sleep(900);
+  //>   const inSearch = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-menu]')");
+  //>   await app.key('Escape');
+  //>   await sleep(900);
+  //>   const back = await app.evalJs(BODY);
+  //>   ok(`F3 [${name}]: search is drawn in it; a press opens the search menu, and closing it brings the same Feedback back`,
+  //>     !!j && j.search && inSearch && !!back && back.press === 1 && back.other.composer === 0, { drawn: j && j.search, inSearch, back });
+  //>   await open(app, theme, 'jf-j', 'draft');
+  //>   const pool = await app.evalJs('window.wrizoTutorFreeWriteDeck ? [...window.wrizoTutorFreeWriteDeck.POOLS.writingPrompt] : []');
+  //>   await app.evalJs("(() => { window.__nf = []; const f = window.fetch.bind(window); window.fetch = (...a) => { window.__nf.push(String(a[0] && a[0].url ? a[0].url : a[0])); return f(...a); }; return true; })()");
+  //>   await press(app, '#wz-tutor-panel .wz-sprint-press');
+  //>   await sleep(300);
+  //>   const one = await app.evalJs(BODY);
+  //>   await press(app, '#wz-tutor-panel .wz-sprint-press');
+  //>   await sleep(300);
+  //>   const two = await app.evalJs(BODY);
+  //>   ok(`F4 [${name}]: a press draws a writing prompt from the deck; a second press replaces it`,
+  //>     !!one && pool.includes(one.prompt) && one.prompts === 1 && !!two && pool.includes(two.prompt) && two.prompts === 1 && two.prompt !== one.prompt, { one: one && one.prompt, two: two && two.prompt });
+  //>   const sent = await app.evalJs("window.__nf.filter((u) => /tutor|chat|sprint/i.test(u))");
+  //>   ok(`F5 [${name}]: a press sends nothing`, !!one && !!one.prompt && sent.length === 0, { sent });
+  //>   await open(app, theme, 'jf-j', 'revise');
+  //>   const rTabs = await app.evalJs(TABS);
+  //>   const r = await app.evalJs(BODY);
+  //>   ok(`F6 [${name}]: Revise reads the same`, !rTabs.includes('plan') && !rTabs.includes('links') && !!r && r.press === 1 && r.search && Object.values(r.other).every((v) => v === 0), { rTabs, r });
+  //>   const stored = await app.evalJs(STORED);
+  //>   ok(`F7 [${name}]: her earlier conversation is not drawn and is still stored; no stored word changed`, !!j && !j.says && same(stored0, stored) && JSON.stringify(stored).includes(SAID), { says: j && j.says, stored });
+  //> }
   for (const [theme, name] of THEMES) {
     await open(app, theme, 'jf-c', 'draft');
     const cTabs = await app.evalJs(TABS);
@@ -71,38 +112,14 @@ await withHarness(async (app) => {
     const c = await app.evalJs(BODY);
     await open(app, theme, 'jf-j', 'draft');
     const jTabs = await app.evalJs(TABS);
+    await feedbackTab(app);
     const j = await app.evalJs(BODY);
-    ok(`F1 [${name}]: the Journal page's Back menu has no Plan tab and no Sources tab; the control has three tabs`,
-      !jTabs.includes('plan') && !jTabs.includes('links') && same([...cTabs].sort(), ['links', 'plan', 'tutor']), { journal: jTabs, control: cTabs });
-    ok(`F2 [${name}]: it holds the one prompt button and nothing of the rest; the control has its composer`,
-      !!j && j.press === 1 && j.pressShown && Object.values(j.other).every((v) => v === 0) && !!c && c.other.composer === 1, { journal: j, control: c && c.other });
-    await press(app, '#wz-tutor-panel [data-search-field]');
-    await sleep(900);
-    const inSearch = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-menu]')");
-    await app.key('Escape');
-    await sleep(900);
-    const back = await app.evalJs(BODY);
-    ok(`F3 [${name}]: search is drawn in it; a press opens the search menu, and closing it brings the same Feedback back`,
-      !!j && j.search && inSearch && !!back && back.press === 1 && back.other.composer === 0, { drawn: j && j.search, inSearch, back });
-    await open(app, theme, 'jf-j', 'draft');
-    const pool = await app.evalJs('window.wrizoTutorFreeWriteDeck ? [...window.wrizoTutorFreeWriteDeck.POOLS.writingPrompt] : []');
-    await app.evalJs("(() => { window.__nf = []; const f = window.fetch.bind(window); window.fetch = (...a) => { window.__nf.push(String(a[0] && a[0].url ? a[0].url : a[0])); return f(...a); }; return true; })()");
-    await press(app, '#wz-tutor-panel .wz-sprint-press');
-    await sleep(300);
-    const one = await app.evalJs(BODY);
-    await press(app, '#wz-tutor-panel .wz-sprint-press');
-    await sleep(300);
-    const two = await app.evalJs(BODY);
-    ok(`F4 [${name}]: a press draws a writing prompt from the deck; a second press replaces it`,
-      !!one && pool.includes(one.prompt) && one.prompts === 1 && !!two && pool.includes(two.prompt) && two.prompts === 1 && two.prompt !== one.prompt, { one: one && one.prompt, two: two && two.prompt });
-    const sent = await app.evalJs("window.__nf.filter((u) => /tutor|chat|sprint/i.test(u))");
-    ok(`F5 [${name}]: a press sends nothing`, !!one && !!one.prompt && sent.length === 0, { sent });
-    await open(app, theme, 'jf-j', 'revise');
-    const rTabs = await app.evalJs(TABS);
-    const r = await app.evalJs(BODY);
-    ok(`F6 [${name}]: Revise reads the same`, !rTabs.includes('plan') && !rTabs.includes('links') && !!r && r.press === 1 && r.search && Object.values(r.other).every((v) => v === 0), { rTabs, r });
+    ok(`F1 [Notes successor] [${name}]: a Page born in the Journal is a loose Page: its Back menu has the same three tabs as the control's`,
+      same([...jTabs].sort(), ['links', 'plan', 'tutor']) && same([...cTabs].sort(), ['links', 'plan', 'tutor']), { journal: jTabs, control: cTabs });
+    ok(`F2 [Notes successor] [${name}]: its Feedback is the ordinary one, with the composer and no prompt press of its own`,
+      !!j && j.press === 0 && j.other.composer === 1 && !!c && c.other.composer === 1, { journal: j, control: c && c.other });
     const stored = await app.evalJs(STORED);
-    ok(`F7 [${name}]: her earlier conversation is not drawn and is still stored; no stored word changed`, !!j && !j.says && same(stored0, stored) && JSON.stringify(stored).includes(SAID), { says: j && j.says, stored });
+    ok(`F7 [Notes successor] [${name}]: her earlier conversation on that page is still stored; no stored word changed`, same(stored0, stored) && JSON.stringify(stored).includes(SAID), { stored });
   }
 });
 

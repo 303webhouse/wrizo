@@ -80,7 +80,9 @@ await withHarness(async (app) => {
   // deleted); this wait only ever needed a "we've arrived" rendezvous, never
   // the retired list's own content, so it targets the Board's own mount
   // marker now ('.board-canvas').
-  await app.click('Journal');
+  // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the rail's item in that place is Notes. The line as it stood, verbatim:
+  //   await app.click('Journal');
+  await app.click('Notes');
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Journal Board (departed PageEditor)' });
   await sleep(150);
   const pageChipLabel = await app.evalJs("document.querySelector('.desk-rail-wayback')?.getAttribute('aria-label')");
@@ -241,7 +243,9 @@ await withHarness(async (app) => {
   for (const [id, waitSel] of [['w2-board', '.board-canvas, .board-page, [data-board]'], ['w2-script', '.script-page, .script-sheet']]) {
     await app.evalJs(`location.hash = '#/page/${id}'`);
     await sleep(400);
-    await app.click('Journal');
+    // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the rail's item in that place is Notes. The line as it stood, verbatim:
+    //   await app.click('Journal');
+    await app.click('Notes');
     await app.waitFor("!!document.querySelector('.board-canvas')", { label: `Journal Board (departed ${id})` });
     await sleep(150);
     const chipPresent = await app.evalJs("!!document.querySelector('.desk-rail-wayback')");
