@@ -1,8 +1,8 @@
 /* NOMAD'S BOARD (S5 part 3, board v2; Fable's ruling, glyphs/nomad-board-v2.html): text and Page Cards are thin hand-drawn loops holding their words; Sheets, pictures and ink keep their frames; threads are
    thin wavering lines with a knot (nomad/thread.tsx), shown only in connecting mode; a selected card wears the orange underline and the Connect knob (its glyph: nomad-glyphs.css). Every rule is under Nomad.
    NOTHING HERE CHANGES A CARD'S SIZE: the loop is drawn OUTSIDE the card (nomad/thread.tsx LOOP_OUT), so no padding, face or box moves and no saved height changes when she changes theme. */
-:root[data-nomad][data-theme='nomad']{ --nomad-loop:var(--nomad-faint); --nomad-thread:color-mix(in srgb, var(--nomad-muted) 66%, transparent); }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-loop:var(--nomad-dim); }
+:root[data-nomad][data-theme='nomad']{ --nomad-loop:var(--nomad-faint); --nomad-thread:color-mix(in srgb, var(--nomad-muted) 66%, transparent); --nomad-lift-shadow:rgba(0, 0, 0, .5); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-loop:var(--nomad-dim); --nomad-lift-shadow:rgba(60, 62, 44, .22); }
 
 /* ---------- CARDS, OPTION B (Nick, Dec 17, 8:22 pm, ruling 7: "Let's go with the bracket mockup for now"; Fable's order item 2a, sketches nomad-cards-dec17 "B"): no edge at rest. Her words lie on
    the ground from the Card's own left edge, and a short line starts each Card, just above its top-left corner. Corner brackets show the Card's bounds while the pointer is over it, while it is
@@ -23,7 +23,23 @@
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], [data-target='true']){ outline:none; }
 :root[data-nomad][data-theme='nomad'] .board-box:focus-visible{ outline:1.5px solid var(--nomad-ink); outline-offset:12px; }
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], [data-target='true'], [data-peer='true']):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ color:var(--nomad-ink); }
-:root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], [data-target='true']):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--nomad-ink); }   /* selected, or under the arm: the brackets in her ink */
+/* PARKED, NOT DELETED (picture 04, Dec 18: selected is orange with a tick), verbatim:
+:root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], [data-target='true']):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--nomad-ink); }   (selected, or under the arm: the brackets in her ink)
+*/
+:root[data-nomad][data-theme='nomad'] .board-box[data-target='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--nomad-ink); }   /* under the connecting arm: the brackets in her ink */
+/* PICTURE 04 (Fable, Dec 17, 10:32 pm, item 3a; the Wrizors' nomad-ui-04). Pointer over: her words brighten to the ink. Selected: the brackets hold, in orange, with a tick above the top-right corner
+   (by day the orange carries the ink keyline, a 1 px drop shadow, as the Connect knob does; Nick has not yet ruled the Wrizors' darker day orange #A65300). Dragged: the Card lifts on a tone with a
+   shadow and its brackets go back to the ink, and a dashed line holds its place (board/useBoardGestures.ts lays .nomad-held-place and marks the Card data-lifted, in Nomad only). */
+:root[data-nomad][data-theme='nomad'] .board-box:hover:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--choice); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ filter:drop-shadow(0 1px 0 var(--nomad-choice-keyline)); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::after{ content:'\2713'; position:absolute; left:auto; right:-6px; top:-25px; bottom:auto; width:auto; height:auto; background:none; pointer-events:none;
+  font:600 14px/1 var(--font-ui, system-ui, sans-serif); color:var(--choice); filter:drop-shadow(0 1px 0 var(--nomad-choice-keyline)); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ filter:none; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::after{ content:none; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ background:var(--chrome-surface); box-shadow:0 22px 50px var(--nomad-lift-shadow); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place{ position:absolute; height:0; border-top:1px dashed var(--nomad-loop); pointer-events:none; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-target='true'] :is(.board-ink-canvas, .board-photo-card){ border-color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']::after{ content:''; position:absolute; left:14%; right:14%; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--choice), var(--choice)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat; }
