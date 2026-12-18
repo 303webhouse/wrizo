@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard } from '../store/persistence';
+import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
 import { INTAKE_GATE } from '../store/intakeGate';
@@ -50,6 +50,7 @@ import { specialOf } from '../reorg/docKinds';
 import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
+import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
@@ -385,6 +386,8 @@ function PageEditorView({ id }: { id: string }) {
   // below stops applying the instant the row exists.
   const unbornRef = useRef(unborn);
   unbornRef.current = unborn;
+  // "+ New Section" asks the Front menu's row for the new Section to take the caret (for its name), so this blank page does not take it at mount; read once, here (reorg/menuCarry.ts)
+  const [nameFirst] = useState(() => sectionNameWanted() && isUnborn(id));
   const lastSavedRef = useRef(initialText);
   const editorRef = useRef<HTMLDivElement>(null);
   // TOOLS #14-r3: the size box's HELD highlight (see holdSizeSelection below). A hook, so it lives up here with the others, above the vanished-page early return - r2 put it below that return (hooks-order-ast red)
@@ -1023,7 +1026,7 @@ function PageEditorView({ id }: { id: string }) {
         insertMarkerRef={insertMarkerRef}
         initialText={modeSeed}
         mode={mode}
-        autoFocus={initialText.trim() === ''}
+        autoFocus={initialText.trim() === '' && !nameFirst}
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         lens={lensActive}

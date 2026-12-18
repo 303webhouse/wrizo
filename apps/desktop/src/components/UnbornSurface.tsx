@@ -67,7 +67,10 @@ export function UnbornProvider({ children }: { children: (id: string, descriptor
   // is re-registered when its template no longer matches the descriptor, so the lens and the picker's brass read the choice before the page is born.
   if (!born) {
     const cur = getJournalEntry(id);
-    if (!cur || (cur.pageSettings?.template ?? null) !== descriptor.template) {
+    // a NEW SECTION's name rides the address like the template does (the Front menu's row for it rewrites `?pn=` with a replace-navigation), so the slot follows that too
+    const curName = (cur?.pageSettings as { name?: unknown } | undefined)?.name;
+    const wantName = descriptor.kind === 'prose' ? (descriptor.partName ?? '') : '';
+    if (!cur || (cur.pageSettings?.template ?? null) !== descriptor.template || (typeof curName === 'string' ? curName : '') !== wantName) {
       setUnbornEntry(unbornEntry(id, descriptor, createdAt));
     }
   }

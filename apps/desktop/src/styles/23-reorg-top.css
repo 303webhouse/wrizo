@@ -470,3 +470,11 @@
    light surface never stands alone); in Muted, Vivid or her own colour it keeps the room's quiet grey (the rule above). */
 [data-theme='machina'] .reorg-parts-row.is-here[data-here-bar='brass']::before{ background:var(--brass, #FF9800); }
 [data-theme='machina'][data-machina2-room='light'] .reorg-parts-row.is-here[data-here-bar='brass']::before{ box-shadow:1px 0 0 #23272B; }
+
+/* THE NEW SECTION'S ROW (Nick, Dec 17; reorg/PartsList.tsx): the Section she has just made, last in the list and not written yet, is a row with a place for its name in the name's own place and size.
+   It borrows each theme's row, number and name; this only takes the box off the field and draws its line, so it reads as the name and not as a form. */
+.reorg-parts-row[data-new-section]{ cursor:text; }
+.reorg-parts-row[data-new-section] .reorg-parts-name-input{ appearance:none; -webkit-appearance:none; background:transparent; border:0; border-bottom:1px solid currentColor; border-radius:0; margin:0; padding:2px 0; height:auto;
+  font:inherit; font-size:inherit; color:inherit; text-align:left; outline:none; box-shadow:none; opacity:1; text-decoration:none; }
+.reorg-parts-row[data-new-section] .reorg-parts-name-input::placeholder{ color:inherit; opacity:.55; }
+.reorg-parts-row[data-new-section] .reorg-parts-name-input:focus{ border-bottom-width:2px; }
