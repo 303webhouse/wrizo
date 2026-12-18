@@ -3,7 +3,7 @@
 // The night's galaxy (nomad/land.ts) was a cream glow (--nomad-ink at .065) across the sky with two paths of cream dust over it. Read live, from the browser's computed styles, on a Page in Nomad:
 //   N1  night: none of the galaxy's dust is drawn
 //   N2  night: the band's glow is the ground's own colour (its hue within 20 degrees of the ground's, saturation 0.3 or more), and slight: over the ground it stays under 1.25:1
-//   N3  night: nothing in the room's land layer is whitish where it is drawn (no painted fill, stroke or stop with saturation under 0.25 and lightness over 0.6)
+//   N3  night: nothing in the room's land layer is whitish where it is drawn (no painted fill, stroke or stop with lightness over 0.6, whatever its hue: the cream ink is whitish too)
 //   N4  night: the fixed stars that are doors still stand (the doors layer is drawn and holds at least one door)
 //   N5  day: unchanged - the dune lines are drawn and no galaxy
 // Every opening reads back the theme and the room it wears. Verdict: `NOMAD-NO-MILKY VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
@@ -90,7 +90,7 @@ await withHarness(async (app) => {
     n2 = night.mid.galaxyShown === false || (n2d.hueGap <= 20 && m.s >= 0.3 && n2d.over < 1.25);
   }
   ok('N2 night: the band\'s glow is the ground\'s own colour, and slight (under 1.25:1 over the ground)', night.room === 'dark' && n2, J(n2d));
-  const whitish = night.paints.filter((p) => p.a > 0.005 && (() => { const h = hsl(p.c); return h.s < 0.25 && h.l > 0.6; })());
+  const whitish = night.paints.filter((p) => p.a > 0.005 && hsl(p.c).l > 0.6);
   ok('N3 night: nothing drawn in the land layer is whitish', night.room === 'dark' && night.land && whitish.length === 0, J({ whitish: whitish.slice(0, 6), painted: night.paints.length }));
   ok('N4 night: the fixed stars that are doors still stand', night.room === 'dark' && !!night.doors && night.doors.shown && night.doors.n >= 1, J(night.doors));
   ok('N5 day: unchanged - the dune lines are drawn and no galaxy', day.room === 'light' && day.dunes >= 1 && day.galaxy === 0, J({ room: day.room, dunes: day.dunes, galaxy: day.galaxy }));
