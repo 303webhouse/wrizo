@@ -138,7 +138,9 @@ await withHarness(async (app) => {
   // ok('C6 the door on a group\'s row opens a fresh Section for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
   //   x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this page's plan.", { hash, emptyLine });
   // ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this doc's plan.", { emptyLine });
-  ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this page's plan.", { emptyLine });
+  // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so an empty Plan says so and offers three ways to begin). The former lines, verbatim:
+  //>ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this page's plan.", { emptyLine });
+  ok('C6-S [successor 2] the empty Plan shows for a Page whose Plan has no row: it says it has no Plan yet and offers three ways to begin', (emptyLine || '').startsWith('This Page has no Plan yet.') && ['Type the First Row', 'From a Preset', 'From My Sections'].every((w) => (emptyLine || '').includes(w)), { emptyLine });
 
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, as Fable ordered it at 3:00 pm: "Every Board that isn't the Plan Board is listed in Sources"; the Wrizors' Plan frame shows the Plan Board alone).
   // The Nov 21 ruling these held (other boards' cards as groups below the Plan's rows) is superseded. The old lines, verbatim, then their successors.

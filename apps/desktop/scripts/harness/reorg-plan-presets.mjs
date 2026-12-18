@@ -144,7 +144,9 @@ await withHarness(async (app) => {
   await click(app, '[data-plan-presets]'); await sleep(300);
   const shut = await app.evalJs("!!document.querySelector('[data-plan-preset-list]')");
   ok("PR1 the Presets control lists the live three by the draft's names, then the first slice's twelve (PRESETS-B, Nov 23); it opens and closes",
-    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid" && shut === false, { closed, names, shut });
+    // PARKED (PRESETS-B, Dec 16: Plans is on in Machina for everyone, so the list ends with the genre set, Mystery). The former line, verbatim:
+    //>    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid" && shut === false, { closed, names, shut });
+    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery" && shut === false, { closed, names, shut });
 
   // ---- PR2 ----
   const boardBefore = await planBoard(app, 'pr-e');
@@ -198,10 +200,17 @@ await withHarness(async (app) => {
 
   // ---- PR5 ----
   await load(app, 'pr-a', 'stasis');
+  // [successor, PRESETS-B, Dec 16: Plans is on in Machina for everyone, so a Plan with rows asks first (PresetMeets): nothing is added until she answers, and the answer that stands first adds the rows]
+  const asked5 = await app.evalJs("!!document.querySelector('[data-plan-meets]')");
+  const held5 = cardsOf((await planBoard(app, 'pr-a')).entry).length;
+  await click(app, '[data-meet-go]'); await sleep(900);
   const rows5 = await app.evalJs(ROWS);
   const c5 = cardsOf((await planBoard(app, 'pr-a')).entry);
-  ok('PR5 a preset onto a Plan that has rows APPENDS: Alpha is untouched (same id, text and seq) and the seven follow it, numbered 2 to 8',
-    c5.length === 8 && c5[0].id === 'a1' && c5[0].text === 'Alpha' && c5[0].seq === 0 && rows5.length === 8 && rows5[0].name === 'Alpha' && rows5.map((r) => r.num).join() === '1,2,3,4,5,6,7,8' && rowShape(rows5.slice(1)) === shape(STASIS), { n: c5.length, first: c5[0] });
+  // PARKED. The former name and first condition, verbatim:
+  //>  ok('PR5 a preset onto a Plan that has rows APPENDS: Alpha is untouched (same id, text and seq) and the seven follow it, numbered 2 to 8',
+  //>    c5.length === 8 && c5[0].id === 'a1' && c5[0].text === 'Alpha' && c5[0].seq === 0 && rows5.length === 8 && rows5[0].name === 'Alpha' && rows5.map((r) => r.num).join() === '1,2,3,4,5,6,7,8' && rowShape(rows5.slice(1)) === shape(STASIS), { n: c5.length, first: c5[0] });
+  ok('PR5 [successor] a preset onto a Plan that has rows asks first and then APPENDS: Alpha is untouched (same id, text and seq) and the seven follow it, numbered 2 to 8',
+    asked5 && held5 === 1 && c5.length === 8 && c5[0].id === 'a1' && c5[0].text === 'Alpha' && c5[0].seq === 0 && rows5.length === 8 && rows5[0].name === 'Alpha' && rows5.map((r) => r.num).join() === '1,2,3,4,5,6,7,8' && rowShape(rows5.slice(1)) === shape(STASIS), { n: c5.length, first: c5[0] });
 
   // ---- PR7 ----
   await load(app, 'pr-1', 'stasis');
