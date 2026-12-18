@@ -44,7 +44,11 @@ await withHarness(async (app) => {
       const t = await over(`[data-tt="${id}"]`);
       const up = await tips();
       const rects = covers ? await app.evalJs(`[...document.querySelectorAll(${JSON.stringify(list)})].map((el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width }; }).filter((r) => r.w)`) : [];
-      out.push({ word: t?.word ?? null, got: up.map((u) => u.text).join('|'), ok: !!t && !!t.word && t.size === '0px' && up.length === 1 && up[0].text === t.word && up[0].seen && up[0].inside && near(up[0], t) && rects.every((r) => apart(up[0], r)) });
+      // PARKED (TRUST, Dec 18; a tab that DRAWS its word needs no pop-up, as tabTip.ts says: Nomad's Notes tab is a word, Nick's rule Dec 16, a place with no glyph of his stays a word). The former, verbatim:
+      //> out.push({ word: t?.word ?? null, got: up.map((u) => u.text).join('|'), ok: !!t && !!t.word && t.size === '0px' && up.length === 1 && up[0].text === t.word && up[0].seen && up[0].inside && near(up[0], t) && rects.every((r) => apart(up[0], r)) });
+      const named = !!t && !!t.word && t.size === '0px' && up.length === 1 && up[0].text === t.word && up[0].seen && up[0].inside && near(up[0], t) && rects.every((r) => apart(up[0], r));
+      const drawn = !!t && !!t.word && !covers && t.size !== '0px' && parseFloat(t.size) >= 9 && up.length === 0 && t.w > 8 && t.reach;   // its word is on screen, and no pop-up says it twice
+      out.push({ word: t?.word ?? null, got: up.map((u) => u.text).join('|'), drawn, ok: named || drawn });
     }
     await away();
     return out;
