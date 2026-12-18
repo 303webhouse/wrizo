@@ -114,6 +114,8 @@ await withHarness(async (app) => {
         await app.cdp('Input.insertText', { text: ' ' });
       }
       await ev("document.getAnimations().forEach((a) => { try { if (a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch {} }); null");
+      // ADDED 2026-12-18 (TRUST, the bars; Fable's trace order). On the first-run screen the column slides up under the heading for about 750 ms after her words land, and the patch re-reads it only at an input or a transitionend: with one insertText of 60 words the last of those came BEFORE the slide had come to rest, so the patch stood where the column had been (top 192, her lines at 160). Until the bars, the ember dot's opacity transition was the one animation on this screen, and the line above finished it: its transitionend was the re-read that corrected the patch - by accident (traced, run 50404399096 on main: [CSSTransition opacity chrome-handle], patch 189,96 after the finish; run 50404329401 on the bars tip: no animation, patch left at 189,192). The dot is gone, so the check now does what a writer's next key does: one space, the count stays n (as the day cases above do), and the patch is read again after it.
+      if (MODE === 'intake') { await ev("document.querySelector('.wz-intake .forward-only-editor').focus(); null"); await app.cdp('Input.insertText', { text: ' ' }); }
       await sleep(3000);
       await soft("(() => { const f = document.querySelector('.wz-rhizome-field'); return !!f && Number(getComputedStyle(f).opacity) > 0.5 && f.querySelectorAll('path.arbor2-vine').length > 30; })()", 12000);
       await sleep(500);   // the pointer stays where it is: by day the field shows only while she writes (a moved mouse brings the chrome back and fades it out)
