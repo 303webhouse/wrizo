@@ -5278,3 +5278,11 @@ On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00
 **On the box:** nothing run.
 **Open:** train nine, TRUST `228ed02c8` alone; then train ten, PRESETS-B `ded4adaa1`. Per Fable's 1:51 pm.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l89-86346e3b7/`, `docs/evidence/l89-pair/`.
+
+## (413) TRAIN L90 IS LIVE: `git 8a82de2c8 (train-l90-1) · railway 0132d010-e5f3-4629-bdd7-a50229d2ecdc`, bundle `index-C1y_k7Ud`, smoke PASS 6/6, served files identical to the tested build — 2026-12-18T03:36Z / Dec 17, 8:36 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-C1y_k7Ud`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L89 `86346e3b7` / `e760a9f0-106a-40a9-af81-c752cc5ba349`. Deployed on Nick's own yes in chat, asked because the move rewrites saved writing (soft delete, with Put Them Back).
+**What is in it:** TRUST Notes slice 1 (`228ed02c8`, with the re-captured `reorg-rails` reference from `4456b1350`): Notes replaces the Journal in the rail, New Note on Alt J, a Notes Board for every signed-in account; once per account, on the first signed-in boot after the first pull, her loose Journal Pages (not in a Project, not a Board, not pinned on a Board, not the open Page) move to the Trash stamped, and Put Them Back restores exactly those. No server change.
+**The tests:** full pair 50157817402 on `9bdab3284`: 950/951 each leg, the one red `reorg-rails` O1/O2 (stale reference: a later `wz-note-glyph` class made each note SVG 22 bytes longer); mended by `4456b1350` (reference re-captured, no product file), read by Fable 5:24 pm; `reorg-rails` alone on `8a82de2c8` (50192189385): PASS 54 checks on both legs.
+**On the box:** nothing run.
+**Open:** train ten, PRESETS-B (`b228a980e`), full pair 50193704706 finished green; to be re-cut on this main first.
+**Not tried:** by Nick on the live site, or with a real account's Pages. Evidence: `docs/evidence/box-logs/deploy-train-l90-8a82de2c8/`, `docs/evidence/l90-pair/`.
