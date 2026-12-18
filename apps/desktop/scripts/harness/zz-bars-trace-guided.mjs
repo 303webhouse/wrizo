@@ -114,11 +114,8 @@ await withHarness(async (app) => {
           const snap = (tag2) => q(`(() => { const n = document.querySelector('.walk-nav[data-dir="next"]'); const c = document.querySelector('.walk-card'); const r = (e) => e ? [...['left','top','width','height'].map((k) => Math.round(e.getBoundingClientRect()[k]))] : null; return { tag: ${JSON.stringify(tag2)}, writing: document.documentElement.getAttribute('data-wz-writing'), navRecede: n && n.getAttribute('data-recede'), navRect: r(n), cardRect: r(c), cardId: c && c.getAttribute('data-box-id'), active: (document.activeElement && document.activeElement.className || '').toString().slice(0, 40) }; })()`);
           console.log('TRACE kids=' + JSON.stringify(kids.map((k) => k.id)) + ' parent=s2 landed=' + landed);
           console.log('TRACE ' + JSON.stringify(await snap('before the move')));
-          const np = await point('.walk-nav[data-dir="next"]');
-          await app.mouseMove(np.x, np.y);
-          console.log('TRACE ' + JSON.stringify(await snap('immediately after the move')) + ' point=' + JSON.stringify(np));
-          await app.mouseDown(np.x, np.y); await sleep(50); await app.mouseUp(np.x, np.y); await sleep(600);
-          console.log('TRACE ' + JSON.stringify(await snap('after the press')));
+          await click('.walk-nav[data-dir="next"]'); await sleep(500);   // EXACTLY the check's own press: move and press at once
+          console.log('TRACE ' + JSON.stringify(await snap('after the check\'s own click')));
           const second = await curId();
           ok(`[${T}] stepping on: the next card is the second scene (the walk order is the parent, then its children)`, second === kids[1]?.id, String(second));
         }
