@@ -62,7 +62,7 @@ await withHarness(async (app) => {
     seen.page.push({ up: pUp, ...(await ev(READ)) });
     const bUp = await go('#/page/nk-board', "!!document.querySelector('.board-canvas [data-box-id=\"nk-b\"]')", room);
     seen.board.push({ up: bUp, ...(await ev(READ)) });
-    const nUp = await go('#/journal', "location.hash === '#/journal' && !!document.querySelector('#root *')", room);
+    const nUp = await go('#/journal', "location.hash.startsWith('#/page/') && !!document.querySelector('.board-canvas, #root *')", room);   // /journal lands on the Notes board (App.tsx JournalBoardGate, L90)
     seen.notes.push({ up: nUp, ...(await ev(READ)) });
     const fUp = await go('#/', "!!document.querySelector('.nomad-front .wz-nomad-splash')", room);
     await soft("!!document.querySelector('.nomad-front .wz-nomad-splash path.mark')", 8000);
