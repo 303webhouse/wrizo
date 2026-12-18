@@ -364,6 +364,19 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       startBoxes = boxesRef.current;
       if (activePointerId != null) { try { canvas.setPointerCapture(activePointerId); } catch { /* gone */ } }
       setIsDragging(true); // FX8 S3 — see the state's own header comment above
+      // NOMAD, PICTURE 04 (Fable, Dec 17, 10:32 pm, item 3a): the dragged Card lifts (data-lifted, styles/nomad-board.css) and a dashed line holds its place where it started. Nomad only; finish() clears both
+      if (document.documentElement.hasAttribute('data-nomad')) {
+        for (const mid of ids) {
+          const el = canvas.querySelector<HTMLElement>(`[data-box-id="${CSS.escape(mid)}"]`);
+          if (!el) continue;
+          el.dataset.lifted = 'true';
+          const held = document.createElement('div');
+          held.className = 'nomad-held-place';
+          held.setAttribute('aria-hidden', 'true');
+          held.style.left = `${el.offsetLeft}px`; held.style.top = `${el.offsetTop - 12}px`; held.style.width = `${el.offsetWidth}px`;
+          canvas.appendChild(held);
+        }
+      }
     };
 
     const beginResize = (boxId: string) => {
@@ -401,6 +414,8 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // false for a plain click (beginMove was never called), and a no-op
       // React state set when already false costs nothing.
       setIsDragging(false);
+      canvas.querySelectorAll('.nomad-held-place').forEach((n) => n.remove());   // Nomad's held place and lift (beginMove), gone with the gesture
+      canvas.querySelectorAll('[data-lifted]').forEach((n) => n.removeAttribute('data-lifted'));
       if (commit && (phase === 'dragging' || phase === 'resizing') && boxesRef.current !== startBoxes) {
         // STUDIO: a Card from Not Placed Yet that she has moved stops waiting, in this same act, so Ctrl+Z puts back where it stood and that it waited
         const moved = [...movingIds], at = new Date().toISOString();
@@ -681,6 +696,8 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // completed. Clearing it in the cleanup makes the re-attach start at rest.
       // (A no-op when no drag is in flight — React bails on an unchanged value.)
       setIsDragging(false);
+      canvas.querySelectorAll('.nomad-held-place').forEach((n) => n.remove());   // Nomad's held place and lift, if a drag was cut off by the re-attach
+      canvas.querySelectorAll('[data-lifted]').forEach((n) => n.removeAttribute('data-lifted'));
     };
   }, [pageWidthPx, boardMode === 'open']);   // a Deck mounts in the Walk (no canvas: this effect bails at `if (!canvas) return`); re-attach when Open arrives, as the wrap effects above (walk-open-select.mjs)
 }
