@@ -22,7 +22,7 @@ import { wordsInTotal } from '../../store/wordsInTotal';
 import { openInText } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
 import { rememberUsed } from '../doors/doorMemory';
-import { PLANS_GATE } from '../../store/plansGate';
+import { plansOn } from '../../store/plansGate';
 import { PresetPicker, type PickerDoor } from '../backMenu/PresetPicker';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { useMyPresets, type MyPreset } from '../backMenu/myPresets';
@@ -91,7 +91,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const theme = useTheme();
   const flux = theme === 'flux';
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
-  const minePossible = PLANS_GATE && theme === 'machina';
+  const minePossible = plansOn(theme);
   const mineList = useMyPresets();
   const myBoards = useMyBoardPresets();
   const [mineOpen, setMineOpen] = useState(false);

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { PLANS_GATE } from '../../store/plansGate';
+import { plansOn } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 
 // THE PROJECT ROOM'S DOOR (build step 3's last slice, T3; Fable, Dec 9; mockup C11). Which Project's room is up, over which screen, and, at a Project's arrival only, the type whose lines it may show (a Project does
@@ -24,8 +24,8 @@ export const openRoom = (drawerId: string, at: string, arrival: RoomArrival | nu
 export const closeRoom = (): void => { if (state) set(null); };
 export const useRoom = (): RoomOpen | null => useSyncExternalStore(subscribe, () => state);
 
-/** The room and its doors are here: the switch, and Machina. */
+/** The room and its doors are here: Plans is on in her theme. */
 export function useRoomOn(): boolean {
   const theme = useTheme();
-  return PLANS_GATE && theme === 'machina';
+  return plansOn(theme);
 }
