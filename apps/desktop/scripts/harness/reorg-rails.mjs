@@ -97,6 +97,8 @@ const GOLDEN_FILE = path.join(HERE, 'reorg-rails-off-golden.json');
 const SETTINGS_REF_FILE = path.join(HERE, 'reorg-rails-settings-ref.json');
 // TRUST, Dec 17 (Notes slice 1): Notes stands in the Journal's place, so the strip and the four pop-outs that named the Journal changed by design. Their reference is slice 1's own, in its own file (captured from the tree it names, run 50071040087); the rest of the golden is unchanged.
 const NOTES_REF_FILE = path.join(HERE, 'reorg-rails-notes-ref.json');
+// TRUST, Dec 18 (the bars: Settings gained the one switch "Fade the menus while I type"): the settings surface's reference is the bars tip's own, in its own file (captured from the tree it names, run 50368723550); the older reference above stays, unchanged, and is read for every other case.
+const BARS_REF_FILE = path.join(HERE, 'reorg-rails-settings-ref-bars.json');
 const CAPTURE = process.env.REORG_RAILS_MODE === 'capture';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -271,7 +273,10 @@ await withHarness(async (app) => {
     // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
     //> const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
     const notesRef = fs.existsSync(NOTES_REF_FILE) ? JSON.parse(fs.readFileSync(NOTES_REF_FILE, 'utf8')) : null;
-    const wantOf = (k) => (notesRef?.surfaces?.[theme]?.[k] ?? (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k])));
+    // PARKED 2026-12-18 (TRUST, the bars: the Settings pop-out gained one switch). The line as it stood, verbatim; live successor below:
+    //> const wantOf = (k) => (notesRef?.surfaces?.[theme]?.[k] ?? (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k])));
+    const barsRef = fs.existsSync(BARS_REF_FILE) ? JSON.parse(fs.readFileSync(BARS_REF_FILE, 'utf8')) : null;
+    const wantOf = (k) => (barsRef?.surfaces?.[theme]?.[k] ?? notesRef?.surfaces?.[theme]?.[k] ?? (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k])));
     // PARKED (Nick, Dec 4: icons before words - the Page row's Light and Dark are a sun and a moon, Machina's Cast two swatches, each carrying its name). The line, verbatim; live successor below, which
     // reads each such button as its NAME (and whether it is the chosen one) on both sides and holds everything else byte for byte; O1 asks that today's are pictures:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
