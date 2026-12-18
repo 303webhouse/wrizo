@@ -13,9 +13,17 @@
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ border-color:transparent; background:transparent; box-shadow:none; color:var(--nomad-muted); text-align:left; }
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) :is(.board-pin-badge, .board-pin-title, .board-pin-excerpt){ color:inherit; }
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ content:''; position:absolute; left:0; top:-12px; width:28px; height:1.5px; pointer-events:none; background:var(--nomad-loop); }
+/* PARKED, NOT DELETED (Fable, Dec 18, 2:25 am, item 1.3: the over-Card's top-right bracket landed on its neighbour's start line). The former, verbatim:
 :root[data-nomad][data-theme='nomad'] .board-box:is(:hover, [data-selected='true'], [data-target='true'], :focus-visible):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ left:-12px; right:-12px; top:-20px; bottom:-12px; width:auto; height:auto;
   background:linear-gradient(var(--nomad-loop), var(--nomad-loop)) 12px 8px / 28px 1.5px no-repeat,
     linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 0 / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 0 / 1.5px 10px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 0 / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 0 / 1.5px 10px no-repeat,
+    linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 100% / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 100% / 1.5px 10px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 100% / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 100% / 1.5px 10px no-repeat; }
+*/
+/* THE BRACKETS STAY INSIDE THE CARD'S OWN WIDTH (Fable, Dec 18, 2:25 am, 1.3: "pull the bracket inside the Card's own width"): left and right they stand on the Card's own edges, so two Cards close
+   together never share a mark; the top pair stands 8 px above the Card, just under its own start line (12 px above), and the bottom pair 8 px below. nomad-cards-b.mjs B3 and B12. */
+:root[data-nomad][data-theme='nomad'] .board-box:is(:hover, [data-selected='true'], [data-target='true'], :focus-visible):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ left:0; right:0; top:-20px; bottom:-8px; width:auto; height:auto;
+  background:linear-gradient(var(--nomad-loop), var(--nomad-loop)) 0 8px / 28px 1.5px no-repeat,
+    linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 12px / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 12px / 1.5px 10px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 12px / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 12px / 1.5px 10px no-repeat,
     linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 100% / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 0 100% / 1.5px 10px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 100% / 10px 1.5px no-repeat, linear-gradient(var(--nomad-bracket), var(--nomad-bracket)) 100% 100% / 1.5px 10px no-repeat; }
 :root[data-nomad][data-theme='nomad'] .board-boardcard::before{ display:none; }
 
@@ -33,7 +41,7 @@
 :root[data-nomad][data-theme='nomad'] .board-box:hover:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--choice); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ filter:drop-shadow(0 1px 0 var(--nomad-choice-keyline)); }
-:root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::after{ content:'\2713'; position:absolute; left:auto; right:-6px; top:-25px; bottom:auto; width:auto; height:auto; background:none; pointer-events:none;
+:root[data-nomad][data-theme='nomad'] .board-box[data-selected='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::after{ content:'\2713'; position:absolute; left:auto; right:0; top:-25px; bottom:auto; width:auto; height:auto; background:none; pointer-events:none;
   font:600 14px/1 var(--font-ui, system-ui, sans-serif); color:var(--choice); filter:drop-shadow(0 1px 0 var(--nomad-choice-keyline)); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))){ --nomad-bracket:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true']:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ filter:none; }
@@ -54,8 +62,16 @@
 :root[data-nomad][data-theme='nomad'] .board-connections[data-thread-armed='true'] ~ .board-box > .board-card-footer{ display:none; }
 
 /* ---------- the small controls: no boxes ---------- */
+/* PARKED, NOT DELETED (Fable, Dec 18, 5:31 am: the round size handle sat on the bottom-right bracket's corner). The former, verbatim:
 :root[data-nomad][data-theme='nomad'] .board-handle{ width:8px; height:8px; right:-4px; bottom:-4px; border-radius:50%; background:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] :is(.board-handle[data-circle='true'], .board-tcircle){ box-sizing:border-box; width:10px; height:10px; right:-5px; bottom:-5px; border-radius:50%; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
+*/
+/* THE SIZE HANDLE STANDS CLEAR OF THE BRACKET (Fable, Dec 18, 5:31 am: "They should not share a spot"): the bottom-right bracket's corner is at the Card's right edge, 8 px below it, so the
+   handle sits on the diagonal just outside that corner, 3 px off it each way. It stays a dot, since in connecting mode it turns into the link's circle. nomad-cards-b.mjs B13. The target
+   circle (.board-tcircle) keeps its place on the Card's own corner. */
+:root[data-nomad][data-theme='nomad'] .board-handle{ width:8px; height:8px; right:-11px; bottom:-19px; border-radius:50%; background:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .board-handle[data-circle='true']{ box-sizing:border-box; width:10px; height:10px; right:-12px; bottom:-20px; border-radius:50%; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .board-tcircle{ box-sizing:border-box; width:10px; height:10px; right:-5px; bottom:-5px; border-radius:50%; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] :is(.board-handle[data-circle='true'], .board-tcircle)[data-solid='true']{ background:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-target='false'] > .board-tcircle{ display:none; }   /* a joined card has its knot; the circle is only for the card under the arm */
 :root[data-nomad][data-theme='nomad'] :is(.board-card-more, .board-layer-toggle, .board-fit){ background:transparent; border-color:transparent; color:var(--nomad-muted); }
