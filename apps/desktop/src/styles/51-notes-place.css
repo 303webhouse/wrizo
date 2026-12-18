@@ -36,3 +36,5 @@
 .wz-notes-here-words{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .wz-notes-here-when{ align-self:flex-end; font-size:11px; color:var(--text-mid); }
 .wz-note-tag{ color:var(--accent-rest, var(--text-hi)); }
+/* the Sources head's + and, in Flux, its one "?" beside it (Notes slice 3, small tip): one flex item, so the head's row keeps its two ends */
+.wz-back-assets-tools{ display:inline-flex; align-items:center; gap:6px; flex:none; }
