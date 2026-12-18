@@ -269,10 +269,17 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   useEffect(() => {
     if (!mineNow || !canNew || !takeSectionName()) return;
     nameRef.current?.focus();
-    const again = window.setTimeout(() => { const a = document.activeElement as HTMLElement | null; if (a !== nameRef.current && !a?.isContentEditable) nameRef.current?.focus(); }, 160);
-    return () => window.clearTimeout(again);
+    // the page that opens settles its own focus a few frames later (and the carried menu with it): the name takes it back, for as long as nothing has been typed on the page
+    const timers = [100, 250, 500, 900].map((ms) => window.setTimeout(() => {
+      const blank = (document.querySelector('.forward-only-editor') as HTMLElement | null)?.innerText.trim() === '';
+      if (document.activeElement !== nameRef.current && blank) nameRef.current?.focus();
+    }, ms));
+    return () => timers.forEach((x) => window.clearTimeout(x));
   }, []);
+  const alive = useRef(true);   // a row that is leaving (she opened another Section) says nothing more to the address
+  useEffect(() => () => { alive.current = false; }, []);
   const settleName = (v: string, toPage: boolean) => {
+    if (!alive.current) return;
     const name = v.replace(/\s+/g, ' ').trim().slice(0, 120);
     setDraftName(null);
     if (unborn && name !== (unborn.descriptor.partName ?? '')) navigate(unbornHref({ ...unborn.descriptor, partName: name }), { replace: true });

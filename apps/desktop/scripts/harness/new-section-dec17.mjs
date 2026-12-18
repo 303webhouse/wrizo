@@ -27,7 +27,7 @@ const SNAP = `(() => {
   const open = !!p && pr.width > 40 && pr.height > 40 && pr.right > 0 && pr.left < innerWidth && !!nr && nr.width > 1;
   const rows = p ? [...p.querySelectorAll('[data-part-row]')].filter((r) => r.getBoundingClientRect().width > 1).map((r) => { const n = r.querySelector('.reorg-parts-name'); const f = r.querySelector('input, [contenteditable="true"]'); return { name: n ? ((n.value ?? '') || n.placeholder || n.textContent || '').trim() : null, field: !!f, here: r.getAttribute('aria-current') || r.getAttribute('data-here') || null }; }) : [];
   const ae = document.activeElement; const ed = document.querySelector('.forward-only-editor'); const pg = document.querySelector('.mode-page'); const g = pg && pg.getBoundingClientRect();
-  let stored = []; try { const raw = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); stored = (Array.isArray(raw) ? raw : Object.values(raw)).map((e) => ({ id: e.id, project: e.projectId || null, order: e.orderIndex ?? null, name: (e.pageSettings && e.pageSettings.name) || null, text: String(e.text || '').slice(0, 24) })); } catch (e) { stored = [{ error: String(e) }]; }
+  let stored = []; try { const raw = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); stored = (Array.isArray(raw) ? raw : Object.values(raw)).map((e) => ({ id: e.id, project: e.projectId || null, order: e.orderIndex ?? null, name: (e.pageSettings && e.pageSettings.name) || null, text: String(e.text || '').slice(0, 60) })); } catch (e) { stored = [{ error: String(e) }]; }
   return { hash: location.hash, theme: document.documentElement.getAttribute('data-theme'), open, rows,
     focus: ae ? { tag: ae.tagName, cls: String(ae.className).slice(0, 50), inPanel: !!ae.closest('.wz-sliver-panel'), inRow: !!ae.closest('[data-part-row]'), editor: ae.classList.contains('forward-only-editor') } : null,
     editor: ed ? { text: (ed.innerText || '').trim().slice(0, 60) } : null, page: g ? { x: Math.round(g.left), y: Math.round(g.top), w: Math.round(g.width), h: Math.round(g.height) } : null, stored }; })()`;
@@ -81,7 +81,8 @@ await withHarness(async (app) => {
     const named = await ev(SNAP);
     console.log(`MEASURE ${tag} named: ${J(named)}`);
     ok(`S5 ${tag}: the name typed in the row reads on the row, writes no page yet, and the cursor goes to the page`, named.rows.length === 4 && named.rows[3]?.name === 'Low Water' && (named.stored || []).filter((e) => e.project === project).length === 3 && !!named.focus && named.focus.editor, { rows: named.rows, focus: named.focus, stored: (named.stored || []).filter((e) => e.project === project).length });
-    await app.typeKeys('The tide went out.'); await sleep(1600);
+    await app.typeKeys('The tide went out.'); await sleep(900);
+    await ev("document.activeElement && document.activeElement.blur(); null"); await sleep(1200);   // she looks away: the page saves what she wrote
     await ev('window.wrizoFlushNow && window.wrizoFlushNow(); null'); await sleep(600);
     const written = await ev(SNAP);
     console.log(`MEASURE ${tag} written: ${J(written)}`);
