@@ -78,8 +78,9 @@ const boardShot = (size, over, pick) => async (app, ctx) => {
 const presets = (size) => async (app, ctx) => {
   const up = await board(app, ctx, size);
   // the Front menu as she opens it: its handle, pressed
-  const tab = await app.evalJs("(() => { const t = document.querySelector('#wz-sliver-tab-text') || document.querySelector('.wz-drawer-tab'); if (!t) return null; const r = t.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
-  if (tab) { await app.mouseMove(tab.x, tab.y); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: tab.x, y: tab.y, button: 'left', buttons: 1, clickCount: 1 }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tab.x, y: tab.y, button: 'left', buttons: 0, clickCount: 1 }); }
+  // Nomad opens the Front menu with Ctrl+[ (nomad/keys.ts); its tab sits inside the closed menu
+  for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: '[', code: 'BracketLeft', windowsVirtualKeyCode: 219, nativeVirtualKeyCode: 219, modifiers: 2 });
+  const tab = true;
   await sleep(900);
   const btn = await app.evalJs("(() => { const b = [...document.querySelectorAll('button.wz-sliver-item-btn')].find((x) => /preset/i.test(x.textContent) && x.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
   if (btn) { await app.mouseMove(btn.x, btn.y); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: btn.x, y: btn.y, button: 'left', buttons: 1, clickCount: 1 }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: btn.x, y: btn.y, button: 'left', buttons: 0, clickCount: 1 }); }
