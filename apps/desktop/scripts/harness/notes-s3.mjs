@@ -11,6 +11,9 @@
 //   P1  PAGE IS PRIMARY: changing between Feedback and Notes leaves the Page's rect and its editor as they were
 //   A1  the + opens New Note with her Page named in it; Keep puts the note at the top of From This Page at once, and the Page is the same editor in the same rect
 //   R1  a row opens the Notes Board, with Back; Back returns her to the Page, in the stage she left it
+//   N7  (Fable, Dec 17, 5:25 pm, item 3) the old "+ Source…" row above the Sources head is gone: the head's own + is the one way to add
+//   N8  in Flux the one "?" stands beside that head's +, on its row, and opening it does not move the Page
+//   W1  in Nomad the middle tab shows the word Notes, not the Sources glyph (Nick, Dec 16: a place with no glyph of his stays a word); Plan and Feedback keep theirs
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -133,6 +136,32 @@ await withHarness(async (app) => {
     await notesTab(app);
     const b = await app.evalJs(ROWS);
     ok('N2b: on another Page the group is that Page\'s own', b.length === 1 && /Tolling/.test(b[0].words), b);
+  });
+  await one('Machina, the old add row', async () => {
+    await open(app, 'machina', 'ns-a');
+    await notesTab(app);
+    ok('N7: the "+ Source…" row above the Sources head is gone; the head\'s own + is there', !(await there(app, '[data-graft-add]')) && (await there(app, '[data-back-assets] [data-assets-add]')));
+  });
+
+  await one('Flux, the help', async () => {
+    await open(app, 'flux', 'ns-a');
+    await notesTab(app);
+    const note = await app.evalJs("(() => { const hs = [...document.querySelectorAll('.wz-tutor-panel .wz-help')], a = document.querySelector('.wz-tutor-panel [data-back-assets] [data-assets-add]'); if (hs.length !== 1 || !a) return { n: hs.length, a: !!a }; const ra = a.getBoundingClientRect(), rb = hs[0].getBoundingClientRect(); return { n: 1, oneRow: Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2)) <= 2, row: !!document.querySelector('.wz-graft-add-row') }; })()");
+    const r0 = await app.evalJs(RECT);
+    await app.evalJs("document.querySelector('.wz-tutor-panel .wz-help')?.click(); null"); await sleep(250);
+    const r1 = await app.evalJs(RECT);
+    await app.evalJs("document.querySelector('.wz-tutor-panel .wz-help')?.click(); null"); await sleep(200);
+    ok('N8: in Flux the one "?" stands beside the Sources head\'s +, on its row, and opening it does not move the Page', note && note.n === 1 && note.oneRow === true && note.row === false && same(r0, r1), { note, r0, r1 });
+  });
+
+  await one('Nomad', async () => {
+    await app.evalJs("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-mode-page-ns-a', 'drafting'); history.replaceState(null, '', '/?reorg=1&nomad=1#/page/ns-a'); null");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", { label: 'Nomad page', timeout: 25000 }).catch(() => {});
+    await sleep(1500);
+    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+    const t = await app.evalJs("(() => { const one = (id) => { const e = document.querySelector('#wz-tutor-tab-' + id); if (!e) return null; return { text: (e.textContent || '').trim(), size: parseFloat(getComputedStyle(e).fontSize), glyph: getComputedStyle(e, '::before').content }; }; return { theme: document.documentElement.getAttribute('data-theme'), plan: one('plan'), links: one('links'), tutor: one('tutor') }; })()");
+    ok('W1: in Nomad the middle tab shows the word Notes and no glyph; Plan and Feedback keep their glyphs', t.theme === 'nomad' && t.links && t.links.text === 'Notes' && t.links.size > 0 && /^(none|normal)$/.test(t.links.glyph) && t.plan.size === 0 && t.tutor.size === 0 && t.plan.glyph !== 'none', t);
   });
 });
 
