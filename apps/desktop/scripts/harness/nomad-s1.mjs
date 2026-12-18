@@ -149,8 +149,11 @@ if (css !== null) {
   ok('S3 orange only on the caret and a chosen/active mark', og.length === 0, og.join(' | '));
   // PARKED (S3b, Dec 3), verbatim: ok('S4 ...', parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body) ) && /nomad-calm/.test(css));
   // SUCCESSOR: the calm is its own patch behind her writing column (nomad/CalmPatch.tsx), no longer .mode-page's background, which spans nearly the screen
-  ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
-    parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body)) && parseRules(css).some((r) => !r.at && /\.nomad-calm\b/.test(r.sel) && /background\s*:\s*var\(--nomad-ground\)/.test(r.body)));
+// PARKED, NOT DELETED (NOMAD, Dec 18; Fable, Dec 17, 10:32 pm, item 3g: the page is a sheet, #1E0B0D by night and #FDFCF5 by day, and the calm patch is not mounted). The old lines, verbatim, then the successor.
+//>    ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
+//>      parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body)) && parseRules(css).some((r) => !r.at && /\.nomad-calm\b/.test(r.sel) && /background\s*:\s*var\(--nomad-ground\)/.test(r.body)));
+  ok('S4b the page is a sheet: .mode-page paints --nomad-sheet, #1E0B0D by night and #FDFCF5 by day [item 3g successor]',
+    parseRules(css).some((r) => !r.at && /\.mode-page$/.test(r.sel.trim()) && /background\s*:[^;]*var\(--nomad-sheet\)/.test(r.body)) && /--nomad-sheet\s*:\s*#1E0B0D/i.test(css) && /--nomad-sheet\s*:\s*#FDFCF5/i.test(css));
   // S5: found by the first frames (Dec 2): the editor drew the Free Write pen's walnut (#1A0F06) at night, black on the ground. Her words must take the ink token, in both rooms.
   const wordsInk = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => /\.forward-only-editor$/.test(s) && s.startsWith(SCOPE) && !/caret/.test(s)) && /(^|;)\s*color\s*:\s*var\(--ink-on-paper\)/.test(r.body));
   ok('S5 her words take the ink token in both rooms (the editor\'s own pen colour is walnut, black on the night ground)', wordsInk(css));
