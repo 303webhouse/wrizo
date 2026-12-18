@@ -1,4 +1,4 @@
-import { PRESETS, presetParts } from '../docKinds';
+import { PRESETS, presetHere, presetParts } from '../docKinds';
 import { PLAN_PRESETS } from '../backMenu/planPresets';
 import { searchWordsOf, type SearchKind } from '../searchWords';
 import type { DeskTermId } from '../../store/lexicon/terms';
@@ -73,7 +73,7 @@ export interface LibraryItem {
 export function libraryItems(t: (k: DeskTermId) => string, decks: readonly { id: string; nameTerm: DeskTermId }[]): LibraryItem[] {
   const item = (kind: SearchKind, id: string, name: string): LibraryItem => ({ kind, id, name, family: familyOf(kind, id), words: searchWordsOf(kind, id) });
   return [
-    ...PRESETS.map((p) => item('preset', p.id, p.label)),
+    ...PRESETS.filter((p) => presetHere(p.id)).map((p) => item('preset', p.id, p.label)),
     ...PLAN_PRESETS.map((p) => item('structure', p.id, t(p.name))),
     ...decks.map((d) => item('deck', d.id, t(d.nameTerm))),
   ];

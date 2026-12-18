@@ -70,9 +70,16 @@ await withHarness(async (app) => {
     await click(app, '[data-reorg-rail] [data-category="plan"]'); await sleep(900);
     const door = await app.evalJs("(() => { const b = document.querySelector('.wz-cascade-panel .wz-cascade-action-door'); return b ? (b.textContent || '').trim() : null; })()");
     const pageBoards = await app.evalJs(PAGE);
+    // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so in Machina a New Board door asks its name and kind first and the Board is born at "Make Board"). The former lines, verbatim:
+    //>await click(app, '.wz-cascade-panel .wz-cascade-action-door'); await sleep(900);
+    //>const hash = await app.evalJs('location.hash');
+    //>ok(`V2 [${name}]: the Boards pop-out has its own new-board door, and it opens a new Board`, !!door && /page\/new\?.*kind=board/.test(hash), { door, hash });
     await click(app, '.wz-cascade-panel .wz-cascade-action-door'); await sleep(900);
+    const asked = await app.evalJs("!!document.querySelector('[data-new-board]')");
+    if (theme === 'machina') { await click(app, '[data-new-board-make]'); await sleep(1500); }
     const hash = await app.evalJs('location.hash');
-    ok(`V2 [${name}]: the Boards pop-out has its own new-board door, and it opens a new Board`, !!door && /page\/new\?.*kind=board/.test(hash), { door, hash });
+    const made = theme === 'machina' ? await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? (e.pageType ?? null) : null; })()`) : null;
+    ok(`V2 [${name}] [successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
 
     // V3 and V4: Settings
     await open(app, theme, 'mv-a', 'settings');
