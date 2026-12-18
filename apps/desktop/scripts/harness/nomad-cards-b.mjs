@@ -11,6 +11,8 @@
 //   B7  day: B1, B2 and B3 hold by day too
 // PICTURE 04 (Fable, Dec 17, 10:32 pm, item 3a: "your nomad/cards-b, brought to picture 04's five states (rest, pointer over, selected, dragged, two close together)"; the Wrizors' nomad-ui-04):
 //   B8  the pointer over a Card brightens its words from the muted tone to the ink
+//   B12 two Cards 1% apart, the pointer over the first: its brackets stay inside its own width and touch nothing of its neighbour's start line, night and day (Fable, Dec 18, 2:25 am, 1.3)
+//   B13 a Card selected: its size handle stands clear of the bottom-right bracket corner, night and day (Fable, Dec 18, 5:31 am)
 //   B9  a Card selected with a real click: its brackets are orange (--choice), and a tick stands above its top-right corner, in orange
 //   B10 a Card dragged with a real pointer (pressed, moved, not yet let go): it lifts - its face on a tone, with a shadow, its brackets in the ink - and a dashed line holds its place where it
 //       started (one line, at its old top-left, at least 60% of its width); let go, the line goes and the Card lies down again
@@ -86,6 +88,7 @@ await withHarness(async (app) => {
           rect: left === null || top === null || w === null || h === null ? null : [Math.round(r.left + left), Math.round(r.top + top), Math.round(w), Math.round(h)] },
         text: ts ? { border: rgb(ts.borderTopColor) && parseFloat(ts.borderTopWidth) > 0 ? ts.borderTopColor : null, bg: rgb(ts.backgroundColor), align: ts.textAlign, first: Math.round(t.getBoundingClientRect().left), color: rgb(ts.color), shadow: ts.boxShadow } : null,
         cols, filter: b.filter, lifted: box.getAttribute('data-lifted'),
+        handle: (() => { const hd = box.querySelector(':scope > .board-handle'); if (!hd) return null; const q = hd.getBoundingClientRect(); return q.width < 1 ? null : [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; })(),
         after: { content: a.content, color: rgb(a.color), filter: a.filter, rect: al === null || at === null || aw === null || ah === null ? null : [Math.round(r.left + al), Math.round(r.top + at), Math.round(aw), Math.round(ah)] } };
     }
     const held = [...document.querySelectorAll('.nomad-held-place')].map((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], style: s.borderTopStyle, width: parseFloat(s.borderTopWidth), color: rgb(s.borderTopColor), shown: s.display !== 'none' && s.visibility !== 'hidden' }; });
@@ -117,7 +120,10 @@ await withHarness(async (app) => {
     }
     return bad;
   };
-  const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x <= cx - 4 && y <= cy - 4 && x + w >= cx + cw + 4 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
+  // PARKED, NOT DELETED (Fable, Dec 18, 2:25 am, item 1.3: the over-Card's top-right bracket landed on its neighbour's start line; "pull the bracket inside the Card's own width"). The former, verbatim:
+  //>const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x <= cx - 4 && y <= cy - 4 && x + w >= cx + cw + 4 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
+  // [inside-the-width successor] the brackets stand above and below the Card (4 px or more) and within its own width, left and right, with eight strokes besides the line
+  const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x >= cx - 1 && y <= cy - 4 && x + w <= cx + cw + 1 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
 
   const run = async (room) => {
     await open(room);
@@ -174,6 +180,11 @@ await withHarness(async (app) => {
   const b = night.rest.cards['cb-b'], c = night.rest.cards['cb-c'];
   const apart = !!(b && c && b.before.rect && c.before.rect && (b.before.rect[0] + b.before.rect[2] < c.before.rect[0] || c.before.rect[0] + c.before.rect[2] < b.before.rect[0]));
   const own = [b, c].every((x) => x && x.text && /^(left|start)$/.test(x.text.align) && Math.abs(x.text.first - x.card[0]) <= 2);
+  const meet = (p, q) => !!(p && q) && p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
+  const overB = night.over.cards['cb-b'], restC = night.over.cards['cb-c'], dayOverB = day.over.cards['cb-b'], dayRestC = day.over.cards['cb-c'];
+  const clear12 = (ob, rc) => !!(ob && rc && ob.before.rect && rc.before.rect) && !meet(ob.before.rect, rc.before.rect) && ob.before.rect[0] + ob.before.rect[2] <= rc.card[0];
+  ok('B12 two Cards 1% apart, the pointer over the first: its brackets stay inside its own width and touch nothing of its neighbour (its start line), night and day', clear12(overB, restC) && clear12(dayOverB, dayRestC),
+    J({ night: { b: overB && { card: overB.card, brackets: overB.before.rect }, c: restC && { card: restC.card, line: restC.before.rect } }, day: { b: dayOverB && dayOverB.before.rect, c: dayRestC && dayRestC.before.rect } }));
   ok('B5 two Cards 1% apart read as two: a line each, not touching, words from each Card\'s own left edge', apart && own, J({ b: b && { card: b.card, line: b.before.rect, text: b.text }, c: c && { card: c.card, line: c.before.rect, text: c.text } }));
   ok('B6 the open Card keeps the cream sheet', opened && !!sheet && sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 2), J({ opened, sheet }));
   const d1 = restOk(day.rest), d2 = lineOk(day.rest);
@@ -187,6 +198,12 @@ await withHarness(async (app) => {
     const moved = Math.abs(c.card[0] - b0.card[0]) >= 40; const line = s.held.held.length === 1 && s.held.held[0].shown && s.held.held[0].style === 'dashed' && Math.abs(s.held.held[0].rect[0] - b0.card[0]) <= 3 && s.held.held[0].rect[1] <= b0.card[1] && s.held.held[0].rect[1] >= b0.card[1] - 20 && s.held.held[0].rect[2] >= b0.card[2] * 0.6;
     const down = s.after.held.length === 0 && !!s.after.cards['cb-e'] && s.after.cards['cb-e'].lifted !== 'true' && !s.after.cards['cb-e'].text.bg; return lifted && moved && line && down; };
   ok('B8 the pointer over a Card brightens its words to the ink', brighten(night), J({ rest: night.rest.cards['cb-b'] && night.rest.cards['cb-b'].text, over: night.over.cards['cb-b'] && night.over.cards['cb-b'].text, ink: night.over.ink }));
+  // B13: the bottom-right bracket corner is the last 10 px of the ::before box, both ways; the handle's box must not meet it, with 2 px to spare
+  const cornerBR = (c) => c && c.before.rect ? [c.before.rect[0] + c.before.rect[2] - 10, c.before.rect[1] + c.before.rect[3] - 10, 10, 10] : null;
+  const grow = (p, n) => p && [p[0] - n, p[1] - n, p[2] + 2 * n, p[3] + 2 * n];
+  const handleClear = (s) => { const c = s.chosen.cards['cb-d']; return !!(c && c.handle && cornerBR(c)) && !meet(grow(c.handle, 2), cornerBR(c)); };
+  ok('B13 a Card selected: its size handle stands clear of the bottom-right bracket corner, night and day', handleClear(night) && handleClear(day),
+    J({ night: night.chosen.cards['cb-d'] && { handle: night.chosen.cards['cb-d'].handle, corner: cornerBR(night.chosen.cards['cb-d']) }, day: day.chosen.cards['cb-d'] && { handle: day.chosen.cards['cb-d'].handle, corner: cornerBR(day.chosen.cards['cb-d']) } }));
   ok('B9 a Card selected with a real click: orange brackets and a tick above its top-right corner', chosenOk(night, false), J({ card: night.chosen.cards['cb-d'], choice: night.chosen.choice }));
   ok('B10 a Card dragged with a real pointer lifts on a tone with a shadow, and a dashed line holds its place; let go, it lies down', heldOk(night), J({ before: night.before && night.before.card, held: night.held.cards['cb-e'], line: night.held.held, after: night.after.held, afterCard: night.after.cards['cb-e'] && night.after.cards['cb-e'].lifted }));
   ok('B11 day: the words brighten, the selection is orange with the ink keyline, and the drag lifts and holds its place', brighten(day) && chosenOk(day, true) && heldOk(day), J({ chosen: day.chosen.cards['cb-d'], held: day.held.cards['cb-e'], line: day.held.held, after: day.after.held }));
@@ -194,6 +211,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 11 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 13 ? 0 : 1);
 console.log(failed ? `NOMAD-CARDS-B VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-CARDS-B VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
