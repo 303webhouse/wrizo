@@ -48,6 +48,10 @@
 }
 /* THE OPEN CARD (Fable, Dec 17, item 5; INK's frame): the open Card is portaled to the body, outside the Board, and keeps the cream stock (--card-stock, #FBF6EA); by night --ink-on-card followed the room's light ink (#F0E9D6), 1.1:1. In both rooms it takes the day room's ink, so her words, the caret, the eyebrow and the X are dark on the cream (Machina's #103 was the same class). */
 :root[data-nomad][data-theme='nomad'] .board-popup-backdrop{ --ink-on-card:#1F2415; --ink-on-card-low:#50573A; }
+/* PRESETS ON A BOARD FIT THEIR WINDOW (Nick, Dec 17, 8:22 pm: they "go almost all the way to the bottom of the screen"): the ported dialog rule (nomad-reorg-port.css) let the panel run to
+   10 px from the foot. The Presets panel keeps its 118 px top and ends with 96 px of clear ground or more (at 2560 x 1250 it stops at its own 760 px); its list scrolls inside it, as it always
+   has (38-board-presets.css). The Front menu closes as it opens (BoardEditor.tsx onAddFromDeck). nomad-presets-one.mjs reads both. */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog.deck-wizard-dialog--presets{ width:min(840px, calc(100vw - 108px)); max-height:min(760px, calc(100vh - 214px)); }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
 /* NOTHING OF THE APP'S COVERS THE ROOM (Dec 3): .desk-frame-host paints --desk-ground over the whole window, which hid the horizon, the ember and the sky from S1 on; here the ground under it is body's own */
