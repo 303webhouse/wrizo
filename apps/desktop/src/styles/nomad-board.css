@@ -62,8 +62,16 @@
 :root[data-nomad][data-theme='nomad'] .board-connections[data-thread-armed='true'] ~ .board-box > .board-card-footer{ display:none; }
 
 /* ---------- the small controls: no boxes ---------- */
+/* PARKED, NOT DELETED (Fable, Dec 18, 5:31 am: the round size handle sat on the bottom-right bracket's corner). The former, verbatim:
 :root[data-nomad][data-theme='nomad'] .board-handle{ width:8px; height:8px; right:-4px; bottom:-4px; border-radius:50%; background:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] :is(.board-handle[data-circle='true'], .board-tcircle){ box-sizing:border-box; width:10px; height:10px; right:-5px; bottom:-5px; border-radius:50%; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
+*/
+/* THE SIZE HANDLE STANDS CLEAR OF THE BRACKET (Fable, Dec 18, 5:31 am: "They should not share a spot"): the bottom-right bracket's corner is at the Card's right edge, 8 px below it, so the
+   handle sits on the diagonal just outside that corner, 3 px off it each way. It stays a dot, since in connecting mode it turns into the link's circle. nomad-cards-b.mjs B13. The target
+   circle (.board-tcircle) keeps its place on the Card's own corner. */
+:root[data-nomad][data-theme='nomad'] .board-handle{ width:8px; height:8px; right:-11px; bottom:-19px; border-radius:50%; background:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .board-handle[data-circle='true']{ box-sizing:border-box; width:10px; height:10px; right:-12px; bottom:-20px; border-radius:50%; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .board-tcircle{ box-sizing:border-box; width:10px; height:10px; right:-5px; bottom:-5px; border-radius:50%; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] :is(.board-handle[data-circle='true'], .board-tcircle)[data-solid='true']{ background:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-target='false'] > .board-tcircle{ display:none; }   /* a joined card has its knot; the circle is only for the card under the arm */
 :root[data-nomad][data-theme='nomad'] :is(.board-card-more, .board-layer-toggle, .board-fit){ background:transparent; border-color:transparent; color:var(--nomad-muted); }
