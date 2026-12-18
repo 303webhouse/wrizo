@@ -52,6 +52,13 @@ try {
         const seen = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('${theme.attr}'), chips: [...document.querySelectorAll('.board-canvas .wz-tag')].map((c) => c.dataset.tag).sort(), boxes: document.querySelectorAll('.board-canvas .wz-tick-box').length })`);
         const s = await app.cdp('Page.captureScreenshot', { format: 'png' });
         fs.writeFileSync(path.join(FRAMES, `tags-${theme.name}-${label}.png`), Buffer.from(s.data, 'base64'));
+        // the tag's own view (the route L87 ships), the same theme and room, for the 2560 reading of it
+        await open('/tags/mara', 'true');
+        await ev(theme.id === 'flux' ? `window.wrizoThemePrefs.set({ page: '${attr}' }); null` : `document.documentElement.setAttribute('data-room', '${attr}'); null`);
+        await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2500, y: 1200 });
+        await sleep(2500);
+        const tv = await app.cdp('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(path.join(FRAMES, `tagview-${theme.name}-${label}.png`), Buffer.from(tv.data, 'base64'));
         ok(`[${theme.name}, ${label}] the Board is drawn in this theme and room, with its chips and its two boxes`, seen.theme === theme.id && seen.room === theme.read[label] && J(seen.chips) === J(['act-two', 'mara', 'mara', 'odren', 'todo', 'todo']) && seen.boxes === 2, seen);
       }
     }
