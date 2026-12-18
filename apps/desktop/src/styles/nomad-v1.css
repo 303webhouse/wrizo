@@ -134,6 +134,9 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .mode-page:not([data-instrument='ink']) .forward-only-editor{ caret-color:var(--ink-on-paper) !important; }
 
 /* ---------- NO BOXES, NO BORDERS: the chrome's structures drop theirs (the faint hairline token still serves the small widgets inside) ---------- */
+/* NO RAIL BOXES (Nick, Dec 17, 8:22 pm: "We don't need the rail boxes since we don't have menu items anchored to them"): the left strip and the top bar are not painted either; their glyphs and
+   words stand on the ground (nomad-no-rail-boxes.mjs). Nothing moves: only the paint goes */
+:root[data-nomad][data-theme='nomad'] :is(.desk-frame-strip, .chrome-top.sprint-nav[data-reorg-top-row]){ background:transparent; }
 :root[data-nomad][data-theme='nomad'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .wz-theme-picker, .desk-rail, .chrome-top, .mode-rail, .desk-frame-strip, .wz-reorg-rail){
   border:0; box-shadow:none;
 }
