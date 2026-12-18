@@ -88,8 +88,11 @@ await withHarness(async (app) => {
   // PARKED (POLISH, Dec 9; the NAME is "Plan" and a sentence takes "a Plan", "your Plan" or "its Plan" - Fable, 6:00 pm; mend asked 10:30 pm). The former, verbatim:
   //>ok('FB1 [successor] the tab row reads THE PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
   //>  Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'THE PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
-  ok('FB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // PARKED 2026-12-17 (TRUST, Notes slice 3: the Back menu middle tab is Notes; Fable, Dec 17, 1:51 pm). The check as it stood, verbatim; live successor below:
+  //> ok('FB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
+  //>   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('FB1 [successor 3] the tab row reads PLAN, NOTES, FEEDBACK, in that order, and the drawer opens on NOTES',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,NOTES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['background-color', 'border-top-color', 'border-top-width', 'border-top-style']));
@@ -149,19 +152,29 @@ await withHarness(async (app) => {
   await sleep(500);
   await drawer(app); await tab(app, 'links');
   // FB17 (Fable, Nov 23, 6:14 pm): the same "?" and words the Links tab carried in Flux before the reorg
-  const NOTE = "(() => { const b = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help'), a = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-graft-add'); if (!b || !a) return null; const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label'), oneRow: Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2)) <= 2 && rb.left >= ra.right, n: document.querySelectorAll('.wz-tutor-panel .wz-help').length }; })()";
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: the old "+ Source…" row above the Sources head is gone; the one "?" stands beside the head's +). The line as it stood, verbatim; live successor below:
+  //> const NOTE = "(() => { const b = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help'), a = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-graft-add'); if (!b || !a) return null; const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label'), oneRow: Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2)) <= 2 && rb.left >= ra.right, n: document.querySelectorAll('.wz-tutor-panel .wz-help').length }; })()";
+  const NOTE = "(() => { const b = document.querySelector('.wz-tutor-panel [data-back-assets] .wz-help'), a = document.querySelector('.wz-tutor-panel [data-back-assets] [data-assets-add]'); if (!b || !a) return null; const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label'), oneRow: Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2)) <= 2 && rb.left >= ra.right, n: document.querySelectorAll('.wz-tutor-panel .wz-help').length }; })()";
   const PAGE_RECT = "(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(); })()";
   const inputsNote = await app.evalJs(NOTE), rectBefore = await app.evalJs(PAGE_RECT);
-  await app.evalJs("document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help')?.click(); null"); await sleep(250);
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: the old "+ Source…" row above the Sources head is gone; the one "?" stands beside the head's +). The line as it stood, verbatim; live successor below:
+  //> await app.evalJs("document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help')?.click(); null"); await sleep(250);
+  await app.evalJs("document.querySelector('.wz-tutor-panel [data-back-assets] .wz-help')?.click(); null"); await sleep(250);
   const noteWords = await app.evalJs("(document.querySelector('.wz-help-pop') || {}).textContent || null"), rectOpen = await app.evalJs(PAGE_RECT);
-  await app.evalJs("document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help')?.click(); null"); await sleep(200);
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: the old "+ Source…" row above the Sources head is gone; the one "?" stands beside the head's +). The line as it stood, verbatim; live successor below:
+  //> await app.evalJs("document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help')?.click(); null"); await sleep(200);
+  await app.evalJs("document.querySelector('.wz-tutor-panel [data-back-assets] .wz-help')?.click(); null"); await sleep(200);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Inputs are "Sources"; docs are pages, circuits boards; Flux keeps its node): the original, verbatim:
   // ok('FB17 INPUTS carries the one shared "?" on its add row, in Flux\'s own word, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Inputs?' && /Inputs join docs, nodes and circuits\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
   // PARKED 2026-12-03 (POLISH, item 5, C5: a card is a Card in every theme with the one set on; Nick, Dec 2; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
   // ok('FB17 [successor] SOURCES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Sources?' && /Sources join pages, nodes and boards\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
   ok('FB17 [successor 2] SOURCES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Sources?' && /Sources join pages, cards and boards\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
-  await app.evalJs("(() => { const b = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help'); if (b) b.style.display = 'none'; const c = b && b.cloneNode(true); if (b) b.remove(); window.__fb17 = c; return true; })()");
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: the old "+ Source…" row above the Sources head is gone; the one "?" stands beside the head's +). The line as it stood, verbatim; live successor below:
+  //> await app.evalJs("(() => { const b = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help'); if (b) b.style.display = 'none'; const c = b && b.cloneNode(true); if (b) b.remove(); window.__fb17 = c; return true; })()");
+  await app.evalJs("(() => { const b = document.querySelector('.wz-tutor-panel [data-back-assets] .wz-help'); if (b) b.style.display = 'none'; const c = b && b.cloneNode(true); if (b) b.remove(); window.__fb17 = c; return true; })()");
   const noteMut = await app.evalJs(NOTE);
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: the old "+ Source…" row above the Sources head is gone; the one "?" stands beside the head's +). The line as it stood, verbatim; live successor below:
+  //> await app.evalJs("(() => { const r = document.querySelector('.wz-tutor-panel .wz-graft-add-row'); if (r && window.__fb17) { window.__fb17.style.display = ''; r.appendChild(window.__fb17); } return true; })()");
   await app.evalJs("(() => { const r = document.querySelector('.wz-tutor-panel .wz-graft-add-row'); if (r && window.__fb17) { window.__fb17.style.display = ''; r.appendChild(window.__fb17); } return true; })()");
   ok('MUT-FB17 with the "?" gone from the row, FB17\'s read goes red', noteMut === null, { noteMut });
   const rows = await app.evalJs("(() => { const out = []; for (const e of document.querySelectorAll('.wz-tutor-panel .wz-back-asset .wz-links-label, .wz-tutor-panel .wz-back-boardname')) { const r = e.getBoundingClientRect(); out.push({ t: (e.textContent || '').trim().slice(0, 28), w: Math.round(r.width), cut: e.scrollWidth > e.clientWidth + 1 }); } return out; })()");

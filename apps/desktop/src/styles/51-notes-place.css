@@ -53,3 +53,19 @@
 .wz-notes-new-line{ margin:0 0 4px; font-size:11.5px; color:var(--text-mid, #9aa0a8); }
 .wz-note-box{ position:relative; }
 .wz-note-picker{ --card-stock:var(--ink-900, #14161a); --ink-on-card:var(--text-hi, #e8e6e0); --card-hairline:var(--ink-border, #3a3f47); position:absolute; z-index:5; }
+/* NOTES, slice 3 (TRUST): From This Page, the first group of the Back menu's Notes tab. Its head is the Assets head's; the rows are the pop-out's. Tokens only, so every theme wears it as it wears the Sources groups under it. */
+.wz-notes-here{ margin:0 0 10px; }
+.wz-notes-here-head{ display:flex; align-items:center; gap:8px; min-height:32px; }
+.wz-notes-here-head > span:first-child{ flex:1; min-width:0; }
+.wz-notes-here-count{ margin-left:4px; font-size:11.5px; color:var(--text-mid); }
+.wz-notes-here-new{ flex:none; display:inline-flex; align-items:center; gap:3px; min-width:28px; height:28px; padding:0 6px; background:none; color:var(--text-mid); border:1px solid transparent; border-radius:var(--radius-sm, 4px); font:inherit; font-size:15px; line-height:1; cursor:pointer; }
+.wz-notes-here-new:hover, .wz-notes-here-new:focus-visible{ color:var(--text-hi); border-color:var(--ink-border, currentColor); }
+.wz-notes-here-list{ list-style:none; margin:0; padding:0; }
+.wz-notes-here-item{ margin:0 0 6px; }
+.wz-notes-here-row{ display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; box-sizing:border-box; padding:8px 10px; background:none; color:var(--text-hi); border:1px solid var(--ink-border, currentColor); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; line-height:1.4; text-align:left; cursor:pointer; }
+.wz-notes-here-row:hover, .wz-notes-here-row:focus-visible{ border-color:var(--text-mid); }
+.wz-notes-here-words{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.wz-notes-here-when{ align-self:flex-end; font-size:11px; color:var(--text-mid); }
+.wz-note-tag{ color:var(--accent-rest, var(--text-hi)); }
+/* the Sources head's + and, in Flux, its one "?" beside it (Notes slice 3, small tip): one flex item, so the head's row keeps its two ends */
+.wz-back-assets-tools{ display:inline-flex; align-items:center; gap:6px; flex:none; }
