@@ -1,11 +1,12 @@
 // nomad-presets-one.mjs - NOMAD: PRESETS ON A BOARD, ONE LAYER AT A TIME (Nick, Dec 17, 8:22 pm, ruling 6: "Presets on the Board (when opened) go almost all the way to the bottom of the screen and
 // confuse the User since the first step of options remains on the screen"; Fable's order item 2e: "when Presets opens, the first step's menu (Add Card, New Page, Place Pages, From a Preset) is gone
 // from the screen; the panel fits the window with clear ground under it at 1366 x 768 and at 2560 x 1250, and scrolls inside itself"). The first step is the Front menu's Board rows (Sliver.tsx).
-// On a Board in Nomad, at 2560 x 1250 and at 1366 x 768, night and day: the Front menu opened with Ctrl+[ (nomad/keys.ts; real key events), then "From a Preset" pressed with a real click. Read live:
+// On a Board in Nomad, at 2560 x 1250 and at 1366 x 768, night and day: the Front menu opened with Ctrl+[ (nomad/keys.ts; real key events), then "From a Preset" pressed with a real click, then the panel's
+// first door (its preset cards, the long view Nick saw reach the foot) pressed with a real click. Read live:
 //   P1  the first step's menu is gone from the screen: none of its rows (Add Card, New Page, Place Pages, From a Preset) is shown once Presets is open
 //   P2  the panel fits its window: it starts below the top bar and ends with clear ground under it (96 px or more at 1366 x 768; at 2560 x 1250 its bottom in the upper three quarters)
 //   P3  the panel scrolls inside itself: the page does not scroll, and the panel holds a scrolling list
-//   P4  the Presets open at all four (theme, room and size read back), so P1 to P3 are not read on nothing
+//   P4  the Presets open at all four (theme, room and size read back) and a door inside shows its preset cards, so P1 to P3 are not read on nothing
 // Verdict: `NOMAD-PRESETS-ONE VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -59,6 +60,12 @@ await withHarness(async (app) => {
     const opened = await soft("!!document.querySelector('.deck-wizard-dialog--presets')", 6000);
     await app.mouseMove(size[0] - 6, size[1] - 6);
     await sleep(1200);   // the Front menu's own fade has run out
+    // the long view: the panel's first door (not "help me choose") pressed with a real click, its preset cards shown
+    const door = await ev("(() => { const b = document.querySelector('.deck-wizard-dialog--presets .wz-door[data-door]:not(.wz-bp-guide)'); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), name: b.getAttribute('data-door') } : null; })()");
+    if (door) await press(door);
+    await soft("document.querySelectorAll('.deck-wizard-dialog--presets .wz-bp-cards .wz-bp-grid > *').length > 0", 6000);
+    await app.mouseMove(size[0] - 6, size[1] - 6);
+    await sleep(700);
     const after = await ev(`(() => { ${SHOWN}
       const d = document.querySelector('.deck-wizard-dialog--presets'), top = document.querySelector('.chrome-top.sprint-nav[data-reorg-top-row]');
       const r = d && d.getBoundingClientRect(), t = top && top.getBoundingClientRect();
@@ -66,17 +73,17 @@ await withHarness(async (app) => {
       const se = document.scrollingElement;
       return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight,
         rows: ${rows}.filter(shown).map((b) => b.textContent.trim()), panel: r && { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) },
-        barBottom: t ? Math.round(t.bottom) : null, scrollers, pageScrolls: se.scrollHeight > innerHeight + 2 };
+        barBottom: t ? Math.round(t.bottom) : null, scrollers, cards: d ? d.querySelectorAll('.wz-bp-cards .wz-bp-grid > *').length : 0, pageScrolls: se.scrollHeight > innerHeight + 2 };
     })()`);
-    return { size, room, tab: !!tab, btn: !!btn, opened, before, ...after };
+    return { size, room, tab: !!tab, btn: !!btn, opened, before, door: door && door.name, ...after };
   };
 
   const seen = [];
   for (const size of [[2560, 1250], [1366, 768]]) for (const room of ['dark', 'light']) seen.push(await run(size, room));
   console.log('seen', J(seen));
   const brief = (f) => J(seen.map((s) => ({ size: s.size[0], room: s.room, ...f(s) })));
-  ok('P4 the Presets open from the Front menu at both sizes, night and day', seen.length === 4 && seen.every((s) => s.theme === 'nomad' && s.tab && s.btn && s.opened && s.before.length >= 4 && s.w === s.size[0]) && seen.filter((s) => s.room === 'dark').length === 2,
-    brief((s) => ({ tab: s.tab, btn: s.btn, opened: s.opened, before: s.before, room2: s.room })));
+  ok('P4 the Presets open from the Front menu at both sizes, night and day', seen.length === 4 && seen.every((s) => s.theme === 'nomad' && s.tab && s.btn && s.opened && s.before.length >= 4 && !!s.door && s.cards >= 1 && s.w === s.size[0]) && seen.filter((s) => s.room === 'dark').length === 2,
+    brief((s) => ({ tab: s.tab, btn: s.btn, opened: s.opened, before: s.before, door: s.door, cards: s.cards, room2: s.room })));
   ok('P1 once Presets is open, the first step\'s menu is gone from the screen', seen.every((s) => s.opened && s.rows.length === 0), brief((s) => ({ rows: s.rows })));
   const fits = (s) => !!s.panel && s.barBottom !== null && s.panel.top >= s.barBottom && (s.size[0] === 1366 ? s.h - s.panel.bottom >= 96 : s.panel.bottom <= s.h * 0.75);
   ok('P2 the panel fits its window, below the top bar, with clear ground under it', seen.every(fits), brief((s) => ({ panel: s.panel, bar: s.barBottom, h: s.h, under: s.panel ? s.h - s.panel.bottom : null })));
