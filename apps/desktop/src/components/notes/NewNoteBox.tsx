@@ -6,6 +6,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { addNote, undoNote, type NoteAt } from '../../store/notes';
 import { NEW_NOTE, openNewNote } from '../../store/newNote';
 import { NoteGlyph } from './NoteGlyph';
+import { NoteTagList } from './NoteTagList';
 
 // NEW NOTE (TRUST, slice 1; the picture wrizors-dec16-notes R5): a box over her Page. The Page stays mounted and where it is; Keep puts the note in Notes and puts her caret back. Words she has not kept stay in the box for the next time
 // she opens it (held in memory only). Mounted once, at the app's root.
@@ -52,6 +53,7 @@ export function NewNoteBox() {
   const [kept, setKept] = useState<{ at: NoteAt; text: string } | null>(null);
   const spot = useRef<Spot>({ el: null, range: null });
   const field = useRef<HTMLTextAreaElement>(null);
+  const caretTo = useRef<number | null>(null);   // where her caret goes once a picked tag is written
 
   useEffect(() => {
     const on = () => { setOpen((was) => { if (!was) spot.current = spotNow(); return true; }); };
@@ -77,6 +79,11 @@ export function NewNoteBox() {
     const h = setTimeout(() => setKept(null), UNDO_MS);
     return () => clearTimeout(h);
   }, [kept]);
+
+  useEffect(() => {
+    const f = field.current;
+    if (caretTo.current !== null && f) { f.focus(); f.setSelectionRange(caretTo.current, caretTo.current); caretTo.current = null; }
+  }, [words]);
 
   const from = open ? fromOf(pathname) : null;
   const keep = useCallback(() => {
@@ -112,6 +119,7 @@ export function NewNoteBox() {
               </button>
             </div>
             <textarea ref={field} className="wz-note-field" rows={5} value={words} aria-label={t('notesPlaceholder')} placeholder={t('notesPlaceholder')} onChange={(e) => setWords(e.target.value)} />
+            <NoteTagList field={field} words={words} onPick={(next, caret) => { caretTo.current = caret; setWords(next); }} />
             <div className="wz-note-foot">
               {from ? (
                 <span className="wz-note-from" data-new-note-from="" title={t('notesFrom').replace('{name}', () => from.name ?? t('reorgUntitled'))}>

@@ -16,6 +16,7 @@ const PATHS = {
   list: <path d="M6 8h12M6 12h12M6 16h12" />,
   camera: <><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   undo: <><path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></>,
+  note: <><path d="M4 4h16v10l-6 6H4z" /><path d="M14 20v-6h6" /><path d="M8 9h8M8 13h3" /></>,
   waiting: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
 };
 export type IconName = keyof typeof PATHS;

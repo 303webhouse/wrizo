@@ -14,6 +14,8 @@ import { addDocAsset, docAssetsOf, hasMadeDoc, removeDocAsset } from '../reorg/d
 import { unbornHref } from '../store/unbornPage';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
+import { NotesHere } from './notes/NotesHere';
+import { startBoardTrip } from '../reorg/split/fullTrip';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -191,8 +193,12 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   const boardTabEmpty = only === 'board' && !!g && g.Boards.length === 0 && !plan && !paired;
   return (
     <div className="wz-links-pane" data-links-pane="">
+      {backGroups && page && (
+        // NOTES, slice 3: From This Page leads the tab (the old "+ Source…" row above the Sources head is gone, Fable Dec 17 5:25 pm: the head's + is the one way to add; the one "?" stands beside it). A row opens the Notes Board by the Board trip, so its Back brings her to this Page whole (caret, scroll, stage)
+        <NotesHere pageId={page.id} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
+      )}
       {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
-      {(only !== 'board' || boardTabEmpty) && (() => { const add = (
+      {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && (() => { const add = (
       <button ref={addRef} type="button" className="wz-graft-add" data-graft-add="" disabled={!subject} aria-expanded={pickerOpen ? 'true' : 'false'}
         onClick={() => { setPlaceOpen(false); setPickerOpen((o) => !o); }}>
         <span aria-hidden="true">+</span> {t('graftAdd')}
@@ -208,10 +214,13 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
       {backGroups && page && (
         <SourceList sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
           plus={(
+            <span className="wz-back-assets-tools" data-back-assets-tools="">
             <AssetAddMenu target="doc" t={t} label={t('reorgAssetsAdd')} subjectId={page.id}
               isPicked={(id) => (madeDoc ? docAssetsOf(page.id).some((a) => a.entryId === id && !a.boxId) : isGrafted({ entryId: page.id }, { entryId: id }))}
               onPick={(id) => { if (madeDoc) addDocAsset(page.id, { entryId: id }); else graftTo({ entryId: page.id }, { entryId: id }); }}
               onNew={(kind) => openNew(kind, madeDoc ? { doc: page.id } : { part: page.id })} />
+            {help}
+            </span>
           )}
           sortRow={(
             <div className="wz-assets-sort" data-assets-sort="" role="group" aria-label={t('reorgAssetsSort')}>

@@ -99,8 +99,8 @@ export function pinnedLines(rail: unknown, notebook: string, root: string): Proj
 
 const cardLine = (b: Box): string => (b.kind === 'text' ? b.text ?? '' : b.kind === 'page-pin' && b.entryId ? titleOfText(getJournalEntry(b.entryId)?.text) : '');
 
-export interface Found { key: string; kind: 'doc' | 'board' | 'card'; label: string; where: string; to: string[] }
-/** Find reaches a word across her Docs (names and every Part) and her cards (on any Board, a plan face too). Never anything deleted, never a system Board. */
+export interface Found { key: string; kind: 'doc' | 'board' | 'card' | 'note'; label: string; where: string; to: string[] }
+/** Find reaches a word across her Docs (names and every Part), her notes (the Cards of her Notes Boards, newest first, as the desk's Notes lists them) and her cards (on any Board, a plan face too). Never anything deleted, never another system Board. */
 export function findLines(q: string, untitled: string): Found[] {
   const needle = q.trim().toLowerCase();
   if (!needle) return [];
@@ -118,6 +118,11 @@ export function findLines(q: string, untitled: string): Found[] {
     if (inParts.length === 0 && has(name)) out.push({ key: 'd' + row.lead.id, kind: 'doc', label: name, where: '', to: ['doc', row.lead.id, 'read', row.lead.id] });
     for (const p of inParts) out.push({ key: 'p' + p.id, kind: 'doc', label: name, where: snippet(p.text), to: ['doc', row.lead.id, 'read', p.id] });
   }
+  const noteMade = (b: Box): string => b.madeAt ?? b.updatedAt ?? '';
+  const notes = getJournalEntries().filter((e) => e.pageType === 'board' && live(e) && getSystemKind(e) === 'notes')
+    .flatMap((e) => liveBoxes(e.boxes).filter((b) => b.kind === 'text' && has(b.text)).map((b) => ({ board: e.id, box: b })))
+    .sort((a, b) => noteMade(b.box).localeCompare(noteMade(a.box)) || b.box.z - a.box.z);
+  for (const n of notes) out.push({ key: 'n' + n.board + n.box.id, kind: 'note', label: snippet(n.box.text ?? ''), where: '', to: ['card', n.board, n.box.id] });
   for (const e of getJournalEntries()) {
     if (e.pageType !== 'board' || !live(e) || e.origin === 'system' || getSystemKind(e)) continue;
     const name = boardName(e, untitled);

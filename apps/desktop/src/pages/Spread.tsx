@@ -78,6 +78,7 @@ interface GridProps {
 
 function SpreadGrid({ pages, selectMode, selected, dragEnabled, onOpen, onToggleSelect, onReordered }: GridProps) {
   const { t: lex } = useLexicon();
+  const shelfWord = useDeskLexicon().t('boardHomeLabelShelf');   // loose Pages are the Shelf's (Notes slice 3: the Spread no longer calls them the Journal)
   const gridRef = useRef<HTMLDivElement | null>(null);
   const cellElsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const pagesRef = useRef(pages);
@@ -260,7 +261,7 @@ function SpreadGrid({ pages, selectMode, selected, dragEnabled, onOpen, onToggle
   const lastDisplayId = displayOrder[displayOrder.length - 1];
 
   return (
-    <div ref={gridRef} className="spread-grid" role="grid" aria-label={`${lex('journal')} spread`} onKeyDown={onGridKeyDown}>
+    <div ref={gridRef} className="spread-grid" role="grid" aria-label={`${shelfWord} spread`} onKeyDown={onGridKeyDown}>
       {pages.map((entry, i) => (
         <SpreadCell
           key={entry.id}
@@ -341,6 +342,7 @@ function SpreadLensRow({ order, setOrder, content, setContent, starOnly, setStar
 export function Spread() {
   const navigate = useNavigate();
   const { t: lex, tMany: lexMany } = useLexicon();
+  const { t: dt } = useDeskLexicon();
   const [pages, setPages] = useState<JournalEntry[]>(() => getNotebookPages());
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -400,7 +402,7 @@ export function Spread() {
 
   return (
     <div className="page spread-page" style={{ maxWidth: 960, paddingTop: '3rem' }}>
-      <Link to="/journal" className="btn-quiet" style={{ display: 'inline-block', marginBottom: 24 }}>← The {lex('journal').toLowerCase()}</Link>
+      <Link to="/shelf-board" className="btn-quiet" style={{ display: 'inline-block', marginBottom: 24 }}>← The {dt('boardHomeLabelShelf').toLowerCase()}</Link>
 
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 24 }}>
         <div>
