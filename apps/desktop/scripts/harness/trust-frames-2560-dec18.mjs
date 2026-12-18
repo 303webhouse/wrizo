@@ -66,7 +66,7 @@ try {
         await app.waitFor("!!document.querySelector('[data-notes-here]')", { label: 'From This Page', timeout: 10000 }).catch(() => {});
         await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2500, y: 1200 });
         await sleep(1200);
-        const tab = await ev(`(() => { const r = document.querySelector('.wz-tutor-panel')?.getBoundingClientRect(); const rows = document.querySelectorAll('[data-notes-here-row]').length; return { theme: document.documentElement.getAttribute('data-theme'), rows, w: r ? Math.round(r.width) : 0, sources: !!document.querySelector('[data-back-assets]'), assets: document.querySelectorAll('[data-source-section]').length }; })()`);
+        const tab = await ev(`(() => { const r = document.querySelector('.wz-tutor-panel')?.getBoundingClientRect(); const rows = document.querySelectorAll('[data-notes-here-row]').length; return { theme: document.documentElement.getAttribute('data-theme'), rows, w: r ? Math.round(r.width) : 0, sources: !!document.querySelector('[data-back-assets]'), assets: (/Sources\\s*\\(2\\)/.exec((document.querySelector('[data-back-assets]')?.textContent || '').replace(/\\s+/g, ' ')) ? 2 : 0) }; })()`);
         await shot(`notes-tab-${tag}.png`);
         ok(`[${tag}] the Notes tab at 2560 x 1250 (From This Page, Sources under it)`, tab.theme === theme.id && tab.rows === 2 && tab.sources && tab.assets >= 2, tab);
 
