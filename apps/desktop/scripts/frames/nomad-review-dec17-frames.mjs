@@ -1,0 +1,100 @@
+// nomad-review-dec17-frames.mjs - FRAMES of Nomad's working screens for Nick's six rulings (Fable, Dec 17, 8:23 pm): his window is 2560 x 1250, ours 1366 x 768.
+// Night and day are the job's two tones (light = day, dark = night). Each screen sets its own window size (the job's widths input only takes 1366 or 1920).
+//   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366 -f screens_file=apps/desktop/scripts/frames/nomad-review-dec17-frames.mjs
+//     -f screens=warm,page-empty,page-empty-2560,page-words,page-words-2560,board,board-2560,board-over,presets,presets-2560
+//   page-empty   a Page in a Project called Thesis with no words yet (ruling g: where is the page?)
+//   page-words   the same Page with two paragraphs
+//   board        a Board with five text Cards, two of them close together (ruling a)
+//   board-over   the pointer over one Card (ruling a: its brackets)
+//   presets      the Board's Front menu, then From a Preset (ruling e)
+// Not for any train.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
+const J = JSON.stringify;
+const NICK = [2560, 1250], OURS = [1366, 768];
+
+const WORDS = 'The bell rang at low water and nobody owned up to it. Mara counted the steps from the quay to the gate and wrote the number on her wrist.\n\nBy the third night the ferry had stopped running, and the town began to talk about the far well as if it had always been there.';
+const CARDS = [
+  { id: 'nr-a', kind: 'text', x: 0.06, y: 0.08, w: 0.2, h: 0.1, z: 1, text: 'The bell rings at low water and nobody owns up to it.' },
+  { id: 'nr-b', kind: 'text', x: 0.36, y: 0.08, w: 0.2, h: 0.1, z: 2, text: 'Find out who holds the guild key.' },
+  { id: 'nr-c', kind: 'text', x: 0.57, y: 0.08, w: 0.2, h: 0.1, z: 3, text: 'Mara crosses before dawn. She counts the steps.' },
+  { id: 'nr-d', kind: 'text', x: 0.06, y: 0.34, w: 0.2, h: 0.1, z: 4, text: 'Move the letter to chapter three.' },
+  { id: 'nr-e', kind: 'text', x: 0.36, y: 0.34, w: 0.22, h: 0.1, z: 5, text: 'A card with no tag, for comparison.' },
+];
+
+// a device wearing Nomad in the tone's room, at `size`
+async function wear(app, ctx, size) {
+  process.env.WS_FLOURISH = '1';
+  process.env.WS_ANON = '1';
+  const room = ctx.tone === 'light' ? 'light' : 'dark';
+  await app.emulateDpr(1, size[0], size[1]);
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); history.replaceState(null, '', '/#/')");
+  await app.reload();
+  await waitSoft(app, "typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
+  await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
+  await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}')`);
+  await waitSoft(app, `document.documentElement.getAttribute('data-nomad-room') === '${room}'`, { label: 'the room', timeout: 5000 });
+  return room;
+}
+const say = async (app, name, ctx, extra = {}) => {
+  const seen = await app.evalJs(`JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight, hash: location.hash })`);
+  console.log(name, ctx.tone, seen, J(extra));
+};
+
+const page = (size, words) => async (app, ctx) => {
+  await wear(app, ctx, size);
+  const id = await app.evalJs(`(() => { const p = window.wrizoCreateProject('Thesis', 'academic'); const e = window.wrizoCreateJournalPage({ id: 'nr-page', text: ${J(words ? WORDS : '')}, origin: 'project', projectId: p.id, source: 'page', createdAt: '2026-12-01T00:00:00.000Z' }); window.wrizoFlushNow(); return e && e.id; })()`);
+  await app.evalJs(`location.hash = '#/page/${id}'`);
+  const up = await waitSoft(app, "!!document.querySelector('.mode-page .forward-only-editor')", { label: 'the page', timeout: 15000 });
+  await app.mouseMove(size[0] - 8, Math.round(size[1] / 2));
+  await sleep(1600);
+  const calm = await app.evalJs("(() => { const c = document.querySelector('.nomad-calm'), p = document.querySelector('.mode-page'), e = document.querySelector('.forward-only-editor'); const r = (x) => x && (({ left, top, width, height }) => ({ left: Math.round(left), top: Math.round(top), width: Math.round(width), height: Math.round(height) }))(x.getBoundingClientRect()); return { calm: r(c), page: r(p), editor: r(e), pageBg: p && getComputedStyle(p).backgroundColor, caret: document.activeElement === e || !!(e && e.contains(document.activeElement)) }; })()");
+  await say(app, words ? 'page-words' : 'page-empty', ctx, { up, size, calm });
+};
+
+const board = async (app, ctx, size) => {
+  await wear(app, ctx, size);
+  await app.evalJs(`window.wrizoCreateJournalPage(${J({ id: 'nr-board', text: 'The crossing', pageType: 'board', boxes: CARDS, createdAt: '2026-12-02T00:00:00.000Z', origin: null, source: null })})`);
+  await sleep(400);
+  await app.evalJs("location.hash = '#/page/nr-board'");
+  const up = await waitSoft(app, "!!document.querySelector('.board-canvas [data-box-id=\"nr-e\"]')", { label: 'the Board', timeout: 15000 });
+  await waitSoft(app, "document.fonts.status === 'loaded'", { label: 'fonts', timeout: 5000 });
+  await app.mouseMove(size[0] - 8, size[1] - 8);
+  await sleep(1400);
+  return up;
+};
+const boardShot = (size, over) => async (app, ctx) => {
+  const up = await board(app, ctx, size);
+  if (over) {
+    const p = await app.evalJs("(() => { const b = document.querySelector('.board-canvas [data-box-id=\"nr-b\"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+    if (p) { await app.mouseMove(p.x, p.y); await sleep(500); }
+  }
+  await say(app, over ? 'board-over' : 'board', ctx, { up, size });
+};
+const presets = (size) => async (app, ctx) => {
+  const up = await board(app, ctx, size);
+  // the Front menu as she opens it: its handle, pressed
+  const tab = await app.evalJs("(() => { const t = document.querySelector('#wz-sliver-tab-text') || document.querySelector('.wz-drawer-tab'); if (!t) return null; const r = t.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  if (tab) { await app.mouseMove(tab.x, tab.y); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: tab.x, y: tab.y, button: 'left', buttons: 1, clickCount: 1 }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tab.x, y: tab.y, button: 'left', buttons: 0, clickCount: 1 }); }
+  await sleep(900);
+  const btn = await app.evalJs("(() => { const b = [...document.querySelectorAll('button.wz-sliver-item-btn')].find((x) => /preset/i.test(x.textContent) && x.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  if (btn) { await app.mouseMove(btn.x, btn.y); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: btn.x, y: btn.y, button: 'left', buttons: 1, clickCount: 1 }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: btn.x, y: btn.y, button: 'left', buttons: 0, clickCount: 1 }); }
+  await waitSoft(app, "!!document.querySelector('.deck-wizard-strip')", { label: 'Presets', timeout: 5000 });
+  await app.mouseMove(size[0] - 8, size[1] - 8);
+  await sleep(900);
+  const fit = await app.evalJs("(() => { const w = document.querySelector('.deck-wizard-strip')?.closest('[role=dialog], .deck-wizard, .board-popup, div'); const panel = document.querySelector('.deck-wizard') || w; const r = panel && panel.getBoundingClientRect(); const s = [...document.querySelectorAll('button.wz-sliver-item-btn')].filter((x) => x.getBoundingClientRect().width > 0).length; return { panel: r && { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }, winH: innerHeight, firstStepButtons: s }; })()");
+  await say(app, 'presets', ctx, { up, size, tab: !!tab, btn: !!btn, fit });
+};
+
+export default {
+  warm: async (app, ctx) => { try { await page(OURS, false)(app, ctx); } catch (e) { console.log('warm: ' + e.message); } },
+  'page-empty': page(OURS, false),
+  'page-empty-2560': page(NICK, false),
+  'page-words': page(OURS, true),
+  'page-words-2560': page(NICK, true),
+  board: boardShot(OURS, false),
+  'board-2560': boardShot(NICK, false),
+  'board-over': boardShot(OURS, true),
+  presets: presets(OURS),
+  'presets-2560': presets(NICK),
+};
