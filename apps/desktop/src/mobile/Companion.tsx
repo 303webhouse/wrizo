@@ -26,6 +26,7 @@ import { sendPhoto, sendWaiting, waitingNotes, writeNote } from './sendNote';
 import { ACCOUNT_POINTER_KEY, type WaitingNote, type NoteTarget } from './noteQueue';
 import { findMobileBoard, MOBILE_BOARD_NAME } from './mobileBoard';
 import { noteText } from './noteText';
+import { getNotes } from '../store/notes';
 import { Write } from './Write';
 import { Drawing, Sketch } from './Sketch';
 import { allBoardLines, assetsView, boardDocName, boardName, cardColour, docCounts, docLines, docView, findLines, onDeskDoc, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
@@ -43,12 +44,14 @@ type Route =
   | { at: 'doc'; id: string; view: View; part?: string }
   | { at: 'board'; id: string; as: 'wall' | 'list' }
   | { at: 'card'; board: string; box: string }
+  | { at: 'notes' }
   | { at: 'write' }
   | { at: 'sketch' };
 
-// ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>, #/write, #/sketch  (the phone's Back button walks it) ----
+// ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>, #/notes, #/write, #/sketch  (the phone's Back button walks it) ----
 function parse(hash: string): Route {
   const p = hash.replace(/^#\/?/, '').split('/').map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
+  if (p[0] === 'notes') return { at: 'notes' };
   if (p[0] === 'write') return { at: 'write' };
   if (p[0] === 'sketch') return { at: 'sketch' };
   if (p[0] === 'library') return { at: 'library', tab: p[1] === 'projects' || p[1] === 'unfiled' ? p[1] : 'docs' };
@@ -148,7 +151,7 @@ export function Companion(): ReactNode {
     );
   }
 
-  const here = route.at === 'desk' ? 'desk' : route.at === 'library' || route.at === 'find' || route.at === 'project' ? 'library' : null;
+  const here = route.at === 'desk' || route.at === 'notes' ? 'desk' : route.at === 'library' || route.at === 'find' || route.at === 'project' ? 'library' : null;
   // the + on a Board, or on one of its cards, is addressed to that Board; never to a Plan (read only on the phone), a system Board or one that has gone
   const on = route.at === 'board' ? route.id : route.at === 'card' ? route.board : null;
   const onBoard = on ? getJournalEntry(on) : null;
@@ -166,6 +169,7 @@ export function Companion(): ReactNode {
         {route.at === 'write' && <Write t={t} onLeave={leavePage} />}
         {route.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
+        {route.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
         {route.at === 'library' && <Library t={t} words={words} tab={route.tab} />}
         {route.at === 'project' && <ProjectScreen t={t} words={words} id={route.id} />}
         {route.at === 'find' && <Find t={t} words={words} q={route.q} />}
@@ -249,6 +253,7 @@ function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting
       </header>
       <div className="mc-body">
         <button type="button" className="mc-btn mc-solid mc-write-door" data-write onClick={() => go('write')}><Icon name="write" /><span>{t('mobileWrite')}</span></button>
+        <ul className="mc-list mc-notes-door"><li><button type="button" className="mc-row mc-line" data-notes onClick={() => go('notes')}><Icon name="note" /><Named name={t('drawerPlaceNotes')} /><span className="mc-chev"><Icon name="chevron" size={20} /></span></button></li></ul>
         {waiting.length > 0 && <WaitingList t={t} notes={waiting} />}
         {onDesk && (
           <Section title={t('mobileOnDesk')}>
@@ -285,6 +290,32 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
         </li>
       ))}
     </ul>
+  );
+}
+
+// ---- Her notes (Fable, Dec 17): what the desk's Notes holds, newest first, each with its day. Read only here; a note opens on the Card screen. ----
+function Notes({ t, words, waiting }: { t: T; words: Words; waiting: WaitingNote[] }): ReactNode {
+  const mine = waiting.filter((n) => n.to.kind === 'unfiled' && !n.strokes?.length && !n.file);
+  const stillWaiting = new Set(mine.map((n) => n.id));
+  const notes = getNotes().filter((n) => !stillWaiting.has(n.box.id));   // a note still waiting is shown once, with its mark
+  return (
+    <>
+      <Head t={t} title={t('drawerPlaceNotes')} />
+      <div className="mc-body mc-boardroom">
+        {mine.length > 0 && <WaitingList t={t} notes={mine} />}
+        <ul className="mc-list mc-notes">
+          {notes.map(({ boardId, box }) => (
+            <li key={boardId + box.id}>
+              <button type="button" className="mc-card" style={cardEdge(boardId, box.id)} data-note={box.id} onClick={() => go('card', boardId, box.id)}>
+                {box.file && <CardPhoto t={t} file={box.file} />}{(!box.file || box.text) && <CardWords text={box.text || words.untitled} />}
+                <span className="mc-where" data-note-day>{when(t, box.madeAt ?? box.updatedAt ?? '')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {notes.length + mine.length === 0 && <Nothing t={t} />}
+      </div>
+    </>
   );
 }
 
@@ -335,7 +366,7 @@ function ProjectScreen({ t, words, id }: { t: T; words: Words; id: string }): Re
 
 function Find({ t, words, q }: { t: T; words: Words; q: string }): ReactNode {
   const hits = useMemo(() => findLines(q, words.untitled), [q, words.untitled]);
-  const kinds: Record<'doc' | 'board' | 'card', DeskTermId> = { doc: 'mobileDoc', board: 'mobileBoard', card: 'mobileCard' };
+  const kinds: Record<'doc' | 'board' | 'card' | 'note', DeskTermId> = { doc: 'mobileDoc', board: 'mobileBoard', card: 'mobileCard', note: 'drawerPlaceNotes' };
   return (
     <>
       <Head t={t} title={`${t('mobileFind')}: ${q}`} />
