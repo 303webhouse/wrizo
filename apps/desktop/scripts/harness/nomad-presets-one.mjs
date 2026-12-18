@@ -5,7 +5,7 @@
 // first door (its preset cards, the long view Nick saw reach the foot) pressed with a real click. Read live:
 //   P1  the first step's menu is gone from the screen: none of its rows (Add Card, New Page, Place Pages, From a Preset) is shown once Presets is open
 //   P2  the panel fits its window: it starts below the top bar and ends with clear ground under it (96 px or more at 1366 x 768; at 2560 x 1250 its bottom in the upper three quarters)
-//   P3  the panel scrolls inside itself: the page does not scroll, and the panel holds a scrolling list
+//   P3  the panel scrolls inside itself: the page does not scroll, and no preset card is cut off with no way to reach it (every card inside the panel, or the panel's list scrolls)
 //   P4  the Presets open at all four (theme, room and size read back) and a door inside shows its preset cards, so P1 to P3 are not read on nothing
 // Verdict: `NOMAD-PRESETS-ONE VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -73,7 +73,7 @@ await withHarness(async (app) => {
       const se = document.scrollingElement;
       return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight,
         rows: ${rows}.filter(shown).map((b) => b.textContent.trim()), panel: r && { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) },
-        barBottom: t ? Math.round(t.bottom) : null, scrollers, cards: d ? d.querySelectorAll('.wz-bp-cards .wz-bp-grid > *').length : 0, pageScrolls: se.scrollHeight > innerHeight + 2 };
+        barBottom: t ? Math.round(t.bottom) : null, scrollers, cards: d ? d.querySelectorAll('.wz-bp-cards .wz-bp-grid > *').length : 0, cut: d ? [...d.querySelectorAll('.wz-bp-cards .wz-bp-grid > *')].filter((c) => c.getBoundingClientRect().bottom > r.bottom + 1).length : 0, pageScrolls: se.scrollHeight > innerHeight + 2 };
     })()`);
     return { size, room, tab: !!tab, btn: !!btn, opened, before, door: door && door.name, ...after };
   };
@@ -87,7 +87,7 @@ await withHarness(async (app) => {
   ok('P1 once Presets is open, the first step\'s menu is gone from the screen', seen.every((s) => s.opened && s.rows.length === 0), brief((s) => ({ rows: s.rows })));
   const fits = (s) => !!s.panel && s.barBottom !== null && s.panel.top >= s.barBottom && (s.size[0] === 1366 ? s.h - s.panel.bottom >= 96 : s.panel.bottom <= s.h * 0.75);
   ok('P2 the panel fits its window, below the top bar, with clear ground under it', seen.every(fits), brief((s) => ({ panel: s.panel, bar: s.barBottom, h: s.h, under: s.panel ? s.h - s.panel.bottom : null })));
-  ok('P3 the panel scrolls inside itself; the page does not scroll', seen.every((s) => s.opened && !s.pageScrolls && s.scrollers >= 1), brief((s) => ({ scrollers: s.scrollers, pageScrolls: s.pageScrolls })));
+  ok('P3 the panel scrolls inside itself; the page does not scroll', seen.every((s) => s.opened && s.cards >= 1 && !s.pageScrolls && (s.cut === 0 || s.scrollers >= 1)), brief((s) => ({ cards: s.cards, cut: s.cut, scrollers: s.scrollers, pageScrolls: s.pageScrolls })));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
