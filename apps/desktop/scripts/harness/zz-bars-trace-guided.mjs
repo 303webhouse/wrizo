@@ -115,8 +115,8 @@ await withHarness(async (app) => {
           console.log('TRACE kids=' + JSON.stringify(kids.map((k) => k.id)) + ' parent=s2 landed=' + landed);
           console.log('TRACE ' + JSON.stringify(await snap('before the move')));
           const np = await point('.walk-nav[data-dir="next"]');
-          await app.mouseMove(np.x, np.y); await sleep(300);
-          console.log('TRACE ' + JSON.stringify(await snap('after the move, before the press')) + ' point=' + JSON.stringify(np));
+          await app.mouseMove(np.x, np.y);
+          console.log('TRACE ' + JSON.stringify(await snap('immediately after the move')) + ' point=' + JSON.stringify(np));
           await app.mouseDown(np.x, np.y); await sleep(50); await app.mouseUp(np.x, np.y); await sleep(600);
           console.log('TRACE ' + JSON.stringify(await snap('after the press')));
           const second = await curId();

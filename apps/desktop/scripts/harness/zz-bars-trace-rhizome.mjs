@@ -101,6 +101,7 @@ await withHarness(async (app) => {
         console.log('TRACE ' + tag + ' before typing ' + JSON.stringify(await ev(SNAP)));
         await app.cdp('Input.insertText', { text: words(n) });
         for (let i = 0; i < 8; i++) { await sleep(250); console.log('TRACE ' + tag + ' +' + ((i + 1) * 250) + 'ms ' + JSON.stringify(await ev(SNAP))); }
+        console.log('TRACE ' + tag + ' animations ' + JSON.stringify(await ev("document.getAnimations().map((x) => (x.constructor.name + ':' + (x.transitionProperty || x.animationName || '') + ':' + ((x.effect && x.effect.target && (x.effect.target.className || x.effect.target.tagName)) || '')).toString().slice(0, 90)).slice(0, 12)")));
         await sleep(0);
       } else {
         const ID = `d4${place}${n}${room}`;
@@ -119,7 +120,8 @@ await withHarness(async (app) => {
         await app.cdp('Input.insertText', { text: ' ' });
       }
       await ev("document.getAnimations().forEach((a) => { try { if (a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch {} }); null");
-      await sleep(3000);
+      await sleep(300); console.log('TRACE ' + tag + ' after finish +300 ' + JSON.stringify(await ev("(() => { const f = document.querySelector('.wz-rhizome-field'); return f && f.getAttribute('data-patch'); })()")));
+      await sleep(2700);
       await soft("(() => { const f = document.querySelector('.wz-rhizome-field'); return !!f && Number(getComputedStyle(f).opacity) > 0.5 && f.querySelectorAll('path.arbor2-vine').length > 30; })()", 12000);
       await sleep(500);   // the pointer stays where it is: by day the field shows only while she writes (a moved mouse brings the chrome back and fades it out)
       const s = await ev(READ);
