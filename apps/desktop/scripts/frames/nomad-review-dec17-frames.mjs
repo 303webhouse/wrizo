@@ -119,7 +119,16 @@ const probe = (size) => async (app, ctx) => {
   console.log('SKY', J(await app.evalJs("[...document.querySelectorAll('[class*=\"milky\"], [class*=\"nomad-sky\"], [class*=\"sky\"]')].slice(0, 12).map((e) => ({ tag: e.tagName.toLowerCase(), cls: String(e.className.baseVal ?? e.className).slice(0, 80), w: Math.round(e.getBoundingClientRect().width) }))")));
 };
 
+// Fable, Dec 18, 2:25 am, item 1.1: "a small dark red dot at the very top left of the window (about x 14, y 15)" on the Page. Every shown element whose box holds that point, smallest first
+const DOT = (x, y) => `(() => { const out = []; for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+  const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+  let path = []; for (let p = e; p && p !== document.body && path.length < 5; p = p.parentElement) path.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : '') + (p.className && typeof p.className === 'string' && p.className ? '.' + p.className.trim().split(/\\s+/).slice(0, 3).join('.') : (p.className && p.className.baseVal ? '.' + p.className.baseVal.split(' ')[0] : '')));
+  out.push({ area: Math.round(r.width * r.height), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], path: path.join(' < '), bg: s.backgroundColor, img: s.backgroundImage.slice(0, 60), fill: s.fill, radius: s.borderRadius, pos: s.position, z: s.zIndex, aria: e.getAttribute('aria-label') || e.getAttribute('title') || '' }); }
+  return out.sort((a, b) => a.area - b.area).slice(0, 14); })()`;
+const dot = (size) => async (app, ctx) => { await page(size, true)(app, ctx); console.log('DOT', size[0], ctx.tone, J(await app.evalJs(DOT(14, 15)))); };
+
 export default {
+  'dot-2560': dot(NICK),
   'probe-2560': probe(NICK),
   warm: async (app, ctx) => { try { await page(OURS, false)(app, ctx); } catch (e) { console.log('warm: ' + e.message); } },
   'page-empty': page(OURS, false),
