@@ -77,7 +77,7 @@ await withHarness(async (app) => {
         panel: r && { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) },
         scrim: bd ? { bg: rgb(getComputedStyle(bd).backgroundColor), rect: [Math.round(br.left), Math.round(br.top), Math.round(br.width), Math.round(br.height)] } : null,
         tabs, cards: cards.length, inside, scrollers, pageScrolls: document.scrollingElement.scrollHeight > innerHeight + 2,
-        foot: foot && shown(foot) ? [...foot.children].filter(shown).map((c) => c.textContent.replace(/\\s+/g, ' ').trim()).join(' | ') : null,   // each part of the foot on its own, so a number is not run into the word before it back: !!back };
+        foot: foot && shown(foot) ? [...foot.children].filter(shown).map((c) => c.textContent.replace(/\\s+/g, ' ').trim()).join(' | ') : null, back: !!back };   /* the foot read part by part, so a number is not run into the word before it */
     })()`);
     // P7: "‹ Board Menu", a real click
     const backAt = await at('.deck-wizard-dialog--presets button', "/board menu/i.test(x.textContent)");
