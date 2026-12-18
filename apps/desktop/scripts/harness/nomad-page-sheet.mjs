@@ -6,8 +6,8 @@
 //   S2  its two top corners are bracketed: four short strokes (a level and an upright at the top left, the same at the top right), each 10 to 20 px long and 1 to 3 px thick, in a tone that
 //       stands 2:1 or more on the sheet
 //   S3  the count stands above the sheet's top-right corner: the words of the desk frame's instrument (the stage's rhizome lane, DeskFrame.tsx) end at or above the sheet's top (within 32 px)
-//       and their right edge is within 8 px of the sheet's; at their middle the browser hits nothing but the count's own line or what holds it (the count takes no pointer, so a hit on
-//       anything else is something drawn over it); and they hold 4.5:1 on the ground
+//       and their right edge is within 8 px of the sheet's; at their middle nothing but the count and what holds it paints a background (read from
+//       the browser's own stack at that point); and they hold 4.5:1 on the ground
 //   S4  the calm patch is gone: no .nomad-calm in the page
 //   S5  her words read on the sheet: the ink holds 7:1 on it, and each letter's halo is the sheet's own tone or none (no ground-coloured smudge on the sheet)
 //   S6  beside the sheet the room still shows: 60 px left and right of it, halfway down, nothing above <body> paints an opaque background
@@ -73,7 +73,12 @@ await withHarness(async (app) => {
           for (const q of g.getClientRects()) { if (q.width < 1 || q.height < 1) continue; l = Math.min(l, q.left); tp = Math.min(tp, q.top); rt = Math.max(rt, q.right); bt = Math.max(bt, q.bottom); } }
         return rt > l ? { left: l, top: tp, right: rt, bottom: bt, width: rt - l, height: bt - tp } : null; })() : null;
       const hit = rr && rr.width ? document.elementFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2)) : null;
-      const clearHit = !!hit && !!row && (row.contains(hit) || hit.contains(row));   // the count takes no pointer: the browser hits it, or what holds it, unless something is over it
+      // nothing drawn over it: of everything the browser stacks at the words' middle, all but the count and what holds it paint no background there (the count takes no pointer, so it is not in the stack itself)
+      const overAt = rr && rr.width && row ? document.elementsFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2)).filter((e) => !e.contains(row) && !row.contains(e)) : [];
+      const painting = overAt.filter((e) => { const s = getComputedStyle(e); return !clear(s.backgroundColor) || s.backgroundImage !== 'none'; });
+      const clearHit = !!rr && !!row && painting.length === 0;
+      const nameOf = (e) => String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || e.tagName).slice(0, 50);
+      const parts = row ? [row, ...row.querySelectorAll('*')].slice(0, 14).map((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return [nameOf(e), s.display, Math.round(b.left), Math.round(b.right), s.paddingRight, s.gap, (e.children.length ? '' : e.textContent.trim().slice(0, 16))]; }) : null;
       const num = row && (row.querySelector('.wz-pagecount, .mode-pagenum, .wz-quiet-words') || row);
       const stack = (x, y) => { const out = []; for (let el = document.elementFromPoint(x, y); el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const s = getComputedStyle(el); if (!clear(s.backgroundColor)) out.push(String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || el.tagName).slice(0, 50) + ' ' + s.backgroundColor); } return out; };
       const mid = Math.round(r.top + Math.min(r.height, innerHeight - r.top) / 2);
@@ -82,7 +87,7 @@ await withHarness(async (app) => {
       return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight,
         page: { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) }, bg: rgb(ps.backgroundColor), strokes,
         row: rr && rr.width ? { left: Math.round(rr.left), top: Math.round(rr.top), right: Math.round(rr.right), bottom: Math.round(rr.bottom) } : null,
-        rowHit: clearHit, rowHitWhat: hit ? String(hit.className && hit.className.baseVal !== undefined ? hit.className.baseVal : hit.className || hit.tagName).slice(0, 50) : null, rowInk: num ? rgb(getComputedStyle(num).color) : null, rowText: row ? row.textContent.trim().slice(0, 40) : '',
+        rowHit: clearHit, rowHitWhat: { over: overAt.map(nameOf), painting: painting.map(nameOf) }, parts, rowInk: num ? rgb(getComputedStyle(num).color) : null, rowText: row ? row.textContent.trim().slice(0, 40) : '',
         calm: document.querySelectorAll('.nomad-calm').length, ink: rgb(es.color), halo, beside,
         // for the record: the count's boxes up to the stage (class, position, rect), and the page's own sizing numbers
         chain: row ? (() => { const out = []; for (let e = row; e && e !== document.body && out.length < 9; e = e.parentElement) { const b = e.getBoundingClientRect(), s = getComputedStyle(e); out.push([String(e.className).slice(0, 48), s.position, s.overflow, Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]); } return out; })() : null,
