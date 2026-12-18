@@ -38,7 +38,7 @@ export function PlaceSwitcher({ onChosen }: { onChosen: () => void }) {
         <div className="wz-switcher-label">{t('switcherJournals')}</div>
         {journals.map(j => (
           <button key={j.id} type="button" className="wz-switcher-item" data-place-kind="journal" data-place-id={j.id} aria-current={current('journal', j.id)}
-            onClick={() => choose({ kind: 'journal', id: JOURNAL, setId: null })}>{t('drawerPlaceJournal')}</button>
+            onClick={() => choose({ kind: 'journal', id: JOURNAL, setId: null })}>{t('reorgUnfiled')}</button>
         ))}
       </div>
       {naming ? (

@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { ThemePicker } from '../ThemePicker';
 import type { CategoryId, CascadeContext } from './shared';
-import { JournalPanel } from './JournalPanel';
+import { NotesPanel } from './NotesPanel';
 import { PagePanel } from './PagePanel';
 import { PlanPanel } from './PlanPanel';
 import { DrawersPanel } from './DrawersPanel';
@@ -13,7 +13,7 @@ import { CascadeSettingsPanel } from './SettingsPanel';
 // ---------------------------------------------------------------------------
 export function renderCategoryPanel(category: CategoryId, ctx: CascadeContext): ReactNode {
   switch (category) {
-    case 'journal': return <JournalPanel {...ctx} />;
+    case 'journal': return <NotesPanel {...ctx} />;
     case 'page': return <PagePanel subject={ctx.subject} navigate={ctx.navigate} />;
     case 'plan': return <PlanPanel {...ctx} />;
     case 'drawers': return <DrawersPanel {...ctx} />;

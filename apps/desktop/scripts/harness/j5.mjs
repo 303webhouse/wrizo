@@ -379,8 +379,11 @@ await withHarness(async (app) => {
   await sleep(400); // clear the 300ms debounced-flush window before reading localStorage
   const toastShelf = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
   // ARCHIVED PARK (#13 step 14): archive/j5.mjs.parked.md record 1
-  ok('Review fix (B2 S3) [word-diet successor]: the "File to Shelf" toast is now HONEST for a journal-homed page — it says nothing moved, instead of falsely claiming it left the Journal',
-    toastShelf === "These Pages stay in the Journal — a journal-homed page can't be shelved directly; nothing moved.", toastShelf);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('Review fix (B2 S3) [word-diet successor]: the "File to Shelf" toast is now HONEST for a journal-homed page — it says nothing moved, instead of falsely claiming it left the Journal',
+  //>   toastShelf === "These Pages stay in the Journal — a journal-homed page can't be shelved directly; nothing moved.", toastShelf);
+  ok('Review fix (B2 S3) [Notes successor]: the "File to Shelf" toast says the Pages were filed to the Shelf, and names no Journal',
+    toastShelf === 'Filed these Pages to the Shelf.', toastShelf);
   entries = await app.localJSON('writer-studio-journal-entries');
   const aAfter = entries.find((e) => e.id === A.id);
   ok('B2 S3 successor of "A is now on the Shelf (projectId null, shelved true)": projectId is cleared, but `shelved` is never written (dormant column) — un-filing a journal-origin page returns it to the Journal, not a Shelf-flag',
@@ -429,7 +432,9 @@ await withHarness(async (app) => {
   await sleep(400); // clear the 300ms debounced-flush window before reading localStorage
   const toastStandalone = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
   // ARCHIVED PARK (#13 step 14): archive/j5.mjs.parked.md record 2
-  ok('FILE-standalone toast says "Untitled" and uses MOVES language [word-diet successor]', toastStandalone === 'Filed these Pages to Untitled — moved; it left the Journal.', toastStandalone);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('FILE-standalone toast says "Untitled" and uses MOVES language [word-diet successor]', toastStandalone === 'Filed these Pages to Untitled — moved; it left the Journal.', toastStandalone);
+  ok('FILE-standalone toast says "Untitled" and uses MOVES language [Notes successor]', toastStandalone === 'Filed these Pages to Untitled — moved.', toastStandalone);
   const projectsAfterStandalone = await app.localJSON('writer-studio-projects');
   const standaloneBinder = projectsAfterStandalone.find((p) => p.drawerId === newDrawer.id);
   entries = await app.localJSON('writer-studio-journal-entries');
@@ -472,7 +477,9 @@ await withHarness(async (app) => {
   await app.evalJs("[...document.querySelectorAll('button')].find(b => b.textContent.includes('Append to')).click()");
   await sleep(400); // clear the 300ms debounced-flush window before reading localStorage
   const toastAppend = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
-  ok('chapter-append toast carries the exact COPIES language', toastAppend === 'Copied — appended to "Chapter start.". The originals stay in the Journal.', toastAppend);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('chapter-append toast carries the exact COPIES language', toastAppend === 'Copied — appended to "Chapter start.". The originals stay in the Journal.', toastAppend);
+  ok('chapter-append toast carries the exact COPIES language [Notes successor]', toastAppend === 'Copied — appended to "Chapter start.". The originals stay where they were.', toastAppend);
   entries = await app.localJSON('writer-studio-journal-entries');
   const chapterAfter = entries.find((e) => e.id === chapter.id);
   ok('text lands at the end, blank-line separated', chapterAfter.text === 'Chapter start.\n\nDelta has both.', chapterAfter.text);
@@ -575,7 +582,9 @@ await withHarness(async (app) => {
   await sleep(400); // clear the 300ms debounced-flush window before reading localStorage
   const toastLink = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
   // ARCHIVED PARK (#13 step 14): archive/j5.mjs.parked.md record 3
-  ok('plan-link toast carries the exact LINKS language [word-diet successor]', toastLink === 'Linked — marked routed to "Setup"; these Pages stay in the Journal.', toastLink);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('plan-link toast carries the exact LINKS language [word-diet successor]', toastLink === 'Linked — marked routed to "Setup"; these Pages stay in the Journal.', toastLink);
+  ok('plan-link toast carries the exact LINKS language [Notes successor]', toastLink === 'Linked — marked routed to "Setup"; these Pages stay where they were.', toastLink);
   entries = await app.localJSON('writer-studio-journal-entries');
   const eAfter = entries.find((e) => e.id === E.id);
   ok('beatId + routedProjectIds set; nothing moved (projectId still null)', eAfter.beatId === 'setup' && eAfter.routedProjectIds?.includes(standaloneBinder.id) && eAfter.projectId == null, JSON.stringify({ beatId: eAfter.beatId, routed: eAfter.routedProjectIds, projectId: eAfter.projectId }));
@@ -651,7 +660,9 @@ await withHarness(async (app) => {
   await app.evalJs("[...document.querySelectorAll('button')].find(b => b.textContent.includes('Text + ink')).click()");
   await sleep(400); // clear the 300ms debounced-flush window before reading localStorage
   const toastBoard = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
-  ok('board-append toast carries the exact COPIES language', toastBoard === 'Copied — added to the "Seed Board" Board. The originals stay in the Journal.', toastBoard);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('board-append toast carries the exact COPIES language', toastBoard === 'Copied — added to the "Seed Board" Board. The originals stay in the Journal.', toastBoard);
+  ok('board-append toast carries the exact COPIES language [Notes successor]', toastBoard === 'Copied — added to the "Seed Board" Board. The originals stay where they were.', toastBoard);
   entries = await app.localJSON('writer-studio-journal-entries');
   const boardAfter = entries.find((e) => e.id === boardId);
   const seedBox = boardAfter.boxes.find((b) => b.id === 'seed-box');

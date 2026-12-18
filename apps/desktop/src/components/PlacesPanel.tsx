@@ -77,7 +77,6 @@ export function PlacesPanel({ entry: entryProp }: { entry: JournalEntry }) {
     else toast.show(`${label} is no longer there; nothing moved.`);
   };
 
-  const selectJournal = () => { if (!inJournal) fileTo('journal', t('drawerPlaceJournal')); };
   const selectLoose = () => { if (!isLoose) fileTo('loose', t('placesLoose')); };
   const selectProject = (id: string, title: string) => { if (filedProjectId !== id) fileTo(id, title || 'Untitled'); };
 
@@ -125,10 +124,6 @@ export function PlacesPanel({ entry: entryProp }: { entry: JournalEntry }) {
             doors. Olive, never orange — the resting ceiling holds here as
             everywhere (R7). data-current is dress only; `checked` is
             unchanged and still the single source of truth. */}
-        <label className="wz-places-radio" data-current={inJournal ? 'true' : 'false'}>
-          <input type="radio" name={`places-home-${entry.id}`} checked={inJournal} onChange={selectJournal} />
-          {t('drawerPlaceJournal')}
-        </label>
         {projects.map(p => (
           <label key={p.id} className="wz-places-radio" data-current={filedProjectId === p.id ? 'true' : 'false'}>
             <input type="radio" name={`places-home-${entry.id}`} checked={filedProjectId === p.id} onChange={() => selectProject(p.id, p.title)} />

@@ -1,0 +1,24 @@
+/* NOTES, slice 1 (TRUST): the New Note box, the line under it (Kept, Undo), the once-only line about the Journal, and the pop-out's rows. Colours and faces are the theme's own tokens. */
+.wz-note-veil{ position:fixed; inset:0; z-index:1200; display:flex; align-items:flex-start; justify-content:center; padding:18vh 16px 16px; background:rgba(0,0,0,.28); }
+.wz-note-box{ width:min(460px, 100%); box-sizing:border-box; display:flex; flex-direction:column; background:var(--ink-900, #14161a); color:var(--text-hi, #e8e6e0); border:1px solid var(--ink-border, #3a3f47); border-radius:var(--radius-sm, 4px); box-shadow:0 10px 30px rgba(0,0,0,.45); font-family:var(--font-ui); }
+.wz-note-head{ display:flex; align-items:center; gap:8px; padding:10px 10px 8px 14px; border-bottom:1px solid var(--ink-border, #3a3f47); }
+.wz-note-title{ font-size:14px; }
+.wz-note-to{ margin-left:auto; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-mid, #9aa0a8); border:1px solid var(--ink-border, #3a3f47); border-radius:999px; padding:3px 10px; }
+.wz-note-close, .wz-note-moved button[data-notes-moved-close]{ width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid transparent; border-radius:var(--radius-sm, 4px); color:var(--text-mid, #9aa0a8); cursor:pointer; padding:0; }
+.wz-note-close:hover, .wz-note-moved button[data-notes-moved-close]:hover{ color:var(--text-hi, #e8e6e0); border-color:var(--ink-border, #3a3f47); }
+.wz-note-field{ display:block; width:100%; box-sizing:border-box; resize:vertical; min-height:110px; max-height:46vh; padding:12px 14px; background:transparent; color:inherit; border:0; outline:none; font:inherit; font-size:15px; line-height:1.5; }
+.wz-note-field::placeholder{ color:var(--text-mid, #9aa0a8); }
+.wz-note-foot{ display:flex; align-items:center; gap:8px; padding:8px 10px 10px 14px; border-top:1px solid var(--ink-border, #3a3f47); }
+.wz-note-from{ display:inline-flex; align-items:center; gap:6px; min-width:0; font-size:12px; color:var(--text-mid, #9aa0a8); }
+.wz-note-from-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wz-note-keep{ margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:8px; padding:7px 12px; background:none; color:var(--text-hi, #e8e6e0); border:1px solid var(--text-mid, #9aa0a8); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; cursor:pointer; }
+.wz-note-keep:disabled{ opacity:.45; cursor:default; }
+.wz-note-keep kbd{ font:inherit; font-size:11px; color:var(--text-mid, #9aa0a8); }
+.wz-note-line, .wz-note-moved{ position:fixed; z-index:1100; left:50%; transform:translateX(-50%); bottom:18px; box-sizing:border-box; max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px; padding:8px 8px 8px 14px; background:var(--ink-900, #14161a); color:var(--text-hi, #e8e6e0); border:1px solid var(--ink-border, #3a3f47); border-radius:var(--radius-sm, 4px); box-shadow:0 6px 20px rgba(0,0,0,.35); font-family:var(--font-ui); font-size:13px; }
+.wz-note-moved{ bottom:64px; }
+.wz-note-line button, .wz-note-moved button[data-notes-put-back]{ flex:none; padding:6px 10px; background:none; color:inherit; border:1px solid var(--text-mid, #9aa0a8); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; cursor:pointer; }
+.wz-cascade-action.wz-notes-new{ display:flex; align-items:center; gap:9px; }
+[data-theme='flux'] .wz-strip-glyph .wz-note-glyph{ display:block; width:16px; height:16px; }
+.wz-notes-row{ display:flex; align-items:baseline; gap:10px; width:100%; }
+.wz-notes-row-words{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; }
+.wz-notes-row-when{ flex:none; font-size:11px; color:var(--text-mid, #9aa0a8); }

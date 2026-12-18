@@ -515,8 +515,10 @@ await withHarness(async (app) => {
   await fresh(app);
   await app.evalJs("window.wrizoCreateJournalPage(" + JSON.stringify({ id: 'bcm-journal-page', text: 'A journal page', createdAt: new Date().toISOString(), origin: 'journal', source: 'page' }) + ")");
   await sleep(450);
-  await app.evalJs("location.hash = '#/journal'");
-  await waitSoft(app, "!!document.querySelector('.board-canvas .board-box')", { label: 'the Journal board with a card', timeout: 9000 });
+  // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): a Page born in the Journal has its derived card on the Shelf's Board. The line as it stood, verbatim:
+  //   await app.evalJs("location.hash = '#/journal'");
+  await app.evalJs("location.hash = '#/shelf-board'");
+  await waitSoft(app, "!!document.querySelector('.board-canvas .board-box')", { label: 'the system Board with a card', timeout: 9000 });
   await sleep(700);
   const jc = await app.evalJs("(() => { const e = document.querySelector('.board-canvas .board-box'); return e ? e.dataset.boxId : null; })()");
   if (!jc) ok('K14 fixture: the Journal board has a card', false, 'none');

@@ -219,7 +219,11 @@ export interface Box {
   // authored arrangement sacred). Its own membership law is T3 (this
   // ticket's brief), not inJournalView/deletedAt — see persistence.ts's own
   // qualifyingPagesFor.
-  systemKind?: 'journal' | 'trash' | 'shelf';
+  systemKind?: 'journal' | 'trash' | 'shelf' | 'notes';
+  // NOTES (TRUST slice 1): on a Notes Board's board-meta, when her Journal Pages were moved to the Trash (once per account); on a note, when it was made and the Page she was on (Nick, Dec 16, 6:54 pm). Additive, like systemKind.
+  journalMoved?: string;
+  madeAt?: string;
+  fromPage?: string;
   // TWO TRUE KINDS, Board and Book, as two optional additive fields on this board-meta box inside the board's `boxes` jsonb (the systemKind precedent: zero schema, no column, no migration, no server change). NOT named `kind`: Box.kind is the box discriminator ('text' / 'ink' / 'page-pin' / 'connection' / 'board-meta'). boardKind - 'board' | 'book'. Absent = a Board. The Journal's kind is DERIVED from systemKind and never stored on it; no other Book exists yet. homeView - the view the board opens in until the writer has chosen one on this device (the device-local "last shown as", store/boardMode.ts, beats it). Absent = the kind's default: a Board opens in Open, a Book in Flip. A Deck is a Board whose homeView is 'walk'. A value the kind does not have is ignored (store/boardKind.ts homeViewOf). It syncs (the whole boxes blob; last write wins): store/boardKind.ts withHomeView stamps this box's `updatedAt`, so the newer write wins the box-level merge (mergeBoxLists) rather than a tie going to whichever side won the entry. [index §14]
   // STEP 4 S1: the kinds she chooses are further values here (store/boardKind.ts NamedKind). Blank is no value; a value a copy does not know reads as Blank and is kept
   boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'series-plan';

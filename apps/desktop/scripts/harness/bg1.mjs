@@ -280,7 +280,9 @@ await withHarness(async (app) => {
   // S1 — system boards render NO row, and keep their own declarative lines.
   // ==========================================================================
   await freshDesk(app, LAPTOP_W, 900);
-  for (const [route, label] of [['/shelf-board', 'Shelf'], ['/journal', 'Journal'], ['/trash', 'Trash']]) {
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> for (const [route, label] of [['/shelf-board', 'Shelf'], ['/journal', 'Journal'], ['/trash', 'Trash']]) {
+  for (const [route, label] of [['/shelf-board', 'Shelf'], ['/trash', 'Trash']]) {   // /journal is the Notes Board, an ordinary Board: it has a Beginnings row like any other
     await app.evalJs(`location.hash = '#${route}'`);
     await app.waitFor("!!document.querySelector('.board-canvas, .desk-frame')", { label: `${label} Board mounted` });
     await sleep(350);

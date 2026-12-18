@@ -1,3 +1,4 @@
+import { useDeskLexicon } from '../store/deskLexicon';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useWritingSession } from './WritingSession';
@@ -22,7 +23,7 @@ import { placeUid } from '../store/usePlace';
 // lexicon now carries both number forms, so the plural label sweeps too.
 interface RailItem { key: string; term?: TermId; plural?: boolean; label: string; glyph: string; to: string }
 const ITEMS: RailItem[] = [
-  { key: 'journal', term: 'journal', label: 'Journal', glyph: '❧', to: '/journal' },
+  { key: 'journal', label: '', glyph: '❧', to: '/journal' },
   { key: 'drawers', term: 'drawer', plural: true, label: 'Drawers', glyph: '▥', to: '/drawers' },
 ];
 
@@ -44,6 +45,7 @@ export function DeskRail() {
   const { isWriting } = useWritingSession();
   const doCatch = useCatch();
   const { t: lex, tMany: lexMany } = useLexicon();
+  const { t } = useDeskLexicon();
   const theme = useTheme();
   // CD1 S4 — the far-left rail retires on FRAMED surfaces only: wherever a
   // DeskFrame is actually mounted (store/deskFrameActive.ts — the SAME
@@ -119,15 +121,15 @@ export function DeskRail() {
       <button
         type="button"
         className="desk-rail-item desk-rail-catch"
-        title="Catch a thought (N)"
+        title={t('notesNew')}
         onClick={doCatch}
       >
         <span className="desk-rail-glyph" aria-hidden="true">＋</span>
-        <span className="desk-rail-label">Catch</span>
+        <span className="desk-rail-label">{t('notesNew')}</span>
       </button>
       {ITEMS.map(it => {
         const active = pathname.startsWith(it.to);
-        const label = it.term ? (it.plural ? lexMany(it.term) : lex(it.term)) : it.label;
+        const label = it.key === 'journal' ? t('drawerPlaceNotes') : it.term ? (it.plural ? lexMany(it.term) : lex(it.term)) : it.label;
         return (
           <button
             key={it.key}
@@ -135,11 +137,7 @@ export function DeskRail() {
             className={`desk-rail-item${active ? ' active' : ''}`}
             aria-current={active ? 'page' : undefined}
             title={label}
-            onClick={() => {
-              // BIG PROJECTS 1a: the Journal item opens the Journal PLACE too (the narrow chrome has no switcher; this is how a writer there is "in" the Journal)
-              if (it.key === 'journal') setPlace(placeUid(), { kind: 'journal', id: JOURNAL, setId: null });
-              navigate(it.to);
-            }}
+            onClick={() => navigate(it.to)}
           >
             <span className="desk-rail-glyph" aria-hidden="true">{it.glyph}</span>
             <span className="desk-rail-label">{label}</span>

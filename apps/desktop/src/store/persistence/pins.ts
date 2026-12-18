@@ -275,6 +275,8 @@ export function copyCardToBoard(sourceBoardId: string, boxId: string, targetBoar
     ...(box.fontFace !== undefined ? { fontFace: box.fontFace } : {}),
     ...(box.fontSize !== undefined ? { fontSize: box.fontSize } : {}),
     ...(box.talk ? { talk: box.talk } : {}),   // a saved talk stays one where it is copied
+    ...(box.madeAt ? { madeAt: box.madeAt } : {}),   // a note stays dated, and stays from its Page, where it is copied
+    ...(box.fromPage ? { fromPage: box.fromPage } : {}),
     copiedFromBoardId: sourceBoardId,
   };
   saveJournalEntry({ ...target, boxes: [...existing, copy] });

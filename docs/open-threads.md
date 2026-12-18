@@ -5278,3 +5278,24 @@ On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00
 **On the box:** nothing run.
 **Open:** train nine, TRUST `228ed02c8` alone; then train ten, PRESETS-B `ded4adaa1`. Per Fable's 1:51 pm.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l89-86346e3b7/`, `docs/evidence/l89-pair/`.
+
+## (413) TRAIN L90 IS LIVE: `git 8a82de2c8 (train-l90-1) · railway 0132d010-e5f3-4629-bdd7-a50229d2ecdc`, bundle `index-C1y_k7Ud`, smoke PASS 6/6, served files identical to the tested build — 2026-12-18T03:36Z / Dec 17, 8:36 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-C1y_k7Ud`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L89 `86346e3b7` / `e760a9f0-106a-40a9-af81-c752cc5ba349`. Deployed on Nick's own yes in chat, asked because the move rewrites saved writing (soft delete, with Put Them Back).
+**What is in it:** TRUST Notes slice 1 (`228ed02c8`, with the re-captured `reorg-rails` reference from `4456b1350`): Notes replaces the Journal in the rail, New Note on Alt J, a Notes Board for every signed-in account; once per account, on the first signed-in boot after the first pull, her loose Journal Pages (not in a Project, not a Board, not pinned on a Board, not the open Page) move to the Trash stamped, and Put Them Back restores exactly those. No server change.
+**The tests:** full pair 50157817402 on `9bdab3284`: 950/951 each leg, the one red `reorg-rails` O1/O2 (stale reference: a later `wz-note-glyph` class made each note SVG 22 bytes longer); mended by `4456b1350` (reference re-captured, no product file), read by Fable 5:24 pm; `reorg-rails` alone on `8a82de2c8` (50192189385): PASS 54 checks on both legs.
+**On the box:** nothing run.
+**Open:** train ten, PRESETS-B (`b228a980e`), full pair 50193704706 finished green; to be re-cut on this main first.
+**Not tried:** by Nick on the live site, or with a real account's Pages. Evidence: `docs/evidence/box-logs/deploy-train-l90-8a82de2c8/`, `docs/evidence/l90-pair/`.
+
+## (414) TRAIN L91 IS LIVE: `git 8435bd7f2 (train-l91-2) · railway 213b97cf-0087-4687-9e29-4a0127a6c1b8`, bundle `index-KCKvzssZ`, smoke PASS 6/6, served files identical to the tested build — 2026-12-18T05:55Z / Dec 17, 10:55 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-KCKvzssZ`; 477 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L90 `8a82de2c8` / `0132d010-e5f3-4629-bdd7-a50229d2ecdc`. Deployed on Nick's standing yes, on Fable's reads (Dec 17, 5:25 pm and 10:32 pm).
+**What is in it:** PRESETS-B `dbd7aa6ed` (the Tabletop Campaign check: it visits Arbor, Flux and Nomad and no visit rewrites it) and `f2f9fc37b` (the Plans gate takes a theme: Plans on by default in Machina only). Re-cut on L90's main after the first cut `b228a980e` (pair 50193704706, green) was made before L90 landed. No server change.
+**The tests:** full pair 50218690177 on `8435bd7f2`: CLEAN, 954/954 on each leg. Browserless green (50218692916). Browser-free sweep: only the nine known box-grant stops.
+**On the box:** nothing run before the deploy; see (415).
+**Open:** train eleven, INK `7b485947f` and `617ca413f`, TRUST `a633e39bb`, MOBILE-B `e6c403bd0`.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l91-2-8435bd7f2/`, `docs/evidence/l91-pair/`.
+
+## (415) THE BOX SPEED TURNS: live L90 against L86 — Dec 18 05:35 to 05:46 UTC / Dec 17, 10:35 to 10:46 pm MT (chat 1)
+On Nick's word in chat 1's own window ("My PC is free for speed tests until 9:00 am MT") and Fable's order of 10:32 pm. Headless, two turns (05:35:07 to 05:37:32 and 05:37:44 to 05:46:18 UTC), both released. No deploy during a turn.
+L90 `8a82de2c8` against L86 `b3c08e68a`: `typing-latency-scroll` PASS 10 on all four runs (ABBA); `glitch-meter` PASS 31 on both; `polish10-12-part2` PASS 21 on both; `typewriter-fade` PASS 6 on both; `rhizome-latency` PASS 27 on both (rest median 21.5 ms on L90, 23.1 on L86; flash 25.6 on both); `splash` on L90 PASS 90.
+**What it says:** level; no slow-down on the box from L87 to L90 on what these files read. Outputs: `docs/evidence/box-logs/speed-dec18-l90-l86/`.

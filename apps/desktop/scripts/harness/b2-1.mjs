@@ -230,8 +230,11 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-pageface-home-label')", { label: 'Page face (Journal board)' });
   const journalHomeLabel = await app.evalJs("document.querySelector('.wz-pageface-home-label')?.textContent");
   // ARCHIVED PARK (#13 step 14): archive/b2-1.mjs.parked.md record 3
-  ok('S6b [word-diet successor]: the Journal Board\'s own Page face now reads the bare place name, "Journal"',
-    journalHomeLabel === 'Journal', String(journalHomeLabel));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S6b [word-diet successor]: the Journal Board\'s own Page face now reads the bare place name, "Journal"',
+  //>   journalHomeLabel === 'Journal', String(journalHomeLabel));
+  ok('S6b [Notes successor]: the Page face of the Board at /journal reads the bare place name, "Notes"',
+    journalHomeLabel === 'Notes', String(journalHomeLabel));
 
   await app.goto('/trash');
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Trash Board mounted' });

@@ -186,7 +186,9 @@ await withHarness(async (app) => {
   //   JSON.stringify(pageFace));
   ok('B2 S4 successor [word-diet successor]: the SAME facts — title, star (unstarred), Where-it-lives ("Journal", name not narration), tags, Move/Copy replaced by Places, and NO footer at all now (REMOVE)',
     pageFace.panelTitle === 'Pages' && pageFace.title === 'AB3GEOMETRY' && pageFace.starPresent && pageFace.starredNow === 'false'
-      && pageFace.home === 'Journal' && pageFace.tagInput && pageFace.moveCopyGone && pageFace.port && pageFace.placesPresent
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> && pageFace.home === 'Journal' && pageFace.tagInput && pageFace.moveCopyGone && pageFace.port && pageFace.placesPresent
+        && pageFace.home === 'Unfiled' && pageFace.tagInput && pageFace.moveCopyGone && pageFace.port && pageFace.placesPresent   // successor: a Page born in the old Journal is loose
       && !pageFace.footer,
     JSON.stringify(pageFace));
 
@@ -464,8 +466,12 @@ await withHarness(async (app) => {
     journalChecked: document.querySelector('.wz-places-home input[type=radio]')?.checked,
     projectChecked: [...document.querySelectorAll('.wz-places-home label')].some(l => l.textContent.includes('AB3 Drawer') && l.querySelector('input').checked),
   })`);
-  ok('B2 S4: the Places panel\'s own Home zone shows Journal UNCHECKED and the new drawer CHECKED — the radio reflects the just-performed act immediately',
-    homeZoneAfterFile.journalChecked === false && homeZoneAfterFile.projectChecked === true, JSON.stringify(homeZoneAfterFile));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('B2 S4: the Places panel\'s own Home zone shows Journal UNCHECKED and the new drawer CHECKED — the radio reflects the just-performed act immediately',
+  //>   homeZoneAfterFile.journalChecked === false && homeZoneAfterFile.projectChecked === true, JSON.stringify(homeZoneAfterFile));
+  const journalOffered = await app.evalJs("[...document.querySelectorAll('.wz-places-home label')].some((l) => l.textContent.trim() === 'Journal')");
+  ok('B2 S4 [successor]: the Places panel\'s own Home zone offers no Journal, and the new drawer is CHECKED - the radio reflects the just-performed act immediately',
+    journalOffered === false && homeZoneAfterFile.projectChecked === true, JSON.stringify({ journalOffered, ...homeZoneAfterFile }));
 
   // === S4 grandfather clause (A2) — a NULL-origin typed page (pre-AB3 data)
   // keeps EXACTLY today's Free-Write furniture. Seeded directly (no real

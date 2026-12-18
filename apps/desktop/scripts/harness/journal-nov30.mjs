@@ -79,9 +79,13 @@ await withHarness(async (app) => {
     ok(`J1 [B2 successor] [${name}]: a Journal page left in Draft reopens in Draft, as the Project's page does`, same(jStage, ['draft']) && same(cStage, ['draft']), { jStage, cStage });
     const j = await inDraft(app);
     const jAfter = await app.evalJs(STAGE);
-    ok(`J2 [${name}]: she changes to Draft; the Journal page's Front menu has no Sections tab, the control's has it`,
-      same(jAfter, ['draft']) && j.front.length >= 1 && !j.front.includes('Sections') && c.front.includes('Sections'), { jAfter, journal: j.front, control: c.front });
-    ok(`J3 [${name}]: the Journal page's count opens no Sections list; the control's does`, j.drop === false && c.drop === true, { journal: j.drop, control: c.drop });
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok(`J2 [${name}]: she changes to Draft; the Journal page's Front menu has no Sections tab, the control's has it`,
+    //>   same(jAfter, ['draft']) && j.front.length >= 1 && !j.front.includes('Sections') && c.front.includes('Sections'), { jAfter, journal: j.front, control: c.front });
+    //> ok(`J3 [${name}]: the Journal page's count opens no Sections list; the control's does`, j.drop === false && c.drop === true, { journal: j.drop, control: c.drop });
+    ok(`J2 [Notes successor] [${name}]: a Page born in the Journal is a loose Page: in Draft its Front menu has the Sections tab, as the control's does`,
+      same(jAfter, ['draft']) && j.front.includes('Sections') && c.front.includes('Sections'), { jAfter, journal: j.front, control: c.front });
+    ok(`J3 [Notes successor] [${name}]: its count opens the Sections list, as the control's does`, j.drop === true && c.drop === true, { journal: j.drop, control: c.drop });
     await open(app, theme, 'jn-c');
     await open(app, theme, 'jn-j');
     const again = await app.evalJs(STAGE);

@@ -64,7 +64,9 @@ await withHarness(async (app) => {
     !!g1 && g1.head === 'New Project' && g1.tiles.map((t) => t.word).join('|') === 'Worldbuilding|Research|Column or Blog|Class Assignments|Serial|Collection' && g1.tiles.every((t) => t.art && t.hint)
       // PARKED (PRESETS-B, Dec 1, the second wave: the Work Project answer is drawn now that its type is in the app; Fable, Dec 1 8:52 pm). The original, verbatim:
       //>&& !!g1more && g1more.tiles.map((t) => t.word).slice(6).join('|') === 'Book|Screenplay|Grant or Pitch' && closed.drawers.length === before.drawers.length && closed.entries.length === before.entries.length, { g1, more: g1more && g1more.tiles.length });
-      && !!g1more && g1more.tiles.map((t) => t.word).slice(6).join('|') === 'Book|Screenplay|Grant or Pitch|Work Project' && closed.drawers.length === before.drawers.length && closed.entries.length === before.entries.length, { g1, more: g1more && g1more.tiles.length });
+      // PARKED (PRESETS-B, Dec 16: Plans is on in Machina for everyone, so the Game answer is drawn). The former line, verbatim:
+      //>&& !!g1more && g1more.tiles.map((t) => t.word).slice(6).join('|') === 'Book|Screenplay|Grant or Pitch|Work Project' && closed.drawers.length === before.drawers.length && closed.entries.length === before.entries.length, { g1, more: g1more && g1more.tiles.length });
+      && !!g1more && g1more.tiles.map((t) => t.word).slice(6).join('|') === 'Book|Screenplay|Grant or Pitch|Work Project|Game' && closed.drawers.length === before.drawers.length && closed.entries.length === before.entries.length, { g1, more: g1more && g1more.tiles.length });
 
   await openGuide(app);
   await app.evalJs("document.querySelector('[data-guide] [data-guide-option=worldbuilding]')?.focus(); null"); await sleep(300);

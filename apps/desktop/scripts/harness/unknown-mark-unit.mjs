@@ -63,7 +63,9 @@ m.createJournalPage({ id: 'in-journal', text: 'journal', origin: 'journal', sour
 m.createJournalPage({ id: 'on-shelf', text: 'shelf', origin: 'loose', source: 'page' });
 const jp = pinsOf(m.reconcileSystemBoard(m.getOrCreateSystemBoard('journal').id));
 const sp = pinsOf(m.reconcileSystemBoard(m.getOrCreateSystemBoard('shelf').id));
-ok('C2: the Journal and the Shelf are still filled with theirs', J(jp) === J(['in-journal']) && sp.includes('on-shelf') && !sp.includes('in-journal'), { jp, sp });
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> ok('C2: the Journal and the Shelf are still filled with theirs', J(jp) === J(['in-journal']) && sp.includes('on-shelf') && !sp.includes('in-journal'), { jp, sp });
+ok('C2 [successor] nothing is journal-homed now: a Page born in the Journal is on the Shelf with the loose one', jp.length === 0 && sp.includes('on-shelf') && sp.includes('in-journal'), { jp, sp });
 
 console.log(fails ? `\nUNKNOWN-MARK VERIFY: FAIL - ${fails}/${count} failed` : `\nUNKNOWN-MARK VERIFY: PASS (${count} checks)`);
 process.exit(fails ? 1 : 0);

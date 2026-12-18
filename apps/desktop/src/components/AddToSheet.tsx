@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   getDrawers, getProjects, getProject, getJournalEntry, setPageHome,
   fileToNewBinder, getBinderPages, getStoryPlanByProjectId,
-  appendToChapter, attachToPlanBeat, appendToBoard, inJournalView,
+  appendToChapter, attachToPlanBeat, appendToBoard,
 } from '../store/persistence';
 import { getFramework } from '../store/frameworks';
 import { firstLine } from '../store/entryText';
@@ -47,44 +47,38 @@ export function AddToSheet({ sourceIds, onClose, onDone }: { sourceIds: string[]
 
   const crumbLabel = (lvl: Level) => (lvl.kind === 'root' ? 'Add to…' : lvl.kind === 'drawer' ? lvl.drawerName : lvl.binderName);
 
-  // the toast reads the ACTUAL outcome back after the write: a journal-origin page sent to the Shelf stays in the Journal, so the sheet never claims a move that did not happen [AddToSheet §1]
+  // no Page is journal-homed, so a Page sent to the Shelf is filed there, and none of these messages names a place it left [AddToSheet §1]
   const fileToShelf = () => {
     for (const id of sourceIds) setPageHome(id, 'shelf');
-    const stillJournalHomed = sourceIds
-      .map(id => getJournalEntry(id))
-      .some((e): e is JournalEntry => !!e && inJournalView(e));
     // never a number directly before "Pages"; "these Pages" names the selection without one [AddToSheet §2]
-    const msg = stillJournalHomed
-      ? `These ${lexMany('page')} stay in the ${lex('journal')} — a journal-homed page can't be shelved directly; nothing moved.`
-      : `Filed these ${lexMany('page')} to the ${lex('shelf')} — moved; it left the ${lex('journal')}.`;
-    onDone(msg, 'MOVES');
+    onDone(`Filed these ${lexMany('page')} to the ${lex('shelf')}.`, 'MOVES');
   };
 
   const fileStandalone = (drawerId?: string) => {
     const binder = fileToNewBinder(sourceIds, drawerId);
-    onDone(`Filed these ${lexMany('page')} to ${binder.title || 'Untitled'} — moved; it left the ${lex('journal')}.`, 'MOVES');
+    onDone(`Filed these ${lexMany('page')} to ${binder.title || 'Untitled'} — moved.`, 'MOVES');
   };
 
   const fileHere = (binderId: string) => {
     for (const id of sourceIds) setPageHome(id, binderId);
     const binder = getProject(binderId);
-    onDone(`Filed these ${lexMany('page')} to ${binder?.title || 'Untitled'} — moved; it left the ${lex('journal')}.`, 'MOVES');
+    onDone(`Filed these ${lexMany('page')} to ${binder?.title || 'Untitled'} — moved.`, 'MOVES');
   };
 
   const doAppendChapter = (chapter: JournalEntry) => {
     appendToChapter(sourceIds, chapter.id);
-    onDone(`Copied — appended to "${pageTitle(chapter)}". The originals stay in the ${lex('journal')}.`, 'COPIES');
+    onDone(`Copied — appended to "${pageTitle(chapter)}". The originals stay where they were.`, 'COPIES');
   };
 
   const doAttachPlan = (binderId: string, beatId: string, beatName: string) => {
     attachToPlanBeat(sourceIds, binderId, beatId);
     // "these Pages": the product noun is capitalized, with no number before it [AddToSheet §3]
-    onDone(`Linked — marked routed to "${beatName}"; these ${lexMany('page')} stay in the ${lex('journal')}.`, 'LINKS');
+    onDone(`Linked — marked routed to "${beatName}"; these ${lexMany('page')} stay where they were.`, 'LINKS');
   };
 
   const doBoardAppend = (boardId: string, title: string, includeInk: boolean) => {
     appendToBoard(sourceIds, boardId, includeInk);
-    onDone(`Copied — added to the "${title}" ${lex('board')}. The originals stay in the ${lex('journal')}.`, 'COPIES');
+    onDone(`Copied — added to the "${title}" ${lex('board')}. The originals stay where they were.`, 'COPIES');
   };
 
   const clickBoard = (b: JournalEntry) => {

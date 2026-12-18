@@ -67,19 +67,32 @@ await withHarness(async (app) => {
   // ==========================================================================
   await freshDesk(app, LAPTOP_W, 900);
   await app.goto('/drawers');
-  await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'Catch reachable' });
-  await app.evalJs("document.querySelector('.desk-rail-catch').click()");
+  //> await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'Catch reachable' });
+  //> await app.evalJs("document.querySelector('.desk-rail-catch').click()");
+  //> await sleep(500);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const caught = await app.evalJs(`({
+  //>   hash: location.hash,
+  //>   editorLive: !!document.querySelector('.forward-only-editor'),
+  //>   focused: (() => { const ed = document.querySelector('.forward-only-editor');
+  //>     return !!ed && (ed === document.activeElement || ed.contains(document.activeElement)); })(),
+  //> })`);
+  //> ok('S1 (a): Catch opens an UNBORN surface — the address carries the door\'s meaning (/page/new?origin=journal), the editor is live, and the caret is already in it',
+  //>   /^#\/page\/new\?origin=journal$/.test(caught.hash) && caught.editorLive === true && caught.focused === true,
+  //>   JSON.stringify(caught));
+  //> ok('S1 (a): and it persisted NOTHING — zero rows in the store (this is the regression that bred ~45 empty Untitleds)',
+  //>   (await allRows(app)).length === 0, JSON.stringify(await allRows(app)));
+  await app.goto('/page/new?origin=loose');
+  await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'unborn page mounted (S1 a)' });
   await sleep(500);
   const caught = await app.evalJs(`({
     hash: location.hash,
     editorLive: !!document.querySelector('.forward-only-editor'),
-    focused: (() => { const ed = document.querySelector('.forward-only-editor');
-      return !!ed && (ed === document.activeElement || ed.contains(document.activeElement)); })(),
   })`);
-  ok('S1 (a): Catch opens an UNBORN surface — the address carries the door\'s meaning (/page/new?origin=journal), the editor is live, and the caret is already in it',
-    /^#\/page\/new\?origin=journal$/.test(caught.hash) && caught.editorLive === true && caught.focused === true,
+  ok('S1 (a) [successor]: a door to a new Page opens an UNBORN surface - the address carries the door\'s meaning (/page/new?origin=loose) and the editor is live (Catch, the door this was read at, opens New Note now)',
+    caught.hash === '#/page/new?origin=loose' && caught.editorLive === true,
     JSON.stringify(caught));
-  ok('S1 (a): and it persisted NOTHING — zero rows in the store (this is the regression that bred ~45 empty Untitleds)',
+  ok('S1 (a) [successor]: and it persisted NOTHING - zero rows in the store (this is the regression that bred ~45 empty Untitleds)',
     (await allRows(app)).length === 0, JSON.stringify(await allRows(app)));
 
   // ==========================================================================
@@ -97,8 +110,11 @@ await withHarness(async (app) => {
   // ==========================================================================
   await freshDesk(app, LAPTOP_W, 900);
   await app.goto('/drawers');
-  await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'Catch reachable (birth)' });
-  await app.evalJs("document.querySelector('.desk-rail-catch').click()");
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'Catch reachable (birth)' });
+  //> await app.evalJs("document.querySelector('.desk-rail-catch').click()");
+  //> await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'unborn page mounted' });
+  await app.goto('/page/new?origin=journal');   // successor driver: the address Catch had, opened directly
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'unborn page mounted' });
   await sleep(300);
   await focusEditor(app);

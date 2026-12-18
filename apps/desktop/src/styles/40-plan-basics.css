@@ -4,7 +4,7 @@
 /* S1 - the empty Plan: a mark, one head, one line, three doors */
 [data-theme='machina'] .wz-plan-empty{ display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:36px 28px 0; text-align:center; }
 [data-theme='machina'] .wz-plan-empty-mark{ align-self:center; color:var(--text-low); margin-bottom:6px; }
-[data-theme='machina'] .wz-plan-empty-head{ font-family:var(--font-ui); font-size:14px; font-weight:600; color:var(--text-hi); }
+[data-theme='machina'] .wz-plan-empty-head{ font-family:var(--font-ui); font-size:14px; font-weight:400; color:var(--text-hi); }
 [data-theme='machina'] .wz-plan-empty-line{ margin:0 0 12px; font-family:var(--font-ui); font-size:12px; line-height:1.5; color:var(--text-low); }
 [data-theme='machina'] .wz-plan-empty-btn{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:8px; height:30px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:12px; cursor:pointer; }
 [data-theme='machina'] .wz-plan-empty-btn:hover:not(:disabled), [data-theme='machina'] .wz-plan-empty-btn:focus-visible{ border-color:var(--text-mid); outline:none; }
