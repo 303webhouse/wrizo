@@ -86,7 +86,23 @@ const presets = (size) => async (app, ctx) => {
   await say(app, 'presets', ctx, { up, size, tab: !!tab, btn: !!btn, fit });
 };
 
+// what paints a box: from a point, every ancestor with its own background, border or shadow (the selector it can be named by)
+const PAINT = (x, y) => `(() => { const out = []; let e = document.elementFromPoint(${x}, ${y}); while (e && e !== document.documentElement) { const s = getComputedStyle(e);
+  const bg = s.backgroundColor, img = s.backgroundImage, sh = s.boxShadow, bd = s.borderTopWidth + ' ' + s.borderRightWidth + ' ' + s.borderBottomWidth + ' ' + s.borderLeftWidth + ' ' + s.borderRightColor;
+  if ((bg && bg !== 'rgba(0, 0, 0, 0)') || (img && img !== 'none') || (sh && sh !== 'none') || /[1-9]/.test(s.borderTopWidth + s.borderRightWidth + s.borderBottomWidth + s.borderLeftWidth)) {
+    const r = e.getBoundingClientRect(); out.push({ tag: e.tagName.toLowerCase(), id: e.id || undefined, cls: String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 90), data: [...e.attributes].filter((a) => a.name.startsWith('data-')).map((a) => a.name).join(' ').slice(0, 90), bg, img: img === 'none' ? undefined : img.slice(0, 80), sh: sh === 'none' ? undefined : sh.slice(0, 60), bd, rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }); }
+  e = e.parentElement; } return out; })()`;
+const probe = (size) => async (app, ctx) => {
+  await page(size, true)(app, ctx);
+  for (const [name, x, y] of [['left strip', 50, Math.round(size[1] * 0.5)], ['top bar', Math.round(size[0] * 0.4), 80], ['sky band', Math.round(size[0] * 0.5), Math.round(size[1] * 0.35)], ['mark', 50, 30]]) {
+    console.log('PAINT', size[0], ctx.tone, name, J(await app.evalJs(PAINT(x, y))));
+  }
+  console.log('MARKS', J(await app.evalJs("[...document.querySelectorAll('.brand-mark, .nomad-mark, [class*=\"wrizo-mark\"], [class*=\"brand\"]')].map((e) => ({ cls: String(e.className.baseVal ?? e.className).slice(0, 80), shown: e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' }))")));
+  console.log('SKY', J(await app.evalJs("[...document.querySelectorAll('[class*=\"milky\"], [class*=\"nomad-sky\"], [class*=\"sky\"]')].slice(0, 12).map((e) => ({ tag: e.tagName.toLowerCase(), cls: String(e.className.baseVal ?? e.className).slice(0, 80), w: Math.round(e.getBoundingClientRect().width) }))")));
+};
+
 export default {
+  'probe-2560': probe(NICK),
   warm: async (app, ctx) => { try { await page(OURS, false)(app, ctx); } catch (e) { console.log('warm: ' + e.message); } },
   'page-empty': page(OURS, false),
   'page-empty-2560': page(NICK, false),
