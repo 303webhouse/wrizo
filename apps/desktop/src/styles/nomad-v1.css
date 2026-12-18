@@ -154,6 +154,10 @@
 
 /* ---------- NO PROGRESS PICTURE YET: THE COUNT LINE ONLY (the S1 brief). The track and the metric word are not drawn; the count ("170 words · p. 1 of 1") stays. S3 brings the sky and the walk. ---------- */
 :root[data-nomad][data-theme='nomad'] .mode-ptrack{ display:none; }
+/* THE COUNT ABOVE THE SHEET'S TOP-RIGHT CORNER (Fable, Dec 17, 10:32 pm, item 3g; the Wrizors' picture 01). The desk frame's instrument is the sheet's own width in the stage's rhizome lane
+   (DeskFrame.tsx; 13-desk-frame.css lays it at the stage's foot); in Nomad it stands on the sheet's top edge instead, its words to the right. nomad-page-sheet.mjs S3 reads it. */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument{ top:auto; bottom:calc(100% + 6px); text-align:right; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument .mode-pmeta{ justify-content:flex-end; gap:14px; }
 :root[data-nomad][data-theme='nomad'] .mode-pmetric > span:last-child{ display:none; }
 
 /* ---------- A CHOICE IS THE HAND-STROKED ORANGE UNDERLINE (through the sand filter), never a fill ---------- */
