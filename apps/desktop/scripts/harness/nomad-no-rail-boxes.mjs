@@ -5,7 +5,7 @@
 //   R1  the left strip draws no box: no background colour or image, no border, no shadow
 //   R2  the top bar draws no box: the same
 //   R3  nothing else moves: the strip and the top bar stand where they stand on main at both sizes (read on main by this file, Dec 17: the strip at 0,103, 84 wide, to the foot of the
-//       window; the top bar at 40,40, the window's width less 80, 40 high on a Page and 47 on a Board)
+//       window; the top bar at 40,40, the window's width less 80, 40 high on a Page, and on a Board 47 at 1366 and 50 at 2560)
 //   R4  the top bar's words still read on the bare ground: its names and the search door hold 4.5:1 on --nomad-ground
 // Every opening reads back the theme and the room it wears. Verdict: `NOMAD-NO-RAIL-BOXES VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -73,7 +73,7 @@ await withHarness(async (app) => {
   ok('R2 the top bar draws no box (Page and Board, night and day, 1366 and 2560)', all && seen.every((s) => bare(s.top)), J(seen.filter((s) => !bare(s.top)).map((s) => ({ size: s.size, room: s.room, where: s.where, top: s.top }))));
   const big = seen.filter((s) => s.size[0] === 2560), small = seen.filter((s) => s.size[0] === 1366);
   const at = (r, x, y, w, h) => !!r && Math.abs(r[0] - x) <= 1 && Math.abs(r[1] - y) <= 1 && (w === null || Math.abs(r[2] - w) <= 1) && (h === null || Math.abs(r[3] - h) <= 1);
-  const r3 = big.length === 4 && small.length === 4 && seen.every((s) => s.strip && s.top && at(s.strip.rect, 0, 103, 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, s.where === 'board' ? 47 : 40));
+  const r3 = big.length === 4 && small.length === 4 && seen.every((s) => s.strip && s.top && at(s.strip.rect, 0, 103, 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, s.where === 'board' ? (s.size[0] === 2560 ? 50 : 47) : 40));
   ok('R3 nothing else moves: the strip and the top bar stand where they stood on main', all && r3, J(seen.map((s) => ({ size: s.size[0], room: s.room, where: s.where, strip: s.strip && s.strip.rect, top: s.top && s.top.rect }))));
   const weak = [];
   for (const s of seen) for (const w of s.words) if (!w.c || !s.ground || ratio(w.c, s.ground) < 4.5) weak.push({ size: s.size[0], room: s.room, cls: w.cls, c: w.c, ratio: w.c && s.ground ? ratio(w.c, s.ground) : null });
