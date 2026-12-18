@@ -48,6 +48,42 @@
 }
 /* THE OPEN CARD (Fable, Dec 17, item 5; INK's frame): the open Card is portaled to the body, outside the Board, and keeps the cream stock (--card-stock, #FBF6EA); by night --ink-on-card followed the room's light ink (#F0E9D6), 1.1:1. In both rooms it takes the day room's ink, so her words, the caret, the eyebrow and the X are dark on the cream (Machina's #103 was the same class). */
 :root[data-nomad][data-theme='nomad'] .board-popup-backdrop{ --ink-on-card:#1F2415; --ink-on-card-low:#50573A; }
+/* (Dec 17, superseded on Dec 18 by PICTURE 05 below; kept for the record) PRESETS ON A BOARD FIT THEIR WINDOW (Nick, Dec 17, 8:22 pm: they "go almost all the way to the bottom of the screen"): the ported dialog rule (nomad-reorg-port.css) let the panel run to
+   10 px from the foot. The Presets panel keeps its 118 px top and ends with 96 px of clear ground or more (at 2560 x 1250 it stops at its own 760 px); its list scrolls inside it, as it always
+   has (38-board-presets.css). The Front menu closes as it opens (BoardEditor.tsx onAddFromDeck). nomad-presets-one.mjs reads both. */
+/* PARKED, NOT DELETED (Dec 17's fit, before picture 05), verbatim:
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog.deck-wizard-dialog--presets{ width:min(840px, calc(100vw - 108px)); max-height:min(760px, calc(100vh - 214px)); }
+*/
+/* PICTURE 05 (Fable, Dec 17, 10:32 pm, item 3e; the Wrizors' nomad-ui-05): one layer at a time. Choosing From a Preset closes the Board's menu (BoardEditor.tsx), dims the Board and opens one panel
+   in the middle that never comes within 48 px of the window's edge; the six kinds are one row of tabs (Story opens first, DeckWizard.tsx), every Story Preset shows at 2560 x 1250 without scrolling,
+   and the panel scrolls inside itself if a kind has more. Its foot: "‹ Board Menu" back one step, and how many Presets the kind holds (BoardPresets.tsx onBack). nomad-presets-one.mjs reads it. */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-backdrop.deck-wizard-backdrop--presets{ --nomad-scrim:rgba(10, 3, 4, .66); position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:48px; box-sizing:border-box; background:var(--nomad-scrim); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .deck-wizard-backdrop.deck-wizard-backdrop--presets{ --nomad-scrim:rgba(60, 62, 44, .46); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets{ position:relative; display:flex; flex-direction:column; width:min(1280px, calc(100vw - 96px)); max-height:calc(100vh - 96px); margin:0; box-sizing:border-box; padding:0 28px;
+  background:var(--chrome-surface); box-shadow:none; }   /* no shadow: the scrim is the depth (nomad-s1 S2) */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .deck-wizard-strip{ display:flex; align-items:center; justify-content:space-between; min-height:40px; padding:28px 0 0; border:0; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .deck-wizard-eyebrow{ font:600 20px/1.2 var(--font-contentLabel); letter-spacing:0; text-transform:none; color:var(--text-hi); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .deck-wizard-close{ font-size:22px; letter-spacing:0; padding:4px 8px; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .deck-wizard-body{ flex:1 1 auto; min-height:0; padding:0; margin:0; }   /* the body keeps the base sheet's overflow:hidden; only the cards scroll, so the tabs and the foot stay put */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-doors.wz-bp{ position:static; padding:0; }   /* not positioned: the search below lays itself against the panel, in the title's row */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-cards{ overflow-x:hidden; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-search{ position:absolute; top:28px; left:132px; right:auto; width:calc(100% - 132px - 76px); max-width:none; height:40px; box-sizing:border-box; margin:0; padding:0 14px; border:0; border-radius:0; box-shadow:none; background:var(--nomad-ground); color:var(--text-hi); font:400 14px var(--font-contentLabel); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-doors{ display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:0 22px; grid-template-columns:none; margin:18px 0 16px; padding:0; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door{ display:inline-flex; flex-direction:row; align-items:center; width:auto; height:auto; min-width:0; min-height:0; margin:0; padding:8px 2px; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--text-mid); text-align:left; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door :is(.wz-door-art, .wz-door-hint, .wz-door-bar){ display:none; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door .wz-door-word{ font:500 15px var(--font-contentLabel); letter-spacing:0; text-transform:none; color:inherit; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door:hover{ color:var(--text-hi); background:transparent; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door[aria-expanded='true']{ color:var(--text-hi); background:linear-gradient(var(--choice), var(--choice)) left calc(100% - 1px) / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) left bottom / 100% 3px no-repeat; }   /* the open kind: an orange stroke on the ink keyline (C5), not a shadow (nomad-s1 S2) */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
+@media (max-width: 1500px){ :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-card{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; width:100%; min-height:150px; box-sizing:border-box; padding:20px; border:0; border-radius:0; box-shadow:none; background:var(--nomad-ground); color:var(--text-hi); text-align:left; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-head svg{ display:none; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-name{ font:600 17px var(--font-contentLabel); color:var(--text-hi); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-line{ font:400 15px/1.45 var(--font-contentLabel); color:var(--text-mid); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-makes{ margin-top:auto; font:500 13px var(--font-contentLabel); color:var(--text-mid); letter-spacing:0; text-transform:none; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-foot{ position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0 24px; background:var(--chrome-surface); color:var(--text-mid); font:400 13px var(--font-contentLabel); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-back{ padding:0; border:0; background:transparent; color:var(--text-mid); font:inherit; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-back:hover{ color:var(--text-hi); }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
 /* NOTHING OF THE APP'S COVERS THE ROOM (Dec 3): .desk-frame-host paints --desk-ground over the whole window, which hid the horizon, the ember and the sky from S1 on; here the ground under it is body's own */

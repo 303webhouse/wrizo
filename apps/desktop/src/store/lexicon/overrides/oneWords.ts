@@ -455,6 +455,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   railTemplates: 'Presets',
   doorSearch: 'Search Presets…',
   deckWizardFromDeck: 'From a Preset…',
+  boardPresetsBack: 'Board Menu',   // NOMAD, picture 05: the Presets panel's way back one step (Fable, Dec 17, 10:32 pm, item 3e)
   deckWizardStartFromDeck: 'Start from a Preset…',
   walkReadoutAgenda: 'Preset',
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted

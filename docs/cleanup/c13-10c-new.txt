@@ -2522,3 +2522,7 @@ notesNoMatch=No notes match.
 notesNewest=Newest
 notesNewCount={n} new
 notesNewLine=New: jotted since you last opened Notes.
+# NOMAD, Dec 18 (Fable, Dec 17, 10:32 pm, item 3e; picture 05): the Presets panel's foot - back one step to the Board's menu, and how many Presets the open kind holds
+boardPresetsBack=Board Menu
+boardPresetsFoot={n} Presets · Esc closes
+boardPresetsFootOne={n} Preset · Esc closes
