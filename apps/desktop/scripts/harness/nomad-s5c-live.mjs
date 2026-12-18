@@ -76,8 +76,11 @@ await withHarness(async (app) => {
     const a = await ev(LOOK('nb-a')), p = await ev(LOOK('nb-p')), i = await ev(LOOK('nb-i'));
     const loop = await token('--nomad-loop'), muted = await token('--nomad-muted');
     const t = await ev(THREADS), saved = await heights(), foot = await ev(FOOT('nb-a'));
-    const bare = (c) => !!c && !c.border && !c.shadow && !c.fill && c.loop && c.loopColor === loop && c.pad === '6px 8px' && c.align === 'center' && c.color === muted;
-    ok('V1 night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bare(a) && bare(p) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
+    // PARKED, NOT DELETED (NOMAD, Dec 17; Nick's ruling 7, Cards option B: no loop, a short line starts each Card, corner brackets under the pointer). The old lines, verbatim, then the successor.
+    //>  const bare = (c) => !!c && !c.border && !c.shadow && !c.fill && c.loop && c.loopColor === loop && c.pad === '6px 8px' && c.align === 'center' && c.color === muted;
+    //>  ok('V1 night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bare(a) && bare(p) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
+    const bareB = (c) => !!c && !c.border && !c.shadow && !c.fill && !c.loop && c.loopColor === loop && c.pad === '6px 8px' && /^(left|start)$/.test(c.align) && c.color === muted;
+    ok('V1 [option B successor] night, at rest: text and Page Cards have no loop and no box, their words from the left, a line in the loop ink; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bareB(a) && bareB(p) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
   });
 
   await part('V2', async () => {
@@ -86,7 +89,10 @@ await withHarness(async (app) => {
     await click(a.rect.l + a.rect.w * 0.3, a.rect.t + a.rect.h * 0.5); await sleep(700);
     const s = await ev(LOOK('nb-a')), k = await ev(KNOB('nb-a')), orange = await token('--choice'), ink = await token('--nomad-ink'), foot = await ev(FOOT('nb-a')), muted = await token('--nomad-muted');
     const place = !!k && k.x > s.rect.r && k.y < s.rect.t + s.rect.h / 2;
-    ok('V2 a press selects: no outline, the orange underline, the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the loop', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && s.under && /linear-gradient/.test(s.underImage) && s.underImage.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, under: s.under, color: s.color, knob: k, rect: s.rect }));
+    // PARKED, NOT DELETED (NOMAD, Dec 18; Fable, Dec 17, 10:32 pm, item 3a, the Wrizors' picture 04: a selected Card's brackets hold in orange with a tick, no underline). The old line, verbatim, then the successor.
+//>      ok('V2 a press selects: no outline, the orange underline, the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the loop', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && s.under && /linear-gradient/.test(s.underImage) && s.underImage.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, under: s.under, color: s.color, knob: k, rect: s.rect }));
+    const pick = await ev("(() => { const b = document.querySelector('[data-box-id=\"nb-a\"]'); const a = getComputedStyle(b, '::after'), p = getComputedStyle(b, '::before'); return { tick: a.content, tickColor: a.color, img: p.backgroundImage.slice(0, 2000) }; })()");
+    ok('V2b a press selects: no outline, orange brackets and a tick [picture 04 successor], the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the Card', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && /\u2713/.test(pick.tick) && pick.tickColor === orange && pick.img.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, pick: { tick: pick.tick, tickColor: pick.tickColor }, color: s.color, knob: k, rect: s.rect }));
   });
 
   await part('V3', async () => {
@@ -123,7 +129,9 @@ await withHarness(async (app) => {
     const a = await ev(LOOK('nb-a')), loop = await token('--nomad-loop'), muted = await token('--nomad-muted'), ground = await token('--nomad-ground');
     const view = await ev("(() => { const b = document.querySelector('.show-as-btn[aria-pressed=\"false\"]'); return { page: document.documentElement.getAttribute('data-page'), color: b && getComputedStyle(b).color }; })()");
     if (view.page !== 'light') throw new Error(`the page tone is ${view.page}, not light`);
-    ok('V5 day: the same loop in the day room\'s ink, no box; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && a.loop && a.loopColor === loop && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop, view, muted }));
+    // PARKED, NOT DELETED (NOMAD, Dec 17; Nick's ruling 7, Cards option B: no loop, a short line starts each Card, corner brackets under the pointer). The old lines, verbatim, then the successor.
+    //>  ok('V5 day: the same loop in the day room\'s ink, no box; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && a.loop && a.loopColor === loop && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop, view, muted }));
+    ok('V5 [option B successor] day: no loop and no box, the starting line in the day room\'s ink, words from the left; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && !a.loop && a.loopColor === loop && /^(left|start)$/.test(a.align) && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop, view, muted }));
   });
 
   await part('V6', async () => {
