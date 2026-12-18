@@ -64,10 +64,11 @@ await withHarness(async (app) => {
         const col = (l.g.match(/rgba?\\([^)]+\\)/) || [null])[0];
         return { w: px[0] ?? null, h: px[1] ?? null, place: l.place, col: rgb(col) };
       });
-      const row = document.querySelector('.mode-incentive-row');
+      // the count she sees: the desk frame's instrument in its meter lane (the framed desk), else ModeStage's row (unframed)
+      const row = document.querySelector('.desk-frame-meter .desk-frame-instrument') || document.querySelector('.mode-incentive-row');
       const rr = row && row.getBoundingClientRect();
       const hit = rr && rr.width ? document.elementFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2)) : null;
-      const num = document.querySelector('.mode-incentive-row .mode-pagenum') || row;
+      const num = row && (row.querySelector('.wz-pagecount, .mode-pagenum, .wz-quiet-words') || row);
       const stack = (x, y) => { const out = []; for (let el = document.elementFromPoint(x, y); el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const s = getComputedStyle(el); if (!clear(s.backgroundColor)) out.push(String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || el.tagName).slice(0, 50) + ' ' + s.backgroundColor); } return out; };
       const mid = Math.round(r.top + Math.min(r.height, innerHeight - r.top) / 2);
       const beside = [[Math.round(r.left - 60), mid], [Math.round(r.right + 60), mid]].filter(([x]) => x > 0 && x < innerWidth).map(([x, y]) => ({ x, y, covered: stack(x, y) }));
@@ -76,7 +77,10 @@ await withHarness(async (app) => {
         page: { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) }, bg: rgb(ps.backgroundColor), strokes,
         row: rr && rr.width ? { left: Math.round(rr.left), top: Math.round(rr.top), right: Math.round(rr.right), bottom: Math.round(rr.bottom) } : null,
         rowHit: !!hit && !!row && row.contains(hit), rowInk: num ? rgb(getComputedStyle(num).color) : null, rowText: row ? row.textContent.trim().slice(0, 40) : '',
-        calm: document.querySelectorAll('.nomad-calm').length, ink: rgb(es.color), halo, beside };
+        calm: document.querySelectorAll('.nomad-calm').length, ink: rgb(es.color), halo, beside,
+        // for the record: the count's boxes up to the stage (class, position, rect), and the page's own sizing numbers
+        chain: row ? (() => { const out = []; for (let e = row; e && e !== document.body && out.length < 9; e = e.parentElement) { const b = e.getBoundingClientRect(), s = getComputedStyle(e); out.push([String(e.className).slice(0, 48), s.position, s.overflow, Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]); } return out; })() : null,
+        vars: (() => { const st = document.querySelector('.desk-frame-stage'); if (!st) return null; const s = getComputedStyle(st); return ['--wz-page-w', '--wz-k', '--wz-page-shift', '--wz-sheet-bar'].map((k) => k + '=' + s.getPropertyValue(k).trim()).concat([Math.round(st.getBoundingClientRect().top) + '']); })() };
     })()`);
   };
 
