@@ -1,0 +1,10 @@
+﻿time: 2026-12-18T12:56:33Z
+branch: train-l93-1
+head: 10e1249171a6a09bcb12ede59faa6f1cf4d65411
+origin: 10e1249171a6a09bcb12ede59faa6f1cf4d65411
+tracked changes: [nomad-reorg-port.css: line-endings only, git sees no difference]
+healthz (live before): {"ok":true,"build":"index-BG05Twp2"}
+bundle built: index-1Z8sDVb0.js (the same name the Actions shards built for this sha)
+status.railway.com: Fully Operational (read with curl)
+smoke before: SMOKE: PASS (6/6)
+previous live deployment: 7d98e7b9-3e7c-4a17-a819-c25968e7da46 (L92 10c5d0430)
