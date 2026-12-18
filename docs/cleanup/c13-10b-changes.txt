@@ -106,3 +106,10 @@
 +   cardKind?: string;
 +   fields?: Record<string, CardValue>;
 +   cardKindDef?: CardKindDef;   // kind 'connection' with no ends
+# NOTES, SLICE 1 (TRUST, Dec 17; Fable Dec 16 6:29 pm and Nick Dec 16 6:54 pm): the mark `notes`, when the Journal's Pages were moved (on that Board's board-meta), and a note's made-on time and from-Page id. All additive inside the `boxes` jsonb.
+-   systemKind?: 'journal' | 'trash' | 'shelf';
++   systemKind?: 'journal' | 'trash' | 'shelf' | 'notes';
++   // NOTES (TRUST slice 1): on a Notes Board's board-meta, when her Journal Pages were moved to the Trash (once per account); on a note, when it was made and the Page she was on (Nick, Dec 16, 6:54 pm). Additive, like systemKind.
++   journalMoved?: string;
++   madeAt?: string;
++   fromPage?: string;

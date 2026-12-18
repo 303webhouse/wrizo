@@ -135,15 +135,21 @@ export async function part2({ ok, sleepMs }) {
       const icons = await q(`(() => { const out = {}; for (const [cat, id] of [['page','docs'],['plan','circuits'],['journal','log'],['settings','config'],['theme','skin'],['trash','trash']]) { const b = document.querySelector('.wz-strip [data-category="' + cat + '"]'); const s = b && b.querySelector('svg[data-theme-icon]'); const r = b ? b.getBoundingClientRect() : null; const sr = s ? s.getBoundingClientRect() : null;
         out[cat] = { id: s ? s.getAttribute('data-theme-icon') : null, want: id, icon: sr ? [Math.round(sr.width), Math.round(sr.height)] : null, target: r ? Math.round(Math.min(r.width, r.height)) : null }; }
         const pb = document.querySelector('.wz-place-block svg[data-theme-icon]'); out.place = pb ? pb.getAttribute('data-theme-icon') : null; return out; })()`);
-      const iconBad = Object.entries(icons).filter(([k, v]) => k !== 'place' && (!v || v.id !== v.want || !v.icon || v.icon[0] !== 16 || v.icon[1] !== 16)).map(([k]) => k);
-      ok('F7 every rail item draws its Flux icon (docs, circuits, log, config, skin, trash) at 16 x 16', iconBad.length === 0, JSON.stringify(icons));
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> const iconBad = Object.entries(icons).filter(([k, v]) => k !== 'place' && (!v || v.id !== v.want || !v.icon || v.icon[0] !== 16 || v.icon[1] !== 16)).map(([k]) => k);
+      //> ok('F7 every rail item draws its Flux icon (docs, circuits, log, config, skin, trash) at 16 x 16', iconBad.length === 0, JSON.stringify(icons));
+      const notesGlyph = await q("!!document.querySelector('.wz-strip [data-category=\"journal\"] svg')");
+      const iconBad = Object.entries(icons).filter(([k, v]) => k !== 'place' && k !== 'journal' && (!v || v.id !== v.want || !v.icon || v.icon[0] !== 16 || v.icon[1] !== 16)).map(([k]) => k);
+      ok('F7 [Notes successor] every rail item draws its Flux icon (docs, circuits, config, skin, trash) at 16 x 16, and Notes draws its own glyph, not the Log icon', iconBad.length === 0 && notesGlyph === true && icons.journal.id !== 'log', JSON.stringify({ icons, notesGlyph }));
       const small = Object.entries(icons).filter(([k, v]) => k !== 'place' && v && v.target !== null && v.target < 44).map(([k, v]) => `${k}:${v.target}`);
       ok('F7 each rail item is at least a 44 px target', small.length === 0 && Object.keys(icons).length > 1, small.join(' '));
       ok('F7 the place block draws the rack icon', icons.place === 'rack', String(icons.place));
 
       // ---- F8: the words and Root: render-time only --------------------------------------------------------------------------------------------------------------------------
       const labels = await q("[...document.querySelectorAll('.wz-strip [data-category] .wz-strip-label')].map((e) => e.textContent.trim())");
-      ok('F8 the rail reads the Flux words: Docs, Circuits, Log, Config, Skin, Trash', ['Docs', 'Circuits', 'Log', 'Config', 'Skin', 'Trash'].every((w) => (labels || []).includes(w)), JSON.stringify(labels));
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> ok('F8 the rail reads the Flux words: Docs, Circuits, Log, Config, Skin, Trash', ['Docs', 'Circuits', 'Log', 'Config', 'Skin', 'Trash'].every((w) => (labels || []).includes(w)), JSON.stringify(labels));
+      ok('F8 [Notes successor] the rail reads the Flux words, with Notes where the Log stood: Docs, Circuits, Notes, Config, Skin, Trash', ['Docs', 'Circuits', 'Notes', 'Config', 'Skin', 'Trash'].every((w) => (labels || []).includes(w)) && !(labels || []).includes('Log'), JSON.stringify(labels));
       const head = await txt('.wz-sections-place-name');
       // ---- PARKED - SUPERSEDED by the Rack to Drive word (Nick, Nov 11; the Wrizors' strings, Fable): the original, verbatim, no longer runs; its successor follows.
       // ok('F8 the Docs pop-out header reads RACK ▸ <the rack\'s name>', head === 'RACK ▸ The Late Ferry', String(head));
@@ -300,7 +306,9 @@ export async function part2({ ok, sleepMs }) {
       // ---- F10: Arbor is untouched ---------------------------------------------------------------------------------------------------------------------------------------------
       await fresh({ theme: 'plateau', page: null }); await seed(); await open('fx-m2');
       const arbor = await q("({ readouts: !!document.querySelector('.flux-readouts'), icons: document.querySelectorAll('.wz-strip svg[data-theme-icon]').length, labels: [...document.querySelectorAll('.wz-strip [data-category] .wz-strip-label')].map((e) => e.textContent.trim()) })");
-      ok('F10 Arbor: no Flux readouts, no seam icons, and the old words (Pages, Boards, Journal, Settings, Themes)', !arbor.readouts && arbor.icons === 0 && ['Pages', 'Boards', 'Journal', 'Settings'].every((w) => arbor.labels.includes(w)), JSON.stringify(arbor));
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> ok('F10 Arbor: no Flux readouts, no seam icons, and the old words (Pages, Boards, Journal, Settings, Themes)', !arbor.readouts && arbor.icons === 0 && ['Pages', 'Boards', 'Journal', 'Settings'].every((w) => arbor.labels.includes(w)), JSON.stringify(arbor));
+      ok('F10 [Notes successor] Arbor: no Flux readouts, no seam icons, and the old words, with Notes where the Journal stood (Pages, Boards, Notes, Settings, Themes)', !arbor.readouts && arbor.icons === 0 && ['Pages', 'Boards', 'Notes', 'Settings'].every((w) => arbor.labels.includes(w)) && !arbor.labels.includes('Journal'), JSON.stringify(arbor));
     });
   } catch (err) {
     ok('PART 2 ran to the end', false, String((err && err.stack) || err).split('\n').slice(0, 3).join(' | '));

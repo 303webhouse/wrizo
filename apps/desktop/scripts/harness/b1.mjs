@@ -32,7 +32,9 @@ import { srcText } from '../global-css.mjs';
 
 // #13 step 12c: the narrow rail's roster, read against DeskRail's own source (the Library stub is expected only while the source lists it)
 const LIB_SLOT_12C = /key: 'library'/.test(srcText(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src'), 'components/DeskRail.tsx'));
-const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['Catch', 'Journal', 'Drawers', 'Library'] : ['Catch', 'Journal', 'Drawers']);
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['Catch', 'Journal', 'Drawers', 'Library'] : ['Catch', 'Journal', 'Drawers']);
+const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['New Note', 'Notes', 'Drawers', 'Library'] : ['New Note', 'Notes', 'Drawers']);   // successor: New Note and Notes where Catch and the Journal stood
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -101,8 +103,9 @@ const selectBox = (app, boxId) => app.evalJs(`window.__pointerSeq('[data-box-id=
 // BoardEditor.tsx already exposes (window.wrizoBoard) — navigating through
 // App.tsx's own bridge routes ('/journal', '/trash'), find-or-create +
 // mount, exactly as a real writer would arrive.
+// RE-POINT 2026-12-17 (TRUST, Notes slice 1: /journal is the Notes Board). The derived Board that holds these same Pages is the Shelf's, so every check below that says "the Journal Board" reads the Shelf's Board. Was: app.goto('/journal')
 const journalBoardBoxes = async (app) => {
-  await app.goto('/journal');
+  await app.goto('/shelf-board');
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Journal Board mounted' });
   await sleep(250);
   return (await app.evalJs('window.wrizoBoard()')) || [];
@@ -136,12 +139,12 @@ await withHarness(async (app) => {
   // marked via systemKind on the board-meta element.
   // ==========================================================================
   await freshDesk(app, LAPTOP_W, 900);
-  await app.goto('/journal');
+  await app.goto('/shelf-board'); // Notes slice 1 re-point: was /journal
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Journal Board, first approach' });
   await sleep(250);
   const journalIdFirst = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
   await app.reload();
-  await app.evalJs("location.hash = '#/journal'");
+  await app.evalJs("location.hash = '#/shelf-board'"); // Notes slice 1 re-point: was #/journal
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'Journal Board, second approach' });
   await sleep(250);
   const journalIdSecond = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
@@ -150,8 +153,12 @@ await withHarness(async (app) => {
 
   const journalEntryRow = await app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === ${JSON.stringify(journalIdFirst)})`);
   const journalMeta = (journalEntryRow?.boxes || []).find((b) => b.kind === 'board-meta');
-  ok('S1: the Journal Board is a REAL board page (pageType \'board\') with NO project home, systemKind:\'journal\' on its board-meta element',
-    journalEntryRow?.pageType === 'board' && journalEntryRow?.projectId == null && journalMeta?.systemKind === 'journal',
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S1: the Journal Board is a REAL board page (pageType \'board\') with NO project home, systemKind:\'journal\' on its board-meta element',
+  //>   journalEntryRow?.pageType === 'board' && journalEntryRow?.projectId == null && journalMeta?.systemKind === 'journal',
+  //>   JSON.stringify({ pageType: journalEntryRow?.pageType, projectId: journalEntryRow?.projectId, meta: journalMeta }));
+  ok('S1 [successor]: the Shelf\'s Board is a REAL board page (pageType \'board\') with NO project home, systemKind:\'shelf\' on its board-meta element',
+    journalEntryRow?.pageType === 'board' && journalEntryRow?.projectId == null && journalMeta?.systemKind === 'shelf',
     JSON.stringify({ pageType: journalEntryRow?.pageType, projectId: journalEntryRow?.projectId, meta: journalMeta }));
 
   await app.goto('/trash');
@@ -545,56 +552,74 @@ await withHarness(async (app) => {
   // NEXT reconcile, per the brief's own words.
   // ==========================================================================
   await freshDesk(app, LAPTOP_W, 900);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const journalEntriesBeforeCatch = (await app.localJSON('writer-studio-journal-entries')) || [];
+  //> // DeskRail (and its Catch button) only mounts on a genuinely non-framed
+  //> // route (CD1 S4) — Arrival ('/') hides it unconditionally, and this ONLY
+  //> // matters for reaching the button itself; Catch's own underlying model
+  //> // (createJournalPage) is width-agnostic. '/drawers' is a neutral, never-
+  //> // framed route that always shows it — swapped from '/shelf' here (B2 S1
+  //> // repoints '/shelf' at the framed Shelf Board, the same JournalBoardGate/
+  //> // TrashBoardGate shape; '/drawers' still renders the plain, untouched
+  //> // DrawersTree page, so it keeps this fixture's own original intent).
+  //> await app.goto('/drawers');
+  //> await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'DeskRail reachable (S5 byte-identical check)' });
+  //> await app.evalJs("document.querySelector('.desk-rail-catch').click()");
+  //> await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Catch lands on THE Page (S5 byte-identical check)' }); // FX14 S1/S2 re-point: Catch (useCatch) now opens /page/:id
+  //> const catchRoute = await app.evalJs('location.hash');
+  //> // S5(a) Catch-route check [PARKED — FX14 S1/S2]: Catch (useCatch) now opens THE
+  //> // Page (/page/:id) like every other creation door — no door leads to the retired
+  //> // JournalEntry surface. FALSIFIED: this asserted Catch lands on /journal/:id. The
+  //> // captured page still stamps origin:'journal' + no pageType (proven just below,
+  //> // unchanged). Successor: fx14.mjs proves every creation door (Catch included) lands
+  //> // on THE Page under a trusted pointer. SV6: "Journal Pages no longer exist. The
+  //> // Journal is now just a board that contains certain pages." Original, byte-for-byte:
+  //> //   PARKED (was "S5 (a): Catch still opens the SAME untyped writing surface (JournalEntry.tsx, /journal/:id) — never the Board directly")
+  //> // PB1 (item 71) — the id is derived AFTER the first word, not before it. Catch
+  //> // now opens an unborn surface (`#/page/new?origin=journal`) and the row — and
+  //> // therefore the id — comes into being with the first keystroke. This fixture
+  //> // already typed one; it simply read the address too early. The assertion below
+  //> // is unchanged, and still true: the captured page stamps origin 'journal' and
+  //> // stays untyped. Live successor for the birth mechanism itself: pb1.mjs.
+  //> await app.evalJs("document.querySelector('.forward-only-editor').focus()");
+  //> await app.typeKeys('S5 byte-identical capture.');
+  //> await app.waitFor("location.hash.indexOf('#/page/') === 0 && location.hash.indexOf('#/page/new') !== 0", { label: 'captured page born' });
+  //> const catchPageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
+  //> // This id specifically — a generic live-row wait is satisfied by rows this
+  //> // flow seeded earlier and would return before the captured page's own landed.
+  //> await app.waitFor(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').some(e => e.id === ${JSON.stringify(catchPageId)})`, { label: 'captured page row flushed' });
+  //> await sleep(2400);
+  //> const catchEntry = await app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === ${JSON.stringify(catchPageId)})`);
+  //> ok('S5 (a): the captured page still stamps origin:\'journal\', still no pageType (untyped), exactly as createJournalPage always has',
+  //>   catchEntry?.origin === 'journal' && catchEntry?.pageType == null && catchEntry?.projectId == null, JSON.stringify(catchEntry));
+  //> // Measured BEFORE visiting the Journal Board — that visit itself is about
+  //> // to find-or-create the Board (a SECOND, unrelated new entry), which
+  //> // would otherwise pollute this specific "Catch itself only ever writes
+  //> // ONE entry" count.
+  //> const entriesRightAfterCatch = (await app.localJSON('writer-studio-journal-entries')) || [];
+  //> ok('S5 (a) precondition: Catch created exactly one new journal entry (no double-write, no side effect on the count itself)',
+  //>   entriesRightAfterCatch.length === journalEntriesBeforeCatch.length + 1,
+  //>   `before=${journalEntriesBeforeCatch.length} after=${entriesRightAfterCatch.length}`);
+  //> const boxesAfterS5Catch = await journalBoardBoxes(app);
+  //> ok('S5 (a): the captured page simply appears on the Journal Board at the NEXT reconcile — no separate wiring, the SAME S2 mechanism',
+  //>   pinIds(boxesAfterS5Catch).includes(catchPageId), JSON.stringify(pinIds(boxesAfterS5Catch)));
   const journalEntriesBeforeCatch = (await app.localJSON('writer-studio-journal-entries')) || [];
-  // DeskRail (and its Catch button) only mounts on a genuinely non-framed
-  // route (CD1 S4) — Arrival ('/') hides it unconditionally, and this ONLY
-  // matters for reaching the button itself; Catch's own underlying model
-  // (createJournalPage) is width-agnostic. '/drawers' is a neutral, never-
-  // framed route that always shows it — swapped from '/shelf' here (B2 S1
-  // repoints '/shelf' at the framed Shelf Board, the same JournalBoardGate/
-  // TrashBoardGate shape; '/drawers' still renders the plain, untouched
-  // DrawersTree page, so it keeps this fixture's own original intent).
   await app.goto('/drawers');
-  await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'DeskRail reachable (S5 byte-identical check)' });
+  await app.waitFor("!!document.querySelector('.desk-rail-catch')", { label: 'DeskRail reachable (S5 check)' });
   await app.evalJs("document.querySelector('.desk-rail-catch').click()");
-  await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Catch lands on THE Page (S5 byte-identical check)' }); // FX14 S1/S2 re-point: Catch (useCatch) now opens /page/:id
-  const catchRoute = await app.evalJs('location.hash');
-  // S5(a) Catch-route check [PARKED — FX14 S1/S2]: Catch (useCatch) now opens THE
-  // Page (/page/:id) like every other creation door — no door leads to the retired
-  // JournalEntry surface. FALSIFIED: this asserted Catch lands on /journal/:id. The
-  // captured page still stamps origin:'journal' + no pageType (proven just below,
-  // unchanged). Successor: fx14.mjs proves every creation door (Catch included) lands
-  // on THE Page under a trusted pointer. SV6: "Journal Pages no longer exist. The
-  // Journal is now just a board that contains certain pages." Original, byte-for-byte:
-  //   PARKED (was "S5 (a): Catch still opens the SAME untyped writing surface (JournalEntry.tsx, /journal/:id) — never the Board directly")
-  // PB1 (item 71) — the id is derived AFTER the first word, not before it. Catch
-  // now opens an unborn surface (`#/page/new?origin=journal`) and the row — and
-  // therefore the id — comes into being with the first keystroke. This fixture
-  // already typed one; it simply read the address too early. The assertion below
-  // is unchanged, and still true: the captured page stamps origin 'journal' and
-  // stays untyped. Live successor for the birth mechanism itself: pb1.mjs.
-  await app.evalJs("document.querySelector('.forward-only-editor').focus()");
-  await app.typeKeys('S5 byte-identical capture.');
-  await app.waitFor("location.hash.indexOf('#/page/') === 0 && location.hash.indexOf('#/page/new') !== 0", { label: 'captured page born' });
-  const catchPageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
-  // This id specifically — a generic live-row wait is satisfied by rows this
-  // flow seeded earlier and would return before the captured page's own landed.
-  await app.waitFor(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').some(e => e.id === ${JSON.stringify(catchPageId)})`, { label: 'captured page row flushed' });
-  await sleep(2400);
-  const catchEntry = await app.evalJs(`JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find(e => e.id === ${JSON.stringify(catchPageId)})`);
-  ok('S5 (a): the captured page still stamps origin:\'journal\', still no pageType (untyped), exactly as createJournalPage always has',
-    catchEntry?.origin === 'journal' && catchEntry?.pageType == null && catchEntry?.projectId == null, JSON.stringify(catchEntry));
-  // Measured BEFORE visiting the Journal Board — that visit itself is about
-  // to find-or-create the Board (a SECOND, unrelated new entry), which
-  // would otherwise pollute this specific "Catch itself only ever writes
-  // ONE entry" count.
+  await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'New Note opens (S5 check)' });
+  ok('S5 (a) [successor]: the rail\'s first button opens New Note, over the screen she is on', (await app.evalJs('location.hash')) === '#/drawers', await app.evalJs('location.hash'));
+  await app.evalJs("document.querySelector('[data-new-note] textarea').focus()");
+  await app.typeKeys('S5 a quick thought.');
+  await sleep(300);
+  await app.evalJs("document.querySelector('[data-new-note-keep]').click()");
+  await sleep(500);
+  await app.evalJs('window.wrizoFlushNow()');
+  const notesAfterS5 = await app.evalJs('window.wrizoNotes.list().map((n) => n.box.text)');
+  ok('S5 (a) [successor]: Keep puts her words in Notes, once', JSON.stringify(notesAfterS5) === JSON.stringify(['S5 a quick thought.']), JSON.stringify(notesAfterS5));
   const entriesRightAfterCatch = (await app.localJSON('writer-studio-journal-entries')) || [];
-  ok('S5 (a) precondition: Catch created exactly one new journal entry (no double-write, no side effect on the count itself)',
-    entriesRightAfterCatch.length === journalEntriesBeforeCatch.length + 1,
-    `before=${journalEntriesBeforeCatch.length} after=${entriesRightAfterCatch.length}`);
-  const boxesAfterS5Catch = await journalBoardBoxes(app);
-  ok('S5 (a): the captured page simply appears on the Journal Board at the NEXT reconcile — no separate wiring, the SAME S2 mechanism',
-    pinIds(boxesAfterS5Catch).includes(catchPageId), JSON.stringify(pinIds(boxesAfterS5Catch)));
+  const pagesOnly = (rows) => rows.filter((e) => e.pageType !== 'board').map((e) => e.id).sort().join();
+  ok('S5 (a) [successor]: a note makes no Page', pagesOnly(entriesRightAfterCatch) === pagesOnly(journalEntriesBeforeCatch), JSON.stringify({ before: pagesOnly(journalEntriesBeforeCatch), after: pagesOnly(entriesRightAfterCatch) }));
 
   // ==========================================================================
   // S5 (b) — the doors re-pointed: DeskRail's Journal item, the cascade's
@@ -604,11 +629,16 @@ await withHarness(async (app) => {
   await freshDesk(app, 900, 900); // legacy width — DeskRail's own reach
   await app.goto('/drawers'); // DeskRail hides unconditionally on '/' (CD1/HB1) regardless of width; '/shelf' now bridges to the framed Shelf Board (B2 S1), so '/drawers' (still the plain, untouched DrawersTree page) is the neutral route now
   await app.waitFor("!!document.querySelector('.desk-rail-item')", { label: 'DeskRail reachable (S5 (b) rail check)' });
-  await app.evalJs("[...document.querySelectorAll('.desk-rail-item')].find(b => b.textContent.includes('Journal')).click()");
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await app.evalJs("[...document.querySelectorAll('.desk-rail-item')].find(b => b.textContent.includes('Journal')).click()");
+  await app.evalJs("[...document.querySelectorAll('.desk-rail-item')].find(b => b.textContent.includes('Notes') && !b.classList.contains('desk-rail-catch')).click()"); // successor: the item is Notes
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'DeskRail Journal item lands on the Board' });
   const deskRailJournalRoute = await app.evalJs('location.hash');
-  ok('S5 (b): DeskRail\'s own "Journal" nav item — untouched code, same navigate(\'/journal\') call — now lands on the Journal Board',
-    deskRailJournalRoute.startsWith('#/page/'), deskRailJournalRoute);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S5 (b): DeskRail\'s own "Journal" nav item — untouched code, same navigate(\'/journal\') call — now lands on the Journal Board',
+  //>   deskRailJournalRoute.startsWith('#/page/'), deskRailJournalRoute);
+  await app.evalJs('window.wrizoFlushNow(); null');   // the Board is made on this first visit, and a save is debounced
+  ok('S5 (b) [successor]: DeskRail\'s Notes item lands on the Notes Board', deskRailJournalRoute.startsWith('#/page/') && deskRailJournalRoute.includes(await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries')||'[]').find((e) => (e.boxes||[]).some((b) => b.systemKind === 'notes')) || {}).id || 'none'")), deskRailJournalRoute);
   const legacyRoomGone = await app.evalJs("!document.querySelector('.journal-new-page') && !document.querySelector('.journal-row')");
   ok('S5 (b): the retired room\'s own DOM (.journal-new-page/.journal-row) is genuinely absent — not just unlinked, gone',
     legacyRoomGone === true, String(legacyRoomGone));
@@ -622,11 +652,15 @@ await withHarness(async (app) => {
   await app.waitFor("document.querySelectorAll('.wz-strip-item').length === 7", { label: 'cascade strip mounted (S5 cascade check)' });
   await app.evalJs("document.querySelector('.wz-strip-item[data-category=journal]').click()"); // Journal category
   await app.waitFor("!!document.querySelector('.wz-cascade-action')", { label: 'Journal panel open (S5 cascade check)' });
-  await app.evalJs("[...document.querySelectorAll('.wz-cascade-action')].find(b => b.textContent === 'Open the Journal').click()");
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await app.evalJs("[...document.querySelectorAll('.wz-cascade-action')].find(b => b.textContent === 'Open the Journal').click()");
+  await app.evalJs("document.querySelector('[data-notes-open]').click()"); // successor: the pop-out's own Open Notes
   await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'cascade Open-the-Journal lands on the Board' });
   const cascadeJournalRoute = await app.evalJs('location.hash');
-  ok('S5 (b): the cascade\'s own "Open the Journal" button travels DIRECTLY to the Journal Board',
-    cascadeJournalRoute.startsWith('#/page/'), cascadeJournalRoute);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S5 (b): the cascade\'s own "Open the Journal" button travels DIRECTLY to the Journal Board',
+  //>   cascadeJournalRoute.startsWith('#/page/'), cascadeJournalRoute);
+  ok('S5 (b) [successor]: the pop-out\'s Open Notes travels DIRECTLY to the Notes Board', cascadeJournalRoute.startsWith('#/page/'), cascadeJournalRoute);
 
   // Open's own no-resume fallback: authed, genuinely nothing to resume
   // (zero projects, zero journal entries). [HB2-lite S1, 2026-07-25] This fallback was
@@ -724,7 +758,9 @@ await withHarness(async (app) => {
   ok(`S6 @ ${LEGACY_W}px [c13-12c successor]: DeskRail's roster is Catch, Journal, Drawers - the Library stub stands only while DeskRail's source still lists it (before the delete), never after - no Shelf, no Trash item, no new legacy chrome`,
     roster12c(legacyFloorShape.railLabels, LIB_SLOT_12C), JSON.stringify({ labels: legacyFloorShape.railLabels, libSlotInSource: LIB_SLOT_12C }));
   ok('S6 [c13-12c successor mutant]: the roster reader is red on a Library stub the source no longer lists, on a missing Drawers item and on a Shelf item, and green on Catch, Journal, Drawers',
-    !roster12c(['Catch', 'Journal', 'Drawers', 'Library'], false) && !roster12c(['Catch', 'Journal'], false) && !roster12c(['Catch', 'Journal', 'Shelf', 'Drawers'], false) && roster12c(['Catch', 'Journal', 'Drawers'], false), '');
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> !roster12c(['Catch', 'Journal', 'Drawers', 'Library'], false) && !roster12c(['Catch', 'Journal'], false) && !roster12c(['Catch', 'Journal', 'Shelf', 'Drawers'], false) && roster12c(['Catch', 'Journal', 'Drawers'], false), '');
+      !roster12c(['New Note', 'Notes', 'Drawers', 'Library'], false) && !roster12c(['New Note', 'Notes'], false) && !roster12c(['New Note', 'Notes', 'Shelf', 'Drawers'], false) && roster12c(['New Note', 'Notes', 'Drawers'], false), '');
 
   return checks;
 });

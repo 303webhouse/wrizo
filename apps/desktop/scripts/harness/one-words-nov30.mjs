@@ -29,7 +29,9 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 
 // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
 //  const RAIL = ['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'];
-const RAIL = ['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'];
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> const RAIL = ['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'];
+const RAIL = ['Projects', 'Pages', 'Boards', 'Notes', 'Shelf', 'Trash'];   // Notes where the Journal stood
 const FOOT = ['Themes', 'Settings'];
 const MODES = ['Free Write', 'Draft', 'Revise', 'Workshop', 'Publish'];
 

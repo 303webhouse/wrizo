@@ -39,7 +39,9 @@
 
     // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): these pages are born in the Journal. The original, verbatim:
     // ok('P1: BUILD\'s Front menu has an INK tab between the first and the last', J(tabs()) === J(['text', 'ink', 'parts']), tabs());
-    ok('P1 [successor, a Journal Page: no Sections tab]: BUILD\'s Front menu has its first tab and then INK', J(tabs()) === J(['text', 'ink']), tabs());
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('P1 [successor, a Journal Page: no Sections tab]: BUILD\'s Front menu has its first tab and then INK', J(tabs()) === J(['text', 'ink']), tabs());
+    ok('P1 [Notes successor, a Page born in the Journal is a loose Page]: BUILD\'s Front menu has its first tab, INK and Sections', J(tabs()) === J(['text', 'ink', 'parts']), tabs());
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     await sleep(500);
@@ -70,7 +72,9 @@
     await v().openDrawer();
     // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): these pages are born in the Journal. The original, verbatim:
     // ok('P7: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink', 'parts']), { paper: paper(), tabs: tabs() });
-    ok('P7 [successor, a Journal Page: no Sections tab]: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink']), { paper: paper(), tabs: tabs() });
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> ok('P7 [successor, a Journal Page: no Sections tab]: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink']), { paper: paper(), tabs: tabs() });
+    ok('P7 [Notes successor, a Page born in the Journal is a loose Page]: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink', 'parts']), { paper: paper(), tabs: tabs() });
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     const inEdit = !!q('.wz-ink-face') && paper() === 'ink';

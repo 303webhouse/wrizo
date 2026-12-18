@@ -37,7 +37,9 @@ import { srcText } from '../global-css.mjs';
 
 // #13 step 12c: the narrow rail's roster, read against DeskRail's own source (the Library stub is expected only while the source lists it)
 const LIB_SLOT_12C = /key: 'library'/.test(srcText(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src'), 'components/DeskRail.tsx'));
-const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['Catch', 'Journal', 'Drawers', 'Library'] : ['Catch', 'Journal', 'Drawers']);
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['Catch', 'Journal', 'Drawers', 'Library'] : ['Catch', 'Journal', 'Drawers']);
+const roster12c = (labels, lib) => JSON.stringify(labels) === JSON.stringify(lib ? ['New Note', 'Notes', 'Drawers', 'Library'] : ['New Note', 'Notes', 'Drawers']);   // New Note and Notes where Catch and the Journal stood
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -383,7 +385,9 @@ await withHarness(async (app) => {
   ok(`@${LEGACY_W}px [c13-12c successor]: DeskRail's roster is Catch, Journal, Drawers - the Library stub stands only while DeskRail's source still lists it (before the delete), never after - the Shelf item is gone`,
     roster12c(legacyFloorShape.railLabels, LIB_SLOT_12C), JSON.stringify({ labels: legacyFloorShape.railLabels, libSlotInSource: LIB_SLOT_12C }));
   ok('[c13-12c successor mutant]: the roster reader is red on a Library stub the source no longer lists, on a missing Drawers item and on a Shelf item, and green on Catch, Journal, Drawers',
-    !roster12c(['Catch', 'Journal', 'Drawers', 'Library'], false) && !roster12c(['Catch', 'Journal'], false) && !roster12c(['Catch', 'Journal', 'Shelf', 'Drawers'], false) && roster12c(['Catch', 'Journal', 'Drawers'], false), '');
+    // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the mutants' rosters. The line as it stood, verbatim:
+    //> !roster12c(['Catch', 'Journal', 'Drawers', 'Library'], false) && !roster12c(['Catch', 'Journal'], false) && !roster12c(['Catch', 'Journal', 'Shelf', 'Drawers'], false) && roster12c(['Catch', 'Journal', 'Drawers'], false), '');
+    !roster12c(['New Note', 'Notes', 'Drawers', 'Library'], false) && !roster12c(['New Note', 'Notes'], false) && !roster12c(['New Note', 'Notes', 'Shelf', 'Drawers'], false) && roster12c(['New Note', 'Notes', 'Drawers'], false), '');
 
   // ==========================================================================
   // S4 — the blank path through CreateProject, proven COMPLETELY unchanged

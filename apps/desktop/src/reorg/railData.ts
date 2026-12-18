@@ -1,5 +1,6 @@
 import type { Drawer, JournalEntry, Project } from '../types';
-import { getDrawers, getJournalEntries, getJournalPages, getProject, getSystemKind, inJournalView, isAutoSet, isPairedPlanBoard } from '../store/persistence';
+import { getDrawers, getJournalEntries, getProject, getSystemKind, inJournalView, isAutoSet, isPairedPlanBoard } from '../store/persistence';
+import { getNotes } from '../store/notes';
 import { compareSections, createSet, ensureSet, journalMembers, sectionsOf, setsOfDrawer, UNSORTED, type Place } from '../store/place';
 
 // THE RAIL'S READS (the reorg, phase 2, behind ?reorg=1 in Machina). Pure reads of what is already stored: nothing here writes, and nothing here
@@ -115,7 +116,7 @@ export function railCounts(place: Pick<Place, 'kind' | 'id'>, here: string | nul
     drives: getDrawers().length, logPinned: pins.includes(NOTEBOOK),
     orphans: unfiledMembers().length,
     circuits: sectionsOf(place, 'boards').reduce((n, g) => n + g.items.length, 0),
-    log: getJournalPages().length,
+    log: getNotes().length,
     held: countsOf(here),
   };
 }
@@ -133,13 +134,11 @@ export function newTargetOf(id: string, untitled: string): { binderId: string } 
   return target ? { binderId: target.id } : null;
 }
 
-/** All projects: the live Drawers in her order, then the Notebook last. */
+/** All projects: the live Drawers in her order. (The Notebook was last until Notes replaced the Journal; nothing is in it now.) */
 export function railProjects(notebookName: string): RailProject[] {
   const drawers = getDrawers().slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  return [
-    ...drawers.map((d) => ({ id: d.id, name: d.name, drawer: d, docs: docsOf(d.id).length })),
-    { id: NOTEBOOK, name: notebookName, drawer: null, docs: notebookDocs().length },
-  ];
+  void notebookName;
+  return drawers.map((d) => ({ id: d.id, name: d.name, drawer: d, docs: docsOf(d.id).length }));
 }
 
 /** Which Project an entry sits in, for the rail's "where she is": a live Drawer's id, the Notebook, or null (Unfiled). */

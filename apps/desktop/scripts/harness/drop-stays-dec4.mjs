@@ -103,7 +103,9 @@ await withHarness(async (app) => {
       // //   await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, await spot(app, sel), KINDS[kind]());
       // Live successor: the same line, told that over the Board's canvas a file's drop happens and ends cancelled (the Board's own handler), as it does over a field.
       const p = await spot(app, sel);
-      if (name === 'BOARD' && kind === 'file') p.inField = true;
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> if (name === 'BOARD' && kind === 'file') p.inField = true;
+      if ((name === 'BOARD' || name === 'JOURNAL') && kind === 'file') p.inField = true;   // /journal is the Notes Board: its canvas takes the drop, as any Board's does
       await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, p, KINDS[kind]());
     }
   }

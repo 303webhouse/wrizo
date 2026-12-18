@@ -157,6 +157,9 @@ const freshProsePageWithDrawer = async (app, width = 1400, height = 900) => {
   await sleep(250);
 };
 
+// DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The survey (layer 3) and its dock are tested below as they were; they were reached from the Journal pop-out's "All pages" link, and the pop-out in that place is Notes, which opens no survey.
+// The same survey opens from the Boards pop-out: a Board connected to the Page, pressed open to its contents. seedSurveyBoard makes that Board and pins the given Pages to it.
+const seedSurveyBoard = (app, pageIds) => app.evalJs(`(() => { window.wrizoCreateJournalPage({ id: 'cd2-survey-board', text: 'Survey Board', pageType: 'board', boxes: [], createdAt: new Date().toISOString(), origin: null, source: 'page' }); for (const id of ${JSON.stringify(pageIds)}) window.wrizoPinPageToBoard(id, 'cd2-survey-board'); window.wrizoFlushNow(); return true; })()`);
 const clickCategory = async (app, cat) => {
   // VW1 — BY NAME, AND IT FAILS LOUDLY.
   // This took an INDEX and did `if (item) item.click()`: silently nothing when
@@ -226,9 +229,14 @@ await withHarness(async (app) => {
     hasNewPage: [...document.querySelectorAll('.wz-cascade-action')].some(b => b.textContent === 'New Page'),
   })`);
   // ARCHIVED PARK (#13 step 14): archive/cd2.mjs.parked.md record 2
-  ok('S3 [word-diet-layouts successor]: clicking Journal opens layer 2 with "Open the Journal" and "New Page"',
-    journalPanel.open && journalPanel.title === 'Journal' && journalPanel.hasOpenJournal && journalPanel.hasNewPage,
-    JSON.stringify(journalPanel));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S3 [word-diet-layouts successor]: clicking Journal opens layer 2 with "Open the Journal" and "New Page"',
+  //>   journalPanel.open && journalPanel.title === 'Journal' && journalPanel.hasOpenJournal && journalPanel.hasNewPage,
+  //>   JSON.stringify(journalPanel));
+  const notesPanel = await app.evalJs("({ newNote: document.querySelector('.wz-cascade-panel [data-notes-new]')?.textContent?.trim() ?? null, open: document.querySelector('.wz-cascade-panel [data-notes-open]')?.textContent?.trim() ?? null })");
+  ok('S3 [Notes successor]: clicking Notes opens layer 2 with "New Note" and "Open Notes"',
+    journalPanel.open && journalPanel.title === 'Notes' && notesPanel.newNote === 'New Note' && notesPanel.open === 'Open Notes',
+    JSON.stringify({ journalPanel, notesPanel }));
 
   await clickCategory(app, 'page'); // Page (switches category)
   await sleep(200);
@@ -473,16 +481,17 @@ await withHarness(async (app) => {
     const now = new Date().toISOString();
     window.wrizoCreateJournalPage({ id: 'cd2-journal-seed', text: 'A seeded journal page', createdAt: now, origin: null, source: null });
   })()`);
+  await seedSurveyBoard(app, [s2PageId, 'cd2-journal-seed']);
   await app.reload();
   await app.evalJs(`location.hash = '#/page/' + ${JSON.stringify(s2PageId)}`);
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Reloaded after journal seed' });
   await sleep(200);
   const paperRest = await app.evalJs(rectOf('.mode-pagecol'));
 
-  await clickCategory(app, 'journal'); // Journal
+  await clickCategory(app, 'plan'); // Journal
   await sleep(200);
   const paperPanelOpen = await app.evalJs(rectOf('.mode-pagecol'));
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()"); // "All pages →"
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null"); // "All pages →"
   await sleep(200);
   const journalSurvey = await app.evalJs(`({
     open: !!document.querySelector('.wz-cascade-survey'),
@@ -490,8 +499,11 @@ await withHarness(async (app) => {
     stripStillPresent: !!document.querySelector('.wz-strip'),
   })`);
   const paperSurveyOpen = await app.evalJs(rectOf('.mode-pagecol'));
-  ok('S2: Journal\'s "All pages →" auto-opens the survey (layer 3) from a layer-2 choice — never something to discover',
-    journalSurvey.open && journalSurvey.title === 'Journal' && journalSurvey.stripStillPresent, JSON.stringify(journalSurvey));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('S2: Journal\'s "All pages →" auto-opens the survey (layer 3) from a layer-2 choice — never something to discover',
+  //>   journalSurvey.open && journalSurvey.title === 'Journal' && journalSurvey.stripStillPresent, JSON.stringify(journalSurvey));
+  ok('S2 [Notes successor]: a connected Board\'s row opens the survey (layer 3) from a layer-2 choice — never something to discover',
+    journalSurvey.open && journalSurvey.title === 'Survey Board' && journalSurvey.stripStillPresent, JSON.stringify(journalSurvey));
   ok('S2/DoD: the paper rect is byte-identical closed, with the panel open, and with the survey open too — the paper NEVER reflows',
     JSON.stringify(paperRest) === JSON.stringify(paperPanelOpen) && JSON.stringify(paperPanelOpen) === JSON.stringify(paperSurveyOpen),
     JSON.stringify({ paperRest, paperPanelOpen, paperSurveyOpen }));
@@ -515,9 +527,9 @@ await withHarness(async (app) => {
   ok('S2 [parked record]: the ORIGINAL (the panel is gone 150 ms after Escape) fails ONLY because the exit lasts the strip\'s --drawer-dur; it holds once the exit has played', afterExit2.panelGone && afterEscape2.stripPresent, JSON.stringify({ at150: afterEscape2.panelGone, afterExit: afterExit2.panelGone }));
 
   // Keystroke dissolves an UNDOCKED survey+panel together; the strip survives.
-  await clickCategory(app, 'journal'); // Journal
+  await clickCategory(app, 'plan'); // Journal
   await sleep(150);
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()");
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null");
   await sleep(150);
   await app.evalJs("document.querySelector('.forward-only-editor').focus()");
   await app.typeKeys('dissolve probe');
@@ -573,14 +585,15 @@ await withHarness(async (app) => {
     window.wrizoCreateJournalPage({ id: 'cd2-journal-a', text: 'Journal page A — the current one', createdAt: now, origin: null });
     window.wrizoCreateJournalPage({ id: 'cd2-journal-b', text: 'Journal page B — a sibling', createdAt: new Date(Date.now() + 1000).toISOString(), origin: null });
   })()`);
+  await seedSurveyBoard(app, ['cd2-journal-a', 'cd2-journal-b']);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after journal-pair seed' });
   await app.evalJs("location.hash = '#/page/cd2-journal-a'"); // FX14 S2 re-point: was #/journal/:id (unrouted)
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'THE Page mounted on entry A (host for the cascade survey)' });
   await sleep(300);
-  await clickCategory(app, 'journal'); // Journal
+  await clickCategory(app, 'plan'); // Journal
   await sleep(150);
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()");
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null");
   await sleep(200);
   const surveyThumbs = await app.evalJs(`({
     thumbCount: document.querySelectorAll('.wz-cascade-thumb').length,
@@ -671,20 +684,21 @@ await withHarness(async (app) => {
     window.wrizoCreateJournalPage({ id: 'cd2-dock-a', text: 'Dock fixture A', createdAt: now, origin: null });
     window.wrizoCreateJournalPage({ id: 'cd2-dock-b', text: 'Dock fixture B', createdAt: new Date(Date.now() + 1000).toISOString(), origin: null });
   })()`);
+  await seedSurveyBoard(app, ['cd2-dock-a', 'cd2-dock-b']);
   await app.reload();
   await app.evalJs("location.hash = '#/page/cd2-dock-a'"); // FX14 S2 re-point: was #/journal/:id (unrouted)
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'THE Page mounted for the dock fixture' });
   await sleep(300);
 
-  await clickCategory(app, 'journal'); // Journal
+  await clickCategory(app, 'plan'); // Journal
   await sleep(150);
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()"); // "All pages →"
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null"); // "All pages →"
   await sleep(450);   // TOOLS #10 item 8: the survey's entry slide (--drawer-dur, 200 ms) has SETTLED before its slot is measured (it was read mid-slide: 0.46 px off against the 1 px tolerance)
   const beforeDock = await app.evalJs(`({
     panelLeft: document.querySelector('.wz-cascade-panel').getBoundingClientRect().left,
     surveyLeft: document.querySelector('.wz-cascade-survey').getBoundingClientRect().left,
     surveyTitle: document.querySelector('.wz-cascade-survey-title').textContent,
-    categoryActive: document.querySelector('.wz-strip-item[data-category=journal]').classList.contains('active'),
+    categoryActive: document.querySelector('.wz-strip-item[data-category=plan]').classList.contains('active'),
     surveyCount: document.querySelectorAll('.wz-cascade-survey').length,
   })`);
   ok('S2 (dock, pre-condition): the panel sits left of the survey (strip -> panel -> survey -> paper, cascading rightward)',
@@ -700,7 +714,7 @@ await withHarness(async (app) => {
     surveyLeft: document.querySelector('.wz-cascade-survey').getBoundingClientRect().left,
     surveyTitle: document.querySelector('.wz-cascade-survey-title').textContent,
     surveyCount: document.querySelectorAll('.wz-cascade-survey').length,
-    categoryActive: document.querySelector('.wz-strip-item[data-category=journal]').classList.contains('active'),
+    categoryActive: document.querySelector('.wz-strip-item[data-category=plan]').classList.contains('active'),
   })`);
   ok('S2 (dock): closing layer 2 collapses the panel (data-visible=false, width->0) and the survey moves LEFT into its vacated slot — the SAME survey node (title unchanged, no duplicate), not a remount',
     afterDock.panelVisible === 'false' && afterDock.panelWidth < 5 && afterDock.surveyDocked === 'true'
@@ -721,7 +735,7 @@ await withHarness(async (app) => {
     dockedSurvivesKeystroke.surveyStillPresent && dockedSurvivesKeystroke.stillDocked === 'true', JSON.stringify(dockedSurvivesKeystroke));
 
   // Reopening the category slides the panel back in, survey back out one slot.
-  await clickCategory(app, 'journal'); // Journal again — SAME category, docked -> undock
+  await clickCategory(app, 'plan'); // Journal again — SAME category, docked -> undock
   await sleep(250);
   const afterReopen = await app.evalJs(`({
     panelVisible: document.querySelector('.wz-cascade-panel')?.dataset.visible,
@@ -753,21 +767,23 @@ await withHarness(async (app) => {
   // Explicit-close on a DOCKED survey (the canon's own "dismissed only by
   // explicit close, category switch, or Escape" — the docked survey's own
   // quiet × button dismisses entirely, distinct from re-clicking the strip).
-  await clickCategory(app, 'journal');
+  await clickCategory(app, 'plan');
   await sleep(150);
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()");
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null");
   await sleep(150);
   await app.evalJs("document.querySelector('.wz-cascade-dock-btn').click()"); // dock
   await sleep(200);
-  await app.evalJs("document.querySelector('.wz-cascade-survey .wz-cascade-dock-btn').click()"); // explicit dismiss
+  // DRIVER re-point 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): a Board's survey has a Back button of the same class before its Close. The line as it stood, verbatim:
+  //   await app.evalJs("document.querySelector('.wz-cascade-survey .wz-cascade-dock-btn').click()"); // explicit dismiss
+  await app.evalJs("document.querySelector('.wz-cascade-survey .wz-cascade-dock-btn:not(.wz-cascade-survey-back)').click()"); // explicit dismiss
   await sleep(200);
   // ARCHIVED PARK (#13 step 14): archive/cd2.mjs.parked.md record 11
   const dismissedDocked = await app.evalJs(`({
     surveyGone: !document.querySelector('.wz-cascade-survey'),
     panelGone: !document.querySelector('.wz-cascade-panel'),
     leaving: !!document.querySelector('.wz-cascade-panel[data-leaving="true"]'),
-    categoryActive: document.querySelector('.wz-strip-item[data-category=journal]').classList.contains('active'),
-    categoryPressed: document.querySelector('.wz-strip-item[data-category=journal]').getAttribute('aria-pressed') === 'true',
+    categoryActive: document.querySelector('.wz-strip-item[data-category=plan]').classList.contains('active'),
+    categoryPressed: document.querySelector('.wz-strip-item[data-category=plan]').getAttribute('aria-pressed') === 'true',
   })`);
   await sleep(450);
   const dismissedAfterExit = await app.evalJs(`({ surveyGone: !document.querySelector('.wz-cascade-survey'), panelGone: !document.querySelector('.wz-cascade-panel') })`);
@@ -781,7 +797,7 @@ await withHarness(async (app) => {
   // motion (no animated slide, instant state change).
   // ==========================================================================
   await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await clickCategory(app, 'journal');
+  await clickCategory(app, 'plan');
   await sleep(150);
   // transitionDuration is a comma-separated list, one per transitioned
   // property (width/opacity/margin-right/border-width) — parse EVERY
@@ -794,7 +810,7 @@ await withHarness(async (app) => {
   })`);
   ok('S2: with prefers-reduced-motion, the panel\'s own dock transition is disabled (~0s — no animated slide)',
     reducedMotionCss.panelDurations.every((d) => d < 0.001), JSON.stringify(reducedMotionCss));
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()");
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null");
   await sleep(150);
   const reducedMotionSurveyCss = await app.evalJs(`getComputedStyle(document.querySelector('.wz-cascade-survey')).transitionDuration.split(',').map(s => parseFloat(s))`);
   ok('S2: with prefers-reduced-motion, the survey\'s own slide/dock transition is disabled too (~0s)',
@@ -814,7 +830,7 @@ await withHarness(async (app) => {
   // ==========================================================================
   await freshProsePage(app, 1100, 900);
   const floorPaperClosed = await app.evalJs(rectOf('.mode-pagecol'));
-  await clickCategory(app, 'journal'); // Journal
+  await clickCategory(app, 'plan'); // Journal
   await sleep(150);
   const floorPaperPanelOpen = await app.evalJs(rectOf('.mode-pagecol'));
   ok('S2 @ 1100px floor: the paper rect never changes with the panel open (layers overlay, never reflow, at any width)',
@@ -845,10 +861,12 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted at the floor, post-seed' });
+  await sleep(700);
+  await seedSurveyBoard(app, [await app.evalJs("location.hash.split('/page/')[1].split('?')[0]")]);
   await sleep(300);
-  await clickCategory(app, 'journal');
+  await clickCategory(app, 'plan');
   await sleep(150);
-  await app.evalJs("document.querySelector('.wz-cascade-link').click()");
+  await app.evalJs("if (!document.querySelector('.wz-cascade-survey')) [...document.querySelectorAll('.wz-cascade-boardrow')].find((r) => r.dataset.linkEntry === 'cd2-survey-board')?.querySelector('.wz-cascade-boardrow-open').click(); null");
   await sleep(200);
   await app.evalJs("document.querySelector('.wz-cascade-dock-btn').click()"); // attempt to dock
   await sleep(250);
