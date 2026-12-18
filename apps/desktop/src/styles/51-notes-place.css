@@ -57,5 +57,6 @@
 @media (min-width:1800px){
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview.is-framed{ width:min(100%, 2200px); }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-grid{ grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
-  .wz-cascade-panel.wz-cascade-panel[data-category='journal']:not([data-visible='false']){ width:min(400px, var(--wz-rail-room, 400px)); max-width:min(400px, var(--wz-rail-room, 400px)); }
+  .wz-tagview-host{ --frame-max:2200px; }   /* the frame's own cap (1720 px) is what held the column; this lifts it on these two screens only, and the cascade anchor reads the same token, so its left edge follows */
+  :root[data-theme] .wz-cascade-panel.wz-cascade-panel.wz-cascade-panel[data-category='journal']:not([data-visible='false']){ width:min(400px, var(--wz-rail-room, 400px)); max-width:min(400px, var(--wz-rail-room, 400px)); }
 }
