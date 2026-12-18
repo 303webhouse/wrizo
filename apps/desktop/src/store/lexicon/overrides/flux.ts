@@ -98,6 +98,7 @@ export const FLUX_OVERRIDES = {
     drawerPlaceJournal: 'Log',
     notesMovedOne: 'Notes has taken the Log’s place. Your Log Doc is in the Trash.',
     notesMovedMany: 'Notes has taken the Log’s place. Your {n} Log Docs are in the Trash.',
+    notesFromThisPage: 'From This Doc',   // Flux's own word (plain Flux); the reorg's one set says Page [oneWords.ts]
     emptyTrashJournalOne: '1 of them is from your Log.',
     emptyTrashJournalMany: '{n} of them are from your Log.',
     drawerRightTabsLabel: 'Operator and inputs',

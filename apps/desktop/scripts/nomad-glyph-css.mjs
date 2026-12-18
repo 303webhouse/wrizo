@@ -25,7 +25,8 @@ const TABS = [
   [".desk-mode-tab[data-mode-key='freewrite']", '12-free-write'], [".desk-mode-tab[data-mode-key='draft']", '13-draft'], [".desk-mode-tab[data-mode-key='revise']", '14-revise'], [".desk-mode-tab[data-mode-key='workshop']", '15-workshop'],
   [".desk-mode-tab[data-mode-key='publish']", '16-publish'], ['.page-plan-door[data-page-plan-door]', '17-boards'],
   ['.wz-drawer-tab#wz-sliver-tab-text', '02-text'], ['.wz-drawer-tab#wz-sliver-tab-ink', '27-ink'], ['.wz-drawer-tab#wz-sliver-tab-parts', '28-sections'],
-  ['.wz-drawer-tab#wz-tutor-tab-plan', '29-the-plan'], ['.wz-drawer-tab#wz-tutor-tab-links', '30-sources'], ['.wz-drawer-tab#wz-tutor-tab-tutor', '03-feedback'], ['.wz-drawer-tab#wz-tutor-tab-export', '16-publish'],
+  ['.wz-drawer-tab#wz-tutor-tab-plan', '29-the-plan'], // NOTES slice 3 (Fable, Dec 17, 5:25 pm; Nick, Dec 16: a place with no glyph of his stays a word): the middle tab is Notes and wears its word, so the Sources glyph is not drawn on it. The entry as it stood: ['.wz-drawer-tab#wz-tutor-tab-links', '30-sources'],
+  ['.wz-drawer-tab#wz-tutor-tab-tutor', '03-feedback'], ['.wz-drawer-tab#wz-tutor-tab-export', '16-publish'],
 ];
 
 async function glyphs() {

@@ -39,13 +39,17 @@ const PLACES = [
   ["data-category='reorg-docs'", 'Words'], ["data-category='reorg-projects'", 'Bind'], ["data-category='plan'", 'Arrange'], ["data-category='journal'", 'Remember'], ["data-category='reorg-unfiled'", 'Rest'], ["data-category='trash'", 'Trash'],
   ["data-category='theme'", 'Vibe'], ["data-category='settings'", 'Adjust'],
   ["data-mode-key='freewrite'", 'Wander'], ["data-mode-key='draft'", 'Trek'], ["data-mode-key='revise'", 'Reflect'], ["data-mode-key='workshop'", 'Commune'], ["data-mode-key='publish'", 'Share'], ['[data-page-plan-door]', 'Arrange'],
-  ['#wz-sliver-tab-text', 'Text'], ['#wz-sliver-tab-ink', 'Ink'], ['#wz-sliver-tab-parts', 'Split'], ['#wz-tutor-tab-plan', 'Chart'], ['#wz-tutor-tab-links', 'Spring'], ['#wz-tutor-tab-tutor', 'Feedback'], ['#wz-tutor-tab-export', 'Share'],
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: Nomad's middle tab is Notes and wears its word, no glyph, since the final set has none; Nick, Dec 16). The line as it stood, verbatim; live successor below:
+  //> ['#wz-sliver-tab-text', 'Text'], ['#wz-sliver-tab-ink', 'Ink'], ['#wz-sliver-tab-parts', 'Split'], ['#wz-tutor-tab-plan', 'Chart'], ['#wz-tutor-tab-links', 'Spring'], ['#wz-tutor-tab-tutor', 'Feedback'], ['#wz-tutor-tab-export', 'Share'],
+  ['#wz-sliver-tab-text', 'Text'], ['#wz-sliver-tab-ink', 'Ink'], ['#wz-sliver-tab-parts', 'Split'], ['#wz-tutor-tab-plan', 'Chart'], ['#wz-tutor-tab-tutor', 'Feedback'], ['#wz-tutor-tab-export', 'Share'],
 ];
 const PLACES_DEC16 = [
   ["data-category='reorg-docs'", '20-pages'], ["data-category='reorg-projects'", '19-projects'], ["data-category='plan'", '17-boards'], ["data-category='journal'", '21-journal'], ["data-category='trash'", '23-trash'],
   ["data-category='theme'", '24-themes'], ["data-category='settings'", '25-settings'], ["data-category='reorg-unfiled'", '22-shelf'],
   ["data-mode-key='freewrite'", '12-free-write'], ["data-mode-key='draft'", '13-draft'], ["data-mode-key='revise'", '14-revise'], ["data-mode-key='workshop'", '15-workshop'], ["data-mode-key='publish'", '16-publish'], ['[data-page-plan-door]', '17-boards'],
-  ['#wz-sliver-tab-text', '02-text'], ['#wz-sliver-tab-ink', '27-ink'], ['#wz-sliver-tab-parts', '28-sections'], ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-links', '30-sources'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: Nomad's middle tab is Notes and wears its word, no glyph, since the final set has none; Nick, Dec 16). The line as it stood, verbatim; live successor below:
+  //> ['#wz-sliver-tab-text', '02-text'], ['#wz-sliver-tab-ink', '27-ink'], ['#wz-sliver-tab-parts', '28-sections'], ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-links', '30-sources'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
+  ['#wz-sliver-tab-text', '02-text'], ['#wz-sliver-tab-ink', '27-ink'], ['#wz-sliver-tab-parts', '28-sections'], ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
 ];
 const sheet = read('styles/nomad-glyphs.css');
 const registry = read('nomad/glyphs.ts');
