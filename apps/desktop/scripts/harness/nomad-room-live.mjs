@@ -26,7 +26,9 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
-  await app.waitFor("!!document.querySelector('#nomad-room') && !!document.querySelector('.nomad-calm')", { label: 'the room', timeout: 12000 }).catch(() => {});
+// PARKED, NOT DELETED (NOMAD, Dec 18; Fable, Dec 17, 10:32 pm, item 3g: the page is a sheet, #1E0B0D by night and #FDFCF5 by day, and the calm patch is not mounted). The old lines, verbatim, then the successor.
+//>    await app.waitFor("!!document.querySelector('#nomad-room') && !!document.querySelector('.nomad-calm')", { label: 'the room', timeout: 12000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('#nomad-room') && !!document.querySelector('#nomad-sky svg.nomad-sky')", { label: 'the room', timeout: 12000 }).catch(() => {});
   await sleep(2600);
   const seen = await app.evalJs(`(() => {
     const clear = (c) => c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
@@ -37,8 +39,19 @@ await withHarness(async (app) => {
     return { covered: at.map(([x, y]) => [x, y, stack(x, y)]).filter((r) => r[2].length), room: !!document.querySelector('#nomad-room .nomad-horizon') && !!document.querySelector('#nomad-room .nomad-ember'), sky: !!document.querySelector('#nomad-sky svg.nomad-sky'), calm: !!document.querySelector('#nomad-sky .nomad-calm'),
       glow: !!glow && getComputedStyle(glow).display !== 'none' };
   })()`);
-  ok('R1 nothing between her page and the room paints an opaque background', seen.covered.length === 0, JSON.stringify(seen.covered));
-  ok('R2 the room (horizon, ember), the sky and the calm are all there', seen.room && seen.sky && seen.calm, JSON.stringify({ room: seen.room, sky: seen.sky, calm: seen.calm }));
+// PARKED, NOT DELETED (NOMAD, Dec 18; Fable, Dec 17, 10:32 pm, item 3g: the page is a sheet, #1E0B0D by night and #FDFCF5 by day, and the calm patch is not mounted). The old lines, verbatim, then the successor.
+//>    ok('R1 nothing between her page and the room paints an opaque background', seen.covered.length === 0, JSON.stringify(seen.covered));
+//>    ok('R2 the room (horizon, ember), the sky and the calm are all there', seen.room && seen.sky && seen.calm, JSON.stringify({ room: seen.room, sky: seen.sky, calm: seen.calm }));
+  // the successors read the sheet's own box: outside it, 60 px off its left and right edges, nothing paints over the room; under her words the sheet is the one opaque thing
+  const sheetSeen = await app.evalJs(`(() => {
+    const clear = (c) => c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
+    const stack = (x, y) => { const out = []; for (let el = document.elementFromPoint(x, y); el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const s = getComputedStyle(el); if (!clear(s.backgroundColor)) out.push(String(el.className || el.tagName).slice(0, 60) + ' ' + s.backgroundColor); } return out; };
+    const p = document.querySelector('.mode-page').getBoundingClientRect(), ed = document.querySelector('.forward-only-editor').getBoundingClientRect();
+    const out = [[Math.round(p.left - 60), 420], [Math.round(p.right + 60), 420], [Math.round(p.left - 60), 600]].filter(([x]) => x > 0 && x < innerWidth);
+    return { outside: out.map(([x, y]) => [x, y, stack(x, y)]), under: stack(Math.round(ed.left + ed.width / 2), Math.round(Math.min(ed.bottom - 4, 640))), calm: document.querySelectorAll('.nomad-calm').length };
+  })()`);
+  ok('R1b outside the sheet nothing paints over the room, and under her words the sheet is the one opaque thing [item 3g successor]', sheetSeen.outside.length >= 2 && sheetSeen.outside.every((r) => r[2].length === 0) && sheetSeen.under.length === 1 && /mode-page/.test(sheetSeen.under[0]), JSON.stringify(sheetSeen));
+  ok('R2b the room (horizon, ember) and the sky are there, and the calm patch is not [item 3g successor]', seen.room && seen.sky && sheetSeen.calm === 0, JSON.stringify({ room: seen.room, sky: seen.sky, calm: sheetSeen.calm }));
   ok('R3 the app\'s orange goal glow is not drawn in Nomad', !seen.glow, JSON.stringify({ glow: seen.glow }));
   // R4, R5: the day room's crystals. The sheet said they sleep while she writes, and a later rule of the same weight gave them their glint back (Dec 3); only the computed style shows which rule wins.
   await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
