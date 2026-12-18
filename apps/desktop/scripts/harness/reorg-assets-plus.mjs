@@ -269,9 +269,15 @@ await withHarness(async (app) => {
   await openBuild(app, 'wa-1');
   await openMenu(app, 'doc');
   await pickKind(app, 'new-board');
-  const nav6 = await app.evalJs("({ hash: location.hash, from: (history.state && history.state.usr && history.state.usr.fromBoardId) || null })");
-  ok('M6 New Board from the Doc\'s "+" opens a new board for the Doc, with the way back to her page',
-    /#\/page\/new\?/.test(nav6.hash) && /[?&]kind=board\b/.test(nav6.hash) && /[?&]ad=wa-1\b/.test(nav6.hash) && nav6.from === 'wa-1', nav6);
+  // PARKED (PRESETS-B, Dec 16: Plans is on in Machina for everyone, so New Board asks its name and kind first and the Board is born, connected, at "Make Board"). The former check, verbatim:
+  //>  const nav6 = await app.evalJs("({ hash: location.hash, from: (history.state && history.state.usr && history.state.usr.fromBoardId) || null })");
+  //>  ok('M6 New Board from the Doc\'s "+" opens a new board for the Doc, with the way back to her page',
+  //>    /#\/page\/new\?/.test(nav6.hash) && /[?&]kind=board\b/.test(nav6.hash) && /[?&]ad=wa-1\b/.test(nav6.hash) && nav6.from === 'wa-1', nav6);
+  const ask6 = await app.evalJs("({ dialog: !!document.querySelector('[data-new-board]'), hash: location.hash })");
+  await app.evalJs(click('[data-new-board-make]')); await sleep(1500);
+  const nav6 = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /#\\/page\\/([^/?#]+)/.exec(location.hash); const id = m ? decodeURIComponent(m[1]) : null; const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === id); return { hash: location.hash, id, board: !!e && e.pageType === 'board', from: (history.state && history.state.usr && history.state.usr.fromBoardId) || null, assets: (window.wrizoDocSettings?.of('wa-1')?.assets || []).map((a) => a.entryId) }; })()`);
+  ok('M6 [successor] New Board from the Doc\'s "+" asks its name and kind; "Make Board" opens the new board, connected to the Doc, with the way back to her page',
+    ask6.dialog && /#\/page\/wa-1\b/.test(ask6.hash) && !!nav6.id && nav6.id !== 'wa-1' && nav6.board && nav6.assets.includes(nav6.id) && nav6.from === 'wa-1', { ask6, nav6 });
 });
 
 // ---- WORDS + DATA (source) ---------------------------------------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 // THE TABLETOP CAMPAIGN PROJECT, LIVE (build step 3, slice T1; Fable, Dec 7, 8:46 am; tabletop-build-brief-dec7.md T1; the mockup C11). Machina, ?reorg=1, behind ?plans=1. The fixture is one loose page she is on.
-//   OFF    the switch off (the device's own memory cleared): the Projects guide's "Something Else" is as it is today (Book, Screenplay, Grant or Pitch, Work Project) and has no Game answer
+//   OFF    the switch off (?plans=0): the Projects guide's "Something Else" is as it is today (Book, Screenplay, Grant or Pitch, Work Project) and has no Game answer
 //   GUIDE  the switch on: "Something Else" adds a Game answer; pressing it lands on Tabletop Campaign with "It Makes" the nine names in order (the four Pages, then the five Boards), and its "?" shows the brief's line
 //   ARRIVE Start makes one Project "Tabletop Campaign": four Pages in order (Campaign Bible, Session Notes, House Rules, Player Handout), each with the Sections the brief names; five Boards in order (World, People, Places,
 //          Threads, Session Prep); World and People dealt from their decks, Places empty, Threads' three and Session Prep's four starter Cards; Threads is the Campaign Bible's Plan Board; the others are linked to the Bible; she
@@ -58,8 +58,11 @@ await withHarness(async (app) => {
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'pg-1', text: 'A page she is on', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
 
-  // ---------------------------------------------------------------- OFF: the device remembers nothing, no switch asked
-  await open(app, null);
+  // ---------------------------------------------------------------- OFF
+  // PARKED, NOT DELETED (Fable, Dec 16, 6:20 pm: Plans is on for a device that asked for nothing, so "off" is now asked for). The former lines, verbatim; the check below them is unchanged and reads the same thing:
+  //>  // ---------------------------------------------------------------- OFF: the device remembers nothing, no switch asked
+  //>  await open(app, null);
+  await open(app, '0');
   const opened0 = await openGuide(app);
   const more0 = await press(app, '[data-guide] [data-guide-more]');
   const g0 = await app.evalJs(GUIDE);

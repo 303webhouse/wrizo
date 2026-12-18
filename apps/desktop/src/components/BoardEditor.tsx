@@ -116,7 +116,7 @@ import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOL
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel } from '../reorg/CardFields';
-import { PLANS_GATE } from '../store/plansGate';
+import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
@@ -259,7 +259,7 @@ export function BoardEditor({ id }: { id: string }) {
   const planPresets = reorgFor(theme) && themeHas('back', theme) && !isSystemBoard;   // reorgFor: the switch-over's Machina-only default (Fable, Nov 21, 9:40 pm)
   const planRowHint = (b: Box): string => (b.planHint && !partOfRow(id, b.id, docOfPage(id))?.written ? b.planHint : '');
   // THE TABLE (G22b; ?plans=1, Machina): one more view of a Board of her own that has a kind of Card, never on a narrow screen
-  const tableHere = PLANS_GATE && theme === 'machina' && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
+  const tableHere = plansOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
   const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : tableHere ? [...viewsFor(boardKind, narrowBoard, deckBoard), 'table'] : viewsFor(boardKind, narrowBoard, deckBoard);
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
   const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
@@ -1138,7 +1138,7 @@ export function BoardEditor({ id }: { id: string }) {
         setSelectedId(box.id);
         setPopupBoxId(box.id);
       } },
-      ...(PLANS_GATE && theme === 'machina' && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
+      ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
     openContextMenu(x, y, items);
@@ -1582,7 +1582,7 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <BoardCardPopup
-      {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && popupBox.kind === 'text' ? {
+      {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && !placeFacts(id, boxes, popupBox, setBoxes) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} />,
         panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
@@ -1673,7 +1673,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

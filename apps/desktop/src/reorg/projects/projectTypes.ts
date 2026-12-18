@@ -160,9 +160,12 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
 
 /** Types added behind a switch (projectTypesGate.ts). Empty until the gate adds them, so with the switch off the table above is the whole list. */
 const EXTRA: ProjectType[] = [];
+let extraHere: () => boolean = () => true;
+/** Where the added types are offered, asked at every lookup so it follows a change of theme (projectTypesGate.ts). */
+export function setExtraTypesHere(here: () => boolean): void { extraHere = here; }
 /** Add types to the lookup, once each. The table above is untouched: its "at most three Pages and three Boards" is about it alone. */
 export function addProjectTypes(list: readonly ProjectType[]): void {
   for (const t of list) if (!PROJECT_TYPES.some((x) => x.id === t.id) && !EXTRA.some((x) => x.id === t.id)) EXTRA.push(t);
 }
 
-export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id) ?? EXTRA.find((t) => t.id === id);
+export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id) ?? (extraHere() ? EXTRA.find((t) => t.id === id) : undefined);

@@ -138,7 +138,9 @@ await withHarness(async (app) => {
   ok('O1: switch OFF - an empty Plan is today\'s one quiet line, the add field says today\'s words with no "+", and the Presets list has no Sections entry', o1.quiet === W.oldEmpty && !o1.basics && o1.ph === W.oldHint && !o1.plus && !o1b, J({ o1, o1b }));
   await typeRow(app, 'Alpha');
   const o2 = await app.evalJs(`(() => ({ nosec: !!document.querySelector('[data-plan-nosec]'), count: !!document.querySelector('[data-plan-count]'), rows: ${ROWS}.length }))()`);
-  ok('O2: switch OFF - a row with no Section carries no tag and the foot says nothing; the device holds no wrizo-plans', !o2.nosec && !o2.count && o2.rows === 1 && o1.key === null, J(o2));
+  // PARKED, NOT DELETED (Fable, Dec 16, 6:20 pm: Plans is on for a device that asked for nothing, so off is remembered as '0' and no longer as an empty key). The former check, verbatim:
+  //>  ok('O2: switch OFF - a row with no Section carries no tag and the foot says nothing; the device holds no wrizo-plans', !o2.nosec && !o2.count && o2.rows === 1 && o1.key === null, J(o2));
+  ok('O2 [successor]: switch OFF - a row with no Section carries no tag and the foot says nothing; the device remembers the off (wrizo-plans is 0)', !o2.nosec && !o2.count && o2.rows === 1 && o1.key === '0', J(o2));
 
   // ---------------------------------------------------------------- S1, S2 on an empty Plan (the second Section's Page)
   await openPlan(app, p2, { plans: '1' });
@@ -311,7 +313,9 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- the switch off again
   await openPlan(app, p1, { plans: '0' });
   const o3 = await app.evalJs(`(() => ({ key: localStorage.getItem('wrizo-plans'), nosec: !!document.querySelector('[data-plan-nosec]'), count: !!document.querySelector('[data-plan-count]'), plus: !!document.querySelector('.wz-back-plan-plus'), ph: document.querySelector('[data-plan-add]')?.getAttribute('placeholder'), rows: ${ROWS}.map((r) => r.name) }))()`);
-  ok('O3: ?plans=0 turns a switch that was on OFF and clears it from the device - the same Page shows its two rows with no tag, no "+", no foot line and today\'s field words', o3.key === null && !o3.nosec && !o3.count && !o3.plus && o3.ph === W.oldHint && J(o3.rows) === J(['Alpha', 'Beta']), J(o3));
+  // PARKED, NOT DELETED (Fable, Dec 16, 6:20 pm: Plans is on for a device that asked for nothing, so ?plans=0 writes '0' where it used to remove the key). The former check, verbatim:
+  //>  ok('O3: ?plans=0 turns a switch that was on OFF and clears it from the device - the same Page shows its two rows with no tag, no "+", no foot line and today\'s field words', o3.key === null && !o3.nosec && !o3.count && !o3.plus && o3.ph === W.oldHint && J(o3.rows) === J(['Alpha', 'Beta']), J(o3));
+  ok('O3 [successor]: ?plans=0 turns a switch that was on OFF and the device remembers it - the same Page shows its two rows with no tag, no "+", no foot line and today\'s field words', o3.key === '0' && !o3.nosec && !o3.count && !o3.plus && o3.ph === W.oldHint && J(o3.rows) === J(['Alpha', 'Beta']), J(o3));
   return checks;
 });
 

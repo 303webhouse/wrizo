@@ -4,7 +4,7 @@ import type { JournalEntry, StyleGuide } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getProject, subscribe } from '../store/persistence';
 import { applyPreset, applyQuickPreset, applyStyleGuide, addSpecialPart } from './docKindActs';
-import { PRESETS, QUICK_MAX, STYLES, parseQuickNames, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
+import { PRESETS, QUICK_MAX, STYLES, parseQuickNames, presetHere, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
 import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
 import { styleGuideOf } from './docSettings';
@@ -142,7 +142,7 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
                   {GROUPS.filter((g) => PRESETS.some((p) => p.group === g && (p.kind === 'screenplay') === screenplay)).map((g) => (
                     <div key={g} className="reorg-dockind-group" data-preset-group={g} role="group" aria-label={t(GROUP_WORD[g])}>
                       <div className="reorg-dockind-grouphead">{t(GROUP_WORD[g])}</div>
-                      {PRESETS.filter((p) => p.group === g && !(p.docKind && keepsKind)).map((p) => {
+                      {PRESETS.filter((p) => p.group === g && presetHere(p.id) && !(p.docKind && keepsKind)).map((p) => {
                         const pick = <button key={p.id} type="button" data-preset-pick={p.id} onClick={() => act(() => { applyPreset(entry.id, p.id); })}>{p.label}</button>;
                         // the new presets carry a "?" (presetNotes.ts); the live ones stay as they were, a lone button
                         const note = PRESET_NOTES[p.id];
