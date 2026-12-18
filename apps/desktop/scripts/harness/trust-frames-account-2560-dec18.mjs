@@ -47,6 +47,11 @@ try {
         const d = await ev(`(document.body.innerText || '').trim().slice(0, 80)`);
         await shot(`doors-${tag}.png`);
         ok(`[${tag}] the signed-out front door is on screen`, !!d, d);
+        // the door's two words are New and Continue; Continue opens the sign-in face, and the create-account face is reached from there
+        await press('/^Continue$/i');
+        await sleep(1500);
+        await app.mouseMove(2500, 1200);
+        await shot(`signin-${tag}.png`);
         const c = await press('/create|sign up|register/i');
         await sleep(1500);
         await app.mouseMove(2500, 1200);
