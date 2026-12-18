@@ -22,3 +22,34 @@
 .wz-notes-row{ display:flex; align-items:baseline; gap:10px; width:100%; }
 .wz-notes-row-words{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; }
 .wz-notes-row-when{ flex:none; font-size:11px; color:var(--text-mid, #9aa0a8); }
+/* THE NOTES HOME, slice 2 (INK; components/notes/NotesHome.tsx). The grid, the Cards and the bar are a tag's view's own (46-tag-view.css); this is what the home adds. */
+.wz-noteshome .wz-tagview-head{ gap:12px; }
+.wz-noteshome-reach{ display:inline-flex; border:1px solid var(--ink-border); }
+.wz-noteshome-reach > button{ padding:4px 11px; border:0; background:none; font:inherit; font-size:11.5px; color:var(--text-mid); cursor:pointer; }
+.wz-noteshome-reach > button[aria-pressed='true']{ background:var(--ink-border); color:var(--text-hi); }
+.wz-noteshome-reach > button:disabled{ opacity:.4; cursor:default; }
+.wz-noteshome-doors{ margin-left:auto; display:flex; align-items:center; gap:6px; }
+.wz-noteshome-doors button, .wz-noteshome-views button{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:28px; height:26px; padding:0; border:1px solid transparent; border-radius:var(--radius-sm, 4px); background:none; color:var(--text-mid); cursor:pointer; }
+.wz-noteshome-doors button{ border-color:var(--ink-border); }
+.wz-noteshome-doors button:hover, .wz-noteshome-views button:hover{ color:var(--text-hi); border-color:var(--text-mid); }
+.wz-noteshome-views{ display:flex; align-items:center; gap:4px; }
+.wz-noteshome-views button svg{ width:16px; height:16px; }
+.wz-noteshome-views button[aria-pressed='true']{ color:var(--text-hi); border-color:var(--ink-border); }
+.wz-noteshome-list.wz-noteshome-list.wz-noteshome-list{ grid-template-columns:minmax(0, 720px); gap:8px; }
+.wz-noteshome-foot{ display:flex; align-items:baseline; gap:10px; margin-top:9px; font-size:11.5px; color:var(--ink-on-card-meta, var(--text-mid)); }
+.wz-noteshome-from{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.wz-noteshome-from:hover{ text-decoration:underline; }
+.wz-noteshome-when{ margin-left:auto; flex:none; }
+.wz-noteshome :is(.wz-noteshome-reach, .wz-noteshome-doors) button:focus-visible, .wz-noteshome-views button:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
+/* NOTES, slice 2, the pop-out and the box (INK; components/cascade/NotesPanel.tsx, components/notes/NoteTagList.tsx). */
+.wz-notes-search{ position:relative; margin:8px 0 2px; }
+.wz-notes-search > input{ box-sizing:border-box; width:100%; padding:6px 28px 6px 9px; border:1px solid var(--ink-border, #3a3f47); background:none; color:inherit; font:inherit; font-size:12.5px; }
+.wz-notes-search > input::placeholder{ color:var(--text-mid, #9aa0a8); }
+.wz-notes-search-hint{ position:absolute; right:8px; top:50%; transform:translateY(-50%); padding:0 5px; border:1px solid var(--ink-border, #3a3f47); font-size:11px; color:var(--text-mid, #9aa0a8); pointer-events:none; }
+.wz-cascade-action.wz-notes-tags{ display:flex; align-items:center; gap:8px; width:100%; }
+.wz-notes-tags-count{ margin-left:auto; font-size:11.5px; color:var(--text-mid, #9aa0a8); }
+.wz-notes-newest{ display:flex; align-items:baseline; justify-content:space-between; margin:10px 0 2px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid, #9aa0a8); }
+.wz-notes-new-count{ letter-spacing:0; text-transform:none; font-size:11.5px; color:var(--accent-rest, currentColor); }
+.wz-notes-new-line{ margin:0 0 4px; font-size:11.5px; color:var(--text-mid, #9aa0a8); }
+.wz-note-box{ position:relative; }
+.wz-note-picker{ --card-stock:var(--ink-900, #14161a); --ink-on-card:var(--text-hi, #e8e6e0); --card-hairline:var(--ink-border, #3a3f47); position:absolute; z-index:5; }

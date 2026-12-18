@@ -232,7 +232,7 @@ function SearchDoor({ live = false }: { live?: boolean }) {
 }
 
 export interface TopRailProps {
-  kind: 'page' | 'script' | 'board' | 'view';
+  kind: 'page' | 'script' | 'board' | 'view' | 'notes';
   entry: JournalEntry;
   /** a Page or a screenplay: the host's own ModeStrip, unchanged, without its PLAN door */
   stages?: ReactNode;
@@ -356,12 +356,28 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
   if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
   if (kind === 'view') return <ViewTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
+  if (kind === 'notes') return <NotesTop views={views} boardName={boardName} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{stages}</div>
       <NoteDoor /><SearchDoor live />
+    </div>
+  );
+}
+
+/** The top rail of the Notes home: the name alone. Her notes are in no Project, so nothing stands before it. */
+function NotesTop({ views, boardName }: Pick<TopRailProps, 'views' | 'boardName'>) {
+  const { t } = useDeskLexicon();
+  return (
+    <div className="reorg-top" data-reorg-top="notes">
+      <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
+        <span className="reorg-top-name reorg-top-board" data-top-name="view">{boardName}</span>
+      </nav>
+      <span className="reorg-top-spring" />
+      <div className="reorg-top-right">{views}</div>
+      <NoteDoor /><SearchDoor />
     </div>
   );
 }

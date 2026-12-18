@@ -60,6 +60,8 @@ import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
 import { CopyIcon } from '../components/DrawerIcons';
 import { BoardEditor } from '../components/BoardEditor';
+import { NotesHome } from '../components/notes/NotesHome';
+import { getSystemKind } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -1760,7 +1762,7 @@ export function PageEditor() {
   useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
-  if (entry?.pageType === 'board') return <BoardEditor key={id} id={id} />;
+  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <BoardEditor key={id} id={id} />;
   if (entry?.pageType === 'script') return <ScriptEditor key={id} id={id} />;
   // ITEM 104 HOTFIX — THE VANISHED-PAGE DECISION BELONGS HERE, NOT INSIDE THE
   // VIEW. PageEditorView still carries `useCascade` BELOW its own `if (!entry)`

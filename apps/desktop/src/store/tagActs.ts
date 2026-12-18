@@ -55,8 +55,8 @@ export function copyCards(cards: readonly CardAt[], target: string): Done {
   return { n: made.size, undo: made.size ? () => takeBack(target, made) : undefined };
 }
 
-/** A Card on a built-in Board is not moved (Fable, Dec 9: until the Notes mark is built). */
-export const canMove = (at: CardAt): boolean => !getSystemKind(getJournalEntry(at.boardId));
+/** A Card on a built-in Board is not moved, but for a note: Notes is hers to sort (Fable, Dec 9 until the Notes mark was built; Dec 17, slice 2). */
+export const canMove = (at: CardAt): boolean => { const kind = getSystemKind(getJournalEntry(at.boardId)); return !kind || kind === 'notes'; };
 
 /** Move: a copy there, then the Card to the Trash; one Undo puts both back. */
 export function moveCards(cards: readonly CardAt[], target: string): Done {
