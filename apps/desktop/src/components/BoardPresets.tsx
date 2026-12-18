@@ -139,7 +139,8 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
       take();
       letGo();
       if (query) setQuery('');
-      else if (open) { doorEls.find((d) => d.getAttribute('data-door') === open)?.focus(); onDoor(null); }
+      // with the foot drawn (Nomad's tabs, picture 05) a kind is always open, so Esc closes the panel, as its foot says
+      else if (open && !onBack) { doorEls.find((d) => d.getAttribute('data-door') === open)?.focus(); onDoor(null); }
       else onClose();
       return;
     }
@@ -258,7 +259,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
         {doors.map((d, i) => (
           <button key={d} type="button" ref={d === 'guide' ? guideRef : undefined} className={d === 'guide' ? 'wz-door wz-bp-guide' : 'wz-door'} data-door={d} data-preset={d === 'guide' ? 'help-me-choose' : undefined}
             aria-expanded={d === 'guide' ? undefined : open === d && !q ? 'true' : 'false'}
-            onClick={() => { letGo(); if (d === 'guide') { onGuide?.(); return; } setQuery(''); onDoor(open === d && !q ? null : d); }}>
+            onClick={() => { letGo(); if (d === 'guide') { onGuide?.(); return; } setQuery(''); onDoor(open === d && !q && !onBack ? null : d); }}>
             {flux && <span className="wz-door-bar"><span className="wz-door-tag" aria-hidden="true">{t(WORD[d])}</span><span className="wz-door-channel" aria-hidden="true">{t('doorChannel').replace('{n}', two(i + 1))}</span></span>}
             {d === 'visual'
               ? <svg className={theme === 'plateau' ? 'wz-door-art wz-door-art--arbor' : 'wz-door-art wz-door-art--icon'} data-door-art="visual" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z" vectorEffect="non-scaling-stroke" /></svg>
