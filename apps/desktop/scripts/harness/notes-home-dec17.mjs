@@ -157,6 +157,9 @@ await withHarness(async (app) => {
     await pick(app, 'n-old');
     await click(app, '[data-notes-home] [data-view-act="rows"]'); await sleep(400);
     const offered = await click(app, '[data-notes-home] [data-view-choice="nh-plan"]'); await sleep(800);
+    // item141 (CHAT 1, Dec 17, 11:25 pm): a sleep is not a settle. The seam is waited for, then read; the line it replaces is kept below.
+    await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 15000 });
+    //> await js(app, 'window.wrizoFlushNow(); null');
     await js(app, 'window.wrizoFlushNow(); null');
     const rows = await js(app, "JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'nh-plan')?.boxes?.filter((b) => /Book Two opens in drought/.test(b.text || '')).length || 0");
     ok('H11: Make Plan Rows writes a row on the Plan she picks, and the note stays', plan && offered && rows === 1 && (await shown(app)).includes('n-old'), { plan, offered, rows });
