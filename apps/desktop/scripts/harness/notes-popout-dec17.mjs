@@ -105,10 +105,14 @@ await withHarness(async (app) => {
     await js(app, "location.hash = '#/page/po-a'; null"); await sleep(1800);
     await shut(app); await rail(app);
     await shut(app);
+    // Dec 18 (Fable, 12:52 am: "not a flake until it is traced"): a sleep after Esc is not a settle. The panel is waited out before the stamp and the notes, and waited for before the count is read; the unsettled lines are kept parked.
+    await app.waitFor(`!document.querySelector('${PANEL}')`, { label: 'the panel gone', timeout: 8000 }).catch(() => {});
     await js(app, "localStorage.setItem('wrizo-notes-opened', new Date().toISOString()); null");
     await add(app, 'A fifth note, after she last opened Notes.');
     await add(app, 'And a sixth.');
     await rail(app);
+    await app.waitFor(`!!document.querySelector('${PANEL} [data-notes-new-count]')`, { label: 'the count', timeout: 8000 }).catch(() => {});
+    //> await rail(app);   (read straight after a 1 s sleep)
     const got = { header: await text(app, `${PANEL} [data-notes-new-count]`), line: await text(app, `${PANEL} [data-notes-new-line]`) };
     ok('P5: notes kept since she last opened Notes read "N new" with the line that says what that is', /^2 new$/.test(got.header) && /jotted since you last opened Notes/i.test(got.line), got);
   });
