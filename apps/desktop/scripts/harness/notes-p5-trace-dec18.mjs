@@ -1,12 +1,13 @@
 // INK, Dec 18 (Fable, 12:52 am, item 2): TRACE OF P5 IN notes-popout-dec17. P5 read "1 new" once where "2 new" was seeded (the parked leg of run 50245363916) and passed on the next run on the same code. "Not a flake until it is traced." This file runs the P5 sequence over and over in one page and reads what each pass saw:
 //   A  the sequence as P5 had it (a sleep after the panel is shut, a sleep after it is opened): every pass must read "2 new". RED if even one does not: that is the flake, caught.
-//   B  the sequence settled (wait for the panel to be gone before the stamp and the notes, wait for the panel to hold what the seam holds before the count is read): every pass must read "2 new", and the count on screen must be the seam's own count.
+//   B  the sequence settled (wait for the panel to be gone before the stamp and the notes, wait for the panel to hold what the seam holds before the count is read) and the stamp a second in the past ("she last opened Notes a second ago"): every pass must read "2 new", and the count on screen must be the seam's own count.
+// WHAT THE TRACE FOUND (run 50252480049): A reads "1 new" in 2 of 12 passes (default leg) and 5 of 12 (parked leg), the panel's count equal to the seam's own count each time, and a settle alone (B before this stamp) read "1 new" in 3 of 12. The panel is right. The stamp the check wrote (new Date()) and the first note's madeAt (new Date(), one CDP call later) fall in the same millisecond, and "new" is strictly later than the stamp (m > at). A check that stamps "now" and keeps a note a millisecond later cannot be counted on; the product's > is right (a person is not that fast). So the fix is the stamp, in the check only.
 // What a settle is here: an observation, never a sleep (item141's law). Run on Actions:  node apps/desktop/scripts/harness/notes-p5-trace-dec18.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 3;
+const EXPECTED = 4;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => app.evalJs(code);
 const click = (app, sel) => js(app, `(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
@@ -33,7 +34,7 @@ const add = (app, words) => js(app, `window.wrizoNotes.add(${JSON.stringify(word
 
 const PASSES = 12;
 const PANELSEL = PANEL;
-const seen = (app) => js(app, `(() => ({ header: (document.querySelector('${PANELSEL} [data-notes-new-count]')?.textContent || '').trim(), line: (document.querySelector('${PANELSEL} [data-notes-new-line]')?.textContent || '').trim(), panelRows: document.querySelectorAll('${PANELSEL} [data-notes-row]').length, stamp: localStorage.getItem('wrizo-notes-opened'), newer: window.wrizoNotes.list().filter((n) => (n.box.madeAt || n.box.updatedAt || '') > (localStorage.getItem('wrizo-notes-opened') || '9')).length }))()`);
+const seen = (app) => js(app, `(() => ({ header: (document.querySelector('${PANELSEL} [data-notes-new-count]')?.textContent || '').trim(), line: (document.querySelector('${PANELSEL} [data-notes-new-line]')?.textContent || '').trim(), panelRows: document.querySelectorAll('${PANELSEL} [data-notes-row]').length, stamp: localStorage.getItem('wrizo-notes-opened'), newer: window.wrizoNotes.list().filter((n) => (n.box.madeAt || n.box.updatedAt || '') > (localStorage.getItem('wrizo-notes-opened') || '9')).length, ties: window.wrizoNotes.list().filter((n) => (n.box.madeAt || n.box.updatedAt || '') === localStorage.getItem('wrizo-notes-opened')).length }))()`);
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -76,7 +77,7 @@ await withHarness(async (app) => {
   for (let i = 0; i < PASSES; i++) {
     await shut(app);
     await app.waitFor(`!document.querySelector('${PANEL}')`, { label: 'the panel gone', timeout: 8000 }).catch(() => {});
-    await js(app, "localStorage.setItem('wrizo-notes-opened', new Date().toISOString()); null");
+    await js(app, "localStorage.setItem('wrizo-notes-opened', new Date(Date.now() - 1000).toISOString()); null");
     await add(app, `B${i}: a note after she last opened Notes.`);
     await add(app, `B${i}: and another.`);
     await rail(app);
@@ -86,6 +87,7 @@ await withHarness(async (app) => {
   const bBad = B.filter((r) => r.header !== '2 new');
   ok(`B [settled, ${PASSES} passes]: every pass reads "2 new"`, bBad.length === 0, { bad: bBad.length, first: bBad.slice(0, 3) });
   ok('B: what the panel counts is what the seam counts, every pass', B.every((r) => r.header === `${r.newer} new`), B.filter((r) => r.header !== `${r.newer} new`).slice(0, 3));
+  ok(`A: where A read "1 new", the stamp and a note's madeAt were the same millisecond (the cause), every time`, aBad.every((r) => r.ties >= 1), aBad.slice(0, 3));
 });
 
 let bad = 0;

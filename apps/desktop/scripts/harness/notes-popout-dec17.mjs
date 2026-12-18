@@ -107,7 +107,9 @@ await withHarness(async (app) => {
     await shut(app);
     // Dec 18 (Fable, 12:52 am: "not a flake until it is traced"): a sleep after Esc is not a settle. The panel is waited out before the stamp and the notes, and waited for before the count is read; the unsettled lines are kept parked.
     await app.waitFor(`!document.querySelector('${PANEL}')`, { label: 'the panel gone', timeout: 8000 }).catch(() => {});
-    await js(app, "localStorage.setItem('wrizo-notes-opened', new Date().toISOString()); null");
+    // the cause, traced (notes-p5-trace-dec18, run 50252480049): a stamp of "now" and the first note's madeAt a CDP call later fall in the same millisecond, and new is strictly later than the stamp. She last opened Notes a second ago.
+    //> await js(app, "localStorage.setItem('wrizo-notes-opened', new Date().toISOString()); null");
+    await js(app, "localStorage.setItem('wrizo-notes-opened', new Date(Date.now() - 1000).toISOString()); null");
     await add(app, 'A fifth note, after she last opened Notes.');
     await add(app, 'And a sixth.');
     await rail(app);
