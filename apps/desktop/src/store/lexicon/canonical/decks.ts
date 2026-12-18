@@ -391,6 +391,10 @@ export const CANONICAL_DECKS = {
   // PRESETS-B: a Board's four Visual presets (load-sheet-visual.md, with Fable's rulings of Dec 4): the heading, names, "It Makes", the question and its answers, the grey prompts, the "?".
   visualHeading: "Visual",
   boardPresetsSearch: "Search Presets",
+  // NOMAD, picture 05 (Fable, Dec 17, 10:32 pm, item 3e): the Presets panel's foot - back one step to the Board's menu, and how many Presets the open kind holds
+  boardPresetsBack: "Board Menu",
+  boardPresetsFoot: "{n} Presets · Esc closes",
+  boardPresetsFootOne: "{n} Preset · Esc closes",
   boardPresetsMakes: "Makes {n} Cards",
   boardPresetsMakesRange: "Makes {a} to {b} Cards",
   boardPresetsMakesPages: "Makes a Card for each page you pick",

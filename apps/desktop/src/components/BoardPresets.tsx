@@ -88,9 +88,11 @@ export interface BoardPresetsProps {
   mine?: { count: number; open: () => void };
   /** save THIS Board as a preset of hers; the Board's own menu has it too, but only a right-click finds that one (Fable, Dec 10, 4:30 pm) */
   onSave?: () => void;
+  /** NOMAD, picture 05 (Fable, Dec 17, 10:32 pm, item 3e): the foot - "‹ Board Menu" back one step, and how many Presets the open kind holds; only a host that passes it draws it */
+  onBack?: () => void;
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave, onBack }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -288,6 +290,15 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
           </>
         ) : open ? doorCards(open) : null}
       </div>
+      {onBack && (() => {
+        const n = hits ? hits.d.length + hits.v.length : open ? behind(open).length : 0;
+        return (
+          <div className="wz-bp-foot" data-bp-foot="">
+            <button type="button" className="wz-bp-back" data-bp-back="" onClick={() => { letGo(); onBack(); }}><span aria-hidden="true">‹ </span>{t('boardPresetsBack')}</button>
+            <span className="wz-bp-foot-count">{t(n === 1 ? 'boardPresetsFootOne' : 'boardPresetsFoot').replace('{n}', String(n))}</span>
+          </div>
+        );
+      })()}
       {plate && <MakesPlate deck={plate.deck} anchor={plate.anchor} theme={theme} />}
     </div>
   );
