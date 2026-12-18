@@ -84,6 +84,11 @@
 :root[data-nomad][data-theme='nomad'] .nomad-galaxy-mid{ stop-color:var(--nomad-ink); stop-opacity:.065; }
 :root[data-nomad][data-theme='nomad'] .nomad-dust{ fill:none; stroke:var(--nomad-ink); stroke-width:1.1px; stroke-linecap:round; stroke-opacity:.28; }
 :root[data-nomad][data-theme='nomad'] .nomad-dust-near{ stroke-width:1.8px; }
+/* NO MILKY WAY (Nick, Dec 17, 8:22 pm: "We need to lose the Milky Way effect --- a slight gradient the color of the ground could work there, but not the whitish color"): by night the galaxy's
+   dust is not drawn, and its band is a slight lift of the ground's own colour (its hue, a little lighter: under 1.25:1 over the ground), never the room's cream ink. land.ts still lays the
+   band and its dust; nomad-no-milky.mjs reads what is drawn. The door stars are DoorsLayer's and are not touched. */
+:root[data-nomad][data-theme='nomad'] .nomad-dust{ display:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-galaxy-mid{ stop-color:#5A1E24; stop-opacity:.1; }
 
 /* THE EMBER POOL: low behind her words, ~132vw by 48vh anchored to the bottom edge; it breathes (opacity only), and keeps breathing while she types ("the fire does the remembering") */
 :root[data-nomad][data-theme='nomad'] .nomad-ember{
