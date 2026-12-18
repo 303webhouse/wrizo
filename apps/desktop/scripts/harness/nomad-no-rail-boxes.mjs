@@ -4,8 +4,8 @@
 // and at Nick's 2560 x 1250, from the browser's computed styles:
 //   R1  the left strip draws no box: no background colour or image, no border, no shadow
 //   R2  the top bar draws no box: the same
-//   R3  nothing else moves: at 2560 x 1250 the strip and the top bar stand where they stood on main (the probe's boxes: strip 0,103 84 wide; top bar 40,40, 2480 x 48), and at 1366 x 768 at the same
-//       left, top and strip width
+//   R3  nothing else moves: the strip and the top bar stand where they stand on main at both sizes (read on main by this file, Dec 17: the strip at 0,103, 84 wide, to the foot of the
+//       window; the top bar at 40,40, the window's width less 80, 40 high on a Page and 47 on a Board)
 //   R4  the top bar's words still read on the bare ground: its names and the search door hold 4.5:1 on --nomad-ground
 // Every opening reads back the theme and the room it wears. Verdict: `NOMAD-NO-RAIL-BOXES VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -21,6 +21,9 @@ const SIZES = [[1366, 768], [2560, 1250]];
 const lum = ([r, g, b]) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100; };
 
+// THE PRODUCT LOOK, as she has it and as the frames job draws it: the reorg's chrome and the flourish on, no account (runtime-verify.mjs pins both off for older files)
+Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1', WS_ANON: '1' });
+
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 10000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
@@ -28,7 +31,7 @@ await withHarness(async (app) => {
   const open = async (size, room, where) => {
     await app.emulateDpr(1, size[0], size[1]);
     await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-theme','nomad'); history.replaceState(null, '', '/?reorg=1#/')");
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-theme','nomad'); history.replaceState(null, '', '/#/')");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
     await soft("!document.querySelector('.wz-splash')", 20000);
@@ -70,7 +73,7 @@ await withHarness(async (app) => {
   ok('R2 the top bar draws no box (Page and Board, night and day, 1366 and 2560)', all && seen.every((s) => bare(s.top)), J(seen.filter((s) => !bare(s.top)).map((s) => ({ size: s.size, room: s.room, where: s.where, top: s.top }))));
   const big = seen.filter((s) => s.size[0] === 2560), small = seen.filter((s) => s.size[0] === 1366);
   const at = (r, x, y, w, h) => !!r && Math.abs(r[0] - x) <= 1 && Math.abs(r[1] - y) <= 1 && (w === null || Math.abs(r[2] - w) <= 1) && (h === null || Math.abs(r[3] - h) <= 1);
-  const r3 = big.every((s) => s.strip && s.top && at(s.strip.rect, 0, 103, 84, null) && at(s.top.rect, 40, 40, 2480, 48)) && small.every((s) => s.strip && s.top && s.strip.rect[0] === 0 && Math.abs(s.strip.rect[2] - 84) <= 1 && s.top.rect[0] === 40 && s.top.rect[1] === 40);
+  const r3 = big.length === 4 && small.length === 4 && seen.every((s) => s.strip && s.top && at(s.strip.rect, 0, 103, 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, s.where === 'board' ? 47 : 40));
   ok('R3 nothing else moves: the strip and the top bar stand where they stood on main', all && r3, J(seen.map((s) => ({ size: s.size[0], room: s.room, where: s.where, strip: s.strip && s.strip.rect, top: s.top && s.top.rect }))));
   const weak = [];
   for (const s of seen) for (const w of s.words) if (!w.c || !s.ground || ratio(w.c, s.ground) < 4.5) weak.push({ size: s.size[0], room: s.room, cls: w.cls, c: w.c, ratio: w.c && s.ground ? ratio(w.c, s.ground) : null });
