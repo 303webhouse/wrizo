@@ -35,8 +35,9 @@ try {
         await app.reload();
         await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 20000 }).catch(() => {});
         await ev(`(() => { const W = window;
-          W.wrizoCreateJournalPage({ id: 'fr-ch1', text: 'Salt on his coat when he came in, and the lamp already lit. She did not ask where he had been.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' });
-          W.wrizoCreateJournalPage({ id: 'fr-ch2', text: 'The bell tower, the second morning.', createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' });
+          const dr = W.wrizoCreateDrawer('Salt Crown'); const pr = W.wrizoCreateProject('Tidebreak'); W.wrizoSetProjectDrawer(pr.id, dr.id);   // a Doc of her own (a Project): only a made Doc keeps Sources
+          W.wrizoCreateJournalPage({ id: 'fr-ch1', text: 'Salt on his coat when he came in, and the lamp already lit. She did not ask where he had been.', createdAt: '2026-04-01T00:00:00.000Z', projectId: pr.id, origin: 'project', source: 'page', pageType: 'chapter' });
+          W.wrizoCreateJournalPage({ id: 'fr-ch2', text: 'The bell tower, the second morning.', createdAt: '2026-04-02T00:00:00.000Z', projectId: pr.id, origin: 'project', source: 'page', pageType: 'chapter' });
           W.wrizoCreateJournalPage({ id: 'fr-src', text: 'Tide tables for the Corrow coast', createdAt: '2026-04-03T00:00:00.000Z', origin: 'loose', source: 'page' });
           W.wrizoCreateJournalPage({ id: 'fr-world', text: 'The Salt Coast', createdAt: '2026-04-04T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'board', boxes: [] });
           W.wrizoCreateJournalPage({ id: 'fr-j1', text: 'Monday, early', origin: 'journal', source: 'page' });
@@ -61,9 +62,9 @@ try {
         await app.waitFor("!!document.querySelector('[data-notes-here]')", { label: 'From This Page', timeout: 10000 }).catch(() => {});
         await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2500, y: 1200 });
         await sleep(1200);
-        const tab = await ev(`(() => { const r = document.querySelector('.wz-tutor-panel')?.getBoundingClientRect(); const rows = document.querySelectorAll('[data-notes-here-row]').length; return { theme: document.documentElement.getAttribute('data-theme'), rows, w: r ? Math.round(r.width) : 0, sources: !!document.querySelector('[data-back-assets]') }; })()`);
+        const tab = await ev(`(() => { const r = document.querySelector('.wz-tutor-panel')?.getBoundingClientRect(); const rows = document.querySelectorAll('[data-notes-here-row]').length; return { theme: document.documentElement.getAttribute('data-theme'), rows, w: r ? Math.round(r.width) : 0, sources: !!document.querySelector('[data-back-assets]'), assets: document.querySelectorAll('[data-back-asset]').length }; })()`);
         await shot(`notes-tab-${tag}.png`);
-        ok(`[${tag}] the Notes tab at 2560 x 1250 (From This Page, Sources under it)`, tab.theme === theme.id && tab.rows === 2 && tab.sources, tab);
+        ok(`[${tag}] the Notes tab at 2560 x 1250 (From This Page, Sources under it)`, tab.theme === theme.id && tab.rows === 2 && tab.sources && tab.assets >= 2, tab);
 
         // 2. New Note's Kept line
         await ev("document.querySelector('#wz-tutor-tab-tutor')?.click(); null");
