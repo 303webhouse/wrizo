@@ -91,18 +91,15 @@ try {
         await sleep(900);
         const rows = await ev(`({ open: !!document.querySelector('[data-notes-home] [data-view-choose="rows"]'), plans: document.querySelectorAll('[data-notes-home] [data-view-choice]').length })`);
         await shot('notes-rows');
-        // 4. the empty state: a Project with no notes of its own (This Project)
-        await ev(`location.hash = '#/page/h-e1'; null`);
-        await sleep(1500);
-        await ev(`location.hash = '#/page/h-notes'; null`);
-        await app.waitFor("!!document.querySelector('[data-notes-home]')", { label: 'the home again', timeout: 20000 }).catch(() => {});
-        await sleep(1500);
+        // 4. the empty state: her Notes with every note taken off the board (through the seam, so the cache holds it)
+        await ev(`window.wrizoPatchEntry('h-notes', { boxes: [{ id: 'h-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, systemKind: 'notes', journalMoved: '2026-01-01T00:00:00.000Z' }] }); window.wrizoFlushNow(); null`);
+        await sleep(1800);
         const none = await ev(`({ line: (document.querySelector('[data-notes-home] .wz-tagview-none')?.textContent || '').trim(), count: (document.querySelector('[data-notes-count]')?.textContent || '').trim() })`);
         await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2500, y: 1200 });
         await sleep(800);
         await shot('notes-empty');
         const seen = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('${theme.attr}') })`);
-        ok(`[${theme.name}, ${label}] the list view is one column, the Move and Make Plan Rows choosers open with her places, and a Project with no notes says so`, seen.theme === theme.id && seen.room === theme.read[label] && list.n === 5 && list.columns === 1 && move.open && move.rows >= 1 && rows.open && rows.plans >= 1 && /no notes/i.test(none.line), { seen, list, move, rows, none });
+        ok(`[${theme.name}, ${label}] the list view is one column, the Move and Make Plan Rows choosers open with her places, and an empty Notes says so`, seen.theme === theme.id && seen.room === theme.read[label] && list.n === 5 && list.columns === 1 && move.open && move.rows >= 1 && rows.open && rows.plans >= 1 && /no notes/i.test(none.line), { seen, list, move, rows, none });
       }
     }
   });
