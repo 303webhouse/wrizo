@@ -48,13 +48,17 @@ try {
             { id: 'n2', kind: 'text', x: 0.05, y: 0.19, w: 0.3, h: 0.1, z: 2, text: 'What if the Warden was a diver from Corrow, and nobody in the village knew', madeAt: '${ago(5400000)}', fromPage: 'fr-ch1' },
             { id: 'n3', kind: 'text', x: 0.05, y: 0.32, w: 0.3, h: 0.1, z: 3, text: 'The bell tolls slow for the dead', madeAt: '${ago(7200000)}', fromPage: 'fr-ch2' },
           ] });
-          if (W.wrizoDocSettings) { W.wrizoDocSettings.addAsset('fr-ch1', { entryId: 'fr-src' }); W.wrizoDocSettings.addAsset('fr-ch1', { entryId: 'fr-world' }); }
           W.wrizoFlushNow(); return true; })()`);
         await ev(`localStorage.setItem('wrizo-mode-page-fr-ch1', 'drafting'); history.replaceState(null, '', '/?reorg=1${theme.id === 'nomad' ? '&nomad=1' : ''}#/page/fr-ch1'); null`);
         await app.reload();
         await app.waitFor("!!document.querySelector('[data-reorg-rail]') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 }).catch(() => {});
         await ev(theme.id === 'flux' ? `window.wrizoThemePrefs.set({ page: '${attr}' }); null` : `document.documentElement.setAttribute('data-room', '${attr}'); null`);
         await sleep(1800);
+
+        // the seam for a Doc's Sources exists only under ?reorg=1, so the two assets are added here, once the page is up (as reorg-arbor-back-live does)
+        const added = await ev("(() => { const D = window.wrizoDocSettings; if (!D) return null; const r = [D.addAsset('fr-ch1', { entryId: 'fr-src' }), D.addAsset('fr-ch1', { entryId: 'fr-world' })]; window.wrizoFlushNow(); return r; })()");
+        await sleep(600);
+        if (!added) ok(`[${tag}] the Sources seam is there`, false, added);
 
         // 1. the Notes tab
         if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(900); }
