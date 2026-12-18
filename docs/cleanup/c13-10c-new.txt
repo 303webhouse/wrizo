@@ -2506,6 +2506,7 @@ notesYesterday=Yesterday
 notesGrid=Grid
 notesList=List
 notesAsBoard=Open as a Board
+notesAsBoard@flux=Open as a Circuit
 notesRemoveTag=Remove Tag
 notesMovedToOne=1 note moved to {where}.
 notesMovedTo={n} notes moved to {where}.
