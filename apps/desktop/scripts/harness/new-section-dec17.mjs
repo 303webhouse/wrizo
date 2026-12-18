@@ -9,13 +9,14 @@
 //   S5  a name typed there and Enter reads on the row, writes no row of its own yet, and puts the cursor on the page
 //   S6  her first words on the page make the Section: the Doc's last, named as she typed it, and its row reads the name
 //   S7  nothing was written by "+ New Section" itself (the stored pages are the same three until a word is typed)
+//   S8  pressing "+ New Section" again on the new Section makes no second page: the cursor goes back to its name
 // MEASURE lines say what the press did: the address, whether the menu is open, the rows, where the cursor is, what is stored.
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const THEMES = [['plateau', 'Arbor'], ['machina', 'Machina'], ['flux', 'Flux'], ['nomad', 'Nomad']];
-const EXPECTED = THEMES.length * 7;
+const EXPECTED = THEMES.length * 8;
 const W = 2560, H = 1250;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -24,7 +25,7 @@ const SNAP = `(() => {
   const p = document.querySelector('.wz-sliver-panel'); const pr = p && p.getBoundingClientRect();
   const nb = p && p.querySelector('[data-parts-new]'); const nr = nb && nb.getBoundingClientRect();
   const open = !!p && pr.width > 40 && pr.height > 40 && pr.right > 0 && pr.left < innerWidth && !!nr && nr.width > 1;
-  const rows = p ? [...p.querySelectorAll('[data-part-row]')].filter((r) => r.getBoundingClientRect().width > 1).map((r) => { const n = r.querySelector('.reorg-parts-name'); const f = r.querySelector('input, [contenteditable="true"]'); return { name: n ? n.textContent.trim() : null, field: !!f, here: r.getAttribute('aria-current') || r.getAttribute('data-here') || null }; }) : [];
+  const rows = p ? [...p.querySelectorAll('[data-part-row]')].filter((r) => r.getBoundingClientRect().width > 1).map((r) => { const n = r.querySelector('.reorg-parts-name'); const f = r.querySelector('input, [contenteditable="true"]'); return { name: n ? ((n.value ?? '') || n.placeholder || n.textContent || '').trim() : null, field: !!f, here: r.getAttribute('aria-current') || r.getAttribute('data-here') || null }; }) : [];
   const ae = document.activeElement; const ed = document.querySelector('.forward-only-editor'); const pg = document.querySelector('.mode-page'); const g = pg && pg.getBoundingClientRect();
   let stored = []; try { const raw = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); stored = (Array.isArray(raw) ? raw : Object.values(raw)).map((e) => ({ id: e.id, project: e.projectId || null, order: e.orderIndex ?? null, name: (e.pageSettings && e.pageSettings.name) || null, text: String(e.text || '').slice(0, 24) })); } catch (e) { stored = [{ error: String(e) }]; }
   return { hash: location.hash, theme: document.documentElement.getAttribute('data-theme'), open, rows,
@@ -67,10 +68,14 @@ await withHarness(async (app) => {
     const had = (before.rows || []).length;
     const bornBefore = (before.stored || []).filter((e) => e.project === project).length;
     ok(`S1 ${tag}: the Front menu is still open on its Parts tab after "+ New Section"`, before.open && pressed.open, { before: before.open, after: pressed.open, hash: pressed.hash });
-    ok(`S2 ${tag}: the list holds the three Sections she had and a fourth row, "Untitled", last`, had === 3 && pressed.rows.length === 4 && /^Untitled/i.test(pressed.rows[3]?.name || ''), { had, rows: pressed.rows });
+    ok(`S2 ${tag}: the list holds the three Sections she had and a fourth row, "Untitled", last`, had === 3 && pressed.rows.length === 4 && /^(Untitled|Unnamed)/i.test(pressed.rows[3]?.name || ''), { had, rows: pressed.rows });
     ok(`S3 ${tag}: the page is a blank page, in the same place`, !!pressed.editor && pressed.editor.text === '' && !!pressed.page && !!before.page && pressed.page.x === before.page.x && pressed.page.y === before.page.y && pressed.page.w === before.page.w && pressed.page.h === before.page.h, { editor: pressed.editor, before: before.page, after: pressed.page });
     ok(`S4 ${tag}: the cursor is in a field of the fourth row, ready for the name`, !!pressed.focus && pressed.focus.inRow && (pressed.rows[3]?.field === true), { focus: pressed.focus, row: pressed.rows[3] });
     ok(`S7 ${tag}: "+ New Section" itself writes no page (the same ${bornBefore} are stored until a word is typed)`, bornBefore === 3 && (pressed.stored || []).filter((e) => e.project === project).length === 3, { before: bornBefore, after: (pressed.stored || []).filter((e) => e.project === project).length });
+    // pressed again on the new Section: no second page, and the cursor goes back to the name
+    await press(app, '[data-parts-new]'); await sleep(900);
+    const again = await ev(SNAP);
+    ok(`S8 ${tag}: "+ New Section" pressed again on the new Section makes no second page; the cursor goes back to its name`, again.hash === pressed.hash && again.rows.length === 4 && !!again.focus && again.focus.inRow, { hash: again.hash, was: pressed.hash, rows: again.rows.length, focus: again.focus });
     // a name, as she would type it where the cursor is (the page's own keys if the cursor is on the page: that is the fault, measured below)
     await app.typeKeys('Low Water'); await sleep(500); await app.key('Enter'); await sleep(900);
     const named = await ev(SNAP);
@@ -82,7 +87,7 @@ await withHarness(async (app) => {
     console.log(`MEASURE ${tag} written: ${J(written)}`);
     const mine = (written.stored || []).filter((e) => e.project === project).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const last = mine[mine.length - 1];
-    ok(`S6 ${tag}: her first words make the Section: the Doc's last, named as she typed it, and its row reads the name`, mine.length === 4 && !!last && last.name === 'Low Water' && /tide went out/i.test(last.text + '') && written.rows.length === 4 && written.rows[3]?.name === 'Low Water', { mine, rows: written.rows, hash: written.hash });
+    ok(`S6 ${tag}: her first words make the Section: the Doc's last, named as she typed it, and its row reads the name, the menu still open`, mine.length === 4 && !!last && last.name === 'Low Water' && last.order === 3 && /tide went out/i.test(last.text + '') && written.open && written.rows.length === 4 && written.rows[3]?.name === 'Low Water' && /^#\/page\/(?!new)/.test(written.hash), { mine, rows: written.rows, hash: written.hash, open: written.open });
   }
 });
 

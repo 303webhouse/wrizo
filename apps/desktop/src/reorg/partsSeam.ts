@@ -1,5 +1,5 @@
 import type { JournalEntry, Project } from '../types';
-import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
+import { getJournalEntry, getProject, isAutoSet, isUnborn } from '../store/persistence';
 import { firstLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
 import { colorHex, firstSlug, scriptWordCount, isPartColor, partsOfDoc as inkPartsOfDoc, renamePart as inkRenamePart, type PartColor, type PartHex, type PartLevel } from './parts';
@@ -28,6 +28,8 @@ export interface PartRow {
 }
 export interface DocParts { doc: { id: string; name: string; set: Project | null }; parts: PartRow[]; here: number }
 
+const rowOf = (p: ReturnType<typeof inkPartsOfDoc>[number]): PartRow => ({ id: p.id, n: p.index + 1, name: p.named || (p.kind === 'script' ? p.name !== 'Untitled' : p.words > 0) ? p.name : '', named: p.named, words: p.words, level: p.level, color: p.color, hex: p.hex, kind: p.kind });
+
 /** The Doc the entry is a Part of, its Parts in her order, and which one the entry is (1-based). A name may be '' (an empty page): the reader
  *  draws its own word for that. */
 export function partsOfDoc(entry: JournalEntry): DocParts {
@@ -38,10 +40,22 @@ export function partsOfDoc(entry: JournalEntry): DocParts {
     if (at >= 0) {
       return {
         doc: { id: set.id, name: set.title, set },
-        parts: parts.map((p) => ({ id: p.id, n: p.index + 1, name: p.named || (p.kind === 'script' ? p.name !== 'Untitled' : p.words > 0) ? p.name : '', named: p.named, words: p.words, level: p.level, color: p.color, hex: p.hex, kind: p.kind })),
+        parts: parts.map(rowOf),
         here: at + 1,
       };
     }
+  }
+  // A NEW SECTION NOT YET WRITTEN ("+ New Section", Nick, Dec 17): the open page is the blank one of this Doc, kept out of the store until her first word (PB1). It is the Doc's last Section as far as the list goes: a row
+  // at the end, its name the one she has typed there (pageSettings.name on the unborn slot), so the Front menu and the top rail show the Section she is writing in and not a Doc of one.
+  if (set && !isAutoSet(set) && isUnborn(entry.id) && entry.pageType !== 'board') {
+    const rows = inkPartsOfDoc(set.id);
+    const own = typeof (entry.pageSettings as { name?: unknown } | undefined)?.name === 'string' ? ((entry.pageSettings as { name: string }).name).trim() : '';
+    const mine: PartRow = { id: entry.id, n: rows.length + 1, name: own, named: !!own, words: 0, level: 0, color: null, hex: null, kind: 'text' };
+    return {
+      doc: { id: set.id, name: set.title, set },
+      parts: [...rows.map((p) => rowOf(p)), mine],
+      here: rows.length + 1,
+    };
   }
   // a one-Part Doc: the entry alone, read the way INK reads a Part's name (its own, else its first line)
   const stored = (entry.pageSettings as { name?: unknown } | undefined)?.name;

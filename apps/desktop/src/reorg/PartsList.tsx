@@ -14,12 +14,13 @@ import { MoveMark } from './menuMarks';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, isAutoSet, removePageLink, subscribe } from '../store/persistence';
+import { flushNow, getJournalEntry, isAutoSet, isUnborn, removePageLink, subscribe } from '../store/persistence';
+import { useUnborn } from '../components/UnbornSurface';
 import { routeForEntry } from '../store/routeForEntry';
 import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
-import { movingToSection } from './menuCarry';
+import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
   ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, restoreOrder, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
@@ -259,7 +260,26 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     if (drop.kind === 'no') return drop.why === 'deep' ? fill(t('reorgDragNestNo'), { part }) : refusal(drop.why ?? 'unknown');
     return null;
   };
+  // THE NEW SECTION (Nick, Dec 17): the blank page takes the place of the open one, the Front menu stays as it was (the same note a move between Sections leaves), and the new Section's row,
+  // last in the list, takes the caret for its name. Nothing is written until her first word (PB1); the name rides the address (`pn`) and is written with that word.
+  const unborn = useUnborn(latest.id);
+  const mineNow = !!unborn && isUnborn(latest.id) && parts[here - 1]?.id === latest.id && parts.length > 1;
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [draftName, setDraftName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mineNow || !canNew || !takeSectionName()) return;
+    nameRef.current?.focus();
+    const again = window.setTimeout(() => { const a = document.activeElement as HTMLElement | null; if (a !== nameRef.current && !a?.isContentEditable) nameRef.current?.focus(); }, 160);
+    return () => window.clearTimeout(again);
+  }, []);
+  const settleName = (v: string, toPage: boolean) => {
+    const name = v.replace(/\s+/g, ' ').trim().slice(0, 120);
+    setDraftName(null);
+    if (unborn && name !== (unborn.descriptor.partName ?? '')) navigate(unbornHref({ ...unborn.descriptor, partName: name }), { replace: true });
+    if (toPage) document.querySelector<HTMLElement>('.forward-only-editor')?.focus();
+  };
   const fresh = () => {
+    if (mineNow) { nameRef.current?.focus(); return; }   // she is on the new Section already: the name is what is left to say
     save();
     let into = docId;
     if (!into) {
@@ -268,7 +288,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       into = r.docId;
       flushNow();
     }
-    navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null }));   // SCRIPT #5: a new Part follows the page she is on
+    movingToSection(NEW_SECTION); wantSectionName();
+    // `partName: ''` is the door that files a Part at the END of the Doc when it is born (store/unbornPage.ts birth: placeAtEnd), never sorted among the others by creation time
+    navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null, partName: '' }));   // SCRIPT #5: a new Part follows the page she is on
   };
   const split = () => {
     if (!host?.splitHere) return;
@@ -311,6 +333,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     keepFocus.current = null;
   });
   const rowKey = (p: PartRow) => (e: ReactKeyboardEvent<HTMLLIElement>) => {
+    if (mineNow && p.id === latest.id) return;   // the new Section has no menu and no moves until it has a word
     // the menu key and Shift+F10 open the row's one menu, the same list as its three dots (Nick, Dec 1: one menu, not two)
     if (menus && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); e.stopPropagation(); setOpenMenu(p.id); return; }
     if (!canDrag || !e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
@@ -421,7 +444,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           )}
         </div>
       )}
-      {menus && hp && (
+      {menus && hp && !mineNow && (
         <div className="reorg-parts-structure" data-parts-structure="">
           <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}
             onClick={() => setStructOpen((o) => !o)}>
@@ -467,7 +490,20 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           const menuOpen = openMenu === p.id;
           const assets = assetCountOf(p.id);
           return (
-            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus ? (e) => { e.preventDefault(); setOpenMenu(p.id); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
+            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus && !(mineNow && p.id === latest.id) ? (e) => { e.preventDefault(); setOpenMenu(p.id); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
+              {mineNow && p.id === latest.id ? (
+                // THE NEW SECTION'S ROW: a place to say its name, not a button (nothing is written yet, so nothing here opens, moves or joins)
+                <div className="reorg-parts-row is-here" data-part-row={p.id} data-new-section="" aria-current="true"
+                  data-here-bar={scheme === 'default' ? 'brass' : undefined}>
+                  <span className="reorg-parts-num">{p.n}</span>
+                  <span className="reorg-parts-tag" aria-hidden="true"></span>
+                  <input ref={nameRef} type="text" className="reorg-parts-name reorg-parts-name-input" data-section-name="" maxLength={120} autoComplete="off" spellCheck={false}
+                    value={draftName ?? p.name} placeholder={t('reorgUntitled')} aria-label={fill(t('reorgTopRename'), { name: t('reorgUntitled') })}
+                    onChange={(e) => setDraftName(e.target.value)} onBlur={(e) => settleName(e.target.value, false)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settleName(e.currentTarget.value, true); } }} />
+                  <span className="reorg-parts-words">{fill(t('reorgWordsMany'), { n: 0 })}</span>
+                </div>
+              ) : (
               <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} aria-current={on ? 'true' : undefined}
                 data-here-bar={on && scheme === 'default' && !p.hex && (!p.color || isPartColor(p.color)) ? 'brass' : undefined} data-tint={on && p.hex ? 'hex' : on && p.color ? p.color : undefined}
                 style={p.hex ? (customVars(p.hex) as CSSProperties) : undefined}
@@ -482,6 +518,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-name">{shown}</span>
                 <span className="reorg-parts-words">{fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
+              )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
               {assets > 0 && (
                 // the link badge (Decision 2): its count, and a press that opens the Assets tab at this Part (reorg/backMenu/assetsFocus.ts)
@@ -490,7 +527,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   <span aria-hidden="true">⛓</span> {assets}
                 </button>
               )}
-              {menus && (
+              {menus && !(mineNow && p.id === latest.id) && (
                 <button type="button" className={`reorg-parts-more${menuOpen ? ' is-open' : ''}`} data-part-more={p.id} aria-expanded={menuOpen}
                   aria-label={fill(t('reorgPartMore'), { part: shown })} title={fill(t('reorgPartMore'), { part: shown })}
                   onClick={() => setOpenMenu(menuOpen ? null : p.id)}>
