@@ -39,7 +39,9 @@ for (const leg of ['default', 'parked']) {
     // Train twelve's parked shard 8/12 aborted after 25 of 81 files and the merged summary still read CLEAN 912/912, 56 files short of the default leg.
     const txt = readFileSync(s.log, 'utf8'); const start = /SUITE START .*?\bfiles=(\d+)/.exec(txt);
     const expect = start ? +start[1] : null; const voided = /SUITE RESULT: VOID|SUITE ABORTED/.test(txt);
-    if (voided || (expect !== null && got.size < expect)) short.push(`${s.idx} (${got.size}/${expect ?? '?'} files${voided ? ', VOID' : ''})`);
+//>    if (voided || (expect !== null && got.size < expect)) short.push(`${s.idx} (${got.size}/${expect ?? '?'} files${voided ? ', VOID' : ''})`);
+    // (Fable, Dec 18, 7:36 am) a log with no SUITE START line cannot say how many files it began with: that is NOT clean too.
+    if (voided || expect === null || got.size < expect) short.push(`${s.idx} (${got.size}/${expect ?? '?'} files${voided ? ', VOID' : ''}${expect === null ? ', no SUITE START line' : ''})`);
   }
   const names = [...rows.keys()].sort();
   const bad = names.filter((f) => rows.get(f).st !== 'OK');
