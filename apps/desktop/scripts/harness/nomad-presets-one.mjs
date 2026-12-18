@@ -1,7 +1,7 @@
 // nomad-presets-one.mjs - NOMAD: PRESETS ON A BOARD, ONE LAYER AT A TIME (Nick, Dec 17, 8:22 pm, ruling 6: "Presets on the Board (when opened) go almost all the way to the bottom of the screen and
 // confuse the User since the first step of options remains on the screen"; Fable's order item 2e: "when Presets opens, the first step's menu (Add Card, New Page, Place Pages, From a Preset) is gone
 // from the screen; the panel fits the window with clear ground under it at 1366 x 768 and at 2560 x 1250, and scrolls inside itself"). The first step is the Front menu's Board rows (Sliver.tsx).
-// On a Board in Nomad, at 2560 x 1250 and at 1366 x 768, night and day: the Front menu opened with a real press on its tab, then "From a Preset" pressed with a real click. Read live:
+// On a Board in Nomad, at 2560 x 1250 and at 1366 x 768, night and day: the Front menu opened with Ctrl+[ (nomad/keys.ts; real key events), then "From a Preset" pressed with a real click. Read live:
 //   P1  the first step's menu is gone from the screen: none of its rows (Add Card, New Page, Place Pages, From a Preset) is shown once Presets is open
 //   P2  the panel fits its window: it starts below the top bar and ends with clear ground under it (96 px or more at 1366 x 768; at 2560 x 1250 its bottom in the upper three quarters)
 //   P3  the panel scrolls inside itself: the page does not scroll, and the panel holds a scrolling list
@@ -48,9 +48,10 @@ await withHarness(async (app) => {
     if (!(await soft(`document.documentElement.getAttribute('data-nomad-room') === '${room}'`))) throw new Error(`the room is not ${room}`);
     await app.mouseMove(size[0] - 6, size[1] - 6);
     await sleep(900);
-    // the Front menu, as she opens it: a real press on its tab
-    const tab = await ev("(() => { const t = document.querySelector('#wz-sliver-tab-text'); if (!t) return null; const r = t.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()");
-    if (tab) await press(tab);
+    // the Front menu, as she opens it in Nomad: Ctrl+[ (its tab sits inside the closed menu, so a press on it opens nothing - the first runs pressed it and read nothing)
+    await ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()");
+    for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: '[', code: 'BracketLeft', windowsVirtualKeyCode: 219, nativeVirtualKeyCode: 219, modifiers: 2 });
+    const tab = true;
     await sleep(900);
     const before = await ev(`(() => { ${SHOWN} return ${rows}.filter(shown).map((b) => b.textContent.trim()); })()`);
     const btn = await ev(`(() => { ${SHOWN} const b = ${rows}.find((x) => /preset/i.test(x.textContent) && shown(x)); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
