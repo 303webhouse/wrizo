@@ -609,7 +609,9 @@ await withHarness(async (app) => {
     await app.typeKeys(`dissolve cycle ${label}`);
     await sleep(300);
     const before = await app.evalJs("document.querySelector('.desk-frame-host').dataset.chromeReceded");
-    await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', {clientX:${x}, clientY:${y}, bubbles:true}))`);
+    // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+    //> await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', {clientX:${x}, clientY:${y}, bubbles:true}))`);
+    await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', { clientX: ${x}, clientY: ${y}, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: ${x + 40}, clientY: ${y + 30}, pointerType: 'mouse', bubbles: true }))`);
     let after = null;
     for (let i = 0; i < 20; i++) {
       after = await app.evalJs("document.querySelector('.desk-frame-host').dataset.chromeReceded");
@@ -633,7 +635,9 @@ await withHarness(async (app) => {
   await sleep(150);
   await app.evalJs("document.querySelector('.board-popup-done').click()");
   await sleep(300);
-  await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', {clientX:400, clientY:4, bubbles:true}))`);
+  // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+  //> await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', {clientX:400, clientY:4, bubbles:true}))`);
+  await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 440, clientY: 34, pointerType: 'mouse', bubbles: true }))`);
   let boardAfter1 = null;
   for (let i = 0; i < 20; i++) {
     boardAfter1 = await app.evalJs("document.querySelector('.desk-frame-host').dataset.chromeReceded");
@@ -647,7 +651,9 @@ await withHarness(async (app) => {
   await sleep(150);
   await app.evalJs("document.querySelector('.board-popup-done').click()");
   await sleep(300);
-  await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', {clientX:10, clientY:400, bubbles:true}))`);
+  // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+  //> await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', {clientX:10, clientY:400, bubbles:true}))`);
+  await app.evalJs(`window.dispatchEvent(new PointerEvent('pointermove', { clientX: 10, clientY: 400, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 50, clientY: 430, pointerType: 'mouse', bubbles: true }))`);
   let boardAfter2 = null;
   for (let i = 0; i < 20; i++) {
     boardAfter2 = await app.evalJs("document.querySelector('.desk-frame-host').dataset.chromeReceded");

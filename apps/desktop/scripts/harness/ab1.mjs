@@ -212,8 +212,10 @@ await withHarness(async (app) => {
   // dwell the engine requires) brings the chrome back — the same dwell rule
   // useChromeDissolve has always used, now proven to reach DeskFrame's own
   // tracks too (S3's "generalized" claim).
+  // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+  //> window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, bubbles: true }));   (inside the call below)
   const dwellDiag1 = await app.evalJs(`(() => {
-    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, bubbles: true }));
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 440, clientY: 34, pointerType: 'mouse', bubbles: true }));
     return { innerWidth: window.innerWidth, innerHeight: window.innerHeight };
   })()`);
   await sleep(2000); // generous margin past EDGE_DWELL_MS (260ms)
@@ -339,7 +341,9 @@ await withHarness(async (app) => {
   })`);
   ok('S3 R1: Script\'s sprint-nav row recedes with the rest of the room (chrome-fade, not left behind)',
     scriptNavReceded.pointerEvents === 'none' && scriptNavReceded.hostReceded === 'true', JSON.stringify(scriptNavReceded));
-  await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, bubbles: true }))");
+  // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+  //> await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, bubbles: true }))");
+  await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 440, clientY: 34, pointerType: 'mouse', bubbles: true }))");
   await sleep(500);
   const scriptResurfaced = await app.evalJs("document.querySelector('.desk-frame')?.dataset.writing");
   ok('S3: the script surface resurfaces on the same pointer-edge dwell rule', scriptResurfaced === 'false', String(scriptResurfaced));
@@ -845,7 +849,9 @@ if (process.env.HARNESS_PARKED === '1') {
       JSON.stringify({ boardDissolvedStateNow, boardNavRecededNow }));
     await app.evalJs("document.querySelector('.board-popup-done').click()");
     await sleep(150);
-    await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, bubbles: true }))");
+    // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+    //> await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, bubbles: true }))");
+    await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 4, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 440, clientY: 34, pointerType: 'mouse', bubbles: true }))");
     await sleep(500);
     const boardResurfacedNow = await app.evalJs("document.querySelector('.desk-frame')?.dataset.writing");
     const boardNavRestoredNow = await app.evalJs(`({
