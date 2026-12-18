@@ -356,7 +356,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
   if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
   if (kind === 'view') return <ViewTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
-  if (kind === 'notes') return <NotesTop views={views} boardName={boardName} />;
+  if (kind === 'notes') return <NotesTop entry={entry} views={views} boardName={boardName} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
@@ -367,11 +367,27 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   );
 }
 
+/** The page a Board (or the Notes home) was opened from beside, and the press that returns to it (split/fullTrip.ts). Nothing when it was reached any other way. */
+function useTripBack(boardId: string) {
+  const trip = useBoardTrip(boardId);
+  const navigate = useNavigate();
+  const tripPage = trip ? getJournalEntry(trip.pageId) : undefined;
+  const goBack = () => {
+    if (!tripPage) return;
+    pressTripBack();
+    flushNow();
+    navigate(routeForEntry(tripPage));
+  };
+  return { tripPage, goBack };
+}
+
 /** The top rail of the Notes home: the name alone. Her notes are in no Project, so nothing stands before it. */
-function NotesTop({ views, boardName }: Pick<TopRailProps, 'views' | 'boardName'>) {
+function NotesTop({ entry, views, boardName }: Pick<TopRailProps, 'entry' | 'views' | 'boardName'>) {
   const { t } = useDeskLexicon();
+  const { tripPage, goBack } = useTripBack(entry.id);   // opened from a page's Notes tab: Back returns her to that page, as a Board's does
   return (
     <div className="reorg-top" data-reorg-top="notes">
+      {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
       <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
         <span className="reorg-top-name reorg-top-board" data-top-name="view">{boardName}</span>
       </nav>
@@ -419,15 +435,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
-  const trip = useBoardTrip(entry.id);
-  const navigate = useNavigate();
-  const tripPage = trip ? getJournalEntry(trip.pageId) : undefined;
-  const goBack = () => {
-    if (!tripPage) return;
-    pressTripBack();
-    flushNow();
-    navigate(routeForEntry(tripPage));
-  };
+  const { tripPage, goBack } = useTripBack(entry.id);
   return (
     <div className="reorg-top" data-reorg-top="board">
       {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
