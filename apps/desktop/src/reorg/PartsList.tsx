@@ -504,7 +504,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   data-here-bar={scheme === 'default' ? 'brass' : undefined}>
                   <span className="reorg-parts-num">{p.n}</span>
                   <span className="reorg-parts-tag" aria-hidden="true"></span>
-                  <input ref={nameRef} type="text" className="reorg-parts-name reorg-parts-name-input" data-section-name="" maxLength={120} autoComplete="off" spellCheck={false}
+                  <input ref={nameRef} type="text" className="reorg-parts-name reorg-parts-name-input" data-section-name="" maxLength={120} autoComplete="off"
                     value={draftName ?? p.name} placeholder={t('reorgUntitled')} aria-label={fill(t('reorgTopRename'), { name: t('reorgUntitled') })}
                     onChange={(e) => setDraftName(e.target.value)} onBlur={(e) => settleName(e.target.value, false)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settleName(e.currentTarget.value, true); } }} />
