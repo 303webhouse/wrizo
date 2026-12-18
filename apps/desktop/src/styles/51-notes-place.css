@@ -69,3 +69,10 @@
 .wz-note-tag{ color:var(--accent-rest, var(--text-hi)); }
 /* the Sources head's + and, in Flux, its one "?" beside it (Notes slice 3, small tip): one flex item, so the head's row keeps its two ends */
 .wz-back-assets-tools{ display:inline-flex; align-items:center; gap:6px; flex:none; }
+/* NOTES, a wide window (INK, Dec 18; Fable's 11:35 pm order, item 2). At 2560 x 1250 the home and a tag's view drew one 1100 px column with the rest bare, and the pop-out kept its 300 px strip beside 2200 px of free ground. Layout only, only from 1800 px up (1366 is as it was): the column grows with the window and its Cards stay 300-380 px, so more of them stand in a row (six at 2560); the Notes pop-out takes a 400 px strip, and never more than the room between the rail and the page (--wz-rail-room, measured while it is open), so it does not cover the page. The type is not touched here: one rule for it goes to Nick. */
+@media (min-width:1800px){
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview.is-framed{ width:min(100%, 2200px); }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-grid{ grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+  .wz-tagview-host{ --frame-max:2200px; }   /* the frame's own cap (1720 px) is what held the column; this lifts it on these two screens only, and the cascade anchor reads the same token, so its left edge follows */
+  :root[data-theme] .wz-cascade-panel.wz-cascade-panel.wz-cascade-panel[data-category='journal']:not([data-visible='false']){ width:min(400px, var(--wz-rail-room, 400px)); max-width:min(400px, var(--wz-rail-room, 400px)); }
+}
