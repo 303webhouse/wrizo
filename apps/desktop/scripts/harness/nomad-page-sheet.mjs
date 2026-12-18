@@ -67,7 +67,11 @@ await withHarness(async (app) => {
       });
       // the count she sees: the desk frame's instrument (DeskFrame.tsx lays it in the stage's rhizome anchor), else ModeStage's row (unframed); measured by its words' own box
       const row = document.querySelector('.desk-frame-rhizome-anchor .desk-frame-instrument') || document.querySelector('.desk-frame-instrument') || document.querySelector('.mode-incentive-row');
-      const rr = row && row.textContent.trim() ? (() => { const g = document.createRange(); g.selectNodeContents(row); return g.getBoundingClientRect(); })() : null;
+      // the count's WORDS: the union of its shown text runs (a range over the whole row also takes in its boxes, the goal flare's glow among them)
+      const rr = row ? (() => { let l = Infinity, tp = Infinity, rt = -Infinity, bt = -Infinity; const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim()) continue; const g = document.createRange(); g.selectNodeContents(n);
+          for (const q of g.getClientRects()) { if (q.width < 1 || q.height < 1) continue; l = Math.min(l, q.left); tp = Math.min(tp, q.top); rt = Math.max(rt, q.right); bt = Math.max(bt, q.bottom); } }
+        return rt > l ? { left: l, top: tp, right: rt, bottom: bt, width: rt - l, height: bt - tp } : null; })() : null;
       const hit = rr && rr.width ? document.elementFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2)) : null;
       const clearHit = !!hit && !!row && (row.contains(hit) || hit.contains(row));   // the count takes no pointer: the browser hits it, or what holds it, unless something is over it
       const num = row && (row.querySelector('.wz-pagecount, .mode-pagenum, .wz-quiet-words') || row);
