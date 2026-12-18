@@ -11,6 +11,7 @@
 //   B7  day: B1, B2 and B3 hold by day too
 // PICTURE 04 (Fable, Dec 17, 10:32 pm, item 3a: "your nomad/cards-b, brought to picture 04's five states (rest, pointer over, selected, dragged, two close together)"; the Wrizors' nomad-ui-04):
 //   B8  the pointer over a Card brightens its words from the muted tone to the ink
+//   B12 two Cards 1% apart, the pointer over the first: its brackets stay inside its own width and touch nothing of its neighbour's start line, night and day (Fable, Dec 18, 2:25 am, 1.3)
 //   B9  a Card selected with a real click: its brackets are orange (--choice), and a tick stands above its top-right corner, in orange
 //   B10 a Card dragged with a real pointer (pressed, moved, not yet let go): it lifts - its face on a tone, with a shadow, its brackets in the ink - and a dashed line holds its place where it
 //       started (one line, at its old top-left, at least 60% of its width); let go, the line goes and the Card lies down again
@@ -117,7 +118,10 @@ await withHarness(async (app) => {
     }
     return bad;
   };
-  const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x <= cx - 4 && y <= cy - 4 && x + w >= cx + cw + 4 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
+  // PARKED, NOT DELETED (Fable, Dec 18, 2:25 am, item 1.3: the over-Card's top-right bracket landed on its neighbour's start line; "pull the bracket inside the Card's own width"). The former, verbatim:
+  //>const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x <= cx - 4 && y <= cy - 4 && x + w >= cx + cw + 4 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
+  // [inside-the-width successor] the brackets stand above and below the Card (4 px or more) and within its own width, left and right, with eight strokes besides the line
+  const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x >= cx - 1 && y <= cy - 4 && x + w <= cx + cw + 1 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
 
   const run = async (room) => {
     await open(room);
@@ -174,6 +178,11 @@ await withHarness(async (app) => {
   const b = night.rest.cards['cb-b'], c = night.rest.cards['cb-c'];
   const apart = !!(b && c && b.before.rect && c.before.rect && (b.before.rect[0] + b.before.rect[2] < c.before.rect[0] || c.before.rect[0] + c.before.rect[2] < b.before.rect[0]));
   const own = [b, c].every((x) => x && x.text && /^(left|start)$/.test(x.text.align) && Math.abs(x.text.first - x.card[0]) <= 2);
+  const meet = (p, q) => !!(p && q) && p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
+  const overB = night.over.cards['cb-b'], restC = night.over.cards['cb-c'], dayOverB = day.over.cards['cb-b'], dayRestC = day.over.cards['cb-c'];
+  const clear12 = (ob, rc) => !!(ob && rc && ob.before.rect && rc.before.rect) && !meet(ob.before.rect, rc.before.rect) && ob.before.rect[0] + ob.before.rect[2] <= rc.card[0];
+  ok('B12 two Cards 1% apart, the pointer over the first: its brackets stay inside its own width and touch nothing of its neighbour (its start line), night and day', clear12(overB, restC) && clear12(dayOverB, dayRestC),
+    J({ night: { b: overB && { card: overB.card, brackets: overB.before.rect }, c: restC && { card: restC.card, line: restC.before.rect } }, day: { b: dayOverB && dayOverB.before.rect, c: dayRestC && dayRestC.before.rect } }));
   ok('B5 two Cards 1% apart read as two: a line each, not touching, words from each Card\'s own left edge', apart && own, J({ b: b && { card: b.card, line: b.before.rect, text: b.text }, c: c && { card: c.card, line: c.before.rect, text: c.text } }));
   ok('B6 the open Card keeps the cream sheet', opened && !!sheet && sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 2), J({ opened, sheet }));
   const d1 = restOk(day.rest), d2 = lineOk(day.rest);
@@ -194,6 +203,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 11 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 12 ? 0 : 1);
 console.log(failed ? `NOMAD-CARDS-B VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-CARDS-B VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
