@@ -22,7 +22,7 @@ const OUT = path.resolve(arg('out', 'frames-out'));
 const THEMES = list(arg('themes', 'plateau'));
 const TONES = list(arg('tones', 'light,dark'));
 const WIDTHS = list(arg('widths', '1366,1920')).map(Number);
-const HEIGHT = { 1366: 768, 1920: 1080 };
+const HEIGHT = { 1366: 768, 1920: 1080, 2560: 1250 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ED = '.forward-only-editor';
 const WORDS = 'The morning light came in low across the table, and she began to write.';
@@ -196,7 +196,7 @@ const NAMES = want === 'all' ? Object.keys(SCREENS) : list(want);
 const unknown = NAMES.filter((n) => !ALL[n]);
 if (unknown.length) { console.error(`CI-FRAMES: unknown screen(s): ${unknown.join(', ')}. Known: ${Object.keys(ALL).join(', ')}`); process.exit(2); }
 if (!DIST) { console.error('CI-FRAMES: --dist <dist-web> is required'); process.exit(2); }
-if (WIDTHS.some((w) => !HEIGHT[w])) { console.error(`CI-FRAMES: widths must be 1366 and/or 1920 (got ${WIDTHS.join(',')})`); process.exit(2); }
+if (WIDTHS.some((w) => !HEIGHT[w])) { console.error(`CI-FRAMES: widths must be 1366, 1920 and/or 2560 (got ${WIDTHS.join(',')})`); process.exit(2); }
 
 // THE LIVE-SPLASH OPT-IN (Fable, Nov 23, 1:00 pm; FIX's proposal): a screen function that carries `liveSplash = true` DECLARES that it shoots the live opening splash.
 // For such a screen (and only such a screen) the 50 ms test-speed hold is NOT set, the run waits for the splash to be ON SCREEN instead of gone, and the

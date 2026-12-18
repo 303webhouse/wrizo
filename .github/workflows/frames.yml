@@ -34,7 +34,7 @@ on:
         required: true
         default: 'light,dark'
       widths:
-        description: 'Viewport widths: 1366 (x768) and/or 1920 (x1080)'
+        description: 'Viewport widths: 1366 (x768), 1920 (x1080) and/or 2560 (x1250, the baseline)'
         required: true
         default: '1366,1920'
       screens_file:
@@ -77,7 +77,7 @@ jobs:
           printf '%s' "$I_SCREENS" | grep -Eq '^(all|[a-z0-9-]+(,[a-z0-9-]+)*)$' || { echo "::error::screens: 'all' or comma-separated lowercase names"; exit 2; }
           printf '%s' "$I_THEMES" | grep -Eq '^(plateau|flux|machina)(,(plateau|flux|machina))*$' || { echo "::error::themes: plateau, flux, machina"; exit 2; }
           printf '%s' "$I_TONES" | grep -Eq '^(light|dark)(,(light|dark))?$' || { echo "::error::tones: light and/or dark"; exit 2; }
-          printf '%s' "$I_WIDTHS" | grep -Eq '^(1366|1920)(,(1366|1920))?$' || { echo "::error::widths: 1366 and/or 1920"; exit 2; }
+          printf '%s' "$I_WIDTHS" | grep -Eq '^(1366|1920|2560)(,(1366|1920|2560)){0,2}$' || { echo "::error::widths: 1366, 1920 and/or 2560"; exit 2; }
           if [ -n "$I_FILE" ]; then
             printf '%s' "$I_FILE" | grep -Eq '^[A-Za-z0-9_./-]{1,200}\.mjs$' || { echo "::error::screens_file must be a .mjs path"; exit 2; }
             case "$I_FILE" in *..*|/*) echo "::error::screens_file must stay inside the branch"; exit 2 ;; esac
