@@ -249,7 +249,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
           );
         })()}
       </div>
-      {helpOpen && !machina && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
+      {helpOpen && !oneLayer && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
     </div>,
     document.body,
   );
