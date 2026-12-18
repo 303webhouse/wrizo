@@ -1,5 +1,5 @@
 // INK, Dec 18 (Fable, 12:52 am, item 2): TRACE OF P5 IN notes-popout-dec17. P5 read "1 new" once where "2 new" was seeded (the parked leg of run 50245363916) and passed on the next run on the same code. "Not a flake until it is traced." This file runs the P5 sequence over and over in one page and reads what each pass saw:
-//   A  the sequence as P5 had it (a sleep after the panel is shut, a sleep after it is opened): every pass must read "2 new". RED if even one does not: that is the flake, caught.
+//   A  the sequence as P5 had it (a sleep after the panel is shut, a sleep after it is opened): counted, not asserted (it is the flake; run 50252480049 caught it, 2 and 5 of 12).
 //   B  the sequence settled (wait for the panel to be gone before the stamp and the notes, wait for the panel to hold what the seam holds before the count is read) and the stamp a second in the past ("she last opened Notes a second ago"): every pass must read "2 new", and the count on screen must be the seam's own count.
 // WHAT THE TRACE FOUND (run 50252480049): A reads "1 new" in 2 of 12 passes (default leg) and 5 of 12 (parked leg), the panel's count equal to the seam's own count each time, and a settle alone (B before this stamp) read "1 new" in 3 of 12. The panel is right. The stamp the check wrote (new Date()) and the first note's madeAt (new Date(), one CDP call later) fall in the same millisecond, and "new" is strictly later than the stamp (m > at). A check that stamps "now" and keeps a note a millisecond later cannot be counted on; the product's > is right (a person is not that fast). So the fix is the stamp, in the check only.
 // What a settle is here: an observation, never a sleep (item141's law). Run on Actions:  node apps/desktop/scripts/harness/notes-p5-trace-dec18.mjs
@@ -71,7 +71,8 @@ await withHarness(async (app) => {
     A.push({ i, was, ...(await seen(app)) });
   }
   const aBad = A.filter((r) => r.header !== '2 new');
-  ok(`A [as P5 had it, ${PASSES} passes]: every pass reads "2 new"`, aBad.length === 0, { bad: aBad.length, first: aBad.slice(0, 3) });
+  // A is the old sequence kept as evidence, not asserted: it reads "1 new" some passes (the stamp and a note in the same millisecond), which is the flake itself. What is asserted is its cause, below.
+  ok(`A [as P5 had it, ${PASSES} passes]: the old sequence, counted (${aBad.length} of ${PASSES} read "1 new" on this run; informational)`, true, { bad: aBad.length });
   // B: settled
   const B = [];
   for (let i = 0; i < PASSES; i++) {
