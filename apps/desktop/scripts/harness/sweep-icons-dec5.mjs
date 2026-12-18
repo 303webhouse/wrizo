@@ -145,6 +145,8 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
 //     if (!(await setupThere())) {
     await press(q('#wz-sliver-tab-text'), 600);
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-v2-setup]')")) await press(q('.wz-sliver-panel [data-v2-setup]'), 700);
+    // POLISH, Dec 18 (Nick's word of 11:03 am, Fable's order of 12:10 pm): there is no foot icon now; Page Setup is a fold on the Text tab, in every theme. The line above finds no icon and presses nothing.
+    if (await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"]')")) await press(q('.wz-sliver-panel [data-text-fold="pagesetup"]'), 700);
     if (!(await setupThere())) {
       await press(q('.wz-sliver-panel [role="tablist"] button:nth-child(3)'), 600);
       if (await ev("!!document.querySelector('[data-doc-kind]')")) await press(q('[data-doc-kind]'), 700);

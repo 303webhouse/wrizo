@@ -140,7 +140,9 @@ const SECTIONS = "(() => { const body = document.querySelector('.wz-sliver .wz-s
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Page setup is not drawn until its icon is pressed.) As it stood, verbatim:
 // const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
 const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
-const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). As it stood, verbatim:
+// const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
+const SETUP_ICON = "!document.querySelector('.wz-sliver [data-v2-setup]') && !!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]') && ![...document.querySelectorAll('.wz-sliver .wz-page-setup')].some((z) => z.getClientRects().length)";   // Page Setup is the Text tab's fold, shut until pressed, and no icon at the foot
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
 const pick = (tab) => `document.querySelector('#wz-sliver-tab-${tab}')?.click(); null`;
 
@@ -267,9 +269,13 @@ await withHarness(async (app) => {
 //   const s0 = await app.evalJs(COLLECTIONS);
 //   const pressed =
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
-  await app.evalJs("document.querySelector('.wz-sliver [data-v2-setup]')?.click(); null"); await sleep(600);
+// SUPERSEDED (POLISH, Dec 18): F4 pressed the foot's icon and the first zone's Narrow. It now presses SECTION SETUP's Narrow: that fold writes this page only, the act F4 reads (Page Setup would dress every Section of the Doc). As it stood, verbatim:
+//   await app.evalJs("document.querySelector('.wz-sliver [data-v2-setup]')?.click(); null"); await sleep(600);
+//   const s0 = await app.evalJs(COLLECTIONS);
+//   const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
+  await app.evalJs("document.querySelector('[data-text-fold=\"sectionsetup\"]')?.click(); null"); await sleep(600);
   const s0 = await app.evalJs(COLLECTIONS);
-  const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
+  const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('[data-text-fold-body=\"sectionsetup\"] .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
   await sleep(500);
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null');
   await sleep(400);

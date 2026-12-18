@@ -1,7 +1,7 @@
 // PAGE SETUP AND SECTION SETUP (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: "go on the two folds, no new saved field").
 //
 // A PAGE is a Doc and its SECTIONS are its Parts: separate entries, each with its own `pageSettings`. Nothing here adds a key: both folds write the five keys that
-// were always there (margins, lineSpacing, pageNumbers, headers, footers), through `saveJournalEntry`, only the key she touched.
+// were always there (margins, lineSpacing, pageNumbers, headers, footers), through `saveJournalEntry`, only the key she touched taking a new value.
 //   - PAGE SETUP writes that key to every Section of her Page (a loose Page is its own one Section).
 //   - SECTION SETUP writes it to the Section she is on and no other.
 //   - "Same as the Page" is a COMPARISON: the Page's value is the first Section's, and a Section reads "Same as the Page" when its own equals it. "Back to the Page's"
@@ -50,23 +50,18 @@ export function departedKeys(entryId: string): SetupKey[] {
   return SETUP_KEYS.filter((k) => !same(page[k], own[k]));
 }
 
-/** Write the touched keys onto these entries; a Section whose own record already says it is not saved again. Returns how many were written. */
+/** Write the touched keys onto these entries; a Section whose own value already says it is not saved again. Returns how many were written. */
 export function writeSetup(ids: string[], patch: SetupPatch, openId: string = ids[0]): number {
   let written = 0;
   for (const id of ids) {
     const e = getJournalEntry(id);
     if (!dressable(e, openId)) continue;
+    // the record is kept and made whole (a partly written one is read whole, never as it lies: page-setup-partial P3), and only the touched keys take the new value: a Section's other settings stay its own
     const base = wholePageSettings(e.pageSettings);
-    const next: Record<string, unknown> = { ...(e.pageSettings ?? {}) };
-    let changed = false;
-    for (const k of Object.keys(patch) as SetupKey[]) {
-      if (!SETUP_KEYS.includes(k)) continue;
-      if (e.pageSettings && same(e.pageSettings[k], patch[k]) && k in e.pageSettings) continue;
-      if (!e.pageSettings && same(base[k], patch[k])) continue;
-      next[k] = JSON.parse(JSON.stringify(patch[k]));
-      changed = true;
-    }
-    if (!changed) continue;
+    const keys = (Object.keys(patch) as SetupKey[]).filter((k) => SETUP_KEYS.includes(k) && !same(base[k], patch[k]));
+    if (!keys.length) continue;
+    const next: Record<string, unknown> = { ...base };
+    for (const k of keys) next[k] = JSON.parse(JSON.stringify(patch[k]));
     saveJournalEntry({ ...e, pageSettings: next as unknown as PageSettings, updatedAt: new Date().toISOString() });
     written += 1;
   }

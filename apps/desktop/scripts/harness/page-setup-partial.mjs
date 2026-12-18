@@ -66,7 +66,9 @@ try { await withHarness(async (app) => {
   await open('machina', 'ps-machina');
   const grip = await frontOpen();
   const tab = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
-  await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). P1, P3 and P4 reached it by the icon and by the kind button's row. As they stood, verbatim:
+//   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
+  await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
   const s1 = await state();
   ok('P1 [Machina]: the TEXT tab opens, Page Setup stands and reads 1.6 and Normal, nothing thrown', reads(s1, 'machina'), J({ grip, tab, ...s1 }));
 
@@ -77,19 +79,27 @@ try { await withHarness(async (app) => {
 
   await frontOpen();
   await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
-  await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
-  const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
+//   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
+//   const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
+// P3 now presses Narrow in SECTION SETUP: it writes this Section only, so the other two Pages of the Doc stay as P5 reads them (Page Setup would dress all three; PS3 in page-section-setup-dec18.mjs reads that)
+  await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');
+  const narrow = await press("[...document.querySelectorAll('[data-text-fold-body=\"sectionsetup\"] .wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
   const saved = await ev('window.wrizoFlushNow(); true').then(() => app.localJSON('writer-studio-journal-entries')).then((rows) => ((rows || []).find((r) => r.id === 'ps-machina') || {}).pageSettings || null).catch((e) => String(e));
   ok('P3 [Machina]: pressing Narrow saves a whole record, her kind kept', narrow && !!saved && saved.margins === 'narrow' && saved.lineSpacing === 1.6 && saved.kind === 'research' && !!saved.pageNumbers && !!saved.headers && !!saved.footers, J({ narrow, saved }));
 
   for (const [theme, name] of [['plateau', 'Arbor'], ['flux', 'Flux']]) {
     await open(theme, `ps-${theme}`);
     const g = await frontOpen();
-    const sec = await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
-    const kind = await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button');
-    const item = await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup');
+//     const sec = await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
+//     const kind = await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button');
+//     const item = await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup');
+    const sec = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+    const kind = true;
+    const item = await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
     const s = await state();
-    ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
+// SUPERSEDED (POLISH, Dec 18): the name read the kind button's row. As it stood, verbatim:
+// ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
+    ok(`P4 [${name}]: the Text tab's Page Setup fold stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
   }
 
   // P5: the sheet of a partly written Page is dressed in the fallback's measures, not left with a line height of "undefined" (which the browser drops)
