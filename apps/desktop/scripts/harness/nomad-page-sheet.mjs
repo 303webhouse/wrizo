@@ -5,8 +5,9 @@
 //   S1  the page is a sheet: .mode-page paints #1E0B0D by night and #FDFCF5 by day, opaque
 //   S2  its two top corners are bracketed: four short strokes (a level and an upright at the top left, the same at the top right), each 10 to 20 px long and 1 to 3 px thick, in a tone that
 //       stands 2:1 or more on the sheet
-//   S3  the count stands above the sheet's top-right corner: its row ends at or above the sheet's top (within 32 px), its right edge within 8 px of the sheet's, it is what the browser hits at
-//       its own middle (nothing drawn over it), and its words hold 4.5:1 on the ground
+//   S3  the count stands above the sheet's top-right corner: the words of the desk frame's instrument (the stage's rhizome lane, DeskFrame.tsx) end at or above the sheet's top (within 32 px)
+//       and their right edge is within 8 px of the sheet's; at their middle the browser hits nothing but the count's own line or what holds it (the count takes no pointer, so a hit on
+//       anything else is something drawn over it); and they hold 4.5:1 on the ground
 //   S4  the calm patch is gone: no .nomad-calm in the page
 //   S5  her words read on the sheet: the ink holds 7:1 on it, and each letter's halo is the sheet's own tone or none (no ground-coloured smudge on the sheet)
 //   S6  beside the sheet the room still shows: 60 px left and right of it, halfway down, nothing above <body> paints an opaque background
@@ -56,18 +57,19 @@ await withHarness(async (app) => {
       const page = document.querySelector('.mode-page'), ed = document.querySelector('.mode-page .forward-only-editor');
       const r = page.getBoundingClientRect(), ps = getComputedStyle(page), es = getComputedStyle(ed);
       // the brackets: every background layer of the page that is a plain stroke, with its size and place (computed lists line up layer by layer)
-      const imgs = ps.backgroundImage === 'none' ? [] : ps.backgroundImage.split(/,(?![^(]*\\))/).map((s) => s.trim());
-      const splitTop = (s) => s.split(/,(?![^(]*\\))/).map((x) => x.trim());
+      const splitTop = (s) => { const out = []; let depth = 0, cur = ''; for (const ch of String(s)) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
+      const imgs = ps.backgroundImage === 'none' ? [] : splitTop(ps.backgroundImage);
       const sizes = splitTop(ps.backgroundSize), places = splitTop(ps.backgroundPosition);
       const strokes = imgs.map((g, i) => ({ g, size: sizes[i % sizes.length] || '', place: places[i % places.length] || '' })).filter((l) => /^linear-gradient/.test(l.g)).map((l) => {
         const px = (l.size.match(/(-?[\\d.]+)px/g) || []).map((x) => parseFloat(x));
         const col = (l.g.match(/rgba?\\([^)]+\\)/) || [null])[0];
         return { w: px[0] ?? null, h: px[1] ?? null, place: l.place, col: rgb(col) };
       });
-      // the count she sees: the desk frame's instrument in its meter lane (the framed desk), else ModeStage's row (unframed)
-      const row = document.querySelector('.desk-frame-meter .desk-frame-instrument') || document.querySelector('.mode-incentive-row');
-      const rr = row && row.getBoundingClientRect();
+      // the count she sees: the desk frame's instrument (DeskFrame.tsx lays it in the stage's rhizome anchor), else ModeStage's row (unframed); measured by its words' own box
+      const row = document.querySelector('.desk-frame-rhizome-anchor .desk-frame-instrument') || document.querySelector('.desk-frame-instrument') || document.querySelector('.mode-incentive-row');
+      const rr = row && row.textContent.trim() ? (() => { const g = document.createRange(); g.selectNodeContents(row); return g.getBoundingClientRect(); })() : null;
       const hit = rr && rr.width ? document.elementFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2)) : null;
+      const clearHit = !!hit && !!row && (row.contains(hit) || hit.contains(row));   // the count takes no pointer: the browser hits it, or what holds it, unless something is over it
       const num = row && (row.querySelector('.wz-pagecount, .mode-pagenum, .wz-quiet-words') || row);
       const stack = (x, y) => { const out = []; for (let el = document.elementFromPoint(x, y); el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const s = getComputedStyle(el); if (!clear(s.backgroundColor)) out.push(String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || el.tagName).slice(0, 50) + ' ' + s.backgroundColor); } return out; };
       const mid = Math.round(r.top + Math.min(r.height, innerHeight - r.top) / 2);
@@ -76,7 +78,7 @@ await withHarness(async (app) => {
       return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight,
         page: { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) }, bg: rgb(ps.backgroundColor), strokes,
         row: rr && rr.width ? { left: Math.round(rr.left), top: Math.round(rr.top), right: Math.round(rr.right), bottom: Math.round(rr.bottom) } : null,
-        rowHit: !!hit && !!row && row.contains(hit), rowInk: num ? rgb(getComputedStyle(num).color) : null, rowText: row ? row.textContent.trim().slice(0, 40) : '',
+        rowHit: clearHit, rowHitWhat: hit ? String(hit.className && hit.className.baseVal !== undefined ? hit.className.baseVal : hit.className || hit.tagName).slice(0, 50) : null, rowInk: num ? rgb(getComputedStyle(num).color) : null, rowText: row ? row.textContent.trim().slice(0, 40) : '',
         calm: document.querySelectorAll('.nomad-calm').length, ink: rgb(es.color), halo, beside,
         // for the record: the count's boxes up to the stage (class, position, rect), and the page's own sizing numbers
         chain: row ? (() => { const out = []; for (let e = row; e && e !== document.body && out.length < 9; e = e.parentElement) { const b = e.getBoundingClientRect(), s = getComputedStyle(e); out.push([String(e.className).slice(0, 48), s.position, s.overflow, Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]); } return out; })() : null,
@@ -102,7 +104,7 @@ await withHarness(async (app) => {
   };
   ok('S2 its two top corners are bracketed: a level and an upright stroke at each, 2:1 on the sheet', all(brackets), brief((s) => ({ strokes: s.strokes })));
   const countUp = (s) => !!s.row && s.row.bottom <= s.page.top && s.row.bottom >= s.page.top - 32 && Math.abs(s.row.right - s.page.right) <= 8 && s.rowHit && !!s.rowInk && ratio(s.rowInk.slice(0, 3), GROUND[s.room]) >= 4.5;
-  ok('S3 the count stands above the sheet\'s top-right corner, nothing over it, 4.5:1 on the ground', all(countUp), brief((s) => ({ row: s.row, page: s.page, hit: s.rowHit, ink: s.rowInk, text: s.rowText })));
+  ok('S3 the count stands above the sheet\'s top-right corner, nothing over it, 4.5:1 on the ground', all(countUp), brief((s) => ({ row: s.row, page: s.page, hit: s.rowHit, what: s.rowHitWhat, ink: s.rowInk, text: s.rowText })));
   ok('S4 the calm patch is gone in Nomad', all((s) => s.calm === 0), brief((s) => ({ calm: s.calm })));
   ok('S5 her words read on the sheet: 7:1, and no ground-coloured halo on it', all((s) => !!s.ink && ratio(s.ink.slice(0, 3), SHEET[s.room]) >= 7 && s.halo.every((c) => c && (c[3] === 0 || same(c, SHEET[s.room])))),
     brief((s) => ({ ink: s.ink, halo: s.halo })));
