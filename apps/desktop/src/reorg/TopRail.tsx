@@ -356,7 +356,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
   if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
   if (kind === 'view') return <ViewTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
-  if (kind === 'notes') return <NotesTop views={views} boardName={boardName} />;
+  if (kind === 'notes') return <NotesTop entry={entry} views={views} boardName={boardName} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
@@ -368,10 +368,17 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
 }
 
 /** The top rail of the Notes home: the name alone. Her notes are in no Project, so nothing stands before it. */
-function NotesTop({ views, boardName }: Pick<TopRailProps, 'views' | 'boardName'>) {
+function NotesTop({ entry, views, boardName }: Pick<TopRailProps, 'entry' | 'views' | 'boardName'>) {
   const { t } = useDeskLexicon();
+  // BACK, as a Board's top rail has it (split/fullTrip.ts): a row of From This Page opens this home with a trip back to the Page she wrote it on; reached any other way there is none
+  useStoreTick();
+  const trip = useBoardTrip(entry.id);
+  const navigate = useNavigate();
+  const tripPage = trip ? getJournalEntry(trip.pageId) : undefined;
+  const goBack = () => { if (!tripPage) return; pressTripBack(); flushNow(); navigate(routeForEntry(tripPage)); };
   return (
     <div className="reorg-top" data-reorg-top="notes">
+      {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
       <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
         <span className="reorg-top-name reorg-top-board" data-top-name="view">{boardName}</span>
       </nav>
