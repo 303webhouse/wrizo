@@ -45,7 +45,8 @@ import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
-import { PageSetupZone } from './cascade/PagePanel';
+import { PageSetupFolds } from '../reorg/PageSetupFolds';
+// PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
@@ -434,9 +435,11 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
-          setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') ? <>
-            {!frontKindHead(sliverTheme) && <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} />}
-          </> : null}
+          // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes). The foot's icon, as it stood, verbatim:
+          // setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') ? <>
+          //   {!frontKindHead(sliverTheme) && <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} />}
+          // </> : null}
+          setup={null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
@@ -520,18 +523,19 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
   </>);
 }
 
-/** The Text tab's foot icon for Page Setup, beside Find: Page Setup's own zone, opened from the foot. */
-function V2PageSetup({ entryId, fallback, label }: { entryId: string; fallback: JournalEntry; label: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find wz-v2-setup" data-v2-setup="" aria-expanded={open} aria-label={label} data-tip={label} onClick={() => setOpen((o) => !o)}>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-      </button>
-      {open && <div className="wz-v2-setup-pop" data-v2-setup-pop=""><PageSetupZone entry={getJournalEntry(entryId) ?? fallback} switches /></div>}
-    </>
-  );
-}
+// PARKED (POLISH, Dec 18): the foot icon for Page Setup is replaced by the Text tab's Page Setup fold (reorg/PageSetupFolds.tsx). As it stood, verbatim:
+// /** The Text tab's foot icon for Page Setup, beside Find: Page Setup's own zone, opened from the foot. */
+// function V2PageSetup({ entryId, fallback, label }: { entryId: string; fallback: JournalEntry; label: string }) {
+//   const [open, setOpen] = useState(false);
+//   return (
+//     <>
+//       <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find wz-v2-setup" data-v2-setup="" aria-expanded={open} aria-label={label} data-tip={label} onClick={() => setOpen((o) => !o)}>
+//         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+//       </button>
+//       {open && <div className="wz-v2-setup-pop" data-v2-setup-pop=""><PageSetupZone entry={getJournalEntry(entryId) ?? fallback} switches /></div>}
+//     </>
+//   );
+// }
 
 function FormatMark({ kind }: { kind: 'outdent' | 'indent' | 'left' | 'center' | 'right' | 'quote' }) {
   const svg = {
@@ -747,6 +751,11 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
         </div>
         );
       })()}
+
+      {/* PAGE SETUP and SECTION SETUP (Nick, Dec 18, 11:03 am; Fable's order of 12:10 pm): two folds on the Text tab, after the formatting folds, the same place in all four themes. They are tools beside the page and never move it [PAGE IS PRIMARY]. */}
+      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && (
+        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} /></div>
+      )}
 
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}

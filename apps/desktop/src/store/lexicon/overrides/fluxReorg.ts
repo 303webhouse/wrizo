@@ -52,6 +52,7 @@ export const FLUX_REORG_WORDS = {
   reorgDocKindScreenplay: 'Script',
   reorgDocStyleGuide: 'Style guide',
   reorgDocPageSetup: 'Frame',
+  reorgDocSectionSetup: 'Section frame',
   reorgDocSpecialParts: 'Special tracks',
   reorgSpecialTitle: 'Cover',
   reorgSpecialBibliography: 'Sources',

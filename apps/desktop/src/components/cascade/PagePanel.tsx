@@ -11,6 +11,8 @@ import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
 import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
+import { backToPage, departedKeys, pageSettingsOf, writePage, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
+import { getJournalEntry } from '../../store/persistence';
 
 // the Page pop-out: New Page (a loose page via createLooseHomePage, opened at /page/:id), then the Page face, then Places [CascadePanels §4]
 export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; navigate: NavigateFunction }) {
@@ -31,7 +33,7 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
           governing the OPEN page. Sits between the page's own face and its
           Places, because it is about this sheet rather than about where the
           sheet lives. */}
-      <PageSetupZone entry={subject.entry} />
+      {/* PARKED (POLISH, Dec 18; Fable's order of 12:10 pm: one place, the Text tab's Page Setup fold): <PageSetupZone entry={subject.entry} /> */}
       {/* B2 S4 — Places: the Home zone (single-select) + Boards zone (true
           checkboxes), for the page underfoot. Supersedes PageFace's own
           retired Move/Copy verb. */}
@@ -46,27 +48,44 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 // nothing is capped) and scopes it to where the writer is.
 
 // page setup: the paper is the preview (margins and spacing write custom properties on the live sheet, no Apply); numbers, headers and footers are stored for print and export and do not paint on screen [CascadePanels §5]
-export function PageSetupZone({ entry, switches = false }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean }) {
+export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
+  /** 'entry' is the zone as it was (the one entry it is handed); 'page' (Page Setup) reads the Page's value and writes the touched key to every Section; 'section' (Section Setup) reads and writes only this Section, and offers "back to the Page's" on a row that differs [reorg/pageSetupScope.ts] */
+  scope?: 'entry' | 'page' | 'section'; onWrote?: () => void }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
+  const leadId = scope === 'entry' ? 'wz-page-leading' : `wz-page-leading-${scope}`;   // two zones can stand in one menu: one id each
   // one read of a missing number here blanked the window (Dec 3, `lineSpacing.toFixed`): the record is read whole, never as it lies
-  const current = wholePageSettings(entry.pageSettings);
+  const current = scope === 'page' ? pageSettingsOf(entry.id) : wholePageSettings((scope === 'section' ? getJournalEntry(entry.id) ?? entry : entry).pageSettings);
+  // Section Setup: the rows on which this Section is not the Page's, each with one press back
+  const departed: ReadonlySet<SetupKey> = scope === 'section' ? new Set(departedKeys(entry.id)) : new Set();
+  const back = (k: SetupKey) => departed.has(k)
+    ? <button type="button" className="wz-page-setup-back" data-setup-back={k} aria-label={t('reorgSetupBackToPage')} data-tip={t('reorgSetupBackToPage')} onClick={() => { backToPage(entry.id, k); onWrote?.(); }}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6.5h6a3.5 3.5 0 0 1 0 7H6" /><path d="M5.5 3.5 2.8 6.5l2.7 3" /></svg>
+      </button> : null;
 
   // One writer, one shape: every control funnels through here, so a partial
   // update can never drop a sibling field.
   const patch = (next: Partial<PageSettings>) => {
-    const merged: PageSettings = { ...current, ...next };
-    saveJournalEntry({ ...entry, pageSettings: merged, updatedAt: new Date().toISOString() });
+    if (scope === 'page') writePage(entry.id, next);          // Page Setup: the key she touched, on every Section of her Page
+    else if (scope === 'section') writeSection(entry.id, next);   // Section Setup: on this Section only
+    else {
+      const merged: PageSettings = { ...current, ...next };
+      saveJournalEntry({ ...entry, pageSettings: merged, updatedAt: new Date().toISOString() });
+    }
     setSaved(false);
+    onWrote?.();
   };
 
   return (
     <div className="wz-cascade-panel-body wz-page-setup">
+      {scope !== 'section' && (
       <div className="wz-cascade-panel-title">
-        {t('pageSetupHeading')}{' '}
+        {scope === 'entry' && <>{t('pageSetupHeading')}{' '}</>}
         {/* the export note sits behind a "?" beside the heading [CascadePanels §6] */}
         <DrawerNote label="About export and print">{t('pageSetupExportNote')}</DrawerNote>
       </div>
+      )}
+      {scope === 'section' && departed.size === 0 && <p className="wz-page-setup-note wz-page-setup-note--same" data-setup-same="">{t('reorgSetupSameAsPage')}</p>}
 
       <div className="wz-page-setup-row">
         <span className="wz-page-setup-label">{t('pageSetupMargins')}</span>
@@ -78,14 +97,16 @@ export function PageSetupZone({ entry, switches = false }: { entry: JournalEntry
             </button>
           ))}
         </div>
+        {back('margins')}
       </div>
 
       <div className="wz-page-setup-row">
-        <label className="wz-page-setup-label" htmlFor="wz-page-leading">{t('pageSetupLineSpacing')}</label>
-        <input id="wz-page-leading" className="wz-page-setup-range" type="range"
+        <label className="wz-page-setup-label" htmlFor={leadId}>{t('pageSetupLineSpacing')}</label>
+        <input id={leadId} className="wz-page-setup-range" type="range"
           min="1.2" max="2.2" step="0.1" value={current.lineSpacing}
           onChange={e => patch({ lineSpacing: Number(e.target.value) })} />
         <span className="wz-page-setup-value">{current.lineSpacing.toFixed(1)}</span>
+        {back('lineSpacing')}
       </div>
 
       <div className="wz-page-setup-row">
@@ -96,6 +117,7 @@ export function PageSetupZone({ entry, switches = false }: { entry: JournalEntry
           {t(current.pageNumbers.on ? 'pageSetupOn' : 'pageSetupOff')}
         </button>
         </>}
+        {back('pageNumbers')}
       </div>
       {current.pageNumbers.on && (
         <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('pageSetupNumbers')}>
@@ -120,6 +142,7 @@ export function PageSetupZone({ entry, switches = false }: { entry: JournalEntry
               {t(current[k].on ? 'pageSetupOn' : 'pageSetupOff')}
             </button>
             </>}
+            {back(k)}
           </div>
           {current[k].on && (
             <input className="wz-page-setup-text" type="text" value={current[k].text}
@@ -133,11 +156,13 @@ export function PageSetupZone({ entry, switches = false }: { entry: JournalEntry
       {/* R6's own closing clause: the writer's defaults live at the bottom of
           the PAGE menu, and are a COPY of this page's settings (see
           store/pageDefaults.ts on why a copy rather than a live link). */}
+      {scope !== 'section' && <>
       <button type="button" className="wz-cascade-action"
         onClick={() => { setUserPageDefaults(current); setSaved(true); }}>
         {t('pageSetupSaveDefaults')}
       </button>
       {saved && <p className="wz-page-setup-note wz-page-setup-note--ok">{t('pageSetupSavedDefaults')}</p>}
+      </>}
     </div>
   );
 }

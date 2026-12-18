@@ -59,3 +59,10 @@
 
 /* Tags: its own section, closed until she opens it */
 .reorg-v2-tags .wz-actions-tags{ padding-top:8px; }
+
+/* PAGE SETUP and SECTION SETUP (POLISH, Dec 18): two folds after the formatting folds, shut until pressed; the zone's own rows are 19-beginnings.css's. The back-to-the-Page's icon is one 24 px press at the end of a row that differs. */
+.reorg-v2-setup-section{ padding-top:2px; }
+.reorg-v2-setup-section .wz-page-setup{ padding:6px 0 4px; }
+.wz-page-setup-back{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-mid); cursor:pointer; }
+.wz-page-setup-back:hover, .wz-page-setup-back:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); }
+.wz-page-setup-note--same{ margin:0 0 2px; }
