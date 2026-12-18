@@ -63,6 +63,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   pageHomeJournal: 'Journal',
   pageHomeAlso: 'Also in the Journal.',
   drawerPlaceJournal: 'Journal',
+  notesFromThisPage: 'From This Page',
   notesMovedOne: 'Notes has taken the Journal’s place. Your Journal Page is in the Trash.',
   notesMovedMany: 'Notes has taken the Journal’s place. Your {n} Journal Pages are in the Trash.',
   emptyTrashJournalOne: '1 of them is from your Journal.',
