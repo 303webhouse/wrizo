@@ -95,7 +95,8 @@ try { await withHarness(async (app) => {
 //     const item = await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup');
     const sec = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
     const kind = true;
-    const item = await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
+    // P3 wrote Narrow to the first Section, which is the Page's reading; each Page here is read in its own Section Setup fold
+    const item = await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');
     const s = await state();
 // SUPERSEDED (POLISH, Dec 18): the name read the kind button's row. As it stood, verbatim:
 // ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));

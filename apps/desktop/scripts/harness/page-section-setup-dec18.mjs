@@ -5,7 +5,7 @@
 //   PS4  SECTION SETUP writes only the Section she is on: Wide on Section 2 leaves 1 and 3 Narrow; the row then offers "back to the Page's" and the fold no longer says "Same as the Page"
 //   PS5  one press of "back to the Page's" puts Section 2 back to Narrow and says "Same as the Page" again
 //   PS6  a one-Section Page draws Page Setup and no Section Setup
-//   PS7  the second fold's word is each theme's own (Section Setup; Arbor "Section setup"; Flux "Section frame")
+//   PS7  the second fold's word is each theme's own (Section Setup; Arbor and Nomad "Section setup"; Flux "Section frame")
 // No new saved field: every write is one of the five keys that were already in `pageSettings`.
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/page-section-setup-dec18.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -20,7 +20,7 @@ const THEMES = [
   { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'day', word: 'Section setup' },
   { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', word: 'Section Setup' },
   { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', word: 'Section frame' },
-  { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', word: 'Section Setup' },
+  { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', word: 'Section setup' },
 ];
 const WORDS = 'The morning light came in low across the table, and she began to write.';
 const STORE = "(() => JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))()";
