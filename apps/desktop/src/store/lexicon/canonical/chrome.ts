@@ -1621,6 +1621,7 @@ export const CANONICAL_CHROME = {
   backBoxTo: 'Back to {name}',
   backBoxLast: 'Last places',
   backBoxBoard: 'the board',
+  settingsFadeMenus: 'Fade the menus while I type',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',
   toastCardDeleted: 'Card deleted',
   toastCardRestored: 'Card restored',
