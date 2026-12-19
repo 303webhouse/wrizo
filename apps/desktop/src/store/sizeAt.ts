@@ -73,10 +73,14 @@ export const SIZE_ROWS: Record<string, SizeRow> = {
   floor: T(11, 13),
 };
 
-/** The page, one size in every theme: S1 reads these (the sheet is laid out at scale 1 and painted by one transform, so no line re-breaks). Not tokens. */
+/** The page, one size in every theme: store/pageScale.ts reads page-w (the sheet is laid out at scale 1 and painted by one transform, so no line re-breaks). Not tokens.
+ *  THE LOW END IS TODAY'S APP, MEASURED (Fable, Dec 19 7:31 am, ruling B): the Wrizors' 1366 column was "worked out from the code, not measured" and describes an app that does not exist. Measured on Actions 50454429608:
+ *  the closed page is 797 wide at 1366 (#133: 62 percent of the stage), her words paint at 14.1 px (Machina, Flux; Arbor 12.95) and her margins at 94. The Wrizors' numbers, parked verbatim:
+ *    'page-w': { lo: 745, hi: 1112 }, 'page-words': { lo: 13, hi: 20 }, 'page-margin': { lo: 88, hi: 131 }, 'page-line': { lo: 21, hi: 32 }
+ *  The high end is Nick's (Dec 18, 12:07 pm): 1112 wide, her 12 pt at 20 px, margins 131, line 32. Between #133's 942 at 1600 and 1112 at 2560 the width is one straight line (pageScale.ts pageWidthAbove). */
 export const SIZE_PAGE: Record<string, { lo: number; hi: number }> = {
-  'page-w': { lo: 745, hi: 1112 },
-  'page-words': { lo: 13, hi: 20 },
-  'page-margin': { lo: 88, hi: 131 },
-  'page-line': { lo: 21, hi: 32 },
+  'page-w': { lo: 797, hi: 1112 },
+  'page-words': { lo: 14, hi: 20 },
+  'page-margin': { lo: 94, hi: 131 },
+  'page-line': { lo: 22.5, hi: 32 },
 };
