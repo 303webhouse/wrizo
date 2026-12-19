@@ -88,7 +88,9 @@ await withHarness(async (app) => {
   seen.front = await app.evalJs(WORDS('.wz-sliver-panel'));
   chosen.kind = await app.evalJs(CHOSEN(".wz-sliver-page-kind .wz-page-setup-chip[aria-checked='true']"));
   // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and there Page Setup opens from an icon at the tab's foot, so Margins is read with it open and it is shut again for G2). The line below is as it stood; the two presses are new.
-  const setupIcon = '.wz-sliver-panel [data-v2-setup]';
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). As it stood, verbatim:
+//   const setupIcon = '.wz-sliver-panel [data-v2-setup]';
+  const setupIcon = '.wz-sliver-panel [data-text-fold="pagesetup"]';
   await press(setupIcon); await away();
   chosen.margins = await app.evalJs(CHOSEN(".wz-sliver-panel .wz-page-setup-chip[aria-checked='true']:not([data-page-kind])"));
   await press(setupIcon); await away();

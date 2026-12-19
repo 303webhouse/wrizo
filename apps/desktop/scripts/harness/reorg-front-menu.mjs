@@ -140,7 +140,9 @@ const SECTIONS = "(() => { const body = document.querySelector('.wz-sliver .wz-s
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Page setup is not drawn until its icon is pressed.) As it stood, verbatim:
 // const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
 const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
-const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). As it stood, verbatim:
+// const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
+const SETUP_ICON = "!document.querySelector('.wz-sliver [data-v2-setup]') && !!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]') && ![...document.querySelectorAll('.wz-sliver .wz-page-setup')].some((z) => z.getClientRects().length)";   // Page Setup is the Text tab's fold, shut until pressed, and no icon at the foot
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
 const pick = (tab) => `document.querySelector('#wz-sliver-tab-${tab}')?.click(); null`;
 
@@ -259,17 +261,26 @@ await withHarness(async (app) => {
   // the new tab has no "Actions" heading: that section is the Tags fold with the four icons under it, so its first heading is Tags
   const tagsWord = (list) => presetsWord(list).map((h) => (h === offActions ? 'Tags' : h));
   const offActions = await (async () => { await open(app, 'machina', false, SURFACES.draft); await openDrawer(app); return app.evalJs("(document.querySelector('.wz-sliver .wz-sliver-actions .wz-sliver-h')?.textContent || '').trim()"); })();
-  ok('F3 [successor 7]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page setup behind the foot\'s icon; Find stands at the foot of the menu',
-    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(tagsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, after the formatting folds, in every theme). F3 [successor 7] read it behind the foot's icon. As it stood, verbatim:
+// ok('F3 [successor 7]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page setup behind the foot\'s icon; Find stands at the foot of the menu',
+// !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(tagsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
+  // the Page Setup fold is the one heading after Font and Format (and before Tags), whatever the Doc: its Section Setup fold stands inside the same section
+  const withSetup = (list) => { const k = list.findIndex((h) => h !== 'Font' && h !== 'Format'); return k < 0 ? [...list, 'Page Setup'] : [...list.slice(0, k), 'Page Setup', ...list.slice(k)]; };
+  ok('F3 [successor 8]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page Setup as a fold after Font and Format; Find stands at the foot of the menu',
+    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(withSetup(tagsWord(offSections[s]))) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
 //   const s0 = await app.evalJs(COLLECTIONS);
 //   const pressed =
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
-  await app.evalJs("document.querySelector('.wz-sliver [data-v2-setup]')?.click(); null"); await sleep(600);
+// SUPERSEDED (POLISH, Dec 18): F4 pressed the foot's icon and the first zone's Narrow. It now presses SECTION SETUP's Narrow: that fold writes this page only, the act F4 reads (Page Setup would dress every Section of the Doc). As it stood, verbatim:
+//   await app.evalJs("document.querySelector('.wz-sliver [data-v2-setup]')?.click(); null"); await sleep(600);
+//   const s0 = await app.evalJs(COLLECTIONS);
+//   const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
+  await app.evalJs("document.querySelector('[data-text-fold=\"sectionsetup\"]')?.click(); null"); await sleep(600);
   const s0 = await app.evalJs(COLLECTIONS);
-  const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
+  const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('[data-text-fold-body=\"sectionsetup\"] .wz-page-setup [role=\"radio\"]')].find((x) => /^narrow$/i.test((x.textContent || '').trim())); if (!b) return false; b.click(); return true; })()");
   await sleep(500);
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null');
   await sleep(400);

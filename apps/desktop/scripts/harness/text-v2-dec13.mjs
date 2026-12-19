@@ -186,15 +186,26 @@ await withHarness(async (app) => {
   await openFolds(app);
   await app.evalJs("document.querySelector('.wz-sliver [data-v2-style]')?.click(); null"); await sleep(300);
   await app.evalJs("document.querySelector('.wz-sliver [data-v2-style]')?.click(); null"); await sleep(300);
-  await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(600);
-  const pop = await app.evalJs("(() => ({ pop: !!document.querySelector('[data-v2-setup-pop]'), oldZone: [...document.querySelectorAll('.wz-sliver .wz-page-setup')].some((z) => !z.closest('[data-v2-setup-pop]')) }))()");
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). TV7 and TV8 pressed the icon. As they stood, verbatim:
+//     await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(600);
+//     const pop = await app.evalJs("(() => ({ pop: !!document.querySelector('[data-v2-setup-pop]'), oldZone: [...document.querySelectorAll('.wz-sliver .wz-page-setup')].some((z) => !z.closest('[data-v2-setup-pop]')) }))()");
+//     const during = await app.evalJs(PAGE);
+//     await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(500);
+//     const closed = await app.evalJs("!document.querySelector('[data-v2-setup-pop]')");
+//     const after = await app.evalJs(PAGE);
+//     const same = await app.evalJs("!!document.querySelector('.forward-only-editor').__tvMark");
+//     ok('TV7 PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the folds, the style menu and Page Setup open and close; the editor is the same node', m2 === during && m2 === after && same, { m2, during, after, same });
+//     ok('TV8 Page Setup: the foot\'s icon opens the page\'s setup in place (and closes it again); the old setup zone is not drawn', pop.pop === true && closed === true && pop.oldZone === false, { pop, closed });
+  // openFolds above has opened every fold, the Page Setup fold among them: it is read open, then pressed shut
+  await sleep(300);
+  const pop = await app.evalJs("(() => ({ pop: [...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"pagesetup\"] .wz-page-setup')].some((z) => z.getClientRects().length), icon: !!document.querySelector('[data-v2-setup]') }))()");
   const during = await app.evalJs(PAGE);
-  await app.evalJs("document.querySelector('[data-v2-setup]')?.click(); null"); await sleep(500);
-  const closed = await app.evalJs("!document.querySelector('[data-v2-setup-pop]')");
+  await app.evalJs("document.querySelector('[data-text-fold=\"pagesetup\"]')?.click(); null"); await sleep(500);
+  const closed = await app.evalJs("![...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"pagesetup\"] .wz-page-setup')].some((z) => z.getClientRects().length)");
   const after = await app.evalJs(PAGE);
   const same = await app.evalJs("!!document.querySelector('.forward-only-editor').__tvMark");
-  ok('TV7 PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the folds, the style menu and Page Setup open and close; the editor is the same node', m2 === during && m2 === after && same, { m2, during, after, same });
-  ok('TV8 Page Setup: the foot\'s icon opens the page\'s setup in place (and closes it again); the old setup zone is not drawn', pop.pop === true && closed === true && pop.oldZone === false, { pop, closed });
+  ok('TV7 [successor] PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the folds, the style menu and the Page Setup fold open and close; the editor is the same node', m2 === during && m2 === after && same, { m2, during, after, same });
+  ok('TV8 [successor] Page Setup: its fold opens the page\'s setup in place (and closes it again); there is no foot icon', pop.pop === true && closed === true && pop.icon === false, { pop, closed });
 
   // TV9: the scope icons
   await openAt(app, 'tv-misc', true);

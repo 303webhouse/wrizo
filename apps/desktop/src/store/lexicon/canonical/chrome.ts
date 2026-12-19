@@ -1217,6 +1217,9 @@ export const CANONICAL_CHROME = {
   reorgDocKindAria: 'The kind of this doc: {kind}',
   reorgDocStyleGuide: 'Style Guide',
   reorgDocPageSetup: 'Page Setup',
+  reorgDocSectionSetup: 'Section Setup',
+  reorgSetupSameAsPage: 'Same as the Page',
+  reorgSetupBackToPage: "Back to the Page's",
   reorgDocSpecialParts: 'Special Parts',
   reorgDocPresets: 'Presets',
   // QUICK PRESET (PRESETS-B item 14, Nov 25): every word below is PROPOSED (the Wrizors rule on them); the plain word stands until they answer.
