@@ -1,0 +1,36 @@
+
+ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one)
+[
+  {
+    "name": "S0 the run is pinned to the day room (WS_URL_SEARCH carries arbor2=1 and arbor2room=day)",
+    "pass": false,
+    "detail": "?arbor2=0&machina2=0&flux3=0"
+  },
+  {
+    "name": "S1b at rest: the room shown and live, the page copy shown exactly when the page is not zoomed, every shown layer will-change: opacity, nothing asleep",
+    "pass": false,
+    "detail": "{\"room\":null,\"zoom\":true,\"pageCopyShown\":null,\"layers\":[]}"
+  },
+  {
+    "name": "S2 writing, before the fade has run: nothing sleeps yet",
+    "pass": true,
+    "detail": "{\"writing\":\"true\",\"layers\":[]}"
+  },
+  {
+    "name": "S3 writing, once the fade has run: every shade layer sleeps (data-asleep, content-visibility hidden on its drift), at opacity 0",
+    "pass": false,
+    "detail": "{\"writing\":\"true\",\"layers\":[]}"
+  },
+  {
+    "name": "S4 the chrome's return: writing ends and every shade layer is awake (drift visible) while the shade fades back in",
+    "pass": false,
+    "detail": "{\"writing\":null,\"layers\":[]}"
+  },
+  {
+    "name": "S5 nothing stored by the sleep: localStorage holds no key or value naming it",
+    "pass": true,
+    "detail": 1822
+  }
+]
+
+ARBOR2-SLEEP VERIFY: FAIL - 4/6 failed
