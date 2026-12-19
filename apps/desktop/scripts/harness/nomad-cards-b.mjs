@@ -80,10 +80,12 @@ await withHarness(async (app) => {
 
   // each Card: its box, its ::before (box in page px, its paint and how many strokes it carries), its words' border, background and alignment
   const READ = `(() => {
-    const rgb = (s) => { const m = /^rgba?\\(([^)]+)\\)/.exec(s || ''); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); return p.length > 3 && p[3] === 0 ? null : p.slice(0, 3).map(Math.round); };
+    // ROUND 2, N1b: a colour-mix tint computes as color(srgb r g b / a), read too
+    const rgb = (s) => { const c = /^color\\(srgb ([\\d.]+) ([\\d.]+) ([\\d.]+)(?: \\/ ([\\d.]+))?\\)/.exec(s || ''); if (c) return c[4] !== undefined && parseFloat(c[4]) === 0 ? null : [1, 2, 3].map((i) => Math.round(parseFloat(c[i]) * 255)); const m = /^rgba?\\(([^)]+)\\)/.exec(s || ''); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); return p.length > 3 && p[3] === 0 ? null : p.slice(0, 3).map(Math.round); };
     const hex = (h) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec((h || '').trim()); return m ? [1, 2, 3].map((i) => parseInt(m[i], 16)) : null; };
     const ground = hex(getComputedStyle(document.documentElement).getPropertyValue('--nomad-ground'));
     const ink = hex(getComputedStyle(document.documentElement).getPropertyValue('--nomad-ink')), muted = hex(getComputedStyle(document.documentElement).getPropertyValue('--nomad-muted')), choice = hex(getComputedStyle(document.documentElement).getPropertyValue('--choice'));
+    const act = hex(getComputedStyle(document.documentElement).getPropertyValue('--nomad-act')) || choice;   // ROUND 2: the act colour (#A65300 by day)
     const px = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
     const out = {};
     for (const id of ${J(IDS)}) {
@@ -104,7 +106,7 @@ await withHarness(async (app) => {
         after: { content: a.content, color: rgb(a.color), filter: a.filter, rect: al === null || at === null || aw === null || ah === null ? null : [Math.round(r.left + al), Math.round(r.top + at), Math.round(aw), Math.round(ah)] } };
     }
     const held = [...document.querySelectorAll('.nomad-held-place')].map((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], style: s.borderTopStyle, width: parseFloat(s.borderTopWidth), color: rgb(s.borderTopColor), shown: s.display !== 'none' && s.visibility !== 'hidden' }; });
-    return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), ground, ink, muted, choice, cards: out, held };
+    return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), ground, ink, muted, choice, act, cards: out, held };
   })()`;
   const centre = (id) => ev(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
 
@@ -143,7 +145,7 @@ await withHarness(async (app) => {
     if (!k) { bad.push(id + ' no caret'); continue; } const mx = k[0] + k[2] / 2, my = k[1] + k[3] / 2;
     if (!(k[2] >= 1.5 && k[2] <= 3 && k[3] >= 12 && k[3] <= 24)) bad.push(`${id} caret ${k[2]}x${k[3]}`);
     if (!(mx >= cx - 18 && mx <= cx - 4 && my >= cy && my <= cy + 24)) bad.push(`${id} caret at ${Math.round(mx)},${Math.round(my)} card ${cx},${cy}`);
-    if (!c.cols.some((x) => x.every((v, i) => Math.abs(v - s.choice[i]) <= 2)) || ratio(s.choice, s.ground) < 3) bad.push(`${id} not orange ${J(c.cols)}`);
+    if (!s.act || !c.cols.some((x) => x.every((v, i) => Math.abs(v - s.act[i]) <= 2)) || ratio(s.act, s.ground) < 3) bad.push(`${id} not the act orange, 3:1 ${J(c.cols)} ${J(s.act)}`);
     if (c.before.ring) bad.push(`${id} circle at rest ${J(c.before.ring)}`); } return bad; };
   const ringed = (c, col, style = 'solid') => !!(c && c.before.rect && c.before.ring && col) && c.before.ring.every((v, i) => Math.abs(v - col[i]) <= 2) && c.before.ringStyle === style && c.before.radius === '50%'
     && c.before.rect[2] >= 28 && c.before.rect[2] <= 40 && Math.abs(c.before.rect[2] - c.before.rect[3]) <= 1;
@@ -203,10 +205,10 @@ await withHarness(async (app) => {
   const others = IDS.filter((id) => id !== 'cb-b');
   // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
 //>  ok('B3 the pointer over a Card: its corner brackets stand round it; the others stay at rest', bracketed(night.over.cards['cb-b']) && others.every((id) => !bracketed(night.over.cards[id])), J({ over: night.over.cards['cb-b'], rest: night.rest.cards['cb-b'] && night.rest.cards['cb-b'].before }));
-  ok('B3b the pointer over a Card: an orange circle comes in round its caret; the others show none [N1b successor]', ringed(night.over.cards['cb-b'], night.over.choice) && others.every((id) => night.over.cards[id] && !night.over.cards[id].before.ring), J({ over: night.over.cards['cb-b'] && night.over.cards['cb-b'].before, choice: night.over.choice }));
+  ok('B3b the pointer over a Card: an orange circle comes in round its caret; the others show none [N1b successor]', ringed(night.over.cards['cb-b'], night.over.act) && others.every((id) => night.over.cards[id] && !night.over.cards[id].before.ring), J({ over: night.over.cards['cb-b'] && night.over.cards['cb-b'].before, choice: night.over.choice }));
   // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
 //>  ok('B4 a Card selected with a real click keeps its brackets after the pointer leaves', !!picked.cards['cb-d'] && picked.cards['cb-d'].selected === 'true' && bracketed(picked.cards['cb-d']), J(picked.cards['cb-d']));
-  ok('B4b a Card selected with a real click keeps its circle after the pointer leaves [N1b successor]', !!picked.cards['cb-d'] && picked.cards['cb-d'].selected === 'true' && ringed(picked.cards['cb-d'], picked.choice), J(picked.cards['cb-d'] && picked.cards['cb-d'].before));
+  ok('B4b a Card selected with a real click keeps its circle after the pointer leaves [N1b successor]', !!picked.cards['cb-d'] && picked.cards['cb-d'].selected === 'true' && ringed(picked.cards['cb-d'], picked.act), J(picked.cards['cb-d'] && picked.cards['cb-d'].before));
   const b = night.rest.cards['cb-b'], c = night.rest.cards['cb-c'];
   const apart = !!(b && c && b.before.rect && c.before.rect && (b.before.rect[0] + b.before.rect[2] < c.before.rect[0] || c.before.rect[0] + c.before.rect[2] < b.before.rect[0]));
   const own = [b, c].every((x) => x && x.text && /^(left|start)$/.test(x.text.align) && Math.abs(x.text.first - x.card[0]) <= 2);
@@ -235,7 +237,7 @@ await withHarness(async (app) => {
     const moved = Math.abs(c.card[0] - b0.card[0]) >= 40; const line = s.held.held.length === 1 && s.held.held[0].shown && s.held.held[0].style === 'dashed' && Math.abs(s.held.held[0].rect[0] - b0.card[0]) <= 3 && s.held.held[0].rect[1] <= b0.card[1] && s.held.held[0].rect[1] >= b0.card[1] - 20 && s.held.held[0].rect[2] >= b0.card[2] * 0.6;
     const down = s.after.held.length === 0 && !!s.after.cards['cb-e'] && s.after.cards['cb-e'].lifted !== 'true' && !s.after.cards['cb-e'].text.bg; return lifted && moved && line && down; };
   // ROUND 2, N1b: selected, the circle stays lit (solid orange, an orange tint inside) and no tick or underline is drawn; dragged, the circle is in her ink
-  const chosenOkB = (s, day) => { const c = s.chosen.cards['cb-d']; if (!c || c.selected !== 'true' || !ringed(c, s.chosen.choice)) return false;
+  const chosenOkB = (s, day) => { const c = s.chosen.cards['cb-d']; if (!c || c.selected !== 'true' || !ringed(c, s.chosen.act)) return false;
     const tint = !!c.before.bg && c.before.bg[0] > c.before.bg[2] + 20; const plain = c.after.content === 'none' || !/\u2713/.test(c.after.content);
     return tint && plain && (!day || /drop-shadow/.test(c.filter)); };
   const heldOkB = (s) => { const c = s.held.cards['cb-e'], b0 = s.before; if (!c || !b0) return false; const lifted = c.lifted === 'true' && !!c.text.bg && c.text.shadow !== 'none' && ringed(c, s.held.ink);
@@ -263,7 +265,7 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
 //>  ok('B7 day: no loop or box, a line starts each Card, and the brackets show under the pointer', day.rest.room === 'light' && d1.length === 0 && d2.length === 0 && bracketed(day.over.cards['cb-b']), J({ d1, d2, over: day.over.cards['cb-b'] }));
   const d2b = caretOk(day.rest);
-  ok('B7b day: no loop or box, the caret starts each Card, and the circle comes in under the pointer [N1b successor]', day.rest.room === 'light' && d1.length === 0 && d2b.length === 0 && ringed(day.over.cards['cb-b'], day.over.choice), J({ d1, d2b, over: day.over.cards['cb-b'] && day.over.cards['cb-b'].before }));
+  ok('B7b day: no loop or box, the caret starts each Card, and the circle comes in under the pointer [N1b successor]', day.rest.room === 'light' && d1.length === 0 && d2b.length === 0 && ringed(day.over.cards['cb-b'], day.over.act), J({ d1, d2b, over: day.over.cards['cb-b'] && day.over.cards['cb-b'].before }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);

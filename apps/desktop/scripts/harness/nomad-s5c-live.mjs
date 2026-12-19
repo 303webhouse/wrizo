@@ -85,7 +85,7 @@ await withHarness(async (app) => {
     const bareB = (c) => !!c && !c.border && !c.shadow && !c.fill && !c.loop && c.loopColor === loop && c.pad === '6px 8px' && /^(left|start)$/.test(c.align) && c.color === muted;
     // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
 //>    ok('V1 [option B successor] night, at rest: text and Page Cards have no loop and no box, their words from the left, a line in the loop ink; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bareB(a) && bareB(p) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
-    const orange1 = await token('--choice'), k1 = await ev(CARET('nb-a')), kp = await ev(CARET('nb-p'));
+    const orange1 = await token('--nomad-act'), k1 = await ev(CARET('nb-a')), kp = await ev(CARET('nb-p'));
     const bareC = (c) => !!c && !c.border && !c.shadow && !c.fill && !c.loop && c.pad === '6px 8px' && /^(left|start)$/.test(c.align) && c.color === muted;
     ok('V1c [N1b successor] night, at rest: text and Page Cards have no loop and no box, their words from the left, an orange caret and no circle; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bareC(a) && bareC(p) && caretAtRest(k1, orange1) && caretAtRest(kp, orange1) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, caret: k1, pCaret: kp, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
   });
@@ -101,8 +101,8 @@ await withHarness(async (app) => {
     const pick = await ev("(() => { const b = document.querySelector('[data-box-id=\"nb-a\"]'); const a = getComputedStyle(b, '::after'), p = getComputedStyle(b, '::before'); return { tick: a.content, tickColor: a.color, img: p.backgroundImage.slice(0, 2000) }; })()");
     // PARKED, NOT DELETED (round 2, N1b: selected, the circle round the caret stays lit; no tick):
 //>    ok('V2b a press selects: no outline, orange brackets and a tick [picture 04 successor], the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the Card', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && /\u2713/.test(pick.tick) && pick.tickColor === orange && pick.img.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, pick: { tick: pick.tick, tickColor: pick.tickColor }, color: s.color, knob: k, rect: s.rect }));
-    const k2 = await ev(CARET('nb-a'));
-    ok('V2c a press selects: no outline, the circle round its caret lit in orange and no tick [N1b successor], the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the Card', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && !/\u2713/.test(pick.tick) && !!k2 && k2.ring === orange && k2.radius === '50%' && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, pick: { tick: pick.tick }, caret: k2, color: s.color, knob: k, rect: s.rect }));
+    const k2 = await ev(CARET('nb-a')), act2 = await token('--nomad-act');
+    ok('V2c a press selects: no outline, the circle round its caret lit in orange and no tick [N1b successor], the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the Card', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && !/\u2713/.test(pick.tick) && !!k2 && k2.ring === act2 && k2.radius === '50%' && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, pick: { tick: pick.tick }, caret: k2, color: s.color, knob: k, rect: s.rect }));
   });
 
   await part('V3', async () => {
@@ -143,7 +143,7 @@ await withHarness(async (app) => {
     //>  ok('V5 day: the same loop in the day room\'s ink, no box; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && a.loop && a.loopColor === loop && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop, view, muted }));
     // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
 //>    ok('V5 [option B successor] day: no loop and no box, the starting line in the day room\'s ink, words from the left; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && !a.loop && a.loopColor === loop && /^(left|start)$/.test(a.align) && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop, view, muted }));
-    const orange5 = await token('--choice'), k5 = await ev(CARET('nb-a'));
+    const orange5 = await token('--nomad-act'), k5 = await ev(CARET('nb-a'));
     ok('V5c [N1b successor] day: no loop and no box, the orange caret and no circle, words from the left; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && !a.loop && caretAtRest(k5, orange5) && /^(left|start)$/.test(a.align) && a.color === muted && loop !== ground, J({ ...a, rect: undefined, caret: k5, view, muted }));
   });
 
