@@ -4,9 +4,11 @@
 // were always there (margins, lineSpacing, pageNumbers, headers, footers), through `saveJournalEntry`, only the key she touched taking a new value.
 //   - PAGE SETUP writes that key to every Section of her Page (a loose Page is its own one Section).
 //   - SECTION SETUP writes it to the Section she is on and no other.
-//   - "Same as the Page" is a COMPARISON: the Page's value is the first Section's, and a Section reads "Same as the Page" when its own equals it. "Back to the Page's"
+//   - "Same as the Page" is a COMPARISON: the Page's value, key by key, is the one most of her Sections hold (a tie goes to the earliest Section), and a Section reads "Same as the Page" when its own equals it. "Back to the Page's"
 //     copies that value onto this Section. Nothing records that she chose a value for one Section, so a later Page Setup change reaches every Section (the `own` field,
 //     which would keep a Section's choice alive, is Nick's to rule; adding it later is one new key beside these, read in `writePage`, not a rewrite).
+// A Page-wide write is ONE save per Section per gesture (Fable, Dec 18, 7:03 pm): while a slider drags or a header is typed, the Section she is on follows live and the others are written once,
+// when she lets go (`writePageRest`), and the Section she is on is saved last so it stays the newest Section (the resume pointer and a Doc row's way in read the newest).
 // A screenplay or a Board among the Sections is not dressed by a Page-wide write (a screenplay has its own fixed page); the Section she is on is always written.
 import type { JournalEntry, PageSettings } from '../types';
 import { getJournalEntry, getProject, saveJournalEntry } from '../store/persistence';
@@ -32,16 +34,26 @@ export const hasSections = (entryId: string): boolean => sectionIdsOf(entryId).l
 
 const dressable = (e: JournalEntry | undefined, openId: string): e is JournalEntry => !!e && (e.id === openId || (e.pageType !== 'script' && e.pageType !== 'board'));
 
-/** The Page's settings, whole: the first Section's own (a screenplay or Board first Section is passed over). */
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The Page's settings, whole: for each key, the value most of her Sections hold (a tie goes to the earliest Section; a screenplay or Board is not counted). Still no stored Page value: this is read, never written. */
 export function pageSettingsOf(entryId: string): PageSettings {
-  const first = sectionIdsOf(entryId).map((id) => getJournalEntry(id)).find((e) => dressable(e, entryId));
-  return wholePageSettings((first ?? getJournalEntry(entryId))?.pageSettings);
+  const held = sectionIdsOf(entryId).map((id) => getJournalEntry(id)).filter((e) => dressable(e, entryId)).map((e) => wholePageSettings(e.pageSettings));
+  if (!held.length) return wholePageSettings(getJournalEntry(entryId)?.pageSettings);
+  const out: PageSettings = { ...held[0] };
+  for (const k of SETUP_KEYS) {
+    let best = held[0][k], bestN = 0;
+    for (const h of held) {                       // in her order, so the first to reach the top count is the earliest holder
+      const n = held.filter((x) => same(x[k], h[k])).length;
+      if (n > bestN) { best = h[k]; bestN = n; }
+    }
+    (out as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(best));
+  }
+  return out;
 }
 
 /** This Section's own settings, whole. */
 export const sectionSettingsOf = (entryId: string): PageSettings => wholePageSettings(getJournalEntry(entryId)?.pageSettings);
-
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** The keys on which this Section differs from the Page: the rows that offer "back to the Page's". */
 export function departedKeys(entryId: string): SetupKey[] {
@@ -68,8 +80,18 @@ export function writeSetup(ids: string[], patch: SetupPatch, openId: string = id
   return written;
 }
 
-/** PAGE SETUP: the touched key goes to every Section of her Page. */
-export const writePage = (entryId: string, patch: SetupPatch): number => writeSetup(sectionIdsOf(entryId), patch, entryId);
+/** PAGE SETUP, the Sections other than the one she is on: written once, when she lets go. Then the Section she is on is saved last, so it carries the newest stamp (`upsert` stamps every save, and the sync needs the stamp). */
+export function writePageRest(entryId: string, patch: SetupPatch): number {
+  const n = writeSetup(sectionIdsOf(entryId).filter((id) => id !== entryId), patch, entryId);
+  const mine = n ? getJournalEntry(entryId) : undefined;
+  if (mine) saveJournalEntry(mine);
+  return n;
+}
+/** PAGE SETUP, all at once: the Section she is on first, then the rest (a press that is one gesture: a chip, a switch). */
+export function writePage(entryId: string, patch: SetupPatch): number {
+  const n = writeSetup([entryId], patch, entryId);
+  return n + writePageRest(entryId, patch);
+}
 /** SECTION SETUP: the touched key goes to the Section she is on. */
 export const writeSection = (entryId: string, patch: SetupPatch): number => writeSetup([entryId], patch, entryId);
 /** "Back to the Page's": this Section takes the Page's value for the key. */

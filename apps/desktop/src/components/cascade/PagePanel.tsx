@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { DrawerNote } from '../DrawerNote';
@@ -11,7 +11,7 @@ import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
 import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
-import { backToPage, departedKeys, pageSettingsOf, writePage, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
+import { backToPage, departedKeys, pageSettingsOf, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
 import { getJournalEntry } from '../../store/persistence';
 
 // the Page pop-out: New Page (a loose page via createLooseHomePage, opened at /page/:id), then the Page face, then Places [CascadePanels §4]
@@ -55,7 +55,24 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
   const [saved, setSaved] = useState(false);
   const leadId = scope === 'entry' ? 'wz-page-leading' : `wz-page-leading-${scope}`;   // two zones can stand in one menu: one id each
   // one read of a missing number here blanked the window (Dec 3, `lineSpacing.toFixed`): the record is read whole, never as it lies
-  const current = scope === 'page' ? pageSettingsOf(entry.id) : wholePageSettings((scope === 'section' ? getJournalEntry(entry.id) ?? entry : entry).pageSettings);
+  // PAGE SETUP, ONE SAVE A GESTURE (Fable, Dec 18, 7:03 pm): the Section she is on follows live (the sheet previews as it always did); the other Sections are written ONCE, when she lets go,
+  // leaves the field, presses Enter, or has been still 400 ms. What is waiting is held here and read over the saved value, so a control never snaps back while she drags or types.
+  const pending = useRef<Partial<PageSettings>>({});
+  const idle = useRef<number | undefined>(undefined);
+  const onWroteRef = useRef(onWrote);
+  onWroteRef.current = onWrote;
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const flushRest = (id: string) => {
+    window.clearTimeout(idle.current);
+    const waiting = pending.current;
+    if (!Object.keys(waiting).length) return;
+    pending.current = {};
+    writePageRest(id, waiting);
+    onWroteRef.current?.();
+    redraw();
+  };
+  useEffect(() => { const id = entry.id; return () => flushRest(id); }, [entry.id]);   // leaving the sheet (or the Section) lets go
+  const current = scope === 'page' ? { ...pageSettingsOf(entry.id), ...pending.current } : wholePageSettings((scope === 'section' ? getJournalEntry(entry.id) ?? entry : entry).pageSettings);
   // Section Setup: the rows on which this Section is not the Page's, each with one press back
   const departed: ReadonlySet<SetupKey> = scope === 'section' ? new Set(departedKeys(entry.id)) : new Set();
   const back = (k: SetupKey) => departed.has(k)
@@ -65,16 +82,23 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
 
   // One writer, one shape: every control funnels through here, so a partial
   // update can never drop a sibling field.
-  const patch = (next: Partial<PageSettings>) => {
-    if (scope === 'page') writePage(entry.id, next);          // Page Setup: the key she touched, on every Section of her Page
-    else if (scope === 'section') writeSection(entry.id, next);   // Section Setup: on this Section only
+  const patch = (next: Partial<PageSettings>, hold = false) => {
+    if (scope === 'page') {                                    // Page Setup: the key she touched, on every Section of her Page
+      writeSection(entry.id, next);
+      pending.current = { ...pending.current, ...next };
+      window.clearTimeout(idle.current);
+      if (hold) idle.current = window.setTimeout(() => flushRest(entry.id), 400);   // a drag or typing: the rest wait for her to be still
+      else flushRest(entry.id);                                // a press is one gesture
+    } else if (scope === 'section') writeSection(entry.id, next);   // Section Setup: on this Section only
     else {
       const merged: PageSettings = { ...current, ...next };
       saveJournalEntry({ ...entry, pageSettings: merged, updatedAt: new Date().toISOString() });
     }
     setSaved(false);
     onWrote?.();
+    redraw();
   };
+  const letGo = () => flushRest(entry.id);
 
   return (
     <div className="wz-cascade-panel-body wz-page-setup">
@@ -104,7 +128,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         <label className="wz-page-setup-label" htmlFor={leadId}>{t('pageSetupLineSpacing')}</label>
         <input id={leadId} className="wz-page-setup-range" type="range"
           min="1.2" max="2.2" step="0.1" value={current.lineSpacing}
-          onChange={e => patch({ lineSpacing: Number(e.target.value) })} />
+          onChange={e => patch({ lineSpacing: Number(e.target.value) }, true)} onPointerUp={letGo} onKeyUp={letGo} onBlur={letGo} />
         <span className="wz-page-setup-value">{current.lineSpacing.toFixed(1)}</span>
         {back('lineSpacing')}
       </div>
@@ -148,7 +172,8 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
             <input className="wz-page-setup-text" type="text" value={current[k].text}
               aria-label={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')}
               placeholder={t(k === 'headers' ? 'pageSetupHeaderText' : 'pageSetupFooterText')}
-              onChange={e => patch({ [k]: { ...current[k], text: e.target.value } } as Partial<PageSettings>)} />
+              onChange={e => patch({ [k]: { ...current[k], text: e.target.value } } as Partial<PageSettings>, true)}
+              onBlur={letGo} onKeyDown={e => { if (e.key === 'Enter') letGo(); }} />
           )}
         </div>
       ))}
