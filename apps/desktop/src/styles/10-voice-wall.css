@@ -34,6 +34,8 @@
 /* The Import door — a plain, non-generative paste surface at the binder edge. */
 .import-draft{ max-width:720px; margin:0 auto; padding:clamp(2.5rem,7vh,4rem) clamp(1.4rem,5vw,3rem) 4rem; }
 .import-back{ display:inline-block; margin-bottom:1.4rem; padding-left:0; }
+/* TRUST, Dec 19: under today's rail the screen stands in a DeskFrame's stage, which does not scroll; at 1366 x 768 the full-height text box pushed the Import as a page button below the fold. The framed text box is shorter at that height; 360px at 2560 as before. */
+.import-draft.is-framed .import-textarea{ min-height:min(32vh,360px); }
 .import-eyebrow{ margin-bottom:.5rem; }
 .import-title{ font-family:var(--font-display); font-weight:500; font-size:1.7rem; letter-spacing:-.01em; color:var(--text-hi); margin-bottom:.35rem; }
 .import-sub{ font-family:var(--font-ui); font-size:.9rem; color:var(--text-mid); line-height:1.5; margin-bottom:1.6rem; max-width:56ch; }
