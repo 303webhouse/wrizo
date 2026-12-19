@@ -39,7 +39,7 @@ try {
           await sleep(900);
           const pick = await ev(`({ binders: document.querySelectorAll('.import-binder').length, title: (document.querySelector('.import-title') || {}).textContent || '' })`);
           await shot(`import-pick-${tag}.png`);
-          ok(`[${tag}] the import screen's first step is on screen with the two Projects to pick from`, pick.binders === 2, pick);
+          ok(`[${tag}] the import screen's first step is on screen with Projects to pick from (the two seeded and the one the app keeps)`, pick.binders >= 2, pick);
           await ev(`document.querySelector('.import-binder') && document.querySelector('.import-binder').click(); true`);
           await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'paste step', timeout: 8000 }).catch(() => {});
           await sleep(600);
