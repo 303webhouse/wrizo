@@ -105,6 +105,9 @@ export interface PageSettings {
   walk?: { stepId: string };
   // HER KEPT GOALS (Nomad S4; Fable, Dec 1 9:31 pm): one small record a finished goal, and the stamp of "Clear the sky" (store/keptSky.ts merges two copies). Absent = none. A fact about THIS page, never dress.
   nomadSky?: KeptSky;
+  // A SECTION'S OWN CHOICE (POLISH, Dec 19; store/ownKeys.ts): per-key stamps, `own` for the keys she set in Section Settings and `ownGone` for those she sent back to the Page's. Absent = none. A fact about THIS Section, never dress.
+  own?: Record<string, string>;
+  ownGone?: Record<string, string>;
 }
 
 export type PageTemplate = 'outline' | 'title' | 'bibliography';

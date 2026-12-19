@@ -2533,3 +2533,4 @@ settingsFadeMenus=Fade the menus while I type
 reorgDocSectionSetup=Section Settings
 reorgSetupSameAsPage=Same as the Page
 reorgSetupBackToPage=Back to the Page's
+reorgApplyAllSections=Apply to All Sections

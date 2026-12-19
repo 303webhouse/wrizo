@@ -1220,6 +1220,7 @@ export const CANONICAL_CHROME = {
   reorgDocSectionSetup: 'Section Settings',
   reorgSetupSameAsPage: 'Same as the Page',
   reorgSetupBackToPage: "Back to the Page's",
+  reorgApplyAllSections: 'Apply to All Sections',
   reorgDocSpecialParts: 'Special Parts',
   reorgDocPresets: 'Presets',
   // QUICK PRESET (PRESETS-B item 14, Nov 25): every word below is PROPOSED (the Wrizors rule on them); the plain word stands until they answer.

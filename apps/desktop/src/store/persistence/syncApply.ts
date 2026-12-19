@@ -1,5 +1,5 @@
 import { type BoardBase, BOARD_OWN, canon, clearSyncBases, getBoardBase, getSyncBase, markOf, noteSyncBase, setBoardBase, setSyncBase } from './syncBase';
-import { carrySky } from '../keptSky';
+import { carryPageSettings } from '../carryPageSettings';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { clearProofingLocal } from '../proofing';
 import { setTutorDisclosureSeen } from '../tutorDisclosure';
@@ -74,7 +74,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           if (mergeRemoteTextInto(loc, rem)) changed = true;
           if (board && stampAhead(loc, rem, board.base)) changed = true;
           // the goals unite; the words and who wins them stay as above. The time moves only when this copy already beats the pulled one, so a push already on its way cannot leave the goals behind.
-          const sky = carrySky(loc, rem);
+          const sky = carryPageSettings(loc, rem);
           if (sky) { loc.pageSettings = sky; if (loc.updatedAt > rem.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString(); changed = true; }
         }
       }
@@ -99,7 +99,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
             dirty[name].add(rec.id); persistDirty();
           }
         }
-        const sky = carrySky(inc, loc);
+        const sky = carryPageSettings(inc, loc);
         if (sky) { inc.pageSettings = sky; sendSkyBack(name, inc, rec as unknown as JournalEntry); }
       }
       collection[index] = incoming;
@@ -107,7 +107,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
     } else if (name === 'journalEntries' && rec.updatedAt === collection[index].updatedAt) {
       // two devices answered the same copy: equal times, the same words, different goals
       const loc = collection[index] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
-      const sky = loc.text === rem.text ? carrySky(loc, rem) : null;
+      const sky = loc.text === rem.text ? carryPageSettings(loc, rem) : null;
       if (sky) { loc.pageSettings = sky; sendSkyBack(name, loc, rem); changed = true; }
     }
   }
@@ -264,7 +264,7 @@ function mergeUnflushedPages(rows: JournalEntry[], mineById: Map<string, Journal
     out.text = script ? script.text : r.text;
     out.updatedAt = stamp;
     mergeBoxesInto(out, mine, theirs);
-    const sky = carrySky(out, winner === theirs ? mine : theirs);
+    const sky = carryPageSettings(out, winner === theirs ? mine : theirs);
     if (sky) out.pageSettings = sky;
     const i = cache.journalEntries.findIndex((x) => x.id === theirs.id);
     if (i < 0) continue;
