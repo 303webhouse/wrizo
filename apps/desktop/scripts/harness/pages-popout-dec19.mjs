@@ -22,6 +22,8 @@ try {
     const entries = () => read('writer-studio-journal-entries');
     const sets = () => read('writer-studio-projects');
     const openPages = async () => {
+      // a press on the rail's door TOGGLES the pop-out: press it only when the pop-out is not already standing (the first run pressed it shut under H and I)
+      if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
       await ev(`document.querySelector('[data-reorg-rail] [data-category="reorg-docs"]')?.click(); true`);
       await app.waitFor("!!document.querySelector('[data-reorg-group=\"recent\"]')", { label: 'the Pages pop-out', timeout: 8000 }).catch(() => {});
       await sleep(250);
