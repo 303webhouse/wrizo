@@ -17,6 +17,17 @@
 //   B10 a Card dragged with a real pointer (pressed, moved, not yet let go): it lifts - its face on a tone, with a shadow, its brackets in the ink - and a dashed line holds its place where it
 //       started (one line, at its old top-left, at least 60% of its width); let go, the line goes and the Card lies down again
 //   B11 day: B8, B9 and B10 hold by day, and the orange carries the ink keyline (a drop shadow), as Nomad's other orange marks do by day
+// ROUND 2, N1b (Nick, Dec 18, notes B and E; the Wrizors' picture 06; ruled Dec 19, 12:54 pm): round 1's corner brackets are gone. Each line that read them is parked beside its successor:
+//   B2b at rest: a small orange caret starts each Card, just left of its first line (2 px wide, 12 to 24 px tall, 3:1 on the ground), and no circle shows
+//   B3b the pointer over a Card: an orange circle comes in round its caret (28 to 40 px, round); the other Cards show none
+//   B4b a Card selected with a real click keeps its circle after the pointer leaves
+//   B5b two Cards 1% apart read as two: each has its own caret, the carets do not touch, the right one's caret stands clear of the left Card, words from each Card's own left edge
+//   B7b day: no loop or box, the caret starts each Card, and the circle comes in under the pointer
+//   B9b a Card selected: its circle stays lit (orange, solid, with an orange tint inside), and no tick or underline is drawn
+//   B10b a Card dragged: it lifts on a tone with a shadow, its circle in her ink, and a dashed line holds its place; let go, it lies down
+//   B11b day: the words brighten, the selection's circle is lit with the ink keyline, and the drag lifts and holds its place
+//   B12b two Cards 1% apart, the pointer over the first: its circle touches neither its neighbour's caret nor its neighbour, night and day
+//   B13b a Card selected: its size handle stands within 24 px of its bottom-right corner, clear of its circle, night and day
 // Every opening reads back the theme and the room it wears. Verdict: `NOMAD-CARDS-B VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -85,6 +96,7 @@ await withHarness(async (app) => {
       const cols = (b.backgroundImage.match(/rgba?\\([^)]+\\)/g) || []).map(rgb).filter(Boolean);
       out[id] = { card: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], selected: box.getAttribute('data-selected'),
         before: { content: b.content, display: b.display, mask: b.webkitMaskImage || b.maskImage, bg: rgb(b.backgroundColor), strokes, img: b.backgroundImage.slice(0, 60),
+          ring: parseFloat(b.borderTopWidth) > 0 ? rgb(b.borderTopColor) : null, ringStyle: b.borderTopStyle, radius: b.borderTopLeftRadius, caret: (b.backgroundSize.split(',')[0] || '').trim(),
           rect: left === null || top === null || w === null || h === null ? null : [Math.round(r.left + left), Math.round(r.top + top), Math.round(w), Math.round(h)] },
         text: ts ? { border: rgb(ts.borderTopColor) && parseFloat(ts.borderTopWidth) > 0 ? ts.borderTopColor : null, bg: rgb(ts.backgroundColor), align: ts.textAlign, first: Math.round(t.getBoundingClientRect().left), color: rgb(ts.color), shadow: ts.boxShadow } : null,
         cols, filter: b.filter, lifted: box.getAttribute('data-lifted'),
@@ -124,6 +136,17 @@ await withHarness(async (app) => {
   //>const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x <= cx - 4 && y <= cy - 4 && x + w >= cx + cw + 4 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
   // [inside-the-width successor] the brackets stand above and below the Card (4 px or more) and within its own width, left and right, with eight strokes besides the line
   const bracketed = (c) => { if (!c || !c.before.rect) return false; const [x, y, w, h] = c.before.rect, [cx, cy, cw, ch] = c.card; return x >= cx - 1 && y <= cy - 4 && x + w <= cx + cw + 1 && y + h >= cy + ch + 4 && c.before.strokes >= 9; };
+
+  // ROUND 2, N1b: the caret (the ::before's first layer, drawn at its middle) and the circle (the ::before's own border)
+  const caretRect = (c) => { if (!c || !c.before.rect) return null; const m = /^([\d.]+)px ([\d.]+)px$/.exec(c.before.caret || ''); if (!m) return null; const [x, y, w, h] = c.before.rect, cw = +m[1], ch = +m[2]; return [x + w / 2 - cw / 2, y + h / 2 - ch / 2, cw, ch]; };
+  const caretOk = (s) => { const bad = []; for (const id of IDS) { const c = s.cards[id]; if (!c) { bad.push(id + ' missing'); continue; } const k = caretRect(c), [cx, cy] = c.card;
+    if (!k) { bad.push(id + ' no caret'); continue; } const mx = k[0] + k[2] / 2, my = k[1] + k[3] / 2;
+    if (!(k[2] >= 1.5 && k[2] <= 3 && k[3] >= 12 && k[3] <= 24)) bad.push(`${id} caret ${k[2]}x${k[3]}`);
+    if (!(mx >= cx - 18 && mx <= cx - 4 && my >= cy && my <= cy + 24)) bad.push(`${id} caret at ${Math.round(mx)},${Math.round(my)} card ${cx},${cy}`);
+    if (!c.cols.some((x) => x.every((v, i) => Math.abs(v - s.choice[i]) <= 2)) || ratio(s.choice, s.ground) < 3) bad.push(`${id} not orange ${J(c.cols)}`);
+    if (c.before.ring) bad.push(`${id} circle at rest ${J(c.before.ring)}`); } return bad; };
+  const ringed = (c, col, style = 'solid') => !!(c && c.before.rect && c.before.ring && col) && c.before.ring.every((v, i) => Math.abs(v - col[i]) <= 2) && c.before.ringStyle === style && c.before.radius === '50%'
+    && c.before.rect[2] >= 28 && c.before.rect[2] <= 40 && Math.abs(c.before.rect[2] - c.before.rect[3]) <= 1;
 
   const run = async (room) => {
     await open(room);
@@ -173,19 +196,33 @@ await withHarness(async (app) => {
   const r1 = restOk(night.rest);
   ok('B1 at rest: no loop round any Card and no box', night.rest.room === 'dark' && r1.length === 0, J(r1));
   const r2 = lineOk(night.rest);
-  ok('B2 at rest: a short line starts each Card, above its top-left corner, 3:1 on the ground', night.rest.room === 'dark' && r2.length === 0, J({ bad: r2, sample: night.rest.cards['cb-a'] && night.rest.cards['cb-a'].before }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B2 at rest: a short line starts each Card, above its top-left corner, 3:1 on the ground', night.rest.room === 'dark' && r2.length === 0, J({ bad: r2, sample: night.rest.cards['cb-a'] && night.rest.cards['cb-a'].before }));
+  const r2b = caretOk(night.rest);
+  ok('B2b at rest: a small orange caret starts each Card, just left of its first line, 3:1 on the ground, and no circle shows [N1b successor]', night.rest.room === 'dark' && r2b.length === 0, J({ bad: r2b, sample: night.rest.cards['cb-a'] && night.rest.cards['cb-a'].before }));
   const others = IDS.filter((id) => id !== 'cb-b');
-  ok('B3 the pointer over a Card: its corner brackets stand round it; the others stay at rest', bracketed(night.over.cards['cb-b']) && others.every((id) => !bracketed(night.over.cards[id])), J({ over: night.over.cards['cb-b'], rest: night.rest.cards['cb-b'] && night.rest.cards['cb-b'].before }));
-  ok('B4 a Card selected with a real click keeps its brackets after the pointer leaves', !!picked.cards['cb-d'] && picked.cards['cb-d'].selected === 'true' && bracketed(picked.cards['cb-d']), J(picked.cards['cb-d']));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B3 the pointer over a Card: its corner brackets stand round it; the others stay at rest', bracketed(night.over.cards['cb-b']) && others.every((id) => !bracketed(night.over.cards[id])), J({ over: night.over.cards['cb-b'], rest: night.rest.cards['cb-b'] && night.rest.cards['cb-b'].before }));
+  ok('B3b the pointer over a Card: an orange circle comes in round its caret; the others show none [N1b successor]', ringed(night.over.cards['cb-b'], night.over.choice) && others.every((id) => night.over.cards[id] && !night.over.cards[id].before.ring), J({ over: night.over.cards['cb-b'] && night.over.cards['cb-b'].before, choice: night.over.choice }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B4 a Card selected with a real click keeps its brackets after the pointer leaves', !!picked.cards['cb-d'] && picked.cards['cb-d'].selected === 'true' && bracketed(picked.cards['cb-d']), J(picked.cards['cb-d']));
+  ok('B4b a Card selected with a real click keeps its circle after the pointer leaves [N1b successor]', !!picked.cards['cb-d'] && picked.cards['cb-d'].selected === 'true' && ringed(picked.cards['cb-d'], picked.choice), J(picked.cards['cb-d'] && picked.cards['cb-d'].before));
   const b = night.rest.cards['cb-b'], c = night.rest.cards['cb-c'];
   const apart = !!(b && c && b.before.rect && c.before.rect && (b.before.rect[0] + b.before.rect[2] < c.before.rect[0] || c.before.rect[0] + c.before.rect[2] < b.before.rect[0]));
   const own = [b, c].every((x) => x && x.text && /^(left|start)$/.test(x.text.align) && Math.abs(x.text.first - x.card[0]) <= 2);
   const meet = (p, q) => !!(p && q) && p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
   const overB = night.over.cards['cb-b'], restC = night.over.cards['cb-c'], dayOverB = day.over.cards['cb-b'], dayRestC = day.over.cards['cb-c'];
   const clear12 = (ob, rc) => !!(ob && rc && ob.before.rect && rc.before.rect) && !meet(ob.before.rect, rc.before.rect) && ob.before.rect[0] + ob.before.rect[2] <= rc.card[0];
-  ok('B12 two Cards 1% apart, the pointer over the first: its brackets stay inside its own width and touch nothing of its neighbour (its start line), night and day', clear12(overB, restC) && clear12(dayOverB, dayRestC),
-    J({ night: { b: overB && { card: overB.card, brackets: overB.before.rect }, c: restC && { card: restC.card, line: restC.before.rect } }, day: { b: dayOverB && dayOverB.before.rect, c: dayRestC && dayRestC.before.rect } }));
-  ok('B5 two Cards 1% apart read as two: a line each, not touching, words from each Card\'s own left edge', apart && own, J({ b: b && { card: b.card, line: b.before.rect, text: b.text }, c: c && { card: c.card, line: c.before.rect, text: c.text } }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B12 two Cards 1% apart, the pointer over the first: its brackets stay inside its own width and touch nothing of its neighbour (its start line), night and day', clear12(overB, restC) && clear12(dayOverB, dayRestC),
+//>    J({ night: { b: overB && { card: overB.card, brackets: overB.before.rect }, c: restC && { card: restC.card, line: restC.before.rect } }, day: { b: dayOverB && dayOverB.before.rect, c: dayRestC && dayRestC.before.rect } }));
+  const clear12b = (ob, rc) => !!(ob && rc && ob.before.rect && caretRect(rc)) && !meet(ob.before.rect, caretRect(rc)) && !meet(ob.before.rect, rc.card);
+  ok('B12b two Cards 1% apart, the pointer over the first: its circle touches neither its neighbour\'s caret nor its neighbour, night and day [N1b successor]', clear12b(overB, restC) && clear12b(dayOverB, dayRestC),
+    J({ night: { b: overB && overB.before.rect, cCaret: caretRect(restC), c: restC && restC.card }, day: { b: dayOverB && dayOverB.before.rect, cCaret: caretRect(dayRestC) } }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B5 two Cards 1% apart read as two: a line each, not touching, words from each Card\'s own left edge', apart && own, J({ b: b && { card: b.card, line: b.before.rect, text: b.text }, c: c && { card: c.card, line: c.before.rect, text: c.text } }));
+  const kb = caretRect(b), kc = caretRect(c);
+  ok('B5b two Cards 1% apart read as two: a caret each, not touching, the right one clear of the left Card, words from each Card\'s own left edge [N1b successor]', !!(kb && kc) && !meet(kb, kc) && kc[0] >= b.card[0] + b.card[2] - 0.5 && own, J({ b: b && { card: b.card, caret: kb, text: b.text }, c: c && { card: c.card, caret: kc, text: c.text } }));
   ok('B6 the open Card keeps the cream sheet', opened && !!sheet && sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 2), J({ opened, sheet }));
   const d1 = restOk(day.rest), d2 = lineOk(day.rest);
   // PICTURE 04's states
@@ -197,17 +234,36 @@ await withHarness(async (app) => {
   const heldOk = (s) => { const c = s.held.cards['cb-e'], b0 = s.before; if (!c || !b0) return false; const lifted = c.lifted === 'true' && !!c.text.bg && c.text.shadow !== 'none' && c.cols.some((x) => same(x, s.held.ink)) && !c.cols.some((x) => same(x, s.held.choice));
     const moved = Math.abs(c.card[0] - b0.card[0]) >= 40; const line = s.held.held.length === 1 && s.held.held[0].shown && s.held.held[0].style === 'dashed' && Math.abs(s.held.held[0].rect[0] - b0.card[0]) <= 3 && s.held.held[0].rect[1] <= b0.card[1] && s.held.held[0].rect[1] >= b0.card[1] - 20 && s.held.held[0].rect[2] >= b0.card[2] * 0.6;
     const down = s.after.held.length === 0 && !!s.after.cards['cb-e'] && s.after.cards['cb-e'].lifted !== 'true' && !s.after.cards['cb-e'].text.bg; return lifted && moved && line && down; };
+  // ROUND 2, N1b: selected, the circle stays lit (solid orange, an orange tint inside) and no tick or underline is drawn; dragged, the circle is in her ink
+  const chosenOkB = (s, day) => { const c = s.chosen.cards['cb-d']; if (!c || c.selected !== 'true' || !ringed(c, s.chosen.choice)) return false;
+    const tint = !!c.before.bg && c.before.bg[0] > c.before.bg[2] + 20; const plain = c.after.content === 'none' || !/\u2713/.test(c.after.content);
+    return tint && plain && (!day || /drop-shadow/.test(c.filter)); };
+  const heldOkB = (s) => { const c = s.held.cards['cb-e'], b0 = s.before; if (!c || !b0) return false; const lifted = c.lifted === 'true' && !!c.text.bg && c.text.shadow !== 'none' && ringed(c, s.held.ink);
+    const moved = Math.abs(c.card[0] - b0.card[0]) >= 40; const line = s.held.held.length === 1 && s.held.held[0].shown && s.held.held[0].style === 'dashed' && Math.abs(s.held.held[0].rect[0] - b0.card[0]) <= 3 && s.held.held[0].rect[1] <= b0.card[1] && s.held.held[0].rect[1] >= b0.card[1] - 20 && s.held.held[0].rect[2] >= b0.card[2] * 0.6;
+    const down = s.after.held.length === 0 && !!s.after.cards['cb-e'] && s.after.cards['cb-e'].lifted !== 'true' && !s.after.cards['cb-e'].text.bg; return lifted && moved && line && down; };
   ok('B8 the pointer over a Card brightens its words to the ink', brighten(night), J({ rest: night.rest.cards['cb-b'] && night.rest.cards['cb-b'].text, over: night.over.cards['cb-b'] && night.over.cards['cb-b'].text, ink: night.over.ink }));
   // B13: the bottom-right bracket corner is the last 10 px of the ::before box, both ways; the handle's box must not meet it, with 2 px to spare
   const cornerBR = (c) => c && c.before.rect ? [c.before.rect[0] + c.before.rect[2] - 10, c.before.rect[1] + c.before.rect[3] - 10, 10, 10] : null;
   const grow = (p, n) => p && [p[0] - n, p[1] - n, p[2] + 2 * n, p[3] + 2 * n];
   const handleClear = (s) => { const c = s.chosen.cards['cb-d']; return !!(c && c.handle && cornerBR(c)) && !meet(grow(c.handle, 2), cornerBR(c)); };
-  ok('B13 a Card selected: its size handle stands clear of the bottom-right bracket corner, night and day', handleClear(night) && handleClear(day),
-    J({ night: night.chosen.cards['cb-d'] && { handle: night.chosen.cards['cb-d'].handle, corner: cornerBR(night.chosen.cards['cb-d']) }, day: day.chosen.cards['cb-d'] && { handle: day.chosen.cards['cb-d'].handle, corner: cornerBR(day.chosen.cards['cb-d']) } }));
-  ok('B9 a Card selected with a real click: orange brackets and a tick above its top-right corner', chosenOk(night, false), J({ card: night.chosen.cards['cb-d'], choice: night.chosen.choice }));
-  ok('B10 a Card dragged with a real pointer lifts on a tone with a shadow, and a dashed line holds its place; let go, it lies down', heldOk(night), J({ before: night.before && night.before.card, held: night.held.cards['cb-e'], line: night.held.held, after: night.after.held, afterCard: night.after.cards['cb-e'] && night.after.cards['cb-e'].lifted }));
-  ok('B11 day: the words brighten, the selection is orange with the ink keyline, and the drag lifts and holds its place', brighten(day) && chosenOk(day, true) && heldOk(day), J({ chosen: day.chosen.cards['cb-d'], held: day.held.cards['cb-e'], line: day.held.held, after: day.after.held }));
-  ok('B7 day: no loop or box, a line starts each Card, and the brackets show under the pointer', day.rest.room === 'light' && d1.length === 0 && d2.length === 0 && bracketed(day.over.cards['cb-b']), J({ d1, d2, over: day.over.cards['cb-b'] }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B13 a Card selected: its size handle stands clear of the bottom-right bracket corner, night and day', handleClear(night) && handleClear(day),
+//>    J({ night: night.chosen.cards['cb-d'] && { handle: night.chosen.cards['cb-d'].handle, corner: cornerBR(night.chosen.cards['cb-d']) }, day: day.chosen.cards['cb-d'] && { handle: day.chosen.cards['cb-d'].handle, corner: cornerBR(day.chosen.cards['cb-d']) } }));
+  const handleNear = (s) => { const c = s.chosen.cards['cb-d']; if (!c || !c.handle || !c.before.rect) return false; const [x, y, w, h] = c.card, hx = c.handle[0] + c.handle[2] / 2, hy = c.handle[1] + c.handle[3] / 2; return Math.hypot(hx - (x + w), hy - (y + h)) <= 24 && !meet(grow(c.handle, 2), c.before.rect); };
+  ok('B13b a Card selected: its size handle stands within 24 px of its bottom-right corner, clear of its circle, night and day [N1b successor]', handleNear(night) && handleNear(day), J({ night: night.chosen.cards['cb-d'] && { handle: night.chosen.cards['cb-d'].handle, card: night.chosen.cards['cb-d'].card }, day: day.chosen.cards['cb-d'] && day.chosen.cards['cb-d'].handle }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B9 a Card selected with a real click: orange brackets and a tick above its top-right corner', chosenOk(night, false), J({ card: night.chosen.cards['cb-d'], choice: night.chosen.choice }));
+  ok('B9b a Card selected with a real click: its circle stays lit, orange with an orange tint, and no tick or underline [N1b successor]', chosenOkB(night, false), J({ card: night.chosen.cards['cb-d'], choice: night.chosen.choice }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B10 a Card dragged with a real pointer lifts on a tone with a shadow, and a dashed line holds its place; let go, it lies down', heldOk(night), J({ before: night.before && night.before.card, held: night.held.cards['cb-e'], line: night.held.held, after: night.after.held, afterCard: night.after.cards['cb-e'] && night.after.cards['cb-e'].lifted }));
+  ok('B10b a Card dragged with a real pointer lifts on a tone with a shadow, its circle in her ink, and a dashed line holds its place; let go, it lies down [N1b successor]', heldOkB(night), J({ before: night.before && night.before.card, held: night.held.cards['cb-e'], line: night.held.held, after: night.after.held }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B11 day: the words brighten, the selection is orange with the ink keyline, and the drag lifts and holds its place', brighten(day) && chosenOk(day, true) && heldOk(day), J({ chosen: day.chosen.cards['cb-d'], held: day.held.cards['cb-e'], line: day.held.held, after: day.after.held }));
+  ok('B11b day: the words brighten, the selection\'s circle is lit with the ink keyline, and the drag lifts and holds its place [N1b successor]', brighten(day) && chosenOkB(day, true) && heldOkB(day), J({ chosen: day.chosen.cards['cb-d'], held: day.held.cards['cb-e'], line: day.held.held, after: day.after.held }));
+  // PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>  ok('B7 day: no loop or box, a line starts each Card, and the brackets show under the pointer', day.rest.room === 'light' && d1.length === 0 && d2.length === 0 && bracketed(day.over.cards['cb-b']), J({ d1, d2, over: day.over.cards['cb-b'] }));
+  const d2b = caretOk(day.rest);
+  ok('B7b day: no loop or box, the caret starts each Card, and the circle comes in under the pointer [N1b successor]', day.rest.room === 'light' && d1.length === 0 && d2b.length === 0 && ringed(day.over.cards['cb-b'], day.over.choice), J({ d1, d2b, over: day.over.cards['cb-b'] && day.over.cards['cb-b'].before }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
