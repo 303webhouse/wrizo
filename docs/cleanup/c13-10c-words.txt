@@ -153,3 +153,8 @@ settingsAskBeforeDelete@none=Ask Before Deleting
 settingsAskBeforeDelete@plateau=Ask Before Deleting
 settingsAskBeforeDelete@flux=Ask Before Deleting
 settingsAskBeforeDelete@machina=Ask Before Deleting
+# POLISH, Dec 19 (Nick's question of 12:54 pm; Fable's order of 12:56 pm item 3 (iv)): the Page Setup note says what is not drawn yet. It read, in every theme: 'Numbers, headers and footers appear on export and print — the page on screen stays continuous.'
+pageSetupExportNote@none=Margins and line spacing show on the page. Page numbers, headers and footers are saved with it but not drawn yet; exports will carry them once that is built.
+pageSetupExportNote@plateau=Margins and line spacing show on the page. Page numbers, headers and footers are saved with it but not drawn yet; exports will carry them once that is built.
+pageSetupExportNote@flux=Margins and line spacing show on the page. Page numbers, headers and footers are saved with it but not drawn yet; exports will carry them once that is built.
+pageSetupExportNote@machina=Margins and line spacing show on the page. Page numbers, headers and footers are saved with it but not drawn yet; exports will carry them once that is built.

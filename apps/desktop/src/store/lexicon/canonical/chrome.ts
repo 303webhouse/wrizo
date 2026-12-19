@@ -1216,7 +1216,6 @@ export const CANONICAL_CHROME = {
   reorgDocKindScreenplay: 'Screenplay',
   reorgDocKindAria: 'The kind of this doc: {kind}',
   reorgDocStyleGuide: 'Style Guide',
-  // PARKED (POLISH, Dec 19; Nick's 8 and Fable's order of 12:56 pm item 3 (i)): reorgDocPageSetup: 'Page Setup', reorgDocSectionSetup: 'Section Setup',
   reorgDocPageSetup: 'Page Settings',
   reorgDocSectionSetup: 'Section Settings',
   reorgSetupSameAsPage: 'Same as the Page',
@@ -1835,7 +1834,6 @@ export const CANONICAL_CHROME = {
   // F6's default, said plainly on the surface rather than left to be
   // discovered: numbers/headers/footers are sheet furniture for printed and
   // exported output; the screen page stays one continuous sheet.
-  // PARKED (POLISH, Dec 19; Nick's question of 12:54 pm and Fable's order of 12:56 pm item 3 (iv): nothing draws page numbers, headers or footers yet, on screen or in an export, so the note says so): pageSetupExportNote: 'Numbers, headers and footers appear on export and print — the page on screen stays continuous.',
   pageSetupExportNote: 'Margins and line spacing show on the page. Page numbers, headers and footers are saved with it but not drawn yet; exports will carry them once that is built.',
   // ITEM 83 M4 (R1) — Free Write's STYLING zone. Underline joins Bold and
   // Italic by founder word, overruling Chamber 1's "nothing else".
