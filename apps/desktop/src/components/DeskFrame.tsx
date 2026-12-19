@@ -251,13 +251,17 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const centre = cr.left + cr.width / 2;
         const ck = chromeK();
         const root = document.documentElement;
-        const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
+        // S2a: above 1600 with the redesign on, the menus use the desk beside the page out to the rail and out to the window's edge, not only the stage (which stops at 1720 wide: at 2560 it left a menu 288)
+        // PARKED (before S2a): const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
+        const wideMenus = pair && !small;
+        const railRight = strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
+        const viewRight = wideMenus ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
         // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page. With the redesign off, each theme's own, as before
         // wider, the page never moves for the Front (PAGE IS PRIMARY): the menu takes the Back's width where the room beside the page holds it, else all that room. The Back's own rule as it stands opened alone (components/Tutor.tsx's measure): the room from the unmoved page to the stage's right edge, no wider than its
         // open width, less its 16 px tab; with too little room there, its open width
-        const beyond = s.right - (centre + (PAGE_W_BASE * kRest) / 2);
+        const beyond = viewRight - (centre + (PAGE_W_BASE * kRest) / 2);
         // S2a (the size tables; Fable, Dec 19, 3:01 pm): above 1600, with the redesign on, a menu is the TABLE's width (menuWidthFor) where the room beside the page holds it, else all that room, never under MENU_MIN; the page yields the shortfall
         // PARKED (before S2a): const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         const backOpen = pair && !small ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
@@ -274,7 +278,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(POPOUT_W, most)) + RAIL_GAP;
         }
         const leftLimit = Math.max(hands.tools ? railRight + frontW + 16 : -Infinity, popLimit ?? -Infinity);
-        const rightLimit = Math.min(hands.tutor ? s.right - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
+        const rightLimit = Math.min(hands.tutor ? viewRight - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
         k = y.k; shift = y.shift;
         if (from != null && rail) {

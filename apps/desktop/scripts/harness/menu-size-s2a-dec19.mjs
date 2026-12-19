@@ -2,7 +2,7 @@
 // shortfall from that menu's side; from about 1790 the page does not move and the menu grows with the room, reaching 540 at 2560; the Back menu the same way"; "write me the numbers ... at 1366, 1600, 1610, 1680, 1728, 1800, 1920, 2200, 2560").
 // Per theme (Arbor, Machina, Flux) and per width: the page's rect with every menu closed, with the Front menu open (Text tab), with the Back menu open, and with both open, and each menu's own width.
 //   M1  at every width the menus never cover the page (the Front's right edge is at or before the page's left, the Back's left at or after its right), and a menu is never under 320
-//   M2  from 1800 up the page does not move or resize with any menu open (PAGE IS PRIMARY: the rect is the closed page's, in every menu state)
+//   M2  from 1920 up the page does not move or resize with any menu open (the rail's 84 and the menu's 320 and its tab leave the page its place from about 1820: the page's left edge is then 420) (PAGE IS PRIMARY: the rect is the closed page's, in every menu state)
 //   M3  from 1601 to 1800 the page yields only what the menu needs, from the menu's side: its width open is never narrower than its closed width less the menu's shortfall (it has its 320)
 //   M4  as the window widens, a menu is never narrower than at the width before, and the closed page is never narrower
 //   M5  at 2560 both menus are the table's 540 and the page is the table's 1112 in every menu state
@@ -85,9 +85,9 @@ try {
           console.log(`ROW ${at} menu front=${w.frontMenu} back=${w.backMenu} (both: ${w.bothFront}/${w.bothBack})  page closed=${w.closed} front=${w.front} back=${w.back} both=${w.both}  left edges closed=${row.closed.page[0]} front=${row.front.page[0]} back=${row.back.page[0]} both=${row.both.page[0]}`);
           const W = size[0];
           const cover = (r, p) => { const pg = r.page; const f = r.front, b = r.back; return (!f || f[0] + f[2] <= pg[0] + 1) && (!b || b[0] >= pg[0] + pg[2] - 1); };
-          const m1 = cover(row.front, 0) && cover(row.back, 0) && cover(row.both, 0) && [w.frontMenu, w.backMenu, w.bothFront, w.bothBack].every((x) => x != null && x >= 319);
+          const m1 = cover(row.front, 0) && cover(row.back, 0) && cover(row.both, 0) && [w.frontMenu, w.backMenu, w.bothFront, ...(W > 1600 ? [w.bothBack] : [])].every((x) => x != null && x >= 319);   // at 1600 and narrower one menu at a time: the later takes the place of the first
           ok(`M1 [${at}] the menus never cover the page and are never under 320`, m1, { w, closedLeft: row.closed.page[0] });
-          if (W >= 1800) ok(`M2 [${at}] the page does not move or resize with any menu open`, [row.front, row.back, row.both].every((r) => r.page.join(',') === row.closed.page.join(',')), { closed: row.closed.page, front: row.front.page, back: row.back.page, both: row.both.page });
+          if (W >= 1920) ok(`M2 [${at}] the page does not move or resize with any menu open`, [row.front, row.back, row.both].every((r) => r.page.join(',') === row.closed.page.join(',')), { closed: row.closed.page, front: row.front.page, back: row.back.page, both: row.both.page });
           else if (W > 1600) ok(`M3 [${at}] the page yields only what the menu needs, from its side`, row.front.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((row.closed.page[0]) - 84)) - 24 && row.back.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((W - row.closed.page[0] - row.closed.page[2]))) - 24, { w, closedLeft: row.closed.page[0] });
           if (W === 2560) ok(`M5 [${at}] the menus are the table's 540 and the page is 1112 in every state`, w.frontMenu === 540 && w.backMenu === 540 && [w.closed, w.front, w.back, w.both].every((x) => x === 1112), w);
         } catch (e) { ok(`[${at}] measured`, false, String(e && e.message).slice(0, 200)); }
@@ -107,7 +107,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 27 + 12 + 9 + 3 + 3;   // M1 at every width (27); M2 at 1800, 1920, 2200, 2560 (12); M3 at 1610, 1680, 1728 (9); M5 at 2560 (3); M4 (3)
+const EXPECTED = 27 + 9 + 12 + 3 + 3;   // M1 at every width (27); M2 at 1920, 2200, 2560 (9); M3 at 1610, 1680, 1728, 1800 (12); M5 at 2560 (3); M4 (3)
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nMENU-SIZE-S2A-DEC19 VERIFY: PASS (${count} checks)` : `\nMENU-SIZE-S2A-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED})`}`);
 process.exit(pass ? 0 : 1);

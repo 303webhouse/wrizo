@@ -489,7 +489,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // S2a (the size tables): above 1600, with the redesign on, the open width is the table's menu width (store/pageScale.ts menuWidthFor); PARKED (before S2a): the clamp(320, 34vw, 460) below
       const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
       const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
-      const geoMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;
+      // S2a: above 1600 with the redesign on, the room beside the page runs to the window's edge, not only to the stage's (the stage stops at 1720 wide)
+      const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && pageKind === 'prose';
+      const geoMargin = (wideMenus ? Math.max(stage.getBoundingClientRect().right, document.documentElement.clientWidth) : stage.getBoundingClientRect().right) + over - paper.getBoundingClientRect().right;
       // a drawer narrows to fit beside the page down to DRAWER_MIN before it overlays; where it fits, tab and panel are anchored to the page's right edge, so the tab never moves [Tutor §22]
       // #138: on a writing page at 1600 and narrower the page yields to the open drawer (DeskFrame), and the drawer takes ALL the room beside it, never over the page.
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
