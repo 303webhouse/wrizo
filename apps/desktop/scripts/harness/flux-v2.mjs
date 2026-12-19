@@ -119,6 +119,8 @@ const WORDS = {
 const STEP11_GONE = ['boardThreadGrab', 'beginNewPageCard', 'footProgress', 'footMenuPreferences', 'fadeDepthLabel', 'fadeDepthPartial', 'fadeDepthFull', 'deskMenuGlyph'];
 // strings that are deliberately NOT renamed in Flux, each with its reason (the census treats these as reviewed)
 const KEEP = {
+  // THE PAGES POP-OUT'S ACTS (TRUST, Dec 19; Nick's own words, 12:54 pm: "Move, Copy To, and Trash the Current Page", "Add to This Project"): the reorg's one word set says Page and Sections in every theme, as the Import screen's does
+  pageActsHere: 'the Pages pop-out, the reorg\'s one word set: "This Page" (Nick\'s own word)', pageActAskMoveParts: 'the ask before a Move, the reorg\'s one word set: "and its n Sections"', pageActAskCopyParts: 'the ask before a Copy, the reorg\'s one word set: "and its n Sections"', pageActAskAddParts: 'the ask before an Add, the reorg\'s one word set: "and its n Sections"',
   pageSetupHeading: 'the printed page (Page Setup)', pageSetupNumbers: 'the printed page: page numbers', pageSetupExportNote: 'the printed page: export and print', twPageScroll: 'scrolling the page itself',
   pageHomeProject: 'a placeholder, not a word the writer reads', drawerPlaceShelf: 'the Shelf is retired in big projects; unreachable', cascadeShelfBrowse: 'the Shelf is retired; unreachable', cascadeShelfOpen: 'the Shelf is retired; unreachable',
   boardHomeLabelShelf: 'the Shelf board survives for harness reach only', inkSheetPage: 'a sheet shape, the comic page, never an app Page (VISUAL 2.1)', deckWorldbuildingHistoryBody: 'story craft prose ("page one")', deckScreenplayThemeStatedTitle: 'a screenplay beat name (the story theme)',
