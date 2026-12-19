@@ -85,8 +85,10 @@ try {
       await ev(`document.querySelector('.import-binder') && document.querySelector('.import-binder').click(); true`);
       await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'step two at 1366', timeout: 8000 }).catch(() => {});
       await sleep(700);
-      const fit = await ev(`(() => { const g = document.querySelector('.import-go'); const r = g ? g.getBoundingClientRect() : null; return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight } : null; })()`);
-      ok(`[${name}] at 1366 x 768 the Import as a page button is on screen without scrolling`, !!fit && fit.top >= 0 && fit.bottom <= fit.vh, fit);
+      // ON SCREEN means the button itself is what stands at its own top and bottom edges: a stage that clips it (the frames showed the button cut in half at y 688 with its rect still inside the window) fails this, as a rect against the window alone did not
+      // PARKED (the first reading, red on the clipped button only in the frames, not in the check): ok(`[${name}] at 1366 x 768 the Import as a page button is on screen without scrolling`, !!fit && fit.top >= 0 && fit.bottom <= fit.vh, fit);
+      const fit = await ev(`(() => { const g = document.querySelector('.import-go'); if (!g) return null; const r = g.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2); const at = (y) => { const e = document.elementFromPoint(x, y); return !!e && (e === g || g.contains(e)); }; return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight, topStands: at(Math.round(r.top) + 3), bottomStands: at(Math.round(r.bottom) - 3) }; })()`);
+      ok(`[${name}] at 1366 x 768 the Import as a page button stands on screen whole, not clipped by the stage`, !!fit && fit.topStands && fit.bottomStands, fit);
       await app.emulateDpr(1, 2560, 1250);
     }
   });
