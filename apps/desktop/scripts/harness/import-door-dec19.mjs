@@ -59,6 +59,8 @@ try {
       await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'the paste step', timeout: 8000 }).catch(() => {});
       const paste = await ev(`({ ta: !!document.querySelector('.import-textarea'), kinds: document.querySelectorAll('.import-kind').length, go: (document.querySelector('.import-go') || {}).textContent || '', rail: !!document.querySelector('[data-reorg-rail]'), old: !!document.querySelector('.desk-rail') })`);
       ok(`[${name}] the paste step has a text box, three kinds and "Import as a page", under today's rail`, pickId === 'picked' && paste.ta && paste.kinds === 3 && paste.go === 'Import as a page' && paste.rail && !paste.old, { pickId, ...paste });
+      const align = await ev(`(() => { const b = document.querySelector('[data-import-back]'); const h = document.querySelector('.import-title'); if (!b || !h) return null; const rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect(); return { back: Math.round(rb.left), title: Math.round(rh.left) }; })()`);
+      ok(`[${name}] Back stands at the left edge of the column, level with the title (not centred)`, !!align && Math.abs(align.back - align.title) <= 2, align);
       await ev(`(() => { const t = document.querySelector('.import-textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, ${JSON.stringify(DRAFT)}); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
       await sleep(200);
       await ev(`document.querySelector('.import-go')?.click(); true`);
@@ -96,7 +98,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 44;
+const EXPECTED = 48;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nIMPORT-DOOR-DEC19 VERIFY: PASS (${count} checks)` : `\nIMPORT-DOOR-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
