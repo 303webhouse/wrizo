@@ -31,7 +31,7 @@ try {
           await app.waitFor("typeof window.wrizoCreateDrawer === 'function' && typeof window.wrizoCreateBinder === 'function'", { label: 'seams', timeout: 20000 }).catch(() => {});
           await ev(`(() => { const d = window.wrizoCreateDrawer('Kingdom'); window.wrizoCreateBinder('Tidebreak', 'book', d.id); window.wrizoCreateBinder('The Salt Road', 'book', d.id); window.wrizoFlushNow(); return null; })()`);
           await app.reload();
-          await ev(`history.replaceState(null, '', '/${theme === 'nomad' ? '?nomad=1' : ''}#/import'); window.dispatchEvent(new HashChangeEvent('hashchange')); true`);
+          await ev(`location.hash = '#/import'; true`);
           await app.waitFor("!!document.querySelector('.import-draft')", { label: 'import', timeout: 20000 }).catch(() => {});
           await sleep(1200);
           await room(theme, read);
@@ -48,7 +48,7 @@ try {
           await shot(`import-paste-${tag}.png`);
           ok(`[${tag}] the paste step is on screen (a text box and three kinds)`, paste.ta && paste.kinds === 3, paste);
           if (name === 'machina' && label === 'night') {
-            await ev(`history.replaceState(null, '', '/#/drawers'); window.dispatchEvent(new HashChangeEvent('hashchange')); true`);
+            await ev(`location.hash = '#/drawers'; true`);
             await app.waitFor("!!document.querySelector('.dz-pagehead')", { label: 'drawers', timeout: 15000 }).catch(() => {});
             await sleep(1000);
             await app.mouseMove(w - 60, h - 50);
