@@ -29,6 +29,7 @@
   --paper:#140708; --paper-dim:#140708; --paper-border:rgba(240, 233, 214, .10); --ink-on-paper:#F0E9D6; --ink-on-paper-low:#C9A98A;
   --help:#C9A98A; --help-hi:#F0E9D6; --text-accent:#C9A98A; --accent-door:#C9A98A; --accent-rest:#C9A98A;
   --line-active:#FF9800; --choice:#FF9800; --signal-live:#C9A98A;
+  --nomad-act:#FF9800;   /* ROUND 2: the act colour (the circle, her act, where she is; the Wrizors' system sheet): #FF9800 by night, #A65300 by day (choice 10; #FF9800 is 2:1 on the day ground) */
   --nomad-calm:radial-gradient(ellipse closest-side, #140708 0, #140708 84%, rgba(20, 7, 8, 0) 100%);
   --nomad-sheet:#1E0B0D;
   --font-prose:var(--font-proseSans);
@@ -37,6 +38,7 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light']{
   --nomad-ground:#F5F4E6; --nomad-ink:#1F2415; --nomad-muted:#50573A; --nomad-faint:#A7AC85; --nomad-dim:#7E8C5F; --nomad-mark:#6E754F;
   --nomad-choice-keyline:#262B19;
+  --nomad-act:#A65300;
   --nomad-horizon-alpha:.30; --nomad-ember-color:#BEAA64; --nomad-ember-alpha:.14;
   --ink-950:#F5F4E6; --lamp-glow:linear-gradient(#F5F4E6, #F5F4E6);
   --chrome-surface:#EDECD8; --rail-surface:#F5F4E6; --ink-900:#EDECD8; --ink-800:#D8D8BE;
