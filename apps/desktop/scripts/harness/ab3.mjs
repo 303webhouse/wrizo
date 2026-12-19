@@ -217,7 +217,9 @@ await withHarness(async (app) => {
   const writingNow = await app.evalJs("document.querySelector('.desk-frame')?.dataset.writing");
   ok('S1: typing dissolves the room (the SAME .desk-frame[data-writing] the whole frame uses)', writingNow === 'true', writingNow);
 
-  await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 10, bubbles: true }))");
+  // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": the edge dwell is gone, any real mouse move of 12 px or more brings the bars back; a synthetic move is two mouse-typed events 40 px apart). The former, verbatim:
+  //> await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 10, bubbles: true }))");
+  await app.evalJs("window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 10, pointerType: 'mouse', bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 440, clientY: 40, pointerType: 'mouse', bubbles: true }))");
   await sleep(500); // past EDGE_DWELL_MS (260ms)
   const writingAfterEdge = await app.evalJs("document.querySelector('.desk-frame')?.dataset.writing");
   ok('S6: dwelling at the viewport edge resurfaces the chrome', writingAfterEdge === 'false', writingAfterEdge);

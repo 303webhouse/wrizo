@@ -35,15 +35,21 @@ export interface ChromeFade {
 // visible even while receded, so chrome is always discoverable. Hover/focus/tap
 // reveals everything — the sprint chrome and the global header together, since
 // they share one writing-mode source of truth.
-export function ChromeHandle({ onReveal, label = 'Show controls' }: { onReveal: () => void; label?: string }) {
-  return (
-    <button
-      type="button"
-      className="chrome-handle"
-      aria-label={label}
-      onPointerEnter={onReveal}
-      onFocus={onReveal}
-      onClick={onReveal}
-    />
-  );
+// THE DOT IS GONE (Nick, Dec 18: "The bars are supposed to come back once the User moves their mouse. Why do we need a button?"). Any move of the mouse brings the bars back (useChromeDissolve), Esc and Tab
+// still do for a writer at the keyboard, so the ember has no job. It draws nothing now; the callers' lines stay, and the former function is below.
+export function ChromeHandle(_props: { onReveal: () => void; label?: string }) {
+  return null;
 }
+// PARKED (TRUST, Dec 18). The former, verbatim:
+//> export function ChromeHandle({ onReveal, label = 'Show controls' }: { onReveal: () => void; label?: string }) {
+//>   return (
+//>     <button
+//>       type="button"
+//>       className="chrome-handle"
+//>       aria-label={label}
+//>       onPointerEnter={onReveal}
+//>       onFocus={onReveal}
+//>       onClick={onReveal}
+//>     />
+//>   );
+//> }
