@@ -84,7 +84,8 @@ function ridge(horizon: number): string {
 // BY DAY: pale mesas stand on the high horizon (flat tops, sloped sides), over a thin strip of far plain just under the line.
 function mesas(horizon: number): string {
   const one2 = (x: number, top: number, w: number, foot: number): string => `<path class="nomad-mesa" d="M${one(x - foot)} ${one(horizon + 1)} L${one(x)} ${one(top)} L${one(x + w)} ${one(top)} L${one(x + w + foot)} ${one(horizon + 1)} Z"/>`;
-  return `<path class="nomad-plain" d="M-30 ${one(horizon)} L1030 ${one(horizon)} L1030 ${one(horizon + 12)} L-30 ${one(horizon + 12)} Z"/>`
+  // the far plain lies from the horizon to the foot, under the bands (the first frames: a strip of bare ground showed between it and the first band)
+  return `<path class="nomad-plain" d="M-30 ${one(horizon)} L1030 ${one(horizon)} L1030 1010 L-30 1010 Z"/>`
     + one2(96, horizon - 22, 120, 34) + one2(262, horizon - 12, 46, 18) + one2(818, horizon - 26, 96, 30) + one2(944, horizon - 14, 40, 16);
 }
 

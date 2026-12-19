@@ -24,17 +24,20 @@ function pathThrough(stops: Pt[], lane: number[], vh: number, seed: number): { p
   const [lo, hi] = lane, mid = (lo + hi) / 2, half = Math.max(8, (hi - lo) / 2 - 6);
   // a turn at height y on one side of the margin: nearer the middle the farther off it is, never quite the same reach twice
   let left = rnd() < 0.5;
-  const turn = (y: number): Pt => { left = !left; const reach = half * (0.18 + 0.82 * depth(y)) * (0.55 + 0.45 * rnd()); return [mid + (left ? -reach : reach), y]; };
+  // the first frames: legs near the horizon still swung across the margin; a far turn now reaches a sliver of it, a near one most of it
+  const turn = (y: number): Pt => { left = !left; const reach = half * (0.05 + 0.75 * depth(y) ** 1.4) * (0.5 + 0.5 * rnd()); return [mid + (left ? -reach : reach), y]; };
   const sorted = [...stops].sort((a, b) => b[1] - a[1]);
   const pts: Pt[] = [[mid + (rnd() - 0.5) * half, near]];
   for (const stop of sorted) {
     const from = pts[pts.length - 1];
-    if (from[1] - stop[1] > 26) pts.push(turn(from[1] - (from[1] - stop[1]) * (0.35 + 0.3 * rnd())));
+    // a long climb turns more than once, a short one goes straight to the door
+    const gap = from[1] - stop[1], turns = gap < vh * 0.06 ? 0 : Math.min(3, Math.max(1, Math.round(gap / (vh * 0.16))));
+    for (let k = 1; k <= turns; k += 1) pts.push(turn(from[1] - gap * ((k - 0.5 + (rnd() - 0.5) * 0.4) / (turns + 0.5))));
     pts.push(stop);
   }
   // on past the farthest door: legs that shorten toward the horizon, then the line itself
   let y = pts[pts.length - 1][1];
-  for (let i = 0; i < 6 && y - far > 6; i += 1) { y = far + (y - far) * (0.42 + 0.16 * rnd()); pts.push(turn(y)); }
+  for (let i = 0; i < 8 && y - far > 4; i += 1) { y = far + (y - far) * (0.5 + 0.16 * rnd()); pts.push(turn(y)); }
   pts.push([mid + (rnd() - 0.5) * half * 0.12, far]);
   const w = pts.slice(1).map((p, i) => 0.8 + 4.2 * depth((p[1] + pts[i][1]) / 2));
   return { pts, w };
@@ -77,7 +80,13 @@ function measure(): Box | null {
   const pop = shown('.wz-cascade-panel');
   const popLeft = pop && pop.left + pop.width / 2 < r.left + r.width / 2 ? pop.right : 0;
   const popRight = pop && !popLeft ? pop.left : window.innerWidth;
-  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
+  // THE SHEET IS THE PAGE (item 3g, Dec 18; N1a's frames at 1366: a door stood on the sheet's edge, 12 px in, with the path under it): since the page became a sheet, .mode-page is the paper she sees,
+  // wider than her words' column, so the margins end at whichever edge is outermost
+  const sheet = document.querySelector('.mode-page')?.getBoundingClientRect();
+  const edgeL = sheet && sheet.width > 0 ? Math.min(r.left, sheet.left) : r.left, edgeR = sheet && sheet.width > 0 ? Math.max(r.right, sheet.right) : r.right;
+  // PARKED, NOT DELETED (N1a: the margins end at the sheet, not the words):
+  //>  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
+  return { railRight: rail && rail.width > 0 && rail.right < edgeL ? rail.right : 0, pageLeft: edgeL, pageRight: edgeR,
     panelLeft: Math.max(front && front.left < r.left ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
 }
 const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh);
