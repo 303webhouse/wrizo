@@ -111,7 +111,9 @@ await withHarness(async (app) => {
     const top = (k) => /(^|\s)(0%|0px|top)$/.test(k.place.trim());
     return left.some((k) => level(k) && top(k)) && left.some((k) => upright(k) && top(k)) && right.some((k) => level(k) && top(k)) && right.some((k) => upright(k) && top(k));
   };
-  ok('S2 its two top corners are bracketed: a level and an upright stroke at each, 2:1 on the sheet', all(brackets), brief((s) => ({ strokes: s.strokes })));
+  // PARKED, NOT DELETED (round 2, N1b: "Round 1's corner brackets are gone"; the sheet is plain):
+//>  ok('S2 its two top corners are bracketed: a level and an upright stroke at each, 2:1 on the sheet', all(brackets), brief((s) => ({ strokes: s.strokes })));
+  ok('S2b [N1b successor] the sheet is plain: no stroke drawn at any corner', all((s) => s.strokes.length === 0), brief((s) => ({ strokes: s.strokes })));
   const countUp = (s) => !!s.row && s.row.bottom <= s.page.top && s.row.bottom >= s.page.top - 32 && Math.abs(s.row.right - s.page.right) <= 8 && s.rowHit && !!s.rowInk && ratio(s.rowInk.slice(0, 3), GROUND[s.room]) >= 4.5;
   ok('S3 the count stands above the sheet\'s top-right corner, nothing over it, 4.5:1 on the ground', all(countUp), brief((s) => ({ row: s.row, page: s.page, hit: s.rowHit, what: s.rowHitWhat, ink: s.rowInk, text: s.rowText })));
   ok('S4 the calm patch is gone in Nomad', all((s) => s.calm === 0), brief((s) => ({ calm: s.calm })));

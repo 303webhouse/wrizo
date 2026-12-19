@@ -129,7 +129,13 @@ ok('C1 every board rule is under Nomad; mount.tsx brings the sheet once and noth
 const c2b = (text) => { const l = rules(text).filter((r) => /\.board-box/.test(r.sel) && /::before/.test(r.sel) && !/graft-knob/.test(r.sel)); const sels = l.flatMap((r) => splitSel(r.sel));
   return l.length >= 2 && l.every((r) => !/mask/.test(r.body)) && sels.some((s) => /\[data-kind='text'\]/.test(s)) && sels.some((s) => /\[data-kind='page-pin'\]/.test(s)) && sels.every((s) => !/\[data-kind='ink'\]/.test(s) && /\[data-kind=/.test(s))
     && sels.filter((s) => /\[data-kind='text'\]/.test(s)).every((s) => /:not\(:has\(\.board-photo-card\)\)/.test(s)) && l.some((r) => (r.body.match(/var\(--nomad-bracket\)/g) || []).length >= 16); };
-ok('C2 [option B successor]: the starting line and the brackets on text and Page Cards only, never ink or a photo card, and no loop (no mask on a Card)', c2b(css));
+// PARKED, NOT DELETED (round 2, N1b: round 1's corner brackets are gone; a small orange caret starts each Card and a circle comes in round it):
+//>ok('C2 [option B successor]: the starting line and the brackets on text and Page Cards only, never ink or a photo card, and no loop (no mask on a Card)', c2b(css));
+// ROUND 2: the caret (a 2 px stroke in the orange) and its circle (a round border in --nomad-ring) on text and Page Cards only, never ink or a photo card, and no loop
+const c2c = (text) => { const l = rules(text).filter((r) => /\.board-box/.test(r.sel) && /::before/.test(r.sel) && !/graft-knob/.test(r.sel)); const sels = l.flatMap((r) => splitSel(r.sel));
+  return l.length >= 1 && l.every((r) => !/mask/.test(r.body)) && sels.some((s) => /\[data-kind='text'\]/.test(s)) && sels.some((s) => /\[data-kind='page-pin'\]/.test(s)) && sels.every((s) => !/\[data-kind='ink'\]/.test(s) && /\[data-kind=/.test(s))
+    && sels.filter((s) => /\[data-kind='text'\]/.test(s)).every((s) => /:not\(:has\(\.board-photo-card\)\)/.test(s)) && l.some((r) => /linear-gradient\(var\(--choice\), var\(--choice\)\) center \/ 2px \d+px/.test(r.body) && /border-radius:50%/.test(r.body) && /var\(--nomad-ring\)/.test(r.body)); };
+ok('C2c [N1b successor]: the caret and its circle on text and Page Cards only, never ink or a photo card, and no loop (no mask on a Card)', c2c(css));
 ok('C3 nothing changes a card\'s measured size', rules(css).length > 0 && c3(css));
 const found = rooms(v1, css);
 ok('C4 loops and threads reach 3:1 on the ground in both rooms', c4(found), J(found));
@@ -147,7 +153,9 @@ const bad = (label, applied, green) => { if (!applied) muts.push(`${label}: not 
 { const x = css + `\n.board-box{ outline:none; }\n`; bad('an unscoped rule', true, c1(x, mount, others)); }
 // PARKED, NOT DELETED (NOMAD, Dec 17; Nick's ruling 7, Cards option B: no loop, a short line starts each Card, corner brackets under the pointer). The old lines, verbatim, then the successor.
 //>  { const x = css.replaceAll(":not(:has(.board-photo-card))", ''); bad('photo cards looped', x !== css, c2(x)); }
-{ const x = css.replaceAll(":not(:has(.board-photo-card))", ''); bad('photo cards lined [option B successor]', x !== css, c2b(x)); }
+// PARKED, NOT DELETED (round 2, N1b: C2c replaces C2):
+//>{ const x = css.replaceAll(":not(:has(.board-photo-card))", ''); bad('photo cards lined [option B successor]', x !== css, c2b(x)); }
+{ const x = css.replaceAll(":not(:has(.board-photo-card))", ''); bad('photo cards given a caret [N1b successor]', x !== css, c2c(x)); }
 { const x = css + `\n${SCOPE} .board-text{ padding:20px; }\n`; bad('a padded face', true, c3(x)); }
 { const x = css + `\n${SCOPE}{ --nomad-loop:var(--nomad-ground); }\n`; bad('an unseen loop', true, c4(rooms(v1, x))); }
 { const x = be.replace('isNomad()', 'true'); bad('every theme', x !== be, b1(x)); }
