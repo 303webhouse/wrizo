@@ -39,6 +39,8 @@ import { FluxBlockCaret } from './components/FluxBlockCaret';
 import { ContextMenuHost } from './components/ContextMenuHost';
 import { HelpPop } from './components/HelpPop';
 import { DeleteDialog } from './components/DeleteDialog';
+import { PageActDialog } from './reorg/PageActDialog';
+import { cancelPageAct } from './reorg/pageActs';
 import { DestructiveConfirm } from './components/DestructiveConfirm';
 import { PurgedElsewhereNotice } from './components/PurgedElsewhereNotice';
 import { SamePageNotice } from './components/SamePageNotice';
@@ -513,7 +515,7 @@ export function App() {
         <CoveredQuiet part="caret"><FluxBlockCaret /></CoveredQuiet>
         {/* BOARD CONTEXT MENU: the one small menu and the one "Send to Trash?" dialog, mounted once - every surface asks for them through store/contextMenu.ts and store/deleteGate.ts */}
         <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
-        <CoveredPop part="delete" close={() => resolveDelete(false)}><DeleteDialog /></CoveredPop>
+        <CoveredPop part="delete" close={() => { resolveDelete(false); cancelPageAct(); }}><DeleteDialog /><PageActDialog /></CoveredPop>
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
         <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
         {/* DELETE FOR GOOD: the in-app typed confirmation for the account-wide paths (change 1), and the quiet line when a page open here was

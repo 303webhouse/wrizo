@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { CascadeContext } from '../../components/cascade/shared';
 import type { JournalEntry } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -30,6 +30,9 @@ import { makeBoardFromPreset, useMyBoardPresets, type MyBoardPreset } from '../b
 import type { SearchKind } from '../searchWords';
 import { RowPin } from './RowPin';
 import { RowMenu } from './RowMenu';
+import { requestPageAct } from '../pageActs';
+import { requestDelete } from '../../store/deleteGate';
+import { softDeleteEntry } from '../../store/persistence';
 import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railData';
 import { useTheme } from '../../store/theme';
 import { useProjectName, useWhereSheIs } from '../ReorgRail';
@@ -58,6 +61,13 @@ const SORTS: { id: RecentSort; word: DeskTermId }[] = [
   { id: 'words', word: 'reorgSortWords' },
 ];
 const fill = (s: string, k: string, v: string | number): string => s.replace(`{${k}}`, String(v));
+const actSvg = (children: ReactNode) => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">{children}</svg>
+);
+// the three acts' icons, each named on hover and focus (icons before words, Nick, Dec 4): Move (a page going out of its tray), Copy To (two pages), Trash
+const MoveIcon = () => actSvg(<><path d="M4 7h9v10H4z" /><path d="M15 12h6M18 9l3 3-3 3" /></>);
+const CopyIcon = () => actSvg(<><path d="M8 8h11v12H8z" /><path d="M5 16V4h11" /></>);
+const TrashIcon = () => actSvg(<><path d="M4.5 7h15" /><path d="M10 7V4.5h4V7" /><path d="M6.5 7l1 14h9l1-14" /></>);
 
 function titleOf(e: JournalEntry, t: (k: DeskTermId) => string): string {
   if (!e.text.trim()) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
@@ -88,6 +98,8 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const nameOf = useProjectName();
   const here = useWhereSheIs(subject.entry);
   const [sort, setSort] = useState<RecentSort>('changed');
+  const thisSaved = getJournalEntry(subject.entry.id);
+  const thisPage = thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType !== 'board' && thisSaved.text.trim() ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
   const theme = useTheme();
   const flux = theme === 'flux';
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
@@ -208,6 +220,17 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
       <NewDoors onBlank={() => go({ openText: true })}onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length + myBoards.length, open: () => setMineOpen(true) } : undefined} />
       {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onMakeBoard={makeBoardFromMine} onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} onMakeBuiltIn={makeBuiltInFromMine} />}
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
+      {thisPage && (
+        <section className="wz-reorg-group wz-reorg-pageacts" data-page-acts="" aria-label={t('pageActsHere')}>
+          <div className="wz-reorg-group-head"><span>{t('pageActsHere')}</span></div>
+          <div className="wz-pageacts-row">
+            <span className="wz-pageacts-name">{thisPage.title}</span>
+            <button type="button" className="wz-reorg-icon-btn" data-page-act="move" aria-label={t('pageActMoveWord')} title={t('pageActMoveWord')} onClick={() => requestPageAct({ verb: 'move', entryId: thisPage.id, name: thisPage.title })}><MoveIcon /></button>
+            <button type="button" className="wz-reorg-icon-btn" data-page-act="copy" aria-label={t('pageActCopyWord')} title={t('pageActCopyWord')} onClick={() => requestPageAct({ verb: 'copy', entryId: thisPage.id, name: thisPage.title })}><CopyIcon /></button>
+            <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title) })}><TrashIcon /></button>
+          </div>
+        </section>
+      )}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
         <div className="wz-reorg-group-head wz-reorg-recent-head">
           <span>{t('reorgRecent')}</span>
@@ -226,7 +249,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
                   <span className="wz-reorg-row-meta">{nameOf(projectOfEntry(e))} · {fill(t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), 'n', words.toLocaleString('en-US'))}</span>
                 </button>
                 <RowPin id={e.id} kind="page" name={title} />
-                <RowMenu entry={e} name={title} open={() => travelFromCascade(e)} />
+                <RowMenu entry={e} name={title} open={() => travelFromCascade(e)} acts={{ here }} />
               </li>
             );
           })}
