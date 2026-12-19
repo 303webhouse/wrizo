@@ -86,7 +86,7 @@ try {
           const W = size[0];
           const cover = (r, p) => { const pg = r.page; const f = r.front, b = r.back; return (!f || f[0] + f[2] <= pg[0] + 1) && (!b || b[0] >= pg[0] + pg[2] - 1); };
           const m1 = cover(row.front, 0) && cover(row.back, 0) && cover(row.both, 0) && [w.frontMenu, w.backMenu, w.bothFront, ...(W > 1600 ? [w.bothBack] : [])].every((x) => x != null && x >= 319);   // at 1600 and narrower one menu at a time: the later takes the place of the first
-          ok(`M1 [${at}] the menus never cover the page and are never under 320`, m1, { w, closedLeft: row.closed.page[0] });
+          ok(`M1 [${at}] the menus never cover the page and are never under 320`, m1, { w, rects: { front: [row.front.page, row.front.front], back: [row.back.page, row.back.back], both: [row.both.page, row.both.front, row.both.back] } });
           if (W >= 1920) ok(`M2 [${at}] the page does not move or resize with any menu open`, [row.front, row.back, row.both].every((r) => r.page.join(',') === row.closed.page.join(',')), { closed: row.closed.page, front: row.front.page, back: row.back.page, both: row.both.page });
           else if (W > 1600) ok(`M3 [${at}] the page yields only what the menu needs, from its side`, row.front.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((row.closed.page[0]) - 84)) - 24 && row.back.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((W - row.closed.page[0] - row.closed.page[2]))) - 24, { w, closedLeft: row.closed.page[0] });
           if (W === 2560) ok(`M5 [${at}] the menus are the table's 540 and the page is 1112 in every state`, w.frontMenu === 540 && w.backMenu === 540 && [w.closed, w.front, w.back, w.both].every((x) => x === 1112), w);
