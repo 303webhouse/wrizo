@@ -62,9 +62,58 @@ function galaxy(horizon: number): { glow: string; dust: string } {
   return { glow, dust: `${strip}<path class="nomad-dust" vector-effect="non-scaling-stroke" d="${small.join('')}"/><path class="nomad-dust nomad-dust-near" vector-effect="non-scaling-stroke" d="${near.join('')}"/>` };
 }
 
+// ROUND 2 (Nick, Dec 18, note A; ruled Dec 19, 12:54 pm; the Wrizors' round 2, "A night" and "A day"; nomad-n1-grounds.mjs G1, G3, G4).
+// BY NIGHT: dark dunes stand below the low horizon, from side to side: a far ridge on the horizon line, a nearer one lower and darker, and a rim along the far ridge's edge that the stylesheet
+// draws in the horizon's own colour (the last red light). The sky's glow is the horizon layer's, standing on the same line (styles/nomad-v1.css).
+function ridge(horizon: number): string {
+  const rnd = seeded(5381);
+  const edge = (base: number, amp: number, long: number): string => {
+    const p = rnd() * 6.28, q = rnd() * 6.28;
+    const pts: string[] = [];
+    for (let i = 0; i <= 60; i += 1) {
+      const x = -30 + (1060 * i) / 60;
+      pts.push(`${i ? 'L' : 'M'}${one(x)} ${one(base - amp * (0.6 * Math.sin(x / long + p) + 0.4 * Math.sin(x / (long * 0.43) + q)))}`);
+    }
+    return pts.join(' ');
+  };
+  const far = edge(horizon, 9, 150), near = edge(horizon + 38, 16, 110);
+  return `<path class="nomad-ridge-far" d="${far} L1030 1010 L-30 1010 Z"/><path class="nomad-ridge-rim" vector-effect="non-scaling-stroke" d="${far}"/>`
+    + `<path class="nomad-ridge-near" d="${near} L1030 1010 L-30 1010 Z"/>`;
+}
+
+// BY DAY: pale mesas stand on the high horizon (flat tops, sloped sides), over a thin strip of far plain just under the line.
+function mesas(horizon: number): string {
+  const one2 = (x: number, top: number, w: number, foot: number): string => `<path class="nomad-mesa" d="M${one(x - foot)} ${one(horizon + 1)} L${one(x)} ${one(top)} L${one(x + w)} ${one(top)} L${one(x + w + foot)} ${one(horizon + 1)} Z"/>`;
+  return `<path class="nomad-plain" d="M-30 ${one(horizon)} L1030 ${one(horizon)} L1030 ${one(horizon + 12)} L-30 ${one(horizon + 12)} Z"/>`
+    + one2(96, horizon - 22, 120, 34) + one2(262, horizon - 12, 46, 18) + one2(818, horizon - 26, 96, 30) + one2(944, horizon - 14, 40, 16);
+}
+
+// BY DAY: five soft dune bands sweep across the sand below the horizon, nearer ones taller (each stands where a band that far off would), in two tones taken in turn; each is filled from its
+// own wavy top edge to the foot, and the nearer band is laid over the farther, so each shows from its edge to the next band's.
+const BAND_DEPTHS = [7, 3.6, 2.2, 1.5, 1.12];
+// each band's top edge: its fill runs from it to the foot, and its crest (the lit line, in the day's dune group) is the same edge
+function bandEdges(horizon: number): string[] {
+  const rnd = seeded(7919);
+  return BAND_DEPTHS.map((z) => {
+    const base = horizon + 12 + (1000 - horizon - 12) / z - (1000 - horizon - 12) / 7 * 0.6, amp = 30 / z, long = 120 + rnd() * 90, p = rnd() * 6.28;
+    const pts: string[] = [];
+    for (let k = 0; k <= 50; k += 1) { const x = -30 + (1060 * k) / 50; pts.push(`${k ? 'L' : 'M'}${one(x)} ${one(base - amp * Math.sin(x / long + p) - amp * 0.35 * Math.sin(x / (long * 0.37) + p * 1.7))}`); }
+    return pts.join(' ');
+  });
+}
+function bands(horizon: number): string {
+  return bandEdges(horizon).map((d, i) => `<path class="nomad-band nomad-band-${i % 2 ? 'clay' : 'sand'}" d="${d} L1030 1010 L-30 1010 Z"/>`).join('');
+}
+function crests(horizon: number): string {
+  return bandEdges(horizon).map((d) => `<path class="nomad-crest" d="${d}" vector-effect="non-scaling-stroke"/>`).join('');
+}
+
 /** The land behind everything. `day` and `night` are the two horizons' heights, as fractions of the screen from its foot (nomad/horizon.ts). */
 export function landSvg(day: number, night: number): string {
   const sky = galaxy(1000 * (1 - night));
   return '<svg class="nomad-land" width="0" height="0" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">'
-    + `<defs>${sky.glow}</defs><g class="nomad-galaxy">${sky.dust}</g><g class="nomad-dunes">${dunes(1000 * (1 - day))}</g></svg>`;
+    + `<defs>${sky.glow}</defs><g class="nomad-galaxy">${sky.dust}</g><g class="nomad-ridge">${ridge(1000 * (1 - night))}</g>`
+    // PARKED, NOT DELETED (round 2, N1a: the day's dune lines are the five bands' lit crests; dunes() stays in this file):
+    //>    + `<g class="nomad-mesas">${mesas(1000 * (1 - day))}</g><g class="nomad-bands">${bands(1000 * (1 - day))}</g><g class="nomad-dunes">${dunes(1000 * (1 - day))}</g></svg>`;
+    + `<g class="nomad-mesas">${mesas(1000 * (1 - day))}</g><g class="nomad-bands">${bands(1000 * (1 - day))}</g><g class="nomad-dunes">${crests(1000 * (1 - day))}</g></svg>`;
 }
