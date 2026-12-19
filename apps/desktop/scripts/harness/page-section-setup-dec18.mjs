@@ -17,7 +17,7 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 
 const THEMES = [
-  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'day', word: 'Section setup' },
+  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', word: 'Section setup' },
   { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', word: 'Section Setup' },
   { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', word: 'Section frame' },
   { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', word: 'Section setup' },
@@ -50,7 +50,7 @@ try {
         W.wrizoCreateJournalPage({ id: 'ps-loose', text: 'A loose Page\\n${WORDS}', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'loose' });
         for (const id of ['ps-1', 'ps-2', 'ps-3', 'ps-loose']) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
         W.wrizoFlushNow(); return true; })()`);
-      await ev(`history.replaceState(null, '', '/?reorg=1&plans=1&notes=1${theme.id === 'nomad' ? '&nomad=1' : ''}#/page/${pageId}'); null`);
+      await ev(`${theme.id === 'nomad' ? "localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1');" : ''} history.replaceState(null, '', '/?reorg=1&plans=1&notes=1${theme.id === 'nomad' ? '&nomad=1' : ''}#/page/${pageId}'); null`);
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {});
       await sleep(2200);
