@@ -16,11 +16,18 @@ const q = (s) => JSON.stringify(s);
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 
+// SUPERSEDED (POLISH, Dec 19; Nick's 8, "Section Settings", Fable's order of 12:56 pm item 3 (i): the second fold is Section Settings and the first Page Settings; Arbor and Flux keep their own nouns with the same second word). As it stood, verbatim:
+// const THEMES = [
+//   { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', word: 'Section setup' },
+//   { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', word: 'Section Setup' },
+//   { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', word: 'Section frame' },
+//   { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', word: 'Section Setup' },
+// ];
 const THEMES = [
-  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', word: 'Section setup' },
-  { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', word: 'Section Setup' },
-  { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', word: 'Section frame' },
-  { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', word: 'Section Setup' },
+  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page settings', word: 'Section settings' },
+  { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
+  { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Frame settings', word: 'Section settings' },
+  { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
 ];
 const WORDS = 'The morning light came in low across the table, and she began to write.';
 const STORE = "(() => JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))()";
@@ -76,7 +83,9 @@ try {
         at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && at('sectionsetup') < at('tags') && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, icon, menuHad, setupRow });
       // PS7: the second fold's word
       const word = await ev("(() => (document.querySelector('[data-text-fold=\"sectionsetup\"] .reorg-text-fold-word') || {}).textContent || null)()");
-      ok(`PS7 ${T} the second fold is called "${theme.word}"`, word === theme.word, { word });
+      // SUPERSEDED (POLISH, Dec 19): read the second fold's word only. As it stood: ok(`PS7 ${T} the second fold is called "${theme.word}"`, word === theme.word, { word });
+      const firstWord = await ev("(() => (document.querySelector('[data-text-fold=\"pagesetup\"] .reorg-text-fold-word') || {}).textContent || null)()");
+      ok(`PS7 ${T} the first fold is called "${theme.first}" and the second "${theme.word}"`, word === theme.word && firstWord === theme.first, { firstWord, word });
 
       // PS2: Page Setup opens in place; the page does not move
       const rect0 = await ev(PAGE);
