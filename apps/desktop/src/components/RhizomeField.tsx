@@ -66,6 +66,10 @@ function rectsInStage(selectors: string[], stage: DOMRect): Rect[] {
 
 // D4 (Fable, Dec 6, condition 2): the vines are hidden behind her WRITING COLUMN by a soft patch, not a hard page rectangle: the column's own box plus PATCH_PAD, its edge blurred (PATCH_BLUR, a standard
 // deviation) and its corners rounded, so no stem at full strength lies under a letter (the pad is two blurs). `patch` is that box (null where no editor stands); `hard` the chrome's holes alone.
+// the column's REST WATCHER (TRUST, Dec 18): the first poll comes REST_ARM_MS after the last activity, then one every REST_POLL_MS while the editor's top is still moving, at most REST_POLLS times (the slide is about 750 ms)
+const REST_ARM_MS = 260;
+const REST_POLL_MS = 120;
+const REST_POLLS = 14;
 const PATCH_PAD = 44, PATCH_BLUR = 22, PATCH_RADIUS = 36;
 // the patch's top and bottom edges move in steps of PATCH_STEP px (outward, so her lines are always inside): the bitmap is rebuilt a few lines at a time, not at every new line (Fable, Dec 6 7:45 am)
 const PATCH_STEP = 96;
@@ -228,15 +232,20 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     let raf = 0;
     const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); };
     schedule();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    // TRUST, Dec 18 (Fable, 5:01 pm: "RhizomeField reads the column again where the slide comes to rest"). The first-run screen slides her lines up for most of a second after her words land, and none of the events below fires when the slide ends (the ember dot's fade used to end by itself in that window and its transitionend was the one re-read; the dot is gone). So after any activity that re-reads the column, a quiet watcher looks at the editor's top every REST_POLL_MS, from a TIMER (never inside a keystroke, never in a frame), reads the column again whenever it has moved and stops at the first poll that finds it still. rhizome-patch-rest-dec18.mjs.
+    let restT = 0, restN = 0, restTop = Number.NaN;
+    const editorTop = () => { const e = paper.querySelector('.forward-only-editor'); return e ? e.getBoundingClientRect().top : Number.NaN; };
+    const pollRest = () => { restT = 0; const t = editorTop(); if (t !== restTop && restN < REST_POLLS) { restTop = t; restN += 1; schedule(); restT = window.setTimeout(pollRest, REST_POLL_MS); } else { restN = 0; restTop = Number.NaN; } };
+    const armRest = () => { if (restT) clearTimeout(restT); restN = 0; restTop = Number.NaN; restT = window.setTimeout(pollRest, REST_ARM_MS); };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { schedule(); armRest(); }) : null;
     ro?.observe(svg); ro?.observe(paper);
     const editor = paper.querySelector('.forward-only-editor'); if (editor) ro?.observe(editor);   // D4: the patch follows the writing column
     for (const sel of PATCH_EXTRA) for (const el of liveQueryAll(sel)) ro?.observe(el);   // ... and the first-run screen's own words
-    const mo = new MutationObserver(schedule);
+    const mo = new MutationObserver(() => { schedule(); armRest(); });
     mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-open', 'hidden', 'aria-expanded', 'data-writing'] });
     // a pause in her typing re-reads the column (the patch never waits on a size change alone), and the late-mounted words are watched too
     let later = 0;
-    const onInput = () => { clearTimeout(later); later = window.setTimeout(schedule, 220); };
+    const onInput = () => { clearTimeout(later); later = window.setTimeout(schedule, 220); armRest(); };
     document.addEventListener('input', onInput, true);
     document.addEventListener('transitionend', onInput, true);   // the intake slides her lines up for about a second: the column is read again where it comes to rest
     const settle = setTimeout(() => {
@@ -244,7 +253,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       for (const sel of PATCH_EXTRA) for (const el of liveQueryAll(sel)) ro?.observe(el);
       schedule();
     }, 600);
-    return () => { if (raf) cancelAnimationFrame(raf); clearTimeout(settle); clearTimeout(later); document.removeEventListener('input', onInput, true); document.removeEventListener('transitionend', onInput, true); ro?.disconnect(); mo.disconnect(); };
+    return () => { if (raf) cancelAnimationFrame(raf); clearTimeout(settle); clearTimeout(later); if (restT) clearTimeout(restT); document.removeEventListener('input', onInput, true); document.removeEventListener('transitionend', onInput, true); ro?.disconnect(); mo.disconnect(); };
   }, [active, paperRef, sync, seedKey]);
 
   // Crossing the goal: hold the finished lap whole and brass for FLASH_MS, then fade that plant out. The seed root
