@@ -78,6 +78,10 @@
 # NOMAD S4 (Fable, Dec 1, 9:31 pm and Dec 3, 1:02 pm): her kept goals, a Page's own settings blob; a type only, no column.
 +   // HER KEPT GOALS (Nomad S4; Fable, Dec 1 9:31 pm): one small record a finished goal, and the stamp of "Clear the sky" (store/keptSky.ts merges two copies). Absent = none. A fact about THIS page, never dress.
 +   nomadSky?: KeptSky;
+# A SECTION'S OWN CHOICE (POLISH, Dec 19; Nick's yes, Dec 19 1:01 pm; Fable, 12:56 pm and 3:01 pm): per-key stamps inside a Section's own settings blob; a type only, no column (store/ownKeys.ts).
++   // A SECTION'S OWN CHOICE (POLISH, Dec 19; store/ownKeys.ts): per-key stamps, `own` for the keys she set in Section Settings and `ownGone` for those she sent back to the Page's. Absent = none. A fact about THIS Section, never dress.
++   own?: Record<string, string>;
++   ownGone?: Record<string, string>;
 # VISUAL 2.3 (VISUAL-B, Dec 3; data D2, ruled yes Nov 23; plan read by Fable, Dec 3, 7:08 am): Stroke.letter, one optional field inside the same jsonb; no migration.
 + // VISUAL 2.3 - lettering on a drawing: where its box stands, a balloon's tail, her words and their size. Normalized as points are (data D2, Nick, Nov 23: still changeable tomorrow).
 + export type LetterKind = 'text' | 'speech' | 'thought' | 'caption' | 'sound' | 'label';
