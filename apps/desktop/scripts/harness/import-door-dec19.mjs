@@ -77,13 +77,24 @@ try {
       await sleep(600);
       const typed = await ev(`({ rail: !!document.querySelector('[data-reorg-rail]'), old: !!document.querySelector('.desk-rail') })`);
       ok(`[${name}] a typed #/import, with a Page behind it, stands under today's rail and no old one`, typed.rail && !typed.old, typed);
+
+      // 6. at 1366 x 768 the screen fits: the Import as a page button is on screen without scrolling (found in the frames: the button stood below the fold)
+      await app.emulateDpr(1, 1366, 768);
+      await ev(`location.hash = '#/import'; true`);
+      await app.waitFor("document.querySelectorAll('.import-binder').length > 0", { label: 'step one at 1366', timeout: 10000 }).catch(() => {});
+      await ev(`document.querySelector('.import-binder') && document.querySelector('.import-binder').click(); true`);
+      await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'step two at 1366', timeout: 8000 }).catch(() => {});
+      await sleep(700);
+      const fit = await ev(`(() => { const g = document.querySelector('.import-go'); const r = g ? g.getBoundingClientRect() : null; return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight } : null; })()`);
+      ok(`[${name}] at 1366 x 768 the Import as a page button is on screen without scrolling`, !!fit && fit.top >= 0 && fit.bottom <= fit.vh, fit);
+      await app.emulateDpr(1, 2560, 1250);
     }
   });
 } catch (e) {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 40;
+const EXPECTED = 44;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nIMPORT-DOOR-DEC19 VERIFY: PASS (${count} checks)` : `\nIMPORT-DOOR-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
