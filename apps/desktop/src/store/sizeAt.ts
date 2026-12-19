@@ -84,3 +84,9 @@ export const SIZE_PAGE: Record<string, { lo: number; hi: number }> = {
   'page-margin': { lo: 94, hi: 131 },
   'page-line': { lo: 22.5, hi: 32 },
 };
+
+// THE FRONT AND BACK MENUS' WIDTH, FROM THE TABLE (S2a; Fable, Dec 19, 12:56 pm and 3:01 pm): the table's `menu-w` is 320 at 1366 and narrower, one straight line to 540 at 2560. Above SMALL_W a menu is that wide where the room beside
+// the page holds it, and else all the room there is, never under MENU_MIN: where the room is under MENU_MIN (from SMALL_W to about 1790) the page yields only the shortfall, from that menu's side, exactly as it does at SMALL_W and narrower;
+// from there the page does not move and the menu grows with the room to the table's 540. As the window widens a menu is never narrower and the closed page is never narrower. The Back menu is held the same way.
+export const MENU_MIN = 320;
+export const menuWidthFor = (winW: number): number => Math.max(MENU_MIN, sizeAt(winW, SIZE_ROWS['menu-w'].lo, SIZE_ROWS['menu-w'].hi, 1));

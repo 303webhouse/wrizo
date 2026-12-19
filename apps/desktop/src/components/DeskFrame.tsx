@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
+import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -257,10 +258,13 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // wider, the page never moves for the Front (PAGE IS PRIMARY): the menu takes the Back's width where the room beside the page holds it, else all that room. The Back's own rule as it stands opened alone (components/Tutor.tsx's measure): the room from the unmoved page to the stage's right edge, no wider than its
         // open width, less its 16 px tab; with too little room there, its open width
         const beyond = s.right - (centre + (PAGE_W_BASE * kRest) / 2);
-        const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
-        const pairW = !pair ? 0 : small ? 320 * ck : Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen);
-        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
-        const backW = small ? 320 * ck : DRAWER_MIN;
+        // S2a (the size tables; Fable, Dec 19, 3:01 pm): above 1600, with the redesign on, a menu is the TABLE's width (menuWidthFor) where the room beside the page holds it, else all that room, never under MENU_MIN; the page yields the shortfall
+        // PARKED (before S2a): const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        const backOpen = pair && !small ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen));
+        // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
+        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
         let popLimit: number | null = null;
         if (out && rail) {
           from = rail.getBoundingClientRect().left;
