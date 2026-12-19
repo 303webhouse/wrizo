@@ -75,7 +75,9 @@ const TABLE = [
   M('floor', 'type', 11, 13),
 ];
 // the page, one size in every theme (S1 reads it; no token here)
-const PAGE = [['page-w', 745, 1112], ['page-words', 13, 20], ['page-margin', 88, 131], ['page-line', 21, 32]];
+// MOVED ON PURPOSE (S1, Fable Dec 19 7:31 am, ruling B: the Wrizors' 1366 column was worked out from the code, not measured; the low end is today's app as measured on Actions 50454429608). The original line, verbatim:
+// const PAGE = [['page-w', 745, 1112], ['page-words', 13, 20], ['page-margin', 88, 131], ['page-line', 21, 32]];
+const PAGE = [['page-w', 797, 1112], ['page-words', 14, 20], ['page-margin', 94, 131], ['page-line', 22.5, 32]];
 
 // ---- the function and the table, loaded from the product (red until they exist) ----
 const SIZE = rd('store/sizeAt.ts');
@@ -128,7 +130,7 @@ if (mod && has('sizeAt') && has('sizeT')) {
   if (has('SIZE_PAGE')) {
     const p = mod.SIZE_PAGE;
     const bad = PAGE.filter(([id, lo, hi]) => { const r = Array.isArray(p) ? p.find((x) => x.id === id) : p[id]; return !r || r.lo !== lo || r.hi !== hi; }).map((x) => x[0]);
-    ok('TABLE the page rows (745 to 1112, her words 13 to 20, margins 88 to 131, line 21 to 32) are held for S1', bad.length === 0, bad.join(','));
+    ok('TABLE the page rows (797 to 1112, her words 14 to 20, margins 94 to 131, line 22.5 to 32: S1\'s, as measured) are held', bad.length === 0, bad.join(','));
   }
 }
 
