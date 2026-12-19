@@ -11,7 +11,7 @@ import path from 'node:path';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const THEMES = [{ id: 'machina', name: 'machina' }];
-const SIZES = [[1366, 768], [1440, 810], [1536, 864], [1600, 900], [1680, 945], [1800, 1012], [1920, 1080], [2200, 1237], [2560, 1250]];
+const SIZES = [[1610, 905], [1620, 911], [1630, 917], [1640, 922], [1650, 928], [1660, 934], [1670, 939]];
 const WORDS = 'The morning light came in low across the table, and she began to write. Chapter one begins with a harbour, and the harbour is full of boats that have not gone out in a week. '.repeat(10);
 const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'size-measure-s1-dec19');
 let count = 0, fails = 0;
@@ -107,7 +107,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 9;
+const EXPECTED = 7;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nSIZE-MEASURE-S1-DEC19 VERIFY: PASS (${count} measured)` : `\nSIZE-MEASURE-S1-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED})`}`);
 process.exit(pass ? 0 : 1);
