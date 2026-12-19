@@ -1834,7 +1834,7 @@ export const CANONICAL_CHROME = {
   // F6's default, said plainly on the surface rather than left to be
   // discovered: numbers/headers/footers are sheet furniture for printed and
   // exported output; the screen page stays one continuous sheet.
-  pageSetupExportNote: 'Margins and line spacing show on the page. Page numbers, headers and footers are saved with it but not drawn yet; exports will carry them once that is built.',
+  pageSetupExportNote: 'Margins and line spacing show on the page as you set them.',
   // ITEM 83 M4 (R1) — Free Write's STYLING zone. Underline joins Bold and
   // Italic by founder word, overruling Chamber 1's "nothing else".
   stylingHeading: 'Styling',
