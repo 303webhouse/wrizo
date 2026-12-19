@@ -10,8 +10,9 @@ import path from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
-const THEMES = [{ id: 'machina', name: 'machina' }];
-const SIZES = [[1610, 905], [1620, 911], [1630, 917], [1640, 922], [1650, 928], [1660, 934], [1670, 939]];
+const THEMES = [{ id: 'plateau', name: 'arbor' }, { id: 'machina', name: 'machina' }, { id: 'flux', name: 'flux' }];
+const ROOMS = [['day', 'light'], ['night', 'dark']];
+const SIZES = [[2560, 1250], [1366, 768]];
 const WORDS = 'The morning light came in low across the table, and she began to write. Chapter one begins with a harbour, and the harbour is full of boats that have not gone out in a week. '.repeat(10);
 const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'size-measure-s1-dec19');
 let count = 0, fails = 0;
@@ -75,28 +76,28 @@ try {
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {});
       await sleep(2200);
     };
-    for (const theme of THEMES) {
-      for (const size of SIZES) {
-        const at = `${theme.name} ${size[0]}x${size[1]}`;
-        try {
-          await up(theme, size);
-          const row = { theme: theme.name, size };
-          row.closed = await ev(PROBE);
-          await click('.wz-sliver-grip', 1300); await click('#wz-sliver-tab-text', 500);
-          row.front = await ev(PROBE);
-          
-          await click('.wz-sliver-grip', 1000);
-          await click('.wz-tutor-grip', 1300);
-          row.back = await ev(PROBE);
-          
-          await click('.wz-sliver-grip', 1300);
-          row.both = await ev(PROBE);
-          all.push(row);
-          const s = await app.cdp('Page.captureScreenshot', { format: 'png' });
-          fs.writeFileSync(path.join(OUT, `both-${theme.name}-${size[0]}.png`), Buffer.from(s.data, 'base64'));
-          console.log(`ROW ${at} closed=${JSON.stringify(row.closed.page)} front=${JSON.stringify(row.front.page)} back=${JSON.stringify(row.back.page)} both=${JSON.stringify(row.both.page)} words=${row.closed.wordsPainted} margins=${row.closed.marginsPainted}`);
-          ok(`[${at}] measured`, !!row.closed.page && !!row.front.page);
-        } catch (e) { ok(`[${at}] measured`, false, String(e && e.message).slice(0, 200)); }
+    for (const size of SIZES) {
+      for (const theme of THEMES) {
+        for (const [room, tone] of ROOMS) {
+          const at = `${theme.name} ${room} ${size[0]}x${size[1]}`;
+          try {
+            await up(theme, size);
+            await ev(theme.id === 'flux' ? `window.wrizoThemePrefs.set({ page: ${q(tone)} }); null` : `document.documentElement.setAttribute('data-room', ${q(tone)}); null`);
+            await sleep(900);
+            const shot = async (state) => { const s = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, `page-${state}-${theme.name}-${room}-${size[0]}.png`), Buffer.from(s.data, 'base64')); };
+            const row = { theme: theme.name, room, size };
+            await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: size[0] - 40, y: size[1] - 40 });
+            await sleep(500);
+            row.closed = await ev(PROBE); await shot('closed');
+            await click('.wz-sliver-grip', 1300); await click('#wz-sliver-tab-text', 500);
+            await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: size[0] - 40, y: size[1] - 40 });
+            await sleep(500);
+            row.front = await ev(PROBE); await shot('front');
+            all.push(row);
+            console.log(`ROW ${at} closed=${JSON.stringify(row.closed.page)} front=${JSON.stringify(row.front.page)} words=${row.closed.wordsPainted} margins=${row.closed.marginsPainted}`);
+            ok(`[${at}] shot`, !!row.closed.page && !!row.front.page);
+          } catch (e) { ok(`[${at}] shot`, false, String(e && e.message).slice(0, 200)); }
+        }
       }
     }
     fs.writeFileSync(path.join(OUT, 'rows.json'), JSON.stringify(all, null, 1));
@@ -107,7 +108,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 7;
+const EXPECTED = 12;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nSIZE-MEASURE-S1-DEC19 VERIFY: PASS (${count} measured)` : `\nSIZE-MEASURE-S1-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED})`}`);
 process.exit(pass ? 0 : 1);
