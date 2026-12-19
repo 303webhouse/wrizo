@@ -47,8 +47,9 @@ export const ARBOR_REORG_WORDS = {
   reorgDocKindAria: 'The kind of this page: {kind}',
   // the kind menu in Arbor's sentence case (spec section 0; the Wrizors' pass 6, NIT 3): Style guide · Presets · Page setup · Special sections
   reorgDocStyleGuide: 'Style guide',
-  reorgDocPageSetup: 'Page setup',
-  reorgDocSectionSetup: 'Section setup',
+  // PARKED (POLISH, Dec 19; Nick's 8): reorgDocPageSetup: 'Page setup', reorgDocSectionSetup: 'Section setup',
+  reorgDocPageSetup: 'Page settings',
+  reorgDocSectionSetup: 'Section settings',
   reorgDocSpecialParts: 'Special sections',
   reorgSpecialTitle: 'Title page',
   reorgPresetGroupWeb: 'Web and journalism',

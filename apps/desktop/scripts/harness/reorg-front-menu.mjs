@@ -265,7 +265,9 @@ await withHarness(async (app) => {
 // ok('F3 [successor 7]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page setup behind the foot\'s icon; Find stands at the foot of the menu',
 // !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(tagsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
   // the Page Setup fold is the one heading after Font and Format (and before Tags), whatever the Doc: its Section Setup fold stands inside the same section
-  const withSetup = (list) => { const k = list.findIndex((h) => h !== 'Font' && h !== 'Format'); return k < 0 ? [...list, 'Page Setup'] : [...list.slice(0, k), 'Page Setup', ...list.slice(k)]; };
+  // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
+  // const withSetup = (list) => { const k = list.findIndex((h) => h !== 'Font' && h !== 'Format'); return k < 0 ? [...list, 'Page Setup'] : [...list.slice(0, k), 'Page Setup', ...list.slice(k)]; };
+  const withSetup = (list) => { const k = list.findIndex((h) => h !== 'Font' && h !== 'Format'); return k < 0 ? [...list, 'Page Settings'] : [...list.slice(0, k), 'Page Settings', ...list.slice(k)]; };
   ok('F3 [successor 8]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page Setup as a fold after Font and Format; Find stands at the foot of the menu',
     !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(withSetup(tagsWord(offSections[s]))) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
 
