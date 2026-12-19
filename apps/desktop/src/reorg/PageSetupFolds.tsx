@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { useReducer, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { getJournalEntry } from '../store/persistence';
 import type { JournalEntry } from '../types';
@@ -14,10 +14,12 @@ export function PageSetupFolds({ entryId, fallback }: { entryId: string; fallbac
   // a write on either fold re-reads both: the Section fold's "same as the Page" follows the Page fold's change
   const [, bump] = useReducer((n: number) => n + 1, 0);
   const entry = getJournalEntry(entryId) ?? fallback;
+  // "Apply to All Sections": not remembered. Unticked each time the fold opens (and shut), so a tick never outlives the moment she meant it.
+  const [all, setAll] = useState(false);
   return (
     <div className="reorg-v2-setup" data-v2-setup-folds="">
-      <TextFold k="pagesetup" on label={t('reorgDocPageSetup')}>
-        <PageSetupZone entry={entry} switches scope="page" onWrote={bump} />
+      <TextFold k="pagesetup" on label={t('reorgDocPageSetup')} onToggle={() => setAll(false)}>
+        <PageSetupZone entry={entry} switches scope="page" onWrote={bump} applyAll={all} onApplyAll={setAll} />
       </TextFold>
       {hasSections(entryId) && (
         <TextFold k="sectionsetup" on label={t('reorgDocSectionSetup')}>

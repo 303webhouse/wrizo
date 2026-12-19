@@ -2532,3 +2532,4 @@ boardPresetsFootOne={n} Preset · Esc closes
 reorgDocSectionSetup=Section Settings
 reorgSetupSameAsPage=Same as the Page
 reorgSetupBackToPage=Back to the Page's
+reorgApplyAllSections=Apply to All Sections
