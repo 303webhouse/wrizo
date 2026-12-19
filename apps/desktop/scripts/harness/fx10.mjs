@@ -719,8 +719,11 @@ await withHarness(async (app) => {
       await app.mouseMove(Math.round(midX - 50 + i * 8), Math.round(midY - 50 + i * 8));
       await sleep(50);
     }
-    ok('S3 negative control: casual pointer movement over the PAGE itself (never touching any chrome-fade/desk-dissolve rect) does NOT summon chrome — reaching for chrome still takes deliberate contact',
-      (await dissolvedState()) === 'true');
+    // PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse": casual movement over the page now summons them). The former, verbatim:
+    //> ok('S3 negative control: casual pointer movement over the PAGE itself (never touching any chrome-fade/desk-dissolve rect) does NOT summon chrome — reaching for chrome still takes deliberate contact',
+    //> (await dissolvedState()) === 'true');
+    ok('S3 [successor] pointer movement over the PAGE itself brings the chrome back (a move of 12 px or more; no edge, no dwell)',
+      (await dissolvedState()) === 'false');
   }
 
   // ==========================================================================
