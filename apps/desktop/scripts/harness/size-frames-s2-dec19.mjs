@@ -3,7 +3,7 @@
 // app as it stands plus a style the camera adds on the page, and says so:
 //   A  Flux, Rail names on: every rail word (.wz-strip-label, .wz-reorg-where-name, .wz-reorg-pin-name) forced to 10 px and to 11 px, at 1366 and at 2560, day and night; the longest word of each rail group is measured
 //      (its box against its text: does it clip). The rail's own width is NOT changed here (84 at 1366 / 104 at 2560 is the table's; today's is measured and written beside).
-//   B  the Front menu at 2560 x 1250 in Machina, Arbor and Flux, day and night: its panel 540 wide (the table's 'menu-w' at 2560) and everything inside it scaled by 540/441 so its type stands for the table's row words;
+//   B  the Front menu at 2560 x 1250 in Machina, Arbor and Flux, day and night: its panel 540 wide (the table's 'menu-w' at 2560) and everything inside it scaled by 15 / today's row words (measured) so its type stands for the table's 15;
 //      the page's rect measured before and after (it must not move: the menu has the room at 2560).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -75,13 +75,14 @@ try {
           for (let i = 0; i < 3; i += 1) {
             if ((await ev("document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length")) >= 3) break;
             await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(700);
-            await ev("document.querySelector('.wz-cascade-panel .wz-reorg-row-pin[aria-pressed=\"false\"]')?.click(); null"); await sleep(500);
+            await ev("document.querySelector('[data-reorg-pin-toggle][aria-pressed=\"false\"]')?.click(); null"); await sleep(500);
             await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(500);
           }
           await park(size);
           const today = await ev(RAIL);
           await shot(`rail-flux-${rm}-${size[0]}-today`, { x: 0, y: 0, width: 220, height: size[1] });
           log.rail.push({ at, px: 'today', ...today });
+          console.log(`PINS ${at} standing=${await ev("document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length")}`);
           for (const px of [10, 11]) {
             await ev(`(() => { let s = document.getElementById('cam-rail'); if (!s) { s = document.createElement('style'); s.id = 'cam-rail'; document.head.appendChild(s); } s.textContent = ":root[data-flux3][data-theme='flux'] [data-reorg-rail] :is(.wz-strip-label,.wz-reorg-where-name,.wz-reorg-pin-name){font-size:${px}px !important}"; })(); null`);
             await sleep(500); await park(size);
@@ -110,14 +111,17 @@ try {
           const before = await ev(PAGE);
           const w0 = await ev(`Math.round(document.querySelector('.wz-sliver-panel').getBoundingClientRect().width)`);
           await shot(`menu-${theme.name}-${rm}-today`);
+          // the table's row words at 2560 are 15; today's are measured on the Presets rows ('Screenplay'), and the menu's insides are scaled by 15 / today's, so the type stands for the table's
+          const rowPx = await ev(`(() => { const w = document.createTreeWalker(document.querySelector('.wz-sliver-panel'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if ((n.nodeValue || '').trim() === 'Screenplay') return parseFloat(getComputedStyle(n.parentElement).fontSize); return 0; })()`);
+          const zoom = rowPx > 0 ? 15 / rowPx : 1.25;
           await ev(`(() => { let s = document.getElementById('cam-menu'); if (!s) { s = document.createElement('style'); s.id = 'cam-menu'; document.head.appendChild(s); }
-            s.textContent = ".desk-frame-stage .wz-sliver .wz-sliver-panel{width:540px !important;max-width:none !important} .desk-frame-stage .wz-sliver .wz-sliver-panel > *{zoom:" + (540 / ${w0}).toFixed(4) + "}"; })(); null`);
+            s.textContent = ".desk-frame-stage .wz-sliver .wz-sliver-panel{width:540px !important;max-width:none !important} .desk-frame-stage .wz-sliver .wz-sliver-panel > *{zoom:${'$'}{ZOOM}}"; })(); null`.replace('${ZOOM}', zoom.toFixed(4)));
           await sleep(700); await park(size);
           const after = await ev(PAGE);
           const w1 = await ev(`Math.round(document.querySelector('.wz-sliver-panel').getBoundingClientRect().width)`);
           await shot(`menu-${theme.name}-${rm}-540`);
-          log.menu.push({ at, panelToday: w0, panel540: w1, pageBefore: before, pageAfter: after });
-          console.log(`MENU ${at} panel ${w0} -> ${w1}  page ${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+          log.menu.push({ at, rowPx, zoom, panelToday: w0, panel540: w1, pageBefore: before, pageAfter: after });
+          console.log(`MENU ${at} row words ${rowPx} x${zoom.toFixed(3)}  panel ${w0} -> ${w1}  page ${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
           ok(`[${at}] frames`, w1 >= 530 && w1 <= 541 && JSON.stringify(before) === JSON.stringify(after), { w0, w1, before, after });
         } catch (e) { ok(`[${at}] frames`, false, String(e && e.message).slice(0, 200)); }
       }
