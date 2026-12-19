@@ -15,6 +15,8 @@
 //   G9  night, contrast on the gradient (the Wrizors' build note): under every point of light, the corner signs and the names, the WORST pixel behind it, photographed with the thing itself
 //       hidden, holds 4.5:1 for words and 3:1 for glyphs against what is drawn there
 //   G10 day, the same on the sand, the bands and the path
+//   G11 no door stands on the sheet: on eight Pages held still (six doors a side), at both sizes, by day, every door's press area lies wholly off the Page's sheet (.mode-page), so the path
+//       runs in the margins and never under the paper (N1a's frames at 1366: a door 12 px in from the sheet's edge, the doors' margins then ending at the words' column)
 // Verdict: `NOMAD-N1-GROUNDS VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import zlib from 'node:zlib';
 import { withHarness } from '../runtime-verify.mjs';
@@ -23,7 +25,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = JSON.stringify;
-const EXPECTED = 10;
+const EXPECTED = 11;
 
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -137,7 +139,7 @@ await withHarness(async (app) => {
   const brief = (s) => ({ hz: s.hz, hzCol: s.hzCol, vh: s.vh, glow: s.glow, ridgeFar: s.ridgeFar.slice(0, 2), rim: s.rim.slice(0, 1), mesas: s.mesas.slice(0, 3), bands: s.bands.map((b) => ({ box: b.box, fill: b.fill })), crests: s.crests.slice(0, 2), doors: s.doors.slice(0, 3).map((d) => ({ side: d.side, x: d.x, y: d.y, img: d.img.slice(0, 80), radius: d.radius })), paths: { left: s.paths.left.length, right: s.paths.right.length }, stars: s.stars, kept: s.kept });
   const low = (list) => list.filter((t) => t.ratio === null || t.ratio < (t.kind === 'words' ? 4.5 : 3));
 
-  const R = { g1: [], g2: [], g3: [], g4: [], g5: [], g6: [], g7: [], g8: [], g9: [], g10: [] };
+  const R = { g1: [], g2: [], g3: [], g4: [], g5: [], g6: [], g7: [], g8: [], g9: [], g10: [], g11: [] };
   for (const size of [[2560, 1250], [1366, 768]]) {
     await open(size, 'dark', false);
     const night = await ev(READ);
@@ -164,6 +166,18 @@ await withHarness(async (app) => {
     const held = await ev(READ);
     console.log('READ held ' + size[0] + ' ' + J(brief(held)));
     R.g5.push([size[0] + ' held', g5(held) && held.doors.length >= 6, brief(held)]);
+    // eight more Pages, each with its own field of doors
+    const on = [];
+    for (let k = 0; k < 8; k += 1) {
+      const pid = 'gr-sheet-' + k;
+      await ev(`window.wrizoCreateJournalPage(${J({ id: pid, text: WORDS, createdAt: '2026-12-01T00:00:00.000Z', origin: null, source: null })}); window.wrizoFlushNow && window.wrizoFlushNow(); location.hash = '#/page/${pid}';`);
+      await soft(`location.hash === '#/page/${pid}' && !!document.querySelector('.mode-page .forward-only-editor') && [...document.querySelectorAll('.nomad-door')].some((d) => (d.getAttribute('data-door') || '').startsWith('${pid}'))`, 8000);
+      await sleep(900);
+      const seen = await ev("(() => { const s = document.querySelector('.mode-page'); if (!s) return null; const p = s.getBoundingClientRect(); return { sheet: [p.left, p.top, p.right, p.bottom].map(Math.round), doors: [...document.querySelectorAll('.nomad-door')].map((d) => { const r = d.getBoundingClientRect(); return { id: d.getAttribute('data-door'), box: [r.left, r.top, r.right, r.bottom].map(Math.round) }; }) }; })()");
+      if (!seen || !seen.doors.length) { on.push({ pid, seen: 'no doors' }); continue; }
+      for (const d of seen.doors) { const [l, tp, r, b] = d.box, [sl, st, sr, sb] = seen.sheet; if (l < sr && r > sl && tp < sb && b > st) on.push({ pid, door: d.id, box: d.box, sheet: seen.sheet }); }
+    }
+    R.g11.push([size[0], on.length === 0, on.slice(0, 6)]);
   }
   const all = (k) => R[k].length > 0 && R[k].every((r) => r[1]);
   const why = (k) => J(R[k].filter((r) => !r[1]).map((r) => [r[0], r[2]])).slice(0, 2400);
@@ -177,6 +191,7 @@ await withHarness(async (app) => {
   ok('G8 the points of light stand in the same places by night and by day', all('g8'), why('g8'));
   ok('G9 night: the worst pixel behind every point of light, corner sign and name holds 4.5:1 for words, 3:1 for glyphs', all('g9'), why('g9'));
   ok('G10 day: the same on the sand, the bands and the path', all('g10'), why('g10'));
+  ok('G11 no door stands on the sheet: on eight Pages held still, at both sizes, every press area lies wholly off the Page\'s paper', all('g11'), why('g11'));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + c.detail}`);
