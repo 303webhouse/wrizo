@@ -1,0 +1,61 @@
+/* THE SIZE TABLES' TOKENS (POLISH, Dec 18; Nick's rulings of Dec 18, 12:06 and 12:07 pm; the one rule is store/sizeAt.ts, --wz-t is published by store/sizeT.ts).
+   Every row of the tables of Machina, Arbor and Flux, as calc(lo + (hi - lo) * var(--wz-t)): lo at 1366 wide or narrower, hi at 2560 or wider, a straight line between by the window's
+   WIDTH alone; type rounds to .5 px, the rest to a whole px (round() is the same function 02-scrollbars.css already uses). The base is Machina's and Flux's (Flux's rail words are the one row only it uses); Arbor's own rows
+   follow where its table differs. Nomad's column is NOMAD's and has no token here; the page is S1's. S0 ADDS ONLY CUSTOM PROPERTIES: nothing reads them yet, so no screen changes.
+   scripts/harness/size-s0-dec18.mjs holds this sheet against the doc's numbers. Edit a number in store/sizeAt.ts AND here, and the check says if they part. */
+:root{
+  --wz-t: 0;
+  --sz-menu-w: round(nearest, calc(320px + (540px - 320px) * var(--wz-t)), 1px);
+  --sz-menu-tab: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+  --sz-menu-row-words: round(nearest, calc(12px + (15px - 12px) * var(--wz-t)), .5px);
+  --sz-menu-label: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+  --sz-menu-arrow: round(nearest, calc(11px + (14px - 11px) * var(--wz-t)), .5px);
+  --sz-menu-arrow-box: round(nearest, calc(24px + (28px - 24px) * var(--wz-t)), 1px);
+  --sz-menu-row-h: round(nearest, calc(28px + (36px - 28px) * var(--wz-t)), 1px);
+  --sz-menu-pad: round(nearest, calc(12px + (20px - 12px) * var(--wz-t)), 1px);
+  --sz-rail-w: round(nearest, calc(84px + (104px - 84px) * var(--wz-t)), 1px);
+  --sz-rail-icon: round(nearest, calc(20px + (24px - 20px) * var(--wz-t)), 1px);
+  --sz-rail-label: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+  --sz-rail-words: round(nearest, calc(10px + (11px - 10px) * var(--wz-t)), .5px);
+  --sz-rail-gap: round(nearest, calc(44px + (56px - 44px) * var(--wz-t)), 1px);
+  --sz-rail-press: round(nearest, calc(36px + (48px - 36px) * var(--wz-t)), 1px);
+  --sz-bar-h: round(nearest, calc(52px + (60px - 52px) * var(--wz-t)), 1px);
+  --sz-bar-words: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+  --sz-bar-btn: round(nearest, calc(28px + (36px - 28px) * var(--wz-t)), 1px);
+  --sz-card-words: round(nearest, calc(13px + (17px - 13px) * var(--wz-t)), .5px);
+  --sz-card-title: round(nearest, calc(14px + (18px - 14px) * var(--wz-t)), .5px);
+  --sz-card-tag: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+  --sz-card-min: round(nearest, calc(264px + (360px - 264px) * var(--wz-t)), 1px);
+  --sz-card-gap: round(nearest, calc(16px + (24px - 16px) * var(--wz-t)), 1px);
+  --sz-card-pad: round(nearest, calc(14px + (20px - 14px) * var(--wz-t)), 1px);
+  --sz-note-words: round(nearest, calc(13px + (17px - 13px) * var(--wz-t)), .5px);
+  --sz-note-from: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+  --sz-note-count: round(nearest, calc(12px + (15px - 12px) * var(--wz-t)), .5px);
+  --sz-note-bar-h: round(nearest, calc(40px + (52px - 40px) * var(--wz-t)), 1px);
+  --sz-note-bar-words: round(nearest, calc(12px + (15px - 12px) * var(--wz-t)), .5px);
+  --sz-newnote-w: round(nearest, calc(560px + (760px - 560px) * var(--wz-t)), 1px);
+  --sz-newnote-words: round(nearest, calc(13px + (17px - 13px) * var(--wz-t)), .5px);
+  --sz-btn-h: round(nearest, calc(28px + (36px - 28px) * var(--wz-t)), 1px);
+  --sz-btn-words: round(nearest, calc(12px + (15px - 12px) * var(--wz-t)), .5px);
+  --sz-btn-icon: round(nearest, calc(14px + (18px - 14px) * var(--wz-t)), 1px);
+  --sz-press-min: round(nearest, calc(24px + (28px - 24px) * var(--wz-t)), 1px);
+  --sz-tip-words: round(nearest, calc(12px + (13.5px - 12px) * var(--wz-t)), .5px);
+  --sz-floor: round(nearest, calc(11px + (13px - 11px) * var(--wz-t)), .5px);
+}
+
+/* Arbor: its faces run small, so its words are a pixel or more above Machina's at the wide end (Nick, Dec 18, 12:06 pm, Decision 3) */
+:root[data-theme='plateau']{
+  --sz-menu-tab: round(nearest, calc(13px + (17px - 13px) * var(--wz-t)), .5px);
+  --sz-menu-row-words: round(nearest, calc(12px + (16px - 12px) * var(--wz-t)), .5px);
+  --sz-menu-label: round(nearest, calc(13px + (17px - 13px) * var(--wz-t)), .5px);
+  --sz-bar-words: round(nearest, calc(11px + (14px - 11px) * var(--wz-t)), .5px);
+  --sz-card-words: round(nearest, calc(13px + (18px - 13px) * var(--wz-t)), .5px);
+  --sz-card-title: round(nearest, calc(14px + (19px - 14px) * var(--wz-t)), .5px);
+  --sz-card-tag: round(nearest, calc(11px + (14px - 11px) * var(--wz-t)), .5px);
+  --sz-note-words: round(nearest, calc(13px + (18px - 13px) * var(--wz-t)), .5px);
+  --sz-note-from: round(nearest, calc(11px + (14px - 11px) * var(--wz-t)), .5px);
+  --sz-note-count: round(nearest, calc(12px + (16px - 12px) * var(--wz-t)), .5px);
+  --sz-note-bar-words: round(nearest, calc(12px + (16px - 12px) * var(--wz-t)), .5px);
+  --sz-newnote-words: round(nearest, calc(13px + (18px - 13px) * var(--wz-t)), .5px);
+  --sz-btn-words: round(nearest, calc(12px + (16px - 12px) * var(--wz-t)), .5px);
+}
