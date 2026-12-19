@@ -200,6 +200,7 @@
   border:0; box-shadow:none;
 }
 */
+/* PARKED, NOT DELETED (round 2, N1b: "Round 1's corner brackets are gone"; the sheet is plain, a tone off the ground; nomad-page-sheet.mjs S2b), verbatim:
 :root[data-nomad][data-theme='nomad'] .mode-page{
   --nomad-bracket-tone:var(--nomad-loop, var(--nomad-faint));
   background:linear-gradient(var(--nomad-bracket-tone), var(--nomad-bracket-tone)) left top / 14px 1.5px no-repeat,
@@ -207,6 +208,12 @@
     linear-gradient(var(--nomad-bracket-tone), var(--nomad-bracket-tone)) right top / 14px 1.5px no-repeat,
     linear-gradient(var(--nomad-bracket-tone), var(--nomad-bracket-tone)) right top / 1.5px 14px no-repeat,
     var(--nomad-sheet);
+  color:var(--ink-on-paper);
+  border:0; box-shadow:none;
+}
+*/
+:root[data-nomad][data-theme='nomad'] .mode-page{
+  background:var(--nomad-sheet);
   color:var(--ink-on-paper);
   border:0; box-shadow:none;
 }
