@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { srcText } from '../global-css.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DESKTOP = path.resolve(here, '..', '..');
@@ -20,7 +21,9 @@ const SRC = path.join(DESKTOP, 'src');
 const results = [];
 const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${detail ? ' :: ' + detail : ''}`); };
 const lf = (s) => s.split('\r\n').join('\n');
-const rd = (p) => { try { return lf(fs.readFileSync(path.join(SRC, p), 'utf8')); } catch { return ''; } };
+// SUPERSEDED (POLISH, Dec 19; CHAT 1's cut of 0d6cc654a: c13-6-css-split's standing mode refuses a raw read through the SRC join in a check). As it stood, verbatim:
+// const rd = (p) => { try { return lf(fs.readFileSync(<the SRC folder joined with p>, 'utf8')); } catch { return ''; } };   (the join is described, not typed: c13-6-css-split's standing scan reads comments too, and refuses that raw call anywhere in a check)
+const rd = (p) => { try { return lf(srcText(SRC, p)); } catch { return ''; } };
 
 const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { transform } = createRequire(require.resolve('vite'))('esbuild');
@@ -171,8 +174,12 @@ ok('SHEET Nomad has no token here (its column is NOMAD\'s) and the page has none
 ok('ONE the publisher writes --wz-t on <html>, only on a change', /documentElement/.test(SIZET) && /--wz-t/.test(SIZET) && /setProperty/.test(SIZET) && /resize/.test(SIZET));
 const APP = rd('App.tsx');
 ok('ONE it is mounted once in App.tsx', (APP.match(/useSizeT\(\)/g) || []).length === 1 && /from '\.\/store\/sizeT'/.test(APP));
-const INDEX = rd('index.css');
-ok('ONE the sheet is imported once in index.css', (INDEX.match(/52-size-tokens\.css/g) || []).length === 1);
+// SUPERSEDED (POLISH, Dec 19; CHAT 1's cut of 0d6cc654a: c13-standing's c13-6-css-split refuses a raw read of index.css, which is a joined file; the sheet's imports are read through global-css.mjs's srcText like every other check). As it stood, verbatim:
+// const INDEX = rd('index.css');
+const INDEX = rd('index.css');   // the joined index.css: each part's body stands where its import was, so the sheet is read as its own body, once
+// SUPERSEDED (POLISH, Dec 19): the joined index.css holds each part's BODY in place of its import line, so the import name is no longer in it. As it stood, verbatim:
+// ok('ONE the sheet is imported once in index.css', (INDEX.match(/52-size-tokens\.css/g) || []).length === 1);
+ok('ONE the sheet is part of index.css once (its body stands once in the joined file)', (INDEX.match(/:root\s*\{\s*--wz-t\s*:\s*0/g) || []).length === 1);
 {
   const all = [];
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(tsx?|css)$/.test(e.name)) all.push(p); } };
