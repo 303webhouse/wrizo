@@ -120,6 +120,8 @@ export type DeskTermId =
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
   | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt' | 'gateInstruction' | 'intakeLine' | 'intakeSub' | 'intakeCount' | 'intakeHaveAccount' | 'intakeSignIn' | 'intakeNotYours' | 'intakeFresh' | 'intakeCreateLine' | 'intakeSignInLine' | 'intakeShelfLine' | 'intakeOpenShelf' | 'intakeUnlocked' | 'intakeKept' | 'intakePick'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
+  // THE IMPORT DOOR (TRUST, Dec 19; Nick approved it Dec 19, 12:54 pm): the Projects pop-out's row and the screen it opens (pages/ImportDraft.tsx); the words moved out of the page whole, same in every theme but the noun
+  | 'reorgImportDraft' | 'importEyebrow' | 'importEyebrowTo' | 'importPickTitle' | 'importPickSub' | 'importPickNone' | 'importBack' | 'importPasteTitle' | 'importPasteSub' | 'importPastePlaceholder' | 'importPasteAria' | 'importKindsAria' | 'importKindManuscript' | 'importKindManuscriptHint' | 'importKindResearch' | 'importKindResearchHint' | 'importKindNote' | 'importKindNoteHint' | 'importGo'
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6): the tag on Machina's tile and the counts on Nomad's and Fugue's (Flux's is chooserFluxAt)
   | 'tileUnlocked' | 'tileNomadAt' | 'tileFugueAt'

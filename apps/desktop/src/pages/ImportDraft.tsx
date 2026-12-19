@@ -1,29 +1,72 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { getProject, getProjects, importDraft } from '../store/persistence';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getJournalEntries, getJournalEntry, getProject, getProjects, getSystemKind, importDraft } from '../store/persistence';
 import { useLexicon } from '../store/themeLexicon';
+import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
+import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
+import { useCascade } from '../components/Cascade';
+import { routeForEntry } from '../store/routeForEntry';
+import { askReturn, getWayBack } from '../store/wayBack';
 import type { JournalEntry } from '../types';
 
 // VW — the Import door. A plain paste surface (a real <textarea> — intentionally
 // non-generative: no forward-only, no modes, normal paste) for the writer's own
 // work flowing IN. Lands as one binder page (manuscript or a support page) with
-// provenance stamped, then behaves as a normal page. The door lives at the edge
-// (ProjectHome / Drawers), never inside an editor or on the Desk. One page per
-// import, any length (v1).
+// provenance stamped, then behaves as a normal page. One page per import, any length (v1).
+//
+// TRUST, Dec 19 (Nick approved the door, 12:54 pm): the door is a row in the Projects pop-out (reorg/panels/ProjectsPanel.tsx), so the screen
+// stands under TODAY'S rail (a DeskFrame, as a tag's view does) and no longer under the old DeskRail; its words come from the lexicon, moved out of
+// this file whole; and Back returns her to the Page she left (its scroll and caret, as the Pages' way back keeps them), not to /drawers.
+// Before: the door lived on the /drawers page ("↓ Import a draft"), a route nothing in today's app leads to. PARKED, not deleted (the lines this file stood on):
+//   <Link to="/drawers" className="btn-quiet import-back">&larr; {lexMany('drawer')}</Link>   (step one's way back, to the old Drawers page)
+//   <Link to={id ? `/project/${id}` : '/drawers'} className="btn-quiet import-back">&larr; Back</Link>   (the paste step's way back)
+//   the screen's words were written here: "Import a draft", "Which {binder}?", "Paste your draft", the three kinds and "Import as a page" (now the lexicon's, same words)
 
 type ImportKind = Extract<NonNullable<JournalEntry['pageType']>, 'manuscript' | 'research' | 'note'>;
-const KIND_CHOICES: { key: ImportKind; label: string; hint: string }[] = [
-  { key: 'manuscript', label: 'Manuscript page', hint: 'a chapter or scene — the writing itself' },
-  { key: 'research', label: 'Research', hint: 'a support page — sources, reference' },
-  { key: 'note', label: 'Note', hint: 'a support page — a loose note' },
+const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermId }[] = [
+  { key: 'manuscript', label: 'importKindManuscript', hint: 'importKindManuscriptHint' },
+  { key: 'research', label: 'importKindResearch', hint: 'importKindResearchHint' },
+  { key: 'note', label: 'importKindNote', hint: 'importKindNoteHint' },
 ];
+const fill = (s: string, vals: Record<string, string>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(v), s);
+
+/** The Page the rail stands on while this screen is open: the one she pressed the row on, else the one she last left, else her latest Page. Null when she has none (the screen then keeps the old, unframed look). */
+function standIn(fromId: string | undefined): JournalEntry | null {
+  const named = fromId ? getJournalEntry(fromId) : null;
+  if (named && !named.deletedAt) return named;
+  const left = getWayBack()?.entryId;
+  const gone = left ? getJournalEntry(left) : null;
+  if (gone && !gone.deletedAt) return gone;
+  const live = getJournalEntries().filter((e) => !e.deletedAt && !e.purgedAt && e.pageType !== 'board' && getSystemKind(e) === undefined);
+  live.sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+  return live[0] ?? null;
+}
+
+const nothing = (): void => {};
+
+/** Today's rail and its pop-outs round the screen (a tag's view does the same): a DeskFrame mounts, so the old DeskRail does not. */
+function Framed({ entry, children }: { entry: JournalEntry; children: ReactNode }) {
+  const navigate = useNavigate();
+  const project = entry.projectId ? getProject(entry.projectId) ?? null : null;
+  const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: '', memberships: [], onOpenPortToBoard: nothing, onOpenPin: nothing }, project, navigate });
+  return (
+    <div className="desk-frame-host wz-import-host" data-import-frame>
+      <DeskFrame pageKind="prose" strip={cascade.strip} cascadeLayers={cascade.layers}>
+        <div className="import-draft is-framed">{children}</div>
+      </DeskFrame>
+    </div>
+  );
+}
 
 export function ImportDraft() {
   const navigate = useNavigate();
   const { t: lex, tMany: lexMany } = useLexicon();
+  const { t } = useDeskLexicon();
   const { id } = useParams<{ id: string }>();
-  // Binder-scoped (/project/:id/import) knows its target; the Drawers-level door
-  // (/import) picks one first.
+  const from = (useLocation().state as { importFrom?: string } | null)?.importFrom;
+  const framed = useDeskFrameViewport();
+  const stand = useMemo(() => (framed ? standIn(from) : null), [framed, from]);
+  // Binder-scoped (/project/:id/import) knows its target; the unscoped door picks one first.
   const [binderId, setBinderId] = useState<string | null>(id ?? null);
   const [text, setText] = useState('');
   const [kind, setKind] = useState<ImportKind>('manuscript');
@@ -36,46 +79,55 @@ export function ImportDraft() {
     const page = importDraft(binderId, kind, text);
     navigate(`/page/${page.id}`);
   };
+  // Back: to the Page she left, whole (askReturn makes that arrival a return, so its scroll and caret come back); the scoped door goes to its Project; a typed address with no Page behind it goes Home
+  const leave = () => {
+    const came = from ? getJournalEntry(from) : null;
+    if (came && !came.deletedAt) { askReturn(came.id); navigate(routeForEntry(came)); return; }
+    navigate(id ? `/project/${id}` : '/');
+  };
+  const noun = lex('binder').toLowerCase();
+  const back = <button type="button" className="btn-quiet import-back" data-import-back onClick={leave}>&larr; {t('importBack')}</button>;
+  const wrap = (body: ReactNode) => (stand ? <Framed entry={stand}>{body}</Framed> : <div className="import-draft">{body}</div>);
 
-  // Step 0 (Drawers door only): pick the binder to import into.
+  // Step 0 (the unscoped door only): pick the binder to import into.
   if (!binderId) {
     const projects = getProjects();
-    return (
-      <div className="import-draft">
-        <Link to="/drawers" className="btn-quiet import-back">&larr; {lexMany('drawer')}</Link>
-        <div className="eyebrow import-eyebrow">Import a draft</div>
-        <h1 className="import-title">Which {lex('binder').toLowerCase()}?</h1>
-        <p className="import-sub">Your own work, flowing in. Pick where it lands.</p>
+    return wrap(
+      <>
+        {back}
+        <div className="eyebrow import-eyebrow">{t('importEyebrow')}</div>
+        <h1 className="import-title">{fill(t('importPickTitle'), { noun })}</h1>
+        <p className="import-sub">{t('importPickSub')}</p>
         <div className="import-binders">
           {projects.map(p => (
             <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{p.title}</button>
           ))}
-          {projects.length === 0 && <span className="import-empty">No {lexMany('binder').toLowerCase()} yet — begin a {lex('binder').toLowerCase()} first.</span>}
+          {projects.length === 0 && <span className="import-empty">{fill(t('importPickNone'), { nouns: lexMany('binder').toLowerCase(), noun })}</span>}
         </div>
-      </div>
+      </>,
     );
   }
 
   const targetTitle = getProject(binderId)?.title ?? 'this binder';
 
-  return (
-    <div className="import-draft">
-      <Link to={id ? `/project/${id}` : '/drawers'} className="btn-quiet import-back">&larr; Back</Link>
-      <div className="eyebrow import-eyebrow">Import a draft → {targetTitle}</div>
-      <h1 className="import-title">Paste your draft</h1>
+  return wrap(
+    <>
+      {back}
+      <div className="eyebrow import-eyebrow">{fill(t('importEyebrowTo'), { to: targetTitle })}</div>
+      <h1 className="import-title">{t('importPasteTitle')}</h1>
       {/* the noun is cut rather than reworded around [ImportDraft §1] */}
-      <p className="import-sub">Your own work is always welcome in. Paste it below, choose where it lands, and keep writing.</p>
+      <p className="import-sub">{t('importPasteSub')}</p>
 
       <textarea
         className="import-textarea"
         value={text}
         onChange={e => setText(e.target.value)}
-        placeholder="Paste your draft here…"
-        aria-label="Draft to import"
+        placeholder={t('importPastePlaceholder')}
+        aria-label={t('importPasteAria')}
         autoFocus
       />
 
-      <div className="import-kinds" role="radiogroup" aria-label="Import as">
+      <div className="import-kinds" role="radiogroup" aria-label={t('importKindsAria')}>
         {KIND_CHOICES.map(c => (
           <button
             key={c.key}
@@ -86,15 +138,15 @@ export function ImportDraft() {
             className={`import-kind${kind === c.key ? ' sel' : ''}`}
             onClick={() => setKind(c.key)}
           >
-            <span className="import-kind-label">{c.label}</span>
-            <span className="import-kind-hint">{c.hint}</span>
+            <span className="import-kind-label">{t(c.label)}</span>
+            <span className="import-kind-hint">{t(c.hint)}</span>
           </button>
         ))}
       </div>
 
       <div className="import-actions">
-        <button type="button" className="btn-brass import-go" disabled={!text.trim()} onClick={doImport}>Import as a page</button>
+        <button type="button" className="btn-brass import-go" disabled={!text.trim()} onClick={doImport}>{t('importGo')}</button>
       </div>
-    </div>
+    </>,
   );
 }
