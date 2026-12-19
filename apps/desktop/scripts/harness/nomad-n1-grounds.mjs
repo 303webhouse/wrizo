@@ -3,7 +3,7 @@
 // in the sand"; the Wrizors' round 2, F:\wrizo-work\fable-orders\nomad-round2-dec18.md, A night and A day; Fable, Dec 19, 12:56 pm, item 2).
 // On a Page in Nomad, at 2560 x 1250 and at 1366 x 768, read live from what the browser draws:
 //   G1  night: the horizon sits nine-tenths of the way down (its height 0.10 of the screen from the foot), and dark dunes stand below it, from side to side, darker than the sky's ground,
-//       with a last red light along their edge (a rim in the horizon's own colour)
+//       with a last light along their edge: a rim drawn in the horizon's own colour of the hour (red at dusk and midnight, violet before dawn)
 //   G2  night: the horizon's light fades UP into the sky: a gradient standing on the horizon line, rising at least 40% of the screen
 //   G3  day: the horizon sits near the top (its height 0.86 from the foot, 14% down), with pale mesas standing on it (two or more shapes rising from the horizon line)
 //   G4  day: five soft dune bands sweep across the sand below the horizon, from side to side, in two tones (sand and pale terracotta) taken in turn, and their crests are lit (lighter than the sand)
@@ -79,7 +79,8 @@ await withHarness(async (app) => {
     }
     const stars = [...document.querySelectorAll('#nomad-sky .nomad-star')].filter(shown).length;
     const kept = [...document.querySelectorAll('.nomad-kept-star')].filter(shown).length;
-    return { vw, vh, hz, glow, theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'),
+    const hzCol = room ? (() => { const v = getComputedStyle(room).getPropertyValue('--nomad-horizon').trim(); const m = /^#([0-9a-f]{6})$/i.exec(v); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : rgb(v); })() : null;
+    return { vw, vh, hz, hzCol, glow, theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'),
       ridgeFar: part('#nomad-room .nomad-ridge-far'), ridgeNear: part('#nomad-room .nomad-ridge-near'), rim: part('#nomad-room .nomad-ridge-rim'),
       mesas: part('#nomad-room .nomad-mesa'), bands: part('#nomad-room .nomad-band'), crests: part('#nomad-room .nomad-dunes path'), doors, paths, stars, kept };
   })()`;
@@ -122,7 +123,7 @@ await withHarness(async (app) => {
 
   const near = (a, b, tol) => typeof a === 'number' && Math.abs(a - b) <= tol;
   const g1 = (s) => near(s.hz, 0.10, 0.006) && s.ridgeFar.length > 0 && s.ridgeFar.every((p) => p.box[0] <= 1 && p.box[0] + p.box[2] >= s.vw - 1 && p.box[1] + p.box[3] >= s.vh - 1 && Math.abs(p.box[1] - s.vh * (1 - s.hz)) <= s.vh * 0.03 && !!p.fill && lum(p.fill) <= lum(GROUND.dark))
-    && s.rim.length > 0 && s.rim.every((p) => !!p.stroke && p.stroke[0] > p.stroke[2] + 20);
+    && s.rim.length > 0 && !!s.hzCol && s.rim.every((p) => !!p.stroke && [0, 1, 2].every((i) => Math.abs(p.stroke[i] - s.hzCol[i]) <= 2));
   const g2 = (s) => !!s.glow && s.glow.shown && /^linear-gradient/.test(s.glow.img) && Math.abs(s.glow.box[1] + s.glow.box[3] - s.vh * (1 - s.hz)) <= 3 && s.glow.box[3] >= s.vh * 0.4;
   const g3 = (s) => near(s.hz, 0.86, 0.006) && s.mesas.length >= 2 && s.mesas.every((p) => { const line = s.vh * (1 - s.hz); return p.box[1] < line - 2 && p.box[1] + p.box[3] >= line - 2 && p.box[1] + p.box[3] <= line + s.vh * 0.03; });
   const g4 = (s) => { const line = s.vh * (1 - s.hz); const tones = s.bands.map((b) => J(b.fill)); return s.bands.length === 5 && s.bands.every((b) => b.box[1] >= line - 2 && b.box[0] <= 1 && b.box[0] + b.box[2] >= s.vw - 1 && !!b.fill)
@@ -133,7 +134,7 @@ await withHarness(async (app) => {
       return through && pts[0][1] >= s.vh && Math.abs(pts[pts.length - 1][1] - line) <= s.vh * 0.02 && segs[0].w > segs[segs.length - 1].w; }); };
   const g6 = (s) => s.doors.length > 0 && s.doors.every((d) => /%238a6e36/i.test(d.img));
   const g7 = (s) => s.stars === 0 && s.kept === 0 && s.doors.every((d) => d.radius !== '50%');
-  const brief = (s) => ({ hz: s.hz, vh: s.vh, glow: s.glow, ridgeFar: s.ridgeFar.slice(0, 2), rim: s.rim.slice(0, 1), mesas: s.mesas.slice(0, 3), bands: s.bands.map((b) => ({ box: b.box, fill: b.fill })), crests: s.crests.slice(0, 2), doors: s.doors.slice(0, 3).map((d) => ({ side: d.side, x: d.x, y: d.y, img: d.img.slice(0, 80), radius: d.radius })), paths: { left: s.paths.left.length, right: s.paths.right.length }, stars: s.stars, kept: s.kept });
+  const brief = (s) => ({ hz: s.hz, hzCol: s.hzCol, vh: s.vh, glow: s.glow, ridgeFar: s.ridgeFar.slice(0, 2), rim: s.rim.slice(0, 1), mesas: s.mesas.slice(0, 3), bands: s.bands.map((b) => ({ box: b.box, fill: b.fill })), crests: s.crests.slice(0, 2), doors: s.doors.slice(0, 3).map((d) => ({ side: d.side, x: d.x, y: d.y, img: d.img.slice(0, 80), radius: d.radius })), paths: { left: s.paths.left.length, right: s.paths.right.length }, stars: s.stars, kept: s.kept });
   const low = (list) => list.filter((t) => t.ratio === null || t.ratio < (t.kind === 'words' ? 4.5 : 3));
 
   const R = { g1: [], g2: [], g3: [], g4: [], g5: [], g6: [], g7: [], g8: [], g9: [], g10: [] };
