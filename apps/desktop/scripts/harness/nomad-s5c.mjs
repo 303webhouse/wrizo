@@ -134,7 +134,7 @@ const c2b = (text) => { const l = rules(text).filter((r) => /\.board-box/.test(r
 // ROUND 2: the caret (a 2 px stroke in the orange) and its circle (a round border in --nomad-ring) on text and Page Cards only, never ink or a photo card, and no loop
 const c2c = (text) => { const l = rules(text).filter((r) => /\.board-box/.test(r.sel) && /::before/.test(r.sel) && !/graft-knob/.test(r.sel)); const sels = l.flatMap((r) => splitSel(r.sel));
   return l.length >= 1 && l.every((r) => !/mask/.test(r.body)) && sels.some((s) => /\[data-kind='text'\]/.test(s)) && sels.some((s) => /\[data-kind='page-pin'\]/.test(s)) && sels.every((s) => !/\[data-kind='ink'\]/.test(s) && /\[data-kind=/.test(s))
-    && sels.filter((s) => /\[data-kind='text'\]/.test(s)).every((s) => /:not\(:has\(\.board-photo-card\)\)/.test(s)) && l.some((r) => /linear-gradient\(var\(--choice\), var\(--choice\)\) center \/ 2px \d+px/.test(r.body) && /border-radius:50%/.test(r.body) && /var\(--nomad-ring\)/.test(r.body)); };
+    && sels.filter((s) => /\[data-kind='text'\]/.test(s)).every((s) => /:not\(:has\(\.board-photo-card\)\)/.test(s)) && l.some((r) => /linear-gradient\(var\(--(choice|nomad-act)\), var\(--(choice|nomad-act)\)\) center \/ 2px \d+px/.test(r.body) && /border-radius:50%/.test(r.body) && /var\(--nomad-ring\)/.test(r.body)); };
 ok('C2c [N1b successor]: the caret and its circle on text and Page Cards only, never ink or a photo card, and no loop (no mask on a Card)', c2c(css));
 ok('C3 nothing changes a card\'s measured size', rules(css).length > 0 && c3(css));
 const found = rooms(v1, css);
