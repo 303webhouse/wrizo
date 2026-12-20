@@ -6,7 +6,7 @@
 //   K3  the pointer leaves: the circle goes
 //   K4  keyboard focus (real Tab presses) on a glyph: its circle is drawn dashed, in the act colour, and no square focus outline is drawn round it
 //   K5  the corner sign ("where she is", bottom left) is an orange glyph in a lit circle, round its glyph and not its word
-//   K6  the rail, opened with a real press on the corner sign: the pointer over one of its places brings an orange circle round that glyph alone; the other places show none
+//   K6  the rail, stood by keyboard focus on the corner sign (real Tab presses): the pointer over one of its places brings an orange circle round that glyph alone; the other places show none
 //   K7  by day the same, in the day's act colour (#A65300, 3:1 or more on the sand): the mode she is in lit, Search circled under the pointer
 //   K8  no circle takes a press: the point under every circle's edge is still its own host or what lies beneath, never the circle
 //   K9  another theme (read back from <html>) draws none of Nomad's circles
@@ -91,10 +91,11 @@ await withHarness(async (app) => {
   const svg = await ev(`(() => { const s = document.querySelector('${HERE} svg'); if (!s) return null; const b = s.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; })()`);
   ok('K5 the corner sign is an orange glyph in a lit circle, round its glyph and not its word', solid(here, act) && here.host === act && !!svg && Math.abs(here.cx - svg.cx) <= 2 && Math.abs(here.cy - svg.cy) <= 2, J({ here, svg }));
 
-  // the rail: a real press on the corner sign opens it; the pointer over a place circles that glyph alone
-  const c = await centre(HERE);
-  await app.mouseMove(c[0], c[1]); await sleep(150); await app.mouseDown(c[0], c[1]); await sleep(60); await app.mouseUp(c[0], c[1]);
-  await app.waitFor("document.documentElement.getAttribute('data-nomad-here') === 'open'", { label: 'the rail open', timeout: 5000 }).catch(() => {}); await sleep(700);
+  // the rail: real Tab presses onto the corner sign open it (nomad-s2b-live B1: the focus on the cairn stands the rail; a press there, in this file's order, after the focus had been taken off, left it
+  // folded on the second run); the pointer over a place then circles that glyph alone, and moving the pointer leaves the focus where it is
+  await ev('document.activeElement && document.activeElement.blur()');
+  for (let i = 0; i < 40; i++) { if (await ev(`!!document.activeElement && document.activeElement.matches(${J(HERE)})`)) break; await app.key('Tab'); await sleep(120); }
+  await app.waitFor("(() => { const r = document.querySelector('.wz-reorg-rail'); return !!r && getComputedStyle(r).visibility === 'visible'; })()", { label: 'the rail standing', timeout: 5000 }).catch(() => {}); await sleep(500);
   // each place is reached at its glyph's own centre (the first run aimed 14 px in from the row's left and reached none); what was hit is kept for the record
   const places = await ev("[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item')].map((el, i) => { el.setAttribute('data-k6', String(i)); const g = el.querySelector('.wz-strip-glyph'); const b = (g || el).getBoundingClientRect(); const hit = b.width ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return { i, reach: !!hit && el.contains(hit), hit: hit ? (hit.className && hit.className.baseVal === undefined ? String(hit.className).slice(0, 40) : hit.tagName) : null, active: el.classList.contains('active'), here: document.documentElement.getAttribute('data-nomad-here') }; })");
   const pick = places.find((p) => p.reach && !p.active);
@@ -107,7 +108,7 @@ await withHarness(async (app) => {
     const others = await ev(`[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item:not([data-k6="${pick.i}"]):not(.active) > .wz-strip-glyph')].map((e) => Number(getComputedStyle(e, '::after').opacity))`);
     k6 = { pick, mine, others };
   }
-  ok('K6 the rail, opened with a real press on the corner sign: the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places, k6 }));
+  ok('K6 the rail, stood by the focus on the corner sign (real Tab presses): the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places, k6 }));
   await app.key('Escape'); await sleep(300); await away();
 
   // K8: no circle takes a press (pointer-events none on every one drawn)
