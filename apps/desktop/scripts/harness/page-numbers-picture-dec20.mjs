@@ -39,29 +39,28 @@ try {
     const mode = await ev("(() => { const ed = document.querySelector('.forward-only-editor'); return { revise: document.querySelector('[data-mode]') ? document.querySelector('[data-mode]').getAttribute('data-mode') : null, spell: ed ? ed.getAttribute('spellcheck') : null }; })()");
     ok('P2 the page is in Revise (spellcheck on)', mode.spell === 'true', mode);
     // the marks the app drew, as it drew them
-    const dump = await ev(`(() => [...document.querySelectorAll('.wz-pb-marks > *')].slice(0, 12).map((m) => { const r = m.getBoundingClientRect(); return [m.tagName, m.className, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(' '); }))()`);
+    const dump = await ev(`(() => [...document.querySelectorAll('.wz-pb-pair')].slice(0, 12).map((m) => { const i = m.querySelector('i'); const r = i.getBoundingClientRect(); return ['at ' + m.getAttribute('data-at'), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(' '); }))()`);
     console.log('MARKS', JSON.stringify(dump));
     // bring a break that is NOT the page's first line to the middle of the window; set the seam in at it and move the app's own marks to the seam's middle
     const seam = await ev(`(() => {
       const sc = document.querySelector('.mode-scroll'); const ed = document.querySelector('.forward-only-editor'); const page = document.querySelector('.mode-page');
       const layer = document.querySelector('.wz-pb-marks'); if (!sc || !ed || !page || !layer) return null;
-      const kids = [...layer.children];
-      const edTop = ed.getBoundingClientRect().top;
-      // the second mark group on the page (the first break below the first page) when there is one
-      const ys = [...new Set(kids.map((m) => Math.round(m.getBoundingClientRect().top)))].sort((x, y) => x - y);
-      const y0 = ys.find((y) => y > edTop + 400) ?? ys[0];
+      const stemY = (m) => { const r = m.querySelector('i').getBoundingClientRect(); return r.top + r.height / 2; };
+      const kids = [...layer.querySelectorAll('.wz-pb-pair')];
+      const ys = kids.map((m) => Math.round(stemY(m)));
+      const y0 = ys[Math.min(1, ys.length - 1)];
       sc.scrollTop += y0 - window.innerHeight * 0.45;
       return { ys, y0 };
     })()`);
     await sleep(900);
     const placed = await ev(`(() => {
       const ed = document.querySelector('.forward-only-editor'); const page = document.querySelector('.mode-page'); const layer = document.querySelector('.wz-pb-marks');
-      const kids = [...layer.children]; const cs = getComputedStyle(ed);
+      const kids = [...layer.querySelectorAll('.wz-pb-pair')]; const cs = getComputedStyle(ed);
       const inch = page.getBoundingClientRect().width / 8.5;
       const mid = window.innerHeight * 0.45;
-      const near = kids.map((m) => ({ m, r: m.getBoundingClientRect() })).sort((a, b) => Math.abs(a.r.top - mid) - Math.abs(b.r.top - mid));
-      const y0 = near[0].r.top; const group = near.filter((k) => Math.abs(k.r.top - y0) < 40).map((k) => k.m);
-      const gy = Math.min(...group.map((m) => m.getBoundingClientRect().top)); const gh = Math.max(...group.map((m) => m.getBoundingClientRect().bottom)) - gy; const centre = gy + gh / 2;
+      const stemY = (m) => { const r = m.querySelector('i').getBoundingClientRect(); return r.top + r.height / 2; };
+      const pair = kids.slice().sort((x, y) => Math.abs(stemY(x) - mid) - Math.abs(stemY(y) - mid))[0];
+      const group = [pair]; const centre = stemY(pair);
       const er = ed.getBoundingClientRect();
       const x = er.left + parseFloat(cs.paddingLeft) - 4; const y = centre + 4;
       const pos = document.caretPositionFromPoint(x, y);
@@ -73,7 +72,7 @@ try {
       band.innerHTML = row('The Mill · Draft 2', '1', '') + '<div style="height:' + (0.46 * inch) + 'px"></div>' + row('', '', 'Chapter One');
       range.insertNode(band);
       const br = band.getBoundingClientRect(); const bandMid = br.top + br.height / 2;
-      for (const m of group) m.style.transform = 'translateY(' + (bandMid - centre) + 'px)';
+      for (const m of group) for (const piece of m.querySelectorAll('i')) piece.style.transform = 'translateY(' + (bandMid - centre) + 'px)';
       return { inch: Math.round(inch), group: group.length, seamTop: Math.round(br.top), seamH: Math.round(br.height), moved: Math.round(bandMid - centre) };
     })()`);
     const seamOk = await ev("!!document.querySelector('[data-camera-seam]')");
