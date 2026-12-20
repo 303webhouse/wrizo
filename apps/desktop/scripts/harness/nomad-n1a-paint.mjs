@@ -12,6 +12,8 @@
 // Run: node scripts/harness/nomad-n1a-paint.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
+process.env.WS_FLOURISH = '1';   // the sky (and its walk) is Nomad's flourish; the driver pins flourishes off unless a file asks (nomad-s3c-live.mjs); without it no mark is ever drawn
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -25,8 +27,8 @@ const RUNS = (() => { const w = 'the tide went out farther than anyone had seen 
 
 await withHarness(async (app) => {
   const ev = (s) => app.evalJs(s);
-  // opened at 1366 as nomad-s3c-live opens its day walk (which draws its marks there), then the window made 2560 x 1250 (the sky read at both, for the record)
-  await app.emulateDpr(1, 1366, 768);
+  // opened at 2560 x 1250 (the sky is read again after the room settles, for the record)
+  await app.emulateDpr(1, 2560, 1250);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
