@@ -66,4 +66,10 @@
 .wz-page-setup-back{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-mid); cursor:pointer; }
 .wz-page-setup-back:hover, .wz-page-setup-back:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); }
 .wz-page-setup-note--same{ margin:0 0 2px; }
+.wz-page-setup-apply{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-mid); cursor:pointer; }   /* Page Settings' "Apply to All Sections" box: one row, the zone's own label size */
+.wz-page-setup-apply input{ margin:0; accent-color:var(--accent-rest); }
 .reorg-v2-setup-section .wz-page-setup-range{ background-color:transparent; }   /* the slider's own box is the browser's white in Flux and Machina; its track is the browser's, tinted by the accent (06-flux-v2.css does the same for Arbor) */
+
+/* THE "?" ON THE FOLD'S HEADING LINE (Fable, Dec 19, 9:03 pm: "it belongs up on the fold's heading line"; reorg/TextFolds.tsx `aside`): beside the heading, left of the arrow, never inside the heading's button; the fold's body is untouched, so nothing under it moves. */
+.reorg-text-fold{ position:relative; }
+.reorg-text-fold-aside{ position:absolute; top:4px; right:28px; display:inline-flex; align-items:center; z-index:1; }

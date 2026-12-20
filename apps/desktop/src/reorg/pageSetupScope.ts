@@ -1,18 +1,19 @@
 // PAGE SETUP AND SECTION SETUP (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: "go on the two folds, no new saved field").
 //
-// A PAGE is a Doc and its SECTIONS are its Parts: separate entries, each with its own `pageSettings`. Nothing here adds a key: both folds write the five keys that
+// A PAGE is a Doc and its SECTIONS are its Parts: separate entries, each with its own `pageSettings`. Both folds write the five keys that
 // were always there (margins, lineSpacing, pageNumbers, headers, footers), through `saveJournalEntry`, only the key she touched taking a new value.
-//   - PAGE SETUP writes that key to every Section of her Page (a loose Page is its own one Section).
-//   - SECTION SETUP writes it to the Section she is on and no other.
-//   - "Same as the Page" is a COMPARISON: the Page's value, key by key, is the one most of her Sections hold (a tie goes to the earliest Section), and a Section reads "Same as the Page" when its own equals it. "Back to the Page's"
-//     copies that value onto this Section. Nothing records that she chose a value for one Section, so a later Page Setup change reaches every Section (the `own` field,
-//     which would keep a Section's choice alive, is Nick's to rule; adding it later is one new key beside these, read in `writePage`, not a rewrite).
+//   - PAGE SETUP writes that key to every Section of her Page (a loose Page is its own one Section) EXCEPT a Section that holds the key as its OWN (below), unless "Apply to All Sections" is ticked.
+//   - SECTION SETUP writes it to the Section she is on and no other, and marks the key that Section's OWN (Nick's yes, Dec 19, 1:01 pm: the `own` field, store/ownKeys.ts).
+//   - THE PAGE'S VALUE, key by key, is what the Sections that do NOT hold the key as own hold: the value most of them hold (a tie goes to the earliest Section); when every Section holds it as own, the value most of all of them hold.
+//     A Section reads "Same as the Page" when it is not own for any key and equals it. "Back to the Page's" copies that value onto this Section and clears the key from its own.
+//   - "Apply to All Sections" TICKED: the touched key goes to every Section and is cleared from every Section's own. The box is not remembered (the fold unticks it each time it opens).
 // A Page-wide write is ONE save per Section per gesture (Fable, Dec 18, 7:03 pm): while a slider drags or a header is typed, the Section she is on follows live and the others are written once,
 // when she lets go (`writePageRest`), and the Section she is on is saved last so it stays the newest Section (the resume pointer and a Doc row's way in read the newest).
 // A screenplay or a Board among the Sections is not dressed by a Page-wide write (a screenplay has its own fixed page); the Section she is on is always written.
 import type { JournalEntry, PageSettings } from '../types';
 import { getJournalEntry, getProject, saveJournalEntry } from '../store/persistence';
 import { wholePageSettings } from '../store/wholePageSettings';
+import { isOwn, markGone, markOwn } from '../store/ownKeys';
 import { partsOfDoc } from './parts';
 
 /** The five keys both folds read and write. */
@@ -36,15 +37,17 @@ const dressable = (e: JournalEntry | undefined, openId: string): e is JournalEnt
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** The Page's settings, whole: for each key, the value most of her Sections hold (a tie goes to the earliest Section; a screenplay or Board is not counted). Still no stored Page value: this is read, never written. */
+/** The Page's settings, whole: for each key, the value most of the Sections that do not hold it as their own hold (a tie goes to the earliest Section; a screenplay or Board is not counted; when every Section holds it as own, all of them count). Still no stored Page value: this is read, never written. */
 export function pageSettingsOf(entryId: string): PageSettings {
-  const held = sectionIdsOf(entryId).map((id) => getJournalEntry(id)).filter((e) => dressable(e, entryId)).map((e) => wholePageSettings(e.pageSettings));
+  const held = sectionIdsOf(entryId).map((id) => getJournalEntry(id)).filter((e) => dressable(e, entryId)).map((e) => ({ s: wholePageSettings(e.pageSettings), own: (k: string) => isOwn(e.pageSettings, k) }));
   if (!held.length) return wholePageSettings(getJournalEntry(entryId)?.pageSettings);
-  const out: PageSettings = { ...held[0] };
+  const out: PageSettings = { ...held[0].s };
   for (const k of SETUP_KEYS) {
-    let best = held[0][k], bestN = 0;
-    for (const h of held) {                       // in her order, so the first to reach the top count is the earliest holder
-      const n = held.filter((x) => same(x[k], h[k])).length;
+    const free = held.filter((h) => !h.own(k));
+    const counted = (free.length ? free : held).map((h) => h.s);
+    let best = counted[0][k], bestN = 0;
+    for (const h of counted) {                    // in her order, so the first to reach the top count is the earliest holder
+      const n = counted.filter((x) => same(x[k], h[k])).length;
       if (n > bestN) { best = h[k]; bestN = n; }
     }
     (out as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(best));
@@ -55,47 +58,69 @@ export function pageSettingsOf(entryId: string): PageSettings {
 /** This Section's own settings, whole. */
 export const sectionSettingsOf = (entryId: string): PageSettings => wholePageSettings(getJournalEntry(entryId)?.pageSettings);
 
-/** The keys on which this Section differs from the Page: the rows that offer "back to the Page's". */
+/** The keys on which this Section differs from the Page, or that she made its own: the rows that offer "back to the Page's". */
 export function departedKeys(entryId: string): SetupKey[] {
   const page = pageSettingsOf(entryId);
-  const own = sectionSettingsOf(entryId);
-  return SETUP_KEYS.filter((k) => !same(page[k], own[k]));
+  const mine = sectionSettingsOf(entryId);
+  return SETUP_KEYS.filter((k) => !same(page[k], mine[k]) || isOwn(mine, k));
 }
 
-/** Write the touched keys onto these entries; a Section whose own value already says it is not saved again. Returns how many were written. */
-export function writeSetup(ids: string[], patch: SetupPatch, openId: string = ids[0]): number {
+/** Write the touched keys onto these entries; a Section whose own value already says it is not saved again. A Section that holds a touched key as its own keeps it, unless `all` (Apply to All Sections): then the value goes
+ *  there too and the key is cleared from its own. Returns how many were written. */
+export function writeSetup(ids: string[], patch: SetupPatch, openId: string = ids[0], all = false): number {
   let written = 0;
+  const now = new Date().toISOString();
   for (const id of ids) {
     const e = getJournalEntry(id);
     if (!dressable(e, openId)) continue;
     // the record is kept and made whole (a partly written one is read whole, never as it lies: page-setup-partial P3), and only the touched keys take the new value: a Section's other settings stay its own
     const base = wholePageSettings(e.pageSettings);
-    const keys = (Object.keys(patch) as SetupKey[]).filter((k) => SETUP_KEYS.includes(k) && !same(base[k], patch[k]));
-    if (!keys.length) continue;
-    const next: Record<string, unknown> = { ...base };
+    const touched = (Object.keys(patch) as SetupKey[]).filter((k) => SETUP_KEYS.includes(k));
+    const keys = touched.filter((k) => !same(base[k], patch[k]) && (all || !isOwn(base, k)));
+    const clear = all ? touched.filter((k) => isOwn(base, k)) : [];
+    if (!keys.length && !clear.length) continue;
+    let next: Record<string, unknown> = { ...base };
     for (const k of keys) next[k] = JSON.parse(JSON.stringify(patch[k]));
+    if (clear.length) next = markGone(next, clear, now);
     saveJournalEntry({ ...e, pageSettings: next as unknown as PageSettings, updatedAt: new Date().toISOString() });
     written += 1;
   }
   return written;
 }
 
+/** PAGE SETUP, her own Section, live: the value she is dragging or typing (a Section that holds the key as own is not touched, unless `all`). */
+export const writePageHere = (entryId: string, patch: SetupPatch, all = false): number => writeSetup([entryId], patch, entryId, all);
 /** PAGE SETUP, the Sections other than the one she is on: written once, when she lets go. Then the Section she is on is saved last, so it carries the newest stamp (`upsert` stamps every save, and the sync needs the stamp). */
-export function writePageRest(entryId: string, patch: SetupPatch): number {
-  const n = writeSetup(sectionIdsOf(entryId).filter((id) => id !== entryId), patch, entryId);
+export function writePageRest(entryId: string, patch: SetupPatch, all = false): number {
+  const n = writeSetup(sectionIdsOf(entryId).filter((id) => id !== entryId), patch, entryId, all);
   const mine = n ? getJournalEntry(entryId) : undefined;
   if (mine) saveJournalEntry(mine);
   return n;
 }
 /** PAGE SETUP, all at once: the Section she is on first, then the rest (a press that is one gesture: a chip, a switch). */
-export function writePage(entryId: string, patch: SetupPatch): number {
-  const n = writeSetup([entryId], patch, entryId);
-  return n + writePageRest(entryId, patch);
+export function writePage(entryId: string, patch: SetupPatch, all = false): number {
+  const n = writePageHere(entryId, patch, all);
+  return n + writePageRest(entryId, patch, all);
 }
-/** SECTION SETUP: the touched key goes to the Section she is on. */
-export const writeSection = (entryId: string, patch: SetupPatch): number => writeSetup([entryId], patch, entryId);
-/** "Back to the Page's": this Section takes the Page's value for the key. */
+/** SECTION SETUP: the touched key goes to the Section she is on, and is marked that Section's own (stamped at this gesture). */
+export function writeSection(entryId: string, patch: SetupPatch): number {
+  const e = getJournalEntry(entryId);
+  if (!e) return 0;
+  const touched = (Object.keys(patch) as SetupKey[]).filter((k) => SETUP_KEYS.includes(k));
+  if (!touched.length) return 0;
+  const next: Record<string, unknown> = { ...wholePageSettings(e.pageSettings) };
+  for (const k of touched) next[k] = JSON.parse(JSON.stringify(patch[k]));
+  saveJournalEntry({ ...e, pageSettings: markOwn(next, touched, new Date().toISOString()) as unknown as PageSettings, updatedAt: new Date().toISOString() });
+  return 1;
+}
+/** "Back to the Page's": this Section takes the Page's value for the key, and the key is cleared from its own. */
 export function backToPage(entryId: string, key: SetupKey): number {
+  const e = getJournalEntry(entryId);
+  if (!e) return 0;
   const page = pageSettingsOf(entryId);
-  return writeSection(entryId, { [key]: page[key] } as SetupPatch);
+  const base = wholePageSettings(e.pageSettings);
+  if (same(base[key], page[key]) && !isOwn(base, key)) return 0;
+  const next: Record<string, unknown> = { ...base, [key]: JSON.parse(JSON.stringify(page[key])) };
+  saveJournalEntry({ ...e, pageSettings: markGone(next, [key], new Date().toISOString()) as unknown as PageSettings, updatedAt: new Date().toISOString() });
+  return 1;
 }
