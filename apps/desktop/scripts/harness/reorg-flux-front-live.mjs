@@ -110,7 +110,9 @@ await withHarness(async (app) => {
   const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('[data-v2-lit] > .mode-tbtn').length, folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The Paragraph fold is gone.) As it stood, verbatim:
 //   ok('FF2 MARKUP holds Typeface, the marks and the folds; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks >= 6 && markup.folds.includes('paragraph') && markup.folds.includes('more') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
-  ok('FF2 [successor] MARKUP holds Typeface, B, I, U and the folds More and Tags; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
+// SUPERSEDED (POLISH, Dec 18; Fable's order of 12:10 pm: Page Setup and Section Setup are folds on the Text tab). As it stood, verbatim:
+// ok('FF2 [successor] MARKUP holds Typeface, B, I, U and the folds More and Tags; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
+  ok('FF2 [successor 2] MARKUP holds Typeface, B, I, U and the folds More, Page Setup, Section Setup and Tags; Presets and the kind row are not on it (Frame is the fold)', !!markup && markup.type && markup.marks === 3 && markup.folds.includes('more') && markup.folds.includes('pagesetup') && markup.folds.includes('sectionsetup') && markup.folds.includes('tags') && markup.folds.indexOf('more') < markup.folds.indexOf('pagesetup') && markup.folds.indexOf('pagesetup') < markup.folds.indexOf('tags') && !markup.folds.includes('paragraph') && markup.templates === 0 && markup.kind === 0, markup);
 
   const barTab = await app.evalJs(CS('#wz-sliver-tab-text', ['width', 'height', 'background-color'], '::before'));
   const edgeTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-top-color', 'text-transform']));
@@ -167,8 +169,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Tracks are "Sections"): the original, verbatim:
   // ok('FF3 TRACKS\' head menu holds Style guide, Frame, Special tracks and Presets, in node dress, and Frame opens the page setup',
   //   !!menu && ['Style guide', 'Frame', 'Special tracks', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
-  ok('FF3 [successor] SECTIONS\' head menu holds Style guide, Frame, Special sections and Presets, in node dress, and Frame opens the page setup',
-    !!menu && ['Style guide', 'Frame', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
+  // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes; the head menu no longer holds Frame). As it stood, verbatim:
+  // ok('FF3 [successor] SECTIONS\' head menu holds Style guide, Frame, Special sections and Presets, in node dress, and Frame opens the page setup',
+  //   !!menu && ['Style guide', 'Frame', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
+  ok('FF3 [successor 2] SECTIONS\' head menu holds Style guide, Special sections and Presets, in node dress, and no Frame row: the page setup is the Text tab\'s fold',
+    !!menu && ['Style guide', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup });
   const inMenu = await app.evalJs(PAGE);
   await app.evalJs(press('[data-doc-kind]')); await sleep(300);
   await tab(app, 'text');

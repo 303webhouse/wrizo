@@ -130,8 +130,13 @@ await withHarness(async (app) => {
   // && !!guides && guides.map((g) => g[0]).join(',') === 'mla,apa,chicago,ap' && guides[0][2] === 'true' && !esc.menu && esc.focusBack, { items, guides, esc });
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the name's first line as it stood, verbatim:
   // ok('K2 [successor] pressed, it lists Style Guide, Page Setup, Special Parts, Presets, each folded; Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
-  ok('K2 [successor] pressed, it lists Style Guide, Page Setup, Special Sections, Presets, each folded; Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
-    !!items && items.length === 4 && want.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
+  // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes; the kind menu no longer holds it). As it stood, verbatim:
+  // ok('K2 [successor] pressed, it lists Style Guide, Page Setup, Special Sections, Presets, each folded; Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
+  //   !!items && items.length === 4 && want.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
+  //     && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
+  const want2 = [['style', 'Style Guide'], ['special', 'Special Sections'], ['presets', 'Presets']];
+  ok('K2 [successor 2] pressed, it lists Style Guide, Special Sections, Presets, each folded (no Page Setup: that is the Text tab\'s fold); Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
+    !!items && items.length === 3 && want2.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
       && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
 
   const r0 = await app.evalJs(PAGE);
@@ -306,7 +311,9 @@ await withHarness(async (app) => {
     'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
   const gone = (src) => need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !src.includes(`'${k}'`));
   const missing = gone(used);
-  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Setup\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
+  // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
+  // const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Setup\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
+  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
   ok('W1 [successor] every word the menu and the list draw is a lexicon key (terms.ts, the canonical table, used in the source); the headings read in Title Case', missing.length === 0 && title.length === 0, { missing, title });
   // the successor's mutant: the Doc menu stops drawing one of its words (its key taken out of the source it reads); the check must go red, and the cut must have LANDED
   const mutated = used.split("'reorgDocPresets'").join("'x'");
