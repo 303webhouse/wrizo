@@ -52,7 +52,11 @@ await withHarness(async (app) => {
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
   await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
   const id = await app.evalJs("(() => { const p = window.wrizoCreateProject('Thesis', 'academic'); const e = window.wrizoCreateJournalPage({ id: 'l99-page', text: 'The bell rang at low water and nobody owned up to it.', origin: 'project', projectId: p.id, source: 'page', createdAt: '2026-12-01T00:00:00.000Z' }); window.wrizoFlushNow(); return e && e.id; })()");
-  await app.evalJs(`location.hash = '#/page/${id}'`);
+  // her first Page is pinned for her once, as the app starts (reorg/pins.ts pinFirstPageOnce): open the Page by a reload, as pin-menu.mjs does
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&nomad=1#/page/${id}')`);
+  await app.reload();
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'no splash again', timeout: 20000 });
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
   await app.waitFor("!!document.querySelector('.mode-page .forward-only-editor') && !!document.querySelector('.nomad-here')", { label: 'the page and the cairn', timeout: 20000 });
   await sleep(1500);
   await app.evalJs('document.activeElement && document.activeElement.blur()');
