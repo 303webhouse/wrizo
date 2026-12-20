@@ -9,6 +9,7 @@
 //   F5  a right-click on the bare ground left of her page, high up, opens the Front menu just below that point
 //   F6  Ctrl+[ opens the Front menu below the left side's highest door
 //   F7  by night, F1 again
+//   F8  each floating menu shows what is in it: its body as tall as its contents, or at least 200 px and scrolling (the frames, Dec 20: the Front menu's body had collapsed to nothing)
 // Run: node scripts/harness/nomad-n2-float.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -17,7 +18,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
 const PAGE = 'nomad-float';
-const EXPECTED = 8;
+const EXPECTED = 9;
 const W = 2560, H = 1250;
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width) }; }).filter((d) => d.w > 0)";
 // the open menu matched by `sel`: its box, corners, whether it is shown; and the margins it must keep to
@@ -25,7 +26,7 @@ const MENU = (sel) => `(() => { const p = document.querySelector(${J(sel)}); if 
   const words = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect(); const rail = document.querySelector('.desk-frame-strip');
   return { open: p.getAttribute('data-open'), shown: parseFloat(s.opacity) > 0.5 && s.visibility !== 'hidden', left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom), w: Math.round(b.width),
     radius: Math.max(...[s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map((v) => parseFloat(v) || 0)), wordsLeft: Math.round(words.left), wordsRight: Math.round(words.right),
-    railRight: rail ? Math.round(rail.getBoundingClientRect().right) : 0, vh: innerHeight, vw: innerWidth, at: [document.documentElement.getAttribute('data-nomad-front-at'), document.documentElement.getAttribute('data-nomad-back-at')] }; })()`;
+    railRight: rail ? Math.round(rail.getBoundingClientRect().right) : 0, body: (() => { const d = p.querySelector('.wz-drawer-body'); return d ? [d.clientHeight, d.scrollHeight] : null; })(), vh: innerHeight, vw: innerWidth, at: [document.documentElement.getAttribute('data-nomad-front-at'), document.documentElement.getAttribute('data-nomad-back-at')] }; })()`;
 const FRONT = ".wz-sliver-panel";
 const BACK = ".wz-tutor-panel";
 const shownIn = (m, side) => !!m && m.shown && m.open === 'true' && m.radius <= 0.5 && m.top >= 0 && m.bottom <= m.vh && m.w >= 200 && (side === 'left' ? m.left >= m.railRight - 1 && m.right <= m.wordsLeft + 1 : m.left >= m.wordsRight - 1 && m.right <= m.vw + 1);
@@ -108,6 +109,8 @@ await withHarness(async (app) => {
   let f7 = null;
   if (hn) { await click(hn); f7 = await app.evalJs(MENU(FRONT)); await reset(); }
   const night = await app.evalJs("document.documentElement.getAttribute('data-nomad-room')");
+  const full = (m) => !!m && !!m.body && m.body[1] > 0 && m.body[0] >= Math.min(m.body[1], 200) - 1;
+  ok('F8 each floating menu shows what is in it (its body as tall as its contents, or 200 px and scrolling): the Front from a high door, the Back from a low one, the Front by right-click', full(f1) && full(f4) && full(f5), J({ front: f1 && f1.body, back: f4 && f4.body, ground: f5 && f5.body }));
   ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && below(f7, hn), J({ night, door: hn, menu: f7 }));
 });
 
