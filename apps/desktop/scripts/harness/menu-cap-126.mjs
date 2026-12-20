@@ -162,7 +162,11 @@ const grows = (a, b) => {
     .filter((x) => !(Number.isFinite(x.px[0]) && Number.isFinite(x.px[1])) || x.px[1] > x.px[0] * 1.01 + 0.05 || x.lh[1] > x.lh[0] + 1);
   return { matched: both.length, grown: g };
 };
-const gOk = (a, b) => { const r = grows(a, b); return r.matched >= 20 && r.grown.length === 0; };
+// S2b (POLISH, Dec 19; Nick's Dec 18 12:54 pm answer, Defaults, and Fable's 7:01 pm GO): the #126 cap is lifted - the size tables grow the chrome to 2560 (scripts/harness/size-s2b-dec19.mjs holds the numbers). G's old line, parked:
+//> const gOk = (a, b) => { const r = grows(a, b); return r.matched >= 20 && r.grown.length === 0; };
+// its successor: a word may grow from 1920 to 2560, it may never be drawn SMALLER.
+const shrinks = (a, b) => { const A = new Map((a?.items || []).map((x) => [x.key, x])); const both = (b?.items || []).filter((x) => A.has(x.key)); return { matched: both.length, shrunk: both.filter((x) => Number.isFinite(x.px) && Number.isFinite(A.get(x.key).px) && x.px < A.get(x.key).px - 0.05) }; };
+const gOk = (a, b) => { const r = shrinks(a, b); return r.matched >= 20 && r.shrunk.length === 0; };
 const has = (R) => !!R && ['rail', 'bar', 'front', 'back'].every((reg) => R.items.some((x) => x.reg === reg));
 const zl = THEMES.reduce((n, t) => n + SIZES.reduce((m, [w]) => m + ((read[t] && read[t][w] && read[t][w].zoomless) || 0), 0), 0);
 const anyRead = THEMES.some((t) => read[t] && read[t][1920] && read[t][1920].items.length);
@@ -175,18 +179,22 @@ for (const t of THEMES) {
   const a = read[t] && read[t][1920], b = read[t] && read[t][2560];
   const r = grows(a, b);
   const top = r.grown.slice().sort((x, y) => (y.px[1] / y.px[0]) - (x.px[1] / x.px[0])).slice(0, 10);
-  ok(`G-${t} no chrome text is drawn larger at 2560 than at 1920 (font x zoom within 1% + 0.05 px, line box within 1 px): ${r.grown.length} grown of ${r.matched} read at both sizes`, gOk(a, b), top);
+  // ok(`G-${t} no chrome text is drawn larger at 2560 than at 1920 (font x zoom within 1% + 0.05 px, line box within 1 px): ${r.grown.length} grown of ${r.matched} read at both sizes`, gOk(a, b), top);
+  const sh = shrinks(a, b);
+  ok(`G-${t} no chrome text is drawn smaller at 2560 than at 1920 (S2b: the tables grow it, never shrink it): ${sh.shrunk.length} smaller of ${sh.matched} read at both sizes (${r.grown.length} larger)`, gOk(a, b), sh.shrunk.slice(0, 10));
   const bx = (R, k, f) => R && R.boxes && R.boxes[k] ? R.boxes[k][f] : NaN;
   const same = (x, y) => Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= 1;
-  ok(`B-${t} the rail's width (${bx(a, 'rail', 'w')} -> ${bx(b, 'rail', 'w')}) and the top bar's height (${bx(a, 'bar', 'h')} -> ${bx(b, 'bar', 'h')}) are the same at 2560 as at 1920 (1 px)`,
-    same(bx(a, 'rail', 'w'), bx(b, 'rail', 'w')) && same(bx(a, 'bar', 'h'), bx(b, 'bar', 'h')), { 1920: a && a.boxes, 2560: b && b.boxes });
+  ok(`B-${t} the rail's width (${bx(a, 'rail', 'w')} -> ${bx(b, 'rail', 'w')}) is no narrower at 2560 than at 1920 and the top bar's height (${bx(a, 'bar', 'h')} -> ${bx(b, 'bar', 'h')}) is the same (1 px)`,
+    // same(bx(a, 'rail', 'w'), bx(b, 'rail', 'w')) && same(bx(a, 'bar', 'h'), bx(b, 'bar', 'h')), { 1920: a && a.boxes, 2560: b && b.boxes });   // S2b: the rail's track grows (the table: 84 -> 104); the bar's height may not (the page under it must not move)
+    bx(b, 'rail', 'w') >= bx(a, 'rail', 'w') - 1 && same(bx(a, 'bar', 'h'), bx(b, 'bar', 'h')), { 1920: a && a.boxes, 2560: b && b.boxes });
 }
 {
   const a = read.machina && read.machina[1920], b = read.machina && read.machina[2560];
   const pick = b && b.items.find((x) => (x.reg === 'front' || x.reg === 'back') && a && a.items.some((y) => y.key === x.key));
-  const mut = pick ? { ...b, items: b.items.map((x) => (x.key === pick.key ? { ...x, px: Math.round(x.px * (1.874 / 1.406) * 100) / 100, lh: Math.round(x.lh * (1.874 / 1.406) * 100) / 100 } : x)) } : null;
+  // const mut = pick ? { ...b, items: b.items.map((x) => (x.key === pick.key ? { ...x, px: Math.round(x.px * (1.874 / 1.406) * 100) / 100, lh: Math.round(x.lh * (1.874 / 1.406) * 100) / 100 } : x)) } : null;   // parked (S2b): the mutant grew a word; the successor shrinks one
+  const mut = pick ? { ...b, items: b.items.map((x) => (x.key === pick.key ? { ...x, px: Math.round(x.px * 0.75 * 100) / 100, lh: Math.round(x.lh * 0.75 * 100) / 100 } : x)) } : null;
   const landed = !!mut && mut.items.find((x) => x.key === pick.key).px !== pick.px;
-  ok(`MUT-G Machina's 2560 reading with one menu word a third larger turns G's test red (${pick ? pick.key : 'no word to plant on'})`, landed && !gOk(a, mut), pick && { was: pick.px, now: mut.items.find((x) => x.key === pick.key).px });
+  ok(`MUT-G Machina's 2560 reading with one menu word a quarter smaller turns G's test red (${pick ? pick.key : 'no word to plant on'})`, landed && !gOk(a, mut), pick && { was: pick.px, now: mut.items.find((x) => x.key === pick.key).px });
 }
 ok(`INFO the page's rect (left,top,width,height) at 1920 -> 2560: ${THEMES.map((t) => `${t} ${read[t]?.[1920]?.boxes?.page} -> ${read[t]?.[2560]?.boxes?.page}`).join(' | ')} (information; the page keeps its own rule)`, true);
 

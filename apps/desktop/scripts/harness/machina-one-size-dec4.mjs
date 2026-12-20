@@ -195,7 +195,9 @@ const differ = (a, b) => {
   return { matched: both.length, regions, off };
 };
 const sOk = (a, b) => { const r = differ(a, b); return r.matched >= 40 && ['rail', 'bar', 'front', 'back', 'split'].every((g) => r.regions.includes(g)) && r.off.length === 0; };
-const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
+// S2b: the crumb's words grow with the table's bar words, so 'Section n of m' may pass 11 but never its Section's name. The old line, parked:
+//> const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
+const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= s.partName + 0.05;
 const frontOk = (s, desk) => !!s && !!s.front && !!s.back && near(s.front.w, Math.min(s.back.w, desk + 12), 3);
 
 const zl = SIZES.reduce((n, [w]) => n + ((read[w] && read[w].zoomless) || 0), 0);
@@ -215,11 +217,18 @@ for (const [w] of SIZES) {
   const sh = (k) => (R && R.shape[k]) || null;
   if (w !== BASE) {
     const r = differ(b, R);
-    ok(`S-${w} every chrome word read at ${BASE} and at ${w} is drawn the same size: ${r.off.length} differ of ${r.matched} (regions ${r.regions.join(', ')})`, sOk(b, R), r.off.slice(0, 14));
+    // S2b (POLISH, Dec 19; Nick's Dec 18 12:54 pm answer, Defaults: the chrome grows by the size tables above 1366; Fable's 7:01 pm GO). The Dec 4 line (one size at every width) is parked; its successor: no chrome word is drawn SMALLER than at 1366 (the tables only grow them; scripts/harness/size-s2b-dec19.mjs holds the numbers).
+    // ok(`S-${w} every chrome word read at ${BASE} and at ${w} is drawn the same size: ${r.off.length} differ of ${r.matched} (regions ${r.regions.join(', ')})`, sOk(b, R), r.off.slice(0, 14));
+    const shrunk = r.off.filter((x) => x.px[1] < x.px[0] - 0.05);
+    ok(`S-${w} no chrome word read at ${BASE} is drawn smaller at ${w} (S2b: the size tables only grow them): ${shrunk.length} smaller of ${r.matched} (${r.off.length} differ)`, r.matched >= 40 && ['rail', 'bar', 'front', 'back', 'split'].every((g) => r.regions.includes(g)) && shrunk.length === 0, shrunk.slice(0, 14));
     const bad = BOXES.map(([view, key, f]) => ({ what: `${view} ${key} ${f}`, at: [b?.shape[view]?.[key]?.[f], R?.shape[view]?.[key]?.[f]] })).filter((x) => !near(x.at[0], x.at[1], 1));
     const e0 = edge(b?.shape.page), e1 = edge(sh('page'));
     const edgesSame = !!e0 && !!e1 && Object.keys(e0).every((k) => near(e0[k], e1[k], 1));
-    ok(`B-${w} the same boxes as at ${BASE} (${BOXES.length}), the rail, bar and "..." the same distance from the window's edges`, bad.length === 0 && edgesSame, { bad, edges: [e0, e1] });
+    // S2b: the rail's track (84 -> 104) and the buttons grow by the tables; what may NOT move is the bar's own height, the tabs' and the door's (the page under the bar must not move: page-primacy, page-size.mjs). The Dec 4 line, parked:
+    // ok(`B-${w} the same boxes as at ${BASE} (${BOXES.length}), the rail, bar and "..." the same distance from the window's edges`, bad.length === 0 && edgesSame, { bad, edges: [e0, e1] });
+    const HOLD = ['page bar h', 'page tab h', 'page door h', 'board bar h', 'page run h'];
+    const badHeld = bad.filter((x) => HOLD.includes(x.what));
+    ok(`B-${w} the bar, its tabs, the door and the Run keep the height they had at ${BASE} (${HOLD.length} boxes; the rail's track and the buttons grow by the tables)`, badHeld.length === 0, { badHeld, grown: bad.map((x) => x.what) });
   }
   const shapes = R ? Object.values(R.shape) : [];
   ok(`A-${w} nothing publishes a chrome scale above 1`, shapes.length >= 7 && shapes.every((s) => s.k === 1 && s.attr !== 'on'), shapes.map((s) => [s.attr, s.k]));
