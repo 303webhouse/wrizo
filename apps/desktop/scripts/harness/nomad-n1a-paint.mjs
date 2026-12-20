@@ -28,13 +28,17 @@ const WORDS = (n) => Array.from({ length: n }, (_, i) => ['the', 'bell', 'rang',
 const RUNS = (() => { const w = 'the tide went out farther than anyone had seen it go and it did not come back for three days so she walked out past the posts onto the sand and kept on'.split(' '); let s = ''; let i = 0; while (s.length < 200) { s += ' ' + w[i % w.length]; i++; } s = s.slice(0, 200); return [s.slice(0, 50), s.slice(50, 100), s.slice(100, 150), s.slice(150, 200)]; })();
 
 await withHarness(async (app) => {
-  const ev = (s) => app.evalJs(s);
+  // PARKED, NOT DELETED (item141 reads a brace-less arrow's body as running to the next brace, which hid this file's waitFor from it; the successor gives the helper its own braces), verbatim:
+  //> const ev = (s) => app.evalJs(s);
+  const ev = (s) => { return app.evalJs(s); };
   // opened at 2560 x 1250 (the sky is read again after the room settles, for the record)
   await app.emulateDpr(1, 2560, 1250);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
-  await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk', timeout: 20000 });
+  // PARKED, NOT DELETED (L99's guards, item141: the seams below were read before a wait that names them; the successor waits for both), verbatim:
+  //> await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk', timeout: 20000 });
+  await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash') && typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoSetWritingGoal === 'function'", { label: 'Desk and its seams', timeout: 20000 });
   await ev(`window.wrizoCreateJournalPage(${J({ id: PAGE, text: WORDS(150), createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
   await ev("window.wrizoSetWritingGoal({ n: 200, unit: 'words' })");
   await sleep(600);

@@ -85,7 +85,10 @@ await withHarness(async (app) => {
   const held = await tab(CURRENT);
   ok('T1 a pointer on it brings one pop-up beside it, inside the window, with its name; the tab neither moves nor grows', up.length === 1 && up[0].text === rest?.word && up[0].seen && up[0].inside && up[0].hidden === 'true' && near(up[0], rest) && apart(up[0], rest) && !!held && held.size === '0px' && Math.abs(held.w - rest.w) < 0.5 && Math.abs(held.x - rest.x) < 0.5 && Math.abs(held.y - rest.y) < 0.5, JSON.stringify({ up, rest, held }));
   const ground = await app.evalJs("(() => { const d = document.createElement('div'); d.style.cssText = 'background:var(--nomad-ground);color:var(--nomad-ink)'; document.body.appendChild(d); const s = getComputedStyle(d), o = { bg: s.backgroundColor, color: s.color }; d.remove(); return o; })()");
-  ok('T2 the pop-up wears no box: no border, no shadow, ink on the ground\'s own colour; and it takes no press', up.length === 1 && up[0].border === '0px' && up[0].shadow === 'none' && up[0].bg === ground.bg && up[0].color === ground.color && up[0].press === 'none', JSON.stringify({ up, ground }));
+  // PARKED, NOT DELETED (L99, Fable, Dec 20, 9:47 am: "The word beside a glyph is a label, not a pop-up: no box behind it"; a fill of the ground's colour is a box over the sky's gradient; the successor reads no fill at all), verbatim:
+  //>ok('T2 the pop-up wears no box: no border, no shadow, ink on the ground\'s own colour; and it takes no press', up.length === 1 && up[0].border === '0px' && up[0].shadow === 'none' && up[0].bg === ground.bg && up[0].color === ground.color && up[0].press === 'none', JSON.stringify({ up, ground }));
+  const clearBg = (c) => c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c || '');
+  ok('T2 the pop-up wears no box: no border, no shadow, no fill behind it, the ground\'s own ink; and it takes no press', up.length === 1 && up[0].border === '0px' && up[0].shadow === 'none' && clearBg(up[0].bg) && up[0].color === ground.color && up[0].press === 'none', JSON.stringify({ up, ground }));
 
   const hadOne = (await tips()).length;
   await away(); up = await tips();

@@ -396,8 +396,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:focus-visible > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab:focus-visible::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door:focus-visible::after, :root[data-nomad][data-theme='nomad'] .reorg-top-search:focus-visible::after, :root[data-nomad][data-theme='nomad'] .reorg-top-notes:focus-visible::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true']):focus-visible::after, :root[data-nomad][data-theme='nomad'] .nomad-here:focus-visible::after{ opacity:1; scale:1; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-glyph, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true'], :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])[data-on='true'], :root[data-nomad][data-theme='nomad'] .nomad-here{ color:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])[data-on='true']::after, :root[data-nomad][data-theme='nomad'] .nomad-here::after{ opacity:1; scale:1; }
-/* the word that comes out beside a glyph wears a capsule (round 2: "Words she can press get a capsule") */
-:root[data-nomad][data-theme='nomad'] .wz-rail-tip{ border-radius:999px; padding:4px 10px; }
+/* PARKED, NOT DELETED (L99, Fable, Dec 20, 9:47 am: "The word beside a glyph is a label, not a pop-up: no box behind it, in the rail as in the modes"; the successor is at the end of this sheet), verbatim:
+   the word that comes out beside a glyph wears a capsule (round 2: "Words she can press get a capsule")
+   :root[data-nomad][data-theme='nomad'] .wz-rail-tip{ border-radius:999px; padding:4px 10px; } */
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door::after, :root[data-nomad][data-theme='nomad'] .reorg-top-search::after, :root[data-nomad][data-theme='nomad'] .reorg-top-notes::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])::after, :root[data-nomad][data-theme='nomad'] .nomad-here::after{ transition:none; scale:1; }
 }
@@ -495,3 +496,18 @@
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-view-btn{ border:0; background:none; box-shadow:none; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-view-btn[data-pin-view-btn='boxes'] > svg{ display:none; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-view-btn[data-pin-view-btn='boxes']::before{ content:''; width:14px; height:14px; background:radial-gradient(circle, currentColor 0 2px, rgba(0, 0, 0, 0) 2.5px) 0 0 / 7px 7px; }
+
+/* ---------- L99: NOMAD'S OWN SIZES (Fable, Dec 20, 9:47 am: "From L99 on Nomad's sizes are yours"; the size tables' Nomad column, Dec 18). L98's size line (52-size-tokens.css, 53-size-s2b.css) has no
+   Nomad column, and its rules for every theme reached Nomad above 1366 with Machina's numbers (the strip 104 wide, the top line's words 13). Nomad's numbers are set here, so no other sheet decides
+   them: no rail, so the strip never widens (84); his glyphs 20 at every width (Decision 2, "Stay 20"); the top line's words 13 at 1366 and 15.5 at 2560. The menus keep the numbers they had before the
+   size line (its 1366 numbers) until N2 brings the table's menu column (380 wide, 44 rows, words 15.5). --wz-t is the window's place between 1366 and 2560 (store/sizeT.ts). nomad-no-rail-boxes R3c ---------- */
+:root[data-nomad][data-theme='nomad']{
+  --sz-rail-w:84px; --sz-rail-icon:20px; --sz-rail-gap:44px; --sz-rail-press:44px;
+  --sz-rail-label:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px);
+  --sz-bar-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px);
+  --sz-bar-btn:28px;
+  --sz-menu-w:320px; --sz-menu-tab:11px; --sz-menu-row-words:12px; --sz-menu-label:11px; --sz-menu-arrow:11px; --sz-menu-arrow-box:24px; --sz-menu-row-h:28px; --sz-menu-pad:12px;
+}
+/* THE WORD BESIDE A GLYPH IS A LABEL, NOT A POP-UP (Fable, Dec 20, 9:47 am): the rail's word (reorg/RailTip.tsx) and a mode's (nomad/tabTip.ts) stand on the ground with no box, border or shadow behind them,
+   at the table's label size (13 at 1366, 15.5 at 2560). Every other tip keeps the app's square box. nomad-l99-pins L6, L7 */
+:root[data-nomad][data-theme='nomad'] .wz-rail-tip:is([data-rail-tip], [data-nomad-tip]){ background:transparent; border-color:transparent; box-shadow:none; border-radius:0; font-size:var(--sz-rail-label); }
