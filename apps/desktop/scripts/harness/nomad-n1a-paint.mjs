@@ -121,7 +121,9 @@ await withHarness(async (app) => {
     owners[id] = { owner: o, keys: keysT[id] || 0, pauses: pauseT[id] || 0 };
   }
   const sample = raster.length ? J(raster[0].args.tileData).slice(0, 200) : null;
-  const record = { windows: wins.length, rasterTasks: raster.length, landLayers: [...landLayers], pathLayers: [...pathLayers], owners, sample, spanMs: Math.round((tEnd - t0) / 1000) };
+  // the paths' paints run by run: how many, and how long after the run's first key the first and last fell (a door joining at a pause, or the first key's writing state)
+  const perRun = wins.map(([a, b], r) => { const p = raster.filter((e) => pathLayers.has(layerOf(e)) && e.ts >= a && e.ts <= b).map((e) => Math.round((e.ts - a) / 1000)); const d = raster.filter((e) => e.ts >= a && e.ts <= b && owners[layerOf(e)] && /nomad-door/.test(owners[layerOf(e)].owner)).map((e) => Math.round((e.ts - a) / 1000)); return { run: r, paths: p.length, firstMs: p.length ? Math.min(...p) : null, lastMs: p.length ? Math.max(...p) : null, doors: d.length, doorsFirstMs: d.length ? Math.min(...d) : null }; });
+  const record = { perRun, windows: wins.length, rasterTasks: raster.length, landLayers: [...landLayers], pathLayers: [...pathLayers], owners, sample, spanMs: Math.round((tEnd - t0) / 1000) };
   ok('P3 the control: the trace sees tiles painted while the keys go down (her words)', wins.length === 4 && total(keysT) >= 4 && !keysT['no layer id'], J(record));
   ok('P4 the land\'s layer (the bands and their blur) is painted 0 times in the whole window, keys and pauses, marks landing included', wins.length === 4 && raster.length > 0 && landLayers.size > 0 && sum(keysT, landLayers) === 0 && sum(pauseT, landLayers) === 0,
     J({ land: { keys: sum(keysT, landLayers), pauses: sum(pauseT, landLayers) }, ...record }));
