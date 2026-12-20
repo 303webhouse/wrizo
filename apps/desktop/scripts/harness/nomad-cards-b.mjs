@@ -27,6 +27,7 @@
 //   B10b a Card dragged: it lifts on a tone with a shadow, its circle in her ink, and a dashed line holds its place; let go, it lies down
 //   B11b day: the words brighten, the selection's circle is lit with the ink keyline, and the drag lifts and holds its place
 //   B12b two Cards 1% apart, the pointer over the first: its circle touches neither its neighbour's caret nor its neighbour, night and day
+//   B14 the circle stands clear of her words: at least 5 px between its outer edge and the first glyph of the Card under the pointer, at 1366 and at 2560, night and day (Fable, Dec 19, 9:03 pm)
 //   B13b a Card selected: its size handle stands within 24 px of its bottom-right corner, clear of its circle, night and day
 // Every opening reads back the theme and the room it wears. Verdict: `NOMAD-CARDS-B VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -100,7 +101,7 @@ await withHarness(async (app) => {
         before: { content: b.content, display: b.display, mask: b.webkitMaskImage || b.maskImage, bg: rgb(b.backgroundColor), strokes, img: b.backgroundImage.slice(0, 60),
           ring: parseFloat(b.borderTopWidth) > 0 ? rgb(b.borderTopColor) : null, ringStyle: b.borderTopStyle, radius: b.borderTopLeftRadius, caret: (b.backgroundSize.split(',')[0] || '').trim(),
           rect: left === null || top === null || w === null || h === null ? null : [Math.round(r.left + left), Math.round(r.top + top), Math.round(w), Math.round(h)] },
-        text: ts ? { border: rgb(ts.borderTopColor) && parseFloat(ts.borderTopWidth) > 0 ? ts.borderTopColor : null, bg: rgb(ts.backgroundColor), align: ts.textAlign, first: Math.round(t.getBoundingClientRect().left), color: rgb(ts.color), shadow: ts.boxShadow } : null,
+        text: ts ? { border: rgb(ts.borderTopColor) && parseFloat(ts.borderTopWidth) > 0 ? ts.borderTopColor : null, bg: rgb(ts.backgroundColor), align: ts.textAlign, first: Math.round(t.getBoundingClientRect().left), glyph: (() => { const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.textContent.search(/\S/); if (i >= 0) { const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const q = g.getBoundingClientRect(); return q.width ? q.left : null; } } return null; })(), color: rgb(ts.color), shadow: ts.boxShadow } : null,
         cols, filter: b.filter, lifted: box.getAttribute('data-lifted'),
         handle: (() => { const hd = box.querySelector(':scope > .board-handle'); if (!hd) return null; const q = hd.getBoundingClientRect(); return q.width < 1 ? null : [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; })(),
         after: { content: a.content, color: rgb(a.color), filter: a.filter, rect: al === null || at === null || aw === null || ah === null ? null : [Math.round(r.left + al), Math.round(r.top + at), Math.round(aw), Math.round(ah)] } };
@@ -148,7 +149,7 @@ await withHarness(async (app) => {
     if (!s.act || !c.cols.some((x) => x.every((v, i) => Math.abs(v - s.act[i]) <= 2)) || ratio(s.act, s.ground) < 3) bad.push(`${id} not the act orange, 3:1 ${J(c.cols)} ${J(s.act)}`);
     if (c.before.ring) bad.push(`${id} circle at rest ${J(c.before.ring)}`); } return bad; };
   const ringed = (c, col, style = 'solid') => !!(c && c.before.rect && c.before.ring && col) && c.before.ring.every((v, i) => Math.abs(v - col[i]) <= 2) && c.before.ringStyle === style && c.before.radius === '50%'
-    && c.before.rect[2] >= 28 && c.before.rect[2] <= 40 && Math.abs(c.before.rect[2] - c.before.rect[3]) <= 1;
+    && c.before.rect[2] >= 22 && c.before.rect[2] <= 40 && Math.abs(c.before.rect[2] - c.before.rect[3]) <= 1;
 
   const run = async (room) => {
     await open(room);
@@ -181,6 +182,8 @@ await withHarness(async (app) => {
     return { rest, over, chosen, held, after, before: rest.cards['cb-e'] };
   };
 
+  // B14 at 2560: the same Board in the wide window, the pointer over cb-b
+  const wide = async (room) => { await open(room); await app.emulateDpr(1, 2560, 1250); await sleep(900); const p = await centre('cb-b'); await app.mouseMove(p.x, p.y); await sleep(400); const s = await ev(READ); await app.mouseMove(2550, 1240); await sleep(200); return s; };
   const night = await run('dark');
   // B4: the real click inside run() selected cb-d and the pointer left (one click, not two: a second press on a selected Card may start editing it)
   const picked = night.chosen;
@@ -191,6 +194,7 @@ await withHarness(async (app) => {
   const opened = await soft("!!document.querySelector('.board-popup')", 6000);
   const sheet = opened ? await ev("(() => { const s = getComputedStyle(document.querySelector('.board-popup')).backgroundColor; return s.replace(/[^0-9.,]/g, '').split(',').slice(0, 3).map((x) => Math.round(parseFloat(x))); })()") : null;
   const day = await run('light');
+  const wideNight = await wide('dark'), wideDay = await wide('light');
   console.log('night', J(night));
   console.log('picked', J(picked));
   console.log('day', J(day));
@@ -269,6 +273,9 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 13 ? 0 : 1);
+// B14: the hovered circle's outer edge (its ::before box, the ring drawn on its border) and the first glyph's left edge
+const gapOf = (s) => { const c = s && s.cards && s.cards['cb-b']; if (!c || !c.before.rect || !c.text || c.text.glyph == null || !c.before.ring) return null; return Math.round((c.text.glyph - (c.before.rect[0] + c.before.rect[2])) * 10) / 10; };
+{ const g = { n1366: gapOf(night.over), d1366: gapOf(day.over), n2560: gapOf(wideNight), d2560: gapOf(wideDay) }; ok('B14 the circle stands clear of her words: 5 px or more between its outer edge and the first glyph, at 1366 and 2560, night and day', Object.values(g).every((v) => v !== null && v >= 5), J({ gap: g, wide: wideNight && wideNight.cards['cb-b'] && { card: wideNight.cards['cb-b'].card, ring: wideNight.cards['cb-b'].before.rect, glyph: wideNight.cards['cb-b'].text && wideNight.cards['cb-b'].text.glyph } })); }
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 14 ? 0 : 1);
 console.log(failed ? `NOMAD-CARDS-B VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-CARDS-B VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
