@@ -9,6 +9,8 @@
 //   K6  the rail, stood by keyboard focus on the corner sign (real Tab presses): the pointer over one of its places brings an orange circle round that glyph alone; the other places show none
 //   K7  by day the same, in the day's act colour (#A65300, 3:1 or more on the sand): the mode she is in lit, Search circled under the pointer
 //   K8  no circle takes a press: the point under every circle's edge is still its own host or what lies beneath, never the circle
+//   K10 the rail draws no box: the row under the pointer stands on the ground (no background, no visible border) while its glyph is circled
+//   K11 the rail's three dots stand in no frame (no visible border, no background)
 //   K9  another theme (read back from <html>) draws none of Nomad's circles
 // Run: node scripts/harness/nomad-n1c-circles.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
@@ -22,7 +24,7 @@ const ED = '.forward-only-editor';
 const MODE = ".desk-mode-strip > .desk-mode-tab[aria-selected='true']";
 const SEARCH = '.reorg-top-search';
 const HERE = '.nomad-here';
-const EXPECTED = 9;
+const EXPECTED = 11;
 
 // a host's circle, read off its ::after: shown, paint (solid colour or a dashed conic), size, centre; and the host's own colour and box
 const RING = (sel) => `(() => { const el = document.querySelector(${J(sel)}); if (!el) return null; const a = getComputedStyle(el, '::after'), s = getComputedStyle(el), b = el.getBoundingClientRect();
@@ -106,7 +108,8 @@ await withHarness(async (app) => {
     await app.mouseMove(b[0], b[1]); await sleep(320);
     const mine = await ring(g);
     const others = await ev(`[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item:not([data-k6="${pick.i}"]):not(.active) > .wz-strip-glyph')].map((e) => Number(getComputedStyle(e, '::after').opacity))`);
-    k6 = { pick, mine, others };
+    const row = await ev(`(() => { const s = getComputedStyle(document.querySelector('[data-k6="${pick.i}"]')); const side = (k) => parseFloat(s['border' + k + 'Width']) > 0 && !/rgba\\(.*, 0\\)$|transparent/.test(s['border' + k + 'Color']); return { bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, sides: ['Top', 'Right', 'Bottom', 'Left'].filter(side) }; })()`);
+    k6 = { pick, mine, others, row };
   }
   ok('K6 the rail, stood by the focus on the corner sign (real Tab presses): the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places, k6 }));
   await app.key('Escape'); await sleep(300);
@@ -115,6 +118,10 @@ await withHarness(async (app) => {
 
   // K8: no circle takes a press (pointer-events none on every one drawn)
   const press = await ev(`[...document.querySelectorAll(${J(HOSTS + ', .wz-reorg-rail .wz-strip-item > .wz-strip-glyph')})].map((e) => getComputedStyle(e, '::after').pointerEvents)`);
+  const clear = (s) => !!s && /rgba\(0, 0, 0, 0\)|transparent/.test(s.bg) && s.img === 'none' && (s.shadow === 'none' || !s.shadow) && s.sides.length === 0;
+  ok('K10 the rail draws no box: the row under the pointer stands on the ground while its glyph is circled', !!k6 && clear(k6.row) && solid(k6.mine, act), J(k6 && k6.row));
+  const more = await ev("(() => { const e = document.querySelector('.wz-reorg-rail .wz-rail-more'); if (!e) return null; const s = getComputedStyle(e); const side = (k) => parseFloat(s['border' + k + 'Width']) > 0 && !/rgba\\(.*, 0\\)$|transparent/.test(s['border' + k + 'Color']); return { bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, sides: ['Top', 'Right', 'Bottom', 'Left'].filter(side) }; })()");
+  ok('K11 the rail\'s three dots stand in no frame', clear(more), J(more));
   ok('K8 no circle takes a press', press.length >= 4 && press.every((p) => p === 'none'), J(press));
 
   // K7 by day
