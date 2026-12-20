@@ -51,11 +51,11 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 // nothing is capped) and scopes it to where the writer is.
 
 // page setup: the paper is the preview (margins and spacing write custom properties on the live sheet, no Apply); numbers, headers and footers are stored for print and export and do not paint on screen [CascadePanels §5]
-export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
+export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll, noteUp }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
   /** 'entry' is the zone as it was (the one entry it is handed); 'page' (Page Setup) reads the Page's value and writes the touched key to every Section; 'section' (Section Setup) reads and writes only this Section, and offers "back to the Page's" on a row that differs [reorg/pageSetupScope.ts] */
   scope?: 'entry' | 'page' | 'section'; onWrote?: () => void;
   /** Page Setup on a Page of more than one Section: the "Apply to All Sections" box (ticked: the touched key goes to every Section and clears every Section's own; unticked: a Section holding the key as its own keeps it). The fold owns the tick and unticks it each time it opens. */
-  applyAll?: boolean; onApplyAll?: (on: boolean) => void }) {
+  applyAll?: boolean; onApplyAll?: (on: boolean) => void; /** the "?" note is drawn elsewhere (the fold's heading line), so this zone draws no title row of its own */ noteUp?: boolean }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
   const leadId = scope === 'entry' ? 'wz-page-leading' : `wz-page-leading-${scope}`;   // two zones can stand in one menu: one id each
@@ -109,7 +109,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
 
   return (
     <div className="wz-cascade-panel-body wz-page-setup">
-      {scope !== 'section' && (
+      {scope !== 'section' && !noteUp && (
       <div className="wz-cascade-panel-title">
         {scope === 'entry' && <>{t('pageSetupHeading')}{' '}</>}
         {/* the export note sits behind a "?" beside the heading [CascadePanels §6] */}

@@ -7,7 +7,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 // Behind ?reorg=1 in Machina only (the Front menu's TEXT tab): with `on` false a fold draws its children as they stand today. Folded by default and
 // not remembered. A press never takes the focus from the page (the rail's own rule), so her caret and selection stay where they were.
 
-export function TextFold({ k, on, label, children, onToggle }: { k: string; on: boolean; label: string; children: ReactNode; /** told when the fold is pressed open or shut */ onToggle?: (open: boolean) => void }) {
+export function TextFold({ k, on, label, children, onToggle, aside }: { k: string; on: boolean; label: string; children: ReactNode; /** told when the fold is pressed open or shut */ onToggle?: (open: boolean) => void; /** something that stands on the heading's own line (the "?" note), left of the arrow; never inside the heading's button */ aside?: ReactNode }) {
   const [open, setOpen] = useState(false);
   if (!on) return <>{children}</>;
   return (
@@ -16,6 +16,7 @@ export function TextFold({ k, on, label, children, onToggle }: { k: string; on: 
         onMouseDown={(e) => e.preventDefault()} onClick={() => { onToggle?.(!open); setOpen((o) => !o); }}>
         <span className="wz-sliver-h reorg-text-fold-word">{label}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
       </button>
+      {aside && <span className="reorg-text-fold-aside">{aside}</span>}
       <div className="reorg-text-fold-body" data-text-fold-body={k} hidden={!open}>{children}</div>
     </div>
   );
