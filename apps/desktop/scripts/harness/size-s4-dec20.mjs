@@ -92,11 +92,15 @@ try {
         const page0 = await ev(READ(PROBES.filter((p) => p[2] === 'page' && true).map((p) => [p[0], p[1]])));
         const page = page0;
         // the small presses she meets on these screens: the first of each that is drawn
-        const smalls = await ev(`(() => { const out = {}; for (const [k, sel, w0] of ${JSON.stringify(SMALLS)}) { const pressable = (x) => { const r0 = x.getBoundingClientRect(); if (!(r0.width > 0)) return false; const e = document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2); return !!e && (e === x || x.contains(e)); };
+        const readSmalls = () => ev(`(() => { const out = {}; for (const [k, sel, w0] of ${JSON.stringify(SMALLS)}) { const pressable = (x) => { const r0 = x.getBoundingClientRect(); if (!(r0.width > 0)) return false; const e = document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2); return !!e && (e === x || x.contains(e)); };
           const b = [...document.querySelectorAll(sel)].find(pressable); if (!b) { out[k] = null; continue; }   /* the first one she can reach: a control under the page is not one */
           const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
           const who = (x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().split(/\\s+/).slice(0, 2).join('.') : null; };
           out[k] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, w0, at: [Math.round(cx), Math.round(cy)], reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)], mid: hit(cx, cy), saw: [who(cx - h, cy), who(cx, cy)], in: (b.closest('[class]') || b).parentElement ? b.parentElement.className : '' }; } return out; })()`);
+        let smalls = await readSmalls();
+        // at 1366 both menus cannot stand beside the page (the page yields to one): a control under the page is not one she can reach, so the Back menu is shut and they are read again
+        await click('.wz-tutor-grip', 700);
+        { const again = await readSmalls(); for (const k of Object.keys(again)) if (!smalls[k] && again[k]) smalls[k] = again[k]; }
         const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
