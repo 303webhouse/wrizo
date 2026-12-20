@@ -299,6 +299,8 @@
 */
 :root[data-nomad][data-theme='nomad'] .nomad-path-core{ stroke:#F8F3E3; stroke-opacity:.85; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 :root[data-nomad][data-theme='nomad'] .nomad-paths .nomad-path{ filter:blur(.7px); }
+/* the paths on a layer of their own, as the land is (#nomad-room svg.nomad-land): a key she presses paints her page's tiles, never the blurred path again (Fable, Dec 19, 9:03 pm, item 2; nomad-n1a-paint.mjs P5) */
+:root[data-nomad][data-theme='nomad'] .nomad-paths{ will-change:transform; }
 /* hover brightens and rings it; pressed, the ring takes the hand-stroked orange (orange only where she acted) */
 :root[data-nomad][data-theme='nomad'] .nomad-door:hover, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible{ opacity:1; }
 :root[data-nomad][data-theme='nomad'] .nomad-door:hover::after, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible::after{ opacity:1; }
