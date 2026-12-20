@@ -18,7 +18,10 @@ const SCOPE = ":root[data-nomad][data-theme='nomad']";
 
 const RAIL = [
   [".wz-reorg-doors > .wz-strip-item[data-category='reorg-docs']", '20-pages'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-projects']", '19-projects'], [".wz-reorg-doors > .wz-strip-item[data-category='plan']", '17-boards'],
-  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", '22-shelf'], [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
+  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", '22-shelf'],
+  // PARKED, NOT DELETED (L99, Fable, Dec 20, 1:46 pm: the Trash stands at the rail's foot since Nick's foot of Dec 15, so this matched nothing and another theme's bin showed), verbatim:
+  //> [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
+  [".wz-strip-foot .wz-strip-item[data-category='trash']", '23-trash'],
   [".wz-strip-foot .wz-strip-item[data-category='theme']", '24-themes'], [".wz-strip-foot .wz-strip-item[data-category='settings']", '25-settings'],
 ];
 const TABS = [
