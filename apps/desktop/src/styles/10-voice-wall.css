@@ -34,6 +34,12 @@
 /* The Import door — a plain, non-generative paste surface at the binder edge. */
 .import-draft{ max-width:720px; margin:0 auto; padding:clamp(2.5rem,7vh,4rem) clamp(1.4rem,5vw,3rem) 4rem; }
 .import-back{ display:inline-block; margin-bottom:1.4rem; padding-left:0; }
+/* TRUST, Dec 19: under today's rail the screen stands in a DeskFrame's stage, which does not scroll; at 1366 x 768 the full-height text box pushed the Import as a page button below the fold. The framed text box is shorter at that height; 360px at 2560 as before. */
+/* the column fills the stage and the text box takes what is left of it (360px at 2560 as before; down to 140px where the stage is short), so the kinds and the Import button always stand on screen; a very short window scrolls inside the column */
+.import-draft.is-framed{ box-sizing:border-box; height:100%; display:flex; flex-direction:column; overflow-y:auto; padding-top:clamp(1rem,3vh,2.5rem); padding-bottom:1.2rem; }
+.import-draft.is-framed > :not(.import-textarea){ flex-shrink:0; }
+.import-draft.is-framed > .import-back{ align-self:flex-start; }
+.import-draft.is-framed .import-textarea{ flex:1 1 360px; min-height:140px; max-height:480px; }
 .import-eyebrow{ margin-bottom:.5rem; }
 .import-title{ font-family:var(--font-display); font-weight:500; font-size:1.7rem; letter-spacing:-.01em; color:var(--text-hi); margin-bottom:.35rem; }
 .import-sub{ font-family:var(--font-ui); font-size:.9rem; color:var(--text-mid); line-height:1.5; margin-bottom:1.6rem; max-width:56ch; }
