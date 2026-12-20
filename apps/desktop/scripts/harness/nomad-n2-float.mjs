@@ -9,6 +9,7 @@
 //   F5  a right-click on the bare ground left of her page, high up, opens the Front menu just below that point
 //   F6  Ctrl+[ opens the Front menu below the left side's highest door
 //   F7  by night, F1 again
+//   F10 at 1366 x 768 by day, the Back menu floating from a right door moves neither the page nor the doors (the frames, Dec 20: the page still yielded to it)
 //   F9  each floating menu stays in the page's band, clear of the top bar and the corner signs (the frames, Dec 20: from a door just below the middle the Front menu rose over SHELF / Thesis)
 //   F8  each floating menu shows what is in it: its body as tall as its contents, or at least 200 px and scrolling (the frames, Dec 20: the Front menu's body had collapsed to nothing)
 // Run: node scripts/harness/nomad-n2-float.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
@@ -19,7 +20,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
 const PAGE = 'nomad-float';
-const EXPECTED = 10;
+const EXPECTED = 11;
 const W = 2560, H = 1250;
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width) }; }).filter((d) => d.w > 0)";
 // the open menu matched by `sel`: its box, corners, whether it is shown; and the margins it must keep to
@@ -115,6 +116,20 @@ await withHarness(async (app) => {
   const inBand = (m) => !!m && !!m.band && m.top >= m.band[0] - 1 && m.bottom <= m.band[1] + 1;
   ok('F9 each floating menu stays in the page\'s band (clear of the top bar and the corner signs): the Front from a high door, the Back from a low one, the Front by right-click and by Ctrl+[', inBand(f1) && inBand(f4) && inBand(f5) && inBand(f6), J([f1, f4, f5, f6].map((m) => m && { top: m.top, bottom: m.bottom, band: m.band })));
   ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && below(f7, hn), J({ night, door: hn, menu: f7 }));
+
+  // F10: 1366 x 768 by day; the Back menu from the right side's lowest door
+  await app.emulateDpr(1, 1366, 768);
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
+  await sleep(1600);
+  await away();
+  const PAGE_AT = "(() => { const q = document.querySelector('.mode-page').getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right)]; })()";
+  const s0 = { page: await app.evalJs(PAGE_AT), doors: await app.evalJs(DOORS) };
+  const lr2 = lowest(s0.doors, 'right');
+  let s1 = null, f10 = null;
+  if (lr2) { await click(lr2); f10 = await app.evalJs(MENU(BACK)); s1 = { page: await app.evalJs(PAGE_AT), doors: await app.evalJs(DOORS) }; await reset(); }
+  const pageStill = !!s1 && Math.abs(s0.page[0] - s1.page[0]) <= 1 && Math.abs(s0.page[1] - s1.page[1]) <= 1;
+  const doorsStill = !!s1 && s1.doors.length === s0.doors.length && s0.doors.every((d, i) => Math.abs(d.x - s1.doors[i].x) <= 1 && Math.abs(d.y - s1.doors[i].y) <= 1);
+  ok('F10 at 1366 x 768 by day, the Back menu floating from a right door moves neither the page nor the doors', !!f10 && f10.open === 'true' && !!f10.at[1] && pageStill && doorsStill, J({ door: lr2, menu: f10 && { left: f10.left, top: f10.top, bottom: f10.bottom, at: f10.at }, before: s0, open: s1 }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
