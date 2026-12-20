@@ -10,6 +10,9 @@
 //   L5  by night, L1, L2 and L4 again
 //   L6  the word beside a glyph in the rail (under the pointer on a place) is a label: no fill, border or shadow behind it, 15.5 px at 2560 (Fable, Dec 20, 9:47 am; the table's Nomad column)
 //   L7  the same for a mode's word (under the pointer on a mode in the corner column)
+//   L8  one axis, by night at 2560 (Fable, Dec 20, 1:46 pm): every place's glyph in the open rail (Where you are, the places, the Trash, Themes, Settings) and the pinned circle centred on one vertical
+//       line, each within 1 px of it, measured from the boxes; the list / grid toggle under the circle or to its right, never over it
+//   L9  the bin is his glyph (Fable: "If it is one of his glyphs, 20 like the rest"): the Trash at the rail's foot draws Nick's Trash glyph at 20 x 20, and no other theme's icon
 // Run: node scripts/harness/nomad-l99-pins.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -17,7 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
-const EXPECTED = 8;
+const EXPECTED = 10;
 const W = 2560, H = 1250;
 // the four border widths of a computed style, summed (page code, as a string)
 const NONE = '((s) => (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderRightWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0) + (parseFloat(s.borderLeftWidth) || 0))';
@@ -118,6 +121,41 @@ await withHarness(async (app) => {
   const toggleNight = await app.evalJs(TOGGLE);
   const room = await app.evalJs("document.documentElement.getAttribute('data-nomad-room')");
   ok('L5 by night: each pin a filled circle with no box round it, and the toggle draws no box', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && plainToggle(toggleNight), J({ room, night, toggle: toggleNight }));
+
+  // L8: one axis. A glyph drawn as a box's ::before is read from where the box puts it (its content box, the 20 px glyph placed by the box's justify-content); a pin is its 20 px circle
+  const AXIS = `(() => { const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+    const rails = [...document.querySelectorAll('.wz-reorg-rail')]; const rail = rails.find((r) => [...r.querySelectorAll('.wz-strip-item')].some(onScreen)) || rails.find(onScreen); const out = [];
+    const diag = rails.map((r) => { const b = r.getBoundingClientRect(), s = getComputedStyle(r); return { rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)], display: s.display, vis: s.visibility, op: s.opacity, items: [...r.querySelectorAll('.wz-strip-item')].map((i) => { const q = i.getBoundingClientRect(), u = getComputedStyle(i); return [i.getAttribute('data-category'), Math.round(q.left), Math.round(q.top), Math.round(q.width), u.visibility]; }).slice(0, 12) }; });
+    if (!rail) return { glyphs: [], toggle: null, diag };
+    const seen = (e) => onScreen(e) && getComputedStyle(e).visibility !== 'hidden';
+    const before = (e, id) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e), b = getComputedStyle(e, '::before'); if (b.content === 'none' || !(parseFloat(b.width) > 0)) return null;
+      const left = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), right = r.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight), w = parseFloat(b.width);
+      const j = s.justifyContent, flex = /flex/.test(s.display), col = /column/.test(s.flexDirection);
+      const x = flex && !col && /center/.test(j) ? (left + right) / 2 : flex && col && /center/.test(s.alignItems) ? (left + right) / 2 : left + w / 2;
+      return { id, x: Math.round(x * 10) / 10, w, how: s.display + ' ' + s.flexDirection + ' ' + j + ' ' + s.alignItems }; };
+    const where = rail.querySelector('.wz-reorg-where-item'); if (where && seen(where)) { const g = before(where, 'where'); if (g) out.push(g); }
+    for (const it of rail.querySelectorAll('.wz-strip-item')) { if (!seen(it) || it.classList.contains('wz-reorg-where-item')) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g || !seen(g)) continue;
+      const b = before(g, it.getAttribute('data-category') || '?'); if (b) out.push(b); else { const r = g.getBoundingClientRect(); out.push({ id: it.getAttribute('data-category') || '?', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'box' }); } }
+    const pin = [...rail.querySelectorAll('.wz-reorg-box--pin')].find(seen); if (pin) { const r = pin.getBoundingClientRect(); out.push({ id: 'pin', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'circle', top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }); }
+    const tg = rail.querySelector('.wz-reorg-pin-view'); const t = tg && seen(tg) ? tg.getBoundingClientRect() : null;
+    return { glyphs: out, toggle: t && { left: Math.round(t.left), right: Math.round(t.right), top: Math.round(t.top), bottom: Math.round(t.bottom) }, diag: out.length ? undefined : diag }; })()`;
+  if (!(await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail')].some((r) => getComputedStyle(r).visibility !== 'hidden' && r.getBoundingClientRect().width > 0)"))) await openRail();
+  await sleep(500);
+  const axis = await app.evalJs(AXIS);
+  const xs = axis ? axis.glyphs.map((g) => g.x).sort((a, b) => a - b) : [];
+  const mid = xs.length ? xs[Math.floor(xs.length / 2)] : null;
+  const pinG = axis && axis.glyphs.find((g) => g.id === 'pin');
+  const tgl = axis && axis.toggle;
+  const offAxis = !!tgl && !!pinG && (tgl.top >= pinG.bottom - 1 || tgl.left >= pinG.right - 1) && !(tgl.left < pinG.right && tgl.right > pinG.left && tgl.top < pinG.bottom && tgl.bottom > pinG.top);
+  const ids = axis ? axis.glyphs.map((g) => g.id) : [];
+  ok('L8 one axis by night at 2560: every place\'s glyph and the pinned circle within 1 px of one vertical line; the toggle under the circle or to its right', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && offAxis, J({ mid, axis }));
+
+  // L9: the bin
+  const BIN = `(() => { const it = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="trash"]')].find((e) => e.getBoundingClientRect().width > 0); if (!it) return null; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g) return { glyph: null };
+    const b = getComputedStyle(g, '::before'); const other = [...g.children].filter((c) => getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().width > 0).map((c) => c.tagName.toLowerCase());
+    const mask = b.webkitMaskImage || b.maskImage || ''; return { w: parseFloat(b.width), h: parseFloat(b.height), content: b.content, his: mask.includes(${J('M2.5%2021.5L21.5%202.5')}) || mask.includes(${J('M2.5 21.5L21.5 2.5')}), other }; })()`;
+  const bin = await app.evalJs(BIN);
+  ok('L9 the bin is his glyph: the Trash at the rail\'s foot draws Nick\'s Trash glyph at 20 x 20, and no other theme\'s icon', !!bin && bin.w === 20 && bin.h === 20 && bin.his && bin.other.length === 0, J({ bin }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
