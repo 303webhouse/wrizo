@@ -123,8 +123,11 @@ await withHarness(async (app) => {
   ok('L5 by night: each pin a filled circle with no box round it, and the toggle draws no box', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && plainToggle(toggleNight), J({ room, night, toggle: toggleNight }));
 
   // L8: one axis. A glyph drawn as a box's ::before is read from where the box puts it (its content box, the 20 px glyph placed by the box's justify-content); a pin is its 20 px circle
-  const AXIS = `(() => { const rail = [...document.querySelectorAll('.wz-reorg-rail')].find((r) => r.getBoundingClientRect().width > 0); if (!rail) return null; const out = [];
-    const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const AXIS = `(() => { const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+    const rails = [...document.querySelectorAll('.wz-reorg-rail')]; const rail = rails.find((r) => [...r.querySelectorAll('.wz-strip-item')].some(onScreen)) || rails.find(onScreen); const out = [];
+    const diag = rails.map((r) => { const b = r.getBoundingClientRect(), s = getComputedStyle(r); return { rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)], display: s.display, vis: s.visibility, op: s.opacity, items: [...r.querySelectorAll('.wz-strip-item')].map((i) => { const q = i.getBoundingClientRect(), u = getComputedStyle(i); return [i.getAttribute('data-category'), Math.round(q.left), Math.round(q.top), Math.round(q.width), u.visibility]; }).slice(0, 12) }; });
+    if (!rail) return { glyphs: [], toggle: null, diag };
+    const seen = (e) => onScreen(e) && getComputedStyle(e).visibility !== 'hidden';
     const before = (e, id) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e), b = getComputedStyle(e, '::before'); if (b.content === 'none' || !(parseFloat(b.width) > 0)) return null;
       const left = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), right = r.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight), w = parseFloat(b.width);
       const j = s.justifyContent, flex = /flex/.test(s.display), col = /column/.test(s.flexDirection);
@@ -135,7 +138,7 @@ await withHarness(async (app) => {
       const b = before(g, it.getAttribute('data-category') || '?'); if (b) out.push(b); else { const r = g.getBoundingClientRect(); out.push({ id: it.getAttribute('data-category') || '?', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'box' }); } }
     const pin = [...rail.querySelectorAll('.wz-reorg-box--pin')].find(seen); if (pin) { const r = pin.getBoundingClientRect(); out.push({ id: 'pin', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'circle', top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }); }
     const tg = rail.querySelector('.wz-reorg-pin-view'); const t = tg && seen(tg) ? tg.getBoundingClientRect() : null;
-    return { glyphs: out, toggle: t && { left: Math.round(t.left), right: Math.round(t.right), top: Math.round(t.top), bottom: Math.round(t.bottom) } }; })()`;
+    return { glyphs: out, toggle: t && { left: Math.round(t.left), right: Math.round(t.right), top: Math.round(t.top), bottom: Math.round(t.bottom) }, diag: out.length ? undefined : diag }; })()`;
   const axis = await app.evalJs(AXIS);
   const xs = axis ? axis.glyphs.map((g) => g.x).sort((a, b) => a - b) : [];
   const mid = xs.length ? xs[Math.floor(xs.length / 2)] : null;
