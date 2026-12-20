@@ -186,7 +186,10 @@ await withHarness(async (app) => {
   const col = {};
   // SUPERSEDED (#133: under 2560 wide the page is painted past scale 1, so 1366, 1100 and 1280 no longer reach k = 1 or its floor), the original list verbatim:
   // for (const [name, size, zoom, want] of [['1366', [1366, 768], false, 'one'], ['1100x900', [1100, 900], false, 'floor'], ['1280x900', [1280, 900], false, 'floor'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
-  for (const [name, size, zoom, want] of [['2560x800', [2560, 800], false, 'one'], ['2560x860', [2560, 860], false, 'floor'], ['2800x900', [2800, 900], false, 'floor'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
+  // PARKED (POLISH, Dec 20; S1 paints the page by the window's width alone from 1600 (store/pageScale.ts, the size tables' one rule): at 2560 it is 1.7935 at any height, so 2560x800, 2560x860 and 2800x900 no longer reach k = 1 or its floor; the list as it stood, verbatim):
+  //> for (const [name, size, zoom, want] of [['2560x800', [2560, 800], false, 'one'], ['2560x860', [2560, 860], false, 'floor'], ['2800x900', [2800, 900], false, 'floor'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
+  // SUCCESSOR: k at its floor is read where the page is not yet scaled by the window's width (1100 and 1280 wide, measured at ~0.9996 in the superseded list above), k > 1 at 2560 and 3840, and zoomed
+  for (const [name, size, zoom, want] of [['1100x900', [1100, 900], false, 'floor'], ['1280x900', [1280, 900], false, 'floor'], ['2560x800', [2560, 800], false, 'scaled'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
     await seedAndOpen(app, 'plateau', 'light', size);
     if (zoom) { await app.evalJs("document.querySelector('.mode-pagecol')?.setAttribute('data-zoom', 'true')"); await sleep(250); }
     let m = await measure(app);
@@ -196,7 +199,8 @@ await withHarness(async (app) => {
     ok(`COLUMN [${name}] premise: the page really is at the scale the scenario claims (${m ? m.appliedScale.toFixed(3) : '?'} - ${want === 'one' ? 'k = 1' : want === 'floor' ? 'k at its floor, ~1' : 'k > 1'})`, !!m && (want === 'one' ? Math.abs(m.appliedScale - 1) < 0.005 : want === 'floor' ? m.appliedScale > 0.99 && m.appliedScale < 1.005 : m.appliedScale > 1.005), m ? String(m.appliedScale) : '');
   }
   {
-    const base = col['2560x800'];
+    // PARKED (the reference read was the k = 1 scenario, 2560x800, which S1 scales): const base = col['2560x800'];
+    const base = col['1100x900'];
     const sizes = Object.keys(col);
     const ks = sizes.map((n) => col[n] && col[n].appliedScale).filter((x) => typeof x === 'number');
     // k BELOW 1 does not occur: page-size floors the applied scale at ~0.9996 (measured at 1000 / 1100 / 1280 wide, 700-900 tall), so the 10px cap (the 'k < 1' side of the bar's rounding) binds only by that rounding. The premise asserts the floor itself

@@ -25,7 +25,7 @@ const MEASURE = `(() => {
   const fs = (sel) => { const e = first(sel); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
   const rect = (sel) => { const e = first(sel); return e ? e.getBoundingClientRect() : null; };
   const tabs = [...document.querySelectorAll('.wz-drawer-tab')].filter((e) => e.getClientRects().length).map((e) => parseFloat(getComputedStyle(e).fontSize));
-  const strip = rect('.desk-frame-strip'); const glyph = rect('.wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg'); const fold = rect('.reorg-text-fold-btn'); const btn = rect('.reorg-top-search');
+  const strip = rect('.desk-frame-strip'); const glyph = rect('.wz-reorg-rail .wz-strip-glyph svg')   /* (not .wz-strip-item > ...: vw1 forbids a selection of the rail by its item, and the glyph is the one drawn element it names) */; const fold = rect('.reorg-text-fold-btn'); const btn = rect('.reorg-top-search');
   return { tab: tabs[0], backTab: tabs[tabs.length - 1], style: fs('.reorg-v2-style-btn'), head: fs('.wz-sliver-h'), word: fs('.wz-template-word'), chip: fs('.wz-page-setup-chip'), mark: fs('.reorg-text-fold-mark'),
     foldH: fold && fold.height, stripW: strip && strip.width, glyphW: glyph && glyph.width, barTab: fs('.desk-mode-tab'), btnW: btn && btn.width, rail: fs('.wz-reorg-rail .wz-strip-label'),
     paper: getComputedStyle(document.documentElement).getPropertyValue('--paper-scale').trim() };
@@ -87,12 +87,32 @@ try {
         } catch (e) { ok(`[${at}] measured`, false, String(e && e.message).slice(0, 200)); }
       }
     }
+    // R (POLISH, Dec 20; Fable's 11:46 am, after L98's pair: Flux at 1536 x 706 had the rail's foot 24 px below the screen): a short or a middling-high window with her pins standing keeps the rail whole - it does not scroll and its foot is on the
+    // screen - in all three themes, at 706 and 768 high, once the table has grown the rail (1536 wide) and at 1366 (where the table's rows are as they were).
+    for (const size of [[1536, 706], [1536, 768], [1366, 706]]) {
+      for (const theme of THEMES) {
+        const at = `${theme.name} ${size[0]}x${size[1]}`;
+        try {
+          await up(theme, size);
+          await ev("window.wrizoPrefs.set('railNames', { on: true }); null"); await sleep(700);
+          for (let i = 0; i < 3; i += 1) {
+            if ((await ev("document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length")) >= 3) break;
+            await click('[data-reorg-rail] [data-category="reorg-docs"]', 700);
+            await ev("document.querySelector('.wz-cascade-panel .wz-reorg-row-pin[aria-pressed=\"false\"]')?.click(); null"); await sleep(500);
+            await click('[data-reorg-rail] [data-category="reorg-docs"]', 500);
+          }
+          await app.mouseMove(size[0] - 6, size[1] - 6); await sleep(700);
+          const r = await ev(`(() => { const rail = document.querySelector('[data-reorg-rail]'); if (!rail) return null; const foot = rail.querySelector('.wz-strip-foot'); return { inner: innerHeight, pins: rail.querySelectorAll('[data-reorg-pin]').length, over: rail.scrollHeight - rail.clientHeight, foot: foot ? Math.round(foot.getBoundingClientRect().bottom * 10) / 10 : null, theme: document.documentElement.getAttribute('data-theme') }; })()`);
+          ok(`[${at}] R: with her pins standing the rail does not scroll and its foot is on the screen`, !!r && r.theme === theme.id && r.pins >= 1 && r.over <= 1 && r.foot !== null && r.foot <= r.inner + 0.5, r);
+        } catch (e) { ok(`[${at}] R measured`, false, String(e && e.message).slice(0, 200)); }
+      }
+    }
   });
 } catch (e) {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 4 * (10 + 13 + 12);
+const EXPECTED = 4 * (10 + 13 + 12) + 9;   // + the R lines: 3 sizes x 3 themes
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nSIZE-S2B-DEC19 VERIFY: PASS (${count} checks)` : `\nSIZE-S2B-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED})`}`);
 process.exit(pass ? 0 : 1);
