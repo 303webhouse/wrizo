@@ -452,4 +452,4 @@
 /* ---------- N1c: THE RAIL DRAWS NO BOX (round 2: circles, never boxes). The row under the pointer or open stands on the ground, not on a pale box (14-ink-options .wz-strip-item:hover) or a left bar (.wz-strip-item.active);
    its glyph's circle says it instead. The three dots lose the top bar glyph's 1px frame (.gh-corner-glyph), as Machina's do (49-rail-menu-options). nomad-n1c-circles K10, K11 ---------- */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:is(:hover, :focus-visible, .active, [aria-expanded='true']){ background:transparent; border-left-color:transparent; }
-:root:root:root:root[data-nomad][data-theme='nomad'] .wz-reorg-rail:not([data-pergola]) .gh-corner-glyph.wz-rail-more{ border-color:transparent; background:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail:not([data-pergola]) .gh-corner-glyph.wz-rail-more.wz-rail-more.wz-rail-more.wz-rail-more{ border-color:transparent; background:transparent; }   /* the class four times: Machina's own weight (49-rail-menu-options), under Nomad's one prefix (nomad-s1 S1) */
