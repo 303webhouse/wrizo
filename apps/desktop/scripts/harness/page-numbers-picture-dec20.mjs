@@ -28,7 +28,7 @@ try {
       const drawer = W.wrizoCreateDrawer('Fiction'); const mill = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(mill.id, drawer.id);
       W.wrizoCreateJournalPage({ id: 'pn-1', text: ${q(TEXT)}, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: mill.id });
       localStorage.setItem('wrizo-mode-page-pn-1', 'revise'); W.wrizoFlushNow(); return true; })()`);
-    await ev(`history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/write/pn-1'); null`);
+    await ev(`history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/page/pn-1'); null`);
     await app.reload();
     await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {});
     await sleep(2500);
