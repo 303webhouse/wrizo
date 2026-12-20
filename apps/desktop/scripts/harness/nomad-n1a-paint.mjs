@@ -61,6 +61,7 @@ await withHarness(async (app) => {
   await app.mouseMove(40, 1240); await sleep(2500);
   const words = () => ev("(document.querySelector('.forward-only-editor').innerText.match(/\\S+/g) || []).length");
   const marks = () => ev("document.querySelectorAll('svg.nomad-sky .nomad-dent:not(.nomad-dent-kept)').length");
+  const sky = () => ev("(() => { const s = document.querySelector('svg.nomad-sky'); return s ? { goal: s.getAttribute('data-goal'), words: s.getAttribute('data-words'), dents: s.querySelectorAll('.nomad-dent').length, kids: s.children.length } : { none: true, host: !!document.getElementById('nomad-sky'), df: document.documentElement.getAttribute('data-wz-df') }; })()");
   const w0 = await words(), m0 = await marks();
 
   // the trace: four runs of 50 keys, each marked in the trace (console.timeStamp), a typist's pause after each long enough for her progress to be read and the marks to land
@@ -73,7 +74,7 @@ await withHarness(async (app) => {
     await sleep(250);
     await ev(`console.timeStamp('n1a-keys-${r}-off')`);
     await sleep(3200);   // her pause: the save, then the reading 1.5 s after it, then the marks
-    steps.push({ words: await words(), marks: await marks() });
+    steps.push({ words: await words(), marks: await marks(), sky: await sky() });
   }
   const done = app.waitEvent('Tracing.tracingComplete', 30000);
   await app.cdp('Tracing.end');
@@ -109,7 +110,9 @@ await withHarness(async (app) => {
   const tally = (pick) => { const t = {}; for (const e of inv.filter(pick)) { const k = where.get(e.args.data.nodeId) || 'unread'; t[k] = (t[k] || 0) + 1; } return t; };
   const keysT = tally((e) => inKeys(e.ts)), pauseT = tally((e) => !inKeys(e.ts));
   const why = (k) => [...new Set(inv.filter((e) => where.get(e.args.data.nodeId) === k).map((e) => `${e.args.data.reason || '?'} ${String(e.args.data.nodeName || '').slice(0, 40)}`))].slice(0, 6);
-  const record = { windows: wins.length, invalidations: inv.length, events: evs.length, whileKeys: keysT, atPauses: pauseT };
+  // what the trace holds, for the record (which paint events this Chrome writes, and what each carries)
+  const names = {}; for (const e of evs) if (/Invalidat|Paint|Raster|Layeriz|Commit/.test(e.name)) { const k = e.name; if (!names[k]) names[k] = { n: 0, keys: Object.keys((e.args && e.args.data) || e.args || {}).slice(0, 8).join(',') }; names[k].n++; }
+  const record = { windows: wins.length, invalidations: inv.length, events: evs.length, whileKeys: keysT, atPauses: pauseT, names };
   ok('P3 the control: the trace sees her typing (her page repainted while the keys go down)', wins.length === 4 && (keysT['her page'] || 0) >= 20, J(record));
   ok('P4 the land (the bands and their blur) is painted 0 times in the whole window, keys and pauses, marks landing included', wins.length === 4 && inv.length > 0 && !keysT.land && !pauseT.land, J({ land: { keys: keysT.land || 0, pauses: pauseT.land || 0, why: why('land') }, ...record }));
   ok('P5 the paths are painted 0 times while the keys go down (their repaints at her pauses are recorded)', wins.length === 4 && inv.length > 0 && !keysT.paths, J({ paths: { keys: keysT.paths || 0, pauses: pauseT.paths || 0, why: why('paths') }, ...record }));
