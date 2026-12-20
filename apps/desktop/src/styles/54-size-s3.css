@@ -7,6 +7,8 @@
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-card{ padding:max(10px, var(--sz-card-pad)) max(12px, var(--sz-card-pad)); }
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-grid:not(.wz-noteshome-list){ gap:max(14px, var(--sz-card-gap)); grid-template-columns:repeat(auto-fill, minmax(max(260px, var(--sz-card-min)), 1fr)); }
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview.is-framed{ padding-left:40px; padding-right:16px; }   /* four columns at 1366 need 1104 px at 264 and a 16 px gap; the column held 1086 */
+  /* between 1366 and 1800 the column grows with the Cards (1180 px was the cap while Cards were 260 wide): it holds four Cards at the table's least width and gap, so the row never drops to three as the Cards get wider; at 1366 this is the 1180 it was */
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview.is-framed{ width:min(100%, max(1180px, calc(4 * var(--sz-card-min) + 3 * var(--sz-card-gap) + 70px))); }
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-on,
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-noteshome-foot{ font-size:max(11.5px, var(--sz-note-from)); }
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-count{ font-size:max(12.5px, var(--sz-note-count)); }
