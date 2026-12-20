@@ -471,4 +471,6 @@
    column's head (they came after the picture). The hairline above the bin goes: open space, as the rail's break is. Words only under the pointer (Nick, Dec 13). nomad-n1c-circles K16-K17 ---------- */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail > :first-child{ margin-top:auto; }
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail > .wz-strip-foot{ margin-top:18px; }
+/* the column ends above the corner sign (bottom 12px, 32px tall): at 1366 x 768 the rail's own foot room (5vh) left the three dots 6px into it (K16) */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:max(5vh, 54px); }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-sep{ background:transparent; border-color:transparent; }
