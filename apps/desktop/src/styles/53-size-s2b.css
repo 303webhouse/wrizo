@@ -33,8 +33,12 @@
 
   /* THE RAIL: its track, its icons, its words */
   :root:root:root{ --strip-width: max(84px, var(--sz-rail-w)); }
+  /* (Dec 20, L98's pair: this rule is stronger than Flux's own 16 px for its pixel icons (06-flux-v2.css:40) and the Notes door's glyph (51-notes-place.css:21), and had grown them to 21.6 - three doors 5.6 px taller each, the rail's foot
+     17 px off a 706-high screen. Those two draw at 16 as they always did; the rule below as it stood, verbatim:
   :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg,
-  :root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg{ width:max(21.6px, var(--sz-rail-icon)); height:max(21.6px, var(--sz-rail-icon)); }
+  :root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg{ width:max(21.6px, var(--sz-rail-icon)); height:max(21.6px, var(--sz-rail-icon)); } */
+  :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg:not(.theme-icon-pixels):not(.wz-note-glyph),
+  :root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg:not(.theme-icon-pixels):not(.wz-note-glyph){ width:max(21.6px, var(--sz-rail-icon)); height:max(21.6px, var(--sz-rail-icon)); }
   /* A SHORT WINDOW KEEPS THE RAIL AS IT WAS (Fable, Dec 20, 11:46 am: Flux at 1536 x 706 had the rail's foot 24 px below the screen; flux-short-rail-dec16 S1, machina-foot-names-dec2 F2). The two short-window sheets (28-rail-short.css under 740 high,
      30-rail-pins.css under 800 high with a pin standing) close the foot's glyphs to 18 px, and the rule above is stronger than they are, so it handed the foot its 21.6 back; and Flux's words at 10 add a pixel to every name. Under 740 high the foot's glyphs are 18 and
      Flux's words are 9 again (the rail as it was: nothing is lost to a window that cannot hold it); with a pin standing under 800 the foot's glyphs are 18. Checked at 706 and 768 high, all three themes, by scripts/harness/size-s2b-dec19.mjs (R lines). */
