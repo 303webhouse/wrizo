@@ -1216,7 +1216,10 @@ export const CANONICAL_CHROME = {
   reorgDocKindScreenplay: 'Screenplay',
   reorgDocKindAria: 'The kind of this doc: {kind}',
   reorgDocStyleGuide: 'Style Guide',
-  reorgDocPageSetup: 'Page Setup',
+  reorgDocPageSetup: 'Page Settings',
+  reorgDocSectionSetup: 'Section Settings',
+  reorgSetupSameAsPage: 'Same as the Page',
+  reorgSetupBackToPage: "Back to the Page's",
   reorgDocSpecialParts: 'Special Parts',
   reorgDocPresets: 'Presets',
   // QUICK PRESET (PRESETS-B item 14, Nov 25): every word below is PROPOSED (the Wrizors rule on them); the plain word stands until they answer.
@@ -1832,7 +1835,7 @@ export const CANONICAL_CHROME = {
   // F6's default, said plainly on the surface rather than left to be
   // discovered: numbers/headers/footers are sheet furniture for printed and
   // exported output; the screen page stays one continuous sheet.
-  pageSetupExportNote: 'Numbers, headers and footers appear on export and print — the page on screen stays continuous.',
+  pageSetupExportNote: 'Margins and line spacing show on the page as you set them.',
   // ITEM 83 M4 (R1) — Free Write's STYLING zone. Underline joins Bold and
   // Italic by founder word, overruling Chamber 1's "nothing else".
   stylingHeading: 'Styling',

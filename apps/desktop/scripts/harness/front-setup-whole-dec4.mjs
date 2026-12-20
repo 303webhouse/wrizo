@@ -88,16 +88,20 @@ try { await withHarness(async (app) => {
     const shut = await ev(MEASURE);
     if (theme === 'machina') foot(`${w} ${kind}`, await ev(FOOT));
     await press("document.querySelector('.wz-sliver-grip')", 'the Front grip');
-    if (theme === 'machina') { await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab'); await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon'); }
-    else {
-      await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
-      if (await ev("!!document.querySelector('[data-doc-kind]')")) { await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button'); await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup'); }
-    }
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes). Machina pressed the foot's icon; Arbor and Flux went through the kind button. As they stood, verbatim:
+//     if (theme === 'machina') { await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab'); await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon'); }
+//     else {
+//       await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
+//       if (await ev("!!document.querySelector('[data-doc-kind]')")) { await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button'); await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup'); }
+//     }
+    await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab'); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
     await sleep(900);
     const m = await ev(MEASURE);
     if (!m.setup) {
-      if (theme === 'machina') ok(`S0 [${tag}]: Page Setup stands in the Front menu`, false, J(m));
-      else console.log(`  NOTE [${tag}]: no Page Setup is offered in this Front menu ${J(m)}`);
+// SUPERSEDED (POLISH, Dec 18): only Machina was asked to offer it. As it stood, verbatim:
+//       if (theme === 'machina') ok(`S0 [${tag}]: Page Setup stands in the Front menu`, false, J(m));
+//       else console.log(`  NOTE [${tag}]: no Page Setup is offered in this Front menu ${J(m)}`);
+      ok(`S0 [${tag}]: Page Setup stands in the Front menu`, false, J(m));
       continue;
     }
     await ev("(() => { const el = document.querySelector('.wz-page-setup'); el.scrollIntoView({ block: 'center' }); for (let a = el; a; a = a.parentElement) if (a.scrollLeft) a.scrollLeft = 0; return true; })()");
