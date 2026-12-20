@@ -86,6 +86,7 @@ import './reorg/story/storyGate';
 import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
+import { useSizeT } from './store/sizeT';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -340,6 +341,7 @@ export function App() {
   useEffect(() => subscribe(forceRender), []);
   // the writing goal's mirror on the account (store/writingGoalPref.ts): mounted for the whole session, whatever the route or sign-in state
   useWritingGoalMirror();
+  useSizeT();   // --wz-t, the size tables' one rule (store/sizeAt.ts, styles/52-size-tokens.css)
   // installed once for the whole session (App.tsx mounts regardless of route or auth state), not tied to SyncIndicator's own mount, which renders in more than one place; see beforeUnloadGuard.ts for the reasoning and the Electron exclusion [App §3]
   useEffect(() => installBeforeUnloadGuard(), []);
 
