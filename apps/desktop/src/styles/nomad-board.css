@@ -21,7 +21,7 @@
    round the caret, in orange; on keyboard focus the circle is dashed; selected, it stays lit; under the connecting arm and while dragged it is in her ink. One ::before draws the caret and the
    circle, OUTSIDE the Card, left of it, so no Card changes size, and two Cards close together each keep their own caret. Round 1's corner brackets are gone (nomad-cards-b.mjs reads it live). ---------- */
 :root[data-nomad][data-theme='nomad']{ --nomad-ring:transparent; --nomad-ring-fill:transparent; --nomad-ring-style:solid; }
-:root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ content:''; position:absolute; left:-22px; top:-5px; width:32px; height:32px; box-sizing:border-box; border-radius:50%; pointer-events:none;
+:root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ content:''; position:absolute; left:-20px; top:-3px; width:28px; height:28px; box-sizing:border-box; border-radius:50%; pointer-events:none;
   border:1.5px var(--nomad-ring-style) var(--nomad-ring); background:linear-gradient(var(--nomad-act), var(--nomad-act)) center / 2px 18px no-repeat, var(--nomad-ring-fill); }
 /* PARKED, NOT DELETED (Fable, Dec 18, 2:25 am, item 1.3: the over-Card's top-right bracket landed on its neighbour's start line). The former, verbatim:
 :root[data-nomad][data-theme='nomad'] .board-box:is(:hover, [data-selected='true'], [data-target='true'], :focus-visible):is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ left:-12px; right:-12px; top:-20px; bottom:-12px; width:auto; height:auto;
