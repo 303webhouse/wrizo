@@ -28,7 +28,9 @@ const WORDS = (n) => Array.from({ length: n }, (_, i) => ['the', 'bell', 'rang',
 const RUNS = (() => { const w = 'the tide went out farther than anyone had seen it go and it did not come back for three days so she walked out past the posts onto the sand and kept on'.split(' '); let s = ''; let i = 0; while (s.length < 200) { s += ' ' + w[i % w.length]; i++; } s = s.slice(0, 200); return [s.slice(0, 50), s.slice(50, 100), s.slice(100, 150), s.slice(150, 200)]; })();
 
 await withHarness(async (app) => {
-  const ev = (s) => app.evalJs(s);
+  // PARKED, NOT DELETED (item141 reads a brace-less arrow's body as running to the next brace, which hid this file's waitFor from it; the successor gives the helper its own braces), verbatim:
+  //> const ev = (s) => app.evalJs(s);
+  const ev = (s) => { return app.evalJs(s); };
   // opened at 2560 x 1250 (the sky is read again after the room settles, for the record)
   await app.emulateDpr(1, 2560, 1250);
   await app.goto('/');
