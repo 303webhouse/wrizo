@@ -18,22 +18,28 @@ export function menuForKey(e: KeyLike): Side | null {
 
 // N2 (round 2, Nick's B; pictures 04a, 04b): THE MENU FLOATS FROM ITS POINT. The point she pressed (a door, the ground she right-clicked, or for Ctrl+[ / ] that side's highest door) is kept on <html>
 // for its side: data-nomad-front-at / data-nomad-back-at say 'high' or 'low', and four numbers say the box (styles/nomad-v1.css places the menu by them). Below a high point, above a low one; inside the
-// side's own margin (between the rail and her words, or between her words and the window's edge), never over her words; taller than its room, it scrolls inside itself (Nick's ruling 4 on 1366).
+// side's own margin (between the rail and her words, or between her words and the window's edge), never over her words, and within the page's band (its top and bottom: clear of the top bar and the corner signs);
+// taller than its room, it scrolls inside itself (Nick's ruling 4 on 1366).
 // A margin narrower than FLOAT_MIN keeps the drawer as it was (no attribute). Nothing here runs while she types: it runs on a press.
 const FLOAT_W = 441, FLOAT_MIN = 300, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
 const FLOAT_ATTR: Record<Side, string> = { left: 'data-nomad-front-at', right: 'data-nomad-back-at' };
 const FLOAT_VAR: Record<Side, string> = { left: '--nomad-front', right: '--nomad-back' };
 export interface FloatBox { left: number; top: number; width: number; maxHeight: number; low: boolean }
 /** The floating menu's box from her point and its side's margin [from, to]; null where the margin is too narrow for it. */
-export function floatBox(at: { x: number; y: number }, margin: [number, number], vh: number): FloatBox | null {
+export function floatBox(at: { x: number; y: number }, margin: [number, number], band: [number, number]): FloatBox | null {
   const room = margin[1] - margin[0];
   if (room < FLOAT_MIN) return null;
   const width = Math.min(FLOAT_W, room);
   const left = Math.round(Math.max(margin[0], Math.min(margin[1] - width, at.x - width / 2)));
-  const low = at.y > vh / 2;
-  const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - FLOAT_GAP - FLOAT_EDGE : vh - at.y - FLOAT_GAP - FLOAT_EDGE));
+  const low = at.y > (band[0] + band[1]) / 2;
+  const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - FLOAT_GAP - band[0] : band[1] - at.y - FLOAT_GAP));
   const top = Math.round(low ? at.y - FLOAT_GAP : at.y + FLOAT_GAP);   // a low menu's BOTTOM edge (the CSS stands it on this line)
   return { left, top, width, maxHeight, low };
+}
+/** The page's band: its top and bottom (the window's, less an edge, where there is no page). */
+function bandOf(): [number, number] {
+  const p = document.querySelector('.mode-page')?.getBoundingClientRect();
+  return p && p.height > 0 ? [Math.max(0, p.top), Math.min(window.innerHeight, p.bottom)] : [FLOAT_EDGE, window.innerHeight - FLOAT_EDGE];
 }
 function marginOf(side: Side): [number, number] | null {
   const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
@@ -52,7 +58,7 @@ function highestDoor(side: Side): { x: number; y: number } | null {
 function setFloat(side: Side, at: { x: number; y: number } | null): void {
   const root = document.documentElement;
   const margin = at ? marginOf(side) : null;
-  const box = at && margin ? floatBox(at, margin, window.innerHeight) : null;
+  const box = at && margin ? floatBox(at, margin, bandOf()) : null;
   if (!box) { root.removeAttribute(FLOAT_ATTR[side]); return; }
   const v = FLOAT_VAR[side];
   root.style.setProperty(`${v}-left`, `${box.left}px`);
