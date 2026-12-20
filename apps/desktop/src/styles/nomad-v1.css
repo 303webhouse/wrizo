@@ -538,3 +538,16 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide{ display:flex; flex-direction:column; max-height:var(--nomad-front-max); }
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide > .wz-drawer-body{ flex:0 1 auto !important; min-height:0; overflow-y:auto; overflow-x:hidden; }
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide > :not(.wz-drawer-body){ flex:none; }
+
+/* ---------- N2b: THE FIRST TIME (round 2, B; picture 02; nomad/DoorsLayer.tsx sets data-intro once on this device). Each side's points of light are ringed in turn, left then right, .8 s each;
+   the ring is pale (night: her ink, softened; day: the glint's own outline colour, softened), never orange. "Front Menu" and "Back Menu" are named once, beside each side's first door, as a bare label
+   at the rail's label size. Reduced motion: both sides ringed and named at once, held 3 s, nothing moving. nomad-n2b-pulses.mjs ---------- */
+:root[data-nomad][data-theme='nomad']{ --nomad-intro-ring:color-mix(in srgb, var(--nomad-ink) 60%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-intro-ring:color-mix(in srgb, #8A6E36 60%, transparent); }
+:root[data-nomad][data-theme='nomad'] .nomad-doors:is([data-intro='left'], [data-intro='right'], [data-intro='both']) .nomad-door{ border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .nomad-doors[data-intro='left'] .nomad-door[data-side='left'], :root[data-nomad][data-theme='nomad'] .nomad-doors[data-intro='right'] .nomad-door[data-side='right']{ animation:nomad-intro-ring .8s ease-out 1 both; }
+:root[data-nomad][data-theme='nomad'] .nomad-doors[data-intro='both'] .nomad-door{ outline:1.5px solid var(--nomad-intro-ring); outline-offset:3px; }
+@keyframes nomad-intro-ring{ 0%{ outline:1.5px solid transparent; outline-offset:-2px; } 40%{ outline:1.5px solid var(--nomad-intro-ring); outline-offset:3px; } 100%{ outline:1.5px solid transparent; outline-offset:11px; } }
+:root[data-nomad][data-theme='nomad'] .nomad-door-name{ position:fixed; transform:translate(-50%, 24px); pointer-events:none; white-space:nowrap; font-family:var(--font-ui); font-size:var(--sz-rail-label, 13px); line-height:1.2; color:var(--nomad-ink); background:none; animation:nomad-intro-name .8s ease-out 1 both; }
+:root[data-nomad][data-theme='nomad'] .nomad-doors[data-intro='both'] .nomad-door-name{ animation:none; opacity:.9; }
+@keyframes nomad-intro-name{ 0%{ opacity:0; } 20%, 80%{ opacity:.9; } 100%{ opacity:0; } }
