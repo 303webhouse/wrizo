@@ -195,6 +195,9 @@ await withHarness(async (app) => {
   const sheet = opened ? await ev("(() => { const s = getComputedStyle(document.querySelector('.board-popup')).backgroundColor; return s.replace(/[^0-9.,]/g, '').split(',').slice(0, 3).map((x) => Math.round(parseFloat(x))); })()") : null;
   const day = await run('light');
   const wideNight = await wide('dark'), wideDay = await wide('light');
+  // B14: the hovered circle's outer edge (its ::before box, the ring drawn on its border) and the first glyph's left edge
+  const gapOf = (s) => { const c = s && s.cards && s.cards['cb-b']; if (!c || !c.before.rect || !c.text || c.text.glyph == null || !c.before.ring) return null; return Math.round((c.text.glyph - (c.before.rect[0] + c.before.rect[2])) * 10) / 10; };
+  { const g = { n1366: gapOf(night.over), d1366: gapOf(day.over), n2560: gapOf(wideNight), d2560: gapOf(wideDay) }; ok('B14 the circle stands clear of her words: 5 px or more between its outer edge and the first glyph, at 1366 and 2560, night and day', Object.values(g).every((v) => v !== null && v >= 5), J({ gap: g, wide: wideNight && wideNight.cards['cb-b'] && { card: wideNight.cards['cb-b'].card, ring: wideNight.cards['cb-b'].before.rect, glyph: wideNight.cards['cb-b'].text && wideNight.cards['cb-b'].text.glyph } })); }
   console.log('night', J(night));
   console.log('picked', J(picked));
   console.log('day', J(day));
@@ -273,9 +276,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-// B14: the hovered circle's outer edge (its ::before box, the ring drawn on its border) and the first glyph's left edge
-const gapOf = (s) => { const c = s && s.cards && s.cards['cb-b']; if (!c || !c.before.rect || !c.text || c.text.glyph == null || !c.before.ring) return null; return Math.round((c.text.glyph - (c.before.rect[0] + c.before.rect[2])) * 10) / 10; };
-{ const g = { n1366: gapOf(night.over), d1366: gapOf(day.over), n2560: gapOf(wideNight), d2560: gapOf(wideDay) }; ok('B14 the circle stands clear of her words: 5 px or more between its outer edge and the first glyph, at 1366 and 2560, night and day', Object.values(g).every((v) => v !== null && v >= 5), J({ gap: g, wide: wideNight && wideNight.cards['cb-b'] && { card: wideNight.cards['cb-b'].card, ring: wideNight.cards['cb-b'].before.rect, glyph: wideNight.cards['cb-b'].text && wideNight.cards['cb-b'].text.glyph } })); }
 const failed = checks.filter((c) => !c.pass).length + (checks.length === 14 ? 0 : 1);
 console.log(failed ? `NOMAD-CARDS-B VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-CARDS-B VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
