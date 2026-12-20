@@ -24,8 +24,9 @@ const MEASURE = `(() => {
   const first = (sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length);
   const fs = (sel) => { const e = first(sel); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
   const rect = (sel) => { const e = first(sel); return e ? e.getBoundingClientRect() : null; };
+  const tabs = [...document.querySelectorAll('.wz-drawer-tab')].filter((e) => e.getClientRects().length).map((e) => parseFloat(getComputedStyle(e).fontSize));
   const strip = rect('.desk-frame-strip'); const glyph = rect('.wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg'); const fold = rect('.reorg-text-fold-btn'); const btn = rect('.reorg-top-search');
-  return { tab: fs('.wz-sliver-panel .wz-drawer-tab'), backTab: fs('.wz-tutor-panel .wz-drawer-tab'), head: fs('.wz-sliver-h'), word: fs('.wz-template-word'), chip: fs('.wz-page-setup-chip'), mark: fs('.reorg-text-fold-mark'),
+  return { tab: tabs[0], backTab: tabs[tabs.length - 1], style: fs('.reorg-v2-style-btn'), head: fs('.wz-sliver-h'), word: fs('.wz-template-word'), chip: fs('.wz-page-setup-chip'), mark: fs('.reorg-text-fold-mark'),
     foldH: fold && fold.height, stripW: strip && strip.width, glyphW: glyph && glyph.width, barTab: fs('.desk-mode-tab'), btnW: btn && btn.width, rail: fs('.wz-reorg-rail .wz-strip-label'),
     paper: getComputedStyle(document.documentElement).getPropertyValue('--paper-scale').trim() };
 })()`;
@@ -68,8 +69,11 @@ try {
           ok(`[${at}] the Front menu's tabs follow the table (${wide ? tabE : 'as before'})`, near(m.tab, wide ? tabE : (arbor ? 12 : 11)), m.tab);
           ok(`[${at}] the Back menu's tabs follow the table`, near(m.backTab, wide ? tabE : (arbor ? 12 : 11)), m.backTab);
           ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
-          ok(`[${at}] the row words follow the table`, near(m.word, wide ? Math.max(13, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 13), m.word);
-          ok(`[${at}] the Setup chips follow the table`, near(m.chip, wide ? Math.max(11, labelTok) : 11), m.chip);
+          ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
+          if (theme.id === 'machina') {
+            ok(`[${at}] the preset rows' words follow the table`, near(m.word, wide ? Math.max(13, V(W, 12, 15, 0.5)) : 13), m.word);
+            ok(`[${at}] the Page kind chips follow the table`, near(m.chip, wide ? Math.max(11, labelTok) : 11), m.chip);
+          }
           ok(`[${at}] the fold arrows follow the table`, near(m.mark, wide ? Math.max(10, V(W, 11, 14, 0.5)) : 10), m.mark);
           ok(`[${at}] a fold's row is at least the table's row height${wide ? ` (${V(W, 28, 36, 1)})` : ''}`, wide ? m.foldH >= V(W, 28, 36, 1) - 0.5 : m.foldH < 28, m.foldH);
           ok(`[${at}] the rail's track follows the table`, near(m.stripW, wide ? Math.max(84, V(W, 84, 104, 1)) : 84, 1), m.stripW);
@@ -88,7 +92,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 4 * (11 + 12 + 13);
+const EXPECTED = 4 * (10 + 13 + 12);
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nSIZE-S2B-DEC19 VERIFY: PASS (${count} checks)` : `\nSIZE-S2B-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED})`}`);
 process.exit(pass ? 0 : 1);

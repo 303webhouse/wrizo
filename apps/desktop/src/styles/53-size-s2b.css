@@ -8,31 +8,33 @@
 
 /* FLUX'S RAIL WORDS (Nick, Dec 19, 1:01 pm: "10 and 11"; the table's row, Flux only): 9 px / 700 today, 10 at 1366 and 11 at 2560. Outside the media query, so 1366 is 10 as well. A word that does not fit its box is clipped
    (flux-v3's text-overflow:clip), so the frames show the longest word of every rail group at 10 and at 11. */
-:root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-label{ font-size:var(--sz-rail-words); }
+:root:root:root[data-flux3][data-theme='flux'] .wz-strip > .wz-strip-section > .wz-strip-item .wz-strip-label,
+:root:root:root[data-flux3][data-theme='flux'] .wz-strip-foot > .wz-strip-section > .wz-strip-item .wz-strip-label{ font-size:var(--sz-rail-words); }   /* the selector flux3/flux-v3.css:196 draws its 9 px with, one :root stronger */
 
 @media (min-width:1367px){
   /* THE MENUS: the tabs, the heads, the row words, the fold arrows, the rows' height and the body's padding */
-  :root:root:root .wz-drawer-tab{ font-size:max(11px, var(--sz-menu-tab)); }
+  :root:root:root[data-theme] .wz-drawer-tab{ font-size:max(11px, var(--sz-menu-tab)); }
   :root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:max(12px, var(--sz-menu-tab)) !important; }
-  :root:root:root :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(11px, var(--sz-menu-label)); }
+  :root:root:root[data-theme] :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(11px, var(--sz-menu-label)); }
   :root:root:root[data-theme='plateau'] :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(12px, var(--sz-menu-label)); }
-  :root:root:root .wz-assets-sort button{ font-size:max(11px, var(--sz-menu-label)) !important; }
-  :root:root:root :is(.wz-template-word){ font-size:max(13px, var(--sz-menu-row-words)); }
-  :root:root:root :is(.wz-page-setup-chip, .reorg-v2-style-btn, .wz-page-setup-row){ font-size:max(12px, var(--sz-menu-row-words)); }
-  :root:root:root .wz-page-setup-chip{ font-size:max(11px, var(--sz-menu-label)); }
-  :root:root:root .reorg-text-fold-mark{ font-size:max(10px, var(--sz-menu-arrow)); min-width:var(--sz-menu-arrow-box); text-align:center; }
-  :root:root:root :is(.reorg-text-fold-btn, .wz-page-setup-row){ min-height:max(23px, var(--sz-menu-row-h)); }
-  :root:root:root .wz-sliver-body{ padding-left:max(12px, var(--sz-menu-pad)); padding-right:max(12px, var(--sz-menu-pad)); padding-top:max(16px, var(--sz-menu-pad)); }
-  :root:root:root .wz-sliver-body[data-v2='wide']{ column-gap:max(12px, var(--sz-menu-pad)); }
+  :root:root:root[data-theme] .wz-assets-sort button{ font-size:max(11px, var(--sz-menu-label)) !important; }
+  :root:root:root[data-theme] :is(.wz-template-word){ font-size:max(13px, var(--sz-menu-row-words)); }
+  :root:root:root[data-theme] :is(.wz-page-setup-chip, .reorg-v2-style-btn, .wz-page-setup-row){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root[data-theme] .wz-page-setup-chip{ font-size:max(11px, var(--sz-menu-label)); }
+  :root:root:root[data-theme] .reorg-text-fold-mark{ font-size:max(10px, var(--sz-menu-arrow)); min-width:var(--sz-menu-arrow-box); text-align:center; }
+  :root:root:root[data-theme] :is(.reorg-text-fold-btn, .wz-page-setup-row){ min-height:max(23px, var(--sz-menu-row-h)); }
+  :root:root:root[data-theme] .wz-sliver-body{ padding-left:max(12px, var(--sz-menu-pad)); padding-right:max(12px, var(--sz-menu-pad)); padding-top:max(16px, var(--sz-menu-pad)); }
+  :root:root:root[data-theme] .wz-sliver-body[data-v2='wide']{ column-gap:max(12px, var(--sz-menu-pad)); }
 
   /* THE RAIL: its track, its icons, its words */
   :root:root:root{ --strip-width: max(84px, var(--sz-rail-w)); }
   :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg,
   :root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg{ width:max(21.6px, var(--sz-rail-icon)); height:max(21.6px, var(--sz-rail-icon)); }
-  :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-label{ font-size:max(10.8px, var(--sz-rail-label)); }
+  :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-label{ font-size:max(11px, var(--sz-rail-label)); }
+  :root:root:root[data-theme='machina'] .wz-strip-foot .wz-strip-label{ font-size:max(11px, var(--sz-rail-label)) !important; }
 
   /* THE TOP BAR: the words and the two buttons, inside the height the bar has */
-  :root:root:root :is(.desk-mode-tab, .reorg-top-name-btn, .reorg-top-part-count, .page-plan-door){ font-size:max(11px, var(--sz-bar-words)); }
+  :root:root:root[data-theme] :is(.desk-mode-tab, .reorg-top-name-btn, .reorg-top-part-count, .page-plan-door){ font-size:max(11px, var(--sz-bar-words)); }
   :root:root:root[data-theme='plateau'] :is(.desk-mode-tab, .page-plan-door){ font-size:max(12px, var(--sz-bar-words)); }
-  :root:root:root :is(.reorg-top-search, .reorg-top-notes){ width:max(28px, var(--sz-bar-btn)); height:max(24px, calc(var(--sz-bar-btn) - 4px)); }
+  :root:root:root[data-theme] :is(.reorg-top-search, .reorg-top-notes){ width:max(28px, var(--sz-bar-btn)); height:max(24px, calc(var(--sz-bar-btn) - 4px)); }
 }
