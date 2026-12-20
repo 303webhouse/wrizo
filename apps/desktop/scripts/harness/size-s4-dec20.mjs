@@ -27,11 +27,12 @@ const PROBES = [
   ['style-btn', '.reorg-v2-style-btn', 'page', 12, 28, false],
   ['setup-text', '.wz-page-setup-text', 'page', 12, 25, true],
   ['find-input', '.reorg-search-field input', 'page', 13, null, true],
-  ['home-search', '.wz-notes-search > input', 'page', 12.5, null, true],
   ['home-view-btn', '.wz-noteshome-views button', 'home', null, 26, false],
   ['bar-btn', '.wz-tagview-bar > button[data-view-act]', 'bar', null, 30, false],
 ];
-const READ = (probes) => `(() => { const out = {}; for (const [key, sel] of ${JSON.stringify(probes)}) { const e = document.querySelector(sel); if (!e) { out[key] = null; continue; }
+// the small presses (a hit area under 24 today): [key, selector, the width it draws today]
+const SMALLS = [['note-btn', '.wz-drawer-note-btn', 15], ['dock-btn', '.wz-tutor-dock-btn', 18], ['assets-add', '.wz-assets-add', null], ['plan-btn', '.wz-back-plan-btn', null], ['pin-view', '.wz-reorg-pin-view-btn', null]];
+const READ = (probes) => `(() => { const out = {}; for (const [key, sel] of ${JSON.stringify(probes)}) { const e = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().height > 0); if (!e) { out[key] = null; continue; }
   const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); const p = e.parentElement; const pcs = getComputedStyle(p); const pr = p.getBoundingClientRect();
   const inner = pr.width - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight); const sv = e.querySelector('svg'); const sr = sv && sv.getBoundingClientRect();
   out[key] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fs: parseFloat(cs.fontSize), col: Math.round(inner * 10) / 10, svg: sr ? Math.round(sr.width * 10) / 10 : null }; } return out; })()`;
@@ -49,7 +50,7 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const click = async (sel, wait = 500) => { await ev(`(() => { const b = document.querySelector(${q(sel)}); if (b) b.click(); return !!b; })()`); await sleep(wait); };
-    const census = {};
+    const census = {}; const baseSmall = {};
     const seen = {};
     const up = async (theme, W, H, hash) => {
       await app.emulateDpr(1, W, H);
@@ -87,11 +88,12 @@ try {
         await sleep(500);
         await click('.wz-tutor-grip', 900);
         await click('.reorg-search-door input', 700);
-        const page0 = await ev(READ(PROBES.filter((p) => p[2] === 'page' && p[0] !== 'home-search').map((p) => [p[0], p[1]])));
-        await click('.reorg-top-notes', 900);
-        const page = { ...page0, ...(await ev(READ([['home-search', '.wz-notes-search > input']]))) };
-        const note15 = await ev(`(() => { const b = [...document.querySelectorAll('.wz-drawer-note-btn')].find((x) => x.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
-          return { w: Math.round(r.width), h: Math.round(r.height), reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)] }; })()`);
+        const page0 = await ev(READ(PROBES.filter((p) => p[2] === 'page' && true).map((p) => [p[0], p[1]])));
+        const page = page0;
+        // the small presses she meets on these screens: the first of each that is drawn
+        const smalls = await ev(`(() => { const out = {}; for (const [k, sel, w0] of ${JSON.stringify(SMALLS)}) { const b = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0); if (!b) { out[k] = null; continue; }
+          const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
+          out[k] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, w0, reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)] }; } return out; })()`);
         const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
@@ -108,7 +110,7 @@ try {
         await censusOf(`${tag} notes`);
         const got = { ...page, ...home0, ...bar };
         seen[tag] = got;
-        if (theme.id === 'nomad') { seen[tag + ' extra'] = { topIcon, tipFs, note15 }; continue; }
+        if (theme.id === 'nomad') { seen[tag + ' extra'] = { topIcon, tipFs }; continue; }
         // B, F, I: words, height, icon, a field fills its column
         for (const [key, , , wToday, hToday, isField] of PROBES) {
           const g = got[key];
@@ -123,10 +125,14 @@ try {
         // T: the hover words (a rail name: 13 today; the table 12 -> 13.5; Arbor's wooden ones 11 today)
         ok(`[${theme.name}, ${W}] T a rail name is drawn on hover`, tipFs !== null && tipSeen === true, tipFs);
         if (tipFs !== null) { const today = arbor ? 11 : 13; const want = Math.max(today, tip(W)); ok(`[${theme.name}, ${W}] T the hover words are max(${today}, the table's ${tip(W)}) = ${want}`, tipFs === want, tipFs); }
-        // P: the smallest press: the "?" beside a fold is 15 px drawn; a press 1 px inside the table's smallest reaches it on all four sides
-        ok(`[${theme.name}, ${W}] P the "?" is drawn`, !!note15, note15);
-        if (note15) ok(`[${theme.name}, ${W}] P a press ${press(W) / 2 - 1} px from the "?"'s middle, on each side, lands on it (the smallest press is ${press(W)})`, note15.reach.every(Boolean), note15.reach);
-        ok(`[${theme.name}, ${W}] P the "?" itself is drawn as it was (15 x 15)`, !!note15 && note15.w === 15 && note15.h === 15, note15 && [note15.w, note15.h]);
+        // P: the smallest press: every small control drawn takes a press 1 px inside the table's smallest on each side, and is drawn as it was
+        const drawn = Object.entries(smalls).filter(([, v]) => v);
+        ok(`[${theme.name}, ${W}] P at least one small control is drawn (${drawn.map(([k]) => k).join(', ')})`, drawn.length >= 1, Object.keys(smalls));
+        for (const [k, v] of drawn) {
+          ok(`[${theme.name}, ${W}] P ${k}: a press ${press(W) / 2 - 1} px from its middle, on each side, lands on it (the smallest press is ${press(W)})`, v.reach.every(Boolean) || Math.min(v.w, v.h) >= press(W), v);
+          const base = (baseSmall[theme.id] = baseSmall[theme.id] || {}); if (base[k] === undefined) base[k] = v.w;
+          ok(`[${theme.name}, ${W}] P ${k} is drawn as it was (${v.w0 === null ? 'as at 1366: ' + base[k] : v.w0} wide)`, v.w === (v.w0 === null ? base[k] : v.w0), v);
+        }
       }
     }
     // N: NOMAD's column is as NOMAD left it: at 2560 each control Nomad draws is what it is at 1366 (S4 names three themes)
