@@ -4,7 +4,8 @@
 //   L0  premise: Nomad by day, the open rail, at least one pin and the list / grid toggle shown
 //   L1  each pin is her colour as a filled circle a glyph's size (20 px, round), with no glyph or letters on it
 //   L2  no box round a pin: the pin, its button and its cell draw no border, edge, shadow, outline or fill (her first Page's gold edge included)
-//   L3  the ring: under the pointer a ring comes in round the pin (opacity 1, 34 px, as every glyph's circle), and is gone when the pointer leaves
+//   L3  the ring: under the pointer a ring comes in round the pin (opacity 1, 34 px, as every glyph's circle), and is gone when the pointer leaves (her first Page's pin, pinned for her, while she is on another Page:
+//       on the Page she is on the ring stays lit, as on every current glyph)
 //   L4  the toggle draws no box: neither button has a border, fill or shadow, at rest or under the pointer, and the grid toggle draws no squares (Machina's four-box icon is not shown)
 //   L5  by night, L1, L2 and L4 again
 // Run: node scripts/harness/nomad-l99-pins.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
@@ -27,7 +28,7 @@ const PINS = `(() => { const NONE = ${NONE}; const clear = (c) => !c || c === 't
     const drawn = [...box.querySelectorAll('*')].filter((k) => { const r = k.getBoundingClientRect(), ks = getComputedStyle(k); return r.width > 0 && r.height > 0 && ks.display !== 'none' && ks.visibility !== 'hidden' && parseFloat(ks.opacity) > 0; }).length;
     const letters = (box.textContent || '').trim().length > 0 && parseFloat(s.fontSize) > 0 && s.color !== 'transparent';
     return { w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10, radius: parseFloat(s.borderTopLeftRadius) || 0, fill: s.backgroundColor, inline: box.style.background || box.style.backgroundColor || '',
-      edge: { border: NONE(s), shadow: s.boxShadow === 'none' ? null : s.boxShadow }, drawn, letters, x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2),
+      edge: { border: NONE(s), shadow: s.boxShadow === 'none' ? null : s.boxShadow }, drawn, letters, current: !!btn && (btn.getAttribute('aria-current') === 'page' || btn.getAttribute('aria-pressed') === 'true'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2),
       button: btn ? paint(btn) : null, cell: paint(c) }; }); })()`;
 const RING = (x, y) => `(() => { const box = document.elementFromPoint(${x}, ${y})?.closest('.wz-reorg-pin-cell')?.querySelector('.wz-reorg-box--pin'); if (!box) return null; const a = getComputedStyle(box, '::after');
   return { content: a.content, opacity: parseFloat(a.opacity), w: parseFloat(a.width), paint: a.backgroundColor + ' ' + a.backgroundImage.slice(0, 30), mask: (a.maskImage || a.webkitMaskImage || '').slice(0, 30) }; })()`;
@@ -51,7 +52,7 @@ await withHarness(async (app) => {
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
   await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
-  const id = await app.evalJs("(() => { const p = window.wrizoCreateProject('Thesis', 'academic'); const e = window.wrizoCreateJournalPage({ id: 'l99-page', text: 'The bell rang at low water and nobody owned up to it.', origin: 'project', projectId: p.id, source: 'page', createdAt: '2026-12-01T00:00:00.000Z' }); window.wrizoFlushNow(); return e && e.id; })()");
+  const id = await app.evalJs("(() => { const p = window.wrizoCreateProject('Thesis', 'academic'); window.wrizoCreateJournalPage({ id: 'l99-first', text: 'My first hundred words', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' }); const e = window.wrizoCreateJournalPage({ id: 'l99-page', text: 'The bell rang at low water and nobody owned up to it.', origin: 'project', projectId: p.id, source: 'page', createdAt: '2026-12-01T00:00:00.000Z' }); window.wrizoFlushNow(); return e && e.id; })()");
   // her first Page is pinned for her once, as the app starts (reorg/pins.ts pinFirstPageOnce): open the Page by a reload, as pin-menu.mjs does
   await app.evalJs(`history.replaceState(null, '', '/?reorg=1&nomad=1#/page/${id}')`);
   await app.reload();
@@ -77,13 +78,13 @@ await withHarness(async (app) => {
 
   // L3: the ring under the pointer, and gone when it leaves
   let on = null, off = null;
-  const p0 = day[0];
+  const p0 = day.find((p) => !p.current) || null;
   if (p0 && p0.x) {
     await app.mouseMove(p0.x, p0.y); await sleep(500); on = await app.evalJs(RING(p0.x, p0.y));
     await app.mouseMove(p0.x + 300, p0.y); await sleep(500); off = await app.evalJs(RING(p0.x, p0.y));
     await app.mouseMove(40, Math.round(H / 2)); await sleep(400);
   }
-  ok('L3 under the pointer a ring comes in round the pin (opacity 1, 34 px) and is gone when the pointer leaves', !!on && on.content !== 'none' && on.opacity >= 0.99 && Math.abs(on.w - 34) <= 1 && !!off && off.opacity <= 0.01, J({ on, off }));
+  ok('L3 under the pointer a ring comes in round a pin (opacity 1, 34 px) and is gone when the pointer leaves (a pin that is not the Page she is on)', !!p0 && !!on && on.content !== 'none' && on.opacity >= 0.99 && Math.abs(on.w - 34) <= 1 && !!off && off.opacity <= 0.01, J({ on, off }));
 
   // L4: the toggle at rest and under the pointer
   const hovered = [];
