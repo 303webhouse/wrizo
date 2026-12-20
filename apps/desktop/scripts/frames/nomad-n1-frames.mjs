@@ -163,6 +163,29 @@ const modesOver = (size) => async (app, ctx) => {
   await say(app, 'modes-over', ctx, { s, c });
 };
 
+// N2 probe: the Front and Back menus as they stand, opened by a door (a star high on the left, low on the right): each panel's chain of boxes up to <body>, with position, rect, radius, overflow
+const CHAIN = (sel) => `(() => { const el = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 40); if (!el) return null; const out = []; for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e), r = e.getBoundingClientRect(); out.push({ el: e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).slice(0, 4).join('.') : ''), pos: s.position, rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], z: s.zIndex, ov: s.overflow, tr: s.transform, disp: s.display }); } return out; })()`;
+const KIDS = (sel) => `(() => { const el = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 40); if (!el) return null; return [...el.children].map((c) => { const r = c.getBoundingClientRect(); return [c.tagName.toLowerCase() + '.' + String(c.className).slice(0, 60), Math.round(r.top), Math.round(r.height)]; }); })()`;
+const menuProbe = (size) => async (app, ctx) => {
+  await page(size, true)(app, ctx);
+  const doors = await app.evalJs("[...document.querySelectorAll('.nomad-door')].map((d) => { const r = d.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), d.getAttribute('data-side') || d.className]; })");
+  console.log('DOORS', size[0], ctx.tone, J(doors));
+  const left = doors.filter((d) => d[0] < size[0] / 2).sort((a, b) => a[1] - b[1])[0];
+  if (left) { await app.mouseMove(left[0], left[1]); await app.mouseDown(left[0], left[1]); await sleep(60); await app.mouseUp(left[0], left[1]); await sleep(1200); }
+  console.log('FRONT', size[0], ctx.tone, J(await app.evalJs(CHAIN('.wz-sliver-panel'))));
+  console.log('FRONTKIDS', size[0], ctx.tone, J(await app.evalJs(KIDS('.wz-sliver-panel'))));
+  await say(app, 'menu-probe-front', ctx, { left });
+};
+const menuProbeBack = (size) => async (app, ctx) => {
+  await page(size, true)(app, ctx);
+  const doors = await app.evalJs("[...document.querySelectorAll('.nomad-door')].map((d) => { const r = d.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })");
+  const right = doors.filter((d) => d[0] > size[0] / 2).sort((a, b) => b[1] - a[1])[0];
+  if (right) { await app.mouseMove(right[0], right[1]); await app.mouseDown(right[0], right[1]); await sleep(60); await app.mouseUp(right[0], right[1]); await sleep(1200); }
+  console.log('BACK', size[0], ctx.tone, J(await app.evalJs(CHAIN('.wz-tutor-panel'))));
+  console.log('BACKKIDS', size[0], ctx.tone, J(await app.evalJs(KIDS('.wz-tutor-panel'))));
+  await say(app, 'menu-probe-back', ctx, { right });
+};
+
 // the rail's three boxes in the N1c frames (the blue square at the pencil, the row under the pointer, the framed '...'): what paints each
 const railProbe = (size) => async (app, ctx) => {
   await railOver(size)(app, ctx);
@@ -173,6 +196,8 @@ const railProbe = (size) => async (app, ctx) => {
 export default {
   'rail-probe-2560': railProbe(NICK),
   'modes-over-2560': modesOver(NICK),
+  'menu-probe-2560': menuProbe(NICK),
+  'menu-probe-back-2560': menuProbeBack(NICK),
   'modes-over': modesOver(OURS),
   'glyph-over-2560': glyphOver(NICK),
   'glyph-over': glyphOver(OURS),
