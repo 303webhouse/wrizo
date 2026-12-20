@@ -71,9 +71,11 @@ await withHarness(async (app) => {
 
   // P5: once. A reload, her Page again
   const flag1 = await app.evalJs(`localStorage.getItem('${FLAG}')`);
+  // back to the front door, so the recorder is running before her Page opens (a reload on the Page itself shows no front door to wait for)
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1&nomad=1#/')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk, a second time', timeout: 20000 });
-  await app.evalJs(`document.documentElement.setAttribute('data-room', 'light'); ${RECORD}`);
+  await app.evalJs(`document.documentElement.setAttribute('data-room', 'light'); ${RECORD}; location.hash = '#/page/${PAGE}'`);
   await app.waitFor("!!document.querySelector('.forward-only-editor') && document.querySelectorAll('.nomad-door').length > 0", { label: 'the page and its doors again', timeout: 20000 });
   await sleep(3200);
   const rec2 = await app.evalJs('window.__n2b || []');
@@ -82,10 +84,10 @@ await withHarness(async (app) => {
   // P6: reduced motion, the flag cleared
   await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await sleep(150);
-  await app.evalJs(`localStorage.removeItem('${FLAG}')`);
+  await app.evalJs(`localStorage.removeItem('${FLAG}'); history.replaceState(null, '', '/?reorg=1&nomad=1#/')`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk, reduced motion', timeout: 20000 });
-  await app.evalJs(`document.documentElement.setAttribute('data-room', 'light'); ${RECORD}`);
+  await app.evalJs(`document.documentElement.setAttribute('data-room', 'light'); ${RECORD}; location.hash = '#/page/${PAGE}'`);
   await sleep(7200);
   const rec3 = await app.evalJs('window.__n2b || []');
   await app.emulateMedia([]);
