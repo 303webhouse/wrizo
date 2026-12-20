@@ -70,7 +70,9 @@ if (sheet !== null && registry !== null) {
   const wrong = draws(sheet);
   ok('G2 (successor, Dec 16) every place wears its glyph from the final set, drawn from that glyph\'s own file, the Shelf\'s door with them', wrong.length === 0, wrong.slice(0, 4).map(([p, n]) => `${p} wants ${n}`).join(' | '));
   ok('MUT1 (successor, Dec 16) Pages wearing Projects\' glyph turns G2 red', !!FINAL['20-pages'] && !!FINAL['19-projects'] && draws(sheet.split(encodeURIComponent(FINAL['20-pages'])).join(encodeURIComponent(FINAL['19-projects']))).length > 0);
-  ok('G3 no glyph is orange: each is painted in currentColor', parseRules(sheet).filter((r) => /mask:/.test(r.body)).every((r) => /background(-color)?:currentColor/.test(r.body)) && !/#ff9800|var\(--brass\)|var\(--choice\)/i.test(sheet));
+  // PARKED, NOT DELETED (round 2, N1c: the glyph is orange when it is current, by Nick's note B ("when they click, the glyph turns orange too")). G3b keeps its test: each glyph is painted in currentColor, so it takes its host's colour and turns orange only with its host:
+//>  ok('G3 no glyph is orange: each is painted in currentColor', parseRules(sheet).filter((r) => /mask:/.test(r.body)).every((r) => /background(-color)?:currentColor/.test(r.body)) && !/#ff9800|var\(--brass\)|var\(--choice\)/i.test(sheet));
+  ok('G3b each glyph is painted in currentColor, so it is orange only when its host is (current, by round 2) [N1c successor]', parseRules(sheet).filter((r) => /mask:/.test(r.body)).every((r) => /background(-color)?:currentColor/.test(r.body)) && !/#ff9800|var\(--brass\)|var\(--choice\)/i.test(sheet));
   ok('G4 every rule of the glyph sheet sits under Nomad\'s scope', parseRules(sheet).length > 20 && parseRules(sheet).every((r) => splitList(r.sel).every((s) => s.startsWith(SCOPE))));
   const shrunk = ["data-mode-key", 'wz-drawer-tab'].every((p) => has(sheet, p, /font-size\s*:\s*0\b/));
   const never = !parseRules(sheet).some((r) => /desk-mode-tab|wz-drawer-tab/.test(r.sel) && !/>\s*svg/.test(r.sel) && /display\s*:\s*none/.test(r.body));
@@ -87,7 +89,9 @@ if (sheet !== null && registry !== null) {
 // F: found by the first S2b frames (Dec 2): the Boards switch still showed its word (the ported top bar's rule outranked the sheet), her place stayed a grey "SH" tile, and the current mode's line was not orange.
 ok('F1 the shrunk word beats the ported top bar\'s own type (the Boards switch showed its word)', !!sheet && has(sheet, '.page-plan-door[data-page-plan-door]', /font-size\s*:\s*0 !important/));
 ok('F2 her place at the head of the rail is the cairn: the initials tile is not drawn', !!sheet && has(sheet, '.wz-reorg-where-item > :not(.wz-strip-label)', /display\s*:\s*none/) && has(sheet, '.wz-reorg-where-item::before', /mask/));
-{ const c = read('styles/nomad-v1.css'); ok('F3 the mode she is in carries the orange underline (with the ink keyline by day)', !!c && has(c, ".desk-mode-tab[aria-selected='true']::after", /var\(--brass\)/) && has(c, ".desk-mode-tab[aria-selected='true']::after", /--nomad-choice-keyline/)); }
+// PARKED, NOT DELETED (round 2, N1c: the mode she is in is an orange glyph in a lit circle, not an underline):
+//> { const c = read('styles/nomad-v1.css'); ok('F3 the mode she is in carries the orange underline (with the ink keyline by day)', !!c && has(c, ".desk-mode-tab[aria-selected='true']::after", /var\(--brass\)/) && has(c, ".desk-mode-tab[aria-selected='true']::after", /--nomad-choice-keyline/)); }
+{ const c = read('styles/nomad-v1.css'); const bare = c ? c.replace(/\/\*[\s\S]*?\*\//g, '') : ''; ok('F3b the mode she is in is an orange glyph in a lit circle, and no underline is drawn under it [N1c successor]', !!c && has(bare, ".desk-mode-strip > .desk-mode-tab[aria-selected='true']", /color:var\(--nomad-act\)/) && has(bare, ".desk-mode-strip > .desk-mode-tab[aria-selected='true']::after", /opacity:1/) && !/desk-mode-tab\[aria-selected='true'\]::after\{[^}]*var\(--brass\)/.test(bare)); }
 
 // ================= H, M, N, T: THE FOLDS =================
 const css = read('styles/nomad-v1.css');
