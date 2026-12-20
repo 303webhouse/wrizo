@@ -239,7 +239,7 @@ await withHarness(async (app) => {
   ok('O0: the golden of main\'s switch-off DOM is committed beside this file, with the tree it was captured from', !!golden && /^[0-9a-f]{40}$/.test(golden.capturedFrom || '') && !!golden.surfaces, GOLDEN_FILE);
   const settingsRef = fs.existsSync(SETTINGS_REF_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_REF_FILE, 'utf8')) : null;
   ok('O0b: the reference of Settings\' pop-out, with its Download and Delete rows, is committed beside this file, with the tree it was captured from', !!settingsRef && /^[0-9a-f]{40}$/.test(settingsRef.capturedFrom || '') && THEMES.every((t) => typeof (settingsRef.surfaces && settingsRef.surfaces[t] && settingsRef.surfaces[t].settings) === 'string'), SETTINGS_REF_FILE);
-  const diffOf = (got, theme) => {
+  const diffOf = (got, theme, on = false) => {
     if (!golden) return ['no golden'];
     // SUPERSEDED (INK, Nov 23: FIX's splash work made Flux's Settings action read "Log out", declared in c13-10c as cascadeSettingsSignOut@flux; that one word is the only difference from the golden, read byte for byte). The original, verbatim:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => (got[k] ?? 'null') !== golden.surfaces[theme][k]);
@@ -292,7 +292,13 @@ await withHarness(async (app) => {
     const presetsOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-sections-presets">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, re.lastIndex), s.slice(0, a) + s.slice(re.lastIndex)]; } return ['', s]; };
     const held = (k, html) => noCards(k, k === 'plan' ? presetsOf(html)[1] : html);
     const noBlock = (k) => k === 'plan' && !(presetsOf(liveOf(k))[0] && presetsOf(wantOf(k))[0]);
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || named(k, held(k, unroomed(liveOf(k)))) !== named(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
+    // PARKED (POLISH, Dec 19; Fable's order of 5:02 pm, item 2): the return below, as it stood. With the redesign on the Page pop-out no longer holds Page Setup (one place: the Text tab's Page Settings fold; Nick, Dec 18, 11:03 am); the switch OFF is main's DOM still (PagePanel draws it there).
+    //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || named(k, held(k, unroomed(liveOf(k)))) !== named(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
+    // SUCCESSOR: switch ON, the golden's Page Setup block is lifted out of the Page pop-out (and the live one must hold none); everything else stays held byte for byte, and the golden itself is untouched.
+    const setupOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-cascade-panel-body wz-page-setup">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, m.index + 6), s.slice(0, a) + s.slice(m.index + 6)]; } return ['', s]; };
+    const lift = (k, html) => (on && k === 'page' ? setupOf(html)[1] : html);
+    const keepsSetup = (k) => on && k === 'page' && setupOf(liveOf(k))[0] !== '';
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
@@ -314,7 +320,7 @@ await withHarness(async (app) => {
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> const badOn = diffOf(on, theme);
       // One ruled difference in Flux with the switch on: the switcher's last place is called by the Shelf door's own name, which is Orphans there and Unfiled with the switch off.
-      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme);
+      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true);
       ok(`O2 [${theme}]: switch ON in ${theme} - still main's DOM exactly (the rail is Machina's alone)`, golden && badOn.length === 0, badOn.join(','));
     }
   }

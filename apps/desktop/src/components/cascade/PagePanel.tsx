@@ -13,6 +13,7 @@ import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
 import { backToPage, departedKeys, pageSettingsOf, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
 import { getJournalEntry } from '../../store/persistence';
+import { reorgFor } from '../../reorg/themeGate';
 
 // the Page pop-out: New Page (a loose page via createLooseHomePage, opened at /page/:id), then the Page face, then Places [CascadePanels §4]
 export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; navigate: NavigateFunction }) {
@@ -33,7 +34,9 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
           governing the OPEN page. Sits between the page's own face and its
           Places, because it is about this sheet rather than about where the
           sheet lives. */}
-      {/* PARKED (POLISH, Dec 18; Fable's order of 12:10 pm: one place, the Text tab's Page Setup fold): <PageSetupZone entry={subject.entry} /> */}
+      {/* PAGE SETUP IS ONE PLACE (POLISH, Dec 18; Nick, 11:03 am; Fable's order of 12:10 pm): with the redesign on, which is every writer, it stands on the Front menu's Text tab (reorg/PageSetupFolds.tsx) and not here. The old panel keeps it
+          where it stood when the redesign is off (`?reorg=0`, the tests' way back; Fable, Dec 19, 5:02 pm: item83f's Make Default read it here). As it stood: <PageSetupZone entry={subject.entry} /> */}
+      {!reorgFor(typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null) && <PageSetupZone entry={subject.entry} />}
       {/* B2 S4 — Places: the Home zone (single-select) + Boards zone (true
           checkboxes), for the page underfoot. Supersedes PageFace's own
           retired Move/Copy verb. */}

@@ -566,16 +566,10 @@ await withHarness(async (app) => {
   const pk2 = await pk();
   ok('E4 [Fable\'s review successor]: the choice survives a reload - Research and Chicago come back checked, so it lives on the page',
     !!pk2 && JSON.stringify(pk2.checked) === JSON.stringify(['research']) && JSON.stringify(pk2.guideChecked) === JSON.stringify(['chicago']), JSON.stringify(pk2));
-  // SUCCESSOR (POLISH, Dec 19; Fable's order of 5:02 pm, item 2): Page Setup, and its "Make Default", moved from the rail's Page pop-out to the Front menu's Text tab (Page Settings fold; Nick, Dec 18, 11:03 am: one place). Same press, new place; the old lines, as they stood:
-  // await app.evalJs("(() => { const b = document.querySelector('.wz-strip-item[data-category=page]'); if (b) b.click(); })()");
-  // await sleep(500);
-  // // ARCHIVED PARK (#13 step 14): archive/item83f.mjs.parked.md record 9
-  // const pressedDefaults = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-cascade-action')].find(x => x.textContent.trim() === 'Make Default'); if (!b) return false; b.click(); return true; })()");
-  await app.evalJs("(() => { const t = document.querySelector('#wz-sliver-tab-text'); if (t) t.click(); })()");
-  await sleep(400);
-  await app.evalJs("(() => { const f = document.querySelector('[data-text-fold=\"pagesetup\"]'); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); })()");
+  await app.evalJs("(() => { const b = document.querySelector('.wz-strip-item[data-category=page]'); if (b) b.click(); })()");
   await sleep(500);
-  const pressedDefaults = await app.evalJs("(() => { const b = [...document.querySelectorAll('[data-text-fold-body=\"pagesetup\"] .wz-cascade-action')].find(x => x.textContent.trim() === 'Make Default'); if (!b) return false; b.click(); return true; })()");
+  // ARCHIVED PARK (#13 step 14): archive/item83f.mjs.parked.md record 9
+  const pressedDefaults = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-cascade-action')].find(x => x.textContent.trim() === 'Make Default'); if (!b) return false; b.click(); return true; })()");
   await sleep(500);
   const storedDefaults = await app.evalJs("JSON.parse(localStorage.getItem('writer-studio-page-defaults') || 'null')");
   ok('E4 [word-diet successor]: "Make Default" on that Research page saves the dress and NOT the kind or style guide',
