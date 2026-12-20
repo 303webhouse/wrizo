@@ -462,3 +462,6 @@
    :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .page-plan-door{ display:inline-flex; }
    Its successor: Esc marks the strip shut until the pointer leaves it (nomad/folds.ts) */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:not([data-nomad-modes-shut]):hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:not([data-nomad-modes-shut]):hover > .page-plan-door{ display:inline-flex; }
+
+/* N1c: no box behind a mode under the pointer or the focus (13-desk-frame.css gives .desk-mode-tab:hover the ink-800 square; the frames showed it): its circle alone. nomad-n1c-circles K15 */
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door):is(:hover, :focus-visible, .active, [aria-selected='true']){ background:transparent; border-color:transparent; box-shadow:none; text-decoration:none; }
