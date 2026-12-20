@@ -16,6 +16,8 @@
 //   K13 the word of the mode under the pointer comes out to its left, level with it, on screen, covering no mode
 //   K14 the pointer gone, the column folds back into its sign
 //   K15 the mode under the pointer stands in no box: its circle alone (the frames showed a square behind it)
+//   K16 the open rail rises from the bottom-left corner (Nick's B, picture 03a): the places and the foot stand together (the last place to the bin, 48 px or less), above the corner sign, none cut off at the top
+//   K17 no hairline above the bin (open space, as the rail's break)
 //   K9  another theme (read back from <html>) draws none of Nomad's circles
 // Run: node scripts/harness/nomad-n1c-circles.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
@@ -29,7 +31,7 @@ const ED = '.forward-only-editor';
 const MODE = ".desk-mode-strip > .desk-mode-tab[aria-selected='true']";
 const SEARCH = '.reorg-top-search';
 const HERE = '.nomad-here';
-const EXPECTED = 15;
+const EXPECTED = 17;
 
 // a host's circle, read off its ::after: shown, paint (solid colour or a dashed conic), size, centre; and the host's own colour and box
 const RING = (sel) => `(() => { const el = document.querySelector(${J(sel)}); if (!el) return null; const a = getComputedStyle(el, '::after'), s = getComputedStyle(el), b = el.getBoundingClientRect();
@@ -117,6 +119,10 @@ await withHarness(async (app) => {
     k6 = { pick, mine, others, row };
   }
   ok('K6 the rail, stood by the focus on the corner sign (real Tab presses): the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places, k6 }));
+  // K16-K17 read on the rail standing (the pointer still on its place)
+  const col16 = await ev("(() => { const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), w: Math.round(r.width) }; }; const rail = document.querySelector('.wz-reorg-rail'); const places = [...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item')]; const foot = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-foot .wz-strip-item, .wz-reorg-rail .wz-strip-foot .wz-rail-more')].filter((e) => e.getBoundingClientRect().width); const items = [...rail.querySelectorAll('.wz-strip-item, .wz-reorg-pin, .wz-rail-more')].filter((e) => e.getBoundingClientRect().width); const sep = document.querySelector('.wz-reorg-rail .wz-strip-sep'); const ss = sep && getComputedStyle(sep); return { vh: innerHeight, lastPlace: box(places[places.length - 1]), firstFoot: box(foot[0]), lastFoot: box(foot[foot.length - 1]), top: Math.min(...items.map((e) => e.getBoundingClientRect().top)), here: box(document.querySelector('.nomad-here')), sep: ss ? { bg: ss.backgroundColor, h: sep.getBoundingClientRect().height, borders: ['Top', 'Bottom'].map((k) => ss['border' + k + 'Width'] + ' ' + ss['border' + k + 'Color']) } : null }; })()");
+  ok('K16 the open rail rises from the bottom-left corner: the places and the foot together (the last place to the bin 48 px or less), above the corner sign, none cut off at the top', !!col16 && !!col16.lastPlace && !!col16.firstFoot && col16.firstFoot.top - col16.lastPlace.bottom <= 48 && !!col16.here && col16.lastFoot.bottom <= col16.here.top + 2 && col16.top >= 0, J(col16));
+  ok('K17 no hairline above the bin (open space, as the rail\'s break)', !!col16 && (!col16.sep || (/rgba\(0, 0, 0, 0\)|transparent/.test(col16.sep.bg) && col16.sep.borders.every((b) => /^0px|rgba\(0, 0, 0, 0\)|transparent/.test(b)))), J(col16 && col16.sep));
   await app.key('Escape'); await sleep(300);
   // Esc out of the rail lands the focus on her mode (nomad-tabtip-live T4b), whose circle is then rightly dashed: the focus is taken off before the day is read
   await ev('document.activeElement && document.activeElement.blur()'); await away();
