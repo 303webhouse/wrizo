@@ -123,7 +123,7 @@ await withHarness(async (app) => {
   ok('L5 by night: each pin a filled circle with no box round it, and the toggle draws no box', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && plainToggle(toggleNight), J({ room, night, toggle: toggleNight }));
 
   // L8: one axis. A glyph drawn as a box's ::before is read from where the box puts it (its content box, the 20 px glyph placed by the box's justify-content); a pin is its 20 px circle
-  const AXIS = `(() => { const rail = document.querySelector('.wz-reorg-rail'); if (!rail) return null; const out = [];
+  const AXIS = `(() => { const rail = [...document.querySelectorAll('.wz-reorg-rail')].find((r) => r.getBoundingClientRect().width > 0); if (!rail) return null; const out = [];
     const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
     const before = (e, id) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e), b = getComputedStyle(e, '::before'); if (b.content === 'none' || !(parseFloat(b.width) > 0)) return null;
       const left = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), right = r.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight), w = parseFloat(b.width);
@@ -146,7 +146,7 @@ await withHarness(async (app) => {
   ok('L8 one axis by night at 2560: every place\'s glyph and the pinned circle within 1 px of one vertical line; the toggle under the circle or to its right', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && offAxis, J({ mid, axis }));
 
   // L9: the bin
-  const BIN = `(() => { const it = document.querySelector('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="trash"]'); if (!it) return null; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g) return { glyph: null };
+  const BIN = `(() => { const it = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="trash"]')].find((e) => e.getBoundingClientRect().width > 0); if (!it) return null; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g) return { glyph: null };
     const b = getComputedStyle(g, '::before'); const other = [...g.children].filter((c) => getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().width > 0).map((c) => c.tagName.toLowerCase());
     const mask = b.webkitMaskImage || b.maskImage || ''; return { w: parseFloat(b.width), h: parseFloat(b.height), content: b.content, his: mask.includes(${J('M2.5%2021.5L21.5%202.5')}) || mask.includes(${J('M2.5 21.5L21.5 2.5')}), other }; })()`;
   const bin = await app.evalJs(BIN);
