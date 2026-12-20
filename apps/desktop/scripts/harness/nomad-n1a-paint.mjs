@@ -70,7 +70,9 @@ await withHarness(async (app) => {
   const words = () => ev("(document.querySelector('.forward-only-editor').innerText.match(/\\S+/g) || []).length");
   const marks = () => ev("document.querySelectorAll('svg.nomad-sky .nomad-dent:not(.nomad-dent-kept)').length");
   const sky = () => ev("(() => { const s = document.querySelector('svg.nomad-sky'); return s ? { goal: s.getAttribute('data-goal'), words: s.getAttribute('data-words'), dents: s.querySelectorAll('.nomad-dent').length } : { none: true, host: !!document.getElementById('nomad-sky') }; })()");
-  const w0 = await words(), m0 = await marks(), s0 = await sky();
+  // what the paths and doors are while the keys go down and after (why the paths' layer is painted, if it is): their lines, their opacity, the writing state
+  const look = () => ev("(() => { const p = document.querySelector('svg.nomad-paths'), d = document.querySelector('.nomad-doors'); const sig = p ? [...p.querySelectorAll('line')].map((l) => l.getAttribute('x1') + ',' + l.getAttribute('y1') + ',' + l.getAttribute('x2') + ',' + l.style.strokeWidth).join(';') : ''; let h = 0; for (const c of sig) h = (h * 31 + c.charCodeAt(0)) | 0; return { lines: p ? p.querySelectorAll('line').length : 0, sig: h, pOp: p && getComputedStyle(p).opacity, dOp: d && getComputedStyle(d).opacity, doors: document.querySelectorAll('.nomad-door').length, writing: document.documentElement.getAttribute('data-wz-writing'), lift: document.documentElement.hasAttribute('data-nomad-lift') }; })()");
+  const w0 = await words(), m0 = await marks(), s0 = await sky(), l0 = await look();
 
   // the trace: four runs of 50 keys, each marked in it (console.timeStamp), a typist's pause after each long enough for her progress to be read and the marks to land
   await app.cdp('Tracing.start', { traceConfig: { includedCategories: CATS, recordMode: 'recordContinuously' }, transferMode: 'ReturnAsStream' });
@@ -78,11 +80,12 @@ await withHarness(async (app) => {
   const steps = [];
   for (let r = 0; r < RUNS.length; r++) {
     await ev(`console.timeStamp('n1a-keys-${r}-on')`);
-    for (const word of RUNS[r].split(/(?= )/)) { await app.typeKeys(word); await sleep(110); }
+    const ws = RUNS[r].split(/(?= )/); let mid = null;
+    for (let i = 0; i < ws.length; i++) { await app.typeKeys(ws[i]); await sleep(110); if (i === Math.floor(ws.length / 2)) mid = await look(); }
     await sleep(250);
     await ev(`console.timeStamp('n1a-keys-${r}-off')`);
     await sleep(3200);   // her pause: the save, then the reading 1.5 s after it, then the marks
-    steps.push({ words: await words(), marks: await marks() });
+    steps.push({ words: await words(), marks: await marks(), mid, after: await look() });
   }
   const done = app.waitEvent('Tracing.tracingComplete', 30000);
   await app.cdp('Tracing.end');
@@ -96,7 +99,7 @@ await withHarness(async (app) => {
     try { const j = JSON.parse(s); evs = Array.isArray(j) ? j : (j.traceEvents || []); } catch {}
   }
   const w1 = await words(), m1 = await marks();
-  ok('P2 200 real keystrokes in four runs land in her page, and the walk\'s marks advance', RUNS.join('').length === 200 && w1 - w0 >= 30 && m1 > m0, J({ keys: RUNS.join('').length, w0, w1, m0, m1, s0, steps }));
+  ok('P2 200 real keystrokes in four runs land in her page, and the walk\'s marks advance', RUNS.join('').length === 200 && w1 - w0 >= 30 && m1 > m0, J({ keys: RUNS.join('').length, w0, w1, m0, m1, s0, l0, steps }));
 
   // the windows the keys went down in
   const stamp = (msg) => { const e = evs.find((x) => x.name === 'TimeStamp' && x.args && x.args.data && x.args.data.message === msg); return e ? e.ts : null; };
