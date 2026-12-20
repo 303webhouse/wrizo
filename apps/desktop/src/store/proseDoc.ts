@@ -167,6 +167,12 @@ export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: 
   return walk(title, parts, ids, plan, attach, false)?.blocks ?? null;
 }
 
+/** The document and its page setups, notes laid as paragraphs (the PDF): `pages[b.sec ?? 0]` is the setup of block `b`. */
+export function proseLayout(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): { blocks: Block[]; pages: PageSetup[] } | null {
+  const doc = walk(title, parts, ids, plan, attach, false);
+  return doc ? { blocks: doc.blocks, pages: doc.pages } : null;
+}
+
 /** The same document with her footnotes and endnotes as real notes (Word). */
 export function proseDocWithNotes(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): DocWithNotes | null {
   return walk(title, parts, ids, plan, attach, true);
