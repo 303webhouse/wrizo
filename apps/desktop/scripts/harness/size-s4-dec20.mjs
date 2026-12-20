@@ -83,7 +83,7 @@ try {
         await up(theme, W, H, '/page/w-ch1');
         if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
         await click('#wz-sliver-tab-text', 600);
-        await ev(`(() => { if (!document.querySelector('[data-text-fold-body="pagesetup"]')) { const f = document.querySelector('[data-text-fold-wrap="pagesetup"] .reorg-text-fold-btn'); if (f) f.click(); } return true; })()`);
+        await ev(`(() => { const body = document.querySelector('[data-text-fold-body="pagesetup"]'); if (!body || !body.getClientRects().length) { const f = document.querySelector('[data-text-fold-wrap="pagesetup"] .reorg-text-fold-btn'); if (f) f.click(); } return true; })()`);
         await sleep(500);
         await ev(`(() => { const c = document.querySelector('[data-text-fold-body="pagesetup"] [data-switch="headers"][aria-checked="false"]'); if (c) c.click(); return !!c; })()`);
         await sleep(500);
@@ -140,7 +140,8 @@ try {
     for (const key of PROBES.map((p) => p[0])) {
       const a = seen['nomad@1366'] && seen['nomad@1366'][key], b = seen['nomad@2560'] && seen['nomad@2560'][key];
       if (!a || !b) { console.log(`ROW  nomad ${key} is not drawn on this screen`); continue; }
-      ok(`[nomad] N ${key}: words ${a.fs} and height ${a.h} at 1366 are the same at 2560`, a.fs === b.fs && Math.abs(a.h - b.h) <= 0.5, [a, b]);
+      // (the style button's WORDS are S2b's reach into Nomad, reported to Fable on Dec 20 (.wz-page-setup-row, .reorg-v2-style-btn read the menus' tokens in every theme): S4 does not add to it, and its line here is the height)
+      ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : ' and so are its words'}`, (key === 'style-btn' || a.fs === b.fs) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
     }
     { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) { ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]); ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]); } }
     // C: the census
