@@ -232,7 +232,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       const out = !zoomed && (!!pop || !!second);
       // #145: a box open beside the page (the Doc's + or a connection's square) takes its room from the page too, from the right
       const note = zoomed ? null : stage.querySelector<HTMLElement>('[data-flux3-port-box], [data-flux3-plus-box]');
-      const open = !zoomed && (hands.tools || hands.tutor || out || !!note);
+      // NOMAD N2: a Front or Back menu floating from the point she pressed (nomad/keys.ts sets data-nomad-front-at / data-nomad-back-at, Nomad worn only) stands over the sky and takes no room from the page
+      const floats = (a: string): boolean => document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute(a);
+      const tools = hands.tools && !floats('data-nomad-front-at'), tutor = hands.tutor && !floats('data-nomad-back-at');
+      const open = !zoomed && (tools || tutor || out || !!note);
       let from: number | null = null, beside = 0, one = false;   // the pop-out's left edge; the width the pop-out keeps beside its second layer
       if (open || zoomed) held.current = false;
       else if (gave.current && performance.now() - typed.current < 400) held.current = true;
@@ -269,8 +272,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
           popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(POPOUT_W, most)) + RAIL_GAP;
         }
-        const leftLimit = Math.max(hands.tools ? railRight + frontW + 16 : -Infinity, popLimit ?? -Infinity);
-        const rightLimit = Math.min(hands.tutor ? s.right - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
+        const leftLimit = Math.max(tools ? railRight + frontW + 16 : -Infinity, popLimit ?? -Infinity);
+        const rightLimit = Math.min(tutor ? s.right - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
         k = y.k; shift = y.shift;
         if (from != null && rail) {
@@ -278,7 +281,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (hands.tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - 16));
+        if (tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - 16));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }
@@ -288,7 +291,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (open) { stage.style.setProperty('--wz-page-half-l', `${(half - shift).toFixed(2)}px`); stage.style.setProperty('--wz-page-half-r', `${(half + shift).toFixed(2)}px`); }
       else { stage.style.removeProperty('--wz-page-half-l'); stage.style.removeProperty('--wz-page-half-r'); }
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');
-      const sides = open ? [hands.tools && frontRoom != null ? 'l' : '', hands.tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
+      const sides = open ? [tools && frontRoom != null ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
       if (sides) stage.setAttribute('data-yield', sides); else stage.removeAttribute('data-yield');
       const fit = fitScaleFor(s.width, tall, top);
       // #143: zoomed further so her smaller-laid type reads as large as before; in Flux's Wire In only her words must clear the rail, elsewhere the whole page
