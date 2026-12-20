@@ -1,0 +1,26 @@
+/* THE SIZE TABLES, S3: CARDS IN ROWS AND THE NOTES HOME (POLISH, Dec 20; Fable's 7:33 am: "S3: GO"; the table is Nick's, Dec 18). Machina, Arbor and Flux only: Nomad's column is NOMAD's, and these rules never name it.
+   The screens are the Notes home and a tag's view (`.wz-tagview-grid`); a Board's own open view places its Cards by script (fractions of the page) and saves a Card's height when its words grow, so it is NOT touched here (see the report).
+   Every rule reads max(what the screen draws today, the token): nothing shrinks to meet a table's low end (Fable, Dec 19, 11:02 pm: keep the floor). Where today is below the table's low end (gap 14 against 16, padding 10 / 12 against 14, least width 260 against 264, the New Note box 460 against 560) the table's number takes over, from 1366 up.
+   Tags are inline in a Card's words and take their size, and a Card has no title element of its own (a "# " line is the words' own heading), so neither has a rule here. Specificity: `:root:root` + the theme's :is() + the class beats 46-tag-view.css and 51-notes-place.css, which carry no !important. */
+@media (min-width:1366px){
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-card .board-text{ font-size:max(13px, var(--sz-card-words)); max-height:max(220px, calc(var(--sz-card-words) * 16.9)); }   /* 220 px is 16.9 of today's 13 px words: a Card still clips at the same number of lines */
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-card{ padding:max(10px, var(--sz-card-pad)) max(12px, var(--sz-card-pad)); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-grid:not(.wz-noteshome-list){ gap:max(14px, var(--sz-card-gap)); grid-template-columns:repeat(auto-fill, minmax(max(260px, var(--sz-card-min)), 1fr)); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview.is-framed{ padding-left:40px; padding-right:16px; }   /* four columns at 1366 need 1104 px at 264 and a 16 px gap; the column held 1086 */
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-on,
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-noteshome-foot{ font-size:max(11.5px, var(--sz-note-from)); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-count{ font-size:max(12.5px, var(--sz-note-count)); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-noteshome-reach button{ font-size:max(11.5px, var(--sz-note-count)); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-bar,
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-said,
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-choose{ font-size:max(12.5px, var(--sz-note-bar-words)); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-bar{ min-height:max(44px, var(--sz-note-bar-h)); box-sizing:border-box; align-items:center; }
+  /* the New Note box is portalled to the body (outside #root): no #root ancestor here */
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-note-box{ width:min(max(460px, var(--sz-newnote-w)), 100%); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-note-field{ font-size:max(15px, var(--sz-newnote-words)); }
+}
+/* at 1800 and up the column and the frame's cap lift to hold six Cards at 360 and a 24 px gap on the Notes home and a tag's view (INK's 2200 held five); the cascade anchor reads the same token, so the pop-out's left edge follows */
+@media (min-width:1800px){
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview.is-framed{ width:min(100%, 2400px); }
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-host{ --frame-max:2400px; }
+}
