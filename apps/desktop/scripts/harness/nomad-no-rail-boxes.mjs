@@ -8,6 +8,8 @@
 //       window; the top bar at 40,40, the window's width less 80, 40 high on a Page, and on a Board 47 at 1366 and 50 at 2560)
 //   R3b (successor, L99: POLISH's size line in L98 makes the chrome larger at wide windows; read on train-l98-1 72b9b4843, run 50649049804) nothing else moves: the strip at 0,103 to the foot,
 //       84 wide at 1366 and 104 at 2560; the top bar at 40,40, the window's width less 80, 40 high on a Page at 1366 and 44 at 2560, on a Board 47 at 1366 and 50 at 2560
+//   R3c (successor, L99: Nomad's own sizes, Fable, Dec 20, 9:47 am) the strip at 0,103 to the foot and 84 wide at both sizes (no rail: never wider); the top bar at 40,40, the window's width less 80,
+//       at least 40 high; its names' words 15.5 at 2560 (the table's Nomad column); at 1366 the bar as R3 read it on main (40 on a Page, 47 on a Board)
 //   R4  the top bar's words still read on the bare ground: its names and the search door hold 4.5:1 on --nomad-ground
 // Every opening reads back the theme and the room it wears. Verdict: `NOMAD-NO-RAIL-BOXES VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -60,7 +62,7 @@ await withHarness(async (app) => {
     const top = document.querySelector('.chrome-top.sprint-nav[data-reorg-top-row]');
     const words = top ? [...top.querySelectorAll('.reorg-top-name, .reorg-top-name-btn, .reorg-top-search, .reorg-top-sep')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ cls: e.className, c: rgb(getComputedStyle(e).color) })) : [];
     return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight,
-      ground: hex(getComputedStyle(document.documentElement).getPropertyValue('--nomad-ground')), strip: paint(document.querySelector('.desk-frame-strip')), top: paint(top), words };
+      ground: hex(getComputedStyle(document.documentElement).getPropertyValue('--nomad-ground')), strip: paint(document.querySelector('.desk-frame-strip')), top: paint(top), words, nameSize: (() => { const n = top && top.querySelector('.reorg-top-name-btn'); return n ? parseFloat(getComputedStyle(n).fontSize) : null; })() };
   })()`;
 
   const seen = [];
@@ -78,8 +80,11 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (L99: L98's size line widens the strip to 104 and a Page's top bar to 44 at 2560; R3b below is its successor), verbatim:
   //>const r3 = big.length === 4 && small.length === 4 && seen.every((s) => s.strip && s.top && at(s.strip.rect, 0, 103, 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, s.where === 'board' ? (s.size[0] === 2560 ? 50 : 47) : 40));
   //>ok('R3 nothing else moves: the strip and the top bar stand where they stood on main', all && r3, J(seen.map((s) => ({ size: s.size[0], room: s.room, where: s.where, strip: s.strip && s.strip.rect, top: s.top && s.top.rect }))));
-  const r3b = big.length === 4 && small.length === 4 && seen.every((s) => { const wide = s.size[0] === 2560; return s.strip && s.top && at(s.strip.rect, 0, 103, wide ? 104 : 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, s.where === 'board' ? (wide ? 50 : 47) : (wide ? 44 : 40)); });
-  ok('R3b nothing else moves: the strip and the top bar stand where L98 puts them (84 / 104 wide; 40 / 44 high on a Page, 47 / 50 on a Board, at 1366 / 2560)', all && r3b, J(seen.map((s) => ({ size: s.size[0], room: s.room, where: s.where, strip: s.strip && s.strip.rect, top: s.top && s.top.rect }))));
+  // PARKED, NOT DELETED (L99: Nomad's sizes are NOMAD's, so the strip no longer follows L98's 104 at 2560; R3c below is its successor), verbatim:
+  //>const r3b = big.length === 4 && small.length === 4 && seen.every((s) => { const wide = s.size[0] === 2560; return s.strip && s.top && at(s.strip.rect, 0, 103, wide ? 104 : 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, s.where === 'board' ? (wide ? 50 : 47) : (wide ? 44 : 40)); });
+  //>ok('R3b nothing else moves: the strip and the top bar stand where L98 puts them (84 / 104 wide; 40 / 44 high on a Page, 47 / 50 on a Board, at 1366 / 2560)', all && r3b, J(seen.map((s) => ({ size: s.size[0], room: s.room, where: s.where, strip: s.strip && s.strip.rect, top: s.top && s.top.rect }))));
+  const r3c = big.length === 4 && small.length === 4 && seen.every((s) => { const wide = s.size[0] === 2560; return s.strip && s.top && at(s.strip.rect, 0, 103, 84, s.h - 103) && at(s.top.rect, 40, 40, s.w - 80, wide ? null : (s.where === 'board' ? 47 : 40)) && s.top.rect[3] >= 40 && (!wide || s.nameSize === 15.5); });
+  ok('R3c Nomad\'s own sizes: the strip 84 wide at both sizes; the top bar at 40,40, the window less 80, its names 15.5 at 2560; at 1366 as on main', all && r3c, J(seen.map((s) => ({ size: s.size[0], room: s.room, where: s.where, strip: s.strip && s.strip.rect, top: s.top && s.top.rect, nameSize: s.nameSize }))));
   const weak = [];
   for (const s of seen) for (const w of s.words) if (!w.c || !s.ground || ratio(w.c, s.ground) < 4.5) weak.push({ size: s.size[0], room: s.room, cls: w.cls, c: w.c, ratio: w.c && s.ground ? ratio(w.c, s.ground) : null });
   ok('R4 the top bar\'s words hold 4.5:1 on the bare ground', all && seen.every((s) => s.words.length >= 1) && weak.length === 0, J({ weak: weak.slice(0, 6), counts: seen.map((s) => s.words.length) }));
