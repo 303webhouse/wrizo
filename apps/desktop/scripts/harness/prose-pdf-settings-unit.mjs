@@ -149,7 +149,7 @@ try {
   const tall = one(set({ footers: { on: true, text: 'a long foot line '.repeat(14).trim() } }), long);
   const tallAll = tall.pages.flatMap((p) => p.texts);
   const bodyT = tallAll.filter((t) => t.size === 12 && !/^\d+$/.test(t.text));
-  const footN = tall.pages.map((p) => p.texts.filter((t) => t.size === 10).length);
+  const footN = tall.pages.map((p) => new Set(p.texts.filter((t) => t.size === 10).map((t) => t.y)).size);
   const footAt = Math.max(72, 36 + 12 * footN[0] + 17);   // the foot's lines (her text wrapped) and the number: n lines stand 12 pt apart from 36
   ok('P5: her header and footer are centred small lines above the number in their place, and a footer taller than the margin moves the body in',
     headT && near(headT.size, 10) && near(headT.y, 747) && near(headT.x + [...headT.text].length * CH * 10 / 12 / 2, 306) && footT && near(footT.size, 10) && near(footT.y, 48) && near(footT.x + [...footT.text].length * CH * 10 / 12 / 2, 306) && num && near(num.y, 36)
