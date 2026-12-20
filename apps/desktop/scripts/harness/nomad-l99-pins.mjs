@@ -8,6 +8,8 @@
 //       on the Page she is on the ring stays lit, as on every current glyph)
 //   L4  the toggle draws no box: neither button has a border, fill or shadow, at rest or under the pointer, and the grid toggle draws no squares (Machina's four-box icon is not shown)
 //   L5  by night, L1, L2 and L4 again
+//   L6  the word beside a glyph in the rail (under the pointer on a place) is a label: no fill, border or shadow behind it, 15.5 px at 2560 (Fable, Dec 20, 9:47 am; the table's Nomad column)
+//   L7  the same for a mode's word (under the pointer on a mode in the corner column)
 // Run: node scripts/harness/nomad-l99-pins.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -15,7 +17,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
-const EXPECTED = 6;
+const EXPECTED = 8;
 const W = 2560, H = 1250;
 // the four border widths of a computed style, summed (page code, as a string)
 const NONE = '((s) => (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderRightWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0) + (parseFloat(s.borderLeftWidth) || 0))';
@@ -91,6 +93,22 @@ await withHarness(async (app) => {
   for (const b of toggleDay) { if (!b.x) continue; await app.mouseMove(b.x, b.y); await sleep(350); hovered.push((await app.evalJs(TOGGLE)).find((x) => x.view === b.view)); }
   await app.mouseMove(40, Math.round(H / 2)); await sleep(300);
   ok('L4 the toggle draws no box, at rest or under the pointer, and the grid toggle draws no squares', plainToggle(toggleDay) && hovered.length === 2 && hovered.every((b) => !!b && b.border === 0 && !b.bg && !b.shadow), J({ rest: toggleDay, hover: hovered }));
+
+  // L6, L7: the word beside a glyph, by day: a place in the rail, then a mode in the corner column
+  const LABEL = (sel) => `(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const s = getComputedStyle(e); const clear = (c) => !c || c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
+    return { text: e.textContent, bg: clear(s.backgroundColor) && s.backgroundImage === 'none' ? null : s.backgroundColor, border: ${NONE}(s) > 0 && !clear(s.borderTopColor) ? s.borderTopWidth + ' ' + s.borderTopColor : null, shadow: s.boxShadow === 'none' ? null : s.boxShadow, size: parseFloat(s.fontSize) }; })()`;
+  const place = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors .wz-strip-item')].find((x) => x.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  let railWord = null;
+  if (place) { await app.mouseMove(place.x, place.y); await sleep(700); railWord = await app.evalJs(LABEL('.wz-rail-tip[data-rail-tip]')); }
+  const bare = (w) => !!w && !!w.text && !w.bg && !w.border && !w.shadow && Math.abs(w.size - 15.5) <= 0.01;
+  ok('L6 the word beside a place in the rail is a label: no fill, border or shadow behind it, 15.5 px at 2560', bare(railWord), J({ place, railWord }));
+  await away();
+  const mode = await app.evalJs("(() => { const b = [...document.querySelectorAll('.desk-mode-strip > .desk-mode-tab')].find((x) => x.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  let modeWord = null;
+  if (mode) { await app.mouseMove(mode.x, mode.y); await sleep(700); modeWord = await app.evalJs(LABEL('.wz-rail-tip[data-nomad-tip]')); }
+  ok('L7 the word beside a mode is a label: no fill, border or shadow behind it, 15.5 px at 2560', bare(modeWord), J({ mode, modeWord }));
+  await away();
+  await openRail();
 
   // L5: by night
   await app.evalJs("document.documentElement.setAttribute('data-room', 'dark')");
