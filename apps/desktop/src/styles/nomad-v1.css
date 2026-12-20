@@ -373,9 +373,33 @@
 /* ---------- the mode she is in carries the hand-stroked orange underline (the app's own tab line gives way to it; by day with its ink keyline) ---------- */
 :root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab{ border-color:transparent; box-shadow:none; }
 :root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab[aria-selected='true']{ position:relative; }
+/* PARKED, NOT DELETED (round 2, N1c: "Round 1's corner brackets are gone"; the mode she is in is an orange glyph in a lit circle, not an underline; nomad-s2b.mjs F3b), verbatim:
 :root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab[aria-selected='true']::after{
   content:''; position:absolute; left:3px; right:3px; top:auto; bottom:0; width:auto; height:3px; opacity:1; transform:none; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
+}
+*/
+/* ---------- ROUND 2, N1c: THE CIRCLE ON EVERY GLYPH (Nick, B: "When a user scrolls over a glyph, an orange circle animated in around it, when they click, the glyph turns orange too, and the circle stays lit";
+   the Wrizors' system sheet 09). At rest a glyph stands alone. Under the pointer an orange circle comes in round it. Pressed, chosen or current, the glyph is orange too and its circle stays lit. Keyboard focus
+   draws the circle dashed. The circle is the host's ::after (each glyph is its host's ::before mask), painted in Nomad's act colour (--nomad-act: #FF9800 by night, #A65300 by day) and cut to a 1.5 px ring
+   by a mask, so it is neither a border nor a box. Nothing moves or grows: the circle takes no room and no press. nomad-n1c-circles.mjs reads it. ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door, :root[data-nomad][data-theme='nomad'] .reorg-top-search, :root[data-nomad][data-theme='nomad'] .reorg-top-notes, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true']), :root[data-nomad][data-theme='nomad'] .nomad-here{ position:relative; --nomad-ring-paint:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door::after, :root[data-nomad][data-theme='nomad'] .reorg-top-search::after, :root[data-nomad][data-theme='nomad'] .reorg-top-notes::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])::after, :root[data-nomad][data-theme='nomad'] .nomad-here::after{
+  content:''; position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; pointer-events:none; opacity:0; scale:.72;
+  background:var(--nomad-ring-paint); transition:opacity .18s ease, scale .18s ease;
+  -webkit-mask:radial-gradient(closest-side, rgba(0, 0, 0, 0) calc(100% - 1.5px), #000 calc(100% - 1.5px)); mask:radial-gradient(closest-side, rgba(0, 0, 0, 0) calc(100% - 1.5px), #000 calc(100% - 1.5px));
+}
+:root[data-nomad][data-theme='nomad'] .nomad-here::after{ left:16px; }   /* round its glyph (6 px in, 20 px wide), not its word */
+:root[data-nomad][data-theme='nomad'] .nomad-here{ position:fixed; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab:hover::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door:hover::after, :root[data-nomad][data-theme='nomad'] .reorg-top-search:hover::after, :root[data-nomad][data-theme='nomad'] .reorg-top-notes:hover::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true']):hover::after, :root[data-nomad][data-theme='nomad'] .nomad-here:hover::after{ opacity:1; scale:1; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:focus-visible > .wz-strip-glyph, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab:focus-visible, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door:focus-visible, :root[data-nomad][data-theme='nomad'] .reorg-top-search:focus-visible, :root[data-nomad][data-theme='nomad'] .reorg-top-notes:focus-visible, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true']):focus-visible, :root[data-nomad][data-theme='nomad'] .nomad-here:focus-visible{ outline:none; --nomad-ring-paint:repeating-conic-gradient(var(--nomad-act) 0 10deg, rgba(0, 0, 0, 0) 10deg 20deg); }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:focus-visible > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab:focus-visible::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door:focus-visible::after, :root[data-nomad][data-theme='nomad'] .reorg-top-search:focus-visible::after, :root[data-nomad][data-theme='nomad'] .reorg-top-notes:focus-visible::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true']):focus-visible::after, :root[data-nomad][data-theme='nomad'] .nomad-here:focus-visible::after{ opacity:1; scale:1; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-glyph, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true'], :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])[data-on='true'], :root[data-nomad][data-theme='nomad'] .nomad-here{ color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[aria-selected='true']::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])[data-on='true']::after, :root[data-nomad][data-theme='nomad'] .nomad-here::after{ opacity:1; scale:1; }
+/* the word that comes out beside a glyph wears a capsule (round 2: "Words she can press get a capsule") */
+:root[data-nomad][data-theme='nomad'] .wz-rail-tip{ border-radius:999px; padding:4px 10px; }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab::after, :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door::after, :root[data-nomad][data-theme='nomad'] .reorg-top-search::after, :root[data-nomad][data-theme='nomad'] .reorg-top-notes::after, :root[data-nomad][data-theme='nomad'] .wz-drawer-tab:not([data-mark='true'])::after, :root[data-nomad][data-theme='nomad'] .nomad-here::after{ transition:none; scale:1; }
 }
 
 /* the mode she is in stays where she pressed it: the others blow out to its left, so a second press never lands on another door */
@@ -424,3 +448,29 @@
 :root[data-nomad][data-theme='nomad'] .wz-rail-tip{ border:0; box-shadow:none; background:var(--nomad-ground); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-rail-tip[data-nomad-tip]{ transform:none; }
 :root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .wz-rail-tip[data-nomad-tip]{ display:none; }
+
+/* ---------- N1c: THE RAIL DRAWS NO BOX (round 2: circles, never boxes). The row under the pointer or open stands on the ground, not on a pale box (14-ink-options .wz-strip-item:hover) or a left bar (.wz-strip-item.active);
+   its glyph's circle says it instead. The three dots lose the top bar glyph's 1px frame (.gh-corner-glyph), as Machina's do (49-rail-menu-options). nomad-n1c-circles K10, K11 ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:is(:hover, :focus-visible, .active, [aria-expanded='true']){ background:transparent; border-left-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail:not([data-pergola]) .gh-corner-glyph.wz-rail-more.wz-rail-more.wz-rail-more.wz-rail-more{ border-color:transparent; background:transparent; }   /* the class four times: Machina's own weight (49-rail-menu-options), under Nomad's one prefix (nomad-s1 S1) */
+
+/* ---------- N1c: THE MODES RISE AS A COLUMN FROM THE BOTTOM-RIGHT CORNER (Nick's C; picture 03b), the twin of the places. The mode she is in stays at the corner as its sign (order 10, above: a second press
+   never lands on another door); the pointer resting on it, or the focus among them, opens the column above it: Free Write at the top, then Draft, Revise, Workshop, Publish, and Boards nearest the sign.
+   Glyphs only; the word comes out to the left of the one under the pointer (nomad/tabTip.ts). nomad-n1c-circles K12-K14 ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip{ flex-direction:column; }
+/* PARKED, NOT DELETED (Esc could not fold the column while the pointer rested on it: nomad-s2b-live C2). The former, verbatim:
+   :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .page-plan-door{ display:inline-flex; }
+   Its successor: Esc marks the strip shut until the pointer leaves it (nomad/folds.ts) */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:not([data-nomad-modes-shut]):hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:not([data-nomad-modes-shut]):hover > .page-plan-door{ display:inline-flex; }
+
+/* N1c: no box behind a mode under the pointer or the focus (13-desk-frame.css gives .desk-mode-tab:hover the ink-800 square; the frames showed it): its circle alone. nomad-n1c-circles K15 */
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door):is(:hover, :focus-visible, .active, [aria-selected='true']){ background:transparent; border-color:transparent; box-shadow:none; text-decoration:none; }
+
+/* ---------- N1c: THE PLACES RISE FROM THE BOTTOM-LEFT CORNER (Nick's B, picture 03a): the open rail gathers above the corner sign, the places then the foot, with no empty stretch between them.
+   The first section's auto margin takes the space above (and falls to nothing on a short window, so the top is never cut off, as flex-end would cut it). Her place and her pins stay at the
+   column's head (they came after the picture). The hairline above the bin goes: open space, as the rail's break is. Words only under the pointer (Nick, Dec 13). nomad-n1c-circles K16-K17 ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail > :first-child{ margin-top:auto; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail > .wz-strip-foot{ margin-top:18px; }
+/* the column ends above the corner sign (bottom 12px, 32px tall): at 1366 x 768 the rail's own foot room (5vh) left the three dots 6px into it (K16) */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:max(5vh, 54px); }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-sep{ background:transparent; border-color:transparent; }

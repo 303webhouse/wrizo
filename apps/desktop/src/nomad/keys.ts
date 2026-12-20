@@ -38,7 +38,7 @@ export function isGround(target: { closest: (sel: string) => unknown } | null): 
 function onKey(e: KeyboardEvent): void {
   if (e.key !== 'Escape' && !(e.ctrlKey || e.metaKey)) return;
   if (e.key === 'Escape') {
-    if (foldAll()) e.preventDefault();
+    if (foldAll(true)) e.preventDefault();
     return;
   }
   const side = menuForKey(e);

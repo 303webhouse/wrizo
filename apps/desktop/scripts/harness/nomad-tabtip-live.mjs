@@ -5,6 +5,7 @@
 //   T1-T2    a pointer on it: one pop-up beside it, inside the window, saying its name; the tab neither moves nor grows; the pop-up wears no box and takes no press.
 //   T3-T5    it goes when the pointer leaves, on Esc and on a press (T4b: Esc out of her page lands on her mode, which names itself, and the next Esc takes it).
 //   T6       each mode shown names itself, and its pop-up covers no mode.
+//   (T1, T6: 'beside' was above or below; since N1c it may be to the side, level with it: near() below)
 //   T7       keyboard focus brings it out; focus gone, it goes.
 //   T8-T9    each tab of the Front menu and of the Back menu names itself, inside the window.
 //   T10      a finger's tap brings none.
@@ -26,7 +27,11 @@ const TIPS = `(() => [...document.querySelectorAll('.wz-rail-tip[data-nomad-tip]
 const tabState = (sel) => `(() => { ${WORD} const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const b = el.getBoundingClientRect(); const hit = b.width ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null;
   return { word: wordOf(el), size: getComputedStyle(el).fontSize, x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height, reach: !!(hit && el.contains(hit)) }; })()`;
 const apart = (a, b) => a.r <= b.x + 0.5 || a.x >= b.r - 0.5 || a.b <= b.y + 0.5 || a.y >= b.b - 0.5;
-const near = (tip, tab) => Math.max(0, tip.y - tab.b, tab.y - tip.b) <= 14 && Math.min(tip.r, tab.r) > Math.max(tip.x, tab.x);
+// PARKED, NOT DELETED (N1c, Nick's C, picture 03b: the modes stand in a column at the window's right edge, and the word comes out to the LEFT of the one under the pointer, level with it). The former, verbatim:
+//> const near = (tip, tab) => Math.max(0, tip.y - tab.b, tab.y - tip.b) <= 14 && Math.min(tip.r, tab.r) > Math.max(tip.x, tab.x);
+const above = (tip, tab) => Math.max(0, tip.y - tab.b, tab.y - tip.b) <= 14 && Math.min(tip.r, tab.r) > Math.max(tip.x, tab.x);
+// its successor: above or below it as before, or to its side, within 14 px and level with it (sharing some of its height)
+const near = (tip, tab) => above(tip, tab) || (Math.max(0, tip.x - tab.r, tab.x - tip.r) <= 14 && Math.min(tip.b, tab.b) > Math.max(tip.y, tab.y));
 
 await withHarness(async (app) => {
   const tips = () => app.evalJs(TIPS);
