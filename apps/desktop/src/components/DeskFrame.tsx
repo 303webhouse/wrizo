@@ -264,7 +264,13 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const beyond = viewRight - (centre + (PAGE_W_BASE * kRest) / 2);
         // S2a (the size tables; Fable, Dec 19, 3:01 pm): above 1600, with the redesign on, a menu is the TABLE's width (menuWidthFor) where the room beside the page holds it, else all that room, never under MENU_MIN; the page yields the shortfall
         // PARKED (before S2a): const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
-        const backOpen = pair && !small ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        // BOTH MENUS ARE EQUAL (Fable, Dec 19, 7:01 pm; Nick's Nov 30 rule stands): each takes the narrower of the two widths the window allows, the table's, the room on the page's left (rail to page) and the room on its right (page to window), never under MENU_MIN. Published for the Back menu (Tutor.tsx) to read.
+        // PARKED (S2a as first built, the Back wider than the Front from 1680 to 1920): const backOpen = pair && !small ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        const roomL = centre - (PAGE_W_BASE * kRest) / 2 - railRight - 16, roomR = viewRight - (centre + (PAGE_W_BASE * kRest) / 2) - 16;
+        const common = pair && !small ? Math.max(MENU_MIN, Math.round(Math.min(menuWidthFor(window.innerWidth), roomL, roomR))) : 0;
+        if (common && root.style.getPropertyValue('--wz-menu-common') !== `${common}px`) { root.style.setProperty('--wz-menu-common', `${common}px`); window.dispatchEvent(new Event('wz-menu-common')); }
+        else if (!common && root.style.getPropertyValue('--wz-menu-common')) { root.style.removeProperty('--wz-menu-common'); window.dispatchEvent(new Event('wz-menu-common')); }
+        const backOpen = common || Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen));
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
         const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab

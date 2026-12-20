@@ -487,7 +487,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // §3b item 4 (reorg/chromeScale.ts): under the reorg's chrome scale the drawer opens k times as wide (its words are k times as large); k is 1 everywhere else
       const ck = chromeK();
       // S2a (the size tables): above 1600, with the redesign on, the open width is the table's menu width (store/pageScale.ts menuWidthFor); PARKED (before S2a): the clamp(320, 34vw, 460) below
-      const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
+      // S2a, equal menus (Fable, Dec 19, 7:01 pm): DeskFrame publishes the one width both menus take (--wz-menu-common), the narrower of the table's and the room each side of the page; where it has not, the table's. PARKED (S2a as first built): the openW below without the published width.
+      const published = parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common'));
+      const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? (published > 0 ? published : menuWidthFor(window.innerWidth)) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
       const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
       // S2a: above 1600 with the redesign on, the room beside the page runs to the window's edge, not only to the stage's (the stage stops at 1720 wide)
       const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && pageKind === 'prose';
@@ -511,7 +513,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     document.addEventListener('wz-zoom-changed', measure);   // PAGE-SIZE - the painted page's edge moves when the zoom toggles
     document.addEventListener('wz-board-moved', measure);    // the board narrows after the drawer opens [Tutor §23]
     window.addEventListener('wz-chrome-scale', measure);     // §3b item 4: the chrome scale arrived or changed
-    return () => { window.removeEventListener('resize', measure); document.removeEventListener('wz-zoom-changed', measure); document.removeEventListener('wz-board-moved', measure); window.removeEventListener('wz-chrome-scale', measure); };
+    window.addEventListener('wz-menu-common', measure);      // S2a: DeskFrame published a new width for both menus
+    return () => { window.removeEventListener('wz-menu-common', measure); window.removeEventListener('resize', measure); document.removeEventListener('wz-zoom-changed', measure); document.removeEventListener('wz-board-moved', measure); window.removeEventListener('wz-chrome-scale', measure); };
   }, [open, docked, pageKind, linkDock]);
 
   // on a writing surface the tab never moves (the CSS formula places it); the board narrows beside the drawer too, so this effect is inert, kept as the record of the move [Tutor §24]
