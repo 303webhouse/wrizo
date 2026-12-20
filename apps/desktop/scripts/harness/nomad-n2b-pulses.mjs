@@ -2,7 +2,7 @@
 // once. The rings are pale, not orange. It plays once. With reduced motion the rings hold for 3 s."). Nomad by day at 2560 x 1250, her Page opened for the first time on this device; what is on screen
 // is sampled every 50 ms in the page (a counted recorder: 140 looks), then read:
 //   P0  premise: Nomad by day, her Page, doors on both sides, and the first time played (the recorder saw it)
-//   P1  the left side first: its doors ringed (an outline drawn round them) and "Front Menu" named beside it, while no right door is ringed
+//   P1  the left side first: its doors ringed (a ring drawn round them) and "Front Menu" named beside it, while no right door is ringed
 //   P2  then the right side: its doors ringed and "Back Menu" named, the left side's ring and name gone
 //   P3  about 1.6 s in all (1.2 to 2.2 s from the first ring to the last), then no ring and no name
 //   P4  the ring is pale, not orange: never her act colour (--nomad-act), and softened (its alpha under 1)
@@ -21,15 +21,15 @@ const W = 2560, H = 1250;
 const FLAG = 'wrizo-nomad-doors-named';
 // the recorder: every 50 ms, 140 looks, what the doors layer shows; written onto window.__n2b
 const RECORD = `(() => { const out = []; window.__n2b = out; const t0 = performance.now(); let n = 0;
-  const ring = (d) => { if (!d) return null; const s = getComputedStyle(d); return { style: s.outlineStyle, color: s.outlineColor, anim: s.animationName }; };
+  const ring = (d) => { if (!d) return null; const g = d.querySelector('.nomad-door-ring'); if (!g) return { style: 'none', color: null, anim: 'none', op: 0 }; const s = getComputedStyle(g); return { style: 'ring', color: s.color, anim: s.animationName, op: parseFloat(s.opacity), bg: s.backgroundImage.slice(0, 40) }; };
   const look = () => { const L = document.querySelector('.nomad-doors'); const doors = [...document.querySelectorAll('.nomad-door')].filter((d) => d.getBoundingClientRect().width > 0);
     const left = doors.find((d) => d.getAttribute('data-side') === 'left'), right = doors.find((d) => d.getAttribute('data-side') === 'right');
     const names = [...document.querySelectorAll('.nomad-door-name')].filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.05).map((e) => [e.getAttribute('data-side'), e.textContent]);
     out.push({ t: Math.round(performance.now() - t0), intro: L ? L.getAttribute('data-intro') : null, left: ring(left), right: ring(right), names, doors: doors.length });
     n += 1; if (n < 140) setTimeout(look, 50); };
   look(); })()`;
-const drawn = (r) => !!r && r.style !== 'none' && !/rgba\([^)]*,\s*0\)$/.test(r.color) && r.color !== 'transparent';
-const alphaOf = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c || ''); if (!m) return 1; const p = m[1].split(',').map((x) => parseFloat(x)); return p.length > 3 ? p[3] : 1; };
+const drawn = (r) => !!r && r.style === 'ring' && r.op > 0.05;
+const alphaOf = (c) => { const s = /\/\s*([\d.]+)\s*\)$/.exec(c || ''); if (s) return parseFloat(s[1]); const m = /rgba?\(([^)]*)\)/.exec(c || ''); if (!m) return 1; const p = m[1].split(',').map((x) => parseFloat(x)); return p.length > 3 ? p[3] : 1; };
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, W, H);
