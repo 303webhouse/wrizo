@@ -17,6 +17,7 @@ import { planRows, titleOfText } from './backMenu/planOps';
 import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
 import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
+import type { PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers } from './footnotes';
 import { stripLine } from '../store/markRuns';
@@ -47,6 +48,8 @@ export interface PubViewPart extends PubPart {
   plain?: boolean;
   face?: string;
   size?: number;
+  /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
+  page?: Partial<PageSetup>;
 }
 
 export interface PubDoc {
@@ -63,6 +66,19 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 
 // a Title Page is the page's own dialect (centred lines), so Word reads it as prose does
 const isTitlePage = (e: JournalEntry): boolean => e.pageType !== 'script' && e.pageType !== 'board' && e.pageSettings?.template === 'title';
+
+/** The five Page Setup keys of this Section's record, the ones it holds; nothing when it holds none. */
+function pageKeys(e: JournalEntry): { page: Partial<PageSetup> } | Record<string, never> {
+  const s = e.pageSettings;
+  if (!s) return {};
+  const page: Partial<PageSetup> = {};
+  if (s.margins) page.margins = s.margins;
+  if (s.lineSpacing !== undefined) page.lineSpacing = s.lineSpacing;
+  if (s.pageNumbers) page.pageNumbers = s.pageNumbers;
+  if (s.headers) page.headers = s.headers;
+  if (s.footers) page.footers = s.footers;
+  return Object.keys(page).length ? { page } : {};
+}
 
 /** A Part with no words and no ink: the one rule the sheet's "Nothing written in this Part yet." and Before You Export's count both use. */
 const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && !(e.strokes && e.strokes.length > 0);
@@ -103,6 +119,7 @@ export function readPublication(entryId: string): PubDoc | null {
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
+      ...pageKeys(e),
     });
   });
   const title = made && set ? set.title : null;
