@@ -1,0 +1,8 @@
+﻿L95 predeploy, 2026-12-19 13:34 MT
+branch train-l95-2 head 77fecc21a51b709254c61cd280d136410188d203
+origin/main 6b724e5f08a425e67e2d7787b3fde4f2f09c0403  (unchanged since the cut)
+server diff against main: none
+bundle to deploy: index-LwxsfKQH
+live before: index-DwPu0Eb4 (L94)
+tracked tree clean; no railway-up.txt before this deploy
+speed turns (Nick's word, Dec 19 ~1:00 pm): L95 vs L94 level; evidence box-logs/speed-dec19-l95-l94/

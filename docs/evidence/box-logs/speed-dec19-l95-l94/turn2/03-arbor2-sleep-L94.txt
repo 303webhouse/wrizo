@@ -1,0 +1,31 @@
+
+ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one)
+[
+  {
+    "name": "S1b at rest: the room shown and live, the page copy shown exactly when the page is not zoomed, every shown layer will-change: opacity, nothing asleep",
+    "pass": true,
+    "detail": "{\"room\":\"day\",\"zoom\":true,\"pageCopyShown\":false,\"layers\":[{\"cls\":\"arbor2-pergola\",\"bmp\":null,\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":1,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":1,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":1,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":null,\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":1,\"shown\":false},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":1,\"shown\":true}]}"
+  },
+  {
+    "name": "S2 writing, before the fade has run: nothing sleeps yet",
+    "pass": true,
+    "detail": "{\"writing\":\"true\",\"layers\":[{\"cls\":\"arbor2-pergola\",\"bmp\":null,\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.692046,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.692046,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.692046,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":null,\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0,\"shown\":false},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.692046,\"shown\":true}]}"
+  },
+  {
+    "name": "S3 writing, once the fade has run: every shade layer sleeps (data-asleep, content-visibility hidden on its drift), at opacity 0",
+    "pass": true,
+    "detail": "{\"writing\":\"true\",\"layers\":[{\"cls\":\"arbor2-pergola\",\"bmp\":null,\"asleep\":\"true\",\"cv\":\"hidden\",\"wc\":\"opacity\",\"op\":0,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":\"true\",\"cv\":\"hidden\",\"wc\":\"opacity\",\"op\":0,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":\"true\",\"cv\":\"hidden\",\"wc\":\"opacity\",\"op\":0,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":null,\"asleep\":\"true\",\"cv\":\"hidden\",\"wc\":\"opacity\",\"op\":0,\"shown\":false},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":\"true\",\"cv\":\"hidden\",\"wc\":\"opacity\",\"op\":0,\"shown\":true}]}"
+  },
+  {
+    "name": "S4 the chrome's return: writing ends and every shade layer is awake (drift visible) while the shade fades back in",
+    "pass": true,
+    "detail": "{\"writing\":null,\"layers\":[{\"cls\":\"arbor2-pergola\",\"bmp\":null,\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.502332,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.502332,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.502332,\"shown\":true},{\"cls\":\"arbor2-pagesh\",\"bmp\":null,\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":1,\"shown\":false},{\"cls\":\"arbor2-pagesh\",\"bmp\":\"true\",\"asleep\":null,\"cv\":\"visible\",\"wc\":\"opacity\",\"op\":0.502332,\"shown\":true}]}"
+  },
+  {
+    "name": "S5 nothing stored by the sleep: localStorage holds no key or value naming it",
+    "pass": true,
+    "detail": 1822
+  }
+]
+
+ARBOR2-SLEEP VERIFY: PASS (5 checks)

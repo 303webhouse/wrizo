@@ -76,16 +76,23 @@ await withHarness(async (app) => {
     for (const margin of ['narrow', 'wide', 'normal']) {
       // TRACKS' head menu, by real presses: the drawer's tab, TRACKS, the Doc's kind, its setup item
       if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip'); await soft("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'", 4000); await sleep(400); }
-      await press('#wz-sliver-tab-parts');
-      await soft("!!document.querySelector('.wz-sliver-panel [data-doc-kind]')", 4000);
-      if (!(await ev("!!document.querySelector('.wz-sliver-panel [data-doc-menu]')"))) await press('.wz-sliver-panel [data-doc-kind]');
-      if (!(await ev("!!document.querySelector('[data-doc-sub=setup]')"))) await press('[data-doc-menu-item=setup]');
-      const menu = await soft("!!document.querySelector('[data-doc-sub=setup] .wz-page-setup-seg[role=radiogroup]')", 4000);
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in every theme; the head menu's setup item is gone). The presses and selectors as they stood, verbatim:
+//       await press('#wz-sliver-tab-parts');
+//       await soft("!!document.querySelector('.wz-sliver-panel [data-doc-kind]')", 4000);
+//       if (!(await ev("!!document.querySelector('.wz-sliver-panel [data-doc-menu]')"))) await press('.wz-sliver-panel [data-doc-kind]');
+//       if (!(await ev("!!document.querySelector('[data-doc-sub=setup]')"))) await press('[data-doc-menu-item=setup]');
+//       const menu = await soft("!!document.querySelector('[data-doc-sub=setup] .wz-page-setup-seg[role=radiogroup]')", 4000);
+//       const i = MARGINS.indexOf(margin);
+//       const radioSel = `[data-doc-sub=setup] .wz-page-setup-seg[role=radiogroup] > [role=radio]:nth-of-type(${i + 1})`;
+      await press('#wz-sliver-tab-text');
+      await soft("!!document.querySelector('[data-text-fold=pagesetup]')", 4000);
+      if ((await ev("document.querySelector('[data-text-fold=pagesetup]')?.getAttribute('aria-expanded')")) !== 'true') await press('[data-text-fold=pagesetup]');
+      const menu = await soft("!!document.querySelector('[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup]')", 4000);
       const i = MARGINS.indexOf(margin);
-      const radioSel = `[data-doc-sub=setup] .wz-page-setup-seg[role=radiogroup] > [role=radio]:nth-of-type(${i + 1})`;
+      const radioSel = `[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup] > [role=radio]:nth-of-type(${i + 1})`;
       const radioWord = menu ? await ev(`(document.querySelector(${q(radioSel)}) || {}).textContent || null`) : null;
       // DIAG (run 45441205946: Normal's press stored, Narrow's and Wide's stored nothing): each radio's box and what the point at its centre really hits
-      const hits = menu ? await ev("[...document.querySelectorAll('[data-doc-sub=setup] .wz-page-setup-seg[role=radiogroup] > [role=radio]')].map((b) => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return { word: b.textContent.trim(), box: [r.left, r.top, r.width, r.height].map((n) => Math.round(n)), hit: h === b || b.contains(h) ? 'itself' : h ? (h.tagName.toLowerCase() + '.' + [...h.classList].slice(0, 3).join('.') + ' ' + (h.textContent || '').trim().slice(0, 24)) : null }; })") : null;
+      const hits = menu ? await ev("[...document.querySelectorAll('[data-text-fold-body=pagesetup] .wz-page-setup-seg[role=radiogroup] > [role=radio]')].map((b) => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return { word: b.textContent.trim(), box: [r.left, r.top, r.width, r.height].map((n) => Math.round(n)), hit: h === b || b.contains(h) ? 'itself' : h ? (h.tagName.toLowerCase() + '.' + [...h.classList].slice(0, 3).join('.') + ' ' + (h.textContent || '').trim().slice(0, 24)) : null }; })") : null;
       console.log(`DIAG FX [${label}, ${margin}] the radios ${q(hits)}`);
       const pressed = menu && (await press(radioSel));
       // DIAG (run 45437975159: presses that landed did not always store, and the page's margin factor stayed 1): what the store and the sheet hold, every

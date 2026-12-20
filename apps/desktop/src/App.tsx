@@ -294,6 +294,12 @@ function SignedOutRouteGuard({ authState }: { authState: AuthState }) {
   return <Navigate to="/" replace />;
 }
 
+// TRUST, Dec 18 (Fable, 3:01 pm, item 3): THE NOTICE AND THE TERMS STAND ALONE. On #/privacy and #/terms the app draws the notice, its "back" link and nothing else: not the desk rail (the old New Note / Notes / Projects column, which a signed-out writer has no use for and which showed a missing-glyph box), not the corner mark, not the top-right controls (Full Screen, Sign Out), not the New Note box or the Journal's moved line. A wrapper that mounts nothing on those two routes, so the parts keep their own code and no other route changes. scripts/harness/legal-bare-dec18.mjs.
+function OffLegal({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return isLegalRoute(pathname) ? null : <>{children}</>;
+}
+
 function BrandMark() {
   const { pathname } = useLocation();
   const theme = useTheme();
@@ -502,11 +508,20 @@ export function App() {
     <WritingSessionProvider>
       <HashRouter>
         {/* EVERYTHING ROUND THE PAGE IS COVERED TOO (components/Boundary.tsx): a part that cannot be drawn takes only its own place, a pop-up closes, decoration shows nothing */}
+        {/* PARKED 2026-12-18 (TRUST, the legal pages stand alone). The five lines as they stood, verbatim; the successor wraps them so a notice route mounts none of them:
         <Covered part="desk-rail"><DeskRail /></Covered>
         <NewNoteBox />
         <JournalMoved signedIn={authState === 'authed'} />
         <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
         <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
+        */}
+        <OffLegal>
+        <Covered part="desk-rail"><DeskRail /></Covered>
+        <NewNoteBox />
+        <JournalMoved signedIn={authState === 'authed'} />
+        <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
+        <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
+        </OffLegal>
         {/* The splash, mounted at the app root rather than on a route: it belongs to every app OPENING, not to '/'. It renders once per load, is pointer-events:none throughout, and dims whatever is mounted behind it (Arrival at boot). `ready` is Arrival's own boot-bar derivation (authState !== 'loading'), so the splash holds longer while the app is not ready. [App §5] */}
         {startBusy && <StartBusy onTry={() => askAgain.current()} />}
         <CoveredQuiet part="splash"><Splash ready={authState !== 'loading'} authed={authState === 'loading' ? null : authState === 'authed'} /></CoveredQuiet>

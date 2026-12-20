@@ -29,31 +29,35 @@ const WAIT_MS = 180_000;      // 3-minute pause before chrome returns
 const FADE_IN_S = 120;        // ~2-minute slow return
 const FADE_OUT_S = 2.8;       // (Arbor's) recede on write/draw - Flux's is quicker, store/fluxReadouts.ts fadeOutSeconds — slow + near-imperceptible (was 1.2, felt abrupt on the Journal pen)
 const QUICK_S = 0.7;          // explicit-summon return — gentle, not a snap (was 0.4)
-const EDGE_PX = 56;           // reach this close to a viewport edge to summon
-const EDGE_DWELL_MS = 260;    // must linger at the edge this long — a deliberate reach, not a pass-through
-// FX5 S8 — a genuine, reproduced-on-trusted-events defect (see this hook's
-// own onMove comment below for the full diagnosis): a real hand resting at
-// an edge is not pixel-perfectly still, and every momentary jitter across
-// the strict EDGE_PX boundary used to cancel the dwell outright, resetting
-// the clock before it could ever accumulate an uninterrupted run. This is
-// the grace window a brief excursion OFF the edge gets before the dwell
-// actually cancels — short enough that a genuine, deliberate move away
-// still reads as "left" promptly, long enough to absorb ordinary sensor-
-// noise-scale jitter (found live at a ~3px oscillation, ~60ms apart).
-const LEAVE_GRACE_MS = 150;
+const WAKE_PX = 12;              // a real move of the mouse: this far ...
+const WAKE_MS = 400;             // ... inside this long (a bumped desk is a few px and is not it). Read from the pointer events alone: no layout, nothing but arithmetic
+// PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse". The edge dwell, the pointer approach onto a faded bar and the ember dot are gone; any real mouse movement wakes the bars). The former, verbatim:
+//> const EDGE_PX = 56;           // reach this close to a viewport edge to summon
+//> const EDGE_DWELL_MS = 260;    // must linger at the edge this long — a deliberate reach, not a pass-through
+//> // FX5 S8 — a genuine, reproduced-on-trusted-events defect (see this hook's
+//> // own onMove comment below for the full diagnosis): a real hand resting at
+//> // an edge is not pixel-perfectly still, and every momentary jitter across
+//> // the strict EDGE_PX boundary used to cancel the dwell outright, resetting
+//> // the clock before it could ever accumulate an uninterrupted run. This is
+//> // the grace window a brief excursion OFF the edge gets before the dwell
+//> // actually cancels — short enough that a genuine, deliberate move away
+//> // still reads as "left" promptly, long enough to absorb ordinary sensor-
+//> // noise-scale jitter (found live at a ~3px oscillation, ~60ms apart).
+//> const LEAVE_GRACE_MS = 150;
 
-// a dissolved surface is pointer-events:none and cannot be hovered, so the engine tests the pointer against every dissolving surface's rect; an element with data-open="false" is closed whatever its opacity [useChromeDissolve §1]
-function overDissolvedChrome(x: number, y: number): boolean {
-  if (typeof document === 'undefined') return false;
-  const nodes = document.querySelectorAll<HTMLElement>('.chrome-fade, .desk-dissolve');
-  for (const el of nodes) {
-    if (el.dataset.open === 'false') continue; // a genuinely CLOSED local toggle — nothing to reach for, regardless of its ambient opacity
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) continue; // collapsed — nothing to reach for
-    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
-  }
-  return false;
-}
+// PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse". The edge dwell, the pointer approach onto a faded bar and the ember dot are gone; any real mouse movement wakes the bars). The former, verbatim:
+//> // a dissolved surface is pointer-events:none and cannot be hovered, so the engine tests the pointer against every dissolving surface's rect; an element with data-open="false" is closed whatever its opacity [useChromeDissolve §1]
+//> function overDissolvedChrome(x: number, y: number): boolean {
+//>   if (typeof document === 'undefined') return false;
+//>   const nodes = document.querySelectorAll<HTMLElement>('.chrome-fade, .desk-dissolve');
+//>   for (const el of nodes) {
+//>     if (el.dataset.open === 'false') continue; // a genuinely CLOSED local toggle — nothing to reach for, regardless of its ambient opacity
+//>     const r = el.getBoundingClientRect();
+//>     if (r.width === 0 || r.height === 0) continue; // collapsed — nothing to reach for
+//>     if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+//>   }
+//>   return false;
+//> }
 
 /** Where the live themes' --fade-dur is written instead of <html> (bug #90, the live themes' twin of ARBOR's #80 option (a)): an inherited custom property changed on the root makes every element in the document recompute its style, in the keystroke that starts writing (Machina: 888-984 of 1,945 elements, about half; arbor-keyflip's KF-FLIP and keyflip-live's KL-FLIP read it). The app's own root holds every element that reads it; the Machina nameplate's host (a <body> child) is the one outside it. Read at each write (a host may mount after the stage). A module constant, so a hook's targets keep their identity. */
 export const LIVE_FADE_REFS: React.RefObject<HTMLElement>[] = ['root', 'machina2-mockup'].map((id) => ({ get current() { return typeof document === 'undefined' ? null : document.getElementById(id); } }) as React.RefObject<HTMLElement>);
@@ -162,67 +166,78 @@ export function useChromeDissolve({
   // actual intent to reach for the chrome) does. Esc and a deliberate tap
   // outside the text are already unambiguous acts, so those stay instant.
   useEffect(() => {
-    let dwellTimer: ReturnType<typeof setTimeout> | null = null;
-    let leaveTimer: ReturnType<typeof setTimeout> | null = null;
-    let inZone = false;
-    const clearDwell = () => {
-      if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; }
-      if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
-      inZone = false;
-    };
+    // any real movement of the mouse brings the bars back (Nick, Dec 18). The pointer's last place is kept always, so one long jump counts; the move is judged against where it was when the window of WAKE_MS began.
+    let lx = -1, ly = -1, ax = 0, ay = 0, at = 0;
     const onMove = (e: PointerEvent) => {
-      if (!dissolvedRef.current) { clearDwell(); return; }
-      // FX10 S3 — a genuine pointer approach onto a dissolved-but-open
-      // chrome surface counts as the SAME "deliberate reach" signal a
-      // viewport-edge dwell already does — same dwell timer, same jitter
-      // grace, same instant restore once it fires. See overDissolvedChrome's
-      // own header comment for the full root-cause writeup.
-      const atEdge = e.clientX <= EDGE_PX || e.clientX >= window.innerWidth - EDGE_PX || e.clientY <= EDGE_PX
-        || overDissolvedChrome(e.clientX, e.clientY);
-      if (atEdge) {
-        // Genuinely at (or back at) the edge: a pending "did they actually
-        // leave" grace timer (below) is cancelled — the dwell that was
-        // already running is UNDISTURBED, never restarted from zero.
-        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
-        if (inZone) return; // already lingering — dwell timer running
-        inZone = true;
-        // FX4 S8 — `inZone` was never reset once the dwell timer actually FIRED
-        // (only on a subsequent "left the edge" or "not at edge" move), so a
-        // SECOND dissolve/resurface cycle within the same mount — the writer
-        // reaches the edge again later in one long session, without the
-        // pointer ever registering a genuine "left the zone" move in between —
-        // found `inZone` still stuck `true` from the first summon and silently
-        // dropped the new dwell, never re-arming. Diagnosed live (a two-cycle
-        // harness probe on an unchanged mount): cycle 1 always resurfaced,
-        // every subsequent cycle silently failed. Resetting `inZone` the
-        // instant the timer fires — the same moment `resurface` runs — lets
-        // the very next qualifying dwell arm fresh, regardless of whether the
-        // pointer technically left the zone in between.
-        dwellTimer = setTimeout(() => { dwellTimer = null; inZone = false; resurface(true); }, EDGE_DWELL_MS);
-        return;
-      }
-      // FX5 S8 — a SECOND genuine defect, this one invisible to a synthetic
-      // harness proof and only found by reproducing with a genuinely
-      // TRUSTED pointer stream (CDP Input.dispatchMouseEvent, isTrusted:
-      // true — see runtime-verify.mjs's own app.mouseMove): a real hand
-      // resting near an edge is not pixel-perfectly still — mouse sensor
-      // noise / small hand tremor routinely crosses the strict EDGE_PX
-      // boundary for a single event without the writer moving away at all.
-      // The OLD code (`if (!atEdge) { clearDwell(); return; }`) treated
-      // every such flicker as "left the zone," instantly cancelling the
-      // dwell timer and resetting `inZone` — if jitter recurs faster than
-      // EDGE_DWELL_MS (confirmed live: a ~3px oscillation every ~60ms
-      // never let the timer accumulate an uninterrupted 260ms run), the
-      // writer could rest at the edge indefinitely and NEVER resurface.
-      // Four synthetic multi-cycle probes (fx4.mjs's own S8 section) never
-      // caught this because a hand-written test dispatches one clean
-      // coordinate, never noisy ones. Fix: a brief excursion off the edge
-      // gets a short grace window (LEAVE_GRACE_MS) before the dwell
-      // actually cancels — long enough to absorb realistic jitter, short
-      // enough that a genuine, deliberate move away still reads promptly.
-      if (!inZone || leaveTimer) return; // nothing dwelling, or a grace timer is already running
-      leaveTimer = setTimeout(() => { leaveTimer = null; clearDwell(); }, LEAVE_GRACE_MS);
+      const px = lx, py = ly;
+      lx = e.clientX; ly = e.clientY;
+      if (e.pointerType !== 'mouse' || !dissolvedRef.current) { at = 0; return; }   // a finger's drag and a pen's hover while she inks are not a mouse waking the bars
+      if (!at || e.timeStamp - at > WAKE_MS) { at = e.timeStamp; ax = px < 0 ? e.clientX : px; ay = px < 0 ? e.clientY : py; }
+      if (Math.hypot(e.clientX - ax, e.clientY - ay) >= WAKE_PX) { at = 0; resurface(true); }
     };
+    const clearDwell = () => { at = 0; };   // an Esc, a press off the text and the focus leaving it start a new window
+// PARKED (TRUST, Dec 18; Nick: "The bars are supposed to come back once the User moves their mouse". The edge dwell, the pointer approach onto a faded bar and the ember dot are gone; any real mouse movement wakes the bars). The former, verbatim:
+//>     let dwellTimer: ReturnType<typeof setTimeout> | null = null;
+//>     let leaveTimer: ReturnType<typeof setTimeout> | null = null;
+//>     let inZone = false;
+//>     const clearDwell = () => {
+//>       if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = null; }
+//>       if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+//>       inZone = false;
+//>     };
+//>     const onMove = (e: PointerEvent) => {
+//>       if (!dissolvedRef.current) { clearDwell(); return; }
+//>       // FX10 S3 — a genuine pointer approach onto a dissolved-but-open
+//>       // chrome surface counts as the SAME "deliberate reach" signal a
+//>       // viewport-edge dwell already does — same dwell timer, same jitter
+//>       // grace, same instant restore once it fires. See overDissolvedChrome's
+//>       // own header comment for the full root-cause writeup.
+//>       const atEdge = e.clientX <= EDGE_PX || e.clientX >= window.innerWidth - EDGE_PX || e.clientY <= EDGE_PX
+//>         || overDissolvedChrome(e.clientX, e.clientY);
+//>       if (atEdge) {
+//>         // Genuinely at (or back at) the edge: a pending "did they actually
+//>         // leave" grace timer (below) is cancelled — the dwell that was
+//>         // already running is UNDISTURBED, never restarted from zero.
+//>         if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+//>         if (inZone) return; // already lingering — dwell timer running
+//>         inZone = true;
+//>         // FX4 S8 — `inZone` was never reset once the dwell timer actually FIRED
+//>         // (only on a subsequent "left the edge" or "not at edge" move), so a
+//>         // SECOND dissolve/resurface cycle within the same mount — the writer
+//>         // reaches the edge again later in one long session, without the
+//>         // pointer ever registering a genuine "left the zone" move in between —
+//>         // found `inZone` still stuck `true` from the first summon and silently
+//>         // dropped the new dwell, never re-arming. Diagnosed live (a two-cycle
+//>         // harness probe on an unchanged mount): cycle 1 always resurfaced,
+//>         // every subsequent cycle silently failed. Resetting `inZone` the
+//>         // instant the timer fires — the same moment `resurface` runs — lets
+//>         // the very next qualifying dwell arm fresh, regardless of whether the
+//>         // pointer technically left the zone in between.
+//>         dwellTimer = setTimeout(() => { dwellTimer = null; inZone = false; resurface(true); }, EDGE_DWELL_MS);
+//>         return;
+//>       }
+//>       // FX5 S8 — a SECOND genuine defect, this one invisible to a synthetic
+//>       // harness proof and only found by reproducing with a genuinely
+//>       // TRUSTED pointer stream (CDP Input.dispatchMouseEvent, isTrusted:
+//>       // true — see runtime-verify.mjs's own app.mouseMove): a real hand
+//>       // resting near an edge is not pixel-perfectly still — mouse sensor
+//>       // noise / small hand tremor routinely crosses the strict EDGE_PX
+//>       // boundary for a single event without the writer moving away at all.
+//>       // The OLD code (`if (!atEdge) { clearDwell(); return; }`) treated
+//>       // every such flicker as "left the zone," instantly cancelling the
+//>       // dwell timer and resetting `inZone` — if jitter recurs faster than
+//>       // EDGE_DWELL_MS (confirmed live: a ~3px oscillation every ~60ms
+//>       // never let the timer accumulate an uninterrupted 260ms run), the
+//>       // writer could rest at the edge indefinitely and NEVER resurface.
+//>       // Four synthetic multi-cycle probes (fx4.mjs's own S8 section) never
+//>       // caught this because a hand-written test dispatches one clean
+//>       // coordinate, never noisy ones. Fix: a brief excursion off the edge
+//>       // gets a short grace window (LEAVE_GRACE_MS) before the dwell
+//>       // actually cancels — long enough to absorb realistic jitter, short
+//>       // enough that a genuine, deliberate move away still reads promptly.
+//>       if (!inZone || leaveTimer) return; // nothing dwelling, or a grace timer is already running
+//>       leaveTimer = setTimeout(() => { leaveTimer = null; clearDwell(); }, LEAVE_GRACE_MS);
+//>     };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { clearDwell(); resurface(true); } };
     const onDown = (e: PointerEvent) => {
       if (!dissolvedRef.current) return;

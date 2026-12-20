@@ -1,0 +1,11 @@
+BOX TURN: granted to lane "chat1" — token matches the grant file.
+REAPER: 0 harness browser(s), 0 owner(s) —  | floor=300s | targets=0
+REAPER: nothing to reap.
+SUITE START HARNESS_PARKED=unset files=1 tree=b89078f7e bundle=index-DwPu0Eb4.js/2274758b out=F:\wrizo-work\lanes\chat1\docs\evidence\box-logs\speed-dec19-l95-l94\turn1\tmp\wrizo-suite-34440
+(node:34440) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[01/1] FAIL      exit=1   24s arbor2-sleep.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR2-SLEEP VERIFY: FAIL - 4/6 failed
+
+SUITE DONE HARNESS_PARKED=unset — 0/1 of 1 returned a passing verdict
+  FAIL: arbor2-sleep.mjs — full output at F:\wrizo-work\lanes\chat1\docs\evidence\box-logs\speed-dec19-l95-l94\turn1\tmp\wrizo-suite-34440\arbor2-sleep.mjs.default.txt
+SUITE RESULT: NOT CLEAN — tree=b89078f7e bundle=index-DwPu0Eb4.js/2274758b

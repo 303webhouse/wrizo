@@ -397,11 +397,18 @@ await withHarness(async (app) => {
   // the Settings switch turns it back on
   const opened = await app.evalJs("(() => { const b = document.querySelector('.wz-strip-item[data-category=settings]'); if (!b) return false; b.click(); return true; })()");
   await sleep(450);
-  const sw0 = await app.evalJs("document.querySelector('.wz-cascade-switch')?.getAttribute('aria-checked') ?? null");
-  await app.evalJs("document.querySelector('.wz-cascade-switch')?.click()"); await sleep(250);
-  const sw1 = await app.evalJs("document.querySelector('.wz-cascade-switch')?.getAttribute('aria-checked') ?? null");
+  // PARKED 2026-12-18 (TRUST, the bars: Settings gained "Fade the menus while I type" above it, so the FIRST switch is no longer this one). The lines as they stood, verbatim; successors read the switch by its label:
+  //> const sw0 = await app.evalJs("document.querySelector('.wz-cascade-switch')?.getAttribute('aria-checked') ?? null");
+  //> await app.evalJs("document.querySelector('.wz-cascade-switch')?.click()"); await sleep(250);
+  //> const sw1 = await app.evalJs("document.querySelector('.wz-cascade-switch')?.getAttribute('aria-checked') ?? null");
+  const ASK_SW = "[...document.querySelectorAll('.wz-cascade-switch')].find((b) => /Ask Before Deleting/.test(b.textContent || ''))";
+  const sw0 = await app.evalJs(`${ASK_SW}?.getAttribute('aria-checked') ?? null`);
+  await app.evalJs(`${ASK_SW}?.click()`); await sleep(250);
+  const sw1 = await app.evalJs(`${ASK_SW}?.getAttribute('aria-checked') ?? null`);
   ok('K9: Settings carries "Ask Before Deleting" as a switch - OFF now - and pressing it turns asking back ON', opened && sw0 === 'false' && sw1 === 'true' && (await ask(app)) === true, JSON.stringify({ opened, sw0, sw1 }));
-  const label = await app.evalJs("document.querySelector('.wz-cascade-switch')?.textContent.trim() ?? null");
+  // PARKED 2026-12-18 (TRUST, the bars): the line as it stood, verbatim; the successor finds the same row by the words it is looking for, so it reads that row's own label
+  //> const label = await app.evalJs("document.querySelector('.wz-cascade-switch')?.textContent.trim() ?? null");
+  const label = await app.evalJs(`${ASK_SW}?.textContent.trim() ?? null`);
   ok('K9: its label reads "Ask Before Deleting"', label === 'Ask Before Deleting', String(label));
 
   // ============================================================ K10 / K11 the empty-board menu

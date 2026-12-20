@@ -1,0 +1,71 @@
+
+ROWS-SHADOW VERIFY: PASS (47 renders checked, shadow == DOM on every one)
+[
+  {
+    "name": "W1d at rest: the live drawing at full and in style work, the still picture drawn and waiting at 0 (its target the layer's strength)",
+    "pass": true,
+    "detail": "{\"wrap\":true,\"driftT\":null,\"writing\":null,\"roomName\":\"day\",\"zoom\":true,\"room\":{\"shown\":true,\"live\":\"visible\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":1,\"stillO\":0,\"stillA\":0.2,\"wc\":[\"auto\",\"auto\"],\"off\":null},\"page\":{\"shown\":false,\"live\":\"visible\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":1,\"stillO\":0,\"stillA\":0.02,\"wc\":[\"auto\",\"auto\"],\"off\":null},\"drift\":null,\"running\":0,\"ls\":\"[[\\\"writer-studio-dirty-v1\\\",\\\"{\\\\\\\"projects\\\\\\\":[],\\\\\\\"storyPlans\\\\\\\":[],\\\\\\\"sessions\\\\\\\":[],\\\\\\\"drafts\\\\\\\":[],\\\\\\\"journalEntries\\\\\\\":[],\\\\\\\"drawers\\\\\\\":[]}\\\"],[\\\"writer-studio-drafts\\\",\\\"[]\\\"],[\\\"writer-studio-drawers\\\",\\\"[]\\\"],[\\\"writer-studio-journal-entries\\\",\\\"[{\\\\\\\"id\\\\\\\":\\\\\\\"mxuvbce6tqi8kdvbg\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"projectId\\\\\\\":\\\\\\\"mxuvbce6urd8k8qyf\\\\\\\",\\\\\\\"pageType\\\\\\\":\\\\\\\"manuscript\\\\\\\",\\\\\\\"source\\\\\\\":\\\\\\\"page\\\\\\\",\\\\\\\"origin\\\\\\\":\\\\\\\"project\\\\\\\",\\\\\\\"pageSettings\\\\\\\":{\\\\\\\"margins\\\\\\\":\\\\\\\"normal\\\\\\\",\\\\\\\"lineSpacing\\\\\\\":1.6,\\\\\\\"pageNumbers\\\\\\\":{\\\\\\\"on\\\\\\\":false,\\\\\\\"placement\\\\\\\":\\\\\\\"bottom-center\\\\\\\"},\\\\\\\"headers\\\\\\\":{\\\\\\\"on\\\\\\\":false,\\\\\\\"text\\\\\\\":\\\\\\\"\\\\\\\"},\\\\\\\"footers\\\\\\\":{\\\\\\\"on\\\\\\\":false,\\\\\\\"text\\\\\\\":\\\\\\\"\\\\\\\"},\\\\\\\"size\\\\\\\":11},\\\\\\\"createdAt\\\\\\\":\\\\\\\"2026-12-19T20:26:49.854Z\\\\\\\",\\\\\\\"updatedAt\\\\\\\":\\\\\\\"2026-12-19T20:26:49.854Z\\\\\\\"}]\\\"],[\\\"writer-studio-journal-resync-v1\\\",\\\"1\\\"],[\\\"writer-studio-last-sync\\\",\\\"1970-01-01T00:00:00.000Z\\\"],[\\\"writer-studio-projects\\\",\\\"[{\\\\\\\"id\\\\\\\":\\\\\\\"mxuvbce6urd8k8qyf\\\\\\\",\\\\\\\"title\\\\\\\":\\\\\\\"Untitled\\\\\\\",\\\\\\\"type\\\\\\\":\\\\\\\"creative\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"book\\\\\\\",\\\\\\\"storyPlanId\\\\\\\":null,\\\\\\\"createdAt\\\\\\\":\\\\\\\"2026-12-19T20:26:49.853Z\\\\\\\",\\\\\\\"updatedAt\\\\\\\":\\\\\\\"2026-12-19T20:26:49.854Z\\\\\\\",\\\\\\\"lastActivityAt\\\\\\\":\\\\\\\"2026-12-19T20:26:49.854Z\\\\\\\",\\\\\\\"lastActivityType\\\\\\\":\\\\\\\"page\\\\\\\",\\\\\\\"lastActivePageId\\\\\\\":\\\\\\\"mxuvbce6tqi8kdvbg\\\\\\\"}]\\\"],[\\\"writer-studio-sessions\\\",\\\"[]\\\"],[\\\"writer-studio-story-plans\\\",\\\"[]\\\"],[\\\"wrizo-assist-collapsed\\\",\\\"0\\\"],[\\\"wrizo-assist-introduced\\\",\\\"1\\\"],[\\\"wrizo-first-run-complete\\\",\\\"1\\\"],[\\\"wrizo-mode-page-mxuvbce6tqi8kdvbg\\\",\\\"journal\\\"],[\\\"wrizo-tutor-disclosure-seen\\\",\\\"1\\\"],[\\\"wrizo-tutor-disclosure-seen-version\\\",\\\"4\\\"],[\\\"wz.lastPlace\\\",\\\"{\\\\\\\"v\\\\\\\":1,\\\\\\\"uid\\\\\\\":\\\\\\\"test-user\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"page\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"mxuvbce6tqi8kdvbg\\\\\\\",\\\\\\\"at\\\\\\\":1797712009856}\\\"],[\\\"wz.opens.test-user\\\",\\\"{\\\\\\\"mxuvbce6tqi8kdvbg\\\\\\\":2}\\\"],[\\\"wz.owner\\\",\\\"test-user\\\"],[\\\"wz.place.test-user\\\",\\\"{\\\\\\\"kind\\\\\\\":\\\\\\\"drawer\\\\\\\",\\\\\\\"id\\\\\\\":\\\\\\\"unsorted\\\\\\\",\\\\\\\"setId\\\\\\\":\\\\\\\"mxuvbce6urd8k8qyf\\\\\\\"}\\\"]]\"}"
+  },
+  {
+    "name": "W2d the first key: within 100 ms the still stands at the layer's strength and the live drawing is at 0 and out of style work (and still so 320 ms on)",
+    "pass": true,
+    "detail": "{\"at100\":{\"shown\":true,\"live\":\"hidden\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":0,\"stillO\":0.2,\"stillA\":0.2,\"wc\":[\"auto\",\"auto\"],\"off\":\"true\"},\"page\":{\"shown\":false,\"live\":\"hidden\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":0,\"stillO\":0.02,\"stillA\":0.02,\"wc\":[\"auto\",\"auto\"],\"off\":\"true\"},\"at320\":{\"shown\":true,\"live\":\"hidden\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":0,\"stillO\":0.2,\"stillA\":0.2,\"wc\":[\"auto\",\"auto\"],\"off\":\"true\"}}"
+  },
+  {
+    "name": "W3d no drift (Nick, Nov 7): the room's wrapper is there at rest and on the first key, and no drift animation is on it",
+    "pass": true,
+    "detail": "{\"rest\":{\"wrap\":true,\"drift\":null},\"key\":{\"wrap\":true,\"drift\":null}}"
+  },
+  {
+    "name": "W4f the chrome's return: the live drawing back at full and in style work, the still picture at 0; the wrapper there and no drift on it (Nick, Nov 7)",
+    "pass": true,
+    "detail": "{\"wrap\":true,\"driftT\":null,\"writing\":null,\"roomName\":\"day\",\"zoom\":true,\"room\":{\"shown\":true,\"live\":\"visible\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":1,\"stillO\":0,\"stillA\":0.2,\"wc\":[\"auto\",\"auto\"],\"off\":null},\"page\":{\"shown\":false,\"live\":\"visible\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":1,\"stillO\":0,\"stillA\":0.02,\"wc\":[\"auto\",\"auto\"],\"off\":null},\"drift\":null,\"running\":0}"
+  },
+  {
+    "name": "W5b the swap key within the guard's per-key budget: none of six swap keys over 100 ms (the shade-off first keys reported beside them)",
+    "pass": true,
+    "detail": "{\"on\":[15.3,10.9,11.7,17.8,14.5,10.1],\"off\":[10.4,7.3,11.7,8,10.3,18.4],\"median\":[13.1,10.3],\"p95\":[17.8,18.4]}"
+  },
+  {
+    "name": "W6c reduced motion: nothing on the shade animates at rest; the first key is a cut to the still picture; nothing animates after it",
+    "pass": true,
+    "detail": "{\"rest\":{\"running\":0},\"key\":{\"running\":0,\"room\":{\"shown\":true,\"live\":\"hidden\",\"still\":\"block\",\"stillBg\":true,\"stillOp\":0,\"liveO\":0,\"stillO\":0.2,\"stillA\":0.2,\"wc\":[\"auto\",\"auto\"],\"off\":\"true\"}}}"
+  },
+  {
+    "name": "W9d her first keys mid-shiver: from 250 ms after the first key to the end of the burst nothing in the shade moves - the room beside the page shot at 250 / 700 / 1150 / 1600 / 1900 ms, each over 9 levels on no more than 0.01% of its pixels against the 250 ms shot (the fade pinned, the rhizome hidden)",
+    "pass": true,
+    "detail": "{\"mutant\":false,\"movingAtKey\":115,\"R\":{\"x0\":1150,\"x1\":1376,\"y0\":76,\"y1\":692,\"dpr\":1},\"pinned\":[\"0.99885\",\"0.99885\",\"0.99885\",\"0.99885\",\"0.99885\"],\"shots\":[{\"at\":406,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":767,\"writing\":\"true\",\"off\":\"true\"},{\"at\":843,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":767,\"writing\":\"true\",\"off\":\"true\"},{\"at\":1295,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":767,\"writing\":\"true\",\"off\":\"true\"},{\"at\":1759,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":767,\"writing\":\"true\",\"off\":\"true\"},{\"at\":2044,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":767,\"writing\":\"true\",\"off\":\"true\"}],\"diffs\":[{\"n\":139216,\"over\":0,\"max\":0,\"pct\":0},{\"n\":139216,\"over\":0,\"max\":0,\"pct\":0},{\"n\":139216,\"over\":0,\"max\":0,\"pct\":0},{\"n\":139216,\"over\":0,\"max\":0,\"pct\":0}]}"
+  },
+  {
+    "name": "W9e-M (mutant, the leaves kept moving round): it landed (the leaf animation clock ran on across the shots) and W9d's bar is RED on it",
+    "pass": true,
+    "detail": "{\"mutant\":true,\"movingAtKey\":115,\"R\":{\"x0\":1150,\"x1\":1376,\"y0\":76,\"y1\":692,\"dpr\":1},\"pinned\":[\"0.998851\",\"0.998851\",\"0.998851\",\"0.998851\",\"0.998851\"],\"shots\":[{\"at\":415,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":650,\"writing\":\"true\",\"off\":\"true\"},{\"at\":872,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":115,\"leafT\":1117,\"writing\":\"true\",\"off\":\"true\"},{\"at\":1320,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":0,\"leafT\":1550,\"writing\":\"true\",\"off\":\"true\"},{\"at\":1761,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":0,\"leafT\":2000,\"writing\":\"true\",\"off\":\"true\"},{\"at\":2044,\"awake\":{\"layers\":5,\"asleep\":0},\"moving\":0,\"leafT\":2283,\"writing\":\"true\",\"off\":\"true\"}],\"diffs\":[{\"n\":139216,\"over\":1231,\"max\":36,\"pct\":0.8842},{\"n\":139216,\"over\":1016,\"max\":36,\"pct\":0.7298},{\"n\":139216,\"over\":962,\"max\":36,\"pct\":0.691},{\"n\":139216,\"over\":1057,\"max\":36,\"pct\":0.7593}]}"
+  },
+  {
+    "name": "W10c the last frame, at rest: on an unzoomed page, the cut kept the SHARED still (the counter agreeing: no leaf moving), and it against the live drawing at rest - over 9 levels on no more than 0.01% of the pixels (the same two controls)",
+    "pass": true,
+    "detail": "{\"want\":\"rest\",\"moving\":0,\"choice\":\"shared still\",\"zoom\":false,\"off\":\"true\",\"pinned\":[\"0.997628\",\"0.997628\",\"0.997628\",\"0.997628\",\"0.997628\"],\"awake\":[{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0}],\"clockAtKey\":{\"asleep\":null,\"liveOff\":null,\"writing\":null,\"first\":null},\"vs\":{\"n\":1260000,\"over\":0,\"max\":2},\"overPct\":0,\"same\":{\"n\":1260000,\"over\":0,\"max\":0},\"samePct\":0,\"shade\":{\"n\":1260000,\"over\":157032,\"max\":38},\"shadePct\":12.4629,\"pageChoice\":\"shared still\"}"
+  },
+  {
+    "name": "W11 the instrument: the shade is awake at every shot W9d, W9d-M and W10c read (shade layers present, none with data-asleep)",
+    "pass": true,
+    "detail": "[{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0},{\"layers\":5,\"asleep\":0}]"
+  },
+  {
+    "name": "W8c the flash copy's pre-rendered mask against the SVG mask, on the flash's OWN box of a FIXED page (the id fixed, the drawing's seed clock pinned), the holes re-measured after the hold and unchanged across both shots - over 9 levels on no more than 0.04% of the box's pixels",
+    "pass": true,
+    "detail": "{\"clockPinned\":true,\"s1\":{\"mask\":\"bitmap\",\"clip\":41,\"gMask\":null,\"maskPos\":\"0% 0%\",\"drawing\":{\"len\":202673,\"hash\":749480293},\"R\":{\"x0\":40,\"y0\":108,\"x1\":1360,\"y1\":888}},\"settled\":true,\"holesKept\":true,\"box\":{\"n\":1029600,\"over\":0,\"max\":1,\"overPct\":0},\"wholeScreenW8b\":{\"maskWas\":\"bitmap\",\"w\":1400,\"h\":900,\"n\":1260000,\"diff\":150,\"over\":37,\"max\":164,\"overPct\":0.0029}}"
+  },
+  {
+    "name": "W8c-M2 (mutant, the bitmap mask misplaced 48 px to the right): it landed (the flash layer's mask position reads 48px) and W8c's bar is RED on it",
+    "pass": false,
+    "detail": "{\"maskPos\":\"48px 0px\",\"box\":{\"n\":1029600,\"over\":93,\"max\":84,\"overPct\":0.009}}"
+  },
+  {
+    "name": "W7 nothing stored: localStorage holds no key or value naming the swap",
+    "pass": true,
+    "detail": 3560
+  }
+]
+
+ARBOR2-SWAP VERIFY: FAIL - 1/13 failed

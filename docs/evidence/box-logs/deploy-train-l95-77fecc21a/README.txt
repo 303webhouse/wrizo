@@ -1,0 +1,1 @@
+Deploy of train L95 (git 77fecc21a, train-l95-2) to Railway writer-studio-app, Dec 19, 2026, about 1:34 pm MT. predeploy.txt, railway-up.txt, healthz.txt, smoke.txt (6/6), postdeploy.txt (477 files compared, 0 differ), boot.txt ([migrate] done: nothing new). Roll-back: L94 b89078f7e.

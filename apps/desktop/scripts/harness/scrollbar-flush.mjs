@@ -83,11 +83,14 @@ const setMargin = async (app, margin) => {
   // invariant: 'Normal'/'Narrow'/'Wide' have no OVERRIDES entry under any theme, confirmed by
   // source read), click it, close the panel so it never covers the measurement.
   const label = margin === 'normal' ? 'Normal' : margin === 'narrow' ? 'Narrow' : 'Wide';
-  await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()");
-  await app.waitFor("!!document.querySelector('.wz-page-setup-seg')", { label: 'PAGE SETUP open' });
-  await app.evalJs(`[...document.querySelectorAll('.wz-page-setup-seg [role="radio"]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})?.click()`);
-  await sleep(150);
-  await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()"); // close
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab; the rail's Page panel no longer holds it, and this file's classic looks (?flux3=0) draw no Front menu). The press as it stood, verbatim:
+//   await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()");
+//   await app.waitFor("!!document.querySelector('.wz-page-setup-seg')", { label: 'PAGE SETUP open' });
+//   await app.evalJs(`[...document.querySelectorAll('.wz-page-setup-seg [role="radio"]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})?.click()`);
+//   await sleep(150);
+//   await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()"); // close
+  // the margin is set through the seam instead (a partly written record is read whole: page-setup-partial P5), and the sheet is read as it was
+  await app.evalJs(`(() => { const id = location.hash.split('/page/')[1]; window.wrizoPatchEntry(id, { pageSettings: { margins: ${JSON.stringify(margin)} } }); window.wrizoFlushNow(); return true; })()`);
   await sleep(200);
 };
 

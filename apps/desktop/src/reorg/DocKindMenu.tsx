@@ -62,7 +62,8 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
   // SCRIPT #16 (Fable, Nov 30): a screenplay has Special Parts for one thing, its Title Page, which leads the script's PDF
   const items: Item[] = [
     ...(!screenplay ? ['style' as const] : []),
-    'setup',
+    // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes):
+    // 'setup',
     'special',
     'presets',
   ];
