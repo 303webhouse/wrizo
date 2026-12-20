@@ -7,8 +7,30 @@ import { faceForSlug } from './fontRoster';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number };
+export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup> };
 export type DocxAsset = PubAsset & { plain?: boolean };
+
+// PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
+// A key she never wrote is the app's own default (types/page.ts PAGE_SETTINGS_FALLBACK, which a harness line keeps this table equal to). Pure: this file must not import the store.
+export interface PageSetup {
+  margins: 'normal' | 'narrow' | 'wide';
+  lineSpacing: number;
+  pageNumbers: { on: boolean; placement: 'bottom-center' | 'bottom-right' | 'top-right' };
+  headers: { on: boolean; text: string };
+  footers: { on: boolean; text: string };
+}
+export const PAGE_DEFAULT: PageSetup = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
+const PLACES = ['bottom-center', 'bottom-right', 'top-right'] as const;
+/** A Section's setup, whole and plain: what is off carries nothing (so two Sections that print alike compare equal), a header or footer text is one line, a spacing outside what a line can take is the default. */
+export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
+  const margins = p?.margins === 'narrow' || p?.margins === 'wide' ? p.margins : 'normal';
+  const ls = typeof p?.lineSpacing === 'number' && Number.isFinite(p.lineSpacing) && p.lineSpacing >= 0.5 && p.lineSpacing <= 4 ? p.lineSpacing : PAGE_DEFAULT.lineSpacing;
+  const num = !!p?.pageNumbers?.on;
+  const place = PLACES.find((x) => x === p?.pageNumbers?.placement) ?? 'bottom-center';
+  const line = (x?: { on?: boolean; text?: string }) => (x?.on ? { on: true, text: String(x.text ?? '').replace(/\s+/g, ' ').trim() } : { on: false, text: '' });
+  return { margins, lineSpacing: ls, pageNumbers: { on: num, placement: num ? place : 'bottom-center' }, headers: line(p?.headers), footers: line(p?.footers) };
+}
+export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** A stretch of one look. `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
 export interface Seg { text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
@@ -28,6 +50,8 @@ export interface Block {
   tabs?: number;
   /** a Plan row's depth */
   depth?: number;
+  /** which setup group of the document it sits in (DocWithNotes.pages); absent: the first, and the only one when no Section differs from the one before */
+  sec?: number;
   lines: Seg[][];
 }
 
@@ -136,7 +160,7 @@ function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boole
 const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
 
 /** The document with its notes kept apart, as Word keeps them: `footnotes[i]` and `endnotes[i]` are the words of note i + 1, and the citing stretch in `blocks` carries that number. */
-export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][] }
+export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[] }
 
 /** The document for the Sections chosen (`ids` null: every one), in the Page's own order, its notes laid as paragraphs (the PDF). Nothing chosen: null. The arguments are Publish's own. */
 export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
@@ -160,6 +184,8 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
   }
   const counters = { fn: 0, en: 0 };
+  const pages: PageSetup[] = [];
+  const open = (p: DocxPart): number => { const s = pageSetupOf(p.page); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
   for (const p of chosen) {
@@ -178,9 +204,12 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     }
     const name = p.name.trim();
     if (words.length === 0 && !name && foot.length === 0) continue;
+    const from = body.length, group = open(p);
     if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face));
     body.push(...words, ...foot);
+    for (let i = from; i < body.length; i += 1) body[i].sec = group;
   }
+  const tail = body.length;
   body.push(...ends);
   if (attach && attach.items.length > 0) {
     body.push(head(attach.label, base));
@@ -189,5 +218,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       body.push(...(a.plain ? literal(a.txt, {}) : prose(a.md.replace(/\s+$/, ''), {}, new Map())));
     }
   }
-  return { blocks: body, footnotes, endnotes };
+  if (!pages.length) pages.push(pageSetupOf(chosen[0].page));
+  // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
+  const last = pages.length - 1;
+  body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });
+  return { blocks: body, footnotes, endnotes, pages };
 }
