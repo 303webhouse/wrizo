@@ -109,7 +109,9 @@ await withHarness(async (app) => {
     k6 = { pick, mine, others };
   }
   ok('K6 the rail, stood by the focus on the corner sign (real Tab presses): the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places, k6 }));
-  await app.key('Escape'); await sleep(300); await away();
+  await app.key('Escape'); await sleep(300);
+  // Esc out of the rail lands the focus on her mode (nomad-tabtip-live T4b), whose circle is then rightly dashed: the focus is taken off before the day is read
+  await ev('document.activeElement && document.activeElement.blur()'); await away();
 
   // K8: no circle takes a press (pointer-events none on every one drawn)
   const press = await ev(`[...document.querySelectorAll(${J(HOSTS + ', .wz-reorg-rail .wz-strip-item > .wz-strip-glyph')})].map((e) => getComputedStyle(e, '::after').pointerEvents)`);
