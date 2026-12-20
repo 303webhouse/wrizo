@@ -10,6 +10,10 @@
    (flux-v3's text-overflow:clip), so the frames show the longest word of every rail group at 10 and at 11. */
 :root:root:root[data-flux3][data-theme='flux'] .wz-strip > .wz-strip-section > .wz-strip-item .wz-strip-label,
 :root:root:root[data-flux3][data-theme='flux'] .wz-strip-foot > .wz-strip-section > .wz-strip-item .wz-strip-label{ font-size:var(--sz-rail-words); }   /* the selector flux3/flux-v3.css:196 draws its 9 px with, one :root stronger */
+@media (max-height:740px){   /* a short window keeps the rail's words as they were (the rule near the foot of this block says why) */
+  :root:root:root:root[data-flux3][data-theme='flux'] .wz-strip > .wz-strip-section > .wz-strip-item .wz-strip-label,
+  :root:root:root:root[data-flux3][data-theme='flux'] .wz-strip-foot > .wz-strip-section > .wz-strip-item .wz-strip-label{ font-size:9px; }
+}
 
 @media (min-width:1367px){
   /* THE MENUS: the tabs, the heads, the row words, the fold arrows, the rows' height and the body's padding */
@@ -31,6 +35,17 @@
   :root:root:root{ --strip-width: max(84px, var(--sz-rail-w)); }
   :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg,
   :root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg{ width:max(21.6px, var(--sz-rail-icon)); height:max(21.6px, var(--sz-rail-icon)); }
+  /* A SHORT WINDOW KEEPS THE RAIL AS IT WAS (Fable, Dec 20, 11:46 am: Flux at 1536 x 706 had the rail's foot 24 px below the screen; flux-short-rail-dec16 S1, machina-foot-names-dec2 F2). The two short-window sheets (28-rail-short.css under 740 high,
+     30-rail-pins.css under 800 high with a pin standing) close the foot's glyphs to 18 px, and the rule above is stronger than they are, so it handed the foot its 21.6 back; and Flux's words at 10 add a pixel to every name. Under 740 high the foot's glyphs are 18 and
+     Flux's words are 9 again (the rail as it was: nothing is lost to a window that cannot hold it); with a pin standing under 800 the foot's glyphs are 18. Checked at 706 and 768 high, all three themes, by scripts/harness/size-s2b-dec19.mjs (R lines). */
+  @media (max-height:800px){
+    :root:root:root:root[data-theme='machina'] .wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot .wz-strip-item > .wz-strip-glyph svg,
+    :root:root:root:root[data-theme='flux'] .wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot .wz-strip-item > .wz-strip-glyph svg{ width:18px; height:18px; }
+  }
+  @media (max-height:740px){
+    :root:root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-foot .wz-strip-item > .wz-strip-glyph svg,
+    :root:root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-foot .wz-strip-item > .wz-strip-glyph svg{ width:18px; height:18px; }
+  }
   :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-label{ font-size:max(11px, var(--sz-rail-label)); }
   :root:root:root[data-theme='machina'] .wz-strip-foot .wz-strip-label{ font-size:max(11px, var(--sz-rail-label)) !important; }
 
