@@ -487,6 +487,8 @@
   -webkit-mask:radial-gradient(closest-side, rgba(0, 0, 0, 0) calc(100% - 1.5px), #000 calc(100% - 1.5px)); mask:radial-gradient(closest-side, rgba(0, 0, 0, 0) calc(100% - 1.5px), #000 calc(100% - 1.5px));
 }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin:is(:hover, :focus-visible, [aria-current='page'], [aria-pressed='true']) .wz-reorg-box--pin::after{ opacity:1; scale:1; }
+/* the pin's ... button stands over the pin's corner (30-rail-pins.css), so the pointer there is on the cell, not the pin: the ring comes in for the whole cell. nomad-l99-pins L3 */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-cell:hover .wz-reorg-box--pin::after{ opacity:1; scale:1; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin:focus-visible .wz-reorg-box--pin{ --nomad-ring-paint:repeating-conic-gradient(var(--nomad-act) 0 10deg, rgba(0, 0, 0, 0) 10deg 20deg); }
 /* THE LIST / GRID TOGGLE WITHOUT MACHINA'S BOXES (Fable: "no boxes in the open rail"): Nick's set has no glyph for it, and its words ("Show pins as a list") are too long for the rail, so the list stays
    its three lines and the grid is four small dots, not four squares. Neither button draws a box. nomad-l99-pins L4 */
