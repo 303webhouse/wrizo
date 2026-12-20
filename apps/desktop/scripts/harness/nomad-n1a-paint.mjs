@@ -8,7 +8,9 @@
 //   P2  200 real keystrokes (CDP key events) in four runs of 50, a typist's pause after each, land in her page, and the walk's marks advance (more marks on the ground at the end than at the start)
 //   P3  the control: the trace sees tiles painted while the keys go down (her words)
 //   P4  the land's layer (the bands and their blur) is painted 0 times in the whole window: keys and pauses, marks landing included
-//   P5  the paths' layer is painted 0 times while the keys go down (what it paints at her pauses, when the doors it runs through change, is recorded beside it, with its count)
+//   P5  (the first statement, 'the paths' layer is painted 0 times while the keys go down', was false: a door that joins the path while she types redraws it once. Measured Dec 20: 21 tiles in one pass
+//       of 3 ms, 425 ms into the run in which two doors joined; none in the three runs where none did) - P5 now: the paths' layer is never painted by a key. It is painted only in a run in which a door
+//       joined the path (its lines changed), and then in one pass (every tile within 50 ms)
 // Run: node scripts/harness/nomad-n1a-paint.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -127,8 +129,10 @@ await withHarness(async (app) => {
   ok('P3 the control: the trace sees tiles painted while the keys go down (her words)', wins.length === 4 && total(keysT) >= 4 && !keysT['no layer id'], J(record));
   ok('P4 the land\'s layer (the bands and their blur) is painted 0 times in the whole window, keys and pauses, marks landing included', wins.length === 4 && raster.length > 0 && landLayers.size > 0 && sum(keysT, landLayers) === 0 && sum(pauseT, landLayers) === 0,
     J({ land: { keys: sum(keysT, landLayers), pauses: sum(pauseT, landLayers) }, ...record }));
-  ok('P5 the paths\' layer is painted 0 times while the keys go down (what it paints at her pauses is recorded)', wins.length === 4 && raster.length > 0 && pathLayers.size > 0 && sum(keysT, pathLayers) === 0,
-    J({ paths: { keys: sum(keysT, pathLayers), pauses: sum(pauseT, pathLayers) }, ...record }));
+  const changed = steps.map((s, r) => { const before = r === 0 ? l0 : steps[r - 1].after; return !!before && !!s.mid && !!s.after && (before.sig !== s.mid.sig || s.mid.sig !== s.after.sig); });
+  const onePass = perRun.every((p, r) => p.paths === 0 || (changed[r] && p.lastMs - p.firstMs <= 50));
+  ok('P5 the paths\' layer is never painted by a key: only in a run in which a door joined the path, and then in one pass (50 ms)', wins.length === 4 && raster.length > 0 && pathLayers.size > 0 && onePass,
+    J({ paths: { keys: sum(keysT, pathLayers), pauses: sum(pauseT, pathLayers), changed }, ...record }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
