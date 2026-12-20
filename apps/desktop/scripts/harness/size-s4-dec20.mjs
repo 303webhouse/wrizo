@@ -93,10 +93,11 @@ try {
         const page = page0;
         // the small presses she meets on these screens: the first of each that is drawn
         const readSmalls = () => ev(`(() => { const out = {}; for (const [k, sel, w0] of ${JSON.stringify(SMALLS)}) { const pressable = (x) => { const r0 = x.getBoundingClientRect(); if (!(r0.width > 0)) return false; const e = document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2); return !!e && (e === x || x.contains(e)); };
-          const b = [...document.querySelectorAll(sel)].find(pressable); if (!b) { out[k] = null; continue; }   /* the first one she can reach: a control under the page is not one */
+          const all = [...document.querySelectorAll(sel)].filter((x) => x.getBoundingClientRect().width > 0); const b = all.find(pressable) || all[0]; if (!b) { out[k] = null; continue; }   /* a control under the page (at 1366 the Front menu's edge is) is read by its pseudo-element instead */
+          const pre = getComputedStyle(b, '::before'); const preW = parseFloat(pre.width) || 0, preH = parseFloat(pre.height) || 0; const reachable = pressable(b);   /* the first one she can reach: a control under the page is not one */
           const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
           const who = (x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().split(/\\s+/).slice(0, 2).join('.') : null; };
-          out[k] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, w0, at: [Math.round(cx), Math.round(cy)], reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)], mid: hit(cx, cy), saw: [who(cx - h, cy), who(cx, cy)], in: (b.closest('[class]') || b).parentElement ? b.parentElement.className : '' }; } return out; })()`);
+          out[k] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, w0, at: [Math.round(cx), Math.round(cy)], reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)], mid: hit(cx, cy), reachable, pre: [Math.round(preW), Math.round(preH)], saw: [who(cx - h, cy), who(cx, cy)], in: (b.closest('[class]') || b).parentElement ? b.parentElement.className : '' }; } return out; })()`);
         let smalls = await readSmalls();
         // at 1366 both menus cannot stand beside the page (the page yields to one): a control under the page is not one she can reach, so the Back menu is shut and they are read again
         await click('.wz-tutor-grip', 700);
@@ -136,7 +137,8 @@ try {
         const drawn = Object.entries(smalls).filter(([, v]) => v);
         ok(`[${theme.name}, ${W}] P at least one small control is drawn (${drawn.map(([k]) => k).join(', ')})`, drawn.length >= 1, Object.keys(smalls));
         for (const [k, v] of drawn) {
-          ok(`[${theme.name}, ${W}] P ${k}: a press ${press(W) / 2 - 1} px from its middle, on each side, lands on it (the smallest press is ${press(W)})`, v.reach.every(Boolean) || Math.min(v.w, v.h) >= press(W), v);
+          if (v.reachable) ok(`[${theme.name}, ${W}] P ${k}: a press ${press(W) / 2 - 1} px from its middle, on each side, lands on it (the smallest press is ${press(W)})`, v.reach.every(Boolean) || Math.min(v.w, v.h) >= press(W), v);
+          ok(`[${theme.name}, ${W}] P ${k}: its ${v.reachable ? '' : '(covered by the page on this screen) '}hit area is at least the table's ${press(W)} square (the control ${v.w} x ${v.h}, its ::before ${v.pre[0]} x ${v.pre[1]})`, Math.max(v.w, v.pre[0]) >= press(W) && Math.max(v.h, v.pre[1]) >= press(W), v);
           const base = (baseSmall[theme.id] = baseSmall[theme.id] || {}); if (base[k] === undefined) base[k] = v.w;
           ok(`[${theme.name}, ${W}] P ${k} is drawn as it was (${v.w0 === null ? 'as at 1366: ' + base[k] : v.w0} wide)`, v.w === (v.w0 === null ? base[k] : v.w0), v);
         }
