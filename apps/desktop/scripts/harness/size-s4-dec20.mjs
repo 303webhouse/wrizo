@@ -1,0 +1,141 @@
+// THE SIZE TABLES, S4: BUTTONS AND FIELDS, THE ICON IN A BUTTON, A FIELD FILLS ITS COLUMN, THE SMALLEST PRESS, HOVER WORDS (POLISH, Dec 20; Fable's 9:47 am GO: "S4: buttons and fields (28 to 36), the icon inside a button (14 to 18), a field fills its column,
+// the smallest press, tips, and the floor check"; "S4 does the same [names its three themes], and the S4 check carries a line that proves Nomad's column is as NOMAD left it").
+// The tables' rows (size-tables-dec18.md, Machina and Flux; Arbor's words are a pixel or two above): buttons and fields 28 -> 36 high, words 12 -> 15 (Arbor 16), the icon in a button 14 -> 18, the smallest press 24 -> 28, hover words 12 -> 13.5.
+// Every number is the one rule (a straight line by the window's width, 1366..2560) and every rule reads max(what the screen drew at 1366 before S4, the table): nothing shrinks.
+//   B  a button's words and height  F  a field's words, its height and that it fills its column  I  the icon in a button  T  the hover words  P  the smallest press (a hit area, the look unchanged)  N  Nomad's column is as it was
+//   C  THE FLOOR, a census: every visible word on four screens under the floor, printed by selector (ROW lines); it judges nothing and the count goes to the report (S4b lifts them with frames)
+// Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/size-s4-dec20.mjs
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+let count = 0, fails = 0;
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
+
+const T = (W) => Math.max(0, Math.min(1, (W - 1366) / (2560 - 1366)));
+const V = (W, lo, hi, step) => Math.round((lo + (hi - lo) * T(W)) / step) * step;
+const WIDTHS = [[1366, 768], [1680, 945], [1920, 1080], [2560, 1250]];
+const THEMES = [{ id: 'plateau', name: 'arbor' }, { id: 'machina', name: 'machina' }, { id: 'flux', name: 'flux' }];
+// the tokens (52-size-tokens.css): Arbor's words are 16 at the wide end
+const words = (W, arbor) => V(W, 12, arbor ? 16 : 15, 0.5);
+const height = (W) => V(W, 28, 36, 1);
+const icon = (W) => V(W, 14, 18, 1);
+const press = (W) => V(W, 24, 28, 1);
+const tip = (W) => V(W, 12, 13.5, 0.5);
+// what each control drew at 1366 before S4 (the floor): [key, selector, where it is drawn, its words, its height (null: auto), whether it is a field of its column]
+const PROBES = [
+  ['style-btn', '.reorg-v2-style-btn', 'page', 12, 28, false],
+  ['setup-text', '.wz-page-setup-text', 'page', 12, 25, true],
+  ['find-input', '.reorg-search-field input', 'page', 13, null, true],
+  ['plan-input', '.wz-back-plan-input', 'page', 13, 28, true],
+  ['home-search', '.wz-notes-search > input', 'home', 12.5, null, true],
+  ['home-view-btn', '.wz-noteshome-views button', 'home', null, 26, false],
+  ['bar-btn', '.wz-tagview-bar > button[data-view-act]', 'bar', null, 30, false],
+];
+const READ = (probes) => `(() => { const out = {}; for (const [key, sel] of ${JSON.stringify(probes)}) { const e = document.querySelector(sel); if (!e) { out[key] = null; continue; }
+  const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); const p = e.parentElement; const pcs = getComputedStyle(p); const pr = p.getBoundingClientRect();
+  const inner = pr.width - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight); const sv = e.querySelector('svg'); const sr = sv && sv.getBoundingClientRect();
+  out[key] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fs: parseFloat(cs.fontSize), col: Math.round(inner * 10) / 10, svg: sr ? Math.round(sr.width * 10) / 10 : null }; } return out; })()`;
+const WORDS = 'The morning light came in low across the table, and she began to write.';
+const AT = '2026-04-01T00:00:00.000Z';
+const ago = (hours) => new Date(Date.now() - hours * 3600 * 1000).toISOString();
+const note = (id, y, text, madeAt) => ({ id, kind: 'text', text, x: 0.05, y, w: 0.3, h: 0.08, z: 1, madeAt, updatedAt: madeAt, fromPage: 'w-ch1' });
+const NOTES = [
+  note('w-a', 0.0, "Odren's coat: salt dried white on the shoulders. #ch3 #odren", ago(1)),
+  note('w-b', 0.1, 'What if the Warden was a diver from Corrow, once? #idea #warden', ago(3)),
+  note('w-c', 0.2, 'Bell tower scene needs the night tide. #ch3', ago(27)),
+  note('w-d', 0.3, 'Ilse cannot swim. Nobody in Corrow knows. #ilse #idea', ago(30)),
+];
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    const click = async (sel, wait = 500) => { await ev(`(() => { const b = document.querySelector(${q(sel)}); if (b) b.click(); return !!b; })()`); await sleep(wait); };
+    const census = {};
+    const seen = {};
+    const up = async (theme, W, H, hash) => {
+      await app.emulateDpr(1, W, H);
+      await app.goto('/');
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','5'); localStorage.setItem('wrizo-notes-journal-told','1'); null`);
+      await app.reload();
+      await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 }).catch(() => {});
+      await ev(`(() => { const Wn = window; if (${q(theme.id)} !== 'nomad') Wn.wrizoTheme.set(${q(theme.id)}); const d = Wn.wrizoCreateDrawer('Fiction'); const m = Wn.wrizoCreateProject('The Mill'); Wn.wrizoSetProjectDrawer(m.id, d.id);
+        Wn.wrizoCreateJournalPage({ id: 'w-ch1', text: 'Chapter 1 \\n${WORDS}', createdAt: '${AT}', source: 'page', origin: 'project', projectId: m.id, orderIndex: 0 });
+        Wn.wrizoCreateJournalPage({ id: 'w-notes', text: 'Notes', source: 'page', origin: 'system', pageType: 'board', boxes: [{ id: 'w-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, systemKind: 'notes', journalMoved: '2026-01-01T00:00:00.000Z' }, ...${JSON.stringify(NOTES)}] });
+        localStorage.setItem('wrizo-mode-page-w-ch1', 'drafting'); Wn.wrizoFlushNow(); return true; })()`);
+      if (theme.id === 'nomad') await ev(`localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1'); null`);
+      await ev(`history.replaceState(null, '', '/?reorg=1&plans=1&notes=1${theme.id === 'nomad' ? '&nomad=1' : ''}#${hash}'); null`);
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('[data-reorg-rail], .forward-only-editor')", { label: hash, timeout: 25000 }).catch(() => {});
+      await sleep(2000);
+    };
+    const censusOf = async (tag) => {
+      const rows = await ev(`(() => { const floor = 11; const by = {}; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; const e = n.parentElement; if (!e || e.closest('script,style')) continue;
+        const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || !e.getClientRects().length) continue; const fs = parseFloat(cs.fontSize); if (fs < floor) { const k = (e.className && e.className.baseVal === undefined ? '.' + String(e.className).trim().split(/\\s+/).slice(0, 2).join('.') : e.tagName.toLowerCase()) + ' ' + fs; by[k] = (by[k] || 0) + 1; } } return by; })()`);
+      for (const [k, v] of Object.entries(rows || {})) census[`${tag} ${k}`] = v;
+    };
+    for (const theme of [...THEMES, { id: 'nomad', name: 'nomad' }]) {
+      for (const [W, H] of WIDTHS) {
+        if (theme.id === 'nomad' && W !== 1366 && W !== 2560) continue;
+        const arbor = theme.id === 'plateau';
+        const tag = `${theme.name}@${W}`;
+        // the Page: the Front menu (Text tab) and the Back menu open, the headers' text field on
+        await up(theme, W, H, '/page/w-ch1');
+        if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+        await click('#wz-sliver-tab-text', 600);
+        await ev(`(() => { const c = [...document.querySelectorAll('.wz-page-setup-chip')].find((b) => b.getAttribute('aria-pressed') === 'false'); if (c) c.click(); return !!c; })()`);
+        await sleep(500);
+        await click('.wz-tutor-grip', 900);
+        const page = await ev(READ(PROBES.filter((p) => p[2] === 'page').map((p) => [p[0], p[1]])));
+        const note15 = await ev(`(() => { const b = document.querySelector('.wz-drawer-note-btn'); if (!b) return null; const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
+          return { w: Math.round(r.width), h: Math.round(r.height), reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)] }; })()`);
+        const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
+        const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
+        await sleep(500);
+        const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
+        await censusOf(`${tag} page`);
+        // the Notes home with two notes picked
+        await ev(`location.hash = '#/page/w-notes'; null`);
+        await app.waitFor("!!document.querySelector('[data-notes-home]')", { label: 'the home', timeout: 20000 }).catch(() => {});
+        await sleep(1500);
+        const home0 = await ev(READ(PROBES.filter((p) => p[2] === 'home').map((p) => [p[0], p[1]])));
+        await ev(`(() => { [...document.querySelectorAll('[data-note-card]')].slice(0, 2).forEach((e) => e.click()); return true; })()`);
+        await sleep(700);
+        const bar = await ev(READ(PROBES.filter((p) => p[2] === 'bar').map((p) => [p[0], p[1]])));
+        await censusOf(`${tag} notes`);
+        const got = { ...page, ...home0, ...bar };
+        seen[tag] = got;
+        if (theme.id === 'nomad') { seen[tag + ' extra'] = { topIcon, tipFs, note15 }; continue; }
+        // B, F, I: words, height, icon, a field fills its column
+        for (const [key, , , wToday, hToday, isField] of PROBES) {
+          const g = got[key];
+          ok(`[${theme.name}, ${W}] ${key} is drawn`, !!g);
+          if (!g) continue;
+          if (wToday !== null) { const want = Math.max(wToday, words(W, arbor)); ok(`[${theme.name}, ${W}] B ${key} words are max(${wToday}, the table's ${words(W, arbor)}) = ${want}`, g.fs === want, g.fs); }
+          if (hToday !== null) { const want = Math.max(hToday, height(W)); ok(`[${theme.name}, ${W}] B ${key} is at least max(${hToday}, the table's ${height(W)}) = ${want} high`, g.h >= want - 0.5, g.h); }
+          if (isField) ok(`[${theme.name}, ${W}] F ${key} fills its column (${g.col})`, Math.abs(g.w - g.col) <= 1, [g.w, g.col]);
+        }
+        if (got['home-view-btn']) { const want = Math.max(16, icon(W)); ok(`[${theme.name}, ${W}] I the icon in the Notes home's view button is max(16, the table's ${icon(W)}) = ${want}`, got['home-view-btn'].svg === want, got['home-view-btn'].svg); }
+        { const want = Math.max(14, icon(W)); ok(`[${theme.name}, ${W}] I the top bar's search icon is max(14, the table's ${icon(W)}) = ${want}`, topIcon === want, topIcon); }
+        // T: the hover words (a rail name: 13 today; the table 12 -> 13.5; Arbor's wooden ones 11 today)
+        ok(`[${theme.name}, ${W}] T a rail name is drawn on hover`, tipFs !== null && tipSeen === true, tipFs);
+        if (tipFs !== null) { const today = arbor ? 11 : 13; const want = Math.max(today, tip(W)); ok(`[${theme.name}, ${W}] T the hover words are max(${today}, the table's ${tip(W)}) = ${want}`, tipFs === want, tipFs); }
+        // P: the smallest press: the "?" beside a fold is 15 px drawn; a press 1 px inside the table's smallest reaches it on all four sides
+        ok(`[${theme.name}, ${W}] P the "?" is drawn`, !!note15, note15);
+        if (note15) ok(`[${theme.name}, ${W}] P a press ${press(W) / 2 - 1} px from the "?"'s middle, on each side, lands on it (the smallest press is ${press(W)})`, note15.reach.every(Boolean), note15.reach);
+        ok(`[${theme.name}, ${W}] P the "?" itself is drawn as it was (15 x 15)`, !!note15 && note15.w === 15 && note15.h === 15, note15 && [note15.w, note15.h]);
+      }
+    }
+    // N: NOMAD's column is as NOMAD left it: at 2560 each control Nomad draws is what it is at 1366 (S4 names three themes)
+    for (const key of PROBES.map((p) => p[0])) {
+      const a = seen['nomad@1366'] && seen['nomad@1366'][key], b = seen['nomad@2560'] && seen['nomad@2560'][key];
+      if (!a || !b) { console.log(`ROW  nomad ${key} is not drawn on this screen`); continue; }
+      ok(`[nomad] N ${key}: words ${a.fs} and height ${a.h} at 1366 are the same at 2560`, a.fs === b.fs && Math.abs(a.h - b.h) <= 0.5, [a, b]);
+    }
+    { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) { ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]); ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]); } }
+    // C: the census
+    for (const [k, v] of Object.entries(census).sort()) console.log(`ROW  C  ${k}  x${v}`);
+    ok('C the floor census ran', true);
+  });
+} catch (e) { console.log('HARNESS ERROR', e && e.stack || e); fails += 1; }
+console.log(fails === 0 ? `\nSIZE-S4-DEC20: PASS (${count} checks)` : `\nSIZE-S4-DEC20: FAIL - ${fails}/${count}`);
+process.exit(fails === 0 ? 0 : 1);
