@@ -3,7 +3,7 @@
 //   W1     the words stay for a screen reader: a mode or tab's word is shrunk, never display:none; nothing grows it on hover or focus; a pop-up names it (Dec 4; nomad-tabtip-live.mjs shows it in a browser).
 //   H1-H3  "Here": the rail folds into the cairn bottom left; the rail is hidden only while the cairn is really there; the cairn presses, takes keyboard focus and says its state.
 //   M1     the modes fold into the one she is in, bottom right; focus inside opens them.
-//   E1     Esc folds both away, in the one key listener, which still returns at once for every key she writes with.
+//   E1b    (E1 parked, N1c: foldAll(true)) Esc folds both away, in the one key listener, which still returns at once for every key she writes with.
 //   N1     the menus have no box: they stand on the ground's own colour.
 //   T1     the chosen template in the day room is ink with the orange underline, never orange text.
 //   MUT    mutants each turn their own line red.
@@ -108,7 +108,9 @@ ok('M1 the modes fold into the one she is in, bottom right; focus among them ope
 ok('M2 the mode she is in stays under the pointer when the others blow out (it holds the bottom-right place)', !!css && has(css, ".desk-mode-strip > .desk-mode-tab[aria-selected='true']", /(^|;)\s*order\s*:\s*10/));
 const keys = (read('nomad/keys.ts') ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const handler = /function onKey\([^)]*\)[^{]*\{([\s\S]*?)\n\}/.exec(keys);
-ok('E1 Esc folds them away in the one key listener, which still returns at once for every key she writes with', !!handler && /^\s*if \(e\.key !== 'Escape' && !\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]) && /foldAll\(\)/.test(handler[1]) && (keys.match(/addEventListener\(\s*'keydown'/g) ?? []).length === 1);
+// PARKED, NOT DELETED (N1c: Esc calls foldAll(true), so it alone shuts the modes' column under the pointer, nomad/folds.ts). The former, verbatim:
+//> ok('E1 Esc folds them away in the one key listener, which still returns at once for every key she writes with', !!handler && /^\s*if \(e\.key !== 'Escape' && !\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]) && /foldAll\(\)/.test(handler[1]) && (keys.match(/addEventListener\(\s*'keydown'/g) ?? []).length === 1);
+ok('E1b Esc folds them away in the one key listener, which still returns at once for every key she writes with', !!handler && /^\s*if \(e\.key !== 'Escape' && !\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]) && /foldAll\((true)?\)/.test(handler[1]) && (keys.match(/addEventListener\(\s*'keydown'/g) ?? []).length === 1);
 ok('N1 the Front and Back menus have no box: they stand on the ground\'s own colour', !!css && has(css, '.wz-sliver-panel', /background\s*:\s*var\(--ink-950\)/) && has(css, '.wz-tutor-panel', /background\s*:\s*var\(--ink-950\)/));
 const tmpl = (c) => has(c, "[data-nomad-room='light'] .wz-template-row[aria-pressed='true']", /color\s*:\s*var\(--ink-on-paper\)/) && has(c, ".wz-template-row[aria-pressed='true']::after", /var\(--brass\)/);
 ok('T1 the chosen template in the day room is ink with the orange underline, never orange text', !!css && tmpl(css));
