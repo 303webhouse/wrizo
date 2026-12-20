@@ -1,0 +1,103 @@
+// nomad-l99-pins.mjs - HER PINNED PAGE IN NOMAD'S OPEN RAIL (Fable, Dec 20, 7:33 am, for L99: "her colour as a filled circle, a glyph's size, the ring coming in round it like any other. Not her glyph
+// in her colour"; "the little list / grid toggle under the pinned square still wears Machina's box; no boxes in the open rail"). Nomad at 2560 x 1250, a Project and a Page, the rail opened from the corner
+// sign by a real press, read from what is on screen:
+//   L0  premise: Nomad by day, the open rail, at least one pin and the list / grid toggle shown
+//   L1  each pin is her colour as a filled circle a glyph's size (20 px, round), with no glyph or letters on it
+//   L2  no box round a pin: the pin, its button and its cell draw no border, edge, shadow, outline or fill (her first Page's gold edge included)
+//   L3  the ring: under the pointer a ring comes in round the pin (opacity 1, 34 px, as every glyph's circle), and is gone when the pointer leaves
+//   L4  the toggle draws no box: neither button has a border, fill or shadow, at rest or under the pointer, and the grid toggle draws no squares (Machina's four-box icon is not shown)
+//   L5  by night, L1, L2 and L4 again
+// Run: node scripts/harness/nomad-l99-pins.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
+import { withHarness } from '../runtime-verify.mjs';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const J = (x) => JSON.stringify(x);
+const EXPECTED = 6;
+const W = 2560, H = 1250;
+// the four border widths of a computed style, summed (page code, as a string)
+const NONE = '((s) => (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderRightWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0) + (parseFloat(s.borderLeftWidth) || 0))';
+// every pin: its circle (size, radius, fill, edge, what is drawn on it) and whatever its button and cell paint
+const PINS = `(() => { const NONE = ${NONE}; const clear = (c) => !c || c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
+  const paint = (e) => { const s = getComputedStyle(e); return { border: NONE(s), bg: clear(s.backgroundColor) && s.backgroundImage === 'none' ? null : s.backgroundColor + ' ' + s.backgroundImage.slice(0, 40), shadow: s.boxShadow === 'none' ? null : s.boxShadow, outline: s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0 ? null : s.outlineStyle + ' ' + s.outlineWidth }; };
+  return [...document.querySelectorAll('.wz-reorg-pins .wz-reorg-pin-cell')].filter((c) => c.getBoundingClientRect().width > 0).map((c) => {
+    const btn = c.querySelector('.wz-reorg-pin'), box = c.querySelector('.wz-reorg-box--pin'); if (!box) return { cell: true };
+    const s = getComputedStyle(box), b = box.getBoundingClientRect();
+    const drawn = [...box.querySelectorAll('*')].filter((k) => { const r = k.getBoundingClientRect(), ks = getComputedStyle(k); return r.width > 0 && r.height > 0 && ks.display !== 'none' && ks.visibility !== 'hidden' && parseFloat(ks.opacity) > 0; }).length;
+    const letters = (box.textContent || '').trim().length > 0 && parseFloat(s.fontSize) > 0 && s.color !== 'transparent';
+    return { w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10, radius: parseFloat(s.borderTopLeftRadius) || 0, fill: s.backgroundColor, inline: box.style.background || box.style.backgroundColor || '',
+      edge: { border: NONE(s), shadow: s.boxShadow === 'none' ? null : s.boxShadow }, drawn, letters, x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2),
+      button: btn ? paint(btn) : null, cell: paint(c) }; }); })()`;
+const RING = (x, y) => `(() => { const box = document.elementFromPoint(${x}, ${y})?.closest('.wz-reorg-pin-cell')?.querySelector('.wz-reorg-box--pin'); if (!box) return null; const a = getComputedStyle(box, '::after');
+  return { content: a.content, opacity: parseFloat(a.opacity), w: parseFloat(a.width), paint: a.backgroundColor + ' ' + a.backgroundImage.slice(0, 30), mask: (a.maskImage || a.webkitMaskImage || '').slice(0, 30) }; })()`;
+const TOGGLE = `(() => { const clear = (c) => !c || c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c); return [...document.querySelectorAll('.wz-reorg-pins .wz-reorg-pin-view-btn')].map((b) => { const s = getComputedStyle(b), r = b.getBoundingClientRect();
+  const svg = b.querySelector('svg'); const shown = !!svg && getComputedStyle(svg).display !== 'none' && svg.getBoundingClientRect().width > 0;
+  const squares = shown && [...svg.querySelectorAll('path, rect')].some((p) => /h\\s*\\d+(\\.\\d+)?\\s*v\\s*\\d+/i.test(p.getAttribute('d') || '') || p.tagName.toLowerCase() === 'rect');
+  return { view: b.getAttribute('data-pin-view-btn'), pressed: b.getAttribute('aria-pressed'), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width),
+    border: ${NONE}(s), bg: clear(s.backgroundColor) && s.backgroundImage === 'none' ? null : s.backgroundColor, shadow: s.boxShadow === 'none' ? null : s.boxShadow, svgShown: shown, squares }; }); })()`;
+
+const circle = (p) => !!p && p.w >= 19 && p.w <= 21 && Math.abs(p.w - p.h) <= 0.5 && p.radius >= p.w / 2 - 0.5 && !!p.fill && p.fill !== 'rgba(0, 0, 0, 0)' && p.drawn === 0 && !p.letters;
+const boxless = (p) => !!p && !!p.edge && p.edge.border === 0 && !p.edge.shadow && ['button', 'cell'].every((k) => !p[k] || (p[k].border === 0 && !p[k].bg && !p[k].shadow && !p[k].outline));
+const plainToggle = (t) => Array.isArray(t) && t.length === 2 && t.every((b) => b.border === 0 && !b.bg && !b.shadow && !b.squares);
+
+await withHarness(async (app) => {
+  const away = async () => { await app.mouseMove(Math.round(W / 2), 40); await sleep(400); };
+  const press = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(50); await app.mouseUp(p.x, p.y); await sleep(900); };
+  await app.emulateDpr(1, W, H);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); history.replaceState(null, '', '/?reorg=1&nomad=1#/')");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
+  const id = await app.evalJs("(() => { const p = window.wrizoCreateProject('Thesis', 'academic'); const e = window.wrizoCreateJournalPage({ id: 'l99-page', text: 'The bell rang at low water and nobody owned up to it.', origin: 'project', projectId: p.id, source: 'page', createdAt: '2026-12-01T00:00:00.000Z' }); window.wrizoFlushNow(); return e && e.id; })()");
+  await app.evalJs(`location.hash = '#/page/${id}'`);
+  await app.waitFor("!!document.querySelector('.mode-page .forward-only-editor') && !!document.querySelector('.nomad-here')", { label: 'the page and the cairn', timeout: 20000 });
+  await sleep(1500);
+  await app.evalJs('document.activeElement && document.activeElement.blur()');
+  await away();
+  // the rail: open it from the corner sign
+  const openRail = async () => {
+    const sign = await app.evalJs("(() => { const b = document.querySelector('.nomad-here').getBoundingClientRect(); return { x: Math.round(b.left + 16), y: Math.round(b.top + b.height / 2) }; })()");
+    await press(sign);
+    await app.mouseMove(40, Math.round(H / 2)); await sleep(700);
+  };
+  await openRail();
+  const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-nomad-room')]");
+  const day = await app.evalJs(PINS);
+  const toggleDay = await app.evalJs(TOGGLE);
+  ok('L0 premise: Nomad by day, the open rail, at least one pin and the list / grid toggle shown', worn[0] === 'nomad' && worn[1] === 'light' && day.length >= 1 && toggleDay.length === 2 && toggleDay.every((b) => b.w > 0), J({ worn, pins: day.length, toggle: toggleDay }));
+  ok('L1 each pin is her colour as a filled circle a glyph\'s size (20 px, round), with no glyph or letters on it', day.length >= 1 && day.every(circle), J(day.map((p) => ({ w: p.w, h: p.h, radius: p.radius, fill: p.fill, inline: p.inline, drawn: p.drawn, letters: p.letters }))));
+  ok('L2 no box round a pin: the pin, its button and its cell draw no border, edge, shadow, outline or fill', day.length >= 1 && day.every(boxless), J(day.map((p) => ({ edge: p.edge, button: p.button, cell: p.cell }))));
+
+  // L3: the ring under the pointer, and gone when it leaves
+  let on = null, off = null;
+  const p0 = day[0];
+  if (p0 && p0.x) {
+    await app.mouseMove(p0.x, p0.y); await sleep(500); on = await app.evalJs(RING(p0.x, p0.y));
+    await app.mouseMove(p0.x + 300, p0.y); await sleep(500); off = await app.evalJs(RING(p0.x, p0.y));
+    await app.mouseMove(40, Math.round(H / 2)); await sleep(400);
+  }
+  ok('L3 under the pointer a ring comes in round the pin (opacity 1, 34 px) and is gone when the pointer leaves', !!on && on.content !== 'none' && on.opacity >= 0.99 && Math.abs(on.w - 34) <= 1 && !!off && off.opacity <= 0.01, J({ on, off }));
+
+  // L4: the toggle at rest and under the pointer
+  const hovered = [];
+  for (const b of toggleDay) { if (!b.x) continue; await app.mouseMove(b.x, b.y); await sleep(350); hovered.push((await app.evalJs(TOGGLE)).find((x) => x.view === b.view)); }
+  await app.mouseMove(40, Math.round(H / 2)); await sleep(300);
+  ok('L4 the toggle draws no box, at rest or under the pointer, and the grid toggle draws no squares', plainToggle(toggleDay) && hovered.length === 2 && hovered.every((b) => !!b && b.border === 0 && !b.bg && !b.shadow), J({ rest: toggleDay, hover: hovered }));
+
+  // L5: by night
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark')");
+  await sleep(1400);
+  if (!(await app.evalJs("!!document.querySelector('.wz-reorg-pins') && document.querySelector('.wz-reorg-pins').getBoundingClientRect().width > 0"))) await openRail();
+  const night = await app.evalJs(PINS);
+  const toggleNight = await app.evalJs(TOGGLE);
+  const room = await app.evalJs("document.documentElement.getAttribute('data-nomad-room')");
+  ok('L5 by night: each pin a filled circle with no box round it, and the toggle draws no box', room === 'dark' && night.length >= 1 && night.every(circle) && night.every(boxless) && plainToggle(toggleNight), J({ room, night, toggle: toggleNight }));
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
+const passed = checks.filter((c) => c.pass).length;
+console.log(passed === checks.length && checks.length === EXPECTED ? `NOMAD-L99-PINS VERIFY: PASS (${checks.length} checks)` : `NOMAD-L99-PINS VERIFY: FAIL (${checks.length - passed} of ${checks.length}, expected ${EXPECTED})`);
+process.exit(passed === checks.length && checks.length === EXPECTED ? 0 : 1);
