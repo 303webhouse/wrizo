@@ -10,6 +10,8 @@ import { SLOT_WORD, slotLetter, type ColourSlot } from '../colourSlots';
 import { colourPicks } from '../menuMarks';
 import { togglePinSaved } from '../railSaved';
 import { usePinnedHere } from '../pins';
+import { liveProject, requestPageAct } from '../pageActs';
+import { projectOfEntry } from '../railData';
 
 // ONE MENU PER ROW (Nick, Dec 1, "defaults": every row's right-click opens the same menu as its ⋯; Fable's 10:47 am entry). A rail row (a Page or a Board in
 // Recent, a Project's own list, the Shelf) carries one ⋯ that opens the menu at the button, and the same list opens at the pointer on a right-click and at the
@@ -17,7 +19,9 @@ import { usePinnedHere } from '../pins';
 // A BOARD'S COLOUR (VISUAL 2.9; Fable, Dec 3, 5:15 pm): a Board's list also holds Sources' own colours and "no colour", writing the same
 // pageSettings.color through the same writer (reorg/assetColour.ts), and its row wears the slot's tag (RowTag). A Page's list is as it was.
 // The ⋯ is a quiet icon that shows on hover or focus (see 28-menus-clean.css); the list holds what the row's icons held, plus the acts that had no door.
-export function RowMenu({ entry, name, open, file }: { entry: JournalEntry; name: string; open: () => void; file?: () => void }) {
+// THE PAGES POP-OUT'S ROWS (TRUST, Dec 19; Nick approved, 12:54 pm): with `acts`, a Page's list also holds Move, Copy To and, when she is in a Project the Page is not already in, Add to This Project, each asking before it writes
+// (reorg/pageActs.ts, PageActDialog.tsx), and its Trash names the Page. `acts.here` is the Project she is in. A list without `acts` is as it was.
+export function RowMenu({ entry, name, open, file, acts }: { entry: JournalEntry; name: string; open: () => void; file?: () => void; acts?: { here: string | null } }) {
   const { t } = useDeskLexicon();
   const pinned = usePinnedHere(entry.id);
   const kind = entry.pageType === 'board' ? 'board' : 'page';
@@ -27,13 +31,20 @@ export function RowMenu({ entry, name, open, file }: { entry: JournalEntry; name
     const worn = assetColour({ entryId: entry.id });
     return [null, colourPicks(t, worn, !worn && !assetHex({ entryId: entry.id }), colour)];
   };
+  const goHere = acts ? liveProject(acts.here) : null;
+  const actItems = (): ContextMenuItem[] => !acts || kind === 'board' ? [] : [
+    { label: t('pageActMove').replace('{name}', name), onSelect: () => requestPageAct({ verb: 'move', entryId: entry.id, name }) },
+    { label: t('pageActCopy').replace('{name}', name), onSelect: () => requestPageAct({ verb: 'copy', entryId: entry.id, name }) },
+    ...(goHere && projectOfEntry(entry) !== goHere ? [{ label: t('pageActAdd').replace('{name}', name), onSelect: () => requestPageAct({ verb: 'add', entryId: entry.id, name, target: goHere }) } as ContextMenuItem] : []),
+  ];
   const items = (): ContextMenuItem[] => [
     { label: t('reorgBoxOpen').replace('{name}', name), onSelect: open },
     { label: t(pinned ? 'reorgUnpin' : 'reorgPin').replace('{name}', name), onSelect: () => togglePinSaved(entry.id, kind) },
     ...(file ? [{ label: t('reorgFile').replace('{name}', name), onSelect: file } as ContextMenuItem] : []),
     ...(kind === 'board' ? colourItems() : []),
+    ...actItems(),
     null,
-    { label: t('reorgTrashOne').replace('{name}', name), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }) },
+    { label: t('reorgTrashOne').replace('{name}', name), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: t('pageActTrashAsk').replace('{name}', name) } : undefined) },
   ];
   return <MoreMenu id={entry.id} name={name} items={items} />;
 }
