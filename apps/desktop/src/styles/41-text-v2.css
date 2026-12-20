@@ -72,4 +72,8 @@
 
 /* THE "?" ON THE FOLD'S HEADING LINE (Fable, Dec 19, 9:03 pm: "it belongs up on the fold's heading line"; reorg/TextFolds.tsx `aside`): beside the heading, left of the arrow, never inside the heading's button; the fold's body is untouched, so nothing under it moves. */
 .reorg-text-fold{ position:relative; }
-.reorg-text-fold-aside{ position:absolute; top:4px; right:28px; display:inline-flex; align-items:center; z-index:1; }
+/* PARKED (Dec 20, arbor-129-overlaps: this laid the "?" over the heading's button, a control crossing a control; the rule as it stood, verbatim):
+   .reorg-text-fold-aside{ position:absolute; top:4px; right:28px; display:inline-flex; align-items:center; z-index:1; } */
+.reorg-text-fold-head{ display:flex; align-items:center; }
+:root:root:root .reorg-text-fold-head > .reorg-text-fold-btn{ flex:1 1 auto; width:auto; min-width:0; }
+.reorg-text-fold-aside{ flex:none; display:inline-flex; align-items:center; margin-left:6px; }   /* the "?" stands beside the button, at the menu's right edge, on the heading's line */

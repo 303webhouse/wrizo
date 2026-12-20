@@ -10,13 +10,16 @@ import { useDeskLexicon } from '../store/deskLexicon';
 export function TextFold({ k, on, label, children, onToggle, aside }: { k: string; on: boolean; label: string; children: ReactNode; /** told when the fold is pressed open or shut */ onToggle?: (open: boolean) => void; /** something that stands on the heading's own line (the "?" note), left of the arrow; never inside the heading's button */ aside?: ReactNode }) {
   const [open, setOpen] = useState(false);
   if (!on) return <>{children}</>;
+  const button = (
+    <button type="button" className="reorg-text-fold-btn" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
+      onMouseDown={(e) => e.preventDefault()} onClick={() => { onToggle?.(!open); setOpen((o) => !o); }}>
+      <span className="wz-sliver-h reorg-text-fold-word">{label}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
+    </button>
+  );
   return (
     <div className="reorg-text-fold" data-text-fold-wrap={k}>
-      <button type="button" className="reorg-text-fold-btn" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
-        onMouseDown={(e) => e.preventDefault()} onClick={() => { onToggle?.(!open); setOpen((o) => !o); }}>
-        <span className="wz-sliver-h reorg-text-fold-word">{label}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
-      </button>
-      {aside && <span className="reorg-text-fold-aside">{aside}</span>}
+      {/* A heading with a note (the Page Setup fold's "?") is a row: the button, then the note beside it; the note stands wholly outside the button's box, so no control crosses another (arbor-129-overlaps, Dec 20) */}
+      {aside ? <div className="reorg-text-fold-head">{button}<span className="reorg-text-fold-aside">{aside}</span></div> : button}
       <div className="reorg-text-fold-body" data-text-fold-body={k} hidden={!open}>{children}</div>
     </div>
   );
