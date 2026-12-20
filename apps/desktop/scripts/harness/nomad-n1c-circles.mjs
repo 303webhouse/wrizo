@@ -93,8 +93,10 @@ await withHarness(async (app) => {
 
   // the rail: a real press on the corner sign opens it; the pointer over a place circles that glyph alone
   const c = await centre(HERE);
-  await app.mouseMove(c[0], c[1]); await sleep(150); await app.mouseDown(c[0], c[1]); await sleep(60); await app.mouseUp(c[0], c[1]); await sleep(700);
-  const places = await ev("[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item')].map((el, i) => { el.setAttribute('data-k6', String(i)); const b = el.getBoundingClientRect(); const hit = b.width ? document.elementFromPoint(b.left + 14, b.top + b.height / 2) : null; return { i, reach: !!hit && el.contains(hit), active: el.classList.contains('active') }; })");
+  await app.mouseMove(c[0], c[1]); await sleep(150); await app.mouseDown(c[0], c[1]); await sleep(60); await app.mouseUp(c[0], c[1]);
+  await app.waitFor("document.documentElement.getAttribute('data-nomad-here') === 'open'", { label: 'the rail open', timeout: 5000 }).catch(() => {}); await sleep(700);
+  // each place is reached at its glyph's own centre (the first run aimed 14 px in from the row's left and reached none); what was hit is kept for the record
+  const places = await ev("[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item')].map((el, i) => { el.setAttribute('data-k6', String(i)); const g = el.querySelector('.wz-strip-glyph'); const b = (g || el).getBoundingClientRect(); const hit = b.width ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return { i, reach: !!hit && el.contains(hit), hit: hit ? (hit.className && hit.className.baseVal === undefined ? String(hit.className).slice(0, 40) : hit.tagName) : null, active: el.classList.contains('active'), here: document.documentElement.getAttribute('data-nomad-here') }; })");
   const pick = places.find((p) => p.reach && !p.active);
   let k6 = null;
   if (pick) {
@@ -105,7 +107,7 @@ await withHarness(async (app) => {
     const others = await ev(`[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item:not([data-k6="${pick.i}"]):not(.active) > .wz-strip-glyph')].map((e) => Number(getComputedStyle(e, '::after').opacity))`);
     k6 = { pick, mine, others };
   }
-  ok('K6 the rail, opened with a real press on the corner sign: the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places: places.length, k6 }));
+  ok('K6 the rail, opened with a real press on the corner sign: the pointer over a place brings an orange circle round that glyph alone', !!k6 && solid(k6.mine, act) && k6.others.length >= 2 && k6.others.every((o) => o < 0.1), J({ places, k6 }));
   await app.key('Escape'); await sleep(300); await away();
 
   // K8: no circle takes a press (pointer-events none on every one drawn)
