@@ -17,6 +17,7 @@
   :root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:max(12px, var(--sz-menu-tab)) !important; }
   :root:root:root[data-theme] :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(11px, var(--sz-menu-label)); }
   :root:root:root[data-theme='plateau'] :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(12px, var(--sz-menu-label)); }
+  :root:root:root[data-flux3][data-theme='flux'] .desk-frame-sliver-anchor:has(#wz-sliver-tab-parts) .wz-drawer-slide--left .wz-drawer-tab{ font-size:max(11px, var(--sz-menu-tab)); }   /* 24-reorg-flux-front.css:141 draws the Front tabs with an id in it; the same selector, one :root stronger */
   :root:root:root[data-theme] .wz-assets-sort button{ font-size:max(11px, var(--sz-menu-label)) !important; }
   :root:root:root[data-theme] :is(.wz-template-word){ font-size:max(13px, var(--sz-menu-row-words)); }
   :root:root:root[data-theme] :is(.wz-page-setup-chip, .reorg-v2-style-btn, .wz-page-setup-row){ font-size:max(12px, var(--sz-menu-row-words)); }
