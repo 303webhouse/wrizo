@@ -27,8 +27,7 @@ const PROBES = [
   ['style-btn', '.reorg-v2-style-btn', 'page', 12, 28, false],
   ['setup-text', '.wz-page-setup-text', 'page', 12, 25, true],
   ['find-input', '.reorg-search-field input', 'page', 13, null, true],
-  ['plan-input', '.wz-back-plan-input', 'page', 13, 28, true],
-  ['home-search', '.wz-notes-search > input', 'home', 12.5, null, true],
+  ['home-search', '.wz-notes-search > input', 'page', 12.5, null, true],
   ['home-view-btn', '.wz-noteshome-views button', 'home', null, 26, false],
   ['bar-btn', '.wz-tagview-bar > button[data-view-act]', 'bar', null, 30, false],
 ];
@@ -82,11 +81,16 @@ try {
         await up(theme, W, H, '/page/w-ch1');
         if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
         await click('#wz-sliver-tab-text', 600);
-        await ev(`(() => { const c = [...document.querySelectorAll('.wz-page-setup-chip')].find((b) => b.getAttribute('aria-pressed') === 'false'); if (c) c.click(); return !!c; })()`);
+        await ev(`(() => { if (!document.querySelector('[data-text-fold-body="pagesetup"]')) { const f = document.querySelector('[data-text-fold-wrap="pagesetup"] .reorg-text-fold-btn'); if (f) f.click(); } return true; })()`);
+        await sleep(500);
+        await ev(`(() => { const c = document.querySelector('[data-text-fold-body="pagesetup"] [data-switch="headers"][aria-checked="false"]'); if (c) c.click(); return !!c; })()`);
         await sleep(500);
         await click('.wz-tutor-grip', 900);
-        const page = await ev(READ(PROBES.filter((p) => p[2] === 'page').map((p) => [p[0], p[1]])));
-        const note15 = await ev(`(() => { const b = document.querySelector('.wz-drawer-note-btn'); if (!b) return null; const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
+        await click('.reorg-search-door input', 700);
+        const page0 = await ev(READ(PROBES.filter((p) => p[2] === 'page' && p[0] !== 'home-search').map((p) => [p[0], p[1]])));
+        await click('.reorg-top-notes', 900);
+        const page = { ...page0, ...(await ev(READ([['home-search', '.wz-notes-search > input']]))) };
+        const note15 = await ev(`(() => { const b = [...document.querySelectorAll('.wz-drawer-note-btn')].find((x) => x.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const h = ${press(W)} / 2 - 1; const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
           return { w: Math.round(r.width), h: Math.round(r.height), reach: [hit(cx - h, cy), hit(cx + h, cy), hit(cx, cy - h), hit(cx, cy + h)] }; })()`);
         const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
