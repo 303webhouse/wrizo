@@ -70,6 +70,10 @@ try {
       await up(theme, 'ps-2');
       await click('[data-text-fold="pagesetup"]', 700);
       await click('[data-text-fold="sectionsetup"]', 700);
+      // O9/O10 (POLISH, Dec 19; Fable, 9:03 pm: the "?" belongs up on the fold's heading line): the note stands on the heading's own line, beside the heading and clear of its button, and the fold's body holds no note of its own
+      const help = await ev(`(() => { const w = document.querySelector('[data-text-fold-wrap="pagesetup"]'); if (!w) return null; const btn = w.querySelector('[data-text-fold="pagesetup"]').getBoundingClientRect(); const n = w.querySelector('.wz-drawer-note button, .wz-drawer-note'); const body = w.querySelector('[data-text-fold-body="pagesetup"]'); const r = n && n.getBoundingClientRect(); const inBody = !!(body && body.querySelector('.wz-drawer-note')); const apply = body && body.querySelector('[data-setup-apply]'); const ar = apply && apply.getBoundingClientRect(); return { has: !!n, onLine: !!r && r.top >= btn.top - 2 && r.bottom <= btn.bottom + 2, clear: !!r && (r.right <= btn.right - 4), inBody, aboveApply: !!(r && ar && r.bottom <= ar.top) }; })()`);
+      ok(`O9 ${T} the "?" note stands on the Page fold's heading line, inside the heading's row and not on a line of its own above "Apply to All Sections"`, !!help && help.has && help.onLine && help.aboveApply, help);
+      ok(`O10 ${T} the fold's body holds no "?" note of its own (it would stand alone on a line above the box)`, !!help && help.inBody === false, help);
       // O2: the box
       const box0 = await ev(BOX);
       ok(`O2 ${T} the Page fold draws "Apply to All Sections", unticked when it opens`, !!box0 && box0.on === false && box0.text === 'Apply to All Sections', box0);
@@ -125,7 +129,7 @@ try {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 36;
+const EXPECTED = 44;   // 36 + O9 and O10 x 4 themes
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nPAGE-SETUP-OWN-DEC19 VERIFY: PASS (${count} checks)` : `\nPAGE-SETUP-OWN-DEC19 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
