@@ -85,7 +85,10 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const presetsOpen = kind && await press(q('[data-doc-menu] [data-doc-menu-item="presets"]'));
     const shapes = await ev(`[...document.querySelectorAll('[data-doc-sub="presets"] [data-template]')].map((b) => b.getAttribute('data-template'))`);
     await shot('sections-presets');
-    ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 4, { kind, items });
+    // SUCCESSOR (POLISH, Dec 19; Fable's order of 5:02 pm, item 2): the fourth row was the kind menu's Page Setup, which the one-place ruling moved to the Text tab's Page Settings fold (Nick, Dec 18, 11:03 am). Three rows, and no Page Setup row. As it stood:
+    // ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 4, { kind, items });
+    const setupRow = await ev("!!document.querySelector('[data-doc-menu] [data-doc-menu-item=\"setup\"]')");
+    ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row, and (one place) three rows with no Page Setup row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 3 && setupRow === false, { kind, items, setupRow });
     if (theme === 'plateau' || theme === 'flux') {   // Flux too (Fable, Dec 4, 8:32 pm: "give Flux Arbor's place")
       const reach = [];
       for (const k of ['blank', 'outline', 'title', 'bibliography']) { const at = await ev(look(q(`[data-doc-sub="presets"] [data-template="${k}"]`))); reach.push(!!at && at.seen); }
