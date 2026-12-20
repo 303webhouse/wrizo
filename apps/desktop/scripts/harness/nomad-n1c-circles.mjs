@@ -15,6 +15,7 @@
 //       in their order (Free Write highest), Boards nearest the sign, none overlapping
 //   K13 the word of the mode under the pointer comes out to its left, level with it, on screen, covering no mode
 //   K14 the pointer gone, the column folds back into its sign
+//   K15 the mode under the pointer stands in no box: its circle alone (the frames showed a square behind it)
 //   K9  another theme (read back from <html>) draws none of Nomad's circles
 // Run: node scripts/harness/nomad-n1c-circles.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
@@ -28,7 +29,7 @@ const ED = '.forward-only-editor';
 const MODE = ".desk-mode-strip > .desk-mode-tab[aria-selected='true']";
 const SEARCH = '.reorg-top-search';
 const HERE = '.nomad-here';
-const EXPECTED = 14;
+const EXPECTED = 15;
 
 // a host's circle, read off its ::after: shown, paint (solid colour or a dashed conic), size, centre; and the host's own colour and box
 const RING = (sel) => `(() => { const el = document.querySelector(${J(sel)}); if (!el) return null; const a = getComputedStyle(el, '::after'), s = getComputedStyle(el), b = el.getBoundingClientRect();
@@ -142,6 +143,8 @@ await withHarness(async (app) => {
   if (target) { await app.mouseMove(target.cx, target.cy); await sleep(450); k13 = { target, tip: await ev("(() => { const t = document.querySelector('.wz-rail-tip[data-nomad-tip]'); if (!t) return null; const r = t.getBoundingClientRect(); return { text: t.textContent, left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), cy: Math.round(r.top + r.height / 2) }; })()"), col: await readCol() }; }
   const covers = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   ok('K13 the word of the mode under the pointer comes out to its left, level with it, on screen, covering no mode', !!k13 && !!k13.tip && k13.tip.right <= k13.target.left && Math.abs(k13.tip.cy - k13.target.cy) <= 4 && k13.tip.left >= 0 && k13.tip.top >= 0 && k13.tip.bottom <= vh && k13.col.filter((m) => m.shown).every((m) => !covers(k13.tip, m)), J(k13));
+  const k15 = target ? await ev(`(() => { const e = document.querySelector(".desk-mode-strip > .desk-mode-tab[data-mode-key='${target.key}']"); if (!e) return null; const s = getComputedStyle(e); const side = (k) => parseFloat(s['border' + k + 'Width']) > 0 && !/rgba\\(.*, 0\\)$|transparent/.test(s['border' + k + 'Color']); return { hover: e.matches(':hover'), bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, sides: ['Top', 'Right', 'Bottom', 'Left'].filter(side) }; })()`) : null;
+  ok('K15 the mode under the pointer stands in no box: its circle alone', !!k15 && k15.hover && clear(k15), J(k15));
   await away(); await sleep(500);
   const folded = await readCol();
   ok('K14 the pointer gone, the column folds back into its sign', folded.filter((m) => m.shown).length === 1 && folded.find((m) => m.shown).sel, J(folded));
