@@ -129,7 +129,10 @@
 /* PARKED, NOT DELETED (round 2, N1a: the dune lines are now the five bands' lit crests, nomad-n1-grounds.mjs G4):
 :root[data-nomad][data-theme='nomad'] .nomad-dunes path{ fill:none; stroke:var(--nomad-ink); stroke-width:1px; stroke-opacity:.11; }
 */
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable, Dec 19, 5:02 pm): the sand's own range, the terracotta only a warmth; matched by eye to the Wrizors' picture 01 at 2560):
 :root[data-nomad][data-theme='nomad'] .nomad-dunes path{ fill:none; stroke:#FFFCF3; stroke-width:1.2px; stroke-linecap:round; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-dunes path{ fill:none; stroke:#FBF7EA; stroke-width:1.2px; stroke-opacity:.8; stroke-linecap:round; }
 /* ROUND 2, THE GROUNDS (nomad/land.ts; nomad-n1-grounds.mjs G1, G3, G4). Each room draws its own: by night the dark dunes under the low horizon, by day the mesas and the five bands. */
 :root[data-nomad][data-theme='nomad'] .nomad-mesas, :root[data-nomad][data-theme='nomad'] .nomad-bands{ display:none; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-ridge{ display:none; }
@@ -137,10 +140,22 @@
 :root[data-nomad][data-theme='nomad'] .nomad-ridge-far{ fill:#0D0405; }
 :root[data-nomad][data-theme='nomad'] .nomad-ridge-near{ fill:#080203; }
 :root[data-nomad][data-theme='nomad'] .nomad-ridge-rim{ fill:none; stroke:var(--nomad-horizon, #4A1218); stroke-width:1.5px; stroke-opacity:.85; }
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable, Dec 19, 5:02 pm): the sand's own range, the terracotta only a warmth; matched by eye to the Wrizors' picture 01 at 2560):
 :root[data-nomad][data-theme='nomad'] .nomad-plain{ fill:#F2E9D6; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-plain{ fill:#F1EAD4; }
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable, Dec 19, 5:02 pm): the sand's own range, the terracotta only a warmth; matched by eye to the Wrizors' picture 01 at 2560):
 :root[data-nomad][data-theme='nomad'] .nomad-mesa{ fill:#EBDCC6; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-mesa{ fill:#E6D6B8; }   /* the picture's #DFCDA8, lifted until the mark holds 3:1 on it */
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable, Dec 19, 5:02 pm): the sand's own range, the terracotta only a warmth; matched by eye to the Wrizors' picture 01 at 2560):
 :root[data-nomad][data-theme='nomad'] .nomad-band-sand{ fill:#F0E6CF; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-band-sand{ fill:#F3EEDC; }
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable, Dec 19, 5:02 pm): the sand's own range, the terracotta only a warmth; matched by eye to the Wrizors' picture 01 at 2560):
 :root[data-nomad][data-theme='nomad'] .nomad-band-clay{ fill:#EDD9C6; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-band-clay{ fill:#EBDCBF; }   /* was plainly pink (#EDD9C6); now a warmth in the sand */
 :root[data-nomad][data-theme='nomad'] .nomad-galaxy-edge{ stop-color:var(--nomad-ink); stop-opacity:0; }
 :root[data-nomad][data-theme='nomad'] .nomad-galaxy-mid{ stop-color:var(--nomad-ink); stop-opacity:.065; }
 :root[data-nomad][data-theme='nomad'] .nomad-dust{ fill:none; stroke:var(--nomad-ink); stroke-width:1.1px; stroke-linecap:round; stroke-opacity:.28; }
@@ -279,7 +294,11 @@
 /* the walk's path: by day only, behind the glints, in the margins; a lit trail in the sand, wider near her */
 :root[data-nomad][data-theme='nomad'] .nomad-paths{ position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; display:none; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-paths{ display:block; }
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable): the path was a bright white hard line, the loudest thing on the screen; now pale and soft, a little lighter than the sand, never brighter than her page):
 :root[data-nomad][data-theme='nomad'] .nomad-path-core{ stroke:#FFFBF1; stroke-linecap:round; fill:none; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-path-core{ stroke:#F8F3E3; stroke-opacity:.85; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-paths .nomad-path{ filter:blur(.7px); }
 /* hover brightens and rings it; pressed, the ring takes the hand-stroked orange (orange only where she acted) */
 :root[data-nomad][data-theme='nomad'] .nomad-door:hover, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible{ opacity:1; }
 :root[data-nomad][data-theme='nomad'] .nomad-door:hover::after, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible::after{ opacity:1; }
@@ -365,8 +384,12 @@
 :root[data-nomad][data-theme='nomad'] .nomad-halo{ fill:var(--nomad-ink); opacity:.16; }
 :root[data-nomad][data-theme='nomad'] .nomad-glint{ stroke:var(--nomad-ink); stroke-width:.8; opacity:.75; fill:none; }
 /* a mark in the sand: a soft dent, a shadowed far wall and a pale near lip; no toes, no heels */
+/* PARKED, NOT DELETED (round 2, N1a mend (Fable, Dec 19, 5:02 pm: "the small dark arcs ... they go by day or they are drawn as the picture draws the walk"): by day the walk's marks are pale, found rather than seen):
 :root[data-nomad][data-theme='nomad'] .nomad-dent-far{ fill:var(--nomad-muted); opacity:.9; }
 :root[data-nomad][data-theme='nomad'] .nomad-dent-lip{ fill:var(--nomad-ground); opacity:.85; }
+*/
+:root[data-nomad][data-theme='nomad'] .nomad-dent-far{ fill:#D8C6A0; opacity:.45; }
+:root[data-nomad][data-theme='nomad'] .nomad-dent-lip{ fill:#FBF8EE; opacity:.9; }
 :root[data-nomad][data-theme='nomad'] .nomad-dent-kept{ opacity:.38; }   /* her kept walks stay, faint (S4c) */
 /* THE GOAL MOMENT, once: by night the lines join in brass and fade; by day thin orange lines run leg by leg, then the marks blow away */
 :root[data-nomad][data-theme='nomad'] .nomad-join{ stroke:var(--brass); stroke-width:1.4; fill:none; animation:nomad-join 1.9s ease-out 1 both; }

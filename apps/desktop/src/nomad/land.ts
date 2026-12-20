@@ -113,8 +113,11 @@ function crests(horizon: number): string {
 export function landSvg(day: number, night: number): string {
   const sky = galaxy(1000 * (1 - night));
   return '<svg class="nomad-land" width="0" height="0" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">'
-    + `<defs>${sky.glow}</defs><g class="nomad-galaxy">${sky.dust}</g><g class="nomad-ridge">${ridge(1000 * (1 - night))}</g>`
+    // the day's bands melt into each other (Fable, Dec 19, 5:02 pm: "soft edges, each band fades into the next over a wide span"): blurred up and down only, so their ends stay at the window's sides
+    + `<defs>${sky.glow}<filter id="nomad-band-soft" x="-2%" y="-6%" width="104%" height="112%"><feGaussianBlur stdDeviation="0 20"/></filter></defs><g class="nomad-galaxy">${sky.dust}</g><g class="nomad-ridge">${ridge(1000 * (1 - night))}</g>`
     // PARKED, NOT DELETED (round 2, N1a: the day's dune lines are the five bands' lit crests; dunes() stays in this file):
     //>    + `<g class="nomad-mesas">${mesas(1000 * (1 - day))}</g><g class="nomad-bands">${bands(1000 * (1 - day))}</g><g class="nomad-dunes">${dunes(1000 * (1 - day))}</g></svg>`;
-    + `<g class="nomad-mesas">${mesas(1000 * (1 - day))}</g><g class="nomad-bands">${bands(1000 * (1 - day))}</g><g class="nomad-dunes">${crests(1000 * (1 - day))}</g></svg>`;
+    // PARKED, NOT DELETED (round 2, N1a mend: the bands are soft):
+    //>    + `<g class="nomad-mesas">${mesas(1000 * (1 - day))}</g><g class="nomad-bands">${bands(1000 * (1 - day))}</g><g class="nomad-dunes">${crests(1000 * (1 - day))}</g></svg>`;
+    + `<g class="nomad-mesas">${mesas(1000 * (1 - day))}</g><g class="nomad-bands" filter="url(#nomad-band-soft)">${bands(1000 * (1 - day))}</g><g class="nomad-dunes">${crests(1000 * (1 - day))}</g></svg>`;
 }
