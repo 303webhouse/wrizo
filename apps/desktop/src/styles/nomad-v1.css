@@ -534,3 +534,7 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-back-at='low'] .wz-tutor-panel{ translate:0 -100%; }
 /* its contents as tall as they are (the drawer's slide was the panel's full height) */
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide, :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel > .wz-drawer-slide{ height:auto !important; min-height:0 !important; }
+/* the body as tall as what is in it (the Text tab's own rule gives it flex:1 1 0 in a full-height slide, which a menu as tall as its contents leaves at 0); past the menu's room it scrolls inside, the tabs and the foot staying (nomad-n2-float F8) */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide{ display:flex; flex-direction:column; max-height:var(--nomad-front-max); }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide > .wz-drawer-body{ flex:0 1 auto !important; min-height:0; overflow-y:auto; overflow-x:hidden; }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide > :not(.wz-drawer-body){ flex:none; }
