@@ -34,7 +34,9 @@ await withHarness(async (app) => {
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
-  await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk', timeout: 20000 });
+  // PARKED, NOT DELETED (L99's guards, item141: the seams below were read before a wait that names them; the successor waits for both), verbatim:
+  //> await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk', timeout: 20000 });
+  await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash') && typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoSetWritingGoal === 'function'", { label: 'Desk and its seams', timeout: 20000 });
   await ev(`window.wrizoCreateJournalPage(${J({ id: PAGE, text: WORDS(150), createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
   await ev("window.wrizoSetWritingGoal({ n: 200, unit: 'words' })");
   await sleep(600);
