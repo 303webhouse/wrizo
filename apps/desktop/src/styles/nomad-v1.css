@@ -465,3 +465,10 @@
 
 /* N1c: no box behind a mode under the pointer or the focus (13-desk-frame.css gives .desk-mode-tab:hover the ink-800 square; the frames showed it): its circle alone. nomad-n1c-circles K15 */
 :root[data-nomad][data-theme='nomad'] .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door):is(:hover, :focus-visible, .active, [aria-selected='true']){ background:transparent; border-color:transparent; box-shadow:none; text-decoration:none; }
+
+/* ---------- N1c: THE PLACES RISE FROM THE BOTTOM-LEFT CORNER (Nick's B, picture 03a): the open rail gathers above the corner sign, the places then the foot, with no empty stretch between them.
+   The first section's auto margin takes the space above (and falls to nothing on a short window, so the top is never cut off, as flex-end would cut it). Her place and her pins stay at the
+   column's head (they came after the picture). The hairline above the bin goes: open space, as the rail's break is. Words only under the pointer (Nick, Dec 13). nomad-n1c-circles K16-K17 ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail > :first-child{ margin-top:auto; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail > .wz-strip-foot{ margin-top:18px; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-sep{ background:transparent; border-color:transparent; }
