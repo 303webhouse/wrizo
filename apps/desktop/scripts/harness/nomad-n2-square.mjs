@@ -7,6 +7,8 @@
 //   Q3  the rail's pop-outs: Settings, Themes, Projects, Pages, and the panes in them, are square
 //   Q4  a Page row's own menu (a right-click on a row in Pages) is square
 //   Q5  by night the same four as Q1-Q3 (the room changes colours, never corners)
+//   Q6  (mutant) the Front menu given 8 px corners is caught: this check passed on main as well (Nomad's surfaces were already square when Nick asked), so it shows it can fail
+//   INFO the name that comes out beside a glyph (.wz-rail-tip): its corners, for the record (a capsule, as the Wrizors drew it)
 //   INFO every rounded element seen on the surfaces, control or not, with its radius: the record of what stays a capsule
 // Run: node scripts/harness/nomad-n2-square.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
@@ -16,7 +18,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
 const PAGE = 'nomad-square';
-const EXPECTED = 6;
+const EXPECTED = 7;
 // a control keeps its own shape: Nick's capsules and Fable's "capsule buttons stay"
 const CONTROL = "button, a, input, select, textarea, label, [role=button], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=checkbox], [role=radio], [contenteditable], [class*='chip'], [class*='switch'], [class*='tag'], [class*='swatch'], [class*='pill'], [class*='capsule']";
 // on every open surface matched by `sel`: the surface's own corners, every rounded pane (120 x 40 or more, not a control nor inside one), and every rounded control (for the record)
@@ -112,12 +114,25 @@ await withHarness(async (app) => {
   const wornNight = await app.evalJs("document.documentElement.getAttribute('data-nomad-room')");
   await sweep('night');
 
+  // Q6: the mutant, on the Front menu, by night (the room the sweep ended in)
+  await app.keyCombo('['); await sleep(1100); await away();
+  await app.evalJs("(() => { const s = document.createElement('style'); s.id = 'q6-mutant'; s.textContent = '.wz-sliver-panel{ border-radius:8px !important; }'; document.head.appendChild(s); })()");
+  const mutant = await app.evalJs(CORNERS('.wz-sliver-panel'));
+  await app.evalJs("document.getElementById('q6-mutant')?.remove()");
+  await reset();
+  // the name pop-up beside a glyph: the pointer on the mode she is in
+  const sign = await app.evalJs("(() => { const e = document.querySelector(\".desk-mode-strip > .desk-mode-tab[aria-selected='true']\"); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2)]; })()");
+  if (sign) { await app.mouseMove(sign[0], sign[1]); await sleep(500); }
+  const tip = await app.evalJs("(() => { const t = document.querySelector('.wz-rail-tip[data-nomad-tip]'); if (!t) return null; const s = getComputedStyle(t); return { text: t.textContent, r: s.borderTopLeftRadius }; })()");
+  await away();
   ok('Q0 premise: Nomad, a Page, and every surface really opened, by day and by night', worn[0] === 'nomad' && worn[1] === 'light' && wornNight === 'dark' && Object.values(opened).every(Boolean) && Object.keys(opened).length === 13, J({ worn, wornNight, opened }));
   ok('Q1 the Back menu and the panes in it are square', square(record['day.back']), J(brief(record['day.back'])));
   ok('Q2 the Front menu and the panes in it are square', square(record['day.front']), J(brief(record['day.front'])));
   ok('Q3 the rail\'s pop-outs (Settings, Themes, Projects, Pages) and the panes in them are square', ['settings', 'themes', 'projects', 'pages'].every((k) => square(record[`day.${k}`])), J(Object.fromEntries(['settings', 'themes', 'projects', 'pages'].map((k) => [k, brief(record[`day.${k}`])]))));
   ok('Q4 a Page row\'s own menu is square', square(record['day.rowmenu']), J({ row: record['day.rowmenu.row'], menu: brief(record['day.rowmenu']) }));
   ok('Q5 by night the same surfaces are square', ['back', 'front', 'settings', 'themes', 'projects', 'pages'].every((k) => square(record[`night.${k}`])), J(Object.fromEntries(['back', 'front', 'settings', 'themes', 'projects', 'pages'].map((k) => [k, brief(record[`night.${k}`])]))));
+  ok('Q6 (mutant) the Front menu given 8 px corners is caught', !!mutant && mutant.surfaces.length >= 1 && !square(mutant), J(brief(mutant)));
+  console.log(`INFO  the name pop-up beside a glyph: ${J(tip)}`);
   // the record: every rounded control seen by day, one line per surface (not judged)
   for (const k of Object.keys(record)) if (k.startsWith('day.') && record[k] && record[k].controls) console.log(`INFO  ${k} rounded controls: ${J([...new Map(record[k].controls.map((c) => [c.el + ' ' + c.r.join('/'), c])).values()].slice(0, 20))}`);
 });
