@@ -1,0 +1,38 @@
+/* S2b: THE MENUS' TYPE AND ROWS, THE RAIL, THE TOP BAR (POLISH, Dec 19; Fable's 7:01 pm GO; the tables' tokens are 52-size-tokens.css, the one rule store/sizeAt.ts, --wz-t is published by store/sizeT.ts).
+   Every number below is a token of 52-size-tokens.css, so the screen and the table cannot part. THE FLOOR: each rule reads max(what the screen draws today at 1366, the token), so a word or an icon never
+   shrinks to meet a table's low end (Arbor's tab words are 12 today, its table's low end is 13; Machina's rail glyphs are 21.6, the table's 20): the table's HIGH end is what the wide window gets, and 1366 and
+   narrower is the screen as it was, byte for byte (the one rule that is not behind the media query is Flux's rail words, which the table sets at 10 from 1366: below). Specificity is :root x3, so this sheet
+   wins over 40-type-scale-dec13.css as that sheet wins over the sheets above it; the same !important only where that sheet (or arbor-v2's id rules) has one.
+   NOT HERE, ON PURPOSE: the top bar's HEIGHT. The table's 52 -> 60 would move the page's top and shorten it (the stage is the window less --fx3-chrome-budget), which the page-primacy rule and scripts/harness/page-size.mjs forbid; the bar's words and
+   buttons grow inside the height it has, and the height is Fable's to rule. The Back menu's inside padding keeps its own rule (arbor-v2 draws it with margins). Checked by scripts/harness/size-s2b-dec19.mjs. */
+
+/* FLUX'S RAIL WORDS (Nick, Dec 19, 1:01 pm: "10 and 11"; the table's row, Flux only): 9 px / 700 today, 10 at 1366 and 11 at 2560. Outside the media query, so 1366 is 10 as well. A word that does not fit its box is clipped
+   (flux-v3's text-overflow:clip), so the frames show the longest word of every rail group at 10 and at 11. */
+:root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-label{ font-size:var(--sz-rail-words); }
+
+@media (min-width:1367px){
+  /* THE MENUS: the tabs, the heads, the row words, the fold arrows, the rows' height and the body's padding */
+  :root:root:root .wz-drawer-tab{ font-size:max(11px, var(--sz-menu-tab)); }
+  :root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:max(12px, var(--sz-menu-tab)) !important; }
+  :root:root:root :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(11px, var(--sz-menu-label)); }
+  :root:root:root[data-theme='plateau'] :is(.wz-sliver-h, .wz-graft-gh, .wz-tutor-h, .wz-graft-place){ font-size:max(12px, var(--sz-menu-label)); }
+  :root:root:root .wz-assets-sort button{ font-size:max(11px, var(--sz-menu-label)) !important; }
+  :root:root:root :is(.wz-template-word){ font-size:max(13px, var(--sz-menu-row-words)); }
+  :root:root:root :is(.wz-page-setup-chip, .reorg-v2-style-btn, .wz-page-setup-row){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root .wz-page-setup-chip{ font-size:max(11px, var(--sz-menu-label)); }
+  :root:root:root .reorg-text-fold-mark{ font-size:max(10px, var(--sz-menu-arrow)); min-width:var(--sz-menu-arrow-box); text-align:center; }
+  :root:root:root :is(.reorg-text-fold-btn, .wz-page-setup-row){ min-height:max(23px, var(--sz-menu-row-h)); }
+  :root:root:root .wz-sliver-body{ padding-left:max(12px, var(--sz-menu-pad)); padding-right:max(12px, var(--sz-menu-pad)); padding-top:max(16px, var(--sz-menu-pad)); }
+  :root:root:root .wz-sliver-body[data-v2='wide']{ column-gap:max(12px, var(--sz-menu-pad)); }
+
+  /* THE RAIL: its track, its icons, its words */
+  :root:root:root{ --strip-width: max(84px, var(--sz-rail-w)); }
+  :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg,
+  :root:root:root[data-theme='flux'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph svg{ width:max(21.6px, var(--sz-rail-icon)); height:max(21.6px, var(--sz-rail-icon)); }
+  :root:root:root[data-theme='machina'] .wz-reorg-rail .wz-strip-label{ font-size:max(10.8px, var(--sz-rail-label)); }
+
+  /* THE TOP BAR: the words and the two buttons, inside the height the bar has */
+  :root:root:root :is(.desk-mode-tab, .reorg-top-name-btn, .reorg-top-part-count, .page-plan-door){ font-size:max(11px, var(--sz-bar-words)); }
+  :root:root:root[data-theme='plateau'] :is(.desk-mode-tab, .page-plan-door){ font-size:max(12px, var(--sz-bar-words)); }
+  :root:root:root :is(.reorg-top-search, .reorg-top-notes){ width:max(28px, var(--sz-bar-btn)); height:max(24px, calc(var(--sz-bar-btn) - 4px)); }
+}
