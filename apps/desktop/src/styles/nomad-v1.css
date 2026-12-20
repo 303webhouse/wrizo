@@ -330,9 +330,10 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-folds][data-nomad-here='open'] .wz-reorg-rail, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail:focus-within{
   visibility:visible; opacity:1; translate:0 0; transition:opacity .25s ease, translate .25s ease;
 }
-/* "a little scattered, as if by wind" */
+/* PARKED, NOT DELETED (L99, Fable, Dec 20, 1:46 pm: "Every place's box centred on one vertical line"; the successor is ONE AXIS at the end of this sheet), verbatim:
+   "a little scattered, as if by wind"
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(odd){ translate:5px 0; }
-:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(even){ translate:-3px 0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(even){ translate:-3px 0; } */
 /* THE RAIL'S BREAK (Fable, Dec 4: each theme draws its own): open space, no line. The element is POLISH's .wz-rail-break (30-rail-pins.css), before Journal. */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-rail-break{ height:18px; margin:0; background:transparent; }
 :root[data-nomad][data-theme='nomad'] .nomad-here{
@@ -511,3 +512,9 @@
 /* THE WORD BESIDE A GLYPH IS A LABEL, NOT A POP-UP (Fable, Dec 20, 9:47 am): the rail's word (reorg/RailTip.tsx) and a mode's (nomad/tabTip.ts) stand on the ground with no box, border or shadow behind them,
    at the table's label size (13 at 1366, 15.5 at 2560). Every other tip keeps the app's square box. nomad-l99-pins L6, L7 */
 :root[data-nomad][data-theme='nomad'] .wz-rail-tip:is([data-rail-tip], [data-nomad-tip]){ background:transparent; border-color:transparent; box-shadow:none; border-radius:0; font-size:var(--sz-rail-label); }
+
+/* ---------- L99: ONE AXIS (Fable, Dec 20, 1:46 pm: "Every place's box centred on one vertical line, the pinned circle on it too; the toggle goes under it or to its right, off the axis"). The places
+   stand straight (the wind's scatter is parked, above); her pins stand in one centred column in both views (two 34 px columns put a lone pin 20 px left of the line); the list / grid toggle stays under
+   them. nomad-l99-pins L8 ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item{ translate:none; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-grid, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins[data-pin-view='list'] .wz-reorg-pin-grid{ grid-template-columns:34px; justify-content:center; }
