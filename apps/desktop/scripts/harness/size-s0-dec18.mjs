@@ -190,7 +190,10 @@ ok('ONE the sheet is part of index.css once (its body stands once in the joined 
   // PARKED (Dec 20, moved on purpose when S2b became the first reader of the tokens; the old line, verbatim):
   // ok('QUIET nothing in src/ reads a --sz-* token yet', readers.length === 0, readers.map((p) => path.relative(SRC, p)).join(', '));
   // SUCCESSOR: S0 itself is still quiet (it declares only), and the one reader is S2b's own sheet. A reader anywhere else is a new reader and fails here until it is named.
-  ok('QUIET only the S2b sheet (53-size-s2b.css) reads a --sz-* token', readers.every((p) => /53-size-s2b\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
+  // PARKED (Dec 20, S3 is the second reader; the S2b line, verbatim):
+  // ok('QUIET only the S2b sheet (53-size-s2b.css) reads a --sz-* token', readers.every((p) => /53-size-s2b\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
+  // SUCCESSOR: the readers are named, one per slice: S2b's sheet and S3's sheet. A reader anywhere else still fails until it is named.
+  ok('QUIET only the size slices (53-size-s2b.css, 54-size-s3.css) read a --sz-* token', readers.every((p) => /5[34]-size-s[23]b?\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
   const switches = all.filter((p) => /sizeT\.ts$|sizeAt\.ts$/.test(p)).filter((p) => /URLSearchParams|[?&][a-z]+=1/.test(lf(fs.readFileSync(p, 'utf8'))));
   ok('ONE no new ?name=1 switch', switches.length === 0);
 }
