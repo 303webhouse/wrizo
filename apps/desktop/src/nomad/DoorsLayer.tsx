@@ -183,7 +183,9 @@ export function DoorsLayer() {
         const style = { left: `${Math.round(px)}px`, top: `${Math.round(d.y * box.vh)}px`, '--tone': d.tone } as CSSProperties;
         return (
           <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={d.id === firstOf[d.side] ? 0 : -1}
-            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }} />
+            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }}>
+            {intro === 'both' || intro === d.side ? <span className="nomad-door-ring" aria-hidden="true" /> : null}
+          </button>
         );
       })}
       {intro && (['left', 'right'] as const).filter((s) => intro === 'both' || intro === s).map((s) => {
