@@ -135,6 +135,10 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
       <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGuideOpen(true)}>
         <span aria-hidden="true">+</span> {t('reorgNewProject')}
       </button>
+      {/* THE IMPORT DOOR (TRUST, Dec 19; Nick approved it): beside New Project. A departure: the Page she is on keeps its way back (scroll and caret), and Back on the screen brings her to it */}
+      <button type="button" className="wz-reorg-new" data-import-draft onClick={() => { closeCascade?.(); navigate('/import', { state: { importFrom: subject.entry.id } }); }}>
+        <span aria-hidden="true">↓</span> {t('reorgImportDraft')}
+      </button>
       {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
         projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)),
           ...(ownOn ? { mine: { count: mineCount, open: () => { setGuideOpen(false); setMineOpen(true); } } } : {}) }} />}
