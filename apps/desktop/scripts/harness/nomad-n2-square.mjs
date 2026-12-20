@@ -116,9 +116,13 @@ await withHarness(async (app) => {
 
   // Q6: the mutant, on the Front menu, by night (the room the sweep ended in)
   await app.keyCombo('['); await sleep(1100); await away();
-  await app.evalJs("(() => { const s = document.createElement('style'); s.id = 'q6-mutant'; s.textContent = '.wz-sliver-panel{ border-radius:8px !important; }'; document.head.appendChild(s); })()");
+  // PARKED, NOT DELETED (N2a: the floating Front menu squares itself with !important under Nomad's whole prefix, so a bare sheet rule no longer reaches it; the mutant now rounds the panel's own style)
+  //>  await app.evalJs("(() => { const s = document.createElement('style'); s.id = 'q6-mutant'; s.textContent = '.wz-sliver-panel{ border-radius:8px !important; }'; document.head.appendChild(s); })()");
+  await app.evalJs("(() => { const p = [...document.querySelectorAll('.wz-sliver-panel')].find((e) => e.getBoundingClientRect().width > 40); if (p) p.style.setProperty('border-radius', '8px', 'important'); })()");
   const mutant = await app.evalJs(CORNERS('.wz-sliver-panel'));
-  await app.evalJs("document.getElementById('q6-mutant')?.remove()");
+  // PARKED, NOT DELETED (N2a, with the mutant above)
+  //>  await app.evalJs("document.getElementById('q6-mutant')?.remove()");
+  await app.evalJs("document.querySelectorAll('.wz-sliver-panel').forEach((p) => p.style.removeProperty('border-radius'))");
   await reset();
   // the name pop-up beside a glyph: the pointer on the mode she is in
   const sign = await app.evalJs("(() => { const e = document.querySelector(\".desk-mode-strip > .desk-mode-tab[aria-selected='true']\"); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2)]; })()");
