@@ -3,7 +3,7 @@
 // The tables' rows (size-tables-dec18.md, Machina and Flux; Arbor's words are a pixel or two above): buttons and fields 28 -> 36 high, words 12 -> 15 (Arbor 16), the icon in a button 14 -> 18, the smallest press 24 -> 28, hover words 12 -> 13.5.
 // Every number is the one rule (a straight line by the window's width, 1366..2560) and every rule reads max(what the screen drew at 1366 before S4, the table): nothing shrinks.
 //   B  a button's words and height  F  a field's words, its height and that it fills its column  I  the icon in a button  T  the hover words  P  the smallest press (a hit area, the look unchanged)  N  Nomad's column is as it was
-//   C  THE FLOOR, a census: every visible word on four screens under the floor, printed by selector (ROW lines); it judges nothing and the count goes to the report (S4b lifts them with frames)
+//   C  THE FLOOR, a census: every visible word on the Page (both menus open) and the Notes home under the table's floor for that width (11 at 1366 to 13 at 2560; the rail's own 10 to 11 is a named exception and is listed too), printed by selector (ROW lines); it judges nothing and the count goes to the report (S4b lifts them, with frames)
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/size-s4-dec20.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -69,8 +69,8 @@ try {
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('[data-reorg-rail], .forward-only-editor')", { label: hash, timeout: 25000 }).catch(() => {});
       await sleep(2000);
     };
-    const censusOf = async (tag) => {
-      const rows = await ev(`(() => { const floor = 11; const by = {}; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; const e = n.parentElement; if (!e || e.closest('script,style')) continue;
+    const censusOf = async (tag, W) => {
+      const rows = await ev(`(() => { const floor = ${V(W, 11, 13, 0.5)}; const by = {}; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; const e = n.parentElement; if (!e || e.closest('script,style')) continue;
         const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || !e.getClientRects().length) continue; const fs = parseFloat(cs.fontSize); if (fs < floor) { const k = (e.className && e.className.baseVal === undefined ? '.' + String(e.className).trim().split(/\\s+/).slice(0, 2).join('.') : e.tagName.toLowerCase()) + ' ' + fs; by[k] = (by[k] || 0) + 1; } } return by; })()`);
       for (const [k, v] of Object.entries(rows || {})) census[`${tag} ${k}`] = v;
     };
@@ -106,7 +106,7 @@ try {
         const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
         const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
-        await censusOf(`${tag} page`);
+        await censusOf(`${tag} page`, W);
         // the Notes home with two notes picked
         await ev(`location.hash = '#/page/w-notes'; null`);
         await app.waitFor("!!document.querySelector('[data-notes-home]')", { label: 'the home', timeout: 20000 }).catch(() => {});
@@ -115,7 +115,7 @@ try {
         await ev(`(() => { [...document.querySelectorAll('[data-note-card]')].slice(0, 2).forEach((e) => e.click()); return true; })()`);
         await sleep(700);
         const bar = await ev(READ(PROBES.filter((p) => p[2] === 'bar').map((p) => [p[0], p[1]])));
-        await censusOf(`${tag} notes`);
+        await censusOf(`${tag} notes`, W);
         const got = { ...page, ...home0, ...bar };
         seen[tag] = got;
         if (theme.id === 'nomad') { seen[tag + ' extra'] = { topIcon, tipFs }; continue; }
