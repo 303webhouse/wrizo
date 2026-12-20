@@ -26,7 +26,8 @@ const tip = (W) => V(W, 12, 13.5, 0.5);
 const PROBES = [
   ['style-btn', '.reorg-v2-style-btn', 'page', 12, 28, false],
   ['setup-text', '.wz-page-setup-text', 'page', 12, 25, true],
-  ['find-input', '.reorg-search-field input', 'page', 13, null, true],
+  ['find-input', '.reorg-search-field input', 'page', 13, null, false],
+  ['find-field', '.reorg-search-field', 'page', null, null, true],
   ['home-view-btn', '.wz-noteshome-views button', 'home', null, 26, false],
   ['bar-btn', '.wz-tagview-bar > button[data-view-act]', 'bar', null, 30, false],
 ];
@@ -34,7 +35,7 @@ const PROBES = [
 const SMALLS = [['note-btn', '.wz-drawer-note-btn', 15], ['dock-btn', '.wz-tutor-dock-btn', 18], ['assets-add', '.wz-assets-add', null], ['plan-btn', '.wz-back-plan-btn', null], ['pin-view', '.wz-reorg-pin-view-btn', null]];
 const READ = (probes) => `(() => { const out = {}; for (const [key, sel] of ${JSON.stringify(probes)}) { const e = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().height > 0); if (!e) { out[key] = null; continue; }
   const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); const p = e.parentElement; const pcs = getComputedStyle(p); const pr = p.getBoundingClientRect();
-  const inner = pr.width - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight); const sv = e.querySelector('svg'); const sr = sv && sv.getBoundingClientRect();
+  const inner = pr.width - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) - parseFloat(cs.marginLeft) - parseFloat(cs.marginRight); const sv = e.querySelector('svg'); const sr = sv && sv.getBoundingClientRect();
   out[key] = { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fs: parseFloat(cs.fontSize), col: Math.round(inner * 10) / 10, svg: sr ? Math.round(sr.width * 10) / 10 : null }; } return out; })()`;
 const WORDS = 'The morning light came in low across the table, and she began to write.';
 const AT = '2026-04-01T00:00:00.000Z';
