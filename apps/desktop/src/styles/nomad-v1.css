@@ -458,4 +458,7 @@
    never lands on another door); the pointer resting on it, or the focus among them, opens the column above it: Free Write at the top, then Draft, Revise, Workshop, Publish, and Boards nearest the sign.
    Glyphs only; the word comes out to the left of the one under the pointer (nomad/tabTip.ts). nomad-n1c-circles K12-K14 ---------- */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip{ flex-direction:column; }
-:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .page-plan-door{ display:inline-flex; }
+/* PARKED, NOT DELETED (Esc could not fold the column while the pointer rested on it: nomad-s2b-live C2). The former, verbatim:
+   :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:hover > .page-plan-door{ display:inline-flex; }
+   Its successor: Esc marks the strip shut until the pointer leaves it (nomad/folds.ts) */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:not([data-nomad-modes-shut]):hover > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:not([data-nomad-modes-shut]):hover > .page-plan-door{ display:inline-flex; }
