@@ -35,7 +35,7 @@
   :root:root:root[data-theme='machina'] .wz-strip-foot .wz-strip-label{ font-size:max(11px, var(--sz-rail-label)) !important; }
 
   /* THE TOP BAR: the words and the two buttons, inside the height the bar has */
-  :root:root:root[data-theme] :is(.desk-mode-tab, .reorg-top-name-btn, .reorg-top-part-count, .page-plan-door){ font-size:max(11px, var(--sz-bar-words)); }
+  :root:root:root[data-theme] :is(.desk-mode-tab, .reorg-top-name-btn, .page-plan-door){ font-size:max(11px, var(--sz-bar-words)); }   /* "Section n of m" (.reorg-top-part-count) stays 11: it is never larger than its Section's name (machina-one-size-dec4 N) */
   :root:root:root[data-theme='plateau'] :is(.desk-mode-tab, .page-plan-door){ font-size:max(12px, var(--sz-bar-words)); }
   :root:root:root[data-theme] :is(.reorg-top-search, .reorg-top-notes){ width:max(28px, var(--sz-bar-btn)); height:min(28px, max(24px, calc(var(--sz-bar-btn) - 4px))); }   /* the height stops at 28: the bar's row is 28 in Flux and may not grow (page-size.mjs I) */
   /* the bar's tabs keep the height they have (Machina 34, Flux 28, Arbor 33; the Boards door 32, 28, 32) while their words grow: a bigger word would lengthen the line and the bar with it, and the page under it would move */

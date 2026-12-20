@@ -195,9 +195,7 @@ const differ = (a, b) => {
   return { matched: both.length, regions, off };
 };
 const sOk = (a, b) => { const r = differ(a, b); return r.matched >= 40 && ['rail', 'bar', 'front', 'back', 'split'].every((g) => r.regions.includes(g)) && r.off.length === 0; };
-// S2b: the crumb's words grow with the table's bar words, so 'Section n of m' may pass 11 but never its Section's name. The old line, parked:
-//> const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
-const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= s.partName + 0.05;
+const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
 const frontOk = (s, desk) => !!s && !!s.front && !!s.back && near(s.front.w, Math.min(s.back.w, desk + 12), 3);
 
 const zl = SIZES.reduce((n, [w]) => n + ((read[w] && read[w].zoomless) || 0), 0);
