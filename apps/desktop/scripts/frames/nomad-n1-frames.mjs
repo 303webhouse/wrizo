@@ -153,7 +153,15 @@ const railOver = (size) => async (app, ctx) => {
   await say(app, 'rail-over', ctx, { on, c });
 };
 
+// the rail's three boxes in the N1c frames (the blue square at the pencil, the row under the pointer, the framed '...'): what paints each
+const railProbe = (size) => async (app, ctx) => {
+  await railOver(size)(app, ctx);
+  for (const [name, x, y] of [['blue square', 21, 210], ['blue square edge', 8, 197], ['row under pointer', 80, 284], ['dots box', 41, 1165], ['dots box edge', 3, 1150], ['line over bin', 40, 987]]) console.log('PAINT', size[0], ctx.tone, name, J(await app.evalJs(PAINT(x, y))));
+  console.log('RAILHTML', J(await app.evalJs("(() => { const r = document.querySelector('.wz-reorg-rail'); return r ? r.outerHTML.replace(/<svg[\\s\\S]*?<\\/svg>/g, '<svg/>').slice(0, 6000) : null; })()")));
+};
+
 export default {
+  'rail-probe-2560': railProbe(NICK),
   'glyph-over-2560': glyphOver(NICK),
   'glyph-over': glyphOver(OURS),
   'glyph-focus-2560': glyphFocus(NICK),
