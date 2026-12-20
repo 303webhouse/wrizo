@@ -25,7 +25,8 @@ const RUNS = (() => { const w = 'the tide went out farther than anyone had seen 
 
 await withHarness(async (app) => {
   const ev = (s) => app.evalJs(s);
-  await app.emulateDpr(1, 2560, 1250);
+  // opened at 1366 as nomad-s3c-live opens its day walk (which draws its marks there), then the window made 2560 x 1250 (the sky read at both, for the record)
+  await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
@@ -38,7 +39,11 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 });
   await ev("document.documentElement.setAttribute('data-room', 'light')");
   await app.waitFor("document.documentElement.getAttribute('data-nomad-room') === 'light'", { timeout: 8000, label: 'the day room' }).catch(() => {});
-  await sleep(3500);
+  await sleep(3200);
+  const skyAt = async () => ev("(() => { const s = document.querySelector('svg.nomad-sky'); return { svg: !!s, dents: document.querySelectorAll('.nomad-dent').length, w: innerWidth }; })()");
+  const sky1366 = await skyAt();
+  await app.emulateDpr(1, 2560, 1250); await sleep(2500);
+  const sky2560 = await skyAt();
 
   // the nodes of the land and the paths, by backend id
   const doc = await app.cdp('DOM.getDocument', { depth: -1 });
@@ -51,7 +56,7 @@ await withHarness(async (app) => {
   const offL = app.tap((m, p) => { if (m === 'LayerTree.layerTreeDidChange' && p && p.layers) { layers = p.layers; own(); } });
   await app.cdp('LayerTree.enable').catch(() => {}); await sleep(1500);
   const shown = await ev("(() => { const b = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return getComputedStyle(e).display === 'none' ? 'hidden' : [Math.round(r.width), Math.round(r.height)]; }; return { land: b('svg.nomad-land'), paths: b('svg.nomad-paths'), pathLines: document.querySelectorAll('svg.nomad-paths line').length, theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), size: [innerWidth, innerHeight] }; })()");
-  const at1 = { land: [...landLayers], paths: [...pathLayers], layers: layers.length, skyHere: await ev("(() => { const s = document.querySelector('svg.nomad-sky'); return { svg: !!s, dents: document.querySelectorAll('.nomad-dent').length, df: document.documentElement.hasAttribute('data-distraction-free'), host: document.getElementById('nomad-sky') ? document.getElementById('nomad-sky').innerHTML.length : null, goalKeys: Object.keys(localStorage).filter((k) => /goal|flourish/i.test(k)) }; })()") };
+  const at1 = { land: [...landLayers], paths: [...pathLayers], layers: layers.length, sky1366, sky2560, skyHere: await ev("(() => { const s = document.querySelector('svg.nomad-sky'); return { svg: !!s, dents: document.querySelectorAll('.nomad-dent').length, df: document.documentElement.hasAttribute('data-distraction-free'), host: document.getElementById('nomad-sky') ? document.getElementById('nomad-sky').innerHTML.length : null, goalKeys: Object.keys(localStorage).filter((k) => /goal|flourish/i.test(k)) }; })()") };
   ok('P1 by day at 2560 x 1250, Nomad: the land and the paths are on the screen, each on a layer of its own', shown.theme === 'nomad' && shown.room === 'light' && shown.size[0] === 2560 && shown.size[1] === 1250 && Array.isArray(shown.land) && Array.isArray(shown.paths) && shown.pathLines > 0 && landLayers.size > 0 && pathLayers.size > 0,
     J({ ...shown, landNodes: landIds.size, pathNodes: pathIds.size, ...at1 }));
 
