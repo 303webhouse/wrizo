@@ -120,6 +120,8 @@ export type DeskTermId =
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
   | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt' | 'gateInstruction' | 'intakeLine' | 'intakeSub' | 'intakeCount' | 'intakeHaveAccount' | 'intakeSignIn' | 'intakeNotYours' | 'intakeFresh' | 'intakeCreateLine' | 'intakeSignInLine' | 'intakeShelfLine' | 'intakeOpenShelf' | 'intakeUnlocked' | 'intakeKept' | 'intakePick'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
+  // THE PAGES POP-OUT'S ACTS (TRUST, Dec 19; Nick approved them Dec 19, 12:54 pm): Move, Copy To, Add to This Project and the confirm each one asks (reorg/pageActs.ts, PageActDialog.tsx)
+  | 'pageActMove' | 'pageActCopy' | 'pageActAdd' | 'pageActsHere' | 'pageActMoveWord' | 'pageActCopyWord' | 'pageActPickMove' | 'pageActPickCopy' | 'pageActNone' | 'pageActAskMove' | 'pageActAskMoveParts' | 'pageActAskCopy' | 'pageActAskCopyParts' | 'pageActAskAdd' | 'pageActAskAddParts' | 'pageActGoMove' | 'pageActGoCopy' | 'pageActGoAdd' | 'pageActTrashAsk' | 'pageActCopyWordSet'
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6): the tag on Machina's tile and the counts on Nomad's and Fugue's (Flux's is chooserFluxAt)
   | 'tileUnlocked' | 'tileNomadAt' | 'tileFugueAt'
