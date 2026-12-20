@@ -16,8 +16,55 @@ export function menuForKey(e: KeyLike): Side | null {
   return e.key === '[' ? 'left' : e.key === ']' ? 'right' : null;
 }
 
-/** Open the Front (left) or the Back (right) menu. False when this surface has no such menu. */
-export function openMenu(side: Side): boolean {
+// N2 (round 2, Nick's B; pictures 04a, 04b): THE MENU FLOATS FROM ITS POINT. The point she pressed (a door, the ground she right-clicked, or for Ctrl+[ / ] that side's highest door) is kept on <html>
+// for its side: data-nomad-front-at / data-nomad-back-at say 'high' or 'low', and four numbers say the box (styles/nomad-v1.css places the menu by them). Below a high point, above a low one; inside the
+// side's own margin (between the rail and her words, or between her words and the window's edge), never over her words; taller than its room, it scrolls inside itself (Nick's ruling 4 on 1366).
+// A margin narrower than FLOAT_MIN keeps the drawer as it was (no attribute). Nothing here runs while she types: it runs on a press.
+const FLOAT_W = 441, FLOAT_MIN = 300, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+const FLOAT_ATTR: Record<Side, string> = { left: 'data-nomad-front-at', right: 'data-nomad-back-at' };
+const FLOAT_VAR: Record<Side, string> = { left: '--nomad-front', right: '--nomad-back' };
+export interface FloatBox { left: number; top: number; width: number; maxHeight: number; low: boolean }
+/** The floating menu's box from her point and its side's margin [from, to]; null where the margin is too narrow for it. */
+export function floatBox(at: { x: number; y: number }, margin: [number, number], vh: number): FloatBox | null {
+  const room = margin[1] - margin[0];
+  if (room < FLOAT_MIN) return null;
+  const width = Math.min(FLOAT_W, room);
+  const left = Math.round(Math.max(margin[0], Math.min(margin[1] - width, at.x - width / 2)));
+  const low = at.y > vh / 2;
+  const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - FLOAT_GAP - FLOAT_EDGE : vh - at.y - FLOAT_GAP - FLOAT_EDGE));
+  const top = Math.round(low ? at.y - FLOAT_GAP : at.y + FLOAT_GAP);   // a low menu's BOTTOM edge (the CSS stands it on this line)
+  return { left, top, width, maxHeight, low };
+}
+function marginOf(side: Side): [number, number] | null {
+  const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
+  if (!words) return null;
+  const r = words.getBoundingClientRect();
+  if (!(r.width > 0)) return null;
+  const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect();
+  return side === 'left' ? [(rail ? rail.right : 0) + FLOAT_EDGE, r.left - FLOAT_EDGE] : [r.right + FLOAT_EDGE, window.innerWidth - FLOAT_EDGE];
+}
+/** The side's highest door, for a menu asked by key: its centre, or null where the side has none. */
+function highestDoor(side: Side): { x: number; y: number } | null {
+  let best: DOMRect | null = null;
+  for (const d of document.querySelectorAll(`.nomad-door[data-side='${side}']`)) { const b = d.getBoundingClientRect(); if (b.width && (!best || b.top < best.top)) best = b; }
+  return best ? { x: best.left + best.width / 2, y: best.top + best.height / 2 } : null;
+}
+function setFloat(side: Side, at: { x: number; y: number } | null): void {
+  const root = document.documentElement;
+  const margin = at ? marginOf(side) : null;
+  const box = at && margin ? floatBox(at, margin, window.innerHeight) : null;
+  if (!box) { root.removeAttribute(FLOAT_ATTR[side]); return; }
+  const v = FLOAT_VAR[side];
+  root.style.setProperty(`${v}-left`, `${box.left}px`);
+  root.style.setProperty(`${v}-top`, `${box.top}px`);
+  root.style.setProperty(`${v}-width`, `${box.width}px`);
+  root.style.setProperty(`${v}-max`, `${box.maxHeight}px`);
+  root.setAttribute(FLOAT_ATTR[side], box.low ? 'low' : 'high');
+}
+
+/** Open the Front (left) or the Back (right) menu, floating from `at` (her point; a key's is the side's highest door). False when this surface has no such menu. */
+export function openMenu(side: Side, at?: { x: number; y: number }): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad') setFloat(side, at ?? highestDoor(side));
   return openDrawerNow(side === 'left' ? 'tools' : 'tutor');
 }
 
@@ -55,7 +102,7 @@ function onContext(e: MouseEvent): void {
   if (!page) return;
   const r = page.getBoundingClientRect();
   const side = sideOfClick(e.clientX, r.left, r.right);
-  if (side && openMenu(side)) e.preventDefault();   // nothing opened (no such menu here): the browser's own menu stays
+  if (side && openMenu(side, { x: e.clientX, y: e.clientY })) e.preventDefault();   // nothing opened (no such menu here): the browser's own menu stays
 }
 
 let started = false;

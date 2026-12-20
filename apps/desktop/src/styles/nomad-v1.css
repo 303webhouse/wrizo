@@ -523,3 +523,14 @@
    them. nomad-l99-pins L8 ---------- */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item{ translate:none; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-grid, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins[data-pin-view='list'] .wz-reorg-pin-grid{ grid-template-columns:34px; justify-content:center; }
+/* ---------- N2: THE MENU FLOATS FROM ITS POINT (Nick's B; pictures 04a, 04b; nomad/keys.ts sets the box). Below a high point, its top on the point's line; above a low one, its bottom on it.
+   Its own width, as tall as it needs up to its room, then it scrolls inside itself. Square corners (Nick, Dec 19). Every placement rule of the drawer is overruled here, hence the weight. nomad-n2-float ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel, :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel{
+  position:fixed !important; right:auto !important; bottom:auto !important; height:auto !important; max-width:none !important; overflow:hidden auto !important; border-radius:0 !important; z-index:60;
+}
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel{ left:var(--nomad-front-left) !important; top:var(--nomad-front-top) !important; width:var(--nomad-front-width) !important; max-height:var(--nomad-front-max) !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at='low'] .wz-sliver .wz-sliver-panel{ translate:0 -100%; }
+:root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel{ left:var(--nomad-back-left) !important; top:var(--nomad-back-top) !important; width:var(--nomad-back-width) !important; max-height:var(--nomad-back-max) !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-back-at='low'] .wz-tutor-panel{ translate:0 -100%; }
+/* its contents as tall as they are (the drawer's slide was the panel's full height) */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide, :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel > .wz-drawer-slide{ height:auto !important; min-height:0 !important; }
