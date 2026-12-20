@@ -187,7 +187,10 @@ ok('ONE the sheet is part of index.css once (its body stands once in the joined 
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(tsx?|css)$/.test(e.name)) all.push(p); } };
   walk(SRC);
   const readers = all.filter((p) => !/52-size-tokens\.css$/.test(p) && /var\(--sz-/.test(lf(fs.readFileSync(p, 'utf8'))));
-  ok('QUIET nothing in src/ reads a --sz-* token yet', readers.length === 0, readers.map((p) => path.relative(SRC, p)).join(', '));
+  // PARKED (Dec 20, moved on purpose when S2b became the first reader of the tokens; the old line, verbatim):
+  // ok('QUIET nothing in src/ reads a --sz-* token yet', readers.length === 0, readers.map((p) => path.relative(SRC, p)).join(', '));
+  // SUCCESSOR: S0 itself is still quiet (it declares only), and the one reader is S2b's own sheet. A reader anywhere else is a new reader and fails here until it is named.
+  ok('QUIET only the S2b sheet (53-size-s2b.css) reads a --sz-* token', readers.every((p) => /53-size-s2b\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
   const switches = all.filter((p) => /sizeT\.ts$|sizeAt\.ts$/.test(p)).filter((p) => /URLSearchParams|[?&][a-z]+=1/.test(lf(fs.readFileSync(p, 'utf8'))));
   ok('ONE no new ?name=1 switch', switches.length === 0);
 }
