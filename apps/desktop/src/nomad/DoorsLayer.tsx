@@ -87,7 +87,8 @@ function measure(): Box | null {
   // PARKED, NOT DELETED (N1a: the margins end at the sheet, not the words):
   //>  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
   return { railRight: rail && rail.width > 0 && rail.right < edgeL ? rail.right : 0, pageLeft: edgeL, pageRight: edgeR,
-    panelLeft: Math.max(front && front.left < r.left ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
+    // N2: a menu floating from its point (nomad/keys.ts) stands over the sky and takes no margin: the doors stay where they are
+    panelLeft: Math.max(front && front.left < r.left && !document.documentElement.hasAttribute('data-nomad-front-at') ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right && !document.documentElement.hasAttribute('data-nomad-back-at') ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
 }
 const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh);
 
@@ -155,7 +156,7 @@ export function DoorsLayer() {
         const style = { left: `${Math.round(px)}px`, top: `${Math.round(d.y * box.vh)}px`, '--tone': d.tone } as CSSProperties;
         return (
           <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={d.id === firstOf[d.side] ? 0 : -1}
-            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={() => openMenu(d.side)} />
+            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }} />
         );
       })}
     </div>
