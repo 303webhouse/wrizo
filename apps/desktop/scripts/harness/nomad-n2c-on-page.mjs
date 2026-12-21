@@ -1,13 +1,17 @@
-// nomad-n2c-on-page.mjs - MENUS ON THE PAGE (round 2, D; picture 05a; Nick, Dec 18, note D: "replace the Front/Back handles with glyphs that stay anchored to the page in the same spot as the User has been
-// used to"; Fable's add: a touch-only screen starts with it on). Nomad by day at 2560 x 1250, her Page; every press real (the pointer, keys and taps through CDP), read from what is on screen and saved:
-//   O0  premise: Nomad by day, her Page, doors on both sides; "Menus on the Page" in Customize Nomad, off, nothing kept
-//   O1  her press turns it on: the switch reads on, users.prefs.themeCustom.nomad.menusOnPage is 'on' in the saved record, <html data-nomad-on-page>
-//   O2  the page's two handles wear his glyphs, 20 px, the Front menu's Text left of her words and the Back menu's Plan right of them; no arrow shown
+// nomad-n2c-on-page.mjs - ROUND 2, D: Customize Nomad's two switches, both off by default (Nick, Dec 18, note D: "replace the Front/Back handles with glyphs that stay anchored to the page in the same
+// spot as the User has been used to"; pictures 05a, 05b; Fable's add: a touch-only screen starts with "Menus on the Page" on). Nomad by day at 2560 x 1250, her Page; every press real (the pointer,
+// keys and taps through CDP), read from what is on screen and from the saved record:
+//   O0  premise: Nomad by day, her Page, doors on both sides; both switches shown, off, nothing kept
+//   O1  her press turns "Menus on the Page" on: the switch reads on, themeCustom.nomad.menusOnPage is 'on' in the saved record, <html data-nomad-on-page>
+//   O2  the page's two handles wear his glyphs, 20 px: the Front menu's Text left of her words, the Back menu's The Plan right of them; no arrow shown
 //   O3  the points of light are scenery: a press on a door opens no menu, and no door is in the tab order or read out
-//   O4  the Text glyph opens the Front menu beside the page (not floating), Esc folds it; the Plan glyph opens the Back menu beside the page (not floating)
-//   O5  Ctrl+[ opens the Front menu beside the page, not floating
+//   O4  the Text glyph unfurls the Front menu down from itself (floating, below the glyph, in the left margin), Esc folds it; The Plan glyph unfurls the Back menu down from itself
+//   O5  Ctrl+[ unfurls the Front menu from the Text glyph, as her press does
 //   O6  her press again turns it off: nothing kept, the handles as they were, and a door opens the Front menu floating from it
-//   O7  on a touch-only screen (no hover) with nothing kept, it is on: the switch reads on, the handles wear the glyphs; her tap turns it off and keeps that "off"
+//   O8  her press turns "Menus Laid Out as in Arbor and Machina" on ('on' kept, <html data-nomad-laid-out>): a door opens the Front menu beside the page at the full height of the band, not floating;
+//       the Font fold shows his glyph where Machina has its word (the word at 0, the glyph 20 px)
+//   O9  both on (picture 05b): the Text glyph opens the Front menu beside the page, not floating; both off again keeps nothing for either
+//   O7  on a touch-only screen (no hover) with nothing kept, "Menus on the Page" is on: the switch reads on, the handles wear the glyphs; her tap turns it off and keeps that "off"
 // Run: node scripts/harness/nomad-n2c-on-page.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -16,22 +20,29 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
 const PAGE = 'nomad-on-page';
-const EXPECTED = 8;
+const EXPECTED = 10;
 const W = 2560, H = 1250;
 const SWITCH = "[data-tc-row='menusOnPage'] [role='switch']";
-// the saved record: the one prefs key, searched for the switch (and the record's themeCustom, so a wrong key reads as "no record", never as "nothing kept")
+const LAID = "[data-tc-row='menusLaidOut'] [role='switch']";
+// the saved record: the one prefs key, searched for themeCustom (so a wrong key reads as "no record", never as "nothing kept")
 const KEPT = `(() => { const raw = localStorage.getItem('wrizo-reorg-prefs'); if (!raw) return { record: false };
   let rec; try { rec = JSON.parse(raw); } catch { return { record: false }; }
   let tc = null; const walk = (o, d) => { if (!o || typeof o !== 'object' || d > 6) return; if (o.themeCustom && typeof o.themeCustom === 'object') tc = o.themeCustom; for (const v of Object.values(o)) walk(v, d + 1); }; walk(rec, 0);
-  const n = tc && tc.nomad && typeof tc.nomad === 'object' ? tc.nomad : null; return { record: true, themeCustom: !!tc, value: n && 'menusOnPage' in n ? n.menusOnPage : '(none)' }; })()`;
+  const n = tc && tc.nomad && typeof tc.nomad === 'object' ? tc.nomad : null;
+  return { record: true, themeCustom: !!tc, value: n && 'menusOnPage' in n ? n.menusOnPage : '(none)', laid: n && 'menusLaidOut' in n ? n.menusLaidOut : '(none)' }; })()`;
 // a handle: its box, its ::before (size, mask), whether its arrow shows; and the mask the stylesheet gives the menu's first tab
 const GRIP = (sel, tab) => `(() => { const g = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!g) return null; const r = g.getBoundingClientRect(), b = getComputedStyle(g, '::before');
   const words = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect();
   let want = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const ru of rules) if (ru.selectorText && ru.selectorText.includes(${J(tab)}) && ru.selectorText.includes('::before')) want = ru.style.getPropertyValue('mask-image') || ru.style.getPropertyValue('-webkit-mask-image') || want; }
   const mask = b.webkitMaskImage || b.maskImage || '';
-  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), gw: parseFloat(b.width), gh: parseFloat(b.height), his: !!want && mask.replace(/\\s/g, '') === want.replace(/\\s/g, ''), arrow: [...g.children].some((c) => getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().width > 0), wordsLeft: Math.round(words.left), wordsRight: Math.round(words.right), seen: r.right > 0 && r.left < innerWidth }; })()`;
-const MENU = (sel) => `(() => { const p = document.querySelector(${J(sel)}); if (!p) return null; const s = getComputedStyle(p); return { open: p.getAttribute('data-open'), shown: parseFloat(s.opacity) > 0.5 && s.visibility !== 'hidden', floatF: document.documentElement.getAttribute('data-nomad-front-at'), floatB: document.documentElement.getAttribute('data-nomad-back-at') }; })()`;
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), bottom: Math.round(r.bottom), w: Math.round(r.width), gw: parseFloat(b.width), gh: parseFloat(b.height), his: !!want && mask.replace(/\\s/g, '') === want.replace(/\\s/g, ''), arrow: [...g.children].some((c) => getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().width > 0), wordsLeft: Math.round(words.left), wordsRight: Math.round(words.right), seen: r.right > 0 && r.left < innerWidth }; })()`;
+// a menu: open, shown, its box, the float marks, the page's band
+const MENU = (sel) => `(() => { const p = document.querySelector(${J(sel)}); if (!p) return null; const s = getComputedStyle(p), r = p.getBoundingClientRect(), band = document.querySelector('.mode-page').getBoundingClientRect();
+  const words = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect();
+  return { open: p.getAttribute('data-open'), shown: parseFloat(s.opacity) > 0.5 && s.visibility !== 'hidden', top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), bandH: Math.round(band.height), wordsLeft: Math.round(words.left), wordsRight: Math.round(words.right), floatF: document.documentElement.getAttribute('data-nomad-front-at'), floatB: document.documentElement.getAttribute('data-nomad-back-at') }; })()`;
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width), tab: d.tabIndex, hidden: d.getAttribute('aria-hidden') }; }).filter((d) => d.w > 0)";
+// the Font fold's heading: its word's size and its glyph's
+const FONT_FOLD = "(() => { const h = [...document.querySelectorAll('.wz-sliver-type > .wz-sliver-h')].find((e) => e.getBoundingClientRect().width > 0); if (!h) return null; const s = getComputedStyle(h), b = getComputedStyle(h, '::before'); return { word: parseFloat(s.fontSize), glyph: parseFloat(b.width), text: h.textContent.trim().slice(0, 20) }; })()";
 
 await withHarness(async (app) => {
   const press = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(50); await app.mouseUp(p.x, p.y); await sleep(900); };
@@ -40,7 +51,7 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900); };
   const away = async () => { await app.mouseMove(Math.round(W / 2), 40); await sleep(300); };
   const reset = async () => { await app.key('Escape'); await sleep(250); await app.key('Escape'); await app.evalJs('document.activeElement && document.activeElement.blur()'); await away(); await sleep(600); };
-  const spot = (sel) => app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
+  const spot = (sel) => app.evalJs(`(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
   const openRail = async () => { const sign = await spot('.nomad-here'); if (sign) await press({ x: sign.x - 4, y: sign.y }); await app.mouseMove(40, Math.round(H / 2)); await sleep(600); };
   const openPanel = async (how = press) => {
     if (!(await app.evalJs("!!document.querySelector('[data-tc-fold]')"))) { await openRail(); const th = await spot('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="theme"]'); if (th) await how(th); }
@@ -48,9 +59,11 @@ await withHarness(async (app) => {
     const fold = await app.evalJs("(() => { const f = document.querySelector('[data-tc-fold]'); return f && f.getAttribute('aria-expanded') !== 'true'; })()");
     if (fold) { const f = await spot('[data-tc-fold]'); if (f) await how(f); }
     await sleep(500); };
-  const checked = () => app.evalJs(`(() => { const s = document.querySelector(${J(SWITCH)}); return s ? s.getAttribute('aria-checked') : null; })()`);
-  const onPage = () => app.evalJs("document.documentElement.hasAttribute('data-nomad-on-page')");
+  const checked = (sel = SWITCH) => app.evalJs(`(() => { const s = document.querySelector(${J(sel)}); return s ? s.getAttribute('aria-checked') : null; })()`);
+  const has = (a) => app.evalJs(`document.documentElement.hasAttribute(${J(a)})`);
+  const onPage = () => has('data-nomad-on-page');
   const highest = (ds, side) => ds.filter((d) => d.side === side).sort((a, b) => a.y - b.y)[0];
+  const flip = async (sel) => { await openPanel(); const s = await spot(sel); if (s) await press(s); return !!s; };
 
   await app.emulateDpr(1, W, H);
   await app.goto('/');
@@ -71,20 +84,20 @@ await withHarness(async (app) => {
   const worn = await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-nomad-room')]");
   const doors0 = await app.evalJs(DOORS);
   await openPanel();
-  const c0 = await checked(), k0 = await app.evalJs(KEPT), a0 = await onPage();
-  ok('O0 premise: Nomad by day, her Page, doors on both sides; "Menus on the Page" shown, off, nothing kept', worn[0] === 'nomad' && worn[1] === 'light' && doors0.some((d) => d.side === 'left') && doors0.some((d) => d.side === 'right') && c0 === 'false' && (!k0.record || k0.value === '(none)') && a0 === false, J({ worn, doors: doors0.length, c0, k0, a0 }));
+  const c0 = await checked(), l0 = await checked(LAID), k0 = await app.evalJs(KEPT), a0 = await onPage(), d0 = await has('data-nomad-laid-out');
+  ok('O0 premise: Nomad by day, her Page, doors on both sides; both switches shown, off, nothing kept', worn[0] === 'nomad' && worn[1] === 'light' && doors0.some((d) => d.side === 'left') && doors0.some((d) => d.side === 'right') && c0 === 'false' && l0 === 'false' && (!k0.record || (k0.value === '(none)' && k0.laid === '(none)')) && a0 === false && d0 === false, J({ worn, doors: doors0.length, c0, l0, k0, a0, d0 }));
 
   // O1: her press
   const sw = await spot(SWITCH);
   if (sw) await press(sw);
   const c1 = await checked(), k1 = await app.evalJs(KEPT), a1 = await onPage();
-  ok('O1 her press turns it on: the switch reads on, themeCustom.nomad.menusOnPage is \'on\' in the saved record, <html data-nomad-on-page>', !!sw && c1 === 'true' && k1.record && k1.themeCustom && k1.value === 'on' && a1 === true, J({ sw, c1, k1, a1 }));
+  ok('O1 her press turns "Menus on the Page" on: the switch reads on, themeCustom.nomad.menusOnPage is \'on\' in the saved record, <html data-nomad-on-page>', !!sw && c1 === 'true' && k1.record && k1.themeCustom && k1.value === 'on' && a1 === true, J({ sw, c1, k1, a1 }));
   await reset();
 
   // O2: the handles
   const front = await app.evalJs(GRIP('.wz-sliver-grip', '#wz-sliver-tab-text')), back = await app.evalJs(GRIP('.wz-tutor-grip', '#wz-tutor-tab-plan'));
   const wears = (g) => !!g && g.seen && g.gw === 20 && g.gh === 20 && g.his && !g.arrow;
-  ok('O2 the page\'s two handles wear his glyphs, 20 px: Text left of her words, Plan right of them; no arrow', wears(front) && wears(back) && front.x < front.wordsLeft && back.x > back.wordsRight, J({ front, back }));
+  ok('O2 the page\'s two handles wear his glyphs, 20 px: Text left of her words, The Plan right of them; no arrow', wears(front) && wears(back) && front.x < front.wordsLeft && back.x > back.wordsRight, J({ front, back }));
 
   // O3: the doors are scenery
   const doors1 = await app.evalJs(DOORS);
@@ -94,25 +107,24 @@ await withHarness(async (app) => {
   ok('O3 the points of light are scenery: a press on a door opens no menu; no door in the tab order or read out', !!hl && doors1.length > 0 && doors1.every((d) => d.tab === -1 && d.hidden === 'true') && (!m3 || m3.open !== 'true'), J({ hl, m3, doors: doors1.slice(0, 4) }));
   await reset();
 
-  // O4: the glyphs open the menus beside the page
+  // O4: the glyphs unfurl their menus from themselves
   let f4 = null, f4b = null, b4 = null;
+  const fromGlyph = (m, g, mark) => !!m && !!g && m.open === 'true' && m.shown && mark === 'high' && m.top >= g.bottom;
   if (front) { await press(front); f4 = await app.evalJs(MENU('.wz-sliver-panel')); await reset(); f4b = await app.evalJs(MENU('.wz-sliver-panel')); }
   const back2 = await app.evalJs(GRIP('.wz-tutor-grip', '#wz-tutor-tab-plan'));
   if (back2) { await press(back2); b4 = await app.evalJs(MENU('.wz-tutor-panel')); await reset(); }
-  ok('O4 the Text glyph opens the Front menu beside the page (not floating), Esc folds it; the Plan glyph opens the Back menu beside the page', !!f4 && f4.open === 'true' && f4.shown && !f4.floatF && !!f4b && f4b.open !== 'true' && !!b4 && b4.open === 'true' && b4.shown && !b4.floatB, J({ f4, f4b, b4 }));
+  ok('O4 the Text glyph unfurls the Front menu down from itself, in the left margin; Esc folds it; The Plan glyph unfurls the Back menu down from itself', fromGlyph(f4, front, f4 && f4.floatF) && f4.right <= f4.wordsLeft && !!f4b && f4b.open !== 'true' && fromGlyph(b4, back2, b4 && b4.floatB) && b4.left >= b4.wordsRight, J({ f4, f4b, b4, front: front && front.bottom, back: back2 && back2.bottom }));
 
   // O5: Ctrl+[
   await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: '[', code: 'BracketLeft', windowsVirtualKeyCode: 219, modifiers: 2 });
   await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: '[', code: 'BracketLeft', windowsVirtualKeyCode: 219, modifiers: 2 });
   await sleep(900);
   const f5 = await app.evalJs(MENU('.wz-sliver-panel'));
-  ok('O5 Ctrl+[ opens the Front menu beside the page, not floating', !!f5 && f5.open === 'true' && !f5.floatF, J({ f5 }));
+  ok('O5 Ctrl+[ unfurls the Front menu from the Text glyph', fromGlyph(f5, front, f5 && f5.floatF), J({ f5 }));
   await reset();
 
   // O6: off again
-  await openPanel();
-  const sw6 = await spot(SWITCH);
-  if (sw6) await press(sw6);
+  const sw6 = await flip(SWITCH);
   const c6 = await checked(), k6 = await app.evalJs(KEPT), a6 = await onPage();
   await reset();
   const front6 = await app.evalJs(GRIP('.wz-sliver-grip', '#wz-sliver-tab-text'));
@@ -120,7 +132,28 @@ await withHarness(async (app) => {
   const hl6 = highest(doors6, 'left');
   let f6 = null;
   if (hl6) { await press(hl6); f6 = await app.evalJs(MENU('.wz-sliver-panel')); await reset(); }
-  ok('O6 her press again turns it off: nothing kept, the handles as they were, a door opens the Front menu floating from it', c6 === 'false' && k6.record && k6.value === '(none)' && a6 === false && !!front6 && front6.gw !== 20 && !!f6 && f6.open === 'true' && !!f6.floatF, J({ c6, k6, a6, front6, f6 }));
+  ok('O6 her press again turns it off: nothing kept, the handles as they were, a door opens the Front menu floating from it', sw6 && c6 === 'false' && k6.record && k6.value === '(none)' && a6 === false && !!front6 && front6.gw !== 20 && !!f6 && f6.open === 'true' && !!f6.floatF, J({ c6, k6, a6, front6, f6 }));
+
+  // O8: Menus Laid Out as in Arbor and Machina
+  const sw8 = await flip(LAID);
+  const l8 = await checked(LAID), k8 = await app.evalJs(KEPT), d8 = await has('data-nomad-laid-out');
+  await reset();
+  const doors8 = await app.evalJs(DOORS);
+  const hl8 = highest(doors8, 'left');
+  let f8 = null, fold8 = null;
+  if (hl8) { await press(hl8); f8 = await app.evalJs(MENU('.wz-sliver-panel')); fold8 = await app.evalJs(FONT_FOLD); await reset(); }
+  ok('O8 "Menus Laid Out" on (\'on\' kept): a door opens the Front menu beside the page at the band\'s full height, not floating; the Font fold wears his glyph where Machina has its word', sw8 && l8 === 'true' && k8.laid === 'on' && d8 === true && !!f8 && f8.open === 'true' && f8.shown && !f8.floatF && f8.h >= f8.bandH * 0.85 && f8.right <= f8.wordsLeft + 2 && !!fold8 && fold8.word === 0 && fold8.glyph === 20 && fold8.text.length > 0, J({ l8, k8, d8, f8, fold8 }));
+
+  // O9: both on (05b), then both off
+  await flip(SWITCH);
+  await reset();
+  const front9 = await app.evalJs(GRIP('.wz-sliver-grip', '#wz-sliver-tab-text'));
+  let f9 = null;
+  if (front9) { await press(front9); f9 = await app.evalJs(MENU('.wz-sliver-panel')); await reset(); }
+  await flip(SWITCH); await flip(LAID);
+  const k9 = await app.evalJs(KEPT), a9 = await onPage(), d9 = await has('data-nomad-laid-out');
+  await reset();
+  ok('O9 both on: the Text glyph opens the Front menu beside the page, not floating; both off keeps nothing for either', wears(front9) && !!f9 && f9.open === 'true' && !f9.floatF && f9.h >= f9.bandH * 0.85 && k9.value === '(none)' && k9.laid === '(none)' && a9 === false && d9 === false, J({ front9, f9, k9, a9, d9 }));
 
   // O7: a touch-only screen, nothing kept
   await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -139,7 +172,7 @@ await withHarness(async (app) => {
   const c7b = await checked(), k7 = await app.evalJs(KEPT), a7b = await onPage();
   await app.cdp('Emulation.setEmulatedMedia', { features: [] });
   await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
-  ok('O7 a touch-only screen with nothing kept starts with it on (the switch, the glyphs); her tap turns it off and keeps that "off"', touch === true && a7 === true && wears(front7) && c7 === 'true' && c7b === 'false' && k7.record && k7.value === false && a7b === false, J({ touch, a7, front7, c7, c7b, k7, a7b }));
+  ok('O7 a touch-only screen with nothing kept starts with "Menus on the Page" on (the switch, the glyphs); her tap turns it off and keeps that "off"', touch === true && a7 === true && wears(front7) && c7 === 'true' && c7b === 'false' && k7.record && k7.value === false && a7b === false, J({ touch, a7, front7, c7, c7b, k7, a7b }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
