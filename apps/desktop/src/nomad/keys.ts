@@ -26,22 +26,32 @@ export function menuForKey(e: KeyLike): Side | null {
 // The margin runs to the page's SHEET (the Wrizors' choice 3: inside its own margin). Where the sheet's margin is narrower than FLOAT_MIN (1366), the menu floats in the margin to her words instead,
 // as narrow as that is down to FLOAT_MIN (Nick's ruling 4: it scrolls inside itself), never over her words; narrower than that, the drawer stays as it was.
 // PARKED, NOT DELETED (N2 mend B: the size table's Nomad column gives the menu 380 at 2560 and 286 at 1366): const FLOAT_W = 441, FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
-const FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+// PARKED, NOT DELETED (mend H, Fable 11:46 am, item 4: 'The point and the menu touch'): const FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+// The menu's edge stands at the point's ring: a door's or a handle's ring is measured (Point.r); a click on bare ground has none, and the menu stands FLOAT_BARE from it.
+const FLOAT_MIN = 240, FLOAT_BARE = 10, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+export interface Point { x: number; y: number; r?: number }
+/** A ring's radius: the box's half height less its ::after inset (nomad-v1.css draws a door's ring as ::after; a handle's glyph is its ::before, 20 across). */
+export function ringOf(e: Element, b: DOMRect): number { const a = getComputedStyle(e, '::after'); const inset = parseFloat(a.top); return Math.max(0, Math.round(Number.isFinite(inset) && a.content !== 'none' ? b.height / 2 - inset : Math.min(10, b.height / 2))); }
 /** The menu's width from the size table's Nomad column: 286 at 1366 wide or narrower, 380 at 2560 or wider, in a straight line between. */
 function floatW(): number { const t = Math.max(0, Math.min(1, (window.innerWidth - 1366) / (2560 - 1366))); return Math.round(286 + (380 - 286) * t); }
 const FLOAT_ATTR: Record<Side, string> = { left: 'data-nomad-front-at', right: 'data-nomad-back-at' };
 const FLOAT_VAR: Record<Side, string> = { left: '--nomad-front', right: '--nomad-back' };
 export interface FloatBox { left: number; top: number; width: number; maxHeight: number; low: boolean }
 /** The floating menu's box from her point and its side's margin [from, to]; null where the margin is too narrow for it. */
-export function floatBox(at: { x: number; y: number }, margin: [number, number], band: [number, number]): FloatBox | null {
+export function floatBox(at: Point, margin: [number, number], band: [number, number], mid: number = (band[0] + band[1]) / 2): FloatBox | null {
   const room = margin[1] - margin[0];
   if (room < FLOAT_MIN) return null;
   // PARKED, NOT DELETED (mend B): const width = Math.min(FLOAT_W, room);
   const width = Math.min(floatW(), room);
   const left = Math.round(Math.max(margin[0], Math.min(margin[1] - width, at.x - width / 2)));
-  const low = at.y > (band[0] + band[1]) / 2;
-  const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - FLOAT_GAP - band[0] : band[1] - at.y - FLOAT_GAP));
-  const top = Math.round(low ? at.y - FLOAT_GAP : at.y + FLOAT_GAP);   // a low menu's BOTTOM edge (the CSS stands it on this line)
+  // PARKED, NOT DELETED (mend H, item 4: the rule is the window's middle, and the menu touches the point's ring):
+  //> const low = at.y > (band[0] + band[1]) / 2;
+  //> const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - FLOAT_GAP - band[0] : band[1] - at.y - FLOAT_GAP));
+  //> const top = Math.round(low ? at.y - FLOAT_GAP : at.y + FLOAT_GAP);
+  const gap = at.r ?? FLOAT_BARE;
+  const low = at.y > mid;   // above the window's middle it opens down, below it up
+  const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - gap - band[0] : band[1] - at.y - gap));
+  const top = Math.round(low ? at.y - gap : at.y + gap);   // a low menu's BOTTOM edge (the CSS stands it on this line)
   return { left, top, width, maxHeight, low };
 }
 /** The page's band: its top and bottom (the window's, less an edge, where there is no page). */
@@ -96,18 +106,20 @@ function marginOf(side: Side, to: 'sheet' | 'words' = 'sheet'): [number, number]
   return side === 'left' ? [(rail ? rail.right : 0) + FLOAT_EDGE, r.left - FLOAT_EDGE] : [r.right + FLOAT_EDGE, window.innerWidth - FLOAT_EDGE];
 }
 /** The side's highest door, for a menu asked by key: its centre, or null where the side has none. */
-function highestDoor(side: Side): { x: number; y: number } | null {
-  let best: DOMRect | null = null;
-  for (const d of document.querySelectorAll(`.nomad-door[data-side='${side}']`)) { const b = d.getBoundingClientRect(); if (b.width && (!best || b.top < best.top)) best = b; }
-  return best ? { x: best.left + best.width / 2, y: best.top + best.height / 2 } : null;
+function highestDoor(side: Side): Point | null {
+  let best: DOMRect | null = null, el: Element | null = null;
+  for (const d of document.querySelectorAll(`.nomad-door[data-side='${side}']`)) { const b = d.getBoundingClientRect(); if (b.width && (!best || b.top < best.top)) { best = b; el = d; } }
+  return best && el ? { x: best.left + best.width / 2, y: best.top + best.height / 2, r: ringOf(el, best) } : null;
 }
-function setFloat(side: Side, at: { x: number; y: number } | null): void {
+function setFloat(side: Side, at: Point | null): void {
   const root = document.documentElement;
   // PARKED, NOT DELETED (item 1): const margin = at ? marginOf(side) : null;
   // PARKED, NOT DELETED (item 1): const box = at && margin ? floatBox(at, margin, bandOf()) : null;
   const sheet = at ? marginOf(side, 'sheet') : null;
   const words = at ? marginOf(side, 'words') : null;
-  const box = !at ? null : (sheet && floatBox(at, sheet, bandOf())) || (words && floatBox(at, words, bandOf())) || null;
+  // PARKED, NOT DELETED (mend H, item 4: up or down by the WINDOW's middle): const box = !at ? null : (sheet && floatBox(at, sheet, bandOf())) || (words && floatBox(at, words, bandOf())) || null;
+  const mid = window.innerHeight / 2;
+  const box = !at ? null : (sheet && floatBox(at, sheet, bandOf(), mid)) || (words && floatBox(at, words, bandOf(), mid)) || null;
   if (!box) { root.removeAttribute(FLOAT_ATTR[side]); return; }
   const v = FLOAT_VAR[side];
   watchLand();
@@ -124,11 +136,11 @@ function setFloat(side: Side, at: { x: number; y: number } | null): void {
 // Machina); "Menus on the Page" alone makes the page's two handles the doors, so a menu asked by key, or by a press on its handle, unfurls from that handle.
 const GRIP_OF: Record<Side, string> = { left: '.wz-sliver-grip', right: '.wz-tutor-grip' };
 const rootHas = (a: string): boolean => document.documentElement.hasAttribute(a);
-function gripAt(side: Side): { x: number; y: number } | null {
-  for (const g of document.querySelectorAll(GRIP_OF[side])) { const b = g.getBoundingClientRect(); if (b.width) return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+function gripAt(side: Side): Point | null {
+  for (const g of document.querySelectorAll(GRIP_OF[side])) { const b = g.getBoundingClientRect(); if (b.width) return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(10, Math.round(b.height / 2)) }; }
   return null;
 }
-function startAt(side: Side, at?: { x: number; y: number }): { x: number; y: number } | null {
+function startAt(side: Side, at?: Point): Point | null {
   if (rootHas('data-nomad-laid-out')) return null;
   return at ?? (rootHas('data-nomad-on-page') ? gripAt(side) : highestDoor(side));
 }
@@ -142,7 +154,7 @@ function onGrip(e: MouseEvent): void {
 }
 
 /** Open the Front (left) or the Back (right) menu, floating from `at` (her point; a key's is the side's highest door). False when this surface has no such menu. */
-export function openMenu(side: Side, at?: { x: number; y: number }): boolean {
+export function openMenu(side: Side, at?: Point): boolean {
   if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad') setFloat(side, startAt(side, at));
   return openDrawerNow(side === 'left' ? 'tools' : 'tutor');
 }

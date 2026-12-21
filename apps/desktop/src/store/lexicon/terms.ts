@@ -378,7 +378,7 @@ export type DeskTermId =
   | 'draftAlignment' | 'draftAlignLeft' | 'draftAlignCenter' | 'draftAlignRight'
   // ITEM 207 — the Type control's accessible names. NO visible captions: his law is a strip menu with the fewest marks,
   // so each control's name lives in its aria-label, never as helper text.
-  | 'typeGroup' | 'typeFace' | 'typeSmaller' | 'typeLarger' | 'typeSize'
+  | 'typeGroup' | 'typeFace' | 'typeSmaller' | 'typeLarger' | 'typeSize' | 'typeSizeWord'
   // FONT-SPAN - the Typeface section's two scopes (the approved font-choices mockup)
   | 'typeScope' | 'typeScopeSelection' | 'typeScopeWholeDocument' | 'typeScopeWholeCard'
   // the page's declared kind and its style guide; the two sub-labels say which control describes the page and which acts on it [deskLexicon §13]
