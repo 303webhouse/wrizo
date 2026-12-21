@@ -7,6 +7,41 @@ import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
 import { openMenu } from './keys';
 import { KeptStars } from './KeptStars';
+import { horizonHeight } from './horizon';
+
+// ROUND 2, BY DAY (Nick, Dec 18, note A: "the path is speckled with points of light glistening off the crystals in the sand"; the Wrizors' "A day": "the walk's path switchbacking up to the
+// horizon, behind the page and through each side's door places, so the places are the same day and night and the first door never moves"; nomad-n1-grounds.mjs G5). One path a side, in that
+// side's margin: it comes up from below the screen's foot, turns back and forth, passes through every door of that side from the nearest to the farthest, and climbs on in shorter and shorter
+// legs to the horizon line. A leg's turn stands nearer the margin's middle the farther off it is, and the line is wider near her. Its turns are chance only in the Page's own seed, so a Page's
+// path is the same every time it is drawn. It is drawn, never pressed, and the stylesheet shows it by day only.
+type Pt = [number, number];
+const seedOf = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+function pathThrough(stops: Pt[], lane: number[], vh: number, seed: number): { pts: Pt[]; w: number[] } {
+  let s = seed || 1;
+  const rnd = (): number => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const far = vh * (1 - horizonHeight('day')), near = vh + 24;
+  const depth = (y: number): number => Math.max(0, Math.min(1, (y - far) / (vh - far)));
+  const [lo, hi] = lane, mid = (lo + hi) / 2, half = Math.max(8, (hi - lo) / 2 - 6);
+  // a turn at height y on one side of the margin: nearer the middle the farther off it is, never quite the same reach twice
+  let left = rnd() < 0.5;
+  // the first frames: legs near the horizon still swung across the margin; a far turn now reaches a sliver of it, a near one most of it
+  const turn = (y: number): Pt => { left = !left; const reach = half * (0.05 + 0.75 * depth(y) ** 1.4) * (0.5 + 0.5 * rnd()); return [mid + (left ? -reach : reach), y]; };
+  const sorted = [...stops].sort((a, b) => b[1] - a[1]);
+  const pts: Pt[] = [[mid + (rnd() - 0.5) * half, near]];
+  for (const stop of sorted) {
+    const from = pts[pts.length - 1];
+    // a long climb turns more than once, a short one goes straight to the door
+    const gap = from[1] - stop[1], turns = gap < vh * 0.06 ? 0 : Math.min(3, Math.max(1, Math.round(gap / (vh * 0.16))));
+    for (let k = 1; k <= turns; k += 1) pts.push(turn(from[1] - gap * ((k - 0.5 + (rnd() - 0.5) * 0.4) / (turns + 0.5))));
+    pts.push(stop);
+  }
+  // on past the farthest door: legs that shorten toward the horizon, then the line itself
+  let y = pts[pts.length - 1][1];
+  for (let i = 0; i < 8 && y - far > 4; i += 1) { y = far + (y - far) * (0.5 + 0.16 * rnd()); pts.push(turn(y)); }
+  pts.push([mid + (rnd() - 0.5) * half * 0.12, far]);
+  const w = pts.slice(1).map((p, i) => 0.8 + 4.2 * depth((p[1] + pts[i][1]) / 2));
+  return { pts, w };
+}
 
 // THE DOORS, drawn (Nomad sky spec §0e; Fable's build brief S2): the Page's own fixed field (nomad/doors.ts) in the two margins, a star by night and a small crystal by day, each a button with a 24 px
 // press area. A door on the left opens the Front menu, on the right the Back menu (the app's own drawers, through nomad/keys.ts). They are chrome, not a flourish: Distraction Free and "flourish off"
@@ -45,7 +80,13 @@ function measure(): Box | null {
   const pop = shown('.wz-cascade-panel');
   const popLeft = pop && pop.left + pop.width / 2 < r.left + r.width / 2 ? pop.right : 0;
   const popRight = pop && !popLeft ? pop.left : window.innerWidth;
-  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
+  // THE SHEET IS THE PAGE (item 3g, Dec 18; N1a's frames at 1366: a door stood on the sheet's edge, 12 px in, with the path under it): since the page became a sheet, .mode-page is the paper she sees,
+  // wider than her words' column, so the margins end at whichever edge is outermost
+  const sheet = document.querySelector('.mode-page')?.getBoundingClientRect();
+  const edgeL = sheet && sheet.width > 0 ? Math.min(r.left, sheet.left) : r.left, edgeR = sheet && sheet.width > 0 ? Math.max(r.right, sheet.right) : r.right;
+  // PARKED, NOT DELETED (N1a: the margins end at the sheet, not the words):
+  //>  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
+  return { railRight: rail && rail.width > 0 && rail.right < edgeL ? rail.right : 0, pageLeft: edgeL, pageRight: edgeR,
     panelLeft: Math.max(front && front.left < r.left ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
 }
 const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh);
@@ -93,8 +134,18 @@ export function DoorsLayer() {
   const spans = { left: dimSpan(words, holds('left')), right: dimSpan(words, holds('right')) };
   const doors = still ? doorsFor(id, STILL_PER_SIDE) : doorsFor(id, spans.left.to).filter((d) => { const span = spans[d.side]; return d.index >= span.from && d.index < span.to; });
   const firstOf = { left: doors.find((d) => d.side === 'left')?.id, right: doors.find((d) => d.side === 'right')?.id };
+  // where each drawn door stands (the same places the buttons below take), for the day's path
+  const placed = (side: 'left' | 'right'): Pt[] => { const [lo, hi] = lane[side]; return hi - lo < MIN_MARGIN ? [] : doors.filter((d) => d.side === side).map((d) => [Math.round(lo + d.x * (hi - lo)), Math.round(d.y * box.vh)] as Pt); };
+  const paths = (['left', 'right'] as const).map((side) => { const stops = placed(side); return stops.length ? { side, ...pathThrough(stops, lane[side], box.vh, seedOf(id + ':' + side)) } : null; });
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'}>
+      <svg className="nomad-paths" aria-hidden="true" focusable="false">
+        {paths.map((p) => p && (
+          <g key={p.side} className="nomad-path" data-side={p.side}>
+            {p.pts.slice(1).map((b, i) => { const a = p.pts[i]; return <line key={i} className="nomad-path-core" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} style={{ strokeWidth: `${p.w[i].toFixed(2)}px` }} />; })}
+          </g>
+        ))}
+      </svg>
       {!still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
         left={[Math.max(box.railRight, box.panelLeft) + 12, box.pageLeft - 12]} right={[box.pageRight + 12, Math.min(box.vw, box.panelRight) - 12]} />}
       {doors.map((d) => {

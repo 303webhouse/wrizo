@@ -342,6 +342,10 @@ native-controls-dec2.mjs 143
 no-ai-dec1.mjs 104
 no-ai-server.mjs 1
 no-foot-free-write.mjs 87
+nomad-l99-pins.mjs 40
+nomad-n1-grounds.mjs 60
+nomad-n1a-paint.mjs 60
+nomad-n1c-circles.mjs 60
 nomad-room-live.mjs 13
 nomad-s1.mjs 1
 nomad-s2.mjs 1
