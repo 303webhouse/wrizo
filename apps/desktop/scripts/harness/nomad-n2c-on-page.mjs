@@ -42,6 +42,8 @@ const MENU = (sel) => `(() => { const p = document.querySelector(${J(sel)}); if 
   return { open: p.getAttribute('data-open'), shown: parseFloat(s.opacity) > 0.5 && s.visibility !== 'hidden', top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), bandH: Math.round(band.height), wordsLeft: Math.round(words.left), wordsRight: Math.round(words.right), floatF: document.documentElement.getAttribute('data-nomad-front-at'), floatB: document.documentElement.getAttribute('data-nomad-back-at') }; })()`;
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width), tab: d.tabIndex, hidden: d.getAttribute('aria-hidden') }; }).filter((d) => d.w > 0)";
 // the Font fold's heading: its word's size and its glyph's
+// mend G (picture 05b): laid out, the Font fold is his glyph on its own row (.nomad-part[data-part='font']); the part's heading folds into it. Read as O8's successor
+const FONT_ROW = "(() => { const h = [...document.querySelectorAll(\".wz-sliver-panel .nomad-part[data-part='font']\")].find((e) => e.getBoundingClientRect().width > 0); if (!h) return null; const b = getComputedStyle(h, '::before'); return { word: (h.textContent || '').trim().length, glyph: parseFloat(b.width), mask: (b.maskImage || b.webkitMaskImage || 'none') !== 'none', text: (h.getAttribute('aria-label') || '').slice(0, 20) }; })()";
 const FONT_FOLD = "(() => { const h = [...document.querySelectorAll('.wz-sliver-type > .wz-sliver-h')].find((e) => e.getBoundingClientRect().width > 0); if (!h) return null; const s = getComputedStyle(h), b = getComputedStyle(h, '::before'); return { word: parseFloat(s.fontSize), glyph: parseFloat(b.width), text: h.textContent.trim().slice(0, 20) }; })()";
 
 await withHarness(async (app) => {
@@ -142,9 +144,11 @@ await withHarness(async (app) => {
   await reset();
   const doors8 = await app.evalJs(DOORS);
   const hl8 = highest(doors8, 'left');
-  let f8 = null, fold8 = null;
-  if (hl8) { await press(hl8); f8 = await app.evalJs(MENU('.wz-sliver-panel')); fold8 = await app.evalJs(FONT_FOLD); await reset(); }
-  ok('O8 "Menus Laid Out" on (\'on\' kept): a door opens the Front menu beside the page at the band\'s full height, not floating; the Font fold wears his glyph where Machina has its word', sw8 && l8 === 'true' && k8.laid === 'on' && d8 === true && !!f8 && f8.open === 'true' && f8.shown && !f8.floatF && f8.h >= f8.bandH * 0.85 && f8.right <= f8.wordsLeft + 2 && !!fold8 && fold8.word === 0 && fold8.glyph === 20 && fold8.text.length > 0, J({ l8, k8, d8, f8, fold8 }));
+  let f8 = null, fold8 = null, row8 = null;
+  if (hl8) { await press(hl8); f8 = await app.evalJs(MENU('.wz-sliver-panel')); fold8 = await app.evalJs(FONT_FOLD); row8 = await app.evalJs(FONT_ROW); await reset(); }
+  // PARKED, NOT DELETED (mend G, picture 05b: laid out, the Font part's heading folds into its fold row, which wears his glyph; the successor reads that row):
+  //> ok('O8 "Menus Laid Out" on (\'on\' kept): a door opens the Front menu beside the page at the band\'s full height, not floating; the Font fold wears his glyph where Machina has its word', sw8 && l8 === 'true' && k8.laid === 'on' && d8 === true && !!f8 && f8.open === 'true' && f8.shown && !f8.floatF && f8.h >= f8.bandH * 0.85 && f8.right <= f8.wordsLeft + 2 && !!fold8 && fold8.word === 0 && fold8.glyph === 20 && fold8.text.length > 0, J({ l8, k8, d8, f8, fold8 }));
+  ok('O8 "Menus Laid Out" on (\'on\' kept): a door opens the Front menu beside the page at the band\'s full height, not floating; the Font fold wears his glyph where Machina has its word', sw8 && l8 === 'true' && k8.laid === 'on' && d8 === true && !!f8 && f8.open === 'true' && f8.shown && !f8.floatF && f8.h >= f8.bandH * 0.85 && f8.right <= f8.wordsLeft + 2 && !!row8 && row8.word === 0 && row8.glyph === 20 && row8.mask && row8.text.length > 0, J({ l8, k8, d8, f8, row8, fold8 }));
 
   // O9: both on (05b), then both off
   await flip(SWITCH);
