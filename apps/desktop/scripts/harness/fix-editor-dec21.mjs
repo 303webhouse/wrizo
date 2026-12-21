@@ -28,6 +28,8 @@ const ED = '.forward-only-editor';
 const SENTENCE = 'Pretty giant jumpy quips, my peppery yellow gypsy jig; a typical bigger query keeps people laughing and judging. ';
 const TEXT = [0, 1, 2, 3, 4].map((i) => SENTENCE.repeat(3 + (i % 2))).map((p) => p.trim()).join('\n');
 
+// B2's page: about 700 words, so the page has page breaks (and their marks) in it, as Nick's three-page Page did
+const LONG = Array.from({ length: 12 }, (_, i) => SENTENCE.repeat(4 + (i % 3)).trim()).join('\n');
 const THEMES = ['flux', 'plateau', 'machina'];
 const SIZES = [{ w: 2560, h: 1250, dpr: 1 }, { w: 1366, h: 768, dpr: 1 }];
 
@@ -136,8 +138,16 @@ await withHarness(async (app) => {
       const scrolls = cs.overflowY === 'auto' || cs.overflowY === 'scroll';
       if (cs.overflowY !== 'visible' || /paint|content|strict/.test(cs.contain || '')) clippers.push({ who, kind: scrolls ? 'scroller' : (cs.overflowY !== 'visible' ? 'overflow:' + cs.overflowY : 'contain:' + cs.contain), top: r.top + bt, bottom: r.bottom - bb, scroller: scrolls });
       const cp = cs.clipPath || '';
-      const m = /^inset\\(([^)]*)\\)/.exec(cp);
-      if (m) { const v = m[1].split(/\\s+/).map((x) => parseFloat(x)); const [t, rt, b, l] = v.length === 1 ? [v[0], v[0], v[0], v[0]] : v.length === 2 ? [v[0], v[1], v[0], v[1]] : v.length === 3 ? [v[0], v[1], v[2], v[1]] : v; clippers.push({ who, kind: 'clip-path ' + cp, top: r.top + t, bottom: r.bottom - b, scroller: false }); }
+      const m = /^inset\\((.*)\\)\$/.exec(cp);
+      if (m) {
+        const k = a.offsetHeight ? r.height / a.offsetHeight : 1;   // clip-path lengths are layout px, the rects are painted px
+        const H = a.offsetHeight;
+        const tok = m[1].match(/calc\\([^)]*\\)|-?[\\d.]+(?:px|%)?/g) || [];
+        const val = (t) => { const c = /^calc\\(100% - ([\\d.]+)px\\)\$/.exec(t); if (c) return H - parseFloat(c[1]); if (t.endsWith('%')) return (parseFloat(t) / 100) * H; return parseFloat(t) || 0; };
+        const v = tok.map(val);
+        const [t, , b] = v.length === 1 ? [v[0], v[0], v[0]] : v.length === 2 ? [v[0], v[1], v[0]] : v;
+        clippers.push({ who, kind: 'clip-path ' + cp + ' x' + k.toFixed(3), top: r.top + t * k, bottom: r.bottom - b * k, scroller: false });
+      }
       if ((cs.webkitBackgroundClip || cs.backgroundClip) === 'text') clippers.push({ who, kind: 'background-clip:text', top: r.top, bottom: r.bottom, scroller: false });
     }
     const cut = [];
@@ -153,7 +163,7 @@ await withHarness(async (app) => {
     return { lines: all.length, cut, over, marks: marks.length, lh: cs0.lineHeight, fs: cs0.fontSize, ff: cs0.fontFamily.slice(0, 40), dpr: devicePixelRatio, clippers: clippers.map((c) => c.who + ' ' + c.kind) };
   })()`;
   const feet = async (name, cfg, { typed = null, mode = 'Draft' } = {}) => {
-    await open({ ...cfg, mode });
+    await open({ ...cfg, mode, text: LONG });
     if (typed) {
       await ev(`document.querySelector(${J(ED)}).focus(); null`);
       await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 });
