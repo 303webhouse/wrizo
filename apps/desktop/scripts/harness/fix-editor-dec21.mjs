@@ -19,7 +19,7 @@ process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900)}]`}`); };
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 2200)}]`}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const ED = '.forward-only-editor';
@@ -67,13 +67,17 @@ await withHarness(async (app) => {
     return { ed: { left: er.left, right: er.right, top: er.top, bottom: er.bottom }, paper: { left: pr.left, right: pr.right, top: pr.top, bottom: pr.bottom }, lines: vis.slice(0, 40), n: vis.length, vw: innerWidth, vh: innerHeight };
   })()`);
   const sel = () => ev(`(() => { const s = getSelection(); const ed = document.querySelector(${J(ED)}); return { text: s.toString(), collapsed: s.isCollapsed, inEd: !!(s.anchorNode && ed && ed.contains(s.anchorNode)) }; })()`);
+  let trace = [];
   const drag = async (from, to) => {
+    trace = [];
     await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y);
+    trace.push({ at: 'down', on: await what(from), sel: (await sel()).text.length });
     const steps = 8;
     for (let i = 1; i <= steps; i += 1) {
       const x = from.x + ((to.x - from.x) * i) / steps, y = from.y + ((to.y - from.y) * i) / steps;
       await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1, pointerType: 'mouse' });
       await sleep(25);
+      if (i === 1 || i === 4 || i === steps) trace.push({ at: i, x: Math.round(x), y: Math.round(y), on: await what({ x, y }), sel: (await sel()).text.length });
     }
     const before = await sel();
     await app.mouseUp(to.x, to.y);
@@ -107,7 +111,7 @@ await withHarness(async (app) => {
         const before = await drag(start, p);
         const s = await sel();
         // the words she held when she let go are the words she has after it (what the browser itself extended to over this ground is its own business; losing them is ours)
-        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, before.inEd && !before.collapsed && s.inEd && !s.collapsed && s.text === before.text, { before: before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1] });
+        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, before.inEd && !before.collapsed && s.inEd && !s.collapsed && s.text === before.text, { before: before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1], start, p, trace });
       }
       // B1b: the paper-press behaviour that must stay
       await press({ x: below.x, y: below.y });
