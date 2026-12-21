@@ -75,8 +75,10 @@ await withHarness(async (app) => {
       await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1, pointerType: 'mouse' });
       await sleep(25);
     }
+    const before = await sel();
     await app.mouseUp(to.x, to.y);
     await sleep(350);
+    return before;
   };
   const press = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(450); };
   const what = (p) => ev(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? (e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) : null; })()`);
@@ -102,10 +104,10 @@ await withHarness(async (app) => {
         if (name === 'the right margin' && g.paper.right - g.ed.right < 12) { ok(`B1 [${tag}] ${name}: the paper has a margin there to release in`, true, 'no margin at this size: skipped'); continue; }
         if (name === 'the left margin' && g.ed.left - g.paper.left < 12) { ok(`B1 [${tag}] ${name}: the paper has a margin there to release in`, true, 'no margin at this size: skipped'); continue; }
         await ev(`(() => { const ed = document.querySelector(${J(ED)}); ed.focus(); const s = getSelection(); s.removeAllRanges(); null; })()`);
-        await drag(start, p);
+        const before = await drag(start, p);
         const s = await sel();
-        const wantLen = 40;   // two lines at least is far more than this: a drag that reached the third line selects well over forty letters
-        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, s.inEd && !s.collapsed && s.text.length >= wantLen, { len: s.text.length, collapsed: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1] });
+        // the words she held when she let go are the words she has after it (what the browser itself extended to over this ground is its own business; losing them is ours)
+        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, before.inEd && !before.collapsed && s.inEd && !s.collapsed && s.text === before.text, { before: before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1] });
       }
       // B1b: the paper-press behaviour that must stay
       await press({ x: below.x, y: below.y });
@@ -175,6 +177,40 @@ await withHarness(async (app) => {
     ok(`B2 [${name}] no line's feet are cut (${f.lines} lines read at ${f.fs} / ${f.lh}, DPR ${f.dpr})`, f.cut.length === 0, { cut: f.cut.slice(0, 6), cutLines: cutLines.size, clippers: f.clippers });
     ok(`B2b [${name}] no page-break mark is drawn over a line's glyph box (${f.marks} marks)`, f.over.length === 0, { over: f.over.slice(0, 6) });
   };
+  // B2c: THE PIXELS. Every line of a page of 'gypqj' words reaches the same depth below its top (each holds a g, a y, a p, a q and a j); a line whose deepest ink stops a pixel or two short of the others is a line whose feet were cut by something the geometry cannot name (a paint, a compositor tile, a rounded box)
+  const GYP = Array.from({ length: 14 }, () => 'gypqj jqpyg gyp pqj jyg qpg yjp gqy pjg yqp jgp qyj gpy'.repeat(1)).join('\n');
+  const inkDepths = async (cfg, typedWords = 0) => {
+    await open({ ...cfg, text: GYP });
+    if (typedWords) { await ev(`document.querySelector(${J(ED)}).focus(); null`); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); for (let i = 0; i < typedWords; i += 1) { await app.cdp('Input.insertText', { text: 'gypqj jqpyg ' }); await sleep(10); } await sleep(900); }
+    const shot = await app.cdp('Page.captureScreenshot', { format: 'png' });
+    const r = await app.cdp('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
+      const ed = document.querySelector(${J(ED)}); const dpr = devicePixelRatio;
+      const img = new Image(); img.src = 'data:image/png;base64,' + ${J(shot.data)}; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+      const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const seen = new Map();
+      while ((n = w.nextNode())) { if (!n.data.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) { if (q.height < 4) continue; const k = Math.round(q.top); if (!seen.has(k)) seen.set(k, { top: q.top, bottom: q.bottom, left: q.left, right: q.right }); else { const t = seen.get(k); t.left = Math.min(t.left, q.left); t.right = Math.max(t.right, q.right); t.bottom = Math.max(t.bottom, q.bottom); } } }
+      const lines = [...seen.values()].sort((a, b) => a.top - b.top).filter((l) => l.top > 0 && l.bottom < innerHeight - 30 && l.right - l.left > 80);
+      const out = [];
+      for (const L of lines) {
+        const x0 = Math.round((L.left + 2) * dpr), x1 = Math.round((L.right - 2) * dpr), y0 = Math.round(L.top * dpr), y1 = Math.min(img.height - 1, Math.round((L.bottom + (L.bottom - L.top) * 0.18) * dpr));
+        if (x1 - x0 < 20 || y1 <= y0) continue;
+        const data = cx.getImageData(x0, y0, x1 - x0, y1 - y0 + 1).data; const W = x1 - x0;
+        const bg = [data[0], data[1], data[2]];
+        let deepest = -1;
+        for (let y = 0; y <= y1 - y0; y += 1) { let hit = false; for (let x = 0; x < W; x += 1) { const i = (y * W + x) * 4; if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 150) { hit = true; break; } } if (hit) deepest = y; }
+        out.push({ top: Math.round(L.top), depth: deepest / dpr, box: (L.bottom - L.top) });
+      }
+      return out;
+    })()` });
+    return r.result?.value || [];
+  };
+  const pixelCase = async (name, cfg, typedWords = 0) => {
+    const d = await inkDepths(cfg, typedWords);
+    const depths = d.map((x) => x.depth).sort((a, b) => a - b);
+    const med = depths[Math.floor(depths.length / 2)];
+    const short = d.filter((x) => x.depth < med - 1.5);
+    ok(`B2c [${name}] every line's deepest ink reaches the same depth (${d.length} lines, median ${med}px)`, d.length >= 8 && short.length === 0, { short: short.slice(0, 8), n: d.length, med });
+  };
   const CFGS = [
     { name: 'flux 2560 DPR 1', theme: 'flux', w: 2560, h: 1250, dpr: 1 },
     { name: 'flux 2323 DPR 1.1 (the browser at 110%)', theme: 'flux', w: 2327, h: 1136, dpr: 1.1 },
@@ -186,6 +222,8 @@ await withHarness(async (app) => {
   const TYPED = 'and then typing more lines live, going on and on about pretty giant gypsy quips, jumping past the page break, keeping up a quick pace, picking pages apart and typing yet more of them just in case the bug lives in the lines she writes ';
   for (const c of [CFGS[0], CFGS[1]]) await feet(`${c.name} Draft typed live`, c, { typed: TYPED.repeat(5) });
   for (const c of [CFGS[0], CFGS[1]]) await feet(`${c.name} Wire In seeded`, c, { mode: 'Free Write' });
+  for (const c of CFGS) await pixelCase(`${c.name} Draft seeded`, c);
+  for (const c of [CFGS[0], CFGS[1]]) await pixelCase(`${c.name} Draft typed live`, c, 60);
 });
 
 const failed = checks.filter((c) => !c.pass);
