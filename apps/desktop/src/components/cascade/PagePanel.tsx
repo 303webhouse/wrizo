@@ -11,7 +11,7 @@ import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
 import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
-import { backToPage, departedKeys, pageSettingsOf, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
+import { backToPage, departedKeys, hasSections, pageSettingsOf, writePageHere, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
 import { getJournalEntry } from '../../store/persistence';
 import { reorgFor } from '../../reorg/themeGate';
 
@@ -51,9 +51,11 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 // nothing is capped) and scopes it to where the writer is.
 
 // page setup: the paper is the preview (margins and spacing write custom properties on the live sheet, no Apply); numbers, headers and footers are stored for print and export and do not paint on screen [CascadePanels §5]
-export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
+export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll, noteUp }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
   /** 'entry' is the zone as it was (the one entry it is handed); 'page' (Page Setup) reads the Page's value and writes the touched key to every Section; 'section' (Section Setup) reads and writes only this Section, and offers "back to the Page's" on a row that differs [reorg/pageSetupScope.ts] */
-  scope?: 'entry' | 'page' | 'section'; onWrote?: () => void }) {
+  scope?: 'entry' | 'page' | 'section'; onWrote?: () => void;
+  /** Page Setup on a Page of more than one Section: the "Apply to All Sections" box (ticked: the touched key goes to every Section and clears every Section's own; unticked: a Section holding the key as its own keeps it). The fold owns the tick and unticks it each time it opens. */
+  applyAll?: boolean; onApplyAll?: (on: boolean) => void; /** the "?" note is drawn elsewhere (the fold's heading line), so this zone draws no title row of its own */ noteUp?: boolean }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
   const leadId = scope === 'entry' ? 'wz-page-leading' : `wz-page-leading-${scope}`;   // two zones can stand in one menu: one id each
@@ -64,13 +66,15 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
   const idle = useRef<number | undefined>(undefined);
   const onWroteRef = useRef(onWrote);
   onWroteRef.current = onWrote;
+  const applyRef = useRef(!!applyAll);
+  applyRef.current = !!applyAll;
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const flushRest = (id: string) => {
     window.clearTimeout(idle.current);
     const waiting = pending.current;
     if (!Object.keys(waiting).length) return;
     pending.current = {};
-    writePageRest(id, waiting);
+    writePageRest(id, waiting, applyRef.current);
     onWroteRef.current?.();
     redraw();
   };
@@ -87,7 +91,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
   // update can never drop a sibling field.
   const patch = (next: Partial<PageSettings>, hold = false) => {
     if (scope === 'page') {                                    // Page Setup: the key she touched, on every Section of her Page
-      writeSection(entry.id, next);
+      writePageHere(entry.id, next, applyRef.current);
       pending.current = { ...pending.current, ...next };
       window.clearTimeout(idle.current);
       if (hold) idle.current = window.setTimeout(() => flushRest(entry.id), 400);   // a drag or typing: the rest wait for her to be still
@@ -105,12 +109,18 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
 
   return (
     <div className="wz-cascade-panel-body wz-page-setup">
-      {scope !== 'section' && (
+      {scope !== 'section' && !noteUp && (
       <div className="wz-cascade-panel-title">
         {scope === 'entry' && <>{t('pageSetupHeading')}{' '}</>}
         {/* the export note sits behind a "?" beside the heading [CascadePanels §6] */}
         <DrawerNote label="About export and print">{t('pageSetupExportNote')}</DrawerNote>
       </div>
+      )}
+      {scope === 'page' && onApplyAll && hasSections(entry.id) && (
+        <label className="wz-page-setup-apply" data-setup-apply="">
+          <input type="checkbox" checked={!!applyAll} onChange={(e) => onApplyAll(e.target.checked)} />
+          <span>{t('reorgApplyAllSections')}</span>
+        </label>
       )}
       {scope === 'section' && departed.size === 0 && <p className="wz-page-setup-note wz-page-setup-note--same" data-setup-same="">{t('reorgSetupSameAsPage')}</p>}
 

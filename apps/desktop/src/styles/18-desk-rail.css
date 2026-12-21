@@ -165,12 +165,14 @@
    the way the large-screen block below does, so FX3 S1's --fx3-chrome-budget
    (measured against the top bar's un-scaled height) stays valid at every
    width this ramp covers. */
+/* S2b (POLISH, Dec 19; Fable's 7:01 pm GO): the two steps are out; the page grows by its own line (store/pageScale.ts) and the chrome by the size tables (53-size-s2b.css), so nothing multiplies the page a second time. The old lines, parked:
 @media (min-width:1680px){
   :root{ --paper-scale: 1.1; }
 }
 @media (min-width:1920px){
   :root{ --paper-scale: 1.2; }
 }
+*/
 
 /* Large-screen foundations (B5) — placed LAST so it overrides the base widths.
    Scale small type + icons up at wide widths so the 32" is legible (no 7.5px

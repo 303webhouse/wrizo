@@ -417,6 +417,10 @@ popout-width-probe.mjs 32
 popout-word-size-dec4.mjs 21
 prose-docx-unit.mjs 1
 prose-docx.mjs 23
+prose-export-settings-unit.mjs 1
+prose-export-settings.mjs 23
+prose-pdf-settings-unit.mjs 1
+prose-pdf-settings.mjs 37
 prose-pdf-unit.mjs 1
 prose-pdf.mjs 37
 pw1.mjs 75

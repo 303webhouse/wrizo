@@ -2574,3 +2574,4 @@ importKindResearchHint=a support page — sources, reference
 importKindNote=Note
 importKindNoteHint=a support page — a loose note
 importGo=Import as a page
+reorgApplyAllSections=Apply to All Sections

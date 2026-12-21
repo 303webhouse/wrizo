@@ -1,7 +1,7 @@
 import type { JournalEntry, Box, Stroke } from '../../types';
 import { getUserPageDefaults, bornPageSettings } from '../pageDefaults';
 import { cache, clone, durableSeam, generateId, upsert } from './core';
-import { carrySky } from '../keptSky';
+import { carryPageSettings } from '../carryPageSettings';
 import { getProject, saveProject } from './projects';
 import { getJournalEntry } from './entries';
 import { newPageSize } from '../../arbor2/newPageSize';   // ARBOR v2 MOCKUP r17 (kept on r20's rebase: main's TOOLS #14 covers the unborn page; these two birth paths keep the mockup's rule)
@@ -18,7 +18,7 @@ export function saveJournalEntry(entry: JournalEntry): void {
   const next = clone(entry);
   // HER KEPT GOALS (Nomad S4; store/keptSky.ts): a writer holding an older copy of this Page (an editor's, say) cannot drop one. Nothing happens on a Page that keeps none.
   const stored = cache.journalEntries.find((e) => e.id === next.id);
-  if (stored?.pageSettings?.nomadSky) { const sky = carrySky(next, stored); if (sky) next.pageSettings = sky; }
+  if (stored?.pageSettings?.nomadSky || stored?.pageSettings?.own || stored?.pageSettings?.ownGone) { const sky = carryPageSettings(next, stored); if (sky) next.pageSettings = sky; }
   upsert('journalEntries', cache.journalEntries, next);
   // F1 — resume stamping: a binder Page edit bumps its parent project's resume
   // pointer. ONE seam catches PageEditor autosave, legacy filed-page edits via

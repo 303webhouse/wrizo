@@ -79,7 +79,10 @@ const LIVE = "(() => { const read = (c) => { const b = document.querySelector(`.
 // const r2 = (x) => !!x && x.doors.length === 5 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
 // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme: five doors, and three named boxes at the foot). Was, verbatim:
 //> const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
-const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// PARKED 2026-12-20 (POLISH, S2b: Nick, Dec 19, 1:01 pm: "10 and 11" - Flux's rail words are 10 px at 1366 and 11 at 2560, no longer 9; the check as it stood, verbatim; the live successor below). The old line:
+//> const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// SUCCESSOR: the same reading with the name at 10 px at 1366 (53-size-s2b.css, var(--sz-rail-words))
+const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '10px' && d.tt === 'uppercase');
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
