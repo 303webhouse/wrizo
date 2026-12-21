@@ -28,19 +28,21 @@ const ACT = "(() => { const t = document.createElement('i'); t.style.color = 'va
 const SEEN = `const seen = (e) => { if (!e) return null; const b = e.getBoundingClientRect(), s = getComputedStyle(e), m = getComputedStyle(e, '::before');
   const shown = b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05 && !e.closest('[hidden]:not(.wz-type-list-inline)');
   return { shown, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), r: parseFloat(s.borderTopLeftRadius) || 0, border: s.borderTopColor, bw: parseFloat(s.borderTopWidth) || 0,
-    glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', fs: parseFloat(s.fontSize), up: s.textTransform, text: (e.textContent || '').trim().slice(0, 30), pressed: e.getAttribute('aria-pressed') || e.getAttribute('aria-selected') }; };`;
+    glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', color: s.color, bg: s.backgroundImage, fs: parseFloat(s.fontSize), up: s.textTransform, text: (e.textContent || '').trim().slice(0, 30), pressed: e.getAttribute('aria-pressed') || e.getAttribute('aria-selected') }; };`;
 const MENU = (sel) => `(() => { ${SEEN} const p = document.querySelector(${J(sel)}); if (!p) return null; const b = p.getBoundingClientRect();
   const q = (s) => [...p.querySelectorAll(s)].map(seen).filter((x) => x && x.shown);
   return { open: p.getAttribute('data-open'), w: Math.round(b.width), left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top),
     tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), parts: q('.nomad-part'), font: q('.wz-sliver-type'), format: q('[data-v2-format]'),
-    faces: q('.wz-type-row'), face: q('.reorg-v2-fontbox > .wz-type-face, .wz-type > .wz-type-face'), folds: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'), labels: q('.wz-sliver-h'),
+    faces: q('.wz-type-row'), face: q('.reorg-v2-fontbox > .wz-type-face, .wz-type > .wz-type-face'), folds: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'), labels: q('.wz-sliver-h:not(.reorg-text-fold-word)'),
     dot: (() => { const c = p.querySelector(".wz-type-row[data-current='true']"); if (!c) return null; const a = getComputedStyle(c, '::after'); return { content: a.content, bg: a.backgroundColor, w: parseFloat(a.width) }; })(),
-    notes: seen(p.querySelector('#wz-tutor-tab-tutor')) }; })()`;
+    notes: seen(p.querySelector('#wz-tutor-tab-links')) }; })()`;
 const FRONT = '.wz-sliver-panel';
 const BACK = '.wz-tutor-panel';
 const LIT = "[...document.querySelectorAll('.nomad-door[data-lit]')].map((d) => d.getAttribute('data-door'))";
 const circle = (x) => !!x && x.w >= 43 && x.w <= 46 && Math.abs(x.w - x.h) <= 1 && x.r >= x.w / 2 - 1;
 const near = (a, b, d) => Math.abs(a - b) <= d;
+// ringed in orange: the act colour, wearing a drawn ring (Nomad draws no borders; nomad-s1 S2)
+const ringed = (x, act) => !!x && x.color === act && /radial-gradient/.test(x.bg || '');
 
 await withHarness(async (app) => {
   const click = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(50); await app.mouseUp(p.x, p.y); await sleep(1100); };
@@ -76,10 +78,10 @@ await withHarness(async (app) => {
   const m = await app.evalJs(MENU(FRONT));
   const on = m ? m.tabs.filter((x) => x.pressed === 'true') : [];
   const tabRight = m && m.tabs.length ? Math.max(...m.tabs.map((x) => x.x + x.w)) : 0;
-  ok('I1 the Front menu\'s tabs are his glyphs in 44 circles, the one she is on ringed orange; a close stands at the tab row\'s right', !!m && m.open === 'true' && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && on[0].border === act && on[0].bw >= 1
+  ok('I1 the Front menu\'s tabs are his glyphs in 44 circles, the one she is on ringed orange; a close stands at the tab row\'s right', !!m && m.open === 'true' && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringed(on[0], act)
     && m.close.length === 1 && m.close[0].w >= 44 && m.close[0].x > tabRight && m.close[0].x + m.close[0].w <= m.right && Math.abs(m.close[0].y - m.tabs[0].y) <= 8, J({ act, tabs: m && m.tabs, close: m && m.close, menu: m && [m.left, m.right] }));
   const partOn = m ? m.parts.filter((x) => x.pressed === 'true') : [];
-  ok('I2 a second row of his glyphs, one for each part (two or more 44 circles, each wearing a glyph); the part shown ringed orange', !!m && m.parts.length >= 2 && m.parts.every((x) => circle(x) && x.glyph) && partOn.length === 1 && partOn[0].border === act, J({ parts: m && m.parts }));
+  ok('I2 a second row of his glyphs, one for each part (two or more 44 circles, each wearing a glyph); the part shown ringed orange', !!m && m.parts.length >= 2 && m.parts.every((x) => circle(x) && x.glyph) && partOn.length === 1 && ringed(partOn[0], act), J({ parts: m && m.parts }));
   await press('.nomad-part', 1);
   const m2 = await app.evalJs(MENU(FRONT));
   await press('.nomad-part', 0);
@@ -99,9 +101,9 @@ await withHarness(async (app) => {
   if (lr) await click(lr);
   const b = await app.evalJs(MENU(BACK));
   await reset();
-  const ringed = b ? b.tabs.filter((x) => x.text !== 'Notes' && !/Notes/.test(x.text)) : [];
+  const rounds = b ? b.tabs.filter((x) => x.text !== 'Notes' && !/Notes/.test(x.text)) : [];
   const n = b && b.notes;
-  ok('I8 the Back menu: Plan and Feedback are 44 circles; Notes is a capsule its own width (44 high, wider than high, rounded to its height, its word shown)', !!b && b.open === 'true' && ringed.length >= 2 && ringed.every(circle)
+  ok('I8 the Back menu: Plan and Feedback are 44 circles; Notes is a capsule its own width (44 high, wider than high, rounded to its height, its word shown)', !!b && b.open === 'true' && rounds.length >= 2 && rounds.every(circle)
     && !!n && n.shown && near(n.h, 44, 1) && n.w > n.h + 8 && n.w < b.w / 2 && n.r >= n.h / 2 - 1 && /Notes/.test(n.text) && n.fs >= 12, J({ tabs: b && b.tabs, notes: n, w: b && b.w }));
 
   await app.emulateDpr(1, 1366, 768);

@@ -23,7 +23,9 @@ const W = 2560, H = 1250;
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), id: d.getAttribute('data-door'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width) }; }).filter((d) => d.w > 0)";
 // the open menu matched by `sel`: its box, corners, shown; the rail, the sheet and her words; its origin and animation; the chain of boxes above it (for the layering)
 const MENU = (sel) => `(() => { const p = document.querySelector(${J(sel)}); if (!p) return null; const b = p.getBoundingClientRect(), s = getComputedStyle(p);
-  const sheet = document.querySelector('.mode-page').getBoundingClientRect(), words = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect(), rail = document.querySelector('.desk-frame-strip');
+  const sheet = document.querySelector('.mode-page').getBoundingClientRect(), words = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect();
+  // the rail counts only while it is shown (on a Page it folds into "Here")
+  const railEl = document.querySelector('.wz-reorg-rail'), railCs = railEl && getComputedStyle(railEl), rail = !railEl || (railCs.visibility !== 'hidden' && parseFloat(railCs.opacity) > 0.05) ? document.querySelector('.desk-frame-strip') : null;
   // every ancestor that is positioned or makes a stacking layer, with what makes it one (the detail of M3's red)
   const chain = []; for (let e = p; e && e !== document.documentElement; e = e.parentElement) { const c = getComputedStyle(e);
     const why = [c.transform !== 'none' && 't', c.isolation === 'isolate' && 'iso', parseFloat(c.opacity) < 1 && 'op' + c.opacity, c.filter !== 'none' && 'filter', c.backdropFilter && c.backdropFilter !== 'none' && 'bf', c.mixBlendMode !== 'normal' && 'blend',
