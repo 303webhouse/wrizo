@@ -21,7 +21,11 @@ export function menuForKey(e: KeyLike): Side | null {
 // side's own margin (between the rail and her words, or between her words and the window's edge), never over her words, and within the page's band (its top and bottom: clear of the top bar and the corner signs);
 // taller than its room, it scrolls inside itself (Nick's ruling 4 on 1366).
 // A margin narrower than FLOAT_MIN keeps the drawer as it was (no attribute). Nothing here runs while she types: it runs on a press.
-const FLOAT_W = 441, FLOAT_MIN = 300, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+// PARKED, NOT DELETED (N2 mend, Fable, Dec 21, 7:32 am, item 1: the margin ran to her WORDS, so at 2560 the menu lay 63 to 119 px over the sheet; and at 1366 no margin reached 300, so the Front menu
+//   never floated there): const FLOAT_W = 441, FLOAT_MIN = 300, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+// The margin runs to the page's SHEET (the Wrizors' choice 3: inside its own margin). Where the sheet's margin is narrower than FLOAT_MIN (1366), the menu floats in the margin to her words instead,
+// as narrow as that is down to FLOAT_MIN (Nick's ruling 4: it scrolls inside itself), never over her words; narrower than that, the drawer stays as it was.
+const FLOAT_W = 441, FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
 const FLOAT_ATTR: Record<Side, string> = { left: 'data-nomad-front-at', right: 'data-nomad-back-at' };
 const FLOAT_VAR: Record<Side, string> = { left: '--nomad-front', right: '--nomad-back' };
 export interface FloatBox { left: number; top: number; width: number; maxHeight: number; low: boolean }
@@ -41,8 +45,9 @@ function bandOf(): [number, number] {
   const p = document.querySelector('.mode-page')?.getBoundingClientRect();
   return p && p.height > 0 ? [Math.max(0, p.top), Math.min(window.innerHeight, p.bottom)] : [FLOAT_EDGE, window.innerHeight - FLOAT_EDGE];
 }
-function marginOf(side: Side): [number, number] | null {
-  const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
+function marginOf(side: Side, to: 'sheet' | 'words' = 'sheet'): [number, number] | null {
+  // PARKED, NOT DELETED (item 1): const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
+  const words = to === 'sheet' ? document.querySelector('.mode-page') : (document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page'));
   if (!words) return null;
   const r = words.getBoundingClientRect();
   if (!(r.width > 0)) return null;
@@ -57,10 +62,15 @@ function highestDoor(side: Side): { x: number; y: number } | null {
 }
 function setFloat(side: Side, at: { x: number; y: number } | null): void {
   const root = document.documentElement;
-  const margin = at ? marginOf(side) : null;
-  const box = at && margin ? floatBox(at, margin, bandOf()) : null;
+  // PARKED, NOT DELETED (item 1): const margin = at ? marginOf(side) : null;
+  // PARKED, NOT DELETED (item 1): const box = at && margin ? floatBox(at, margin, bandOf()) : null;
+  const sheet = at ? marginOf(side, 'sheet') : null;
+  const words = at ? marginOf(side, 'words') : null;
+  const box = !at ? null : (sheet && floatBox(at, sheet, bandOf())) || (words && floatBox(at, words, bandOf())) || null;
   if (!box) { root.removeAttribute(FLOAT_ATTR[side]); return; }
   const v = FLOAT_VAR[side];
+  // the menu unfurls from her point (item 4; nomad-v1.css: transform-origin): how far across the menu the point stands
+  root.style.setProperty(`${v}-ox`, `${Math.round(Math.max(0, Math.min(box.width, (at as { x: number }).x - box.left)))}px`);
   root.style.setProperty(`${v}-left`, `${box.left}px`);
   root.style.setProperty(`${v}-top`, `${box.top}px`);
   root.style.setProperty(`${v}-width`, `${box.width}px`);

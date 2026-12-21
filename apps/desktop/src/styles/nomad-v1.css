@@ -538,6 +538,22 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide{ display:flex; flex-direction:column; max-height:var(--nomad-front-max); }
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide > .wz-drawer-body{ flex:0 1 auto !important; min-height:0; overflow-y:auto; overflow-x:hidden; }
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel > .wz-drawer-slide > :not(.wz-drawer-body){ flex:none; }
+/* ---------- N2 MENDS, PART A (Fable, Dec 21, 7:32 am, N2 items 4 and 5; round 2, B). nomad-n2-mend ----------
+   The point she pressed stays lit while its menu is open: orange, its circle at full (DoorsLayer marks it data-lit). */
+:root[data-nomad][data-theme='nomad'] .nomad-door[data-lit]{ opacity:1; color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-door[data-lit]::after{ opacity:1; }
+/* the menu unfurls from that point: across, where the point stands (keys.ts sets --nomad-*-ox); down from a high point, its top edge first; up from a low one, its bottom edge first */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel{ transform-origin:var(--nomad-front-ox, 50%) 0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at='low'] .wz-sliver .wz-sliver-panel{ transform-origin:var(--nomad-front-ox, 50%) 100%; }
+:root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel{ transform-origin:var(--nomad-back-ox, 50%) 0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-back-at='low'] .wz-tutor-panel{ transform-origin:var(--nomad-back-ox, 50%) 100%; }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel[data-open='true'], :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel[data-open='true']{ animation:nomad-unfurl .24s ease-out both; }
+@keyframes nomad-unfurl{ from{ opacity:0; scale:.9; } to{ opacity:1; scale:1; } }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel[data-open='true'], :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel[data-open='true']{ animation:none; }
+}
+/* with both switches off the page wears no handles: the two page tabs belong to "Menus on the Page" alone (the points of light are the doors) */
+:root[data-nomad][data-theme='nomad']:not([data-nomad-on-page]) .wz-sliver-grip, :root[data-nomad][data-theme='nomad']:not([data-nomad-on-page]) .wz-tutor-grip{ display:none !important; }
 
 /* ---------- N2b: THE FIRST TIME (round 2, B; picture 02; nomad/DoorsLayer.tsx sets data-intro once on this device). Each side's points of light are ringed in turn, left then right, .8 s each;
    the ring is pale (night: her ink, softened; day: the glint's own outline colour, softened), never orange. "Front Menu" and "Back Menu" are named once, beside each side's first door, as a bare label

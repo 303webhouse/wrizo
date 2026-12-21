@@ -9,6 +9,7 @@ import { openMenu } from './keys';
 import { KeptStars } from './KeptStars';
 import { horizonHeight } from './horizon';
 import { useMenusOnPage } from '../store/themeCustom';
+import { useStandingHands } from '../store/menusDrawers';
 
 // ROUND 2, BY DAY (Nick, Dec 18, note A: "the path is speckled with points of light glistening off the crystals in the sand"; the Wrizors' "A day": "the walk's path switchbacking up to the
 // horizon, behind the page and through each side's door places, so the places are the same day and night and the first door never moves"; nomad-n1-grounds.mjs G5). One path a side, in that
@@ -114,6 +115,16 @@ export function DoorsLayer() {
   const [intro, setIntro] = useState<Intro | null>(null);
   // MENUS ON THE PAGE (round 2, D): the points of light stay as scenery and stop being doors: no press, no tab stop, nothing read out, and no first-time pulses naming them
   const onPage = useMenusOnPage();
+  // THE POINT SHE PRESSED STAYS LIT (round 2, B: "The point turns orange with its circle lit while the menu is open"; Fable, Dec 21, 7:32 am, N2 item 4): the door she pressed is marked until its
+  // side's menu folds away (the drawers' own record of which stand open), then it goes out. nomad-n2-mend M4
+  const hands = useStandingHands();
+  const [lit, setLit] = useState<{ side: 'left' | 'right'; id: string } | null>(null);
+  const [wasOpen, setWasOpen] = useState(false);
+  const litOpen = !!lit && (lit.side === 'left' ? hands.tools : hands.tutor);
+  useEffect(() => {
+    if (litOpen) { setWasOpen(true); return; }
+    if (wasOpen) { setWasOpen(false); setLit(null); }
+  }, [litOpen, wasOpen]);
   const showing = !quiet && !!pageIdOf(hash) && !!box && (roomy(box, 'left') || roomy(box, 'right'));
 
   useEffect(() => {
@@ -186,7 +197,8 @@ export function DoorsLayer() {
         const style = { left: `${Math.round(px)}px`, top: `${Math.round(d.y * box.vh)}px`, '--tone': d.tone } as CSSProperties;
         return (
           <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={!onPage && d.id === firstOf[d.side] ? 0 : -1} aria-hidden={onPage ? 'true' : undefined} data-scenery={onPage ? 'true' : undefined}
-            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={(e) => { if (onPage) return; const b = e.currentTarget.getBoundingClientRect(); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }}>
+            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" data-lit={lit && lit.id === d.id ? 'true' : undefined}
+            onClick={(e) => { if (onPage) return; const b = e.currentTarget.getBoundingClientRect(); setLit({ side: d.side, id: d.id }); setWasOpen(false); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }}>
             {intro === 'both' || intro === d.side ? <span className="nomad-door-ring" aria-hidden="true" /> : null}
           </button>
         );
