@@ -54,7 +54,9 @@ export function setCustomValue(theme: ThemeId, key: string, value: false | strin
 // switches above it is OFF by default, so only an "on" is kept (themeCustom.nomad.menusOnPage = 'on'); on a touch-only screen (no hover) it starts on, and there only her "off" is kept (false).
 // While it is on, <html data-nomad-on-page>: the page's two handles wear the menus' first glyphs (styles/nomad-glyphs.css), the points of light stay as scenery (nomad/DoorsLayer.tsx), and the
 // menus open beside the page, not floating (nomad/keys.ts).
-const touchOnly = (): boolean => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+// touch-only: no way to hover and a coarse pointer (a phone, a tablet); a touch laptop with a mouse or pad is not, nor a screen with no pointer at all
+const TOUCH_ONLY = '(any-hover: none) and (any-pointer: coarse)';
+const touchOnly = (): boolean => typeof matchMedia === 'function' && matchMedia(TOUCH_ONLY).matches;
 export function menusOnPage(): boolean {
   const v = customValue('nomad', 'menusOnPage');
   return v === 'on' || (v !== false && touchOnly());
@@ -89,5 +91,5 @@ if (typeof document !== 'undefined') {
   };
   mark();
   subscribePrefs(mark);
-  if (typeof matchMedia === 'function') matchMedia('(hover: none)').addEventListener?.('change', mark);
+  if (typeof matchMedia === 'function') matchMedia(TOUCH_ONLY).addEventListener?.('change', mark);
 }
