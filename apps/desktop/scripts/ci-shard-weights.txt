@@ -350,6 +350,7 @@ nomad-n2-float.mjs 60
 nomad-n2-square.mjs 40
 nomad-n2b-pulses.mjs 60
 nomad-n2c-on-page.mjs 60
+nomad-n2-mend.mjs 60
 nomad-room-live.mjs 13
 nomad-s1.mjs 1
 nomad-s2.mjs 1
