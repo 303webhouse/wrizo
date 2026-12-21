@@ -11,7 +11,7 @@
 //   L6  the word beside a glyph in the rail (under the pointer on a place) is a label: no fill, border or shadow behind it, 15.5 px at 2560 (Fable, Dec 20, 9:47 am; the table's Nomad column)
 //   L7  the same for a mode's word (under the pointer on a mode in the corner column)
 //   L8  one axis, by night at 2560 (Fable, Dec 20, 1:46 pm): every place's glyph in the open rail (Where you are, the places, the Trash, Themes, Settings) and the pinned circle centred on one vertical
-//       line, each within 1 px of it, measured from the boxes; the list / grid toggle under the circle or to its right, never over it
+//       line, each within 1 px of it, measured from the boxes; the list / grid toggle under the circle or to its right, never over it. The corner sign's glyph on the same line (picture 03a draws it there)
 //   L9  the bin is his glyph (Fable: "If it is one of his glyphs, 20 like the rest"): the Trash at the rail's foot draws Nick's Trash glyph at 20 x 20, and no other theme's icon
 //   L10 nothing in the column is clipped (Fable, Dec 20, 9:46 pm: Settings drew only its top half): every glyph in the open rail (Where you are, the places, the foot, the pinned circle) lies wholly inside
 //       every box above it that clips (overflow, clip-path, contain) and inside the window, and nothing lies over its top or its foot; by night at 2560 and by day at 1366
@@ -139,6 +139,7 @@ await withHarness(async (app) => {
     for (const it of rail.querySelectorAll('.wz-strip-item')) { if (!seen(it) || it.classList.contains('wz-reorg-where-item')) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g || !seen(g)) continue;
       const b = before(g, it.getAttribute('data-category') || '?'); if (b) out.push(b); else { const r = g.getBoundingClientRect(); out.push({ id: it.getAttribute('data-category') || '?', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'box' }); } }
     const pin = [...rail.querySelectorAll('.wz-reorg-box--pin')].find(seen); if (pin) { const r = pin.getBoundingClientRect(); out.push({ id: 'pin', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'circle', top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }); }
+    const sign = document.querySelector('.nomad-here svg'); if (sign && onScreen(sign)) { const r = sign.getBoundingClientRect(); out.push({ id: 'sign', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'svg' }); }
     const tg = rail.querySelector('.wz-reorg-pin-view'); const t = tg && seen(tg) ? tg.getBoundingClientRect() : null;
     return { glyphs: out, toggle: t && { left: Math.round(t.left), right: Math.round(t.right), top: Math.round(t.top), bottom: Math.round(t.bottom) }, diag: out.length ? undefined : diag }; })()`;
   if (!(await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail')].some((r) => getComputedStyle(r).visibility !== 'hidden' && r.getBoundingClientRect().width > 0)"))) await openRail();
@@ -150,7 +151,7 @@ await withHarness(async (app) => {
   const tgl = axis && axis.toggle;
   const offAxis = !!tgl && !!pinG && (tgl.top >= pinG.bottom - 1 || tgl.left >= pinG.right - 1) && !(tgl.left < pinG.right && tgl.right > pinG.left && tgl.top < pinG.bottom && tgl.bottom > pinG.top);
   const ids = axis ? axis.glyphs.map((g) => g.id) : [];
-  ok('L8 one axis by night at 2560: every place\'s glyph and the pinned circle within 1 px of one vertical line; the toggle under the circle or to its right', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && offAxis, J({ mid, axis }));
+  ok('L8 one axis by night at 2560: every place\'s glyph, the pinned circle and the corner sign within 1 px of one vertical line; the toggle under the circle or to its right', !!axis && ['where', 'reorg-projects', 'reorg-docs', 'plan', 'trash', 'theme', 'settings', 'pin', 'sign'].every((i) => ids.includes(i)) && axis.glyphs.every((g) => Math.abs(g.x - mid) <= 1) && offAxis, J({ mid, axis }));
 
   // L9: the bin
   const BIN = `(() => { const it = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="trash"]')].find((e) => e.getBoundingClientRect().width > 0); if (!it) return null; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g) return { glyph: null };
