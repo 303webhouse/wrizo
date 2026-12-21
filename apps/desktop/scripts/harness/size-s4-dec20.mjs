@@ -28,6 +28,10 @@ const PROBES = [
   ['setup-text', '.wz-page-setup-text', 'page', 12, 25, true],
   ['find-input', '.reorg-search-field input', 'page', 13, null, false],
   ['find-field', '.reorg-search-field', 'page', null, null, true],
+  // Fable's 3:46 pm: the Font box ("Source Sans 3") stood about 160 wide in a column of about 235 at 2560, so "a field fills its column" did not hold there and this check could not see it. Its box and the size stepper are probes now; the add box is read below, with the list open.
+  ['font-box', '.reorg-v2-fontbox', 'page', null, null, true],
+  ['type-size', '.wz-type-size', 'page', null, null, true],
+  ['add-input', '.wz-type-addinput', 'page', null, null, true],
   ['home-view-btn', '.wz-noteshome-views button', 'home', null, 26, false],
   ['bar-btn', '.wz-tagview-bar > button[data-view-act]', 'bar', null, 30, false],
 ];
@@ -90,7 +94,11 @@ try {
         await click('.wz-tutor-grip', 900);
         await click('.reorg-search-door input', 700);
         const page0 = await ev(READ(PROBES.filter((p) => p[2] === 'page' && true).map((p) => [p[0], p[1]])));
-        const page = page0;
+        // the add box lives in the face list: open the list, press "Add a font", read the box, shut it again (the page and the other reads are as they were)
+        await click('.wz-type-face', 500); await click('.wz-type-add', 500);
+        const addBox = await ev(READ([['add-input', '.wz-type-addinput']]));
+        await click('.wz-type-face', 400);
+        const page = { ...page0, ...addBox };
         // the small presses she meets on these screens: the first of each that is drawn
         const readSmalls = () => ev(`(() => { const out = {}; for (const [k, sel, w0] of ${JSON.stringify(SMALLS)}) { const pressable = (x) => { const r0 = x.getBoundingClientRect(); if (!(r0.width > 0)) return false; const e = document.elementFromPoint(r0.left + r0.width / 2, r0.top + r0.height / 2); return !!e && (e === x || x.contains(e)); };
           const all = [...document.querySelectorAll(sel)].filter((x) => x.getBoundingClientRect().width > 0); const b = all.find(pressable) || all[0]; if (!b) { out[k] = null; continue; }   /* a control under the page (at 1366 the Front menu's edge is) is read by its pseudo-element instead */
