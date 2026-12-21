@@ -5,7 +5,7 @@ import { useWriteQuiet } from '../flux3/jackIn';
 import { doorsFor, STILL_PER_SIDE, Y_MIN, Y_MAX } from './doors';
 import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
-import { openMenu } from './keys';
+import { openMenu, ringOf } from './keys';
 import { KeptStars } from './KeptStars';
 import { horizonHeight } from './horizon';
 import { useMenusOnPage } from '../store/themeCustom';
@@ -206,7 +206,7 @@ export function DoorsLayer() {
         return (
           <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={!onPage && d.id === firstOf[d.side] ? 0 : -1} aria-hidden={onPage ? 'true' : undefined} data-scenery={onPage ? 'true' : undefined}
             aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" data-lit={lit && lit.id === d.id ? 'true' : undefined}
-            onClick={(e) => { if (onPage) return; const b = e.currentTarget.getBoundingClientRect(); setLit({ side: d.side, id: d.id }); setWasOpen(false); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }}>
+            onClick={(e) => { if (onPage) return; const b = e.currentTarget.getBoundingClientRect(); setLit({ side: d.side, id: d.id }); setWasOpen(false); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2, r: ringOf(e.currentTarget, b) }); }}>
             {intro === 'both' || intro === d.side ? <span className="nomad-door-ring" aria-hidden="true" /> : null}
           </button>
         );

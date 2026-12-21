@@ -35,7 +35,7 @@ const MENU = `(() => { ${SEEN} const p = document.querySelector('.wz-sliver-pane
   const list = p.querySelector('.wz-type-list-inline'); const lb = list ? list.getBoundingClientRect() : null;
   return { open: p.getAttribute('data-open'), floating: document.documentElement.hasAttribute('data-nomad-front-at'), w: Math.round(b.width), left: Math.round(b.left), right: Math.round(b.right), h: Math.round(b.height),
     bandH: band ? Math.round(band.height) : 0, wordsLeft: words ? Math.round(words.left) : 0, bodyW: bb ? Math.round(bb.width) : 0,
-    tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), folds: q('.nomad-part'), font: q('.wz-sliver-body > .wz-sliver-type'), format: q('.wz-sliver-body > [data-v2-format]'),
+    tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), folds: q('.nomad-part'), font: q('.wz-sliver-body > .wz-sliver-type'), format: q('.wz-sliver-body > [data-v2-format]'), formatLine: q('.wz-sliver-body > [data-v2-format] .reorg-v2-line'),
     kind: q('.wz-sliver-body > .wz-sliver-page-kind'), presets: q('.wz-sliver-body > .wz-sliver-templates'), faces: q('.wz-type-row'), rows: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'),
     list: lb && lb.height > 0 ? { h: Math.round(lb.height), scroll: list.scrollHeight > list.clientHeight + 1 } : null }; })()`;
 const circle = (x) => !!x && x.w >= 43 && x.w <= 46 && Math.abs(x.w - x.h) <= 1 && x.r >= x.w / 2 - 1;
@@ -96,8 +96,11 @@ await withHarness(async (app) => {
   ok('L3 the folds stand top to bottom in one column: two or more rows, 44 high, his glyph, the body\'s width', folds.length >= 2 && folds.every((f) => near(f.h, 44, 1) && f.glyph && near(f.gw, 20, 0.5) && f.w >= m.bodyW * 0.8) && descending && folds.every((f) => near(f.x, folds[0].x, 2)), J({ folds, bodyW: m && m.bodyW }));
   const ff = folds.find((f) => f.part === 'font'), next = folds.find((f) => f.part !== 'font' && ff && f.y > ff.y);
   const font = m && m.font[0];
+  // PARKED, NOT DELETED (mend H: while the Format part is folded it shows only its Paragraph row, picture 04a; Format shown is read from its own line):
+  //>ok('L4 Font is open: its row ringed orange, the Font part directly under its row and above the next row, four or more faces; the other parts folded away', !!ff && ringed(ff, act) && ff.pressed === 'true' && !!font && font.y >= ff.b - 1 && font.y <= ff.b + 16 && (!next || font.b <= next.y + 1)
+  //>  && m.faces.length >= 4 && m.format.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
   ok('L4 Font is open: its row ringed orange, the Font part directly under its row and above the next row, four or more faces; the other parts folded away', !!ff && ringed(ff, act) && ff.pressed === 'true' && !!font && font.y >= ff.b - 1 && font.y <= ff.b + 16 && (!next || font.b <= next.y + 1)
-    && m.faces.length >= 4 && m.format.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
+    && m.faces.length >= 4 && m.formatLine.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
 
   const fmt = await spot(".wz-sliver-panel .nomad-part[data-part='format']");
   if (fmt) await press(fmt);
@@ -106,8 +109,11 @@ await withHarness(async (app) => {
   const fnt = await spot(".wz-sliver-panel .nomad-part[data-part='font']");
   if (fnt) await press(fnt);
   const m3 = await app.evalJs(MENU);
+  // PARKED, NOT DELETED (mend H: while the Format part is folded it shows only its Paragraph row, picture 04a; Format shown is read from its own line):
+  //>ok('L5 pressing the Format fold opens Format under its row and folds Font away; pressing the Font fold brings Font back', !!fr && fr.pressed === 'true' && !!fm && fm.y >= fr.b - 1 && fm.y <= fr.b + 16 && m2.font.length === 0
+  //>  && !!m3 && m3.font.length === 1 && m3.format.length === 0, J({ fr, fm, font2: m2 && m2.font.length, font3: m3 && m3.font.length, format3: m3 && m3.format.length }));
   ok('L5 pressing the Format fold opens Format under its row and folds Font away; pressing the Font fold brings Font back', !!fr && fr.pressed === 'true' && !!fm && fm.y >= fr.b - 1 && fm.y <= fr.b + 16 && m2.font.length === 0
-    && !!m3 && m3.font.length === 1 && m3.format.length === 0, J({ fr, fm, font2: m2 && m2.font.length, font3: m3 && m3.font.length, format3: m3 && m3.format.length }));
+    && !!m3 && m3.font.length === 1 && m3.formatLine.length === 0, J({ fr, fm, font2: m2 && m2.font.length, font3: m3 && m3.font.length, format3: m3 && m3.format.length }));
 
   const parts = m3 ? [...m3.font, ...m3.folds, ...m3.rows] : [];
   ok('L6 one column, not two: every part shown stands at the same left', parts.length >= 3 && parts.every((x) => near(x.x, parts[0].x, 4)), J({ lefts: parts.map((x) => x.x) }));

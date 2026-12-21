@@ -7,7 +7,7 @@
 //   M4  the point she pressed stays lit while its menu is open: that door alone is marked, orange (the act colour) with its ring at full; Esc puts it out
 //   M5  the menu grows from that point: its transform-origin is the door (across, within 6 px) at its near edge (top below a high door, bottom above a low one), and it unfurls (an animation named nomad-unfurl)
 //   M6  with both switches off the page wears no handles: no Front or Back handle is drawn (by day and by night)
-//   M7  1366: the Front menu from a left door floats from it (it is not the old drawer), never over her words; how far it lies over the sheet is in the detail, in px
+//   M7  1366: the Front menu from a left door floats from it (it is not the old drawer), never over her words, 260 wide and clear of the sheet (Fable, Dec 21, 11:46 am: pinned)
 //   M8  1366: the Back menu from a right door the same; the page and the doors do not move
 //   M9  by night at 2560, M1 again
 // Run: node scripts/harness/nomad-n2-mend.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
@@ -122,7 +122,9 @@ await withHarness(async (app) => {
   const s1 = { page: await app.evalJs(PAGE_AT), doors: await app.evalJs(DOORS) };
   await reset(1366);
   const overSheet = (m, side) => m ? (side === 'left' ? Math.max(0, m.right - m.sheetLeft) : Math.max(0, m.sheetRight - m.left)) : null;
-  ok('M7 1366: the Front menu from a left door floats from it (not the old drawer), on screen, never over her words', onScreen(m7) && !!m7.at[0] && m7.right <= m7.wordsLeft, J({ overSheetPx: overSheet(m7, 'left'), menu: m7 }));
+  // PARKED, NOT DELETED (Fable, Dec 21, 11:46 am: '1366: 260 wide, clear of the sheet ... Pin it in M7'):
+  //>ok('M7 1366: the Front menu from a left door floats from it (not the old drawer), on screen, never over her words', onScreen(m7) && !!m7.at[0] && m7.right <= m7.wordsLeft, J({ overSheetPx: overSheet(m7, 'left'), menu: m7 }));
+  ok('M7 1366: the Front menu from a left door floats from it (not the old drawer), on screen, 260 wide and clear of the sheet (Fable, 11:46 am)', onScreen(m7) && !!m7.at[0] && m7.right <= m7.wordsLeft && Math.abs(m7.w - 260) <= 2 && overSheet(m7, 'left') === 0, J({ overSheetPx: overSheet(m7, 'left'), menu: m7 }));
   const still = Math.abs(s0.page[0] - s1.page[0]) <= 1 && Math.abs(s0.page[1] - s1.page[1]) <= 1 && s1.doors.length === s0.doors.length && s0.doors.every((d, i) => Math.abs(d.x - s1.doors[i].x) <= 1 && Math.abs(d.y - s1.doors[i].y) <= 1);
   console.log('NOTE M7/M8 1366 numbers (px over the sheet): ' + J({ front: m7 && { menu: [m7.left, m7.right, m7.w], sheet: [m7.sheetLeft, m7.sheetRight], over: overSheet(m7, 'left') }, back: m8 && { menu: [m8.left, m8.right, m8.w], sheet: [m8.sheetLeft, m8.sheetRight], over: overSheet(m8, 'right') } }));
   ok('M8 1366: the Back menu from a right door floats from it, never over her words; the page and the doors do not move', onScreen(m8) && !!m8.at[1] && m8.left >= m8.wordsRight && still, J({ overSheetPx: overSheet(m8, 'right'), menu: m8, before: s0, open: s1 }));

@@ -34,7 +34,7 @@ const MENU = (sel) => `(() => { ${SEEN} const p = document.querySelector(${J(sel
   const q = (s) => [...p.querySelectorAll(s)].map(seen).filter((x) => x && x.shown);
   const sh = document.querySelector('.mode-page')?.getBoundingClientRect();
   return { open: p.getAttribute('data-open'), w: Math.round(b.width), left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), sheet: sh ? [Math.round(sh.left), Math.round(sh.right)] : null,
-    tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), parts: q('.nomad-part'), font: q('.wz-sliver-type'), format: q('[data-v2-format]'),
+    tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), parts: q('.nomad-part'), font: q('.wz-sliver-type'), format: q('[data-v2-format]'), formatLine: q('[data-v2-format] .reorg-v2-line'),
     faces: q('.wz-type-row'), face: q('.reorg-v2-fontbox > .wz-type-face, .wz-type > .wz-type-face'), folds: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'), labels: q('.wz-sliver-h:not(.reorg-text-fold-word)'),
     dot: (() => { const c = p.querySelector(".wz-type-row[data-current='true']"); if (!c) return null; const a = getComputedStyle(c, '::after'); return { content: a.content, bg: a.backgroundColor, w: parseFloat(a.width) }; })(),
     notes: seen(p.querySelector('#wz-tutor-tab-links')) }; })()`;
@@ -88,7 +88,9 @@ await withHarness(async (app) => {
   const m2 = await app.evalJs(MENU(FRONT));
   await press('.nomad-part', 0);
   const m3 = await app.evalJs(MENU(FRONT));
-  ok('I3 pressing the second glyph shows that part (Format) and hides the first (Font); pressing the first brings it back', !!m2 && m2.format.length === 1 && m2.font.length === 0 && !!m3 && m3.font.length === 1 && m3.format.length === 0, J({ second: m2 && { font: m2.font.length, format: m2.format.length }, first: m3 && { font: m3.font.length, format: m3.format.length } }));
+  // PARKED, NOT DELETED (mend H: while the Format part is folded it shows only its Paragraph row, picture 04a; Format shown is read from its own line):
+  //>ok('I3 pressing the second glyph shows that part (Format) and hides the first (Font); pressing the first brings it back', !!m2 && m2.format.length === 1 && m2.font.length === 0 && !!m3 && m3.font.length === 1 && m3.format.length === 0, J({ second: m2 && { font: m2.font.length, format: m2.format.length }, first: m3 && { font: m3.font.length, format: m3.format.length } }));
+  ok('I3 pressing the second glyph shows that part (Format) and hides the first (Font); pressing the first brings it back', !!m2 && m2.formatLine.length === 1 && m2.font.length === 0 && !!m3 && m3.font.length === 1 && m3.formatLine.length === 0, J({ second: m2 && { font: m2.font.length, format: m2.format.length }, first: m3 && { font: m3.font.length, format: m3.format.length } }));
   ok('I4 the font list is a list without a press: four or more faces, each 44 high, the one she wears marked with an orange dot; no button to open it', !!m3 && m3.faces.length >= 4 && m3.faces.every((x) => x.h >= 44) && !!m3.dot && m3.dot.bg === act && m3.dot.w >= 4 && m3.face.length === 0, J({ faces: m3 && m3.faces.slice(0, 6), dot: m3 && m3.dot, face: m3 && m3.face }));
   const rows = [...(m3 ? m3.folds : []), ...(m2 ? m2.para : [])];
   ok('I5 rows 44 high with the table\'s words: every fold row and the Paragraph row 44 high, words 15.5 px; small labels in capitals', !!m2 && m2.para.length >= 1 && !!m3 && m3.folds.length >= 1 && rows.every((x) => x.h >= 44 && near(x.fs, 15.5, 0.5)) && m3.labels.length >= 1 && m3.labels.every((x) => x.up === 'uppercase' && near(x.fs, 12.5, 0.5)), J({ rows, labels: m3 && m3.labels }));

@@ -111,7 +111,9 @@ await withHarness(async (app) => {
 
   // O4: the glyphs unfurl their menus from themselves
   let f4 = null, f4b = null, b4 = null;
-  const fromGlyph = (m, g, mark) => !!m && !!g && m.open === 'true' && m.shown && mark === 'high' && m.top >= g.bottom && m.top <= g.bottom + 40;
+  // PARKED, NOT DELETED (mend H, Fable 11:46 am, item 4: 'The point and the menu touch'; the menu starts at the handle's glyph, not below the handle's whole box):
+  //>const fromGlyph = (m, g, mark) => !!m && !!g && m.open === 'true' && m.shown && mark === 'high' && m.top >= g.bottom && m.top <= g.bottom + 40;
+  const fromGlyph = (m, g, mark) => !!m && !!g && m.open === 'true' && m.shown && mark === 'high' && m.top >= g.y + (g.gh || 20) / 2 - 2 && m.top <= g.bottom + 40;
   if (front) { await press(front); f4 = await app.evalJs(MENU('.wz-sliver-panel')); await reset(); f4b = await app.evalJs(MENU('.wz-sliver-panel')); }
   const back2 = await app.evalJs(GRIP('.wz-tutor-grip', '#wz-tutor-tab-plan'));
   if (back2) { await press(back2); b4 = await app.evalJs(MENU('.wz-tutor-panel')); await reset(); }
