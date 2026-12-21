@@ -1,0 +1,6 @@
+﻿predeploy 2026-12-20 22:01:25Z
+train-l98-2 ca30b329a1e107c1a83f16ab2e1233116e5316bd
+main a3a701db1e53fc3a3fe18ef3f99f55911b7e8208
+pair 50716610796 default 986/986 (mobile-shell green alone on both legs, run 50731377032), parked 986/986; browserless 50716613412 green
+bundle index-DUwbiIe2.js equals the pair's
+server diff none; box turn L98 vs L97 level (docs/evidence/speed-dec20-l98-l97)
