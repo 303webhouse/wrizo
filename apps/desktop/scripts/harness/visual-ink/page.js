@@ -91,9 +91,13 @@
         && !!l1.querySelector('.wz-ink-size-down') && !!l1.querySelector('.wz-ink-size-up') && text(l1.querySelector('.wz-ink-size-value')) === '1.4 pt'
         && l2 && l2.querySelectorAll('.wz-sliver-inks .wz-ink-swatch').length === 4 && l2.querySelectorAll('.wz-ink-last').length === 1 && l2.querySelectorAll('.wz-ink-eraser').length === 1,
       { lines: lines.length, l1: text(l1), swatches: all('.wz-sliver-inks .wz-ink-swatch').length });
-    ok('F2: Studio is one door under the face, closed at the start, its arrow down, and nothing stands open below it',
-      !!q('.wz-ink-studio') && !studioOpen() && arrow('.wz-ink-studio') === '▾' && !q('.wz-ink-studio-body') && all('.wz-ink-tips, .wz-ink-nibs').length === 0,
-      { door: text(q('.wz-ink-studio')), body: !!q('.wz-ink-studio-body') });
+    // PARKED - SUPERSEDED (Nick, Dec 21, Fable 3:35 pm I1: the Ink tab opens with Studio already open). The original, verbatim:
+    //> ok('F2: Studio is one door under the face, closed at the start, its arrow down, and nothing stands open below it',
+    //>   !!q('.wz-ink-studio') && !studioOpen() && arrow('.wz-ink-studio') === '▾' && !q('.wz-ink-studio-body') && all('.wz-ink-tips, .wz-ink-nibs').length === 0,
+    //>   { door: text(q('.wz-ink-studio')), body: !!q('.wz-ink-studio-body') });
+    ok('F2 [successor, Dec 21]: Studio is one door under the face, open at the start, its arrow up, its rows listed with none of them open',
+      !!q('.wz-ink-studio') && studioOpen() && arrow('.wz-ink-studio') === '▴' && !!q('.wz-ink-studio-body') && rows().length >= 2 && rowOpen() === null && all('.wz-ink-tips, .wz-ink-nibs').length === 0,
+      { door: text(q('.wz-ink-studio')), body: !!q('.wz-ink-studio-body'), rows: rows() });
     ok('F3: the old TIP / NIB / INK zones are gone - the face stands in their place',
       !all('.wz-sliver-body .wz-sliver-h').some((h) => /^(tip|nib|ink)$/i.test(h.textContent.trim())), all('.wz-sliver-body .wz-sliver-h').map(text));
 

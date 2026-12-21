@@ -21,7 +21,7 @@ import type { ExportKind, ExportPaper } from '../../store/inkExport';
 //   the rows    only the built ones (DRAW: Brushes, Colour, Shapes). When one opens the others fold away; pressing its name brings the list back; pressing Studio folds everything.
 // Icons before words (Nick, Dec 4): her tools, shapes and switches are pictures, each naming itself (aria-label, and InkTip's pop-up on hover and focus). Words stay for the Studio and its rows (ruled),
 // the inks' names in Colour, Custom, Export with its papers and file types, and the door to the Board.
-// Studio starts closed at every sitting and stays as she leaves it while she is here: module memory only, nothing saved (remembering it would be new saved data, Nick's call).
+// Studio starts OPEN at every sitting (Nick, Dec 21: "we have plenty of real estate there") and stays as she leaves it while she is here: module memory only, nothing saved (remembering it would be new saved data, Nick's call).
 
 export interface InkOpts {
   pen: InkPen;
@@ -45,7 +45,7 @@ type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames' | 'lettering';
 type BrushSet = Pick<InkPen, 'nib' | 'size' | 'alpha'>;
 interface Sitting { studio: boolean; row: Row | null; recent: StrokeTip[]; byTip: Partial<Record<StrokeTip, BrushSet>>; lastHex: string | null }
 
-let sitting: Sitting = { studio: false, row: null, recent: [], byTip: {}, lastHex: null };
+let sitting: Sitting = { studio: true, row: null, recent: [], byTip: {}, lastHex: null };
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 const read = () => sitting;
