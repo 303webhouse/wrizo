@@ -13,6 +13,8 @@
 //   L8  one axis, by night at 2560 (Fable, Dec 20, 1:46 pm): every place's glyph in the open rail (Where you are, the places, the Trash, Themes, Settings) and the pinned circle centred on one vertical
 //       line, each within 1 px of it, measured from the boxes; the list / grid toggle under the circle or to its right, never over it
 //   L9  the bin is his glyph (Fable: "If it is one of his glyphs, 20 like the rest"): the Trash at the rail's foot draws Nick's Trash glyph at 20 x 20, and no other theme's icon
+//   L10 nothing in the column is clipped (Fable, Dec 20, 9:46 pm: Settings drew only its top half): every glyph in the open rail (Where you are, the places, the foot, the pinned circle) lies wholly inside
+//       every box above it that clips (overflow, clip-path, contain) and inside the window, and nothing lies over its top or its foot; by night at 2560 and by day at 1366
 // Run: node scripts/harness/nomad-l99-pins.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -20,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
-const EXPECTED = 10;
+const EXPECTED = 11;
 const W = 2560, H = 1250;
 // the four border widths of a computed style, summed (page code, as a string)
 const NONE = '((s) => (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderRightWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0) + (parseFloat(s.borderLeftWidth) || 0))';
@@ -156,6 +158,39 @@ await withHarness(async (app) => {
     const mask = b.webkitMaskImage || b.maskImage || ''; return { w: parseFloat(b.width), h: parseFloat(b.height), content: b.content, his: mask.includes(${J('M2.5%2021.5L21.5%202.5')}) || mask.includes(${J('M2.5 21.5L21.5 2.5')}), other }; })()`;
   const bin = await app.evalJs(BIN);
   ok('L9 the bin is his glyph: the Trash at the rail\'s foot draws Nick\'s Trash glyph at 20 x 20, and no other theme\'s icon', !!bin && bin.w === 20 && bin.h === 20 && bin.his && bin.other.length === 0, J({ bin }));
+
+  // L10: nothing in the column is clipped. Each glyph's own 20 px box (a ::before is placed as L8 reads it; a pin is its circle), every clipping box above it, the window, and what is drawn over its top and foot
+  const CLIP = `(() => { const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+    const rails = [...document.querySelectorAll('.wz-reorg-rail')]; const rail = rails.find((r) => [...r.querySelectorAll('.wz-strip-item')].some(onScreen)); if (!rail) return { glyphs: [], none: true };
+    const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none'; };
+    const box20 = (host) => { const r = host.getBoundingClientRect(), s = getComputedStyle(host), b = getComputedStyle(host, '::before'); const w = parseFloat(b.width) || 0, h = parseFloat(b.height) || 0; if (b.content === 'none' || !w) return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, how: 'box' };
+      const left = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), right = r.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight), top = r.top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop), bottom = r.bottom - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingBottom);
+      const flex = /flex/.test(s.display), cx = flex ? (left + right) / 2 : left + w / 2, cy = flex && /center/.test(s.alignItems) ? (top + bottom) / 2 : (/flex/.test(s.display) ? (top + bottom) / 2 : top + h / 2);
+      return { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2, how: '::before' }; };
+    const clips = (e) => { const out = []; for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a);
+      const cut = s.overflowX !== 'visible' || s.overflowY !== 'visible' || s.clipPath !== 'none' || /paint|strict|content/.test(s.contain); const masked = (s.maskImage && s.maskImage !== 'none') || (s.webkitMaskImage && s.webkitMaskImage !== 'none');
+      if (cut || masked) { const r = a.getBoundingClientRect(); out.push({ el: a.tagName.toLowerCase() + '.' + [...a.classList].slice(0, 2).join('.'), ov: s.overflowX + '/' + s.overflowY, clip: s.clipPath === 'none' ? undefined : s.clipPath.slice(0, 40), mask: masked ? (s.maskImage || s.webkitMaskImage).slice(0, 60) : undefined, cut, l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }); } } return out; };
+    const hits = []; const host = [];
+    const where = rail.querySelector('.wz-reorg-where-item'); if (where && seen(where)) host.push(['where', where, where]);
+    for (const it of rail.querySelectorAll('.wz-strip-item')) { if (it === where || !seen(it)) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (g && seen(g)) host.push([it.getAttribute('data-category') || '?', g, it]); }
+    for (const p of rail.querySelectorAll('.wz-reorg-box--pin')) if (seen(p)) host.push(['pin', p, p.closest('.wz-reorg-pin-cell') || p]);
+    for (const [id, g, item] of host) { const b = box20(g); const cs = clips(g); const inside = (c) => !c.cut || (b.left >= c.l - 0.5 && b.right <= c.r + 0.5 && b.top >= c.t - 0.5 && b.bottom <= c.b + 0.5);
+      const win = b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; const cx = (b.left + b.right) / 2;
+      const over = (y) => { const e = document.elementFromPoint(cx, y); return !e ? 'nothing' : item.contains(e) || e === item ? null : e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.'); };
+      const top = over(b.top + 3), foot = over(b.bottom - 3); const bad = !win || cs.some((c) => !inside(c)) || !!top || !!foot;
+      hits.push({ id, box: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)], how: b.how, bad, win, top: top || undefined, foot: foot || undefined, clips: bad ? cs : undefined }); }
+    return { glyphs: hits }; })()`;
+  const clipNight = await app.evalJs(CLIP);
+  // by day at 1366: the window narrowed, the rail opened again from the corner sign
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
+  await app.emulateDpr(1, 1366, 768);
+  await sleep(1500);
+  await away();
+  if (!(await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail')].some((r) => [...r.querySelectorAll('.wz-strip-item')].some((i) => { const q = i.getBoundingClientRect(); return q.width > 0 && q.left >= 0 && q.left < 200 && getComputedStyle(i).visibility !== 'hidden'; }))"))) await openRail();
+  await app.mouseMove(40, 384); await sleep(700);
+  const clipDay = await app.evalJs(CLIP);
+  const whole = (c) => !!c && c.glyphs.length >= 8 && ['trash', 'theme', 'settings'].every((i) => c.glyphs.some((g) => g.id === i)) && c.glyphs.every((g) => !g.bad);
+  ok('L10 nothing in the column is clipped: every glyph in the open rail wholly inside every clipping box above it and the window, nothing over its top or foot; by night at 2560 and by day at 1366', whole(clipNight) && whole(clipDay), J({ night: clipNight && clipNight.glyphs.filter((g) => g.bad), day: clipDay && clipDay.glyphs.filter((g) => g.bad), ids: clipDay && clipDay.glyphs.map((g) => g.id) }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
