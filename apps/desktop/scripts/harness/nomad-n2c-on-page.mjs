@@ -5,13 +5,13 @@
 //   O1  her press turns "Menus on the Page" on: the switch reads on, themeCustom.nomad.menusOnPage is 'on' in the saved record, <html data-nomad-on-page>
 //   O2  the page's two handles wear his glyphs, 20 px: the Front menu's Text left of her words, the Back menu's The Plan right of them; no arrow shown
 //   O3  the points of light are scenery: a press on a door opens no menu, and no door is in the tab order or read out
-//   O4  the Text glyph unfurls the Front menu down from itself (floating, below the glyph, in the left margin), Esc folds it; The Plan glyph unfurls the Back menu down from itself
+//   O4  the Text glyph unfurls the Front menu down from itself (floating, starting within 40 px below the glyph, in the left margin), Esc folds it; The Plan glyph unfurls the Back menu down from itself
 //   O5  Ctrl+[ unfurls the Front menu from the Text glyph, as her press does
 //   O6  her press again turns it off: nothing kept, the handles as they were, and a door opens the Front menu floating from it
 //   O8  her press turns "Menus Laid Out as in Arbor and Machina" on ('on' kept, <html data-nomad-laid-out>): a door opens the Front menu beside the page at the full height of the band, not floating;
 //       the Font fold shows his glyph where Machina has its word (the word at 0, the glyph 20 px)
 //   O9  both on (picture 05b): the Text glyph opens the Front menu beside the page, not floating; both off again keeps nothing for either
-//   O7  on a touch-only screen (no hover) with nothing kept, "Menus on the Page" is on: the switch reads on, the handles wear the glyphs; her tap turns it off and keeps that "off"
+//   O7  on a touch-only screen (no hover anywhere, a coarse pointer) with nothing kept, "Menus on the Page" is on: the switch reads on, the handles wear the glyphs; her tap turns it off and keeps that "off"
 // Run: node scripts/harness/nomad-n2c-on-page.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -109,7 +109,7 @@ await withHarness(async (app) => {
 
   // O4: the glyphs unfurl their menus from themselves
   let f4 = null, f4b = null, b4 = null;
-  const fromGlyph = (m, g, mark) => !!m && !!g && m.open === 'true' && m.shown && mark === 'high' && m.top >= g.bottom;
+  const fromGlyph = (m, g, mark) => !!m && !!g && m.open === 'true' && m.shown && mark === 'high' && m.top >= g.bottom && m.top <= g.bottom + 40;
   if (front) { await press(front); f4 = await app.evalJs(MENU('.wz-sliver-panel')); await reset(); f4b = await app.evalJs(MENU('.wz-sliver-panel')); }
   const back2 = await app.evalJs(GRIP('.wz-tutor-grip', '#wz-tutor-tab-plan'));
   if (back2) { await press(back2); b4 = await app.evalJs(MENU('.wz-tutor-panel')); await reset(); }
@@ -157,12 +157,12 @@ await withHarness(async (app) => {
 
   // O7: a touch-only screen, nothing kept
   await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
+  await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }, { name: 'any-hover', value: 'none' }, { name: 'any-pointer', value: 'coarse' }] });
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'her Page, touch only', timeout: 20000 });
   await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
   await sleep(1500);
-  const touch = await app.evalJs("matchMedia('(hover: none)').matches");
+  const touch = await app.evalJs("matchMedia('(any-hover: none) and (any-pointer: coarse)').matches");
   const a7 = await onPage();
   const front7 = await app.evalJs(GRIP('.wz-sliver-grip', '#wz-sliver-tab-text'));
   await openPanel(tap);
