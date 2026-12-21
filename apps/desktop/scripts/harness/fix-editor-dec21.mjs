@@ -68,8 +68,10 @@ await withHarness(async (app) => {
   })()`);
   const sel = () => ev(`(() => { const s = getSelection(); const ed = document.querySelector(${J(ED)}); return { text: s.toString(), collapsed: s.isCollapsed, inEd: !!(s.anchorNode && ed && ed.contains(s.anchorNode)) }; })()`);
   let trace = [];
+  const spy = () => ev(`(() => { window.__ev = []; if (window.__evOn) return; window.__evOn = true; for (const t of ['pointerdown', 'mousedown', 'selectstart', 'dragstart', 'pointerup', 'mouseup', 'click', 'selectionchange']) document.addEventListener(t, (e) => { window.__ev.push(t + (e.defaultPrevented ? '!' : '') + ':' + ((e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement)?.className || '').toString().split(' ')[0].slice(0, 18)); }, true); })()`);
   const drag = async (from, to) => {
     trace = [];
+    await spy();
     await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y);
     trace.push({ at: 'down', on: await what(from), sel: (await sel()).text.length });
     const steps = 8;
@@ -80,6 +82,7 @@ await withHarness(async (app) => {
       if (i === 1 || i === 4 || i === steps) trace.push({ at: i, x: Math.round(x), y: Math.round(y), on: await what({ x, y }), sel: (await sel()).text.length });
     }
     const before = await sel();
+    trace.push({ events: (await ev('window.__ev')).slice(0, 14), active: await ev(`document.activeElement && (document.activeElement.className || document.activeElement.tagName).toString().slice(0, 40)`) });
     await app.mouseUp(to.x, to.y);
     await sleep(350);
     return before;
