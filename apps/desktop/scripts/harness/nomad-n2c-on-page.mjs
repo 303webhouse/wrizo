@@ -7,7 +7,7 @@
 //   O3  the points of light are scenery: a press on a door opens no menu, and no door is in the tab order or read out
 //   O4  the Text glyph unfurls the Front menu down from itself (floating, starting within 40 px below the glyph, in the left margin), Esc folds it; The Plan glyph unfurls the Back menu down from itself
 //   O5  Ctrl+[ unfurls the Front menu from the Text glyph, as her press does
-//   O6  her press again turns it off: nothing kept, the handles as they were, and a door opens the Front menu floating from it
+//   O6  her press again turns it off: nothing kept, the page wears no handles (Fable, Dec 21, item 5; was: "the handles as they were"), and a door opens the Front menu floating from it
 //   O8  her press turns "Menus Laid Out as in Arbor and Machina" on ('on' kept, <html data-nomad-laid-out>): a door opens the Front menu beside the page at the full height of the band, not floating;
 //       the Font fold shows his glyph where Machina has its word (the word at 0, the glyph 20 px)
 //   O9  both on (picture 05b): the Text glyph opens the Front menu beside the page, not floating; both off again keeps nothing for either
@@ -132,7 +132,9 @@ await withHarness(async (app) => {
   const hl6 = highest(doors6, 'left');
   let f6 = null;
   if (hl6) { await press(hl6); f6 = await app.evalJs(MENU('.wz-sliver-panel')); await reset(); }
-  ok('O6 her press again turns it off: nothing kept, the handles as they were, a door opens the Front menu floating from it', sw6 && c6 === 'false' && k6.record && k6.value === '(none)' && a6 === false && !!front6 && front6.gw !== 20 && !!f6 && f6.open === 'true' && !!f6.floatF, J({ c6, k6, a6, front6, f6 }));
+  // PARKED, NOT DELETED (Fable, Dec 21, 7:32 am, N2 item 5: "With both switches off, the page wears no handles. The two tabs belong only to 'Menus on the Page'"; nomad-n2-mend M6), verbatim:
+  //> ok('O6 her press again turns it off: nothing kept, the handles as they were, a door opens the Front menu floating from it', sw6 && c6 === 'false' && k6.record && k6.value === '(none)' && a6 === false && !!front6 && front6.gw !== 20 && !!f6 && f6.open === 'true' && !!f6.floatF, J({ c6, k6, a6, front6, f6 }));
+  ok('O6 her press again turns it off: nothing kept, the page wears no handles, a door opens the Front menu floating from it', sw6 && c6 === 'false' && k6.record && k6.value === '(none)' && a6 === false && front6 === null && !!f6 && f6.open === 'true' && !!f6.floatF, J({ c6, k6, a6, front6, f6 }));
 
   // O8: Menus Laid Out as in Arbor and Machina
   const sw8 = await flip(LAID);
