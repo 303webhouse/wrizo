@@ -5,7 +5,7 @@ import { SWATCHES, TODAY_PAGE, fitPick, setColour, toneOf, useColour, type Colou
 import { usePageTone } from '../../store/themePrefs';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setDistractionFree, setFlourishOff, setScreenTears, useDistractionFree, useFlourishChosen, useScreenTears } from '../../store/flourish';
-import { customValue, setCustomOn, setCustomValue, useCustomOn, type CustomKey } from '../../store/themeCustom';
+import { customValue, setCustomOn, setCustomValue, setMenusOnPage, useCustomOn, useMenusOnPage, type CustomKey } from '../../store/themeCustom';
 import { subscribePrefs } from '../../reorg/prefsSaved';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { setCast, useCast } from '../../store/themeCast';
@@ -178,8 +178,10 @@ function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
   const canUndo = useCanUndoClear();
   const clearEach = useSyncExternalStore(subscribePrefs, () => customValue('nomad', 'clearEachGoal') === 'on');   // off unless she picks it
   const pickCalm = (next: CalmMode) => { setCalmMode(next); setCalm(next); };
+  const onPage = useMenusOnPage();   // round 2, D: off unless she picks it (on from the start on a touch-only screen); where her menus open is not a flourish, so Distraction Free leaves it alone
   return (
     <>
+      <Switch id="menusOnPage" name={t('themesMenusOnPage')} hint={t('themesMenusOnPageHint')} on={onPage} onPick={(v) => setMenusOnPage(v)} />
       <CustomRow id="horizon" name="themesHorizon" hint="themesHorizonHint" t={t} off={quiet} />
       <CustomRow id="ember" name="themesEmber" hint="themesEmberHint" t={t} off={quiet} />
       <Switch id="sky" off={quiet} name={t('themesSky')} hint={t('themesSkyHint')} on={sky} onPick={(v) => setFlourishOff('nomad', !v)} />
