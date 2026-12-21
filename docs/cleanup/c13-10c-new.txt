@@ -2575,3 +2575,5 @@ importKindNote=Note
 importKindNoteHint=a support page — a loose note
 importGo=Import as a page
 reorgApplyAllSections=Apply to All Sections
+themesMenusOnPage=Menus on the Page
+themesMenusOnPageHint=the menus open from the page's edges; the stars and glints stop being doors

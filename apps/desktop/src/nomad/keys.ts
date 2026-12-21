@@ -70,7 +70,8 @@ function setFloat(side: Side, at: { x: number; y: number } | null): void {
 
 /** Open the Front (left) or the Back (right) menu, floating from `at` (her point; a key's is the side's highest door). False when this surface has no such menu. */
 export function openMenu(side: Side, at?: { x: number; y: number }): boolean {
-  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad') setFloat(side, at ?? highestDoor(side));
+  // MENUS ON THE PAGE (round 2, D): while it is on, every way in opens the menu beside the page, as from its handle (no float: DeskFrame lets the page yield)
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad') setFloat(side, document.documentElement.hasAttribute('data-nomad-on-page') ? null : at ?? highestDoor(side));
   return openDrawerNow(side === 'left' ? 'tools' : 'tutor');
 }
 

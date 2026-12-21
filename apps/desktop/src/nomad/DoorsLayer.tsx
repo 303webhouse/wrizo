@@ -8,6 +8,7 @@ import { useProgress } from './progress';
 import { openMenu } from './keys';
 import { KeptStars } from './KeptStars';
 import { horizonHeight } from './horizon';
+import { useMenusOnPage } from '../store/themeCustom';
 
 // ROUND 2, BY DAY (Nick, Dec 18, note A: "the path is speckled with points of light glistening off the crystals in the sand"; the Wrizors' "A day": "the walk's path switchbacking up to the
 // horizon, behind the page and through each side's door places, so the places are the same day and night and the first door never moves"; nomad-n1-grounds.mjs G5). One path a side, in that
@@ -111,6 +112,8 @@ export function DoorsLayer() {
   // MORE DOORS ARRIVE AS SHE WRITES (S3b; §0e: "With the flourish on, more arrive... they are doors too"): her words as read at her last pause
   const progress = useProgress();
   const [intro, setIntro] = useState<Intro | null>(null);
+  // MENUS ON THE PAGE (round 2, D): the points of light stay as scenery and stop being doors: no press, no tab stop, nothing read out, and no first-time pulses naming them
+  const onPage = useMenusOnPage();
   const showing = !quiet && !!pageIdOf(hash) && !!box && (roomy(box, 'left') || roomy(box, 'right'));
 
   useEffect(() => {
@@ -134,7 +137,7 @@ export function DoorsLayer() {
   }, []);
 
   useEffect(() => {
-    if (!showing || named()) return undefined;
+    if (!showing || onPage || named()) return undefined;
     const timers: number[] = [];
     let looks = 0;
     const start = (): void => {
@@ -148,7 +151,7 @@ export function DoorsLayer() {
     const wait = (): void => { if (!document.querySelector('.wz-splash') || looks >= SPLASH_LOOKS) start(); else { looks += 1; timers.push(window.setTimeout(wait, 200)); } };
     wait();
     return () => { timers.forEach((n) => window.clearTimeout(n)); setIntro(null); };
-  }, [showing]);
+  }, [showing, onPage]);
 
   if (quiet) return null;
   const id = pageIdOf(hash);
@@ -182,8 +185,8 @@ export function DoorsLayer() {
         const px = lo + d.x * (hi - lo);
         const style = { left: `${Math.round(px)}px`, top: `${Math.round(d.y * box.vh)}px`, '--tone': d.tone } as CSSProperties;
         return (
-          <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={d.id === firstOf[d.side] ? 0 : -1}
-            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }}>
+          <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={!onPage && d.id === firstOf[d.side] ? 0 : -1} aria-hidden={onPage ? 'true' : undefined} data-scenery={onPage ? 'true' : undefined}
+            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={(e) => { if (onPage) return; const b = e.currentTarget.getBoundingClientRect(); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }}>
             {intro === 'both' || intro === d.side ? <span className="nomad-door-ring" aria-hidden="true" /> : null}
           </button>
         );

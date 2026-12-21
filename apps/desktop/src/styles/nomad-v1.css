@@ -556,3 +556,8 @@
 :root[data-nomad][data-theme='nomad'] .nomad-door-name{ position:fixed; transform:translate(-50%, 24px); pointer-events:none; white-space:nowrap; font-family:var(--font-ui); font-size:var(--sz-rail-label, 13px); line-height:1.2; color:var(--nomad-ink); background:none; animation:nomad-intro-name .8s ease-out 1 both; }
 :root[data-nomad][data-theme='nomad'] .nomad-doors[data-intro='both'] .nomad-door-name{ animation:none; opacity:.9; }
 @keyframes nomad-intro-name{ 0%{ opacity:0; } 20%, 80%{ opacity:.9; } 100%{ opacity:0; } }
+
+/* MENUS ON THE PAGE (round 2, D; Customize Nomad; picture 05a). While it is on: each handle on the page's edge is a 34 px square holding its menu's first glyph (nomad-glyphs.css), in the handle's
+   own place; the points of light take no press (nomad/DoorsLayer.tsx keeps them out of the tab order and unread). */
+:root[data-nomad][data-theme='nomad'][data-nomad-on-page] :is(.wz-sliver-grip, .wz-tutor-grip){ width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; }
+:root[data-nomad][data-theme='nomad'][data-nomad-on-page] .nomad-door{ pointer-events:none; cursor:default; }
