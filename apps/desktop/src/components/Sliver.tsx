@@ -463,6 +463,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 /** THE FRONT MENU'S TEXT TAB (POLISH, Dec 13; Fable's orders of 3:01 am step 6 and 10:32 am): ONE LIT BOX round the style picker and B, I, U (the Wrizors' Nov 30 rule: a 1 px accent border on a slightly lighter ground);
  *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. Every press is the drawer's own act (the same onFormat). */
 type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>;
+/** The parts of a Front menu tab that wear one of Nick's glyphs (Nomad's parts row). */
+type NomadPart = 'font' | 'format' | 'kind' | 'presets';
+
 function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
   const [pick, setPick] = useState(false);
   const level = format.headingLevel ?? 0;
@@ -646,6 +649,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
   }, [v2, content.kind]);
+  // NOMAD'S PARTS ROW (round 2, B; picture 04a; Fable, Dec 21, 7:32 am, N2 item 3): under the tabs, a second row of his glyphs, one for each part of the tab; the part pressed is the one shown
+  const [nomadPart, setNomadPart] = useState<NomadPart>('font');
   if (content.kind === 'empty') return null;
   // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
   // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
@@ -660,11 +665,27 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   const partsStage: PartsStage | null = content.kind === 'freewrite' ? 'sprint' : content.kind === 'draft' ? 'build' : content.kind === 'revise' ? 'edit' : null;
   // the Team B restyle: the Doc's kind at the tab's head opens today's style guide and templates, through the host's own acts (Draft passes them)
   const docMenu = content.kind === 'draft' ? { styleGuide: content.styleGuide, onPickStyleGuide: content.onPickStyleGuide, templates: content.templates } : undefined;
+  // the parts this tab draws that wear one of his glyphs, in the tab's own order (the same tests as the sections below); Nomad only, and only where there are two or more
+  const partsHere: NomadPart[] = theme !== 'nomad' ? [] : ([
+    ['font', (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && !!content.type && allowed('typeface')],
+    ['format', content.kind === 'draft' && !!content.format && allowed('format')],
+    ['kind', content.kind === 'draft' && !!content.pageKind && !!content.onPickKind && allowed('pageKind')],
+    ['presets', content.kind === 'draft' && allowed('templates')],
+  ] as [NomadPart, boolean][]).filter((p) => p[1]).map((p) => p[0]);
+  const partShown: NomadPart | undefined = partsHere.length > 1 ? (partsHere.includes(nomadPart) ? nomadPart : partsHere[0]) : undefined;
+  const partWord: Record<NomadPart, DeskTermId> = { font: 'railTypeface', format: 'railFormat', kind: 'railPageKind', presets: 'railTemplates' };
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined}>
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown}>
+      {partShown && (
+        <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
+          {partsHere.map((p) => (
+            <button key={p} type="button" className="nomad-part" data-part={p} aria-pressed={p === partShown} aria-label={t(partWord[p])} title={t(partWord[p])} onClick={() => setNomadPart(p)} />
+          ))}
+        </div>
+      )}
       {/* the ink zone is real ink (the stratum's tips and colours), not text colour; absent in TEXT, never greyed [Sliver §19] */}
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
 

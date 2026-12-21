@@ -25,7 +25,10 @@ export function menuForKey(e: KeyLike): Side | null {
 //   never floated there): const FLOAT_W = 441, FLOAT_MIN = 300, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
 // The margin runs to the page's SHEET (the Wrizors' choice 3: inside its own margin). Where the sheet's margin is narrower than FLOAT_MIN (1366), the menu floats in the margin to her words instead,
 // as narrow as that is down to FLOAT_MIN (Nick's ruling 4: it scrolls inside itself), never over her words; narrower than that, the drawer stays as it was.
-const FLOAT_W = 441, FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+// PARKED, NOT DELETED (N2 mend B: the size table's Nomad column gives the menu 380 at 2560 and 286 at 1366): const FLOAT_W = 441, FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+const FLOAT_MIN = 240, FLOAT_GAP = 22, FLOAT_EDGE = 12, FLOAT_LOW = 160;
+/** The menu's width from the size table's Nomad column: 286 at 1366 wide or narrower, 380 at 2560 or wider, in a straight line between. */
+function floatW(): number { const t = Math.max(0, Math.min(1, (window.innerWidth - 1366) / (2560 - 1366))); return Math.round(286 + (380 - 286) * t); }
 const FLOAT_ATTR: Record<Side, string> = { left: 'data-nomad-front-at', right: 'data-nomad-back-at' };
 const FLOAT_VAR: Record<Side, string> = { left: '--nomad-front', right: '--nomad-back' };
 export interface FloatBox { left: number; top: number; width: number; maxHeight: number; low: boolean }
@@ -33,7 +36,8 @@ export interface FloatBox { left: number; top: number; width: number; maxHeight:
 export function floatBox(at: { x: number; y: number }, margin: [number, number], band: [number, number]): FloatBox | null {
   const room = margin[1] - margin[0];
   if (room < FLOAT_MIN) return null;
-  const width = Math.min(FLOAT_W, room);
+  // PARKED, NOT DELETED (mend B): const width = Math.min(FLOAT_W, room);
+  const width = Math.min(floatW(), room);
   const left = Math.round(Math.max(margin[0], Math.min(margin[1] - width, at.x - width / 2)));
   const low = at.y > (band[0] + band[1]) / 2;
   const maxHeight = Math.round(Math.max(FLOAT_LOW, low ? at.y - FLOAT_GAP - band[0] : band[1] - at.y - FLOAT_GAP));
