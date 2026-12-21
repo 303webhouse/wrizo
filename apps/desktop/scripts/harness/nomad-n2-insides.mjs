@@ -11,7 +11,8 @@
 //   I6  the menu is the table's width at 2560: 380 (2 px either way)
 //   I7  the close folds the menu away, and the point she pressed goes out
 //   I8  the Back menu (from the right side's lowest door): Plan and Feedback are 44 circles; Notes, a word, is a capsule its own width (44 high, wider than high, rounded to its height, its word shown)
-//   I9  1366 x 768: the Front menu is 286 wide (2 px either way) and its rows' words are 13 px
+//   I9  1366 x 768: the Front menu is the table's 286 wide (2 px either way), or, where the sheet stands nearer the edge than the table's (the size table's page is 745 wide at 1366), as wide as the margin
+//       allows short of the sheet (240 or more, its right edge within 14 px of the sheet, never over it); its rows' words are 13 px. Its numbers and the sheet's are printed (Fable, item 1: 'tell Fable in numbers')
 // Run: node scripts/harness/nomad-n2-insides.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -31,7 +32,8 @@ const SEEN = `const seen = (e) => { if (!e) return null; const b = e.getBounding
     glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', color: s.color, bg: s.backgroundImage, fs: parseFloat(s.fontSize), up: s.textTransform, text: (e.textContent || '').trim().slice(0, 30), pressed: e.getAttribute('aria-pressed') || e.getAttribute('aria-selected') }; };`;
 const MENU = (sel) => `(() => { ${SEEN} const p = document.querySelector(${J(sel)}); if (!p) return null; const b = p.getBoundingClientRect();
   const q = (s) => [...p.querySelectorAll(s)].map(seen).filter((x) => x && x.shown);
-  return { open: p.getAttribute('data-open'), w: Math.round(b.width), left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top),
+  const sh = document.querySelector('.mode-page')?.getBoundingClientRect();
+  return { open: p.getAttribute('data-open'), w: Math.round(b.width), left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), sheet: sh ? [Math.round(sh.left), Math.round(sh.right)] : null,
     tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), parts: q('.nomad-part'), font: q('.wz-sliver-type'), format: q('[data-v2-format]'),
     faces: q('.wz-type-row'), face: q('.reorg-v2-fontbox > .wz-type-face, .wz-type > .wz-type-face'), folds: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'), labels: q('.wz-sliver-h:not(.reorg-text-fold-word)'),
     dot: (() => { const c = p.querySelector(".wz-type-row[data-current='true']"); if (!c) return null; const a = getComputedStyle(c, '::after'); return { content: a.content, bg: a.backgroundColor, w: parseFloat(a.width) }; })(),
@@ -115,7 +117,9 @@ await withHarness(async (app) => {
   const s = await app.evalJs(MENU(FRONT));
   await reset(1366);
   const rows1 = s ? [...s.folds, ...s.faces] : [];
-  ok('I9 1366: the Front menu is 286 wide and its rows\' words are 13 px', !!s && s.open === 'true' && near(s.w, 286, 2) && rows1.length >= 2 && rows1.every((x) => near(x.fs, 13, 0.5)), J({ w: s && s.w, rows: rows1.slice(0, 6) }));
+  const fits = !!s && !!s.sheet && (near(s.w, 286, 2) ? s.right <= s.sheet[0] : (s.w >= 240 && s.w < 286 && s.right <= s.sheet[0] && s.sheet[0] - s.right <= 14));
+  console.log('NOTE I9 1366 numbers: ' + J({ menu: s && [s.left, s.right, s.w], sheet: s && s.sheet, overSheetPx: s && s.sheet ? Math.max(0, s.right - s.sheet[0]) : null }));
+  ok('I9 1366: the Front menu is 286 wide, or as wide as the margin allows short of the sheet (never over it); its rows\' words are 13 px', !!s && s.open === 'true' && fits && rows1.length >= 2 && rows1.every((x) => near(x.fs, 13, 0.5)), J({ w: s && s.w, menu: s && [s.left, s.right], sheet: s && s.sheet, rows: rows1.slice(0, 6) }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
