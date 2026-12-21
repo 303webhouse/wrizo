@@ -237,10 +237,10 @@ const switchOn = (size, row) => async (app, ctx) => {
   await say(app, `switch-${row}`, ctx, { sw: !!sw, on, grip, marks: await app.evalJs("['data-nomad-on-page', 'data-nomad-laid-out'].filter((a) => document.documentElement.hasAttribute(a))"), menu: await app.evalJs(MENU2('.wz-sliver-panel')) });
 };
 const N2 = {
-  'front-high-2560': fromStar(NICK, 'left', 0), 'front-low-2560': fromStar(NICK, 'left', -1), 'back-high-2560': fromStar(NICK, 'right', 0),
+  'front-high-2560': fromStar(NICK, 'left', 0), 'front-low-2560': fromStar(NICK, 'left', -1), 'back-high-2560': fromStar(NICK, 'right', 0), 'back-low-2560': fromStar(NICK, 'right', -1),
   'pulse-left-2560': pulse(NICK, 'left'), 'pulse-right-2560': pulse(NICK, 'right'),
   'switch-onpage-2560': switchOn(NICK, 'menusOnPage'), 'switch-laidout-2560': switchOn(NICK, 'menusLaidOut'),
-  'front-high': fromStar(OURS, 'left', 0), 'front-low': fromStar(OURS, 'left', -1), 'back-high': fromStar(OURS, 'right', 0),
+  'front-high': fromStar(OURS, 'left', 0), 'front-low': fromStar(OURS, 'left', -1), 'back-high': fromStar(OURS, 'right', 0), 'back-low': fromStar(OURS, 'right', -1),
   'pulse-left': pulse(OURS, 'left'), 'pulse-right': pulse(OURS, 'right'),
   'switch-onpage': switchOn(OURS, 'menusOnPage'), 'switch-laidout': switchOn(OURS, 'menusLaidOut'),
 };
