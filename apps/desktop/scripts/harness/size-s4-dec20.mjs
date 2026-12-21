@@ -111,7 +111,7 @@ try {
         await click('.wz-tutor-grip', 700);
         { const again = await readSmalls(); for (const k of Object.keys(again)) if (!smalls[k] && again[k]) smalls[k] = again[k]; }
         const topIcon = await ev(`(() => { const s = document.querySelector('.reorg-top-search svg'); if (!s) return null; return Math.round(s.getBoundingClientRect().width * 10) / 10; })()`);
-        const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
+        const tipSeen = await ev(`(() => { const i = document.querySelector('.wz-reorg-rail .wz-strip-item[data-category="reorg-projects"]'); if (!i) return null; i.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); return true; })()`);
         await sleep(500);
         const tipFs = await ev("(() => { const t = document.querySelector('.wz-rail-tip'); return t ? parseFloat(getComputedStyle(t).fontSize) : null; })()");
         await censusOf(`${tag} page`, W);
