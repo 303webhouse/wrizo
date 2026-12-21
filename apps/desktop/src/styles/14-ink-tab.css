@@ -167,3 +167,13 @@
 .wz-ink-recent-item{ justify-content:center; }
 /* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
+
+/* I2a - the Colour row's built-in rows and her own swatches (Nick's Flux review, Dec 21). The chips are the Studio's own .mode-swatch (22 px), wrapped; no size, type or width is added. Arbor's inks are round pots, so its chips are round. */
+.wz-ink-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:2px; }
+.wz-ink-chip{ flex:0 0 auto; }
+.wz-ink-chip-add{ display:inline-flex; align-items:center; justify-content:center; background:none; color:inherit; font:inherit; line-height:1; }
+.wz-ink-chip-add:disabled{ opacity:.4; cursor:default; }
+[data-theme='plateau'] .wz-ink-chip{ border-radius:50%; }
+.wz-ink-note{ font-size:12px; line-height:1.5; color:var(--text-mid); padding:2px; }
+.wz-ink-bring{ display:flex; flex-direction:column; gap:6px; }
+.wz-ink-bring .wz-ink-colour{ justify-content:space-between; }

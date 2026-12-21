@@ -14,6 +14,9 @@ import { CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_IC
 import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
+import { GREYS, PALETTE, addSwatch, atCap, bringIn, live, removeSwatch } from '../../store/inkSwatches';
+import { homeSwatches, otherHomesWithSwatches, setHomeSwatches, swatchHomeOf } from '../../store/inkSwatchHome';
+import { generateId } from '../../store/persistence';
 
 // VISUAL 1a.1 - THE INK TAB (VISUAL's ink-tab-plan §1, Nick's ruling of Nov 23). Loaded on the first INK open (InkTabSlot.tsx), never in the first download.
 //   the face    two lines: the brush in her hand (with her last brushes) and the size; the inks and the eraser. It never scrolls away. Move and Undo stay on the page until slice 1b.2.
@@ -38,6 +41,8 @@ export interface InkOpts {
   lettering?: boolean;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
+  /** I2a: whose colours these are: the Page or Board she is drawing on (and the Card, on a Sheet that belongs to one). Absent = no Mine row. */
+  swatchEntry?: { entryId: string; boxId?: string };
 }
 
 type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames' | 'lettering';
@@ -152,6 +157,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const [brushes, setBrushes] = useState(false);
   const [custom, setCustom] = useState(false);
   const [hex, setHex] = useState(lastHex ?? '#');
+  // I2a: her own colours (Mine) and bringing in another home's; read only while the Colour row is open, never on a keystroke
+  const [, setTick] = useState(0);
+  const [bring, setBring] = useState<{ from: number | null; picked: string[] } | null>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const brushRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -216,6 +224,29 @@ export function InkTab({ opts }: { opts: InkOpts }) {
     set({ lastHex: own });
     pick({ hex: own });
   };
+  // MINE (Nick, Dec 21): kept with the Project, or the Shelf for a Page without one (store/inkSwatchHome.ts); the built-in rows are the same everywhere and kept nowhere
+  const entry = opts.swatchEntry;
+  const home = entry ? swatchHomeOf(entry.entryId, entry.boxId) : null;
+  const mineAll = row === 'colour' && home ? homeSwatches(home) : [];
+  const mine = live(mineAll);
+  const full = atCap(mineAll);
+  const keep = (value: string) => {
+    if (!home || !isHexColour(value)) return;
+    const next = addSwatch(mineAll, value, generateId(), new Date().toISOString());
+    if (next !== mineAll && setHomeSwatches(home, next)) setTick((n) => n + 1);
+  };
+  const hexChip = (value: string, key: string, label: string) => (
+    <button key={key} type="button" role="radio" className={`mode-swatch wz-ink-chip${pen.hex === value ? ' active' : ''}`} style={{ background: value }} aria-checked={pen.hex === value} data-chip={value} {...named(label)} onClick={() => pickHex(value)} />
+  );
+  const heldMine = mine.find((s) => !!pen.hex && pen.hex === s.hex);
+  const others = home && bring ? otherHomesWithSwatches(home) : [];
+  const picked = bring && bring.from !== null ? others[bring.from] : null;
+  const bringThese = (ids: string[] | null) => {
+    if (!home || !picked) return;
+    const made = bringIn(mineAll, picked.list, ids, generateId, new Date().toISOString());
+    if (made.added > 0 && setHomeSwatches(home, made.list)) setTick((n) => n + 1);
+    setBring(null);
+  };
 
   // the short list closes on a press anywhere else
   useEffect(() => {
@@ -226,9 +257,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   }, [brushes]);
   // Esc closes the list first and stops there: the drawer only closes on an Esc nothing inside handled (Sliver.tsx)
   const onEsc = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Escape' || (!brushes && !custom)) return;
+    if (e.key !== 'Escape' || (!brushes && !custom && !bring)) return;
     e.preventDefault();
-    if (brushes) { setBrushes(false); brushRef.current?.focus(); } else setCustom(false);
+    if (brushes) { setBrushes(false); brushRef.current?.focus(); } else if (bring) setBring(null); else setCustom(false);
   };
 
   return (
@@ -435,9 +466,26 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   </button>
                 ))}
               </div>
-              {/* any colour: the custom row of the reorg picker (reorg/ColourPicker.tsx) - the same field, preview, words and rule: any colour, no warning, no refusal */}
+              <div className="wz-ink-group">{t('inkPalette')}</div>
+              <div className="wz-ink-chips" role="radiogroup" aria-label={t('inkPalette')} data-ink-chips="palette">{PALETTE.map((c) => hexChip(c, c, c))}</div>
+              <div className="wz-ink-group">{t('inkGreys')}</div>
+              <div className="wz-ink-chips" role="radiogroup" aria-label={t('inkGreys')} data-ink-chips="greys">{GREYS.map((c) => hexChip(c, c, c))}</div>
+              {home && (
+                <>
+                  <div className="wz-ink-group">{t('inkMine')}</div>
+                  <div className="wz-ink-chips" role="radiogroup" aria-label={t('inkMine')} data-ink-chips="mine">
+                    {mine.map((sw) => hexChip(sw.hex, sw.id, sw.name ? `${sw.name} ${sw.hex}` : sw.hex))}
+                    <button type="button" className="mode-swatch wz-ink-chip wz-ink-chip-add" data-mine-add="" disabled={full} {...named(t('inkMineAdd'))} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>+</button>
+                  </div>
+                  {full && <div className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</div>}
+                  {heldMine && (
+                    <button type="button" className="mode-tbtn wz-ink-mine-remove" data-mine-remove="" onClick={() => { if (setHomeSwatches(home, removeSwatch(mineAll, heldMine.id, new Date().toISOString()))) setTick((n) => n + 1); }}>{t('inkMineRemove')}</button>
+                  )}
+                </>
+              )}
+              {/* any colour: the custom row of the reorg picker (reorg/ColourPicker.tsx) - the same field, preview, words and rule: any colour, no warning, no refusal. With a home, the "+" in Mine opens it */}
               {!custom
-                ? <button type="button" className="reorg-colour-customize wz-ink-custom-open" data-colour-custom="" onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('reorgColourCustom')}</button>
+                ? (home ? null : <button type="button" className="reorg-colour-customize wz-ink-custom-open" data-colour-custom="" onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('reorgColourCustom')}</button>)
                 : (
                   <div className="reorg-colour-custom wz-ink-custom" data-colour-custom-row="">
                     <input className="reorg-colour-hex" data-colour-hex="" aria-label={t('reorgColourHex')} value={hex} maxLength={8} autoFocus onFocus={(e) => e.target.select()}
@@ -445,8 +493,35 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                     <span className="reorg-colour-preview" data-colour-preview="" aria-hidden="true"
                       style={isHexColour(hex) ? ({ ...customVars(hex.toUpperCase()), background: hex, color: inkOn(hex.toUpperCase()) } as React.CSSProperties) : undefined}>Aa</span>
                     <button type="button" className="reorg-colour-use" data-colour-use="" disabled={!isHexColour(hex)} onClick={() => pickHex(hex)}>{t('reorgColourUse')}</button>
+                    {home && <button type="button" className="reorg-colour-use" data-colour-keep="" disabled={!isHexColour(hex) || full} onClick={() => { keep(hex.toUpperCase()); pickHex(hex); }}>{t('inkMineKeep')}</button>}
                   </div>
                 )}
+              {home && (bring === null
+                ? <button type="button" className="reorg-colour-customize wz-ink-bring-open" data-mine-bring="" onClick={() => setBring({ from: null, picked: [] })}>{t('inkMineBring')}</button>
+                : (
+                  <div className="wz-ink-bring" data-mine-bring-panel="">
+                    {others.length === 0 && <div className="wz-ink-note" role="status">{t('inkMineNone')}</div>}
+                    {others.length > 0 && !picked && others.map((o, i) => (
+                      <button key={o.home.kind === 'project' ? o.home.id : 'shelf'} type="button" className="wz-ink-colour" data-bring-home={o.home.kind} onClick={() => setBring({ from: i, picked: [] })}>
+                        <span>{o.title ?? t('drawerPlaceShelf')}</span><span>{o.list.length}</span>
+                      </button>
+                    ))}
+                    {picked && bring && (
+                      <>
+                        <div className="wz-ink-chips" role="group" aria-label={picked.title ?? t('drawerPlaceShelf')} data-ink-chips="bring">
+                          {picked.list.map((sw) => {
+                            const on = bring.picked.includes(sw.id);
+                            return <button key={sw.id} type="button" className={`mode-swatch wz-ink-chip${on ? ' active' : ''}`} style={{ background: sw.hex }} aria-pressed={on} data-bring-chip={sw.hex} {...named(sw.name ? `${sw.name} ${sw.hex}` : sw.hex)} onClick={() => setBring({ from: bring.from, picked: on ? bring.picked.filter((x) => x !== sw.id) : [...bring.picked, sw.id] })} />;
+                          })}
+                        </div>
+                        <div className="wz-ink-custom">
+                          <button type="button" className="reorg-colour-use" data-bring-all="" onClick={() => bringThese(null)}>{t('inkMineBringAll')}</button>
+                          <button type="button" className="reorg-colour-use" data-bring-these="" disabled={bring.picked.length === 0} onClick={() => bringThese(bring.picked)}>{t('inkMineBringThese')}</button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
             </div>
           )}
 
