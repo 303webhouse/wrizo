@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
+import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -250,17 +251,30 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const centre = cr.left + cr.width / 2;
         const ck = chromeK();
         const root = document.documentElement;
-        const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
+        // S2a: above 1600 with the redesign on, the menus use the desk beside the page out to the rail and out to the window's edge, not only the stage (which stops at 1720 wide: at 2560 it left a menu 288)
+        // PARKED (before S2a): const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
+        const wideMenus = pair && !small;
+        const railRight = strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
+        const viewRight = wideMenus ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
         // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page. With the redesign off, each theme's own, as before
         // wider, the page never moves for the Front (PAGE IS PRIMARY): the menu takes the Back's width where the room beside the page holds it, else all that room. The Back's own rule as it stands opened alone (components/Tutor.tsx's measure): the room from the unmoved page to the stage's right edge, no wider than its
         // open width, less its 16 px tab; with too little room there, its open width
-        const beyond = s.right - (centre + (PAGE_W_BASE * kRest) / 2);
-        const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
-        const pairW = !pair ? 0 : small ? 320 * ck : Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen);
-        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
-        const backW = small ? 320 * ck : DRAWER_MIN;
+        const beyond = viewRight - (centre + (PAGE_W_BASE * kRest) / 2);
+        // S2a (the size tables; Fable, Dec 19, 3:01 pm): above 1600, with the redesign on, a menu is the TABLE's width (menuWidthFor) where the room beside the page holds it, else all that room, never under MENU_MIN; the page yields the shortfall
+        // PARKED (before S2a): const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        // BOTH MENUS ARE EQUAL (Fable, Dec 19, 7:01 pm; Nick's Nov 30 rule stands): each takes the narrower of the two widths the window allows, the table's, the room on the page's left (rail to page) and the room on its right (page to window), never under MENU_MIN. Published for the Back menu (Tutor.tsx) to read.
+        // PARKED (S2a as first built, the Back wider than the Front from 1680 to 1920): const backOpen = pair && !small ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        const roomL = centre - (PAGE_W_BASE * kRest) / 2 - railRight - 16, roomR = viewRight - (centre + (PAGE_W_BASE * kRest) / 2) - 16;
+        const common = pair && !small ? Math.max(MENU_MIN, Math.round(Math.min(menuWidthFor(window.innerWidth), roomL, roomR))) : 0;
+        if (common && root.style.getPropertyValue('--wz-menu-common') !== `${common}px`) { root.style.setProperty('--wz-menu-common', `${common}px`); window.dispatchEvent(new Event('wz-menu-common')); }
+        else if (!common && root.style.getPropertyValue('--wz-menu-common')) { root.style.removeProperty('--wz-menu-common'); window.dispatchEvent(new Event('wz-menu-common')); }
+        const backOpen = common || Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen));
+        // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
+        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
+        const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
         let popLimit: number | null = null;
         if (out && rail) {
           from = rail.getBoundingClientRect().left;
@@ -270,7 +284,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(POPOUT_W, most)) + RAIL_GAP;
         }
         const leftLimit = Math.max(hands.tools ? railRight + frontW + 16 : -Infinity, popLimit ?? -Infinity);
-        const rightLimit = Math.min(hands.tutor ? s.right - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
+        const rightLimit = Math.min(hands.tutor ? viewRight - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
         k = y.k; shift = y.shift;
         if (from != null && rail) {

@@ -321,9 +321,14 @@ const normalCase = async (app, th, w, h) => {
     psParks.R133.push({ skin: th.name, w, h, share: g && g.stage ? Math.round((g.page.width / g.stage.width) * 1000) / 1000 : null, pass: r133(g, w) });
     ok(`${th.name} ${w}x${h} R [#133 successor]: the page follows the window's width - ${w <= SMALL_W ? '62% of the stage' : 'past 620 px and no more than 62% of the stage'}, inside the stage`, r133(g, w),
       J({ k: kr, page: g && { w: Math.round(g.page.width), h: Math.round(g.page.height) }, stageW: g && g.stage && Math.round(g.stage.width), inStage: inStage(g) }));
-  } else ok(`${th.name} ${w}x${h} R: the page follows the stage (k = ${kr}): at k = 1, 620 wide and capped to the stage; above 1, letter-proportioned and the largest that fits (within ${FIT_SLACK}px)`, rPred(g),
-    J({ k: kr, page: g && { w: Math.round(g.page.width), h: Math.round(g.page.height) }, ratio: g && Math.round((g.page.width / g.page.height) * 1000) / 1000, want: Math.round(LETTER * 1000) / 1000,
-      stageH: g && g.stage && Math.round(g.stage.height), slack: g && g.stage && Math.round(g.stage.height - g.page.height), inStage: inStage(g) }));
+  } else {
+    // MOVED ON PURPOSE (the size tables S1, Fable Dec 19 7:31 am; Nick Dec 18 12:07 pm: 1112 wide at 2560 and wider, the sheet painted larger as one piece, its text scrolling inside where the stage is shorter): the original statement, verbatim:
+    //   } else ok(`${th.name} ${w}x${h} R: the page follows the stage (k = ${kr}): at k = 1, 620 wide and capped to the stage; above 1, letter-proportioned and the largest that fits (within ${FIT_SLACK}px)`, rPred(g),
+    //     J({ k: kr, page: g && { w: Math.round(g.page.width), h: Math.round(g.page.height) }, ratio: g && Math.round((g.page.width / g.page.height) * 1000) / 1000, want: Math.round(LETTER * 1000) / 1000,
+    //       stageH: g && g.stage && Math.round(g.stage.height), slack: g && g.stage && Math.round(g.stage.height - g.page.height), inStage: inStage(g) }));
+    ok(`${th.name} ${w}x${h} R [size tables S1 successor]: the page is 1112 wide (k = ${kr}), inside the stage across, and its text scrolls inside it where the stage is shorter`, !!g && Math.abs(g.page.width - 1112) <= 1 && inStage(g),
+      J({ k: kr, page: g && { w: Math.round(g.page.width), h: Math.round(g.page.height) }, stageH: g && g.stage && Math.round(g.stage.height), inStage: inStage(g) }));
+  }
   const lens = fullLineLengths(lines || []);
   // ARCHIVED PARK (#13 step 14): archive/page-size.mjs.parked.md record 1
   psParks.C.push({ skin: th.name, w, h, median: median(lens), lines: lens.length });

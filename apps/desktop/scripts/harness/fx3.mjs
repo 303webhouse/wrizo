@@ -141,7 +141,9 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1920, 1000);
   await sleep(200);
   const scaleWide = await app.evalJs("getComputedStyle(document.documentElement).getPropertyValue('--paper-scale').trim()");
-  ok('S2 @ 1920px (wide): --paper-scale IS applied (>1)', parseFloat(scaleWide) > 1, scaleWide);
+  // S2b (POLISH, Dec 19; Fable's 7:01 pm GO): the two steps are out; the page grows by its own line (store/pageScale.ts) and the chrome by the size tables, so --paper-scale is 1 at 1920 too. The old line, parked:
+  // ok('S2 @ 1920px (wide): --paper-scale IS applied (>1)', parseFloat(scaleWide) > 1, scaleWide);
+  ok('S2 @ 1920px (wide): --paper-scale is 1: S2b took the steps out, nothing multiplies the page a second time', scaleWide === '1', scaleWide);
 
   // The measure itself must NOT change with the token — the SAME 60ch still
   // governs the paper's width band at scale (Law 1: the character count is

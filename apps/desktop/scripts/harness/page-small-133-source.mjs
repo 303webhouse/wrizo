@@ -4,9 +4,12 @@
 //   S1  at 1366x768, 1536x864 and a 1600 window the page is 62% of the stage's width (today: 48%, 43%, 41%)
 //   S2  at 1920x1080 it is bigger than today and still no more than 62% of the stage
 //   S3  at 2560 and wider it is exactly today's size (today = the largest letter page the stage holds, never below 620 px)
+//   S3  MOVED ON PURPOSE (the size tables S1, Fable Dec 19 7:31 am, ruling B; Nick Dec 18 12:07 pm): at 2560 and wider the page is 1112 wide, the one straight line's end
 //   S4  never smaller than today, at any window
+//   S4  MOVED ON PURPOSE: above 1600 the page is never narrower than #133's width at 1600 (942), and a wider window is never a narrower page
 //   S5  at 1600 and below the size comes from the width alone: the window's height changes nothing
 //   S6  it eases: the page's share never rises as the window widens, and no 1px of width jumps the scale
+//   S6  MOVED ON PURPOSE: the page's WIDTH never falls as the window widens (the share of a stage capped at 1720 cannot also fall while the page grows to 1112), and no 1px of width jumps the scale
 //   S7  the Typewriter zoom is never smaller than today's zoom, nor than the normal page; from 2560 it is exactly today's
 //   S8  one side panel at a time at 1600 and below, today's behaviour above (the width test the drawers read)
 //   MUT1 the share at 0.43 (today's) - S1 must go red.   MUT2 today's floor dropped from the blend - S4 must go red.
@@ -53,12 +56,16 @@ const judge = (M) => {
     out.s2d = `k ${k.toFixed(3)} (today ${todayK(s.w, s.h).toFixed(3)}), ${(share(1920, 1080) * 100).toFixed(1)}%`;
   }
   const big = [[2560, 1440], [2560, 1080], [3840, 2160]];
-  out.s3 = big.every(([w, h]) => { const s = stageOf(w, h); return Math.abs(kAt(w, h) - todayK(s.w, s.h)) < 1e-9; });
+  // MOVED ON PURPOSE (the size tables S1): the original line, verbatim:
+  // out.s3 = big.every(([w, h]) => { const s = stageOf(w, h); return Math.abs(kAt(w, h) - todayK(s.w, s.h)) < 1e-9; });
+  out.s3 = big.every(([w, h]) => Math.abs(kAt(w, h) * PAGE_W - 1112) < 0.5);
   const grid = [];
   for (let w = 1100; w <= 3840; w += 20) for (let h = 600; h <= 2160; h += 120) grid.push([w, h]);
-  const smaller = grid.filter(([w, h]) => { const s = stageOf(w, h); return kAt(w, h) < todayK(s.w, s.h) - 1e-9; });
+  // MOVED ON PURPOSE (the size tables S1): the original line, verbatim:
+  // const smaller = grid.filter(([w, h]) => { const s = stageOf(w, h); return kAt(w, h) < todayK(s.w, s.h) - 1e-9; });
+  const smaller = grid.filter(([w, h]) => w > 1600 && kAt(w, h) * PAGE_W < 942 - 1);
   out.s4 = smaller.length === 0;
-  out.s4d = `${grid.length} windows, ${smaller.length} smaller`;
+  out.s4d = `${grid.length} windows, ${smaller.length} narrower than 942 above 1600`;
   out.s5 = [1100, 1366, 1536, 1600].every((w) => [600, 730, 864, 1200].every((h) => Math.abs(kAt(w, h) - kAt(w, 768)) < 1e-9));
   {
     // the share as the window widens, at a height where today's page is at its floor (the case the ruling is about)
@@ -69,8 +76,12 @@ const judge = (M) => {
       if (prev) { if (sh > prev.sh + 1e-9) rises += 1; jump = Math.max(jump, Math.abs(k - prev.k)); }
       prev = { k, sh };
     }
-    out.s6 = rises === 0 && jump < 0.01;
-    out.s6d = `rises ${rises}, largest 1px step ${jump.toFixed(4)}`;
+    // MOVED ON PURPOSE (the size tables S1): the original lines, verbatim:
+    // out.s6 = rises === 0 && jump < 0.01;
+    // out.s6d = `rises ${rises}, largest 1px step ${jump.toFixed(4)}`;
+    let falls = 0; let prevW = 0; for (let w = 1366; w <= 3000; w += 1) { const pw = kAt(w, 864) * PAGE_W; if (pw < prevW - 1e-9) falls += 1; prevW = pw; }
+    out.s6 = falls === 0 && jump < 0.01;
+    out.s6d = `falls ${falls}, largest 1px step ${jump.toFixed(4)}`;
   }
   {
     const cases = [[1366, 768], [1536, 864], [1920, 1080], [2560, 1440], [3840, 2160]];
@@ -93,10 +104,10 @@ const src = fs.readFileSync(SCALE, 'utf8').replace(/\r\n?/g, '\n');
 const T = judge(await load(src));
 ok('S1 62% of the stage at 1366, 1536x864 and 1600', T.s1, T.s1d);
 ok('S2 1920: bigger than today, no more than 62%', T.s2, T.s2d);
-ok('S3 2560 and wider: exactly today', T.s3);
-ok('S4 never smaller than today', T.s4, T.s4d);
+ok('S3 2560 and wider: 1112 wide (moved on purpose, S1)', T.s3);
+ok('S4 above 1600 never narrower than #133\'s 942 (moved on purpose, S1)', T.s4, T.s4d);
 ok('S5 at 1600 and below the height changes nothing', T.s5);
-ok('S6 the size eases between 1600 and 2560', T.s6, T.s6d);
+ok('S6 the width never falls as the window widens, no jump (moved on purpose, S1)', T.s6, T.s6d);
 ok('S7 the Typewriter zoom: never smaller than today or the normal page', T.s7, T.s7d);
 ok('S8 one side panel at 1600 and below, not above', T.s8);
 
@@ -106,8 +117,11 @@ const mutant = async (name, from, to, key) => {
   ok(`${name} (landed=${landed})`, landed && M[key] === false);
 };
 await mutant('MUT1 the share at 0.43 turns S1 red', 'SMALL_SHARE = 0.62', 'SMALL_SHARE = 0.43', 's1');
-await mutant('MUT2 no floor at today turns S4 red', 'return Math.max(today, eased)', 'return eased', 's4');
-await mutant('MUT3 the old law turns S1 red', 'return Math.max(today, eased)', 'return today', 's1');
+// MOVED ON PURPOSE (the size tables S1): the lines they mutated are gone. The originals, verbatim:
+// await mutant('MUT2 no floor at today turns S4 red', 'return Math.max(today, eased)', 'return eased', 's4');
+// await mutant('MUT3 the old law turns S1 red', 'return Math.max(today, eased)', 'return today', 's1');
+await mutant('MUT2 a knee below #133\'s width turns S4 red', 'const knee = SMALL_SHARE * (SMALL_W - STAGE_SIDE);', 'const knee = 700;', 's4');
+await mutant('MUT3 the old law turns S1 red', 'return Math.max(today, (SMALL_SHARE * stageW) / PAGE_W_BASE);', 'return today;', 's1');
 
 // P (follow-on): the prose page is painted by a transform, so each place that turns a screen distance into a distance inside it reads the painted scale
 // (store/paintScale.ts). The real-page twin is page-small-133-scroll.mjs.

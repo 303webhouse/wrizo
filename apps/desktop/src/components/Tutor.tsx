@@ -57,6 +57,7 @@ import { noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/sear
 import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
 import { onePanelAt } from '../store/pageScale';
+import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
 import { TUTOR_STAGE_EVENT } from '../store/tutorStage';
@@ -485,9 +486,15 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       if (!stage || !paper) { setPanelWidthPx(null); return; }
       // §3b item 4 (reorg/chromeScale.ts): under the reorg's chrome scale the drawer opens k times as wide (its words are k times as large); k is 1 everywhere else
       const ck = chromeK();
-      const openW = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
+      // S2a (the size tables): above 1600, with the redesign on, the open width is the table's menu width (store/pageScale.ts menuWidthFor); PARKED (before S2a): the clamp(320, 34vw, 460) below
+      // S2a, equal menus (Fable, Dec 19, 7:01 pm): DeskFrame publishes the one width both menus take (--wz-menu-common), the narrower of the table's and the room each side of the page; where it has not, the table's. PARKED (S2a as first built): the openW below without the published width.
+      const published = parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common'));
+      const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? (published > 0 ? published : menuWidthFor(window.innerWidth)) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
       const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
-      const geoMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;
+      // S2a: above 1600 with the redesign on, the room beside the page runs to the window's edge, not only to the stage's (the stage stops at 1720 wide)
+      const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && pageKind === 'prose';
+      const stageMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;   // to the stage's edge: where the panel's own container ends, so its offset is read from here
+      const geoMargin = wideMenus ? Math.max(stageMargin, document.documentElement.clientWidth + over - paper.getBoundingClientRect().right) : stageMargin;
       // a drawer narrows to fit beside the page down to DRAWER_MIN before it overlays; where it fits, tab and panel are anchored to the page's right edge, so the tab never moves [Tutor §22]
       // #138: on a writing page at 1600 and narrower the page yields to the open drawer (DeskFrame), and the drawer takes ALL the room beside it, never over the page.
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
@@ -495,7 +502,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       if (beside || geoMargin >= DRAWER_MIN) {
         const drawerW = beside ? Math.max(geoMargin, TUTOR_TAB_PX + DRAWER_MIN) : Math.min(geoMargin, TUTOR_TAB_PX + openW);
         setPanelWidthPx(beside ? Math.floor(drawerW - TUTOR_TAB_PX) : Math.round(drawerW - TUTOR_TAB_PX));   // beside the page, never a rounded pixel onto it
-        setPanelOffsetPx(Math.max(0, Math.round(geoMargin - drawerW)));
+        setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
       } else {
         setPanelWidthPx(Math.round(openW));
         setPanelOffsetPx(0);
@@ -506,7 +513,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     document.addEventListener('wz-zoom-changed', measure);   // PAGE-SIZE - the painted page's edge moves when the zoom toggles
     document.addEventListener('wz-board-moved', measure);    // the board narrows after the drawer opens [Tutor §23]
     window.addEventListener('wz-chrome-scale', measure);     // §3b item 4: the chrome scale arrived or changed
-    return () => { window.removeEventListener('resize', measure); document.removeEventListener('wz-zoom-changed', measure); document.removeEventListener('wz-board-moved', measure); window.removeEventListener('wz-chrome-scale', measure); };
+    window.addEventListener('wz-menu-common', measure);      // S2a: DeskFrame published a new width for both menus
+    return () => { window.removeEventListener('wz-menu-common', measure); window.removeEventListener('resize', measure); document.removeEventListener('wz-zoom-changed', measure); document.removeEventListener('wz-board-moved', measure); window.removeEventListener('wz-chrome-scale', measure); };
   }, [open, docked, pageKind, linkDock]);
 
   // on a writing surface the tab never moves (the CSS formula places it); the board narrows beside the drawer too, so this effect is inert, kept as the record of the move [Tutor §24]

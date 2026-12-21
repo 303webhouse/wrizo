@@ -174,9 +174,12 @@ await withHarness(async (app) => {
   const k2 = (R, k) => !!R.rail && near(R.rail.w, 84 * k, 1.5) && !!R.door && ratioOk(R.door.h, b.door && b.door.h, k);
   // PARKED 2026-12-01 (Fable 7:53 pm: at 1366 x 768 the window is under 800 px high while a pin stands, so the doors close up, as cleared in 21f4bb9be; K2 measured a closed-up door against an open one). The line as it stood, verbatim; live successors: K2-B and K14:
   // ok('K2 the rail is 84 x k px wide and its first door k times as tall as at 1366 (5%)', SIZES.every(([w]) => k2(read[w], WANT_K[w])), SIZES.map(([w]) => ({ w, rail: read[w].rail && read[w].rail.w, door: read[w].door && read[w].door.h })));
-  const k2b = (R, k) => !!R.rail && near(R.rail.w, 84 * k, 1.5) && !!R.door && ratioOk(R.door.h, read900.door && read900.door.h, k);
+  // S2b (POLISH, Dec 19; Nick's Dec 18 12:54 pm Defaults, Fable's 7:01 pm GO): the rail's track follows the size table (84 -> 104 from 1366 to 2560, styles/53-size-s2b.css), its doors stay the height they were. The old line, parked:
+  // const k2b = (R, k) => !!R.rail && near(R.rail.w, 84 * k, 1.5) && !!R.door && ratioOk(R.door.h, read900.door && read900.door.h, k);
+  const trackAt = (w) => 84 + Math.round(20 * Math.max(0, Math.min(1, (w - 1366) / 1194)));
+  const k2b = (R, k, w) => !!R.rail && near(R.rail.w, trackAt(w), 1.5) && !!R.door && ratioOk(R.door.h, read900.door && read900.door.h, k);
   const atSize = (w) => (w === 1366 ? read900 : read[w]);
-  ok('K2-B the rail is 84 x k px wide and its first door k times as tall as at 1366 x 900 (5%), the 1366 base read with the window above 800 px high', SIZES.every(([w]) => k2b(atSize(w), WANT_K[w])), SIZES.map(([w]) => ({ w, rail: atSize(w).rail && atSize(w).rail.w, door: atSize(w).door && atSize(w).door.h })));
+  ok('K2-B the rail is the size table\'s track wide (84 at 1366 up to 104 at 2560) and its first door as tall as at 1366 x 900 (5%), the 1366 base read with the window above 800 px high', SIZES.every(([w]) => k2b(atSize(w), WANT_K[w], w)), SIZES.map(([w]) => ({ w, rail: atSize(w).rail && atSize(w).rail.w, door: atSize(w).door && atSize(w).door.h })));
   const k14 = (c) => !!c && c.n >= 8 && c.last <= c.dots + 0.5 && c.last <= c.inner && c.over === 0 && c.thin === 0 && c.pinWhole === true;
   ok('K14 at 1366 x 768 with her first pin on the rail, the doors close up and every door and the foot stand whole above the "..." box, none over another', k14(read[1366].closeUp), read[1366].closeUp);
   ok('K3 the bar\'s BUILD tab is k times as tall as at 1366 (5%)', SIZES.every(([w]) => !!read[w].tab && ratioOk(read[w].tab.h, b.tab && b.tab.h, WANT_K[w])), SIZES.map(([w]) => ({ w, tab: read[w].tab && read[w].tab.h })));
@@ -211,8 +214,10 @@ await withHarness(async (app) => {
   ok('K10 the crumb\'s current Section ("Section n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
     SIZES.map(([w]) => ({ w, part: read[w].pass2 && read[w].pass2.part, bar: read[w].pass2 && read[w].pass2.bar, ratio: read[w].pass2 ? +contrast(read[w].pass2.part, read[w].pass2.bar).toFixed(2) : null })));
   const b2 = b.pass2 || {};
-  const k11 = (p, k) => !!p && ['dots', 'search', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
-  ok('K11 the "...", the search door and the readout under the page are k times as tall as at 1366 (5%)', SIZES.every(([w]) => k11(read[w].pass2, WANT_K[w])),
+  // S2b: the search door grows with the table (24 -> 28 high, never past 28); the "..." and the readout stay the height they were. The old line, parked:
+  // const k11 = (p, k) => !!p && ['dots', 'search', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
+  const k11 = (p, k) => !!p && ['dots', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k)) && !!p.search && !!b2.search && p.search.h >= b2.search.h - 0.5 && p.search.h <= 28.5;
+  ok('K11 the "..." and the readout under the page are as tall as at 1366 (5%) and the search door no shorter and no taller than 28 px', SIZES.every(([w]) => k11(read[w].pass2, WANT_K[w])),
     SIZES.map(([w]) => ({ w, dots: read[w].pass2 && read[w].pass2.dots, search: read[w].pass2 && read[w].pass2.search, run: read[w].pass2 && read[w].pass2.run })));
   const cap = Number.isFinite(big.barH) && Number.isFinite(b.barH) ? big.barH - b.barH + 2 : NaN;
   const k12 = (c, cp) => !!c && Number.isFinite(cp) && c.after <= cp + 0.5 && c.pageAfter === c.pageBefore;
