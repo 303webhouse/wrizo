@@ -1,0 +1,183 @@
+// TWO EDITOR FAULTS FROM NICK'S FLUX REVIEW (Fable, Dec 21, 3:35 pm, item 2; FIX). Reproduce first, in his set-up (Flux, Draft, 2560, the page's own zoom 110%, Crimson Pro), then in the other themes and widths.
+// THE REAL APP, signed out, a Page made through the app's own seam. Every pointer here is a trusted CDP pointer (a real drag), never a synthetic event.
+//
+//   B1  A SELECTION IS NEVER LOST ON MOUSE-UP (his rule: "a highlighted block should not go away wherever the button is released ... unless she drags back over it"). A drag from the middle of the first
+//       line down to the third, released: beyond the line's end but still on the line's row (the one spot that always worked); in the page's right margin; in the page's left margin; below the last line.
+//       Each reads the selection after the release: it is still the words she dragged over, inside the Page's editor. Per theme (Flux, Arbor, Machina) at 2560 x 1250 and 1366 x 768.
+//   B1b a plain press in the page's margin below the last line still sends the caret to the end of her words, and a press beside a line still takes the caret to that line (the paper-press behaviour B1 must not take away)
+//   B2  THE FEET OF LETTERS: every line of the Page, read by the box its glyphs fill (the Range's client rects: ascent + descent, so the descenders are inside it), against everything that can clip it: an ancestor's
+//       overflow, a paint containment, a clip-path inset, a background-clip:text paint area. A line whose glyph box ends below the clip's edge while its top is above that edge is a cut line. The scroller's own edge
+//       is not a cut (a line half scrolled out is hers to scroll). Read at DPR 1 and 1.1 (the browser's page zoom at 110%), at 2560 and 1366, in Draft and in Wire In, after seeded lines and after lines typed live.
+//   B2b no page-break mark is drawn over a line's glyph box (a seam standing on the feet of the line above it)
+//
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/fix-editor-dec21.mjs
+process.env.WS_REORG = '1';
+process.env.WS_ANON = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900)}]`}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = JSON.stringify;
+const ED = '.forward-only-editor';
+
+// five paragraphs, every line rich in feet (p g q y j); long enough to wrap to a dozen lines at 1366 and at 2560
+const SENTENCE = 'Pretty giant jumpy quips, my peppery yellow gypsy jig; a typical bigger query keeps people laughing and judging. ';
+const TEXT = [0, 1, 2, 3, 4].map((i) => SENTENCE.repeat(3 + (i % 2))).map((p) => p.trim()).join('\n');
+
+const THEMES = ['flux', 'plateau', 'machina'];
+const SIZES = [{ w: 2560, h: 1250, dpr: 1 }, { w: 1366, h: 768, dpr: 1 }];
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const soft = async (expr, timeout = 15000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
+  let seq = 0;
+  // a Page with this text through the app's seam, opened in Draft under this theme at this size. The device is cleared from the Desk (the seeding law), the Page made, the cache flushed, then the surface opened.
+  const open = async ({ theme, w, h, dpr = 1, text = TEXT, mode = 'Draft' }) => {
+    const id = `fix-ed-${seq += 1}`;
+    await app.emulateDpr(dpr, w, h);
+    await app.goto('/');
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-intake','0'); localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null`);
+    await app.reload();
+    await soft("typeof window.wrizoCreateJournalPage === 'function'", 25000);
+    await ev(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); null`);
+    await app.reload();
+    await soft("!document.querySelector('.wz-splash')", 25000);
+    await ev(`location.hash = '#/page/${id}'; null`);
+    await soft(`!!document.querySelector('${ED}')`, 25000);
+    await sleep(500);
+    await app.click(mode);
+    await soft(`!!document.querySelector('${ED}') && document.querySelector('${ED}').innerText.length > 20`, 20000);
+    await sleep(900);
+    return id;
+  };
+  // where the editor's rows are: the first and the third line's middle, the last line's bottom, the paper's edges
+  const geo = () => ev(`(() => {
+    const ed = document.querySelector(${J(ED)}); const er = ed.getBoundingClientRect();
+    const paper = ed.closest('.mode-page') || ed.parentElement; const pr = paper.getBoundingClientRect();
+    const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const tops = new Map();
+    while ((n = w.nextNode())) { if (!n.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) { if (q.height < 4) continue; const k = Math.round(q.top); if (!tops.has(k)) tops.set(k, { top: q.top, bottom: q.bottom, left: q.left, right: q.right }); else { const t = tops.get(k); t.left = Math.min(t.left, q.left); t.right = Math.max(t.right, q.right); } } }
+    const lines = [...tops.values()].sort((a, b) => a.top - b.top).filter((l) => l.top >= 0);
+    const vis = lines.filter((l) => l.bottom < innerHeight - 40);
+    return { ed: { left: er.left, right: er.right, top: er.top, bottom: er.bottom }, paper: { left: pr.left, right: pr.right, top: pr.top, bottom: pr.bottom }, lines: vis.slice(0, 40), n: vis.length, vw: innerWidth, vh: innerHeight };
+  })()`);
+  const sel = () => ev(`(() => { const s = getSelection(); const ed = document.querySelector(${J(ED)}); return { text: s.toString(), collapsed: s.isCollapsed, inEd: !!(s.anchorNode && ed && ed.contains(s.anchorNode)) }; })()`);
+  const drag = async (from, to) => {
+    await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y);
+    const steps = 8;
+    for (let i = 1; i <= steps; i += 1) {
+      const x = from.x + ((to.x - from.x) * i) / steps, y = from.y + ((to.y - from.y) * i) / steps;
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1, pointerType: 'mouse' });
+      await sleep(25);
+    }
+    await app.mouseUp(to.x, to.y);
+    await sleep(350);
+  };
+  const press = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(450); };
+  const what = (p) => ev(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? (e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) : null; })()`);
+
+  // ---------------- B1 ----------------
+  for (const theme of THEMES) {
+    for (const size of SIZES) {
+      const tag = `${theme} ${size.w}`;
+      await open({ theme, ...size });
+      const g = await geo();
+      if (!g.lines || g.lines.length < 4) { ok(`B1 [${tag}] premise: the Page shows four lines or more`, false, { n: g.n, ed: g.ed, vh: g.vh }); continue; }
+      const L1 = g.lines[0], L3 = g.lines[2], LN = g.lines[g.lines.length - 1];
+      const start = { x: L1.left + (L1.right - L1.left) * 0.35, y: (L1.top + L1.bottom) / 2 };
+      const endIn = { x: L3.left + (L3.right - L3.left) * 0.6, y: (L3.top + L3.bottom) / 2 };
+      // release spots: past the line's end on its own row; the right margin and the left margin (inside the paper, outside the editor); below the last line (inside the paper)
+      const row = { x: Math.min(g.ed.right - 2, L3.right + 40), y: endIn.y };
+      const right = { x: Math.min(g.paper.right - 6, g.ed.right + Math.max(8, (g.paper.right - g.ed.right) / 2)), y: endIn.y };
+      const left = { x: Math.max(g.paper.left + 6, g.ed.left - Math.max(8, (g.ed.left - g.paper.left) / 2)), y: endIn.y };
+      const below = { x: endIn.x, y: Math.min(g.paper.bottom - 8, LN.bottom + 30) };
+      const spots = { 'the row past the line end': row, 'the right margin': right, 'the left margin': left, 'below the last line': below };
+      const premise = await Promise.all(Object.entries(spots).map(async ([k, p]) => [k, await what(p)]));
+      for (const [name, p] of Object.entries(spots)) {
+        if (name === 'the right margin' && g.paper.right - g.ed.right < 12) { ok(`B1 [${tag}] ${name}: the paper has a margin there to release in`, true, 'no margin at this size: skipped'); continue; }
+        if (name === 'the left margin' && g.ed.left - g.paper.left < 12) { ok(`B1 [${tag}] ${name}: the paper has a margin there to release in`, true, 'no margin at this size: skipped'); continue; }
+        await ev(`(() => { const ed = document.querySelector(${J(ED)}); ed.focus(); const s = getSelection(); s.removeAllRanges(); null; })()`);
+        await drag(start, p);
+        const s = await sel();
+        const wantLen = 40;   // two lines at least is far more than this: a drag that reached the third line selects well over forty letters
+        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, s.inEd && !s.collapsed && s.text.length >= wantLen, { len: s.text.length, collapsed: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1] });
+      }
+      // B1b: the paper-press behaviour that must stay
+      await press({ x: below.x, y: below.y });
+      const caretEnd = await ev(`(() => { const ed = document.querySelector(${J(ED)}); const s = getSelection(); if (!s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return { at: r.toString().replace(/\\u200b/g, '').length, total: ed.innerText.replace(/\\u200b/g, '').length }; })()`);
+      ok(`B1b [${tag}] a press below the last line puts the caret at the end of her words`, !!caretEnd && caretEnd.at >= caretEnd.total - 1, caretEnd);
+      if (theme === 'flux' && size.w === 2560) {
+        // a press on a margin right beside the second line takes the caret into that line
+        const g2 = await geo(); const L2 = g2.lines[1];
+        const margin = { x: Math.min(g2.paper.right - 6, g2.ed.right + 10), y: (L2.top + L2.bottom) / 2 };
+        if (g2.paper.right - g2.ed.right >= 14) {
+          await press(margin);
+          const c2 = await ev(`(() => { const ed = document.querySelector(${J(ED)}); const s = getSelection(); if (!s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return { at: r.toString().replace(/\\u200b/g, '').length, total: ed.innerText.replace(/\\u200b/g, '').length }; })()`);
+          ok(`B1b [${tag}] a press in the margin beside the second line puts the caret in that line, not at the end`, !!c2 && c2.at > 0 && c2.at < c2.total - 40, c2);
+        }
+      }
+    }
+  }
+
+  // ---------------- B2 ----------------
+  const FEET = `(() => {
+    const ed = document.querySelector(${J(ED)});
+    const lines = []; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const seen = new Map();
+    while ((n = w.nextNode())) { if (!n.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) { if (q.height < 4) continue; const k = Math.round(q.top); if (!seen.has(k)) seen.set(k, { top: q.top, bottom: q.bottom, left: q.left, right: q.right }); else { const t = seen.get(k); t.bottom = Math.max(t.bottom, q.bottom); t.left = Math.min(t.left, q.left); t.right = Math.max(t.right, q.right); } } }
+    const all = [...seen.values()].sort((a, b) => a.top - b.top);
+    const clippers = [];
+    for (let a = ed; a && a.nodeType === 1; a = a.parentElement) {
+      const cs = getComputedStyle(a); const r = a.getBoundingClientRect();
+      const bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+      const who = a.tagName.toLowerCase() + (typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+      const scrolls = cs.overflowY === 'auto' || cs.overflowY === 'scroll';
+      if (cs.overflowY !== 'visible' || /paint|content|strict/.test(cs.contain || '')) clippers.push({ who, kind: scrolls ? 'scroller' : (cs.overflowY !== 'visible' ? 'overflow:' + cs.overflowY : 'contain:' + cs.contain), top: r.top + bt, bottom: r.bottom - bb, scroller: scrolls });
+      const cp = cs.clipPath || '';
+      const m = /^inset\\(([^)]*)\\)/.exec(cp);
+      if (m) { const v = m[1].split(/\\s+/).map((x) => parseFloat(x)); const [t, rt, b, l] = v.length === 1 ? [v[0], v[0], v[0], v[0]] : v.length === 2 ? [v[0], v[1], v[0], v[1]] : v.length === 3 ? [v[0], v[1], v[2], v[1]] : v; clippers.push({ who, kind: 'clip-path ' + cp, top: r.top + t, bottom: r.bottom - b, scroller: false }); }
+      if ((cs.webkitBackgroundClip || cs.backgroundClip) === 'text') clippers.push({ who, kind: 'background-clip:text', top: r.top, bottom: r.bottom, scroller: false });
+    }
+    const cut = [];
+    for (const L of all) for (const c of clippers) {
+      if (c.scroller) continue;   // a line half scrolled out of the scroller is hers to scroll
+      if (L.top < c.bottom - 1 && L.bottom - c.bottom > 0.5) cut.push({ line: Math.round(L.top), by: c.who + ' ' + c.kind, feetCutPx: +(L.bottom - c.bottom).toFixed(2) });
+      if (L.bottom > c.top + 1 && c.top - L.top > 0.5 && L.top >= c.top - 400 && !c.scroller && /clip-path/.test(c.kind)) { /* the top of a line cut by a clip: not the feet, not counted */ }
+    }
+    const marks = [...document.querySelectorAll('.wz-pb-marks i')].map((i) => i.getBoundingClientRect()).filter((m) => m.width > 0 && m.height > 0);
+    const over = [];
+    for (const m of marks) for (const L of all) { const ih = Math.min(m.bottom, L.bottom) - Math.max(m.top, L.top), iw = Math.min(m.right, L.right) - Math.max(m.left, L.left); if (ih > 0.5 && iw > 0.5) over.push({ line: Math.round(L.top), mark: { l: Math.round(m.left), t: +m.top.toFixed(1), w: +m.width.toFixed(1), h: +m.height.toFixed(1) } }); }
+    const cs0 = getComputedStyle(ed);
+    return { lines: all.length, cut, over, marks: marks.length, lh: cs0.lineHeight, fs: cs0.fontSize, ff: cs0.fontFamily.slice(0, 40), dpr: devicePixelRatio, clippers: clippers.map((c) => c.who + ' ' + c.kind) };
+  })()`;
+  const feet = async (name, cfg, { typed = null, mode = 'Draft' } = {}) => {
+    await open({ ...cfg, mode });
+    if (typed) {
+      await ev(`document.querySelector(${J(ED)}).focus(); null`);
+      await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 });
+      for (const word of typed.split(' ')) { await app.cdp('Input.insertText', { text: word + ' ' }); await sleep(12); }
+      await sleep(900);
+    }
+    const f = await ev(FEET);
+    const cutLines = new Set(f.cut.map((c) => c.line));
+    ok(`B2 [${name}] no line's feet are cut (${f.lines} lines read at ${f.fs} / ${f.lh}, DPR ${f.dpr})`, f.cut.length === 0, { cut: f.cut.slice(0, 6), cutLines: cutLines.size, clippers: f.clippers });
+    ok(`B2b [${name}] no page-break mark is drawn over a line's glyph box (${f.marks} marks)`, f.over.length === 0, { over: f.over.slice(0, 6) });
+  };
+  const CFGS = [
+    { name: 'flux 2560 DPR 1', theme: 'flux', w: 2560, h: 1250, dpr: 1 },
+    { name: 'flux 2323 DPR 1.1 (the browser at 110%)', theme: 'flux', w: 2327, h: 1136, dpr: 1.1 },
+    { name: 'flux 1366 DPR 1', theme: 'flux', w: 1366, h: 768, dpr: 1 },
+    { name: 'plateau 1366 DPR 1', theme: 'plateau', w: 1366, h: 768, dpr: 1 },
+    { name: 'machina 1366 DPR 1.1', theme: 'machina', w: 1242, h: 698, dpr: 1.1 },
+  ];
+  for (const c of CFGS) await feet(`${c.name} Draft seeded`, c);
+  const TYPED = 'and then typing more lines live, going on and on about pretty giant gypsy quips, jumping past the page break, keeping up a quick pace, picking pages apart and typing yet more of them just in case the bug lives in the lines she writes ';
+  for (const c of [CFGS[0], CFGS[1]]) await feet(`${c.name} Draft typed live`, c, { typed: TYPED.repeat(5) });
+  for (const c of [CFGS[0], CFGS[1]]) await feet(`${c.name} Wire In seeded`, c, { mode: 'Free Write' });
+});
+
+const failed = checks.filter((c) => !c.pass);
+console.log(`\nFIX-EDITOR-DEC21 VERIFY: ${failed.length ? `FAIL — ${failed.length}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
+if (failed.length) process.exitCode = 1;
