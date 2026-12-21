@@ -126,6 +126,14 @@ export function DoorsLayer() {
     if (wasOpen) { setWasOpen(false); setLit(null); }
   }, [litOpen, wasOpen]);
   const showing = !quiet && !!pageIdOf(hash) && !!box && (roomy(box, 'left') || roomy(box, 'right'));
+  // THE HANDLES GO ONLY WHERE A DOOR STANDS (Fable, Dec 21, 7:32 am, N2 item 5, "with both switches off, the page wears no handles"; a Board, or a margin too narrow for doors, keeps its handle,
+  // or its menu could not be opened): the sides whose margin holds doors on this Page, quiet or not (so nothing comes and goes while she types). nomad-v1.css hides that side's handle. nomad-n2-mend M6
+  const doorSides = !pageIdOf(hash) || !box ? '' : (['left', 'right'] as const).filter((s) => roomy(box, s)).join(' ');
+  useEffect(() => {
+    const root = document.documentElement;
+    if (doorSides) root.setAttribute('data-nomad-doors', doorSides); else root.removeAttribute('data-nomad-doors');
+  }, [doorSides]);
+  useEffect(() => () => document.documentElement.removeAttribute('data-nomad-doors'), []);
 
   useEffect(() => {
     let page: Element | null = null;

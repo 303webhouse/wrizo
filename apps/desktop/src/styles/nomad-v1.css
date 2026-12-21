@@ -553,7 +553,9 @@
   :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel[data-open='true'], :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel[data-open='true']{ animation:none; }
 }
 /* with both switches off the page wears no handles: the two page tabs belong to "Menus on the Page" alone (the points of light are the doors) */
-:root[data-nomad][data-theme='nomad']:not([data-nomad-on-page]) .wz-sliver-grip, :root[data-nomad][data-theme='nomad']:not([data-nomad-on-page]) .wz-tutor-grip{ display:none !important; }
+/* PARKED, NOT DELETED (mend E: a Board has no doors, and its menus opened from these handles alone; the handle goes only on a side where a door stands):
+   :root[data-nomad][data-theme='nomad']:not([data-nomad-on-page]) .wz-sliver-grip, :root[data-nomad][data-theme='nomad']:not([data-nomad-on-page]) .wz-tutor-grip{ display:none !important; } */
+:root[data-nomad][data-theme='nomad'][data-nomad-doors~='left']:not([data-nomad-on-page]) .wz-sliver-grip, :root[data-nomad][data-theme='nomad'][data-nomad-doors~='right']:not([data-nomad-on-page]) .wz-tutor-grip{ display:none !important; }
 
 /* ---------- N2 MENDS, PART B: NOMAD'S OWN INSIDES WHILE A MENU FLOATS (Fable, Dec 21, 7:32 am, N2 item 3 and (b); pictures 04a, 04b; the size table's Nomad column: rows 44, row words
    15.5 at 2560 and 13 at 1366, small labels 12.5 and 11 in capitals, padding 16). Laid out (Customize Nomad), the menus keep the drawer's insides. nomad-n2-insides ---------- */
