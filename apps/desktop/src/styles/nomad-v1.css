@@ -518,3 +518,6 @@
    them. nomad-l99-pins L8 ---------- */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item{ translate:none; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-pins .wz-reorg-pin-grid, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins[data-pin-view='list'] .wz-reorg-pin-grid{ grid-template-columns:34px; justify-content:center; }
+
+/* PLANT, NEVER MERGE: the foot clipped, so L10 must go red */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-foot{ max-height:70px; overflow:hidden; }
