@@ -5,8 +5,9 @@
 //   4 "one chevron on every fold row, the thin one ... and the '?' beside Page Settings ... a bare '?' in one of your circles"
 // Nomad by day, a drafted Page; every press real, read from what is on screen:
 //   I0  premise: Nomad by day, a drafted Page, doors on the left
-//   I1  a cut menu says so: at 1366 from the left side's highest door the menu is taller than its room; its scroller fades its last 24 px and draws the thin scrollbar at rest
-//   I2  a menu that fits says nothing: at 2560 from the highest door and from the deep ground, nothing scrolls, nothing in the menu is faded and no thin scrollbar is drawn
+//   I1  a cut menu says so: at 1366 from the left side's highest door the menu is taller than its room; every scroller in it that is cut fades its last 24 px and draws the thin scrollbar at rest,
+//       and every one that is not cut does neither (read too at 2560 from the highest door and from the deep ground)
+//   I2  a menu that fits says nothing: the Back menu from the right side's highest door at 2560: nothing cut, nothing faded, no thin scrollbar
 //   I3  the faces' rows are 36 high at 2560 and 32 at 1366; the fold rows stay 44
 //   I4  laid out at 2560: the Front menu is 380 wide; the handle stands between the menu's edge and the page, in its ring, clear of the close
 //   I5  laid out at 1366: 260 wide, clear of the sheet
@@ -26,13 +27,14 @@ const W = 2560, H = 1250;
 const SWITCH = "[data-tc-row='menusOnPage'] [role='switch']";
 const LAID = "[data-tc-row='menusLaidOut'] [role='switch']";
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; }).filter((d) => d.x > 0)";
-const MENU = `(() => { const p = document.querySelector('.wz-sliver-panel'); if (!p) return null; const b = p.getBoundingClientRect();
+const MENU = (sel = '.wz-sliver-panel') => `(() => { const p = document.querySelector('${sel}'); if (!p) return null; const b = p.getBoundingClientRect();
   const R = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
   const shown = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[hidden]:not(.wz-type-list-inline)'); };
   const all = (s) => [...p.querySelectorAll(s)].filter(shown);
   const scrolls = (e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40;
   const sc = [p, ...p.querySelectorAll('*')].find((e) => scrolls(e) && e.scrollHeight > e.clientHeight + 1) || null;
   const mask = (e) => { const s = getComputedStyle(e); return s.maskImage && s.maskImage !== 'none' ? s.maskImage : (s.webkitMaskImage || 'none'); };
+  const scs = [p, ...p.querySelectorAll('*')].filter((e) => scrolls(e) && shown(e)).map((e) => ({ cls: e.className.toString().split(' ')[0], cut: e.scrollHeight > e.clientHeight + 1, mask: mask(e), bar: getComputedStyle(e).scrollbarWidth }));
   const faded = [p, ...p.querySelectorAll('*')].filter((e) => /gradient/.test(mask(e))).map((e) => e.className.toString().split(' ')[0]);
   const thin = [p, ...p.querySelectorAll('*')].filter((e) => scrolls(e) && getComputedStyle(e).scrollbarWidth === 'thin').map((e) => e.className.toString().split(' ')[0]);
   const view = sc ? sc.getBoundingClientRect() : b;
@@ -43,17 +45,19 @@ const MENU = `(() => { const p = document.querySelector('.wz-sliver-panel'); if 
   const after = (e) => { const c = getComputedStyle(e, '::after').content; return c && c !== 'none' && c !== 'normal' ? c.replace(/^"|"$/g, '') : ''; };
   const chev = (e) => ({ row: said(e), h: Math.round(e.getBoundingClientRect().height), seen: (e.innerText || '').replace(/[^\\u25B6-\\u25BF\\u25B2-\\u25B5\\u203A]/g, ''), after: after(e) });
   const foldRows = [...all('.reorg-text-fold-btn'), ...all('.reorg-v2-style-btn'), ...(document.documentElement.hasAttribute('data-nomad-laid-out') ? all('.nomad-part') : [])].map(chev);
-  const help = all('.wz-help').map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), bw: parseFloat(s.borderTopWidth) || 0, bs: s.borderTopStyle, bc: s.borderTopColor, shadow: s.boxShadow, bg: s.backgroundImage, rad: parseFloat(s.borderTopLeftRadius) || 0, text: (e.textContent || '').trim() }; });
+  const help = all('.wz-help, .wz-drawer-note-btn').map((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), bw: parseFloat(s.borderTopWidth) || 0, bs: s.borderTopStyle, bc: s.borderTopColor, shadow: s.boxShadow, bg: s.backgroundImage, rad: parseFloat(s.borderTopLeftRadius) || 0, text: (e.textContent || '').trim() }; });
   const grip = (() => { const g = [...document.querySelectorAll('.wz-sliver-grip')].find((x) => x.getBoundingClientRect().width > 0); if (!g) return null; const r = R(g); const s = getComputedStyle(g), a = getComputedStyle(g, '::after'), f = getComputedStyle(g, '::before');
     return { ...r, cx: Math.round(r.x + r.w / 2), ring: [s.backgroundImage, a.backgroundImage, f.backgroundImage].some((v) => /radial-gradient/.test(v || '')) }; })();
   const close = p.querySelector('.nomad-menu-close'); const page = document.querySelector('.mode-page');
   return { open: p.getAttribute('data-open'), floating: document.documentElement.hasAttribute('data-nomad-front-at'), laid: document.documentElement.hasAttribute('data-nomad-laid-out'),
     left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height),
-    sc: sc ? { cls: sc.className.toString().split(' ')[0], sh: sc.scrollHeight, ch: sc.clientHeight, mask: mask(sc), bar: getComputedStyle(sc).scrollbarWidth } : null, faded, thin, rowsAbove,
+    sc: sc ? { cls: sc.className.toString().split(' ')[0], sh: sc.scrollHeight, ch: sc.clientHeight, mask: mask(sc), bar: getComputedStyle(sc).scrollbarWidth } : null, scs, faded, thin, rowsAbove,
     faces: all('.wz-type-row').map((e) => Math.round(e.getBoundingClientRect().height)), folds: [...all('.reorg-text-fold-btn'), ...(document.documentElement.hasAttribute('data-nomad-laid-out') ? all('.nomad-part') : [])].map((e) => Math.round(e.getBoundingClientRect().height)),
     foldRows, help, grip, close: close && shown(close) ? R(close) : null, page: page ? R(page) : null }; })()`;
 const near = (a, b, d) => Math.abs(a - b) <= d;
-const saysCut = (m) => !!m && !!m.sc && /gradient/.test(m.sc.mask) && /24px/.test(m.sc.mask) && m.sc.bar === 'thin';
+const told = (s) => s.cut ? /gradient/.test(s.mask) && /24px/.test(s.mask) && s.bar === 'thin' : !/gradient/.test(s.mask) && s.bar !== 'thin';
+const saysCut = (m) => !!m && m.scs.some((s) => s.cut) && m.scs.every(told);
+const truthful = (m) => !!m && m.scs.every(told);
 const saysNothing = (m) => !!m && !m.sc && m.faded.length === 0 && m.thin.length === 0;
 const thinOnly = (r) => r.seen === '' && /›/.test(r.after);
 const bareQ = (q) => q.text === '?' && (q.bw === 0 || q.bs === 'none' || /, 0\)$|transparent/.test(q.bc)) && (q.shadow === 'none' || !q.shadow) && near(q.w, q.h, 1) && q.rad >= q.w / 2 - 1 && /radial-gradient/.test(q.bg);
@@ -77,7 +81,7 @@ await withHarness(async (app) => {
       if (free) return { x, y };
     }
     return null; };
-  const fromDoor = async () => { const d = highest(await app.evalJs(DOORS)); if (d) await press(d); const m = await app.evalJs(MENU); await reset(); return { door: d, m }; };
+  const fromDoor = async () => { const d = highest(await app.evalJs(DOORS)); if (d) await press(d); const m = await app.evalJs(MENU()); await reset(); return { door: d, m }; };
   const openPanel = async () => {
     if (!(await app.evalJs("!!document.querySelector('[data-tc-fold]')"))) { const sign = await spot('.nomad-here'); if (sign) await press({ x: sign.x - 4, y: sign.y }); await app.mouseMove(40, Math.round(h / 2)); await sleep(600);
       const th = await spot('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="theme"]'); if (th) await press(th); }
@@ -85,7 +89,7 @@ await withHarness(async (app) => {
     if (await app.evalJs("(() => { const f = document.querySelector('[data-tc-fold]'); return !!f && f.getAttribute('aria-expanded') !== 'true'; })()")) { const f = await spot('[data-tc-fold]'); if (f) await press(f); }
     await sleep(500); };
   const flip = async (sel) => { await openPanel(); const s = await spot(sel); if (s) await press(s); return !!s; };
-  const laidOpen = async () => { const g = await spot('.wz-sliver-grip'); if (g) await press(g); await away(); await sleep(400); const m = await app.evalJs(MENU); return { grip: g, m }; };
+  const laidOpen = async () => { const g = await spot('.wz-sliver-grip'); if (g) await press(g); await away(); await sleep(400); const m = await app.evalJs(MENU()); return { grip: g, m }; };
 
   await app.emulateDpr(1, W, H);
   await app.goto('/');
@@ -108,7 +112,9 @@ await withHarness(async (app) => {
   const a = await fromDoor();
   ok('I0 premise: Nomad by day, a drafted Page, doors on the left', worn[0] === 'nomad' && worn[1] === 'light' && !!a.door && !!a.m && a.m.open === 'true', J({ worn, door: a.door }));
   const gh = await ground([200, 240, 280, 320]);
-  let g = null; if (gh) { await rightClick(gh); g = await app.evalJs(MENU); await reset(); }
+  let g = null; if (gh) { await rightClick(gh); g = await app.evalJs(MENU()); await reset(); }
+  const rd = (await app.evalJs(DOORS)).filter((x) => x.side === 'right').sort((x, y) => x.y - y.y)[0];
+  let bk = null; if (rd) { await press(rd); bk = await app.evalJs(MENU('.wz-tutor-panel')); await reset(); }
   console.log('NOTE I 2560 from the highest door: ' + J({ door: a.door, top: a.m && a.m.top, bottom: a.m && a.m.bottom, cut: !!(a.m && a.m.sc), above: a.m && a.m.rowsAbove }));
 
   // 1366, floating
@@ -116,8 +122,8 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, w, h); await sleep(1600); await away();
   const b = await fromDoor();
   console.log('NOTE I 1366 from the highest door: ' + J({ door: b.door, top: b.m && b.m.top, bottom: b.m && b.m.bottom, cut: !!(b.m && b.m.sc), above: b.m && b.m.rowsAbove }));
-  ok('I1 a cut menu says so: at 1366 the menu is taller than its room; its last 24 px fade and the thin scrollbar is drawn at rest', !!b.m && !!b.m.sc && saysCut(b.m), J({ sc: b.m && b.m.sc, faded: b.m && b.m.faded, thin: b.m && b.m.thin }));
-  ok('I2 a menu that fits says nothing: at 2560 from the highest door and the deep ground, nothing scrolls, nothing faded, no thin bar', saysNothing(a.m) && saysNothing(g), J({ door: a.m && { sc: a.m.sc, faded: a.m.faded, thin: a.m.thin }, ground: g && { sc: g.sc, faded: g.faded, thin: g.thin } }));
+  ok('I1 a cut menu says so: at 1366 every cut scroller fades its last 24 px and draws the thin bar at rest, every other does neither (and so at 2560, door and ground)', saysCut(b.m) && truthful(a.m) && truthful(g), J({ at1366: b.m && b.m.scs, door2560: a.m && a.m.scs, ground2560: g && g.scs }));
+  ok('I2 a menu that fits says nothing: the Back menu from the right side\'s highest door at 2560, nothing cut, nothing faded, no thin bar', !!rd && !!bk && bk.open === 'true' && saysNothing(bk), J({ door: rd, back: bk && { open: bk.open, sc: bk.sc, faded: bk.faded, thin: bk.thin } }));
   const rows = (m, want) => !!m && m.faces.length >= 1 && m.faces.every((x) => near(x, want, 1)) && m.folds.length >= 1 && m.folds.every((x) => near(x, 44, 1));
   ok('I3 the faces\' rows are 36 high at 2560 and 32 at 1366; the fold rows stay 44', rows(a.m, 36) && rows(b.m, 32), J({ at2560: a.m && { faces: a.m.faces, folds: a.m.folds }, at1366: b.m && { faces: b.m.faces, folds: b.m.folds } }));
 
