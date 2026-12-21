@@ -114,7 +114,11 @@ const make = (title, parts, ids = null, plan = null, attach = null) => {
   const z = unzip(bytes);
   return { z, doc: z?.files['word/document.xml'] ?? '', ps: paragraphs(z?.files['word/document.xml'] ?? '') };
 };
-const part = (id, name, md, more = {}) => ({ id, name, level: 0, md, txt: more.txt ?? md, html: '', ...more });
+// PARKED (SUPERSEDED, Dec 20, the export honours Page Setup): a Section with no setup of its own now takes the app's default (spacing 1.6, no number), so the file these checks read is no longer the file they were written about. The old line, verbatim:
+// const part = (id, name, md, more = {}) => ({ id, name, level: 0, md, txt: more.txt ?? md, html: '', ...more });
+// The successor gives every Section Page Setup the way the file always was (margins normal, spacing 1, a number at the foot's centre); prose-export-settings-unit.mjs reads what each setting does.
+const TODAY = { margins: 'normal', lineSpacing: 1, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
+const part = (id, name, md, more = {}) => ({ id, name, level: 0, md, txt: more.txt ?? md, html: '', page: TODAY, ...more });
 const find = (ps, t) => ps.find((p) => p.text === t);
 
 try {
