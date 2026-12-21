@@ -221,13 +221,14 @@ const pulse = (size, side) => async (app, ctx) => {
   await say(app, `pulse-${side}`, ctx, { at, intro: await app.evalJs("document.querySelector('.nomad-doors') && document.querySelector('.nomad-doors').getAttribute('data-intro')"), named: await app.evalJs("document.querySelectorAll('.nomad-door-name').length") });
 };
 // a switch on (her press in the Themes panel), the panel shut, then the Front menu opened from its handle
-const switchOn = (size, row) => async (app, ctx) => {
+const switchOn = (size, row, first) => async (app, ctx) => {
   await page(size, true)(app, ctx);
   const sign = await spot2(app, '.nomad-here'); if (sign) await press2(app, { x: sign.x - 4, y: sign.y });
   await app.mouseMove(40, Math.round(size[1] / 2)); await sleep(600);
   const th = await spot2(app, '.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="theme"]'); if (th) await press2(app, th);
   await waitSoft(app, "!!document.querySelector('[data-tc-fold]')", { label: 'the Themes panel', timeout: 6000 });
   if (await app.evalJs("(() => { const f = document.querySelector('[data-tc-fold]'); return !!f && f.getAttribute('aria-expanded') !== 'true'; })()")) { const f = await spot2(app, '[data-tc-fold]'); if (f) await press2(app, f); }
+  if (first) { const s1 = await spot2(app, `[data-tc-row='${first}'] [role='switch']`); if (s1) await press2(app, s1); await sleep(300); } // 05b: both switches on
   const sw = await spot2(app, `[data-tc-row='${row}'] [role='switch']`); if (sw) await press2(app, sw);
   const on = await app.evalJs(`(() => { const s = document.querySelector("[data-tc-row='${row}'] [role='switch']"); return s && s.getAttribute('aria-checked'); })()`);
   for (let i = 0; i < 3; i++) { if (app.key) await app.key('Escape'); await sleep(250); }
@@ -239,10 +240,10 @@ const switchOn = (size, row) => async (app, ctx) => {
 const N2 = {
   'front-high-2560': fromStar(NICK, 'left', 0), 'front-low-2560': fromStar(NICK, 'left', -1), 'back-high-2560': fromStar(NICK, 'right', 0), 'back-low-2560': fromStar(NICK, 'right', -1),
   'pulse-left-2560': pulse(NICK, 'left'), 'pulse-right-2560': pulse(NICK, 'right'),
-  'switch-onpage-2560': switchOn(NICK, 'menusOnPage'), 'switch-laidout-2560': switchOn(NICK, 'menusLaidOut'),
+  'switch-onpage-2560': switchOn(NICK, 'menusOnPage'), 'switch-laidout-2560': switchOn(NICK, 'menusLaidOut', 'menusOnPage'),
   'front-high': fromStar(OURS, 'left', 0), 'front-low': fromStar(OURS, 'left', -1), 'back-high': fromStar(OURS, 'right', 0), 'back-low': fromStar(OURS, 'right', -1),
   'pulse-left': pulse(OURS, 'left'), 'pulse-right': pulse(OURS, 'right'),
-  'switch-onpage': switchOn(OURS, 'menusOnPage'), 'switch-laidout': switchOn(OURS, 'menusLaidOut'),
+  'switch-onpage': switchOn(OURS, 'menusOnPage'), 'switch-laidout': switchOn(OURS, 'menusLaidOut', 'menusOnPage'),
 };
 
 export default {
