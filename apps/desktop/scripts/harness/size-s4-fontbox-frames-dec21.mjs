@@ -37,7 +37,7 @@ try {
         await sleep(2000);
         if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
         await click('#wz-sliver-tab-text', 800);
-        await click('.wz-tutor-grip', 900);
+        await sleep(600);
         const geo = async () => ev(`(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; const fs = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontSize : null; }; return { col: r('.wz-type'), fontBox: r('.reorg-v2-fontbox'), face: r('.wz-type-face'), faceFs: fs('.wz-type-face'), size: r('.wz-type-size'), num: r('.wz-type-size .wz-type-num') }; })()`);
         const g1 = await geo();
         await shot(`fontbox-${name}-${W}`);
