@@ -75,7 +75,9 @@ await withHarness(async (app) => {
     return { room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight, dunes: read('.nomad-dunes'), galaxy: read('.nomad-galaxy'), still: all.length > 0 && all.every((e) => getComputedStyle(e).animationName === 'none'), pressed: !!top && !!top.closest('#nomad-room') };
   })()`);
   const day = await land();
-  ok('R6 day room: the dune lines lie across the sand, under the high horizon, and no galaxy is drawn', day.room === 'light' && !!day.dunes && day.dunes[0] <= 20 && day.dunes[2] >= day.w - 20 && day.dunes[1] >= day.h * 0.38 - 4 && day.galaxy === null, JSON.stringify(day));
+  // PARKED, NOT DELETED (round 2, N1a: the day horizon stands 14% down, not 62% up; the dune lines are the bands' crests under it):
+//>  ok('R6 day room: the dune lines lie across the sand, under the high horizon, and no galaxy is drawn', day.room === 'light' && !!day.dunes && day.dunes[0] <= 20 && day.dunes[2] >= day.w - 20 && day.dunes[1] >= day.h * 0.38 - 4 && day.galaxy === null, JSON.stringify(day));
+  ok('R6b day room: the crests lie across the sand, under round 2\'s high horizon (14% down), and no galaxy is drawn [N1a successor]', day.room === 'light' && !!day.dunes && day.dunes[0] <= 20 && day.dunes[2] >= day.w - 20 && day.dunes[1] >= day.h * 0.14 - 4 && day.galaxy === null, JSON.stringify(day));
   await app.evalJs("document.documentElement.setAttribute('data-room', 'dark')");
   await app.waitFor("document.documentElement.getAttribute('data-nomad-room') === 'dark'", { label: 'the night room', timeout: 8000 }).catch(() => {});
   const night = await land();
