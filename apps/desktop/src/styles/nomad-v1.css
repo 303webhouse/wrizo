@@ -632,7 +632,7 @@
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-drawer-tabbar{ padding-top:12px !important; padding-bottom:4px !important; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .nomad-parts{ padding:4px 0 !important; }
 /* 2: Size a row with its word, the stepper at its right */
-:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-size{ display:flex !important; align-items:center; gap:8px; min-height:44px; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-size{ display:flex !important; align-items:center; gap:8px; width:100% !important; min-height:44px; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-size::before{ content:attr(data-word); margin-right:auto; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
 /* 2: under the fonts, Paragraph is a row: while the Format part is folded it shows only its Paragraph row (picture 04a; 05b: after the Format fold) */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-sliver-body[data-nomad-part]:not([data-nomad-part='format']) > [data-v2-format]{ display:block !important; }

@@ -32,6 +32,8 @@ const MENU = (sel) => `(() => { const p = document.querySelector(${J(sel)}); if 
 const FRONT = ".wz-sliver-panel";
 const BACK = ".wz-tutor-panel";
 const shownIn = (m, side) => !!m && m.shown && m.open === 'true' && m.radius <= 0.5 && m.top >= 0 && m.bottom <= m.vh && m.w >= 200 && (side === 'left' ? m.left >= m.railRight - 1 && m.right <= m.wordsLeft + 1 : m.left >= m.wordsRight - 1 && m.right <= m.vw + 1);
+// mend H (Fable 11:46 am, item 4): the menu touches the door's ring; by night the ring's radius is 9, so F7 reads 'touching' (6 to 40 px) where the day's lines keep 10 to 40
+const touchBelow = (m, p) => !!m && !!p && m.top - p.y >= 6 && m.top - p.y <= 40 && p.x >= m.left - 30 && p.x <= m.right + 30;
 const below = (m, p) => !!m && !!p && m.top - p.y >= 10 && m.top - p.y <= 40 && p.x >= m.left - 30 && p.x <= m.right + 30;
 const above = (m, p) => !!m && !!p && p.y - m.bottom >= 10 && p.y - m.bottom <= 40 && p.x >= m.left - 30 && p.x <= m.right + 30;
 
@@ -115,7 +117,9 @@ await withHarness(async (app) => {
   ok('F8 each floating menu shows what is in it (its body as tall as its contents, or 200 px and scrolling): the Front from a high door, the Back from a low one, the Front by right-click', full(f1) && full(f4) && full(f5), J({ front: f1 && f1.body, back: f4 && f4.body, ground: f5 && f5.body }));
   const inBand = (m) => !!m && !!m.band && m.top >= m.band[0] - 1 && m.bottom <= m.band[1] + 1;
   ok('F9 each floating menu stays in the page\'s band (clear of the top bar and the corner signs): the Front from a high door, the Back from a low one, the Front by right-click and by Ctrl+[', inBand(f1) && inBand(f4) && inBand(f5) && inBand(f6), J([f1, f4, f5, f6].map((m) => m && { top: m.top, bottom: m.bottom, band: m.band })));
-  ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && below(f7, hn), J({ night, door: hn, menu: f7 }));
+  // PARKED, NOT DELETED (mend H, item 4: the menu touches the door's ring, 9 by night):
+  //>ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && below(f7, hn), J({ night, door: hn, menu: f7 }));
+  ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && touchBelow(f7, hn), J({ night, door: hn, menu: f7 }));
 
   // F10: 1366 x 768 by day; the Back menu from the right side's lowest door
   await app.emulateDpr(1, 1366, 768);
