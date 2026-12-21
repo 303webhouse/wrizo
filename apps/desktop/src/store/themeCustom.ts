@@ -67,6 +67,15 @@ export function setMenusOnPage(on: boolean): void {
 export function useMenusOnPage(): boolean {
   return useSyncExternalStore(subscribePrefs, menusOnPage);
 }
+// MENUS LAID OUT AS IN ARBOR AND MACHINA (round 2, D; picture 05b): off by default, only an "on" kept (themeCustom.nomad.menusLaidOut = 'on'). While it is on, <html data-nomad-laid-out>: each menu
+// stands beside the page at its margin's full height, never floating (nomad/keys.ts), and its folds wear his glyphs where Machina has its words (styles/nomad-glyphs.css).
+export const menusLaidOut = (): boolean => customValue('nomad', 'menusLaidOut') === 'on';
+export function setMenusLaidOut(on: boolean): void {
+  setCustomValue('nomad', 'menusLaidOut', on ? 'on' : undefined);
+}
+export function useMenusLaidOut(): boolean {
+  return useSyncExternalStore(subscribePrefs, menusLaidOut);
+}
 
 export function useCustomOn(key: CustomKey): boolean {
   return useSyncExternalStore(subscribePrefs, () => customOn(key));
@@ -76,6 +85,7 @@ if (typeof document !== 'undefined') {
   const mark = (): void => {
     for (const [key, attr] of Object.entries(MARKS)) document.documentElement?.toggleAttribute?.(attr as string, !customOn(key as CustomKey));
     document.documentElement?.toggleAttribute?.('data-nomad-on-page', menusOnPage());   // the sheets read it under Nomad's scope only
+    document.documentElement?.toggleAttribute?.('data-nomad-laid-out', menusLaidOut());
   };
   mark();
   subscribePrefs(mark);
