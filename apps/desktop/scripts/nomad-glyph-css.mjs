@@ -90,6 +90,9 @@ export async function generate() {
   lines.push(`${SCOPE}[data-nomad-on-page] :is(.wz-sliver-grip, .wz-tutor-grip) > *{ display:none; }`);
   lines.push(`${SCOPE}[data-nomad-on-page] .wz-sliver-grip::before{ ${box(20)}; ${mask('02-text')}; }`);
   lines.push(`${SCOPE}[data-nomad-on-page] .wz-tutor-grip::before{ ${box(20)}; ${mask('29-the-plan')}; }`);
+  // MENUS LAID OUT AS IN ARBOR AND MACHINA (round 2, D; picture 05b): the Front's folds that wear one of his glyphs (above) show the glyph alone, where Machina has its word; the word is shrunk, never removed
+  lines.push('/* ---- Menus Laid Out as in Arbor and Machina (Customize Nomad): a fold with his glyph shows the glyph where Machina has its word ---- */');
+  lines.push(`${SCOPE}[data-nomad-laid-out] :is(.wz-sliver-type > .wz-sliver-h, .wz-sliver-section:has(> .wz-sliver-fieldset) > .wz-sliver-h, #wz-page-kind-label, .wz-sliver-templates > .wz-sliver-h, .wz-foot-settings-block:not(:has([data-tracker-switch])) > h4, .wz-foot-settings-block:has([data-tracker-switch]) > h4){ font-size:0 !important; letter-spacing:0; }`);
   return lines.join('\n') + '\n';
 }
 
