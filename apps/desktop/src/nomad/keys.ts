@@ -49,13 +49,50 @@ function bandOf(): [number, number] {
   const p = document.querySelector('.mode-page')?.getBoundingClientRect();
   return p && p.height > 0 ? [Math.max(0, p.top), Math.min(window.innerHeight, p.bottom)] : [FLOAT_EDGE, window.innerHeight - FLOAT_EDGE];
 }
+// NOTHING OF THE LAND OVER A MENU (Fable, Dec 21, 7:32 am, N2 item 2: "A menu is always above the land, the paths and the points of light"). The page's stage is a layer of its own, under the
+// doors' layer, so the doors' layer has each open floating menu's box cut out of it: --nomad-land-cut, a polygon with a hole for each (nomad-v1.css reads it). Its box is read from the layout (left,
+// top, its own width and height), never from the unfurl's scale. Watched, not polled: a menu opening, closing or changing size, and the window's size. nomad-n2-mend M3
+function landCut(): void {
+  const root = document.documentElement;
+  const holes: string[] = [];
+  for (const [attr, sel] of [['data-nomad-front-at', '.wz-sliver-panel'], ['data-nomad-back-at', '.wz-tutor-panel']] as const) {
+    const at = root.getAttribute(attr);
+    const p = at ? document.querySelector<HTMLElement>(sel) : null;
+    if (!p || p.getAttribute('data-open') !== 'true') continue;
+    const cs = getComputedStyle(p);
+    const l = parseFloat(cs.left), w = p.offsetWidth, h = p.offsetHeight, t = parseFloat(cs.top) - (at === 'low' ? h : 0);
+    if (!(w > 0 && h > 0) || Number.isNaN(l) || Number.isNaN(t)) continue;
+    // each hole goes round and back to the corner, so two holes never make a third shape between them
+    holes.push(`${l}px ${t}px, ${l + w}px ${t}px, ${l + w}px ${t + h}px, ${l}px ${t + h}px, ${l}px ${t}px, 0px 0px`);
+  }
+  if (holes.length === 0) { root.style.removeProperty('--nomad-land-cut'); return; }
+  root.style.setProperty('--nomad-land-cut', `polygon(evenodd, 0px 0px, 100% 0px, 100% 100%, 0px 100%, 0px 0px, ${holes.join(', ')})`);
+}
+let landWatched = false;
+function watchLand(): void {
+  if (landWatched || typeof MutationObserver === 'undefined') return;
+  landWatched = true;
+  const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => landCut());
+  const seen = new WeakSet<Element>();
+  const look = () => {
+    for (const s of ['.wz-sliver-panel', '.wz-tutor-panel']) { const p = document.querySelector(s); if (p && sized && !seen.has(p)) { seen.add(p); sized.observe(p); } }
+    landCut();
+  };
+  new MutationObserver(look).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-open'] });
+  new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-front-at', 'data-nomad-back-at'] });
+  window.addEventListener('resize', landCut);
+  look();
+}
 function marginOf(side: Side, to: 'sheet' | 'words' = 'sheet'): [number, number] | null {
   // PARKED, NOT DELETED (item 1): const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
   const words = to === 'sheet' ? document.querySelector('.mode-page') : (document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page'));
   if (!words) return null;
   const r = words.getBoundingClientRect();
   if (!(r.width > 0)) return null;
-  const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect();
+  // PARKED, NOT DELETED (N2 mend D: a rail folded into "Here" is not there, so it is not the margin's edge): const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect();
+  const railEl = document.querySelector('.wz-reorg-rail');
+  const folded = !!railEl && getComputedStyle(railEl).visibility === 'hidden';
+  const rail = folded ? undefined : document.querySelector('.desk-frame-strip')?.getBoundingClientRect();
   return side === 'left' ? [(rail ? rail.right : 0) + FLOAT_EDGE, r.left - FLOAT_EDGE] : [r.right + FLOAT_EDGE, window.innerWidth - FLOAT_EDGE];
 }
 /** The side's highest door, for a menu asked by key: its centre, or null where the side has none. */
@@ -73,6 +110,7 @@ function setFloat(side: Side, at: { x: number; y: number } | null): void {
   const box = !at ? null : (sheet && floatBox(at, sheet, bandOf())) || (words && floatBox(at, words, bandOf())) || null;
   if (!box) { root.removeAttribute(FLOAT_ATTR[side]); return; }
   const v = FLOAT_VAR[side];
+  watchLand();
   // the menu unfurls from her point (item 4; nomad-v1.css: transform-origin): how far across the menu the point stands
   root.style.setProperty(`${v}-ox`, `${Math.round(Math.max(0, Math.min(box.width, (at as { x: number }).x - box.left)))}px`);
   root.style.setProperty(`${v}-left`, `${box.left}px`);
