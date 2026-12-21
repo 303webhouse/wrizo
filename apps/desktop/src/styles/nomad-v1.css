@@ -598,6 +598,16 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-v2-style-btn, :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-text-fold-btn{ display:flex !important; align-items:center; justify-content:space-between; width:100%; min-height:44px; padding:0 !important; border:0 !important; background:none !important; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px) !important; }
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-text-fold-btn > .reorg-text-fold-word{ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px) !important; text-transform:none; letter-spacing:0; }
 :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-text-fold-head{ align-items:center; }
+/* N2 mend F (the frames beside 04a and 04b): Notes, a word in a capsule, wears no glyph's ring */
+:root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tab#wz-tutor-tab-links::after{ display:none; }
+/* the font list shows about four faces, then scrolls inside itself, so Size and the rows follow it (picture 04a) */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .wz-type-list-inline{ max-height:176px !important; overflow-y:auto !important; }
+/* the face she wears is marked by its dot; its word stays her ink */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .wz-type-row[data-current='true']{ color:inherit !important; }
+/* the two scope buttons and the search: bare 44 circles, no boxes */
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-v2-fontbox{ border:0 !important; background:none !important; box-shadow:none !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-v2-scope, :root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .wz-front-find{ width:44px; height:44px; display:inline-grid !important; place-items:center; padding:0 !important; border:0 !important; border-radius:50% !important; background:none !important; box-shadow:none !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-front-at] .wz-sliver .wz-sliver-panel .reorg-v2-scope[data-on='true']{ color:var(--nomad-act); }
 /* nothing of the land over a floating menu: the doors' layer has each open menu's box cut out of it (nomad/keys.ts writes the polygon). nomad-n2-mend M3 */
 :root[data-nomad][data-theme='nomad'] .nomad-doors{ clip-path:var(--nomad-land-cut, none); }
 /* ---------- N2b: THE FIRST TIME (round 2, B; picture 02; nomad/DoorsLayer.tsx sets data-intro once on this device). Each side's points of light are ringed in turn, left then right, .8 s each;
