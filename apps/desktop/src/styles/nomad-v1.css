@@ -337,9 +337,11 @@
 /* THE RAIL'S BREAK (Fable, Dec 4: each theme draws its own): open space, no line. The element is POLISH's .wz-rail-break (30-rail-pins.css), before Journal. */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-rail-break{ height:18px; margin:0; background:transparent; }
 /* PARKED, NOT DELETED (L99, Fable, Dec 20, 9:46 pm: the sign stood 6 px left of the places' line; picture 03a draws it on that line). The rule as it stood began:
-   position:fixed; left:20px; bottom:12px; */
+   position:fixed; left:20px; bottom:12px;
+   and then (size-s0-dec18 QUIET: only POLISH's S2b sheet may read a --sz-* token; CHAT 1, Dec 21, 12:10 am): position:fixed; left:calc(var(SZ-RAIL-W, 84px) / 2 - 16px); bottom:12px;
+   The column is 84 at both sizes (Nomad's own column, set below): its centre 42, less the box's 6 px and half the 20 px glyph = 26. */
 :root[data-nomad][data-theme='nomad'] .nomad-here{
-  position:fixed; left:calc(var(--sz-rail-w, 84px) / 2 - 16px); bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:6px; margin:0; border:0; background:none; cursor:pointer; color:var(--text-hi); transition:opacity .7s ease;
+  position:fixed; left:26px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:6px; margin:0; border:0; background:none; cursor:pointer; color:var(--text-hi); transition:opacity .7s ease;
 }
 :root[data-nomad][data-theme='nomad'] .nomad-here svg{ width:20px; height:20px; flex:0 0 auto; }
 :root[data-nomad][data-theme='nomad'] .nomad-here-word{ opacity:0; font:11px/1 var(--font-ui); letter-spacing:.16em; text-transform:uppercase; color:var(--text-mid); white-space:nowrap; transition:opacity .2s ease; }
@@ -513,7 +515,8 @@
 }
 /* THE WORD BESIDE A GLYPH IS A LABEL, NOT A POP-UP (Fable, Dec 20, 9:47 am): the rail's word (reorg/RailTip.tsx) and a mode's (nomad/tabTip.ts) stand on the ground with no box, border or shadow behind them,
    at the table's label size (13 at 1366, 15.5 at 2560). Every other tip keeps the app's square box. nomad-l99-pins L6, L7 */
-:root[data-nomad][data-theme='nomad'] .wz-rail-tip:is([data-rail-tip], [data-nomad-tip]){ background:transparent; border-color:transparent; box-shadow:none; border-radius:0; font-size:var(--sz-rail-label); }
+/* PARKED, NOT DELETED (size-s0-dec18 QUIET: Nomad's sheet sets the size tokens and reads none). The rule as it stood ended: border-radius:0; font-size:var(SZ-RAIL-LABEL); } */
+:root[data-nomad][data-theme='nomad'] .wz-rail-tip:is([data-rail-tip], [data-nomad-tip]){ background:transparent; border-color:transparent; box-shadow:none; border-radius:0; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
 
 /* ---------- L99: ONE AXIS (Fable, Dec 20, 1:46 pm: "Every place's box centred on one vertical line, the pinned circle on it too; the toggle goes under it or to its right, off the axis"). The places
    stand straight (the wind's scatter is parked, above); her pins stand in one centred column in both views (two 34 px columns put a lone pin 20 px left of the line); the list / grid toggle stays under
