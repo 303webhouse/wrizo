@@ -18,6 +18,9 @@
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-search-field, .reorg-search-door) input{ font-size:max(13px, var(--sz-btn-words)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-back-plan-input{ font-size:max(13px, var(--sz-btn-words)); min-height:max(28px, var(--sz-btn-h)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-type-face, .wz-type-addinput){ font-size:max(14px, var(--sz-btn-words)); }
+  /* The Font box, and the size stepper under it, fill the menu's column (Fable's 3:46 pm: the Font box stood about 160 wide in a column of about 235 at 2560; the stepper 108 to 105). The row is a wrapping flex: a 100% basis puts each on its own line the width of the column, and the number box takes the room the buttons leave. */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type > :is(.reorg-v2-fontbox, .wz-type-size){ flex:1 1 100%; box-sizing:border-box; }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type-size :is(.wz-type-num-box, .wz-type-num){ flex:1 1 auto; width:auto; min-width:3.2em; }
 
   /* I: the icon inside a button */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-noteshome-views button svg{ width:max(16px, var(--sz-btn-icon)); height:max(16px, var(--sz-btn-icon)); }
