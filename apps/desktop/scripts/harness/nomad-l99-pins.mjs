@@ -136,7 +136,7 @@ await withHarness(async (app) => {
       const x = flex && !col && /center/.test(j) ? (left + right) / 2 : flex && col && /center/.test(s.alignItems) ? (left + right) / 2 : left + w / 2;
       return { id, x: Math.round(x * 10) / 10, w, how: s.display + ' ' + s.flexDirection + ' ' + j + ' ' + s.alignItems }; };
     const where = rail.querySelector('.wz-reorg-where-item'); if (where && seen(where)) { const g = before(where, 'where'); if (g) out.push(g); }
-    for (const it of rail.querySelectorAll('.wz-strip-item')) { if (!seen(it) || it.classList.contains('wz-reorg-where-item')) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g || !seen(g)) continue;
+    for (const it of [...rail.querySelectorAll('.wz-strip-item')].filter((e) => seen(e))) { if (!seen(it) || it.classList.contains('wz-reorg-where-item')) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (!g || !seen(g)) continue;
       const b = before(g, it.getAttribute('data-category') || '?'); if (b) out.push(b); else { const r = g.getBoundingClientRect(); out.push({ id: it.getAttribute('data-category') || '?', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'box' }); } }
     const pin = [...rail.querySelectorAll('.wz-reorg-box--pin')].find(seen); if (pin) { const r = pin.getBoundingClientRect(); out.push({ id: 'pin', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'circle', top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }); }
     const sign = document.querySelector('.nomad-here svg'); if (sign && onScreen(sign)) { const r = sign.getBoundingClientRect(); out.push({ id: 'sign', x: Math.round((r.left + r.width / 2) * 10) / 10, w: Math.round(r.width), how: 'svg' }); }
@@ -173,7 +173,7 @@ await withHarness(async (app) => {
       if (cut || masked) { const r = a.getBoundingClientRect(); out.push({ el: a.tagName.toLowerCase() + '.' + [...a.classList].slice(0, 2).join('.'), ov: s.overflowX + '/' + s.overflowY, clip: s.clipPath === 'none' ? undefined : s.clipPath.slice(0, 40), mask: masked ? (s.maskImage || s.webkitMaskImage).slice(0, 60) : undefined, cut, l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }); } } return out; };
     const hits = []; const host = [];
     const where = rail.querySelector('.wz-reorg-where-item'); if (where && seen(where)) host.push(['where', where, where]);
-    for (const it of rail.querySelectorAll('.wz-strip-item')) { if (it === where || !seen(it)) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (g && seen(g)) host.push([it.getAttribute('data-category') || '?', g, it]); }
+    for (const it of [...rail.querySelectorAll('.wz-strip-item')].filter((e) => seen(e))) { if (it === where || !seen(it)) continue; const g = it.querySelector(':scope > .wz-strip-glyph'); if (g && seen(g)) host.push([it.getAttribute('data-category') || '?', g, it]); }
     for (const p of rail.querySelectorAll('.wz-reorg-box--pin')) if (seen(p)) host.push(['pin', p, p.closest('.wz-reorg-pin-cell') || p]);
     for (const [id, g, item] of host) { const b = box20(g); const cs = clips(g); const inside = (c) => !c.cut || (b.left >= c.l - 0.5 && b.right <= c.r + 0.5 && b.top >= c.t - 0.5 && b.bottom <= c.b + 0.5);
       const win = b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; const cx = (b.left + b.right) / 2;

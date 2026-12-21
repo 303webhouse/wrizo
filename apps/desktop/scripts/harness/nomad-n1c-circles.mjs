@@ -114,7 +114,9 @@ await withHarness(async (app) => {
     const b = await ev(`(() => { const e = document.querySelector('${g}'); const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })()`);
     await app.mouseMove(b[0], b[1]); await sleep(320);
     const mine = await ring(g);
-    const others = await ev(`[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item:not([data-k6="${pick.i}"]):not(.active) > .wz-strip-glyph')].map((e) => Number(getComputedStyle(e, '::after').opacity))`);
+    // PARKED, NOT DELETED (vw1 check 7, N2's pair 50741935150: the :not([data-k6]) inside the collection hid the whole-set shape from check 7; the same read, filtered in the page):
+    //> const others = await ev(`[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-ITEM:not([data-k6="${pick.i}"]):not(.active) > .wz-strip-glyph')].map((e) => Number(getComputedStyle(e, '::after').opacity))`);
+    const others = await ev(`[...document.querySelectorAll('.wz-reorg-rail .wz-reorg-doors > .wz-strip-item')].filter((e) => e.getAttribute('data-k6') !== '${pick.i}' && !e.classList.contains('active') && e.querySelector(':scope > .wz-strip-glyph')).map((e) => Number(getComputedStyle(e.querySelector(':scope > .wz-strip-glyph'), '::after').opacity))`);
     const row = await ev(`(() => { const s = getComputedStyle(document.querySelector('[data-k6="${pick.i}"]')); const side = (k) => parseFloat(s['border' + k + 'Width']) > 0 && !/rgba\\(.*, 0\\)$|transparent/.test(s['border' + k + 'Color']); return { bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, sides: ['Top', 'Right', 'Bottom', 'Left'].filter(side) }; })()`);
     k6 = { pick, mine, others, row };
   }
