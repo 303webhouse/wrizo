@@ -50,6 +50,24 @@ export function setCustomValue(theme: ThemeId, key: string, value: false | strin
   setPref(CUSTOM_FACT, { ...fields, [theme]: mine, fieldAt: stamps });
 }
 
+// MENUS ON THE PAGE (round 2, D; Nick, Dec 18: "replace the Front/Back handles with glyphs that stay anchored to the page"; Fable's add: a touch-only screen starts with it on). Unlike the
+// switches above it is OFF by default, so only an "on" is kept (themeCustom.nomad.menusOnPage = 'on'); on a touch-only screen (no hover) it starts on, and there only her "off" is kept (false).
+// While it is on, <html data-nomad-on-page>: the page's two handles wear the menus' first glyphs (styles/nomad-glyphs.css), the points of light stay as scenery (nomad/DoorsLayer.tsx), and the
+// menus open beside the page, not floating (nomad/keys.ts).
+const touchOnly = (): boolean => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+export function menusOnPage(): boolean {
+  const v = customValue('nomad', 'menusOnPage');
+  return v === 'on' || (v !== false && touchOnly());
+}
+/** Her act: Menus on the Page on or off. What is kept is only what differs from this screen's own start. */
+export function setMenusOnPage(on: boolean): void {
+  if (menusOnPage() === on) return;
+  setCustomValue('nomad', 'menusOnPage', on ? (touchOnly() ? undefined : 'on') : (touchOnly() ? false : undefined));
+}
+export function useMenusOnPage(): boolean {
+  return useSyncExternalStore(subscribePrefs, menusOnPage);
+}
+
 export function useCustomOn(key: CustomKey): boolean {
   return useSyncExternalStore(subscribePrefs, () => customOn(key));
 }
@@ -57,7 +75,9 @@ export function useCustomOn(key: CustomKey): boolean {
 if (typeof document !== 'undefined') {
   const mark = (): void => {
     for (const [key, attr] of Object.entries(MARKS)) document.documentElement?.toggleAttribute?.(attr as string, !customOn(key as CustomKey));
+    document.documentElement?.toggleAttribute?.('data-nomad-on-page', menusOnPage());   // the sheets read it under Nomad's scope only
   };
   mark();
   subscribePrefs(mark);
+  if (typeof matchMedia === 'function') matchMedia('(hover: none)').addEventListener?.('change', mark);
 }
