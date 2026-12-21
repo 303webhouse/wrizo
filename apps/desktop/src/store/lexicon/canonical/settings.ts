@@ -45,6 +45,8 @@ export const CANONICAL_SETTINGS = {
   themesClearEachHint: 'every goal starts a clean sky',
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page\'s edges; the stars and glints stop being doors',
+  themesMenusLaidOut: 'Menus Laid Out as in Arbor and Machina',
+  themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
   themesClearSky: 'Clear the sky',
   themesClearSkyHint: 'take down the kept figures and walks',
   themesClearSkyDo: 'Clear',

@@ -68,10 +68,30 @@ function setFloat(side: Side, at: { x: number; y: number } | null): void {
   root.setAttribute(FLOAT_ATTR[side], box.low ? 'low' : 'high');
 }
 
+// ROUND 2, D (Customize Nomad; pictures 05a, 05b): "Menus Laid Out as in Arbor and Machina" stands every menu beside the page at its margin's full height (no float: DeskFrame lets the page yield, as in
+// Machina); "Menus on the Page" alone makes the page's two handles the doors, so a menu asked by key, or by a press on its handle, unfurls from that handle.
+const GRIP_OF: Record<Side, string> = { left: '.wz-sliver-grip', right: '.wz-tutor-grip' };
+const rootHas = (a: string): boolean => document.documentElement.hasAttribute(a);
+function gripAt(side: Side): { x: number; y: number } | null {
+  for (const g of document.querySelectorAll(GRIP_OF[side])) { const b = g.getBoundingClientRect(); if (b.width) return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+  return null;
+}
+function startAt(side: Side, at?: { x: number; y: number }): { x: number; y: number } | null {
+  if (rootHas('data-nomad-laid-out')) return null;
+  return at ?? (rootHas('data-nomad-on-page') ? gripAt(side) : highestDoor(side));
+}
+/** A press on a handle opens the app's own drawer by itself: in Nomad, say first where it opens (from the handle under "Menus on the Page" alone; beside the page otherwise, never where a door last left it). */
+function onGrip(e: MouseEvent): void {
+  if (document.documentElement.getAttribute('data-theme') !== 'nomad') return;
+  const g = (e.target as Element | null)?.closest?.('.wz-sliver-grip, .wz-tutor-grip');
+  if (!g || g.getAttribute('aria-expanded') === 'true') return;
+  const side: Side = g.classList.contains('wz-sliver-grip') ? 'left' : 'right';
+  setFloat(side, rootHas('data-nomad-on-page') && !rootHas('data-nomad-laid-out') ? gripAt(side) : null);
+}
+
 /** Open the Front (left) or the Back (right) menu, floating from `at` (her point; a key's is the side's highest door). False when this surface has no such menu. */
 export function openMenu(side: Side, at?: { x: number; y: number }): boolean {
-  // MENUS ON THE PAGE (round 2, D): while it is on, every way in opens the menu beside the page, as from its handle (no float: DeskFrame lets the page yield)
-  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad') setFloat(side, document.documentElement.hasAttribute('data-nomad-on-page') ? null : at ?? highestDoor(side));
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'nomad') setFloat(side, startAt(side, at));
   return openDrawerNow(side === 'left' ? 'tools' : 'tutor');
 }
 
@@ -119,4 +139,5 @@ export function initKeys(): void {
   started = true;
   window.addEventListener('keydown', onKey);
   document.addEventListener('contextmenu', onContext);
+  document.addEventListener('click', onGrip, true);   // capturing: before the drawer's own press
 }

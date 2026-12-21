@@ -26,6 +26,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // Customize Nomad's "Menus on the Page" (NOMAD, round 2 D, Dec 21): the page she writes on, in every theme's table, though only Nomad shows the row
   themesMenusOnPage: 'Menus on the Page',
   themesMenusOnPageHint: 'the menus open from the page\'s edges; the stars and glints stop being doors',
+  themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
