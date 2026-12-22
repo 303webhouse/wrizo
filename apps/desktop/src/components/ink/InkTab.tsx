@@ -486,7 +486,6 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   <div className="wz-ink-doors" data-mine-doors="">
                     <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('inkMineAdd')}</button>
                     <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => setBring(bring === null ? { from: null, picked: [] } : null)}>{t('inkMineBring')}</button>
-                    <button type="button" className="reorg-colour-customize" data-mine-picture="" disabled={full} onClick={() => pictureInput.current?.click()}>{t('inkPictureFrom')}</button>
                     <input ref={pictureInput} type="file" accept="image/png,image/jpeg,image/webp" hidden data-mine-picture-file="" onChange={async (e) => {
                       const file = e.target.files?.[0] ?? null;
                       e.target.value = '';
@@ -494,7 +493,6 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                       if (await pictureKind(file)) { setPictureLine(''); setPicture({ file }); } else setPictureLine(t('inkPictureOnly'));
                     }} />
                     {full && <span className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</span>}
-                    {pictureLine && <span className="wz-ink-note" role="status" data-mine-picture-line="">{pictureLine}</span>}
                   </div>
                   {heldMine && (
                     <button type="button" className="mode-tbtn wz-ink-mine-remove" data-mine-remove="" onClick={() => { if (setHomeSwatches(home, removeSwatch(mineAll, heldMine.id, new Date().toISOString()))) setTick((n) => n + 1); }}>{t('inkMineRemove')}</button>
@@ -513,6 +511,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                       style={isHexColour(hex) ? ({ ...customVars(hex.toUpperCase()), background: hex, color: inkOn(hex.toUpperCase()) } as React.CSSProperties) : undefined}>Aa</span>
                     <button type="button" className="reorg-colour-use" data-colour-use="" disabled={!isHexColour(hex)} onClick={() => pickHex(hex)}>{t('reorgColourUse')}</button>
                     {home && <button type="button" className="reorg-colour-use" data-colour-keep="" disabled={!isHexColour(hex) || full} onClick={() => { keep(hex.toUpperCase()); pickHex(hex); }}>{t('inkMineKeep')}</button>}
+                    {home && <button type="button" className="reorg-colour-use" data-mine-picture="" onClick={() => pictureInput.current?.click()}>{t('inkPictureFrom')}</button>}
+                    {home && pictureLine && <span className="wz-ink-note" role="status" data-mine-picture-line="">{pictureLine}</span>}
                   </div>
                 )}
               {home && bring !== null && (

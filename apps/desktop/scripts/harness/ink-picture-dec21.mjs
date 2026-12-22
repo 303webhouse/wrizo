@@ -1,5 +1,5 @@
 // THE INK TAB'S COLOUR ROW, I3: A SWATCH FROM A PICTURE (Nick, Dec 21, "a nice feature"; Fable 3:35 and 3:48 pm: both doors, "the picture stays on her device; only the colour is kept"). Red first.
-//   D1  under Mine a third worded button, "From a Picture...", beside "New Swatch" and "Import Swatches..." (in the same group, the same button style, on screen)
+//   D1  in the "New Swatch" window (the hex field), beside Use and Keep, a worded button "From a Picture..." in the same button style, on screen; Mine's two doors stay two (Fable, Dec 21, 5:49 pm)
 //   D2  a picture she chooses opens the window: the picture on a canvas (not bigger than it was), and its colours as suggestions: three bands (red, blue, gold) give exactly those three
 //   D3  pressing a suggestion KEEPS it in Mine (the Shelf here), says so in a line, and the window stays open; pressing it again says it is already kept and keeps nothing more
 //   D4  a click on the picture takes the colour there (the gold band) and keeps it
@@ -79,10 +79,11 @@ await withHarness(async (app) => {
     const pageRect = () => run(app, `const e = document.querySelector('.forward-only-editor'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(',') + '|' + e.innerText.trim();`);
 
     await open(null);
+    await press('[data-mine-add]');
     const d1 = await run(app, `const q = (s) => document.querySelector(s); const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
-      const p = q('[data-mine-picture]'), grp = q('[data-mine-doors]'), a = q('[data-mine-add]'), bring = q('[data-mine-bring]');
-      return { text: p && p.textContent.trim(), cls: p && p.className, same: !!p && !!a && p.className === a.className, inGroup: !!(p && grp && grp.contains(p)), rp: r(p), rg: r(grp), ra: r(a), rb: r(bring), off: !!(p && p.disabled) };`) ?? {};
-    ok('D1: under Mine a third worded button, "From a Picture...", in the doors\' own group and the same button style, on and on screen', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
+      const p = q('[data-mine-picture]'), grp = q('[data-colour-custom-row]'), a = q('[data-colour-keep]'), bring = q('[data-mine-bring]'), doors = [...document.querySelectorAll('[data-mine-doors] button')].length;
+      return { text: p && p.textContent.trim(), cls: p && p.className, doors, same: !!p && !!a && p.className === a.className, inGroup: !!(p && grp && grp.contains(p)), rp: r(p), rg: r(grp), ra: r(a), rb: r(bring), off: !!(p && p.disabled) };`) ?? {};
+    ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine still has its two doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 2 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
     const before = await pageRect();
     const opened = await choose('png');
     const w1 = await win();
@@ -108,14 +109,15 @@ await withHarness(async (app) => {
     await app.key('Escape');
     await run(app, 'await window.__vi.sleep(400);');
     ok('D6c: Escape closes it too', (await win()) === null);
+    await run(app, "if (!document.querySelector('[data-colour-custom-row]')) { document.querySelector('[data-mine-add]')?.click(); await window.__vi.sleep(400); } return null;");
     await choose('text');
     const d7 = await run(app, "return { window: !!document.querySelector('[data-picture-swatch]'), line: (document.querySelector('[data-mine-picture-line]') || {}).textContent || '' };") ?? {};
     ok('D7: a file that is not a picture says so in one line and opens nothing', d7.window === false && /JPEG, PNG or WebP/.test(d7.line), d7);
 
     // ---- D8: 24 a home
     await open({ projectId: made.p3, source: 'page', origin: 'project' });
-    const d8 = await run(app, "const b = document.querySelector('[data-mine-picture]'); return b ? { off: b.disabled } : null;");
-    ok('D8: with 24 swatches "From a Picture..." is off, as New Swatch is', !!d8 && d8.off === true, d8);
+    const d8 = await run(app, "const a = document.querySelector('[data-mine-add]'); return { addOff: !!a && a.disabled, picture: !!document.querySelector('[data-mine-picture]') };");
+    ok('D8: with 24 swatches New Swatch is off, so the picture door is not on offer', !!d8 && d8.addOff === true && d8.picture === false, d8);
 
     // ---- D9: the other door, a Photo Card on a Board (only the first theme: the menu is the same in all)
     if (theme === THEMES[0]) {
