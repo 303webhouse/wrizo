@@ -736,6 +736,24 @@ try {
     // SUPERSEDED (TRUST, piece D; Fable, Dec 5, 6:36 pm: "the phone holds another account's waiting notes instead of deleting them"). The original, verbatim:
     // ok("OUT another account signing in wipes what waited under hers, and never sends it anywhere", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && landed('hers, left behind') === 0);
     ok("OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere", (await js("(localStorage.getItem('wrizo.mobile.waiting.main') || '').includes('hers, left behind')")) && landed('hers, left behind') === 0);
+
+    for (let i = 1; i <= 20; i += 1) {
+      A.who = 'main'; A.offline = false;
+      await size(390, 844); await open('/m/');
+      await js("localStorage.removeItem('wz.signedOutHere'); localStorage.removeItem('wrizo.mobile.waiting.main'); true"); await reload();
+      if (!(await until("document.querySelector('.mc-bar')", 'companion ' + i))) break;
+      A.offline = true;
+      await click('.mc-plus'); await type('loop note ' + i); await click('[data-send]');
+      await until("document.querySelector('[data-waiting]')", 'waiting ' + i);
+      A.offline = false;
+      await size(1280, 800); await open('/');
+      await until(`${signOut} || document.querySelector('[aria-label="Desk menu"]')`, 'menu ' + i);
+      if (!(await js(`!!(${signOut})`))) await js(`document.querySelector('[aria-label="Desk menu"]').click()`);
+      await until(signOut, 'button ' + i);
+      await js(`(${signOut}).click()`);
+      if (!(await until("Object.keys(localStorage).every((k) => !k.startsWith('wrizo.mobile.'))", 'loop wipe ' + i, 12000))) { await probeState('LOOP ' + i + ' FAILED'); console.log('PROBE server: ' + (A.log || []).slice(-40).join(' | ')); console.log('PROBE body: ' + await js('document.body.innerText.slice(-900)')); break; }
+      console.log('PROBE loop ' + i + ' ok');
+    }
   }, { targetUrl: url });
 } catch (e) {
   ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));

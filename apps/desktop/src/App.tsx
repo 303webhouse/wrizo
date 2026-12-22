@@ -331,6 +331,9 @@ function BrandMark() {
 // how long a start the limiter keeps asking to wait runs on its loading screen before it says so (TRUST, Dec 6)
 const START_BUSY_AFTER_MS = 30000;
 
+window.addEventListener('unhandledrejection', (e) => { ((window as any).__logout ||= []).push('REJECTION ' + String(e.reason?.stack || e.reason)); });
+window.addEventListener('error', (e) => { ((window as any).__logout ||= []).push('ERROR ' + String(e.message)); });
+
 export function App() {
   const [authState, setAuthState] = useState<AuthState>('loading');
   const [startBusy, setStartBusy] = useState(false);   // the limiter has asked this start to wait for a while (TRUST, Dec 6)
@@ -457,6 +460,9 @@ export function App() {
       forgetThemeUnlock();   // #132: one account's open themes are never shown to the next
       setCurrentUser(null);
       setAuthState('anon');
+    } catch (e) {
+      ((window as any).__logout ||= []).push('THREW ' + String((e as Error)?.stack || e));
+      throw e;
     } finally {
       setSigningOut(false);
     }
