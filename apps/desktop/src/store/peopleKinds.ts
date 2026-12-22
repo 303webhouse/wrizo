@@ -15,6 +15,10 @@ const FIELDS: Record<PeopleKind, readonly (readonly [string, DeskTermId, 'text' 
   house: [['crest', 'peopleFieldCrest', 'link'], ['history', 'peopleFieldHistory', 'link', 'page'], ['seat', 'peopleFieldSeat', 'link']],
 };
 
+/** The app's two kinds and their fields: the only ids a saved Board preset keeps (store/boardPreset.ts). They are not ids of anything of hers. */
+export const PEOPLE_KIND_IDS: ReadonlySet<string> = new Set(Object.keys(FIELDS));
+export const PEOPLE_FIELD_IDS: ReadonlySet<string> = new Set(Object.values(FIELDS).flatMap((list) => list.map(([id]) => id)));
+
 const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** The Board with the two kinds. A kind she already has (by its fixed id, or by its name) is left as it is and only what is missing is added; with both there the list comes back unchanged. No Card is made. */
