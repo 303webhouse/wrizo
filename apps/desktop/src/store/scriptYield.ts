@@ -40,7 +40,9 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
       const cap = col?.parentElement;
       if (!col || !cap) return;
       const zoomed = col.dataset.zoom === 'true';
-      const open = toolsOpen && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
+      // NOMAD N2's rule, as for a prose Page (DeskFrame): his Front menu floating from the point she pressed takes no room
+      const floats = document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute('data-nomad-front-at');
+      const open = toolsOpen && !floats && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
       const gave = stage.hasAttribute('data-yield');
       // as a prose page: a menu that closes because she typed does not resize the page under her keys, and the page comes back only once the menu has gone
       if (open || zoomed) held.current = false;
