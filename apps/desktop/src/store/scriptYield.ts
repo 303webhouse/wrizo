@@ -58,8 +58,9 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const s = stage.getBoundingClientRect(), c = col.getBoundingClientRect();
         const left = c.left - given.current, width = c.right - left;   // the page as it stands with no menu
         const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
-        const rail = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
         const small = onePanelAt(window.innerWidth);
+        // above 1600 the menu runs out to the rail, past the stage's edge, as a prose Page's does (DeskFrame's railRight; Fable, Dec 22, 2:04 pm: from the stage's edge it opened at 288 where a Page's opens at 540)
+        const rail = strip && strip.width > 0 ? (small ? Math.max(strip.right, s.left) : strip.right) : s.left;
         const k = chromeK();
         const back = Math.max(320 * k, Math.min(0.34 * window.innerWidth, 460 * k));
         const beyond = s.right - c.right;

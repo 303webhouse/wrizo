@@ -6,6 +6,7 @@
 //   LINES    the six-page script's lines, element by element and sheet by sheet, are the ones main draws (GOLD.lines, read on main at 4d781f584, 816 px, 16 px)
 //   PDF      its PDF is the same bytes main makes (GOLD.pdf)
 //   MENUS    at 2560 and 1366, an open Front menu and an open Back menu stand on neither sheet; at 2560 the sheet does not move for them
+//   FRONT    at 2560, 1920 and 1366 the Front menu is as wide beside a script as beside an ordinary Page
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-sheet-size-dec22.mjs
 import fs from 'node:fs';
@@ -135,6 +136,18 @@ await withHarness(async (app) => {
       await press('.wz-tutor-grip');
     }
   }
+  // THE FRONT MENU'S WIDTH (Fable, Dec 22, 2:04 pm, on the first build: it opened at 288 beside the big sheet, where an ordinary Page's opens at 540; the room was measured from the stage's edge, not the rail's)
+  for (const [w, h] of [[2560, 1250], [1920, 1080], [1366, 768]]) {
+    const front = async (id) => {
+      await open('machina', id, w, h);
+      if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip');
+      return ev("(() => { const p = document.querySelector('.wz-sliver-panel'), r = p && p.getBoundingClientRect(), rail = document.querySelector('.desk-frame-strip'); return r ? { width: Math.round(r.width), left: Math.round(r.left), rail: rail ? Math.round(rail.getBoundingClientRect().right) : 0 } : null; })()");
+    };
+    const page = await front('sz-prose');
+    const script = await front('sz-script');
+    console.log(`  READ [front ${w}]: page ${page && page.width} script ${script && script.width}`);
+    ok(`FRONT WIDTH [machina ${w}]: the Front menu is as wide beside a script as beside an ordinary Page, and clear of the rail`, !!page && !!script && Math.abs(page.width - script.width) <= 2 && script.left >= script.rail - 1, { page, script });
+  }
   // FREE WRITE: the Typewriter zoom enlarges an ordinary Page and a script's sheets alike. Entered by its own tab, as she enters it (a script keeps no remembered mode: the first tip run read it unzoomed)
   const freeWrite = async (id, w, h) => {
     await open('machina', id, w, h);
@@ -169,7 +182,7 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 6 * 4 + 2 * 3 + 2 + 3 + 1;
+const EXPECTED = 6 * 4 + 2 * 3 + 2 + 3 + 1 + 3;
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-SHEET-SIZE-DEC22 VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-SHEET-SIZE-DEC22 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
