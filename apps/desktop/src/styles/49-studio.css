@@ -6,6 +6,7 @@
 :root[data-theme='machina'][data-machina2-room='light'], :root[data-theme='plateau'][data-arbor2-room='day'], :root[data-theme='nomad'][data-nomad-room='light']{ --accent-green:#256238; }
 :root[data-page='light'] .board-canvas{ --accent-green:#256238; }
 :root[data-page='dark'] .board-canvas{ --accent-green:#7fb069; }
+:root[data-theme='plateau'][data-page] .board-canvas{ --accent-green:#256238; }   /* Arbor's Board paper stays light by night too */
 .wz-studio{ display:block; margin:0 0 12px; font-size:12.5px; line-height:1.4; color:var(--text-mid, inherit); }
 .wz-studio-h{ margin:0 0 6px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low, inherit); }
 .wz-studio-over{ display:block; margin:0 0 6px; padding:0; background:none; border:0; text-align:left; font:inherit; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low, inherit); }

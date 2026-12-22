@@ -285,13 +285,13 @@ async function moved(app) {
 }
 
 // what a line of text reads at against what it sits on: every background up the tree, composited, and the text over that
-const MEASURE = `window.__ratio = (el) => {
+const MEASURE = `window.__ratio = (el, ground, stopAt) => {
   if (!el) return null;
   const parse = (s) => { let m = /rgba?\\(([^)]+)\\)/.exec(s); if (m) { const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
     m = /color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?\\)/.exec(s); return m ? [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : Number(m[4])] : [0, 0, 0, 0]; };
   const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
-  const stack = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c[3] > 0) stack.push(c); if (c[3] >= 1) break; }
-  let bg = [255, 255, 255, 1]; for (let i = stack.length - 1; i >= 0; i -= 1) bg = over(stack[i], bg);
+  const stack = []; for (let e = el; e && !(stopAt && e.matches(stopAt)); e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c[3] > 0) stack.push(c); if (c[3] >= 1) break; }
+  let bg = ground ? [...ground, 1] : [255, 255, 255, 1]; for (let i = stack.length - 1; i >= 0; i -= 1) bg = over(stack[i], bg);
   const fg = over(parse(getComputedStyle(el).color), bg);
   const lum = (c) => [0, 1, 2].map((i) => { const v = c[i] / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
   const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
@@ -325,13 +325,18 @@ async function dress(app) {
     await press('[data-dice-samples]', 200); await app.cdp('Input.insertText', { text: SAMPLES }); await sleep(250);
     await press('[data-dice-go]', 500);
     await ev(MEASURE);
+    // the paper as her eye has it: a picture of a bare spot of the Board (Flux paints its ground on a layer of its own, under a clear canvas, so no computed background says what is there)
+    const spot = await ev("(() => { const r = document.querySelector('.board-canvas-wrap').getBoundingClientRect(); return { x: Math.round(r.left + r.width * 0.55), y: Math.round(r.top + r.height * 0.45) }; })()");
+    const shot = (await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x: spot.x, y: spot.y, width: 40, height: 40, scale: 1 } })).data;
+    const ground = await ev(`(async () => { const img = new Image(); img.src = 'data:image/png;base64,${shot}'; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data; const med = (k) => { const v = []; for (let i = k; i < d.length; i += 4) v.push(d[i]); v.sort((a, b) => a - b); return v[v.length >> 1]; }; return [med(0), med(1), med(2)]; })()`);
     const name = await ev("(() => { const e = document.querySelector('[data-dice-name]'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor, read: window.__ratio(e) }; })()");
     const trayTag = await ev("window.__ratio(document.querySelector('[data-dice-rolled]'))");
     await press('[data-dice-tool="roll"]'); await press('[data-dice-go]', 500);
     const line = await ev("(() => { const e = document.querySelector('[data-dice-line]'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor }; })()");
     // Studio's two other green words, stood where Studio draws them: the Tutor's "Asked" tag in the panel and the Board's "Not Placed Yet" on the paper
     const asked = await ev("(() => { const host = document.querySelector('.wz-tutor-body') || document.querySelector('.wz-tutor-panel'); if (!host) return null; const s = document.createElement('span'); s.className = 'wz-studio-tag'; s.textContent = 'Asked'; host.appendChild(s); const r = window.__ratio(s); s.remove(); return r; })()");
-    const waiting = await ev("(() => { const host = document.querySelector('.board-canvas'); if (!host) return null; const b = document.createElement('div'); b.className = 'wz-studio-band'; b.innerHTML = '<span class=\"wz-studio-band-label\">Not Placed Yet</span>'; host.appendChild(b); const r = window.__ratio(b.firstChild); b.remove(); return r; })()");
+    const waiting = await ev("(() => { const host = document.querySelector('.board-canvas'); if (!host) return null; const b = document.createElement('div'); b.className = 'wz-studio-band'; b.innerHTML = '<span class=\"wz-studio-band-label\">Not Placed Yet</span>'; host.appendChild(b); const r = window.__ratio(b.firstChild, " + J(ground) + ", '.board-canvas'); b.remove(); return r; })()");
     for (const [what, r] of [['the tray tag', trayTag], ['Asked', asked], ['Not Placed Yet', waiting]]) reads.push({ look: tag, what, ...(r ?? { ratio: 0 }), worn });
     for (const [what, d] of [['a name', name], ['a line', line]]) if (!d || d.edge > 0 || /rgba\(0, 0, 0, 0\)|transparent/.test(d.fill)) edged.push({ look: tag, what, ...(d ?? {}) });
     if (theme === 'nomad') round.push(...(await ev(`[...document.querySelectorAll('.wz-dice-mark, .wz-dice-tray, .wz-dice-tray *')].filter((e) => e instanceof HTMLElement && getComputedStyle(e).borderTopLeftRadius !== '0px').map((e) => e.className || e.tagName).slice(0, 8)`)).map((c) => tag + ': ' + c));
