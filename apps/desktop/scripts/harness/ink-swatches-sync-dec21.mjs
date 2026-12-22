@@ -28,37 +28,37 @@ await withHarness(async (app) => {
   const make = (title, swatches, clean) => run(app, `
     const p = window.wrizoCreateProject(${J(title)});
     const q = window.wrizoPatchProject(p.id, { docSettings: Object.assign({}, p.docSettings || {}, { font: 'Here' }, ${J(swatches)}.length ? { swatches: ${J(swatches)} } : {}) });
-    if (${J(!!clean)}) window.wrizoMarkClean(p.id);
+    if (${J(!!clean)} && window.wrizoMarkClean) window.wrizoMarkClean(p.id);
     return q;`);
-  const pull = (p, changes) => run(app, `return window.wrizoApplyRemoteProject(${J({ ...p, ...changes })});`);
+  const pull = (p, changes) => run(app, `return window.wrizoApplyRemoteProject ? window.wrizoApplyRemoteProject(${J({ ...(p ?? { id: 'none' }), ...changes })}) : null;`);
 
   // P1: clean here, the pulled copy is newer
   {
     const here = await make('Alder', [sw('a', '#111111', 1)], true);
-    const after = await pull(here, { title: 'Alder (phone)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('b', '#222222', 2)] } });
-    const d = await dirty(here.id);
+    const after = await pull(here ?? { id: 'none' }, { title: 'Alder (phone)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('b', '#222222', 2)] } });
+    const d = await dirty(here?.id);
     ok('P1: a newer pulled Project wins the Project (its title and settings) and takes the swatch only this device had; stamped after the pulled copy and unsynced, so it goes back', !!after && after.title === 'Alder (phone)' && after.docSettings.font === 'There' && JSON.stringify(live(after.docSettings.swatches)) === JSON.stringify(['a', 'b']) && after.updatedAt > '2099-01-01T00:00:00.000Z' && d === true, { title: after?.title, font: after?.docSettings?.font, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt, dirty: d });
   }
   // P2: an unsynced edit here
   {
     const here = await make('Birch', [sw('a', '#111111', 1)], false);
-    await run(app, `return window.wrizoPatchProject(${J(here.id)}, { title: 'Birch (mine)' });`);
-    const after = await pull(here, { title: 'Birch (theirs)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('b', '#222222', 2)] } });
-    const d = await dirty(here.id);
+    await run(app, `return window.wrizoPatchProject(${J(here?.id)}, { title: 'Birch (mine)' });`);
+    const after = await pull(here ?? { id: 'none' }, { title: 'Birch (theirs)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('b', '#222222', 2)] } });
+    const d = await dirty(here?.id);
     ok('P2: with an unsynced edit here, this copy stays the winner (its title, its settings), takes the swatch the other device made, and is stamped after the pulled copy', !!after && after.title === 'Birch (mine)' && after.docSettings.font === 'Here' && JSON.stringify(live(after.docSettings.swatches)) === JSON.stringify(['a', 'b']) && after.updatedAt > '2099-01-01T00:00:00.000Z' && d === true, { title: after?.title, font: after?.docSettings?.font, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt });
   }
   // P3: a delete here is not undone
   {
     const here = await make('Cedar', [sw('a', '#111111', 5, { gone: true }), sw('c', '#333333', 1)], true);
-    const after = await pull(here, { title: 'Cedar (phone)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('a', '#111111', 1), sw('c', '#333333', 1)] } });
+    const after = await pull(here ?? { id: 'none' }, { title: 'Cedar (phone)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('a', '#111111', 1), sw('c', '#333333', 1)] } });
     ok('P3: the swatch she deleted here (a stamp) is not brought back by a newer pulled copy that still holds it', !!after && JSON.stringify(live(after.docSettings.swatches)) === JSON.stringify(['c']) && after.docSettings.swatches.some((s) => s.id === 'a' && s.gone), { swatches: after?.docSettings?.swatches?.map((s) => [s.id, !!s.gone]) });
   }
   // P4: no swatch anywhere: as it came, and not marked unsynced
   {
     const here = await make('Dune', [], true);
     const came = { title: 'Dune (phone)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There' } };
-    const after = await pull(here, came);
-    const d = await dirty(here.id);
+    const after = await pull(here ?? { id: 'none' }, came);
+    const d = await dirty(here?.id);
     ok('P4: with no swatch on either side the pulled Project is stored exactly as it came (its time, its settings) and is not marked unsynced', !!after && after.title === came.title && after.updatedAt === came.updatedAt && JSON.stringify(after.docSettings) === JSON.stringify(came.docSettings) && d === false, { at: after?.updatedAt, docSettings: after?.docSettings, dirty: d });
   }
   // B1: a Board with an unsynced edit here and a pulled copy
