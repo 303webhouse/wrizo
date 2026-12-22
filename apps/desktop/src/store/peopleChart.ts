@@ -13,9 +13,10 @@ import { liveBoxes, isPurged } from './boxTombstones';
 
 export type Gap = 'trash' | 'gone' | 'elsewhere';
 /** A place in a row. `key` is what lines point at: the Card's id, or board/card for a Card on another Board. */
-export interface Seat { key: string; card: string; gap?: Gap; loop?: true }
+export interface Seat { key: string; card: string; gap?: Gap }
 export interface SetBy { card: string; field: string }
-/** One line, and the field or fields that set it. A parent line runs from the parent to the child. `across`: partners who cannot share a row. */
+/** One line, and the field or fields that set it. A parent line runs from the parent to the child. `across`: partners who cannot share a row. `loop`: it touches someone in a loop, who stands in no row,
+ *  so nothing is drawn for it on the rows. */
 export interface ChartLine { kind: 'parent' | 'partner'; from: string; to: string; set: SetBy[]; loop?: true; across?: true }
 export interface ChartHouse { key: string; card: string; gap?: Gap; people: string[] }
 export interface PeopleChart {
@@ -23,7 +24,7 @@ export interface PeopleChart {
   lines: ChartLine[];
   noParent: string[];    // "No Parent Yet": everyone with no parent link, whether or not they stand in a row
   houses: ChartHouse[];
-  loops: string[][];     // each a set of people who are one another's parents
+  loops: string[][];     // each a set of people who are one another's parents; they stand in no row until she mends it
 }
 
 type Role = 'parent' | 'partner' | 'house';
@@ -150,13 +151,17 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
   }
   const looped = new Set<number>(comps.map((s, i) => (s.length > 1 || (below.get(s[0]) as string[]).includes(s[0]) ? i : -1)).filter((i) => i >= 0));
   const loops = [...looped].map((i) => comps[i]).sort((a, b) => (order.get(a[0]) as number) - (order.get(b[0]) as number));
-  for (const l of parentLines) if (comp.get(l.from) === comp.get(l.to)) l.loop = true;
+  // people in a loop leave the rows (Fable, Dec 22): every line that touches one is marked, and whoever else it joins stands where a founder would. Her fields stay as she filled them
+  const gone = new Set(loops.flat());
+  for (const l of drawn) if (gone.has(l.from) || gone.has(l.to)) l.loop = true;
+  const shown = drawn.filter((l) => !l.loop);
+  const seated = keys.filter((k) => !gone.has(k) && (!gaps.has(k) || shown.some((l) => l.from === k || l.to === k)));   // a gap holds a place only where a line is drawn to it
 
   // partners share a row: their sets are joined, unless one stands above the other, when the line is kept and marked
   const head = comps.map((_, i) => i);
   const find = (i: number): number => { while (head[i] !== i) { head[i] = head[head[i]]; i = head[i]; } return i; };
   const down: number[][] = comps.map(() => []);
-  for (const l of parentLines) { const a = comp.get(l.from) as number, b = comp.get(l.to) as number; if (a !== b) down[a].push(b); }
+  for (const l of shown) if (l.kind === 'parent') down[comp.get(l.from) as number].push(comp.get(l.to) as number);
   const reaches = (from: number, goal: number): boolean => {
     const todo = [from], met = new Set([from]);
     while (todo.length) {
@@ -168,7 +173,7 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
     }
     return false;
   };
-  const partners = drawn.filter((l) => l.kind === 'partner');
+  const partners = shown.filter((l) => l.kind === 'partner');
   for (const l of partners) {
     const a = find(comp.get(l.from) as number), b = find(comp.get(l.to) as number);
     if (a === b) continue;
@@ -178,7 +183,7 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
   }
 
   // rows: each set one row below its lowest parent; then, from the bottom up, pulled down to stand just above its own highest child
-  const groups = [...new Set(comps.map((_, i) => find(i)))];
+  const groups = [...new Set(seated.map((k) => find(comp.get(k) as number)))];
   const kids = new Map<number, Set<number>>(groups.map((g) => [g, new Set(down[g].map(find).filter((c) => c !== g))]));
   const waiting = new Map<number, number>(groups.map((g) => [g, 0]));
   for (const set of kids.values()) for (const c of set) waiting.set(c, (waiting.get(c) as number) + 1);
@@ -198,7 +203,7 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
   const mates = new Map<string, string[]>(keys.map((k) => [k, []]));
   for (const l of partners) if (!l.across) { mates.get(l.from)?.push(l.to); mates.get(l.to)?.push(l.from); }
   const members = new Map<number, string[]>(groups.map((g) => [g, []]));
-  for (const k of keys) members.get(find(comp.get(k) as number))?.push(k);
+  for (const k of seated) members.get(find(comp.get(k) as number))?.push(k);
   const beside = (set: string[]): string[] => {
     const out: string[] = [], done = new Set<string>();
     for (const start of [...set.filter((k) => (mates.get(k) as string[]).length <= 1), ...set]) {
@@ -215,7 +220,7 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
 
   // order along a row: under one's parents, else the order the Cards are in
   const above = new Map<string, string[]>(keys.map((k) => [k, []]));
-  for (const l of parentLines) if (!l.loop) above.get(l.to)?.push(l.from);
+  for (const l of shown) if (l.kind === 'parent') above.get(l.to)?.push(l.from);
   const rows: Seat[][][] = [];
   const spot = new Map<string, number>();
   const depth = groups.length ? Math.max(...level.values()) + 1 : 0;
@@ -232,7 +237,7 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
     rows.push(row.map((g) => beside(members.get(g) as string[]).map((key): Seat => {
       spot.set(key, x); x += 1;
       const gap = gaps.get(key);
-      return { key, card: gap?.card ?? key, ...(gap ? { gap: gap.gap } : {}), ...(looped.has(comp.get(key) as number) ? { loop: true as const } : {}) };
+      return { key, card: gap?.card ?? key, ...(gap ? { gap: gap.gap } : {}) };
     })));
   }
 
