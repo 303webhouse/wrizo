@@ -475,15 +475,19 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   <div className="wz-ink-group">{t('inkMine')}</div>
                   <div className="wz-ink-chips" role="radiogroup" aria-label={t('inkMine')} data-ink-chips="mine">
                     {mine.map((sw) => hexChip(sw.hex, sw.id, sw.name ? `${sw.name} ${sw.hex}` : sw.hex))}
-                    <button type="button" className="mode-swatch wz-ink-chip wz-ink-chip-add" data-mine-add="" disabled={full} {...named(t('inkMineAdd'))} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>+</button>
                   </div>
-                  {full && <div className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</div>}
+                  {/* two worded doors under Mine, in the button style "+ Custom..." wore (Fable, Dec 21, 5:49 pm): at 24 the first is off and its words stand beside it */}
+                  <div className="wz-ink-doors" data-mine-doors="">
+                    <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('inkMineAdd')}</button>
+                    <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => setBring(bring === null ? { from: null, picked: [] } : null)}>{t('inkMineBring')}</button>
+                    {full && <span className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</span>}
+                  </div>
                   {heldMine && (
                     <button type="button" className="mode-tbtn wz-ink-mine-remove" data-mine-remove="" onClick={() => { if (setHomeSwatches(home, removeSwatch(mineAll, heldMine.id, new Date().toISOString()))) setTick((n) => n + 1); }}>{t('inkMineRemove')}</button>
                   )}
                 </>
               )}
-              {/* any colour: the custom row of the reorg picker (reorg/ColourPicker.tsx) - the same field, preview, words and rule: any colour, no warning, no refusal. With a home, the "+" in Mine opens it */}
+              {/* any colour: the custom row of the reorg picker (reorg/ColourPicker.tsx) - the same field, preview, words and rule: any colour, no warning, no refusal. With a home, "New Swatch" under Mine opens it */}
               {!custom
                 ? (home ? null : <button type="button" className="reorg-colour-customize wz-ink-custom-open" data-colour-custom="" onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('reorgColourCustom')}</button>)
                 : (
@@ -496,9 +500,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                     {home && <button type="button" className="reorg-colour-use" data-colour-keep="" disabled={!isHexColour(hex) || full} onClick={() => { keep(hex.toUpperCase()); pickHex(hex); }}>{t('inkMineKeep')}</button>}
                   </div>
                 )}
-              {home && (bring === null
-                ? <button type="button" className="reorg-colour-customize wz-ink-bring-open" data-mine-bring="" onClick={() => setBring({ from: null, picked: [] })}>{t('inkMineBring')}</button>
-                : (
+              {home && bring !== null && (
                   <div className="wz-ink-bring" data-mine-bring-panel="">
                     {others.length === 0 && <div className="wz-ink-note" role="status">{t('inkMineNone')}</div>}
                     {others.length > 0 && !picked && others.map((o, i) => (
@@ -521,7 +523,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                       </>
                     )}
                   </div>
-                ))}
+                )}
             </div>
           )}
 
