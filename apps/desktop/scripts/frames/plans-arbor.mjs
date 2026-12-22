@@ -118,4 +118,17 @@ const screens = {
   },
 };
 
+// a Board's Presets window, opened from Tools on an open Board, its Story door showing (Fable, Dec 22, 2:29 pm: one window more for the size work)
+screens['board-presets'] = async (app, ctx) => {
+  await app.evalJs(`(() => { const has = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => e.id);
+    if (!has.includes('pr-board')) window.wrizoCreateJournalPage({ id: 'pr-board', text: 'People of Corrow', createdAt: ${q(T0)}, source: 'page', origin: 'loose', pageType: 'board', boxes: [${JSON.stringify(card('o', 'Ser Odren', 0))}, { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: ${q(T0)} }] });
+    window.wrizoFlushNow(); return true; })()`);
+  await at(app, ctx, "!!document.querySelector('[data-box-id]')", 'pr-board');
+  await click(app, '.wz-sliver-grip', 900);
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || ''))?.click(); null");
+  await sleep(1200);
+  if ((await app.evalJs(`document.querySelector('.deck-wizard-dialog [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await click(app, '.deck-wizard-dialog [data-door="story"]', 900);
+  await settle(app);
+};
+
 export default screens;

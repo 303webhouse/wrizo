@@ -1,4 +1,4 @@
-// MY PLANS SCREENS ON HIS SCREEN (PRESETS-B; Fable, Dec 22, 1:55 pm, size-presets-brief-dec22.md; Nick's size table of Dec 18). The seven screens the brief names, at 2560 x 1250 and 1366 x 768,
+// MY PLANS SCREENS ON HIS SCREEN (PRESETS-B; Fable, Dec 22, 1:55 pm, size-presets-brief-dec22.md; Nick's size table of Dec 18). The seven screens the brief names, and a Board's Presets (2:29 pm: 1050 wide), at 2560 x 1250 and 1366 x 768,
 // night (and by day where a fault is a day fault), in Machina. The screens are built by the frames file (frames/plans-arbor.mjs), so what is measured is what was pictured.
 //   S [screen size]  the window is as wide as the brief says; no word under 13 px at 2560 (11 at 1366); what was 12 to 13.5 is 15 or more; names of Cards and kinds and window titles 18; buttons and
 //                    fields 36 high and nothing pressed under 28
@@ -35,11 +35,12 @@ const WINDOWS = {
   story: { sel: '.wz-story-box', width: { 2560: [330, 330], 1366: [268, 268] } },
   room: { sel: '.wz-room-sheet', width: { 2560: [1980, 1980], 1366: [1180, 1480] } },
   table: { sel: '.board-table', width: { 2560: [600, 2500], 1366: [900, 1300] } },
+  'board-presets': { sel: '.deck-wizard-dialog--presets', width: { 2560: [1050, 1050], 1366: [840, 840] } },
 };
 // today 12 to 13.5 px: 15 or more at 2560
-const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value, .wz-cf-link, .wz-cf-note, .wz-cf-add';
+const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value, .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
 // names of Cards and kinds, and window titles: 18
-const NAMES = '.wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name';
+const NAMES = '.wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
 
 const MEASURE = (sel, inner) => `(() => {
   const w = document.querySelector(${J(sel)}); if (!w) return null;
