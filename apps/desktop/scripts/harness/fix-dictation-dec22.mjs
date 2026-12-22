@@ -21,6 +21,9 @@
 // MUT lines prove the reader goes RED on a doubled phrase, a lost one and a wrong count.
 // No red-first run is possible for the laws (no product change is made); the MUT lines are this file's proof that its readers can see a fault.
 // Run: node scripts/harness/fix-dictation-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -257,6 +260,10 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}  [${c.detail}]`);
 console.log('DICTATION TABLE ' + J(observed));
+{   // the table is kept as a file beside the frames (Actions uploads $RUNNER_TEMP/suite): a passing run keeps no console output
+  const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'fix-dictation');
+  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'table.json'), JSON.stringify({ observed, checks }, null, 1)); } catch { /* no place to keep it */ }
+}
 const pass = checks.length > 0 && checks.every((c) => c.pass);
 console.log(`DICTATION VERIFY: ${pass ? 'PASS' : 'FAIL'} (${checks.filter((c) => c.pass).length}/${checks.length})`);
 process.exit(pass ? 0 : 1);
