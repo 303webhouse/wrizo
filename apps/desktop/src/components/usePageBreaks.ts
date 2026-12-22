@@ -44,8 +44,7 @@ function framesOf(title: string | null, parts: readonly DocPart[], texts: readon
 }
 function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame): LineUnit[] {
   const out = paragraphUnits(laid.lines, laid.units, PARA_GAP_PT * PT_PX);
-  const i = f.lead || f.flowGap ? laid.lines.findIndex((l) => l.trim() !== '') : -1;
-  if (i >= 0) out[i] = { ...out[i]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
+  if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
   return out;
 }
 

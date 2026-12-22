@@ -11,7 +11,7 @@ import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
 import { type LineUnit } from './pageBreaks';
 import { pageSetupOf, type PageSetup } from './proseDoc';
-import { WORD_FACE, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
+import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from './persistence';
@@ -104,7 +104,9 @@ export function unitOfRow(row: HTMLElement): LineUnit {
 // ---- the file's dress over the copy (page numbers S1): the screen keeps her page's look; the copy is set in the face, size and line the Word file will have, so its pages are the file's ----
 /** A point of the file in the copy's px (scale 1). */
 export const PT_PX = LETTER_IN_BASE / 72;
-export interface Dress { family: string; sizePx: number; lineHeight: number }
+export interface Dress { family: string; sizePx: number; lineHeight: number; widthPx: number }
+// the copy is laid this many times larger and its heights read back divided: at 11 px a browser rounds each letter's width, and a line wraps a word early; the file wraps by the face's own widths
+const FINE = 8;
 // a face the table does not know (one added from her computer) is read once, off her browser's own `line-height: normal`
 const measured = new Map<string, number>();
 function singleOf(face: string, family: string): number {
@@ -127,9 +129,11 @@ export const familyOf = (face: string): string => rosterFace(face)?.stack ?? `'$
 /** How the file sets one Section: its face, size and line. */
 export function dressOf(setup: PageSetup, face: string, points: number): Dress {
   const family = familyOf(face);
-  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family) };
+  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (PAPER_PT.w - 2 * WORD_MARGIN_TWIPS[setup.margins] / 20) * PT_PX };
 }
-export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}`;
+export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}`;
+
+const fineUnit = (row: HTMLElement): LineUnit => { const u = unitOfRow(row); return { ...u, h: u.h / FINE }; };
 
 // ---- the copy ----
 export class LetterPage {
@@ -165,10 +169,10 @@ export class LetterPage {
     }
     this.root = root!;
     this.host = cur!;
-    this.host.style.position = 'relative';
-    this.host.style.fontFamily = dress.family;
-    this.host.style.fontSize = `${dress.sizePx}px`;
-    this.host.style.lineHeight = String(dress.lineHeight);
+    const wide = `${dress.widthPx * FINE}px`;
+    // the file's own defaults where it says nothing: no kerning, no ligatures
+    Object.assign(this.host.style, { position: 'relative', fontFamily: dress.family, fontSize: `${dress.sizePx * FINE}px`, lineHeight: String(dress.lineHeight), width: wide, minWidth: wide, maxWidth: wide,
+      flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontKerning: 'none', fontVariantLigatures: 'none' });
     document.body.appendChild(this.root);
   }
 
@@ -226,7 +230,7 @@ export class LetterPage {
     for (let i = 0; i < this.units.length; i++) {
       if (this.units[i]) continue;
       if (left-- <= 0) return false;
-      this.units[i] = unitOfRow(this.rows[i]);
+      this.units[i] = fineUnit(this.rows[i]);
     }
     return true;
   }
@@ -235,7 +239,7 @@ export class LetterPage {
   remeasure(i: number, line: string): boolean {
     if (i < 0 || i >= this.rows.length || this.lines.length !== this.rows.length) return false;
     if (this.lines[i] !== line) { this.lines[i] = line; this.redraw(i); }
-    this.units[i] = unitOfRow(this.rows[i]);
+    this.units[i] = fineUnit(this.rows[i]);
     return true;
   }
 

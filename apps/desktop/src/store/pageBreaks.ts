@@ -41,7 +41,10 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): 
     const remain = extra + (n - j) * p;
     if (used + remain <= H + EPS) { used += remain; i++; j = 0; continue; }
     let k = p > 0 ? Math.floor((H - used - extra) / p + EPS) : 0;
-    if (k <= 0) k = used === 0 ? 1 : 0;   // a line taller than a page still takes one
+    // Word's widow and orphan control (on unless a file says otherwise, and ours says nothing): never one line of a paragraph alone at a page's foot or at its head
+    const left = n - j;
+    if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; }
+    if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor(H / p + EPS))) : 0;   // at a page's top something must be taken: a line taller than a page still takes one
     const line = j + k;
     if (line >= n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; }   // a guard: cannot happen while k < n - j
     br.push(u.base + (u.starts[line] ?? 0));
@@ -53,15 +56,28 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): 
 /** The breaks of one run of lines that starts a page. */
 export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] { return walkRun(units, H).breaks; }
 
-/** The file's paragraphs over the screen's lines (a blank line ends one, and several end one): a blank line takes no line of its own, and the first line after it takes `gap` above it. */
+// a line the file sets as a paragraph of its own: a heading, a quote, a list line (store/proseDoc.ts joins only plain lines of one look)
+const OWN_PARAGRAPH = /^\s*(#{1,6}\s|>|[-*+\u2022\u25cb\u25aa]\s|\d+[.)]\s)/;
+/** The file's paragraphs over the screen's lines, one unit each: plain lines that follow one another are one paragraph (the file joins them with line breaks), a blank line ends it and several end one. A blank
+ *  takes no line of its own; the first paragraph after it takes `gap` above it. A unit's line starts are offsets from its first line's. */
 export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number): LineUnit[] {
-  let seen = false, blank = false;
-  return units.map((u, i) => {
-    if ((lines[i] ?? '').trim() === '') { blank = true; return { ...u, h: 0, n: 1, starts: [0] }; }
-    const v = blank && seen ? { ...u, before: gap } : u;
-    seen = true; blank = false;
-    return v;
+  const out: LineUnit[] = [];
+  let cur: LineUnit | null = null, blank = false, joins = false;
+  units.forEach((u, i) => {
+    const line = lines[i] ?? '';
+    if (line.trim() === '') { blank = true; cur = null; return; }
+    const own = OWN_PARAGRAPH.test(line);
+    if (cur && joins && !own) {
+      cur.h += u.h;
+      cur.n += Math.max(1, u.n);
+      for (const s of u.starts) cur.starts.push(u.base - cur.base + s);
+      return;
+    }
+    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}) };
+    out.push(cur);
+    blank = false; joins = !own;
   });
+  return out;
 }
 
 /** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */

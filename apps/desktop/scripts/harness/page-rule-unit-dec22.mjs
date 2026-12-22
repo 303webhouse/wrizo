@@ -3,8 +3,9 @@
 //   R2  a head or a foot stands in the margin and moves the body in only when it is taller than the margin leaves
 //   R3  a foot that holds only a number keeps its 12 pt below; a Section with no head where another has one takes the file's empty line
 //   R4  single line: Times New Roman when she chose no face; a face the table lacks takes the browser's figure, else Times New Roman's
-//   R5  a blank line ends a paragraph: it takes no line, the next takes the gap; several blanks are one gap; the first line takes none
+//   R5  the file's paragraphs: plain lines that follow one another are one, a list or heading line is its own, a blank ends one (and several end one); the first takes no gap
 //   R6  the gap is not kept at a page's top; a heading is, and goes to the next page with its line
+//   R8  never one line of a paragraph alone at a page's foot or head (Word's widow and orphan control)
 //   R7  Sections that print alike flow on, one that differs starts a new page, an empty one takes none; pages are counted straight on
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -43,9 +44,14 @@ try {
     G.wordSingle(undefined) === 1.15 && G.wordSingle('EB Garamond') === 1.305 && G.wordSingle('Courier Prime') === 1.123 && G.wordSingle('Georgia', 1.136) === 1.136 && G.wordSingle('Georgia') === 1.15);
 
   const u = (h = 10) => ({ h, n: 1, starts: [0], base: 0 });
-  const lines = ['', 'one', '', '', 'two', 'three', '', 'four'];
-  const p = B.paragraphUnits(lines, lines.map(() => u()), 5);
-  ok('R5 a blank takes no line, the next takes the gap, several blanks are one gap, the first line none', p.map((x) => x.h).join() === '0,10,0,0,10,10,0,10' && p.map((x) => x.before || 0).join() === '0,0,0,0,5,0,0,5', p);
+  const lines = ['', 'one', '', '', 'two', 'three', '- four', '- five', '', 'six'];
+  const p = B.paragraphUnits(lines, lines.map((_, i) => ({ h: 10, n: 1, starts: [0], base: i * 10 })), 5);
+  ok('R5 plain lines that follow one another are one paragraph, a list line its own, blanks one gap, the first none',
+    p.map((x) => `${x.base}:${x.n}:${x.h}:${x.before || 0}:${x.starts.join('.')}`).join(' ') === '10:1:10:0:0 40:2:20:5:0.10 60:1:10:0:0 70:1:10:0:0 90:1:10:5:0', p);
+  // a paragraph of 4 lines, pitch 10, on a page with room for 3 of them after one line: 2 stay and 2 go; with room for 1, all go; a 3-line one never splits
+  const para = (n, base) => ({ h: n * 10, n, starts: Array.from({ length: n }, (_, k) => k), base });
+  const w1 = B.walkRun([para(1, 0), para(4, 100)], 40).breaks, w2 = B.walkRun([para(1, 0), para(4, 100)], 20).breaks, w3 = B.walkRun([para(2, 0), para(3, 100)], 40).breaks, w4 = B.walkRun([para(1, 0), para(5, 100)], 50).breaks;
+  ok('R8 never one line of a paragraph alone at a page\'s foot or head', w1.join() === '102' && w2.join() === '100,102' && w3.join() === '100' && w4.join() === '103', { w1, w2, w3, w4 });
 
   const gapTop = B.walkRun([{ ...u(), base: 0 }, { ...u(), base: 10, before: 5 }, { ...u(), base: 20, before: 5 }], 20);
   const heading = B.walkRun([{ ...u(), base: 0 }, { ...u(), base: 10, lead: 8 }], 25);

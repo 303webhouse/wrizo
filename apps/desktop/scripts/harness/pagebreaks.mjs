@@ -48,7 +48,7 @@ function lib() {
     for (let k = 1; k < lt.length; k++) { let c = 0, d = T.total; while (c < d) { const m = (c + d) >> 1; const q = rectAt(T, m); if (q && q.top >= lt[k] - 3) d = m; else c = m + 1; } starts.push(c); }
     return { h, n: lt.length, starts }; };
   L.walk = (units, H) => { const br = []; let used = 0, i = 0, j = 0; while (i < units.length) { const u = units[i]; const p = u.h / u.n; const gap = j === 0 && used > 0 ? (u.before || 0) : 0; const rem = gap + (u.n - j) * p;
-    if (used + rem <= H + 1e-6) { used += rem; i++; j = 0; continue; } let k = Math.floor((H - used - gap) / p + 1e-6); if (k <= 0 && used === 0) k = 1; k = Math.max(0, k); const line = j + k;
+    if (used + rem <= H + 1e-6) { used += rem; i++; j = 0; continue; } let k = Math.floor((H - used - gap) / p + 1e-6); const left = u.n - j; if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; } if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor(H / p + 1e-6))) : 0; const line = j + k;
     if (line >= u.n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; } br.push(u.base + u.starts[line]); used = 0; j = line; } return br; };
   // SUPERSEDED (page numbers S1; Fable, Dec 20: the file is the truth and the screen comes to it). The check's own walk read the LIVE page's rows and its own height (9.3 in, her screen face at 1.7). The count is
   // the Word file's now, so the check's own walk lays the rows in the file's dress itself (Times New Roman when no face was chosen, her size or 12 pt, her spacing x its single line 1.15, her margin on all
@@ -64,10 +64,14 @@ function lib() {
     const li = 620 / 8.5, pt = li / 72; const inch = { normal: 1, narrow: 49.25 / 72, wide: 109.85 / 72 }[dress.margins];
     const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-20000px;top:0;visibility:hidden';
     const copy = ed.cloneNode(true); copy.removeAttribute('contenteditable');
-    Object.assign(copy.style, { width: ((8.5 - 2 * inch) * li) + 'px', minHeight: '0px', height: 'auto', flex: 'none', padding: '0px', margin: '0px', fontFamily: '"Times New Roman", Tinos, Times, serif', fontSize: (dress.points * pt) + 'px', lineHeight: String(dress.lineSpacing * 1.15) });
+    const wide = ((8.5 - 2 * inch) * li * 8) + 'px';   // laid 8 times larger, heights read back divided: at 11 px a browser rounds each letter's width
+    Object.assign(copy.style, { width: wide, minWidth: wide, maxWidth: wide, minHeight: '0px', height: 'auto', flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Tinos, Times, serif', fontSize: (dress.points * pt * 8) + 'px', lineHeight: String(dress.lineSpacing * 1.15), fontKerning: 'none', fontVariantLigatures: 'none' });
     box.appendChild(copy); page.appendChild(box);
     const rows = [...copy.children].filter((r) => r.classList.contains('wz-row')); let base = 0, seen = false, blank = false;
-    const us = rows.map((r) => { const t = r.textContent; const u = L.rowUnit(r); u.base = base; base += t.length + 1; if (!t.split(ZW).join('').trim()) { blank = true; return { h: 0, n: 1, starts: [0], base: u.base }; } if (blank && seen) u.before = 12 * pt; seen = true; blank = false; return u; });
+    const us = []; let cur = null;   // the file's paragraphs: plain lines that follow one another are one, a list or heading line its own
+    for (const r of rows) { const t = r.textContent.split(ZW).join(''); const u = L.rowUnit(r); u.h /= 8; u.base = base; base += r.textContent.length + 1; if (!t.trim()) { blank = true; cur = null; continue; }
+      const own = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(t); if (cur && !cur.own && !own) { cur.h += u.h; cur.n += u.n; for (const s of u.starts) cur.starts.push(u.base - cur.base + s); continue; }
+      cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false; }
     const H = (792 - 2 * 72 * inch) * pt; const breaks = L.walk(us, H); box.remove(); return { H, breaks, rows: rows.length }; };
   L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
     if (rows.length) return rows.map((r) => r.textContent).join(NL);
