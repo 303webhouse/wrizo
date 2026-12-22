@@ -6,6 +6,8 @@
 //   S  SPLIT      split, join and move of Sections carry the marks whose words went (a mark across the cut becomes two, deterministic ids)
 //   U  UNDO       what a cut took comes back with the words: the bare highlight too
 //   P  SPEED      200 marks on 50,000 words: a typed letter costs under a millisecond, and the module has no way into a key (no imports, no document or window); NOTHING WRITES A MARK until its screens exist (no other file reads the module)
+//   X  THE SIX THAT BROKE IT (Fable, Dec 22, 1:52 pm; her cases are F:\\wrizo-work\\fable-orders\\marks-cases-dec22.mjs): X1 a place counts only when it fits; X2 the tie takes the words that stand in the joined words; X3 a swap told as a swap moves the mark; X4 a long highlight keeps its two ends and its length;
+//             X5 a delete keeps its id and its time and goes after 180 days; X6 a field the copy does not know is carried; X7 a hint never causes a save by itself
 //   R  READ       a stored list read safely, the cap (200 live; a delete does not count), a note at 500, three colours
 // Run: node scripts/harness/marks-engine-dec22.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
@@ -94,7 +96,7 @@ async function checks(src) {
   const lost = M.locate('Nothing like it here.', [m0]);
   ok('F3: found nowhere: placed nowhere (null), and the mark is still in the list, unchanged, for the list to say so', lost.m1 === null && (() => { const x = M.afterEdit(BASE, 'Nothing like it here.', [rem], { m1: { start: i0, end: e0 } }, T(9)); return x.marks.length === 1 && x.marks[0].q === 'brown fox' && x.marks[0].note === 'check this' && x.placed.m1 === null; })(), lost);
   const t3 = 'Stranger text now: a brown fox, truly.';
-  ok('F4: the words found with their sides changed: one place for the words is enough (no other place for them)', M.locate(t3, [m0]).m1?.start === at(t3, 'brown fox')[0]);
+  ok('F4: the words with their sides changed (a few characters fit, not eight): NOT found, even where they are the only place: it says its words changed (Fable 1:52 pm, 1)', M.locate(t3, [m0]).m1 === null, M.locate(t3, [m0]));
   const t4 = 'brown fox and brown fox again.';
   const amb = M.locate(t4, [{ ...m0, pre: 'zzz', post: 'zzz' }]);
   ok('F5: the words in two places and neither side matches: not guessed (placed nowhere)', amb.m1 === null, amb);
@@ -181,6 +183,75 @@ async function checks(src) {
   walk(SRC);
   ok('P3: NOTHING WRITES A MARK until its screens exist: no other file in src reads the module or `pageSettings.marks`', readers.length === 0, readers);
 
+
+  // X  THE SIX
+  const mk2 = (t, qq, nth, id, note) => { let i = -1; for (let k = 0; k <= nth; k++) i = t.indexOf(qq, i + 1); return M.makeMark(t, i, i + qq.length, 1, id, T(1), note); };
+  const shows = (t, sp) => (sp ? t.slice(sp.start, sp.end) : null);
+  try { const t = 'Mara closed the ledger. She left. The lamp burned on.\n\nBy morning the quay was full. Jory asked after her. She left. Nobody looked up.'; const m = mk2(t, 'She left.', 0, 'r1', 'too abrupt?');
+    const cutT = t.slice(t.indexOf('By morning')); const x = M.afterEdit(t, cutT, [m], M.locate(t, [m]), T(5)); const again = M.locate(cutT, x.marks);
+    ok('X1a: a remark whose line was cut, the same short words standing elsewhere: nowhere in the session AND nowhere after a reload (a space either side is not a match)', x.placed.r1 === null && again.r1 === null && x.marks.length === 1, [x.placed, again]);
+    const elsewhere = 'Mara closed the ledger. She left. The lamp was out.\n\n' + cutT;
+    ok('X1b: eight or more characters of its two sides fitting IS a match (the words and their sides stand again elsewhere)', shows(elsewhere, M.locate(elsewhere, [m]).r1) === 'She left.', M.locate(elsewhere, [m]));
+    const t2 = 'She turned the key. It stuck.\nHe kept the lamp by the door, and the ledger on the shelf.'; const m2 = mk2(t2, 'the', 0, 'r2', 'which key?'); const cut2 = t2.slice(t2.indexOf('He kept'));
+    ok('X1c: the word "the", its line cut, many others standing: nowhere after the cut and after a reload', M.afterEdit(t2, cut2, [m2], M.locate(t2, [m2]), T(5)).placed.r2 === null && M.locate(cut2, [m2]).r2 === null, M.locate(cut2, [m2]));
+    const head = 'Hello world. More'; const short = M.makeMark(head, 0, 12, 1, 's', T(1), 'n'); const moved = 'Intro\n' + head;
+    ok('X1d: both its sides SHORT and fitting whole is a match (a mark at the start of a Page, its words and its few characters standing again)', shows(moved, M.locate(moved, [short]).s) === 'Hello world.' && short.pre === '', [short, M.locate(moved, [short])]);
+    const longq = 'a sentence of well over twenty four characters long'; const lt = 'Before it. ' + longq + ' After it, all of it, for a good while.'; const lm = M.makeMark(lt, 11, 11 + longq.length, 1, 'l', T(1));
+    ok('X1e: its own words 24 or longer are a match whatever stands round them', shows('Entirely other sides: ' + longq + ' and others', M.locate('Entirely other sides: ' + longq + ' and others', [lm]).l) === longq);
+  }catch (e) { ok('X block 1 threw: ' + String(e.message).slice(0, 80), false); }
+  try { const base = 'The harbour was quiet when she came in.\n\nJory had gone.\n\nThe tide table was wrong.'; const m = mk2(base, 'The harbour was quiet when she came in.', 0, 'r3', 'slow start');
+    const tB = base.replace('quiet when', 'quiet and dark when'), tA = base.replace('Jory had gone.', 'Jory had gone home.'); const pl = M.locate(base, [m]);
+    const A = M.afterEdit(base, tA, [m], pl, T(6)), B = M.afterEdit(base, tB, [m], pl, T(7)); const joined = mergeText(base, tA, tB).text;
+    const ab = M.mergeMarks(A.marks, B.marks, joined), ba = M.mergeMarks(B.marks, A.marks, joined);
+    ok('X2: two devices, the stamps equal, she edited INSIDE the mark on one: the join takes the one whose words stand in the joined words, whichever list is first', shows(joined, M.locate(joined, ab).r3) === 'The harbour was quiet and dark when she came in.' && shows(joined, M.locate(joined, ba).r3) === 'The harbour was quiet and dark when she came in.' && J(ab) === J(ba), [ab, ba, joined]);
+    ok('X2b: a newer stamp still wins whatever the words say, and a tie that is a delete still goes to the delete (the words are only for an equal stamp that is not a delete)', M.mergeMarks([{ ...A.marks[0], at: T(9), c: 3 }], B.marks, joined)[0].c === 3 && M.mergeMarks([{ id: 'r3', at: T(7), gone: true }], B.marks, joined)[0].gone === true);
+  }catch (e) { ok('X block 2 threw: ' + String(e.message).slice(0, 80), false); }
+  try { const t = 'Ilse Varro kept teh ledger.'; const a = mk2(t, 'teh', 0, 'h1'), b = mk2(t, 'Ilse', 0, 'h2', 'her name again'); const pl = M.locate(t, [a, b]);
+    const t2 = t.replace('teh', 'the'), i = t.indexOf('teh'); const s1 = M.afterEdit(t, t2, [a, b], pl, T(5), { start: i, removed: 3, added: 'the', swap: true });
+    const t3 = t.replace('Ilse', 'Elsa'); const s2 = M.afterEdit(t, t3, [a, b], pl, T(5), { start: 0, removed: 4, added: 'Elsa', swap: true });
+    ok('X3a: a spelling fix told as a swap of the whole word: the highlight moves onto the new word (not gone)', !s1.marks[0].gone && shows(t2, s1.placed.h1) === 'the' && s1.marks[0].q === 'the' && s1.cut.length === 0, s1);
+    ok('X3b: Rename Everywhere on a remark told as a swap: the remark moves onto the new name, note kept', shows(t3, s2.placed.h2) === 'Elsa' && s2.marks[1].note === 'her name again' && s2.marks[1].q === 'Elsa', s2);
+    const s3 = M.afterEdit(t, t2, [a, b], pl, T(5), { start: i, removed: 3, added: 'the' });
+    ok('X3c: the same told as typing or pasting over it (no swap) is still a cut', s3.marks[0].gone === true && s3.cut.length === 1, s3);
+    const s4 = M.afterEdit(t, t.replace('kept teh ledger', 'held it'), [a, b], pl, T(5), { start: i - 5, removed: 14, added: 'held it', swap: true });
+    ok('X3d: a swap that is not exactly the marked words is not a move: it follows the ordinary rules (here, its words gone: a cut)', s4.marks[0].gone === true, s4);
+  }catch (e) { ok('X block 3 threw: ' + String(e.message).slice(0, 80), false); }
+  try { const big = 'word '.repeat(50000); const m = M.makeMark(big, 0, big.length - 1, 1, 'b', T(1)); const sz = JSON.stringify(m).length;
+    ok('X4a: a highlight over 50,000 words keeps its first 200 characters, its last 200 and its length: about a kilobyte, not 244', sz < 1500 && m.q.length === 200 && m.qe.length === 200 && m.n === big.length - 1, { sz, q: m.q.length, qe: m.qe?.length, n: m.n });
+    const pre = 'Heading.\n' + big; const pb = M.locate(pre, [m]);
+    ok('X4b: and it is found again by its two ends and its length (a line put above it)', J(pb.b) === J({ start: 9, end: 9 + big.length - 1 }), pb);
+    const other = 'Heading.\n' + big.slice(0, 20000) + 'extra ' + big.slice(20000);
+    ok('X4c: a stretch with the same two ends and ANOTHER length is not the mark (placed nowhere)', M.locate(other, [m]).b === null || (M.locate(other, [m]).b.end - M.locate(other, [m]).b.start) === big.length - 1, M.locate(other, [m]));
+    const cx = M.afterEdit(big, big.slice(0, 9000) + 'X' + big.slice(9000), [m], M.locate(big, [m]), T(5), { start: 9000, removed: 0, added: 'X' });
+    ok('X4d: an edit inside it keeps it and its shape (the two ends, the new length)', cx.marks[0].n === big.length && cx.marks[0].q.length === 200 && cx.placed.b?.end === big.length, cx.marks[0].n);
+    const mid = M.makeMark('x'.repeat(30) + 'm'.repeat(400) + 'y'.repeat(30), 30, 430, 1, 'e', T(1));
+    ok('X4e: 400 characters are kept whole; one more is cut to its ends', mid.q.length === 400 && mid.qe === undefined && M.makeMark('m'.repeat(401), 0, 401, 1, 'f', T(1)).qe?.length === 200);
+  }catch (e) { ok('X block 4 threw: ' + String(e.message).slice(0, 80), false); }
+  try { const t = 'x'.repeat(10) + ' ' + 'a fair sentence of eleven words that she marks and then clears. '.repeat(3); let list = [];
+    for (let k = 0; k < 2000; k++) { list = M.addMark(list, M.makeMark(t, 11, 73, 1, 'k' + k, T(1))); list = list.map((y) => (y.id === 'k' + k ? M.clearMark(y, T(2)) : y)); }
+    const kb = JSON.stringify(list).length / 1024;
+    ok('X5a: a delete keeps its id and its time only: 2,000 made and cleared leave a small stamp each (130 KB at most, not 380)', kb < 130 && list.every((y) => J(Object.keys(y).sort()) === J(['at', 'gone', 'id'])), kb);
+    const now = '2027-06-30T00:00:00.000Z', old = { id: 'o', at: '2026-12-22T00:00:00.000Z', gone: true }, young = { id: 'y', at: '2027-03-01T00:00:00.000Z', gone: true }, liveOld = M.makeMark(t, 11, 73, 1, 'v', '2026-01-01T00:00:00.000Z');
+    const pr = M.pruneMarks([old, young, liveOld], now);
+    ok('X5b: a delete goes after 180 days; a younger one stays; a live mark never goes by its age', J(pr.map((m) => m.id)) === J(['y', 'v']), pr);
+    ok('X5c: a stored stamp with nothing else is read as one (and a mark with no words and no delete is junk)', J(M.readPageMarks([{ id: 'g', at: T(1), gone: true }, { id: 'j', at: T(1) }])) === J([{ id: 'g', at: T(1), gone: true }]));
+  }catch (e) { ok('X block 5 threw: ' + String(e.message).slice(0, 80), false); }
+  try { const k = M.readPageMarks([{ id: 'n', q: 'words', pre: '', post: '', c: 1, at: T(1), kind: 'strike' }])[0];
+    ok('X6a: a field this copy of the app does not know is carried when a list is read', k.kind === 'strike', k);
+    const tt = 'one two three four'; const km = { ...M.makeMark(tt, 4, 7, 1, 'u', T(1)), kind: 'strike' };
+    const moved = M.afterEdit(tt, 'zero ' + tt, [km], M.locate(tt, [km]), T(5), { start: 0, removed: 0, added: 'zero ' });
+    const across = M.splitMarks(tt, [{ ...M.makeMark(tt, 2, 9, 1, 'w', T(1)), kind: 'strike' }], M.locate(tt, [{ ...M.makeMark(tt, 2, 9, 1, 'w', T(1)) }]), 5);
+    ok('X6b: and through an edit, a merge, a split across the cut (both halves) and a join', moved.marks[0].kind === 'strike' && M.mergeMarks([km], [])[0].kind === 'strike' && across.left[0].kind === 'strike' && across.right[0].kind === 'strike' && M.joinMarks('', [], [km], '')[0].kind === 'strike', [moved.marks[0], across]);
+  }catch (e) { ok('X block 6 threw: ' + String(e.message).slice(0, 80), false); }
+  try { const tt = 'one two three four five six seven eight nine ten'; const ms = [M.makeMark(tt, 4, 7, 1, 'a', T(1)), M.makeMark(tt, 40, 43, 2, 'z', T(1))]; const pl = M.locate(tt, ms);
+    const x = M.afterEdit(tt, 'ab' + tt, ms, pl, T(5), { start: 0, removed: 0, added: 'ab' });
+    ok('X7a: a mark the edit did not touch is the SAME object after it (its place shifted, its list not rewritten): the hint never causes a save by itself', x.marks[1] === ms[1] && x.placed.z.start === 42, x);
+    const moved = x.marks.map((m) => ({ ...m, h: (m.h ?? 0) + 99 }));
+    ok('X7b: needsSave compares everything but the hint: a list that differs only in `h` needs none; a colour, a note, a delete or a new mark does', M.needsSave(x.marks, moved) === false && M.needsSave(x.marks, x.marks.map((m, i) => (i ? { ...m, c: 1 } : m))) === true && M.needsSave(x.marks, [...x.marks, ms[0]]) === true && M.needsSave(x.marks, x.marks.map((m, i) => (i ? M.clearMark(m, T(7)) : m))) === true);
+    const hs = M.withHints(x.marks, x.placed);
+    ok('X7c: withHints writes the places as hints at a moment she is saving anyway; a list whose hints are right is the same list back', hs[1].h === 42 && M.withHints(hs, x.placed) === hs && M.needsSave(x.marks, hs) === false, hs);
+  }catch (e) { ok('X block 7 threw: ' + String(e.message).slice(0, 80), false); }
+
   // R  READ
   const rd = M.readPageMarks([{ id: 'a', q: 'x y', pre: 'p', post: 'q', c: 2, at: T(1), note: 'n'.repeat(900) }, { id: 'b', q: '', pre: '', post: '', c: 1, at: T(1) }, { id: 'a', q: 'dup', pre: '', post: '', c: 1, at: T(1) }, { id: 'c', q: 'ok', pre: '', post: '', c: 7, at: T(1) }, 'junk', null, { id: 'g', q: 'gone', pre: '', post: '', c: 1, at: T(1), gone: true }]);
   ok('R1: a stored list read safely: junk dropped, an empty q dropped, a repeated id dropped, a colour outside the three made the first, a note cut at 500, a delete kept', J(rd.map((m) => m.id)) === J(['a', 'c', 'g']) && rd[0].note.length === 500 && rd[1].c === 1 && rd[2].gone === true && J(M.readPageMarks('x')) === '[]' && J(M.readPageMarks(undefined)) === '[]', rd);
@@ -207,6 +278,14 @@ const MUTANTS = [
   ['a join drops a clashing id', () => swap('/*CLASH*/', '/*CLASH*/ continue;'), /^S5/],
   ['a revive adds a mark again that is in the list', () => swap('/*ONCE*/ if (have.has(c.id)) continue;', '/*ONCE*/'), /^U2/],
   ['the module reaches for the page', () => swap('export const SIDE', 'const probe = typeof document; export const SIDE'), /^P2/],
+  ['a place counts on any one character of its sides (the old rule)', () => swap('/*SIDES*/ score >= 8', '/*SIDES*/ score > 0'), /^X1a|^F4/],
+  ['the tie takes the first list whatever the words say', () => swap('/*TIE*/', '/*TIE*/ if (true) continue;'), /^X2:/],
+  ['a swap is not told apart from typing over', () => swap('/*SWAP*/ swap &&', '/*SWAP*/ false &&'), /^X3a/],
+  ['a long highlight keeps all its words', () => swap('/*LONG*/ 400', '/*LONG*/ 1e9'), /^X4a/],
+  ['a delete keeps the words it had', () => swap('/*STAMP*/', '/*STAMP*/ return { ...m, gone: true, at };'), /^X5a/],
+  ['a delete never goes', () => swap('/*PRUNE*/', '/*PRUNE*/ return list as Stored[];'), /^X5b/],
+  ['a field it does not know is dropped on read', () => swap('/*UNKNOWN*/ ...x,', '/*UNKNOWN*/'), /^X6a/],
+  ['an untouched mark is rewritten for its hint', () => swap('/*STILL*/ m.h === moved.start ? m : { ...m, h: moved.start }', '/*STILL*/ { ...m, h: moved.start }'), /^X7a/],
   ['the cap is not kept', () => swap('/*CAP*/ liveCount(list) >= MARK_CAP', '/*CAP*/ false'), /^R3/],
 ];
 
