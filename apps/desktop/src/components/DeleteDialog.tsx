@@ -50,7 +50,7 @@ export function DeleteDialog() {
         )}
         <div className="wz-delete-btns">
           <button type="button" className="wz-delete-btn" ref={cancelRef} onClick={() => resolveDelete(false)}>{t('deleteDialogCancel')}</button>
-          <button type="button" className="wz-delete-btn wz-delete-go" onClick={() => resolveDelete(true, dontAsk)}>{pending.word === 'delete' ? t('deleteDialogConfirm') : t('deleteDialogConfirmTrash')}</button>
+          <button type="button" className="wz-delete-btn wz-delete-go" onClick={() => resolveDelete(true, dontAsk)}>{pending.word === 'delete' ? t('deleteDialogConfirm') : pending.word === 'remove' ? t('deleteDialogConfirmRemove') : t('deleteDialogConfirmTrash')}</button>
         </div>
       </div>
     </div>,

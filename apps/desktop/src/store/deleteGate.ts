@@ -24,11 +24,12 @@ export function useAskBeforeDelete(): boolean {
 }
 
 // ---- the pending request the dialog host renders ----
-export type ConfirmWord = 'trash' | 'delete';
+export type ConfirmWord = 'trash' | 'delete' | 'remove';
 export interface PendingDelete { run: () => void; title?: string; noDontAsk?: boolean; word: ConfirmWord }
 
 /** What the dialog's press says (Fable, Dec 22): an ask that is `always` is a permanent act (emptying the Trash, one thing out of it, removing a link): "Delete". Every other ask sends to the Trash, where it can be put back: "Trash". */
-export const confirmWordOf = (opts?: { always?: boolean }): ConfirmWord => (opts?.always ? 'delete' : 'trash');
+// A permanent ask with no "Don't ask me again" (`noDontAsk`) is the removal of a link or graft ("Remove ...?"): its press says Remove, the question's own verb (Fable, Dec 22, 12:05 pm).
+export const confirmWordOf = (opts?: { always?: boolean; noDontAsk?: boolean }): ConfirmWord => (opts?.always ? (opts.noDontAsk ? 'remove' : 'delete') : 'trash');
 let pending: PendingDelete | null = null;
 const pendingListeners = new Set<() => void>();
 const notifyPending = () => pendingListeners.forEach(l => l());

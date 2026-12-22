@@ -1,7 +1,7 @@
 // ARBOR'S DAWN AND DUSK STAY IN ARBOR (Fable, Dec 22, 10:45 am; Nick saw it at 6:52 am in Nomad, and Fable in Flux and Machina). `applyRoom` (arbor2/mount.tsx) writes the room's colours on <html> from 6:50 to 7:10,
 // morning and evening, and it watches the room and a timer, never the theme: once Arbor has been open in a sitting it paints whatever theme she is in. Red first, with the clock held at 7:00:
 //   T0  the precondition: in Arbor at 7:00 the fade is under way (colours are written on <html>), so the rest is not vacuous
-//   T1  each theme reached by a switch from Arbor carries the same style on <html> as the same theme opened fresh (Flux, Machina)
+//   T1  each theme reached by a switch from Arbor carries the same style on <html> as the same theme opened fresh (Flux, Machina, Nomad)
 //   T2  she comes back to Arbor inside the fade: the colours are written again, and the room reads its dayness
 // THE REAL APP. Run: node scripts/harness/arbor2-dawn-other-themes-dec22.mjs   (from apps/desktop; dist-web built)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -9,7 +9,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`).catch((e) => { console.log('  (page: ' + String(e.message).slice(0, 90) + ')'); return null; });
 const checks = [];
 const ok = (name, pass, got) => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  [${JSON.stringify(got).slice(0, 500)}]`}`); };
-const THEMES = ['flux', 'machina'];
+const THEMES = ['flux', 'machina', 'nomad'];   // Nomad added by name (Fable, Dec 22, 12:05 pm: Nick first saw it there)
 
 await withHarness(async (app) => {
   // <html>'s own style: every declaration, sorted, so two pages compare by what they paint and not by the order it was written in
