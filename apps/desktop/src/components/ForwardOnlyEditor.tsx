@@ -619,7 +619,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); }
     };
     const onInput = () => draft.after();
-    const onCompStart = () => { composingRef.current = true; draft.forget(); };
+    const onCompStart = () => { composingRef.current = true; skipCompEndRef.current = false; draft.forget(); }; // a NEW composition is not the one a delete stopped (that one may never send its end)
     const onCompEnd = (e: CompositionEvent) => {
       composingRef.current = false;
       draft.undo(); // the browser's copy of the words goes; the model draws them
