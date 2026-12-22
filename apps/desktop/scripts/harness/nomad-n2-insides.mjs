@@ -29,7 +29,7 @@ const ACT = "(() => { const t = document.createElement('i'); t.style.color = 'va
 const SEEN = `const seen = (e) => { if (!e) return null; const b = e.getBoundingClientRect(), s = getComputedStyle(e), m = getComputedStyle(e, '::before');
   const shown = b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05 && !e.closest('[hidden]:not(.wz-type-list-inline)');
   return { shown, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), r: parseFloat(s.borderTopLeftRadius) || 0, border: s.borderTopColor, bw: parseFloat(s.borderTopWidth) || 0,
-    glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', color: s.color, bg: s.backgroundImage, fs: parseFloat(s.fontSize), up: s.textTransform, text: (e.textContent || '').trim().slice(0, 30), pressed: e.getAttribute('aria-pressed') || e.getAttribute('aria-selected') }; };`;
+    glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', color: s.color, bg: s.backgroundImage, ring: (() => { const a = getComputedStyle(e, '::after'); return a.content !== 'none' && a.display !== 'none' && Number(a.opacity) >= 0.9 && /radial-gradient/.test(a.webkitMaskImage || a.maskImage || '') ? parseFloat(a.width) || 0 : 0; })(), fs: parseFloat(s.fontSize), up: s.textTransform, text: (e.textContent || '').trim().slice(0, 30), pressed: e.getAttribute('aria-pressed') || e.getAttribute('aria-selected') }; };`;
 const MENU = (sel) => `(() => { ${SEEN} const p = document.querySelector(${J(sel)}); if (!p) return null; const b = p.getBoundingClientRect();
   const q = (s) => [...p.querySelectorAll(s)].map(seen).filter((x) => x && x.shown);
   const sh = document.querySelector('.mode-page')?.getBoundingClientRect();
@@ -45,6 +45,7 @@ const circle = (x) => !!x && x.w >= 43 && x.w <= 46 && Math.abs(x.w - x.h) <= 1 
 const near = (a, b, d) => Math.abs(a - b) <= d;
 // ringed in orange: the act colour, wearing a drawn ring (Nomad draws no borders; nomad-s1 S2)
 const ringed = (x, act) => !!x && x.color === act && /radial-gradient/.test(x.bg || '');
+const ringedTab = (x, act) => !!x && x.color === act && (/radial-gradient/.test(x.bg || '') || x.ring >= 40); // (N2 last list, Fable, Dec 22, 7:05 am, item 1: "One ring." The chosen tab's ring is its own circle (the ::after, 44 in a floating menu), not a drawn second one)
 
 await withHarness(async (app) => {
   const click = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(50); await app.mouseUp(p.x, p.y); await sleep(1100); };
@@ -80,7 +81,9 @@ await withHarness(async (app) => {
   const m = await app.evalJs(MENU(FRONT));
   const on = m ? m.tabs.filter((x) => x.pressed === 'true') : [];
   const tabRight = m && m.tabs.length ? Math.max(...m.tabs.map((x) => x.x + x.w)) : 0;
-  ok('I1 the Front menu\'s tabs are his glyphs in 44 circles, the one she is on ringed orange; a close stands at the tab row\'s right', !!m && m.open === 'true' && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringed(on[0], act)
+  // PARKED, NOT DELETED (N2 last list, Fable, Dec 22, 7:05 am, item 1: "One ring." The chosen tab's ring is its own circle (the ::after, 44 in a floating menu), not a drawn second one), verbatim:
+  //>ok('I1 the Front menu\'s tabs are his glyphs in 44 circles, the one she is on ringed orange; a close stands at the tab row\'s right', !!m && m.open === 'true' && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringed(on[0], act)
+  ok('I1 the Front menu\'s tabs are his glyphs in 44 circles, the one she is on ringed orange; a close stands at the tab row\'s right', !!m && m.open === 'true' && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringedTab(on[0], act)
     && m.close.length === 1 && m.close[0].w >= 44 && m.close[0].x > tabRight && m.close[0].x + m.close[0].w <= m.right && Math.abs(m.close[0].y - m.tabs[0].y) <= 8, J({ act, tabs: m && m.tabs, close: m && m.close, menu: m && [m.left, m.right] }));
   const partOn = m ? m.parts.filter((x) => x.pressed === 'true') : [];
   ok('I2 a second row of his glyphs, one for each part (two or more 44 circles, each wearing a glyph); the part shown ringed orange', !!m && m.parts.length >= 2 && m.parts.every((x) => circle(x) && x.glyph) && partOn.length === 1 && ringed(partOn[0], act), J({ parts: m && m.parts }));
