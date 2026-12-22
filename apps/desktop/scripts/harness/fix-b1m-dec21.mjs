@@ -1,6 +1,6 @@
 // B1m AND B1c (Fable, Dec 21, 5:49 pm, FIX item 1 and 2). THE REAL APP, signed out, a Page made through the app's own seam; every pointer is a trusted CDP pointer.
 //
-//   B1m  Machina at 1366: a drag from her words selected nothing ("the caret follows the pointer"). REAL OR HARNESS? The same drag in every theme at 1242, 1366, 1440, 1600, 1920 and 2560 wide;
+//   B1m  Machina at 1366: a drag from her words selected nothing ("the caret follows the pointer"). ANSWER (FIX, Dec 21): HARNESS. It was one fractional press point; a real mouse gives whole pixels, and every press is rounded here. WAS: REAL OR HARNESS? The same drag in every theme at 1242, 1366, 1440, 1600, 1920 and 2560 wide;
 //        the Front menu shut and open; a fast drag and a slow one with pauses. Every case prints what the page is in (the mode it truly shows, whether the editor is the typewriter's, whether the
 //        press began on the words) so a failure names its cause. PASS: the drag forms a selection of the words she dragged over, and it is still there after she lets go inside the words.
 //   B1c  Her words say a highlight should not go away "no matter where I let up the mouse button". A drag from her words released OFF THE SHEET: on the desk beside the page, on the top bar, over an open
@@ -66,6 +66,8 @@ await withHarness(async (app) => {
   const what = (p) => ev(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? (e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) : null; })()`);
   // a drag by trusted pointer; slow = 24 steps with a pause at each of 140 ms, and a long stop at the middle
   const drag = async (from, to, slow) => {
+    // a real mouse reports whole pixels; a fractional press point lands on a Chromium hit-test seam that selects nothing (FIX, Dec 21: B1m was this, one point, `fx=0.35` on line 1, whole in every other)
+    from = { x: Math.round(from.x), y: Math.round(from.y) }; to = { x: Math.round(to.x), y: Math.round(to.y) };
     await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y);
     const steps = slow ? 24 : 8; let midSel = -1;
     for (let i = 1; i <= steps; i += 1) {
@@ -139,8 +141,7 @@ await withHarness(async (app) => {
         const r = await drag(a, p, false);
         const s = await sel();
         const formed = r.before.inEd && !r.before.collapsed && r.before.text.length > 5;
-        const machina1366 = theme === 'machina' && w === 1366 && !formed;   // B1m's own case: no selection formed, nothing for a release to lose (reported there)
-        ok(`B1c [${tag}] a drag from her words released on ${name} keeps its selection`, machina1366 || (formed && s.inEd && !s.collapsed && s.text === r.before.text), { before: r.before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landed, p });
+        ok(`B1c [${tag}] a drag from her words released on ${name} keeps its selection`, (formed && s.inEd && !s.collapsed && s.text === r.before.text), { before: r.before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landed, p });
       }
       // over an open Front menu (the drawer is a panel on the page's side; the release lands on it)
       await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; null; })()`);
@@ -156,8 +157,7 @@ await withHarness(async (app) => {
       const r2 = await drag(aa, pp, false);
       const s2 = await sel();
       const formed2 = r2.before.inEd && !r2.before.collapsed && r2.before.text.length > 5;
-      const m1366 = theme === 'machina' && w === 1366 && !formed2;
-      ok(`B1c [${tag}] a drag from her words released over the open Front menu keeps its selection`, m1366 || (formed2 && s2.inEd && !s2.collapsed && s2.text === r2.before.text), { before: r2.before.text.length, after: s2.text.length, collapsedAfter: s2.collapsed, inEd: s2.inEd, landed: landedP, p: pp, panel });
+      ok(`B1c [${tag}] a drag from her words released over the open Front menu keeps its selection`, (formed2 && s2.inEd && !s2.collapsed && s2.text === r2.before.text), { before: r2.before.text.length, after: s2.text.length, collapsedAfter: s2.collapsed, inEd: s2.inEd, landed: landedP, p: pp, panel });
     }
   }
 });
