@@ -247,3 +247,9 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
   const noHouse = cards.filter((c) => people.has(c.id) && !housed.has(c.id)).map((c) => c.id);
   return { rows, lines: drawn, noParent, noHouse, houses: [...listed.filter((h) => !h.gap), ...listed.filter((h) => h.gap)], loops };
 }
+
+/** A House's people in the order the Houses view draws them: by the number in Born (her own words, "Ledger 389"), and as the Cards are where Born has none. */
+export function byBorn(ids: readonly string[], bornOf: (id: string) => string | undefined): string[] {
+  const year = (id: string): number => { const n = /\d+/.exec(bornOf(id) ?? ''); return n ? Number(n[0]) : Number.POSITIVE_INFINITY; };
+  return ids.map((id, i) => ({ id, i, y: year(id) })).sort((a, b) => (a.y === b.y ? a.i - b.i : a.y < b.y ? -1 : 1)).map((x) => x.id);
+}

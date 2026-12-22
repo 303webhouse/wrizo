@@ -224,6 +224,7 @@ export type DeskTermId =
   | 'myPresetNew' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
+  | 'viewLineage' | 'chartFamily' | 'chartHouses' | 'chartNoParent' | 'chartNoHouse' | 'chartLoop' | 'chartLoopSelf' | 'chartLoopTwo' | 'chartLoopMore' | 'chartPeopleOne' | 'chartPeople' | 'chartGapTrash' | 'chartGapGone' | 'chartGapElsewhere'
   | 'cardKind' | 'cardKindNone' | 'cardFieldPicture' | 'cardFieldPlace' | 'cardFieldOtherBoard' | 'cardFieldNoPictures' | 'cardFieldNoPlaces' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
   | 'reorgDragNest' | 'reorgDragMerge' | 'reorgDragNestNo' | 'reorgDragMoved' | 'reorgDragNested'
