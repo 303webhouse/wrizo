@@ -12,9 +12,9 @@
 
 /* ---------- a thing to press or to write in: a tone, a stronger one under the pointer ---------- */
 :root[data-nomad][data-theme='nomad'] :is(.wz-plan-empty-btn:not(.wz-plan-empty-first), .wz-sap-name, .wz-sap-kind, .wz-sap-make, .wz-mine-search, .wz-mine-card, .wz-mine-act, .wz-mine-new, .wz-mine-renaming, .wz-room-close, .wz-story-btn, .wz-story-from, .wz-newboard-name, .wz-newboard-tile, .wz-kind-chip,
-  .wz-plan-switch-btn, .wz-plan-switch-plus, .wz-plan-other-book, .wz-meet-choice, .wz-an-card, .wz-an-yours, .wz-an-field, .wz-an-count, .wz-an-go button, .wz-pe-kind, .wz-pe-chip, .wz-pe-row, .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add, .wz-plan-set-tag){ border-color:transparent; background-color:var(--nomad-tone); }
+  .wz-plan-switch-btn, .wz-plan-switch-plus, .wz-plan-other-book, .wz-meet-choice, .wz-an-card, .wz-an-yours, .wz-an-field, .wz-an-count, .wz-an-go button, .wz-pe-kind, .wz-pe-chip, .wz-pe-row, .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add, .wz-plan-set-tag, .wz-plan-board, .wz-back-plan-part, .wz-back-plan-add .wz-back-plan-input, .wz-back-plan .wz-back-topart, .wz-pfs-make:disabled, .wz-an-solid:disabled, .wz-sap-item input, .wz-more-search){ border-color:transparent; background-color:var(--nomad-tone); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-plan-empty-btn:not(.wz-plan-empty-first), .wz-sap-make, .wz-mine-card, .wz-mine-act, .wz-mine-new, .wz-room-close, .wz-story-btn, .wz-story-from, .wz-newboard-tile, .wz-kind-chip, .wz-plan-switch-btn, .wz-plan-switch-plus, .wz-meet-choice, .wz-an-card, .wz-an-go button,
-  .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add):is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); }
+  .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add, .wz-back-plan-part, .wz-back-plan .wz-back-topart, .wz-cascade-panel .wz-cascade-action-door):is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-newboard-name, .wz-an-field, .wz-mine-search, .wz-sap-name, .wz-pe-name, .wz-pe-text, .wz-pe-ask, .wz-mine-renaming):focus{ outline:2px solid var(--nomad-act); outline-offset:-2px; border-color:transparent; }
 /* what stands inside another tone is one step quieter, so the two do not add up to a third colour */
 :root[data-nomad][data-theme='nomad'] :is(.wz-room-card, .wz-mine-map, .wz-mine-asks, .wz-room-card-inside, .wz-meet-pic, .wz-mine-blocks i){ border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; background-color:var(--nomad-tone); }
@@ -25,6 +25,9 @@
 
 /* ---------- chosen: the orange tone and an orange line at its left, as a chosen row is in Nomad's menus ---------- */
 :root[data-nomad][data-theme='nomad'] :is(.wz-newboard-tile[aria-checked='true'], .wz-mine-card[aria-pressed='true'], .wz-meet-choice[aria-pressed='true'], .wz-pe-row[data-current]){ border-color:transparent; background-color:var(--nomad-tone-act); box-shadow:inset 3px 0 0 var(--nomad-act); }
+
+/* the Boards pop-out's New Board door */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action.wz-cascade-action-door{ border-color:transparent; background-color:var(--nomad-tone); color:var(--text-hi); }
 
 /* ---------- the rail's own New Page doors, with More and My Presets under them (26-new-doors.css gives a theme that names nothing a line in its word colour) ---------- */
 :root[data-nomad][data-theme='nomad'] .wz-doors .wz-door, :root[data-nomad][data-theme='nomad'] [data-new-doors] :is(.wz-door, [data-new-kind]){ border-color:transparent; background-color:var(--nomad-tone); }
