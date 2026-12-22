@@ -176,7 +176,9 @@ await withHarness(async (app) => {
   const hard = all.filter((r) => r.drawn.some((d) => d.hard.length));
   ok('R4 soft: each ring\'s edge steps over at least half a pixel (no hard-edged mask, so no twelve sides)', all.length > 0 && hard.length === 0, J([...new Map(hard.map((r) => [r.name, { glyph: r.name, steps: r.drawn.flatMap((d) => d.hard) }])).values()]));
   const fit = !!parts && !parts.sideways && parts.parts.length >= 2 && parts.parts.every((p) => Math.abs(p.w - 44) <= 0.5 && Math.abs(p.h - 44) <= 0.5 && p.x >= parts.menu[0] - 0.5 && p.x + p.w <= parts.menu[1] + 0.5);
-  ok('R5 1366, beside (frame 9): the parts row holds every part at its own 44 px inside the menu (gap and side padding give way first, then it wraps)', beside === 'beside' && fit, J({ at: beside, parts }));
+  // and it wraps only when it must: a menu that holds every part side by side (8 kept for a bar) shows them in one row
+  const oneRow = !!parts && (parts.menu[1] - parts.menu[0] - 8 < parts.parts.length * 44 || parts.parts.every((p) => p.y === parts.parts[0].y));
+  ok('R5 1366, beside (frame 9): the parts row holds every part at its own 44 px inside the menu (gap and side padding give way first, then it wraps, and only when it must)', beside === 'beside' && fit && oneRow, J({ at: beside, oneRow, parts }));
   ok('W1 the watcher: no observer of the whole body\'s rows stays connected once both menus are shut', Number.isFinite(watch0) && Number.isFinite(watchShut) && watchShut <= watch0, J({ before: watch0, open: watchOpen, shut: watchShut }));
 });
 
