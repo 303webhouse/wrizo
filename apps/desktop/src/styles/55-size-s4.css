@@ -1,0 +1,40 @@
+/* S4: BUTTONS AND FIELDS, THE ICON IN A BUTTON, A FIELD FILLS ITS COLUMN, THE SMALLEST PRESS, THE HOVER WORDS (POLISH, Dec 20; Fable's 9:47 am GO; the tables' tokens are 52-size-tokens.css, the one rule store/sizeAt.ts).
+   The rows: buttons and fields 28 -> 36 high, their words 12 -> 15 (Arbor 16), the icon in a button 14 -> 18, the smallest thing she presses 24 -> 28, hover words 12 -> 13.5. Every number is a token and every rule reads
+   max(what the screen drew before S4, the token): nothing shrinks. From 1366 (S3's convention, Fable's answer (i): where today is under the table's low end, the table's number from 1366). MACHINA, ARBOR AND FLUX ONLY: the
+   selector below begins :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']), so Nomad's column is NOMAD's (the S4 check proves it unmoved).
+   WHAT THIS SHEET DOES NOT TOUCH, ON PURPOSE: the format bar's buttons (.mode-tbtn, 28 high on the page's own top: a taller bar would move the page, page-primacy canon) and any other row that sits on the page's tracks; the Export window's
+   buttons (SCRIPT's window); Nomad's. The smallest press is a HIT AREA, not a look: a small control keeps its drawn size and a transparent ::before reaches the table's smallest around it. Checked by scripts/harness/size-s4-dec20.mjs. */
+@media (min-width:1366px){
+  /* B: a button's height and words */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-v2-style-btn, .reorg-v2-style-item){ height:max(28px, var(--sz-btn-h)); font-size:max(12px, var(--sz-btn-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-noteshome-doors button, .wz-noteshome-views button){ height:max(26px, var(--sz-btn-h)); min-width:max(28px, var(--sz-btn-h)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-bar > button{ height:max(30px, var(--sz-btn-h)); min-width:max(34px, calc(var(--sz-btn-h) + 4px)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-note-close{ width:max(28px, var(--sz-btn-h)); height:max(28px, var(--sz-btn-h)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-v2-icon{ height:max(26px, var(--sz-btn-h)); min-width:max(30px, calc(var(--sz-btn-h) + 2px)); }
+
+  /* F: a field's words and height; it fills its column */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-page-setup-text{ box-sizing:border-box; width:100%; font-size:max(12px, var(--sz-btn-words)); min-height:max(25px, var(--sz-btn-h)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-search-field, .reorg-search-door){ box-sizing:border-box; min-height:max(30px, calc(var(--sz-btn-h) + 2px)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-search-field, .reorg-search-door) input{ font-size:max(13px, var(--sz-btn-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-back-plan-input{ font-size:max(13px, var(--sz-btn-words)); min-height:max(28px, var(--sz-btn-h)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type-face{ font-size:max(14px, var(--sz-btn-words)); }
+  /* The Add-a-font box keeps the list rows' size (14, as `type-add-field-dec4` N1 pins: the faces' size). It stood at the token's 16 at 2560 beside rows that stay at 14 (S4's pair, run 50886072914: N1 red on all four themes at 2560). The rows and this box rise together in S4b, from the census. */
+  /* The Font box, and the size stepper under it, fill the menu's column (Fable's 3:46 pm: the Font box stood about 160 wide in a column of about 235 at 2560; the stepper 108 to 105). The row is a wrapping flex: a 100% basis puts each on its own line the width of the column, and the number box takes the room the buttons leave. */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type > :is(.reorg-v2-fontbox, .wz-type-size){ flex:1 1 100%; box-sizing:border-box; }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type-size :is(.wz-type-num-box, .wz-type-num-box .wz-type-num, .wz-type-size > .wz-type-num){ flex:1 1 0; width:0; min-width:2.2em; box-sizing:border-box; }
+
+  /* I: the icon inside a button */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-noteshome-views button svg{ width:max(16px, var(--sz-btn-icon)); height:max(16px, var(--sz-btn-icon)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-top :is(.reorg-top-search, .reorg-top-notes) svg{ width:max(14px, var(--sz-btn-icon)); height:max(14px, var(--sz-btn-icon)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-v2-icon svg{ width:max(14px, var(--sz-btn-icon)); height:max(14px, var(--sz-btn-icon)); }
+
+  /* T: the hover words (a rail name; Arbor's wooden ones are 11 and capitals today; the "?" popover is 12.5) */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-rail-tip{ font-size:max(13px, var(--sz-tip-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-rail-tip[data-wood]{ font-size:max(11px, var(--sz-tip-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-help-pop{ font-size:max(12.5px, var(--sz-tip-words)); }
+
+  /* P: the smallest press, as a hit area (the drawn control is as it was; the ::before reaches the table's smallest around it; a control that already has a ::before of its own is not in this list) */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-drawer-note-btn, .wz-assets-add, .wz-back-plan-btn, .wz-reorg-pin-view-btn){ position:relative; }   /* (.wz-tutor-dock-btn is position:absolute already: it is the ::before's box as it stands) */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-drawer-note-btn, .wz-tutor-dock-btn, .wz-assets-add, .wz-back-plan-btn, .wz-reorg-pin-view-btn)::before{
+    content:''; position:absolute; left:50%; top:50%; width:max(100%, var(--sz-press-min)); height:max(100%, var(--sz-press-min)); transform:translate(-50%, -50%); }
+}
