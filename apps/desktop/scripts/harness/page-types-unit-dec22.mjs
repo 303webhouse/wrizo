@@ -2,12 +2,13 @@
 // (fable-orders/menus-by-page-dec22/menus-by-page-type-dec22.md, sections 3, 5 and 6) is the spec; this file is the review as numbers. In: a Page's facts. Out: its type, its middle tab, the rows its Text tab hides, the questions
 // its Feedback hides, and the shelf its Plan presets open at. src/reorg/pageTypes.ts, pure: no store, no DOM, nothing of hers is read or written. BROWSERLESS: needs no box turn.
 //   P1  the 55 presets are sorted by id into the review's seven types: 54 live presets and Session Notes, none missing, none extra; the counts are the review's (As today 3, Poem 2, Script 4, Story 11, Paper 9, Work 17, Article 9)
-//   P2  each type's menus, word for word from the review (middle tab, hidden rows, hidden questions, Plan shelf)
+//   P2  each type's menus, word for word from the review and Fable's 12:45 pm (middle tab, hidden tools, hidden questions, Plan shelf, and each eye's number: Text counts the buttons that come back, Feedback the questions)
 //   P3  a middle tab that is not built leaves today's where it is (Ink; a script has none today); each is read per tab, so Names for scripts can be built without Names for stories
 //   P4  a Page with no type keeps today's menus whatever else is stored (a project's `kind`, a label-only screenplay, a Board); a real script Page is a script by its structure
 //   P5  PROMISE 1: nothing she has used is ever hidden: a bullet, a heading, a quote, an indent, a strike, a superscript, a subscript, a footnote and ink already on the Page keep their tool, and only their own
 //   P6  PROMISE 2: changing the type changes no word: the facts are never written to (frozen facts through all seven types)
 //   P7  the words are the app's own: every question is a real lens, every shelf a real family of the doors, and each type's shelf is its door's family
+//   P8  NONE IS MISSING (Fable, 12:45 pm, 4): today's whole list of Text tools, on each type, is out front, in More, or behind the eye: exactly one, and every action the formatter knows is a tool
 //   MUT every law has a mutant that must LAND and turn its own check red
 // Run: node scripts/harness/page-types-unit-dec22.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -31,30 +32,31 @@ const bundle = async (contents, mutate) => {
 };
 /** The table as it stands, or with its text rewritten (a mutant). A missing file or export is not a crash: every check reads red. */
 const loadTable = async (mutate) => { try { return await bundle("export * from './reorg/pageTypes';", mutate); } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 140) }; } };
-const loadWorld = async () => bundle("export { PRESETS, SESSION_NOTES_PRESET } from './reorg/docKinds'; export { FAMILIES, DOOR_FAMILY } from './reorg/doors/doorData'; export { LENS_PROMPTS } from './reorg/backMenu/feedbackLenses';");
+const loadWorld = async () => ({ ...(await bundle("export { PRESETS, SESSION_NOTES_PRESET } from './reorg/docKinds'; export { FAMILIES, DOOR_FAMILY } from './reorg/doors/doorData'; export { LENS_PROMPTS } from './reorg/backMenu/feedbackLenses';")), formatActionSrc: lf(fs.readFileSync(path.join(SRC, 'store', 'draftFormat.ts'), 'utf8')) });
 
 const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
 const sorted = (a) => [...(a ?? [])].sort();
 const EXPECT = {
-  // type: [middle (everything built), hidden rows, hidden questions, Plan shelf]  (the review, section 5; the Plan shelf is the type's door family, section 5 "For every type")
-  blank: ['ink', [], [], null],
-  story: ['names', ['bullets', 'footnote', 'subscript', 'superscript'], ['citations'], 'fiction'],
-  script: ['names', [], [], 'script'],
-  poem: ['ink', ['bullets', 'footnote', 'heading', 'subscript', 'superscript'], ['citations', 'punctuation'], 'poetry'],
-  paper: ['figures', ['bullets', 'strike'], [], 'academic'],
-  work: ['figures', [], ['citations'], 'business'],
-  article: ['figures', ['indent', 'subscript', 'superscript'], [], 'journalism'],
+  // type: [middle (everything built), hidden tools, hidden questions, Plan shelf, Text eye]  (the review's section 5; Fable's 12:45 pm: the number is how many BUTTONS come back, so Footnote brings Endnote and Indent brings Outdent; Paper's strikethrough is in More on every type)
+  blank: ['ink', [], [], null, 0],
+  story: ['names', ['bullets', 'endnote', 'footnote', 'subscript', 'superscript'], ['citations'], 'fiction', 5],
+  script: ['names', [], [], 'script', 0],
+  poem: ['ink', ['bullets', 'endnote', 'footnote', 'heading', 'subscript', 'superscript'], ['citations', 'punctuation'], 'poetry', 6],
+  paper: ['figures', ['bullets'], [], 'academic', 1],   // bullets stay hidden on a Paper in this line until Nick answers (Fable, 12:45 pm; the Wrizors keep them)
+  work: ['figures', [], ['citations'], 'business', 0],
+  article: ['figures', ['indent', 'outdent', 'subscript', 'superscript'], [], 'journalism', 4],
 };
 const COUNTS = { blank: 3, poem: 2, script: 4, story: 11, paper: 9, work: 17, article: 9 };
 const ALL_BUILT = new Set(['ink', 'names-script', 'names-story', 'figures']);
-const facts = (over = {}) => ({ pageType: 'page', menuType: null, text: '', hasInk: false, ...over });
+const facts = (over = {}) => ({ pageType: 'page', menuType: null, texts: [''], hasInk: false, ...over });
+const SEVEN = ['blank', 'story', 'script', 'poem', 'paper', 'work', 'article'];
 
 async function checks(T, W) {
   const out = [];
   const ok = (name, pass, detail) => out.push([name, !!pass, detail]);
-  const has = (k) => typeof T[k] === 'function' || (T[k] && typeof T[k] === 'object');
   const menus = (f, built = ALL_BUILT) => (typeof T.menusFor === 'function' ? T.menusFor(f, built) : null);
-  const row = (f, built) => { const m = menus(f, built); return m ? { type: m.type, middle: m.middle, rows: sorted(m.hiddenRows), qs: sorted(m.hiddenQuestions), shelf: m.planShelf } : null; };
+  const row = (f, built) => { const m = menus(f, built); return m ? { type: m.type, middle: m.middle, tools: sorted(m.hiddenTools), qs: sorted(m.hiddenQuestions), shelf: m.planShelf, eye: m.eye } : null; };
+  const typed = (t, over = {}) => (t === 'script' ? facts({ pageType: 'script', ...over }) : facts({ menuType: t, ...over }));
 
   // P1
   const ids = [...W.PRESETS.map((p) => p.id), W.SESSION_NOTES_PRESET.id];
@@ -67,11 +69,13 @@ async function checks(T, W) {
     ['personal-essay', 'lyric-essay', 'collage-essay'].every((i) => tbl[i] === 'blank') && ['treatment', 'series-bible', 'podcast-episode', 'session-notes'].every((i) => tbl[i] === 'story') && tbl['nonfiction-book'] === 'paper' && tbl['nonfiction-book-proposal'] === 'work' && tbl['how-to-guide'] === 'work' && tbl.feature === 'article', tbl);
 
   // P2
-  for (const [type, [middle, rows, qs, shelf]] of Object.entries(EXPECT)) {
-    const f = type === 'script' ? facts({ pageType: 'script' }) : facts({ menuType: type === 'blank' ? 'blank' : type });
-    const got = row(f);
-    ok(`P2: ${type}: middle ${middle}, hides ${rows.join(', ') || 'nothing'}, questions hidden ${qs.join(', ') || 'none'}, Plan opens at ${shelf ?? 'today\'s shelf'}`, !!got && got.type === type && got.middle === middle && J(got.rows) === J(rows) && J(got.qs) === J(qs) && got.shelf === shelf, got);
+  for (const [type, [middle, tools, qs, shelf, eye]] of Object.entries(EXPECT)) {
+    const got = row(typed(type));
+    ok(`P2: ${type}: middle ${middle}, hides ${tools.join(', ') || 'nothing'}, questions hidden ${qs.join(', ') || 'none'}, Plan opens at ${shelf ?? 'today\'s shelf'}; the Text eye says ${eye}${eye === 0 ? ' (no eye)' : ''}, the Feedback eye ${qs.length}`,
+      !!got && got.type === type && got.middle === middle && J(got.tools) === J(tools) && J(got.qs) === J(qs) && got.shelf === shelf && !!got.eye && got.eye.text === eye && got.eye.feedback === qs.length, got);
   }
+  const mixed = menus(typed('poem'));
+  ok('P2: each eye counts and opens its own tab: the two Poem questions never count on the Text tab, and the six Text buttons never count in Feedback', !!mixed && mixed.eye.text === 6 && mixed.eye.feedback === 2 && mixed.hiddenTools.every((x) => !['citations', 'punctuation'].includes(x)), mixed);
 
   // P3
   const inkOnly = new Set(['ink']);
@@ -80,45 +84,48 @@ async function checks(T, W) {
   ok('P3: a real script has no middle tab today and keeps none until Names for scripts is built', row(facts({ pageType: 'script' }), inkOnly)?.middle === 'none' && row(facts({ pageType: 'script' }), new Set(['ink', 'names-script']))?.middle === 'names', row(facts({ pageType: 'script' }), inkOnly));
   const scriptOnly = new Set(['ink', 'names-script']);
   ok('P3: each tab is read on its own: Names built for scripts leaves a story on Ink (a story\'s Names needs the People and Places Cards), and Figures built leaves a story alone', row(facts({ menuType: 'story' }), scriptOnly)?.middle === 'ink' && row(facts({ menuType: 'story' }), new Set(['ink', 'names-script', 'figures']))?.middle === 'ink' && row(facts({ menuType: 'paper' }), new Set(['ink', 'names-script']))?.middle === 'ink' && row(facts({ menuType: 'paper' }), new Set(['ink', 'figures']))?.middle === 'figures');
-  ok('P3: the hiding is the type\'s own and does not wait for a tab: with Ink alone built, a Story still hides its bullets', row(facts({ menuType: 'story' }), inkOnly)?.rows?.includes('bullets') === true);
+  ok('P3: the hiding is the type\'s own and does not wait for a tab: with Ink alone built, a Story still hides its bullets', row(facts({ menuType: 'story' }), inkOnly)?.tools?.includes('bullets') === true);
 
   // P4
-  const plain = { type: null, middle: 'ink', rows: [], qs: [], shelf: null };
+  const plain = { type: null, middle: 'ink', tools: [], qs: [], shelf: null, eye: { text: 0, feedback: 0 } };
   const untyped = [
     ['no type, a project kind of article stored beside it', facts({ kind: 'article', projectKind: 'article' })],
     ['no type, a label-only Screenplay Page Kind', facts({ pageSettings: { kind: 'screenplay' } })],
     ['no type, a book kind', facts({ kind: 'book' })],
     ['no type, a session-notes kind', facts({ kind: 'session-notes' })],
-    ['no type at all (menuType absent)', { pageType: 'page', text: 'x' }],
+    ['no type at all (menuType absent)', { pageType: 'page', texts: ['x'] }],
   ];
   for (const [label, f] of untyped) ok(`P4: ${label}: today's menus`, J(row(f)) === J(plain), row(f));
   ok('P4: a real script Page (pageType script) is a script by its structure, with no type chosen', row({ pageType: 'script' })?.type === 'script' && row({ pageType: 'script', menuType: null })?.shelf === 'script');
   ok('P4: a Board keeps the whole Ink Studio, whatever type is stored with it', J(row(facts({ pageType: 'board', menuType: 'paper' }))) === J(plain), row(facts({ pageType: 'board', menuType: 'paper' })));
   ok('P4: a type that is not one of the seven is no type', J(row(facts({ menuType: 'screenplay' }))) === J(plain) && J(row(facts({ menuType: 'other' }))) === J(plain), row(facts({ menuType: 'screenplay' })));
+  ok('P4: an untyped Page is not sorted into front and More either: it keeps today\'s menus as they are (no tool list at all)', menus(facts({ kind: 'article' }))?.tools === null, menus(facts({ kind: 'article' }))?.tools);
 
   // P5
   const USED = [
-    ['bullets', 'story', '- one\n- two'], ['bullets', 'story', '-+ hollow'], ['heading', 'poem', '## Title\nline'], ['superscript', 'story', 'E = mc^2^ here'], ['subscript', 'article', 'H~2~O'],
-    ['footnote', 'poem', 'a line[^1]\n\n[^1]: the note'], ['strike', 'paper', 'it was ~~not~~ so'], ['indent', 'article', '>| indented\nplain'], ['indent', 'article', '\ttabbed'],
+    ['bullets', 'story', '- one\n- two', ['bullets']], ['bullets', 'story', '-+ hollow', ['bullets']], ['heading', 'poem', '## Title\nline', ['heading']], ['superscript', 'story', 'E = mc^2^ here', ['superscript']], ['subscript', 'article', 'H~2~O', ['subscript']],
+    ['footnote', 'poem', 'a line[^1]\n\n[^1]: the note', ['footnote', 'endnote']], ['indent', 'article', '>| indented\nplain', ['indent', 'outdent']], ['indent', 'article', '\ttabbed', ['indent', 'outdent']],
   ];
-  for (const [r, t, text] of USED) {
-    const got = row(facts({ menuType: t, text }));
-    const also = sorted((EXPECT[t][1] ?? []).filter((x) => x !== r));
-    ok(`P5: ${t}: ${r} already on the Page keeps its tool (${J(text.slice(0, 22))}), and the rest of the type's hiding stands`, !!got && !got.rows.includes(r) && J(got.rows) === J(also), got);
+  for (const [r, t, text, back] of USED) {
+    const got = row(facts({ menuType: t, texts: [text] }));
+    const also = sorted(EXPECT[t][1].filter((x) => !back.includes(x)));
+    ok(`P5: ${t}: ${r} already on the Page keeps its tool (${J(text.slice(0, 22))}), and the rest of the type's hiding stands (${back.join(' and ')} come${back.length > 1 ? '' : 's'} back)`, !!got && back.every((b) => !got.tools.includes(b)) && J(got.tools) === J(also) && got.eye.text === also.length, got);
   }
-  const lit = row(facts({ menuType: 'story', text: 'a typed \\^ and \\* and 2 * 3 and a [^ not a note' }));
-  ok('P5: a typed formatting character (escaped, or standing alone) is not a use: nothing is kept for it', !!lit && J(lit.rows) === J(sorted(EXPECT.story[1])), lit);
+  ok('P5: "used" means anywhere in the Page, every Section of it: a bullet in the third Section keeps the tool in the first', J(row(facts({ menuType: 'story', texts: ['plain', 'plain', 'a\n- b'] }))?.tools) === J(sorted(EXPECT.story[1].filter((x) => x !== 'bullets'))));
+  ok('P5: and Sections with no bullet anywhere hide it as the type says', J(row(facts({ menuType: 'story', texts: ['plain', 'also plain'] }))?.tools) === J(sorted(EXPECT.story[1])));
+  const lit = row(facts({ menuType: 'story', texts: ['a typed \\^ and \\* and 2 * 3 and a [^ not a note'] }));
+  ok('P5: a typed formatting character (escaped, or standing alone) is not a use: nothing is kept for it', !!lit && J(lit.tools) === J(sorted(EXPECT.story[1])), lit);
   const inked = menus(facts({ menuType: 'paper', hasInk: true }));
   ok('P5: ink already on a Page keeps Ink in the middle, even where its type would swap it for Figures, and says so', !!inked && inked.middle === 'ink' && inked.keptInk === true && menus(facts({ menuType: 'paper' }))?.keptInk === false && menus(facts({ menuType: 'paper', hasInk: false }))?.middle === 'figures', inked);
-  const kept = menus(facts({ menuType: 'story', text: '- a\n^x^' }));
-  ok('P5: the Page says which tools it kept for her (the eye\'s own count: hidden rows and questions only; kept ones are listed apart)', !!kept && J(sorted(kept.keptRows)) === J(['bullets', 'superscript']) && kept.hiddenCount === sorted(kept.hiddenRows).length + sorted(kept.hiddenQuestions).length, kept);
-  ok('P5: a script has nothing to hide, so nothing it uses is "kept"', J(menus(facts({ pageType: 'script', text: '- a\n^x^' }))?.keptRows) === J([]));
+  const kept = menus(facts({ menuType: 'story', texts: ['- a\n^x^'] }));
+  ok('P5: the Page says which tools it kept for her, apart from the eye\'s count (kept ones are not hidden, so they are not counted)', !!kept && J(sorted(kept.keptTools)) === J(['bullets', 'superscript']) && kept.eye.text === sorted(kept.hiddenTools).length, kept);
+  ok('P5: a script has nothing to hide, so nothing it uses is "kept"', J(menus(facts({ pageType: 'script', texts: ['- a\n^x^'] }))?.keptTools) === J([]));
 
   // P6
-  const frozen = deepFreeze(facts({ menuType: 'story', text: 'Her words.\n- one\n', hasInk: true }));
-  let threw = null, texts = [];
-  try { for (const t of ['blank', 'story', 'script', 'poem', 'paper', 'work', 'article']) { const g = deepFreeze(facts({ menuType: t, text: frozen.text })); menus(g); texts.push(g.text); } } catch (e) { threw = String(e.message); }
-  ok('P6: changing the type changes no word: frozen facts go through all seven types untouched', threw === null && texts.length === 7 && texts.every((x) => x === frozen.text) && !!menus(frozen), threw ?? texts.length);
+  const frozen = deepFreeze(facts({ menuType: 'story', texts: ['Her words.\n- one\n', 'More.'], hasInk: true }));
+  let threw = null; const seen = [];
+  try { for (const t of SEVEN) { const g = deepFreeze(facts({ menuType: t, texts: [...frozen.texts] })); menus(g); seen.push(J(g.texts)); } } catch (e) { threw = String(e.message); }
+  ok('P6: changing the type changes no word: frozen facts go through all seven types untouched', threw === null && seen.length === 7 && seen.every((x) => x === J(frozen.texts)) && !!menus(frozen), threw ?? seen.length);
 
   // P7
   const lensIds = Object.keys(W.LENS_PROMPTS);
@@ -126,6 +133,26 @@ async function checks(T, W) {
   ok('P7: every hidden question is a real lens of the Feedback tab', [...allQs].every((q) => lensIds.includes(q)) && J(sorted([...allQs])) === J(['citations', 'punctuation']), [...allQs]);
   const shelves = Object.fromEntries(Object.entries(EXPECT).map(([k, e]) => [k, e[3]]));
   ok('P7: every Plan shelf is a real family of the doors, and Story, Script, Paper and Work open at their own door\'s family', Object.values(shelves).filter(Boolean).every((s) => W.FAMILIES.includes(s)) && shelves.story === W.DOOR_FAMILY.story && shelves.script === W.DOOR_FAMILY.script && shelves.paper === W.DOOR_FAMILY.paper && shelves.work === W.DOOR_FAMILY.work, shelves);
+
+  // P8
+  const TOOLS = T.TOOLS ?? [];
+  const MORE = ['endnote', 'headingSteps', 'spacing', 'strike', 'symbols'];
+  const actions = [...(/export type FormatAction =([\s\S]*?);/.exec(W.formatActionSrc)?.[1] ?? '').matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
+  const unmapped = actions.filter((a) => !(T.TOOL_OF_ACTION ?? {})[a]);
+  ok('P8: every action the formatter knows is a tool of the table (none missing): bold to align, footnote and endnote, the heading steps and spacing, and the symbols besides', actions.length >= 25 && unmapped.length === 0 && TOOLS.includes('symbols') && actions.every((a) => TOOLS.includes((T.TOOL_OF_ACTION ?? {})[a])), { actions: actions.length, unmapped });
+  const partitions = [];
+  for (const t of SEVEN) {
+    for (const variant of [{}, { texts: ['- a\n^x^\n~y~\n>| z\n## h\nn[^1]\n\n[^1]: q'] }]) {
+      const m = menus(typed(t, variant));
+      const all = [...(m?.front ?? []), ...(m?.more ?? []), ...(m?.hiddenTools ?? [])];
+      const exactlyOnce = TOOLS.length > 0 && TOOLS.every((x) => all.filter((y) => y === x).length === 1) && all.length === TOOLS.length;
+      partitions.push([t, Object.keys(variant).length ? 'used' : 'plain', exactlyOnce]);
+    }
+  }
+  ok('P8: on each of the seven types, whether or not she has used the hidden tools, today\'s whole list is out front, in More, or behind the eye: each tool exactly once', partitions.length === 14 && partitions.every((p) => p[2]), partitions.filter((p) => !p[2]));
+  const m1 = menus(facts({ menuType: 'work' })), m2 = menus(facts({ menuType: 'story' }));
+  ok('P8: More holds strikethrough, paragraph spacing, endnote, symbols and the heading steps on every type (endnote only where Footnote is not hidden: it goes behind the eye with it)', !!m1 && J(sorted(m1.more)) === J(MORE) && !!m2 && J(sorted(m2.more)) === J(['headingSteps', 'spacing', 'strike', 'symbols']) && m2.hiddenTools.includes('endnote'), { work: m1?.more, story: m2?.more });
+  ok('P8: Footnote brings Endnote, Indent brings Outdent: two buttons each (Poem\'s footnote and Article\'s indent), and Heading brings only itself', J(sorted(row(typed('poem'))?.tools.filter((x) => ['footnote', 'endnote'].includes(x)))) === J(['endnote', 'footnote']) && J(sorted(row(typed('article'))?.tools.filter((x) => ['indent', 'outdent'].includes(x)))) === J(['indent', 'outdent']) && !row(typed('poem'))?.tools.includes('headingSteps'));
   return out;
 }
 
