@@ -64,7 +64,9 @@ const INSTRUMENT = `(() => {
 })()`;
 
 const norm = (f) => String(f || '').replace(/[\s'"]/g, '').toLowerCase();
-const brackets = (f) => !!f && !!f.tl && !!f.br && f.tl.vis && f.br.vis && !f.insetVis
+// M1 (Nick, Dec 21, 3:42 pm: Flux's corner brackets "go altogether"): the two brackets still stand in the page's column, outside the glass, in the cyan, but are NOT DRAWN (display:none, flux-v3.css); three other checks count them in the DOM. The original line, parked verbatim:
+// const brackets = (f) => !!f && !!f.tl && !!f.br && f.tl.vis && f.br.vis && !f.insetVis
+const brackets = (f) => !!f && !!f.tl && !!f.br && !f.tl.vis && !f.br.vis && !f.insetVis
   && f.tl.rect.l < f.page.l && f.tl.rect.t < f.page.t && f.br.rect.r > f.page.r && f.br.rect.b > f.page.b
   && f.tl.top === CYAN && f.tl.left === CYAN && f.tl.right === 'none' && f.tl.bottom === 'none' && f.br.topS === 'none' && f.br.leftS === 'none';
 const noGrid = (f) => !!f && !f.ringVis && Object.values(f.bgs).every((b) => !b || b === 'none');
@@ -122,7 +124,9 @@ try { await withHarness(async (app) => {
   await open('l4-p1');
   const f = await frame();
   await snap('l4-p1-1920');
-  ok('BRACKETS two corner brackets OUTSIDE the glass (top-left beyond the top-left corner, bottom-right beyond the bottom-right), cyan; the page\'s inset brackets not drawn', brackets(f), { seeded, tl: f && f.tl, br: f && f.br, page: f && f.page, insetVis: f && f.insetVis });
+  // SUPERSEDED (Nick, Dec 21, 3:42 pm: the corner brackets are not drawn at all). The original, verbatim:
+  // ok('BRACKETS two corner brackets OUTSIDE the glass (top-left beyond the top-left corner, bottom-right beyond the bottom-right), cyan; the page\'s inset brackets not drawn', brackets(f), { seeded, tl: f && f.tl, br: f && f.br, page: f && f.page, insetVis: f && f.insetVis });
+  ok('BRACKETS [successor] the two corner brackets stand outside the glass in the DOM (top-left beyond the top-left corner, bottom-right beyond the bottom-right), cyan, and neither is drawn; the page\'s inset brackets are not drawn either', brackets(f), { seeded, tl: f && f.tl, br: f && f.br, page: f && f.page, insetVis: f && f.insetVis });
   ok('GRID no grid under the words: plain Flux\'s grid ring is not drawn, and the page, its scroller and the editor paint no background image', noGrid(f), { ringVis: f && f.ringVis, ringBg: f && f.ringBg, bgs: f && f.bgs });
   // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; one footer under the page counts). The original, verbatim:
   // ok(`HEAD the readout header across the page's top, inside its top padding: DOC // 0x${nodeHex('l4-p1')} and ${WORDS0} WORDS · ${BLOCKS} BLOCKS · 1 CONNECTION, in the chrome face's capitals`,
