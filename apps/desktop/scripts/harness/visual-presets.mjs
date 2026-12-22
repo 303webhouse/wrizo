@@ -26,7 +26,10 @@ function load(src, stubs = {}) {
   new Function('require', 'module', 'exports', out)((p) => { if (stubs[p]) return stubs[p]; throw new Error('unstubbed import ' + p); }, m, m.exports);
   return m.exports;
 }
-const Tomb = load(read('../../src/store/boxTombstones.ts'));
+// (Dec 22: boxTombstones.ts imports carrySwatches.ts, which imports inkSwatches.ts - INK I2b; the real three, in that order, as visual-presets-unit loads them)
+const Swatches = load(read('../../src/store/inkSwatches.ts'));
+const Carry = load(read('../../src/store/carrySwatches.ts'), { './inkSwatches': Swatches });
+const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches': Carry });
 const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb });
 const Ink = load(read('../../src/store/ink.ts'));
 const Shape = load(read('../../src/store/inkShape.ts'), { './ink': Ink });

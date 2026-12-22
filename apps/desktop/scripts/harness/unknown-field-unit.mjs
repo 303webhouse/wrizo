@@ -119,7 +119,8 @@ const MUTANTS = [
   ['stamped copies only known fields', 'W7', { 'reorg/backMenu/planOps.ts': (s) => s.replace('{ ...b, updatedAt: now }', '(({ id, kind, x, y, w, h, z, text, seq }) => ({ id, kind, x, y, w, h, z, text, seq, updatedAt: now }))(b)') }],
   ['withHomeView rebuilds the meta box from known fields', 'W9', { 'store/boardKind.ts': (s) => s.replace(': { ...existing, homeView: view, ...stampNow() }', ': { id: existing.id, kind: existing.kind, x: 0, y: 0, w: 0, h: 0, z: 0, homeView: view, ...stampNow() }') }],
   ['tombstone copies only known fields', 'W11', { 'store/boxTombstones.ts': (s) => s.replace('({ ...b, deletedAt: now, updatedAt: now })', '(({ id, kind, x, y, w, h, z, text }) => ({ id, kind, x, y, w, h, z, text, deletedAt: now, updatedAt: now }))(b)') }],
-  ['mergeBoxLists rebuilds the winning box', 'W14', { 'store/boxTombstones.ts': (s) => s.replace('out.push(changedAt(s) > changedAt(p) ? s : p);', 'out.push((({ id, kind, x, y, w, h, z, text, updatedAt }) => ({ id, kind, x, y, w, h, z, text, updatedAt }))(changedAt(s) > changedAt(p) ? s : p));') }],
+  // OLD (parked; Dec 22: I2b rewrote the pick line to carry the other side's swatches): ['mergeBoxLists rebuilds the winning box', 'W14', { 'store/boxTombstones.ts': (s) => s.replace('out.push(changedAt(s) > changedAt(p) ? s : p);', 'out.push((({ id, kind, x, y, w, h, z, text, updatedAt }) => ({ id, kind, x, y, w, h, z, text, updatedAt }))(changedAt(s) > changedAt(p) ? s : p));') }],
+  ['mergeBoxLists rebuilds the winning box', 'W14', { 'store/boxTombstones.ts': (s) => s.replace('out.push(changedAt(s) > changedAt(p) ? carryBoxSwatches(s, p) : carryBoxSwatches(p, s));', 'out.push((({ id, kind, x, y, w, h, z, text, updatedAt }) => ({ id, kind, x, y, w, h, z, text, updatedAt }))(changedAt(s) > changedAt(p) ? carryBoxSwatches(s, p) : carryBoxSwatches(p, s))));') }],
 ];
 for (const [label, law, over] of MUTANTS) {
   const L = loader(over);

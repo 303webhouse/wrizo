@@ -1,4 +1,5 @@
 import type { Box } from '../types';
+import { carryBoxSwatches } from './carrySwatches';
 
 // card tombstones: a deleted card is stamped deletedAt in place (zero schema); liveBoxes is the one definition of hidden and mergeBoxLists the one merge; a connection is hidden while either endpoint is [boxTombstones §1]
 
@@ -51,7 +52,7 @@ export function mergeBoxLists(primary: readonly Box[] | undefined, secondary: re
     if (!s) { out.push(p); continue; }
     if (isPurged(p)) { out.push(p); continue; }
     if (isPurged(s)) { out.push(s); continue; }
-    out.push(changedAt(s) > changedAt(p) ? s : p);
+    out.push(changedAt(s) > changedAt(p) ? carryBoxSwatches(s, p) : carryBoxSwatches(p, s));   // the winner takes the other's swatches too (INK I2b; store/carrySwatches.ts); a box with none on the other side is returned as it was
   }
   for (const s of b) if (!seen.has(s.id) && isHiddenSelf(s)) out.push(s);
   return out;

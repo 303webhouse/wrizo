@@ -23,6 +23,8 @@ export type DeskTermId =
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
   // INK I2a (Nick's Flux review, Dec 21): the Colour row's built-in rows and her own swatches (ink/InkTab.tsx)
   | 'inkPalette' | 'inkGreys' | 'inkMine' | 'inkMineAdd' | 'inkMineKeep' | 'inkMineRemove' | 'inkMineFull' | 'inkMineBring' | 'inkMineBringAll' | 'inkMineBringThese' | 'inkMineNone'
+  // INK I3 (a swatch from a picture): the two doors and the picture's own window (ink/PictureSwatch.tsx)
+  | 'inkPictureFrom' | 'inkPictureMake' | 'inkPictureTitle' | 'inkPictureHint' | 'inkPictureSuggested' | 'inkPictureKept' | 'inkPictureAlready' | 'inkPictureDone' | 'inkPictureOnly' | 'inkPictureFailed' | 'inkPictureSample'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
@@ -382,7 +384,7 @@ export type DeskTermId =
   | 'draftAlignment' | 'draftAlignLeft' | 'draftAlignCenter' | 'draftAlignRight'
   // ITEM 207 — the Type control's accessible names. NO visible captions: his law is a strip menu with the fewest marks,
   // so each control's name lives in its aria-label, never as helper text.
-  | 'typeGroup' | 'typeFace' | 'typeSmaller' | 'typeLarger' | 'typeSize'
+  | 'typeGroup' | 'typeFace' | 'typeSmaller' | 'typeLarger' | 'typeSize' | 'typeSizeWord'
   // FONT-SPAN - the Typeface section's two scopes (the approved font-choices mockup)
   | 'typeScope' | 'typeScopeSelection' | 'typeScopeWholeDocument' | 'typeScopeWholeCard'
   // the page's declared kind and its style guide; the two sub-labels say which control describes the page and which acts on it [deskLexicon §13]
@@ -692,7 +694,7 @@ export type DeskTermId =
   | 'sessionTears' | 'sessionTearsHint'
   | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergola' | 'themesPergolaHint' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
   | 'themesDfNomad' | 'themesHorizon' | 'themesHorizonHint' | 'themesEmber' | 'themesEmberHint'
-  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'themesClearEach' | 'themesClearEachHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
+  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'themesClearEach' | 'themesClearEachHint' | 'themesMenusOnPage' | 'themesMenusOnPageHint' | 'themesMenusLaidOut' | 'themesMenusLaidOutHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'

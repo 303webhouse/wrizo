@@ -86,14 +86,23 @@ await withHarness(async (app) => {
 
   await app.keyCombo('['); await sleep(1100); await away();
   seen.front = await app.evalJs(WORDS('.wz-sliver-panel'));
+  // PARKED, NOT DELETED (NOMAD N2 mend B, Dec 21: Pages Kind is one of the Text tab's parts, shown when her press picks its glyph). As it stood:
+  //>chosen.kind = await app.evalJs(CHOSEN(".wz-sliver-page-kind .wz-page-setup-chip[aria-checked='true']"));
+  // the successor's press scrolls the menu to what it presses first (mend I: a menu taller than its room scrolls inside itself), then lands it by the pointer as press() does
+  const reach = async (sel) => { await app.evalJs(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (el) el.scrollIntoView({ block: 'nearest' }); })()`); await sleep(200); return press(sel); };
+  await reach(".wz-sliver-panel .nomad-part[data-part='kind']"); await away();
   chosen.kind = await app.evalJs(CHOSEN(".wz-sliver-page-kind .wz-page-setup-chip[aria-checked='true']"));
   // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm: the new Text tab is on for everyone, and there Page Setup opens from an icon at the tab's foot, so Margins is read with it open and it is shut again for G2). The line below is as it stood; the two presses are new.
 // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). As it stood, verbatim:
 //   const setupIcon = '.wz-sliver-panel [data-v2-setup]';
   const setupIcon = '.wz-sliver-panel [data-text-fold="pagesetup"]';
-  await press(setupIcon); await away();
+  // PARKED, NOT DELETED (NOMAD N2 mend I, Dec 21: Page Setup can stand under the cut of a menu taller than its room). As it stood:
+  //>await press(setupIcon); await away();
+  await reach(setupIcon); await away();
   chosen.margins = await app.evalJs(CHOSEN(".wz-sliver-panel .wz-page-setup-chip[aria-checked='true']:not([data-page-kind])"));
-  await press(setupIcon); await away();
+  // PARKED, NOT DELETED (as above). As it stood:
+  //>await press(setupIcon); await away();
+  await reach(setupIcon); await away();
   const front = await app.evalJs(BARE('.wz-sliver-panel'));
   const g2 = front ? await rightClick(front) : null;
   ok('G2 and inside the open Front menu', !!front && g2?.taken === false, JSON.stringify({ front, g2 }));
