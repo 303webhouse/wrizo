@@ -711,6 +711,8 @@
    narrows (16 down to 0, keeping 8 for a bar), and only then does the row wrap. --nomad-parts-n is the number of parts shown. */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-drawer-tab:not([data-mark='true']):not(#wz-tutor-tab-links)::after, :root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tab:not([data-mark='true']):not(#wz-tutor-tab-links)::after{ width:44px; height:44px; margin:-22px 0 0 -22px; }
 :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .desk-mode-tab[data-mode-key], :root[data-nomad][data-theme='nomad'] .desk-mode-strip > .page-plan-door[data-page-plan-door]{ gap:0; }
+/* the rail: its glyph stood on the line's baseline, 2 px above its ring's centre (nomad-n2-rings R2, run 51085569623); centred in its holder as the ring is */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item > .wz-strip-glyph{ display:inline-flex; align-items:center; justify-content:center; line-height:0; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel{ --nomad-parts-n:0; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel:has(.nomad-parts > .nomad-part:nth-child(2):last-child){ --nomad-parts-n:2; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel:has(.nomad-parts > .nomad-part:nth-child(3):last-child){ --nomad-parts-n:3; }

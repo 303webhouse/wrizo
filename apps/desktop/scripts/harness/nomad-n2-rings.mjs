@@ -133,13 +133,23 @@ await withHarness(async (app) => {
       if (fd) { await press(fd); await away();
         if (watchOpen == null) watchOpen = await app.evalJs("typeof window.__nomadRowWatchers === 'function' ? window.__nomadRowWatchers() : null");
         const got = await rings(where, ['front tab', 'part']); if (got.some((g) => g.name === 'front tab')) seen.front++; all.push(...got);
-        if (w === 1366 && room === 'light') {
+        await reset(); }
+      // frame 9: at 1366 by day, the Front menu from the highest left door with 200 px or more beside it (Nick's Decision 4: under 200 it opens up or down)
+      if (w === 1366 && room === 'light') {
+        const cands = await app.evalJs(`(() => { const wd = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect(); const railEl = document.querySelector('.wz-reorg-rail');
+          const strip = railEl && getComputedStyle(railEl).visibility !== 'hidden' ? document.querySelector('.desk-frame-strip') : null; const l0 = (strip ? strip.getBoundingClientRect().right : 0) + 12, r0 = wd.left - 12;
+          return [...document.querySelectorAll(".nomad-door[data-side='left']")].map((d) => { const b = d.getBoundingClientRect(); const x = b.left + b.width / 2, y = b.top + b.height / 2, ring = 10;
+            return { x: Math.round(x), y: Math.round(y), room: Math.round(Math.max(x - ring - l0, r0 - (x + ring))) }; }).filter((d) => d.x > 0).sort((a, b) => a.y - b.y); })()`);
+        console.log('NOTE R5 the left doors at 1366 and the room beside each: ' + J(cands));
+        const bdoor = cands.find((d) => d.room >= 204);
+        if (bdoor) { await press(bdoor); await away();
           beside = await app.evalJs("document.documentElement.getAttribute('data-nomad-front-at')");
           parts = await app.evalJs(`(() => { const p = document.querySelector('.wz-sliver-panel'), row = p && p.querySelector('.nomad-parts'); if (!row) return null; const pr = p.getBoundingClientRect(), rr = row.getBoundingClientRect(), s = getComputedStyle(row);
             const ps = [...row.querySelectorAll('.nomad-part')].map((e) => { const r = e.getBoundingClientRect(); return { part: e.getAttribute('data-part'), x: Math.round(r.left * 10) / 10, y: Math.round(r.top), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; });
             return { menu: [Math.round(pr.left), Math.round(pr.right)], row: [Math.round(rr.left * 10) / 10, Math.round(rr.right * 10) / 10], gap: s.columnGap, wrap: s.flexWrap, sideways: row.scrollWidth > row.clientWidth + 1, parts: ps }; })()`);
-        }
-        await reset(); }
+          all.push(...(await rings(where + ' (beside, frame 9)', ['front tab', 'part'])));
+          await reset(); }
+      }
       const bd = (await doors('right'))[0];
       if (bd) { await press(bd); await away();
         const gt = await app.evalJs("(() => { if (document.querySelector(\".wz-tutor-panel .wz-drawer-tab[aria-selected='true']:not(#wz-tutor-tab-links):not([data-mark='true'])\")) return null; const e = [...document.querySelectorAll(\".wz-tutor-panel .wz-drawer-tab:not(#wz-tutor-tab-links):not([data-mark='true'])\")].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
