@@ -3,7 +3,7 @@
 //   H2  every line comes from a link she set, and says which Card and field hold it; no link, no line
 //   H3  the chart follows links, never names: two people with one name are two, and changing every Card's words changes nothing
 //   H4  everyone with no parent link is in "No Parent Yet"; a Card with no link at all is in no row
-//   H5  a loop is returned as a loop, seated once on one row, and everyone under it still stands below
+//   H5  a loop is returned as a loop; its people leave the rows, and a child of one stands where a founder would (Fable, Dec 22, 12:50 pm)
 //   H6  a partner set on one Card only still joins the two; set on both it is one line; two who cannot share a row keep their rows and stay joined
 //   H7  a Card in the Trash, gone for good or on another Board leaves a gap that says which
 //   H8  the preset's fields are read by their ids (renamed or not); a field she made counts by its name; a removed field and typed words draw nothing
@@ -94,15 +94,20 @@ run('H4: everyone with no parent link is in No Parent Yet, founders too; a Card 
   return [J(c.noParent) === J(['ana', 'ben', 'eli', 'solo', 'word']) && rowOf(c, 'solo') === -1 && rowOf(c, 'word') === -1 && rowOf(c, 'ana') === 0, J(c.noParent)];
 });
 
-run('H5: a loop is a loop: each the other\'s parent, one row, seated once, their child below; one who is their own parent too; three in a ring', () => {
-  const two = chart([P('a', { parent: 'b' }), P('b', { parent: 'a' }), P('kid', { parent: 'b' })]);
+run('H5: a loop is returned as a loop and its people leave the rows; a child of one stands where a founder would; the lines that touch them are marked; one who is their own parent, and three in a ring, too', () => {
+  const two = chart([P('a', { parent: 'b' }), P('b', { parent: 'a' }), P('kid', { parent: 'b' }), P('g'), P('p', { parent: 'g' }), P('gkid', { parent: 'p', parent2: 'a' }), P('only', { parent: 'a' }), P('under', { parent: 'only' })]);
   const self = chart([P('s', { parent: 's' })]);
   const ring = chart([P('x', { parent: 'y' }), P('y', { parent: 'z' }), P('z', { parent: 'x', partner: 'w' }), P('w')]);
-  const pass = J(two.loops.map(sorted)) === J([['a', 'b']]) && seats(two).length === 3 && rowOf(two, 'a') === rowOf(two, 'b') && rowOf(two, 'kid') === rowOf(two, 'a') + 1
-    && seats(two).filter((s) => s.loop).length === 2 && two.lines.filter((l) => l.loop).length === 2 && two.noParent.length === 0
-    && J(self.loops) === J([['s']]) && seats(self).length === 1
-    && J(ring.loops.map(sorted)) === J([['x', 'y', 'z']]) && new Set(['x', 'y', 'z', 'w'].map((id) => rowOf(ring, id))).size === 1 && seats(ring).length === 4;
-  return [pass, J({ two: two.loops, self: self.loops, ring: ring.loops, rows: names(ring) })];
+  // a loop member's lost other parent holds no place of its own
+  const lost = chart([P('a', { parent: 'b', parent2: 'never-was' }), P('b', { parent: 'a' })]);
+  const touching = (c, ids) => c.lines.filter((l) => ids.includes(l.from) || ids.includes(l.to));
+  const pass = J(two.loops.map(sorted)) === J([['a', 'b']]) && rowOf(two, 'a') === -1 && rowOf(two, 'b') === -1
+    && rowOf(two, 'kid') === 0 && rowOf(two, 'only') === 0 && rowOf(two, 'under') === 1 && rowOf(two, 'g') === 0 && rowOf(two, 'p') === 1 && rowOf(two, 'gkid') === 2
+    && touching(two, ['a', 'b']).length === 5 && touching(two, ['a', 'b']).every((l) => l.loop) && two.lines.filter((l) => l.loop).length === 5 && J(two.noParent) === J(['g'])
+    && J(self.loops) === J([['s']]) && self.rows.length === 0 && self.noParent.length === 0
+    && J(ring.loops.map(sorted)) === J([['x', 'y', 'z']]) && J(names(ring)) === J([['w']]) && ring.lines.every((l) => l.loop)
+    && J(lost.loops.map(sorted)) === J([['a', 'b']]) && lost.rows.length === 0;
+  return [pass, J({ two: names(two), marked: two.lines.filter((l) => l.loop).length, ring: names(ring), lost: names(lost) })];
 });
 
 run('H6: a partner set on one Card only joins the two; set on both it is one line with two sources; an ancestor as partner keeps both rows and the line', () => {
