@@ -12,9 +12,12 @@ export interface RenamePlace { section: string; id: string; type: ScriptElType; 
 export interface RenameSection { id: string; elements: readonly ScriptEl[] }
 
 // given names and role words that are also everyday words: where only a sentence's start gives them their capital, she is asked
-const WORDS = new Set(('WILL MAY JUNE APRIL AUGUST HOPE FAITH GRACE JOY ROSE LILY DAISY IVY HOLLY VIOLET IRIS DAWN SUMMER AUTUMN SKY RAIN RIVER BROOK DALE GLEN CLIFF STONE FRANK RICH BILL MARK PAT ART RAY BOB NICK ROB SUE JACK '
-  + 'VICTOR GUY DON GENE CHASE HUNTER MILES PAGE REED WADE LANCE DREW HARMONY MELODY ANGEL KING QUEEN PRINCE BISHOP JUDGE MAJOR YOUNG WHITE BLACK BROWN GREEN GRAY GREY LONG SHORT WOLF FOX HAWK ROBIN JAY COLT BUCK '
-  + 'RUSTY SANDY PENNY HONEY STAR SUNNY CRYSTAL AMBER RUBY PEARL JADE OLIVE HAZEL GINGER BUD CHIP CASH PRICE BEST GOOD LOVE GRANT').split(' '));
+const WORDS = new Set([
+  'WILL', 'MAY', 'JUNE', 'APRIL', 'AUGUST', 'HOPE', 'FAITH', 'GRACE', 'JOY', 'ROSE', 'LILY', 'DAISY', 'IVY', 'HOLLY', 'VIOLET', 'IRIS', 'DAWN', 'SUMMER', 'AUTUMN', 'SKY', 'RAIN', 'RIVER',
+  'BROOK', 'DALE', 'GLEN', 'CLIFF', 'STONE', 'FRANK', 'RICH', 'BILL', 'MARK', 'PAT', 'ART', 'RAY', 'BOB', 'NICK', 'ROB', 'SUE', 'JACK', 'VICTOR', 'GUY', 'DON', 'GENE', 'CHASE', 'HUNTER',
+  'MILES', 'PAGE', 'REED', 'WADE', 'LANCE', 'DREW', 'HARMONY', 'MELODY', 'ANGEL', 'KING', 'QUEEN', 'PRINCE', 'BISHOP', 'JUDGE', 'MAJOR', 'YOUNG', 'WHITE', 'BLACK', 'BROWN', 'GREEN', 'GRAY',
+  'GREY', 'LONG', 'SHORT', 'WOLF', 'FOX', 'HAWK', 'ROBIN', 'JAY', 'COLT', 'BUCK', 'RUSTY', 'SANDY', 'PENNY', 'HONEY', 'STAR', 'SUNNY', 'CRYSTAL', 'AMBER', 'RUBY', 'PEARL', 'JADE', 'OLIVE',
+  'HAZEL', 'GINGER', 'BUD', 'CHIP', 'CASH', 'PRICE', 'BEST', 'GOOD', 'LOVE', 'GRANT']);
 
 const straight = (s: string): string => s.replace(/[‘’]/g, "'");   // one character for one, so places stay where they are
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -55,7 +58,7 @@ export function renamePlaces(sections: readonly RenameSection[], from: string, t
   const old = straight(from).trim(), now = to.trim();
   if (!old || !now) return [];
   const isWord = WORDS.has(old.toUpperCase());
-  const find = new RegExp(old.split(/\s+/).map(escape).join('\\s+'), 'giu');
+  const find = new RegExp(escape(old).replace(/\s+/g, '\\s+'), 'giu');   // a name of two words may stand with any space between them
   const out: RenamePlace[] = [];
   for (const section of sections) {
     for (const el of section.elements) {
