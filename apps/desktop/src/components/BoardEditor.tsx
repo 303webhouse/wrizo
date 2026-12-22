@@ -838,7 +838,7 @@ export function BoardEditor({ id }: { id: string }) {
   // onAddExistingPage already carry).
   // NOMAD: one layer at a time (Nick, Dec 17, 8:22 pm: the Presets "confuse the User since the first step of options remains on the screen"): the Front menu that held this row closes through
   // its own path as the Presets open (nomad-presets-one.mjs). The other themes keep today's behaviour; PRESETS-B owns theirs.
-  const onAddFromDeck = () => { if (theme === 'nomad') closeDrawer('tools'); setDeckWizardOpen(true); };
+  const onAddFromDeck = () => { closeDrawer('tools'); setDeckWizardOpen(true); };   // the Board's menu closes under Presets, in every theme (Fable, Dec 22)
 
   // BG1 S1 — "New Lane," STORYBOARD's own door. The lane-append mechanism
   // already existed (BoardProjection.tsx's own `addLane`) but was unreachable
