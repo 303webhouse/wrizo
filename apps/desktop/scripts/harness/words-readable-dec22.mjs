@@ -39,7 +39,8 @@ const WIDTHS = [[2560, 1250], [1366, 768]];
 // the census, run in the page: every visible word under its bar (and the ones it cannot judge), as lines the Node side folds
 const CENSUS = `(() => {
   const P = (s) => { const m = /rgba?\\(([^)]+)\\)/.exec(s); if (!m) { const k = /color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?\\)/.exec(s); return k ? [k[1] * 255, k[2] * 255, k[3] * 255, k[4] === undefined ? 1 : +k[4]] : null; } const v = m[1].split(/[ ,\\/]+/).map(Number); return [v[0], v[1], v[2], v[3] === undefined ? 1 : v[3]]; };
-  const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat([1]);
+  const COVERS = (a, r) => { const q = a.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return x >= q.left - 1 && x <= q.right + 1 && y >= q.top - 1 && y <= q.bottom + 1; };   // a box paints behind a word only where the word stands in it (Arbor's rail names stand outside the diamonds they hang from)
+    const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat([1]);
   const L = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const out = [], W = innerWidth, H = innerHeight, probes = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -49,7 +50,7 @@ const CENSUS = `(() => {
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const cx = Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), cy = Math.min(H - 1, Math.max(0, r.top + r.height / 2)); const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
-    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
+    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { if (a !== e && !COVERS(a, r)) continue; const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
     let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.webkitTextFillColor) || P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
     const a = L(fg), b = L(bg), c = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); const px = parseFloat(cs.fontSize); const dis = !!e.closest('[disabled],[aria-disabled="true"]');
     const bar = (px >= ${LARGE_PX}) ? ${BAR_LARGE} : dis ? ${BAR_OFF} : ${BAR};
@@ -66,7 +67,7 @@ const CENSUS = `(() => {
     const cs = getComputedStyle(svg); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = svg; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
-    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
+    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { if (a !== e && !COVERS(a, r)) continue; const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
     let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = (cs.stroke !== 'none' && P(cs.stroke)) || (cs.fill !== 'none' && P(cs.fill)) || P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
     const a2 = L(fg), b2 = L(bg), c = (Math.max(a2, b2) + .05) / (Math.min(a2, b2) + .05);
     if (c < ${BAR_OFF}) out.push({ ratio: Math.round(c * 100) / 100, bar: ${BAR_OFF}, word: '(mark) ' + String(e.getAttribute('aria-label') || e.getAttribute('data-tip') || e.title || '').slice(0, 26), cls: 'mark ' + e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().split(/\\s+/).slice(0, 2).join('.') + ' (off)', px: 0, pic: img });
@@ -153,6 +154,13 @@ for (const T of THEMES) {
             const n = await ev(`[...document.querySelectorAll(${J(sel + ' [role=tab]')})].filter((e) => e.getBoundingClientRect().width > 0).length`);
             for (let i = 0; i < Math.min(n, 4); i += 1) if (await click(sel + ' [role=tab]', i, 700)) await take(`${side}-${i}`);
             if (!n) missed.push(`${side} menu tabs`);
+          }
+          // Arbor draws its menus in its own panels: where the two classes found no tab, read every visible drawer tab on the screen (either menu), once
+          if (missed.some((m) => /menu tabs$/.test(m))) {
+            const g = '.wz-drawer-tabs [role=tab]';
+            const n = await ev(`[...document.querySelectorAll(${J(g)})].filter((e) => e.getBoundingClientRect().width > 0).length`);
+            for (let i = 0; i < Math.min(n, 8); i += 1) if (await click(g, i, 700)) await take(`menus-${i}`);
+            if (n) { for (let k = missed.length - 1; k >= 0; k -= 1) if (/menu tabs$/.test(missed[k])) missed.splice(k, 1); }
           }
           // 4 the five modes
           const nm = await ev("[...document.querySelectorAll('.desk-mode-tab')].filter((e) => e.getBoundingClientRect().width > 0).length");
