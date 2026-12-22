@@ -95,7 +95,9 @@ export const dropWaitingFiles = async (user: string | null | undefined): Promise
 
 /** Before a sign-out: one try at sending what waits, capped as the last push of her words is; what is still waiting is unsaved. */
 export async function waitingFilesAfterSending(): Promise<number> {
+  ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' files read asked');
   await files.refresh();
+  ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' files read answered');
   if (files.waitingNow() === 0) return 0;
   await Promise.race([files.sendWaiting(), new Promise<void>((resolve) => setTimeout(resolve, LOGOUT_PUSH_CAP_MS))]);
   return files.waitingNow();

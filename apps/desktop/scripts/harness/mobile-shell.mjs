@@ -73,6 +73,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 function serve() {
   const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
   const server = http.createServer(async (req, res) => {
+    (A.log ||= []).push(`${Date.now() % 1000000} ${A.offline ? 'DROPPED ' : ''}${req.method} ${req.url.split('?')[0]}`);
     if (A.offline) { req.socket.destroy(); return; }   // no signal
     const p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
     let body = '';
@@ -711,8 +712,14 @@ try {
     await until(`${signOut} || document.querySelector('[aria-label="Desk menu"]')`, 'the desk sign-out button or its menu');
     if (!(await js(`!!(${signOut})`))) await js(`document.querySelector('[aria-label="Desk menu"]').click()`);
     await until(signOut, 'the desk sign-out button');
+    const probeState = async (tag) => console.log('PROBE ' + tag + ' stages=' + await js('JSON.stringify(window.__logout || [])') + ' sheet=' + await js("document.querySelector('.wz-logout-sheet')?.innerText || 'none'") + ' dirty=' + await js("localStorage.getItem('writer-studio-dirty-v1')") + ' keys=' + await js("Object.keys(localStorage).join(',')") + ' hidden=' + await js('document.visibilityState') + ' sw=' + await js('!!navigator.serviceWorker?.controller') + ' signing=' + await js("document.body.innerText.includes('Signing out')") + ' buttons=' + await js("[...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /sign|log/i.test(t)).join(';')"));
+    console.log('PROBE before the press: dirty=' + await js("localStorage.getItem('writer-studio-dirty-v1')"));
     await js(`(${signOut}).click()`);
+    await sleep(1000);
+    await probeState('1s after the press');
     ok('OUT a waiting note is gone after sign-out at the desk', await until("Object.keys(localStorage).every((k) => !k.startsWith('wrizo.mobile.'))", 'the wipe') && keysBefore.some((k) => k.startsWith('wrizo.mobile.waiting.')), JSON.stringify(await waitingKeys()));
+    await probeState('after the wipe wait');
+    console.log('PROBE server: ' + (A.log || []).slice(-40).join(' | '));
     await size(390, 844); await open('/m/');
     ok('OUT signed out, the companion shows only Sign In', await until("document.querySelector('a.mc-btn') && !document.querySelector('.mc-bar')", 'the sign-in door'));
     writeFileSync(path.join(FRAMES, 'MOBILE-B-frame-18-signed-out.jpg'), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
