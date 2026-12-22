@@ -12,11 +12,11 @@ import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
 import { MoveMark, TrashMark } from './menuMarks';
 import { requestDelete } from '../store/deleteGate';
-import { holdTrash, setTrashNote, takeTrash, useTrashNote } from './trashNote';
+import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, isAutoSet, isUnborn, removePageLink, subscribe } from '../store/persistence';
+import { flushNow, getJournalEntry, isAutoSet, isUnborn, removePageLink, softDeleteEntry, subscribe } from '../store/persistence';
 import { useUnborn } from '../components/UnbornSurface';
 import { routeForEntry } from '../store/routeForEntry';
 import { unbornHref } from '../store/unbornPage';
@@ -24,7 +24,7 @@ import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
 import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
-  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, putBackParts, restoreOrder, runOf, setPartColor, setPartLevel, trashFacts, trashPart, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
+  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, putBackParts, restoreOrder, runOf, setPartColor, setPartLevel, trashFacts, trashToken, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
 } from './parts';
 import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
@@ -395,29 +395,26 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     if (!docId || !f) return;
     if (f.run.length >= parts.length) { say(t('reorgPartTrashOnly')); return; }
     const words = fill(t(f.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: f.words });
-    requestDelete(() => trashNow(p.id), { title: fill(t(f.nested ? 'reorgPartTrashAskNested' : 'reorgPartTrashAsk'), { name: f.name, words, n: f.nested }) });
-  };
-  const finishTrash = (id: string) => {
-    const r = trashPart(id);
-    if (!r.ok) { say(t('reorgPartTrashOnly')); return; }
-    flushNow();
-    setSaid(null); setUndo(null);
-    setTrashNote({ token: r.token, text: fill(t(r.token.nested ? 'reorgPartTrashedNested' : 'reorgPartTrashed'), { name: r.token.name, n: r.token.nested }) });
-  };
-  const trashNow = (id: string) => {
-    const f = trashFacts(id);
-    if (!f || !docId) return;
-    save();
+    const wasOnIt = f.run.includes(latest.id);
     const s = parts.findIndex((x) => x.id === f.run[0]);
-    const target = f.run.includes(latest.id) ? (parts[s - 1] ?? parts[s + f.run.length]) : null;
-    const te = target ? getJournalEntry(target.id) : null;
-    if (te) { holdTrash(id, te.id); movingToSection(te.id); navigate(routeForEntry(te)); } else finishTrash(id);
+    const target = wasOnIt ? (parts[s - 1] ?? parts[s + f.run.length]) : null;
+    requestDelete(() => {
+      void (async () => {
+        save();
+        const te = target ? getJournalEntry(target.id) : null;
+        // the Section she is on: she goes to its neighbour first, and it is trashed once that page is the open one
+        if (te) { movingToSection(te.id); const open = whenOpen(te.id); navigate(routeForEntry(te)); await open; }
+        const r = trashToken(p.id);
+        if (!r.ok) { say(t('reorgPartTrashOnly')); return; }
+        r.token.ids.forEach((rid) => softDeleteEntry(rid));
+        flushNow();
+        setSaid(null); setUndo(null);
+        setTrashNote({ token: r.token, text: fill(t(r.token.nested ? 'reorgPartTrashedNested' : 'reorgPartTrashed'), { name: r.token.name, n: r.token.nested }) });
+      })();
+    }, { title: fill(t(f.nested ? 'reorgPartTrashAskNested' : 'reorgPartTrashAsk'), { name: f.name, words, n: f.nested }) });
   };
-  // the Section she was on goes to the Trash once the page she was sent to is the one open (this list is drawn again for it)
-  useEffect(() => {
-    const id = takeTrash(latest.id);
-    if (id) requestAnimationFrame(() => finishTrash(id));
-  }, [latest.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // this list is drawn for the page that is open now: whatever waited for it can go on
+  useEffect(() => { noteOpen(latest.id); }, [latest.id]);
   const putBack = () => {
     if (!trashNote) return;
     save();

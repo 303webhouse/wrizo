@@ -13,12 +13,20 @@ export function useTrashNote(docId: string | null): TrashNote | null {
   return n && docId && n.token.docId === docId ? n : null;
 }
 
-// THE TRASH THAT WAITS FOR THE PAGE TO SWAP: the Section she is on is trashed only once she is on the one she was sent to (the page she leaves would otherwise find itself in the Trash and send her to the Desk). The list that mounts
-// for the new page takes it (a few seconds at most; after that it is forgotten).
-let held: { id: string; goTo: string; at: number } | null = null;
-export function holdTrash(id: string, goTo: string): void { held = { id, goTo, at: Date.now() }; }
-export function takeTrash(openId: string): string | null {
-  if (!held || held.goTo !== openId) return null;
-  const h = held; held = null;
-  return Date.now() - h.at < 5000 ? h.id : null;
+// THE TRASH THAT WAITS FOR THE PAGE TO SWAP: the Section she is on is trashed only once she is on the one she was sent to (the page she leaves would otherwise find itself in the Trash and send her to the Desk). The list that is drawn
+// for the new page says so (noteOpen); a few seconds at most, then it goes on.
+const waiters = new Map<string, Array<() => void>>();
+export function whenOpen(id: string): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, 4000);
+    const list = waiters.get(id) ?? [];
+    list.push(() => { clearTimeout(timer); resolve(); });
+    waiters.set(id, list);
+  });
+}
+export function noteOpen(id: string): void {
+  const list = waiters.get(id);
+  if (!list) return;
+  waiters.delete(id);
+  requestAnimationFrame(() => list.forEach((f) => f()));   // a frame after the page is drawn
 }

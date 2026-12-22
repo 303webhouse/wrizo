@@ -225,8 +225,8 @@ export function trashFacts(partId: string): { name: string; words: number; neste
   return { name: p.name, words: p.words, nested: t - s - 1, run: parts.slice(s, t).map(x => x.id) };
 }
 
-/** Trash a Part and the subsections under it. Refused when it would leave the Doc with no Part. */
-export function trashPart(partId: string): TrashResult {
+/** What trashing a Part and the subsections under it would take: the run's ids, the Part that stood above it. It deletes nothing (the delete itself sits in PartsList, inside the delete gate's own ask). Refused when it would leave the Doc with no Part. */
+export function trashToken(partId: string): TrashResult {
   const p = partById(partId);
   if (!p) return { ok: false, reason: 'unknown' };
   const parts = partsOfDoc(p.docId);
@@ -234,9 +234,7 @@ export function trashPart(partId: string): TrashResult {
   const [s, t] = runOf(parts.map(x => x.level), i);
   if (t - s >= parts.length) return { ok: false, reason: 'only' };
   const ids = parts.slice(s, t).map(x => x.id);
-  const token: TrashToken = { docId: p.docId, ids, afterId: s > 0 ? parts[s - 1].id : null, name: p.name, nested: ids.length - 1 };
-  ids.forEach(id => softDeleteEntry(id));
-  return { ok: true, token };
+  return { ok: true, token: { docId: p.docId, ids, afterId: s > 0 ? parts[s - 1].id : null, name: p.name, nested: ids.length - 1 } };
 }
 
 /** Put a trashed run back: every row un-deleted (levels and settings untouched), then set after the Part it stood below, or last if that Part has moved on to the Trash. False when a row was deleted for good. */
