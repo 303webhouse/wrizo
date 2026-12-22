@@ -47,7 +47,7 @@ const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name]
     isAutoSet: (p) => !!p && p.id.startsWith('auto-set-'),
   };
   const anything = () => ({});
-  await load('defaults', () => { PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store }, anything); });
+  await load('defaults', () => { const whole = run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }); PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store, './wholePageSettings': whole }, anything); });
   await load('memory', () => {
     const names = run(read('../../src/store/pageExport.ts'), {}, anything);
     const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => null }, './flag': { REORG: false }, '../store/pageExport': names };
@@ -113,7 +113,7 @@ check('E2', 'memory', () => {
 });
 check('E3', 'pdf', () => {
   const words = Array.from({ length: 90 }, (_, i) => `Paragraph ${i + 1} has a few words of its own in it.`).join('\n\n');
-  const parts = [{ id: 'a', heading: '', name: '', text: words, level: 0, n: 1 }];
+  const parts = [{ id: 'a', name: '', level: 0, md: words, txt: words, html: '' }];
   const out = P.prosePdf('A Title', parts, null, fonts);
   const s = Buffer.from(out.bytes || []).toString('latin1');
   const count = +((/\/Type \/Pages[^>]*\/Count (\d+)/.exec(s) || /\/Count (\d+)/.exec(s) || [])[1] || 0);
