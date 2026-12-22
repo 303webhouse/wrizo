@@ -9,6 +9,7 @@
 //   S6  one Ctrl+Z takes back that turn and nothing else, and what it puts back carries a later time than the turn
 //   S7  almost straight is straight (a drag to 88 lands on 90), Shift goes by fifteens, and an arrow key on the handle turns it one degree
 //   S8  the strip under the Card: None, Square, Circle, Triangle, Hexagon, upright under a turned Card, the one she wears pressed; Circle makes a true circle, saved
+//   S8b the strip has square corners, its five words stay capsules (Fable, Dec 22, 12:50 pm: "The strip has square corners. Nick's words on Nomad's pop-ups came after he saw 06")
 //   S9  one Ctrl+Z takes back that change of shape, with the size it had; Circle, Triangle, None gives the first size back
 //   S10 a turned Card's handle stands on its corner star; dragged along the Card's own width it grows that way alone, its far corner held (2 px)
 //   S11 a circle dragged by its star stays a circle, and the star stays under the pointer (8 px)
@@ -25,7 +26,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = JSON.stringify;
-const EXPECTED = 18;
+const EXPECTED = 19;
 const ID = 'cs-board', R = Math.sqrt(3) / 2, VIEW = [1600, 1100];
 const LONG = 'The Warden was a diver, once, and the rope he used is still on the hook by the guild door, where nobody has ever asked about it, and nobody will until the third bell has rung over the water and the ferry has come in.';
 const BOXES = [
@@ -193,19 +194,21 @@ await withHarness(async (app) => {
     return [near === 90 && by15 === 30 && one === 1, { near, by15, one }];
   });
 
-  const STRIP = "(() => { const s = document.querySelector('.nomad-shape-strip'); if (!s) return null; const r = s.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, flat: Math.abs(r.width - s.offsetWidth) < 1, words: [...s.querySelectorAll('button')].map((b) => b.textContent), on: [...s.querySelectorAll('[aria-pressed=\"true\"]')].map((b) => b.textContent) }; })()";
+  const STRIP = "(() => { const s = document.querySelector('.nomad-shape-strip'); if (!s) return null; const r = s.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, flat: Math.abs(r.width - s.offsetWidth) < 1, corners: getComputedStyle(s).borderRadius, capsules: [...s.querySelectorAll('button')].map((b) => parseFloat(getComputedStyle(b).borderTopLeftRadius) >= b.offsetHeight / 2 - 1), words: [...s.querySelectorAll('button')].map((b) => b.textContent), on: [...s.querySelectorAll('[aria-pressed=\"true\"]')].map((b) => b.textContent) }; })()";
   const press = async (word) => {
     const p = await ev(`(() => { const b = [...document.querySelectorAll('.nomad-shape-strip button')].find((x) => x.textContent === '${word}'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (!p) throw new Error(`no ${word} on the strip`);
     await click(p); await sleep(250);
   };
+  let strip8 = null;
   await tried('S8 the strip under the Card: the five words, upright under a turned Card, the one she wears pressed; Circle makes a true circle, saved', async () => {
-    const t = await pick('cs-e'); const strip = await ev(STRIP), foot = Math.max(...outline(t.c, t.b).map((p) => p.y));
+    const t = await pick('cs-e'); const strip = strip8 = await ev(STRIP), foot = Math.max(...outline(t.c, t.b).map((p) => p.y));
     await pick('cs-a'); const plain = await ev(STRIP); await press('Circle');
     const s = await look('cs-a'), kept = await stored('cs-a');
     return [!!strip && J(strip.words) === J(['None', 'Square', 'Circle', 'Triangle', 'Hexagon']) && strip.flat && J(strip.on) === '["Hexagon"]' && strip.t >= foot + 20 && !!plain && J(plain.on) === '["None"]'
       && kept.cardShape === 'circle' && s.stars.length === 11 && Math.abs(s.w - s.h) <= 2 && !s.scrolls, { strip, foot, on: plain && plain.on, kept, drawn: [s.w, s.h, s.stars.length] }];
   });
+  ok('S8b the strip has square corners, its five words stay capsules', !!strip8 && strip8.corners === '0px' && strip8.capsules.length === 5 && strip8.capsules.every(Boolean), J(strip8 && { corners: strip8.corners, capsules: strip8.capsules }));
   await tried('S9 one Ctrl+Z takes back that change of shape with its size; Circle, Triangle, None gives the first size back', async () => {
     const same = (b) => !('cardShape' in b) && Math.abs(b.w - seed['cs-a'].w) < 1e-6 && Math.abs(b.h - seed['cs-a'].h) < 1e-6;
     await undo(); const back = await stored('cs-a');

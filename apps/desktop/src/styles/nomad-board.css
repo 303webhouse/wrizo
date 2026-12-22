@@ -155,8 +155,8 @@
 :root[data-nomad][data-theme='nomad'] .nomad-held-place > .nomad-card-lines{ stroke:var(--nomad-loop); stroke-dasharray:4 5; }
 :root[data-nomad][data-theme='nomad'] .nomad-held-place > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-loop); }
 
-/* the strip of shapes, upright under the selected Card: words, the one she wears in an orange capsule (picture 06) */
-:root[data-nomad][data-theme='nomad'] .nomad-shape-strip{ position:absolute; z-index:100002; transform:translateX(-50%); margin-top:calc(48px + 16px * var(--wz-t, 0)); display:flex; align-items:center; gap:4px; box-sizing:border-box; height:calc(40px + 2px * var(--wz-t, 0)); padding:0 10px; border-radius:21px; background:var(--chrome-surface);
+/* the strip of shapes, upright under the selected Card: words, the one she wears in an orange capsule (picture 06, but square: Nick, Dec 19, "pop-ups and pop-outs should have square edges"; Fable, Dec 22, 12:50 pm) */
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip{ position:absolute; z-index:100002; transform:translateX(-50%); margin-top:calc(48px + 16px * var(--wz-t, 0)); display:flex; align-items:center; gap:4px; box-sizing:border-box; height:calc(40px + 2px * var(--wz-t, 0)); padding:0 10px; border-radius:0; background:var(--chrome-surface);
   box-shadow:0 18px 40px var(--nomad-lift-shadow); white-space:nowrap; cursor:default; }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip[data-clear]{ margin-top:84px; }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button{ position:relative; box-sizing:border-box; height:calc(28px + 1px * var(--wz-t, 0)); padding:0 calc(12px + 1px * var(--wz-t, 0)); border:1.5px solid transparent; border-radius:15px; background:transparent; color:var(--nomad-muted);
