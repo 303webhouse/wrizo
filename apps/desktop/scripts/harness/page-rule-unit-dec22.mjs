@@ -6,6 +6,7 @@
 //   R5  the file's paragraphs: plain lines that follow one another are one, a list or heading line is its own, a blank ends one (and several end one); the first takes no gap
 //   R6  the gap is not kept at a page's top; a heading is, and goes to the next page with its line
 //   R8  never one line of a paragraph alone at a page's foot or head (Word's widow and orphan control)
+//   R9  a page's last line may hang what the spacing adds below it
 //   R7  Sections that print alike flow on, one that differs starts a new page, an empty one takes none; pages are counted straight on
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -57,6 +58,9 @@ try {
   const heading = B.walkRun([{ ...u(), base: 0 }, { ...u(), base: 10, lead: 8 }], 25);
   // each of the two later lines opens a page: the 5 of the gap would not fit with them, and is not counted at the top (10 used, never 15)
   ok('R6 the gap is dropped at a page\'s top; a heading goes over with its line and stands there', gapTop.breaks.join() === '10,20' && near(gapTop.used, 10) && heading.breaks.join() === '10' && near(heading.used, 18), { gapTop, heading });
+
+  const spaced = (k) => Array.from({ length: k }, (_, i) => ({ h: 20, n: 1, starts: [0], base: i, hang: 10 }));
+  ok('R9 the last line on a page may hang what the spacing adds below it: 5 lines of 20 (10 of it hanging) stand on 90, a sixth does not', B.walkRun(spaced(5), 90).breaks.length === 0 && B.walkRun(spaced(6), 90).breaks.join() === '5', { a: B.walkRun(spaced(5), 90), b: B.walkRun(spaced(6), 90) });
 
   const rows = (k) => Array.from({ length: k }, (_, i) => ({ ...u(), base: i * 10 }));
   const out = B.paginate([

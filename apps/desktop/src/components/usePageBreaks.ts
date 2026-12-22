@@ -24,7 +24,7 @@ const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number }
+interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
 /** Whether the file takes this Section at all: words, or a name of its own. */
 const holds = (p: DocPart, text: string): boolean => text.trim() !== '' || p.name !== '';
@@ -39,11 +39,12 @@ function framesOf(title: string | null, parts: readonly DocPart[], texts: readon
     if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
     if (p.name) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
     if (holds(p, texts[i]!)) prev = p.setup;
-    return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead };
+    return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing) };
   });
 }
 function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame): LineUnit[] {
-  const out = paragraphUnits(laid.lines, laid.units, PARA_GAP_PT * PT_PX);
+  // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
+  const out = paragraphUnits(laid.lines, laid.units, PARA_GAP_PT * PT_PX).map((u) => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing) }));
   if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
   return out;
 }
@@ -74,7 +75,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let pauseT = 0, sliceT = 0, selT = 0, marksT = 0, raf = 0, afterT = 0;
     let breaks: number[] = [];
     let before = 0, total = 1, head = false;
-    let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0 }, used0 = 0;
+    let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
     const faces = new Set<string>();   // faces whose files are in
     let lastPage = 0;
     let dead = false;

@@ -1,13 +1,14 @@
 // PAGE NUMBERS S1 - THE RULE, LIVE (Fable, Dec 20 and Dec 22, 7:05 am): the screen's page count is the Word file's. The hidden measuring page takes her margin on all four sides, her line spacing, the
 // Word face's own single line (Times New Roman when she chose no face, as the file says), a 12 pt gap between paragraphs, the head and the foot when they are taller than the margin leaves; Sections
 // that print alike flow on, one that differs starts a new page; numbers count straight on. Every expected count below is worked by hand from those rules; her page on screen keeps its look.
-//   L1  120 lines, Times New Roman 11 pt, spacing 2.0, normal margins: 25 lines a page -> 5 pages
+//   (A page's last line needs only its letters to fit: what the spacing adds below it may hang into the bottom margin, as Word and LibreOffice lay it.)
+//   L1  120 lines, Times New Roman 11 pt, spacing 2.0, normal margins: 26 lines a page -> 5 pages
 //   L2  the same words at 1.2: 42 lines a page -> 3 pages
 //   L3  at 1.6 on wide margins: 28 lines a page -> 5 pages
 //   L4  60 one-line paragraphs, a blank line between: 20 a page (12 pt after each) -> 3 pages
-//   L5  a made Doc of three like Sections of 40 lines at 2.0: the title takes page 1's head (23 lines there), the Sections flow on -> 5 pages; Section 2 starts on page 2, Section 3 on page 4
+//   L5  a made Doc of three like Sections of 40 lines at 2.0: the title takes page 1's head (24 lines there), the Sections flow on -> 5 pages; Section 2 starts on page 2, Section 3 on page 4
 //   L6  the same with the middle Section at 1.2: a new page where the setup changes -> 5 pages
-//   L7  header, footer and a number at the top right on narrow margins push the body in -> 4 pages of 100 lines; with nothing on, 3
+//   L7  header, footer and a number at the top right on narrow margins push the body in -> 3 pages of 107 lines at 1.0; with nothing on, 2
 //   L8  a page with no face, size or setup: the file says Times New Roman 12 at 1.6, 29 lines a page -> 4 pages of 90 lines
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -25,8 +26,8 @@ const loose = [
   { id: 'pr-l2', text: lines(120).join('\n'), ps: setup(1.2), pages: 3 },
   { id: 'pr-l3', text: lines(120).join('\n'), ps: setup(1.6, { margins: 'wide' }), pages: 5 },
   { id: 'pr-l4', text: lines(60).join('\n\n'), ps: setup(1.6), pages: 3 },
-  { id: 'pr-l7', text: lines(100).join('\n'), ps: setup(1.6, { margins: 'narrow', headers: { on: true, text: 'The Mill' }, footers: { on: true, text: 'Draft 2' }, pageNumbers: { on: true, placement: 'top-right' } }), pages: 4 },
-  { id: 'pr-l7b', text: lines(100).join('\n'), ps: setup(1.6, { margins: 'narrow' }), pages: 3 },
+  { id: 'pr-l7', text: lines(107).join('\n'), ps: setup(1.0, { margins: 'narrow', headers: { on: true, text: 'The Mill' }, footers: { on: true, text: 'Draft 2' }, pageNumbers: { on: true, placement: 'top-right' } }), pages: 3 },
+  { id: 'pr-l7b', text: lines(107).join('\n'), ps: setup(1.0, { margins: 'narrow' }), pages: 2 },
   { id: 'pr-l8', text: lines(90).join('\n'), ps: null, pages: 4 },
 ];
 const made = [
@@ -69,7 +70,7 @@ try {
       return now;
     };
     await go('pr-warm');   // the face's file is in before a count is read
-    const NAMES = { 'pr-l1': 'L1 spacing 2.0: 25 lines a page', 'pr-l2': 'L2 spacing 1.2: 42 lines a page', 'pr-l3': 'L3 wide margins on all four sides: 28 lines a page', 'pr-l4': 'L4 a 12 pt gap between paragraphs: 20 a page', 'pr-l7': 'L7 a head and a foot taller than the margin push the body in', 'pr-l7b': 'L7b with no head, foot or number the margin holds 34 lines', 'pr-l8': 'L8 no face or size chosen: the file\'s Times New Roman 12' };
+    const NAMES = { 'pr-l1': 'L1 spacing 2.0: 26 lines a page', 'pr-l2': 'L2 spacing 1.2: 42 lines a page', 'pr-l3': 'L3 wide margins on all four sides: 28 lines a page', 'pr-l4': 'L4 a 12 pt gap between paragraphs: 20 a page', 'pr-l7': 'L7 a head and a foot taller than the margin push the body in', 'pr-l7b': 'L7b with no head, foot or number the margin holds 54 lines at 1.0', 'pr-l8': 'L8 no face or size chosen: the file\'s Times New Roman 12' };
     for (const d of loose) {
       const got = await go(d.id);
       ok(`${NAMES[d.id]} -> ${d.pages} pages`, got.total === d.pages, got);

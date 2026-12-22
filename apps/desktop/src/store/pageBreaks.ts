@@ -18,6 +18,8 @@ export interface LineUnit {
   before?: number;
   /** Space above its first line that goes with it, at a page's top too (a heading the file sets over it: it is never left at a page's foot). */
   lead?: number;
+  /** The part of one line's pitch below the letters that the line spacing adds: a page's LAST line may hang it into the margin (Word and LibreOffice need only the line itself to fit). */
+  hang?: number;
 }
 
 // the text height of a page on normal margins: 11 page-inches less the file's inch at the top and the bottom, at scale 1. A Doc's own setup gives its own (store/pageGeometry.ts pageBody) [pageBreaks §2]
@@ -39,12 +41,13 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): 
     const p = u.h / n;
     const extra = j === 0 ? (u.lead ?? 0) + (used > 0 ? u.before ?? 0 : 0) : 0;
     const remain = extra + (n - j) * p;
-    if (used + remain <= H + EPS) { used += remain; i++; j = 0; continue; }
-    let k = p > 0 ? Math.floor((H - used - extra) / p + EPS) : 0;
+    const over = u.hang ?? 0;
+    if (used + remain - over <= H + EPS) { used += remain; i++; j = 0; continue; }
+    let k = p > 0 ? Math.floor((H - used - extra + over) / p + EPS) : 0;
     // Word's widow and orphan control (on unless a file says otherwise, and ours says nothing): never one line of a paragraph alone at a page's foot or at its head
     const left = n - j;
     if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; }
-    if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor(H / p + EPS))) : 0;   // at a page's top something must be taken: a line taller than a page still takes one
+    if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor((H + over) / p + EPS))) : 0;   // at a page's top something must be taken: a line taller than a page still takes one
     const line = j + k;
     if (line >= n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; }   // a guard: cannot happen while k < n - j
     br.push(u.base + (u.starts[line] ?? 0));

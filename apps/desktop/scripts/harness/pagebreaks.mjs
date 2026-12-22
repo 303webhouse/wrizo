@@ -48,7 +48,7 @@ function lib() {
     for (let k = 1; k < lt.length; k++) { let c = 0, d = T.total; while (c < d) { const m = (c + d) >> 1; const q = rectAt(T, m); if (q && q.top >= lt[k] - 3) d = m; else c = m + 1; } starts.push(c); }
     return { h, n: lt.length, starts }; };
   L.walk = (units, H) => { const br = []; let used = 0, i = 0, j = 0; while (i < units.length) { const u = units[i]; const p = u.h / u.n; const gap = j === 0 && used > 0 ? (u.before || 0) : 0; const rem = gap + (u.n - j) * p;
-    if (used + rem <= H + 1e-6) { used += rem; i++; j = 0; continue; } let k = Math.floor((H - used - gap) / p + 1e-6); const left = u.n - j; if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; } if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor(H / p + 1e-6))) : 0; const line = j + k;
+    const over = u.hang || 0; if (used + rem - over <= H + 1e-6) { used += rem; i++; j = 0; continue; } let k = Math.floor((H - used - gap + over) / p + 1e-6); const left = u.n - j; if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; } if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor((H + over) / p + 1e-6))) : 0; const line = j + k;
     if (line >= u.n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; } br.push(u.base + u.starts[line]); used = 0; j = line; } return br; };
   // SUPERSEDED (page numbers S1; Fable, Dec 20: the file is the truth and the screen comes to it). The check's own walk read the LIVE page's rows and its own height (9.3 in, her screen face at 1.7). The count is
   // the Word file's now, so the check's own walk lays the rows in the file's dress itself (Times New Roman when no face was chosen, her size or 12 pt, her spacing x its single line 1.15, her margin on all
@@ -72,6 +72,7 @@ function lib() {
     for (const r of rows) { const t = r.textContent.split(ZW).join(''); const u = L.rowUnit(r); u.h /= 8; u.base = base; base += r.textContent.length + 1; if (!t.trim()) { blank = true; cur = null; continue; }
       const own = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(t); if (cur && !cur.own && !own) { cur.h += u.h; cur.n += u.n; for (const s of u.starts) cur.starts.push(u.base - cur.base + s); continue; }
       cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false; }
+    for (const u of us) u.hang = (u.h / u.n) * (1 - 1 / Math.max(1, dress.lineSpacing));   // a page's last line needs only its letters to fit
     const H = (792 - 2 * 72 * inch) * pt; const breaks = L.walk(us, H); box.remove(); return { H, breaks, rows: rows.length }; };
   L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
     if (rows.length) return rows.map((r) => r.textContent).join(NL);
