@@ -1975,6 +1975,7 @@ export const CANONICAL_CHROME = {
   typeSmaller: 'Smaller',
   typeLarger: 'Larger',
   typeSize: 'Size in points',
+  typeSizeWord: 'Size',   // Nomad's Size row (picture 04a: 'Size', the stepper at the right)
   draftAlignment: 'Alignment',
   draftAlignLeft: 'Align left',
   draftAlignCenter: 'Align centre',
