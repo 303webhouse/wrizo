@@ -16,7 +16,7 @@ import { EXIT_FADE_MS, EXIT_LINE_MS } from './jackIn';
 export const NUDGE_MS = 9000;   // W3: was 4000. The corridor has come to rest about 4 s after she stops; the note comes about 5 s after that
 export const FOOT_PX = 56;      // W3: the line's centre this far up from the window's foot (the exit line stands at 32 px, in the first 3 s only)
 export const PLACE_MS = 120;   // how often a showing line is placed again
-const HALF = 6;    // half the line's own height (11 px type, line-height 1)
+const HALF = 8;    // half the line's own height at its largest (15 px type at 2560, line-height 1; 11 px at 1366: W3, Fable Dec 22, the one size rule)
 const GAP = 8;     // the clear space under her words
 const isTyping = (e: KeyboardEvent): boolean => e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace';
 
