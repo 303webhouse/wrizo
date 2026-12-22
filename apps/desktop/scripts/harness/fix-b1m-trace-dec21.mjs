@@ -93,12 +93,13 @@ await withHarness(async (app) => {
     await open({ theme, w, h });
     if (menu === 'open') await openMenu();
     const g = await settle();
-    await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; const ed = document.querySelector(${J(ED)}); ed.focus(); getSelection().removeAllRanges(); window.__mv = []; if (!window.__mvOn) { window.__mvOn = true; for (const t of ['pointermove', 'mousemove', 'pointerdown', 'mousedown', 'selectstart', 'dragstart', 'pointercancel', 'gotpointercapture', 'lostpointercapture', 'contextmenu']) document.addEventListener(t, (e) => { window.__mv.push(t + ':' + (e.buttons ?? '') + ':' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ((e.target && e.target.className) ? '@' + String(e.target.className).split(' ')[0].slice(0, 14) : '')); }, true); } null; })()`);
+    await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; const ed = document.querySelector(${J(ED)}); ed.focus(); getSelection().removeAllRanges(); window.__mv = []; window.__mut = []; if (!window.__mutOn) { window.__mutOn = true; new MutationObserver((ms) => { for (const m of ms) { const row = (m.target.nodeType === 3 ? m.target.parentElement : m.target)?.closest?.('.wz-row'); window.__mut.push(m.type + ':' + (m.attributeName || '') + ':+' + m.addedNodes.length + '-' + m.removedNodes.length + '@' + (row ? [...row.parentElement.children].indexOf(row) : 'x') + (m.type === 'attributes' ? '=' + String(m.target.getAttribute && m.target.getAttribute(m.attributeName)).slice(0, 20) : '')); } }).observe(document.querySelector('.forward-only-editor'), { subtree: true, childList: true, characterData: true, attributes: true }); } if (!window.__mvOn) { window.__mvOn = true; for (const t of ['pointermove', 'mousemove', 'pointerdown', 'mousedown', 'selectstart', 'dragstart', 'pointercancel', 'gotpointercapture', 'lostpointercapture', 'contextmenu']) document.addEventListener(t, (e) => { window.__mv.push(t + ':' + (e.buttons ?? '') + ':' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ((e.target && e.target.className) ? '@' + String(e.target.className).split(' ')[0].slice(0, 14) : '')); }, true); } null; })()`);
     await sleep(300);
     const gg = await geo(); const a = startOf(gg), b = endOf(gg);
     const cr = (p) => ev(`(() => { const r = document.caretRangeFromPoint(${p.x}, ${p.y}); return r ? (r.startContainer.nodeType === 3 ? r.startContainer.data.slice(Math.max(0, r.startOffset - 6), r.startOffset) + '|' + r.startOffset : r.startContainer.nodeName) : null; })()`);
     const caretA = await cr(a), caretB = await cr(b);
     await app.mouseMove(a.x, a.y); await app.mouseDown(a.x, a.y);
+    const afterDown = await ev(`(() => { const s = getSelection(); return { len: s.toString().length, a: s.anchorOffset, f: s.focusOffset, t: s.type }; })()`);
     const steps = [];
     for (let i = 1; i <= 6; i += 1) {
       const x = a.x + ((b.x - a.x) * i) / 6, y = a.y + ((b.y - a.y) * i) / 6;
@@ -108,10 +109,11 @@ await withHarness(async (app) => {
     }
     await app.mouseUp(b.x, b.y); await sleep(300);
     const mv = await ev('window.__mv.slice(0, 40)');
+    const mut = await ev('window.__mut.slice(0, 40)');
     console.log(`TRACE [${tag}] start=${J({ x: Math.round(a.x), y: Math.round(a.y) })} end=${J({ x: Math.round(b.x), y: Math.round(b.y) })} paper=${J(gg.paper)} ed=${J(gg.ed)} L1=${J(gg.lines[0])} caretA=${caretA} caretB=${caretB}`);
     console.log(`TRACE [${tag}] steps=${J(steps)}`);
     console.log(`TRACE [${tag}] events=${J(mv)}`);
-    ok(`TRACE [${tag}] read (kept red on purpose so the run keeps its output)`, false, { start: a, end: b, paper: gg.paper, ed: gg.ed, L1: gg.lines[0], caretA, caretB, steps, events: mv });
+    ok(`TRACE [${tag}] read (kept red on purpose so the run keeps its output)`, false, { afterDown, mut, start: a, end: b, paper: gg.paper, ed: gg.ed, L1: gg.lines[0], caretA, caretB, steps, events: mv });
   }
 });
 
