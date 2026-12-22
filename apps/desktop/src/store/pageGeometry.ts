@@ -14,13 +14,13 @@ export const PARA_GAP_PT = 12;
 const HEAD_POINTS = 10;      // her header or footer line, as the file sets it
 const NUMBER_POINTS = 12;    // the page number's own line
 
-/** A face's single line over its em, as Word lays it (win ascent + descent + the external leading): scripts/page-numbers-metrics-s0.mjs read these off the faces' own tables (Dec 22). A face this table does
- *  not hold (one added from her computer) takes the number measured in her browser, else Times New Roman's. */
+/** A face's single line over its em, as Word lays it, read off each face's own tables (Dec 22): win ascent + descent + the external leading, EXCEPT a face that sets USE_TYPO_METRICS, which Word lays by its
+ *  typo figures (Fable, 12:50 pm; LibreOffice does the same). A face this table does not hold (one added from her computer) takes the number measured in her browser, else Times New Roman's. */
 export const WORD_SINGLE: Readonly<Record<string, number>> = {
   'Times New Roman': 1.150, Arial: 1.150,
-  'Crimson Pro': 1.271, Lora: 1.500, 'EB Garamond': 1.437, 'Source Serif 4': 1.371,
-  Figtree: 1.201, 'Source Sans 3': 1.424, 'Titillium Web': 1.521, 'Atkinson Hyperlegible': 1.240,
-  'Courier Prime': 1.318, 'Chakra Petch': 1.814,
+  'Crimson Pro': 1.111, Lora: 1.280, 'EB Garamond': 1.305, 'Source Serif 4': 1.371,
+  Figtree: 1.200, 'Source Sans 3': 1.424, 'Titillium Web': 1.521, 'Atkinson Hyperlegible': 1.240,
+  'Courier Prime': 1.123, 'Chakra Petch': 1.300,
 };
 export const wordSingle = (face: string | undefined, measured?: number): number => WORD_SINGLE[face ?? WORD_FACE] ?? measured ?? WORD_SINGLE[WORD_FACE]!;
 

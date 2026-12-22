@@ -40,7 +40,7 @@ try {
   ok('R3 a number alone at the foot keeps its 12 pt, and an empty head where another Section has one takes a line', near(numberOnly.bottom, 61.8) && near(bare.top, 49.8), { numberOnly, bare });
 
   ok('R4 single line: Times New Roman when none chosen, the table\'s face, the browser\'s figure for a face the table lacks, else Times New Roman\'s',
-    G.wordSingle(undefined) === 1.15 && G.wordSingle('EB Garamond') === 1.437 && G.wordSingle('Georgia', 1.136) === 1.136 && G.wordSingle('Georgia') === 1.15);
+    G.wordSingle(undefined) === 1.15 && G.wordSingle('EB Garamond') === 1.305 && G.wordSingle('Courier Prime') === 1.123 && G.wordSingle('Georgia', 1.136) === 1.136 && G.wordSingle('Georgia') === 1.15);
 
   const u = (h = 10) => ({ h, n: 1, starts: [0], base: 0 });
   const lines = ['', 'one', '', '', 'two', 'three', '', 'four'];
