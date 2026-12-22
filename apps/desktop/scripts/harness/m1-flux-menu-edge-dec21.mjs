@@ -11,7 +11,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 let count = 0, fails = 0;
-const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 const WORDS = 'The morning light came in low across the table, and she began to write. The harbour was full of boats.';
 const near = (a, b, t) => !!a && !!b && Math.abs(a[0] - b[0]) <= t && Math.abs(a[1] - b[1]) <= t && Math.abs(a[2] - b[2]) <= t;
 try {
@@ -51,33 +51,34 @@ try {
     for (const [label, front, back] of [['shut', false, false], ['front', true, false], ['back', false, true], ['both', true, true]]) {
       await setMenus(front, back);
       const R = await rects();
+      console.log(`INFO [${label}] rects ` + JSON.stringify(R));
       const seen = await ev(BR);
       ok(`E4 [${label}] the page's corner brackets are not drawn`, Array.isArray(seen) && seen.length === 0, seen);
       if (front && R.front && R.page) {
         const mid = Math.round((R.front.t + R.front.b) / 2);
         const edge = await Promise.all([R.front.r - 3, R.front.r - 2, R.front.r - 1, R.front.r].map((x) => column(x, mid - 40, mid + 40)));
         const litCols = edge.map((c) => c.filter(lit).length);
-        ok(`E1 [${label}] the Front menu's side facing the page draws no line`, litCols.every((n) => n < 10), { litCols, beam, frontRight: R.front.r });
+        ok(`E1 [${label}] the Front menu's side facing the page draws no line`, litCols.every((n) => n < 10), { litCols, beam, frontRight: R.front.r, sample: edge.map((c) => c[40]) });
         const gx0 = R.front.r + 2, gx1 = R.page.l - 3;
         const foot = await Promise.all([R.front.b - 2, R.front.b - 1, R.front.b].map((y) => row(gx0, gx1, y)));
         const bestRow = Math.max(...foot.map((r) => r.filter(lit).length));
-        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge`, bestRow >= Math.max(4, Math.floor((gx1 - gx0) * 0.8)), { bestRow, gap: gx1 - gx0, pageLeft: R.page.l, frontRight: R.front.r });
+        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge`, bestRow >= Math.max(4, Math.floor((gx1 - gx0) * 0.8)), { bestRow, gap: gx1 - gx0, pageLeft: R.page.l, frontRight: R.front.r, foot: foot.map((r) => r.map((p) => p.join(',')).slice(0, 4)) });
         const far = await Promise.all([R.front.l, R.front.l + 1].map((x) => column(x, mid - 40, mid + 40)));
         const footMid = await Promise.all([R.front.b - 2, R.front.b - 1].map((y) => row(R.front.l + 100, R.front.l + 160, y)));
-        ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far.map((c) => c.filter(lit).length)) >= 70 && Math.max(...footMid.map((r) => r.filter(lit).length)) >= 50, { far: far.map((c) => c.filter(lit).length), footMid: footMid.map((r) => r.filter(lit).length) });
+        ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far.map((c) => c.filter(lit).length)) >= 70 && Math.max(...footMid.map((r) => r.filter(lit).length)) >= 50, { far: far.map((c) => c.filter(lit).length), footMid: footMid.map((r) => r.filter(lit).length), footSample: footMid.map((r) => r.slice(0, 2).map((p) => p.join(','))) });
       }
       if (back && R.back && R.page) {
         const mid = Math.round((R.back.t + R.back.b) / 2);
         const edge = await Promise.all([R.back.l, R.back.l + 1, R.back.l + 2, R.back.l + 3].map((x) => column(x, mid - 40, mid + 40)));
         const litCols = edge.map((c) => c.filter(lit).length);
-        ok(`E1 [${label}] the Back menu's side facing the page draws no line`, litCols.every((n) => n < 10), { litCols, beam, backLeft: R.back.l });
+        ok(`E1 [${label}] the Back menu's side facing the page draws no line`, litCols.every((n) => n < 10), { litCols, beam, backLeft: R.back.l, sample: edge.map((c) => c[40]) });
         const gx0 = R.page.r + 3, gx1 = R.back.l - 2;
         const foot = await Promise.all([R.back.b - 2, R.back.b - 1, R.back.b].map((y) => row(gx0, gx1, y)));
         const bestRow = Math.max(...foot.map((r) => r.filter(lit).length));
         ok(`E2 [${label}] the Back menu's foot runs on to the page's edge`, bestRow >= Math.max(4, Math.floor((gx1 - gx0) * 0.8)), { bestRow, gap: gx1 - gx0, pageRight: R.page.r, backLeft: R.back.l });
         const far = await Promise.all([R.back.r - 1, R.back.r - 2].map((x) => column(x, mid - 40, mid + 40)));
         const footMid = await Promise.all([R.back.b - 2, R.back.b - 1].map((y) => row(R.back.l + 100, R.back.l + 160, y)));
-        ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far.map((c) => c.filter(lit).length)) >= 70 && Math.max(...footMid.map((r) => r.filter(lit).length)) >= 50, { far: far.map((c) => c.filter(lit).length), footMid: footMid.map((r) => r.filter(lit).length) });
+        ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far.map((c) => c.filter(lit).length)) >= 70 && Math.max(...footMid.map((r) => r.filter(lit).length)) >= 50, { far: far.map((c) => c.filter(lit).length), footMid: footMid.map((r) => r.filter(lit).length), footSample: footMid.map((r) => r.slice(0, 2).map((p) => p.join(','))) });
       }
     }
   });
