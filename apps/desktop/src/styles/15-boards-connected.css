@@ -267,6 +267,8 @@
 .gh-corner-menu button{ text-align:left; background:none; border:0; color:var(--text-mid);
   font-family:var(--font-ui); font-size:12px; padding:8px 9px; cursor:pointer; }
 .gh-corner-menu button:hover{ color:var(--text-hi); background:var(--ink-800); }
+/* WORDS row 2 (Fable, Dec 22): Full Screen takes the colour of the place it stands in (--text-mid there), not --color-text-muted, which is resolved at :root and ignores the bar's own */
+.wz-fullscreen-toggle{ color:var(--text-mid); }
 
 @media (max-width:1099px){
   /* Below the DeskFrame gate, none of the above ever mounts — this rule is

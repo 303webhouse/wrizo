@@ -56,21 +56,21 @@
 
 /* the drop under a top-rail button: laid over the page, never moving it (the prototype's .drop) */
 [data-theme='machina'] .reorg-top-drop{ position:absolute; top:calc(100% + 10px); left:0; z-index:60; width:320px; box-sizing:border-box;
-  background:#F4F5F6; border:1px solid #23272B; display:flex; flex-direction:column; color:#3A4047; font-family:var(--font-ui); }
+  background:var(--chrome-surface); border:1px solid var(--ink-border); display:flex; flex-direction:column; color:var(--text-mid); font-family:var(--font-ui); }
 [data-theme='machina'] .reorg-top-drop-head{ padding:10px 14px 6px; font-family:var(--font-chromeLabel, monospace); font-size:10px; letter-spacing:.1em;
-  text-transform:uppercase; color:#525A62; }
+  text-transform:uppercase; color:var(--text-low); }
 [data-theme='machina'] .reorg-top-drop-scroll{ max-height:176px; overflow-y:auto; }
 [data-theme='machina'] .reorg-top-drop-row{ display:flex; align-items:center; gap:8px; width:100%; height:34px; padding:0 14px; box-sizing:border-box;
-  background:none; border:0; border-bottom:1px solid #D2D6DA; border-radius:0; font:inherit; font-size:13px; color:#3A4047; text-align:left;
+  background:none; border:0; border-bottom:1px solid var(--ink-border); border-radius:0; font:inherit; font-size:13px; color:var(--text-mid); text-align:left;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
-[data-theme='machina'] .reorg-top-drop-row:hover{ background:#E6E8EA; }
-[data-theme='machina'] .reorg-top-drop-row:focus-visible{ outline:1px solid #3F6183; outline-offset:-2px; }
+[data-theme='machina'] .reorg-top-drop-row:hover{ background:var(--ink-800); }
+[data-theme='machina'] .reorg-top-drop-row:focus-visible{ outline:1px solid var(--help); outline-offset:-2px; }
 [data-theme='machina'] .reorg-top-drop-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
-[data-theme='machina'] .reorg-top-drop-meta{ flex:0 0 auto; font-family:var(--font-chromeLabel, monospace); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#5A626B; }
+[data-theme='machina'] .reorg-top-drop-meta{ flex:0 0 auto; font-family:var(--font-chromeLabel, monospace); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-low); }
 [data-theme='machina'] .reorg-top-drop-row.is-on{ cursor:default; }
 [data-theme='machina'] .reorg-top-drop-row.is-on:hover{ background:transparent; }
-[data-theme='machina'] .reorg-top-drop-new{ border-bottom:0; color:#3F6183; }
-[data-theme='machina'] .reorg-top-drop-said{ padding:8px 14px 10px; border-top:1px solid #D2D6DA; font-size:12px; line-height:1.4; color:#3A4047; white-space:normal; }
+[data-theme='machina'] .reorg-top-drop-new{ border-bottom:0; color:var(--help); }
+[data-theme='machina'] .reorg-top-drop-said{ padding:8px 14px 10px; border-top:1px solid var(--ink-border); font-size:12px; line-height:1.4; color:var(--text-mid); white-space:normal; }
 
 /* the search door, at the row's end (frame P3-26A); the search itself arrives with the Back menu */
 [data-theme='machina'] .reorg-top-search-wrap{ position:relative; flex:none; display:flex; align-items:center; }
