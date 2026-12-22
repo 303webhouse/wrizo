@@ -52,7 +52,7 @@ const ROADS = {
   'components/BoardProjection.tsx': 'not a marker road: a Deck\'s Outline draws its own numbers (outlineRow.ts), not the lead token',
   'store/outlineRow.ts': 'not a marker road: the Outline\'s own number from a row\'s path in the tree',
   'store/lexicon/canonical/chrome.ts': 'not a marker road: the words of the bullet buttons (the number button\'s words come with N-1)',
-  'reorg/pageTypes.ts': 'N-1: a numbered line is a use of the list row, so a type that hides lists keeps the tool',
+  'reorg/pageTypes.ts': 'N-0 (round 2): asks for the marker now: a numbered line is a use of the Numbers row, so a type that hides Numbers keeps the tool (the one road that asks before N-1)',
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
@@ -133,7 +133,7 @@ const censusChecks = () => {
   ok('C: and every road in the census is a file that exists (a road moved or renamed is named again)', gone.length === 0, gone);
   ok('C: every road has a reason and a slice: N-0, N-1, N-2 or "not a marker road: why"', named.every((f) => /^(N-[012]|not a marker road): /.test(ROADS[f]) && ROADS[f].length > 25), named.filter((f) => !/^(N-[012]|not a marker road): /.test(ROADS[f])));
   const askers = walk(SRC).filter((f) => /numbers:\s*true/.test(fs.readFileSync(f, 'utf8'))).map(rel);
-  ok('C: until a road is moved (N-1, N-2) no road outside markRuns asks for the marker: "#. " stays plain words everywhere, so this slice changes nothing a writer can see', askers.every((f) => f === 'store/markRuns.ts'), askers);
+  ok('C: until a road is moved (N-1, N-2) no road but the table asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts'].includes(f)), askers);
   return out;
 };
 
