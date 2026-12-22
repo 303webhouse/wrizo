@@ -692,16 +692,14 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       if (phase === 'resizing' && resizingId && resizeStart) {
         e.preventDefault();
         const own = startBoxes.find(b => b.id === resizingId);
-        if (own && (drawnTurn(own) || drawnShape(own))) {   // NOMAD N3: in its own axes (geometry.ts)
-          const k = pageWidthPx * getBoardScale(), pin = resizeStart.pinAspect;
-          setBoxes(startBoxes.map(b => (b.id === resizingId ? resizedAsDrawn(b, (e.clientX - startX) / k, (e.clientY - startY) / k, pin) : b)));
-          return;
-        }
+        const k = pageWidthPx * getBoardScale();
+        const asDrawn = own && (drawnTurn(own) || drawnShape(own)) ? resizedAsDrawn(own, (e.clientX - startX) / k, (e.clientY - startY) / k, resizeStart.pinAspect) : null;   // NOMAD N3: a turned or shaped Card, in its own axes (geometry.ts)
         const dx = (e.clientX - startX) / (pageWidthPx * getBoardScale());
         const minW = resizeStart.kind === 'text' ? MIN_TEXT_W : resizeStart.kind === 'ink' ? MIN_INK_W : MIN_PIN_W;
         const newW = Math.max(minW, resizeStart.w + dx);
         setBoxes(startBoxes.map(b => {
           if (b.id !== resizingId) return b;
+          if (asDrawn && b.kind !== 'text') return asDrawn;
           if (b.kind === 'ink') return { ...b, w: newW, h: newW * resizeStart!.aspect };
           // a page-pin takes its kind's canonical aspect only inside a resize the writer performs - never on load or on a move: constrain forward, never snap [BoardEditor §42]
           if (b.kind === 'page-pin' && resizeStart!.pinAspect != null) {
@@ -724,7 +722,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
           const dy = (e.clientY - startY) / (pageWidthPx * getBoardScale());
           const minH = b.kind === 'text' ? MIN_TEXT_H : MIN_PIN_H;
           const newH = Math.max(minH, resizeStart!.h + dy);
-          return { ...b, w: newW, h: newH, ...(b.kind === 'text' ? { sizedByHand: true as const } : {}) };   // BUG 32c: a text card the writer resizes by hand is theirs to size
+          return { ...(asDrawn ?? b), w: asDrawn?.w ?? newW, h: asDrawn?.h ?? newH, ...(b.kind === 'text' ? { sizedByHand: true as const } : {}) };   // BUG 32c: a text card the writer resizes by hand is theirs to size
         }));
       }
     };

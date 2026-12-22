@@ -67,7 +67,7 @@ export function resizedAsDrawn(b: Box, dx: number, dy: number, pinAspect: number
     size = { w, h: Math.max(MIN_PIN_H, w * pinAspect) };
   }
   size ??= { w: Math.max(minW, b.w + d.x), h: Math.max(b.kind === 'text' ? MIN_TEXT_H : MIN_PIN_H, b.h + d.y) };
-  return holdCorner(b, { ...b, ...size, ...(b.kind === 'text' ? { sizedByHand: true as const } : {}) });
+  return holdCorner(b, { ...b, ...size });   // its place and its size only: that she sized it by hand is the gesture's own to say
 }
 
 // a bounded notecard read (title + up to 3 lines, ~160 chars): it trims what the card's face shows, never what is stored [BoardEditor §3]

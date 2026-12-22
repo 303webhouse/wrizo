@@ -1,6 +1,7 @@
 /* NOMAD'S BOARD (S5 part 3, board v2; Fable's ruling, glyphs/nomad-board-v2.html): text and Page Cards are thin hand-drawn loops holding their words; Sheets, pictures and ink keep their frames; threads are
    thin wavering lines with a knot (nomad/thread.tsx), shown only in connecting mode; a selected card wears the orange underline and the Connect knob (its glyph: nomad-glyphs.css). Every rule is under Nomad.
-   NOTHING HERE CHANGES A CARD'S SIZE: the loop is drawn OUTSIDE the card (nomad/thread.tsx LOOP_OUT), so no padding, face or box moves and no saved height changes when she changes theme. */
+   NOTHING HERE CHANGES A CARD'S SIZE: the loop is drawn OUTSIDE the card (nomad/thread.tsx LOOP_OUT), so no padding, face or box moves and no saved height changes when she changes theme.
+   ONE EXCEPTION, hers to choose: a Card she gives a SHAPE (N3, data-shape) insets its words so they lie inside the outline, and grows until they do; its other themes draw that size plain. */
 :root[data-nomad][data-theme='nomad']{ --nomad-loop:var(--nomad-faint); --nomad-thread:color-mix(in srgb, var(--nomad-muted) 66%, transparent); --nomad-lift-shadow:rgba(0, 0, 0, .5); }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-loop:var(--nomad-dim); --nomad-lift-shadow:rgba(60, 62, 44, .22); }
 
@@ -107,7 +108,7 @@
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'][data-kind='text'] > .board-text{ padding:15.2% 17% 24%; text-align:center; align-content:safe center; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'][data-kind='text'] > .board-text{ padding:45.5% 24% 4%; text-align:center; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'][data-kind='text'] > .board-text{ padding:15.6% 16%; text-align:center; align-content:safe center; }
-:root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-kind='text']:is(*, :hover)::before{ content:none; }   /* the caret starts a Card with no border; a shape has its own outline */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-kind='text']:not(:has(.board-photo-card))::before{ content:none; }   /* the caret starts a Card with no border; a shape has its own outline */
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape]:focus-visible{ outline:none; }
 :root[data-nomad][data-theme='nomad'] .nomad-card-lines{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; fill:none; stroke:color-mix(in srgb, var(--nomad-muted) 55%, transparent); stroke-width:1.2px; stroke-linecap:round; }
 :root[data-nomad][data-theme='nomad'] .nomad-card-star{ stroke:none; fill:var(--nomad-ink); }
