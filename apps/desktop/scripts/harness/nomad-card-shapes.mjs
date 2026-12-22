@@ -19,6 +19,9 @@
 //   S15 its menu stands upright and outside the Card
 //   S16 Machina, Arbor and Flux draw it plain, in its own box, with no star and no turn; moved there, both fields are kept
 //   S17 back in Nomad it is drawn as it was left, turn and shape
+//   S18 no Card of words shows a scroll bar, shaped or plain (the frames of run 51167739311 showed one down the right side of most)
+//   S19 a Card dragged by its words selects none of them, and its stars stand over its lifted face, whole
+//   S20 a Card with few words takes picture 06's own size when she picks a shape: a circle 184 wide at 1366 and 284 at 2560, a triangle 265 and 408, a hexagon 206 and 322, a straight line between (3 px either way)
 // Run: node scripts/harness/nomad-card-shapes.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -26,7 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = JSON.stringify;
-const EXPECTED = 19;
+const EXPECTED = 22;
 const ID = 'cs-board', R = Math.sqrt(3) / 2, VIEW = [1600, 1100];
 const LONG = 'The Warden was a diver, once, and the rope he used is still on the hook by the guild door, where nobody has ever asked about it, and nobody will until the third bell has rung over the water and the ferry has come in.';
 const BOXES = [
@@ -38,6 +41,7 @@ const BOXES = [
   { id: 'cs-f', kind: 'text', x: 0.72, y: 0.3, w: 0.18, h: 0.08, z: 6, text: 'A plain Card.', sizedByHand: true },
   { id: 'cs-g', kind: 'text', x: 0.72, y: 0.42, w: 0.18, h: 0.08, z: 7, text: 'A shape from later.', sizedByHand: true, cardShape: 'zz-star' },
   { id: 'cs-h', kind: 'text', x: 0.05, y: 0.52, w: 0.15, h: 0.15, z: 8, text: LONG, sizedByHand: true, cardShape: 'circle' },
+  { id: 'cs-i', kind: 'text', x: 0.4, y: 0.6, w: 0.2, h: 0.05, z: 10, text: 'Low tide.' },
   { id: 'cs-l', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 9, connA: 'cs-e', connB: 'cs-f' },
 ];
 const seed = Object.fromEntries(BOXES.map((b) => [b.id, b]));
@@ -100,7 +104,7 @@ await withHarness(async (app) => {
     const b = getComputedStyle(e, '::before'), r = e.getBoundingClientRect();
     return { w: e.offsetWidth, h: e.offsetHeight, rect: { l: r.left, t: r.top, w: r.width, h: r.height }, turn: getComputedStyle(e).transform, stars: svg ? [...svg.querySelectorAll('circle')].map(mid) : [],
       lines: svg ? [...svg.querySelectorAll('line')].map((l) => [pt(+l.getAttribute('x1'), +l.getAttribute('y1')), pt(+l.getAttribute('x2'), +l.getAttribute('y2'))]) : [], glyphs,
-      caret: b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) > 0, scrolls: t ? t.scrollHeight > t.clientHeight + 1 : null };
+      caret: b.content !== 'none' && b.display !== 'none' && parseFloat(b.width) > 0, scrolls: t ? t.scrollHeight > t.clientHeight + 1 : null, bar: t ? t.offsetWidth - t.clientWidth - parseFloat(getComputedStyle(t).borderLeftWidth) - parseFloat(getComputedStyle(t).borderRightWidth) : null };
   })()`);
   const selected = () => ev("[...document.querySelectorAll('.board-canvas [data-box-id][data-selected=\"true\"]')].map((e) => e.dataset.boxId)");
   const pick = async (id) => { await clear(); const c = await canvas(), b = await now(id); if (b && c) await click(middle(c, b)); return { c, b }; };
@@ -251,11 +255,21 @@ await withHarness(async (app) => {
   });
 
   await fresh();
+  let held14 = null;
   await tried('S14 while it is dragged the place it left wears its turn and its shape, dashed; let go, it is gone', async () => {
     const t = await pick('cs-e'), m = middle(t.c, t.b), want = outline(t.c, t.b);
-    const held = await drag(m, { x: m.x + 90, y: m.y + 60 }, () => ev("(() => { const h = document.querySelector('.nomad-held-place'); if (!h) return null; const l = h.querySelector('.nomad-card-lines'); return { stars: [...h.querySelectorAll('circle')].map((n) => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), dash: l ? getComputedStyle(l).strokeDasharray : null }; })()"));
+    const held = await drag(m, { x: m.x + 90, y: m.y + 60 }, () => ev("(() => { const h = document.querySelector('.nomad-held-place'); if (!h) return null; const l = h.querySelector('.nomad-card-lines'); return { stars: [...h.querySelectorAll('circle')].map((n) => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), dash: l ? getComputedStyle(l).strokeDasharray : null, picked: String(getSelection()), over: (() => { const e = document.querySelector('.board-canvas [data-box-id=\"cs-e\"]'), q = e.querySelector(':scope > .nomad-card-lines'), f = e.querySelector('.board-text'), z = (x) => parseInt(getComputedStyle(x).zIndex, 10) || 0; return !!q && z(q) > z(f); })() }; })()")); held14 = held;
     const after = await ev("document.querySelectorAll('.nomad-held-place').length"); await undo();
     return [!!held && held.stars.length === 6 && want.every((p) => Math.min(...held.stars.map((q) => far(p, q))) <= 2) && !!held.dash && held.dash !== 'none' && after === 0, { held, after }];
+  });
+  ok('S18 no Card of words shows a scroll bar', Object.values(seen).every((s) => s.bar !== null && s.bar <= 0.5), J(Object.entries(seen).map(([k, s]) => [k, s.bar])));
+  ok('S19 a Card dragged by its words selects none, and its stars stand over its lifted face', !!held14 && held14.picked === '' && held14.over === true, J(held14 && { picked: held14.picked, over: held14.over }));
+  await tried('S20 a Card with few words takes picture 06\'s own size when she picks a shape', async () => {
+    const t = (VIEW[0] - 1366) / (2560 - 1366), got = {};
+    await pick('cs-i');
+    for (const [word, lo, hi] of [['Circle', 184, 284], ['Triangle', 265, 408], ['Hexagon', 206, 322]]) { await press(word); const s = await look('cs-i'); got[word] = [s.w, Math.round(lo + (hi - lo) * t)]; }
+    await press('None');
+    return [Object.values(got).every(([w, want]) => Math.abs(w - want) <= 3), got];
   });
   await tried('S15 its menu stands upright and outside the Card', async () => {
     const t = await pick('cs-e'), m = middle(t.c, t.b);
