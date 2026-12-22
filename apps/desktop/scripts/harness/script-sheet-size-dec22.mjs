@@ -135,22 +135,21 @@ await withHarness(async (app) => {
       await press('.wz-tutor-grip');
     }
   }
-  // FREE WRITE: the Typewriter zoom enlarges an ordinary Page and a script's sheets alike
+  // FREE WRITE: the Typewriter zoom enlarges an ordinary Page and a script's sheets alike. Entered by its own tab, as she enters it (a script keeps no remembered mode: the first tip run read it unzoomed)
+  const freeWrite = async (id, w, h) => {
+    await open('machina', id, w, h);
+    await press('.desk-mode-strip [data-mode-key="freewrite"]');
+    await app.waitFor("!!document.querySelector('.mode-pagecol[data-zoom=\"true\"], .desk-frame-scroll-cap[data-typewriter=\"true\"]')", { label: `Free Write ${id}`, timeout: 15000 }).catch(() => {});
+    await sleep(1500);
+    return ev("!!document.querySelector('.mode-pagecol[data-zoom=\"true\"], .desk-frame-scroll-cap[data-typewriter=\"true\"]')");
+  };
   for (const [w, h] of [[2560, 1250], [1366, 768]]) {
-    await ev("localStorage.setItem('wrizo-mode-page-sz-prose', 'journal'); true");
-    await app.emulateDpr(1, w, h);
-    await ev("localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/page/sz-prose'); true");
-    await app.reload();
-    await app.waitFor("!!document.querySelector('.mode-pagecol[data-zoom=\"true\"] .mode-page')", { label: 'Free Write', timeout: 20000 }).catch(() => {});
-    await sleep(1700);
+    const inProse = await freeWrite('sz-prose', w, h);
     const page = await prose();
-    await ev("localStorage.setItem('wrizo-mode-page-sz-script', 'journal'); history.replaceState(null, '', '/?reorg=1#/page/sz-script'); true");
-    await app.reload();
-    await app.waitFor("!!document.querySelector('.desk-frame-scroll-cap[data-typewriter=\"true\"] .script-sheet')", { label: 'Free Write on the script', timeout: 20000 }).catch(() => {});
-    await sleep(1700);
+    const inScript = await freeWrite('sz-script', w, h);
     const sheet = await ev(SHEET);
     console.log(`  READ [free write ${w}]: page ${page && page.width.toFixed(1)} sheet ${sheet && sheet.width.toFixed(1)}`);
-    ok(`FREE WRITE [machina ${w}]: the script's sheet is as wide as an ordinary Page there too`, !!page && !!sheet && Math.abs(page.width - sheet.width) <= 2, { page: page && page.width, sheet: sheet && sheet.width });
+    ok(`FREE WRITE [machina ${w}]: the script's sheet is as wide as an ordinary Page there too`, inProse && inScript && !!page && !!sheet && Math.abs(page.width - sheet.width) <= 2, { inProse, inScript, page: page && page.width, sheet: sheet && sheet.width });
   }
   await ev("localStorage.setItem('wrizo-mode-page-sz-script', 'drafting'); localStorage.setItem('wrizo-mode-page-sz-prose', 'drafting'); true");
   for (const theme of ['plateau', 'flux', 'nomad']) {
