@@ -64,16 +64,16 @@ async function checks(src) {
   r = edit(t0, i0 + 2, 3, '');
   ok('K5: a cut inside a mark shrinks it, and it stays', J(span(r, 'm1')) === J({ start: i0, end: e0 - 3 }) && q(r, 'm1') === 'br fox' && r.cut.length === 0, [span(r, 'm1'), q(r, 'm1')]);
   r = edit(t0, i0, e0 - i0, '');
-  ok('K6: a cut of all its words takes a BARE highlight: it is out of the list and handed back as cut', !r.marks.some((m) => m.id === 'm1') && r.cut.length === 1 && r.cut[0].id === 'm1', r);
+  ok('K6: a cut of all its words takes a BARE highlight: it is handed back as cut, and in the list it is a delete stamp (so another device that still has it lets it go)', r.marks.length === 1 && r.marks[0].id === 'm1' && r.marks[0].gone === true && r.marks[0].at === T(9) && r.cut.length === 1 && r.cut[0].id === 'm1' && !r.cut[0].gone && span(r, 'm1') === null, r);
   const rem = mk(t0, 'brown fox', 'm1', 2, 1, 'check this');
   r = edit(t0, i0, e0 - i0, '', state(t0, rem));
   ok('K7: a cut of all its words LEAVES A REMARK in the list: placed nowhere ("its words changed"), her note and colour kept, nothing cut', r.marks.length === 1 && r.marks[0].note === 'check this' && r.marks[0].c === 2 && span(r, 'm1') === null && r.cut.length === 0, r);
   r = edit(t0, i0 - 3, 6, '');
-  ok('K8: a cut over the left edge trims it (what is left of its words stays marked)', J(span(r, 'm1')) === J({ start: i0 - 3, end: e0 - 6 }) && q(r, 'm1') === 'own fox', [span(r, 'm1'), q(r, 'm1')]);
+  ok('K8: a cut over the left edge trims it (what is left of its words stays marked)', J(span(r, 'm1')) === J({ start: i0 - 3, end: e0 - 6 }) && q(r, 'm1') === 'wn fox', [span(r, 'm1'), q(r, 'm1')]);
   r = edit(t0, e0 - 3, 6, '');
   ok('K9: a cut over the right edge trims it', q(r, 'm1') === 'brown ' && J(span(r, 'm1')) === J({ start: i0, end: e0 - 3 }), [span(r, 'm1'), q(r, 'm1')]);
   r = edit(t0, i0, e0 - i0, 'a cat');
-  ok('K10: typing over ALL of a mark\'s words is a cut (the words are not hers any more)', r.cut.length === 1 && !r.marks.some((m) => m.id === 'm1'), r);
+  ok('K10: typing over ALL of a mark\'s words is a cut (the words are not hers any more)', r.cut.length === 1 && r.marks[0].gone === true, r);
   const two = [mk(t0, 'quick', 'a', 1, 1), mk(t0, 'lazy dog', 'b', 3, 2)];
   r = edit(t0, at(t0, 'brown')[0], 5, 'red', state(t0, ...two));
   ok('K11: marks either side of an edit: the one before stays, the one after moves, both read their words again', q(r, 'a') === 'quick' && q(r, 'b') === 'lazy dog' && span(r, 'b').start === at(t0, 'lazy dog')[0] - 2, [span(r, 'a'), span(r, 'b')]);
@@ -81,18 +81,18 @@ async function checks(src) {
   ok('K12: no change of the words changes nothing (the same list back, `at` not touched)', same.marks[0].at === T(1) && J(same.marks) === J(s0.marks) && same.cut.length === 0, same.marks);
   r = M.afterEdit(t0, t0.slice(0, i0 + 6) + 'furry ' + t0.slice(i0 + 6), s0.marks, s0.placed, T(9));
   ok('K13: with no edit told (a paste, an unseen change that is one stretch) the stretch is found by the words themselves, and the same answer', J(span(r, 'm1')) === J({ start: i0, end: e0 + 6 }) && q(r, 'm1') === 'brown furry fox', [span(r, 'm1'), q(r, 'm1')]);
-  ok('K14: a change of the words refreshes the mark\'s own anchors (words and two sides) and never touches its stamp or colour (those are her acts)', (() => { const e = edit(t0, 0, 0, 'Oh. ').marks[0]; return e.at === T(1) && e.c === 1 && e.pre === 'Oh. The quick ' && e.post === ' jumps over the lazy dog.'; })(), edit(t0, 0, 0, 'Oh. ').marks[0]);
+  ok('K14: a change of the words refreshes the mark\'s own anchors (words and two sides) and never touches its stamp or colour (those are her acts)', (() => { const e = edit(t0, 0, 0, 'Oh. ').marks[0]; return e.at === T(1) && e.c === 1 && e.pre === 'Oh. The quick ' && e.post === ' jumps over the lazy dog.'.slice(0, 24); })(), edit(t0, 0, 0, 'Oh. ').marks[0]);
 
   // F  FIND
   const t1 = 'Intro line.\n' + BASE + '\nOutro.';
   const f1 = M.locate(t1, [m0]);
   ok('F1: found by the words and their two sides when the Page changed under it (a line put above)', J(f1.m1) === J({ start: at(t1, 'brown fox')[0], end: at(t1, 'brown fox')[1] }), f1);
   const t2 = 'A cat sat on the mat.\nIn the end, a cat sat on the mat.\nZ';
-  const dupe = M.makeMark(t2, 0 + 2, 5, 1, 'd', T(1)), dupe2 = M.makeMark(t2, 22 + 6, 22 + 9, 1, 'e', T(1));
-  const hintA = M.locate(t2, [{ ...dupe, pre: '', post: ' sat on the mat.', h: 2 }]), hintB = M.locate(t2, [{ ...dupe, pre: '', post: ' sat on the mat.', h: 30 }]);
-  ok('F2: a line that stands twice: the last place is a hint, so the NEARER one is found (both ways)', hintA.d?.start === 2 && hintB.d?.start === 28, [hintA, hintB]);
+  const dupe = M.makeMark(t2, 2, 5, 1, 'd', T(1)), idx2 = t2.lastIndexOf('cat');
+  const hintA = M.locate(t2, [{ ...dupe, pre: '', post: ' sat on the mat.', h: 4 }]), hintB = M.locate(t2, [{ ...dupe, pre: '', post: ' sat on the mat.', h: idx2 - 2 }]);
+  ok('F2: a line that stands twice: the last place is a hint, so the NEARER one is found (both ways)', hintA.d?.start === 2 && hintB.d?.start === idx2 && idx2 > 20, [hintA, hintB, idx2]);
   const lost = M.locate('Nothing like it here.', [m0]);
-  ok('F3: found nowhere: placed nowhere (null), and the mark is still in the list, unchanged, for the list to say so', lost.m1 === null && J(M.afterEdit(BASE, 'Nothing like it here.', [m0], { m1: at(BASE, 'brown fox').length ? { start: i0, end: e0 } : null }, T(9)).marks[0].q) === J('brown fox'), lost);
+  ok('F3: found nowhere: placed nowhere (null), and the mark is still in the list, unchanged, for the list to say so', lost.m1 === null && (() => { const x = M.afterEdit(BASE, 'Nothing like it here.', [rem], { m1: { start: i0, end: e0 } }, T(9)); return x.marks.length === 1 && x.marks[0].q === 'brown fox' && x.marks[0].note === 'check this' && x.placed.m1 === null; })(), lost);
   const t3 = 'Stranger text now: a brown fox, truly.';
   ok('F4: the words found with their sides changed: one place for the words is enough (no other place for them)', M.locate(t3, [m0]).m1?.start === at(t3, 'brown fox')[0]);
   const t4 = 'brown fox and brown fox again.';
@@ -152,14 +152,16 @@ async function checks(src) {
   // U  UNDO
   const bare = mk(t0, 'brown fox'), note = mk(t0, 'lazy dog', 'r', 2, 1, 'say more');
   const sU = state(t0, bare, note);
-  const cutAll = M.afterEdit(t0, 'The quick  jumps over the .', sU.marks, sU.placed, T(9), { start: 10, removed: 9, added: '' });
-  const afterBoth = M.afterEdit('The quick jumps over the lazy dog.'.replace('jumps over the lazy dog.', ''), 'x', cutAll.marks, cutAll.placed, T(9));
-  const undone = M.revive(t0, cutAll.marks, cutAll.cut);
+  const cutAll = M.afterEdit(t0, t0.slice(0, 10) + t0.slice(19), sU.marks, sU.placed, T(9), { start: 10, removed: 9, added: '' });
+  const undone = M.revive(t0, cutAll.marks, cutAll.cut, T(10));
   ok('U1: UNDO brings back what a cut took, with the words: the bare highlight is back, the same id, colour and place (the remark never left the list)', undone.marks.some((m) => m.id === 'm1') && undone.placed.m1 && t0.slice(undone.placed.m1.start, undone.placed.m1.end) === 'brown fox' && undone.marks.find((m) => m.id === 'm1').c === 1 && !!undone.placed.r && t0.slice(undone.placed.r.start, undone.placed.r.end) === 'lazy dog', [cutAll, undone]);
-  ok('U2: undone twice is the same (an id already in the list is not added again)', M.revive(t0, undone.marks, cutAll.cut).marks.length === undone.marks.length);
-  const lonely = M.revive('Different words altogether.', [], cutAll.cut);
-  ok('U3: if the words did not come back, the highlight is not brought back on other words (placed nowhere)', lonely.placed.m1 === null || lonely.placed.m1 === undefined, lonely);
-  ok('U4: nothing cut, nothing revived: the same list back', J(M.revive(t0, [bare], []).marks) === J([bare]));
+  ok('U2: undone twice is the same (an id already in the list is not added again)', M.revive(t0, undone.marks, cutAll.cut, T(11)).marks.length === undone.marks.length);
+  const lonely = M.revive('Different words altogether.', [], cutAll.cut, T(10));
+  ok('U3: if the words did not come back, the highlight is not brought back on other words', lonely.marks.length === 0, lonely);
+  const remCut = M.afterEdit(t0, t0.slice(0, 10) + t0.slice(19), [rem], M.locate(t0, [rem]), T(9), { start: 10, removed: 9, added: '' });
+  const remBack = M.revive(t0, remCut.marks, remCut.cut, T(10));
+  ok('U5: a remark that lost its words is found again when they are back (no revive needed: it never left the list), with its note', remCut.marks[0].note === 'check this' && remCut.placed.m1 === null && remBack.marks.length === 1 && J(remBack.placed.m1) === J({ start: 10, end: 19 }), [remCut, remBack]);
+  ok('U4: nothing cut, nothing revived: the same list back', J(M.revive(t0, [bare], [], T(10)).marks) === J([bare]));
 
   // P  SPEED
   const word = 'lorem ipsum dolor sit amet consectetur '; let big = '';
@@ -171,7 +173,7 @@ async function checks(src) {
   times.sort((a, b) => a - b);
   ok('P1: 200 marks on 50,000 words: a typed letter (the edit told) costs under a millisecond (the median of 300, and the worst tenth)', big.length > 280000 && times[150] < 1 && times[270] < 3 && Object.values(curPl).filter(Boolean).length === 200, { median: times[150], p90: times[270], len: big.length });
   const nones = Object.entries(M).filter(([, v]) => typeof v === 'function').map(([k]) => k);
-  const code = REAL ?? '';
+  const code = src ?? '';
   const noImports = !/^\s*import\s/m.test(code) && !/\brequire\(/.test(code), noDom = !/\b(document|window|localStorage|navigator|setTimeout|requestAnimationFrame)\b/.test(code.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''));
   ok('P2: nothing inside a key: the module imports nothing and has no way into a page (no document, window, storage, timer): it is a function of its arguments', noImports && noDom && nones.length >= 10, { noImports, noDom, fns: nones.length });
   const readers = [];
@@ -196,16 +198,16 @@ const MUTANTS = [
   ['typing right after a mark grows it', () => swap('if (b <= p)', 'if (b < p)'), /^K2|^K1:/],
   ['an edit inside a mark drops it', () => swap('/*INSIDE*/', '/*INSIDE*/ return null;'), /^K1/],
   ['a cut takes a remark too', () => swap('/*BARE*/ if (!m.note)', '/*BARE*/ if (true)'), /^K7/],
-  ['the last place is not a hint (the first of two is always taken)', () => swap('/*HINT*/', '/*HINT*/ return 0;'), /^F2/],
-  ['the words in two places and no side matching are guessed', () => swap('/*AMBIG*/', '/*AMBIG*/ return cands[0];'), /^F5/],
+  ['the last place is not a hint (the first of two is always taken)', () => swap('/*HINT*/ hint >= 0 ?', '/*HINT*/ false ?'), /^F2/],
+  ['the words in two places and no side matching are guessed', () => swap('/*AMBIG*/', '/*AMBIG*/ return { start: cands[0], end: cands[0] + q.length };'), /^F5/],
   ['a merge where the older stamp wins', () => swap('/*NEWER*/ s.at > had.at', '/*NEWER*/ s.at < had.at'), /^J\((b|c)\)/],
   ['a merge tie goes to the live mark', () => swap('(s.at === had.at && s.gone && !had.gone)', '(s.at === had.at && !s.gone && had.gone)'), /^J\(d\)/],
   ['a split loses the mark across the cut', () => swap('/*ACROSS*/', '/*ACROSS*/ continue;'), /^S2/],
-  ['a split\'s second id is drawn, not made', () => swap("id + '~2'", "id + '~' + Math.random()"), /^S3/],
+  ['a split\'s second id is drawn, not made', () => swap("m.id + '~2'", "m.id + '~' + Math.random()"), /^S3/],
   ['a join drops a clashing id', () => swap('/*CLASH*/', '/*CLASH*/ continue;'), /^S5/],
   ['a revive adds a mark again that is in the list', () => swap('/*ONCE*/ if (have.has(c.id)) continue;', '/*ONCE*/'), /^U2/],
   ['the module reaches for the page', () => swap('export const SIDE', 'const probe = typeof document; export const SIDE'), /^P2/],
-  ['the cap is not kept', () => swap('/*CAP*/', '/*CAP*/ return list;'.replace('return list;', '')).replace('liveCount(list) >= MARK_CAP', 'false'), /^R3/],
+  ['the cap is not kept', () => swap('/*CAP*/ liveCount(list) >= MARK_CAP', '/*CAP*/ false'), /^R3/],
 ];
 
 let failed = 0, total = 0;
