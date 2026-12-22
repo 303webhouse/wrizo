@@ -1,7 +1,7 @@
 // plans-nomad-live.mjs - PLANS AND MY PRESETS IN NOMAD, LIVE (Fable, Dec 22, 3:10 pm: "Plans in Nomad, square corners, no outline where a fill makes the edge. Same screens list"). PRESETS-B's plans-flux-live walks the same
 // screens; what is measured here is Nomad's own dress, off the screen, night and day, at 2560 x 1250 and 1366 x 768:
-//   each of PLAN, KINDS, BOARD, MINE, EDITOR, ANALYZE, TABLE, GUIDE, and once each ROOM and STORY: it opens in Nomad, by a real press, and in it
-//     EDGE    nothing that has a fill of its own wears a line all round it (a line on one side divides, and may stay)
+//   each of PLAN, KINDS, BOARD, MINE, EDITOR, ANALYZE, TABLE, GUIDE, and once each ROOM, ROWS and STORY: it opens in Nomad, by a real press, and in it
+//     EDGE    nothing wears a line all round it that can be seen (a line on one side divides, and may stay; a line in the thing's own fill colour is not seen): a tone makes the edge
 //     SQUARE  no corner is rounded
 //     WORDS   every word reads at 4.5 or better on what is behind it (a control that is off is not counted)
 //     ORANGE  her act is Nomad's own orange: by day nothing is the night's #FF9800
@@ -12,7 +12,7 @@ import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_PLACE = '1';
 const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'];
-const WANT = 9 * SIZES.length * ROOMS.length + 2 * ROOMS.length + 1;
+const WANT = 9 * SIZES.length * ROOMS.length + 3 * ROOMS.length + 1;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1300)}]`}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -63,7 +63,8 @@ const READ = (roots) => `(() => {
   const act = 'rgb(255, 152, 0)', out = { n: all.length, edge: [], round: [], low: [], pale: [] };
   for (const e of all) { const s = getComputedStyle(e), fill = rgb(s.backgroundColor)[3] > 0.02;
     const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((d) => parseFloat(s['border' + d + 'Width']) >= 0.5 && s['border' + d + 'Style'] !== 'none' && rgb(s['border' + d + 'Color'])[3] > 0.03);
-    if (sides.length === 4 && fill) out.edge.push(name(e));
+    const own = rgb(s.backgroundColor), shows = (c) => !(fill && own[3] > 0.95 && [0, 1, 2].every((i) => Math.abs(c[i] - own[i]) < 3));
+    if (sides.length === 4 && sides.every((d) => shows(rgb(s['border' + d + 'Color'])))) out.edge.push(name(e));
     if (['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some((c) => parseFloat(s['border' + c + 'Radius']) > 0)) out.round.push(name(e));
     if ([s.color, s.backgroundColor, ...sides.map((d) => s['border' + d + 'Color'])].some((v) => v === act) || s.boxShadow.includes(act)) out.pale.push(name(e));
     if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !e.closest(':disabled, [aria-disabled="true"]')) { const b = behind(e), ink = over(rgb(s.color), b), x = lum(ink), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (r < 4.5) out.low.push(name(e) + ' ' + r.toFixed(2)); } }
@@ -129,6 +130,11 @@ await withHarness(async (app) => {
     const made = await app.evalJs("(() => { const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); return !!set; })()");
     const s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700), await ask(app, '[data-guide] [data-guide-option=game]', 900), await ask(app, '[data-guide] [data-guide-start]', 3000)];
     await judge(app, `ROOM Game, then Start, opens the Project room${tag}`, worn, room, '.wz-room-sheet', { s, made }, 20);
+    // the Plan of the Game's own Bible: rows, their Section doors, the Plan's name, Presets and the row she types
+    const bible = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Campaign Bible'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
+    worn = bible ? await open(app, bible, room) : null;
+    const planTab = bible ? await back(app, 'plan') : 'no Campaign Bible Page';
+    await judge(app, `ROWS a Plan with rows in it${tag}`, worn, room, '.wz-back-plan', { bible, planTab }, 20);
     const session = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
     worn = session ? await open(app, session, room) : null;
     const opened = session ? await ask(app, `[data-story-open=${q(session)}]`, 1000) : 'no Session Notes Page';
