@@ -41,7 +41,7 @@ const BOXES = [
   { id: 'cs-f', kind: 'text', x: 0.72, y: 0.3, w: 0.18, h: 0.08, z: 6, text: 'A plain Card.', sizedByHand: true },
   { id: 'cs-g', kind: 'text', x: 0.72, y: 0.42, w: 0.18, h: 0.08, z: 7, text: 'A shape from later.', sizedByHand: true, cardShape: 'zz-star' },
   { id: 'cs-h', kind: 'text', x: 0.05, y: 0.52, w: 0.15, h: 0.15, z: 8, text: LONG, sizedByHand: true, cardShape: 'circle' },
-  { id: 'cs-i', kind: 'text', x: 0.4, y: 0.6, w: 0.2, h: 0.05, z: 10, text: 'Low tide.' },
+  { id: 'cs-i', kind: 'text', x: 0.4, y: 0.5, w: 0.2, h: 0.05, z: 10, text: 'Low tide.' },
   { id: 'cs-l', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 9, connA: 'cs-e', connB: 'cs-f' },
 ];
 const seed = Object.fromEntries(BOXES.map((b) => [b.id, b]));
