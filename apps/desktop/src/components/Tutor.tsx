@@ -1041,7 +1041,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               never re-announces the last reply as if it were new. */}
           <div className="wz-sr-only" role="status" aria-live="polite">{replyAnnouncement}</div>
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
-          {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
+          {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} onShowSources={() => setRightTab('links')} />}
           {rightTab === 'tutor' && (
             <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
             {promptsOnly ? (<>
@@ -1329,7 +1329,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
             </div>
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
-          {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}
+          {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} onShowSources={() => setRightTab('links')} />}
           {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
             help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> : undefined} />}
           </SideDrawer>
