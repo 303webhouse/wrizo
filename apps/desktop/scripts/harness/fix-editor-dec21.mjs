@@ -200,8 +200,8 @@ await withHarness(async (app) => {
   };
   // B2c: THE PIXELS. Every line of a page of 'gypqj' words reaches the same depth below its top (each holds a g, a y, a p, a q and a j); a line whose deepest ink stops a pixel or two short of the others is a line whose feet were cut by something the geometry cannot name (a paint, a compositor tile, a rounded box)
   const GYP = Array.from({ length: 14 }, () => 'gypqj jqpyg gyp pqj jyg qpg yjp gqy pjg yqp jgp qyj gpy'.repeat(1)).join('\n');
-  const inkDepths = async (cfg, typedWords = 0) => {
-    await open({ ...cfg, text: GYP });
+  const inkDepths = async (cfg, typedWords = 0, mode = 'Draft') => {
+    await open({ ...cfg, text: GYP, mode });
     if (typedWords) { await ev(`document.querySelector(${J(ED)}).focus(); null`); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 }); for (let i = 0; i < typedWords; i += 1) { await app.cdp('Input.insertText', { text: 'gypqj jqpyg ' }); await sleep(10); } await sleep(900); }
     const shot = await app.cdp('Page.captureScreenshot', { format: 'png' });
     const r = await app.cdp('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
@@ -210,7 +210,8 @@ await withHarness(async (app) => {
       const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
       const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const seen = new Map();
       while ((n = w.nextNode())) { if (!n.data.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) { if (q.height < 4) continue; const k = Math.round(q.top); if (!seen.has(k)) seen.set(k, { top: q.top, bottom: q.bottom, left: q.left, right: q.right }); else { const t = seen.get(k); t.left = Math.min(t.left, q.left); t.right = Math.max(t.right, q.right); t.bottom = Math.max(t.bottom, q.bottom); } } }
-      const lines = [...seen.values()].sort((a, b) => a.top - b.top).filter((l) => l.top > 0 && l.bottom < innerHeight - 30 && l.right - l.left > 80);
+      let lines = [...seen.values()].sort((a, b) => a.top - b.top).filter((l) => l.top > 0 && l.bottom < innerHeight - 30 && l.right - l.left > 80);
+      if (${J(mode)} !== 'Draft') lines = lines.slice(-3, -1);   // Wire In shows her last two lines (the older ones are the tunnel's); the very last is the one being written, mid-line
       const out = [];
       for (const L of lines) {
         const x0 = Math.round((L.left + 2) * dpr), x1 = Math.round((L.right - 2) * dpr), y0 = Math.round(L.top * dpr), y1 = Math.min(img.height - 1, Math.round((L.bottom + (L.bottom - L.top) * 0.18) * dpr));
@@ -225,12 +226,12 @@ await withHarness(async (app) => {
     })()` });
     return r.result?.value || [];
   };
-  const pixelCase = async (name, cfg, typedWords = 0) => {
-    const d = await inkDepths(cfg, typedWords);
+  const pixelCase = async (name, cfg, typedWords = 0, mode = 'Draft') => {
+    const d = await inkDepths(cfg, typedWords, mode);
     const depths = d.map((x) => x.depth).sort((a, b) => a - b);
     const med = depths[Math.floor(depths.length / 2)];
     const short = d.filter((x) => x.depth < med - 1.5);
-    ok(`B2c [${name}] every line's deepest ink reaches the same depth (${d.length} lines, median ${med}px)`, d.length >= 8 && short.length === 0, { short: short.slice(0, 8), n: d.length, med });
+    ok(`B2c [${name}] every line's deepest ink reaches the same depth (${d.length} lines, median ${med}px)`, d.length >= (mode === 'Draft' ? 8 : 1) && short.length === 0, { short: short.slice(0, 8), n: d.length, med });
   };
   const CFGS = [
     { name: 'flux 2560 DPR 1', theme: 'flux', w: 2560, h: 1250, dpr: 1 },
@@ -246,6 +247,7 @@ await withHarness(async (app) => {
   for (const c of [CFGS[0], CFGS[1], CFGS[2]]) await feet(`${c.name} Wire In seeded`, c, { mode: 'Free Write' });
   for (const c of CFGS) await pixelCase(`${c.name} Draft seeded`, c);
   for (const c of [CFGS[0], CFGS[1], CFGS[2]]) await pixelCase(`${c.name} Draft typed live`, c, 60);
+  for (const c of [CFGS[0], CFGS[2]]) await pixelCase(`${c.name} Wire In typed live`, c, 60, 'Free Write');
 });
 
 const failed = checks.filter((c) => !c.pass);
