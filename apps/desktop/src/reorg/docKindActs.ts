@@ -1,7 +1,6 @@
 import type { PageSettings } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, saveJournalEntry, saveProject } from '../store/persistence';
-import { getUserPageDefaults } from '../store/pageDefaults';
 import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
@@ -22,7 +21,7 @@ function patchSetup(entryId: string, setup: PageSetupPatch): boolean {
   const want = setup as unknown as Record<string, unknown>;
   const changes = Object.keys(want).filter(k => JSON.stringify(cur[k]) !== JSON.stringify(want[k]));
   if (!changes.length) return false;
-  const base = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) } as unknown as Record<string, unknown>;
+  const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as unknown as Record<string, unknown>;   // what the Page shows, never her saved Default
   for (const k of changes) base[k] = JSON.parse(JSON.stringify(want[k]));
   saveJournalEntry({ ...e, pageSettings: base as unknown as PageSettings });
   return true;
