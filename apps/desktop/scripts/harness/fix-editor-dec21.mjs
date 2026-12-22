@@ -82,7 +82,7 @@ await withHarness(async (app) => {
       if (i === 1 || i === 4 || i === steps) trace.push({ at: i, x: Math.round(x), y: Math.round(y), on: await what({ x, y }), sel: (await sel()).text.length });
     }
     const before = await sel();
-    trace.push({ events: (await ev('window.__ev')).slice(0, 14), active: await ev(`document.activeElement && (document.activeElement.className || document.activeElement.tagName).toString().slice(0, 40)`) });
+    trace.push({ events: (await ev('window.__ev')).slice(0, 14), active: await ev(`document.activeElement && (document.activeElement.className || document.activeElement.tagName).toString().slice(0, 40)`), selDetail: await ev(`(() => { const s = getSelection(); const n = (x) => x ? ((x.nodeName || '') + ':' + (x.nodeType === 3 ? x.data.slice(0, 12) : (x.className || '').toString().slice(0, 14))) : null; return { type: s.type, rc: s.rangeCount, a: n(s.anchorNode), ao: s.anchorOffset, f: n(s.focusNode), fo: s.focusOffset, hasFocus: document.hasFocus(), ce: document.querySelector('.forward-only-editor').isContentEditable, us: getComputedStyle(document.elementFromPoint(${from.x}, ${from.y}) || document.body).userSelect }; })()`) });
     await app.mouseUp(to.x, to.y);
     await sleep(350);
     return before;
@@ -95,7 +95,8 @@ await withHarness(async (app) => {
     for (const size of SIZES) {
       const tag = `${theme} ${size.w}`;
       await open({ theme, ...size });
-      const g = await geo();
+      let g = await geo();
+      for (let i = 0; i < 8; i += 1) { await sleep(500); const g2 = await geo(); const same = g2.lines[0] && g.lines[0] && Math.abs(g2.lines[0].top - g.lines[0].top) < 0.5 && Math.abs(g2.paper.bottom - g.paper.bottom) < 0.5; g = g2; if (same) break; }   // the running sheet settles after the Page opens
       if (!g.lines || g.lines.length < 4) { ok(`B1 [${tag}] premise: the Page shows four lines or more`, false, { n: g.n, ed: g.ed, vh: g.vh }); continue; }
       const L1 = g.lines[0], L3 = g.lines[2], LN = g.lines[g.lines.length - 1];
       const start = { x: L1.left + (L1.right - L1.left) * 0.35, y: (L1.top + L1.bottom) / 2 };
