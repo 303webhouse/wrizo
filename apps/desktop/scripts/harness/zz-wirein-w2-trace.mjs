@@ -1,6 +1,6 @@
 // VISUAL-B, Dec 21 (Fable 3:35 pm, item 1, W2): TRACE BEFORE MENDING. A PROBE: it prints, it asserts nothing, and it is never on a train.
 // Nick: "the coded lines of text that vanish up are showing up too late, and there's a kind of skip that happens when a new line goes up. It should just smoothly scroll up but all the text should transform."
-// Flux, Wire In (Free Write), 1366 x 768. She writes at about 6 keys a second for 14 s, stops 2.5 s, writes 8 s, stops 2.5 s. Every animation frame it reads: the page's scroll position, how many lines the page holds,
+// Flux, Wire In (Free Write), 1366 x 768. She writes at about 6 keys a second for 36 s (a page of five lines or more), stops 2.5 s, writes 12 s, stops 2.5 s. Every animation frame it reads: the page's scroll position, how many lines the page holds,
 // how many signal words stand, in which rows, the row holders' scale and opacity, and the compile log (when the compile ran and why it stopped). Then it finds each new line and says, in ms from the key that began it:
 //   - when the line two above the caret was taken from the page's text (the page's clip hides every line older than two: it is instant),
 //   - when signal first stood on that line,
@@ -51,8 +51,8 @@ try { await withHarness(async (app) => {
   const TEXT = 'the river ran under the window of the room where she had left her coat and the morning came in slow across the table while she kept on writing ';
   let ti = 0;
   const write = async (ms) => { const end = Date.now() + ms; while (Date.now() < end) { await app.typeKeys(TEXT[ti % TEXT.length]); ti += 1; await sleep(160); } };
-  await write(14000); await sleep(2500);
-  await write(8000); await sleep(2500);
+  await write(36000); await sleep(2500);
+  await write(12000); await sleep(2500);
   const data = await ev('({ frames: window.__w2.frames, keys: window.__w2.keys, log: window.__wzCompileLog || [] })');
   const F = data.frames, K = data.keys;
   console.log(`TRACE frames ${F.length}, keys ${K.length}, compile log ${data.log.length}`);
