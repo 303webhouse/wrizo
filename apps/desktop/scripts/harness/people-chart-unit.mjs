@@ -123,8 +123,8 @@ run('H7: a parent or partner in the Trash, gone for good, or on another Board le
   ];
   const c = chart(cards);
   const gap = (id) => seats(c).filter((s) => s.card === id).map((s) => s.gap);
-  const pass = J(gap('trashed')) === J(['trash']) && J(gap('purged')) === J(['gone']) && J(gap('never-was')) === J(['gone']) && J(gap('k1')) === J([undefined, 'elsewhere'].sort((a) => (a ? 1 : -1)))
-    && rowOf(c, 'trashed') === rowOf(c, 'k1') - 1 && side(c, 'k3', 'never-was') && c.lines.filter((l) => l.kind === 'parent').length === 4
+  const pass = J(gap('trashed')) === J(['trash']) && J(gap('purged')) === J(['gone']) && J(gap('never-was')) === J(['gone']) && J(gap('k1').map(String).sort()) === J(['elsewhere', 'undefined'])
+    && rowOf(c, 'trashed') === 0 && rowOf(c, 'purged') === 0 && rowOf(c, 'k2') === 1 && rowOf(c, 'k4') === 1 && side(c, 'k3', 'never-was') && c.lines.filter((l) => l.kind === 'parent').length === 4
     && !seats(c).some((s) => s.card === 'root') && J(c.noParent) === J(['root', 'k3']);
   return [pass, J({ rows: c.rows, noParent: c.noParent })];
 });
@@ -136,7 +136,10 @@ run('H8: the preset\'s fields are read by id even renamed; a field she made coun
     card('a', 'person'), card('b', 'person', { parent: to('a') }), card('c', 'person', { gone: to('a') }),
     card('d', 'k9'), card('e', 'k9', { f1: to('d') }), card('f', 'k9', { f3: to('d'), f4: 'd' }), card('g', 'k9', { f2: to('e') }),
   ], [renamed, own]);
-  return [J(lineSet(c)) === J(sorted(['parent:a>b', 'parent:d>e', 'partner:e>g'])), J(lineSet(c))];
+  // her own names that a plain lookup would trip on
+  const odd = def('k8', 'Thing', [link('constructor', 'Constructor', 'k8'), link('f9', 'toString', 'k8')]);
+  const none = chart([card('t', 'k8'), card('u', 'k8', { constructor: to('t'), f9: to('t') })], [odd]);
+  return [J(lineSet(c)) === J(sorted(['parent:a>b', 'parent:d>e', 'partner:e>g'])) && none.lines.length === 0 && none.rows.length === 0 && none.noParent.length === 0, J({ lines: lineSet(c), none: none.lines })];
 });
 
 run('H9: Houses with their people, an empty House listed, a lost one marked; a House is never a person, even with a Parent field of its own', () => {
@@ -146,7 +149,11 @@ run('H9: Houses with their people, an empty House listed, a lost one marked; a H
     P('a', { house: 'stone' }), P('b', { house: 'stone', parent: 'a' }), P('c', { house: 'ash' }), P('d'),
   ], [PERSON, branch]);
   const h = c.houses.map((x) => `${x.card}${x.gap ? `(${x.gap})` : ''}:${x.people.join(',')}`);
-  return [J(h) === J(['stone:a,b', 'reed:', 'ash(trash):c']) && J(lineSet(c)) === J(['parent:a>b']) && !c.noParent.includes('stone') && !c.noParent.includes('reed'), J(h)];
+  // one trashed Card named both as a parent and as a House keeps its gap in the row
+  const mixed = chart([card('old', 'house', {}, { deletedAt: T }), P('a', { parent: 'old' }), P('b', { house: 'old' })]);
+  const kept = seats(mixed).find((s) => s.card === 'old');
+  return [J(h) === J(['stone:a,b', 'reed:', 'ash(trash):c']) && J(lineSet(c)) === J(['parent:a>b']) && !c.noParent.includes('stone') && !c.noParent.includes('reed')
+    && kept?.gap === 'trash' && rowOf(mixed, 'old') === 0 && rowOf(mixed, 'a') === 1, J({ h, mixed: mixed.rows })];
 });
 
 run('H10: someone with two partners stands between them; a parent with no parents of their own stands just above their child', () => {
