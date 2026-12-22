@@ -50,7 +50,8 @@ try {
         const read = async (screen) => { const got = await ev(CENSUS(floor)); for (const [k, v] of Object.entries(got || {})) rows.push([theme, W, screen, k, v.n, v.text]);
           const m = await ev(`(() => { const one = (s) => [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().width > 0); const fs = (s) => { const e = one(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
             const chip = one('.wz-ink-chips .wz-ink-chip'); const foot = one('.reorg-part-foot'); let painted = null, k = null; if (foot) { k = parseFloat(getComputedStyle(foot).getPropertyValue('--wz-k')) || 1; painted = Math.round(parseFloat(getComputedStyle(foot).fontSize) * k * 10) / 10; }
-            return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted, k }; })()`);
+            const fe = foot && foot.querySelector('.reorg-part-foot-end'); const end = fe ? Math.round(parseFloat(getComputedStyle(fe).fontSize) * k * 10) / 10 : null;
+            return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted, end, k }; })()`);
           extra.push({ theme, W, screen, ...m });
           if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
@@ -77,7 +78,7 @@ try {
         ok(`C [${theme} ${W}] the swatch chips reach the smallest press`, chips.length > 0 && chips.every((v) => v >= (W === 2560 ? 28 : 24) - 0.1), chips);
         const feet = mine.filter((x) => x.foot !== null);
         // 15 px at 2560; at 1366 as before, 11 px x the page's own zoom (it keeps what it was there)
-        ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, as before'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * x.k)) <= 0.6), feet.slice(0, 3).map((x) => [x.foot, x.k]));
+        ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, as before'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * x.k)) <= 0.6 && x.end !== null && Math.abs(x.end - x.foot) <= 0.6), feet.slice(0, 3).map((x) => [x.foot, x.end, x.k]));
       }
     }
   });
