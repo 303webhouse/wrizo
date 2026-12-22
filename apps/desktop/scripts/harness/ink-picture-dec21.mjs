@@ -1,0 +1,157 @@
+// THE INK TAB'S COLOUR ROW, I3: A SWATCH FROM A PICTURE (Nick, Dec 21, "a nice feature"; Fable 3:35 and 3:48 pm: both doors, "the picture stays on her device; only the colour is kept"). Red first.
+//   D1  under Mine a third worded button, "From a Picture...", beside "New Swatch" and "Import Swatches..." (in the same group, the same button style, on screen)
+//   D2  a picture she chooses opens the window: the picture on a canvas (not bigger than it was), and its colours as suggestions: three bands (red, blue, gold) give exactly those three
+//   D3  pressing a suggestion KEEPS it in Mine (the Shelf here), says so in a line, and the window stays open; pressing it again says it is already kept and keeps nothing more
+//   D4  a click on the picture takes the colour there (the gold band) and keeps it
+//   D5  only the colour is kept: the swatch is {id, hex, at} and nothing else, no file was added to her files, no picture bytes are in the stored data
+//   D6  the window is over the page, not part of it: the page's rect is the same open as shut, the same words are there after, and Done and Escape each close it
+//   D7  a file that is not a picture says so in one line and opens nothing
+//   D8  at 24 swatches the door is off, as New Swatch is
+//   D9  the other door: a Photo Card's right-click on a Board offers "Make a swatch from this picture" (a card with no picture does not); it opens the same window on the card's own picture, and a press keeps the colour in the Board's home
+// THE REAL APP, a real mouse. Run: node scripts/harness/ink-picture-dec21.mjs   (from apps/desktop; dist-web built)
+import fs from 'node:fs';
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
+const THEMES = ['machina', 'flux', 'plateau'];
+const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
+const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
+const checks = [];
+let theme = '';
+const ok = (called, pass, detail = '') => mark(`[${theme}] ${called}`, pass, detail);
+const mark = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
+// a missing control is a RED check, not a crash: a page exception reads as null and the verdict line still prints
+const run = (app, js) => app.evalJs(`(async () => { ${js} })()`).catch((e) => { console.log('  (page: ' + String(e.message).slice(0, 90) + ')'); return null; });
+const WORDS = 'The coat stayed on the seat.';
+
+await withHarness(async (app) => {
+  for (theme of THEMES) {
+    await app.goto('/');
+    await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before fixture' });
+    await app.emulateDpr(1, 1366, 768);
+    await app.evalJs(PAGE);
+    await app.evalJs(PAGE3);
+    const worn = await run(app, `window.wrizoTheme && window.wrizoTheme.set(${JSON.stringify(theme)}); await window.__vi.sleep(300); return document.documentElement.getAttribute('data-theme');`);
+    ok('T the page wears the theme asked for', worn === theme, { worn });
+
+    // two Projects, one with 24 swatches (D), made through the app's seams, then the Desk
+    const made = (await run(app, `
+      const p1 = window.wrizoCreateProject('Tidebreak'), p2 = window.wrizoCreateProject('Saltmarsh'), p3 = window.wrizoCreateProject('Full House');
+      const many = Array.from({ length: 24 }, (_, i) => ({ id: 'f' + i, hex: '#' + (0x200000 + i * 4099).toString(16).toUpperCase().padStart(6, '0'), at: '2026-12-21T09:00:' + String(i).padStart(2, '0') + '.000Z' }));
+      window.wrizoPatchProject(p3.id, { docSettings: { swatches: many } });
+      return { p1: p1.id, p2: p2.id, p3: p3.id };`)) ?? {};
+    const stored = () => run(app, `
+      window.wrizoFlushNow && window.wrizoFlushNow(); await window.__vi.sleep(150);
+      const projects = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]');
+      const entries = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]');
+      const shelf = entries.find((e) => e.pageType === 'board' && (e.boxes || []).some((b) => b.kind === 'board-meta' && b.systemKind === 'shelf'));
+      const meta = shelf && shelf.boxes.find((b) => b.kind === 'board-meta');
+      const of = (id) => { const p = projects.find((x) => x.id === id); return (p && p.docSettings && p.docSettings.swatches) || []; };
+      return { shelf: (meta && meta.inkSwatches) || [], p1: of(${JSON.stringify(made.p1)}), p2: of(${JSON.stringify(made.p2)}), p3: of(${JSON.stringify(made.p3)}) };`);
+    const liveHexes = (list) => list.filter((s) => !s.gone).map((s) => s.hex).sort();
+    const open = async (home) => {
+      await run(app, `await window.__vi3.buildPage(${JSON.stringify(theme)}, ${JSON.stringify(WORDS)}, ${JSON.stringify(home)}); await window.__vi.sleep(900); await window.__vi3.inkOnPaper(); await window.__vi.sleep(500);
+        const door = document.querySelector('.wz-ink-studio'); if (door && door.getAttribute('aria-expanded') !== 'true') { door.click(); await window.__vi.sleep(300); }
+        const row = document.querySelector('[data-ink-row="colour"]'); if (row && row.getAttribute('aria-expanded') !== 'true') { row.click(); await window.__vi.sleep(400); }`);
+    };
+    const view = () => run(app, `const q = (s) => [...document.querySelectorAll(s)]; return {
+      palette: q('[data-ink-chips="palette"] [data-chip]').length, greys: q('[data-ink-chips="greys"] [data-chip]').length,
+      mine: q('[data-ink-chips="mine"] [data-chip]').map((e) => e.getAttribute('data-chip')), add: (() => { const b = document.querySelector('[data-mine-add]'); return b ? { off: b.disabled } : null; })(),
+      full: (document.querySelector('[data-mine-full]') || {}).textContent || null, customOpen: !!document.querySelector('[data-colour-custom]'), keep: !!document.querySelector('[data-colour-keep]') };`);
+    const press = (sel) => run(app, `const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); await window.__vi.sleep(450); return true;`);
+    const J = JSON.stringify;
+
+    // a picture made here: three bands, red | blue | gold, 90 x 30, as a PNG file and as the bytes a Photo Card's address would give
+    const PNG = `const c = document.createElement('canvas'); c.width = 90; c.height = 30; const x = c.getContext('2d');
+      x.fillStyle = '#D83A34'; x.fillRect(0, 0, 30, 30); x.fillStyle = '#2D7FD3'; x.fillRect(30, 0, 30, 30); x.fillStyle = '#F2C230'; x.fillRect(60, 0, 30, 30);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));`;
+    const choose = (kind) => run(app, `${PNG}
+      const file = ${kind === 'text' ? "new File(['hello'], 'note.txt', { type: 'text/plain' })" : "new File([blob], 'bands.png', { type: 'image/png' })"};
+      const input = document.querySelector('[data-mine-picture-file]'); if (!input) return false;
+      const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+      await window.__vi.sleep(1200); return true;`);
+    const win = () => run(app, `const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const cv = w.querySelector('[data-picture-canvas]'); const b = cv.getBoundingClientRect();
+      return { canvas: { w: cv.width, h: cv.height }, shown: { l: b.left, t: b.top, w: b.width, h: b.height }, suggest: [...w.querySelectorAll('[data-picture-suggest]')].map((e) => e.getAttribute('data-picture-suggest')).sort(), line: (w.querySelector('[data-picture-line]') || {}).textContent || '' };`);
+    const pageRect = () => run(app, `const e = document.querySelector('.forward-only-editor'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(',') + '|' + e.innerText.trim();`);
+
+    await open(null);
+    const d1 = await run(app, `const q = (s) => document.querySelector(s); const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
+      const p = q('[data-mine-picture]'), grp = q('[data-mine-doors]'), a = q('[data-mine-add]'), bring = q('[data-mine-bring]');
+      return { text: p && p.textContent.trim(), cls: p && p.className, same: !!p && !!a && p.className === a.className, inGroup: !!(p && grp && grp.contains(p)), rp: r(p), rg: r(grp), ra: r(a), rb: r(bring), off: !!(p && p.disabled) };`) ?? {};
+    ok('D1: under Mine a third worded button, "From a Picture...", in the doors\' own group and the same button style, on and on screen', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
+    const before = await pageRect();
+    const opened = await choose('png');
+    const w1 = await win();
+    ok('D2: a picture she chooses opens the window: the picture on a canvas as big as it was (90 x 30), and its three colours as suggestions', opened === true && !!w1 && w1.canvas.w === 90 && w1.canvas.h === 30 && J(w1.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']), w1);
+    const during = await pageRect();
+    ok('D6a: the page is where it was while the window is open (its rect and its words)', !!before && before === during, { before, during });
+    await run(app, "document.querySelector('[data-picture-suggest=\"#D83A34\"]').click(); await window.__vi.sleep(400);");
+    const w2 = await win(), s1 = (await stored()) ?? { shelf: [] };
+    ok('D3a: pressing a suggestion keeps it in Mine (the Shelf here), says so, and the window stays open', !!w2 && /Kept #D83A34\./.test(w2.line) && liveHexes(s1.shelf).join() === '#D83A34', { line: w2 && w2.line, shelf: s1.shelf });
+    await run(app, "document.querySelector('[data-picture-suggest=\"#D83A34\"]').click(); await window.__vi.sleep(400);");
+    const w3 = await win(), s2 = (await stored()) ?? { shelf: [] };
+    ok('D3b: pressing it again says it is already kept and keeps nothing more', !!w3 && /already kept/.test(w3.line) && s2.shelf.length === 1, { line: w3 && w3.line, n: s2.shelf.length });
+    await run(app, `const cv = document.querySelector('[data-picture-canvas]'); const b = cv.getBoundingClientRect(); cv.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: b.left + b.width * 0.83, clientY: b.top + b.height * 0.5 })); await window.__vi.sleep(400);`);
+    const w4 = await win(), s3 = (await stored()) ?? { shelf: [] };
+    ok('D4: a click on the picture takes the colour there (the gold band) and keeps it', !!w4 && /Kept #F2C230\./.test(w4.line) && liveHexes(s3.shelf).sort().join() === '#D83A34,#F2C230', { line: w4 && w4.line, shelf: s3.shelf });
+    const d5 = await run(app, `window.wrizoFlushNow(); const all = Object.keys(localStorage).map((k) => localStorage.getItem(k) || '').join('|'); const files = window.wrizoFiles ? await window.wrizoFiles.waitingFileCount() : 0;
+      return { png: /iVBOR|data:image|blob:/.test(all), files };`);
+    ok('D5: only the colour is kept: each swatch is {id, hex, at} and nothing else, no file was added to her files, no picture bytes are in what is stored', s3.shelf.every((x) => Object.keys(x).sort().join() === 'at,hex,id') && !!d5 && d5.png === false && d5.files === 0, { shelf: s3.shelf, d5 });
+    await run(app, "document.querySelector('[data-picture-done]').click(); await window.__vi.sleep(400);");
+    const after = await pageRect(), gone = await win(), v1 = (await view()) ?? { mine: [] };
+    ok('D6b: Done closes it where she was: the page is as it was, and Mine shows the two colours she kept', gone === null && after === before && v1.mine.slice().sort().join() === '#D83A34,#F2C230', { gone, v1: v1.mine });
+    await choose('png');
+    await app.key('Escape');
+    await run(app, 'await window.__vi.sleep(400);');
+    ok('D6c: Escape closes it too', (await win()) === null);
+    await choose('text');
+    const d7 = await run(app, "return { window: !!document.querySelector('[data-picture-swatch]'), line: (document.querySelector('[data-mine-picture-line]') || {}).textContent || '' };") ?? {};
+    ok('D7: a file that is not a picture says so in one line and opens nothing', d7.window === false && /JPEG, PNG or WebP/.test(d7.line), d7);
+
+    // ---- D8: 24 a home
+    await open({ projectId: made.p3, source: 'page', origin: 'project' });
+    const d8 = await run(app, "const b = document.querySelector('[data-mine-picture]'); return b ? { off: b.disabled } : null;");
+    ok('D8: with 24 swatches "From a Picture..." is off, as New Swatch is', !!d8 && d8.off === true, d8);
+
+    // ---- D9: the other door, a Photo Card on a Board (only the first theme: the menu is the same in all)
+    if (theme === THEMES[0]) {
+      await app.goto('/');
+      await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before the board' });
+      await app.evalJs(PAGE);
+      await app.evalJs(PAGE3);
+      await run(app, `${PNG}
+        const real = window.fetch.bind(window);
+        window.fetch = (u, o) => (String(u).includes('/api/file/stubpicture1') ? Promise.resolve(new Response(blob, { status: 200, headers: { 'content-type': 'image/png' } })) : real(u, o));
+        window.wrizoCreateJournalPage({ id: 'pic-board', text: 'A board', pageType: 'board', origin: 'journal', source: 'page', createdAt: '2026-12-01T00:00:00.000Z',
+          boxes: [{ id: 'pc', kind: 'text', text: 'Her caption', file: 'file:stubpicture1', x: 0.2, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'tc', kind: 'text', text: 'Only words', x: 0.6, y: 0.2, w: 0.3, h: 0.25, z: 1 }] });
+        window.wrizoFlushNow(); location.hash = '#/page/pic-board'; await window.__vi.sleep(2500); return null;`);
+      await app.waitFor("!!document.querySelector('.board-canvas .board-box[data-box-id=\"pc\"]')", { label: 'the Photo Card', timeout: 20000 }).catch(() => {});
+      const menuOf = (id) => run(app, `const el = document.querySelector('.board-canvas .board-box[data-box-id=${JSON.stringify(id)}]'); if (!el) return null; const b = el.getBoundingClientRect();
+        el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 8, clientY: b.top + 8, button: 2 })); await window.__vi.sleep(500);
+        const items = [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((e) => e.textContent.trim()); return items;`);
+      const withPicture = (await menuOf('pc')) ?? [];
+      ok('D9a: a Photo Card\'s right-click offers "Make a swatch from this picture"', withPicture.includes('Make a swatch from this picture'), withPicture);
+      await run(app, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return null;");
+      const without = (await menuOf('tc')) ?? [];
+      ok('D9b: a card with no picture does not', !without.includes('Make a swatch from this picture'), without);
+      await run(app, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return null;");
+      await menuOf('pc');
+      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a swatch from this picture')?.click(); await window.__vi.sleep(1500);");
+      const n0 = await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;");
+      const w9 = await win();
+      ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']), w9);
+      await run(app, "document.querySelector('[data-picture-suggest=\"#2D7FD3\"]')?.click(); await window.__vi.sleep(500);");
+      const s9 = (await stored()) ?? { shelf: [] };
+      ok('D9d: a press keeps the colour in the Board\'s home (the Shelf: this Board is in no Project), and the Board has no new card', liveHexes(s9.shelf).includes('#2D7FD3') && (await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;")) === n0, s9.shelf);
+      await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
+    }
+  }
+});
+
+const failed = checks.filter((c) => !c.pass).length;
+console.log(`\nINK-PICTURE-DEC21 VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
+process.exit(failed ? 1 : 0);
