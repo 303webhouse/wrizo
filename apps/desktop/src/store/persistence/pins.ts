@@ -1,5 +1,6 @@
 import type { JournalEntry, Box } from '../../types';
 import { liveBoxes, isHiddenSelf } from '../boxTombstones';
+import { keptShape } from '../cardShape';
 import { cache, durableSeam, generateId } from './core';
 import { createBinder } from './projects';
 import { saveJournalEntry } from './journal';
@@ -277,6 +278,7 @@ export function copyCardToBoard(sourceBoardId: string, boxId: string, targetBoar
     ...(box.talk ? { talk: box.talk } : {}),   // a saved talk stays one where it is copied
     ...(box.madeAt ? { madeAt: box.madeAt } : {}),   // a note stays dated, and stays from its Page, where it is copied
     ...(box.fromPage ? { fromPage: box.fromPage } : {}),
+    ...keptShape(box),   // Nomad's shape and turn go with the copy (Fable, Dec 20)
     copiedFromBoardId: sourceBoardId,
   };
   saveJournalEntry({ ...target, boxes: [...existing, copy] });
