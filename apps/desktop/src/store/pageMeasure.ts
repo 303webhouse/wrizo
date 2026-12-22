@@ -172,7 +172,7 @@ export class LetterPage {
     const wide = `${dress.widthPx * FINE}px`;
     // the file's own defaults where it says nothing: no kerning, no ligatures
     Object.assign(this.host.style, { position: 'relative', fontFamily: dress.family, fontSize: `${dress.sizePx * FINE}px`, lineHeight: String(dress.lineHeight), width: wide, minWidth: wide, maxWidth: wide,
-      flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontKerning: 'none', fontVariantLigatures: 'none' });
+      flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontKerning: 'normal', fontVariantLigatures: 'normal' });
     document.body.appendChild(this.root);
   }
 
