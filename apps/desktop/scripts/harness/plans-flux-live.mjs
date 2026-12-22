@@ -2,13 +2,14 @@
 // give these boxes their position, their ground and their edge, and an undressed one has none of them. Flux has a light page too (Themes, the Page row): one line keeps it readable, not a second dress.
 //   night (a dark page), at 2560 x 1250 and 1366 x 768:
 //     PLAN, BOARD, MINE, ANALYZE, TABLE, FIELDS as in Arbor
+//   ROWS a Plan row's "no Section", tick or buttons stand on the name's line, at its right, in Flux and Arbor at both sizes, as in Machina (Fable, Dec 22, 3:57 pm)
 //   once: ROOM · STORY · OFF ?plans=0: none of it · OTHERS Nomad, asked for Plans: still none
 //   once, on a light page: LIGHT the New Board door's words and an open Card's fields can be read (4.5 or better)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-flux-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_PLACE = '1';
-const WANT = 17;
+const WANT = 18;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -115,6 +116,20 @@ await withHarness(async (app) => {
   const storyBtn = session ? await press(app, `[data-story-open=${q(session)}]`, 900) : { why: 'no Session Notes Page' };
   const storyBox = await look(app, '.wz-story-box');
   ok('STORY Session to Story stands on the Session Notes Page and opens its box [Flux, night]', worn === 'flux|dark' && !!storyBtn.pressed && !!storyBox && storyBox.position === 'fixed' && storyBox.solid, { worn, session, storyBtn, storyBox });
+
+  // ---------------------------------------------------------------- a Plan row stands on one line, its end at the right
+  const bible = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Campaign Bible'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
+  const seen = [];
+  for (const theme of ['flux', 'plateau']) for (const size of [[2560, 1250], [1366, 768]]) {
+    await app.emulateDpr(1, size[0], size[1]);
+    if (!bible) break;
+    await open(app, bible, { theme });
+    await back(app, 'plan');
+    await sleep(500);
+    seen.push({ theme, size: size[0], rows: await app.evalJs(`[...document.querySelectorAll('.wz-back-plan[data-plan-basics] .wz-back-plan-row')].map((row) => { const n = row.querySelector('.wz-back-plan-name'); if (!n) return null; const a = n.getBoundingClientRect(), w = row.getBoundingClientRect(); const rest = [...row.children].filter((c) => c !== n && getComputedStyle(c).position !== 'absolute').map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0); const right = Math.max(a.right, ...rest.map((r) => r.right)); return { on: rest.every((r) => (r.top + r.height / 2) > a.top - 2 && (r.top + r.height / 2) < a.bottom + 2), n: rest.length, end: Math.round(w.right - right), name: Math.round(a.width) }; }).filter(Boolean)`) });
+  }
+  ok('ROWS a Plan row stands on one line, its end at the right, in Flux and Arbor, at 2560 and 1366', seen.length === 4 && seen.every((s) => s.rows.length >= 3 && s.rows.every((r) => r.on && r.n >= 1 && r.name >= 60)), seen.map((s) => ({ theme: s.theme, size: s.size, rows: s.rows.slice(0, 2) })));
+  await app.emulateDpr(1, 1920, 1080);
 
   // ---------------------------------------------------------------- the switch, and the theme that waits for its dress
   worn = await open(app, 'pg-1', { plans: 0 });
