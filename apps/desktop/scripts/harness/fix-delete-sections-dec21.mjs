@@ -19,6 +19,10 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const fs = await import('node:fs'); const path = await import('node:path'); const os = await import('node:os');
+// the frames Fable asked for (the row menu, the ask, the line after), kept beside the run's logs: <suite out>/fix-delete-sections/<theme>-<width>-<name>.png
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'fix-delete-sections');
+fs.mkdirSync(FRAMES, { recursive: true });
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1800)}]`}`); };
@@ -103,6 +107,7 @@ await withHarness(async (app) => {
       await menuOpen();
       const rows0 = await rows();
       if (!rows0 || rows0.length !== 5) { ok(`D [${tag}] premise: the Sections tab lists the five Sections`, false, { rows0, hash: await route() }); continue; }
+      const shot = async (name) => { try { fs.writeFileSync(path.join(FRAMES, `${theme}-${size.w}-${name}.png`), Buffer.from(await app.screenshot(), 'base64')); } catch { /* a frame is not a verdict */ } };
       const orig = {}; for (const k of Object.keys(ids).filter((x) => x.startsWith('Ledger:')).map((x) => x.split(':')[1])) orig[k] = await row(id(k));
 
       // D0 the act is an icon, with its name
@@ -110,17 +115,20 @@ await withHarness(async (app) => {
       const mt = await menuTrash(id('echo'));
       await structOpen(); await new Promise((r) => setTimeout(r, 300));
       const st = await structTrash();
+      await shot('1-row-menu-and-structure');
       ok(`D0 [${tag}] Trash is an icon in the row menu and in Structure: no word on it, a name on hover and to a screen reader`, !!mt && !!st && mt.text === '' && st.text === '' && /^Trash/.test(mt.label || '') && /^Trash/.test(st.label || '') && !!mt.tip && !!st.tip && !mt.disabled && mt.aria == null, { mt, st });
 
       // D1 a Section she is not on
       const rectBefore = await rect(); await ev(`window.__edTag = document.querySelector(${J(ED)}); null`);
       await clickMenuTrash(id('echo'));
       const d1 = await dialog();
+      await shot('2-the-ask');
       ok(`D1 [${tag}] Trash asks first, naming the Section and its words`, !!d1 && /Echo/.test(d1.title) && /4 words/.test(d1.title) && d1.buttons.length === 2, d1);
       await pressDialog(false);
       ok(`D1 [${tag}] Cancel writes nothing`, (await deleted(id('echo'))) === false && (await row(id('echo'))) === orig.echo && !(await dialog()), { del: await deleted(id('echo')) });
       await rowMenu(id('echo')); await clickMenuTrash(id('echo')); await pressDialog(true);
       const r1 = await rows(), l1 = await line();
+      await shot('3-the-line-after');
       ok(`D1 [${tag}] the confirm sends it to the Trash (not for good), the list drops it, the line offers Put It Back`, (await deleted(id('echo'))) === true && r1.length === 4 && !r1.some((x) => x[0] === id('echo')) && !!l1 && /Echo/.test(l1.text) && /Trash/.test(l1.text) && l1.undo === 'Put It Back' && (await ev(`!${STORE}.find((x) => x.id === ${J(id('echo'))}).purgedAt`)), { r1, l1 });
       ok(`D1 [${tag}] the page she is on did not move, resize or remount; she is still on Alpha`, J(await rect()) === J(rectBefore) && (await ev(`document.querySelector(${J(ED)}) === window.__edTag`)) && (await route()).includes(id('alpha')), { before: rectBefore, after: await rect(), hash: await route() });
       await putBack();
@@ -130,6 +138,7 @@ await withHarness(async (app) => {
       // D2 a Section with Sections under it
       await rowMenu(id('bravo')); await clickMenuTrash(id('bravo'));
       const d2 = await dialog();
+      await shot('4-the-ask-with-nested');
       ok(`D2 [${tag}] the ask says how many Sections go with it`, !!d2 && /Bravo/.test(d2.title) && /2 under it/.test(d2.title), d2);
       await pressDialog(true);
       const r2 = await rows(), l2 = await line();
