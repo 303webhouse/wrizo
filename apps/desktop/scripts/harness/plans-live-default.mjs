@@ -46,7 +46,9 @@ async function mine(app) {
 }
 // the "Session Notes" row in a Section's list of presets. `rows` is the control: the list is open.
 async function notes(app) {
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip', 800);
+  // PARKED, NOT DELETED (NOMAD N2 mend A, Dec 21: in Nomad the handles are hidden and the Front menu opens from his doors). As it stood:
+  //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip', 800);
+  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { const grip = await press(app, '.wz-sliver-grip', 800); if (grip && grip.why && await has(app, ".nomad-door[data-side='left']")) await press(app, ".nomad-door[data-side='left']", 900); }
   await press(app, '#wz-sliver-tab-parts', 600);
   const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
   const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 600);

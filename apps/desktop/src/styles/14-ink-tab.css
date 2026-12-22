@@ -177,3 +177,9 @@
 .wz-ink-note{ font-size:12px; line-height:1.5; color:var(--text-mid); padding:2px; }
 .wz-ink-bring{ display:flex; flex-direction:column; gap:6px; }
 .wz-ink-bring .wz-ink-colour{ justify-content:space-between; }
+/* I3: a swatch from a picture, in the sheet the app's other windows use (.board-sheet); the picture is drawn in memory and read for its colours, and kept nowhere */
+.wz-ink-picture-canvas{ display:block; max-width:100%; height:auto; max-height:46vh; margin:0 auto 10px; cursor:crosshair; border:1px solid var(--ink-border); }
+.wz-ink-picture .wz-ink-chips{ margin-bottom:6px; }
+.wz-ink-picture .wz-ink-note{ min-height:1.4em; margin-bottom:8px; }
+/* from 1920 up the window is 720 wide and the picture is drawn bigger (PictureSwatch.tsx draws it at up to 640 on its long side; under 1920, 420 and 480) */
+@media (min-width:1920px){ .board-sheet-inner.wz-ink-picture{ width:min(720px,92vw); } .wz-ink-picture-canvas{ max-height:56vh; } }

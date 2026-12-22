@@ -50,6 +50,35 @@ export function setCustomValue(theme: ThemeId, key: string, value: false | strin
   setPref(CUSTOM_FACT, { ...fields, [theme]: mine, fieldAt: stamps });
 }
 
+// MENUS ON THE PAGE (round 2, D; Nick, Dec 18: "replace the Front/Back handles with glyphs that stay anchored to the page"; Fable's add: a touch-only screen starts with it on). Unlike the
+// switches above it is OFF by default, so only an "on" is kept (themeCustom.nomad.menusOnPage = 'on'); on a touch-only screen (no hover) it starts on, and there only her "off" is kept (false).
+// While it is on, <html data-nomad-on-page>: the page's two handles wear the menus' first glyphs (styles/nomad-glyphs.css), the points of light stay as scenery (nomad/DoorsLayer.tsx), and the
+// menus open beside the page, not floating (nomad/keys.ts).
+// touch-only: no way to hover and a coarse pointer (a phone, a tablet); a touch laptop with a mouse or pad is not, nor a screen with no pointer at all
+const TOUCH_ONLY = '(any-hover: none) and (any-pointer: coarse)';
+const touchOnly = (): boolean => typeof matchMedia === 'function' && matchMedia(TOUCH_ONLY).matches;
+export function menusOnPage(): boolean {
+  const v = customValue('nomad', 'menusOnPage');
+  return v === 'on' || (v !== false && touchOnly());
+}
+/** Her act: Menus on the Page on or off. What is kept is only what differs from this screen's own start. */
+export function setMenusOnPage(on: boolean): void {
+  if (menusOnPage() === on) return;
+  setCustomValue('nomad', 'menusOnPage', on ? (touchOnly() ? undefined : 'on') : (touchOnly() ? false : undefined));
+}
+export function useMenusOnPage(): boolean {
+  return useSyncExternalStore(subscribePrefs, menusOnPage);
+}
+// MENUS LAID OUT AS IN ARBOR AND MACHINA (round 2, D; picture 05b): off by default, only an "on" kept (themeCustom.nomad.menusLaidOut = 'on'). While it is on, <html data-nomad-laid-out>: each menu
+// stands beside the page at its margin's full height, never floating (nomad/keys.ts), and its folds wear his glyphs where Machina has its words (styles/nomad-glyphs.css).
+export const menusLaidOut = (): boolean => customValue('nomad', 'menusLaidOut') === 'on';
+export function setMenusLaidOut(on: boolean): void {
+  setCustomValue('nomad', 'menusLaidOut', on ? 'on' : undefined);
+}
+export function useMenusLaidOut(): boolean {
+  return useSyncExternalStore(subscribePrefs, menusLaidOut);
+}
+
 export function useCustomOn(key: CustomKey): boolean {
   return useSyncExternalStore(subscribePrefs, () => customOn(key));
 }
@@ -57,7 +86,10 @@ export function useCustomOn(key: CustomKey): boolean {
 if (typeof document !== 'undefined') {
   const mark = (): void => {
     for (const [key, attr] of Object.entries(MARKS)) document.documentElement?.toggleAttribute?.(attr as string, !customOn(key as CustomKey));
+    document.documentElement?.toggleAttribute?.('data-nomad-on-page', menusOnPage());   // the sheets read it under Nomad's scope only
+    document.documentElement?.toggleAttribute?.('data-nomad-laid-out', menusLaidOut());
   };
   mark();
   subscribePrefs(mark);
+  if (typeof matchMedia === 'function') matchMedia(TOUCH_ONLY).addEventListener?.('change', mark);
 }

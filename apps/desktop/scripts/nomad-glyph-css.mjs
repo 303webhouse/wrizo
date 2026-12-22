@@ -85,6 +85,17 @@ export async function generate() {
   lines.push(`${SCOPE} .wz-reorg-new[data-new='doc'] > span[aria-hidden]::before{ ${box(20)}; ${mask('37-new-page')}; }`);
   lines.push('/* ---- at the head of her pinned projects (drawn only when she has one) ---- */');
   lines.push(`${SCOPE} .wz-reorg-pins::before{ ${box(20)}; display:block; margin:0 auto 6px; ${mask('26-pins')}; }`);
+  // MENUS ON THE PAGE (round 2, D; picture 05a): each handle on the page's edge wears its menu's first tab (Front: Text; Back: The Plan); the arrow goes; the size and place are nomad-v1.css
+  lines.push('/* ---- Menus on the Page (Customize Nomad): the page\'s two handles wear their menus\' first glyphs ---- */');
+  lines.push(`${SCOPE}[data-nomad-on-page] :is(.wz-sliver-grip, .wz-tutor-grip) > *{ display:none; }`);
+  lines.push(`${SCOPE}[data-nomad-on-page] .wz-sliver-grip::before{ ${box(20)}; ${mask('02-text')}; }`);
+  lines.push(`${SCOPE}[data-nomad-on-page] .wz-tutor-grip::before{ ${box(20)}; ${mask('29-the-plan')}; }`);
+  // MENUS LAID OUT AS IN ARBOR AND MACHINA (round 2, D; picture 05b): the Front's folds that wear one of his glyphs (above) show the glyph alone, where Machina has its word; the word is shrunk, never removed
+  lines.push('/* ---- Menus Laid Out as in Arbor and Machina (Customize Nomad): a fold with his glyph shows the glyph where Machina has its word ---- */');
+  // THE FLOATING MENU'S PARTS ROW (N2 mend B; picture 04a; components/Sliver.tsx): each part of the tab wears the glyph its fold's heading wears
+  lines.push('/* ---- the floating menu\'s parts row (N2 mend B): each part wears its fold\'s glyph ---- */');
+  for (const [part, name] of [['font', '31-typeface'], ['format', '32-format'], ['kind', '33-page-kind'], ['presets', '40-templates']]) lines.push(`${SCOPE} .nomad-part[data-part='${part}']::before{ ${box(20)}; ${mask(name)}; }`);
+  lines.push(`${SCOPE}[data-nomad-laid-out] :is(.wz-sliver-type > .wz-sliver-h, .wz-sliver-section:has(> .wz-sliver-fieldset) > .wz-sliver-h, #wz-page-kind-label, .wz-sliver-templates > .wz-sliver-h, .wz-foot-settings-block:not(:has([data-tracker-switch])) > h4, .wz-foot-settings-block:has([data-tracker-switch]) > h4){ font-size:0 !important; letter-spacing:0; }`);
   return lines.join('\n') + '\n';
 }
 
