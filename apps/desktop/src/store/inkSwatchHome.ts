@@ -3,9 +3,10 @@
 //   a Page on the Shelf   the Shelf's board-meta box: `inkSwatches` (the systemKind road, zero schema)
 //   a note's Card on the Notes Board   the Project of the Page the note was made on (`fromPage`), else the Shelf's
 // Saved by the roads that exist (saveProject, saveBoardBoxes), last write wins as colourScheme does; the two-device merge is I2b, its own tip. Nothing here is read on a keystroke.
-import { getJournalEntries, getJournalEntry, getOrCreateSystemBoard, getProject, getProjects, getSystemKind, isAutoSet, saveBoardBoxes, saveProject } from './persistence';
+import { generateId, getJournalEntry, getOrCreateSystemBoard, getProject, getProjects, getSystemKind, isAutoSet, saveBoardBoxes, saveProject } from './persistence';
+import { peekSystemBoard } from './persistence/systemBoards';
 import type { DocSettings } from '../types';
-import { readSwatches, type Swatch } from './inkSwatches';
+import { addSwatch, atCap, live, readSwatches, type Swatch } from './inkSwatches';
 
 export type SwatchHome = { kind: 'project'; id: string } | { kind: 'shelf' };
 export const sameHome = (a: SwatchHome, b: SwatchHome): boolean => a.kind === b.kind && (a.kind === 'shelf' || (b.kind === 'project' && a.id === b.id));
@@ -33,8 +34,8 @@ export function swatchHomeOf(entryId: string | null | undefined, boxId?: string)
 /** Everything kept for this home, her deletes included (stamps). */
 export function homeSwatches(home: SwatchHome): Swatch[] {
   if (home.kind === 'project') return readSwatches((getProject(home.id)?.docSettings as { swatches?: unknown } | undefined)?.swatches);
-  // a read never makes the Shelf: with none yet there is nothing kept
-  const shelf = getJournalEntries().find((e) => getSystemKind(e) === 'shelf' && !e.deletedAt);
+  // a read never makes the Shelf: with none yet there is nothing kept; and it copies the Shelf alone, not her whole library (78 ms at 177 Pages, 241 at 600, on every redraw of the Ink tab while Colour is open)
+  const shelf = peekSystemBoard('shelf');
   const meta = (shelf?.boxes ?? []).find((b) => b.kind === 'board-meta');
   return readSwatches(meta?.inkSwatches);
 }
@@ -79,4 +80,12 @@ export function otherHomesWithSwatches(except: SwatchHome): HomeChoice[] {
     if (list.length) out.push({ home: shelf, title: null, list });
   }
   return out;
+}
+
+/** Keep one colour as a swatch of this home (a picture's colour, a click on it). 'kept' it is now; 'already' she has it; 'full' the home holds 24 and nothing is dropped for her. */
+export function keepHex(home: SwatchHome, hex: string): 'kept' | 'already' | 'full' {
+  const list = homeSwatches(home);
+  if (live(list).some((s) => s.hex === hex.toUpperCase())) return 'already';
+  if (atCap(list)) return 'full';
+  return setHomeSwatches(home, addSwatch(list, hex, generateId(), new Date().toISOString())) ? 'kept' : 'already';
 }
