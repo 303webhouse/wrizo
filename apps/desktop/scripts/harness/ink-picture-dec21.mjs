@@ -180,10 +180,10 @@ await withHarness(async (app) => {
       ok('D9d: a press keeps the colour in the Board\'s home (the Shelf: this Board is in no Project), and the Board has no new card', liveHexes(s9.shelf).includes('#2D7FD3') && (await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;")) === n0, s9.shelf);
       await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
       // D10: a Photo Card whose picture cannot be had (its file has no address) opens the window in its failed state, with its one line
-      await menuOf('bc');
-      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…')?.click(); await window.__vi.sleep(1200);");
+      const bcItems = await menuOf('bc');
+      const bcClicked = await run(app, "const it = [...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…'); if (!it) return false; it.click(); await window.__vi.sleep(1200); return true;");
       const d10 = await run(app, "const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const f = w.querySelector('[data-picture-failed]'); const c = w.querySelector('[data-picture-canvas]'); return { line: f ? f.textContent : null, canvasHidden: !!c && (c.hidden || getComputedStyle(c).display === 'none'), suggestions: w.querySelectorAll('[data-picture-suggest]').length };");
-      ok('D10: a Photo Card whose picture cannot be had opens the window in its failed state: its one line, no picture, no colours', !!d10 && /could not be read/.test(d10.line ?? '') && d10.canvasHidden === true && d10.suggestions === 0, d10);
+      ok('D10: a Photo Card whose picture cannot be had opens the window in its failed state: its one line, no picture, no colours', !!d10 && /could not be read/.test(d10.line ?? '') && d10.canvasHidden === true && d10.suggestions === 0, { d10, bcItems, bcClicked });
       await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
     }
   }
