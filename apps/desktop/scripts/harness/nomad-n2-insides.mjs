@@ -13,6 +13,9 @@
 //   I8  the Back menu (from the right side's lowest door): Plan and Feedback are 44 circles; Notes, a word, is a capsule its own width (44 high, wider than high, rounded to its height, its word shown)
 //   I9  1366 x 768: the Front menu is the table's 286 wide (2 px either way), or, where the sheet stands nearer the edge than the table's (the size table's page is 745 wide at 1366), as wide as the margin
 //       allows short of the sheet (240 or more, its right edge within 14 px of the sheet, never over it); its rows' words are 13 px. Its numbers and the sheet's are printed (Fable, item 1: 'tell Fable in numbers')
+//   I10 (Fable, Dec 22, 9:25 am: "Three lines of CSS against 04a", 1: "The capsules wear Arial ... font:inherit, at the size 'Find' has"): every scope and icon capsule shown in the Front menu wears Find's face at Find's size
+//   I11 (2: "The × stands 4 px under the tabs' line"): the close's centre on the tabs' line (half a px), in the Front menu and the Back
+//   I12 (3: "a hairline on three sides and none on the side toward the page. 04a has none, only its soft shadow"): no line on any side of either menu's edge
 // Run: node scripts/harness/nomad-n2-insides.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -21,7 +24,8 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
 const PAGE = 'nomad-insides';
-const EXPECTED = 10;
+// PARKED, NOT DELETED (I10-I12 added, Fable, Dec 22, 9:25 am: "Three lines of CSS against 04a"): const EXPECTED = 10;
+const EXPECTED = 13;
 const W = 2560, H = 1250;
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), id: d.getAttribute('data-door'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width) }; }).filter((d) => d.w > 0)";
 const ACT = "(() => { const t = document.createElement('i'); t.style.color = 'var(--nomad-act)'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; })()";
@@ -39,6 +43,14 @@ const MENU = (sel) => `(() => { ${SEEN} const p = document.querySelector(${J(sel
     dot: (() => { const c = p.querySelector(".wz-type-row[data-current='true']"); if (!c) return null; const a = getComputedStyle(c, '::after'); return { content: a.content, bg: a.backgroundColor, w: parseFloat(a.width) }; })(),
     notes: seen(p.querySelector('#wz-tutor-tab-links')) }; })()`;
 const FRONT = '.wz-sliver-panel';
+// the menu's edge, the close against the tabs' line, and the capsules' face against Find's (the word shown is each capsule's ::before)
+const LOOK = (sel) => `(() => { const p = document.querySelector('${sel}'); if (!p) return null; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const slide = p.querySelector(':scope > .wz-drawer-slide'); const ss = slide && getComputedStyle(slide);
+  const c = p.querySelector('.nomad-menu-close'); const cr = c && vis(c) ? c.getBoundingClientRect() : null;
+  const tabs = [...p.querySelectorAll('.wz-drawer-tab')].filter(vis).map((x) => { const r = x.getBoundingClientRect(); return Math.round((r.top + r.height / 2) * 10) / 10; });
+  const f = (e) => { const s = getComputedStyle(e), b = getComputedStyle(e, '::before'); return { cls: e.className.toString().split(' ')[0], said: e.getAttribute('aria-label'), family: s.fontFamily, size: s.fontSize, bFamily: b.fontFamily, bSize: b.fontSize }; };
+  return { edge: ss ? [ss.borderTopWidth, ss.borderRightWidth, ss.borderBottomWidth, ss.borderLeftWidth].map((v) => parseFloat(v) || 0) : null, close: cr ? Math.round((cr.top + cr.height / 2) * 10) / 10 : null, tabs,
+    caps: [...p.querySelectorAll('.reorg-v2-scope, .reorg-v2-icon')].filter(vis).map(f), find: [...p.querySelectorAll('.wz-front-find')].filter(vis).map(f)[0] || null }; })()`;
 const BACK = '.wz-tutor-panel';
 const LIT = "[...document.querySelectorAll('.nomad-door[data-lit]')].map((d) => d.getAttribute('data-door'))";
 const circle = (x) => !!x && x.w >= 43 && x.w <= 46 && Math.abs(x.w - x.h) <= 1 && x.r >= x.w / 2 - 1;
@@ -79,6 +91,7 @@ await withHarness(async (app) => {
   const hl = by(doors0, 'left');
   if (hl) await click(hl);
   const m = await app.evalJs(MENU(FRONT));
+  const lf = await app.evalJs(LOOK(FRONT));
   const on = m ? m.tabs.filter((x) => x.pressed === 'true') : [];
   const tabRight = m && m.tabs.length ? Math.max(...m.tabs.map((x) => x.x + x.w)) : 0;
   // PARKED, NOT DELETED (N2 last list, Fable, Dec 22, 7:05 am, item 1: "One ring." The chosen tab's ring is its own circle (the ::after, 44 in a floating menu), not a drawn second one), verbatim:
@@ -89,6 +102,7 @@ await withHarness(async (app) => {
   ok('I2 a second row of his glyphs, one for each part (two or more 44 circles, each wearing a glyph); the part shown ringed orange', !!m && m.parts.length >= 2 && m.parts.every((x) => circle(x) && x.glyph) && partOn.length === 1 && ringed(partOn[0], act), J({ parts: m && m.parts }));
   await press('.nomad-part', 1);
   const m2 = await app.evalJs(MENU(FRONT));
+  const lf2 = await app.evalJs(LOOK(FRONT));
   await press('.nomad-part', 0);
   const m3 = await app.evalJs(MENU(FRONT));
   // PARKED, NOT DELETED (mend H: while the Format part is folded it shows only its Paragraph row, picture 04a; Format shown is read from its own line):
@@ -109,6 +123,7 @@ await withHarness(async (app) => {
   const lr = by(doors0, 'right', true);
   if (lr) await click(lr);
   const b = await app.evalJs(MENU(BACK));
+  const lb = await app.evalJs(LOOK(BACK));
   await reset();
   const rounds = b ? b.tabs.filter((x) => x.text !== 'Notes' && !/Notes/.test(x.text)) : [];
   const n = b && b.notes;
@@ -127,6 +142,12 @@ await withHarness(async (app) => {
   const fits = !!s && !!s.sheet && (near(s.w, 286, 2) ? s.right <= s.sheet[0] : (s.w >= 240 && s.w < 286 && s.right <= s.sheet[0] && s.sheet[0] - s.right <= 14));
   console.log('NOTE I9 1366 numbers: ' + J({ menu: s && [s.left, s.right, s.w], sheet: s && s.sheet, overSheetPx: s && s.sheet ? Math.max(0, s.right - s.sheet[0]) : null }));
   ok('I9 1366: the Front menu is 286 wide, or as wide as the margin allows short of the sheet (never over it); its rows\' words are 13 px', !!s && s.open === 'true' && fits && rows1.length >= 2 && rows1.every((x) => near(x.fs, 13, 0.5)), J({ w: s && s.w, menu: s && [s.left, s.right], sheet: s && s.sheet, rows: rows1.slice(0, 6) }));
+
+  const caps = [...((lf && lf.caps) || []), ...((lf2 && lf2.caps) || [])]; const find = (lf && lf.find) || (lf2 && lf2.find);
+  ok('I10 every scope and icon capsule in the Front menu wears Find\'s face at Find\'s size (not the browser\'s button font)', caps.length >= 2 && !!find && caps.every((c) => c.bFamily === find.bFamily && c.bSize === find.bSize && c.family === find.family && !/arial/i.test(c.bFamily)), J({ find, caps }));
+  const line = (l) => !!l && l.close != null && l.tabs.length >= 1 && Math.abs(l.close - l.tabs[0]) <= 0.5 && l.tabs.every((y) => Math.abs(y - l.tabs[0]) <= 0.5);
+  ok('I11 the close stands on the tabs\' line (its centre within half a px of theirs), in the Front menu and the Back', line(lf) && line(lb), J({ front: lf && { close: lf.close, tabs: lf.tabs }, back: lb && { close: lb.close, tabs: lb.tabs } }));
+  ok('I12 no line on any side of either menu\'s edge (04a: only its soft shadow)', !!lf && !!lb && !!lf.edge && !!lb.edge && [...lf.edge, ...lb.edge].every((v) => v === 0), J({ front: lf && lf.edge, back: lb && lb.edge }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
