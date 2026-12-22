@@ -80,6 +80,8 @@ await withHarness(async (app) => {
     return { before, midSel };
   };
   const openMenu = async () => { await ev(`(() => { const g = document.querySelector('.wz-sliver-grip'); if (g && document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') g.click(); return null; })()`); await soft(`document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'`, 6000); await sleep(900); };
+  // who touches the selection during a drag: every Selection method that can collapse or move it, with the app frame that called it
+  const spySel = () => ev(`(() => { window.__sc = []; if (window.__scOn) return null; window.__scOn = true; for (const m of ['collapse', 'collapseToStart', 'collapseToEnd', 'removeAllRanges', 'empty', 'setBaseAndExtent', 'setPosition', 'addRange', 'removeRange', 'extend', 'modify']) { const o = Selection.prototype[m]; if (!o) continue; Selection.prototype[m] = function (...a) { const st = (new Error().stack || '').split('\\n').slice(2, 5).map((x) => x.replace(/^.*\\/(assets|src)\\//, '').replace(/https?:[^ )]*\\//, '').trim().slice(0, 70)).join(' < '); window.__sc.push(m + ' @ ' + st); return o.apply(this, a); }; } return null; })()`);
   const startOf = (g) => { const L1 = g.lines[0]; return { x: L1.left + (L1.right - L1.left) * 0.35, y: (L1.top + L1.bottom) / 2 }; };
   const endOf = (g) => { const L3 = g.lines[2]; return { x: L3.left + (L3.right - L3.left) * 0.6, y: (L3.top + L3.bottom) / 2 }; };
 
@@ -99,10 +101,15 @@ await withHarness(async (app) => {
           await sleep(300);
           const gg = await geo(); const a = startOf(gg), b = endOf(gg);
           const landed = await what(a);
+          await spySel();
+          const stack = await ev(`document.elementsFromPoint(${a.x}, ${a.y}).slice(0, 5).map((e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '')).join(' > ')`);
           const r = await drag(a, b, slow);
+          const calls = await ev(`(() => { const c = window.__sc || []; const k = {}; for (const x of c) k[x] = (k[x] || 0) + 1; return Object.entries(k).slice(0, 6).map(([x, n]) => n + 'x ' + x); })()`);
+          const focus = await ev('document.hasFocus()');
           const s = await sel();
           const formed = r.before.inEd && !r.before.collapsed && r.before.text.length > 20;
-          ok(`B1m [${tag}] a ${slow ? 'slow, pausing' : 'quick'} drag over the words selects them and keeps them on release`, formed && s.inEd && !s.collapsed && s.text === r.before.text, { before: r.before.text.length, mid: r.midSel, after: s.text.length, landed, clicked: o.clicked, st });
+          ok(`B1m [${tag}] a ${slow ? 'slow, pausing' : 'quick'} drag over the words selects them and keeps them on release`, formed && s.inEd && !s.collapsed && s.text === r.before.text, { before: r.before.text.length, mid: r.midSel, after: s.text.length, landed, stack, focus, calls, clicked: o.clicked, st });
+          console.log(`INFO  B1m [${tag}] ${slow ? 'slow' : 'quick'}: formed=${formed} before=${r.before.text.length} focus=${focus} stack=${stack} calls=${JSON.stringify(calls)}`);
         }
       }
     }
