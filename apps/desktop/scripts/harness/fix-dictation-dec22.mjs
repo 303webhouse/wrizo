@@ -167,7 +167,7 @@ const pageSurface = (stage) => ({
   }),
   select: (app, word) => app.evalJs(SELECT_JS(`document.querySelector(${J(ED)})`, word)),
   replace: (app, data) => app.evalJs(REPLACE_JS(`document.querySelector(${J(ED)})`, data)),
-  save: async (app) => { await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
+  save: async (app) => { await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 }); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   stored: (app) => app.evalJs(`(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const r = rows.find((x) => x.id === 'dict-p'); return r ? String(r.text) : ''; })()`),
 });
 const SURFACES = {
@@ -196,7 +196,7 @@ const SURFACES = {
     read: async (app) => ({ visible: await app.evalJs("document.querySelector('.board-popup .board-popup-editor').innerText"), count: null }),
     select: (app, word) => app.evalJs(SELECT_JS("document.querySelector('.board-popup .board-popup-editor')", word)),
     replace: (app, data) => app.evalJs(REPLACE_JS("document.querySelector('.board-popup .board-popup-editor')", data)),
-    save: async (app) => { await app.evalJs("(() => { const b = document.querySelector('.board-popup-close'); if (b) b.click(); return !!b; })()"); await sleep(700); await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
+    save: async (app) => { await app.evalJs("(() => { const b = document.querySelector('.board-popup-close'); if (b) b.click(); return !!b; })()"); await sleep(700); await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 }); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   },
   note: {
     hasCount: false,
@@ -214,7 +214,7 @@ const SURFACES = {
     select: (app, word) => app.evalJs(SELECT_JS("document.querySelector('[data-new-note] textarea')", word)),
     replace: (app, data) => app.evalJs(REPLACE_JS("document.querySelector('[data-new-note] textarea')", data)),
     // Keep puts her words in Notes: that is the saved copy
-    save: async (app) => { await app.evalJs("document.querySelector('[data-new-note-keep]') && document.querySelector('[data-new-note-keep]').click()"); await sleep(500); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
+    save: async (app) => { await app.evalJs("document.querySelector('[data-new-note-keep]') && document.querySelector('[data-new-note-keep]').click()"); await sleep(500); await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 }); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   },
 };
 const phoneSurface = (which) => ({
