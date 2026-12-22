@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, type MutableRefObject, ty
 import { type Box } from '../../types';
 import { naturalPx, MIN_TEXT_H, MEASURE_TOLERANCE_PX, BOARD_MAX_Y } from './geometry';
 import { drawnShape, keptOnBoard, SHAPE_ASPECT } from '../../store/cardShape';
-import { shapeWidthPx, SHAPE_LEAST_W } from './shapeFit';
+import { shapeWidthPx, shapeLeastPx } from './shapeFit';
 import { CARD_H } from '../../decks/layout';
 import { fitDealtRows } from '../../decks/rowFit';
 
@@ -76,7 +76,7 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
         const sig = [shape, b.text, b.fontFace?.name, b.fontSize, pageWidthPx, fontTick].join('\u0000');
         const draws = !b.sizedByHand && touched.has(b.id) && shapeSigs.current.get(b.id) !== sig;
         shapeSigs.current.set(b.id, sig);
-        const wPx = shapeWidthPx(el, shape, draws ? SHAPE_LEAST_W[shape] * pageWidthPx : b.w * pageWidthPx, pageWidthPx);
+        const wPx = shapeWidthPx(el, shape, draws ? shapeLeastPx(shape) : b.w * pageWidthPx, pageWidthPx);
         if (Math.abs(wPx - b.w * pageWidthPx) <= MEASURE_TOLERANCE_PX && Math.abs(wPx * aspect - storedPx) <= MEASURE_TOLERANCE_PX) return b;
         return keptOnBoard({ ...b, w: wPx / pageWidthPx, h: (wPx * aspect) / pageWidthPx }, BOARD_MAX_Y);
       }
