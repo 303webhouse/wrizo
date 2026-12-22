@@ -94,7 +94,7 @@ for (const T of THEMES) {
     for (const room of T.rooms) {
       const tag = `${T.id} ${room} ${W}`;
       const found = new Map(), pics = new Map(), reached = [], missed = [];
-      let worn = null, probe = null;
+      let worn = null, probe = null, faces = null;
       try {
         await withHarness(async (app) => {
           const ev = (js) => app.evalJs(js);
@@ -135,6 +135,7 @@ for (const T of THEMES) {
             await sleep(1800);
           };
           await goTo(`#/page/${ids[0]}`);
+          faces = await ev("(() => { const cs = getComputedStyle(document.documentElement); return { mono: cs.getPropertyValue('--font-mono').trim(), label: cs.getPropertyValue('--font-chromeLabel').trim() }; })()");
           worn = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: ${T.roomAttr ? `document.documentElement.getAttribute(${J(T.roomAttr)})` : 'null'}, page: document.documentElement.getAttribute('data-page'), pref: window.wrizoThemePrefs.get().page })`);
 
           // the census sees: a probe just under the bar is found, one just over is not
@@ -184,6 +185,7 @@ for (const T of THEMES) {
       for (const m of missed) console.log(`MISSED ${tag} ${m}`);
       const wantRoom = T.want ? T.want[room] : null;
       ok(`W0 [${tag}] the page wears ${T.id} in its ${room} room, with the page tone set by the setting`, !!worn && worn.theme === T.store && (!T.roomAttr || worn.room === wantRoom) && worn.pref === (room === 'night' ? 'dark' : 'light') && (T.id === 'arbor' && room === 'day' ? true : worn.page === (room === 'night' ? 'dark' : 'light')), worn);
+      ok(`F0 [${tag}] --font-mono is the theme's own label face (row 11: not ui-monospace, which Windows does not have)`, !!faces && faces.mono === faces.label && faces.mono !== '' && !/ui-monospace|courier/i.test(faces.mono), faces);
       ok(`P0 [${tag}] the census sees a probe under the bar and not one over it`, !!probe && probe.under === true && probe.over === false, probe);
       ok(`S0 [${tag}] the screens were reached (${reached.length} read: ${reached.join(', ').slice(0, 160)})`, reached.length >= 12 && (T.id === 'flux' ? ['page', 'board'] : ['page', 'board', 'more-menu', 'connect-list']).every((s) => reached.includes(s)) && !missed.some((m) => /did not open/.test(m)), { reached: reached.length, missed });
       ok(`C0 [${tag}] every visible word reads at the bar (${found.size} under it before exceptions; ${pics.size} over a picture, listed)`, lows.length === 0, lows.slice(0, 16).map((f) => `${f.ratio} "${f.word}" ${f.cls} @${f.screen}`));
