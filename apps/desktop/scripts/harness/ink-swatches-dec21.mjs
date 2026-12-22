@@ -93,7 +93,7 @@ await withHarness(async (app) => {
     await open({ projectId: made.p2, source: 'page', origin: 'project' });
     await press('[data-mine-bring]');
     const c1 = (await run(app, "return [...document.querySelectorAll('[data-bring-home]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim());")) ?? [];
-    ok('C1: "Bring in..." lists the other homes that have swatches (the Shelf and the other Project, with their counts), and not this Project', c1.length === 2 && c1.some((t) => /Tidebreak\s*2/.test(t)) && c1.some((t) => /Shelf\s*1/.test(t)) && !c1.some((t) => /Saltmarsh/.test(t)), c1);
+    ok('C1: "Bring in..." lists every OTHER home that has swatches (the Shelf and the two other Projects, with their counts), and not this Project', c1.length === 3 && c1.some((t) => /Tidebreak\s*2/.test(t)) && c1.some((t) => /Full House\s*24/.test(t)) && c1.some((t) => /Shelf\s*1/.test(t)) && !c1.some((t) => /Saltmarsh/.test(t)), c1);
     await run(app, "[...document.querySelectorAll('[data-bring-home]')].find((b) => /Tidebreak/.test(b.textContent)).click(); await window.__vi.sleep(450);");
     await press('[data-bring-chip="#AA1111"]');
     await press('[data-bring-these]');
@@ -120,6 +120,7 @@ await withHarness(async (app) => {
 
     // ---- F: it is there after a reload
     await app.reload();
+    await app.goto('/');   // the app resumes the page she was on: leave it, so a flush handler is not what hydrates the check
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after reload' });
     await app.evalJs(PAGE);
     await app.evalJs(PAGE3);
