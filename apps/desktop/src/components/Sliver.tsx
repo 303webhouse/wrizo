@@ -55,7 +55,8 @@ import { InkTip } from './ink/InkTip';
 import { FindIcon } from './DrawerIcons';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
-const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'screenplay', 'research'];
+// SCRIPT (Fable, Dec 22: "the false Screenplay"): the Screenplay chip is gone. On an ordinary Page it saved a label and changed nothing; a screenplay is made as New Page, then Script. Was: ['normal', 'screenplay', 'research']
+const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'research'];
 const STYLE_GUIDES: readonly StyleGuide[] = ['mla', 'apa', 'chicago', 'ap'];
 const KIND_LABEL = { normal: 'kindNormal', screenplay: 'kindScreenplay', research: 'kindResearch' } as const;
 const STYLE_GUIDE_LABEL = { mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' } as const;
@@ -753,7 +754,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       })()}
 
       {/* PAGE SETUP and SECTION SETUP (Nick, Dec 18, 11:03 am; Fable's order of 12:10 pm): two folds on the Text tab, after the formatting folds, the same place in all four themes. They are tools beside the page and never move it [PAGE IS PRIMARY]. */}
-      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && (
+      {/* SCRIPT (Fable, Dec 22): no Page Settings and no Section Settings on a script. ScriptEditor, scriptPdf and scriptExport read none of it: a press lit a button and moved no line. */}
+      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
         <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} /></div>
       )}
 

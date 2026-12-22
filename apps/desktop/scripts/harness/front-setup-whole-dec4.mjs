@@ -39,6 +39,15 @@ const MEASURE = `(() => {
   const cut = [...panel.querySelectorAll('.wz-template-row *, .wz-template-row')].filter((e) => e.getClientRects().length && !e.children.length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 24));
   return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), panel: R(panel), setup: R(setup), col: R(col), rail: R(strip), spill: spill.slice(0, 8), cut, names: panel.querySelectorAll('.wz-template-row').length };
 })()`;
+// SCRIPT, Dec 22 (Fable, 12:05 pm: "no Page Settings and no Section Settings on a script, in every theme": nothing a script draws or exports reads them). The screenplay's menu measured without them.
+const MEASURE_SCRIPT = `(() => {
+  const panel = document.querySelector('.wz-sliver-panel'); const col = [...document.querySelectorAll('.mode-pagecol')].find((e) => e.getClientRects().length); const strip = document.querySelector('.desk-frame-strip');
+  const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+  const cut = panel ? [...panel.querySelectorAll('.wz-template-row *, .wz-template-row')].filter((e) => e.getClientRects().length && !e.children.length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 24)) : [];
+  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), textOn: document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') === 'true',
+    folds: document.querySelectorAll('.wz-sliver [data-text-fold="pagesetup"], .wz-sliver [data-text-fold="sectionsetup"]').length, zones: document.querySelectorAll('.wz-sliver .wz-page-setup').length,
+    panel: R(panel), col: R(col), rail: R(strip), cut, names: panel ? panel.querySelectorAll('.wz-template-row').length : 0 };
+})()`;
 // the colour drawn at the foot of the window, right of the rail: the first painted ground under a point 3 px up, and under one 30 px up
 const FOOT = `(() => { const paint = (y) => { for (const e of document.elementsFromPoint(innerWidth * 0.97, y)) { if (e.closest('.wz-mode-notice')) continue; const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return [c, e.tagName + '.' + String(e.getAttribute('class') || '').split(' ')[0]]; } return null; };
   const host = document.querySelector('.desk-frame-host'); return { low: paint(innerHeight - 3), up: paint(innerHeight - 30), h: innerHeight, scrollH: document.scrollingElement.scrollHeight, hostEnds: host ? Math.round(host.getBoundingClientRect().bottom) : null }; })()`;
@@ -94,6 +103,18 @@ try { await withHarness(async (app) => {
 //       await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
 //       if (await ev("!!document.querySelector('[data-doc-kind]')")) { await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button'); await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup'); }
 //     }
+    // PARKED for a screenplay - SUPERSEDED (SCRIPT, Dec 22): S0 to S2 below asked a screenplay's menu for Page Setup too. They stand verbatim and now run on the prose Page alone; the screenplay's successors are here.
+    if (kind === 'screenplay') {
+      await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+      await sleep(900);
+      const s = await ev(MEASURE_SCRIPT);
+      await shot(`${theme}-${w}-${kind}`);
+      ok(`S0-B [successor] [${tag}]: the Front menu's TEXT tab offers a screenplay no Page Settings and no Section Settings`, s.open && s.textOn && s.folds === 0 && s.zones === 0, J(s));
+      if (theme === 'machina' && w > 1366) ok(`S3 [${tag}]: no Form's name is cut short`, s.names > 0 && s.cut.length === 0, J({ names: s.names, cut: s.cut, panel: s.panel }));
+      ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!s.col && Math.abs(shut.col[2] - s.col[2]) <= 1 && Math.abs(shut.col[1] - s.col[1]) <= 1 && !!s.panel && s.panel[2] <= s.col[0] + 1 && !!s.rail && s.panel[0] >= s.rail[2], J({ shut: shut.col, open: s.col, panel: s.panel, rail: s.rail }));
+      if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-B`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
+      continue;
+    }
     await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab'); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
     await sleep(900);
     const m = await ev(MEASURE);

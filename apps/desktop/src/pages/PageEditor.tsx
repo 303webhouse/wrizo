@@ -1393,7 +1393,8 @@ function PageEditorView({ id }: { id: string }) {
               headingLevel,
             },
             // read through the default, never written at birth: a page that never chose has no `kind` key, reads 'normal', and stays byte-identical on disk [PageEditor §30]
-            pageKind: entry.pageSettings?.kind ?? PAGE_KIND_DEFAULT,
+            // a stored 'screenplay' label on an ordinary Page never changed it (Fable, Dec 22): it reads as the default, and the saved value stays
+            pageKind: entry.pageSettings?.kind === 'research' ? 'research' : PAGE_KIND_DEFAULT,
             onPickKind: kind => patchPageSettings({ kind }),
             styleGuide: entry.pageSettings?.styleGuide ?? STYLE_GUIDE_DEFAULT,
             onPickStyleGuide: styleGuide => patchPageSettings({ styleGuide }),

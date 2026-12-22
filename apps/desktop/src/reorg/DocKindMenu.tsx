@@ -45,7 +45,8 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
   const [quickText, setQuickText] = useState('');
   const wrap = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const screenplay = entry.pageType === 'script' || entry.pageSettings?.kind === 'screenplay';
+  // a real script only: an ordinary Page's stored 'screenplay' label never made it one (Fable, Dec 22)
+  const screenplay = entry.pageType === 'script';
   // a preset that gives its Page a kind of its own ("Session Notes") is not offered on a screenplay Project: the new kind would take the screenplay away (Fable, Dec 9)
   const keepsKind = !!entry.projectId && getProject(entry.projectId)?.kind === 'screenplay';
   const kindWord = t(screenplay ? 'reorgDocKindScreenplay' : 'reorgDocKindStandard');
