@@ -710,7 +710,7 @@ export function BoardEditor({ id }: { id: string }) {
   deleteHeldRef.current = !!dimmed && [...selectedIds].some(i => dimmed.has(i));
   const canResize = !!selectedBox && !selectedBox.groupId;
   // NOMAD N3: her own Cards turn, one at a time; not a group, a held picture or a system Board's derived Cards, and not while she is drawing
-  const canTurnNow = canResize && isNomad() && !isSystemBoard && !traced.includes(selectedBox!.id) && inkNow !== 'ink';
+  const canTurnNow = canResize && theme === 'nomad' && !isSystemBoard && !traced.includes(selectedBox!.id) && inkNow !== 'ink';
   // the handle stands above the top edge, or below the foot where above would be off the Board; a turn under way keeps the side it began on
   const turnSide = useRef<{ id: string; below: boolean } | null>(null);
   const turnBelow = (b: Box): boolean => {
