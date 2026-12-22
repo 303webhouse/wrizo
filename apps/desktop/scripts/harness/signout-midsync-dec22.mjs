@@ -25,6 +25,7 @@ try {
       return false;
     };
     await app.freshSprint();
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'");
     // the sync, in the check's hands: held (no answer until released), failing (503), or passed through; `sent` is every record id a push that was ANSWERED carried
     await js(`(() => {
       const real = window.fetch.bind(window);
