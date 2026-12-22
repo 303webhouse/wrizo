@@ -159,7 +159,12 @@ try {
       // (the style button's WORDS are S2b's reach into Nomad, reported to Fable on Dec 20 (.wz-page-setup-row, .reorg-v2-style-btn read the menus' tokens in every theme): S4 does not add to it, and its line here is the height)
       ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : ' and so are its words'}`, (key === 'style-btn' || a.fs === b.fs) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
     }
-    { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) { ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]); ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]); } }
+    { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) {
+      ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]);
+      // PARKED (Fable, Dec 21, 9:23 pm; out of date since L99's Nomad expression in nomad-v1.css scales a rail name 13 -> 15.5 by Nomad's own rule):
+      // ok(`[nomad] N a rail name's words are as they were`, a.tipFs === b.tipFs, [a.tipFs, b.tipFs]);
+      ok('[nomad] N a rail name\'s words are Nomad\'s own, 13 at 1366 and 15.5 at 2560 (nomad-v1.css, live since L99; S4 names three themes and does not reach them)', a.tipFs === 13 && b.tipFs === 15.5, [a.tipFs, b.tipFs]);
+    } }
     // C: the census
     for (const [k, v] of Object.entries(census).sort()) console.log(`ROW  C  ${k}  x${v}`);
     ok('C the floor census ran', true);
