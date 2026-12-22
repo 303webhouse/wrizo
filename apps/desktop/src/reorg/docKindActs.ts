@@ -97,7 +97,7 @@ export function applyQuickPreset(entryId: string, text: string): PresetResult {
   if (!names.length) return { ok: true, made: [], reused: null };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
-  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script' || e.pageSettings?.kind === 'screenplay';
+  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   return applyPresetOf(entryId, quickPreset(names, isScreenplay ? 'screenplay' : 'standard'));
 }
 
@@ -106,7 +106,7 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   if (!e) return { ok: false, reason: 'unknown' };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
-  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script' || e.pageSettings?.kind === 'screenplay';
+  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   if ((preset.kind === 'screenplay') !== isScreenplay) return { ok: false, reason: 'wrong-kind' };
   const style = styleOf(entryId);
   const plan = planPreset(preset, style, partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));

@@ -361,7 +361,7 @@ export type DeskTermId =
   | 'pageSetupNumbersPlacementBottomRight' | 'pageSetupNumbersPlacementTopRight'
   | 'pageSetupHeaders' | 'pageSetupFooters' | 'pageSetupHeaderText'
   | 'pageSetupFooterText' | 'pageSetupSaveDefaults' | 'pageSetupSavedDefaults'
-  | 'pageSetupOn' | 'pageSetupOff' | 'pageSetupExportNote'
+  | 'pageSetupOn' | 'pageSetupOff' | 'pageSetupExportNote' | 'scriptLayoutNote'
   // ITEM 83 M4 — STYLING (R1), the Typewriter menu (R3, names per F1's
   // default), and the three-instrument foot (R5/R12).
   | 'stylingHeading' | 'stylingOpen' | 'stylingClose' | 'stylingBold' | 'stylingItalic' | 'stylingUnderline'
