@@ -19,6 +19,12 @@ export type MiddleTab = 'ink' | 'names' | 'figures' | 'none';
 export type TabKey = 'ink' | 'names-script' | 'names-story' | 'figures';
 export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink']);
 
+/** THE SWAPPED MIDDLE TAB (S1: Nick said yes, Dec 22, 3:53 pm; Fable's 3:56 pm). On an ordinary Page she may pick any built tab at the head of Sections; the Page remembers it, kept beside the type (`docSettings.menuType`; a Page with no Doc record keeps it in its `pageSettings`) and ABSENT when it is the type's own. This file reads and writes nothing: the facts say what she picked, and `middleTabToKeep` says what to store. A script has no tab to swap; a Board and an untyped Page keep today's. */
+export type MiddleChoice = 'ink' | 'names' | 'figures';
+const CHOICES: readonly MiddleChoice[] = ['ink', 'names', 'figures'];
+/** Names on an ordinary Page is the story's (the script's lists need nothing new, and are a script's own). */
+const keyOf = (c: MiddleChoice): TabKey => (c === 'names' ? 'names-story' : c);
+
 /** TODAY'S WHOLE LIST of the Text tab's tools, one per button (the alignment trio is one tool: no type hides it). Each is, on every typed Page, out front, in More, or behind the eye: exactly one. */
 export type Tool =
   | 'bold' | 'italic' | 'underline' | 'strike' | 'superscript' | 'subscript' | 'heading' | 'headingSteps' | 'spacing' | 'bullets' | 'quote' | 'indent' | 'outdent' | 'align' | 'footnote' | 'endnote' | 'symbols';
@@ -70,6 +76,8 @@ export interface PageFacts {
   pageType?: string | null;
   /** the type she chose (not read from anywhere here: the caller says it) */
   menuType?: string | null;
+  /** the middle tab she swapped to (S1), as stored beside the type: absent when it is the type's own. Anything that is not one of the three tabs is no choice. */
+  middleTab?: string | null;
   /** the words of EVERY Section of the Page (a Doc's Sections, in any order): "used" means anywhere in the Page. Read when the menu opens, never on a key. */
   texts?: readonly string[];
   /** the Page carries ink (strokes) in any Section */
@@ -96,6 +104,8 @@ export interface PageMenus {
   eye: { text: number; feedback: number };
   /** the tools list is null for an untyped Page: kept as one name so a screen reads one shape */
   tools: Tool[] | null;
+  /** her swap is in force: the middle tab is the one she picked, not the type's own */
+  swapped: boolean;
 }
 
 /** The tab a Page has today, before any of this: Ink, and a real script has none. */
@@ -106,6 +116,27 @@ function typeOf(facts: PageFacts): PageType | null {
   if (facts.pageType === 'board') return null;
   if (facts.pageType === 'script') return 'script';
   return CHOSEN.includes(facts.menuType as PageType) ? (facts.menuType as PageType) : null;
+}
+
+/** The tab she picked, when it is a real one, on an ordinary Page, and not the type's own (which is the same as none). */
+function chosenTab(facts: PageFacts, type: PageType | null): MiddleChoice | null {
+  const tab = facts.middleTab as MiddleChoice;
+  if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES.includes(tab) && tab !== shown(RULES[type].tab)) return tab;
+  return null;
+}
+
+/** What to keep when she picks a tab: null (absent) when it is the type's own, no tab, or a Page that has no ordinary type. */
+export function middleTabToKeep(type: PageType | null, choice: unknown): MiddleChoice | null {
+  if (!type || type === 'script' || !CHOSEN.includes(type)) return null;
+  if (!CHOICES.includes(choice as MiddleChoice)) return null;
+  if (choice === shown(RULES[type].tab)) return null;
+  return choice as MiddleChoice;
+}
+
+/** The tabs the menu at the head of Sections offers on an ordinary Page: Ink always, and each tab that is built. Nothing on a script or an untyped Page. */
+export function middleChoicesFor(type: PageType | null, built: ReadonlySet<TabKey> = BUILT_TODAY): MiddleChoice[] {
+  if (!type || type === 'script' || !CHOSEN.includes(type)) return [];
+  return CHOICES.filter((c) => c === 'ink' || built.has(keyOf(c)));
 }
 
 /** Every hideable row the words of the Page already use, anywhere in it: read with the app's own readers (markRuns, footnotes), so a typed `*` or an escaped `^` is not a use. */
@@ -133,7 +164,7 @@ export function usedRows(texts: readonly string[]): Set<HideRow> {
 /** The menus of a Page. `built` is the tabs that exist yet: a middle tab that is not built leaves today's where it is, so nobody loses a tab and finds an empty space. */
 export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TODAY, rules: Readonly<Record<PageType, Rule>> = RULES): PageMenus {
   const type = typeOf(facts);
-  if (!type) return { type: null, middle: 'ink', hiddenTools: [], front: null, more: null, hiddenQuestions: [], planShelf: null, keptTools: [], keptInk: false, eye: { text: 0, feedback: 0 }, tools: null };
+  if (!type) return { type: null, middle: 'ink', hiddenTools: [], front: null, more: null, hiddenQuestions: [], planShelf: null, keptTools: [], keptInk: false, eye: { text: 0, feedback: 0 }, tools: null, swapped: false };
   const rule = rules[type];
   const used = usedRows(facts.texts ?? []);
   const keepInk = facts.hasInk === true;
@@ -146,8 +177,13 @@ export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TO
   const front = rest.filter((t) => !MORE_ALWAYS.includes(t));
   const target = rule.tab;
   const swapsInk = target !== 'ink' && type !== 'script';
+  const picked = chosenTab(facts, type);
+  const swapped = picked !== null && built.has(keyOf(picked));
   let middle: MiddleTab;
-  if (swapsInk && keepInk) middle = 'ink';
+  let kept = false;
+  if (swapped && keepInk && picked !== 'ink') { middle = 'ink'; kept = true; }   // PROMISE 1: ink on the Page outranks the tab she swapped to
+  else if (swapped) middle = picked as MiddleTab;
+  else if (swapsInk && keepInk) { middle = 'ink'; kept = true; }
   else middle = built.has(target) ? shown(target) : todayMiddle(type);
-  return { type, middle, hiddenTools, front, more, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptTools, keptInk: swapsInk && keepInk, eye: { text: hiddenTools.length, feedback: rule.questions.length }, tools: [...front, ...more, ...hiddenTools] };
+  return { type, middle, hiddenTools, front, more, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptTools, keptInk: kept, eye: { text: hiddenTools.length, feedback: rule.questions.length }, tools: [...front, ...more, ...hiddenTools], swapped: swapped && middle === picked };
 }

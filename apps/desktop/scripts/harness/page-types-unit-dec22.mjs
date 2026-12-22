@@ -9,6 +9,7 @@
 //   P6  PROMISE 2: changing the type changes no word: the facts are never written to (frozen facts through all seven types)
 //   P7  the words are the app's own: every question is a real lens, every shelf a real family of the doors, and each type's shelf is its door's family
 //   P8  NONE IS MISSING (Fable, 12:45 pm, 4): today's whole list of Text tools, on each type, is out front, in More, or behind the eye: exactly one, and every action the formatter knows is a tool
+//   P10 THE SWAPPED MIDDLE TAB (S1: Nick said yes, Dec 22, 3:53 pm; Fable's 3:56 pm): a Page remembers the middle tab she picked at the head of Sections, kept beside the type and absent when it is the type's own. The table reads it, and nothing else moves with it
 //   MUT every law has a mutant that must LAND and turn its own check red
 // Run: node scripts/harness/page-types-unit-dec22.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -161,6 +162,43 @@ async function checks(T, W) {
   ok('P9: strikethrough sits in More on every type today (none hides it)', SEVEN.every((t) => (menus(typed(t))?.more ?? []).includes('strike')), SEVEN.map((t) => [t, menus(typed(t))?.more]));
   ok('P9: a type that hides strikethrough puts it behind the eye (once, one button) and out of More', !!mv && J(sorted(mv.hiddenTools)) === J(['strike']) && !mv.more.includes('strike') && mv.eye?.text === 1 && once(mv), mv);
   ok('P9: and a strike already on the Page keeps it, in More again, the eye at none', !!mu && mu.hiddenTools.length === 0 && mu.keptTools.includes('strike') && mu.more.includes('strike') && mu.eye?.text === 0 && once(mu), mu);
+
+  // P10 (S1): the swapped middle tab. In: the tab she picked (facts.middleTab). Out: that tab in the middle, and nothing else changed.
+  const chosen = (t, tab, over = {}) => typed(t, { middleTab: tab, ...over });
+  const mid = (f, built) => menus(f, built)?.middle;
+  const own = { story: 'names', paper: 'figures', work: 'figures', article: 'figures', poem: 'ink', blank: 'ink' };
+  ok('P10: a Page swaps its middle tab: a Story that picks Ink has Ink, a Paper that picks Names has Names, a Work that picks Ink has Ink, a Poem that picks Figures has Figures, and the menu says it is swapped',
+    mid(chosen('story', 'ink')) === 'ink' && mid(chosen('paper', 'names')) === 'names' && mid(chosen('work', 'ink')) === 'ink' && mid(chosen('poem', 'figures')) === 'figures' && menus(chosen('story', 'ink'))?.swapped === true && menus(chosen('story', 'ink'))?.swapped !== undefined,
+    ['story->ink', mid(chosen('story', 'ink')), 'paper->names', mid(chosen('paper', 'names')), 'work->ink', mid(chosen('work', 'ink')), 'poem->figures', mid(chosen('poem', 'figures'))]);
+  ok('P10: the type\'s own tab, a tab that is no tab, and no choice at all are one and the same: the same menus, and nothing says swapped',
+    Object.entries(own).every(([t, tab]) => J(menus(chosen(t, tab))) === J(menus(typed(t))) && menus(chosen(t, tab))?.swapped === false) && ['screenplay', '', 'INK', 7, null, undefined, {}].every((bad) => J(menus(chosen('story', bad))) === J(menus(typed('story')))),
+    Object.entries(own).map(([t, tab]) => [t, menus(chosen(t, tab))?.swapped]));
+  const inkAlone = new Set(['ink']);
+  ok('P10: a tab that is not built is not given: a Paper that picks Names with only Ink built keeps today\'s (Ink), and a Poem that picks Figures with Figures not built keeps Ink; Names is the story\'s (names-story), so a script\'s Names alone does not build it',
+    mid(chosen('paper', 'names'), inkAlone) === 'ink' && menus(chosen('paper', 'names'), inkAlone)?.swapped === false && mid(chosen('poem', 'figures'), inkAlone) === 'ink' && mid(chosen('paper', 'names'), new Set(['ink', 'names-script'])) === 'ink' && mid(chosen('paper', 'names'), new Set(['ink', 'names-story'])) === 'names',
+    [mid(chosen('paper', 'names'), inkAlone), mid(chosen('paper', 'names'), new Set(['ink', 'names-script']))]);
+  ok('P10: a script, a Board and a Page with no type have no middle tab to swap, whatever is stored with them',
+    mid(facts({ pageType: 'script', middleTab: 'figures' })) === 'names' && mid(facts({ pageType: 'board', middleTab: 'figures', menuType: 'paper' })) === 'ink' && menus(facts({ middleTab: 'figures' }))?.type === null && mid(facts({ middleTab: 'figures' })) === 'ink' && menus(facts({ pageType: 'script', middleTab: 'figures' }))?.swapped === false,
+    [mid(facts({ pageType: 'script', middleTab: 'figures' })), mid(facts({ middleTab: 'figures' }))]);
+  const withInk = menus(chosen('story', 'figures', { hasInk: true }));
+  ok('P10: PROMISE 1 holds against a swap: ink already on the Page keeps Ink in the middle whatever tab she picked, and says so; picking Ink itself is a swap, not a kept tab',
+    withInk?.middle === 'ink' && withInk?.keptInk === true && withInk?.swapped === false && menus(chosen('paper', 'ink', { hasInk: true }))?.middle === 'ink' && menus(chosen('paper', 'ink', { hasInk: true }))?.keptInk === false && menus(chosen('paper', 'ink', { hasInk: true }))?.swapped === true,
+    [withInk?.middle, withInk?.keptInk, withInk?.swapped]);
+  const everyChoice = ['ink', 'names', 'figures'];
+  ok('P10: a swap moves nothing but the middle tab: the hidden tools, the front and More, the questions, the Plan shelf and both eyes are the type\'s own, for every type and every tab',
+    SEVEN.filter((t) => t !== 'script').every((t) => everyChoice.every((tab) => { const a = menus(chosen(t, tab)), b = menus(typed(t)); const strip = (m) => ({ ...m, middle: 0, swapped: 0, keptInk: 0 }); return !!a && !!b && J(strip(a)) === J(strip(b)); })),
+    'a field moved with the tab');
+  const keep = (t, tab) => (typeof T.middleTabToKeep === 'function' ? T.middleTabToKeep(t, tab) : 'MISSING');
+  ok('P10: what is kept is absent when it is the type\'s own, a tab that is no tab, or a Page with no ordinary type: middleTabToKeep gives null, and otherwise the tab',
+    keep('story', 'names') === null && keep('story', 'ink') === 'ink' && keep('paper', 'figures') === null && keep('paper', 'names') === 'names' && keep('story', 'bogus') === null && keep('script', 'ink') === null && keep(null, 'ink') === null && keep('blank', 'ink') === null && keep('blank', 'figures') === 'figures',
+    [keep('story', 'names'), keep('story', 'ink'), keep('script', 'ink'), keep(null, 'ink')]);
+  const offer = (t, b) => (typeof T.middleChoicesFor === 'function' ? T.middleChoicesFor(t, b) : null);
+  ok('P10: the menu at the head of Sections offers each BUILT tab on an ordinary Page (Ink always), and nothing on a script or an untyped Page',
+    J(offer('story', ALL_BUILT)) === J(['ink', 'names', 'figures']) && J(offer('story', inkAlone)) === J(['ink']) && J(offer('paper', new Set(['ink', 'figures']))) === J(['ink', 'figures']) && J(offer('script', ALL_BUILT)) === J([]) && J(offer(null, ALL_BUILT)) === J([]),
+    [offer('story', ALL_BUILT), offer('story', inkAlone), offer('script', ALL_BUILT)]);
+  const fz = deepFreeze(facts({ menuType: 'paper', middleTab: 'names', texts: ['Her words.'] }));
+  let threw2 = null; try { menus(fz); keep('paper', 'names'); } catch (e) { threw2 = String(e.message); }
+  ok('P10: reading the swap writes nothing: frozen facts with a middle tab go through untouched', threw2 === null && menus(fz)?.middle === 'names', threw2);
   return out;
 }
 
@@ -185,6 +223,15 @@ const MUTANTS = [
 ];
 
 MUTANTS.push(['a strike on the Page is not read as a use', swap("if (r.kind === 'strike') used.add('strike');", "if (false) used.add('strike');"), /^P9/]);
+
+MUTANTS.push(
+  ['the swap is ignored', swap('const picked = chosenTab(facts, type);', 'const picked = null as MiddleChoice | null;'), /^P10/],
+  ['a tab that is not built is given anyway', swap('const swapped = picked !== null && built.has(keyOf(picked));', 'const swapped = picked !== null;'), /^P10/],
+  ['a script reads the swap', swap("if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES", "if (type && CHOICES"), /^P10/],
+  ['ink on the Page no longer outranks the swap', swap("if (swapped && keepInk && picked !== 'ink') {", 'if (false) {'), /^P10/],
+  ['the type\'s own tab is stored', swap('  if (choice === shown(RULES[type].tab)) return null;\n', ''), /^P10/],
+  ['a swap changes the hidden tools too', swap('hiddenTools, front, more, hiddenQuestions', 'hiddenTools: swapped ? [] : hiddenTools, front, more, hiddenQuestions'), /^P10/],
+);
 
 let failed = 0, total = 0;
 for (const [name, pass, detail] of real) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 600)}]`}`); }
