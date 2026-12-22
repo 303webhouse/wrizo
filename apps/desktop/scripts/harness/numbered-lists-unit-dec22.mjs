@@ -55,7 +55,7 @@ const ROADS = {
   'components/BoardProjection.tsx': 'not a marker road: a Deck\'s Outline draws its own numbers (outlineRow.ts), not the lead token',
   'store/outlineRow.ts': 'not a marker road: the Outline\'s own number from a row\'s path in the tree',
   'store/lexicon/canonical/chrome.ts': 'not a marker road: the words of the bullet buttons (the number button\'s words come with N-1)',
-  'reorg/pageTypes.ts': 'N-0 (round 2): asks for the marker now: a numbered line is a use of the Numbers row, so a type that hides Numbers keeps the tool (the one road that asks before N-1)',
+  'reorg/pageTypes.ts': 'N-0: round 2 asks for the marker now: a numbered line is a use of the Numbers row, so a type that hides Numbers keeps the tool (the one road that asks before N-1)',
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
@@ -107,6 +107,7 @@ function checks(T) {
   ok('L5: the six kinds, by their markers: 1. · 1) · a. · A. · i. · I.', J(run('#. ')) === J(['1.', '2.', '3.']) && J(run('#) ')) === J(['1)', '2)', '3)']) && J(run('#a. ')) === J(['a.', 'b.', 'c.']) && J(run('#A. ')) === J(['A.', 'B.', 'C.']) && J(run('#i. ')) === J(['i.', 'ii.', 'iii.']) && J(run('#I. ')) === J(['I.', 'II.', 'III.']), [run('#) '), run('#A. '), run('#I. ')]);
   const lv = (m) => labels([m + 'a', '\t' + m + 'b', '\t\t' + m + 'c']);
   ok('L5: the three sets of levels of the picture: 1. a. i. · I. A. 1. · 1 / 1.1 / 1.1.1', J(lv('#. ')) === J(['1.', 'a.', 'i.']) && J(lv('#I. ')) === J(['I.', 'A.', '1.']) && J(lv('#.. ')) === J(['1', '1.1', '1.1.1']) && J(lv('#) ')) === J(['1)', 'a)', 'i)']), [lv('#. '), lv('#I. '), lv('#.. ')]);
+  ok('L5: the levels go round: a fourth level is 1. again', J(labels(['#. a', '\t#. b', '\t\t#. c', '\t\t\t#. d'])) === J(['1.', 'a.', 'i.', '1.']), labels(['#. a', '\t#. b', '\t\t#. c', '\t\t\t#. d']));
   ok('L5: the outline counts under its parents: 1, 1.1, 1.2, 2, 2.1', J(labels(['#.. a', '\t#.. b', '\t#.. c', '#.. d', '\t#.. e'])) === J(['1', '1.1', '1.2', '2', '2.1']), labels(['#.. a', '\t#.. b', '\t#.. c', '#.. d', '\t#.. e']));
   const many = (k, lvl) => labels(Array.from({ length: k }, () => '\t'.repeat(lvl) + '#. x'));
   ok('L5: letters run a to z and then aa, ab (27 is aa., 52 is az., 53 is ba.)', many(27, 1)[25] === 'z.' && many(27, 1)[26] === 'aa.' && many(53, 1)[51] === 'az.' && many(53, 1)[52] === 'ba.', [many(27, 1)[25], many(27, 1)[26], many(53, 1)[52]]);
@@ -182,7 +183,7 @@ const MUTANTS = [
   ['the first line of the run is not the one read', swap("if (first) list = mine;", "list = mine;"), /^L9/],
   ['Start At is ignored', swap("(((list as NumberMark).start ?? 1) - 1)", "0"), /^L10/],
   ['Carry On is ignored', swap("(list as NumberMark).carry ? lastEnd :", "false ? lastEnd :"), /^L10/],
-  ['the count is written back into the lines', swap("out.push({ n, level, label, kind });", "(lines as string[])[out.length] = line.replace(/^(\\t*)#\\S* /, '$1' + n + '. '); out.push({ n, level, label, kind });"), /^L6/],
+  ['counting writes into its input (a line is handed back changed)', swap("out.push({ n, level, label, kind });", "(lines as string[])[out.length] = line; out.push({ n, level, label, kind });"), /^L6/],
   ['the lead is cut short of the marker', swap("i += nm.length; continue;", "i += 1; continue;"), /^L8/],
   ['"-_ " is not read as a bullet', swap("{ kind: 'bullet-dash', text: '-_ ' }, ", ""), /^L11/],
   ['the dash bullet is "--", which is dialogue', swap("text: '-_ ' }", "text: '-- ' }"), /^L11/],
