@@ -34,7 +34,10 @@ const done = () => {
 
 const FALLBACK = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 let X, D, PD, P, fonts, S;
-try {
+// each check's module loads on its own, so a red run says for each what IT lacks (a missing memory module once stopped the PDF and defaults checks too)
+const lacking = {};
+const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name] = String((e && e.message) || e).slice(0, 200); } };
+{
   S = { rows: [], projects: [], writes: [] };
   const store = {
     getJournalEntry: (id) => clone(S.rows.find((r) => r.id === id) ?? null),
@@ -44,11 +47,14 @@ try {
     isAutoSet: (p) => !!p && p.id.startsWith('auto-set-'),
   };
   const anything = () => ({});
-  PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store }, anything);
-  const names = run(read('../../src/store/pageExport.ts'), {}, anything);
-  const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => null }, './flag': { REORG: false }, '../store/pageExport': names };
-  D = run(read('../../src/reorg/docSettings.ts'), mods);
-  X = run(read('../../src/reorg/exportMemory.ts'), { ...mods, './docSettings': D });
+  await load('defaults', () => { PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store }, anything); });
+  await load('memory', () => {
+    const names = run(read('../../src/store/pageExport.ts'), {}, anything);
+    const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => null }, './flag': { REORG: false }, '../store/pageExport': names };
+    D = run(read('../../src/reorg/docSettings.ts'), mods);
+    X = run(read('../../src/reorg/exportMemory.ts'), { ...mods, './docSettings': D });
+  });
+  await load('pdf', async () => {
   const W = run(read('../../src/store/pdfWriter.ts'), {});
   const marks = run(read('../../src/store/markRuns.ts'), {});
   const T = run(read('../../src/reorg/publishingText.ts'), {});
@@ -57,10 +63,10 @@ try {
   const face = async (name) => W.readWoff(new Uint8Array(fs.readFileSync(new URL(`../../node_modules/@fontsource/courier-prime/files/courier-prime-${name}.woff`, import.meta.url))));
   fonts = [];
   for (const style of ['400-normal', '700-normal', '400-italic', '700-italic']) for (const set of ['latin', 'latin-ext']) fonts.push(await face(`${set}-${style}`));
-} catch (e) {
-  for (const n of NAMES) ok(n, false, 'a module did not load: ' + String((e && e.message) || e).slice(0, 200));
-  done();
+  });
 }
+// a check whose module did not load is red with the reason; any other error in it is red too
+const check = (name, needs, fn) => { if (lacking[needs]) return ok(name, false, 'a module did not load: ' + lacking[needs]); try { fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 200)); } };
 
 const seed = () => {
   S.writes.length = 0;
@@ -70,7 +76,7 @@ const seed = () => {
 const exportOf = (id) => S.projects.find((p) => p.id === id).docSettings.export;
 const rowOf = (id) => S.rows.find((r) => r.id === id);
 
-{ // E1
+check('E1', 'memory', () => {
   seed();
   const empty = [X.exportMemoryOf('one'), X.exportMemoryOf('loose'), X.exportMemoryOf('bare'), X.exportMemoryOf('gone')];
   const made = X.rememberExport('one', { last: 'pdf' });
@@ -87,8 +93,8 @@ const rowOf = (id) => S.rows.find((r) => r.id === id);
   ok('E1', empty.every((m) => J(m) === '{}') && made && J(fromTwo) === J({ last: 'pdf' }) && J(kept) === J({ includePlan: true, attach: ['a|'], last: 'pdf' }) && !again && S.writes.filter((w) => w[1] === 'doc').length === 1 && writesAfter === 1
     && bad.every((b) => b === false) && loose && bare && J(ps.export) === J({ last: 'docx' }) && ps.margins === 'wide' && ps.styleGuide === 'apa' && J(X.exportMemoryOf('loose')) === J({ last: 'docx' }) && J(X.exportMemoryOf('bare')) === J({ last: 'fdx' }) && J(stray) === '{}',
     { empty, made, fromTwo, kept, again, bad, loose, ps, stray, writes: S.writes });
-}
-{ // E2
+});
+check('E2', 'memory', () => {
   seed();
   const title = S.projects[0].title;
   const set = X.rememberExport('one', { name: '  My   draft: two? ' }, title);
@@ -104,8 +110,8 @@ const rowOf = (id) => S.rows.find((r) => r.id === id);
   ok('E2', set && m.name === 'My draft: two?' && file === 'My draft two' && X.fileNameBase(undefined, 'A/B', 'd') === 'A B' && X.fileNameBase(undefined, '', '2026-01-01') === '2026-01-01' && S.projects[0].title === title
     && same && afterSame.name === undefined && cleared && X.exportMemoryOf('one').name === undefined && long && looseName.length === X.NAME_MAX && J(rowOf('loose').pageSettings.export) === '{}',
     { m, file, afterSame, looseName: looseName && looseName.length, loose: rowOf('loose').pageSettings });
-}
-{ // E3
+});
+check('E3', 'pdf', () => {
   const words = Array.from({ length: 90 }, (_, i) => `Paragraph ${i + 1} has a few words of its own in it.`).join('\n\n');
   const parts = [{ id: 'a', heading: '', name: '', text: words, level: 0, n: 1 }];
   const out = P.prosePdf('A Title', parts, null, fonts);
@@ -116,10 +122,10 @@ const rowOf = (id) => S.rows.find((r) => r.id === id);
   const given = (out.pages?.[0]?.runs || []).map((r) => [r.x, r.y]);
   const near = first.length === given.length && first.every((p, i) => Math.abs(p[0] - given[i][0]) < 0.01 && Math.abs(p[1] - given[i][1]) < 0.01);
   ok('E3', !!out.bytes && Array.isArray(out.pages) && count >= 2 && out.pages.length === count && given.length > 3 && near && out.pages[0].runs.some((r) => r.text.includes('Paragraph 1 ')), { count, pages: out.pages?.length, first: first.slice(0, 3), given: given.slice(0, 3) });
-}
-{ // E4
+});
+check('E4', 'defaults', () => {
   PD.setUserPageDefaults({ ...FALLBACK, export: { last: 'pdf', name: 'Mine' }, margins: 'narrow' });
   const d = PD.getUserPageDefaults();
   ok('E4', !!d && d.margins === 'narrow' && !('export' in d), d);
-}
+});
 done();
