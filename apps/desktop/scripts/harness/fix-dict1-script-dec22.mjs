@@ -95,17 +95,20 @@ await withHarness(async (app) => {
   const start = () => app.evalJs(`(() => { ${ACT}.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' })); return true; })()`);
   const write = (inputType, data, change, way) => app.evalJs(`(() => { const ed = ${ACT}; const s = getSelection();
     const init = { bubbles: true, inputType: ${J(inputType)}, data: ${J(data)}, isComposing: ${way.composing} };
-    if (!ed.dispatchEvent(new InputEvent('beforeinput', { ...init, cancelable: ${way.cancelable} }))) return 'cancelled';
+    // Chrome drops an inputType it never fires itself (deleteCompositionText reads ''), so the stand-in's events are given Safari's names by hand
+    const named = (type, more) => { const e = new InputEvent(type, { ...init, ...more }); Object.defineProperty(e, 'inputType', { value: init.inputType }); window.__safNames = (window.__safNames || []).concat(e.inputType); return e; };
+    if (!ed.dispatchEvent(named('beforeinput', { cancelable: ${way.cancelable} }))) return 'cancelled';
     let c = window.__saf; if (${J(change)} === 'draft' || !c || !c.node.isConnected) { let node = s.anchorNode, at = s.anchorOffset; if (node.nodeType !== 3) { const before = node.childNodes[at - 1]; let inner = before; while (inner && inner.nodeType !== 3) inner = inner.lastChild; if (inner) { node = inner; at = inner.nodeValue.length; } else { const t = document.createTextNode(''); node.insertBefore(t, node.childNodes[at] || null); node = t; at = 0; } } c = window.__saf = { node, at, len: 0 }; }
     if (${J(change)} === 'delete') { const n = Math.min(c.len, c.node.length - c.at); c.node.deleteData(c.at, n); c.len = 0; s.collapse(c.node, c.at); }
     else { c.node.insertData(c.at, ${J(data || '')}); c.len = ${J((data || '').length)}; s.collapse(c.node, c.at + c.len); }
-    ed.dispatchEvent(new InputEvent('input', init)); return 'written'; })()`);
+    ed.dispatchEvent(named('input', {})); return 'written'; })()`);
   const end = (data) => app.evalJs(`(() => { window.__saf = null; ${ACT}.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: ${J(data)} })); return true; })()`);
   for (const way of [{ cancelable: true, composing: true }, { cancelable: true, composing: false }, { cancelable: false, composing: true }, { cancelable: false, composing: false }]) {
     await run(`S1 é, Safari's way (cancelable ${way.cancelable ? 'yes' : 'no'}, isComposing ${way.composing ? 'yes' : 'no'})`, async () => {
       await start(); await write('insertCompositionText', '´', 'draft', way); await sleep(120); await write('deleteCompositionText', null, 'delete', way); await sleep(120); await write('insertFromComposition', 'é', 'insert', way); await sleep(60); await end('é'); await sleep(300);
     }, 'She waits.é', 'She waits.é');
   }
+  ok('MUT-NAMES the stand-in events carry the names Safari sends', (await app.evalJs("(() => { const e = new InputEvent('beforeinput', { inputType: 'deleteCompositionText' }); Object.defineProperty(e, 'inputType', { value: 'deleteCompositionText' }); const d = document.createElement('div'); let got = null; d.addEventListener('beforeinput', (x) => { got = x.inputType; }); d.dispatchEvent(e); return got; })()")) === 'deleteCompositionText');
   await run('S2 her own Backspace still strikes', () => backspace(), 'She waits.', 'She waits', '.');
 });
 
