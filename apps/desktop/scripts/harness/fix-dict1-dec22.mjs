@@ -50,7 +50,7 @@ await withHarness(async (app) => {
   const caretAtTip = () => app.evalJs(`(() => { const ed = ${HOST}; const s = getSelection(); if (!s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return false; const r = document.createRange(); r.setStart(s.anchorNode, s.anchorOffset); r.setEnd(ed, ed.childNodes.length); return r.toString().replace(/\\u200b/g, '') === ''; })()`);
   // what is KEPT: the page's text as saved when she leaves it
   const stored = async () => {
-    await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300);
+    await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 }); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300);
     return app.evalJs("(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const r = rows.find((x) => x.id === 'dict1-p'); return r ? String(r.text) : null; })()");
   };
   const hear = async (hyps, final) => { for (const h of hyps) { await app.imeCompose(h); await sleep(100); } await app.cdp('Input.insertText', { text: final }); await sleep(200); };
