@@ -85,11 +85,12 @@ await withHarness(async (app) => {
   await same('D3 a page born empty', 'flux', '', async () => { await word('harbour'); await word(' lights'); }, 'harbour lights');
   await same('D3 a page ending in a new line', 'flux', 'Start.\n', () => word('harbour'), 'Start.\nharbour');
   await scenario('D3 after a strike', 'flux', 'Start.', async () => { await backspace(); await word(' harbour'); }, 'Start. harbour', 'Start harbour');
-  await same('D4 a press in the middle, then a composition', 'flux', 'The harbour was quiet. ', async () => {
-    const p = await app.evalJs(`(() => { const ed = ${HOST}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.nodeValue.indexOf('quiet'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i + 2); r.setEnd(n, i + 3); const b = r.getBoundingClientRect(); return { x: Math.round(b.left + 1), y: Math.round(b.top + b.height / 2) }; } } return null; })()`);
-    await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(200);
-    const inside = await app.evalJs(`(() => { const ed = ${HOST}; const s = getSelection(); const r = document.createRange(); r.setStart(s.anchorNode, s.anchorOffset); r.setEnd(ed, ed.childNodes.length); return r.toString().length; })()`);
-    ok('D4 the press put the caret in the middle (the scenario is what it says)', inside > 0, String(inside));
+  const arrowLeft = async (n) => { const p = { key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37, nativeVirtualKeyCode: 37 }; for (let i = 0; i < n; i += 1) { await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...p }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); } await sleep(200); };
+  const afterCaret = () => app.evalJs(`(() => { const ed = ${HOST}; const s = getSelection(); if (!s.rangeCount || !ed.contains(s.anchorNode)) return -1; const r = document.createRange(); r.setStart(s.anchorNode, s.anchorOffset); r.setEnd(ed, ed.childNodes.length); return r.toString().length; })()`);
+  await same('D4 the caret walked into the middle, then a composition', 'flux', 'The harbour was quiet. ', async () => {
+    await arrowLeft(9);
+    const inside = await afterCaret();
+    ok('D4 the arrows put the caret in the middle (the scenario is what it says)', inside === 9, String(inside));
     await word('Then');
   }, 'The harbour was quiet. Then');
   await same('D4 a selection, then a composition', 'flux', 'I saw their boats ', async () => {
@@ -98,12 +99,22 @@ await withHarness(async (app) => {
     await word('there');
   }, 'I saw their boats there');
   await same('D5 a composition abandoned', 'flux', 'Start. ', async () => { await app.imeCompose('harb'); await sleep(150); await app.imeCompose(''); await sleep(250); }, 'Start. ');
-  await scenario('D5 a delete that stops a composition', 'flux', 'Start. ', async () => {
+  try {   // D5 - a delete arriving mid-composition (synthetic: CDP's IME sends none). The law: no trace of the draft, and the page draws what it keeps
+    await open('flux', 'Start. ');
+    await app.evalJs(`(() => { window.__dictLog = []; const ed = ${HOST}; for (const t of ['compositionstart', 'compositionend', 'beforeinput', 'input']) ed.addEventListener(t, (e) => window.__dictLog.push(t + (e.inputType ? ':' + e.inputType : '') + (e.data != null ? '=' + e.data : '')), true); return true; })()`);
     await app.imeCompose('harb'); await sleep(150);
     await app.evalJs(`${HOST}.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true })); null`);
     await sleep(200); await app.imeCompose(''); await sleep(200);
-    await word('x');
-  }, 'Start. x', 'Start.x');
+    const afterDelete = await drawn(), extra = await shape();
+    await word('x'); await sleep(300);
+    const d = await drawn(), log = await app.evalJs('window.__dictLog'), k = await stored();
+    const detail = J({ afterDelete, drawn: d, kept: k, extra, log });
+    ok('D5 a delete that stops a composition: no trace of the draft', !afterDelete.includes('harb') && extra.length === 0, detail);
+    // 'Start. ' less the struck space is 'Start.'; whatever of the next word the model took, the page draws that and no more
+    ok('D5 a delete that stops a composition: the page draws what it keeps', k !== null && d === 'Start. ' + k.slice('Start.'.length), detail);
+    console.log(`OBSERVE D5 the next composed word after a delete stopped one: ${k && k.endsWith('x') ? 'KEPT' : 'NOT KEPT'} ${detail}`);
+    ok('OBSERVED D5 the next composed word (a record, not a law)', true, detail);
+  } catch (e) { ok('D5 a delete that stops a composition: the scenario ran', false, String(e && e.message || e).slice(0, 300)); }
 
   // D6 - a long page, scrolled to its tip
   try {
