@@ -2,6 +2,7 @@
 // faults: it takes a composed word from the browser and writes it a second time on the line, and it takes Safari's deleteCompositionText for her Backspace. Step 0 did not try a screenplay; this does.
 //   C1  a composed word; a phrase revised as it is heard; word after word; a word composed after a strike - each drawn once, saved once, and nothing of the browser's left on the line
 //   C2  a composition abandoned: the line as it was
+//   C3  a delete that stops a composition (synthetic): the NEXT composed word is still taken
 //   S1  Safari's three events (a stand-in on Chrome, the four ways it could send them): the line draws and saves "é", strikes nothing
 //   S2  her own Backspace still strikes
 // Run: node scripts/harness/fix-dict1-script-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
@@ -90,6 +91,12 @@ await withHarness(async (app) => {
   await run('C1 word after word', async () => { await word(' one'); await word(' two'); await word(' three'); }, 'She waits. one two three', 'She waits. one two three');
   await run('C1 a word after a strike', async () => { await backspace(); await word(' harbour'); }, 'She waits. harbour', 'She waits harbour', '.');
   await run('C2 a composition abandoned', async () => { await app.imeCompose('harb'); await sleep(150); await app.imeCompose(''); await sleep(250); }, 'She waits.', 'She waits.');
+
+  await run('C3 a delete that stops a composition, then the next word', async () => {
+    await app.imeCompose('harb'); await sleep(150);
+    await app.evalJs(`${ACT}.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true })); null`);
+    await sleep(200); await app.imeCompose(''); await sleep(200); await word('x');
+  }, 'She waits.x', 'She waitsx', '.');
 
   // S1 - Safari's way of ending a composition (see fix-saf1-dec22.mjs for the stand-in's terms)
   const start = () => app.evalJs(`(() => { ${ACT}.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' })); return true; })()`);
