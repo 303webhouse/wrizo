@@ -350,7 +350,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     const apply = () => {
       const s = stage.getBoundingClientRect();
       const winW = window.innerWidth;
-      const w = Math.round(PAGE_W_BASE * pageScaleFor(s.width, s.height, 0, winW));
+      // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
+      const w = Math.round(PAGE_W_BASE * pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW));
       stage.style.setProperty('--wz-script-w', `${w}px`);
       const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
       if (!(hands.tools || hands.tutor) || !col) return;

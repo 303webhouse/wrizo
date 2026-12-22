@@ -154,6 +154,9 @@ const BODY_LINES_PER_PAGE = BODY_EM / LINE_BOX_EM;          // 54, derived
 const PAGE_W = 8.5 * 96;   // 816
 const PAGE_H = 11 * 96;    // 1056
 const ASPECT = 8.5 / 11;
+// SCRIPT, Dec 22: an ordinary Page's painted width at the windows this file uses (store/pageScale.ts: 62 percent of the stage at 1600 and under, a straight line to 1112 at 2560; under the frame's 1100 the
+// legacy prose column's 64vw). The sheet is held to these, its height to 11/8.5 of its width and its type to its width over 51. script-sheet-size-dec22.mjs holds the sheet to the prose page itself.
+const ORDINARY = { 1000: 640, 1100: 641, 1280: 746, 2200: 1048, 2560: 1112 };
 
 // THE FIXTURES ARE PINNED BY ELEMENT COUNT, NOT PAGE COUNT (Fable, 2026-07-25).
 // A controlled experiment holds its INPUT constant, and page count is an OUTPUT
@@ -400,6 +403,7 @@ async function measure(app, sceneCount, typed) {
     const lines = els.reduce((n, e) => n + (e.getBoundingClientRect().height + parseFloat(getComputedStyle(e).marginTop)) / fs, 0);
     return { els: els.length,
              fontPx: +fs.toFixed(2), heightPx: +h.toFixed(1),
+             widthPx: +document.querySelector('.script-sheet').getBoundingClientRect().width.toFixed(1),
              lineHeightPx: +parseFloat(cs.lineHeight).toFixed(2),
              padTopPx: +parseFloat(cs.paddingTop).toFixed(2),
              padBottomPx: +parseFloat(cs.paddingBottom).toFixed(2),
@@ -507,19 +511,32 @@ await withHarness(async (app) => {
   ok(`S0 fixture: the baseline document is exactly ${ELEMENTS_BIG} ELEMENTS — the pinned input, held constant so both sides of the bound run the same document. Page count is an OUTPUT of the code under test and rides as an observation only: ${big.geo.pages} pages here, ${big.geo.lines} lines at ${BODY_LINES_PER_PAGE} body lines/page (20 pages before S1 gave the page its vertical rhythm, ~30 after)`,
     big.geo.els === ELEMENTS_BIG, JSON.stringify(big.geo));
   // ARCHIVED PARK (#13 step 14): archive/sc2.mjs.parked.md record 1
-  ok('SC2 S2b (was "S0 fixture: the sheet is still SC1\'s true page — one 51em x 66em sheet at 12pt"): every sheet in the sequence is SC1\'s true page at 12pt, and they are UNIFORM — the baseline document now projects to a sequence, and a page whose height depended on what landed on it would not be a page',
-    Math.abs(big.geo.fontPx - EM) < 0.01 && Math.abs(big.geo.heightPx - PAGE_H_EM * EM) <= 1 && big.geo.sheetsUniform === true,
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+  // ok('SC2 S2b (was "S0 fixture: the sheet is still SC1\'s true page — one 51em x 66em sheet at 12pt"): every sheet in the sequence is SC1\'s true page at 12pt, and they are UNIFORM — the baseline document now projects to a sequence, and a page whose height depended on what landed on it would not be a page',
+  //   Math.abs(big.geo.fontPx - EM) < 0.01 && Math.abs(big.geo.heightPx - PAGE_H_EM * EM) <= 1 && big.geo.sheetsUniform === true,
+  //   JSON.stringify({ fontPx: big.geo.fontPx, expected: EM, heightPx: big.geo.heightPx, sheets: big.geo.pages, uniform: big.geo.sheetsUniform }));
+  ok('SC2 S2b [one page size] (was "S0 fixture: the sheet is still SC1\'s true page — one 51em x 66em sheet at 12pt"): every sheet in the sequence is SC1\'s true page at 12pt, and they are UNIFORM — the baseline document now projects to a sequence, and a page whose height depended on what landed on it would not be a page',
+    Math.abs(big.geo.widthPx - ORDINARY[LAPTOP_W]) <= 1 && Math.abs(big.geo.fontPx - big.geo.widthPx / 51) < 0.05 && Math.abs(big.geo.heightPx - PAGE_H_EM * big.geo.widthPx / 51) <= 1 && big.geo.sheetsUniform === true,
     JSON.stringify({ fontPx: big.geo.fontPx, expected: EM, heightPx: big.geo.heightPx, sheets: big.geo.pages, uniform: big.geo.sheetsUniform }));
 
   // 54 ASSERTED AS GEOMETRY, NOT AS A COUNT. The line box is exactly 12pt and
   // the text block exactly 9in; 54 is what falls out. A check that compared a
   // rendered count against a typed 54 would pass just as happily against a
   // typo'd 55 — this one cannot, because nothing here is typed.
-  ok(`S0 derivation: the line box is exactly 12pt (1em, 6 lines/inch) — so a line is 1/6in and the count is a consequence, not a constant`,
-    Math.abs(big.geo.lineHeightPx - EM * LINE_BOX_EM) < 0.01,
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+  // ok(`S0 derivation: the line box is exactly 12pt (1em, 6 lines/inch) — so a line is 1/6in and the count is a consequence, not a constant`,
+  //   Math.abs(big.geo.lineHeightPx - EM * LINE_BOX_EM) < 0.01,
+  //   JSON.stringify({ lineHeightPx: big.geo.lineHeightPx, expected: EM * LINE_BOX_EM }));
+  ok(`S0 derivation [one page size]: the line box is exactly 12pt (1em, 6 lines/inch) — so a line is 1/6in and the count is a consequence, not a constant`,
+    Math.abs(big.geo.lineHeightPx - big.geo.fontPx * LINE_BOX_EM) < 0.02,
     JSON.stringify({ lineHeightPx: big.geo.lineHeightPx, expected: EM * LINE_BOX_EM }));
-  ok(`S0 derivation: the text block is exactly 9in — 11in less two 1in margins (${MARGIN_EM}em top and bottom, measured) — so the body is ${BODY_EM}em and ${BODY_LINES_PER_PAGE} lines FALLS OUT; the trade's "~55" is a rule of thumb whose variance is bottom margins that differ in practice`,
-    Math.abs(big.geo.padTopPx - EM * MARGIN_EM) < 0.5 && Math.abs(big.geo.padBottomPx - EM * MARGIN_EM) < 0.5
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+  // ok(`S0 derivation: the text block is exactly 9in — 11in less two 1in margins (${MARGIN_EM}em top and bottom, measured) — so the body is ${BODY_EM}em and ${BODY_LINES_PER_PAGE} lines FALLS OUT; the trade's "~55" is a rule of thumb whose variance is bottom margins that differ in practice`,
+  //   Math.abs(big.geo.padTopPx - EM * MARGIN_EM) < 0.5 && Math.abs(big.geo.padBottomPx - EM * MARGIN_EM) < 0.5
+  //     && BODY_LINES_PER_PAGE === 54,
+  //   JSON.stringify({ padTopPx: big.geo.padTopPx, padBottomPx: big.geo.padBottomPx, expectedPad: EM * MARGIN_EM, bodyEm: BODY_EM, derivedLines: BODY_LINES_PER_PAGE }));
+  ok(`S0 derivation [one page size]: the text block is exactly 9in — 11in less two 1in margins (${MARGIN_EM}em top and bottom, measured) — so the body is ${BODY_EM}em and ${BODY_LINES_PER_PAGE} lines FALLS OUT; the trade's "~55" is a rule of thumb whose variance is bottom margins that differ in practice`,
+    Math.abs(big.geo.padTopPx - big.geo.fontPx * MARGIN_EM) < 0.5 && Math.abs(big.geo.padBottomPx - big.geo.fontPx * MARGIN_EM) < 0.5
       && BODY_LINES_PER_PAGE === 54,
     JSON.stringify({ padTopPx: big.geo.padTopPx, padBottomPx: big.geo.padBottomPx, expectedPad: EM * MARGIN_EM, bodyEm: BODY_EM, derivedLines: BODY_LINES_PER_PAGE }));
 
@@ -907,9 +924,16 @@ await withHarness(async (app) => {
       Math.max(...leg.firstOffset) - Math.min(...leg.firstOffset) <= 1,
       JSON.stringify({ firstOffset: leg.firstOffset }));
 
-    ok(`SC2 S2b @ ${label} (successor to sc1.mjs's parked "the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11"): EVERY sheet in the sequence is a US Letter page — 816 x 1056px, aspect within 0.5% of 8.5:11 — and they are UNIFORM: no sheet differs from any other. The predecessor measured the first of one; a page whose height depended on how much text landed on it would not be a page at all`,
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+    // ok(`SC2 S2b @ ${label} (successor to sc1.mjs's parked "the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11"): EVERY sheet in the sequence is a US Letter page — 816 x 1056px, aspect within 0.5% of 8.5:11 — and they are UNIFORM: no sheet differs from any other. The predecessor measured the first of one; a page whose height depended on how much text landed on it would not be a page at all`,
+    //   leg.dims.length === BIG_PAGES
+    //     && leg.dims.every((d) => Math.abs(d.w - PAGE_W) <= 1 && Math.abs(d.h - PAGE_H) <= 1
+    //       && Math.abs((d.w / d.h) - ASPECT) / ASPECT < 0.005)
+    //     && new Set(leg.dims.map((d) => `${Math.round(d.w)}x${Math.round(d.h)}`)).size === 1,
+    //   JSON.stringify({ dims: leg.dims }));
+    ok(`SC2 S2b @ ${label} [one page size] (successor to sc1.mjs's parked "the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11"): EVERY sheet in the sequence is a US Letter page at an ordinary Page's width, aspect within 0.5% of 8.5:11 — and they are UNIFORM: no sheet differs from any other. The predecessor measured the first of one; a page whose height depended on how much text landed on it would not be a page at all`,
       leg.dims.length === BIG_PAGES
-        && leg.dims.every((d) => Math.abs(d.w - PAGE_W) <= 1 && Math.abs(d.h - PAGE_H) <= 1
+        && leg.dims.every((d) => Math.abs(d.w - ORDINARY[width]) <= 1 && Math.abs(d.h - d.w * 11 / 8.5) <= 1
           && Math.abs((d.w / d.h) - ASPECT) / ASPECT < 0.005)
         && new Set(leg.dims.map((d) => `${Math.round(d.w)}x${Math.round(d.h)}`)).size === 1,
       JSON.stringify({ dims: leg.dims }));
@@ -1193,10 +1217,16 @@ if (process.env.HARNESS_PARKED === '1') {
     // is in this file's own S0 section, and it asserts strictly more: the 12pt
     // metric on EVERY sheet, the exact 11in height, and uniformity across the
     // sequence — the last of which a single-sheet check could not reach.
-    pok('PARKED (was "S0 fixture: the sheet is still SC1\'s true page — one 51em x 66em sheet at 12pt (SC2 has not yet paginated; this is the pre-SC2 state the bound is measured against)") — SC2 S2b: the surface is a SEQUENCE of true pages now, so "one sheet" and "has not yet paginated" are both retired; the probe re-measures the claim that survived — 12pt type on a true 8.5x11in page — across a three-page document, where the retirement is visible. Live successor in this file\'s own S0 section',
-      parked.sheets === 3 && Math.abs(parked.fontPx - EM) < 0.01
-        && parked.heights.length === 1 && Math.abs(parked.heights[0] - PAGE_H) <= 1
-        && parked.widths.length === 1 && Math.abs(parked.widths[0] - PAGE_W) <= 1,
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+    // pok('PARKED (was "S0 fixture: the sheet is still SC1\'s true page — one 51em x 66em sheet at 12pt (SC2 has not yet paginated; this is the pre-SC2 state the bound is measured against)") — SC2 S2b: the surface is a SEQUENCE of true pages now, so "one sheet" and "has not yet paginated" are both retired; the probe re-measures the claim that survived — 12pt type on a true 8.5x11in page — across a three-page document, where the retirement is visible. Live successor in this file\'s own S0 section',
+    //   parked.sheets === 3 && Math.abs(parked.fontPx - EM) < 0.01
+    //     && parked.heights.length === 1 && Math.abs(parked.heights[0] - PAGE_H) <= 1
+    //     && parked.widths.length === 1 && Math.abs(parked.widths[0] - PAGE_W) <= 1,
+    //   JSON.stringify(parked));
+    pok('PARKED [one page size] (was "S0 fixture: the sheet is still SC1\'s true page — one 51em x 66em sheet at 12pt (SC2 has not yet paginated; this is the pre-SC2 state the bound is measured against)") — SC2 S2b: the surface is a SEQUENCE of true pages now, so "one sheet" and "has not yet paginated" are both retired; the probe re-measures the claim that survived — 12pt type on a true 8.5x11in page — across a three-page document, where the retirement is visible. Live successor in this file\'s own S0 section',
+      parked.sheets === 3 && parked.widths.length === 1 && Math.abs(parked.fontPx - parked.widths[0] / 51) < 0.05
+        && parked.heights.length === 1 && Math.abs(parked.heights[0] - parked.widths[0] * 11 / 8.5) <= 1
+        && Math.abs(parked.widths[0] - ORDINARY[LAPTOP_W]) <= 1,
       JSON.stringify(parked));
   });
   // eslint-disable-next-line no-console

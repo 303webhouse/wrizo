@@ -67,6 +67,9 @@ const PAGE_W = 8.5 * 96;   // 816
 const PAGE_H = 11 * 96;    // 1056
 const MEASURE = 6.0 * 96;  // 576
 const ASPECT = 8.5 / 11;
+// SCRIPT, Dec 22: an ordinary Page's painted width at the windows this file uses (store/pageScale.ts: 62 percent of the stage at 1600 and under, a straight line to 1112 at 2560; under the frame's 1100 the
+// legacy prose column's 64vw). The sheet is held to these, its height to 11/8.5 of its width and its type to its width over 51. script-sheet-size-dec22.mjs holds the sheet to the prose page itself.
+const ORDINARY = { 1000: 640, 1100: 641, 1280: 746, 2200: 1048, 2560: 1112 };
 
 const freshDesk = async (app, width = LAPTOP_W, height = 900, theme = 'plateau') => {
   await app.goto('/');
@@ -238,10 +241,17 @@ await withHarness(async (app) => {
     const m = await app.evalJs(pageMetrics());
 
     // ARCHIVED PARK (#13 step 14): archive/sc1.mjs.parked.md record 1
-    ok(`SC2 S2b @ ${label} (was "S1 @ ${label}: the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11"): EVERY sheet the page renders is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11 — and all of them are identical. A fresh page is a sequence of one, and it is stated as a sequence so the claim cannot silently shrink to "the first one" again`,
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+    // ok(`SC2 S2b @ ${label} (was "S1 @ ${label}: the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11"): EVERY sheet the page renders is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11 — and all of them are identical. A fresh page is a sequence of one, and it is stated as a sequence so the claim cannot silently shrink to "the first one" again`,
+    //   m.sheetCount >= 1
+    //     && m.sheets.every((s) => Math.abs((s.width / s.height) - ASPECT) / ASPECT < 0.005
+    //       && Math.abs(s.width - PAGE_W) <= 1 && Math.abs(s.height - PAGE_H) <= 1)
+    //     && new Set(m.sheets.map((s) => `${Math.round(s.width)}x${Math.round(s.height)}`)).size === 1,
+    //   JSON.stringify({ sheetCount: m.sheetCount, sheets: m.sheets, target: ASPECT }));
+    ok(`SC2 S2b @ ${label} [one page size] (was "S1 @ ${label}: the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11"): EVERY sheet the page renders is 8.5 : 11 at an ordinary Page's width, and all of them are identical. A fresh page is a sequence of one, and it is stated as a sequence so the claim cannot silently shrink to "the first one" again`,
       m.sheetCount >= 1
         && m.sheets.every((s) => Math.abs((s.width / s.height) - ASPECT) / ASPECT < 0.005
-          && Math.abs(s.width - PAGE_W) <= 1 && Math.abs(s.height - PAGE_H) <= 1)
+          && Math.abs(s.width - ORDINARY[width]) <= 1 && Math.abs(s.height - s.width * 11 / 8.5) <= 1)
         && new Set(m.sheets.map((s) => `${Math.round(s.width)}x${Math.round(s.height)}`)).size === 1,
       JSON.stringify({ sheetCount: m.sheetCount, sheets: m.sheets, target: ASPECT }));
 
@@ -250,12 +260,21 @@ await withHarness(async (app) => {
         && Math.abs(m.padTRatio - (1 / 8.5)) < 0.002 && Math.abs(m.padB - m.padT) < 1,
       JSON.stringify({ padL: m.padL, padR: m.padR, padT: m.padT, padB: m.padB, padLRatio: m.padLRatio }));
 
-    ok(`S1 @ ${label}: the text measure is 6.0in / 60 characters — the number a screenplay page is defined by`,
-      Math.abs(m.measure - MEASURE) <= 1 && Math.abs(m.measureInChars - 60) < 0.5,
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+    // ok(`S1 @ ${label}: the text measure is 6.0in / 60 characters — the number a screenplay page is defined by`,
+    //   Math.abs(m.measure - MEASURE) <= 1 && Math.abs(m.measureInChars - 60) < 0.5,
+    //   JSON.stringify({ measure: m.measure, measureInChars: m.measureInChars }));
+    ok(`S1 @ ${label} [one page size]: the text measure is 6.0in / 60 characters — the number a screenplay page is defined by`,
+      Math.abs(m.measure - m.width * 36 / 51) <= 1 && Math.abs(m.measureInChars - 60) < 0.5,
       JSON.stringify({ measure: m.measure, measureInChars: m.measureInChars }));
 
-    ok(`S1 @ ${label}: Courier at the standard metric — 12pt type, 10 characters per inch, 6 lines per inch`,
-      Math.abs(m.fontSize - 16) < 0.01 && Math.abs(m.lineHeight - 16) < 0.01
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+    // ok(`S1 @ ${label}: Courier at the standard metric — 12pt type, 10 characters per inch, 6 lines per inch`,
+    //   Math.abs(m.fontSize - 16) < 0.01 && Math.abs(m.lineHeight - 16) < 0.01
+    //     && Math.abs(m.advPerEm - 0.6) < 0.005 && Math.abs(m.lhPerEm - 1) < 0.01,
+    //   JSON.stringify({ fontSize: m.fontSize, lineHeight: m.lineHeight, advPerEm: m.advPerEm, lhPerEm: m.lhPerEm }));
+    ok(`S1 @ ${label} [one page size]: Courier at the standard metric — the sheet's own 12pt (width over 51), 10 characters per inch, 6 lines per inch`,
+      Math.abs(m.fontSize - m.width / 51) < 0.05 && Math.abs(m.lineHeight - m.fontSize) < 0.01
         && Math.abs(m.advPerEm - 0.6) < 0.005 && Math.abs(m.lhPerEm - 1) < 0.01,
       JSON.stringify({ fontSize: m.fontSize, lineHeight: m.lineHeight, advPerEm: m.advPerEm, lhPerEm: m.lhPerEm }));
 
@@ -273,8 +292,12 @@ await withHarness(async (app) => {
   await app.typeKeys('INT. A VERY LONG LOCATION NAME THAT RUNS ON AND ON - CONTINUOUS NIGHT');
   await sleep(400);
   const widthAfter = await app.evalJs("document.querySelector('.script-sheet').getBoundingClientRect().width");
-  ok('S1: the paper\'s width does not change as the writer types — the shrink-wrap defect behind SC-V1/SC-V3 is closed (Law 1: the measure is the one inviolable constant)',
-    Math.abs(widthAfter - widthBefore) < 0.5 && Math.abs(widthAfter - PAGE_W) <= 1,
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+  // ok('S1: the paper\'s width does not change as the writer types — the shrink-wrap defect behind SC-V1/SC-V3 is closed (Law 1: the measure is the one inviolable constant)',
+  //   Math.abs(widthAfter - widthBefore) < 0.5 && Math.abs(widthAfter - PAGE_W) <= 1,
+  //   JSON.stringify({ widthBefore, widthAfter }));
+  ok('S1 [one page size]: the paper\'s width does not change as the writer types — the shrink-wrap defect behind SC-V1/SC-V3 is closed (Law 1: the measure is the one inviolable constant)',
+    Math.abs(widthAfter - widthBefore) < 0.5 && Math.abs(widthAfter - ORDINARY[LAPTOP_W]) <= 1,
     JSON.stringify({ widthBefore, widthAfter }));
 
   // The scaling law: when the room is genuinely narrower than a page, the
@@ -303,9 +326,14 @@ await withHarness(async (app) => {
     hasModePagecol: !!document.querySelector('.mode-pagecol'),
     hasScriptPage: !!document.querySelector('.script-page'),
   }))()`);
-  ok('S1 (legacy, <1100px): the page is a true US Letter page below the DeskFrame gate too — same aspect, same 12pt metric, same 60-character measure',
-    Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && Math.abs(legacy.fontSize - 16) < 0.01
-      && Math.abs(legacy.lineHeight - 16) < 0.01 && Math.abs(legacy.measureInChars - 60) < 0.5,
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+  // ok('S1 (legacy, <1100px): the page is a true US Letter page below the DeskFrame gate too — same aspect, same 12pt metric, same 60-character measure',
+  //   Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && Math.abs(legacy.fontSize - 16) < 0.01
+  //     && Math.abs(legacy.lineHeight - 16) < 0.01 && Math.abs(legacy.measureInChars - 60) < 0.5,
+  //   JSON.stringify({ aspect: legacy.aspect, fontSize: legacy.fontSize, measureInChars: legacy.measureInChars }));
+  ok('S1 (legacy, <1100px) [one page size]: the page is a US Letter page below the DeskFrame gate too, at an ordinary Page\'s width — same aspect, its own 12pt metric, same 60-character measure',
+    Math.abs(legacy.aspect - ASPECT) / ASPECT < 0.005 && Math.abs(legacy.width - ORDINARY[LEGACY_W]) <= 1 && Math.abs(legacy.fontSize - legacy.width / 51) < 0.05
+      && Math.abs(legacy.lineHeight - legacy.fontSize) < 0.01 && Math.abs(legacy.measureInChars - 60) < 0.5,
     JSON.stringify({ aspect: legacy.aspect, fontSize: legacy.fontSize, measureInChars: legacy.measureInChars }));
   ok('S1 (legacy): the markup shape is still the pre-AB1 legacy branch — no DeskFrame, no .mode-pagecol, the .script-page wrapper (fx7.mjs S1\'s own invariant, unchanged by SC1)',
     !legacyShape.hasDeskFrame && !legacyShape.hasModePagecol && legacyShape.hasScriptPage, JSON.stringify(legacyShape));
@@ -671,9 +699,15 @@ if (process.env.HARNESS_PARKED === '1') {
     // sc2.mjs's S2b section (every sheet, uniform, at five legs, on a genuinely
     // multi-page document, plus the gap-is-chrome and first-line-offset truths
     // this check could never have reached).
-    pok('PARKED (was "S1 @ <leg>: the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11") — SC2 S2b: the surface renders a SEQUENCE of sheets, so a check reading querySelector(\'.script-sheet\') silently measures the first of N; the law it carried is intact and multiplied. Live successors in this file\'s own S1 loop and in sc2.mjs\'s S2b section',
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page, and its type is its width over 51). As it stood, verbatim:
+    // pok('PARKED (was "S1 @ <leg>: the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11") — SC2 S2b: the surface renders a SEQUENCE of sheets, so a check reading querySelector(\'.script-sheet\') silently measures the first of N; the law it carried is intact and multiplied. Live successors in this file\'s own S1 loop and in sc2.mjs\'s S2b section',
+    //   parked.sheetCount === 1 && parked.inSequence === true
+    //     && Math.abs(parked.width - PAGE_W) <= 1 && Math.abs(parked.height - PAGE_H) <= 1
+    //     && Math.abs(parked.aspect - ASPECT) / ASPECT < 0.005,
+    //   JSON.stringify(parked));
+    pok('PARKED [one page size] (was "S1 @ <leg>: the sheet is a US Letter page — 8.5 x 11in, aspect within 0.5% of 8.5:11") — SC2 S2b: the surface renders a SEQUENCE of sheets, so a check reading querySelector(\'.script-sheet\') silently measures the first of N; the law it carried is intact and multiplied. Live successors in this file\'s own S1 loop and in sc2.mjs\'s S2b section',
       parked.sheetCount === 1 && parked.inSequence === true
-        && Math.abs(parked.width - PAGE_W) <= 1 && Math.abs(parked.height - PAGE_H) <= 1
+        && Math.abs(parked.width - ORDINARY[LAPTOP_W]) <= 1 && Math.abs(parked.height - parked.width * 11 / 8.5) <= 1
         && Math.abs(parked.aspect - ASPECT) / ASPECT < 0.005,
       JSON.stringify(parked));
   });
