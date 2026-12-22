@@ -228,7 +228,12 @@
    Overlays only: the column, the page and the editor keep their rects (flux3-s4b-l4.mjs RECT). ---- */
 :root[data-flux3][data-theme='flux'] .mode-pagecol:has(> [data-flux3-docframe]) .flux-readouts > :is(.flux-frame, .flux-brackets){ display:none; }
 :root[data-flux3][data-theme='flux'] .mode-pagecol:has(> [data-flux3-docframe]) .flux-readout-head > :is(.flux-readout-doc, .flux-readout-trk){ display:none; }
-:root[data-flux3][data-theme='flux'] .flux3-bracket{ position:absolute; z-index:2; width:16px; height:16px; box-sizing:border-box; border:2px solid var(--f3-room-cyan); pointer-events:none; }
+:root[data-flux3][data-theme='flux'] .flux3-bracket{ position:absolute; z-index:2; width:16px; height:16px; box-sizing:border-box; border:2px solid var(--f3-room-cyan); pointer-events:none; display:none; }
+/* M1 (Nick, Dec 21, 3:39 and 3:42 pm: "we have enough square accents and boxes and distracting little visuals in Flux"): the page's two corner brackets are not drawn at all, menus open or shut. They stay in the DOM (three checks count them), hidden by the `display:none` above; the line before it, parked: the same rule without it. */
+/* M1: the open menu's foot runs on across the gap to the page's edge (the menu's own outline stops 16 px short, at the grip's lane); one line per menu, the page's bottom-left corner for the Front, its bottom-right for the Back, drawn in the page's column beside the brackets' old places so it follows the page's own measured edge */
+:root[data-flux3][data-theme='flux'] .flux3-join{ position:absolute; z-index:2; width:16px; height:1px; background:var(--f3-beam); pointer-events:none; display:none; }
+:root[data-flux3][data-theme='flux'] .desk-frame-stage:has(.wz-sliver-panel[data-open='true']) .flux3-join-l,
+:root[data-flux3][data-theme='flux'] .desk-frame-stage:has(.wz-tutor-panel[data-open='true']) .flux3-join-r{ display:block; }
 :root[data-flux3][data-theme='flux'] .flux3-bracket-tl{ border-right:none; border-bottom:none; }
 :root[data-flux3][data-theme='flux'] .flux3-bracket-br{ border-left:none; border-top:none; }
 /* ---- THE FOOTER AND ITS ONE "+" (Nick, Dec 2: A5-A7; FluxFoot.tsx, DeskInstrument.tsx). "N WORDS · N CONNECTIONS · PG n/m" in one voice and one size, the + right after the
