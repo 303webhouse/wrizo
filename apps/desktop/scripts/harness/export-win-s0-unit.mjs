@@ -5,6 +5,7 @@
 //   E2  the file name: kept as typed (spaces tidied), never renames the Page, the Page's own name is not kept, a character a file cannot hold is left out of the file's name only
 //   E3  the PDF gives back the pages it was written from: as many as the file holds, and the first one's words where the file puts them
 //   E4  "Set as my default" never carries the memory to other Pages
+//   E5  (Fable, Dec 22, 2:04 pm) an old Page with no settings of its own shows the plain ones; exporting it writes the memory and leaves it showing them, whatever her Default is
 // Run: node scripts/harness/export-win-s0-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -20,7 +21,7 @@ const run = (src, mods, extra) => {
   return module.exports;
 };
 const checks = [];
-const NAMES = ['E1', 'E2', 'E3', 'E4'];
+const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (v) => JSON.stringify(v);
 const clone = (v) => (v === undefined ? v : JSON.parse(J(v)));
@@ -50,7 +51,7 @@ const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name]
   await load('defaults', () => { const whole = run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }); PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store, './wholePageSettings': whole }, anything); });
   await load('memory', () => {
     const names = run(read('../../src/store/pageExport.ts'), {}, anything);
-    const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => null }, './flag': { REORG: false }, '../store/pageExport': names };
+    const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => S.userDefault ?? null }, '../store/wholePageSettings': run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }), './flag': { REORG: false }, '../store/pageExport': names };
     D = run(read('../../src/reorg/docSettings.ts'), mods);
     X = run(read('../../src/reorg/exportMemory.ts'), { ...mods, './docSettings': D });
   });
@@ -127,5 +128,13 @@ check('E4', 'defaults', () => {
   PD.setUserPageDefaults({ ...FALLBACK, export: { last: 'pdf', name: 'Mine' }, margins: 'narrow' });
   const d = PD.getUserPageDefaults();
   ok('E4', !!d && d.margins === 'narrow' && !('export' in d), d);
+});
+check('E5', 'memory', () => {
+  seed();
+  S.userDefault = { ...FALLBACK, margins: 'wide', lineSpacing: 2 };
+  const wrote = X.rememberExport('bare', { last: 'docx' });
+  const ps = rowOf('bare').pageSettings;
+  S.userDefault = null;
+  ok('E5', wrote && ps.margins === 'normal' && ps.lineSpacing === 1.6 && J(ps.export) === J({ last: 'docx' }), ps);
 });
 done();
