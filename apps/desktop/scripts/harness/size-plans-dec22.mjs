@@ -9,6 +9,10 @@
 //   F5  the padlock is the app's own drawing, not an emoji, and a locked level can be read (4.5 or better, night and day)
 //   F6  by day no greyed button is fainter than 3 to 1
 //   F7  Session to Story's button paints 36 px at 2560 and 32 at 1366
+// Fable's three on 881d64732 (Dec 22, 2:24 pm):
+//   F8  the Table's rows are 40 at 2560 and 30 at 1366, the name and its kind on one line in the middle of the row
+//   F9  Analyze's window is 870 at 2560 and 694 at 1366, and the hint in its question field is not cut
+//   F10 labels, notes and counts take the Card tag's size, so in Arbor (menus in small capitals) a Card's count is never bigger than its name
 //
 // Run:  node apps/desktop/scripts/harness/size-plans-dec22.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
@@ -65,10 +69,10 @@ const SHADES = `(() => [...document.querySelectorAll('*')].filter((e) => { const
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
-  const fresh = async (width) => {
+  const fresh = async (width, theme = 'machina') => {
     await app.emulateDpr(1, width, width >= 2560 ? 1250 : 768);
     await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','machina'); null");
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme', '" + theme + "'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
   };
@@ -100,6 +104,10 @@ await withHarness(async (app) => {
         got.lockNight = await ev(RATIO('.wz-an-level:disabled [data-an-name]'));
       }
       if (name === 'new-board' && width === 2560) got.nameFace = await ev("getComputedStyle(document.querySelector('.wz-newboard-name')).fontFamily");
+      if (name === 'table') got[`rows ${width}`] = await ev(`(() => { const mid = (e) => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return r.top + r.height / 2; };
+        return [...document.querySelectorAll('.wz-ct tbody tr')].map((tr) => { const b = tr.getBoundingClientRect(); const [n, k] = tr.querySelectorAll('td'); return { h: Math.round(b.height), name: Math.round(mid(n) - (b.top + b.height / 2)), kind: Math.round(mid(k) - (b.top + b.height / 2)) }; }); })()`);
+      if (name === 'analyze') got[`an ${width}`] = await ev(`(() => { const w = document.querySelector('.wz-an'); const f = w && w.querySelector('input'); if (!f) return null; const s = getComputedStyle(f); const c = document.createElement('canvas').getContext('2d'); c.font = s.font || (s.fontSize + ' ' + s.fontFamily);
+        return { w: Math.round(w.getBoundingClientRect().width), room: Math.round(f.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), hint: Math.ceil(c.measureText(f.placeholder).width) }; })()`);
       if (name === 'story') got[`story ${width}`] = await ev("(() => { const b = document.querySelector('[data-story-open]'); if (!b) return null; const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()");
     }
   }
@@ -120,9 +128,18 @@ await withHarness(async (app) => {
   const greyDay = await ev(RATIO('.wz-pe button:disabled'));
   ok('F6 by day no greyed button is fainter than 3 to 1', greyDay.length >= 2 && askDay.length >= 1 && [...greyDay, ...askDay].every((x) => x.ratio >= 3), { editor: greyDay, ask: askDay });
   ok('F7 Session to Story\'s button paints 36 px at 2560 and 32 at 1366', J(got['story 2560']) === J([36, 36]) && J(got['story 1366']) === J([32, 32]), { big: got['story 2560'], small: got['story 1366'] });
+  const rowsAt = (w, h) => (got[`rows ${w}`] || []).length >= 4 && got[`rows ${w}`].every((r) => Math.abs(r.h - h) <= 1 && Math.abs(r.name) <= 2 && Math.abs(r.kind) <= 2);
+  ok('F8 the Table\'s rows are 40 at 2560 and 30 at 1366, name and kind on one line in the middle', rowsAt(2560, 40) && rowsAt(1366, 30), { big: got['rows 2560'], small: got['rows 1366'] });
+  const an = (w, want) => !!got[`an ${w}`] && Math.abs(got[`an ${w}`].w - want) <= 2 && got[`an ${w}`].hint <= got[`an ${w}`].room;
+  ok('F9 Analyze\'s window is 870 at 2560 and 694 at 1366, its hint not cut', an(2560, 870) && an(1366, 694), { big: got['an 2560'], small: got['an 1366'] });
+  await fresh(2560, 'plateau');
+  await screens.room(app, { tone: 'dark', width: 2560, theme: 'plateau' });
+  await sleep(500);
+  const sizes = await ev("({ theme: document.documentElement.getAttribute('data-theme'), names: [...document.querySelectorAll('.wz-room-card-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)), labels: [...document.querySelectorAll('.wz-room-card-meta, .wz-room-group-head')].map((e) => parseFloat(getComputedStyle(e).fontSize)) })");
+  ok('F10 in Arbor no label or count is bigger than a Card\'s name; labels are the Card tag\'s 14 at 2560', sizes.theme === 'plateau' && sizes.names.length >= 4 && sizes.labels.length >= 4 && Math.max(...sizes.labels) <= 14 && Math.max(...sizes.labels) < Math.min(...sizes.names), sizes);
 });
 
-const WANT = SIZES.length * Object.keys(WINDOWS).length + 7;
+const WANT = SIZES.length * Object.keys(WINDOWS).length + 10;
 const passed = checks.filter((c) => c.pass).length;
 const clean = passed === checks.length && checks.length === WANT;
 console.log(clean ? `\nSIZE-PLANS-DEC22 VERIFY: PASS (${checks.length} checks)` : `\nSIZE-PLANS-DEC22 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed (${checks.length} of ${WANT} ran)`);
