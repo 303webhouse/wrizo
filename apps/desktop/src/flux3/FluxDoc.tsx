@@ -104,8 +104,8 @@ function Doc({ paperRef, entryId }: Props) {
       <span className="flux3-bracket flux3-bracket-tl chrome-fade" aria-hidden="true" data-flux3-bracket="tl" style={{ left: frame.left - 5, top: frame.top - 5 }} />
       <span className="flux3-bracket flux3-bracket-br chrome-fade" aria-hidden="true" data-flux3-bracket="br" style={{ left: frame.right - 11, top: frame.top + frame.height - 11 }} />
       {/* M1: the open menu's foot runs on to the page's edge (flux-v3.css); the brackets above are not drawn */}
-      <span className="flux3-join flux3-join-l chrome-fade" aria-hidden="true" data-flux3-join="l" style={{ left: frame.left - JOIN_W, top: frame.top + frame.height - 1 }} />
-      <span className="flux3-join flux3-join-r chrome-fade" aria-hidden="true" data-flux3-join="r" style={{ left: frame.right, top: frame.top + frame.height - 1 }} />
+      <span className="flux3-join flux3-join-l chrome-fade" aria-hidden="true" data-flux3-join="l" style={{ left: frame.left - JOIN_W, top: frame.top + frame.height - 2 }} />
+      <span className="flux3-join flux3-join-r chrome-fade" aria-hidden="true" data-flux3-join="r" style={{ left: frame.right, top: frame.top + frame.height - 2 }} />
       {boxFor === entryId && <FootBox entryId={entryId} x={frame.right + BOX_GAP} y={frame.top + frame.height} most={frame.height} />}
     </>,
     host,
