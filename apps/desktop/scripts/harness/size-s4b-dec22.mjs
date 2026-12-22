@@ -48,8 +48,8 @@ try {
         const page = async () => { await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/page/w-ch1'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1500); };
         const read = async (screen) => { const got = await ev(CENSUS(floor)); for (const [k, v] of Object.entries(got || {})) rows.push([theme, W, screen, k, v.n, v.text]);
           const m = await ev(`(() => { const one = (s) => [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().width > 0); const fs = (s) => { const e = one(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
-            const chip = one('.wz-ink-chips .wz-ink-chip'); const foot = one('.reorg-part-foot'); let painted = null; if (foot) { const k = parseFloat(getComputedStyle(foot).getPropertyValue('--wz-k')) || 1; painted = Math.round(parseFloat(getComputedStyle(foot).fontSize) * k * 10) / 10; }
-            return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted }; })()`);
+            const chip = one('.wz-ink-chips .wz-ink-chip'); const foot = one('.reorg-part-foot'); let painted = null, k = null; if (foot) { k = parseFloat(getComputedStyle(foot).getPropertyValue('--wz-k')) || 1; painted = Math.round(parseFloat(getComputedStyle(foot).fontSize) * k * 10) / 10; }
+            return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted, k }; })()`);
           extra.push({ theme, W, screen, ...m }); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
@@ -59,7 +59,7 @@ try {
         await read('text+fontlist');
         await page(); await front();
         const tabs = await ev("[...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].map((t) => t.id)");
-        for (const id of tabs) { if (id === 'wz-sliver-tab-text') continue; await click('#' + id, 700); for (const f of await ev("[...document.querySelectorAll('.wz-sliver [data-text-fold][aria-expanded=\"false\"], .wz-sliver [aria-expanded=\"false\"][data-fold]')].slice(0, 6).map((b, i) => { b.setAttribute('data-census-fold', i); return i; })")) await click(`[data-census-fold="${f}"]`, 400); await read('front:' + id.replace('wz-sliver-tab-', '')); }
+        for (const id of tabs) { if (id === 'wz-sliver-tab-text') continue; await click('#' + id, 700); if (id === 'wz-sliver-tab-ink') { for (const r of await ev("[...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row'))")) { if (await ev(`document.querySelector('[data-ink-row="${r}"]')?.getAttribute('aria-expanded') !== 'true'`)) await click(`[data-ink-row="${r}"]`, 500); await read('ink:' + r); } } for (const f of await ev("[...document.querySelectorAll('.wz-sliver [data-text-fold][aria-expanded=\"false\"], .wz-sliver [aria-expanded=\"false\"][data-fold]')].slice(0, 6).map((b, i) => { b.setAttribute('data-census-fold', i); return i; })")) await click(`[data-census-fold="${f}"]`, 400); await read('front:' + id.replace('wz-sliver-tab-', '')); }
         await page(); if (await ev("!!document.querySelector('.wz-tutor-grip')")) { await click('.wz-tutor-grip', 900); await read('back'); }
         await page();
         const cats = await ev("[...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-category]')].map((b) => b.getAttribute('data-category'))");
@@ -72,8 +72,9 @@ try {
         ok(`R [${theme} ${W}] the font rows and the Add box draw at the Font box's words`, fontRead.face !== null && fontRead.row === fontRead.face && fontRead.add === fontRead.face, fontRead);
         const chips = mine.map((x) => x.chip).filter((v) => v !== null);
         ok(`C [${theme} ${W}] the swatch chips reach the smallest press`, chips.length > 0 && chips.every((v) => v >= (W === 2560 ? 28 : 24) - 0.1), chips);
-        const feet = mine.map((x) => x.foot).filter((v) => v !== null);
-        ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? 15 : 11} px`, feet.length > 0 && feet.every((v) => Math.abs(v - (W === 2560 ? 15 : 11)) <= 0.6), feet.slice(0, 4));
+        const feet = mine.filter((x) => x.foot !== null);
+        // 15 px at 2560; at 1366 as before, 11 px x the page's own zoom (it keeps what it was there)
+        ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, as before'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * x.k)) <= 0.6), feet.slice(0, 3).map((x) => [x.foot, x.k]));
       }
     }
   });

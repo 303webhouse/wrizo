@@ -44,6 +44,6 @@
   /* the Notes home's doors in the desk's own rail */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .desk-rail-label{ font-size:max(11px, var(--sz-menu-label)); }
 
-  /* a Section's foot, on the page: it was painted as large as her words (11 px x the page's zoom, 19.6 at 2560); it paints 11 -> 15 */
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot{ font-size:calc((11px + 4px * var(--wz-t)) / var(--wz-k, 1)); }
+  /* a Section's foot, on the page: it was painted as large as her words (11 px x the page's zoom, 19.6 at 2560). At 1366 it keeps what it was (11 px x the zoom); at 2560 it paints 15, and slides between */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot{ font-size:calc(11px + (15px / var(--wz-k, 1) - 11px) * var(--wz-t)); }
 }
