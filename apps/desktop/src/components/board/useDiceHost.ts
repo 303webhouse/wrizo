@@ -17,7 +17,7 @@ import type { Box } from '../../types';
 
 const NAMED_W = 0.2;   // a name's Card is a small one, the width Studio's place Cards have
 
-export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn }: {
+export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn, putAway }: {
   id: string;
   t: (term: DeskTermId) => string;
   boxes: Box[];
@@ -30,6 +30,8 @@ export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, se
   boardMode: BoardView;
   /** fields are drawn on this Board (plansOn(theme)): where they are not, a rolled word is only to read */
   fieldsOn: boolean;
+  /** a dice press wrote: the Board's own Undo, up from an earlier act, goes, so it cannot take that act back in this one's place (the tray has its own) */
+  putAway: () => void;
 }): DiceHost {
   // the one selected Card she writes on herself: not a group, a Sheet, a picture, a ported Page's Card or a saved talk
   const chosen = boxes.find((b) => b.id === selectedId);
@@ -58,6 +60,7 @@ export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, se
   };
 
   const name = (word: string) => {
+    putAway();
     if (card?.empty) {
       const into = card.id;
       setBoxes((prev) => prev.map((b) => (b.id === into && !(b.text ?? '').trim() ? withCardText(b, word) : b)));
@@ -82,6 +85,7 @@ export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, se
     const at = card?.fields.find((f) => f.empty && f.name.trim().toLowerCase() === field.toLowerCase());
     if (!card || !at) return null;
     const into = card.id, fieldId = at.id;
+    putAway();
     setBoxes((prev) => withCardValue(prev, into, fieldId, word));
     return () => setBoxes((prev) => (prev.find((b) => b.id === into)?.fields?.[fieldId] === word ? withCardValue(prev, into, fieldId, null) : prev));
   };

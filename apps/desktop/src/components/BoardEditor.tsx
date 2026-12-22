@@ -960,7 +960,7 @@ export function BoardEditor({ id }: { id: string }) {
   }, [inkNow, !!initialEntry]);
 
   // STUDIO's dice (TUTOR-B): what the tray at the Board's foot may read of this Board and write into it. A hook, so it stands above the early return.
-  const diceHost = useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn: plansOn(theme) });
+  const diceHost = useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn: plansOn(theme), putAway: () => { lastActionRef.current = null; setCanUndo(false); } });
 
   if (!initialEntry) return null;
 
