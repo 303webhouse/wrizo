@@ -15,10 +15,10 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
 const read = (rel) => lf(fs.readFileSync(new URL(rel, import.meta.url), 'utf8'));
-const load = (src) => {
+const load = (src, mods = {}) => {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const module = { exports: {} };
-  new Function('require', 'exports', 'module', out)((p) => { throw new Error('unstubbed import ' + p); }, module.exports, module);
+  new Function('require', 'exports', 'module', out)((p) => { if (p in mods) return mods[p]; throw new Error('unstubbed import ' + p); }, module.exports, module);
   return module.exports;
 };
 const checks = [];
@@ -35,7 +35,8 @@ const done = () => {
 
 let M;
 try {
-  M = load(read('../../src/store/scriptRename.ts'));
+  const source = read('../../src/store/scriptRename.ts');
+  M = load(source, { './scriptMetrics': load(read('../../src/store/scriptMetrics.ts')) });
   if (typeof M.renamePlaces !== 'function' || typeof M.applyRename !== 'function') throw new Error('no renamePlaces');
 } catch (e) {
   for (const n of NAMES) ok(n, false, 'the module is not there: ' + String(e && e.message).slice(0, 200));

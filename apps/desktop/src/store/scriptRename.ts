@@ -1,0 +1,97 @@
+// RENAME EVERYWHERE, ITS ENGINE (Fable, Dec 22, 2:24 pm; the Wrizors' menus 05: every change shown before it happens). Pure: no store, no screen, nothing saved. The caller gives the whole script's Sections
+// in order; this gives back every place the old name stands, each with its line as it is and as it would be, and changes nothing. A second call applies only the places she ticked.
+//   - Cues, headings, action, speech, parentheticals: every element's words. Whole words only ("Ann" never touches "Annie", "Ann-Marie" or "Mary-Ann"). A possessive stays.
+//   - (V.O.), (O.S.), (CONT'D) stay. The new name takes the shape of what it replaces: capitals stay capitals.
+//   - A place where the name could be just a word ("Will you stay?") comes back unticked. A cue never does.
+//   - Each change is a `swap` in the terms of INK's marks (store/marks.ts Edit: start, removed, added, swap), so a highlight on the old name moves onto the new one.
+import type { ScriptEl, ScriptElType } from '../types';
+import { UPPERCASE_TYPES } from './scriptMetrics';
+
+export interface RenameEdit { start: number; removed: number; added: string; swap: true }
+export interface RenamePlace { section: string; id: string; type: ScriptElType; line: string; would: string; edit: RenameEdit; ticked: boolean }
+export interface RenameSection { id: string; elements: readonly ScriptEl[] }
+
+// given names and role words that are also everyday words: where only a sentence's start gives them their capital, she is asked
+const WORDS = new Set(('WILL MAY JUNE APRIL AUGUST HOPE FAITH GRACE JOY ROSE LILY DAISY IVY HOLLY VIOLET IRIS DAWN SUMMER AUTUMN SKY RAIN RIVER BROOK DALE GLEN CLIFF STONE FRANK RICH BILL MARK PAT ART RAY BOB NICK ROB SUE JACK '
+  + 'VICTOR GUY DON GENE CHASE HUNTER MILES PAGE REED WADE LANCE DREW HARMONY MELODY ANGEL KING QUEEN PRINCE BISHOP JUDGE MAJOR YOUNG WHITE BLACK BROWN GREEN GRAY GREY LONG SHORT WOLF FOX HAWK ROBIN JAY COLT BUCK '
+  + 'RUSTY SANDY PENNY HONEY STAR SUNNY CRYSTAL AMBER RUBY PEARL JADE OLIVE HAZEL GINGER BUD CHIP CASH PRICE BEST GOOD LOVE GRANT').split(' '));
+
+const straight = (s: string): string => s.replace(/[‘’]/g, "'");   // one character for one, so places stay where they are
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const EXTENSION = /\((?:V\.O\.|O\.S\.|O\.C\.|CONT'D)\)/gi;
+const LETTER = /[\p{L}\p{N}]/u;
+const titled = (s: string): string => s.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
+
+/** The new name in the shape of what stood there: all capitals, all small letters, or her own capitals (typed all in capitals, a capital on each word only). */
+function shaped(found: string, to: string): string {
+  if (found.length > 1 && found === found.toUpperCase() && found !== found.toLowerCase()) return to.toUpperCase();
+  if (found === found.toLowerCase()) return to.toLowerCase();
+  return to === to.toUpperCase() ? titled(to) : to;
+}
+
+/** Is this a whole word here? Letters and digits end it; so do an apostrophe or a hyphen that joins it to more letters on the left, and a hyphen on the right. */
+function whole(text: string, from: number, to: number): boolean {
+  const before = text[from - 1] ?? '', after = text[to] ?? '';
+  if (LETTER.test(before) || LETTER.test(after)) return false;
+  if ((before === '-' || before === "'") && LETTER.test(text[from - 2] ?? '')) return false;
+  return !(after === '-' && LETTER.test(text[to + 1] ?? ''));
+}
+
+const startsSentence = (text: string, at: number): boolean => /(?:^|[.!?…:]|--|—)["'“‘(\s]*$/u.test(text.slice(0, at));
+
+function couldBeAWord(type: ScriptElType, text: string, at: number, found: string, isWord: boolean): boolean {
+  if (type === 'character') return false;                                                   // a cue is a name
+  const shownInCapitals = UPPERCASE_TYPES.has(type);                                          // headings and transitions: the screen capitals them, so their own case says nothing
+  if (!shownInCapitals && found === found.toLowerCase()) return true;                        // a name wears a capital
+  if (!isWord) return false;
+  if (shownInCapitals) return true;
+  const shouted = found.length > 1 && found === found.toUpperCase();
+  if (shouted && type === 'action') return false;                                            // a character brought on, in capitals
+  return startsSentence(text, at);
+}
+
+/** Every place `from` stands in the script, with what `to` would make of it. Nothing to find, or nothing to change: an empty list. */
+export function renamePlaces(sections: readonly RenameSection[], from: string, to: string): RenamePlace[] {
+  const old = straight(from).trim(), now = to.trim();
+  if (!old || !now) return [];
+  const isWord = WORDS.has(old.toUpperCase());
+  const find = new RegExp(old.split(/\s+/).map(escape).join('\\s+'), 'giu');
+  const out: RenamePlace[] = [];
+  for (const section of sections) {
+    for (const el of section.elements) {
+      const text = el.text;
+      const seen = straight(text);
+      const kept: Array<[number, number]> = el.t === 'character' ? [...seen.matchAll(EXTENSION)].map((m) => [m.index, m.index + m[0].length]) : [];
+      for (const m of seen.matchAll(find)) {
+        const at = m.index, end = at + m[0].length;
+        if (!whole(seen, at, end) || kept.some(([a, b]) => at >= a && end <= b)) continue;
+        const found = text.slice(at, end);
+        const added = shaped(found, now);
+        const would = text.slice(0, at) + added + text.slice(end);
+        if (would === text) continue;
+        out.push({ section: section.id, id: el.id, type: el.t, line: text, would, edit: { start: at, removed: end - at, added, swap: true }, ticked: !couldBeAWord(el.t, seen, at, found, isWord) });
+      }
+    }
+  }
+  return out;
+}
+
+/** The Sections with her ticked places changed. A place whose line is no longer as it was listed is left alone; an element with nothing to change is the same object. */
+export function applyRename(sections: readonly RenameSection[], places: readonly RenamePlace[]): { id: string; elements: ScriptEl[] }[] {
+  const byElement = new Map<string, RenamePlace[]>();
+  for (const p of places) {
+    if (!p.ticked) continue;
+    const key = `${p.section}\n${p.id}`;
+    byElement.set(key, [...(byElement.get(key) ?? []), p]);
+  }
+  return sections.map((section) => ({
+    id: section.id,
+    elements: section.elements.map((el) => {
+      const mine = (byElement.get(`${section.id}\n${el.id}`) ?? []).filter((p) => p.line === el.text);
+      if (!mine.length) return el;
+      // from the last to the first, so each change's start still stands
+      const text = [...mine].sort((a, b) => b.edit.start - a.edit.start).reduce((t, p) => t.slice(0, p.edit.start) + p.edit.added + t.slice(p.edit.start + p.edit.removed), el.text);
+      return { ...el, text };
+    }),
+  }));
+}
