@@ -21,6 +21,8 @@
 // The pieces are placed in VIEWPORT pixels for the window (and placed again on a resize, from the same seed); each carries its geometry as
 // data-x1/y1/x2/y2/w, so scripts/frames/arbor2-r5.mjs r5-pergola measures exactly what is drawn.
 // Ambiance 0 (spec): the mockup has no Ambiance control of its own yet; reduced motion stands in for it.
+import { isArbor2 } from './flag';
+
 const SESSION_START = Date.now();
 const INSET = 80;   // the layer sits at inset -80px (styles), so its sheet's origin is (-80, -80) in viewport pixels
 
@@ -105,7 +107,8 @@ export function pergola(W: number, H: number, r: () => number): { beams: Bar[]; 
   return { beams, cross, leaves };
 }
 
-export function mountSun(root: HTMLElement): void {
+/** Returns the afternoon's own pass (`shade`): the room calls it when the theme changes, so the ground leaves with Arbor and is written again the moment she returns. */
+export function mountSun(root: HTMLElement): () => void {
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
   const layer = document.createElement('div');
@@ -149,11 +152,13 @@ export function mountSun(root: HTMLElement): void {
   if (reduce) layer.setAttribute('data-still', 'true');
 
   const shade = () => {
+    // the afternoon's ground is Arbor's (Fable, Dec 22: it was left on <html> for Flux, Machina and Nomad once Arbor had been open in a sitting)
+    if (!isArbor2()) { root.style.removeProperty('--arbor2-afternoon'); root.style.removeProperty('--arbor2-day-ground'); return; }
     const t = afternoonT(new Date(), SESSION_START);
     root.style.setProperty('--arbor2-afternoon', t.toFixed(3));
     root.style.setProperty('--arbor2-day-ground', mixHex('#F1EAD8', '#EEE2C8', t));
   };
   shade();
-  if (reduce) return;
-  setInterval(shade, 60000);
+  if (!reduce) setInterval(shade, 60000);
+  return shade;
 }

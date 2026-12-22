@@ -2611,3 +2611,5 @@ themesMenusOnPageHint=the menus open from the page's edges; the stars and glints
 themesMenusLaidOut=Menus Laid Out as in Arbor and Machina
 themesMenusLaidOutHint=each menu stands beside the page, its folds in the same places, top to bottom
 typeSizeWord=Size
+deleteDialogConfirmTrash=Trash
+deleteDialogConfirmRemove=Remove

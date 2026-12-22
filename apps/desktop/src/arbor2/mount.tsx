@@ -72,7 +72,11 @@ const poolAt = (t: number): [string, string][] => {
 };
 // (the test-only room pin, flag.ts: it outranks the clock and the Room row, and is read from the URL only - nothing stored, nothing shown)
 const roomPin = arbor2RoomPin();
+// THE ROOM'S COLOURS ARE ARBOR'S ONLY (Fable, Dec 22: dawn and dusk painted Flux, Machina and Nomad once Arbor had been open in a sitting): this module stays loaded when she leaves Arbor, and it watches the room and a timer, never the theme. So the room paints only while
+// Arbor is the theme (isArbor2); when she leaves, what it wrote on <html> (the fade's colours and --arbor2-t) is taken off, and when she comes back, inside the fade or not, the next pass writes it again.
+const leaveRoom = () => { fadeToks = null; clearInline(); root.style.removeProperty('--arbor2-t'); };
 const applyRoom = () => {
+  if (!isArbor2()) { leaveRoom(); return; }
   const t = roomPin ? (roomPin === 'day' ? 1 : 0) : dayness(root.getAttribute('data-room'), nowMinutes(), !!reducedMQ?.matches);
   const fading = t > 0 && t < 1;
   if (!fading) { fadeToks = null; clearInline(); }
@@ -104,13 +108,13 @@ const setRoom = (c: Choice) => { const v = dataRoomOf(c); if (v) root.setAttribu
 // rule reaches another theme; under the explicit ?arbor2=1 it stays on, as before.
 const markArbor = () => { if (isArbor2()) root.setAttribute('data-arbor2', 'true'); else root.removeAttribute('data-arbor2'); };
 markArbor();
-subscribeTheme(() => markArbor());
+subscribeTheme(() => { markArbor(); applyRoom(); shadeSun(); });   // (leaving Arbor takes the room's colours off <html> at once; coming back writes them again at once, inside the fade or not)
 // NICK RULED (Nov 9, 11:29 pm, via Fable): the night room takes brown B - set before the room's tokens are first read; the bar's Night browns row
 // (Now / A / B / C) is gone with A and C (styles/arbor-v2.css). In-session attribute, nothing stored.
 root.setAttribute('data-arbor2-brown', 'b');
 applyRoom();
 mountScrollReveal();   // 4b (Fable, Nov 10; Nick's Nov 4 rule): the page's scrollbar shows only while she scrolls, hovers on it or drags it
-mountSun(root);   // item 6: the day room's light (r19: its old pergola is no longer drawn - arbor-v2.css; sun.ts still writes the afternoon's ground)
+const shadeSun = mountSun(root);   // item 6: the day room's light (r19: its old pergola is no longer drawn - arbor-v2.css; sun.ts still writes the afternoon's ground)
 mountPergola();   // r19 §18.1: the Wrizors' pergola shadow, in the room and at 4% on the page at rest (pergola.ts; stores nothing)
 mountPaper();     // the sun layer has a hole over the page, the vignette too off Typewriter (paper.ts; r22: the zoomed page's sheet retired)
 mountChrome(root);    // r5 §2c.1: the top bar drawn flush to the window's top, the "..." inside it (chrome.ts; the page never moves)
