@@ -2,6 +2,7 @@
 // two drawn portraits and a shield go in through the file seam. A frame is a LOOK, never a verdict. Seeded through the app's own seams, never raw collection writes.
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=2560,1366 -f tones=dark,light \
 //      -f screens_file=apps/desktop/scripts/frames/people.mjs -f screens=pick-portrait,picked,seat-places,seat-set
+// and the People chart (world-a 02 to 04): -f screens=people-family,people-houses,people-loop
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 export const AT = '2026-04-01T00:00:00.000Z';
@@ -66,7 +67,32 @@ const pickerBoards = (refs) => [
     card('ser', 'Hesper Oake', 0.04, 0.36, { cardKind: 'person' }), card('oake', 'Oake\nHarbour-keepers of Varn since the flood.', 0.26, 0.36, { cardKind: 'house' }), card('quay', 'The Quay', 0.48, 0.36, { cardKind: 'pl' }), META, PERSON, HOUSE, def('pl', 'Place', [])]],
 ];
 
+const BOARD = 'fr-chart';
+const to = (b) => ({ e: BOARD, b });
+const kin = (a, b) => ({ parent: to(a), ...(b ? { parent2: to(b) } : {}) });
+// the drawings' own world (world-a 02 to 04); `loop` adds the two who name each other
+const chartBoards = (loop) => (refs) => {
+  let i = 0;
+  const at = () => { const n = i++; return [0.02 + (n % 5) * 0.19, 0.04 + Math.floor(n / 5) * 0.19]; };
+  const one = (id, text, extra) => { const [x, y] = at(); return card(id, text, x, y, extra); };
+  const person = (id, name, house, born, extra = {}) => one(id, name, { cardKind: 'person', fields: { ...(house ? { house: to(house) } : {}), ...(born ? { born: `Ledger ${born}` } : {}), ...extra } });
+  return [[BOARD, 'People', [
+    person('ansel', 'Ansel Ferrow', 'ferrow', 352), person('hesper', 'Hesper Oake', 'oake', 361, { partner: to('tam'), portrait: to('ph1') }), person('tam', 'Tam Oake', 'oake', 358),
+    person('dob', 'Dob', 'ferrow', 386, { ...kin('ansel'), partner: to('sela'), portrait: to('ph2') }), person('sela', 'Sela Oake', 'oake', 393, kin('hesper', 'tam')),
+    person('maren', 'Maren Oake', 'oake', 391, kin('hesper', 'tam')), person('jory', 'Jory Oake', 'oake', 389, { ...kin('hesper', 'tam'), portrait: to('ph2') }), person('pip', 'Pip', 'ferrow', 418, kin('dob', 'sela')),
+    person('wen', 'Abbot Wen', 'abbey', null, loop ? kin('ilse') : {}), person('ilse', 'Brother Ilse', 'abbey', null, { portrait: to('ph1'), ...(loop ? kin('wen') : {}) }), person('hull', 'The Hull-Counter', null, null),
+    one('oake', 'Oake\nHarbour-keepers of Varn since the flood. They count everything twice.', { cardKind: 'house', fields: { crest: to('cr1') } }),
+    one('ferrow', 'Ferrow\nFerrymen at Orrin\u2019s Ford. Paid in coin, never in promises.', { cardKind: 'house', fields: { crest: to('cr2') } }),
+    one('abbey', 'Glass Abbey\nKeepers of the ledger. No one is born to it.', { cardKind: 'house' }),
+    one('ph1', 'Hesper at the harbour', { file: refs[0] }), one('ph2', 'Dob at the ford', { file: refs[1] }), one('cr1', 'The Oake shield', { file: refs[2] }), one('cr2', 'The Ferrow shield', { file: refs[3] }),
+    META, PERSON, HOUSE]]];
+};
+const chart = async (app, ctx, mode, loop) => { await seed(app, ctx, chartBoards(loop)); await press(app, '.show-as-btn[data-view="chart"]', 1200); await press(app, `[data-chart-mode="${mode}"]`, 1200); await settle(app); };
+
 export default {
+  'people-family': async (app, ctx) => { await chart(app, ctx, 'family', false); },
+  'people-houses': async (app, ctx) => { await chart(app, ctx, 'houses', false); },
+  'people-loop': async (app, ctx) => { await chart(app, ctx, 'family', true); await press(app, '[data-chart-row] [data-chart-card="jory"]', 1200); await settle(app); },
   'pick-portrait': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'ser'); await press(app, '.board-popup [data-card-picture-pick]'); await settle(app); },
   'picked': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'ser'); await press(app, '.board-popup [data-card-picture-pick]'); await press(app, '.board-popup [data-picture="ph1"]'); await settle(app); },
   'seat-places': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'oake'); await press(app, '.board-popup [data-card-field="crest"] [data-card-picture-pick]'); await press(app, '.board-popup [data-picture="cr1"]'); await settle(app); },
