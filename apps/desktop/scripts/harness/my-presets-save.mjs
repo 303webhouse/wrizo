@@ -211,7 +211,9 @@ await withHarness(async (app) => {
   for (const theme of ['plateau', 'flux']) {
     await openPlan(app, p0, { plans: '1', theme });
     await openList(app);
-    ok(`M1 [${theme}]: with the switch ON the Presets list has no "Save as Preset" here (Machina first)`, await has(app, '[data-plan-preset-list]') && !await has(app, '[data-plan-save-preset]'));
+    // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has Save as Preset; Flux does not yet). The former line, verbatim:
+    //>ok(`M1 [${theme}]: with the switch ON the Presets list has no "Save as Preset" here (Machina first)`, await has(app, '[data-plan-preset-list]') && !await has(app, '[data-plan-save-preset]'));
+    ok(`M1 [${theme}] [successor]: with the switch ON the Presets list ${theme === 'plateau' ? 'has' : 'has no'} "Save as Preset" here (Arbor has it, Dec 17; Flux waits)`, await has(app, '[data-plan-preset-list]') && (await has(app, '[data-plan-save-preset]')) === (theme === 'plateau'));
   }
   await openPlan(app, p0, { plans: '0', theme: 'flux' });
   const kept = await app.evalJs(FACT);

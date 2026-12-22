@@ -212,8 +212,11 @@ await withHarness(async (app) => {
   await open(app, '1');
   await openProjects(app);
   seen.on = await app.evalJs("({ doors: document.querySelectorAll('[data-room-door]').length })");
-  ok('OFF the switch off, and Arbor and Flux with it on, draw no door on any row (Machina with it on does)',
-    ['off', 'arbor', 'flux'].every((k) => seen[k].rows > 1 && seen[k].doors === 0) && seen.arbor.theme === 'plateau' && seen.flux.theme === 'flux' && seen.on.doors > 1, seen);
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor draws the room doors). The former lines, verbatim:
+  //>ok('OFF the switch off, and Arbor and Flux with it on, draw no door on any row (Machina with it on does)',
+  //>['off', 'arbor', 'flux'].every((k) => seen[k].rows > 1 && seen[k].doors === 0) && seen.arbor.theme === 'plateau' && seen.flux.theme === 'flux' && seen.on.doors > 1, seen);
+  ok('OFF [successor] the switch off, and Flux with it on, draw no door on any row; Arbor with it on draws them, as Machina does (Dec 17)',
+    ['off', 'flux'].every((k) => seen[k].rows > 1 && seen[k].doors === 0) && seen.arbor.rows > 1 && seen.arbor.doors > 1 && seen.arbor.theme === 'plateau' && seen.flux.theme === 'flux' && seen.on.doors > 1, seen);
   return checks;
 });
 

@@ -285,7 +285,10 @@ await withHarness(async (app) => {
     const inDocs = await has(app, '[data-new-kind="mine"]');
     await openPlan(app, p0, { theme });
     await openList(app);
-    ok(`M1 [${theme}]: with the switch ON there is no "My Presets" door here (Machina first)`, docs && !inDocs && await has(app, '[data-plan-preset-list]') && !await has(app, '[data-plan-my-presets]'), J({ docs, inDocs }));
+    // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the My Presets door; Flux does not yet). The former line, verbatim:
+    //>ok(`M1 [${theme}]: with the switch ON there is no "My Presets" door here (Machina first)`, docs && !inDocs && await has(app, '[data-plan-preset-list]') && !await has(app, '[data-plan-my-presets]'), J({ docs, inDocs }));
+    const mine = theme === 'plateau';   // Arbor has it from Dec 17; Flux waits for its dress
+    ok(`M1 [${theme}] [successor]: with the switch ON ${mine ? 'the My Presets door is here' : 'there is no "My Presets" door here'}`, docs && inDocs === mine && await has(app, '[data-plan-preset-list]') && (await has(app, '[data-plan-my-presets]')) === mine, J({ docs, inDocs }));
   }
   return checks;
 });
