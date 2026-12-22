@@ -29,13 +29,13 @@ export const TOOL_OF_ACTION: Readonly<Record<string, Tool>> = {
   para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', quote: 'quote', indent: 'indent', outdent: 'outdent',
   'block-indent': 'indent', 'block-outdent': 'outdent', 'align-left': 'align', 'align-center': 'align', 'align-right': 'align', footnote: 'footnote', endnote: 'endnote',
 };
-/** In More on every type, unless the type hides it (Fable, Dec 22, 12:45 pm, 4: "a tool that isn't out front and isn't hidden sits in More"). */
+/** In More on every type that does not hide it (Fable, Dec 22, 12:45 pm, 4: "a tool that isn't out front and isn't hidden sits in More"; 1:35 pm: strikethrough is a row a type CAN hide, and sits in More wherever none does: today none does). */
 const MORE_ALWAYS: readonly Tool[] = ['strike', 'spacing', 'endnote', 'symbols', 'headingSteps'];
 
 /** The rows a type may hide, as the unit the words can show she has used; each brings back the buttons it names (Footnote brings Endnote, Indent brings Outdent: the eye counts BUTTONS). */
-export type HideRow = 'bullets' | 'heading' | 'indent' | 'superscript' | 'subscript' | 'footnote';
+export type HideRow = 'bullets' | 'heading' | 'indent' | 'strike' | 'superscript' | 'subscript' | 'footnote';
 const BUTTONS: Readonly<Record<HideRow, readonly Tool[]>> = {
-  bullets: ['bullets'], heading: ['heading'], indent: ['indent', 'outdent'], superscript: ['superscript'], subscript: ['subscript'], footnote: ['footnote', 'endnote'],
+  bullets: ['bullets'], heading: ['heading'], indent: ['indent', 'outdent'], strike: ['strike'], superscript: ['superscript'], subscript: ['subscript'], footnote: ['footnote', 'endnote'],
 };
 
 /** The 55 presets by id: the review's section 3, exactly. */
@@ -52,13 +52,14 @@ export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'blog-post': 'article', 'newsletter': 'article', 'news-story': 'article', 'feature': 'article', 'op-ed': 'article', 'profile': 'article', 'explainer': 'article', 'investigation': 'article', 'column': 'article',
 };
 
-interface Rule { tab: TabKey; rows: readonly HideRow[]; questions: readonly LensId[]; shelf: FamilyId | null }
+export interface Rule { tab: TabKey; rows: readonly HideRow[]; questions: readonly LensId[]; shelf: FamilyId | null }
 // the review's section 5, as Fable corrected it at 12:45 pm: strikethrough is in More on every type (so no type hides it), and the bullets stay hidden on a Paper in this line until Nick answers (the Wrizors keep them). Greyed rows ("Set by APA") are the style guide's.
-const RULES: Readonly<Record<PageType, Rule>> = {
+export const RULES: Readonly<Record<PageType, Rule>> = {
   blank: { tab: 'ink', rows: [], questions: [], shelf: null },
   story: { tab: 'names-story', rows: ['bullets', 'footnote', 'subscript', 'superscript'], questions: ['citations'], shelf: 'fiction' },
   script: { tab: 'names-script', rows: [], questions: [], shelf: 'script' },
   poem: { tab: 'ink', rows: ['bullets', 'footnote', 'heading', 'subscript', 'superscript'], questions: ['citations', 'punctuation'], shelf: 'poetry' },
+  // the Wrizors' drawing hides strikethrough and keeps the bullets: this line moves from bullets to strikethrough when Fable says Nick has answered
   paper: { tab: 'figures', rows: ['bullets'], questions: [], shelf: 'academic' },
   work: { tab: 'figures', rows: [], questions: ['citations'], shelf: 'business' },
   article: { tab: 'figures', rows: ['indent', 'subscript', 'superscript'], questions: [], shelf: 'journalism' },
@@ -120,7 +121,8 @@ export function usedRows(texts: readonly string[]): Set<HideRow> {
         else if (t.kind === 'tab' || t.kind === 'block') used.add('indent');
       }
       for (const r of readMarks(line)) {
-        if (r.kind === 'sup') used.add('superscript');
+        if (r.kind === 'strike') used.add('strike');
+        else if (r.kind === 'sup') used.add('superscript');
         else if (r.kind === 'sub') used.add('subscript');
       }
     }
@@ -129,10 +131,10 @@ export function usedRows(texts: readonly string[]): Set<HideRow> {
 }
 
 /** The menus of a Page. `built` is the tabs that exist yet: a middle tab that is not built leaves today's where it is, so nobody loses a tab and finds an empty space. */
-export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TODAY): PageMenus {
+export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TODAY, rules: Readonly<Record<PageType, Rule>> = RULES): PageMenus {
   const type = typeOf(facts);
   if (!type) return { type: null, middle: 'ink', hiddenTools: [], front: null, more: null, hiddenQuestions: [], planShelf: null, keptTools: [], keptInk: false, eye: { text: 0, feedback: 0 }, tools: null };
-  const rule = RULES[type];
+  const rule = rules[type];
   const used = usedRows(facts.texts ?? []);
   const keepInk = facts.hasInk === true;
   const hiddenRowList = rule.rows.filter((r) => !used.has(r));

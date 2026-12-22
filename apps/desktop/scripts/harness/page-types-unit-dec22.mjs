@@ -153,6 +153,14 @@ async function checks(T, W) {
   const m1 = menus(facts({ menuType: 'work' })), m2 = menus(facts({ menuType: 'story' }));
   ok('P8: More holds strikethrough, paragraph spacing, endnote, symbols and the heading steps on every type (endnote only where Footnote is not hidden: it goes behind the eye with it)', !!m1 && J(sorted(m1.more)) === J(MORE) && !!m2 && J(sorted(m2.more)) === J(['headingSteps', 'spacing', 'strike', 'symbols']) && (m2.hiddenTools ?? []).includes('endnote'), { work: m1?.more, story: m2?.more });
   ok('P8: Footnote brings Endnote, Indent brings Outdent: two buttons each (Poem\'s footnote and Article\'s indent), and Heading brings only itself', J(sorted(row(typed('poem'))?.tools.filter((x) => ['footnote', 'endnote'].includes(x)))) === J(['endnote', 'footnote']) && J(sorted(row(typed('article'))?.tools.filter((x) => ['indent', 'outdent'].includes(x)))) === J(['indent', 'outdent']) && !row(typed('poem'))?.tools.includes('headingSteps'));
+  // P9: strikethrough is a row a type CAN hide (Fable, 1:35 pm): in More wherever none does; hidden, it is behind the eye once, and a strike on the Page keeps it. Paper's own line moves when Nick answers: tested here with the line moved, not changed.
+  const moved = T.RULES ? { ...T.RULES, paper: { ...T.RULES.paper, rows: ['strike'] } } : undefined;
+  const mv = typeof T.menusFor === 'function' ? T.menusFor(typed('paper'), ALL_BUILT, moved) : null;
+  const mu = typeof T.menusFor === 'function' ? T.menusFor(typed('paper', { texts: ['a ~~gone~~ word'] }), ALL_BUILT, moved) : null;
+  const once = (m) => !!m && TOOLS.every((x) => [...m.front, ...m.more, ...m.hiddenTools].filter((y) => y === x).length === 1);
+  ok('P9: strikethrough sits in More on every type today (none hides it)', SEVEN.every((t) => (menus(typed(t))?.more ?? []).includes('strike')), SEVEN.map((t) => [t, menus(typed(t))?.more]));
+  ok('P9: a type that hides strikethrough puts it behind the eye (once, one button) and out of More', !!mv && J(sorted(mv.hiddenTools)) === J(['strike']) && !mv.more.includes('strike') && mv.eye?.text === 1 && once(mv), mv);
+  ok('P9: and a strike already on the Page keeps it, in More again, the eye at none', !!mu && mu.hiddenTools.length === 0 && mu.keptTools.includes('strike') && mu.more.includes('strike') && mu.eye?.text === 0 && once(mu), mu);
   return out;
 }
 
@@ -175,6 +183,8 @@ const MUTANTS = [
   ['Footnote no longer brings Endnote (a button goes missing from the eye)', swap("footnote: ['footnote', 'endnote'],", "footnote: ['footnote'],"), /^P2/],
   ['a tool falls out of the list', swap("'footnote', 'endnote', 'symbols'];\n/** Every action", "'footnote', 'symbols'];\n/** Every action"), /^P8/],
 ];
+
+MUTANTS.push(['a strike on the Page is not read as a use', swap("if (r.kind === 'strike') used.add('strike');", "if (false) used.add('strike');"), /^P9/]);
 
 let failed = 0, total = 0;
 for (const [name, pass, detail] of real) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 600)}]`}`); }
