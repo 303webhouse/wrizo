@@ -168,6 +168,9 @@ await withHarness(async (app) => {
   for (const theme of THEMES) for (const [s, id] of Object.entries(SURFACES)) {
     const want = golden && golden.surfaces[theme] && golden.surfaces[theme][s];
     const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
+    // SCRIPT, Dec 22: Page Kind lost its Screenplay chip (it saved a label and changed nothing). The golden is kept; a Draft Part's drawer is compared with it less that one chip, which the golden must have held.
+    const chip = /<button type="button" role="radio" class="wz-page-setup-chip" data-page-kind="screenplay" aria-checked="false">[^<]*<\/button>/g;
+    const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
     // SUPERSEDED for [flux.freewrite] only (#147: Wire In has no Front menu): O1 and O2 compared its drawer with the golden; the golden is kept and every other surface is still compared. The originals are the two ok() lines below, which ran for it too.
     if (theme === 'flux' && s === 'freewrite') {
       for (const reorg of [false, true]) {
@@ -185,14 +188,18 @@ await withHarness(async (app) => {
     // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
     // ok(`O1 [${theme}.${s}]: switch OFF - the drawer is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
     if (s === 'board') ok(`O1 [Dec 4 successor] [${theme}.${s}]: switch OFF - the Board's drawer is the successor golden's DOM exactly, less the goal foot and the instruments row`, !!less && h === less, h === less ? '' : `got ${String(h).slice(-300)}`);
-    else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
+    // else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
+    else ok(`O1 [the false Screenplay successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle and, on a Draft Part, the Screenplay chip)`, !!wantNow && h === wantNow, h === wantNow ? '' : `got ${String(h).slice(0, 300)}`);
     if (theme !== 'machina') {
       await open(app, theme, true, id); await openDrawer(app);
       const hOn = await app.evalJs(DRAWER());
       // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
       // ok(`O2 [${theme}.${s}]: switch ON - still main's DOM exactly (the Front menu is Machina's alone)`, !!want && hOn === want, hOn === want ? '' : `got ${String(hOn).slice(0, 300)}`);
       if (s === 'board') ok(`O2 [Dec 4 successor] [${theme}.${s}]: switch ON - still that Board drawer exactly (the Front menu is Machina's alone)`, !!less && hOn === less, hOn === less ? '' : `got ${String(hOn).slice(-300)}`);
-      else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
+      // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
+      // else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
+      else ok(`O2 [the false Screenplay successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly, a Draft Part's less the Screenplay chip (the Front menu is Machina's alone)`, !!wantNow && hOn === wantNow, hOn === wantNow ? '' : `got ${String(hOn).slice(0, 300)}`);
     }
   }
 
