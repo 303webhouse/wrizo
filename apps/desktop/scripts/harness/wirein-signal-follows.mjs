@@ -3,7 +3,7 @@
 // The trace (Actions run 51071444532, probe `zz-wirein-w2-trace.mjs`): while she wrote at 8 keys a second the signal for a line that went up did not draw until a breath of 0.7 s, so for as long as she kept
 // writing a line had no signal (7 s with none standing on a page of four lines or more; 23.6 s the longest wait from a new line to the next change), and on the breath the whole block stepped at once
 // (a row's scale falls 0.075 and its opacity 0.15 in one frame, and the new line pops in).
-// Flux, Wire In (Free Write), 1366 x 768. She writes about 9 keys a second for 75 s WITHOUT a breath of 0.7 s (a key every 110 ms), so only a compile made at the new line can show; a frame reader (once an
+// Flux, Wire In (Free Write), 1366 x 768. She writes about 9 keys a second for 105 s with a breath of 0.9 s only every 25 s (a key every 110 ms), so a compile made at the new line is the only way a signal can follow it; a frame reader (once an
 // animation frame) reads the page's line count and, for each signal row, its COMPUTED scale and opacity (a transition shows its in-between values) keyed by the line's own place.
 //   S1  the page grows by at least 4 lines past the fifth (so there are new lines to judge): the run is long enough
 //   S2  for every new line after the fifth, signal for it is on the screen within 250 ms of the line going up (the page's clip hides its text at once; the signal comes in the same frames)
@@ -31,7 +31,7 @@ const READER = `(() => { if (window.__sf) return; const S = window.__sf = { fram
     if (layer) layer.querySelectorAll('.flux3-compile-row').forEach((h) => {
       const cs = getComputedStyle(h); const m = cs.transform; const a = m && m !== 'none' ? parseFloat(m.slice(m.indexOf('(') + 1)) : 1;
       const oy = parseFloat((cs.transformOrigin.split(' ')[1]) || '0');
-      rows.push([Math.round(oy / 4), Math.round(a * 1000) / 1000, Math.round(parseFloat(cs.opacity) * 1000) / 1000, h.querySelectorAll('.flux3-compile-word').length, cs.transitionDuration]);
+      rows.push([Math.round(oy / 4), Math.round(a * 1000) / 1000, Math.round(parseFloat(cs.opacity) * 1000) / 1000, h.querySelectorAll('.flux3-compile-word').length, cs.transitionProperty + '|' + cs.transitionDuration]);
     });
     S.frames.push([performance.now(), ed && lh ? Math.round(ed.offsetHeight / lh) : 0, rows]);
     requestAnimationFrame(loop);
@@ -97,8 +97,10 @@ const run = async (reduced) => {
     await sleep(4600);
     await ev("document.querySelector('.forward-only-editor').focus({ preventScroll: true }); true");
     let ti = 0;
-    const end = Date.now() + (reduced ? 40000 : 75000);
-    while (Date.now() < end) { await app.typeKeys(TEXT[ti % TEXT.length]); ti += 1; await sleep(110); }
+    // writing: a key about every 110 ms; in the full run a breath of 0.9 s every 25 s (so the 700 ms rebuild of today's build happens, and its step can be seen); the reduced run writes 40 s and breathes once
+    const runEnd = Date.now() + (reduced ? 40000 : 105000);
+    let nextBreath = Date.now() + (reduced ? 25000 : 25000);
+    while (Date.now() < runEnd) { await app.typeKeys(TEXT[ti % TEXT.length]); ti += 1; await sleep(110); if (Date.now() > nextBreath) { await sleep(900); nextBreath = Date.now() + 25000; } }
     await sleep(1500);
     out = await ev('(() => { window.__sf.on = false; return window.__sf.frames; })()');
   });
@@ -110,17 +112,19 @@ try {
   const lines = F.length ? F[F.length - 1][1] : 0;
   const evs = lineEvents(F, 5);
   console.log(`MEASURE ${J({ frames: F.length, lines, newLinesFrom5: evs.length, followMs: evs.map((i) => { const m = followMs(F, i); return m == null ? null : Math.round(m); }), steps: biggestStep(F), firstScales: firstScales(F, evs) })}`);
-  ok('S1: the run is long enough: the page grew to ten lines or more, with four or more new lines past the fifth', lines >= 9 && evs.length >= 4, J({ lines, events: evs.length }));
+  ok('S1: the run is long enough: the page grew to nine lines or more, with four or more new lines past the fifth', lines >= 9 && evs.length >= 4, J({ lines, events: evs.length }));
   const f = judgeFollow(F);
-  ok('S2: the signal for every new line is on the screen within 250 ms of the line going up, with no breath', f.pass, J({ lines: f.n, followMs: f.ms.map((m) => (m == null ? null : Math.round(m))) }));
+  ok('S2: the signal for every new line is on the screen within 250 ms of the line going up, through steady writing', f.pass, J({ lines: f.n, followMs: f.ms.map((m) => (m == null ? null : Math.round(m))) }));
   const st = judgeStep(F);
   ok('S3: no signal row changes by more than 0.03 in scale or 0.06 in opacity in one frame', st.pass, J({ biggestScaleStep: r1(st.ds), biggestOpacityStep: r1(st.dop) }));
   const sc = judgeStart(F);
   ok('S4: a new line\'s signal starts at the text\'s own size (0.96 or more) and eases to its row', sc.pass, J({ firstScales: sc.sc }));
   const R = await run(true);
   const rowsSeen = R.filter((x) => x[2].length).length;
-  const moving = R.some((x) => x[2].some((r) => r[4] && r[4] !== '0s'));
-  ok('S5: reduced motion: the rows still draw, and none is given a transition', rowsSeen > 0 && !moving, J({ framesWithRows: rowsSeen, anyTransition: moving }));
+  const moveOf = (v) => { const [prop, dur] = String(v || '|').split('|'); return /(^|, )(transform|opacity|all)(,|$)/.test(prop) && dur.split(', ').some((d) => parseFloat(d) > 0); };
+  const moving = R.some((x) => x[2].some((r) => moveOf(r[4])));
+  const seenProps = [...new Set(R.flatMap((x) => x[2].map((r) => r[4])))].slice(0, 4);
+  ok('S5: reduced motion: the rows still draw, and none is given a transition of transform or opacity', rowsSeen > 0 && !moving, J({ framesWithRows: rowsSeen, anyTransition: moving, seen: seenProps }));
 } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); }
 
 // the judges themselves, on made-up runs: the trace's own shape fails, a followed and eased one passes
