@@ -195,7 +195,7 @@ const SURFACES = {
     read: async (app) => ({ visible: await app.evalJs("document.querySelector('.board-popup .board-popup-editor').innerText"), count: null }),
     select: (app, word) => app.evalJs(SELECT_JS("document.querySelector('.board-popup .board-popup-editor')", word)),
     replace: (app, data) => app.evalJs(REPLACE_JS("document.querySelector('.board-popup .board-popup-editor')", data)),
-    save: async (app) => { await app.evalJs("(() => { const b = document.querySelector('.board-popup-close'); if (b) b.click(); return !!b; })()"); await sleep(900); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
+    save: async (app) => { await app.evalJs("(() => { const b = document.querySelector('.board-popup-close'); if (b) b.click(); return !!b; })()"); await sleep(700); await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   },
   note: {
     hasCount: false,
@@ -229,6 +229,11 @@ const phoneSurface = (which) => ({
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     if (!PHONE.url) { const sv = await servePhone(); PHONE.url = sv.url; PHONE.server = sv.server; }
     await app.cdp('Page.navigate', { url: `${PHONE.url}/m/#/${which === 'pad' ? 'write' : 'desk'}` });
+    await sleep(1200);
+    // the stand-in's origin keeps its storage from one scenario to the next: start from none, so a waiting note of an earlier scenario is never counted as this one's
+    await app.evalJs('localStorage.clear(); sessionStorage.clear(); null');
+    await app.cdp('Page.navigate', { url: `${PHONE.url}/m/#/${which === 'pad' ? 'write' : 'desk'}` });
+    await app.cdp('Page.reload', {});
     await sleep(1500);
     if (which === 'pad') {
       await app.waitFor("!!document.querySelector('textarea[data-write-page]')", { label: 'the phone Write page', timeout: 20000 });
