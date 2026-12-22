@@ -11,6 +11,7 @@
 //   H10 someone with two partners stands between them; a parent with no parents stands just above their own child
 //   H11 reading writes nothing, and reads the same twice
 //   H13 everyone with no House is listed for "No House Yet"; a House itself never is (the chart's Houses view; Nick's defaults, Dec 22)
+//   H14 a House's people stand by the number in Born, and as the Cards are where it has none
 //   H12 500 people in under 50 ms (the middle of seven runs)
 //
 // Run:  node apps/desktop/scripts/harness/people-chart-unit.mjs
@@ -28,7 +29,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 13;
+const WANT = 14;
 
 if (!fs.existsSync(path.join(SRC, 'store', 'peopleChart.ts'))) {
   console.log('FAIL  src/store/peopleChart.ts does not exist yet\n\nPEOPLE-CHART-UNIT VERIFY: FAIL - 1/1 failed');
@@ -198,6 +199,12 @@ run('H12: 500 people, five generations in couples, ten Houses, are worked out in
 run('H13: everyone with no House is listed for "No House Yet", in Card order; a lost House still counts as one; a House never', () => {
   const c = chart([card('oake', 'house'), card('ash', 'house', {}, { deletedAt: T }), P('a', { house: 'oake' }), P('b'), P('c', { house: 'ash' }), P('d', { parent: 'b' })]);
   return [J(c.noHouse) === J(['b', 'd']), J(c.noHouse)];
+});
+
+run('H14: a House\'s people stand by the number in Born; where it has none, as the Cards are', () => {
+  const born = { a: 'Ledger 391', b: 'the flood year', c: '358', d: undefined, e: 'Ledger 361' };
+  const got = m.byBorn(['a', 'b', 'c', 'd', 'e'], (id) => born[id]);
+  return [J(got) === J(['c', 'e', 'a', 'b', 'd']), J(got)];
 });
 
 const passed = checks.filter((c) => c.pass).length;
