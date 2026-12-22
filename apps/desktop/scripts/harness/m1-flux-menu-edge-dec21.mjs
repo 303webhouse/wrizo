@@ -46,6 +46,7 @@ try {
     ok('S the beam colour reads', !!beam, beam);
     const rects = () => ev(`(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; }; return { front: r('.wz-drawer-slide--left'), back: r('.wz-drawer-slide--right'), page: r('.mode-page') }; })()`);
     const lit = (p) => near(p, beam, 40);
+    const at = (rows) => rows.indexOf(Math.max(...rows));   // the row a line sits on: the join must stand on the foot's own row, not one step off it
     // a region as lit-counts per column and per row
     const colsOf = (g) => Array.from({ length: g.w }, (_, i) => { let n = 0; for (let j = 0; j < g.h; j += 1) if (lit(g.at(i, j))) n += 1; return n; });
     const rowsOf = (g) => Array.from({ length: g.h }, (_, j) => { let n = 0; for (let i = 0; i < g.w; i += 1) if (lit(g.at(i, j))) n += 1; return n; });
@@ -60,8 +61,8 @@ try {
         const edge = colsOf(await grab(r - 6, mid - 20, 8, 40));            // x = r-6 .. r+1
         ok(`E1 [${label}] the Front menu's side facing the page draws no line`, edge.every((n) => n < 20), { edgeCols: edge, frontRight: r });
         const foot = rowsOf(await grab(r, b - 6, gap, 6));                    // the gap, rows b-6 .. b-1
-        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge`, gap >= 8 && Math.max(...foot) >= gap - 2, { footRows: foot, gap, pageLeft: R.page.l, frontRight: r });
         const far = colsOf(await grab(R.front.l - 1, mid - 20, 4, 40)), footMid = rowsOf(await grab(R.front.l + 100, b - 6, 60, 6));
+        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge, on the foot's own row`, gap >= 8 && Math.max(...foot) >= gap - 2 && at(foot) === at(footMid), { footRows: foot, footMid, gap, pageLeft: R.page.l, frontRight: r });
         ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
       }
       if (back && R.back && R.page) {
@@ -69,8 +70,8 @@ try {
         const edge = colsOf(await grab(l - 2, mid - 20, 8, 40));            // x = l-2 .. l+5
         ok(`E1 [${label}] the Back menu's side facing the page draws no line`, edge.every((n) => n < 20), { edgeCols: edge, backLeft: l });
         const foot = rowsOf(await grab(R.page.r, b - 6, gap, 6));
-        ok(`E2 [${label}] the Back menu's foot runs on to the page's edge`, gap >= 8 && Math.max(...foot) >= gap - 2, { footRows: foot, gap, pageRight: R.page.r, backLeft: l });
         const far = colsOf(await grab(R.back.r - 3, mid - 20, 4, 40)), footMid = rowsOf(await grab(l + 100, b - 6, 60, 6));
+        ok(`E2 [${label}] the Back menu's foot runs on to the page's edge, on the foot's own row`, gap >= 8 && Math.max(...foot) >= gap - 2 && at(foot) === at(footMid), { footRows: foot, footMid, gap, pageRight: R.page.r, backLeft: l });
         ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
       }
     }
