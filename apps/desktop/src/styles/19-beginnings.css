@@ -340,6 +340,7 @@
 .wz-ctx-pick:hover, .wz-ctx-pick:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
 :root[data-theme] :is(.reorg-part-acts, .reorg-structure-moves) > button.reorg-part-move{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; }
 .reorg-structure-moves{ display:inline-flex; gap:12px; }
+.reorg-part-acts > button.reorg-part-move[aria-disabled='true'], .reorg-structure-moves > button.reorg-part-move[aria-disabled='true']{ opacity:.45; cursor:not-allowed; }
 /* the arrows and the indent marks, in each theme's line (as Sources' icons are drawn) */
 .wz-menu-mark{ display:block; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:square; stroke-linejoin:miter; }
 [data-theme='plateau'] .wz-menu-mark{ stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }

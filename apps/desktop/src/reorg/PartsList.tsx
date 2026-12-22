@@ -10,7 +10,9 @@ import { useStoryOn } from './story/storyGate';
 import { isSessionSection } from './story/sessionStory';
 import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
-import { MoveMark } from './menuMarks';
+import { MoveMark, TrashMark } from './menuMarks';
+import { requestDelete } from '../store/deleteGate';
+import { setTrashNote, useTrashNote } from './trashNote';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -22,7 +24,7 @@ import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
 import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
-  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, restoreOrder, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
+  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, putBackParts, restoreOrder, runOf, setPartColor, setPartLevel, trashFacts, trashPart, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
 } from './parts';
 import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
@@ -114,7 +116,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const canSplit = (stage === 'build' || stage === 'edit') && !!host?.splitHere;
   const docId = doc.set && !isAutoSet(doc.set) ? doc.set.id : null;
   const save = () => { if (host) host.flush(); else flushNow(); };
-  const say = (s: string | null, u: typeof undo = null) => { setSaid(s); setUndo(u); };
+  const trashNote = useTrashNote(docId);   // the line after a Section went to the Trash (./trashNote.ts); it outlives this list when the page swaps
+  const say = (s: string | null, u: typeof undo = null) => { setSaid(s); setUndo(u); setTrashNote(null); };
 
   // a row's menu closes on Escape and on a press outside it
   useEffect(() => {
@@ -383,6 +386,40 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     adoptOpenScript(r.token.keepId);   // an open screenplay takes the joined lines now (no-op for any other page)
     say(fill(t('reorgPartsJoinDone'), { n: p.n - 1 }), { kind: 'join', token: r.token });
   };
+  // TRASH A SECTION (Nick, Dec 21: "We need a way to delete sections"): the Trash, never gone for good; its subsections go with it; it asks first (the delete gate's own dialog, with the name, the words and how many sit under it);
+  // the Doc's only Section cannot go from here. When it is the Section she is on, she is taken to the one above (the one below when it was first) the way a move between Sections goes, and then it is trashed, so the page never sits on a Page in the Trash.
+  const onlyRun = (a: number, b: number): boolean => b - a >= parts.length;
+  const trash = (p: PartRow) => {
+    setOpenMenu(null);
+    const f = trashFacts(p.id);
+    if (!docId || !f) return;
+    if (f.run.length >= parts.length) { say(t('reorgPartTrashOnly')); return; }
+    const words = fill(t(f.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: f.words });
+    requestDelete(() => trashNow(p.id), { title: fill(t(f.nested ? 'reorgPartTrashAskNested' : 'reorgPartTrashAsk'), { name: f.name, words, n: f.nested }) });
+  };
+  const trashNow = (id: string) => {
+    const f = trashFacts(id);
+    if (!f || !docId) return;
+    save();
+    const finish = () => {
+      const r = trashPart(id);
+      if (!r.ok) { say(t('reorgPartTrashOnly')); return; }
+      flushNow();
+      setSaid(null); setUndo(null);
+      setTrashNote({ token: r.token, text: fill(t(r.token.nested ? 'reorgPartTrashedNested' : 'reorgPartTrashed'), { name: r.token.name, n: r.token.nested }) });
+    };
+    const s = parts.findIndex((x) => x.id === f.run[0]);
+    const target = f.run.includes(latest.id) ? (parts[s - 1] ?? parts[s + f.run.length]) : null;
+    const te = target ? getJournalEntry(target.id) : null;
+    if (te) { movingToSection(te.id); navigate(routeForEntry(te)); requestAnimationFrame(() => requestAnimationFrame(finish)); } else finish();
+  };
+  const putBack = () => {
+    if (!trashNote) return;
+    save();
+    const ok = putBackParts(trashNote.token);
+    flushNow();
+    say(t(ok ? 'reorgPartPutBackDone' : 'reorgPartPutBackNo'));
+  };
   const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); setOpenMenu(null); };
   const back = () => {
     if (!undo) return;
@@ -467,6 +504,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="down" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}><MoveMark way="down" /></button>
               {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="in" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}><MoveMark way="in" /></button>}
               {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="out" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}><MoveMark way="out" /></button>}
+              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="trash" data-tip={onlyRun(hs, he) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(hs, he) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(hs, he) ? 'true' : undefined} disabled={!docId} onClick={() => trash(hp)}><TrashMark /></button>
             </span>
             <InkTip root={foldRef} />
             <button type="button" className="reorg-parts-tool" data-structure-act="join" disabled={here <= 1} onClick={() => join(hp)}>{t('reorgPartJoin')}</button>
@@ -485,6 +523,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
         <div className="reorg-parts-said" data-parts-said role="status">
           <span data-row-said="">{said}</span>
           {undo && <button type="button" className="reorg-parts-undo" data-parts-undo data-row-undo="" onClick={back}>{t('reorgPartsUndo')}</button>}
+        </div>
+      )}
+      {trashNote && (
+        <div className="reorg-parts-said" data-parts-said data-trash-said="" role="status">
+          <span data-row-said="">{trashNote.text}</span>
+          <button type="button" className="reorg-parts-undo" data-trash-undo="" onClick={putBack}>{t('reorgPartPutBack')}</button>
         </div>
       )}
       <ol className="reorg-parts-list" data-parts-drag={canDrag ? '' : undefined}>
@@ -549,6 +593,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-move" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><MoveMark way="in" /></button>}
                     {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-move" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><MoveMark way="out" /></button>}
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
+                    <button type="button" data-part-act="trash" className="reorg-part-move" data-tip={onlyRun(s, e) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(s, e) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(s, e) ? 'true' : undefined} disabled={!docId} onClick={() => trash(p)}><TrashMark /></button>
                     {storyOn && isSessionSection(p.id) && (
                       <button type="button" data-part-act="story" className="reorg-part-move" data-tip={t('reorgStoryOpen')} aria-label={t('reorgStoryOpen')} aria-haspopup="dialog" onClick={(ev) => { askStory(p.id, ev.currentTarget); setOpenMenu(null); }}><StoryMark /></button>
                     )}
