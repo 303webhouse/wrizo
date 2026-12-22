@@ -57,6 +57,12 @@ function subscribe(l: () => void): () => void {
 }
 const getSnapshot = (): PageSettings | null => dress;
 
+/** The line the EDITOR draws her words at: her spacing x 1.0625, so the default 1.6 draws the 1.7 the page always had and the slider moves it (Fable, Dec 22, 12:50 pm, D5). The editor carries its own
+ *  inline line height, which beats the dress's on the sheet, so the spacing she set reaches a row only through this. */
+export function editorLine(s: PageSettings | null | undefined): number {
+  return Math.round(wholePageSettings(s ?? null).lineSpacing * 10625) / 10000;
+}
+
 export function usePageDress(): PageSettings | null {
   return useSyncExternalStore(subscribe, getSnapshot);
 }

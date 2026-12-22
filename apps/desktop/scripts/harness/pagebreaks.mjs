@@ -427,6 +427,9 @@ await withHarness(async (app) => {
       // successor: the dress mutant on a dress the live page DOES wear - the narrow page given the normal page's list must go red; line spacing printed
       if (k === 'narrow') mutant('C5: the margins ignored (the normal page\'s list on the narrow page)', judgeSnips(await app.evalJs(`window.__pbh.snips(${JSON.stringify(LIST['pbh-5k'] || [])})`), ref));
       if (k === 'ls2') console.log(`INFO C5 ls2: the Page setup's line spacing reaches the live page: ${moved} (row line height ${lh.lh} at 2.0 vs ${NORMAL_GEO.lh} at 1.6)`);
+      // successor (Dec 22, D5: her spacing x 1.0625 reaches the live page now): the parked mutant stands again, as written above, and the reach is a check
+      if (k === 'ls2') ok('C5 ls2: the Page setup\'s line spacing reaches the live page', moved, { at2: lh.lh, at16: NORMAL_GEO.lh });
+      if (k === 'ls2') mutant('C5: line spacing ignored (the normal page\'s list)', judgeSnips(await app.evalJs(`window.__pbh.snips(${JSON.stringify(LIST['pbh-5k'] || [])})`), ref) && (!moved || normal !== r.st.total));
     }
   }
 
