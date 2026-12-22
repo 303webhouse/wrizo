@@ -34,6 +34,8 @@ const BACK = ".wz-tutor-panel";
 const shownIn = (m, side) => !!m && m.shown && m.open === 'true' && m.radius <= 0.5 && m.top >= 0 && m.bottom <= m.vh && m.w >= 200 && (side === 'left' ? m.left >= m.railRight - 1 && m.right <= m.wordsLeft + 1 : m.left >= m.wordsRight - 1 && m.right <= m.vw + 1);
 // mend H (Fable 11:46 am, item 4): the menu touches the door's ring; by night the ring's radius is 9, so F7 reads 'touching' (6 to 40 px) where the day's lines keep 10 to 40
 const touchBelow = (m, p) => !!m && !!p && m.top - p.y >= 6 && m.top - p.y <= 40 && p.x >= m.left - 30 && p.x <= m.right + 30;
+// beside (NOMAD N2 mend J, Fable, Dec 21, 9:23 pm, item 3): holding more than fits above or below the point, the menu stands beside it, its near edge at the ring (within 30, the door's own width), the point within its height
+const besideOf = (m, p) => !!m && !!p && Array.isArray(m.at) && m.at[0] === 'beside' && ((m.left >= p.x && m.left - p.x <= 30) || (m.right <= p.x && p.x - m.right <= 30)) && m.top <= p.y && m.bottom >= p.y;
 const below = (m, p) => !!m && !!p && m.top - p.y >= 10 && m.top - p.y <= 40 && p.x >= m.left - 30 && p.x <= m.right + 30;
 const above = (m, p) => !!m && !!p && p.y - m.bottom >= 10 && p.y - m.bottom <= 40 && p.x >= m.left - 30 && p.x <= m.right + 30;
 
@@ -75,7 +77,9 @@ await withHarness(async (app) => {
   const hl = highest(doors0, 'left');
   let f1 = null, doors1 = null, f3 = null;
   if (hl) { await click(hl); f1 = await app.evalJs(MENU(FRONT)); doors1 = await app.evalJs(DOORS); await reset(); await sleep(400); f3 = await app.evalJs(MENU(FRONT)); }
-  ok('F1 a press on the left side\'s highest door opens the Front menu just below it, inside the left margin, square, on screen', shownIn(f1, 'left') && below(f1, hl), J({ door: hl, menu: f1 }));
+  // PARKED, NOT DELETED (mend J item 3: a menu that holds more than fits below the door opens beside it). As it stood:
+  //>ok('F1 a press on the left side\'s highest door opens the Front menu just below it, inside the left margin, square, on screen', shownIn(f1, 'left') && below(f1, hl), J({ door: hl, menu: f1 }));
+  ok('F1 a press on the left side\'s highest door opens the Front menu just below it, or beside it where it holds more than fits (mend J), inside the left margin, square, on screen', shownIn(f1, 'left') && (below(f1, hl) || besideOf(f1, hl)), J({ door: hl, menu: f1 }));
   const still = !!doors1 && doors1.length === doors0.length && doors0.every((d, i) => Math.abs(d.x - doors1[i].x) <= 1 && Math.abs(d.y - doors1[i].y) <= 1);
   ok('F2 the doors stand where they stood while it is open (each within 1 px)', still, J({ before: doors0, open: doors1 }));
   ok('F3 Esc folds it away', !!f3 && f3.open !== 'true' && !f3.shown, J(f3));
@@ -103,7 +107,9 @@ await withHarness(async (app) => {
   await app.keyCombo('['); await sleep(1100);
   const f6 = await app.evalJs(MENU(FRONT));
   await reset();
-  ok('F6 Ctrl+[ opens the Front menu below the left side\'s highest door', shownIn(f6, 'left') && below(f6, hl), J({ door: hl, menu: f6 }));
+  // PARKED, NOT DELETED (mend J item 3). As it stood:
+  //>ok('F6 Ctrl+[ opens the Front menu below the left side\'s highest door', shownIn(f6, 'left') && below(f6, hl), J({ door: hl, menu: f6 }));
+  ok('F6 Ctrl+[ opens the Front menu below the left side\'s highest door, or beside it where it holds more than fits (mend J)', shownIn(f6, 'left') && (below(f6, hl) || besideOf(f6, hl)), J({ door: hl, menu: f6 }));
 
   // F7: by night
   await app.evalJs("document.documentElement.setAttribute('data-room', 'dark')");
@@ -119,7 +125,9 @@ await withHarness(async (app) => {
   ok('F9 each floating menu stays in the page\'s band (clear of the top bar and the corner signs): the Front from a high door, the Back from a low one, the Front by right-click and by Ctrl+[', inBand(f1) && inBand(f4) && inBand(f5) && inBand(f6), J([f1, f4, f5, f6].map((m) => m && { top: m.top, bottom: m.bottom, band: m.band })));
   // PARKED, NOT DELETED (mend H, item 4: the menu touches the door's ring, 9 by night):
   //>ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && below(f7, hn), J({ night, door: hn, menu: f7 }));
-  ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && touchBelow(f7, hn), J({ night, door: hn, menu: f7 }));
+  // PARKED, NOT DELETED (mend J item 3). As it stood:
+  //>ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it', night === 'dark' && shownIn(f7, 'left') && touchBelow(f7, hn), J({ night, door: hn, menu: f7 }));
+  ok('F7 by night, a press on the left side\'s highest door opens the Front menu just below it, or beside it where it holds more than fits (mend J)', night === 'dark' && shownIn(f7, 'left') && (touchBelow(f7, hn) || besideOf(f7, hn)), J({ night, door: hn, menu: f7 }));
 
   // F10: 1366 x 768 by day; the Back menu from the right side's lowest door
   await app.emulateDpr(1, 1366, 768);

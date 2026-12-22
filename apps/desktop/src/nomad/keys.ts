@@ -185,19 +185,39 @@ function standRoom(): [number, number] {
   const foot = [...document.querySelectorAll('.nomad-here')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > h / 2).reduce((a, r) => Math.min(a, r.top), h);
   return [bar + BESIDE_CLEAR, foot - BESIDE_CLEAR];
 }
+// PARKED, NOT DELETED (mend J second pass: the margin to her words only, and the wider side; at 2560 it stood 12 px over the sheet):
+//> function besideBox(side: Side, at: Point, want: number): FloatBox | null {
+//>   const words = marginOf(side, 'words');
+//>   if (!words) return null;
+//>   const gap = at.r ?? FLOAT_BARE;
+//>   const after = words[1] - (at.x + gap), before = (at.x - gap) - words[0];
+//>   const room = Math.floor(Math.max(after, before));
+//>   if (room < BESIDE_MIN) return null;
+//>   const [lo, hi] = standRoom();
+//>   if (hi - lo < FLOAT_LOW) return null;
+//>   const width = Math.min(floatW(), room);
+//>   const height = Math.min(want, hi - lo);
+//>   const top = Math.round(Math.max(lo, Math.min(hi - height, at.y - height / 2)));
+//>   return { left: Math.round(after >= before ? at.x + gap : at.x - gap - width), top, width, maxHeight: Math.floor(hi - top), low: false };
+//> }
 function besideBox(side: Side, at: Point, want: number): FloatBox | null {
-  const words = marginOf(side, 'words');
-  if (!words) return null;
-  const gap = at.r ?? FLOAT_BARE;
-  const after = words[1] - (at.x + gap), before = (at.x - gap) - words[0];
-  const room = Math.floor(Math.max(after, before));
-  if (room < BESIDE_MIN) return null;
   const [lo, hi] = standRoom();
   if (hi - lo < FLOAT_LOW) return null;
-  const width = Math.min(floatW(), room);
-  const height = Math.min(want, hi - lo);
-  const top = Math.round(Math.max(lo, Math.min(hi - height, at.y - height / 2)));
-  return { left: Math.round(after >= before ? at.x + gap : at.x - gap - width), top, width, maxHeight: Math.floor(hi - top), low: false };
+  const gap = at.r ?? FLOAT_BARE;
+  for (const m of [marginOf(side, 'sheet'), marginOf(side, 'words')]) {
+    if (!m) continue;
+    const after = Math.floor(m[1] - (at.x + gap)), before = Math.floor((at.x - gap) - m[0]);
+    const pageSide = side === 'left' ? after : before, farSide = side === 'left' ? before : after;
+    const toPage = pageSide >= BESIDE_MIN && (pageSide >= floatW() || pageSide >= farSide);
+    const room = toPage ? pageSide : farSide;
+    if (room < BESIDE_MIN) continue;
+    const width = Math.min(floatW(), room);
+    const right = (side === 'left') === toPage;   // the menu stands to the point's right
+    const height = Math.min(want, hi - lo);
+    const top = Math.round(Math.max(lo, Math.min(hi - height, at.y - height / 2)));
+    return { left: Math.round(right ? at.x + gap : at.x - gap - width), top, width, maxHeight: Math.floor(hi - top), low: false };
+  }
+  return null;
 }
 function refit(side: Side): void {
   const root = document.documentElement, at = lastAt[side], way = root.getAttribute(FLOAT_ATTR[side]);
