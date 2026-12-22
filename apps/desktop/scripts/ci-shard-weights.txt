@@ -355,6 +355,7 @@ nomad-n2-insides.mjs 60
 nomad-n2-laidout.mjs 60
 nomad-n2-height.mjs 60
 nomad-n2-cut.mjs 70
+nomad-n2-beside.mjs 70
 nomad-room-live.mjs 13
 nomad-s1.mjs 1
 nomad-s2.mjs 1

@@ -34,7 +34,7 @@ const MENU = (sel = '.wz-sliver-panel') => `(() => { const p = document.querySel
   const scrolls = (e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40;
   const sc = [p, ...p.querySelectorAll('*')].find((e) => scrolls(e) && e.scrollHeight > e.clientHeight + 1) || null;
   const mask = (e) => { const s = getComputedStyle(e); return s.maskImage && s.maskImage !== 'none' ? s.maskImage : (s.webkitMaskImage || 'none'); };
-  const scs = [p, ...p.querySelectorAll('*')].filter((e) => scrolls(e) && shown(e)).map((e) => ({ cls: e.className.toString().split(' ')[0], cut: e.scrollHeight > e.clientHeight + 1, mask: mask(e), bar: getComputedStyle(e).scrollbarWidth }));
+  const scs = [p, ...p.querySelectorAll('*')].filter((e) => scrolls(e) && shown(e)).map((e) => ({ cls: e.className.toString().split(' ')[0], cut: e.scrollHeight > e.clientHeight + 1, mask: mask(e), bar: getComputedStyle(e).scrollbarWidth, marked: e.hasAttribute('data-nomad-cut') }));
   const faded = [p, ...p.querySelectorAll('*')].filter((e) => /gradient/.test(mask(e))).map((e) => e.className.toString().split(' ')[0]);
   const thin = [p, ...p.querySelectorAll('*')].filter((e) => scrolls(e) && getComputedStyle(e).scrollbarWidth === 'thin').map((e) => e.className.toString().split(' ')[0]);
   const view = sc ? sc.getBoundingClientRect() : b;
@@ -55,7 +55,9 @@ const MENU = (sel = '.wz-sliver-panel') => `(() => { const p = document.querySel
     faces: all('.wz-type-row').map((e) => Math.round(e.getBoundingClientRect().height)), folds: [...all('.reorg-text-fold-btn'), ...(document.documentElement.hasAttribute('data-nomad-laid-out') ? all('.nomad-part') : [])].map((e) => Math.round(e.getBoundingClientRect().height)),
     foldRows, help, grip, close: close && shown(close) ? R(close) : null, page: page ? R(page) : null }; })()`;
 const near = (a, b, d) => Math.abs(a - b) <= d;
-const told = (s) => s.cut ? /gradient/.test(s.mask) && /24px/.test(s.mask) && s.bar === 'thin' : !/gradient/.test(s.mask) && s.bar !== 'thin';
+// PARKED, NOT DELETED (NOMAD N2 mend J, Fable, Dec 21, 9:23 pm, item 1: the native thin bar is not Nomad's; a cut scroller is marked and draws his line, its scrollbar-width auto). As it stood:
+//>const told = (s) => s.cut ? /gradient/.test(s.mask) && /24px/.test(s.mask) && s.bar === 'thin' : !/gradient/.test(s.mask) && s.bar !== 'thin';
+const told = (s) => s.cut ? /gradient/.test(s.mask) && /24px/.test(s.mask) && s.marked && s.bar === 'auto' : !/gradient/.test(s.mask) && !s.marked && s.bar !== 'thin';
 const saysCut = (m) => !!m && m.scs.some((s) => s.cut) && m.scs.every(told);
 const truthful = (m) => !!m && m.scs.every(told);
 const saysNothing = (m) => !!m && !m.sc && m.faded.length === 0 && m.thin.length === 0;

@@ -90,7 +90,10 @@ await withHarness(async (app) => {
   ok('M4 the point she pressed stays lit while its menu is open: that door alone, orange with its ring at full; Esc puts it out', !!ll && lit.length === 1 && lit[0].id === ll.id && lit[0].color === act && lit[0].ring >= 0.9 && litAfter.length === 0, J({ door: ll && ll.id, act, lit, litAfter }));
   const ox = m1 ? parseFloat(String(m1.origin).split(' ')[0]) : NaN, oy = m1 ? parseFloat(String(m1.origin).split(' ')[1]) : NaN;
   const lowMenu = !!m1 && !!ll && m1.bottom <= ll.y;
-  ok('M5 the menu grows from that point: its transform-origin is the door across (6 px) at its near edge, and it unfurls (nomad-unfurl)', !!m1 && !!ll && Math.abs(m1.left + ox - ll.x) <= 6 && Math.abs(oy - (lowMenu ? m1.h : 0)) <= 6 && /nomad-unfurl/.test(m1.anim), J({ door: ll, origin: m1 && m1.origin, anim: m1 && m1.anim, box: m1 && [m1.left, m1.top, m1.w, m1.h] }));
+  // PARKED, NOT DELETED (NOMAD N2 mend J, Fable, Dec 21, 9:23 pm, item 3: beside the door, the menu unfurls from its near edge across and from the door down). As it stood:
+  //>ok('M5 the menu grows from that point: its transform-origin is the door across (6 px) at its near edge, and it unfurls (nomad-unfurl)', !!m1 && !!ll && Math.abs(m1.left + ox - ll.x) <= 6 && Math.abs(oy - (lowMenu ? m1.h : 0)) <= 6 && /nomad-unfurl/.test(m1.anim), J({ door: ll, origin: m1 && m1.origin, anim: m1 && m1.anim, box: m1 && [m1.left, m1.top, m1.w, m1.h] }));
+  const besideGrow = !!m1 && !!ll && Array.isArray(m1.at) && m1.at[0] === 'beside' && (Math.abs(ox) <= 6 || Math.abs(ox - m1.w) <= 6) && Math.abs(m1.top + oy - ll.y) <= 6;
+  ok('M5 the menu grows from that point: its transform-origin is the door across (6 px) at its near edge, or beside it its near edge across and the door down (mend J), and it unfurls (nomad-unfurl)', !!m1 && !!ll && ((Math.abs(m1.left + ox - ll.x) <= 6 && Math.abs(oy - (lowMenu ? m1.h : 0)) <= 6) || besideGrow) && /nomad-unfurl/.test(m1.anim), J({ door: ll, at: m1 && m1.at, origin: m1 && m1.origin, anim: m1 && m1.anim, box: m1 && [m1.left, m1.top, m1.w, m1.h] }));
 
   // M2: from the left side's highest door, and the Back menu from the right side's lowest
   const m2a = await open(by(doors0, 'left'), FRONT); await reset();

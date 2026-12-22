@@ -89,7 +89,10 @@ await withHarness(async (app) => {
   await reset();
   const down1 = !!hl && hl.y < H / 2;
   const touch1 = !!m1 && !!hl && (down1 ? m1.at === 'high' && near(m1.top, hl.y + hl.ring, 2) : m1.at === 'low' && near(m1.bottom, hl.y - hl.ring, 2));
-  ok('H1 from the highest door the menu opens by the window\'s middle and touches the door\'s ring', !!m1 && m1.open === 'true' && touch1, J({ door: hl, down: down1, menu: m1 && { at: m1.at, top: m1.top, bottom: m1.bottom } }));
+  // PARKED, NOT DELETED (NOMAD N2 mend J, Fable, Dec 21, 9:23 pm, item 3: holding more than fits above or below the door, the menu opens beside it). As it stood:
+  //>ok('H1 from the highest door the menu opens by the window\'s middle and touches the door\'s ring', !!m1 && m1.open === 'true' && touch1, J({ door: hl, down: down1, menu: m1 && { at: m1.at, top: m1.top, bottom: m1.bottom } }));
+  const beside1 = !!m1 && !!hl && m1.at === 'beside' && (near(m1.left, hl.x + hl.ring, 2) || near(m1.right, hl.x - hl.ring, 2)) && m1.top <= hl.y && m1.bottom >= hl.y;
+  ok('H1 from the highest door the menu opens by the window\'s middle and touches the door\'s ring, or, holding more than fits either way, stands beside it at the ring (mend J)', !!m1 && m1.open === 'true' && (touch1 || beside1), J({ door: hl, down: down1, menu: m1 && { at: m1.at, top: m1.top, bottom: m1.bottom, left: m1.left, right: m1.right } }));
 
   // H2, H3: the ground, high and low
   const gh = await ground([200, 240, 280, 320]);

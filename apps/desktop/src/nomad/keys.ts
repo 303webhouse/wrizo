@@ -95,7 +95,8 @@ function markCut(): void {
   }
 }
 let cutQueued = false;
-function cutSoon(): void { if (cutQueued) return; cutQueued = true; requestAnimationFrame(() => { cutQueued = false; markCut(); }); }
+// PARKED, NOT DELETED (mend J: a menu opened beside its point is refitted before its cut is marked): function cutSoon(): void { if (cutQueued) return; cutQueued = true; requestAnimationFrame(() => { cutQueued = false; markCut(); }); }
+function cutSoon(): void { if (cutQueued) return; cutQueued = true; requestAnimationFrame(() => { cutQueued = false; refit('left'); refit('right'); markCut(); }); }
 let landWatched = false;
 function watchLand(): void {
   if (landWatched || typeof MutationObserver === 'undefined') return;
@@ -144,16 +145,95 @@ function setFloat(side: Side, at: Point | null): void {
   // PARKED, NOT DELETED (mend H, item 4: up or down by the WINDOW's middle): const box = !at ? null : (sheet && floatBox(at, sheet, bandOf())) || (words && floatBox(at, words, bandOf())) || null;
   const mid = window.innerHeight / 2;
   const box = !at ? null : (sheet && floatBox(at, sheet, bandOf(), mid)) || (words && floatBox(at, words, bandOf(), mid)) || null;
-  if (!box) { root.removeAttribute(FLOAT_ATTR[side]); return; }
-  const v = FLOAT_VAR[side];
+  if (!box) { root.removeAttribute(FLOAT_ATTR[side]); delete lastAt[side]; return; }
   watchLand();
-  // the menu unfurls from her point (item 4; nomad-v1.css: transform-origin): how far across the menu the point stands
-  root.style.setProperty(`${v}-ox`, `${Math.round(Math.max(0, Math.min(box.width, (at as { x: number }).x - box.left)))}px`);
+  // PARKED, NOT DELETED (mend J: the same lines, now place(), so a refit sets the box the same way):
+  //> const v = FLOAT_VAR[side];
+  //> root.style.setProperty(`${v}-ox`, `${Math.round(Math.max(0, Math.min(box.width, (at as { x: number }).x - box.left)))}px`);
+  //> root.style.setProperty(`${v}-left`, `${box.left}px`);
+  //> root.style.setProperty(`${v}-top`, `${box.top}px`);
+  //> root.style.setProperty(`${v}-width`, `${box.width}px`);
+  //> root.style.setProperty(`${v}-max`, `${box.maxHeight}px`);
+  //> root.setAttribute(FLOAT_ATTR[side], box.low ? 'low' : 'high');
+  lastAt[side] = at as Point;
+  place(side, at as Point, box, box.low ? 'low' : 'high');
+  cutSoon();
+}
+/** Set the floating box on <html>: its four numbers, where the point stands across it and down it (the unfurl's origin), and which way it opened. */
+function place(side: Side, at: Point, box: FloatBox, way: 'low' | 'high' | 'beside'): void {
+  const root = document.documentElement, v = FLOAT_VAR[side];
+  // the menu unfurls from her point (item 4; nomad-v1.css: transform-origin): how far across the menu the point stands, and (beside it) how far down
+  root.style.setProperty(`${v}-ox`, `${Math.round(Math.max(0, Math.min(box.width, at.x - box.left)))}px`);
+  root.style.setProperty(`${v}-oy`, `${Math.round(Math.max(0, at.y - box.top))}px`);
   root.style.setProperty(`${v}-left`, `${box.left}px`);
   root.style.setProperty(`${v}-top`, `${box.top}px`);
   root.style.setProperty(`${v}-width`, `${box.width}px`);
   root.style.setProperty(`${v}-max`, `${box.maxHeight}px`);
-  root.setAttribute(FLOAT_ATTR[side], box.low ? 'low' : 'high');
+  if (root.getAttribute(FLOAT_ATTR[side]) !== way) root.setAttribute(FLOAT_ATTR[side], way);
+}
+// A DOOR AT MID HEIGHT OPENS BESIDE IT (Fable, Dec 21, 9:23 pm, mend J item 3). When what the open menu holds fits the way the rule opens it (below the window's middle up, above it down), the rule
+// stands; when it fits only the other way, it opens that way; when it fits neither, it opens BESIDE the point: its near side edge at the ring, toward the side with more room in its margin (never over
+// her words), standing wherever it fits between the top bar and the foot, BESIDE_CLEAR from each. Only where the window cannot hold it is it cut (mend I's fade and bar). Measured once the menu is open
+// (what it holds: its height as drawn plus what its scroller hides); once beside, it stays there until her next press. A margin narrower than BESIDE_MIN beside the point keeps the rule. nomad-n2-beside J4-J6
+const BESIDE_CLEAR = 16, BESIDE_MIN = 200;
+const PANEL_OF: Record<Side, string> = { left: '.wz-sliver-panel', right: '.wz-tutor-panel' };
+const lastAt: Partial<Record<Side, Point>> = {};
+/** Between the top bar's foot and the corner signs' top, BESIDE_CLEAR from each. */
+function standRoom(): [number, number] {
+  const h = window.innerHeight;
+  const bar = [...document.querySelectorAll('.chrome-top')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top < h / 2).reduce((a, r) => Math.max(a, r.bottom), 0);
+  const foot = [...document.querySelectorAll('.nomad-here')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > h / 2).reduce((a, r) => Math.min(a, r.top), h);
+  return [bar + BESIDE_CLEAR, foot - BESIDE_CLEAR];
+}
+// PARKED, NOT DELETED (mend J second pass: the margin to her words only, and the wider side; at 2560 it stood 12 px over the sheet):
+//> function besideBox(side: Side, at: Point, want: number): FloatBox | null {
+//>   const words = marginOf(side, 'words');
+//>   if (!words) return null;
+//>   const gap = at.r ?? FLOAT_BARE;
+//>   const after = words[1] - (at.x + gap), before = (at.x - gap) - words[0];
+//>   const room = Math.floor(Math.max(after, before));
+//>   if (room < BESIDE_MIN) return null;
+//>   const [lo, hi] = standRoom();
+//>   if (hi - lo < FLOAT_LOW) return null;
+//>   const width = Math.min(floatW(), room);
+//>   const height = Math.min(want, hi - lo);
+//>   const top = Math.round(Math.max(lo, Math.min(hi - height, at.y - height / 2)));
+//>   return { left: Math.round(after >= before ? at.x + gap : at.x - gap - width), top, width, maxHeight: Math.floor(hi - top), low: false };
+//> }
+function besideBox(side: Side, at: Point, want: number): FloatBox | null {
+  const [lo, hi] = standRoom();
+  if (hi - lo < FLOAT_LOW) return null;
+  const gap = at.r ?? FLOAT_BARE;
+  for (const m of [marginOf(side, 'sheet'), marginOf(side, 'words')]) {
+    if (!m) continue;
+    const after = Math.floor(m[1] - (at.x + gap)), before = Math.floor((at.x - gap) - m[0]);
+    const pageSide = side === 'left' ? after : before, farSide = side === 'left' ? before : after;
+    const toPage = pageSide >= BESIDE_MIN && (pageSide >= floatW() || pageSide >= farSide);
+    const room = toPage ? pageSide : farSide;
+    if (room < BESIDE_MIN) continue;
+    const width = Math.min(floatW(), room);
+    const right = (side === 'left') === toPage;   // the menu stands to the point's right
+    const height = Math.min(want, hi - lo);
+    const top = Math.round(Math.max(lo, Math.min(hi - height, at.y - height / 2)));
+    return { left: Math.round(right ? at.x + gap : at.x - gap - width), top, width, maxHeight: Math.floor(hi - top), low: false };
+  }
+  return null;
+}
+function refit(side: Side): void {
+  const root = document.documentElement, at = lastAt[side], way = root.getAttribute(FLOAT_ATTR[side]);
+  if (!at || !way || way === 'beside') return;
+  const panel = document.querySelector<HTMLElement>(PANEL_OF[side]);
+  if (!panel || panel.getAttribute('data-open') !== 'true' || !(panel.offsetHeight > 0)) return;
+  const body = panel.querySelector<HTMLElement>('.wz-drawer-body');
+  const want = panel.offsetHeight + (body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0);
+  const sheet = marginOf(side, 'sheet'), words = marginOf(side, 'words'), band = bandOf();
+  const opened = (mid: number): FloatBox | null => (sheet && floatBox(at, sheet, band, mid)) || (words && floatBox(at, words, band, mid)) || null;
+  const fits = (b: FloatBox | null): b is FloatBox => !!b && want <= b.maxHeight + 1;
+  if (fits(opened(window.innerHeight / 2))) return;   // the rule's way holds it
+  const other = opened(way === 'low' ? Infinity : -Infinity);
+  if (fits(other)) { place(side, at, other, other.low ? 'low' : 'high'); return; }
+  const by = besideBox(side, at, want);
+  if (by) place(side, at, by, 'beside');
 }
 
 // ROUND 2, D (Customize Nomad; pictures 05a, 05b): "Menus Laid Out as in Arbor and Machina" stands every menu beside the page at its margin's full height (no float: DeskFrame lets the page yield, as in
