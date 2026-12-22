@@ -103,6 +103,9 @@ function Doc({ paperRef, entryId }: Props) {
       {/* S4b L4 - THE PAGE'S FRAME (the mockup's #page::before/::after): two corner brackets just outside the glass, in the room's cyan */}
       <span className="flux3-bracket flux3-bracket-tl chrome-fade" aria-hidden="true" data-flux3-bracket="tl" style={{ left: frame.left - 5, top: frame.top - 5 }} />
       <span className="flux3-bracket flux3-bracket-br chrome-fade" aria-hidden="true" data-flux3-bracket="br" style={{ left: frame.right - 11, top: frame.top + frame.height - 11 }} />
+      {/* M1: the open menu's foot runs on to the page's edge (flux-v3.css); the brackets above are not drawn */}
+      <span className="flux3-join flux3-join-l chrome-fade" aria-hidden="true" data-flux3-join="l" style={{ left: frame.left - JOIN_W, top: frame.top + frame.height - 2 }} />
+      <span className="flux3-join flux3-join-r chrome-fade" aria-hidden="true" data-flux3-join="r" style={{ left: frame.right, top: frame.top + frame.height - 2 }} />
       {boxFor === entryId && <FootBox entryId={entryId} x={frame.right + BOX_GAP} y={frame.top + frame.height} most={frame.height} />}
     </>,
     host,
@@ -111,6 +114,7 @@ function Doc({ paperRef, entryId }: Props) {
 
 /** #145 (Fable, Nov 27: an opened box never lies over the page): the box stands in the lane to the page's right, its foot level with the page's; BOX_GAP off the page's edge. */
 const BOX_GAP = 8;
+const JOIN_W = 16;   // M1: the lane between the page's edge and a menu's edge (the grip's 16 px)
 
 /** A box standing open beside the page: the Back menu gives that lane up, and the page gives way if the lane is too narrow (DeskFrame, told as for a rail pop-out). */
 function useBesidePage(open: boolean): void {

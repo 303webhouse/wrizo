@@ -72,6 +72,8 @@ await withHarness(async (app) => {
   let trace = [];
   const spy = () => ev(`(() => { window.__ev = []; if (window.__evOn) return; window.__evOn = true; for (const t of ['pointerdown', 'mousedown', 'selectstart', 'dragstart', 'pointerup', 'mouseup', 'click', 'selectionchange']) document.addEventListener(t, (e) => { window.__ev.push(t + (e.defaultPrevented ? '!' : '') + ':' + ((e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement)?.className || '').toString().split(' ')[0].slice(0, 18)); }, true); })()`);
   const drag = async (from, to) => {
+    // a real mouse reports whole pixels; a fractional press point lands on a Chromium hit-test seam that selects nothing (FIX, Dec 21: B1m was this, one point, `fx=0.35` on line 1, whole in every other)
+    from = { x: Math.round(from.x), y: Math.round(from.y) }; to = { x: Math.round(to.x), y: Math.round(to.y) };
     trace = [];
     await spy();
     await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y);
@@ -124,9 +126,7 @@ await withHarness(async (app) => {
         const before = await drag(start, p);
         const s = await sel();
         // the words she held when she let go are the words she has after it (what the browser itself extended to over this ground is its own business; losing them is ours)
-        const openB1m = theme === 'machina' && size.w === 1366 && before.text.length === 0;   // OPEN, reported to Fable (B1m): in Machina at 1366 a trusted drag moves the caret with the pointer and forms no selection at all, released or not; nothing here for the release to lose
-        if (openB1m) console.log(`OPEN  B1m [${tag}] ${name}: no selection formed during the drag (the caret follows the pointer); reported, not mended here`);
-        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, openB1m || (before.inEd && !before.collapsed && s.inEd && !s.collapsed && s.text === before.text), { before: before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1], start, p, trace });
+        ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, (before.inEd && !before.collapsed && s.inEd && !s.collapsed && s.text === before.text), { before: before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1], start, p, trace });
       }
       // B1b: the paper-press behaviour that must stay
       await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; null; })()`); await sleep(250);

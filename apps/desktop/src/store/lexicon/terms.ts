@@ -21,6 +21,8 @@ export type DeskTermId =
   | 'inkEraser' | 'inkWalnut' | 'inkIron' | 'inkOxblood' | 'inkSea'
   // VISUAL 1a.1: the INK tab's face and Studio (ink/InkTab.tsx); plain words in all three themes until Nick and the Wrizors choose (VISUAL's ruling log, Nov 23)
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
+  // INK I2a (Nick's Flux review, Dec 21): the Colour row's built-in rows and her own swatches (ink/InkTab.tsx)
+  | 'inkPalette' | 'inkGreys' | 'inkMine' | 'inkMineAdd' | 'inkMineKeep' | 'inkMineRemove' | 'inkMineFull' | 'inkMineBring' | 'inkMineBringAll' | 'inkMineBringThese' | 'inkMineNone'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
@@ -141,6 +143,8 @@ export type DeskTermId =
   | 'reorgFrontLabel' | 'reorgFrontParts' | 'reorgPartsHead' | 'reorgPartsOf' | 'reorgScenesOf' | 'reorgPartN' | 'reorgTopPartsDrop' | 'reorgPartPrevTo' | 'reorgPartNextTo' | 'reorgPartNoPrev' | 'reorgPartNoNext' | 'reorgPartEnd' | 'reorgPartNext'
   // PUBLISHING AS A VIEW (src/reorg/PublishView.tsx, behind ?reorg=1 in Machina)
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
+  // TRASH A SECTION (FIX, Dec 21): the ask, the line after, the one refusal, Put It Back
+  | 'reorgPartTrashAsk' | 'reorgPartTrashAskNested' | 'reorgPartTrashed' | 'reorgPartTrashedNested' | 'reorgPartTrashOnly' | 'reorgPartPutBack' | 'reorgPartPutBackDone' | 'reorgPartPutBackNo'
   | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
   | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubPdf' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
   // THE REORG'S BACK MENU (src/reorg/backMenu/, behind ?reorg=1 in Machina): new words only; the tab row reads PLAN, ASSETS (drawerLinks), FEEDBACK (tutorTabTutor)

@@ -242,6 +242,8 @@ const RAW_BASELINE = {
   'store/deviceClaim.ts': 3,         // 1 + isWriting's line for a Notes Board: it keeps only the text Cards and hands them to someLive, which drops tombstones and markers itself
   // Notes (TRUST, slice 1): a board-meta lookup, and four read-modify-writes of a Notes Board that SPREAD or map the stored list (keep a note, Undo, mark the move, and the harness door that unmarks it), so every tombstone is carried; her notes themselves are read through liveBoxes
   'store/notes.ts': 5,
+  // INK I2a (Dec 21): where her ink swatches are kept. Three reads, none of which shows a Card: a Notes Card looked up by its id, to find the Page it came from and so the Project (it reads one note, not the list), the Shelf's board-meta box (a lookup; a read never makes the Shelf), and keeping a list, which SPREADS the stored list so every tombstone is carried (saveBoardBoxes)
+  'store/inkSwatchHome.ts': 3,
   'store/childSteps.ts': 1,          // Add scenes: addChildren's `[...boxes, ...made]` - a pure spread of the caller's own list (it reads no stored entry); the board appends only `added`, never this whole list
   'store/pageExport.ts': 1,          // the board-meta lookup (lane titles) - the cards themselves go through liveBoxes
   'store/unbornPage.ts': 3,          // building a NEW page's boxes (writes)

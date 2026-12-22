@@ -58,7 +58,9 @@ await withHarness(async (app) => {
   ok('L3: a page with saved ink loads the painter, and not the tab or the stroke input', saved.loads.painter > 0 && saved.loads.tab === 0 && saved.loads.capture === 0, saved);
   ok('L4: and her saved ink is painted (the committed canvas holds a backing store, not one pixel)', !!saved.canvas && saved.canvas[0] > 100 && saved.canvas[1] > 100, saved);
   await run(app, "await window.__vi.openDrawer(); await window.__vi.instrument('ink'); await window.__vi.sleep(600);");
-  ok('F16: after a reload Studio starts closed again (a new sitting)', await run(app, "return !!document.querySelector('.wz-ink-studio') && document.querySelector('.wz-ink-studio').getAttribute('aria-expanded') === 'false' && !document.querySelector('.wz-ink-studio-body');"));
+  // PARKED - SUPERSEDED (Nick, Dec 21, Fable 3:35 pm I1: the Ink tab opens with Studio already open). The original, verbatim:
+  //> ok('F16: after a reload Studio starts closed again (a new sitting)', await run(app, "return !!document.querySelector('.wz-ink-studio') && document.querySelector('.wz-ink-studio').getAttribute('aria-expanded') === 'false' && !document.querySelector('.wz-ink-studio-body');"));
+  ok('F16 [successor, Dec 21]: after a reload Studio starts open again (a new sitting)', await run(app, "return !!document.querySelector('.wz-ink-studio') && document.querySelector('.wz-ink-studio').getAttribute('aria-expanded') === 'true' && !!document.querySelector('.wz-ink-studio-body');"));
   await run(app, "await window.__vi.instrument('text');");
   await app.evalJs("document.querySelector('.forward-only-editor').focus()");
   await app.typeKeys('The coat was on the train.');
