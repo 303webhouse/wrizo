@@ -185,7 +185,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     const turnOver = (el: Element) => { el.querySelectorAll('i').forEach((b) => { b.className = b.className === 'f' ? 'h' : 'f'; }); };
 
     // harness mode only (the flash budget's pattern): why each compile stopped where it did, behind a flag read at call time; unset, nothing
-    const W = window as unknown as { __wzVerifyCompile?: boolean; __wzCompileLog?: [number, string][] };
+    const W = window as unknown as { __wzRefuseCompile?: number; __wzVerifyCompile?: boolean; __wzCompileLog?: [number, string][] };
     const why = (w: string) => { if (W.__wzVerifyCompile) (W.__wzCompileLog ??= []).push([Math.round(performance.now()), w]); };
     const compile = () => {
       timer = 0;
@@ -240,7 +240,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       // refused by the flash budget: asked again COMPILE_RETRY_MS later (the Wrizors' S4 r9 review: an open whose only pause was refused showed no rows at all until she paused again; Nov 9 r2: the
       // harness caught it 4 times in 10 - the idle glitch's flashes (sl-*, f3-glitchbar) were holding the budget at the moment of the pause, and a 700 ms retry could be refused again; a key still
       // resets the wait, so nothing compiles while keys land)
-      if (!tryFlash('f3-compile')) { why('refused'); timer = window.setTimeout(compile, COMPILE_RETRY_MS); return; }
+      if ((W.__wzRefuseCompile && W.__wzRefuseCompile-- > 0) || !tryFlash('f3-compile')) { why('refused'); timer = window.setTimeout(compile, COMPILE_RETRY_MS); return; }
       why(`drawn ${found.length}`);
       sig = next;
       if (seq) setSignalHighlight(hide);
