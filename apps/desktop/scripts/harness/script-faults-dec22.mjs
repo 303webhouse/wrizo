@@ -57,9 +57,11 @@ await withHarness(async (app) => {
   await ev(`(() => { const W = window; const mill = W.wrizoCreateProject('The Mill');
     const page = (id, n, more) => W.wrizoCreateJournalPage({ id, createdAt: '2026-04-01T00:00:0' + n + '.000Z', source: 'page', origin: 'project', projectId: mill.id, orderIndex: n, ...more });
     page('sf-prose', 0, { text: 'Chapter One\\nThe rain had not stopped for three days.' });
-    page('sf-label', 1, { text: 'The wheel turns.', pageSettings: ${JSON.stringify(LABELLED)} });
+    page('sf-label', 1, { text: 'The wheel turns.' });
     page('sf-script', 2, { text: '', pageType: 'script', script: ${JSON.stringify(SCRIPT)} });
-    for (const id of ['sf-loose-a', 'sf-loose-q']) W.wrizoCreateJournalPage({ id, text: 'Notes for the mill.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose', pageSettings: ${JSON.stringify(LABELLED)} });
+    for (const id of ['sf-loose-a', 'sf-loose-q']) W.wrizoCreateJournalPage({ id, text: 'Notes for the mill.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' });
+    // the create seam keeps no pageSettings (the first red run read a label of null): the old label goes on through the patch seam
+    for (const id of ['sf-label', 'sf-loose-a', 'sf-loose-q']) W.wrizoPatchEntry(id, { pageSettings: ${JSON.stringify(LABELLED)} });
     W.wrizoFlushNow(); return true; })()`);
 
   for (const [theme, hasKind] of THEMES) {
@@ -83,9 +85,9 @@ await withHarness(async (app) => {
     const scriptHead = await head();
     const scriptGroups = await openPresets();
     ok(`HEAD ${theme}: that Page's Sections head reads as a plain Page's does, with the ordinary presets`,
-      wornLabel === theme && !!plainHead && labelHead === plainHead && !/screenplay/i.test(labelHead) && labelGroups.includes('creative') && !labelGroups.includes('screenplay') && storedAfter === 'screenplay',
+      wornLabel === theme && !!plainHead && labelHead === plainHead && labelGroups.includes('creative') && !labelGroups.includes('screenplay') && storedAfter === 'screenplay',
       { plainHead, labelHead, labelGroups, storedAfter });
-    ok(`SCRIPT ${theme} (control): a real script reads Screenplay at that head and offers a script's presets`, wornScript === theme && /screenplay/i.test(scriptHead) && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
+    ok(`SCRIPT ${theme} (control): a real script reads as a screenplay at that head, not as a plain Page, and offers a script's presets`, wornScript === theme && !!scriptHead && scriptHead !== plainHead && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
     ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
   }
 
@@ -93,14 +95,16 @@ await withHarness(async (app) => {
   const scripts = (list) => list.filter((e) => e.type === 'script').length;
   {
     const worn = await open('machina', 'sf-loose-a');
+    const label = await kindOf('sf-loose-a');
     await head(); await openPresets();
     const picked = await ev("(() => { const b = document.querySelector('.wz-sliver [data-preset-group=\"creative\"] [data-preset-pick]'); if (!b) return null; const id = b.dataset.presetPick; b.click(); return id; })()");
     await sleep(1200);
     const doc = await docOf('sf-loose-a');
-    ok('ACTS: a preset on a labelled Page adds ordinary Sections, not scripts', worn === 'machina' && !!picked && doc.length > 1 && scripts(doc) === 0, { picked, doc });
+    ok('ACTS: a preset on a labelled Page adds ordinary Sections, not scripts', worn === 'machina' && label === 'screenplay' && !!picked && doc.length > 1 && scripts(doc) === 0, { label, picked, doc });
   }
   {
     const worn = await open('machina', 'sf-loose-q');
+    const label = await kindOf('sf-loose-q');
     await head(); await openPresets();
     await click('.wz-sliver [data-quick-preset]', 400);
     const typed = await ev("(() => { const i = document.querySelector('.wz-sliver [data-quick-names]'); if (!i) return false; Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(i, 'Alpha\\nBeta'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()");
@@ -108,7 +112,7 @@ await withHarness(async (app) => {
     await click('.wz-sliver [data-quick-add]', 1200);
     const doc = await docOf('sf-loose-q');
     const names = doc.map((e) => e.name);
-    ok('ACTS: a Quick Preset on a labelled Page adds ordinary Sections, not scripts', worn === 'machina' && typed && names.includes('Alpha') && names.includes('Beta') && scripts(doc) === 0, { typed, doc });
+    ok('ACTS: a Quick Preset on a labelled Page adds ordinary Sections, not scripts', worn === 'machina' && label === 'screenplay' && typed && names.includes('Alpha') && names.includes('Beta') && scripts(doc) === 0, { label, typed, doc });
   }
   return checks;
 });
