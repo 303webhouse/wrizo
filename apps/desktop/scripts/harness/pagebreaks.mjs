@@ -234,7 +234,11 @@ await withHarness(async (app) => {
     // mutants: one break dropped; and today's height rule (the window's sheet height)
     mutant(`C1 ${words}: a break dropped`, judgeSnips(prod.slice(1), ref));
     const old = await app.evalJs(`(() => { const ed = document.querySelector('${ED}'); const sc = ed.closest('.mode-scroll'); return Math.floor(ed.scrollHeight / (sc.clientHeight || 1)) + 1; })()`);
-    mutant(`C1 ${words}: today's height rule (${old} pages against ${ref.length + 1})`, old === ref.length + 1);
+    // PARKED for 5,000 words (S1: the count is the file's now and at 5,000 words it happens to be the sheet-height rule's own 11, so the mutant cannot tell them apart); its successor is the 20,000-word
+    // line below, which is this line run on the longer page (44 pages against 42). The original, verbatim:
+    // mutant(`C1 ${words}: today's height rule (${old} pages against ${ref.length + 1})`, old === ref.length + 1);
+    if (words === 20000) mutant(`C1 ${words}: today's height rule (${old} pages against ${ref.length + 1})`, old === ref.length + 1);
+    else console.log(`INFO C1 ${words}: today's height rule ${old} pages, the file's rule ${ref.length + 1}`);
     const M = await marks(0);
     const P = judgePair(M, r.st.total, r.st.sectionHead, { stem: 14, arm: 8, stroke: 2, tip: 12, whole: true });
     ok(`P ${words} words at 1366: pairs = pages - 1, both sides on one line, stem 14 / arm 8 / stroke 2 / tip 12, whole px`, P.pass, P.why);
