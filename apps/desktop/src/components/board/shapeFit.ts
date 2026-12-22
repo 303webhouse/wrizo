@@ -1,11 +1,13 @@
 import { SHAPE_ASPECT, type CardShape } from '../../store/cardShape';
-import { MIN_TEXT_W } from './geometry';
+import { sizeAt } from '../../store/sizeAt';
 
 // NOMAD N3: HOW LARGE A SHAPE MUST BE FOR HER WORDS. In a circle, a triangle or a hexagon the words sit in the shape's inner box (the face's padding, styles/nomad-board.css), so when they fit the face without scrolling
 // every one of them is inside the outline. Read off the real face, in one pass: nothing is painted between the first size tried and the last, and the Card is left as it was found.
 
-/** The least width a shape is drawn at when nothing in it asks for more, as a fraction of the Board's width (picture 06's proportions). */
-export const SHAPE_LEAST_W: Record<CardShape, number> = { square: MIN_TEXT_W, circle: 0.15, triangle: 0.21, hexagon: 0.17 };
+// picture 06's own widths, at a window 1366 wide and at 2560 (px: a Board is not the same width in every theme, and her words do not grow with it)
+const DRAWN: Record<CardShape, readonly [number, number]> = { square: [240, 368], circle: [184, 284], triangle: [265, 408], hexagon: [206, 322] };
+/** The width a shape is drawn at when nothing in it asks for more: the picture's, by the window's width. */
+export const shapeLeastPx = (shape: CardShape): number => sizeAt(window.innerWidth, DRAWN[shape][0], DRAWN[shape][1]);
 
 /** The narrowest this Card can be, from `leastPx` to `mostPx`, with every word inside the outline (`mostPx` when even that is too small). */
 export function shapeWidthPx(face: HTMLElement, shape: CardShape, leastPx: number, mostPx: number): number {

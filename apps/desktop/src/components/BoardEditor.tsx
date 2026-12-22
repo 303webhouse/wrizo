@@ -110,7 +110,7 @@ import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { CardLines, cardLook, ShapeStrip, TurnHandle } from '../nomad/cardShapes';
 import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, outerBox, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
-import { shapeWidthPx, SHAPE_LEAST_W } from './board/shapeFit';
+import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { TypeControl } from './TypeControl';
@@ -581,7 +581,7 @@ export function BoardEditor({ id }: { id: string }) {
         if (b.id !== boxId || b.kind !== 'text') return b;
         const { sizedByHand: _s, ...rest } = b; void _s;
         const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
-        if (shape && aspect) { const w = shapeWidthPx(el, shape, SHAPE_LEAST_W[shape] * pageWidthPx, pageWidthPx) / pageWidthPx; return keptOnBoard({ ...rest, w, h: w * aspect }, BOARD_MAX_Y); }   // Nomad's shapes keep their proportions
+        if (shape && aspect) { const w = shapeWidthPx(el, shape, shapeLeastPx(shape), pageWidthPx) / pageWidthPx; return keptOnBoard({ ...rest, w, h: w * aspect }, BOARD_MAX_Y); }   // Nomad's shapes keep their proportions
         return { ...rest, h: Math.max(naturalPx(el), (b.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx) / pageWidthPx };
       });
       return fitDealtRows(prev, next);
@@ -649,7 +649,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (was && b.sizedByHand && (!was.hand || Math.abs(b.w - was.set) > 1e-6)) was = undefined;   // she sized the shape herself: that size is hers
     const from = was ?? { w: b.w, h: b.h, hand: !!b.sizedByHand, set: b.w };
     const aspect = shape && SHAPE_ASPECT[shape];
-    const w = shape && aspect ? shapeWidthPx(el, shape, (from.hand ? from.w : SHAPE_LEAST_W[shape]) * pageWidthPx, pageWidthPx) / pageWidthPx : from.w;
+    const w = shape && aspect ? shapeWidthPx(el, shape, from.hand ? from.w * pageWidthPx : shapeLeastPx(shape), pageWidthPx) / pageWidthPx : from.w;
     if (shape) beforeShape.current.set(boxId, { ...from, set: w }); else beforeShape.current.delete(boxId);
     snapshot([boxId], ['cardShape', 'x', 'y', 'w', 'h', 'sizedByHand'], undefined, true);
     setBoxes(next.map(x => (x.id === boxId ? keptOnBoard({ ...x, w, h: aspect ? w * aspect : from.h }, BOARD_MAX_Y) : x)));

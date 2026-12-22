@@ -100,6 +100,9 @@
 /* ---------- ROUND 2, N3: A CARD AS A SHAPE, AND TURNED (Nick, Dec 18, note E; the Wrizors' picture 06; Fable, Dec 22, 12:05 pm). nomad/cardShapes.tsx puts data-shape, data-turned and their measures on the Card; no other theme reads
    them. The turn is on the Card's own element, so all that hangs on it turns with it. The shape is cut on its FACE, never on the Card, so the handles, the stars and what stands outside the outline are whole; the Card itself
    takes no press, so one just outside a triangle falls to the Board. The words sit in the shape's inner box (percentages of the Card's width; each box's corners are inside the outline's lines). ---------- */
+/* a Card grows to hold her words, so it has nothing to scroll: up to 2 px left over by that measure (MEASURE_TOLERANCE_PX) drew a bar down its side, and on a square it stood beside the outline as a second line */
+:root[data-nomad][data-theme='nomad'] .board-box[data-kind='text'] > .board-text{ scrollbar-width:none; }
+:root[data-nomad][data-theme='nomad'] .board-canvas:is([data-dragging='true'], [data-turning='true'], [data-resizing='true']){ user-select:none; -webkit-user-select:none; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-turned]{ transform:rotate(var(--card-turn)); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape]{ pointer-events:none; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape] > :is(.board-text, .board-handle, .wz-split-handle, .board-graft-knob, .board-layer-toggle, .board-card-more, .board-step-help, .nomad-turn){ pointer-events:auto; }
@@ -110,7 +113,7 @@
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'][data-kind='text'] > .board-text{ padding:15.6% 16%; text-align:center; align-content:safe center; }
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-kind='text']:not(:has(.board-photo-card))::before{ content:none; }   /* the caret starts a Card with no border; a shape has its own outline */
 :root[data-nomad][data-theme='nomad'] .board-box[data-shape]:focus-visible{ outline:none; }
-:root[data-nomad][data-theme='nomad'] .nomad-card-lines{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; fill:none; stroke:color-mix(in srgb, var(--nomad-muted) 55%, transparent); stroke-width:1.2px; stroke-linecap:round; }
+:root[data-nomad][data-theme='nomad'] .nomad-card-lines{ position:absolute; left:0; top:0; z-index:1; overflow:visible; pointer-events:none; fill:none; stroke:color-mix(in srgb, var(--nomad-muted) 55%, transparent); stroke-width:1.2px; stroke-linecap:round; }
 :root[data-nomad][data-theme='nomad'] .nomad-card-star{ stroke:none; fill:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .board-box:is(:hover, [data-target='true'], [data-peer='true']) > .nomad-card-lines{ stroke:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], .is-selected) > .nomad-card-lines{ stroke:var(--nomad-act); }

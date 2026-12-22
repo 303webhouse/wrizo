@@ -382,6 +382,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       setIsDragging(true); // FX8 S3 — see the state's own header comment above
       // NOMAD, PICTURE 04 (Fable, Dec 17, 10:32 pm, item 3a): the dragged Card lifts (data-lifted, styles/nomad-board.css) and a dashed line holds its place where it started. Nomad only; finish() clears both
       if (document.documentElement.hasAttribute('data-nomad')) {
+        clearBoardSelection();   // N3: a shape's words are in its middle, where she takes hold of it; the press must not leave some of them selected as the Card goes (styles/nomad-board.css holds it off while it is dragged)
         for (const mid of ids) {
           const el = canvas.querySelector<HTMLElement>(`[data-box-id="${CSS.escape(mid)}"]`);
           if (!el) continue;
@@ -534,7 +535,9 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // for "a control inside a card needs its own untouched click, not
       // the canvas's own select/drag machinery") — stand down whole, let
       // the click proceed natively to the button's own onClick.
-      if (target.closest('.board-layer-toggle, .board-step-help, .board-fit, .board-card-more, .nomad-shape-strip')) return;   // W3: the step "?" inside a card needs its own untouched click, like the layer toggle
+      if (target.closest('.board-layer-toggle, .board-step-help, .board-fit, .board-card-more')) return;   // W3: the step "?" inside a card needs its own untouched click, like the layer toggle
+
+      if (target.closest('.nomad-shape-strip')) return;   // NOMAD N3: the strip of shapes under a Card is buttons of its own
 
       // THE GREEN TACK IS RETIRED (connector-a): there is no pin to press. A card is connected from its corner square (below).
       const handleEl = target.closest('.board-handle') as HTMLElement | null;
