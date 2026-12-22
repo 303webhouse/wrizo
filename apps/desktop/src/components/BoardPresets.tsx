@@ -10,7 +10,8 @@ import { PresetNoteButton } from '../reorg/PresetNote';
 import { STRUCTURE_NOTES, type PresetNote } from '../reorg/presetNotes';
 import { CardMap, deckMap, visualMap } from './CardMap';
 import { DoorArt } from '../reorg/doors/doorArt';
-import { searchWordsOf, VISUAL_SEARCH } from '../reorg/searchWords';
+import { searchWordsOf, VISUAL_SEARCH, PEOPLE_SEARCH } from '../reorg/searchWords';
+import type { KindsRow } from '../decks/people';
 
 // A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4, 5:05 pm, on Nick's "less overwhelming and 'listy'"): a search field, a few doors (the New list's own cards, art and order, as far as they fit a Board), and the open door's presets as cards.
 // One door open at a time and the others stay in view; the Guide is a door. The same structure in every theme; only the dress differs (styles/26-new-doors.css for the doors, styles/38-board-presets.css for the rest).
@@ -77,6 +78,8 @@ export interface BoardPresetsProps {
   onDoor: (door: BoardDoor | null) => void;
   decks: readonly DeckDefinition[];
   visual?: readonly VisualRow[];
+  /** People and Houses (decks/people.ts): the last card of the Story door; only a Board that can take it passes it */
+  people?: KindsRow;
   /** absent = this door has no Guide (the new-project door) */
   onGuide?: () => void;
   guideRef?: Ref<HTMLButtonElement>;
@@ -92,7 +95,7 @@ export interface BoardPresetsProps {
   onBack?: () => void;
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave, onBack }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, people, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave, onBack }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -222,14 +225,28 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
     </div>
   );
 
+  const peopleCard = (p: KindsRow) => (
+    <div className="wz-bp-item" key={p.id}>
+      <button type="button" className="wz-bp-card" data-kinds-preset={p.id} onClick={() => { letGo(); onPick(p); }}>
+        <span className="wz-bp-head"><CardMap shape={p.map} /><span className="wz-bp-name">{t(p.nameTerm)}</span></span>
+        <span className="wz-bp-line">{t(p.lineTerm)}</span>
+        <span className="wz-bp-makes">{t(p.makesTerm)}</span>
+      </button>
+    </div>
+  );
+
   const q = plain(query);
   const found = () => {
     const hit = (name: string, line: string, words: readonly string[]) => plain(name).includes(q) || plain(line).includes(q) || words.some((w) => w.includes(q));
     const d = inRooms(['fiction', 'speculative', 'screen', 'academy', 'business', 'newsroom', 'every']).filter((x) => hit(t(x.nameTerm), t(coverTermKey(x.id) as DeskTermId), searchWordsOf('deck', x.id)));
     const v = (visual ?? []).filter((x) => hit(t(x.nameTerm), t(x.note.line), VISUAL_SEARCH[x.id] ?? []));
-    return { d, v };
+    const k = people && hit(t(people.nameTerm), t(people.lineTerm), PEOPLE_SEARCH) ? [people] : [];
+    return { d, v, k };
   };
   const hits = q ? found() : null;
+  const hitCount = hits ? hits.d.length + hits.v.length + hits.k.length : 0;
+  // how many cards stand behind a door: the Story door holds People and Houses too, where it is offered
+  const countOf = (door: BoardDoor) => behind(door).length + (door === 'story' && people ? 1 : 0);
 
   const doorCards = (door: BoardDoor) => {
     if (door === 'visual') return <div className="wz-bp-grid">{(visual ?? []).map(visualCard)}</div>;
@@ -244,7 +261,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
           return (
             <div className="wz-bp-set" key={room}>
               {head && <div className="wz-bp-kicker">{t(head)}</div>}
-              <div className="wz-bp-grid">{list.map(deckCard)}</div>
+              <div className="wz-bp-grid">{list.map(deckCard)}{door === 'story' && people ? peopleCard(people) : null}</div>
             </div>
           );
         })}
@@ -265,7 +282,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
               ? <svg className={theme === 'plateau' ? 'wz-door-art wz-door-art--arbor' : 'wz-door-art wz-door-art--icon'} data-door-art="visual" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z" vectorEffect="non-scaling-stroke" /></svg>
               : <DoorArt door={d} theme={theme} />}
             <span className="wz-door-word">{t(WORD[d])}</span>
-            <span className="wz-door-hint">{flux && d !== 'guide' ? t('boardPresetsCount').replace('{n}', two(behind(d).length)) : t(d === 'guide' && !flux ? 'boardPresetsGuideHint' : HINT[d])}</span>
+            <span className="wz-door-hint">{flux && d !== 'guide' ? t('boardPresetsCount').replace('{n}', two(countOf(d))) : t(d === 'guide' && !flux ? 'boardPresetsGuideHint' : HINT[d])}</span>
           </button>
         ))}
       </div>
@@ -286,13 +303,13 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
       <div className="wz-bp-cards" data-bp-cards={q ? 'found' : open ?? ''} onScroll={letGo}>
         {hits ? (
           <>
-            <div className="wz-more-count" role="status">{t(hits.d.length + hits.v.length === 1 ? 'doorFoundOne' : 'doorFoundMany').replace('{n}', String(hits.d.length + hits.v.length))}</div>
-            <div className="wz-bp-grid">{hits.d.map(deckCard)}{hits.v.map(visualCard)}</div>
+            <div className="wz-more-count" role="status">{t(hitCount === 1 ? 'doorFoundOne' : 'doorFoundMany').replace('{n}', String(hitCount))}</div>
+            <div className="wz-bp-grid">{hits.d.map(deckCard)}{hits.v.map(visualCard)}{hits.k.map(peopleCard)}</div>
           </>
         ) : open ? doorCards(open) : null}
       </div>
       {onBack && (() => {
-        const n = hits ? hits.d.length + hits.v.length : open ? behind(open).length : 0;
+        const n = hits ? hitCount : open ? countOf(open) : 0;
         return (
           <div className="wz-bp-foot" data-bp-foot="">
             <button type="button" className="wz-bp-back" data-bp-back="" onClick={() => { letGo(); onBack(); }}><span aria-hidden="true">‹ </span>{t('boardPresetsBack')}</button>

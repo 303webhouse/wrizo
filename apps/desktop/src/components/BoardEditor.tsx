@@ -95,6 +95,8 @@ import { usePlace } from '../store/usePlace';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
+import { PEOPLE_PRESET } from '../decks/people';
+import { withPeopleKinds } from '../store/peopleKinds';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
 import type { InkPen } from './InkStratum';
@@ -877,6 +879,16 @@ export function BoardEditor({ id }: { id: string }) {
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
+    if (deck.id === PEOPLE_PRESET.id) {
+      // People and Houses adds two kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has both is left as it was)
+      const next = withPeopleKinds(boxesRef.current, deskTerm, new Date().toISOString());
+      const added = next !== boxesRef.current;
+      showDealt();
+      landingRef.current = null;
+      if (added) { boxesRef.current = next; setBoxes(next); }
+      actionToast.show(t(added ? 'peoplePresetDone' : 'peoplePresetHeld'));
+      return;
+    }
     const result = materializeDeck(deck, answers, boxesRef.current);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     showDealt();
@@ -1665,10 +1677,12 @@ export function BoardEditor({ id }: { id: string }) {
   );
   // A BOARD'S PRESETS WINDOW, and the two boxes its buttons open (Save as Preset, My Presets), stand beside whatever view is showing (they were part of the Open view's body above, so "From a Preset" did
   // nothing on a Storyboard or an Outline). All three are portals: they take no room
+  // People and Houses follows Card fields' own gate, and only a Board of hers takes it (decks/people.ts)
+  const people = plansOn(theme) && !isSystemBoard ? PEOPLE_PRESET : undefined;
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
@@ -1676,7 +1690,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

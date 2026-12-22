@@ -90,8 +90,11 @@ run('K7: Portrait, Crest and Seat are not drawn until they can be picked; a valu
   let more = made;
   for (let i = 1; i <= 7; i += 1) more = m.withField(more, 'person', { id: `x${i}`, name: `Own ${i}`, type: 'text' }, T2);
   const count = m.fieldsOfKind(more, 'person').length;
-  return [J(drawn) === J(['parent', 'parent2', 'partner', 'house', 'born', 'bio']) && J(house) === J(['history']) && J(rows) === J(drawn) && shown.includes('portrait') && count === 12 && m.MAX_FIELDS === 12,
-    J({ drawn, house, rows, shown, count })];
+  // dragged past the place of the one not drawn, a field lands where she drops it, and the one not drawn keeps its place
+  const moved = m.moveField(made, 'person', 'bio', 1, T2);
+  const order = m.fieldsOfKind(moved, 'person').map((f) => f.id), kept = m.kindsOn(moved)[0].fields.map((f) => f.id);
+  return [J(drawn) === J(['parent', 'parent2', 'partner', 'house', 'born', 'bio']) && J(house) === J(['history']) && J(rows) === J(drawn) && shown.includes('portrait') && count === 12 && m.MAX_FIELDS === 12
+    && J(order) === J(['parent', 'bio', 'parent2', 'partner', 'house', 'born']) && kept[5] === 'portrait', J({ drawn, house, rows, shown, count, order, kept })];
 });
 
 run('K8: the preset\'s own row asks nothing, deals no Card, has its words and its small map', () => {
