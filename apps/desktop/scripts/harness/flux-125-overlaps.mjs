@@ -171,7 +171,10 @@ await withHarness(async (app) => {
   ok('P0 (premise) every arm is the live Flux at its width (read back), the Doc of two Parts seeded, and the view it names open', seeded && lives.length === 6 && lives.every((l) => l[1]), { seeded, lives });
   // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares on the page's edge are gone; the footer counts the connections and one + opens them). The original, verbatim:
   // ok('P1 (premise) every arm found the page, both corner marks drawn, at least 8 drawn controls, and the page\'s four ports (its four connections) drawn in TEXT', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 2 && c[3] && (!/TEXT/.test(c[0]) || c[4] === 4)), counts);
-  ok('P1b (premise) [successor] every arm found the page, both corner marks drawn, at least 8 drawn controls, and in TEXT the footer reads its 4 connections with one + and no squares', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 2 && c[3] && (!/TEXT/.test(c[0]) || c[4] === true)), counts);
+  // SUPERSEDED (M1, Nick, Dec 21, 3:42 pm: the page's corner brackets are not drawn at all). The line before, verbatim:
+  // ok('P1b (premise) [successor] every arm found the page, both corner marks drawn, at least 8 drawn controls, and in TEXT the footer reads its 4 connections with one + and no squares', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 2 && c[3] && (!/TEXT/.test(c[0]) || c[4] === true)), counts);
+  // (the two marks still stand in the DOM, the wait above counts them; the O and CM readings below loop over the marks that are drawn, so with none drawn they have no mark to cross: the page-and-control readings stand)
+  ok('P1c (premise) [successor] every arm found the page, both corner marks standing in the DOM and neither drawn, at least 8 drawn controls, and in TEXT the footer reads its 4 connections with one + and no squares', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 0 && c[3] && (!/TEXT/.test(c[0]) || c[4] === true)), counts);
   ok('P2 (premise) every state is the one it names: at rest neither drawer open, then the Back menu alone, then the Front menu alone (read back)', drawers.length === 18 && drawers.every((d) => d[1]), drawers);
 });
 
