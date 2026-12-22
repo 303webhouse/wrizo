@@ -1,0 +1,149 @@
+// M-0, THE DOOR OUT OF THE WORDS AND ITS CENSUS (Fable, Dec 22, 12:45 pm: "Now: M-0. No screen, no change she can see. The census red first." Plan: docs/plans/marks-and-figures-dec22.md, Rule A and its census, 6). BROWSERLESS: the source is read, nothing runs in a browser.
+// Rule A (Nick's M5): her words on a mark go nowhere by themselves: not to the AI, an export, Publish, a reader, a word count, Find, or a Page's name. The marks live beside the words, in `pageSettings.marks`, so no road that carries the words carries them;
+// this check makes that a test and not a comment. TWO HALVES (Fable's 6): every road that sends or writes out a Page's WORDS, and every road that carries `pageSettings` out.
+//   E1  the door: store/forEgress.ts is the one function the words leave through; today it is the identity (nothing in the words is hers alone yet) and it never writes to what it is given
+//   E2  the Tutor's two roads (the delta and the selection) go through it (components/tutor/assemble.ts)
+//   E3  THE SINKS: every file in src that has a sink primitive (a Blob, the clipboard, a fetch, a download, an object URL, a beacon, a print) is listed here with its class; a new sink file, or a blind one that starts to see a Page, fails until it is listed
+//   E4  THE WORDS' ROADS: each file that turns a Page's words into something that leaves, is counted or is a name, by file, with what it strips today (the door, wordsOnly, readNotes, nothing); it can only change by changing this table
+//   E5  THE SETTINGS' ROADS: each file among the sinks and roads that reads `pageSettings`, with the KEYS it reads (named, never the whole object); `marks` is on none, and no road spreads or passes the whole object out
+//   MUT every law has a mutant that must LAND and turn its own check red
+// Run: node scripts/harness/egress-census-dec22.mjs   (from apps/desktop)
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DESKTOP = path.resolve(here, '..', '..');
+const SRC = path.join(DESKTOP, 'src');
+const esbuild = createRequire(createRequire(path.join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
+const lf = (s) => s.split('\r\n').join('\n');
+const J = JSON.stringify;
+let n = 0;
+
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
+const FILES = new Map(walk(SRC).map((f) => [path.relative(SRC, f).split(path.sep).join('/'), lf(fs.readFileSync(f, 'utf8'))]));
+const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+
+const SINK = /new Blob\(|navigator\.clipboard|\bfetch\(|window\.print|createObjectURL|sendBeacon|\.download\s*=/;
+const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|getJournalEntry|loadJournal/ };
+
+// E3: every sink file; BLIND = reads no Page text, no pageSettings and no entry (so it cannot carry a Page's words or settings by construction); SEEING = reads one of them, and says what it does with it
+const BLIND = [
+  'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
+  'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
+  'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
+];
+const SEEING = {
+  'mobile/Companion.tsx': 'the phone\'s capture: a note she writes on the phone, sent to her own account (a note, not a Page\'s words to anyone else)',
+  'mobile/sendNote.ts': 'sends a captured note to her own account',
+  'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
+  'store/api.ts': 'her own account\'s sync transport: all her data, to her account, by design; the AI\'s request is built from pageText and the selection alone (E2)',
+  'store/pdfWriter.ts': 'writes a PDF file at her act, from the text its caller passes (the roads of E4 are its callers)',
+  'store/scriptPdf.ts': 'the script PDF road (also a words road, E4, and a settings road, E5)',
+  'store/tutorNotes.ts': 'her kept Tutor lines, to her own account; not the Page\'s words',
+};
+// E4: a Page's words turned into something that leaves, is counted or is a name: file -> what it strips today ('door' = forEgress; 'wordsOnly'; 'readNotes' = takes the notes block off; 'none')
+const ROADS = {
+  'components/tutor/assemble.ts': 'door',            // the AI: the delta and the selection (E2)
+  'reorg/publishing.ts': 'readNotes',                // Publish and the export list
+  'store/pageExport.ts': 'none',                     // a Page's own export (formatted and plain)
+  'store/scriptExport.ts': 'none',                   // a script's export
+  'store/scriptPdf.ts': 'none',                      // a script's PDF
+  'store/proseDocx.ts': 'none',                      // Word
+  'reorg/publishingHtml.ts': 'none',                 // the HTML of Publish
+  'reorg/publishingText.ts': 'none',                 // the text of Publish
+  'store/prosePdf.ts': 'none',                       // a prose PDF
+  'store/wordCount.ts': 'wordsOnly',                 // the count (the server's twin does the same)
+  'store/writingGoal.ts': 'wordsOnly',               // the goal's count
+  'reorg/parts.ts': 'none',                          // a Page's name (standIn)
+};
+// E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
+const SETTINGS = {
+  'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  'store/pageExport.ts': ['name', 'template'],
+  'store/scriptExport.ts': ['template'],
+  'store/scriptPdf.ts': ['template'],
+};
+// the one words' road that also touches pageSettings but is not a road OUT of them: it is the writer of them
+const INSIDE = { 'reorg/parts.ts': 'the Parts writer: it reads and writes pageSettings inside the app and hands a Page\'s name (a string) out, never the object' };
+
+const sinkFiles = (files) => [...files].filter(([f, t]) => f !== 'store/forEgress.ts' && SINK.test(noComments(t))).map(([f]) => f).sort();
+const statusOf = (t) => (/forEgress/.test(t) ? 'door' : /\bwordsOnly\b/.test(t) ? 'wordsOnly' : /\breadNotes\b/.test(t) ? 'readNotes' : 'none');
+/** the named keys a file reads from pageSettings: `x.pageSettings?.key`, and the keys of one alias (`const s = e.pageSettings;` read to the end of its function) */
+function keysOf(t) {
+  const code = noComments(t);
+  const keys = new Set([...code.matchAll(/pageSettings\??\.([A-Za-z]+)/g)].map((m) => m[1]));
+  const a = /const (\w+) = [\w.]*pageSettings;/.exec(code);
+  if (a) { const rest = code.slice(a.index); const end = rest.indexOf('\n}'); for (const m of rest.slice(0, end < 0 ? undefined : end).matchAll(new RegExp(`\\b${a[1]}\\.([A-Za-z]+)`, 'g'))) keys.add(m[1]); }
+  return [...keys].sort();
+}
+/** a use of the whole object: pageSettings not followed by `.` or `?.`, other than the one alias read above */
+const wholeUses = (t) => noComments(t).split('\n').map((l) => l.trim()).filter((l) => /pageSettings(?!\??\.)/.test(l) && !/^const \w+ = [\w.]*pageSettings;$/.test(l));
+
+async function loadDoor() {
+  try {
+    const res = await esbuild.build({ stdin: { contents: "export * from './store/forEgress';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
+    return await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text + `\n//${n++}`).toString('base64'));
+  } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 120) }; }
+}
+
+function checks(files, door) {
+  const out = [];
+  const ok = (name, pass, detail) => out.push([name, !!pass, detail]);
+  const frozen = Object.freeze({ s: 'Her words.\n- one\n^x^' });
+  let wrote = null; try { door.forEgress?.(frozen.s); } catch (e) { wrote = e.message; }
+  ok('E1: forEgress is the one door out of the words: today the identity, pure, and it writes to nothing (a string in, the same string out, twice)', typeof door.forEgress === 'function' && door.forEgress(frozen.s) === frozen.s && door.forEgress('') === '' && door.forEgress(frozen.s) === door.forEgress(frozen.s) && wrote === null, door.error ?? typeof door.forEgress);
+  const as = files.get('components/tutor/assemble.ts') ?? '';
+  const delta = /export function assembleTutorDelta[\s\S]*?\n}/.exec(as)?.[0] ?? '', sel = /export function capSelection[\s\S]*?\n}/.exec(as)?.[0] ?? '';
+  ok('E2: the Tutor\'s two roads, the delta and the selection, go through the door (it is imported, and each function calls it)', /import \{[^}]*forEgress[^}]*\} from '[^']*forEgress'/.test(as) && /forEgress\(/.test(delta) && /forEgress\(/.test(sel), { imported: /forEgress/.test(as), delta: /forEgress\(/.test(delta), sel: /forEgress\(/.test(sel) });
+
+  const sinks = sinkFiles(files), want = [...BLIND, ...Object.keys(SEEING)].sort();
+  ok('E3: the sink files are the listed ones, all of them (a new one is a new road out: list it with its class)', J(sinks) === J(want), { newOnes: sinks.filter((f) => !want.includes(f)), gone: want.filter((f) => !sinks.includes(f)) });
+  const seesNow = (f) => Object.entries(SEES).filter(([, re]) => re.test(noComments(files.get(f) ?? ''))).map(([k]) => k);
+  const wrongBlind = BLIND.filter((f) => seesNow(f).length > 0);
+  ok('E3: a blind sink stays blind: none of them reads a Page\'s text, `pageSettings` or an entry', wrongBlind.length === 0, wrongBlind.map((f) => [f, seesNow(f)]));
+  const wrongSeeing = Object.keys(SEEING).filter((f) => seesNow(f).length === 0);
+  ok('E3: a sink that is listed as seeing something still does (else it moves to the blind list, with its reason gone)', wrongSeeing.length === 0, wrongSeeing);
+  ok('E3: every seeing sink says what it is, in a sentence', Object.values(SEEING).every((r) => r.length > 20));
+
+  const gotRoads = Object.fromEntries(Object.keys(ROADS).map((f) => [f, files.has(f) ? statusOf(files.get(f)) : 'missing']));
+  ok('E4: the words\' roads, each with what it strips today (the Tutor through the door; the count through wordsOnly; Publish through readNotes; the rest nothing yet: the slice that adds a figure moves each one)', J(gotRoads) === J(ROADS), Object.keys(ROADS).filter((f) => gotRoads[f] !== ROADS[f]).map((f) => [f, gotRoads[f], ROADS[f]]));
+
+  const carriers = [...new Set([...sinks, ...Object.keys(ROADS)])].filter((f) => SEES.settings.test(noComments(files.get(f) ?? ''))).filter((f) => !(f in INSIDE)).sort();
+  ok('E5: the settings\' roads are the listed ones: every sink or words\' road that reads `pageSettings` (a new one is listed with its keys)', J(carriers) === J(Object.keys(SETTINGS).sort()), { got: carriers, want: Object.keys(SETTINGS).sort() });
+  const gotKeys = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, keysOf(files.get(f) ?? '')]));
+  ok('E5: each reads its own named keys and no others', J(gotKeys) === J(SETTINGS), Object.keys(SETTINGS).filter((f) => J(gotKeys[f]) !== J(SETTINGS[f])).map((f) => [f, gotKeys[f]]));
+  const named = [...new Set([...carriers, ...Object.keys(ROADS), ...sinks])].filter((f) => /pageSettings[^;\n]*\bmarks\b|\.marks\b|\bmarks:/.test(noComments(files.get(f) ?? '')) && f !== 'store/forEgress.ts');
+  ok('E5: the remarks are on neither half: no sink and no road, for the words or the settings, names `marks`', named.length === 0, named);
+  const whole = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, wholeUses(files.get(f) ?? '')]).filter(([, u]) => u.length > 0));
+  ok('E5: no road passes the whole `pageSettings` object out (a spread, an argument, a stringify): only named keys, and the one alias read in publishing.ts', J(whole) === '{}', whole);
+  return out;
+}
+
+const door0 = await loadDoor();
+const real = checks(FILES, door0);
+
+const patch = (file, from, to) => { const m = new Map(FILES); const t = m.get(file); if (t === undefined || !t.includes(from)) throw new Error('did not land: ' + file); m.set(file, t.replace(from, to)); return m; };
+const append = (file, code) => { const m = new Map(FILES); if (!m.has(file)) throw new Error('did not land: ' + file); m.set(file, m.get(file) + '\n' + code + '\n'); return m; };
+const MUTANTS = [
+  ['a new file sends a Page out (a new sink)', () => { const m = new Map(FILES); m.set('store/newSink.ts', "export const send = (t: string) => fetch('/x', { body: t });"); return [m, door0]; }, /^E3: the sink files/],
+  ['a blind sink starts to read a Page\'s text', () => [append('store/clipboard.ts', 'export const leak = (e: { text: string }) => e.text;'), door0], /^E3: a blind/],
+  ['the Tutor\'s selection stops going through the door', () => [patch('components/tutor/assemble.ts', 'export function capSelection(stretch: string): { text: string; truncated: boolean; wordsSent: number } {', 'export function capSelection(stretch: string): { text: string; truncated: boolean; wordsSent: number } {\n  const noDoor = 0; void noDoor;'), door0], /^E2/],
+  ['an export road reads the remarks', () => [patch('store/pageExport.ts', "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');", "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted') + (entry.pageSettings as { marks?: string }).marks;"), door0], /^E5: the remarks|^E5: each reads/],
+  ['a road passes the whole settings object out', () => [patch('store/scriptExport.ts', 'e.pageSettings?.template', 'e.pageSettings?.template && JSON.stringify(e.pageSettings) && e.pageSettings?.template'), door0], /^E5: no road passes/],
+  ['a road that read nothing of the settings starts to', () => [append('store/proseDocx.ts', 'export const leakSettings = (e: { pageSettings?: { name?: string } }) => e.pageSettings?.name;'), door0], /^E5: the settings' roads are/],
+  ['the door stops being the identity', () => [FILES, { forEgress: (t) => t + ' ' }], /^E1/],
+];
+
+let failed = 0, total = 0;
+for (const [name, pass, detail] of real) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 600)}]`}`); }
+for (const [what, make, expect] of MUTANTS) {
+  total += 1;
+  let red = false, landed = true;
+  try { const [m, d] = make(); red = checks(m, d).some(([name, pass]) => !pass && expect.test(name)); } catch (e) { landed = false; }
+  if (!(red && landed)) failed += 1;
+  console.log(`${red && landed ? 'PASS' : 'FAIL'}  mutant lands and turns its check red: ${what}${landed ? '' : '  [did not land]'}`);
+}
+console.log(`\nEGRESS-CENSUS-DEC22 VERIFY: ${failed ? `FAIL - ${failed}/${total} failed` : `PASS (${total} checks)`}`);
+process.exit(failed ? 1 : 0);
