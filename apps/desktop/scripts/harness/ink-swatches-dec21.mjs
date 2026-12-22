@@ -4,6 +4,7 @@
 //   C  "Bring in...": lists the other homes with swatches (the Shelf and the other Project, not this one), then all or some; the copies are this Project's own (new ids), the other home's list untouched
 //   D  24 a home: at 24 the "+" says so in words and is off, and nothing is dropped
 //   E  Remove this swatch: the chip goes, the list keeps a stamp (gone) so a later merge cannot bring it back
+//   G  (Fable, Dec 21, 5:49 pm) under Mine two WORDED buttons side by side, "New Swatch" and "Import Swatches...", and no "+" chip; at 24 "New Swatch" is off and the "24 of 24" words stand beside it in the same row
 //   F  nothing built-in is saved: choosing a palette or grey colour writes no swatch anywhere; and what she kept is still there after a reload
 // THE REAL APP, a real mouse. Run: node scripts/harness/ink-swatches-dec21.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
@@ -69,7 +70,7 @@ await withHarness(async (app) => {
     // ---- A: a loose Page -> the Shelf
     await open(null);
     const a1 = (await view()) ?? { mine: [] };
-    ok('A1: a loose Page: Palette has 8 colours and Greys 8, Mine has the "+" and no swatch, and the old "Custom..." door is not there', a1.palette === 8 && a1.greys === 8 && a1.mine.length === 0 && !!a1.add && !a1.add.off, a1);
+    ok('A1: a loose Page: Palette has 8 colours and Greys 8, Mine has no swatch and a New Swatch door that is on, and the old "Custom..." door is not there', a1.palette === 8 && a1.greys === 8 && a1.mine.length === 0 && !!a1.add && !a1.add.off, a1);
     await keepColour('#12AB34');
     const a2 = (await view()) ?? { mine: [] };
     ok('A2: Keep makes a swatch in Mine and it is the colour in her hand', a2.mine.join() === '#12AB34' && (await run(app, "return document.querySelector('[data-ink-chips=\"mine\"] [data-chip=\"#12AB34\"]')?.getAttribute('aria-checked');")) === 'true', a2);
@@ -79,6 +80,12 @@ await withHarness(async (app) => {
     await press('[data-ink-chips="greys"] [data-chip]');
     const a4 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     ok('F1: choosing a palette or a grey colour saves nothing: the Shelf still holds the one swatch, and no Project holds any', liveHexes(a4.shelf).join() === '#12AB34' && a4.p1.length === 0 && a4.p2.length === 0, a4);
+
+    const doors = () => run(app, `const q = (s) => document.querySelector(s); const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { t: Math.round(b.top), l: Math.round(b.left), w: Math.round(b.width) }; };
+      const a = q('[data-mine-add]'), b = q('[data-mine-bring]'), n = q('[data-mine-full]');
+      return { add: a && a.textContent.trim(), bring: b && b.textContent.trim(), plus: !!q('.wz-ink-chip-add') || [...document.querySelectorAll('[data-ink-chips=mine] button')].some((x) => x.textContent.trim() === '+'), ra: r(a), rb: r(b), rn: r(n), off: !!(a && a.disabled), note: n && n.textContent.trim() };`);
+    const g1 = (await doors()) ?? {};
+    ok('G1: under Mine two worded buttons side by side, "New Swatch" and "Import Swatches...", the same row (tops within 4 px), and no "+" chip', g1.add === 'New Swatch' && g1.bring === 'Import Swatches…' && g1.plus === false && !!g1.ra && !!g1.rb && Math.abs(g1.ra.t - g1.rb.t) <= 4 && g1.rb.l > g1.ra.l, g1);
 
     // ---- B: a Page in a Project -> the Project
     await open({ projectId: made.p1, source: 'page', origin: 'project' });
@@ -109,14 +116,16 @@ await withHarness(async (app) => {
     // ---- D: 24 a home
     await open({ projectId: made.p3, source: 'page', origin: 'project' });
     const d1 = (await view()) ?? { mine: [] };
-    ok('D1: with 24 swatches the "+" is off and says so in words, and all 24 are shown', d1.mine.length === 24 && !!d1.add && d1.add.off === true && d1.full === '24 of 24. Remove one to add another.', d1);
+    ok('D1: with 24 swatches "New Swatch" is off and says so in words, and all 24 are shown', d1.mine.length === 24 && !!d1.add && d1.add.off === true && d1.full === '24 of 24. Remove one to add another.', d1);
+    const g2 = (await doors()) ?? {};
+    ok('G2: at 24 the "24 of 24" words stand beside the off button, in the same row, and Import Swatches... is still on', g2.off === true && !!g2.rn && !!g2.ra && Math.abs(g2.rn.t - g2.ra.t) <= 6 && g2.rn.l > g2.ra.l && g2.bring === 'Import Swatches…', g2);
 
     // ---- E: remove
     await press('[data-ink-chips="mine"] [data-chip]');
     await press('[data-mine-remove]');
     const e1 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     const e1view = (await view()) ?? { mine: [] };
-    ok('E1: Remove this swatch: the chip goes, the list keeps a stamp for it (gone), 23 stand, the "+" is on again', e1view.mine.length === 23 && e1.p3.length === 24 && e1.p3.filter((s) => s.gone).length === 1 && !!e1view.add && !e1view.add.off && e1view.full === null, { mine: e1view.mine.length, stored: e1.p3.length, gone: e1.p3.filter((s) => s.gone).length, add: e1view.add });
+    ok('E1: Remove this swatch: the chip goes, the list keeps a stamp for it (gone), 23 stand, New Swatch is on again', e1view.mine.length === 23 && e1.p3.length === 24 && e1.p3.filter((s) => s.gone).length === 1 && !!e1view.add && !e1view.add.off && e1view.full === null, { mine: e1view.mine.length, stored: e1.p3.length, gone: e1.p3.filter((s) => s.gone).length, add: e1view.add });
 
     // ---- F: it is there after a reload
     await app.reload();
