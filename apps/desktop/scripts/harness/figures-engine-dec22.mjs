@@ -178,7 +178,7 @@ async function checks(src) {
     const pi = PIC.indexOf('harbour'), pr = F.applyReplace(PIC, pi, pi + 7, 'a ] b \\ c');
     ok('H2c: a "]" or a backslash into a picture\'s caption is escaped for it (still a picture, the caption as typed)', pr !== null && F.readFigures(pr).length === 1 && F.readFigures(pr)[0].caption === 'A a ] b \\ c at dusk', pr);
     const ti = T.indexOf('What'), tr = F.applyReplace(T, ti, ti + 4, 'one\ntwo');
-    ok('H2d: a line break into a caption or a cell is a space (never a broken block)', tr !== null && F.readFigures(tr).length === 1 && F.readFigures(tr)[0].caption === 'one two ledger says', tr);
+    ok('H2d: a line break into a caption or a cell is a space (never a broken block)', tr !== null && F.readFigures(tr).length === 1 && F.readFigures(tr)[0].caption === 'one two the ledger says', tr);
     const ci = CHT.indexOf('40'), cv = F.applyReplace(CHT, ci, ci + 2, '10.50'), cn = F.applyReplace(CHT, ci, ci + 2, 'many');
     ok('H2e: in a chart\'s number only a number goes in: "10.50" is kept as typed, "many" is refused (null: no change, nothing broken)', cv !== null && F.readFigures(cv)[0].rows[0].text === '10.50' && F.readFigures(cv)[0].rows[0].value === 10.5 && cn === null, [cv, cn]);
     const page = 'one two\n' + PIC + '\nthree';
@@ -221,7 +221,7 @@ const MUTANTS = [
   ['the door cuts by the Page\'s own cursor and so sends rows raw', () => swap('/*RANGE*/', '/*RANGE*/ if (range) return forEgressText(text.slice(range.start, range.end));'), /^H1a|^H1b/],
   ['Replace puts a pipe into a cell as it is', () => swap('/*ESC*/', '/*ESC*/ return s;'), /^H2b|^H2c/],
   ['a number is written as JavaScript writes it', () => swap('/*EXP*/', '/*EXP*/ return String(n);'), /^H3a|^H0c/],
-  ['the typed number is not kept', () => swap('/*TYPED*/', '/*TYPED*/ text = String(value);'), /^H3b/],
+  ['the typed number is not kept', () => swap('/*TYPED*/', '/*TYPED*/ text = plain(r.value);'), /^H3b/],
   ['the module reaches for the page', () => swap('export function readFigures', 'const probe = typeof document;\nexport function readFigures'), /^U1/],
 ];
 

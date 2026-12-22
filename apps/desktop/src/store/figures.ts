@@ -11,6 +11,9 @@
 export type FigureKind = 'picture' | 'table' | 'chart';
 export type ChartKind = 'bars' | 'line' | 'pie' | 'dots';
 export interface Span { start: number; end: number }
+/** What a place Find may look at is: plain words, a caption (of a table or chart), a picture's caption (escaped for a line with a bracket), a table cell, a chart's label or its number. What goes into it is escaped for what it is. */
+export type RunKind = 'plain' | 'caption' | 'picture-caption' | 'cell' | 'label' | 'value';
+export interface Run extends Span { kind: RunKind }
 export interface Figure {
   kind: FigureKind;
   /** the block's first character, and the end of its last line (not its newline) */
@@ -26,7 +29,7 @@ export interface Figure {
   rows?: unknown[];
   chart?: ChartKind;
   /** where Find may look inside it (captions and cells), as source offsets */
-  runs: Span[];
+  runs: Run[];
 }
 export interface Segment { kind: 'text' | 'figure'; text: string; label?: string; figure?: Figure }
 
@@ -74,13 +77,13 @@ function readBlock(lines: string[], starts: number[], i: number, j: number): Omi
     const info = open.slice('```figure:table'.length);
     if (info !== '' && !info.startsWith(' ')) return null;
     const caption = info.trim();
-    const capRun: Span[] = caption ? [{ start: base + open.indexOf(caption, '```figure:table'.length), end: base + open.indexOf(caption, '```figure:table'.length) + caption.length }] : [];
+    const capRun: Run[] = caption ? [{ start: base + open.indexOf(caption, '```figure:table'.length), end: base + open.indexOf(caption, '```figure:table'.length) + caption.length, kind: 'caption' }] : [];
     if (body.length < 2) return null;
     const head = rowOf(body[0]), rule = rowOf(body[1]);
     if (!head || !rule || head.length === 0 || rule.length !== head.length || !rule.every((c) => /^:?-{3,}:?$/.test(c.text))) return null;
     const rows: string[][] = [];
-    const runs: Span[] = [...capRun];
-    const at = (k: number, cs: Cell[]) => cs.forEach((c) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end }); });
+    const runs: Run[] = [...capRun];
+    const at = (k: number, cs: Cell[]) => cs.forEach((c) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end, kind: 'cell' }); });
     at(0, head);
     for (let k = 2; k < body.length; k += 1) {
       const r = rowOf(body[k]);
@@ -96,14 +99,14 @@ function readBlock(lines: string[], starts: number[], i: number, j: number): Omi
     const kind = (sp < 0 ? rest : rest.slice(0, sp)) as ChartKind;
     if (!CHARTS.includes(kind) || body.length === 0) return null;
     const caption = sp < 0 ? '' : rest.slice(sp + 1).trim();
-    const runs: Span[] = [];
-    if (caption) { const cs = base + open.length - rest.length + sp + 1; runs.push({ start: cs, end: cs + caption.length }); }
-    const rows: { label: string; value: number }[] = [];
+    const runs: Run[] = [];
+    if (caption) { const cs = base + open.length - rest.length + sp + 1; runs.push({ start: cs, end: cs + caption.length, kind: 'caption' }); }
+    const rows: { label: string; value: number; text: string }[] = [];
     for (let k = 0; k < body.length; k += 1) {
       const cs = cellsOf(body[k], 0, body[k].length);
       if (cs.length !== 2 || !NUMBER.test(cs[1].text) || cs[0].text === '') return null;
-      rows.push({ label: cs[0].text, value: Number(cs[1].text) });
-      for (const c of cs) if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end });
+      rows.push({ label: cs[0].text, value: Number(cs[1].text), text: cs[1].text });
+      cs.forEach((c, x) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end, kind: x === 0 ? 'label' : 'value' }); });
     }
     return { kind: 'chart', caption, chart: kind, rows, runs };
   }
@@ -126,7 +129,7 @@ export function readFigures(text: string): Figure[] {
       const w = Number(pm[3]), h = Number(pm[4]);
       if (w > 0 && h > 0) {
         const raw = pm[1];
-        out.push({ kind: 'picture', start: starts[i], end: starts[i] + line.length, caption: unescCaption(raw), label: '', id: pm[2], w, h, runs: raw ? [{ start: starts[i] + 2, end: starts[i] + 2 + raw.length }] : [] });
+        out.push({ kind: 'picture', start: starts[i], end: starts[i] + line.length, caption: unescCaption(raw), label: '', id: pm[2], w, h, runs: raw ? [{ start: starts[i] + 2, end: starts[i] + 2 + raw.length, kind: 'picture-caption' }] : [] });
       }
       continue;
     }
@@ -156,21 +159,52 @@ export function makeTable(header: readonly string[], rows: readonly (readonly st
   const cap = oneLine(caption);
   return ['```figure:table' + (cap ? ' ' + cap : ''), row(header), `| ${header.map(() => '---').join(' | ')} |`, ...body, '```'].join('\n');
 }
-/** A chart as its block. Null when it has no rows or no such kind. */
-export function makeChart(kind: string, rows: readonly { label: string; value: number }[], caption: string): string | null {
-  if (!CHARTS.includes(kind as ChartKind) || rows.length === 0 || rows.some((r) => !Number.isFinite(r.value) || oneLine(r.label) === '')) return null;
-  const cap = oneLine(caption);
-  return [`\`\`\`figure:chart ${kind}${cap ? ' ' + cap : ''}`, ...rows.map((r) => `${escCell(r.label)} | ${r.value}`), '```'].join('\n');
+/** A number as plain digits, never with an exponent (0.00000012, not 1.2e-7): the same value when it is read back. */
+function plain(n: number): string {
+  /*EXP*/
+  const str = String(n);
+  const m = /^(-?)(\d+)(?:\.(\d+))?e([+-]\d+)$/.exec(str);
+  if (!m) return str;
+  const digits = m[2] + (m[3] ?? ''), point = m[2].length + Number(m[4]);
+  if (point <= 0) return m[1] + '0.' + '0'.repeat(-point) + digits;
+  if (point >= digits.length) return m[1] + digits + '0'.repeat(point - digits.length);
+  return m[1] + digits.slice(0, point) + '.' + digits.slice(point);
 }
 
-/** What the AI is sent: each figure is one line, "[Figure 1]" or "[Table 1]", and nothing of what is inside. A Page with no figure comes back as the same string. */
-export function forEgressText(text: string): string {
+/** A chart as its block. Null when it has no rows, no such kind, or a number that is not one. A number is kept as she typed it (`text`); without it the value is written as plain digits. */
+export function makeChart(kind: string, rows: readonly { label: string; value: number; text?: string }[], caption: string): string | null {
+  if (!CHARTS.includes(kind as ChartKind) || rows.length === 0 || rows.some((r) => !Number.isFinite(r.value) || oneLine(r.label) === '')) return null;
+  const numbers: string[] = [];
+  for (const r of rows) {
+    let text = r.text ?? plain(r.value);
+    /*TYPED*/
+    if (!NUMBER.test(text)) return null;
+    numbers.push(text);
+  }
+  const cap = oneLine(caption);
+  return [`\`\`\`figure:chart ${kind}${cap ? ' ' + cap : ''}`, ...rows.map((r, k) => `${escCell(r.label)} | ${numbers[k]}`), '```'].join('\n');
+}
+
+/**
+ * What the AI is sent: each figure is one line, "[Figure 1]" or "[Table 1]", and nothing of what is inside. Given the WHOLE words and a range of them (the Tutor's new words, a selection), the range is read against the whole Page: a figure the range
+ * touches, even from its middle, is one label, and the label is counted from the whole Page ("Table 3", not "Table 1"). A Page with no figure comes back as the same string (a slice of it, for a range).
+ */
+export function forEgressText(text: string, range?: { start: number; end: number }): string {
   /*SAME*/
+  const a = range ? Math.max(0, Math.min(range.start, text.length)) : 0;
+  const b = range ? Math.max(a, Math.min(range.end, text.length)) : text.length;
+  if (a >= b && range) return '';
   const figs = readFigures(text);
-  if (figs.length === 0) return text;
-  let out = '', pos = 0;
-  for (const f of figs) { out += text.slice(pos, f.start) + /*DOOR*/ `[${f.label}]`; pos = f.end; }
-  return out + text.slice(pos);
+  if (figs.length === 0) return range ? text.slice(a, b) : text;
+  /*RANGE*/
+  let out = '', pos = a;
+  for (const f of figs) {
+    if (f.end <= a || f.start >= b) continue;
+    if (f.start > pos) out += text.slice(pos, f.start);
+    out += /*DOOR*/ `[${f.label}]`;
+    pos = Math.min(f.end, b);
+  }
+  return out + (pos < b ? text.slice(pos, b) : '');
 }
 
 /** The words with the figures taken out, and the line each stood on (no blank left where one stood). For the count, Recent, a mirrored Card and search. */
@@ -196,18 +230,37 @@ export function nameSource(text: string): string {
   return readFigures(text)[0]?.label ?? '';
 }
 
-/** Where Find and Replace may look: the plain words between the figures, and inside a figure its captions and cells. Never the `file:` name, the size, the fence or a pipe. */
-export function searchableRuns(text: string): Span[] {
-  const runs: Span[] = [];
+/** Where Find and Replace may look: the plain words between the figures, and inside a figure its captions and cells. Never the `file:` name, the size, the fence or a pipe. Each run says what it is. */
+export function searchableRuns(text: string): Run[] {
+  const runs: Run[] = [];
   let pos = 0;
   for (const f of readFigures(text)) {
-    if (f.start > pos) runs.push({ start: pos, end: f.start });
+    if (f.start > pos) runs.push({ start: pos, end: f.start, kind: 'plain' });
     /*RUNS*/
     runs.push(...f.runs);
     pos = f.end;
   }
-  if (pos < text.length) runs.push({ start: pos, end: text.length });
+  if (pos < text.length) runs.push({ start: pos, end: text.length, kind: 'plain' });
   return runs;
+}
+
+/** What goes into a run, escaped for what the run is (a pipe into a cell, a bracket into a picture's caption, a line break into any of them), or null when nothing of it can go there (a chart's number that is not one). */
+export function escapeFor(kind: RunKind, s: string): string | null {
+  /*ESC*/
+  if (kind === 'plain') return s;
+  if (kind === 'picture-caption') return escCaption(s);
+  if (kind === 'caption') return oneLine(s);
+  if (kind === 'cell') return escCell(s);
+  if (kind === 'label') return oneLine(s) === '' ? null : escCell(s);
+  return NUMBER.test(s.trim()) ? s.trim() : null;
+}
+
+/** Replace [from, to) of the words with `replacement`, escaped for the one run the stretch lies in. Null (nothing changed) when the stretch spans two runs or the replacement cannot go there. */
+export function applyReplace(text: string, from: number, to: number, replacement: string): string | null {
+  const run = searchableRuns(text).find((r) => from >= r.start && to <= r.end);
+  if (!run) return null;
+  const esc = escapeFor(run.kind, replacement);
+  return esc === null ? null : text.slice(0, from) + esc + text.slice(to);
 }
 
 /** The Page as text and closed blocks, in order, losslessly: the segments joined are the words exactly. For Free Write and the phone. */
