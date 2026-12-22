@@ -29,7 +29,7 @@ import {
   createBinder, createBinderPage, flushNow, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry,
   saveScriptDoc, softDeleteEntry,
 } from '../store/persistence';
-import { restoreEntry } from '../store/persistence/restore';
+import { getJournalEntryIncludingDeleted, restoreEntry } from '../store/persistence/restore';
 import { ensureSet, reorderSections } from '../store/place';
 import { firstPlainLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-10f: no private copy)
@@ -207,6 +207,46 @@ export function runIds(docId: string, partId: string): string[] {
 // ---------------------------------------------------------------- writing one Part's keys
 
 /** What a Part's `pageSettings` starts from when it has none: the writer's own default dress, else the app's floor - the base the other writers of pageSettings use, so naming a Part never re-dresses it. */
+// ---------------------------------------------------------------- TRASH A SECTION (FIX, Dec 21; Nick: "We need a way to delete sections")
+// A Part is a Page record of its Doc, so it goes to the Trash as a Page does: `softDeleteEntry` sets `deletedAt` and nothing else, so what the Part holds (its words, ink, Cards, links, Tutor thread, its own Section Settings, its level and its place)
+// stays in the row and comes back with it. A Part's subsections go with it (the run). Nothing here deletes for good. The Doc's last live Part is never trashed from here.
+
+/** What a put-back needs: the run's ids in order, the Part that stood above it, and the Doc. */
+export interface TrashToken { docId: string; ids: string[]; afterId: string | null; name: string; nested: number }
+export type TrashResult = { ok: true; token: TrashToken } | { ok: false; reason: 'unknown' | 'only' };
+
+/** What the ask names: the Part's name and words, and how many sit under it. Null for a Part that is not live in a Doc. */
+export function trashFacts(partId: string): { name: string; words: number; nested: number; run: string[] } | null {
+  const p = partById(partId);
+  if (!p) return null;
+  const parts = partsOfDoc(p.docId);
+  const i = parts.findIndex(x => x.id === partId);
+  const [s, t] = runOf(parts.map(x => x.level), i);
+  return { name: p.name, words: p.words, nested: t - s - 1, run: parts.slice(s, t).map(x => x.id) };
+}
+
+/** What trashing a Part and the subsections under it would take: the run's ids, the Part that stood above it. It deletes nothing (the delete itself sits in PartsList, inside the delete gate's own ask). Refused when it would leave the Doc with no Part. */
+export function trashToken(partId: string): TrashResult {
+  const p = partById(partId);
+  if (!p) return { ok: false, reason: 'unknown' };
+  const parts = partsOfDoc(p.docId);
+  const i = parts.findIndex(x => x.id === partId);
+  const [s, t] = runOf(parts.map(x => x.level), i);
+  if (t - s >= parts.length) return { ok: false, reason: 'only' };
+  const ids = parts.slice(s, t).map(x => x.id);
+  return { ok: true, token: { docId: p.docId, ids, afterId: s > 0 ? parts[s - 1].id : null, name: p.name, nested: ids.length - 1 } };
+}
+
+/** Put a trashed run back: every row un-deleted (levels and settings untouched), then set after the Part it stood below, or last if that Part has moved on to the Trash. False when a row was deleted for good. */
+export function putBackParts(token: TrashToken): boolean {
+  if (!token.ids.every(id => !!getJournalEntryIncludingDeleted(id))) return false;
+  token.ids.forEach(id => restoreEntry(id));
+  const rest = entriesOfDoc(token.docId).filter(e => !token.ids.includes(e.id));
+  const after = token.afterId && rest.some(e => e.id === token.afterId) ? token.afterId : token.afterId === null ? null : (rest.length ? rest[rest.length - 1].id : null);
+  placeRun(token.docId, token.ids, after);
+  return true;
+}
+
 const baseSettings = (e: JournalEntry): PageSettings => ({ ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) });
 
 /** Write one Part's pageSettings keys. A value of `undefined` REMOVES the key (absent, never null). Writes nothing when nothing changes. Never touches the text. */

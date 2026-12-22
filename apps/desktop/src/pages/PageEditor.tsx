@@ -1345,6 +1345,7 @@ function PageEditorView({ id }: { id: string }) {
     onToggleEraser: () => setEraserArmed(a => !a),
     onDrawOnBoard: mode === 'journal' ? undefined : openDrawOnBoard,
     sheet: () => inkSheetRef.current,
+    swatchEntry: { entryId: id },
   };
   const pageInkTab = pageInk
     ? { instrument: { value: instrumentNow, onChange: setInstrument, onPenDown: penDownToPage }, inkOptions: instrumentNow === 'ink' ? inkZone : undefined }

@@ -168,6 +168,7 @@ export const ARBOR_REORG_WORDS = {
   reorgPartJoinCarries: 'Not merged: this Section holds ink, cards, links or a Tutor thread, and merging would drop them.',
   reorgPartJoinScript: 'Not merged: a screenplay Section has no plain text to merge.',
   reorgPartsJoinDone: 'Merged into Section {n}.',
+  reorgPartTrashOnly: 'This is the only Section. To trash the whole Page, use Trash in Pages.',
   // the door cards (build item 8): Arbor's hints, size words and search hint, from the brief
   doorHintBlank: 'an empty page, at once',
   doorHintStory: 'the short, the long, the true',

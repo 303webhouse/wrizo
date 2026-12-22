@@ -178,6 +178,7 @@ export const FLUX_REORG_WORDS = {
   reorgPartJoinCarries: 'Not merged: this Track holds ink, nodes, links or an Operator thread, and merging would drop them.',
   reorgPartJoinScript: 'Not merged: a screenplay Track has no plain text to merge.',
   reorgPartsJoinDone: 'Merged into Track {n}.',
+  reorgPartTrashOnly: 'This is the only Track. To trash the whole Page, use Trash in Pages.',
   // ARBOR lane's block, Flux's rail (spec sections 1 and 7): Box settings' own colour, and the Session in DOCS
   reorgOwnColour: 'Custom…',
   plainTrackerSwitch: "Use the skin's meter",

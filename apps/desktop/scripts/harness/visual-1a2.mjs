@@ -43,7 +43,9 @@ await withHarness(async (app) => {
 
   // ---- T3: real keys into the colour field ----
   await openInk(app);
-  await run(app, "await window.__vi.openRow('colour'); await window.__vi.click('.wz-ink-row-body [data-colour-custom]', 500);");
+  // PARKED - SUPERSEDED (INK I2a, Dec 21; the pair found it): the Colour row's door to the hex field is the worded button "New Swatch" ([data-mine-add]) where the row has a home; "+ Custom..." stays only where it has none. The line, verbatim:
+  // await run(app, "await window.__vi.openRow('colour'); await window.__vi.click('.wz-ink-row-body [data-colour-custom]', 500);");
+  await run(app, "await window.__vi.openRow('colour'); await window.__vi.click('.wz-ink-row-body [data-mine-add], .wz-ink-row-body [data-colour-custom]', 500);");
   await app.typeKeys('884422');
   await app.key('Enter');
   await sleep(2800);

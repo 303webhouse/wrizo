@@ -253,6 +253,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgPartJoinCarries: { f: 'Not merged: this Section holds ink, cards, links or an Operator thread, and merging would drop them.', m: 'Not merged: this Section holds ink, cards, linked sources or a Consultant thread, and merging would drop them.' },
   reorgPartJoinScript: 'Not merged: a screenplay Section has no plain text to merge.',
   reorgPartsJoinDone: 'Merged into Section {n}.',
+  reorgPartTrashOnly: 'This is the only Section. To trash the whole Page, use Trash in Pages.',
   reorgSchemeLine: { a: 'Changes every Section\'s colours.', f: 'Changes every Section\'s colours in this Page.', m: 'Changes every Section\'s colours.' },
   reorgColourThisPart: { a: 'This Section', f: 'This section', m: 'This Section' },
   ctxDeleteBoard: 'Delete board',

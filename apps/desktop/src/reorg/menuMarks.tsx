@@ -23,3 +23,8 @@ const MARKS = {
 export const MoveMark = ({ way }: { way: keyof typeof MARKS }) => (
   <svg className="wz-menu-mark" data-move-mark={way} viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d={MARKS[way]} /></svg>
 );
+
+// THE TRASH, in the Section's own icon size (Trash a Section, from its row menu and from Structure)
+export const TrashMark = () => (
+  <svg className="wz-menu-mark" data-move-mark="trash" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 3.5h10M5.5 3.5V1.8h3v1.7M3.2 3.5l.6 8.7h6.4l.6-8.7M5.7 6v4M8.3 6v4" /></svg>
+);
