@@ -33,7 +33,8 @@ const WATCH = `(() => { const P = MutationObserver.prototype, O = P.observe, D =
 const DOORS = "[...document.querySelectorAll('.nomad-door')].map((d) => { const r = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; }).filter((d) => d.w > 0)";
 // where a ring may be drawn on a chosen glyph
 const HOSTS = [
-  ['rail', ".wz-reorg-rail .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-glyph"],
+  // PARKED (CHAT 1, Dec 22, same reason): ['rail', ".wz-reorg-rail .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-glyph"],
+  ['rail', ".wz-reorg-rail :is([data-category], [data-reorg-where]):is(.active, [aria-expanded='true']) > .wz-strip-glyph"],
   ['modes', ".desk-mode-strip > .desk-mode-tab[aria-selected='true']"],
   ['cairn', '.nomad-here'],
   ['front tab', ".wz-sliver-panel .wz-drawer-tab[aria-selected='true']:not([data-mark='true'])"],
@@ -127,7 +128,8 @@ await withHarness(async (app) => {
       const cairn = await app.evalJs("(() => { const e = document.querySelector('.nomad-here'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + 16), y: Math.round(r.top + r.height / 2) }; })()");
       if (cairn) { await press(cairn); await app.mouseMove(Math.round(w / 2), Math.round(h / 2)); await sleep(500); all.push(...(await rings(where + ' (the rail standing)', ['rail']))); }
       const rg = await app.evalJs("(() => { const e = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item > .wz-strip-glyph')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && getComputedStyle(x).visibility !== 'hidden' && !x.parentElement.classList.contains('active'); }); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
-      if (rg) { await app.mouseMove(rg.x, rg.y); await sleep(500); const got = await app.evalJs(TAG(".wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph")); if (got) { const save = HOSTS[0][1]; HOSTS[0][1] = '.wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph'; all.push(...(await rings(where + ' (under the pointer)', ['rail']))); HOSTS[0][1] = save; } }
+      // PARKED (CHAT 1, Dec 22: vw1 check 7 forbids a rail item picked by its class; the same items by their data hooks). As it stood: if (rg) { await app.mouseMove(rg.x, rg.y); await sleep(500); const got = await app.evalJs(TAG(".wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph")); if (got) { const save = HOSTS[0][1]; HOSTS[0][1] = '.wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph'; all.push(...(await rings(where + ' (under the pointer)', ['rail']))); HOSTS[0][1] = save; } }
+      if (rg) { await app.mouseMove(rg.x, rg.y); await sleep(500); const got = await app.evalJs(TAG(".wz-reorg-rail :is([data-category], [data-reorg-where]):hover > .wz-strip-glyph")); if (got) { const save = HOSTS[0][1]; HOSTS[0][1] = '.wz-reorg-rail :is([data-category], [data-reorg-where]):hover > .wz-strip-glyph'; all.push(...(await rings(where + ' (under the pointer)', ['rail']))); HOSTS[0][1] = save; } }
       await reset();
       const fd = (await doors('left'))[0];
       if (fd) { await press(fd); await away();
