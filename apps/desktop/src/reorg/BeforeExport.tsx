@@ -22,7 +22,7 @@ function jumpTo(partId: string): void {
   sc.scrollTop += (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / paintScaleOf(sc) - 12;   // the sheet stands inside the painted page (#133)
 }
 
-export function BeforeExport({ entry, onShowPlan, onShowSources }: { entry: JournalEntry; onShowPlan?: () => void; onShowSources?: () => void }) {
+export function BeforeExport({ entry, onShowPlan }: { entry: JournalEntry; onShowPlan?: () => void }) {
   const { t } = useDeskLexicon();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entry.id));
   const parts = useMemo(() => publicationFacts(entry.id), [entry.id, sig]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,7 +50,7 @@ export function BeforeExport({ entry, onShowPlan, onShowSources }: { entry: Jour
         </button>
       )))}
       {/* SOURCES GOING OUT is a line she can press, as the others are (Fable, Dec 21): it opens the Sources, where each is ticked */}
-      {r.attached > 0 && <button type="button" className="reorg-bx-note" data-bx-attached={r.attached} onClick={() => onShowSources?.()}>{fill(r.attached === 1 ? t('reorgBxAttachedOne') : t('reorgBxAttachedMany'), { n: r.attached })}</button>}
+      {r.attached > 0 && <button type="button" className="reorg-bx-note" data-bx-attached={r.attached} onClick={() => window.dispatchEvent(new Event('wz-show-sources'))}>{fill(r.attached === 1 ? t('reorgBxAttachedOne') : t('reorgBxAttachedMany'), { n: r.attached })}</button>}
       {clear && <p className="reorg-bx-clear" data-bx-clear>{t('reorgBxClear')}</p>}
     </section>
   );

@@ -226,6 +226,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
+  // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
+  useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
@@ -1041,7 +1043,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               never re-announces the last reply as if it were new. */}
           <div className="wz-sr-only" role="status" aria-live="polite">{replyAnnouncement}</div>
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
-          {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} onShowSources={() => setRightTab('links')} />}
+          {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
             <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
             {promptsOnly ? (<>
@@ -1329,7 +1331,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
             </div>
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
-          {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} onShowSources={() => setRightTab('links')} />}
+          {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}
           {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
             help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> : undefined} />}
           </SideDrawer>
