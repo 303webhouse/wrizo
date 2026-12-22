@@ -44,19 +44,27 @@ export function planHost(prev: readonly RunHtml[] | null, next: readonly RunHtml
 
 // THE BROWSER'S OWN DRAWING OF A COMPOSITION, TAKEN BACK (DICT-1, Fable, Dec 22). A soft keyboard and dictation compose: the browser writes the word into the host itself, and Free Write then draws it from its model. Since the host
 // is appended to rather than written whole (above), the browser's copy was left standing: every composed word drawn twice. So what the BROWSER changes is noted - only between its `beforeinput` and its `input`, never our own writes -
-// and undone at compositionend: the host is as it was before the word, and the model's write is the one drawing. The page is neither read nor written whole: the cost is the size of the browser's own changes.
+// and undone at compositionend: the host is as it was before the word, and the model's write is the one drawing. The page is neither read nor written whole: the cost is the size of the browser's own changes. Her caret goes back with
+// it: putting a text node's characters back drops the caret to the node's start, and a composition that commits nothing has no later write to move it.
 export interface CompositionDraft { before(): void; after(): void; forget(): void; undo(): void }
 export function compositionDraft(host: Node): CompositionDraft {
   let notes: MutationRecord[] = [];
   let seen: MutationRecord[] = [];
+  let was: [Node, number, Node, number] | null = null; // her caret (or selection) before the browser's first change
   const watch = new MutationObserver((r) => { seen.push(...r); });
   const stop = (): void => { watch.takeRecords(); watch.disconnect(); seen = []; };
   return {
-    before() { stop(); watch.observe(host, { subtree: true, childList: true, characterData: true, characterDataOldValue: true }); },
+    before() {
+      stop();
+      const s = notes.length ? null : document.getSelection();
+      if (s) was = s.anchorNode && s.focusNode ? [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset] : null;
+      watch.observe(host, { subtree: true, childList: true, characterData: true, characterDataOldValue: true });
+    },
     after() { notes.push(...seen, ...watch.takeRecords()); stop(); },
     forget() { notes = []; },
     undo() {
       stop();
+      if (!notes.length) return;
       for (let i = notes.length - 1; i >= 0; i -= 1) {
         const m = notes[i];
         if (m.type === 'characterData') { (m.target as CharacterData).data = m.oldValue ?? ''; continue; }
@@ -64,6 +72,8 @@ export function compositionDraft(host: Node): CompositionDraft {
         const next = m.nextSibling?.parentNode === m.target ? m.nextSibling : null;
         m.removedNodes.forEach((n) => { m.target.insertBefore(n, next); });
       }
+      // only while the page still has the focus: a composition ended by her leaving must not pull her back
+      if (was && was[0].isConnected && was[2].isConnected && host.contains(document.activeElement)) document.getSelection()?.setBaseAndExtent(...was);
       notes = [];
     },
   };
