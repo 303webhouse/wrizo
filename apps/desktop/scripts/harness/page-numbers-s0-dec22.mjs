@@ -38,10 +38,12 @@ const ROSTER = [
   ['Arial', 'sans-serif', 'named', 'Arimo'], ['Courier Prime', 'monospace', 'bundled'],
 ].map(([name, generic, source, fallback]) => ({ name, generic, source, ...(fallback ? { fallback } : {}) }));
 
+// the SAME words in every Doc, so a face or a spacing is the only thing that differs between two files
+const TEXTS = [sectionText(), sectionText(), sectionText()];
 const docs = [];
 for (const f of Object.keys(FACE)) {
   for (const s of SPACINGS) {
-    const texts = [sectionText(), sectionText(), sectionText()];
+    const texts = TEXTS;
     const key = `${f}-${s.toFixed(1)}`;
     docs.push({ key: `${key}-3sections`, face: f, spacing: s, texts });
     docs.push({ key: `${key}-1section`, face: f, spacing: s, texts: [texts.join('\n\n')] });
