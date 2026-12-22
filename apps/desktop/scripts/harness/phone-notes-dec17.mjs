@@ -44,6 +44,13 @@ const markedBoards = () => rows('journalEntries').filter((r) => (r.boxes || []).
 const onAccount = (text) => rows('journalEntries').filter((r) => !r.deletedAt).flatMap((r) => [...(r.text === text ? [r] : []), ...(r.boxes || []).filter((b) => b.text === text)]).length;
 
 const OLD = '2026-11-20T12:00:00.000Z', OLDEST = '2026-11-02T12:00:00.000Z';
+// DAYS reads the phone's own clock, so never seed or look within two minutes of local midnight: a
+// 'minute ago' seed would land on yesterday, and a seed made just before could be looked at just after.
+{
+  const at = new Date(), sod = new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime(), eod = sod + 86400000;
+  const quiet = (eod - at.getTime() < 120000) ? eod + 120000 - at.getTime() : (at.getTime() - sod < 120000) ? sod + 120000 - at.getTime() : 0;
+  if (quiet > 0) await new Promise((r) => setTimeout(r, quiet));
+}
 const now = new Date();
 const TODAY = new Date(now.getTime() - 60000).toISOString();
 const YESTERDAY = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12).toISOString();
