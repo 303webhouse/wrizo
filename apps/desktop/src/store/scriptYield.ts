@@ -61,7 +61,9 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const k = chromeK();
         const back = Math.max(320 * k, Math.min(0.34 * window.innerWidth, 460 * k));
         const beyond = s.right - c.right;
-        const want = small ? 320 * k : Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + back) - 16 : back);
+        // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
+        const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
+        const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + back) - 16 : back);
         if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + 16 - left), Math.floor(width * (1 - YIELD_FLOOR))));
         room = Math.floor(Math.min(want, left + give - rail - 16));
         half = s.left + s.width / 2 - (left + give);

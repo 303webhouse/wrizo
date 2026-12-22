@@ -492,7 +492,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? (published > 0 ? published : menuWidthFor(window.innerWidth)) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
       const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
       // S2a: above 1600 with the redesign on, the room beside the page runs to the window's edge, not only to the stage's (the stage stops at 1720 wide)
-      const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && pageKind === 'prose';
+      const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && (pageKind === 'prose' || pageKind === 'screenplay');   // a script's sheet is an ordinary Page's width now (Fable, Dec 22), so its menus stand as a prose Page's do
       const stageMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;   // to the stage's edge: where the panel's own container ends, so its offset is read from here
       const geoMargin = wideMenus ? Math.max(stageMargin, document.documentElement.clientWidth + over - paper.getBoundingClientRect().right) : stageMargin;
       // a drawer narrows to fit beside the page down to DRAWER_MIN before it overlays; where it fits, tab and panel are anchored to the page's right edge, so the tab never moves [Tutor §22]

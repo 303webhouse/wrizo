@@ -1,6 +1,6 @@
 // SCRIPT (Fable, Dec 22, 12:05 pm, fault 3): ONE PAGE SIZE, A SCRIPT'S TOO (Nick, Dec 18, 12:07 pm). A script's sheet stood 816 px wide with 16 px type at 2560 while every other Page is 1,110.
 // The sheet is as wide as an ordinary Page at every window width and its type follows from the sheet, so no line and no page break moves.
-//   WIDTH    the script's sheet is as wide as an ordinary Page in the same window (five widths in Machina; 2560 in Arbor, Flux and Nomad too), and in Free Write
+//   WIDTH    the script's sheet is as wide as an ordinary Page in the same window (six widths in Machina, one of them under 1100; 2560 in Arbor, Flux and Nomad too), and in Free Write
 //   EXACT    a line of exactly its element's width stays one line
 //   TYPE     its type is its width over 51 (an 8.5 in page at 12 pt), so the sheet is one object at any size
 //   LINES    the five-page script's lines, element by element and sheet by sheet, are the ones main draws (GOLD.lines, read on main at 4d781f584, 816 px, 16 px)
@@ -34,7 +34,7 @@ const SCRIPT = { v: 1, scenes: Array.from({ length: 18 }, (_, u) => ({ id: `s${u
   { id: `s${u}a`, t: 'action', text: ACTION }, { id: `s${u}c`, t: 'character', text: 'MARGARET' }, { id: `s${u}p`, t: 'paren', text: '(not looking up)' },
   { id: `s${u}d`, t: 'dialogue', text: SPEECH }, { id: `s${u}b`, t: 'action', text: 'The wheel turns.' },
   ...(u === 0 ? EXACT.map((text, i) => ({ id: `x${i}`, t: EXACT_TYPES[i], text })) : [])] })) };
-const SIZES = [[2560, 1250], [1920, 1080], [1600, 900], [1366, 768], [1100, 700]];
+const SIZES = [[2560, 1250], [1920, 1080], [1600, 900], [1366, 768], [1100, 700], [1000, 700]];   // 1000: under the frame's 1100
 const rows = "JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')";
 
 // every line the screen draws, element by element: [sheet, element type, the line's words]
@@ -168,7 +168,7 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 5 * 4 + 2 * 3 + 2 + 3 + 1;
+const EXPECTED = 6 * 4 + 2 * 3 + 2 + 3 + 1;
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-SHEET-SIZE-DEC22 VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-SHEET-SIZE-DEC22 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
