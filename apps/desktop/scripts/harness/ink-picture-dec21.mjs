@@ -155,7 +155,7 @@ await withHarness(async (app) => {
         const real = window.fetch.bind(window);
         window.fetch = (u, o) => (String(u).includes('/api/file/stubpicture1') ? Promise.resolve(new Response(blob, { status: 200, headers: { 'content-type': 'image/png' } })) : real(u, o));
         window.wrizoCreateJournalPage({ id: 'pic-board', text: 'A board', pageType: 'board', origin: 'journal', source: 'page', createdAt: '2026-12-01T00:00:00.000Z',
-          boxes: [{ id: 'pc', kind: 'text', text: 'Her caption', file: 'file:stubpicture1', x: 0.2, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'tc', kind: 'text', text: 'Only words', x: 0.6, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'bc', kind: 'text', text: 'Lost picture', file: 'file:short', x: 0.2, y: 0.47, w: 0.3, h: 0.1, z: 1 }] });
+          boxes: [{ id: 'pc', kind: 'text', text: 'Her caption', file: 'file:stubpicture1', x: 0.2, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'tc', kind: 'text', text: 'Only words', x: 0.6, y: 0.2, w: 0.3, h: 0.1, z: 1 }, { id: 'bc', kind: 'text', text: 'Lost picture', file: 'file:short', x: 0.6, y: 0.35, w: 0.3, h: 0.1, z: 1 }] });
         window.wrizoFlushNow(); location.hash = '#/page/pic-board'; await window.__vi.sleep(2500); return null;`);
       await app.waitFor("!!document.querySelector('.board-canvas .board-box[data-box-id=\"pc\"]')", { label: 'the Photo Card', timeout: 20000 }).catch(() => {});
       const menuOf = (id) => run(app, `const el = document.querySelector('.board-canvas .board-box[data-box-id=${JSON.stringify(id)}]'); if (!el) return null; const b = el.getBoundingClientRect();
