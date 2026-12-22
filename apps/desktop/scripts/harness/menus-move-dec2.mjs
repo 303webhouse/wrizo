@@ -76,12 +76,18 @@ await withHarness(async (app) => {
     //>ok(`V2 [${name}]: the Boards pop-out has its own new-board door, and it opens a new Board`, !!door && /page\/new\?.*kind=board/.test(hash), { door, hash });
     await click(app, '.wz-cascade-panel .wz-cascade-action-door'); await sleep(900);
     const asked = await app.evalJs("!!document.querySelector('[data-new-board]')");
-    if (theme === 'machina' || theme === 'plateau') { await click(app, '[data-new-board-make]'); await sleep(1500); }
+    // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+    //>if (theme === 'machina' || theme === 'plateau') { await click(app, '[data-new-board-make]'); await sleep(1500); }
+    if (theme === 'machina' || theme === 'plateau' || theme === 'flux') { await click(app, '[data-new-board-make]'); await sleep(1500); }
     const hash = await app.evalJs('location.hash');
-    const made = theme === 'machina' || theme === 'plateau' ? await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? (e.pageType ?? null) : null; })()`) : null;
+    // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+    //>const made = theme === 'machina' || theme === 'plateau' ? await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? (e.pageType ?? null) : null; })()`) : null;
+    const made = theme === 'machina' || theme === 'plateau' || theme === 'flux' ? await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? (e.pageType ?? null) : null; })()`) : null;
     // PARKED (PRESETS-B, Dec 17, Arbor's dress: in Arbor too the New Board door asks first and "Make Board" makes the Board). The former line, verbatim:
     //>ok(`V2 [${name}] [successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
-    ok(`V2 [${name}] [successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' || theme === 'plateau' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
+    // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+    //>ok(`V2 [${name}] [successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' || theme === 'plateau' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
+    ok(`V2 [${name}] [flux successor]: the Boards pop-out has its own new-board door, and it opens a new Board (in Machina: it asks first, and "Make Board" opens it)`, !!door && (theme === 'machina' || theme === 'plateau' || theme === 'flux' ? asked && made === 'board' : !asked && /page\/new\?.*kind=board/.test(hash)), { door, hash, asked, made });
 
     // V3 and V4: Settings
     await open(app, theme, 'mv-a', 'settings');

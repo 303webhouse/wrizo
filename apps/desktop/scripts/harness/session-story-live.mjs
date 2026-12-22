@@ -169,10 +169,14 @@ await withHarness(async (app) => {
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: the Session Notes Page has the button in Arbor too). The former line, verbatim:
   //>await open(app, '1', sessionId, { theme: 'plateau' }); none.arbor = (await worn(app)) === 'plateau' && await gone();
   await open(app, '1', sessionId, { theme: 'plateau' }); none.arbor = (await worn(app)) === 'plateau' && !!(await app.evalJs("!!document.querySelector('[data-story-open]')"));   // the button, read back in Arbor
-  await open(app, '1', sessionId, { theme: 'flux' }); none.flux = (await worn(app)) === 'flux' && await gone();
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+  //>await open(app, '1', sessionId, { theme: 'flux' }); none.flux = (await worn(app)) === 'flux' && await gone();
+  await open(app, '1', sessionId, { theme: 'flux' }); none.flux = (await worn(app)) === 'flux' && !!(await app.evalJs("!!document.querySelector('[data-story-open]')"));
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the button on the Session Notes Page). The former line, verbatim:
   //>ok('ONLY no button on another Page, in Free Write, with the switch off, in Arbor or in Flux', !!b && Object.values(none).every(Boolean), none);
-  ok('ONLY [successor] no button on another Page, in Free Write, with the switch off or in Flux; in Arbor the Session Notes Page has it (Dec 17)', !!b && none.bible && none.freewrite && none.off && none.flux && none.arbor === true, none);
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+  //>ok('ONLY [successor] no button on another Page, in Free Write, with the switch off or in Flux; in Arbor the Session Notes Page has it (Dec 17)', !!b && none.bible && none.freewrite && none.off && none.flux && none.arbor === true, none);
+  ok('ONLY [flux successor] no button on another Page, in Free Write or with the switch off; in Arbor (Dec 17) and Flux (Dec 22) the Session Notes Page has it', !!b && none.bible && none.freewrite && none.off && none.flux && none.arbor === true, none);
 
   // ---------------------------------------------------------------- LOOK
   await open(app, '1', sessionId);
