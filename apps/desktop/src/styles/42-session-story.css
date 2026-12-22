@@ -2,31 +2,36 @@
 
 /* at the open Section's head: a child of the paper itself (the text's scroll box would clip it), centred in the top margin at the text's right edge, so no word lies under it and nothing on the page moves */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-head{ position:absolute; top:max(4px, calc(var(--wz-letter-in, 80px) * .425 - 16px)); right:var(--wz-page-pad-x, 38px); z-index:3; user-select:none; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-btn{ width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-btn{ box-sizing:border-box; width:calc(max(32px, var(--sz-btn-h)) / var(--wz-k, 1)); height:calc(max(32px, var(--sz-btn-h)) / var(--wz-k, 1)); display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-btn:hover{ color:var(--text-hi); border-color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-box{ position:fixed; z-index:210; box-sizing:border-box; width:268px; padding:13px 14px; background:var(--ink-900); color:var(--text-hi); border:1px solid var(--ink-border-strong); box-shadow:0 10px 28px rgba(0,0,0,.45); font-family:var(--font-ui); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-title{ margin:0 0 8px; font-size:13.5px; font-weight:600; line-height:1.3; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-line{ margin:0 0 8px; font-size:12.5px; line-height:1.4; overflow-wrap:anywhere; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-note{ margin:0 0 12px; font-size:12px; line-height:1.4; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-box{ position:fixed; z-index:210; box-sizing:border-box; width:calc(268px + 62px * var(--wz-t)); padding:13px 14px; background:var(--ink-900); color:var(--text-hi); border:1px solid var(--ink-border-strong); box-shadow:0 10px 28px rgba(0,0,0,.45); font-family:var(--font-ui); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-title{ margin:0 0 8px; font-size:max(13.5px, var(--sz-btn-words)); font-weight:600; line-height:1.3; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-line{ margin:0 0 8px; font-size:max(12.5px, var(--sz-btn-words)); line-height:1.4; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-note{ margin:0 0 12px; font-size:max(12px, var(--sz-btn-words)); line-height:1.4; color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-acts{ display:flex; align-items:center; gap:10px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-make{ padding:6px 12px; background:var(--text-hi); color:var(--ink-900); border:1px solid var(--text-hi); font-family:var(--font-ui); font-size:12.5px; font-weight:600; cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-cancel{ padding:6px 10px; background:none; color:var(--text-mid); border:1px solid transparent; font-family:var(--font-ui); font-size:12.5px; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-make{ padding:6px 12px; background:var(--text-hi); color:var(--ink-900); border:1px solid var(--text-hi); font-family:var(--font-ui); font-size:max(12.5px, var(--sz-btn-words)); font-weight:600; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-cancel{ padding:6px 10px; background:none; color:var(--text-mid); border:1px solid transparent; font-family:var(--font-ui); font-size:max(12.5px, var(--sz-btn-words)); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-cancel:hover{ color:var(--text-hi); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-make:focus-visible, :is([data-theme='machina'], [data-theme='plateau']) .wz-story-cancel:focus-visible, :is([data-theme='machina'], [data-theme='plateau']) .wz-story-from:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 
 /* The Plan's head: the chip that opens the notes beside, and the one Undo */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-plan{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0 0 8px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-from{ padding:3px 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-from{ padding:3px 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:max(10.5px, var(--sz-menu-label)); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-from:hover{ color:var(--text-hi); border-color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-from:disabled{ opacity:.5; cursor:default; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-plan .wz-story-undo{ align-self:stretch; }
 
 /* the five questions are read whole (C13): on a chapter made from a session each name wraps. The hidden copy (::after) sets the field's height, in the same type and padding. No "no Section" tag here: the foot line says it. */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-list[data-asks] .wz-story-name{ display:grid; grid-template-columns:minmax(0, 1fr); flex:1 1 0; min-width:0; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-name::after{ content:attr(data-says) ' '; grid-area:1 / 1; visibility:hidden; box-sizing:border-box; padding:4px 6px; border:1px solid transparent; font-family:var(--font-ui); font-size:13px; line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-name::after{ content:attr(data-says) ' '; grid-area:1 / 1; visibility:hidden; box-sizing:border-box; padding:4px 6px; border:1px solid transparent; font-family:var(--font-ui); font-size:max(13px, var(--sz-btn-words)); line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-name > textarea.wz-back-plan-input{ grid-area:1 / 1; align-self:stretch; width:100%; min-width:0; height:auto; padding:4px 6px; resize:none; overflow:hidden; line-height:1.35; overflow-wrap:anywhere; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-list[data-asks] .wz-back-plan-nosec{ display:none; }
 /* a screen with no pointer draws the row's doors always: they stand on their own line, under the grey one, so the question keeps the width */
 @media (hover:none){ :is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-list[data-asks] .wz-plan-doors{ order:2; flex:0 0 100%; justify-content:flex-end; } }
+/* THE SIZE TABLE (Fable, Dec 22, size-presets-brief-dec22.md; Nick's table of Dec 18): max(what it was, the table's name), so 1366 stays and 2560 grows. A window grows with its words, so its lines break where they did. */
+/* the page is painted at --wz-k: the button is sized against it, so it paints 32 at 1366 and 36 at 2560, its line one px */
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-btn{ border-width:calc(1px / var(--wz-k, 1)); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-btn svg{ width:calc(max(16px, var(--sz-btn-icon)) / var(--wz-k, 1)); height:calc(max(16px, var(--sz-btn-icon)) / var(--wz-k, 1)); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-make, :is([data-theme='machina'], [data-theme='plateau']) .wz-story-cancel{ box-sizing:border-box; min-height:var(--sz-btn-h); }

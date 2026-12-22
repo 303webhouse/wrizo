@@ -26,6 +26,8 @@ export function useAnalyzeKept(page: string): [AnalyzeKept, (next: AnalyzeKept) 
   return [kept.page === page ? kept : fresh(page), setKept];
 }
 
+// the app's own padlock (Forward Lock's drawing, DrawerActions.tsx), never the emoji
+const Padlock = () => <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>;
 const List = () => (
   <svg className="wz-an-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
     <path d="M1 3l1.2 1.2L4.4 2M6.5 3.2H13M1 7.5l1.2 1.2 2.2-2.2M6.5 7.7H13M6.5 12H13M1.5 12h2" />
@@ -171,7 +173,7 @@ export function AnalyzeProject({ t, entryId, noAi, late, inDraft, menuOpen, kept
               const walked = kept.walked.has(l.id) && !here && !locked;
               return (
                 <button key={l.id} type="button" className="wz-an-level" data-an-level={l.id} disabled={locked} aria-current={here ? 'step' : undefined} data-an-walked={walked ? '' : undefined} onClick={() => go(l.id)}>
-                  <span className="wz-an-mark" aria-hidden="true">{locked ? '🔒︎' : here ? '■' : walked ? '✓' : i + 1}</span>
+                  <span className="wz-an-mark" aria-hidden="true">{locked ? <Padlock /> : here ? '■' : walked ? '✓' : i + 1}</span>
                   <span data-an-name="">{t(l.name)}</span>
                 </button>
               );
