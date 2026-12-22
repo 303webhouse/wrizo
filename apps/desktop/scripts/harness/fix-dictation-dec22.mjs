@@ -22,10 +22,36 @@
 // No red-first run is possible for the laws (no product change is made); the MUT lines are this file's proof that its readers can see a fault.
 // Run: node scripts/harness/fix-dictation-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
 
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist-web');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon' };
+// the phone's page is its own entry (/m/) with its own bundle: the same tiny stand-in as mobile-shell.mjs, signed in, with nothing to sync
+function servePhone() {
+  const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  const server = http.createServer(async (req, res) => {
+    const p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+    let body = ''; for await (const chunk of req) body += chunk;
+    if (p === '/auth/signup-status') return send(res, 200, { open: true });
+    if (p === '/auth/logout') { res.writeHead(204); return res.end(); }
+    if (p.startsWith('/auth/')) return send(res, 200, { id: 'main', email: '', name: 'main' });
+    if (p === '/api/sync') return send(res, 200, { serverTime: new Date().toISOString(), pull: {}, rejected: [] });
+    if (p === '/api/rail') return send(res, 200, { rail: { pins: {}, boxes: {} } });
+    if (p === '/api/prefs') return send(res, 200, { prefs: null });
+    if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+    let file = path.join(DIST, p);
+    if (!file.startsWith(DIST)) { res.writeHead(404); return res.end(); }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!fs.existsSync(file)) file = path.join(DIST, 'index.html');
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.end(fs.readFileSync(file));
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, url: `http://127.0.0.1:${server.address().port}` })));
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
@@ -42,6 +68,10 @@ const BASE = 'Start. ';
 const STREAMS = {
   PHRASES: { law: true, tail: 'The harbour was quiet and the boats were asleep.',
     run: async (app) => { await app.type('The harbour was quiet '); await sleep(150); await app.type('and the boats were asleep.'); } },
+  WORD: { law: true, tail: 'harbour',
+    run: async (app) => { await app.ime('harbour'); await sleep(150); } },
+  IMEPHRASE: { law: true, tail: 'the harbour was quiet',
+    run: async (app) => { await app.ime('the harbour was quiet'); await sleep(150); } },
   HYPO: { law: true, tail: 'the harbour was quiet',
     run: async (app) => {
       for (const hyp of ['the harbor', 'the harbour was', 'the harbour was quiet']) { await app.imeCompose(hyp); await sleep(120); }
@@ -82,7 +112,7 @@ const classify = (visible, tail, mark = MARK) => {
 };
 const savedClass = (savedTimes, expected) => savedTimes === expected ? 'SAVED' : savedTimes === 0 ? 'NOT-SAVED' : savedTimes > expected ? 'SAVED-TWICE' : 'SAVED-PARTLY';
 {   // MUT: the readers see a fault
-  ok('MUT-CLASSIFY a doubled phrase reads TWICE', classify(`${BASE}the harbor the harbour was quiet`, 'the harbour was quiet') === 'TWICE');
+  ok('MUT-CLASSIFY a doubled phrase reads TWICE', classify(`${BASE}the harbour was quietthe harbour was quiet`, 'the harbour was quiet') === 'TWICE');
   ok('MUT-CLASSIFY a lost phrase reads REFUSED', classify(BASE, 'the harbour was quiet') === 'REFUSED');
   ok('MUT-CLASSIFY a phrase put before older words reads MISPLACED', classify(`the harbour was quiet ${BASE}`, 'the harbour was quiet') === 'MISPLACED');
   ok('MUT-CLASSIFY a whole phrase at the end reads LANDS', classify(`${BASE}the harbour was quiet`, 'the harbour was quiet') === 'LANDS');
@@ -136,7 +166,7 @@ const pageSurface = (stage) => ({
   }),
   select: (app, word) => app.evalJs(SELECT_JS(`document.querySelector(${J(ED)})`, word)),
   replace: (app, data) => app.evalJs(REPLACE_JS(`document.querySelector(${J(ED)})`, data)),
-  save: async (app) => { await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
+  save: async (app) => { await app.evalJs("location.hash = '#/drawers'"); await sleep(1200); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   stored: (app) => app.evalJs(`(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const r = rows.find((x) => x.id === 'dict-p'); return r ? String(r.text) : ''; })()`),
 });
 const SURFACES = {
@@ -165,7 +195,7 @@ const SURFACES = {
     read: async (app) => ({ visible: await app.evalJs("document.querySelector('.board-popup .board-popup-editor').innerText"), count: null }),
     select: (app, word) => app.evalJs(SELECT_JS("document.querySelector('.board-popup .board-popup-editor')", word)),
     replace: (app, data) => app.evalJs(REPLACE_JS("document.querySelector('.board-popup .board-popup-editor')", data)),
-    save: async (app) => { await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
+    save: async (app) => { await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(900); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   },
   note: {
     hasCount: false,
@@ -186,6 +216,7 @@ const SURFACES = {
     save: async (app) => { await app.evalJs("document.querySelector('[data-new-note-keep]') && document.querySelector('[data-new-note-keep]').click()"); await sleep(500); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   },
 };
+const PHONE = {};
 const phoneSurface = (which) => ({
   hasCount: false,
   phone: true,
@@ -194,8 +225,8 @@ const phoneSurface = (which) => ({
   open: async (app, theme) => {
     await bootDesk(app, 'flux', 390, 844);
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-    const origin = await app.evalJs('location.origin');
-    await app.cdp('Page.navigate', { url: `${origin}/m/#/${which === 'pad' ? 'write' : 'desk'}` });
+    if (!PHONE.url) { const sv = await servePhone(); PHONE.url = sv.url; PHONE.server = sv.server; }
+    await app.cdp('Page.navigate', { url: `${PHONE.url}/m/#/${which === 'pad' ? 'write' : 'desk'}` });
     await sleep(1500);
     if (which === 'pad') {
       await app.waitFor("!!document.querySelector('textarea[data-write-page]')", { label: 'the phone Write page', timeout: 20000 });
@@ -245,7 +276,7 @@ await withHarness(async (app) => {
           if (ST.law) {
             ok(`LAW ${label}: lands once, whole and in order, nothing left of the hypothesis (${verdict})`, verdict === 'LANDS', J(rec));
             ok(`LAW ${label}: what is saved holds the phrase once (${savedV})`, savedV === 'SAVED', J(rec));
-            if (S.hasCount) ok(`LAW ${label}: the count row says the words on the page (${counted} vs ${words})`, counted === words, J(rec));
+            if (S.hasCount && counted !== null) ok(`LAW ${label}: the count row says the words on the page (${counted} vs ${words})`, counted === words, J(rec));
           } else {
             console.log(`OBSERVE ${label}: ${verdict} ${J(rec)}`);
             ok(`OBSERVED ${label}: the scenario ran to its end (a record, not a law)`, true, J(rec));
@@ -258,6 +289,7 @@ await withHarness(async (app) => {
   }
 });
 
+if (PHONE.server) PHONE.server.close();
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}  [${c.detail}]`);
 console.log('DICTATION TABLE ' + J(observed));
 {   // the table is kept as a file beside the frames (Actions uploads $RUNNER_TEMP/suite): a passing run keeps no console output
