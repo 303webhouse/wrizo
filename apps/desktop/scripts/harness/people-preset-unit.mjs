@@ -7,6 +7,7 @@
 //   K5  a Person kind she renamed is still hers: nothing is added for it
 //   K6  two devices that each pick it on one Board end with one Person and one House
 //   K7  Portrait, Crest and Seat are in the kinds but not drawn until they can be picked; a value one holds is shown; the field limit counts what is drawn
+//   K9  a Board preset she saves from a People Board keeps the two kinds' fixed ids and their fields' (Fable, Dec 22: "they are the app's kinds, not hers"); her own kinds get new ids, as before
 //   K8  the preset's own row: it asks nothing, deals no Card, has its words and its small map
 //
 // Run:  node apps/desktop/scripts/harness/people-preset-unit.mjs
@@ -24,14 +25,14 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 8;
+const WANT = 9;
 
 if (!fs.existsSync(path.join(SRC, 'store', 'peopleKinds.ts'))) {
   console.log('FAIL  src/store/peopleKinds.ts does not exist yet\n\nPEOPLE-PRESET-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
 const res = await build({
-  stdin: { contents: "export * from './store/peopleKinds';\nexport * from './store/cardKinds';\nexport * from './store/boxTombstones';\nexport * from './decks/people';\nexport { CANONICAL_DECKS } from './store/lexicon/canonical/decks';", resolveDir: SRC, loader: 'ts' },
+  stdin: { contents: "export * from './store/peopleKinds';\nexport * from './store/cardKinds';\nexport * from './store/boxTombstones';\nexport * from './decks/people';\nexport { shapeFromBoard, boardFromShape } from './store/boardPreset';\nexport { CANONICAL_DECKS } from './store/lexicon/canonical/decks';", resolveDir: SRC, loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
 });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
@@ -102,6 +103,21 @@ run('K8: the preset\'s own row asks nothing, deals no Card, has its words and it
   const words = [p.nameTerm, p.lineTerm, p.makesTerm].map(say);
   return [p.id === 'people-and-houses' && p.questions.length === 0 && p.deal({}).length === 0 && J(words) === J(['People and Houses', 'A Person Card and a House Card, linked into a family.', 'Adds two kinds of Card'])
     && p.map.boxes.length === 3 && p.map.threads.length >= 2, J({ words, map: p.map })];
+});
+
+run('K9: a Board preset she saves from a People Board keeps the two kinds\' fixed ids and their fields\'; her own kinds get new ids', () => {
+  let n = 0;
+  const board = m.withField(m.withKind(made, { id: 'k9', name: 'Ship' }, T2), 'k9', { id: 'f9', name: 'Captain', type: 'link', to: 'person' }, T2);
+  const saved = m.shapeFromBoard(board, new Set());
+  const next = m.boardFromShape(JSON.parse(J(saved)), () => `new-${n += 1}`, T2);
+  const kinds = m.kindsOn(next);
+  const ship = kinds.find((k) => k.name === 'Ship');
+  // a shape saved before this (no fixed ids in it) still makes a Board, with new ids throughout
+  const old = m.boardFromShape({ lanes: [], cards: [], kinds: [{ name: 'Person', fields: [{ name: 'Parent', type: 'link', to: 0 }] }] }, () => `old-${n += 1}`, T2);
+  return [J(kindNames(next).filter((k) => !k.includes('Ship'))) === J(['person:Person', 'house:House']) && J(shape(next, 'person')) === J(PERSON_SHAPE) && J(shape(next, 'house')) === J(HOUSE_SHAPE)
+    && !!ship && ship.id.startsWith('new-') && ship.fields[0].id.startsWith('new-') && ship.fields[0].to === 'person' && next.filter((b) => b.cardKindDef).every((b) => b.id === `kind-${b.cardKindDef.id}`)
+    && m.kindsOn(old)[0].id.startsWith('old-') && m.kindsOn(old)[0].fields[0].id.startsWith('old-') && m.withPeopleKinds(next, say, T2) === next,
+    J({ kinds: kindNames(next), person: shape(next, 'person'), ship })];
 });
 
 const passed = checks.filter((c) => c.pass).length;
