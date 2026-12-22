@@ -211,10 +211,10 @@ await withHarness(async (app) => {
       const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const seen = new Map();
       while ((n = w.nextNode())) { if (!n.data.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) { if (q.height < 4) continue; const k = Math.round(q.top); if (!seen.has(k)) seen.set(k, { top: q.top, bottom: q.bottom, left: q.left, right: q.right }); else { const t = seen.get(k); t.left = Math.min(t.left, q.left); t.right = Math.max(t.right, q.right); t.bottom = Math.max(t.bottom, q.bottom); } } }
       let lines = [...seen.values()].sort((a, b) => a.top - b.top).filter((l) => l.top > 0 && l.bottom < innerHeight - 30 && l.right - l.left > 80);
-      if (${J(mode)} !== 'Draft') lines = lines.slice(-3, -1);   // Wire In shows her last two lines (the older ones are the tunnel's); the very last is the one being written, mid-line
+      if (${J(mode)} !== 'Draft') lines = lines.slice(-4);   // Wire In shows her last two lines (the older ones are the tunnel's, hidden on purpose: no ink in their box, counted out below)
       const out = [];
       for (const L of lines) {
-        const x0 = Math.round((L.left + 2) * dpr), x1 = Math.round((L.right - 2) * dpr), y0 = Math.round(L.top * dpr), y1 = Math.min(img.height - 1, Math.round((L.bottom + (L.bottom - L.top) * 0.18) * dpr));
+        const x0 = Math.round((L.left + 2) * dpr), x1 = Math.round((L.right - 2) * dpr), y0 = Math.round(L.top * dpr), y1 = Math.min(img.height - 1, Math.round(L.bottom * dpr));   // inside the line's own box: the next line's ascenders are not this line's feet
         if (x1 - x0 < 20 || y1 <= y0) continue;
         const data = cx.getImageData(x0, y0, x1 - x0, y1 - y0 + 1).data; const W = x1 - x0;
         const bg = [data[0], data[1], data[2]];
@@ -228,10 +228,11 @@ await withHarness(async (app) => {
   };
   const pixelCase = async (name, cfg, typedWords = 0, mode = 'Draft') => {
     const d = await inkDepths(cfg, typedWords, mode);
-    const depths = d.map((x) => x.depth).sort((a, b) => a - b);
+    const seen = d.filter((x) => x.depth >= 0);   // a line with no ink at all is hidden (Wire In's tunnel), not cut
+    const depths = seen.map((x) => x.depth).sort((a, b) => a - b);
     const med = depths[Math.floor(depths.length / 2)];
-    const short = d.filter((x) => x.depth < med - 1.5);
-    ok(`B2c [${name}] every line's deepest ink reaches the same depth (${d.length} lines, median ${med}px)`, d.length >= (mode === 'Draft' ? 8 : 1) && short.length === 0, { short: short.slice(0, 8), n: d.length, med });
+    const short = seen.filter((x) => x.depth < med - 1.5);
+    ok(`B2c [${name}] every line's deepest ink reaches the same depth (${d.length} lines, median ${med}px)`, seen.length >= (mode === 'Draft' ? 8 : 1) && short.length === 0, { short: short.slice(0, 8), n: d.length, seen: seen.length, med, all: d.map((x) => x.depth) });
   };
   const CFGS = [
     { name: 'flux 2560 DPR 1', theme: 'flux', w: 2560, h: 1250, dpr: 1 },
