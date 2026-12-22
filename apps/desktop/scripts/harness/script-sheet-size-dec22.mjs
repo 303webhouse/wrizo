@@ -3,7 +3,7 @@
 //   WIDTH    the script's sheet is as wide as an ordinary Page in the same window (six widths in Machina, one of them under 1100; 2560 in Arbor, Flux and Nomad too), and in Free Write
 //   EXACT    a line of exactly its element's width stays one line
 //   TYPE     its type is its width over 51 (an 8.5 in page at 12 pt), so the sheet is one object at any size
-//   LINES    the five-page script's lines, element by element and sheet by sheet, are the ones main draws (GOLD.lines, read on main at 4d781f584, 816 px, 16 px)
+//   LINES    the six-page script's lines, element by element and sheet by sheet, are the ones main draws (GOLD.lines, read on main at 4d781f584, 816 px, 16 px)
 //   PDF      its PDF is the same bytes main makes (GOLD.pdf)
 //   MENUS    at 2560 and 1366, an open Front menu and an open Back menu stand on neither sheet; at 2560 the sheet does not move for them
 //
@@ -21,10 +21,10 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
-// read on main before the mend (the red run prints both; see the report)
-const GOLD = { pages: 0, lines: 'unread', pdf: 'unread' };
+// read on main 4d781f584 before the mend (Actions run 51146789874: every width there drew 816 px and 16 px type, and these lines and these bytes)
+const GOLD = { pages: 6, lines: '4f974719443c6e8e5e74e7fa714e9b525cecf9c9ec04d7ff2358199bd4839765', pdf: '4510f7ff427201e8084c97320baad3b697fbade8d13b8bff401d9234bc4cb2ce' };
 
-// eighteen scenes: a heading, a long action, a cue, a parenthetical, a long speech, a short action - five pages. The first scene ends on lines of exactly their element's width (60, 38, 19
+// eighteen scenes: a heading, a long action, a cue, a parenthetical, a long speech, a short action - six pages (the five asked, and one over). The first scene ends on lines of exactly their element's width (60, 38, 19
 // and 35 characters), where a rounding of the sheet's size would wrap a word early
 const EXACT = ['She walks to the sill and stays there, one hand on the wood.', 'abcdefghij'.repeat(6), 'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKL', '(abcdefghijklmnopq)', 'abcdefghijabcdefghijabcdefghijabcde'];
 const EXACT_TYPES = ['action', 'action', 'character', 'paren', 'dialogue'];
@@ -112,7 +112,7 @@ await withHarness(async (app) => {
     ok(`TYPE [${tag}]: the type follows from the sheet (width over 51)`, !!sheet && Math.abs(sheet.size - sheet.width / 51) <= 0.1, { size: sheet && sheet.size, width: sheet && sheet.width });
     const oneLine = EXACT.map((text) => lines.filter((l) => l[2].join(' ') === text && l[2].length === 1).length);
     ok(`EXACT [${tag}]: a line of exactly its element's width stays one line`, oneLine.every((n) => n === 1), { oneLine });
-    ok(`LINES [${tag}]: the same five pages and the same lines as main draws`, !!sheet && sheet.sheets === GOLD.pages && hash === GOLD.lines, { sheets: sheet && sheet.sheets, hash, first: lines.slice(0, 4) });
+    ok(`LINES [${tag}]: the same six pages and the same lines as main draws`, !!sheet && sheet.sheets === GOLD.pages && hash === GOLD.lines, { sheets: sheet && sheet.sheets, hash, first: lines.slice(0, 4) });
     if (w === 2560 || w === 1366) {
       const bytes = await pdfBytes();
       const got = bytes ? sha(bytes) : null;
@@ -160,9 +160,11 @@ await withHarness(async (app) => {
     const sheet = await ev(SHEET);
     ok(`WIDTH [${theme} 2560]: a script's sheet is as wide as an ordinary Page`, worn === theme && !!page && !!sheet && Math.abs(page.width - sheet.width) <= 1.5, { worn, page: page && page.width, sheet: sheet && sheet.width });
   }
+  // her words and their elements, in order (the editor regroups scenes under the heading's id: that is main's, and no word of hers)
+  const words = (scenes) => JSON.stringify((scenes || []).flatMap((sc) => [sc.heading, ...sc.body]).map((e) => [e.id, e.t, e.text]));
   await ev(`window.wrizoFlushNow(); true`);
   const kept = await ev(`JSON.stringify(((${rows}.find((e) => e.id === 'sz-script') || {}).script || {}).scenes || null)`);
-  ok('KEPT: looking changed nothing in the script', kept === JSON.stringify(SCRIPT.scenes), String(kept).slice(0, 200));
+  ok('KEPT: looking changed nothing in the script', words(JSON.parse(kept)) === words(SCRIPT.scenes), words(JSON.parse(kept)).slice(0, 200));
   return checks;
 });
 
