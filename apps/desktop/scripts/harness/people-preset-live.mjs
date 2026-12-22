@@ -112,7 +112,9 @@ await withHarness(async (app) => {
       await openCard('a');
       await choose('[data-card-kind]', 'Person');
       const person = await rows();
-      ok('C1: a House Card shows History only; a Person Card shows Parent, Other Parent, Partner, House, Born, Bio', picked === true && J(house) === J(['History']) && J(person) === J(PERSON_ROWS), { picked, house, person });
+      // PARKED (PRESETS-B, B2, Dec 22: the pickers are built, so Portrait, Crest and Seat are drawn). The former line, verbatim:
+      //>ok('C1: a House Card shows History only; a Person Card shows Parent, Other Parent, Partner, House, Born, Bio', picked === true && J(house) === J(['History']) && J(person) === J(PERSON_ROWS), { picked, house, person });
+      ok('C1 [B2 successor]: a House Card shows Crest, History and Seat; a Person Card shows Parent, Other Parent, Partner, House, Born, Portrait, Bio', picked === true && J(house) === J(['Crest', 'History', 'Seat']) && J(person) === J(['Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Portrait', 'Bio']), { picked, house, person });
 
       const setHouse = await choose('.board-popup select[data-card-link-pick][aria-label="House"]', 'Oake');
       const setParent = await choose('.board-popup select[data-card-link-pick][aria-label="Parent"]', 'Ilse Varro');

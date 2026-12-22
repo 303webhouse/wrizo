@@ -82,20 +82,29 @@ run('K6: two devices that each pick it on one Board end with one Person and one 
   return [both.length === 4 && other.length === 4 && J(kindNames(both).sort()) === J(['house:House', 'person:Person']) && J(shape(both, 'person')) === J(PERSON_SHAPE), J(both.map((x) => x.id))];
 });
 
-run('K7: Portrait, Crest and Seat are not drawn until they can be picked; a value one holds is shown; the field limit counts what is drawn', () => {
-  const drawn = m.fieldsOfKind(made, 'person').map((f) => f.id), house = m.fieldsOfKind(made, 'house').map((f) => f.id);
-  const card = m.withCardKind(made, 'a', 'person');
-  const rows = m.rowsOfCard(card, card.find((x) => x.id === 'a')).map((r) => r.id);
-  const held = m.withCardValue(card, 'a', 'portrait', { e: 'board', b: 'pic' });
-  const shown = m.rowsOfCard(held, held.find((x) => x.id === 'a')).map((r) => r.id);
+// PARKED (PRESETS-B, B2, Dec 22: the two pickers are built, so the three fields are drawn). K7 as it was, verbatim:
+//>run('K7: Portrait, Crest and Seat are not drawn until they can be picked; a value one holds is shown; the field limit counts what is drawn', () => {
+//>  const drawn = m.fieldsOfKind(made, 'person').map((f) => f.id), house = m.fieldsOfKind(made, 'house').map((f) => f.id);
+//>  const card = m.withCardKind(made, 'a', 'person');
+//>  const rows = m.rowsOfCard(card, card.find((x) => x.id === 'a')).map((r) => r.id);
+//>  const held = m.withCardValue(card, 'a', 'portrait', { e: 'board', b: 'pic' });
+//>  const shown = m.rowsOfCard(held, held.find((x) => x.id === 'a')).map((r) => r.id);
+//>  let more = made;
+//>  for (let i = 1; i <= 7; i += 1) more = m.withField(more, 'person', { id: `x${i}`, name: `Own ${i}`, type: 'text' }, T2);
+//>  const count = m.fieldsOfKind(more, 'person').length;
+//>  // dragged past the place of the one not drawn, a field lands where she drops it, and the one not drawn keeps its place
+//>  const moved = m.moveField(made, 'person', 'bio', 1, T2);
+//>  const order = m.fieldsOfKind(moved, 'person').map((f) => f.id), kept = m.kindsOn(moved)[0].fields.map((f) => f.id);
+//>  return [J(drawn) === J(['parent', 'parent2', 'partner', 'house', 'born', 'bio']) && J(house) === J(['history']) && J(rows) === J(drawn) && shown.includes('portrait') && count === 12 && m.MAX_FIELDS === 12
+//>    && J(order) === J(['parent', 'bio', 'parent2', 'partner', 'house', 'born']) && kept[5] === 'portrait', J({ drawn, house, rows, shown, count, order, kept })];
+//>});
+run('K7 [B2 successor]: Portrait, Crest and Seat are drawn with their pickers; the field limit counts them', () => {
+  const person = m.fieldsOfKind(made, 'person').map((f) => f.id), house = m.fieldsOfKind(made, 'house').map((f) => f.id);
   let more = made;
   for (let i = 1; i <= 7; i += 1) more = m.withField(more, 'person', { id: `x${i}`, name: `Own ${i}`, type: 'text' }, T2);
-  const count = m.fieldsOfKind(more, 'person').length;
-  // dragged past the place of the one not drawn, a field lands where she drops it, and the one not drawn keeps its place
   const moved = m.moveField(made, 'person', 'bio', 1, T2);
-  const order = m.fieldsOfKind(moved, 'person').map((f) => f.id), kept = m.kindsOn(moved)[0].fields.map((f) => f.id);
-  return [J(drawn) === J(['parent', 'parent2', 'partner', 'house', 'born', 'bio']) && J(house) === J(['history']) && J(rows) === J(drawn) && shown.includes('portrait') && count === 12 && m.MAX_FIELDS === 12
-    && J(order) === J(['parent', 'bio', 'parent2', 'partner', 'house', 'born']) && kept[5] === 'portrait', J({ drawn, house, rows, shown, count, order, kept })];
+  return [J(person) === J(['parent', 'parent2', 'partner', 'house', 'born', 'portrait', 'bio']) && J(house) === J(['crest', 'history', 'seat']) && m.fieldsOfKind(more, 'person').length === 12
+    && J(m.fieldsOfKind(moved, 'person').map((f) => f.id)) === J(['parent', 'bio', 'parent2', 'partner', 'house', 'born', 'portrait']), J({ person, house })];
 });
 
 run('K8: the preset\'s own row asks nothing, deals no Card, has its words and its small map', () => {
