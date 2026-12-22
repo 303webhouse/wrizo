@@ -84,8 +84,12 @@ try { await withHarness(async (app) => {
   const door = j && j.items.find((i) => i.cat === 'drawers');
   const pin = by(j, 'journal');
   const logWords = j ? j.items.filter((i) => (i.label || '').toLowerCase() === 'log').length : -1;
-  const dupOk = (r) => { const d = r && r.items.find((i) => i.cat === 'drawers'), p = by(r, 'journal'); return !!r && !!d && !!p && r.logIcons === 1 && p.icon === 'log' && d.icon === 'rack' && r.items.filter((i) => (i.label || '').toLowerCase() === 'log').length === 1; };
-  ok('DUP the Journal rail draws the Log icon once and the word "Log" once (the door wears the switcher\'s rack glyph; the Journal pin is the Log)', dupOk(j) && logWords === 1, JSON.stringify({ door, pin, logIcons: j && j.logIcons, logWords }));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const dupOk = (r) => { const d = r && r.items.find((i) => i.cat === 'drawers'), p = by(r, 'journal'); return !!r && !!d && !!p && r.logIcons === 1 && p.icon === 'log' && d.icon === 'rack' && r.items.filter((i) => (i.label || '').toLowerCase() === 'log').length === 1; };
+  const dupOk = (r) => { const d = r && r.items.find((i) => i.cat === 'drawers'), p = by(r, 'journal'); return !!r && !!d && !!p && r.logIcons === 0 && p.icon !== 'log' && d.icon === 'rack' && r.items.filter((i) => (i.label || '').toLowerCase() === 'log').length === 0 && r.items.filter((i) => (i.label || '').toLowerCase() === 'notes').length === 1; };
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('DUP the Journal rail draws the Log icon once and the word "Log" once (the door wears the switcher\'s rack glyph; the Journal pin is the Log)', dupOk(j) && logWords === 1, JSON.stringify({ door, pin, logIcons: j && j.logIcons, logWords }));
+  ok('DUP [Notes successor] the rail draws no Log icon and no word "Log": the door wears the switcher\'s rack glyph, and the pin in the Journal\'s place is Notes, once', dupOk(j) && logWords === 0, JSON.stringify({ door, pin, logIcons: j && j.logIcons, logWords }));
   await snap('l2-journal-dark');
   // PLACE (Journal): the door is never blank - UNFILED and one true count (the Journal's docs and circuits not filed in a drawer: 3 + 2)
   // ---- PARKED - SUPERSEDED by the Rack to Drive word (Nick, Nov 11; the Wrizors' strings, Fable): the original, verbatim, no longer runs; its successor follows.
@@ -138,7 +142,9 @@ try { await withHarness(async (app) => {
   await open('l2-p1', { flag: false });
   const off = await rail();
   const offDoor = off && off.items.find((i) => i.cat === 'drawers'), offPin = by(off, 'journal');
-  ok('DUP-OFF without the flag the rail is unchanged: no readouts, and the door and the Journal pin both draw the Log icon as before', !!off && off.readouts === 0 && !!offDoor && !!offPin && offDoor.icon === 'log' && offPin.icon === 'log', JSON.stringify({ readouts: off && off.readouts, door: offDoor && offDoor.icon, pin: offPin && offPin.icon }));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('DUP-OFF without the flag the rail is unchanged: no readouts, and the door and the Journal pin both draw the Log icon as before', !!off && off.readouts === 0 && !!offDoor && !!offPin && offDoor.icon === 'log' && offPin.icon === 'log', JSON.stringify({ readouts: off && off.readouts, door: offDoor && offDoor.icon, pin: offPin && offPin.icon }));
+  ok('DUP-OFF [Notes successor] without the flag there are no readouts, the door draws the Log icon as before, and the Notes pin does not', !!off && off.readouts === 0 && !!offDoor && !!offPin && offDoor.icon === 'log' && offPin.icon !== 'log', JSON.stringify({ readouts: off && off.readouts, door: offDoor && offDoor.icon, pin: offPin && offPin.icon }));
 
   // ---- READ + HERE in a Drawer's set --------------------------------------------------------------------------------------------------------------------
   const drawer = await ev("window.wrizoCreateDrawer('The Late Ferry')");
@@ -153,8 +159,12 @@ try { await withHarness(async (app) => {
   const hereD = (r) => { const d = r && r.items.find((i) => i.cat === 'drawers'), p = by(r, 'journal'), a = by(r, 'page'); return !!d && !!d.label && d.labelColor === ORANGE && !!p && p.labelColor !== ORANGE && p.here !== 'location' && a.labelColor !== ORANGE; };
   ok('HERE in a Drawer the place block\'s name is orange and the Journal pin is not', hereD(dr), JSON.stringify(dr && dr.items.map((i) => [i.cat, i.label, i.labelColor, i.here])));
   await snap('l2-drawer-dark');
-  const dupDrawer = dr && dr.logIcons === 1;
-  ok('DUP-DRAWER in a Drawer the rail still draws the Log icon once (the Journal pin) and the door is the rack', !!dupDrawer && !!dDoor && dDoor.icon === 'rack', JSON.stringify({ logIcons: dr && dr.logIcons, door: dDoor && dDoor.icon }));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const dupDrawer = dr && dr.logIcons === 1;
+  const dupDrawer = dr && dr.logIcons === 0;   // the pin draws Notes, so no Log icon stands in the rail
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('DUP-DRAWER in a Drawer the rail still draws the Log icon once (the Journal pin) and the door is the rack', !!dupDrawer && !!dDoor && dDoor.icon === 'rack', JSON.stringify({ logIcons: dr && dr.logIcons, door: dDoor && dDoor.icon }));
+  ok('DUP-DRAWER [Notes successor] in a Drawer the rail draws no Log icon (the pin is Notes) and the door is the rack', !!dupDrawer && !!dDoor && dDoor.icon === 'rack', JSON.stringify({ logIcons: dr && dr.logIcons, door: dDoor && dDoor.icon }));
 
   // PLACE (Drawer): the Drawer's own name in caps and one true count (2 docs + 1 circuit = 03); its hover says so
   // ---- PARKED - SUPERSEDED by the Rack to Drive word (Nick, Nov 11; the Wrizors' strings, Fable): the original, verbatim, no longer runs; its successor follows.

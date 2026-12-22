@@ -27,18 +27,30 @@ const PANEL = '.wz-sliver-panel';
 
 const SUPSUB = `(() => { const a = document.querySelector('${PANEL} [data-style-pick="sup"] sup'), b = document.querySelector('${PANEL} [data-style-pick="sub"] sub'); if (!a || !b) return null;
   const m = (el) => { const r = el.getBoundingClientRect(); return Math.round((r.top + r.height / 2) * 10) / 10; }; return { sup: m(a), sub: m(b) }; })()`;
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The folds, the heading row and the four Actions were the old tab's.) As it stood, verbatim:
+// const HEADS = `(() => { const look = (el) => { if (!el) return null; const s = getComputedStyle(el); return [s.textTransform, s.fontVariantCaps, s.fontFamily, s.fontSize, s.letterSpacing].join(' | '); };
+//   const section = [...document.querySelectorAll('${PANEL} .wz-sliver-section > .wz-sliver-h')][0];
+//   const fold = (k) => document.querySelector('${PANEL} [data-text-fold="' + k + '"] > span:first-child');
+//   return { section: look(section), paragraph: look(fold('paragraph')), more: look(fold('more')) }; })()`;
+// const PARA = `(() => { const f = document.querySelector('${PANEL} [data-text-fold-body="paragraph"]'); if (!f) return null;
+//   const buttons = [...f.querySelectorAll('button')]; const top = (b) => Math.round(b.getBoundingClientRect().top);
+//   const pick = f.querySelector('[data-para-pick="h1"]'); const q = buttons.find((b) => /quote/i.test(b.getAttribute('title') || ''));
+//   return { loneH: buttons.filter((b) => (b.textContent || '').trim() === 'H').length,
+//     steps: buttons.filter((b) => ['+', '\\u2212'].includes((b.textContent || '').trim())).map((b) => Math.abs(top(b) - top(pick))),
+//     quoteDrawn: !!q && !!q.querySelector('svg') && (q.textContent || '').trim() === '' }; })()`;
+// const COMMANDS = `[...document.querySelectorAll('${PANEL} .wz-actions .wz-action-btn')].map((b) => { const w = [...b.querySelectorAll('span')].map((s) => s).find((s) => (s.textContent || '').trim()); const r = w ? w.getBoundingClientRect() : null;
+//   return { says: w ? w.textContent.trim() : '', label: b.getAttribute('aria-label'), seen: !!r && r.width > 8 && r.height > 6 && r.right <= b.getBoundingClientRect().right + 1 }; })`;
 const HEADS = `(() => { const look = (el) => { if (!el) return null; const s = getComputedStyle(el); return [s.textTransform, s.fontVariantCaps, s.fontFamily, s.fontSize, s.letterSpacing].join(' | '); };
   const section = [...document.querySelectorAll('${PANEL} .wz-sliver-section > .wz-sliver-h')][0];
   const fold = (k) => document.querySelector('${PANEL} [data-text-fold="' + k + '"] > span:first-child');
-  return { section: look(section), paragraph: look(fold('paragraph')), more: look(fold('more')) }; })()`;
-const PARA = `(() => { const f = document.querySelector('${PANEL} [data-text-fold-body="paragraph"]'); if (!f) return null;
+  return { section: look(section), tags: look(fold('tags')), more: look(fold('more')) }; })()`;
+const PARA = `(() => { const f = document.querySelector('${PANEL} [data-v2-format]'); if (!f) return null;
   const buttons = [...f.querySelectorAll('button')]; const top = (b) => Math.round(b.getBoundingClientRect().top);
-  const pick = f.querySelector('[data-para-pick="h1"]'); const q = buttons.find((b) => /quote/i.test(b.getAttribute('title') || ''));
+  const style = f.querySelector('[data-v2-style]'); const q = f.querySelector('[data-v2-more-row] [data-format-glyph="quote"]');
   return { loneH: buttons.filter((b) => (b.textContent || '').trim() === 'H').length,
-    steps: buttons.filter((b) => ['+', '\\u2212'].includes((b.textContent || '').trim())).map((b) => Math.abs(top(b) - top(pick))),
+    steps: [...f.querySelectorAll('[data-heading-step]')].map((b) => (b.closest('[data-v2-lit]') ? Math.abs(top(b) - top(style)) : 999)),
     quoteDrawn: !!q && !!q.querySelector('svg') && (q.textContent || '').trim() === '' }; })()`;
-const COMMANDS = `[...document.querySelectorAll('${PANEL} .wz-actions .wz-action-btn')].map((b) => { const w = [...b.querySelectorAll('span')].map((s) => s).find((s) => (s.textContent || '').trim()); const r = w ? w.getBoundingClientRect() : null;
-  return { says: w ? w.textContent.trim() : '', label: b.getAttribute('aria-label'), seen: !!r && r.width > 8 && r.height > 6 && r.right <= b.getBoundingClientRect().right + 1 }; })`;
+const COMMANDS = `[...document.querySelectorAll('${PANEL} [data-v2-icons] [data-action]')].map((b) => ({ says: (b.textContent || '').trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg') }))`;
 // the foot's reading, dots optional since Dec 13 (they are not drawn where they open nothing). The line as it stood is kept in git history (085f10b14's parent).
 const FOOT = `(() => { const find = document.querySelector('${PANEL} [data-front-find]'), panel = document.querySelector('${PANEL}'); if (!find || !panel) return { find: !!find };
   const p = panel.getBoundingClientRect(); const fr = find.getBoundingClientRect();
@@ -59,7 +71,9 @@ await withHarness(async (app) => {
     await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
 // SUPERSEDED (POLISH, Dec 16; Fable's order of 6:20 pm on Nick's rule of 6:18 pm: the new Text tab is on for everyone. This file reads the old Text tab's folds, its heading row and its four Actions. It opens with ?textv2=0 now, the way back, where that tab is still drawn; its checks are unchanged, and the new tab's own are in text-v2-dec13.mjs). The line as it stood, verbatim:
 // await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/fm-${theme}'); null`);
-    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1&textv2=0#/page/fm-${theme}'); null`);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
+//     await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1&textv2=0#/page/fm-${theme}'); null`);
+    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/fm-${theme}'); null`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1200);
@@ -76,26 +90,47 @@ await withHarness(async (app) => {
     //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
     ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. More is opened first.) As it stood, verbatim:
+//     const ss = await ev(SUPSUB);
+//     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
+//     const heads = await ev(HEADS);
+//     ok(`M2 [${name}]: the folds' words are drawn as the sections' headings`, !!heads.section && heads.paragraph === heads.section && heads.more === heads.section, heads);
+//
+//     await click(app, `${PANEL} [data-text-fold="paragraph"]`); await sleep(500);
+    const heads = await ev(HEADS);
+    ok(`M2 [successor] [${name}]: the folds' words (More, Tags) are drawn as the sections' headings`, !!heads.section && heads.tags === heads.section && heads.more === heads.section, heads);
+    // x², x₂ and the quote are under More in a narrow menu
+    await click(app, `${PANEL} [data-text-fold="more"]`); await sleep(500);
     const ss = await ev(SUPSUB);
     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
-    const heads = await ev(HEADS);
-    ok(`M2 [${name}]: the folds' words are drawn as the sections' headings`, !!heads.section && heads.paragraph === heads.section && heads.more === heads.section, heads);
-
-    await click(app, `${PANEL} [data-text-fold="paragraph"]`); await sleep(500);
     const plain = await ev(PARA);
     // her caret into the line, then a heading: the two steps come
     await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToStart(); return true; })()");
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker is a menu now.) As it stood, verbatim:
+//     await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
+//     const headed = await ev(PARA);
+//     ok(`M3 [${name}]: no row of its own for "H"; the + and - show only on a heading line, in the picker's row`,
+    await click(app, `${PANEL} [data-v2-style]`); await sleep(400);
     await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
     const headed = await ev(PARA);
-    ok(`M3 [${name}]: no row of its own for "H"; the + and - show only on a heading line, in the picker's row`,
-      !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d <= 6), { plain, headed });
+    ok(`M3 [successor] [${name}]: no "H" button; the + and - show only on a heading line, in the lit box`,
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The box may wrap; what is read is that the two are in it.) As it stood, verbatim:
+//       !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d <= 6), { plain, headed });
+      !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d < 999), { plain, headed });
     ok(`M4 [${name}]: the block quote has a drawn mark`, !!plain && plain.quoteDrawn === true, plain);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker is a menu now.) As it stood, verbatim:
+//     await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
+//
+//     const cmds
+    await click(app, `${PANEL} [data-v2-style]`); await sleep(400);
     await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
 
     const cmds = await ev(COMMANDS);
     // SUPERSEDED (Fable, Dec 4, 8:32 pm: the Text tab's Actions lose their words; Nick's rule, icons before words). As it stood, verbatim:
     //  ok(`M5 [${name}]: the four commands wear their names`, cmds.length === 4 && cmds.every((c) => c.seen && c.says === c.label), cmds);
-    ok(`M5 [successor] [${name}]: the four commands are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.says === '' && !!c.label), cmds);
+// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. They are the new tab's icons.) As it stood, verbatim:
+//     ok(`M5 [successor] [${name}]: the four commands are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.says === '' && !!c.label), cmds);
+    ok(`M5 [successor 2] [${name}]: the four icons are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.icon && c.says === '' && !!c.label), cmds);
   }
 });
 

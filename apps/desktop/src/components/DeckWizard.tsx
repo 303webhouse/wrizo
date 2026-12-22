@@ -8,6 +8,7 @@ import { BoardPresets, type BoardDoor } from './BoardPresets';
 import type { DeckDefinition, DeckAnswers, DeckRoom } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
 import { useMyBoardPresets } from '../reorg/backMenu/myBoardPresets';
+import { openDrawerNow } from '../store/menusDrawers';
 
 // B3 S1 — the deck engine's own UI: ONE generic wizard runtime any deck
 // definition rides (never seven bespoke wizards). Binds the R6 rulings
@@ -63,7 +64,11 @@ type Step =
 export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom, onMine, onSaveAs }: DeckWizardProps) {
   const mineCount = useMyBoardPresets().length;
   const { t } = useDeskLexicon();
-  const machina = useTheme() === 'machina';
+  const theme = useTheme();
+  const machina = theme === 'machina';
+  // NOMAD, picture 05 (Fable, Dec 17, 10:32 pm, item 3e): one layer at a time, as Machina - the Guide replaces the Presets inside this dialog and Esc closes a question; Story opens first; the foot goes back to the Board's menu
+  const nomad = theme === 'nomad';
+  const oneLayer = machina || nomad;
   // W3 - the pages picked so far, in the order picked (the page step of From my pages)
   const [picked, setPicked] = useState<string[]>([]);
   const startDeck = startDeckId ? [...decks, ...(visual ?? [])].find(d => d.id === startDeckId) ?? null : null;
@@ -74,7 +79,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
     ? { kind: 'question', deck: startDeck, index: firstOpen(startDeck, seeded), answers: seeded, note: null }
     : { kind: 'library' }));
   const [helpOpen, setHelpOpen] = useState(false);
-  const [door, setDoor] = useState<BoardDoor | null>(firstDoor ?? null);   // the Presets view's open door, kept across a question and the Guide
+  const [door, setDoor] = useState<BoardDoor | null>(firstDoor ?? (nomad ? 'story' : null));   // the Presets view's open door, kept across a question and the Guide
   const helpDoorRef = useRef<HTMLButtonElement>(null);
   // MACHINA: Intake replaces the Forms list while open, so the Intake row is unmounted; when Intake closes, focus goes back to its row on the Forms list that returns.
   const helpWas = useRef(false);
@@ -132,11 +137,11 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   // MACHINA: Esc closes the panel on a question too. The Presets view hears its own keys (components/BoardPresets.tsx)
   const asking = step.kind === 'question';
   useEffect(() => {
-    if (!machina || !asking) return undefined;
+    if (!oneLayer || !asking) return undefined;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
-  }, [machina, asking, onClose]);
+  }, [oneLayer, asking, onClose]);
   const asksForPages = (d: DeckDefinition) => d.questions.some(q => q.kind === 'pages');
   const visibleDecks = decks.filter(d => !asksForPages(d) || (pagesFor ? pagesFor().length > 0 : false));
 
@@ -150,19 +155,19 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
         aria-label={t('deckWizardChooseTitle')}
         onClick={e => e.stopPropagation()}
       >
-        {step.kind === 'library' && machina && helpOpen && (
+        {step.kind === 'library' && oneLayer && helpOpen && (
           // MACHINA: the Guide REPLACES the Presets inside this same dialog (no second layer); Back / Esc / All Presets return
           <HelpMeChoose embedded onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} />
         )}
 
-        {step.kind === 'library' && !(machina && helpOpen) && (
+        {step.kind === 'library' && !(oneLayer && helpOpen) && (
           <>
             <div className="deck-wizard-strip">
               <span className="eyebrow deck-wizard-eyebrow">{t('deckWizardChooseTitle')}</span>
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} onSave={onSaveAs} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
+              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} onSave={onSaveAs} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} {...(nomad ? { onBack: () => { onClose(); openDrawerNow('tools'); } } : {})} />
             </div>
           </>
         )}
@@ -244,7 +249,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
           );
         })()}
       </div>
-      {helpOpen && !machina && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
+      {helpOpen && !oneLayer && <HelpMeChoose onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
     </div>,
     document.body,
   );

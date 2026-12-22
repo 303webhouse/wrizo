@@ -1,0 +1,6 @@
+﻿predeploy 2026-12-21 21:18:31Z
+train-l99-2 721226d2e86c876f088fa2f22fa8b4764121af89
+main 2bdbb1d8f53ac70e602684f817195a9a49590f4a
+pair 50825083542 default 991/991, parked 990/991 (mobile-shell green alone on both legs, run 50854648027); browserless 50825089648 green
+bundle index-BCU_uE9C.js equals the pair's
+server diff none; box turn L99 vs L98 level (docs/evidence/box-logs/speed-dec21-l99-l98)

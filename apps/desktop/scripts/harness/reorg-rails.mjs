@@ -92,7 +92,13 @@ process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GOLDEN_FILE = path.join(HERE, 'reorg-rails-off-golden.json');
 // CHAT 1, Dec 1 (Fable 7:53 pm, L28's reds): Settings' pop-out gained TRUST's "Download everything" and "Delete my account" rows - by design. Its reference is today's own pop-out, in its own file (captured from the tree it names); the rest of the golden is unchanged.
+// PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+//> const SETTINGS_REF_FILE = path.join(HERE, 'reorg-rails-settings-ref.json');
 const SETTINGS_REF_FILE = path.join(HERE, 'reorg-rails-settings-ref.json');
+// TRUST, Dec 17 (Notes slice 1): Notes stands in the Journal's place, so the strip and the four pop-outs that named the Journal changed by design. Their reference is slice 1's own, in its own file (captured from the tree it names, run 50071040087); the rest of the golden is unchanged.
+const NOTES_REF_FILE = path.join(HERE, 'reorg-rails-notes-ref.json');
+// TRUST, Dec 18 (the bars: Settings gained the one switch "Fade the menus while I type"): the settings surface's reference is the bars tip's own, in its own file (captured from the tree it names, run 50368723550); the older reference above stays, unchanged, and is read for every other case.
+const BARS_REF_FILE = path.join(HERE, 'reorg-rails-settings-ref-bars.json');
 const CAPTURE = process.env.REORG_RAILS_MODE === 'capture';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -233,7 +239,7 @@ await withHarness(async (app) => {
   ok('O0: the golden of main\'s switch-off DOM is committed beside this file, with the tree it was captured from', !!golden && /^[0-9a-f]{40}$/.test(golden.capturedFrom || '') && !!golden.surfaces, GOLDEN_FILE);
   const settingsRef = fs.existsSync(SETTINGS_REF_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_REF_FILE, 'utf8')) : null;
   ok('O0b: the reference of Settings\' pop-out, with its Download and Delete rows, is committed beside this file, with the tree it was captured from', !!settingsRef && /^[0-9a-f]{40}$/.test(settingsRef.capturedFrom || '') && THEMES.every((t) => typeof (settingsRef.surfaces && settingsRef.surfaces[t] && settingsRef.surfaces[t].settings) === 'string'), SETTINGS_REF_FILE);
-  const diffOf = (got, theme) => {
+  const diffOf = (got, theme, on = false) => {
     if (!golden) return ['no golden'];
     // SUPERSEDED (INK, Nov 23: FIX's splash work made Flux's Settings action read "Log out", declared in c13-10c as cascadeSettingsSignOut@flux; that one word is the only difference from the golden, read byte for byte). The original, verbatim:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => (got[k] ?? 'null') !== golden.surfaces[theme][k]);
@@ -264,7 +270,13 @@ await withHarness(async (app) => {
     const noCards = (k, html) => { if (k !== 'theme') return html; const [field, rest] = fieldOf(html); return field + '|' + rest.split('<div class="wz-theme-cards">')[0]; };
     // PARKED 2026-12-01 (Fable 7:53 pm: Settings' pop-out holds TRUST's Download everything and Delete my account rows, by design; the golden has neither). The line as it stood, verbatim; live successor below, which reads Settings against today's own reference:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
-    const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
+    const notesRef = fs.existsSync(NOTES_REF_FILE) ? JSON.parse(fs.readFileSync(NOTES_REF_FILE, 'utf8')) : null;
+    // PARKED 2026-12-18 (TRUST, the bars: the Settings pop-out gained one switch). The line as it stood, verbatim; live successor below:
+    //> const wantOf = (k) => (notesRef?.surfaces?.[theme]?.[k] ?? (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k])));
+    const barsRef = fs.existsSync(BARS_REF_FILE) ? JSON.parse(fs.readFileSync(BARS_REF_FILE, 'utf8')) : null;
+    const wantOf = (k) => (barsRef?.surfaces?.[theme]?.[k] ?? notesRef?.surfaces?.[theme]?.[k] ?? (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k])));
     // PARKED (Nick, Dec 4: icons before words - the Page row's Light and Dark are a sun and a moon, Machina's Cast two swatches, each carrying its name). The line, verbatim; live successor below, which
     // reads each such button as its NAME (and whether it is the chosen one) on both sides and holds everything else byte for byte; O1 asks that today's are pictures:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
@@ -280,7 +292,13 @@ await withHarness(async (app) => {
     const presetsOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-sections-presets">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, re.lastIndex), s.slice(0, a) + s.slice(re.lastIndex)]; } return ['', s]; };
     const held = (k, html) => noCards(k, k === 'plan' ? presetsOf(html)[1] : html);
     const noBlock = (k) => k === 'plan' && !(presetsOf(liveOf(k))[0] && presetsOf(wantOf(k))[0]);
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || named(k, held(k, unroomed(liveOf(k)))) !== named(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
+    // PARKED (POLISH, Dec 19; Fable's order of 5:02 pm, item 2): the return below, as it stood. With the redesign on the Page pop-out no longer holds Page Setup (one place: the Text tab's Page Settings fold; Nick, Dec 18, 11:03 am); the switch OFF is main's DOM still (PagePanel draws it there).
+    //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || named(k, held(k, unroomed(liveOf(k)))) !== named(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
+    // SUCCESSOR: switch ON, the golden's Page Setup block is lifted out of the Page pop-out (and the live one must hold none); everything else stays held byte for byte, and the golden itself is untouched.
+    const setupOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-cascade-panel-body wz-page-setup">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, m.index + 6), s.slice(0, a) + s.slice(m.index + 6)]; } return ['', s]; };
+    const lift = (k, html) => (on && k === 'page' ? setupOf(html)[1] : html);
+    const keepsSetup = (k) => on && k === 'page' && setupOf(liveOf(k))[0] !== '';
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
@@ -299,7 +317,10 @@ await withHarness(async (app) => {
     if (theme !== 'machina') {
       await openPage(app, theme, true);
       const on = await captureSurfaces(app);
-      const badOn = diffOf(on, theme);
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> const badOn = diffOf(on, theme);
+      // One ruled difference in Flux with the switch on: the switcher's last place is called by the Shelf door's own name, which is Orphans there and Unfiled with the switch off.
+      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true);
       ok(`O2 [${theme}]: switch ON in ${theme} - still main's DOM exactly (the rail is Machina's alone)`, golden && badOn.length === 0, badOn.join(','));
     }
   }
@@ -346,10 +367,14 @@ await withHarness(async (app) => {
     !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
     // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
     //> && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
-    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled]])
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled]])
+    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', 'Notes'], ['reorg-unfiled', shell.words.unfiled]])
     // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
     //> && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'])
-    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf'])
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf'])
+    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Notes', 'Shelf'])
     // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
     //> && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
     && JSON.stringify(shell.foot) === JSON.stringify([['trash', words30.trash], ['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
@@ -374,7 +399,9 @@ await withHarness(async (app) => {
   const opened = await click('[data-reorg-rail] [data-category="reorg-projects"]');
   await sleep(600);
   const pj = await app.evalJs(PROJECTS);
-  const want = [ids.topDrawer, ids.grants, ids.essays, 'notebook'];
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const want = [ids.topDrawer, ids.grants, ids.essays, 'notebook'];
+  const want = [ids.topDrawer, ids.grants, ids.essays];
   // SUPERSEDED (FIX 1, Fable, Nov 14, 3:52 pm: the count must NOT count the Notebook). The original, verbatim:
   // ok('P1: PROJECTS opens All projects - the head counts its rows (4); the rows are Top Drawer, Grants, Essays, then the Notebook LAST; Docs 2, 1, 0, 1 by the read-time rule; no Unfiled writing is a row; the row she is in is marked',
   //   opened && !!pj && pj.title === 'All projects' && pj.count === '4' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
@@ -383,14 +410,21 @@ await withHarness(async (app) => {
   //   opened && !!pj && pj.title === 'All projects' && pj.count === '3' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
   //   && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0, 1]) && pj.rows[1].meta === '1 doc' && pj.rows[0].meta === '2 docs'
   //   && pj.rows[3].notebook && pj.rows[3].name === 'Notebook' && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
-  ok('P1 [successor 2]: PROJECTS opens All projects - the head counts its Projects (3: the Journal is listed, not counted); the rows are Top Drawer, Grants, Essays, then the Journal LAST; Pages 2, 1, 0, 1 by the read-time rule; no Shelf writing is a row; the row she is in is marked',
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('P1 [successor 2]: PROJECTS opens All projects - the head counts its Projects (3: the Journal is listed, not counted); the rows are Top Drawer, Grants, Essays, then the Journal LAST; Pages 2, 1, 0, 1 by the read-time rule; no Shelf writing is a row; the row she is in is marked',
+  //>   opened && !!pj && pj.title === 'All projects' && pj.count === '3' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
+  //>   && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0, 1]) && pj.rows[1].meta === '1 page' && pj.rows[0].meta === '2 pages'
+  //>   && pj.rows[3].notebook && pj.rows[3].name === 'Journal' && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
+  ok('P1 [successor 3]: PROJECTS opens All projects - the head counts its Projects (3); the rows are Top Drawer, Grants, Essays and nothing for the Journal or Notes; Pages 2, 1, 0 by the read-time rule; no Shelf writing is a row; the row she is in is marked',
     opened && !!pj && pj.title === 'All projects' && pj.count === '3' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
-    && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0, 1]) && pj.rows[1].meta === '1 page' && pj.rows[0].meta === '2 pages'
-    && pj.rows[3].notebook && pj.rows[3].name === 'Journal' && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
+    && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0]) && pj.rows[1].meta === '1 page' && pj.rows[0].meta === '2 pages'
+    && !pj.rows.some((r) => r.notebook) && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
 
   // P2: pins
   await click(`[data-reorg-pin-toggle="${ids.grants}"]`); await sleep(150);
-  await click('[data-reorg-pin-toggle="notebook"]'); await sleep(150);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await click('[data-reorg-pin-toggle="notebook"]'); await sleep(150);
+  // (there is no Notebook row to pin)
   await click(`[data-reorg-pin-toggle="${ids.topDrawer}"]`); await sleep(150);
   const pinned3 = await app.evalJs(PROJECTS);
   const rail3 = await app.evalJs(RAILPINS);
@@ -400,14 +434,22 @@ await withHarness(async (app) => {
   await click('[data-pin-view-btn="boxes"]'); await sleep(150);
   const railBoxes = await app.evalJs(RAILPINS);
   const memory = await app.evalJs('JSON.stringify(window.wrizoRailMemory && window.wrizoRailMemory.get())');
-  ok('P2: pinned Grants, the Notebook, then Top Drawer - the pinned group lists them in that order; the rail draws Grants and the Notebook (Top Drawer, where she is, shows once, at the top); the switch draws them as a list, then as boxes',
-    !!pinned3 && JSON.stringify(pinned3.groups) === JSON.stringify([['pinned', [ids.grants, 'notebook', ids.topDrawer]], ['rest', [ids.essays]]])
-    && !!rail3 && JSON.stringify(rail3.pins) === JSON.stringify([ids.grants, 'notebook']) && rail3.view === 'boxes' && rail3.named === 0
-    && !!railList && railList.view === 'list' && railList.named === 2 && !!railBoxes && railBoxes.view === 'boxes' && railBoxes.named === 0,
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('P2: pinned Grants, the Notebook, then Top Drawer - the pinned group lists them in that order; the rail draws Grants and the Notebook (Top Drawer, where she is, shows once, at the top); the switch draws them as a list, then as boxes',
+  //>   !!pinned3 && JSON.stringify(pinned3.groups) === JSON.stringify([['pinned', [ids.grants, 'notebook', ids.topDrawer]], ['rest', [ids.essays]]])
+  //>   && !!rail3 && JSON.stringify(rail3.pins) === JSON.stringify([ids.grants, 'notebook']) && rail3.view === 'boxes' && rail3.named === 0
+  //>   && !!railList && railList.view === 'list' && railList.named === 2 && !!railBoxes && railBoxes.view === 'boxes' && railBoxes.named === 0,
+  //>   JSON.stringify({ groups: pinned3 && pinned3.groups, rail3, railList, railBoxes }));
+  ok('P2 [successor]: pinned Grants, then Top Drawer - the pinned group lists them in that order; the rail draws Grants (Top Drawer, where she is, shows once, at the top); the switch draws it as a list, then as boxes',
+    !!pinned3 && JSON.stringify(pinned3.groups) === JSON.stringify([['pinned', [ids.grants, ids.topDrawer]], ['rest', [ids.essays]]])
+    && !!rail3 && JSON.stringify(rail3.pins) === JSON.stringify([ids.grants]) && rail3.view === 'boxes' && rail3.named === 0
+    && !!railList && railList.view === 'list' && railList.named === 1 && !!railBoxes && railBoxes.view === 'boxes' && railBoxes.named === 0,
     JSON.stringify({ groups: pinned3 && pinned3.groups, rail3, railList, railBoxes }));
   await click(`[data-reorg-pin-toggle="${ids.grants}"]`); await sleep(150);
   const unpinned = await app.evalJs(RAILPINS);
-  ok('P2b: unpinning Grants takes it off the rail and back among the rest', !!unpinned && JSON.stringify(unpinned.pins) === JSON.stringify(['notebook']), JSON.stringify(unpinned));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('P2b: unpinning Grants takes it off the rail and back among the rest', !!unpinned && JSON.stringify(unpinned.pins) === JSON.stringify(['notebook']), JSON.stringify(unpinned));
+  ok('P2b [successor]: unpinning Grants takes it off the rail', !unpinned || unpinned.pins.length === 0, JSON.stringify(unpinned));
 
   // N1: nothing saved
   const storeAfter = await app.evalJs(STORE);
@@ -424,10 +466,15 @@ await withHarness(async (app) => {
   // const pinnedIn = (c) => (c && c.rail ? Object.entries(c.rail.pins || {}).filter(([, p]) => !(p.removedAt && p.removedAt >= p.at)).sort((a, b) => a[1].order - b[1].order || (a[0] < b[0] ? -1 : 1)).map(([id]) => id) : null);
   const pinnedIn = (c) => (c && c.rail ? Object.entries(c.rail.pins || {}).filter(([, p]) => !p.kind && !(p.removedAt && p.removedAt >= p.at)).sort((a, b) => a[1].order - b[1].order || (a[0] < b[0] ? -1 : 1)).map(([id]) => id) : null);
   const copyN1 = railCopy(storeAfter);
-  ok('N1 [successor]: four pins, an unpin and both views change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds the Notebook then Top Drawer pinned and the boxes view (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
-    JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify(['notebook', ids.topDrawer]) && !!copyN1 && copyN1.rail.view === 'boxes',
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('N1 [successor]: four pins, an unpin and both views change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds the Notebook then Top Drawer pinned and the boxes view (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
+  //>   JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify(['notebook', ids.topDrawer]) && !!copyN1 && copyN1.rail.view === 'boxes',
+  ok('N1 [successor 2]: pins, an unpin and both views change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds Top Drawer pinned and the boxes view (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
+    JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify([ids.topDrawer]) && !!copyN1 && copyN1.rail.view === 'boxes',
     JSON.stringify({ acted, control, pins: pinnedIn(copyN1), view: copyN1 && copyN1.rail && copyN1.rail.view }));
-  ok('N1b: the rail\'s memory held them while she worked (Grants, the Notebook and Top Drawer pinned, in that order; the boxes view)', memory === JSON.stringify({ pins: [ids.grants, 'notebook', ids.topDrawer], pinView: 'boxes' }), memory);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('N1b: the rail\'s memory held them while she worked (Grants, the Notebook and Top Drawer pinned, in that order; the boxes view)', memory === JSON.stringify({ pins: [ids.grants, 'notebook', ids.topDrawer], pinView: 'boxes' }), memory);
+  ok('N1b [successor]: the rail\'s memory held them while she worked (Grants and Top Drawer pinned, in that order; the boxes view)', memory === JSON.stringify({ pins: [ids.grants, ids.topDrawer], pinView: 'boxes' }), memory);
 
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Fable, 5:50 pm: "the Projects pop-out's '+' opens the Projects guide"): there is no name field now. The old lines, verbatim, then the successor.
   //>  // P3: New project (today's own act: one Drawer, nothing else)
@@ -477,9 +524,12 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nick's ruling Nov 18: saved with the account; red by design in run 44408993606). The original, verbatim:
   // ok('N1c: a reload forgets the pins and the view (nothing was kept anywhere)', forgot === JSON.stringify({ mem: { pins: [], pinView: 'boxes' }, rail: null }), forgot);
   const keptN = JSON.parse(forgot);
-  ok('N1c [successor]: a reload KEEPS the pins and the view (the Notebook then Top Drawer, boxes), and the rail draws them (all but the Project she is in, which shows once at the top)',
-    JSON.stringify(keptN.mem) === JSON.stringify({ pins: ['notebook', ids.topDrawer], pinView: 'boxes' }) && !!keptN.rail && keptN.rail.view === 'boxes'
-    && keptN.rail.pins.length >= 1 && keptN.rail.pins.every((p) => keptN.mem.pins.includes(p)), forgot);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('N1c [successor]: a reload KEEPS the pins and the view (the Notebook then Top Drawer, boxes), and the rail draws them (all but the Project she is in, which shows once at the top)',
+  //>   JSON.stringify(keptN.mem) === JSON.stringify({ pins: ['notebook', ids.topDrawer], pinView: 'boxes' }) && !!keptN.rail && keptN.rail.view === 'boxes'
+  //>   && keptN.rail.pins.length >= 1 && keptN.rail.pins.every((p) => keptN.mem.pins.includes(p)), forgot);
+  ok('N1c [successor 2]: a reload KEEPS the pins and the view (Top Drawer, boxes); she is in Top Drawer, so the rail draws no second pin for it',
+    JSON.stringify(keptN.mem) === JSON.stringify({ pins: [ids.topDrawer], pinView: 'boxes' }) && (!keptN.rail || keptN.rail.pins.length === 0), forgot);
 
   // ---- KEYS ----------------------------------------------------------------------------------------------------------------------------
   await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.focus()");
@@ -548,10 +598,16 @@ await withHarness(async (app) => {
     await click(`[data-reorg-project="${pid}"] .wz-reorg-row-open`); await sleep(600);
     lists[pid] = await app.evalJs(LIST);
   }
-  ok('L3: a row of All projects opens its own list - the Notebook: its one page; Essays: no Docs and no boards',
-    !!lists.notebook && lists.notebook.id === 'notebook' && JSON.stringify(idsIn(lists.notebook)) === JSON.stringify(['rr-j-1']) && !!lists[ids.essays] && lists[ids.essays].docs.length === 0 && lists[ids.essays].boards.length === 0,
-    JSON.stringify({ notebook: lists.notebook, essays: lists[ids.essays] }));
-  const want4 = ['rr-g-1', 'rr-g-2', 'rr-g-3', 'rr-g-b', 'rr-j-1', 'rr-m-b', 'rr-top-1', 'rr-top-2', 'rr-top-b'];
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('L3: a row of All projects opens its own list - the Notebook: its one page; Essays: no Docs and no boards',
+  //>   !!lists.notebook && lists.notebook.id === 'notebook' && JSON.stringify(idsIn(lists.notebook)) === JSON.stringify(['rr-j-1']) && !!lists[ids.essays] && lists[ids.essays].docs.length === 0 && lists[ids.essays].boards.length === 0,
+  //>   JSON.stringify({ notebook: lists.notebook, essays: lists[ids.essays] }));
+  ok('L3 [successor]: a row of All projects opens its own list - Essays: no Docs and no boards; there is no Notebook list',
+    !lists.notebook && !!lists[ids.essays] && lists[ids.essays].docs.length === 0 && lists[ids.essays].boards.length === 0,
+    JSON.stringify({ notebook: lists.notebook ?? null, essays: lists[ids.essays] }));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const want4 = ['rr-g-1', 'rr-g-2', 'rr-g-3', 'rr-g-b', 'rr-j-1', 'rr-m-b', 'rr-top-1', 'rr-top-2', 'rr-top-b'];
+  const want4 = ['rr-g-1', 'rr-g-2', 'rr-g-3', 'rr-g-b', 'rr-m-b', 'rr-top-1', 'rr-top-2', 'rr-top-b'];
   const all4 = Object.values(lists).flatMap(idsIn);
   // SUPERSEDED (run 43644371795 on f0d3357b): it held FOUR lists, but P3 earlier in this run made the Project "Thesis", so All projects has five
   // rows (Thesis's list is empty). The original, verbatim:
@@ -563,9 +619,14 @@ await withHarness(async (app) => {
   //>    && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
   //>    JSON.stringify({ lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
   const want5 = [...want4, pNewPage].sort();
-  ok(`L4 [successor 2]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Empty Project), and together they reach every page and board of a Project or of the Notebook (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the two Unfiled entries in none`,
-    Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
-    && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok(`L4 [successor 2]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Empty Project), and together they reach every page and board of a Project or of the Notebook (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the two Unfiled entries in none`,
+  //>   Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
+  //>   && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
+  //>   JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
+  ok(`L4 [successor 3]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the three of the fixture and P3's Empty Project), and together they reach every page and board of a Project (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the three Shelf entries in none`,
+    Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays].every((k) => !!lists[k])
+    && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1') && !all4.includes('rr-j-1'),
     JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
   const store3b = await app.evalJs(STORE);
   // SUPERSEDED (Nick's ruling Nov 18: a pin is saved; red in run 44408993606: L2 pins Grants inside this window, so the rail's copy changes). The original, verbatim:
@@ -923,8 +984,11 @@ await withHarness(async (app) => {
       acts: [...p.querySelectorAll('[data-entry-id]')].map((r) => [!!r.querySelector('[data-unfiled-file]'), !!r.querySelector('[data-unfiled-trash]')]),
       trashLast: p.lastElementChild?.matches('[data-reorg-trash]') || p.querySelector('[data-reorg-trash]') === [...p.children].filter((c) => !c.classList.contains('board-sheet')).pop(), trashText: p.querySelector('[data-reorg-trash]')?.textContent.replace('›', '').trim() }; })()`;
   const u1 = await app.evalJs(UNF);
-  ok('U1: UNFILED lists the writing with no Project and only that - the loose page and the page in a set with no Drawer (never the Notebook\'s page); the head counts 2',
-    !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-l-1', 'rr-o-1']) && u1.count === '2' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('U1: UNFILED lists the writing with no Project and only that - the loose page and the page in a set with no Drawer (never the Notebook\'s page); the head counts 2',
+  //>   !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-l-1', 'rr-o-1']) && u1.count === '2' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
+  ok('U1 [successor]: UNFILED lists the writing with no Project - the loose page, the page in a set with no Drawer and the Page born in the old Journal; the head counts 3',
+    !!u1 && JSON.stringify(u1.rows) === JSON.stringify(['rr-j-1', 'rr-l-1', 'rr-o-1']) && u1.count === '3' && u1.acts.every((a) => a[0] && a[1]), JSON.stringify(u1));
   ok('U3: the Trash is the row at the very foot, and carries no count (today\'s law for the Trash)', !!u1 && u1.trashLast && u1.trashText === 'Trash', JSON.stringify(u1 && { trashLast: u1.trashLast, trashText: u1.trashText }));
   await click('[data-unfiled-file="rr-l-1"]'); await sleep(400);
   const sheet = await app.evalJs("!!document.querySelector('.desk-frame-cascade-anchor .board-sheet, .board-sheet')");
@@ -935,7 +999,9 @@ await withHarness(async (app) => {
   await click('.wz-delete-dialog .wz-delete-go'); await sleep(600);
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()');
   const gone = await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'rr-o-1'); return { deleted: !!(e && e.deletedAt), rows: [...document.querySelectorAll('.wz-reorg-unfiled [data-entry-id]')].map((r) => r.dataset.entryId) }; })()");
-  ok('U2: File opens today\'s Add to… sheet; Trash asks first (today\'s gate) and, confirmed, trashes that entry, which leaves Unfiled', sheet && asked && gone.deleted && JSON.stringify(gone.rows) === JSON.stringify(['rr-l-1']), JSON.stringify({ sheet, asked, gone }));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('U2: File opens today\'s Add to… sheet; Trash asks first (today\'s gate) and, confirmed, trashes that entry, which leaves Unfiled', sheet && asked && gone.deleted && JSON.stringify(gone.rows) === JSON.stringify(['rr-l-1']), JSON.stringify({ sheet, asked, gone }));
+  ok('U2 [successor]: File opens today\'s Add to… sheet; Trash asks first (today\'s gate) and, confirmed, trashes that entry, which leaves Unfiled', sheet && asked && gone.deleted && JSON.stringify([...gone.rows].sort()) === JSON.stringify(['rr-j-1', 'rr-l-1']), JSON.stringify({ sheet, asked, gone }));
   await click('[data-reorg-trash]'); await sleep(900);
   // today's Trash is the system board openTrashBoard finds or makes (the same door TrashPanel opens): read its id the way the app does
   const trashAt = await app.evalJs("({ hash: location.hash, trashBoard: !!document.querySelector('[data-system-board=\"trash\"], .board-trash, [data-board-kind=\"trash\"]') })");

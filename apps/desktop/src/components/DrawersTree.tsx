@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { unbornHref } from '../store/unbornPage';
+import { openNewNote } from '../store/newNote';
 import { useNavigate } from 'react-router-dom';
 import type { Drawer, Project } from '../types';
 import {
@@ -147,7 +147,7 @@ export function DrawersTree() {
                 <div className="dz-createnew">
                   {createFor === d.id ? (
                     <>
-                      <button type="button" className="dz-more" onClick={() => { setCreateFor(null); navigate(unbornHref({ origin: 'journal' })); }}>New {lex('page')}</button>{/* FX14 S1 — every New Page opens in THE Page */}
+                      <button type="button" className="dz-more" onClick={() => { setCreateFor(null); openNewNote(); }}>{desk('notesNew')}</button>
                       {/* B2.1 S6 — deliberately "New Binder", NOT "New Drawer": this
                           exact row sits directly under the tree's own top-level
                           "+ New {lex('drawer')}" action (creates a NEW stored Drawer

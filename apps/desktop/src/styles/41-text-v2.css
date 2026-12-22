@@ -1,5 +1,4 @@
-/* THE TEXT TAB, PARKED ITEMS, BEHIND ?textv2=1 (POLISH, Dec 13; Fable's orders 3:01 am step 6 and 10:32 am (c)). Every rule here answers to a class that is drawn ONLY under the switch (reorg/textV2.ts), so with the switch off nothing here matches.
-   Sizes and gaps are the scale's (11/12/13; 4-8-12-16-24-32). */
+/* THE FRONT MENU'S TEXT TAB (POLISH, Dec 13 to Dec 17): the lit box, the one line of lists and alignment, the folds, the Font box's two scope icons, the four icons under the folds and the Page Setup box on the foot. */
 
 /* ONE LIT BOX: the style picker and B, I, U in a 1 px accent border on a slightly lighter ground (the Wrizors' Nov 30 rule for a menu's one first thing) */
 .reorg-v2-lit{ display:flex; align-items:center; gap:4px; padding:4px; border:1px solid var(--accent-rest); background:color-mix(in srgb, var(--text-hi) 5%, var(--desk-ground)); }
@@ -25,7 +24,7 @@
 :root[data-theme] .wz-sliver-panel .wz-sliver-instruments:has(.wz-v2-setup){ position:relative; }
 .wz-v2-setup-pop{ position:absolute; z-index:3; left:12px; right:12px; bottom:calc(100% + 4px); max-height:60vh; overflow:auto; padding:8px 12px; background:var(--desk-ground); border:1px solid var(--ink-border); }
 
-/* SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15, 1:40 pm, and Fable's order of 1:45 pm). Still drawn only under ?textv2=1. */
+/* SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15, 1:40 pm, and Fable's order of 1:45 pm). */
 
 /* Selection and Whole document: two small icons inside the Font box */
 .reorg-v2-fontbox{ display:flex; align-items:stretch; gap:0; border:1px solid var(--ink-border); min-width:0; }
@@ -60,3 +59,21 @@
 
 /* Tags: its own section, closed until she opens it */
 .reorg-v2-tags .wz-actions-tags{ padding-top:8px; }
+
+/* PAGE SETUP and SECTION SETUP (POLISH, Dec 18): two folds after the formatting folds, shut until pressed; the zone's own rows are 19-beginnings.css's. The back-to-the-Page's icon is one 24 px press at the end of a row that differs. */
+.reorg-v2-setup-section{ padding-top:2px; }
+.reorg-v2-setup-section .wz-page-setup{ padding:6px 0 4px; }
+.wz-page-setup-back{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-mid); cursor:pointer; }
+.wz-page-setup-back:hover, .wz-page-setup-back:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); }
+.wz-page-setup-note--same{ margin:0 0 2px; }
+.wz-page-setup-apply{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-mid); cursor:pointer; }   /* Page Settings' "Apply to All Sections" box: one row, the zone's own label size */
+.wz-page-setup-apply input{ margin:0; accent-color:var(--accent-rest); }
+.reorg-v2-setup-section .wz-page-setup-range{ background-color:transparent; }   /* the slider's own box is the browser's white in Flux and Machina; its track is the browser's, tinted by the accent (06-flux-v2.css does the same for Arbor) */
+
+/* THE "?" ON THE FOLD'S HEADING LINE (Fable, Dec 19, 9:03 pm: "it belongs up on the fold's heading line"; reorg/TextFolds.tsx `aside`): beside the heading, left of the arrow, never inside the heading's button; the fold's body is untouched, so nothing under it moves. */
+.reorg-text-fold{ position:relative; }
+/* PARKED (Dec 20, arbor-129-overlaps: this laid the "?" over the heading's button, a control crossing a control; the rule as it stood, verbatim):
+   .reorg-text-fold-aside{ position:absolute; top:4px; right:28px; display:inline-flex; align-items:center; z-index:1; } */
+.reorg-text-fold-head{ display:flex; align-items:center; }
+:root:root:root .reorg-text-fold-head > .reorg-text-fold-btn{ flex:1 1 auto; width:auto; min-width:0; }
+.reorg-text-fold-aside{ flex:none; display:inline-flex; align-items:center; margin-left:6px; }   /* the "?" stands beside the button, at the menu's right edge, on the heading's line */

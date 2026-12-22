@@ -1,3 +1,5 @@
+import { openNewNote } from '../store/newNote';
+import { NoteGlyph } from '../components/notes/NoteGlyph';
 import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
@@ -203,6 +205,16 @@ function ConnectList({ board, served, onClose }: { board: JournalEntry; served: 
   );
 }
 
+// New Note, on every top bar: an icon alone, named on hover and to a screen reader
+function NoteDoor() {
+  const { t } = useDeskLexicon();
+  return (
+    <button type="button" className="reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}>
+      <NoteGlyph size={15} />
+    </button>
+  );
+}
+
 // the search door: on a page it opens the reorg's search in the Back menu (reorg/search/, starting on This Doc); a Board has no search yet, so
 // there it still says so
 function SearchDoor({ live = false }: { live?: boolean }) {
@@ -220,7 +232,7 @@ function SearchDoor({ live = false }: { live?: boolean }) {
 }
 
 export interface TopRailProps {
-  kind: 'page' | 'script' | 'board' | 'view';
+  kind: 'page' | 'script' | 'board' | 'view' | 'notes';
   entry: JournalEntry;
   /** a Page or a screenplay: the host's own ModeStrip, unchanged, without its PLAN door */
   stages?: ReactNode;
@@ -344,12 +356,44 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
   if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
   if (kind === 'view') return <ViewTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
+  if (kind === 'notes') return <NotesTop entry={entry} views={views} boardName={boardName} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{stages}</div>
-      <SearchDoor live />
+      <NoteDoor /><SearchDoor live />
+    </div>
+  );
+}
+
+/** The page a Board (or the Notes home) was opened from beside, and the press that returns to it (split/fullTrip.ts). Nothing when it was reached any other way. */
+function useTripBack(boardId: string) {
+  const trip = useBoardTrip(boardId);
+  const navigate = useNavigate();
+  const tripPage = trip ? getJournalEntry(trip.pageId) : undefined;
+  const goBack = () => {
+    if (!tripPage) return;
+    pressTripBack();
+    flushNow();
+    navigate(routeForEntry(tripPage));
+  };
+  return { tripPage, goBack };
+}
+
+/** The top rail of the Notes home: the name alone. Her notes are in no Project, so nothing stands before it. */
+function NotesTop({ entry, views, boardName }: Pick<TopRailProps, 'entry' | 'views' | 'boardName'>) {
+  const { t } = useDeskLexicon();
+  const { tripPage, goBack } = useTripBack(entry.id);   // opened from a page's Notes tab: Back returns her to that page, as a Board's does
+  return (
+    <div className="reorg-top" data-reorg-top="notes">
+      {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
+      <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
+        <span className="reorg-top-name reorg-top-board" data-top-name="view">{boardName}</span>
+      </nav>
+      <span className="reorg-top-spring" />
+      <div className="reorg-top-right">{views}</div>
+      <NoteDoor /><SearchDoor />
     </div>
   );
 }
@@ -372,7 +416,7 @@ function ViewTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'en
       </nav>
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
-      <SearchDoor />
+      <NoteDoor /><SearchDoor />
     </div>
   );
 }
@@ -387,18 +431,11 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const [navRef, fit] = useCrumbFit();
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
+  const notesBoard = getSystemKind(latest) === 'notes';   // Notes serves no Doc: no "no page yet", nothing to connect
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
-  const trip = useBoardTrip(entry.id);
-  const navigate = useNavigate();
-  const tripPage = trip ? getJournalEntry(trip.pageId) : undefined;
-  const goBack = () => {
-    if (!tripPage) return;
-    pressTripBack();
-    flushNow();
-    navigate(routeForEntry(tripPage));
-  };
+  const { tripPage, goBack } = useTripBack(entry.id);
   return (
     <div className="reorg-top" data-reorg-top="board">
       {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
@@ -407,21 +444,21 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
         <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
-        <Sep glyph={own ? '//' : undefined} />
-        <span className="reorg-top-place" data-top-place>{place}</span>
+        {!notesBoard && <Sep glyph={own ? '//' : undefined} />}
+        {!notesBoard && <span className="reorg-top-place" data-top-place>{place}</span>}
         {boardAfter}
       </nav>
-      <span className="reorg-top-connect-wrap">
+      {!notesBoard && <span className="reorg-top-connect-wrap">
         <button type="button" className={`reorg-top-connect${docs.length ? ' is-icon' : ''}`} data-top-connect aria-expanded={connecting}
           aria-label={docs.length ? t('reorgTopConnect') : undefined} title={docs.length ? t('reorgTopConnectAnother') : undefined}
           onClick={() => setConnecting((v) => !v)}>
           {docs.length ? '+' : t('reorgTopConnect')}
         </button>
         {connecting && <ConnectList board={latest} served={new Set(docs.map((d) => d.id))} onClose={() => setConnecting(false)} />}
-      </span>
+      </span>}
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
-      <SearchDoor />
+      <NoteDoor /><SearchDoor />
     </div>
   );
 }

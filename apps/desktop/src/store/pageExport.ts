@@ -280,7 +280,7 @@ export function exportEverythingDocument(): MultiDocResult {
   // Live pages first, chronological (oldest first) — every non-deleted,
   // non-system-Board JournalEntry (see the header rationale above).
   const live = getJournalEntries()
-    .filter(e => getSystemKind(e) === undefined)
+    .filter(e => (getSystemKind(e) ?? 'notes') === 'notes')   // her notes are Cards on a system Board, and are hers to download
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   // the Trash rides along: every soft-deleted page, after the live pages under "## From the Trash"; read-only (nothing is resurrected); system boards excluded [pageExport §3]
   const trashed = getDeletedEntries()

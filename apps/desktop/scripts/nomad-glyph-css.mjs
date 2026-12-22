@@ -18,14 +18,18 @@ const SCOPE = ":root[data-nomad][data-theme='nomad']";
 
 const RAIL = [
   [".wz-reorg-doors > .wz-strip-item[data-category='reorg-docs']", '20-pages'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-projects']", '19-projects'], [".wz-reorg-doors > .wz-strip-item[data-category='plan']", '17-boards'],
-  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", '22-shelf'], [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
+  [".wz-reorg-doors > .wz-strip-item[data-category='journal']", '21-journal'], [".wz-reorg-doors > .wz-strip-item[data-category='reorg-unfiled']", '22-shelf'],
+  // PARKED, NOT DELETED (L99, Fable, Dec 20, 1:46 pm: the Trash stands at the rail's foot since Nick's foot of Dec 15, so this matched nothing and another theme's bin showed), verbatim:
+  //> [".wz-reorg-doors > .wz-strip-item[data-category='trash']", '23-trash'],
+  [".wz-strip-foot .wz-strip-item[data-category='trash']", '23-trash'],
   [".wz-strip-foot .wz-strip-item[data-category='theme']", '24-themes'], [".wz-strip-foot .wz-strip-item[data-category='settings']", '25-settings'],
 ];
 const TABS = [
   [".desk-mode-tab[data-mode-key='freewrite']", '12-free-write'], [".desk-mode-tab[data-mode-key='draft']", '13-draft'], [".desk-mode-tab[data-mode-key='revise']", '14-revise'], [".desk-mode-tab[data-mode-key='workshop']", '15-workshop'],
   [".desk-mode-tab[data-mode-key='publish']", '16-publish'], ['.page-plan-door[data-page-plan-door]', '17-boards'],
   ['.wz-drawer-tab#wz-sliver-tab-text', '02-text'], ['.wz-drawer-tab#wz-sliver-tab-ink', '27-ink'], ['.wz-drawer-tab#wz-sliver-tab-parts', '28-sections'],
-  ['.wz-drawer-tab#wz-tutor-tab-plan', '29-the-plan'], ['.wz-drawer-tab#wz-tutor-tab-links', '30-sources'], ['.wz-drawer-tab#wz-tutor-tab-tutor', '03-feedback'], ['.wz-drawer-tab#wz-tutor-tab-export', '16-publish'],
+  ['.wz-drawer-tab#wz-tutor-tab-plan', '29-the-plan'], // NOTES slice 3 (Fable, Dec 17, 5:25 pm; Nick, Dec 16: a place with no glyph of his stays a word): the middle tab is Notes and wears its word, so the Sources glyph is not drawn on it. The entry as it stood: ['.wz-drawer-tab#wz-tutor-tab-links', '30-sources'],
+  ['.wz-drawer-tab#wz-tutor-tab-tutor', '03-feedback'], ['.wz-drawer-tab#wz-tutor-tab-export', '16-publish'],
 ];
 
 async function glyphs() {

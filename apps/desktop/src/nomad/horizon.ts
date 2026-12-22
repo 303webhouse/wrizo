@@ -55,7 +55,9 @@ export function horizonColor(room: HorizonRoom, minutes: number): string {
   return hex(lerp(DAY[DAY.length - 1][1], DAY[0][1], (n - 1140) / 630));
 }
 
-/** The horizon's height as a fraction of the screen from its bottom: low by night, high by day (sky spec §0: "keep the horizon low for night but flip it for day"). */
+/** The horizon's height as a fraction of the screen from its bottom: low by night, high by day (sky spec §0: "keep the horizon low for night but flip it for day").
+ *  ROUND 2 (Nick, Dec 18, note A: "very low in dark mode, very high in light mode"; ruled Dec 19, 12:54 pm): nine-tenths of the way down by night, 14% down by day (nomad-n1-grounds.mjs G1, G3).
+ *  Former: night 0.26, day 0.62. */
 export function horizonHeight(room: HorizonRoom): number {
-  return room === 'night' ? 0.26 : 0.62;
+  return room === 'night' ? 0.10 : 0.86;
 }

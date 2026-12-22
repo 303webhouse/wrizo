@@ -60,7 +60,17 @@ function load(rel, mods) {
 }
 const tombstones = { isTombstoned: (b) => !!b.deletedAt, isHiddenSelf: (b) => !!(b.deletedAt || b.purgedAt), liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) };
 const loadQueue = () => load('mobile/noteQueue.ts', {});
-const loadAdd = (api) => load('mobile/addNote.ts', { './mobileBoard': { homeForPhoto: () => { throw new Error('no photo here'); } }, '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
+// Notes slice 1: addNote.ts hands an unfiled note to store/notes, loaded for real over the same fake rows
+const loadNotes = (api) => load('store/notes.ts', {
+  './persistence/core': { cache: { get journalEntries() { return api.getJournalEntries(); } }, clone, generateId: api.generateId, flushNow: () => {} },
+  './persistence/journal': api,
+  './persistence/systemBoards': { getSystemKind: (e) => (e.boxes || []).find((b) => b.kind === 'board-meta')?.systemKind },
+  './persistence/restore': { restoreEntry: () => { throw new Error('no restore here'); } },
+  './persistence/boards': { BOARD_STACK_GAP: 0.02, BOARD_TEXT_W: 0.3, MAX_PORTED_TEXT_H: 0.5, estimateTextBoxHeight: () => 0.12 },
+  './boxTombstones': { ...tombstones, purgeMarker: (b, at) => ({ id: b.id, kind: b.kind, x: 0, y: 0, w: 0, h: 0, z: 0, purgedAt: at }) },
+  './deskLexicon': { deskTerm: () => 'Notes' },
+}).M ?? { addNote: () => { throw new Error('store/notes.ts would not load'); } };
+const loadAdd = (api) => load('mobile/addNote.ts', { '../store/notes': loadNotes(api), './mobileBoard': { homeForPhoto: () => { throw new Error('no photo here'); } }, '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
 const why = (L) => (L.missing ? 'the module does not exist yet' : L.error ? 'would not load: ' + L.error : '');
 const rejects = async (p) => { try { await p; return false; } catch { return true; } };
 
@@ -189,7 +199,10 @@ async function main() {
     const { S, api } = makeBoards(); seedBoard(api);
     const A = loadAdd(api); const awhy = why(A);
     const page = (S0, id) => S0.rows.filter((r) => r.id === id && r.pageType !== 'board');
-    const NAME1 = 'WQ-JOURNAL a note whose Board is gone, or with no place, becomes one Journal Page with its id, and is not added twice';
+    // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+    //> const NAME1 = 'WQ-JOURNAL a note whose Board is gone, or with no place, becomes one Journal Page with its id, and is not added twice';
+    const NAME1 = 'WQ-JOURNAL [successor] a note whose Board is gone, or with no place, becomes one Card in Notes with its id, and is not added twice';
+    const noteCards = (S0, id) => S0.rows.filter((r) => (r.boxes || []).some((b) => b.kind === 'board-meta' && b.systemKind === 'notes')).flatMap((r) => r.boxes).filter((b) => b.id === id && b.kind === 'text');
     const NAME2 = 'WQ-NEVERSTUCK a note whose Board is gone is never held back, and the notes behind it still send';
     if (awhy) { ok(NAME1, false, 'addNote.ts: ' + awhy); ok(NAME2, false, 'addNote.ts: ' + awhy); }
     else {
@@ -199,14 +212,20 @@ async function main() {
       const free = { id: 'n-free-1', text: 'no place chosen', madeAt: '2026-11-23T03:00:00.000Z', to: { kind: 'unfiled' } };
       const d = [gone, gone, free, free].map((n) => run(() => A.M.deliverNote(n)));
       const g = page(S, gone.id); const f = page(S, free.id);
-      ok(NAME1, d.map((x) => x.result).join() === 'added,already,added,already' && g.length === 1 && f.length === 1 && g[0].origin === 'journal' && g[0].projectId === null && g[0].text === gone.text && g[0].createdAt === gone.madeAt && f[0].origin === 'journal' && S.rows.filter((r) => r.pageType === 'board').length === 1,
-        `results=${d.map((x) => x.result).join()} pages=${g.length}/${f.length}`);
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> ok(NAME1, d.map((x) => x.result).join() === 'added,already,added,already' && g.length === 1 && f.length === 1 && g[0].origin === 'journal' && g[0].projectId === null && g[0].text === gone.text && g[0].createdAt === gone.madeAt && f[0].origin === 'journal' && S.rows.filter((r) => r.pageType === 'board').length === 1,
+      //>   `results=${d.map((x) => x.result).join()} pages=${g.length}/${f.length}`);
+      const gc = noteCards(S, gone.id); const fc = noteCards(S, free.id);
+      ok(NAME1, d.map((x) => x.result).join() === 'added,already,added,already' && g.length === 0 && f.length === 0 && gc.length === 1 && fc.length === 1 && gc[0].text === gone.text && gc[0].madeAt === gone.madeAt && fc[0].madeAt === free.madeAt,
+        `results=${d.map((x) => x.result).join()} cards=${gc.length}/${fc.length} pages=${g.length}/${f.length}`);
       const { S: S2, api: api2 } = makeBoards(); seedBoard(api2); api2.saveJournalEntry({ id: 'good', text: 'Good', projectId: null, pageType: 'board', boxes: [], source: 'page', createdAt: 'x', updatedAt: 'x' });
       const A2 = loadAdd(api2); S2.rows.find((r) => r.id === BOARD).deletedAt = '2026-11-23T01:00:00.000Z';
       const st = makeStorage(); const q = mk(st);
       const lost = q.make('stranded', to); const fine = q.make('fine', { kind: 'board', id: 'good' });
       await q.flush(async (n) => { const r = A2.M.deliverNote(n); if (r.result !== 'added') throw new Error('not added'); });
-      ok(NAME2, mk(st).waiting().length === 0 && page(S2, lost.id).length === 1 && liveCards(S2, 'good').some((b) => b.id === fine.id), `waiting=${mk(st).waiting().length} strandedPage=${page(S2, lost.id).length}`);
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> ok(NAME2, mk(st).waiting().length === 0 && page(S2, lost.id).length === 1 && liveCards(S2, 'good').some((b) => b.id === fine.id), `waiting=${mk(st).waiting().length} strandedPage=${page(S2, lost.id).length}`);
+      ok(NAME2, mk(st).waiting().length === 0 && noteCards(S2, lost.id).length === 1 && liveCards(S2, 'good').some((b) => b.id === fine.id), `waiting=${mk(st).waiting().length} strandedNote=${noteCards(S2, lost.id).length}`);   // successor: stranded words are a note
     }
   }
 
@@ -407,7 +426,8 @@ async function main() {
     const line = (x) => ({ points: [{ x, y: 0.1 }, { x: x + 0.2, y: 0.3 }] });
     const KEEP = 'SK-KEEP a drawing with no words is kept on the phone, follows each stroke, and an emptied one leaves nothing';
     const NEWEST = 'SK-NEWEST a stroke drawn while the drawing was being sent is not lost';
-    const PAGE = 'SK-PAGE a drawing lands as one Journal Page with its strokes and no words, never on a Board, and is not added twice';
+    // the name as it stood: 'SK-PAGE a drawing lands as one Journal Page with its strokes and no words, never on a Board, and is not added twice'
+    const PAGE = 'SK-PAGE [successor] a drawing lands as one loose Page with its strokes and no words, never on a Board, and is not added twice';
     const OPEN = 'SK-OPEN the pad holds the drawing while she draws and sends it when she leaves';
     try {
       if (qwhy) throw new Error('noteQueue.ts: ' + qwhy);
@@ -438,8 +458,11 @@ async function main() {
           const drawing = { id: 'n-draw-1', text: '', madeAt: '2026-12-03T01:00:00.000Z', to, strokes: [line(0.2)] };
           const r1 = A.M.deliverNote(drawing); const r2 = A.M.deliverNote(drawing);
           const page = S.rows.filter((r) => r.id === drawing.id);
-          ok(PAGE, r1.result === 'added' && r2.result === 'already' && page.length === 1 && page[0].origin === 'journal' && page[0].projectId === null && page[0].text === '' && JSON.stringify(page[0].strokes) === JSON.stringify(drawing.strokes) && liveCards(S, BOARD).length === 0,
-            `results=${r1.result}/${r2.result} pages=${page.length} strokes=${page[0]?.strokes?.length} cards=${liveCards(S, BOARD).length}`);
+          // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+          //> ok(PAGE, r1.result === 'added' && r2.result === 'already' && page.length === 1 && page[0].origin === 'journal' && page[0].projectId === null && page[0].text === '' && JSON.stringify(page[0].strokes) === JSON.stringify(drawing.strokes) && liveCards(S, BOARD).length === 0,
+          //>   `results=${r1.result}/${r2.result} pages=${page.length} strokes=${page[0]?.strokes?.length} cards=${liveCards(S, BOARD).length}`);
+          ok(PAGE, r1.result === 'added' && r2.result === 'already' && page.length === 1 && page[0].origin === 'loose' && page[0].projectId === null && page[0].text === '' && JSON.stringify(page[0].strokes) === JSON.stringify(drawing.strokes) && liveCards(S, BOARD).length === 0,   // successor (Notes slice 1): a drawing is a loose Page, on her Shelf
+            `results=${r1.result}/${r2.result} pages=${page.length} origin=${page[0]?.origin} strokes=${page[0]?.strokes?.length} cards=${liveCards(S, BOARD).length}`);
         } catch (e) { ok(PAGE, false, e.message); }
       }
     }

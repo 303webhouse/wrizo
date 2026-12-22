@@ -5,6 +5,7 @@
 //   T1-T2    a pointer on it: one pop-up beside it, inside the window, saying its name; the tab neither moves nor grows; the pop-up wears no box and takes no press.
 //   T3-T5    it goes when the pointer leaves, on Esc and on a press (T4b: Esc out of her page lands on her mode, which names itself, and the next Esc takes it).
 //   T6       each mode shown names itself, and its pop-up covers no mode.
+//   (T1, T6: 'beside' was above or below; since N1c it may be to the side, level with it: near() below)
 //   T7       keyboard focus brings it out; focus gone, it goes.
 //   T8-T9    each tab of the Front menu and of the Back menu names itself, inside the window.
 //   T10      a finger's tap brings none.
@@ -26,7 +27,11 @@ const TIPS = `(() => [...document.querySelectorAll('.wz-rail-tip[data-nomad-tip]
 const tabState = (sel) => `(() => { ${WORD} const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const b = el.getBoundingClientRect(); const hit = b.width ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null;
   return { word: wordOf(el), size: getComputedStyle(el).fontSize, x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height, reach: !!(hit && el.contains(hit)) }; })()`;
 const apart = (a, b) => a.r <= b.x + 0.5 || a.x >= b.r - 0.5 || a.b <= b.y + 0.5 || a.y >= b.b - 0.5;
-const near = (tip, tab) => Math.max(0, tip.y - tab.b, tab.y - tip.b) <= 14 && Math.min(tip.r, tab.r) > Math.max(tip.x, tab.x);
+// PARKED, NOT DELETED (N1c, Nick's C, picture 03b: the modes stand in a column at the window's right edge, and the word comes out to the LEFT of the one under the pointer, level with it). The former, verbatim:
+//> const near = (tip, tab) => Math.max(0, tip.y - tab.b, tab.y - tip.b) <= 14 && Math.min(tip.r, tab.r) > Math.max(tip.x, tab.x);
+const above = (tip, tab) => Math.max(0, tip.y - tab.b, tab.y - tip.b) <= 14 && Math.min(tip.r, tab.r) > Math.max(tip.x, tab.x);
+// its successor: above or below it as before, or to its side, within 14 px and level with it (sharing some of its height)
+const near = (tip, tab) => above(tip, tab) || (Math.max(0, tip.x - tab.r, tab.x - tip.r) <= 14 && Math.min(tip.b, tab.b) > Math.max(tip.y, tab.y));
 
 await withHarness(async (app) => {
   const tips = () => app.evalJs(TIPS);
@@ -44,7 +49,11 @@ await withHarness(async (app) => {
       const t = await over(`[data-tt="${id}"]`);
       const up = await tips();
       const rects = covers ? await app.evalJs(`[...document.querySelectorAll(${JSON.stringify(list)})].map((el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width }; }).filter((r) => r.w)`) : [];
-      out.push({ word: t?.word ?? null, got: up.map((u) => u.text).join('|'), ok: !!t && !!t.word && t.size === '0px' && up.length === 1 && up[0].text === t.word && up[0].seen && up[0].inside && near(up[0], t) && rects.every((r) => apart(up[0], r)) });
+      // PARKED (TRUST, Dec 18; a tab that DRAWS its word needs no pop-up, as tabTip.ts says: Nomad's Notes tab is a word, Nick's rule Dec 16, a place with no glyph of his stays a word). The former, verbatim:
+      //> out.push({ word: t?.word ?? null, got: up.map((u) => u.text).join('|'), ok: !!t && !!t.word && t.size === '0px' && up.length === 1 && up[0].text === t.word && up[0].seen && up[0].inside && near(up[0], t) && rects.every((r) => apart(up[0], r)) });
+      const named = !!t && !!t.word && t.size === '0px' && up.length === 1 && up[0].text === t.word && up[0].seen && up[0].inside && near(up[0], t) && rects.every((r) => apart(up[0], r));
+      const drawn = !!t && !!t.word && !covers && t.size !== '0px' && parseFloat(t.size) >= 9 && up.length === 0 && t.w > 8 && t.reach;   // its word is on screen, and no pop-up says it twice
+      out.push({ word: t?.word ?? null, got: up.map((u) => u.text).join('|'), drawn, ok: named || drawn });
     }
     await away();
     return out;
@@ -76,7 +85,10 @@ await withHarness(async (app) => {
   const held = await tab(CURRENT);
   ok('T1 a pointer on it brings one pop-up beside it, inside the window, with its name; the tab neither moves nor grows', up.length === 1 && up[0].text === rest?.word && up[0].seen && up[0].inside && up[0].hidden === 'true' && near(up[0], rest) && apart(up[0], rest) && !!held && held.size === '0px' && Math.abs(held.w - rest.w) < 0.5 && Math.abs(held.x - rest.x) < 0.5 && Math.abs(held.y - rest.y) < 0.5, JSON.stringify({ up, rest, held }));
   const ground = await app.evalJs("(() => { const d = document.createElement('div'); d.style.cssText = 'background:var(--nomad-ground);color:var(--nomad-ink)'; document.body.appendChild(d); const s = getComputedStyle(d), o = { bg: s.backgroundColor, color: s.color }; d.remove(); return o; })()");
-  ok('T2 the pop-up wears no box: no border, no shadow, ink on the ground\'s own colour; and it takes no press', up.length === 1 && up[0].border === '0px' && up[0].shadow === 'none' && up[0].bg === ground.bg && up[0].color === ground.color && up[0].press === 'none', JSON.stringify({ up, ground }));
+  // PARKED, NOT DELETED (L99, Fable, Dec 20, 9:47 am: "The word beside a glyph is a label, not a pop-up: no box behind it"; a fill of the ground's colour is a box over the sky's gradient; the successor reads no fill at all), verbatim:
+  //>ok('T2 the pop-up wears no box: no border, no shadow, ink on the ground\'s own colour; and it takes no press', up.length === 1 && up[0].border === '0px' && up[0].shadow === 'none' && up[0].bg === ground.bg && up[0].color === ground.color && up[0].press === 'none', JSON.stringify({ up, ground }));
+  const clearBg = (c) => c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c || '');
+  ok('T2 the pop-up wears no box: no border, no shadow, no fill behind it, the ground\'s own ink; and it takes no press', up.length === 1 && up[0].border === '0px' && up[0].shadow === 'none' && clearBg(up[0].bg) && up[0].color === ground.color && up[0].press === 'none', JSON.stringify({ up, ground }));
 
   const hadOne = (await tips()).length;
   await away(); up = await tips();

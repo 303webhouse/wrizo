@@ -111,7 +111,9 @@ await withHarness(async (app) => {
         ok(`[${T}] a parent counts as kindled when a child has words (the parent's own text is still empty)`, before.k === 'false' && afterM[parentIdx].k === 'true' && ((await boxes()).find((b) => b.id === 's2').text === 'Midpoint Reversal\n'), JSON.stringify({ before, afterM: afterM[parentIdx] }));
         if (full) {
           // the first scene has words now, so the arrows belong to its caret: the Next chevron steps on
-          await click('.walk-nav[data-dir="next"]'); await sleep(500);   // the Next chevron (always steps)
+          // PARKED 2026-12-18 (TRUST, the bars; Fable's trace order). The line as it stood, verbatim; successor below. Traced (runs 50404980664 on the bars tip, 50405050690 on main, the check's own click): the press came the instant after the move. The chevrons come back on a pointer move, and a pointer is only a click target once the board has drawn them again (pointer-events is none while they are receded); on the bars tip that same move also brings the board's bars back, a larger redraw, so the press landed on the bare board, took the caret out of the card (active element: none) and did not step. Nothing moved: the card and the chevron stood at the same rect before and after. A writer's hand takes longer than that between arriving and pressing; the successor waits 250 ms after the move, as a hand does.
+          //> await click('.walk-nav[data-dir="next"]'); await sleep(500);   // the Next chevron (always steps)
+          { const nx = await point('.walk-nav[data-dir="next"]'); if (nx) { await app.mouseMove(nx.x, nx.y); await sleep(250); await app.mouseDown(nx.x, nx.y); await sleep(50); await app.mouseUp(nx.x, nx.y); await sleep(500); } }   // the Next chevron (always steps)
           const second = await curId();
           ok(`[${T}] stepping on: the next card is the second scene (the walk order is the parent, then its children)`, second === kids[1]?.id, String(second));
         }

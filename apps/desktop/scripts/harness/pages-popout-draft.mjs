@@ -100,11 +100,18 @@ await withHarness(async (app) => {
 
   await from(app, 'pp-jour');
   await openCategory(app, 'journal', '.wz-cascade-panel-body');
-  const pressed5 = await app.evalJs(`(() => { const bs = [...document.querySelectorAll('.wz-cascade-panel-body > .wz-cascade-action')]; if (bs.length < 2) return false; bs[1].click(); return true; })()`);
-  const n5 = { pressed: pressed5, ...(await landed(app)) };
-  // PARKED, NOT DELETED (FIX, Dec 13; as N4). The line as it stood, verbatim; live successor below:
-  //> ok('N5 the Journal panel\'s own New Page opens in Free Write (control)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['freewrite']), n5);
-  ok('N5 [successor] the Journal panel\'s own New Page opens in Draft (today, on the legacy desk)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['draft']), n5);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const pressed5 = await app.evalJs(`(() => { const bs = [...document.querySelectorAll('.wz-cascade-panel-body > .wz-cascade-action')]; if (bs.length < 2) return false; bs[1].click(); return true; })()`);
+  //> const n5 = { pressed: pressed5, ...(await landed(app)) };
+  //> // PARKED, NOT DELETED (FIX, Dec 13; as N4). The line as it stood, verbatim; live successor below:
+  //> //> ok('N5 the Journal panel\'s own New Page opens in Free Write (control)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['freewrite']), n5);
+  //> ok('N5 [successor] the Journal panel\'s own New Page opens in Draft (today, on the legacy desk)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['draft']), n5);
+  const pressed5 = await app.evalJs(click('.wz-cascade-panel-body [data-notes-new]'));
+  await sleep(800);
+  const n5 = { pressed: pressed5, hash: await app.evalJs('location.hash'), box: await app.evalJs("!!document.querySelector('[data-new-note] textarea')") };
+  ok('N5 [successor 2] the pop-out in the Journal\'s place has no New Page: New Note opens the box, over the Page she is on', n5.pressed === true && n5.box === true && n5.hash === '#/page/pp-jour', n5);
+  await app.evalJs(click('[data-new-note] [data-new-note-close]'));
+  await sleep(400);
 
   const after = await app.evalJs(TEXTS);
   ok('N6 not a word of any seeded page changed', same(before, after) && before.length === 3, { before: before.length, after: after.length });

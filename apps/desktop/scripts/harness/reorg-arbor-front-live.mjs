@@ -136,8 +136,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 22, the Wrizors pass 6 NIT 2 and Fable 3:20 pm: no Pages Kind row on FORMAT, no goal foot under the Front menu): the original, verbatim:
   // ok("AF3 FORMAT: Arbor's Presets and Page setup live in the kind menu only: no templates section and no Page setup on FORMAT; the folds stand folded; the kind menu's Presets holds the ready-made starts and its Page setup holds the zone",
   // !!fmt && fmt.templates === false && fmt.setup === false && fmt.typeface === true && fmt.folds.length >= 1 && fmt.folds.every((f) => f.open === 'false') && !!menu && menu.items.some((x) => /^Presets/.test(x)) && menu.starts >= 10 && menu.setup === true, { fmt, menu });
-  ok("AF3 FORMAT: Arbor's Presets and Page setup live in the kind menu only: no templates section, no Page setup and no Pages Kind row on FORMAT, and no goal foot (the Session row holds the goal); the folds stand folded; the kind menu's Presets holds the ready-made starts and its Page setup holds the zone",
-    !!fmt && fmt.templates === false && fmt.setup === false && fmt.pageKind === false && fmt.goalFoot === false && fmt.typeface === true && fmt.folds.length >= 1 && fmt.folds.every((f) => f.open === 'false') && !!menu && menu.items.some((x) => /^Presets/.test(x)) && menu.starts >= 10 && menu.setup === true, { fmt, menu });
+  // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes; the kind menu no longer holds it): the original, verbatim:
+  // ok("AF3 FORMAT: Arbor's Presets and Page setup live in the kind menu only: no templates section, no Page setup and no Pages Kind row on FORMAT, and no goal foot (the Session row holds the goal); the folds stand folded; the kind menu's Presets holds the ready-made starts and its Page setup holds the zone",
+  //   !!fmt && fmt.templates === false && fmt.setup === false && fmt.pageKind === false && fmt.goalFoot === false && fmt.typeface === true && fmt.folds.length >= 1 && fmt.folds.every((f) => f.open === 'false') && !!menu && menu.items.some((x) => /^Presets/.test(x)) && menu.starts >= 10 && menu.setup === true, { fmt, menu });
+  ok("AF3 [successor] FORMAT: Arbor's Presets live in the kind menu only: no templates section and no Pages Kind row on FORMAT, and no goal foot (the Session row holds the goal); Page setup stands on FORMAT as a fold, shut with the others; the kind menu's Presets holds the ready-made starts and it holds no Page setup",
+    !!fmt && fmt.templates === false && fmt.setup === true && fmt.pageKind === false && fmt.goalFoot === false && fmt.typeface === true && fmt.folds.length >= 1 && fmt.folds.every((f) => f.open === 'false') && !!menu && menu.items.some((x) => /^Presets/.test(x)) && menu.starts >= 10 && menu.setup === false && !menu.items.some((x) => /^Page/.test(x)), { fmt, menu });
 
   // AF4: SECTIONS
   await sleep(300);
@@ -150,9 +153,13 @@ await withHarness(async (app) => {
   // ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New section", Structure closed by default',
   //   !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
   //     && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
-  ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New Section", Structure closed by default',
+  // SUPERSEDED (POLISH, Dec 18): the kind menu no longer lists Page setup. The original, verbatim:
+  // ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New Section", Structure closed by default',
+  //   !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
+  //     && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
+  ok('AF4 [successor] SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Special sections), "Sections (3)", "New Section", Structure closed by default',
     !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
-      && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
+      && !!menu && ['Style guide', 'Presets', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))) && !menu.items.some((x) => /^Page/.test(x)), { sec, items: menu && menu.items });
 
   // AF5: tags, tint, chosen row, by night and by day, measured from the drawn colours
   const measure = (room) => `(() => { ${PARSE} ${ratioJs}

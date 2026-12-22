@@ -21,6 +21,8 @@ export type DeskTermId =
   | 'inkEraser' | 'inkWalnut' | 'inkIron' | 'inkOxblood' | 'inkSea'
   // VISUAL 1a.1: the INK tab's face and Studio (ink/InkTab.tsx); plain words in all three themes until Nick and the Wrizors choose (VISUAL's ruling log, Nov 23)
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
+  // INK I2a (Nick's Flux review, Dec 21): the Colour row's built-in rows and her own swatches (ink/InkTab.tsx)
+  | 'inkPalette' | 'inkGreys' | 'inkMine' | 'inkMineAdd' | 'inkMineKeep' | 'inkMineRemove' | 'inkMineFull' | 'inkMineBring' | 'inkMineBringAll' | 'inkMineBringThese' | 'inkMineNone'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
@@ -48,7 +50,7 @@ export type DeskTermId =
   // them VERBATIM as the strip's own Journal/Page/Shelf/Drawers section
   // labels (canon A11's roster uses the same words), rather than mint
   // duplicate strings for the same vocabulary.
-  | 'drawerPage' | 'drawerPlaceJournal' | 'drawerPlaceShelf' | 'drawerPlaceDrawers'
+  | 'drawerPage' | 'drawerPlaceNotes' | 'notesNew' | 'notesKeep' | 'notesPlaceholder' | 'notesKept' | 'notesClose' | 'notesOpen' | 'notesNone' | 'notesFrom' | 'notesFromThisPage' | 'notesMovedOne' | 'notesMovedMany' | 'notesPutBack' | 'notesCountOne' | 'notesCount' | 'notesNoneHere' | 'notesYesterday' | 'notesGrid' | 'notesList' | 'notesAsBoard' | 'notesRemoveTag' | 'notesMovedToOne' | 'notesMovedTo' | 'notesTrashedOne' | 'notesTrashed' | 'notesUntaggedOne' | 'notesUntagged' | 'notesSearch' | 'notesNoMatch' | 'notesNewest' | 'notesNewCount' | 'notesNewLine' | 'emptyTrashJournalOne' | 'emptyTrashJournalMany' | 'drawerPlaceJournal' | 'drawerPlaceShelf' | 'drawerPlaceDrawers'
   // AB3 S2 — the Page face (components/PageFace.tsx).
   | 'pageFaceStar' | 'pageFaceStarred' | 'pageFaceAddTag' | 'pageFaceAdd'
   | 'pageFacePortToBoard'
@@ -120,6 +122,10 @@ export type DeskTermId =
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
   | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt' | 'gateInstruction' | 'intakeLine' | 'intakeSub' | 'intakeCount' | 'intakeHaveAccount' | 'intakeSignIn' | 'intakeNotYours' | 'intakeFresh' | 'intakeCreateLine' | 'intakeSignInLine' | 'intakeShelfLine' | 'intakeOpenShelf' | 'intakeUnlocked' | 'intakeKept' | 'intakePick'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
+  // THE PAGES POP-OUT'S ACTS (TRUST, Dec 19; Nick approved them Dec 19, 12:54 pm): Move, Copy To, Add to This Project and the confirm each one asks (reorg/pageActs.ts, PageActDialog.tsx)
+  | 'pageActMove' | 'pageActCopy' | 'pageActAdd' | 'pageActsHere' | 'pageActMoveWord' | 'pageActCopyWord' | 'pageActPickMove' | 'pageActPickCopy' | 'pageActNone' | 'pageActAskMove' | 'pageActAskMoveParts' | 'pageActAskCopy' | 'pageActAskCopyParts' | 'pageActAskAdd' | 'pageActAskAddParts' | 'pageActGoMove' | 'pageActGoCopy' | 'pageActGoAdd' | 'pageActTrashAsk' | 'pageActCopyWordSet'
+  // THE IMPORT DOOR (TRUST, Dec 19; Nick approved it Dec 19, 12:54 pm): the Projects pop-out's row and the screen it opens (pages/ImportDraft.tsx); the words moved out of the page whole, same in every theme but the noun
+  | 'reorgImportDraft' | 'importEyebrow' | 'importEyebrowTo' | 'importPickTitle' | 'importPickSub' | 'importPickNone' | 'importBack' | 'importPasteTitle' | 'importPasteSub' | 'importPastePlaceholder' | 'importPasteAria' | 'importKindsAria' | 'importKindManuscript' | 'importKindManuscriptHint' | 'importKindResearch' | 'importKindResearchHint' | 'importKindNote' | 'importKindNoteHint' | 'importGo'
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6): the tag on Machina's tile and the counts on Nomad's and Fugue's (Flux's is chooserFluxAt)
   | 'tileUnlocked' | 'tileNomadAt' | 'tileFugueAt'
@@ -137,6 +143,8 @@ export type DeskTermId =
   | 'reorgFrontLabel' | 'reorgFrontParts' | 'reorgPartsHead' | 'reorgPartsOf' | 'reorgScenesOf' | 'reorgPartN' | 'reorgTopPartsDrop' | 'reorgPartPrevTo' | 'reorgPartNextTo' | 'reorgPartNoPrev' | 'reorgPartNoNext' | 'reorgPartEnd' | 'reorgPartNext'
   // PUBLISHING AS A VIEW (src/reorg/PublishView.tsx, behind ?reorg=1 in Machina)
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
+  // TRASH A SECTION (FIX, Dec 21): the ask, the line after, the one refusal, Put It Back
+  | 'reorgPartTrashAsk' | 'reorgPartTrashAskNested' | 'reorgPartTrashed' | 'reorgPartTrashedNested' | 'reorgPartTrashOnly' | 'reorgPartPutBack' | 'reorgPartPutBackDone' | 'reorgPartPutBackNo'
   | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
   | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubPdf' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
   // THE REORG'S BACK MENU (src/reorg/backMenu/, behind ?reorg=1 in Machina): new words only; the tab row reads PLAN, ASSETS (drawerLinks), FEEDBACK (tutorTabTutor)
@@ -222,8 +230,8 @@ export type DeskTermId =
   | 'reorgDragMergeAsk' | 'reorgDragMergeGo' | 'reorgDragMergeCancel' | 'reorgDragMerged'
   | 'reorgColourAria' | 'reorgColourMenu' | 'reorgColourNone' | 'reorgTagA' | 'reorgTagB' | 'reorgTagC' | 'reorgTagD' | 'reorgTagE' | 'reorgTagF'
   | 'reorgQuickPreset' | 'reorgQuickPresetLabel' | 'reorgQuickPresetPlaceholder' | 'reorgQuickPresetHint' | 'reorgQuickPresetOne' | 'reorgQuickPresetMany' | 'reorgQuickPresetMax' | 'reorgQuickPresetAdd' | 'reorgQuickPresetCancel'
-  | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgTextParagraph' | 'reorgParaPicker' | 'reorgParaP' | 'reorgParaH1' | 'reorgParaH2' | 'reorgParaH3' | 'reorgStyleSup' | 'reorgStyleSub' | 'reorgTextMore' | 'reorgNoteFootnote' | 'reorgNoteEndnote' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
-  | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgAssetsAdd' | 'reorgAssetsAddTo' | 'reorgAddMenu' | 'reorgAddNewBoard' | 'reorgAddExistingBoard' | 'reorgAddNewDoc' | 'reorgAddExistingDoc' | 'reorgAddSearchBoards' | 'reorgAddSearchDocs' | 'reorgAddNone' | 'reorgAssetsSort' | 'reorgAssetsSortAz' | 'reorgAssetsSortNew' | 'reorgAssetsSortOld' | 'reorgAssetsSortProject' | 'reorgSourcesDocuments' | 'reorgSourcesImages' | 'reorgSourcesLinked' | 'reorgPlanSplit' | 'reorgAssetsDocList' | 'reorgTextParagraph' | 'reorgTextMore' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
+  | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSectionSetup' | 'reorgSetupSameAsPage' | 'reorgSetupBackToPage' | 'reorgApplyAllSections' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgParaP' | 'reorgParaH1' | 'reorgParaH2' | 'reorgParaH3' | 'reorgStyleSup' | 'reorgStyleSub' | 'reorgTextMore' | 'reorgNoteFootnote' | 'reorgNoteEndnote' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
+  | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgAssetsAdd' | 'reorgAssetsAddTo' | 'reorgAddMenu' | 'reorgAddNewBoard' | 'reorgAddExistingBoard' | 'reorgAddNewDoc' | 'reorgAddExistingDoc' | 'reorgAddSearchBoards' | 'reorgAddSearchDocs' | 'reorgAddNone' | 'reorgAssetsSort' | 'reorgAssetsSortAz' | 'reorgAssetsSortNew' | 'reorgAssetsSortOld' | 'reorgAssetsSortProject' | 'reorgSourcesDocuments' | 'reorgSourcesImages' | 'reorgSourcesLinked' | 'reorgPlanSplit' | 'reorgAssetsDocList' | 'reorgTextMore' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
   | 'reorgSplitOpen' | 'reorgSplitClose' | 'reorgSplitLabel' | 'reorgSplitGrip' | 'reorgSplitBoardEmpty' | 'reorgSplitNoFreewrite' | 'reorgSplitNoTypewriter'
   // WORKSHOP'S RIGHT SIDE (reorg/split/WorkshopSide.tsx; Nick, Nov 30): the plain panel's one line, until the readers' interface is built
   | 'workshopSoon'
@@ -245,7 +253,7 @@ export type DeskTermId =
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
-  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
+  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsFadeMenus' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
   // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
@@ -1173,6 +1181,6 @@ export type DeskTermId =
   // PRESETS-B: a Board's four Visual presets (decks/visual.ts)
   | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
-  | 'boardPresetsSearch' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
+  | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

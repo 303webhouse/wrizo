@@ -415,6 +415,9 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   // preventScroll (#112): these are presses that only want the caret in the editor; focusing a tall editable otherwise scrolls the page to the editor's top (a pen stroke's click on a long page set the scroll to 0)
   const focusEditor = () => (scrollRef.current?.querySelector('.forward-only-editor') as HTMLElement | null)?.focus({ preventScroll: true });
   // a press on the paper off the text: below the last line, the caret goes to the end; beside a line, to the nearest spot on that line (caret-from-point, read at press time, applied next frame); on the text, the browser's own [ModeStage §14]
+  // FIX B1 (Nick, Dec 21): a press that BEGAN in her words and was let go anywhere else (a drag: the right margin, the left, below the last line) still ends in a click here, on the paper; that click must not take the caret and with it the words she just selected. Read at the press, applied at the click
+  const pressBeganInWordsRef = useRef(false);
+  const onPaperDown = (e: React.PointerEvent<HTMLDivElement>) => { const t = e.target as Element | null; pressBeganInWordsRef.current = !!t && typeof t.closest === 'function' && !!t.closest('.forward-only-editor'); };
   const onPaperPress = (e: React.MouseEvent<HTMLDivElement>) => {
     // VISUAL 1a: in BUILD and EDIT with the drawing pen down, a press on the paper is the pen's. A stroke ends in a click here, which must not move her caret or give the words the focus: her next key brings her back where she left it (PageEditor)
     if (instrument === 'ink' && mode !== 'journal') return;
@@ -425,6 +428,8 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
     // #147: words she has just selected (a drag, a double press) stay selected - Wire In marks them (the selection bar, Ctrl+B/I/U); a plain press has no selection by now and still sends her to the end
     const held = quietWrite ? document.getSelection() : null;   // #149: Free Write and Sprint too
     if (held && !held.isCollapsed && held.anchorNode && ed.contains(held.anchorNode)) return;
+    // FIX B1: in every mode, a selection her drag from the words made stays where she let go; only a press that began off the words, or a drag back over it, changes it
+    if (pressBeganInWordsRef.current) { const sel = document.getSelection(); if (sel && !sel.isCollapsed && sel.anchorNode && ed.contains(sel.anchorNode)) return; }
     // Typewriter is forward-only: a press anywhere on the page, text included, puts the caret at the END of her text, never mid-page
     if (fluxJack && typewriterRun && target && ed.contains(target)) { ed.focus({ preventScroll: true }); const at = editorPlainText(ed).length; requestAnimationFrame(() => { if (ed.isConnected) setCaretOffset(ed, at, { preventScroll: true }); }); return; }
     if (target && ed.contains(target)) return;
@@ -596,6 +601,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
                so index.css's own values govern and the sheet renders exactly as
                it did before M3. */
             style={dressVars(pageDress)}
+            onPointerDownCapture={onPaperDown}
             onClick={onPaperPress}
           >
             <div

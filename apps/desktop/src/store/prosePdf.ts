@@ -1,15 +1,19 @@
-import { proseDoc, type Block, type DocxPart, type Seg } from './proseDoc';
+import { proseLayout, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 import { CHAR_PT, missingGlyphs, writePdf, type PdfFont, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 
 // THE PROSE PDF (D7; Fable accepted Dec 2, 3:00 am: "one fixed manuscript face" for every theme). The face is Courier Prime, the screenplay PDF's own: a manuscript face, and fixed-pitch, so a line is a count
-// of characters and nothing has to be measured. US Letter, one-inch margins (65 characters a line), single spaced with a blank line between paragraphs, the page number centred at the foot. What goes in, and in
-// what order, is store/proseDoc.ts, the same as the Word file's. Pure: the fonts are handed in (reorg/publishing.ts loads them).
+// of characters and nothing has to be measured. US Letter, her margins (one inch is 65 characters a line, 0.684 is 71, 1.526 is 54), her line spacing (12 pt times her number; a blank 12 pt between paragraphs), her page number, header and foot
+// where her Page Setup puts them (Nick, Dec 19: the export honours it). A Section that differs from the one before starts a new page with its own. What goes in, and in what order, is store/proseDoc.ts, the same as the Word file's. Pure: the fonts are handed in (reorg/publishing.ts loads them).
 
 /** The fonts, in this order: regular, bold, italic, bold italic - each as its Latin file then its Latin Extended file. */
 const faceOf = (s: Seg, bold: boolean): readonly number[] => { const k = (bold || s.bold ? 1 : 0) + (s.italic ? 2 : 0); return [k * 2, k * 2 + 1]; };
 
-const LEFT = 72, RIGHT = 540, FIRST = 711, FOOT = 72, LEAD = 12, SMALL = 8;
+const SMALL = 8, GAP = 12, EDGE_SIZE = 10, EDGE_LEAD = 12;
+
+// ---- one setup's page: the margin (the screen's own 0.684 and 1.526 inch), the line pitch, and the head and foot, which take room only when they need more than the margin has
+const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.248, wide: 109.872 };
+interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number } | null; edge: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean }
@@ -20,12 +24,12 @@ interface Line { pieces: Piece[]; indent: number }
 const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '?');
 
 /** One of her lines set into printed lines: words kept whole (a word of several looks stays one word), a longer-than-a-line word broken, a line's own breaks kept. */
-function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number): Line[] {
+function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number, base = 12): Line[] {
   const words: Array<{ space: Piece[]; word: Piece[] } | 'break'> = [];
   let space: Piece[] = [], word: Piece[] = [];
   const close = () => { if (word.length) { words.push({ space, word }); space = []; word = []; } };
   for (const s of segs) {
-    const look = { size: s.sup || s.sub ? SMALL : 12, dy: s.sup ? 4 : s.sub ? -2 : 0, fonts: faceOf(s, bold), underline: !!s.underline, strike: !!s.strike };
+    const look = { size: s.sup || s.sub ? SMALL : base, dy: s.sup ? 4 : s.sub ? -2 : 0, fonts: faceOf(s, bold), underline: !!s.underline, strike: !!s.strike };
     for (const bit of clean(s.text).replace(/\t/g, '     ').split(/(\n| +)/)) {
       if (!bit) continue;
       if (bit === '\n') { close(); space = []; words.push('break'); }
@@ -66,35 +70,55 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
 interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number }; left: number; room: number }
 const BULLETS = ['•', 'o', '-'];
 
-function setBlock(b: Block): Set {
-  const left = LEFT + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
-  const right = RIGHT - (b.quote ? 36 : 0);
+function setBlock(b: Block, g: Geo): Set {
+  const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
+  const right = g.right - (b.quote ? 36 : 0);
   const room = Math.max(CHAR_PT * 10, right - left);
   const first = (b.tabs ?? 0) * 36;
   const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room));
   return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : {}), left, room };
 }
 
-interface Page { runs: PdfRun[]; rules: PdfRule[] }
+/** One setup's page. The first baseline is 783 - M from the foot of the paper (792 - M - 9), a line stays while its baseline is at or above the foot limit M; the head and the foot (her line wrapped to the measure, then the number where she put it) stand in the margin, `edge` from the paper's edge, and move the body in only when they are taller than the margin leaves room for. */
+function geometry(s: PageSetup): Geo {
+  const m = MARGIN[s.margins], room = 612 - 2 * m;
+  const edge = Math.min(36, m - 22);
+  const text = (t: string): Line[] => (t ? wrap([{ text: t }], false, 0, 0, room, EDGE_SIZE) : []);
+  const numberHead = s.pageNumbers.on && s.pageNumbers.placement === 'top-right', numberFoot = s.pageNumbers.on && !numberHead;
+  const head = s.headers.on ? text(s.headers.text) : [], tail = s.footers.on ? text(s.footers.text) : [];
+  const nh = head.length + (numberHead ? 1 : 0), nf = tail.length + (numberFoot ? 1 : 0);
+  const top = nh ? Math.min(783 - m, 792 - edge - 9 - EDGE_LEAD * (nh - 1) - 17) : 783 - m;
+  const foot = nf ? Math.max(m, edge + EDGE_LEAD * (nf - 1) + 17) : m;
+  const where = s.pageNumbers.placement;
+  return {
+    left: m, right: 612 - m, pitch: 12 * s.lineSpacing, top, foot, head, tail, edge,
+    number: s.pageNumbers.on ? { x: (w: number) => (where === 'bottom-center' ? 306 - w / 2 : 612 - m - w), y: numberHead ? 792 - edge - 9 - EDGE_LEAD * head.length : edge } : null,
+  };
+}
 
-/** The blocks set on pages. A blank line stands between paragraphs (none between the rows of one list), and a heading never ends a page. */
-function paginate(blocks: Block[]): Page[] {
-  const pages: Page[] = [{ runs: [], rules: [] }];
-  let y = FIRST;
+interface Page { runs: PdfRun[]; rules: PdfRule[]; g: number }
+
+/** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
+function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
+  const geos = setups.map(geometry);
+  const sets = blocks.map((b) => setBlock(b, geos[b.sec ?? 0]));
+  let g = blocks.length ? blocks[0].sec ?? 0 : 0;
+  const pages: Page[] = [{ runs: [], rules: [], g }];
+  let y = geos[g].top;
   const page = () => pages[pages.length - 1];
-  const turn = () => { pages.push({ runs: [], rules: [] }); y = FIRST; };
+  const turn = () => { pages.push({ runs: [], rules: [], g }); y = geos[g].top; };
   let before: Set | null = null;
-  const sets = blocks.map(setBlock);
   for (let i = 0; i < sets.length; i += 1) {
-    const s = sets[i];
-    if (before && !(before.tight && s.tight) && y < FIRST) y -= LEAD;
+    const s = sets[i], at = blocks[i].sec ?? 0, geo = geos[at];
+    if (at !== g) { g = at; if (page().runs.length) turn(); else { page().g = g; y = geo.top; } before = null; }
+    if (before && !(before.tight && s.tight) && y < geo.top) y -= GAP;
     if (s.heading) {
-      // the heading, a blank line and the first line of what follows, or the next page
-      const need = (s.lines.length + (i + 1 < sets.length ? 2 : 0)) * LEAD;
-      if (y < FIRST && y - need + LEAD < FOOT) turn();
+      // the heading, a blank and the first line of what follows, or the next page
+      const next = i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP : y - (s.lines.length - 1) * geo.pitch;
+      if (y < geo.top && next < geo.foot) turn();
     }
     s.lines.forEach((line, k) => {
-      if (y < FOOT) turn();
+      if (y < geo.foot) turn();
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       let x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: [0, 1] });
@@ -111,11 +135,18 @@ function paginate(blocks: Block[]): Page[] {
         }
         x += w;
       }
-      y -= LEAD;
+      y -= geo.pitch;
     });
     before = s;
   }
-  pages.forEach((p, i) => { const text = String(i + 1); p.runs.push({ x: 306 - (text.length * CHAR_PT) / 2, y: 36, text, fonts: [0, 1] }); });
+  // the head, the foot and the number, on every page, from its own setup; the number counts straight on across Sections
+  pages.forEach((p, i) => {
+    const geo = geos[p.g];
+    const line = (l: Line, y0: number) => { const w = l.pieces.reduce((n, q) => n + wide(q), 0); let x = geo.left + (geo.right - geo.left - w) / 2; for (const q of l.pieces) { const last = p.runs[p.runs.length - 1]; if (last && last.y === y0 && last.size === EDGE_SIZE && last.fonts?.[0] === q.fonts[0] && Math.abs(last.x + ([...last.text].length * CHAR_PT * EDGE_SIZE) / 12 - x) < 0.01) last.text += q.text; else p.runs.push({ x, y: y0, text: q.text, fonts: q.fonts, size: EDGE_SIZE }); x += wide(q); } };
+    geo.head.forEach((l, j) => line(l, 792 - geo.edge - 9 - EDGE_LEAD * j));
+    geo.tail.forEach((l, j) => line(l, geo.edge + EDGE_LEAD * (geo.tail.length - 1 - j + (geo.number && geo.number.y === geo.edge ? 1 : 0))));
+    if (geo.number) { const text = String(i + 1); p.runs.push({ x: geo.number.x(text.length * CHAR_PT), y: geo.number.y, text, fonts: [0, 1] }); }
+  });
   return pages;
 }
 
@@ -123,9 +154,9 @@ export type ProsePdf = { bytes: Uint8Array<ArrayBuffer> } | { missing: string[] 
 
 /** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). */
 export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null): ProsePdf | null {
-  const blocks = proseDoc(title, parts, ids, plan, attach);
-  if (!blocks) return null;
-  const pages = paginate(blocks);
+  const layout = proseLayout(title, parts, ids, plan, attach);
+  if (!layout) return null;
+  const pages = paginate(layout.blocks, layout.pages);
   const missing = missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
   return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules)) };

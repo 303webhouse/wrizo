@@ -1178,8 +1178,11 @@ await withHarness(async (app) => {
   await app.mouseMove(300, 400); // walk away immediately, well before the dwell would complete
   await sleep(500);
   const departAfter = await dissolvedState();
-  ok('S8: a genuine departure BEFORE the dwell completes still correctly cancels — the jitter-tolerance grace window is short, not an unbounded one',
-    departBefore === 'true' && departAfter === 'true', JSON.stringify({ departBefore, departAfter }));
+  // PARKED (TRUST, Dec 18; the dwell is gone: a walk across the page is a real move of the mouse and brings the bars back at once). The former, verbatim:
+  //> ok('S8: a genuine departure BEFORE the dwell completes still correctly cancels — the jitter-tolerance grace window is short, not an unbounded one',
+  //> departBefore === 'true' && departAfter === 'true', JSON.stringify({ departBefore, departAfter }));
+  ok('S8 [successor] a walk across the page brings the bars back at once (Nick, Dec 18: any real mouse movement)',
+    departBefore === 'true' && departAfter === 'false', JSON.stringify({ departBefore, departAfter }));
 
   // FX4's own multi-cycle fix, re-verified on REAL trusted events (it
   // already worked, verified live rather than assumed unaffected).

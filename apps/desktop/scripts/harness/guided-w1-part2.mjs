@@ -336,9 +336,14 @@ await withHarness(async (app) => {
   await guard('B journal book', async () => {
   // B - the Journal as a Book: Flip and Thumbnails only; Flip walks the pages one at a time with the same chevrons and swipe
   await q(`(() => { for (const [id, t] of [['j1', 'First journal page'], ['j2', 'Second journal page'], ['j3', 'Third journal page']]) window.wrizoCreateJournalPage({ id, text: t, origin: 'journal', source: 'page', createdAt: '2026-02-0' + id.slice(1) + 'T00:00:00.000Z' }); window.wrizoFlushNow(); })()`);
-  await q("location.hash = '#/journal'"); await waitSoft("!!document.querySelector('.show-as')", { label: 'journal', timeout: 8000 }); await sleep(900);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> await q("location.hash = '#/journal'"); await waitSoft("!!document.querySelector('.show-as')", { label: 'journal', timeout: 8000 }); await sleep(900);
+  await q(`window.wrizoCreateJournalPage({ id: 'w1-book', text: 'A book', pageType: 'board', boxes: [{ id: 'bkm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'book', homeView: 'flip' }], origin: 'project', source: 'page', projectId: window.__w1p, createdAt: '2026-02-09T00:00:00.000Z' }); window.wrizoFlushNow(); null`);
+  await open('w1-book', '.show-as');
   const bookViews = await q("[...document.querySelectorAll('.show-as-btn')].map((b) => b.getAttribute('data-view'))");
-  ok('the Journal is a Book: Show as offers Flip, Thumbnails and Open (none of the Board views), and it opens in Flip', same(bookViews, ['flip', 'thumbnails', 'open']) && (await pressed()) === 'flip', JSON.stringify(bookViews));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('the Journal is a Book: Show as offers Flip, Thumbnails and Open (none of the Board views), and it opens in Flip', same(bookViews, ['flip', 'thumbnails', 'open']) && (await pressed()) === 'flip', JSON.stringify(bookViews));
+  ok('[Notes successor] a Book: Show as offers Flip, Thumbnails and Open (none of the Board views), and it opens in Flip', same(bookViews, ['flip', 'thumbnails', 'open']) && (await pressed()) === 'flip', JSON.stringify(bookViews));
   const flip = await q("({ one: document.querySelectorAll('.walk-card').length === 1, nav: !!document.querySelector('.walk-nav[data-dir=prev]') && !!document.querySelector('.walk-nav[data-dir=next]') })");
   ok('Flip shows one page at a time with the same top-corner chevrons as the Walk', flip.one && flip.nav, JSON.stringify(flip));
   await app.mouseMove(5, 450); await sleep(250);
@@ -351,7 +356,9 @@ await withHarness(async (app) => {
   await shot('04-thumbnails-arbor-dark');
   await showAs('open'); await sleep(700);
   const jopen = await q("({ canvas: !!document.querySelector('.board-canvas'), pressed: document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') })");
-  ok('the Journal\'s open canvas (its page-pins) is still reachable as the third Book view', jopen.canvas && jopen.pressed === 'open', JSON.stringify(jopen));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('the Journal\'s open canvas (its page-pins) is still reachable as the third Book view', jopen.canvas && jopen.pressed === 'open', JSON.stringify(jopen));
+  ok('[Notes successor] a Book\'s open canvas is still reachable as the third Book view', jopen.canvas && jopen.pressed === 'open', JSON.stringify(jopen));
 
   });
   await guard('S small screens', async () => {

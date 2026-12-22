@@ -40,15 +40,23 @@ export function fitScaleFor(stageW: number, stageH: number, pageTop: number): nu
   return Number.isFinite(k) && k > 1 ? k : 1;
 }
 
-/** The base page scale: by width on a small screen, the letter fit on a wide one, never smaller than the letter fit [pageScale §5]. */
+// THE CLOSED PAGE'S WIDTH, ONE STRAIGHT LINE BY THE WINDOW'S WIDTH (the size tables, S1; Fable, Dec 19 7:31 am, ruling B; Nick, Dec 18 12:07 pm: 1112 wide at 2560). At SMALL_W and narrower it is #133's SMALL_SHARE of the stage
+// (797 at 1366, untouched); from there to LARGE_W a straight line to the table's 1112, and 1112 beyond. Whole pixels. The window's height plays no part, and the letter fit no longer sets the width: a wider window is
+// never a narrower page (before this the closed page was 985 at 1680, 965 at 1920, 806 at 2560). The sheet is still laid out at scale 1 and painted by one transform, so no line re-breaks.
+export const PAGE_W_LARGE = 1112;                            // the table's page width at LARGE_W and wider (Nick, Dec 18, 12:07 pm); the same number as store/sizeAt.ts SIZE_PAGE['page-w'].hi, which scripts/harness/page-size-s1-dec19.mjs holds equal
+export const STAGE_SIDE = 80;                                // the stage is the window less this (and never wider than 1720): #133's share is of that stage
+export const pageWidthAbove = (winW: number): number => {
+  const knee = SMALL_SHARE * (SMALL_W - STAGE_SIDE);           // #133's width at SMALL_W: 942.4
+  const t = Math.max(0, Math.min(1, (winW - SMALL_W) / (LARGE_W - SMALL_W)));
+  return Math.round(knee + (PAGE_W_LARGE - knee) * t);
+};
+
+/** The base page scale: #133's share of the stage at SMALL_W and narrower (never below the letter fit there); above it one straight line by the window's width, the letter fit playing no part [pageScale §5]. */
 export function pageScaleFor(stageW: number, stageH: number, pageTop: number, winW = 0): number {
   const today = fitScaleFor(stageW, stageH, pageTop);
-  if (!(winW > 0) || winW >= LARGE_W || !(stageW > 0) || !(stageH > 0)) return today;
-  const t = Math.max(0, Math.min(1, (winW - SMALL_W) / (LARGE_W - SMALL_W)));
-  const ease = t * t * (3 - 2 * t);
-  const small = (SMALL_SHARE * stageW) / PAGE_W_BASE;
-  const eased = small + (today - small) * ease;
-  return Math.max(today, eased);
+  if (!(winW > 0) || !(stageW > 0) || !(stageH > 0)) return today;
+  if (winW <= SMALL_W) return Math.max(today, (SMALL_SHARE * stageW) / PAGE_W_BASE);
+  return pageWidthAbove(winW) / PAGE_W_BASE;
 }
 
 // #138 (Nick, Nov 26: an open menu never covers the page surface, margins included): the page yields only what the open menu needs, from that menu's side only -

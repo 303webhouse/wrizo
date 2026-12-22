@@ -96,6 +96,12 @@ export const FLUX_OVERRIDES = {
     drawerPage: 'Docs',
     drawerPlaceDrawers: 'Drives',
     drawerPlaceJournal: 'Log',
+    notesMovedOne: 'Notes has taken the Log’s place. Your Log Doc is in the Trash.',
+    notesMovedMany: 'Notes has taken the Log’s place. Your {n} Log Docs are in the Trash.',
+    notesFromThisPage: 'From This Doc',   // Flux's own word (plain Flux); the reorg's one set says Page [oneWords.ts]
+    notesAsBoard: 'Open as a Circuit',   // the Notes home's "hold these on a Board" door, in Flux's word for a Board (flux-v2 LX2b, Dec 18)
+    emptyTrashJournalOne: '1 of them is from your Log.',
+    emptyTrashJournalMany: '{n} of them are from your Log.',
     drawerRightTabsLabel: 'Operator and inputs',
     footSettings: 'Config',
     helpGrafts: 'Inputs join docs, nodes and circuits.',

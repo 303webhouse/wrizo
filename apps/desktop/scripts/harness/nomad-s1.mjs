@@ -149,8 +149,11 @@ if (css !== null) {
   ok('S3 orange only on the caret and a chosen/active mark', og.length === 0, og.join(' | '));
   // PARKED (S3b, Dec 3), verbatim: ok('S4 ...', parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body) ) && /nomad-calm/.test(css));
   // SUCCESSOR: the calm is its own patch behind her writing column (nomad/CalmPatch.tsx), no longer .mode-page's background, which spans nearly the screen
-  ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
-    parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body)) && parseRules(css).some((r) => !r.at && /\.nomad-calm\b/.test(r.sel) && /background\s*:\s*var\(--nomad-ground\)/.test(r.body)));
+// PARKED, NOT DELETED (NOMAD, Dec 18; Fable, Dec 17, 10:32 pm, item 3g: the page is a sheet, #1E0B0D by night and #FDFCF5 by day, and the calm patch is not mounted). The old lines, verbatim, then the successor.
+//>    ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
+//>      parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body)) && parseRules(css).some((r) => !r.at && /\.nomad-calm\b/.test(r.sel) && /background\s*:\s*var\(--nomad-ground\)/.test(r.body)));
+  ok('S4b the page is a sheet: .mode-page paints --nomad-sheet, #1E0B0D by night and #FDFCF5 by day [item 3g successor]',
+    parseRules(css).some((r) => !r.at && /\.mode-page$/.test(r.sel.trim()) && /background\s*:[^;]*var\(--nomad-sheet\)/.test(r.body)) && /--nomad-sheet\s*:\s*#1E0B0D/i.test(css) && /--nomad-sheet\s*:\s*#FDFCF5/i.test(css));
   // S5: found by the first frames (Dec 2): the editor drew the Free Write pen's walnut (#1A0F06) at night, black on the ground. Her words must take the ink token, in both rooms.
   const wordsInk = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => /\.forward-only-editor$/.test(s) && s.startsWith(SCOPE) && !/caret/.test(s)) && /(^|;)\s*color\s*:\s*var\(--ink-on-paper\)/.test(r.body));
   ok('S5 her words take the ink token in both rooms (the editor\'s own pen colour is walnut, black on the night ground)', wordsInk(css));
@@ -228,7 +231,9 @@ if (horizonSrc !== null) {
   let near = 1e9;
   for (const room of ['night', 'day']) for (let m = 0; m < 1440; m += 5) { const [r, g, b] = rgb(col(room, m)); near = Math.min(near, Math.hypot(r - 255, g - 152, b - 0)); }
   ok('H3 the horizon never reaches brass #FF9800 (every colour at least 60 away in RGB, any minute, either room)', near >= 60, near.toFixed(1));
-  ok('H4 low by night, high by day (the horizon\'s height, as a fraction of the screen from the bottom)', hz.horizonHeight('night') < 0.34 && hz.horizonHeight('day') > 0.5 && hz.horizonHeight('day') < 0.75);
+  // PARKED, NOT DELETED (round 2, N1a: Nick, Dec 18, note A, "very low in dark mode, very high in light mode"; ruled Dec 19, 12:54 pm):
+//>  ok('H4 low by night, high by day (the horizon\'s height, as a fraction of the screen from the bottom)', hz.horizonHeight('night') < 0.34 && hz.horizonHeight('day') > 0.5 && hz.horizonHeight('day') < 0.75);
+  ok('H4b round 2: very low by night (nine-tenths down), very high by day (14% down) [N1a successor]', Math.abs(hz.horizonHeight('night') - 0.10) < 0.005 && Math.abs(hz.horizonHeight('day') - 0.86) < 0.005);
   let step = 0;
   for (const room of ['night', 'day']) for (let m = 0; m < 1440; m++) { const a = rgb(col(room, m)), b = rgb(col(room, (m + 1) % 1440)); step = Math.max(step, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); }
   ok('H5 it changes slowly: no colour moves more than 6 RGB units in a minute (a ~20 minute crossfade at the quickest)', step <= 6, step.toFixed(2));
@@ -271,6 +276,15 @@ const crowds = (svg) => {
   return lines.every((p) => p.length > 8 && p.every(([, y]) => y > 380 && y <= 1000) && Math.max(...p.map(([x]) => x)) - Math.min(...p.map(([x]) => x)) >= 600)
     && gaps.every((g, i) => g > 0 && (i === 0 || g > gaps[i - 1]));
 };
+// ROUND 2: the day's dune group holds the five bands' crests: five lines, all below the horizon (380 here), each spanning the picture, the gap to the next wider than the one before
+const fiveCrests = (svg) => {
+  const lines = pathsOf(groupOf(svg, 'nomad-dunes'));
+  if (lines.length !== 5) return false;
+  const at = lines.map((p) => p.reduce((s, [, y]) => s + y, 0) / p.length);
+  const gaps = at.slice(1).map((y, i) => y - at[i]);
+  return lines.every((p) => p.length > 8 && p.every(([, y]) => y > 380 && y <= 1000) && Math.max(...p.map(([x]) => x)) - Math.min(...p.map(([x]) => x)) >= 1000)
+    && gaps.every((g, i) => g > 0 && (i === 0 || g > gaps[i - 1]));
+};
 // by night the low horizon stands at 740: the band's dust all above it, from one side to the other, rising as it goes
 const crosses = (svg) => {
   const g = groupOf(svg, 'nomad-galaxy');
@@ -282,7 +296,9 @@ const crosses = (svg) => {
 {
   const a = landSrc === null ? '' : await landOf(landSrc), b = landSrc === null ? '' : await landOf(landSrc);
   ok('D1 the land is the same picture every time it is drawn (no chance in it)', a.length > 0 && a === b && !/Math\.random|Date\./.test(landSrc));
-  ok('D2 by day, dune lines crowd together toward the high horizon, all of them on the sand', crowds(a));
+  // PARKED, NOT DELETED (round 2, N1a: the day's dune lines are now the five bands' lit crests, nomad-n1-grounds.mjs G4):
+//>  ok('D2 by day, dune lines crowd together toward the high horizon, all of them on the sand', crowds(a));
+  ok('D2b by day, five crest lines lie on the sand, each across the whole picture, the gaps between them widening toward her [N1a successor]', fiveCrests(a));
   ok('D3 by night, a band of dust crosses the whole sky above the low horizon', crosses(a));
   const rules = css === null ? [] : parseRules(css);
   const has = (sel, re) => rules.some((r) => !r.at && splitList(r.sel).includes(sel) && re.test(r.body));
@@ -300,7 +316,15 @@ const crosses = (svg) => {
   const T = css === null ? null : tokens(css);
   const over = (f, bg, al) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(f.slice(i, i + 2), 16) * al + parseInt(bg.slice(i, i + 2), 16) * (1 - al)).toString(16).padStart(2, '0')).join('');
   const holds = (room, al) => { const R = T[room], bed = over(R['--ink-on-paper'], R['--ink-950'], al); return ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low'].every((k) => ratio(R[k], bed) >= 4.5) && ratio(R['--nomad-mark'], bed) >= 3; };
-  ok('D7 faint: labels still 4.5:1 and the mark 3:1 over a dune line or the galaxy, and its dust far fainter than a door', !!T && duneA > 0.04 && duneA <= 0.18 && glowA > 0.02 && glowA <= 0.1 && dustA > 0.1 && dustA <= 0.35 && holds('day', duneA) && holds('night', glowA), JSON.stringify({ duneA, glowA, dustA }));
+  // PARKED, NOT DELETED (round 2, N1a: the dune lines are now lit crests in a solid colour, and the grounds have fills of their own; D7b reads every one of them):
+//>  ok('D7 faint: labels still 4.5:1 and the mark 3:1 over a dune line or the galaxy, and its dust far fainter than a door', !!T && duneA > 0.04 && duneA <= 0.18 && glowA > 0.02 && glowA <= 0.1 && dustA > 0.1 && dustA <= 0.35 && holds('day', duneA) && holds('night', glowA), JSON.stringify({ duneA, glowA, dustA }));
+  // ROUND 2: every colour the grounds lay behind her labels and the mark: by day the plain, the mesas, both band tones, the crests and the path; by night both ridge fills and the galaxy's lift
+  const fillOf = (sel, prop) => { for (const r of rules) if (!r.at && splitList(r.sel).includes(sel)) { const m = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*(#[0-9a-fA-F]{6})`).exec(r.body); if (m) return m[1].toUpperCase(); } return null; };
+  const beds = { day: [['plain', fillOf(`${SCOPE} .nomad-plain`, 'fill')], ['mesa', fillOf(`${SCOPE} .nomad-mesa`, 'fill')], ['sand', fillOf(`${SCOPE} .nomad-band-sand`, 'fill')], ['clay', fillOf(`${SCOPE} .nomad-band-clay`, 'fill')], ['crest', fillOf(`${SCOPE} .nomad-dunes path`, 'stroke')], ['path', fillOf(`${SCOPE} .nomad-path-core`, 'stroke')]],
+    night: [['ridge far', fillOf(`${SCOPE} .nomad-ridge-far`, 'fill')], ['ridge near', fillOf(`${SCOPE} .nomad-ridge-near`, 'fill')]] };
+  const holdsOn = (room, bed) => { const R = T[room]; return ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low'].every((k) => ratio(R[k], bed) >= 4.5) && ratio(R['--nomad-mark'], bed) >= 3; };
+  const bedsOk = !!T && ['day', 'night'].every((room) => beds[room].every(([, c]) => !!c && holdsOn(room, c)));
+  ok('D7b labels 4.5:1 and the mark 3:1 over every colour the grounds lay (plain, mesas, both bands, the crests, the path; both night ridges) and over the galaxy\'s lift; its dust far fainter than a door [N1a successor]', bedsOk && glowA > 0.02 && glowA <= 0.1 && dustA > 0.1 && dustA <= 0.35 && holds('night', glowA), JSON.stringify({ beds, glowA, dustA }));
   ok('MUT14 evenly spaced dunes turn D2 red', !crowds(a.replace(/<g class="nomad-dunes"[\s\S]*?<\/g>/, `<g class="nomad-dunes">${Array.from({ length: 10 }, (_, i) => `<path d="${Array.from({ length: 12 }, (__, j) => `${j ? 'L' : 'M'}${j * 90} ${420 + i * 50}`).join(' ')}"/>`).join('')}</g>`)));
   ok('MUT15 a band that lies flat turns D3 red', !crosses(a.replace(/M\s*(-?[\d.]+)[ ,](-?[\d.]+)\s*h0/g, 'M$1 300h0')));
   ok('MUT16 a drifting galaxy turns D5 red', css !== null && !quiet(`${css}\n${SCOPE} .nomad-galaxy{ animation:drift 9s infinite; }`));

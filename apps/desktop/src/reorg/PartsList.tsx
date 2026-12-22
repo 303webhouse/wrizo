@@ -10,18 +10,21 @@ import { useStoryOn } from './story/storyGate';
 import { isSessionSection } from './story/sessionStory';
 import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
-import { MoveMark } from './menuMarks';
+import { MoveMark, TrashMark } from './menuMarks';
+import { requestDelete } from '../store/deleteGate';
+import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, isAutoSet, removePageLink, subscribe } from '../store/persistence';
+import { flushNow, getJournalEntry, isAutoSet, isUnborn, removePageLink, softDeleteEntry, subscribe } from '../store/persistence';
+import { useUnborn } from '../components/UnbornSurface';
 import { routeForEntry } from '../store/routeForEntry';
 import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
-import { movingToSection } from './menuCarry';
+import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
-  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, restoreOrder, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
+  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, putBackParts, restoreOrder, runOf, setPartColor, setPartLevel, trashFacts, trashToken, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
 } from './parts';
 import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
@@ -113,7 +116,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const canSplit = (stage === 'build' || stage === 'edit') && !!host?.splitHere;
   const docId = doc.set && !isAutoSet(doc.set) ? doc.set.id : null;
   const save = () => { if (host) host.flush(); else flushNow(); };
-  const say = (s: string | null, u: typeof undo = null) => { setSaid(s); setUndo(u); };
+  const trashNote = useTrashNote(docId);   // the line after a Section went to the Trash (./trashNote.ts); it outlives this list when the page swaps
+  const say = (s: string | null, u: typeof undo = null) => { setSaid(s); setUndo(u); setTrashNote(null); };
 
   // a row's menu closes on Escape and on a press outside it
   useEffect(() => {
@@ -259,7 +263,33 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     if (drop.kind === 'no') return drop.why === 'deep' ? fill(t('reorgDragNestNo'), { part }) : refusal(drop.why ?? 'unknown');
     return null;
   };
+  // THE NEW SECTION (Nick, Dec 17): the blank page takes the place of the open one, the Front menu stays as it was (the same note a move between Sections leaves), and the new Section's row,
+  // last in the list, takes the caret for its name. Nothing is written until her first word (PB1); the name rides the address (`pn`) and is written with that word.
+  const unborn = useUnborn(latest.id);
+  const mineNow = !!unborn && isUnborn(latest.id) && parts[here - 1]?.id === latest.id && parts.length > 1;
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [draftName, setDraftName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mineNow || !canNew || !takeSectionName()) return;
+    nameRef.current?.focus();
+    // the page that opens settles its own focus a few frames later (and the carried menu with it): the name takes it back, for as long as nothing has been typed on the page
+    const timers = [100, 250, 500, 900].map((ms) => window.setTimeout(() => {
+      const blank = (document.querySelector('.forward-only-editor') as HTMLElement | null)?.innerText.trim() === '';
+      if (document.activeElement !== nameRef.current && blank) nameRef.current?.focus();
+    }, ms));
+    return () => timers.forEach((x) => window.clearTimeout(x));
+  }, []);
+  const alive = useRef(true);   // a row that is leaving (she opened another Section) says nothing more to the address
+  useEffect(() => () => { alive.current = false; }, []);
+  const settleName = (v: string, toPage: boolean) => {
+    if (!alive.current) return;
+    const name = v.replace(/\s+/g, ' ').trim().slice(0, 120);
+    setDraftName(null);
+    if (unborn && name !== (unborn.descriptor.partName ?? '')) navigate(unbornHref({ ...unborn.descriptor, partName: name }), { replace: true });
+    if (toPage) document.querySelector<HTMLElement>('.forward-only-editor')?.focus();
+  };
   const fresh = () => {
+    if (mineNow) { nameRef.current?.focus(); return; }   // she is on the new Section already: the name is what is left to say
     save();
     let into = docId;
     if (!into) {
@@ -268,7 +298,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       into = r.docId;
       flushNow();
     }
-    navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null }));   // SCRIPT #5: a new Part follows the page she is on
+    movingToSection(NEW_SECTION); wantSectionName();
+    // `partName: ''` is the door that files a Part at the END of the Doc when it is born (store/unbornPage.ts birth: placeAtEnd), never sorted among the others by creation time
+    navigate(unbornHref({ binderId: into, structure: latest.pageType === 'script' ? 'screenplay' : null, partName: '' }));   // SCRIPT #5: a new Part follows the page she is on
   };
   const split = () => {
     if (!host?.splitHere) return;
@@ -311,6 +343,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     keepFocus.current = null;
   });
   const rowKey = (p: PartRow) => (e: ReactKeyboardEvent<HTMLLIElement>) => {
+    if (mineNow && p.id === latest.id) return;   // the new Section has no menu and no moves until it has a word
     // the menu key and Shift+F10 open the row's one menu, the same list as its three dots (Nick, Dec 1: one menu, not two)
     if (menus && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); e.stopPropagation(); setOpenMenu(p.id); return; }
     if (!canDrag || !e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
@@ -352,6 +385,42 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     flushNow();
     adoptOpenScript(r.token.keepId);   // an open screenplay takes the joined lines now (no-op for any other page)
     say(fill(t('reorgPartsJoinDone'), { n: p.n - 1 }), { kind: 'join', token: r.token });
+  };
+  // TRASH A SECTION (Nick, Dec 21: "We need a way to delete sections"): the Trash, never gone for good; its subsections go with it; it asks first (the delete gate's own dialog, with the name, the words and how many sit under it);
+  // the Doc's only Section cannot go from here. When it is the Section she is on, she is taken to the one above (the one below when it was first) the way a move between Sections goes, and then it is trashed, so the page never sits on a Page in the Trash.
+  const onlyRun = (a: number, b: number): boolean => b - a >= parts.length;
+  const trash = (p: PartRow) => {
+    setOpenMenu(null);
+    const f = trashFacts(p.id);
+    if (!docId || !f) return;
+    if (f.run.length >= parts.length) { say(t('reorgPartTrashOnly')); return; }
+    const words = fill(t(f.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: f.words });
+    const wasOnIt = f.run.includes(latest.id);
+    const s = parts.findIndex((x) => x.id === f.run[0]);
+    const target = wasOnIt ? (parts[s - 1] ?? parts[s + f.run.length]) : null;
+    requestDelete(() => {
+      void (async () => {
+        save();
+        const te = target ? getJournalEntry(target.id) : null;
+        // the Section she is on: she goes to its neighbour first, and it is trashed once that page is the open one
+        if (te) { movingToSection(te.id); const open = whenOpen(te.id); navigate(routeForEntry(te)); await open; }
+        const r = trashToken(p.id);
+        if (!r.ok) { say(t('reorgPartTrashOnly')); return; }
+        r.token.ids.forEach((rid) => softDeleteEntry(rid));
+        flushNow();
+        setSaid(null); setUndo(null);
+        setTrashNote({ token: r.token, text: fill(t(r.token.nested ? 'reorgPartTrashedNested' : 'reorgPartTrashed'), { name: r.token.name, n: r.token.nested }) });
+      })();
+    }, { title: fill(t(f.nested ? 'reorgPartTrashAskNested' : 'reorgPartTrashAsk'), { name: f.name, words, n: f.nested }) });
+  };
+  // this list is drawn for the page that is open now: whatever waited for it can go on
+  useEffect(() => { noteOpen(latest.id); }, [latest.id]);
+  const putBack = () => {
+    if (!trashNote) return;
+    save();
+    const ok = putBackParts(trashNote.token);
+    flushNow();
+    say(t(ok ? 'reorgPartPutBackDone' : 'reorgPartPutBackNo'));
   };
   const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); setOpenMenu(null); };
   const back = () => {
@@ -421,7 +490,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           )}
         </div>
       )}
-      {menus && hp && (
+      {menus && hp && !mineNow && (
         <div className="reorg-parts-structure" data-parts-structure="">
           <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}
             onClick={() => setStructOpen((o) => !o)}>
@@ -437,6 +506,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="down" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}><MoveMark way="down" /></button>
               {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="in" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}><MoveMark way="in" /></button>}
               {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="out" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}><MoveMark way="out" /></button>}
+              <button type="button" className="reorg-parts-tool reorg-part-trash" data-structure-trash="" data-tip={onlyRun(hs, he) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(hs, he) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(hs, he) ? 'true' : undefined} disabled={!docId} onClick={() => trash(hp)}><TrashMark /></button>
             </span>
             <InkTip root={foldRef} />
             <button type="button" className="reorg-parts-tool" data-structure-act="join" disabled={here <= 1} onClick={() => join(hp)}>{t('reorgPartJoin')}</button>
@@ -457,6 +527,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           {undo && <button type="button" className="reorg-parts-undo" data-parts-undo data-row-undo="" onClick={back}>{t('reorgPartsUndo')}</button>}
         </div>
       )}
+      {trashNote && (
+        <div className="reorg-parts-said" data-parts-said data-trash-said="" role="status">
+          <span data-row-said="">{trashNote.text}</span>
+          <button type="button" className="reorg-parts-undo" data-trash-undo="" onClick={putBack}>{t('reorgPartPutBack')}</button>
+        </div>
+      )}
       <ol className="reorg-parts-list" data-parts-drag={canDrag ? '' : undefined}>
         {parts.map((p, i) => {
           const on = p.n === here;
@@ -467,7 +543,20 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           const menuOpen = openMenu === p.id;
           const assets = assetCountOf(p.id);
           return (
-            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus ? (e) => { e.preventDefault(); setOpenMenu(p.id); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
+            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus && !(mineNow && p.id === latest.id) ? (e) => { e.preventDefault(); setOpenMenu(p.id); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
+              {mineNow && p.id === latest.id ? (
+                // THE NEW SECTION'S ROW: a place to say its name, not a button (nothing is written yet, so nothing here opens, moves or joins)
+                <div className="reorg-parts-row is-here" data-part-row={p.id} data-new-section="" aria-current="true"
+                  data-here-bar={scheme === 'default' ? 'brass' : undefined}>
+                  <span className="reorg-parts-num">{p.n}</span>
+                  <span className="reorg-parts-tag" aria-hidden="true"></span>
+                  <input ref={nameRef} type="text" className="reorg-parts-name reorg-parts-name-input" data-section-name="" maxLength={120} autoComplete="off"
+                    value={draftName ?? p.name} placeholder={t('reorgUntitled')} aria-label={fill(t('reorgTopRename'), { name: t('reorgUntitled') })}
+                    onChange={(e) => setDraftName(e.target.value)} onBlur={(e) => settleName(e.target.value, false)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settleName(e.currentTarget.value, true); } }} />
+                  <span className="reorg-parts-words">{fill(t('reorgWordsMany'), { n: 0 })}</span>
+                </div>
+              ) : (
               <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} aria-current={on ? 'true' : undefined}
                 data-here-bar={on && scheme === 'default' && !p.hex && (!p.color || isPartColor(p.color)) ? 'brass' : undefined} data-tint={on && p.hex ? 'hex' : on && p.color ? p.color : undefined}
                 style={p.hex ? (customVars(p.hex) as CSSProperties) : undefined}
@@ -482,6 +571,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-name">{shown}</span>
                 <span className="reorg-parts-words">{fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
+              )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
               {assets > 0 && (
                 // the link badge (Decision 2): its count, and a press that opens the Assets tab at this Part (reorg/backMenu/assetsFocus.ts)
@@ -490,7 +580,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   <span aria-hidden="true">⛓</span> {assets}
                 </button>
               )}
-              {menus && (
+              {menus && !(mineNow && p.id === latest.id) && (
                 <button type="button" className={`reorg-parts-more${menuOpen ? ' is-open' : ''}`} data-part-more={p.id} aria-expanded={menuOpen}
                   aria-label={fill(t('reorgPartMore'), { part: shown })} title={fill(t('reorgPartMore'), { part: shown })}
                   onClick={() => setOpenMenu(menuOpen ? null : p.id)}>
@@ -504,6 +594,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     <button type="button" data-part-act="down" className="reorg-part-move" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}><MoveMark way="down" /></button>
                     {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-move" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><MoveMark way="in" /></button>}
                     {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-move" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><MoveMark way="out" /></button>}
+                    <button type="button" data-part-trash="" className="reorg-part-trash" data-tip={onlyRun(s, e) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(s, e) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(s, e) ? 'true' : undefined} disabled={!docId} onClick={() => trash(p)}><TrashMark /></button>
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
                     {storyOn && isSessionSection(p.id) && (
                       <button type="button" data-part-act="story" className="reorg-part-move" data-tip={t('reorgStoryOpen')} aria-label={t('reorgStoryOpen')} aria-haspopup="dialog" onClick={(ev) => { askStory(p.id, ev.currentTarget); setOpenMenu(null); }}><StoryMark /></button>

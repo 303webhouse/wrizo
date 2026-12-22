@@ -32,7 +32,7 @@ import { getJournalEntry, getJournalPages, getShelfEntries } from './entries';
 // B2 S1 — 'shelf' joins the union, by the SAME code paths (not copies):
 // idempotent find-or-create, origin 'system', derived membership (T3
 // instead of inJournalView/deletedAt), authored arrangement sacred.
-export type SystemBoardKind = 'journal' | 'trash' | 'shelf';
+export type SystemBoardKind = 'journal' | 'trash' | 'shelf' | 'notes';
 
 function boardMetaOf(entry: JournalEntry | null | undefined): Box | undefined {
   return entry ? (entry.boxes ?? []).find(b => b.kind === 'board-meta') : undefined;
@@ -61,6 +61,7 @@ const SYSTEM_BOARD_TITLE_TERM: Record<SystemBoardKind, DeskTermId> = {
   journal: 'drawerPlaceJournal',
   trash: 'drawerPlaceTrash',
   shelf: 'drawerPlaceShelf',
+  notes: 'drawerPlaceNotes',
 };
 
 // Find-or-create, idempotent (S1): the first approach mints the record;
@@ -93,7 +94,7 @@ export function getOrCreateSystemBoard(kind: SystemBoardKind): JournalEntry {
 }
 
 // S2 — the pages a system Board's cards are DERIVED from, right now.
-function qualifyingPagesFor(kind: SystemBoardKind, systemBoardId: string): JournalEntry[] {
+function qualifyingPagesFor(kind: Exclude<SystemBoardKind, 'notes'>, systemBoardId: string): JournalEntry[] {
   if (kind === 'journal') {
     // "Every journal-origin, non-deleted page" — reusing getJournalPages()
     // (inJournalView's own canonical membership rule) rather than
@@ -178,6 +179,8 @@ export function reconcileSystemBoard(boardId: string): Box[] | null {
   if (!board || board.pageType !== 'board') return null;
   const kind = getSystemKind(board);
   if (!kind) return null;
+  // Notes, and A MARK THIS APP DOES NOT KNOW (a later app's system Board): it is filled with nothing and nothing is taken off it. Without this it fell through to the Trash's rule below and every deleted Page was pinned onto it.
+  if (kind !== 'journal' && kind !== 'trash' && kind !== 'shelf') return null;
 
   const boxes = board.boxes ?? [];
   const qualifying = qualifyingPagesFor(kind, boardId);

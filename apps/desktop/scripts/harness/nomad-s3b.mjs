@@ -71,7 +71,9 @@ ok('C1 the calm lifts only while her pointer is off the page (default) or at the
 // flourish is on (her words' contrast rests on it).
 const patch = read('nomad/CalmPatch.tsx');
 const pageCalm = parseRules(css).some((r) => /\.mode-page(\.focused)?$/.test(r.sel.trim()) && /background-image\s*:\s*var\(--nomad-calm\)/.test(r.body));
-ok('C2 the calm stands behind her writing column only (not the whole page surface), flourish on or off', !pageCalm && !!patch && /\.forward-only-editor/.test(patch) && !/useFlourishChosen|useDistractionFree/.test(patch) && has('.nomad-calm', /background\s*:\s*var\(--nomad-ground\)/) && !!mount && /<CalmPatch \/>/.test(mount));
+// PARKED, NOT DELETED (NOMAD, Dec 18; Fable, Dec 17, 10:32 pm, item 3g: the page is a sheet, #1E0B0D by night and #FDFCF5 by day, and the calm patch is not mounted). The old lines, verbatim, then the successor.
+//>  ok('C2 the calm stands behind her writing column only (not the whole page surface), flourish on or off', !pageCalm && !!patch && /\.forward-only-editor/.test(patch) && !/useFlourishChosen|useDistractionFree/.test(patch) && has('.nomad-calm', /background\s*:\s*var\(--nomad-ground\)/) && !!mount && /<CalmPatch \/>/.test(mount));
+ok('C2b the calm patch is not mounted in Nomad: the page is a sheet, so nothing lies behind her words to hide [item 3g successor]', !pageCalm && !!mount && !/<CalmPatch\b/.test(mount) && !/^import \{ CalmPatch \}/m.test(mount) && /\.mode-page\{[^}]*var\(--nomad-sheet\)/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')));
 // N2: the app's mode notice is worded for another theme's flourish ("The Rhizome is on"); Nomad's own words come with S3c's switch
 ok('N2 the other themes\' flourish notice is not shown in Nomad', has('.wz-mode-notice', /display\s*:\s*none/));
 const doors = read('nomad/DoorsLayer.tsx');

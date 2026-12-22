@@ -37,10 +37,15 @@ const noCR = (t) => t.replace(/\r\n?/g, '\n');
   // decided-once useState are UNTOUCHED, only the call's argument list grew). The original assertion, kept here and never run:
   //   const pin = /const \[participatesInWayBack\] = useState\(\(\) => !isSystemBoard && !getPairedPageId\(id\)\);\n\s*useWayBack\(\{ entryId: id, participatesInWayBack \}\);/.test(be);
   // SUCCESSOR: the same useState line, then a useWayBack call that still names participatesInWayBack and adds only the Walk's editor / caret options (scripts/harness/guided-w2.mjs checks the wiring).
-  const pin = /const \[participatesInWayBack\] = useState\(\(\) => !isSystemBoard && !getPairedPageId\(id\)\);\n(?:\s*\/\/[^\n]*\n)*\s*const walkEditor = [^\n]*\n\s*useWayBack\(\{ entryId: id, participatesInWayBack, editorEl: walkEditor, applyCaret: [^\n]*\}\);/.test(be);
-  ok('R1: a board that is a page\'s paired Plan face takes no part in the way-back (and a system board still does not), decided ONCE per mount (useState initializer, so a later unpairing cannot fire a stray capture)', pin, pin ? '' : 'pin not found');
-  const mutated = be.replace('!isSystemBoard && !getPairedPageId(id)', '!isSystemBoard');
-  ok('R1 (mutant): without the paired-board clause the pin goes RED (the mutation landed and the pin noticed)', mutated !== be && !/useState\(\(\) => !isSystemBoard && !getPairedPageId\(id\)\)/.test(mutated), '');
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const pin = /const \[participatesInWayBack\] = useState\(\(\) => !isSystemBoard && !getPairedPageId\(id\)\);\n(?:\s*\/\/[^\n]*\n)*\s*const walkEditor = [^\n]*\n\s*useWayBack\(\{ entryId: id, participatesInWayBack, editorEl: walkEditor, applyCaret: [^\n]*\}\);/.test(be);
+  //> ok('R1: a board that is a page\'s paired Plan face takes no part in the way-back (and a system board still does not), decided ONCE per mount (useState initializer, so a later unpairing cannot fire a stray capture)', pin, pin ? '' : 'pin not found');
+  //> const mutated = be.replace('!isSystemBoard && !getPairedPageId(id)', '!isSystemBoard');
+  //> ok('R1 (mutant): without the paired-board clause the pin goes RED (the mutation landed and the pin noticed)', mutated !== be && !/useState\(\(\) => !isSystemBoard && !getPairedPageId\(id\)\)/.test(mutated), '');
+  const pin = /const \[participatesInWayBack\] = useState\(\(\) => !systemKind && !getPairedPageId\(id\)\);\n(?:\s*\/\/[^\n]*\n)*\s*const walkEditor = [^\n]*\n\s*useWayBack\(\{ entryId: id, participatesInWayBack, editorEl: walkEditor, applyCaret: [^\n]*\}\);/.test(be);
+  ok('R1 [Notes successor]: a board that is a page\'s paired Plan face takes no part in the way-back (and no system board does, the Notes Board included), decided ONCE per mount', pin, pin ? '' : 'pin not found');
+  const mutated = be.replace('!systemKind && !getPairedPageId(id)', '!systemKind');
+  ok('R1 [Notes successor] (mutant): without the paired-board clause the pin goes RED (the mutation landed and the pin noticed)', mutated !== be && !/useState\(\(\) => !systemKind && !getPairedPageId\(id\)\)/.test(mutated), '');
 }
 
 const fresh = async (app) => {

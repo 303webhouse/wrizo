@@ -145,7 +145,12 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   const historyRef = useRef<InkHistory | null>(null);
   const keyRef = useRef('');
   if (keyRef.current !== historyKey) { keyRef.current = historyKey; historyRef.current = inkHistoryFor(historyKey, strokes); }
-  const stepRef = useRef((before: Stroke[], after: Stroke[]) => { if (historyRef.current) inkStep(historyRef.current, before, after); setSteps((n) => n + 1); });
+  // THE PAIR BELONGS TO THE PEN (Nick, Dec 21: arrows hung on his Draft Page after a visit to Ink). `stirred` is whether she has taken a step or turned one in THIS permission: in INK the pair is offered
+  // whenever there is a step, in Draft and Revise only once she has moved ink there (the move is the one thing those stages have to reverse, item126 C9); changing permission clears it
+  const stirredRef = useRef(false);
+  const permissionRef = useRef(permission);
+  if (permissionRef.current !== permission) { permissionRef.current = permission; stirredRef.current = false; }
+  const stepRef = useRef((before: Stroke[], after: Stroke[]) => { if (historyRef.current) inkStep(historyRef.current, before, after); stirredRef.current = true; setSteps((n) => n + 1); });
 
   // Refs the once-per-`active` listener effect reads, so it never needs to
   // re-attach when the pen or the eraser changes (the Journal's own pattern —
@@ -460,6 +465,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   const turn = (way: 'undo' | 'redo') => {
     const next = historyRef.current && inkTurn(historyRef.current, strokesRef.current, way);
     if (!next) return;
+    stirredRef.current = true;
     selectRef.current?.drop();
     if (armedRef.current) { armedRef.current = null; setArmed(null); activeRef.current?.getContext('2d')?.clearRect(0, 0, activeRef.current.width, activeRef.current.height); }
     strokesRef.current = next;
@@ -533,7 +539,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
           (a move to reverse), never under `inert`: Free Write's TEXT half is
           forward-only and has nothing of its own to undo, which is what
           item121.mjs's S8 already asserts and still does. */}
-      {permission !== 'inert' && (canUndo || canRedo) && (
+      {permission !== 'inert' && (canUndo || canRedo) && (permission === 'edit' || stirredRef.current) && (
         <>
           <button
             type="button"

@@ -83,11 +83,14 @@ const setMargin = async (app, margin) => {
   // invariant: 'Normal'/'Narrow'/'Wide' have no OVERRIDES entry under any theme, confirmed by
   // source read), click it, close the panel so it never covers the measurement.
   const label = margin === 'normal' ? 'Normal' : margin === 'narrow' ? 'Narrow' : 'Wide';
-  await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()");
-  await app.waitFor("!!document.querySelector('.wz-page-setup-seg')", { label: 'PAGE SETUP open' });
-  await app.evalJs(`[...document.querySelectorAll('.wz-page-setup-seg [role="radio"]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})?.click()`);
-  await sleep(150);
-  await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()"); // close
+// SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab; the rail's Page panel no longer holds it, and this file's classic looks (?flux3=0) draw no Front menu). The press as it stood, verbatim:
+//   await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()");
+//   await app.waitFor("!!document.querySelector('.wz-page-setup-seg')", { label: 'PAGE SETUP open' });
+//   await app.evalJs(`[...document.querySelectorAll('.wz-page-setup-seg [role="radio"]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)})?.click()`);
+//   await sleep(150);
+//   await app.evalJs("document.querySelector('[data-category=\"page\"]')?.click()"); // close
+  // the margin is set through the seam instead (a partly written record is read whole: page-setup-partial P5), and the sheet is read as it was
+  await app.evalJs(`(() => { const id = location.hash.split('/page/')[1]; window.wrizoPatchEntry(id, { pageSettings: { margins: ${JSON.stringify(margin)} } }); window.wrizoFlushNow(); return true; })()`);
   await sleep(200);
 };
 
@@ -183,7 +186,10 @@ await withHarness(async (app) => {
   const col = {};
   // SUPERSEDED (#133: under 2560 wide the page is painted past scale 1, so 1366, 1100 and 1280 no longer reach k = 1 or its floor), the original list verbatim:
   // for (const [name, size, zoom, want] of [['1366', [1366, 768], false, 'one'], ['1100x900', [1100, 900], false, 'floor'], ['1280x900', [1280, 900], false, 'floor'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
-  for (const [name, size, zoom, want] of [['2560x800', [2560, 800], false, 'one'], ['2560x860', [2560, 860], false, 'floor'], ['2800x900', [2800, 900], false, 'floor'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
+  // PARKED (POLISH, Dec 20; S1 paints the page by the window's width alone from 1600 (store/pageScale.ts, the size tables' one rule): at 2560 it is 1.7935 at any height, so 2560x800, 2560x860 and 2800x900 no longer reach k = 1 or its floor; the list as it stood, verbatim):
+  //> for (const [name, size, zoom, want] of [['2560x800', [2560, 800], false, 'one'], ['2560x860', [2560, 860], false, 'floor'], ['2800x900', [2800, 900], false, 'floor'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
+  // SUCCESSOR: no scenario reaches k = 1 or its floor any more: the page's width is #133's share of the stage up to 1600 and the table's straight line above (store/pageScale.ts), so it is painted past 1 at every window the column's width is the same in (the column is not the same under 1100: 552 at 1000 wide). The scenarios read k at three different scales above 1 (1600: ~1.4, 2560: 1.79, 3840: 2.62) and zoomed; the column must be one width at all of them, k > 1 at 2560 and 3840, and zoomed
+  for (const [name, size, zoom, want] of [['1600x900', [1600, 900], false, 'scaled'], ['2560x800', [2560, 800], false, 'scaled'], ['3840 (k>1)', [3840, 2160], false, 'scaled'], ['3840 zoomed', [3840, 2160], true, 'scaled'], ['1366 zoomed', [1366, 768], true, 'scaled']]) {
     await seedAndOpen(app, 'plateau', 'light', size);
     if (zoom) { await app.evalJs("document.querySelector('.mode-pagecol')?.setAttribute('data-zoom', 'true')"); await sleep(250); }
     let m = await measure(app);
@@ -193,12 +199,13 @@ await withHarness(async (app) => {
     ok(`COLUMN [${name}] premise: the page really is at the scale the scenario claims (${m ? m.appliedScale.toFixed(3) : '?'} - ${want === 'one' ? 'k = 1' : want === 'floor' ? 'k at its floor, ~1' : 'k > 1'})`, !!m && (want === 'one' ? Math.abs(m.appliedScale - 1) < 0.005 : want === 'floor' ? m.appliedScale > 0.99 && m.appliedScale < 1.005 : m.appliedScale > 1.005), m ? String(m.appliedScale) : '');
   }
   {
+    // PARKED (the reference read was the k = 1 scenario, 2560x800, which S1 scales): const base = col['2560x800'];
     const base = col['2560x800'];
     const sizes = Object.keys(col);
     const ks = sizes.map((n) => col[n] && col[n].appliedScale).filter((x) => typeof x === 'number');
     // k BELOW 1 does not occur: page-size floors the applied scale at ~0.9996 (measured at 1000 / 1100 / 1280 wide, 700-900 tall), so the 10px cap (the 'k < 1' side of the bar's rounding) binds only by that rounding. The premise asserts the floor itself
     // (nothing renders below 0.99) and that the scenarios cover k at the floor, k > 1 and zoomed - so the equality below is not reads of one unscaled page.
-    ok(`COLUMN premise: the scenarios cover k at its floor, k > 1 and zoomed, and the page never renders below 0.99 (applied scales ${ks.map((x) => x.toFixed(4)).join(', ')})`, ks.every((x) => x > 0.99) && ks.some((x) => x >= 0.99 && x < 1.005) && ks.some((x) => x > 1.005), JSON.stringify(ks));
+    ok(`COLUMN premise: the scenarios cover four different scales, all above 1 (the page is painted past 1 at every window from 1100 wide up: the floor is not reachable), zoomed included, and the page never renders below 0.99 (applied scales ${ks.map((x) => x.toFixed(4)).join(', ')})`, ks.every((x) => x > 0.99) && ks.filter((x) => x > 1.005).length === ks.length && new Set(ks.map((x) => x.toFixed(2))).size >= 4, JSON.stringify(ks));   // PARKED (the floor was a scenario): ks.some((x) => x >= 0.99 && x < 1.005) &&
     ok(`COLUMN: the text column (the editor's layout width) is IDENTICAL at k = 1, k < 1, k > 1 and zoomed (${sizes.map((n) => `${n}: ${col[n] ? col[n].columnEditor : '?'}`).join(', ')})`, !!base && sizes.every((n) => !!col[n] && Math.abs(col[n].columnEditor - base.columnEditor) < 0.5), JSON.stringify(Object.fromEntries(sizes.map((n) => [n, col[n] && col[n].columnEditor]))));
     ok(`COLUMN: .mode-scroll's content box (clientWidth less its padding) is identical at every scale too (${sizes.map((n) => `${n}: ${col[n] ? col[n].columnScroll : '?'}`).join(', ')})`, !!base && sizes.every((n) => !!col[n] && Math.abs(col[n].columnScroll - base.columnScroll) < 0.5), JSON.stringify(Object.fromEntries(sizes.map((n) => [n, col[n] && col[n].columnScroll]))));
     ok(`COLUMN: bar + the pairing's extra right padding is 10 layout px at every scale (${sizes.map((n) => `${n}: ${col[n] ? col[n].scrollbarWidth + '+' + col[n].scrollPadExtra : '?'}`).join(', ')}), and the bar never exceeds 10`, !!base && sizes.every((n) => !!col[n] && col[n].scrollbarWidth <= 10 && Math.abs(col[n].scrollbarWidth + col[n].scrollPadExtra - 10) < 0.5), JSON.stringify(Object.fromEntries(sizes.map((n) => [n, col[n] && [col[n].scrollbarWidth, col[n].scrollPadExtra]]))));

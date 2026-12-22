@@ -45,6 +45,7 @@ const freshArrival = async (app, { anon = false } = {}) => {
   await sleep(200);
 };
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the first-run gate on a signed-out Page: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   // ==========================================================================
   // S1 — cold boot renders Arrival with both doors in correct states.

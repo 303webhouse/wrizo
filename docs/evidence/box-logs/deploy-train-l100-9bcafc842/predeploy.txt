@@ -1,0 +1,8 @@
+﻿predeploy 2026-12-22 04:58:25Z
+train-l100-2 9bcafc842ba4f8541606b2a4c8d2a7a83c2fe936
+main 54f3b56f6fc0ba99ebfd7aa933b840cbebb744c2
+pair 50940648258 on 2c2ef8413: default 910/911 plus shard 6 cancelled, parked 993/994; the one red (size-s4-dec20 rail-name line) moved by Fable's 9:23 pm ruling
+proof on 9bcafc842: size-s4-dec20 both legs (50972026729), default shard 6's 83 files 83/83 (50972030689), browserless 50972022007, c13-standing 11/11
+bundle index-DF0hYr8y.js equals the pair's
+server diff none; no box turn (Fable)
+retry 2026-12-22 13:31:57Z: first railway up refused (sign-in expired); Nick signed in; guards re-run, main and train unchanged

@@ -30,6 +30,12 @@ function show(item: HTMLElement): void {
   const below = r.bottom + GAP + h <= window.innerHeight - EDGE;
   el.style.left = `${Math.round(Math.max(EDGE, Math.min(window.innerWidth - w - EDGE, r.left + r.width / 2 - w / 2)))}px`;
   el.style.top = `${Math.round(below ? r.bottom + GAP : r.top - GAP - h)}px`;
+  // N1c: the modes stand in a column at the window's right edge (picture 03b): the word goes to the glyph's left, level with it, so it covers no other mode
+  const column = item.closest('.desk-mode-strip');
+  if (column && getComputedStyle(column).flexDirection === 'column') {
+    el.style.left = `${Math.round(Math.max(EDGE, r.left - GAP - w))}px`;
+    el.style.top = `${Math.round(Math.max(EDGE, Math.min(window.innerHeight - h - EDGE, r.top + r.height / 2 - h / 2)))}px`;
+  }
   tip = el;
 }
 

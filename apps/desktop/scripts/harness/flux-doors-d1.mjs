@@ -29,6 +29,7 @@ const READ = `(() => {
   return { box: { left: rb.left, top: rb.top, width: rb.width, height: rb.height }, vw: innerWidth, vh: innerHeight, theme: document.documentElement.getAttribute('data-theme'), compose: door('compose'), login: door('login'), resume: door('resume') };
 })()`;
 
+process.env.WS_INTAKE = '0';   // FIX, Dec 16: the first-time intake is on for everyone. This file reads the two doors down to 360 px, which a new phone no longer shows, and LAUNCH opening a Page: its device holds the way back, ?intake=0. The first-time doors are read by intake-on-dec16.mjs.
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };

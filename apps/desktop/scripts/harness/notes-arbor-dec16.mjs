@@ -6,6 +6,7 @@
 //   A3  the Board's funnel is in reach; the row opens with every control in reach, its words in this theme's face, and picking her tag dims exactly the other Card
 //   A4  Search has its Tags tab; her tag's row is in reach and its name reads against its ground
 //   A5  her tag's view draws its Cards, each inside the screen, their words reading against their ground
+//   A6  the view's Close is the quiet kind: no fill, with the edge, the ink and the height of the Search button beside it (Fable, Dec 17, 4:05 am)
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -130,13 +131,20 @@ try {
       const view = await ev(`(() => { const cs = [...document.querySelectorAll('[data-view-card]')]; return { ids: cs.map((c) => c.dataset.viewCard).sort(), inside: cs.every((c) => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width > 100; }), grid: document.querySelector('.wz-tagview-grid') ? getComputedStyle(document.querySelector('.wz-tagview-grid')).display : null, reads: cs.map((c) => window.__reads(c.querySelector('.board-text') || c)), on: cs.map((c) => window.__reads(c.querySelector('[data-view-on]') || c)) }; })()`);
       await shot(`${label}-5-view`);
       ok(`${T} A5 her tag's view draws its two Cards in a grid, their words reading`, J(worn) === J([THEME.id, label]) && J(view.ids) === J(['n-a', 'n-b']) && view.inside && view.grid === 'grid' && view.reads.every((r) => r >= 4.5) && view.on.every((r) => r >= 4.5), { worn, view });
+
+      // A6
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 600 });
+      await sleep(700);
+      const dress = await ev("Object.fromEntries(['[data-view-back]', '[data-top-search]'].map((s) => { const e = document.querySelector('.wz-tagview-host ' + s); if (!e) return [s, null]; const c = getComputedStyle(e); return [s, { fill: c.backgroundColor, edge: c.borderTopWidth + ' ' + c.borderTopStyle + ' ' + c.borderTopColor, ink: c.color, tall: Math.round(e.getBoundingClientRect().height) }]; }))");
+      const shut = dress['[data-view-back]'], beside = dress['[data-top-search]'];
+      ok(`${T} A6 the view's Close is as quiet as the Search button beside it`, !!shut && !!beside && shut.fill === 'rgba(0, 0, 0, 0)' && shut.fill === beside.fill && shut.edge === beside.edge && shut.ink === beside.ink && shut.tall === beside.tall, dress);
     }
   });
 } catch (e) {
   fails += 1;
   console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
 }
-const EXPECTED = 5 * THEME.rooms.length;
+const EXPECTED = 6 * THEME.rooms.length;
 const pass = count === EXPECTED && fails === 0;
 const NAME = `NOTES-${THEME.name.toUpperCase()}-DEC16`;
 console.log(pass ? `\n${NAME} VERIFY: PASS (${count} checks)` : `\n${NAME} VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);

@@ -9,7 +9,7 @@
 //   B5  "Start Pages" on an unpaired Board opens the same unsaved Page, writing nothing
 //   B6  left without a word: nothing is saved and the Board stays unpaired
 //   B7  "Start Pages", then a word: the two are paired
-//   B8  the Journal's own Board is as before: a Journal Page, no pair, no pin
+//   B8  /journal is the Notes home: it starts no Page and pairs with none (Notes slice 2)
 //   B9  a Page with no Board: the Boards switch makes one Board, once
 // LISTING (Fable, Nov 30 6:12 pm, RULED: a paired Board stays listed in Boards, flagged as its Page's Plan Board, and stays off the Shelf):
 //   L1  the rail's Boards pop-out lists a Board she paired, with the Plan Board flag
@@ -104,11 +104,14 @@ await withHarness(async (app) => {
   ok('B7 "Start Pages", then a word: the two are paired', !!second && second.planBoardId === 'pb-b2', second && { id: second.id, planBoardId: second.planBoardId });
 
   await app.evalJs("location.hash = '#/journal'; null");
-  await soft(app, "!!document.querySelector('.board-canvas')", 'the Journal board');
+  await soft(app, "!!document.querySelector('[data-notes-home]')", 'the Notes home');
   await sleep(900);
-  await press(app, DOOR);
-  const h8 = await hash(app);
-  ok('B8 the Journal\'s own Board is as before: a Journal Page, no pair, no pin', /\/page\/new/.test(h8) && /origin=journal/.test(h8) && !h8.includes('pair=') && !h8.includes('pin='), { h8 });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('B8 the Journal\'s own Board is as before: a Journal Page, no pair, no pin', /\/page\/new/.test(h8) && /origin=journal/.test(h8) && !h8.includes('pair=') && !h8.includes('pin='), { h8 });
+  // PARKED 2026-12-17 (INK, Notes slice 2: New Page is off the Notes Board, Fable 1:51 pm). The check as it stood, verbatim; live successor below:
+  //> ok('B8 [successor] /journal is the Notes Board, and a Page started there is a loose Page: no pair, no pin', /^#\/page\/new(\?origin=loose)?$/.test(h8), { h8 });
+  const home8 = await app.evalJs("({ home: !!document.querySelector('[data-notes-home]'), door: !!document.querySelector('[data-board-door=\"page\"]'), pair: !!document.querySelector('.board-pair') })");
+  ok('B8 [successor 2] /journal is the Notes home: it starts no Page and pairs with none', home8.home && !home8.door && !home8.pair, home8);
 
   await app.evalJs("location.hash = '#/page/pb-p'; null");
   await soft(app, `!!document.querySelector('${SWITCH}')`, 'the page and its switch');

@@ -1,0 +1,10 @@
+﻿time: 2026-12-18T09:42:41Z
+branch: train-l92-1
+head: 10c5d04306f0319dcae26e707288cd6af788e9ac
+origin: 10c5d04306f0319dcae26e707288cd6af788e9ac
+tracked changes: [nomad-reorg-port.css: line-endings only, git sees no difference]
+healthz (live before): {"ok":true,"build":"index-KCKvzssZ"}
+bundle built: index-BG05Twp2.js
+status.railway.com: Fully Operational (read with curl)
+smoke before: SMOKE: PASS (6/6)
+previous live deployment: 213b97cf-0087-4687-9e29-4a0127a6c1b8 (L91 8435bd7f2)

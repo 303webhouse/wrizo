@@ -1,9 +1,9 @@
 import { zipStore } from './zipStore';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
-import { proseDocWithNotes, type Block, type DocxPart, type Seg } from './proseDoc';
+import { proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 
-// WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, one-inch
-// margins, a page number in the foot, and nothing she did not write: no author, no comments, no tracked changes, no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
+// WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
+// as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments, no tracked changes, no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
 // store/proseDoc.ts (the PDF reads the same); this file only writes it as Word's XML.
 
 export type { DocxPart, DocxAsset } from './proseDoc';
@@ -33,15 +33,17 @@ function run(s: Seg): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-function para(b: Block): string {
+function para(b: Block, line: number, sect = ''): string {
   const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list ? 'ListParagraph' : '';
   const left = b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
   const first = b.tabs ? b.tabs * 720 : 0;
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
+  if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
   if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
+  if (sect) p.push(sect);
   const runs = b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 }
@@ -65,10 +67,24 @@ const styles = (): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault
   LEVELS.map(([n, sz, it]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/>${it ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`).join('')
 }<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0"/></w:pPr></w:style></w:styles>`;
 const numbering = (): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪'].map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${[1, 2, 3].map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}</w:numbering>`;
-const footer = (): string => `${HEAD}<w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`;
-const document = (body: string, endnotes: boolean): string => `${HEAD}<w:document ${W}><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="rId3"/>${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+// ---- her page setup: margins (the screen's own 0.684 and 1.526 inch), the head and the foot
+const MARGIN: Record<PageSetup['margins'], number> = { normal: 1440, narrow: 985, wide: 2197 };
+const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
+/** The head or the foot of one setup: her line (centred, small), then the page number where she put it. A foot with only a centred number is the file's first foot, written as it always was. Null: nothing stands there. */
+function edge(kind: 'head' | 'foot', s: PageSetup): string | null {
+  const text = (kind === 'head' ? s.headers : s.footers);
+  const mine = s.pageNumbers.on && (kind === 'head') === (s.pageNumbers.placement === 'top-right');
+  const ps: string[] = [];
+  if (text.on && text.text) ps.push(`<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${esc(text.text)}</w:t></w:r></w:p>`);
+  if (mine) ps.push(`<w:p><w:pPr>${ps.length || kind === 'head' ? '<w:spacing w:after="0"/>' : ''}<w:jc w:val="${s.pageNumbers.placement === 'bottom-center' ? 'center' : 'right'}"/></w:pPr>${FIELD}</w:p>`);
+  if (!ps.length) return null;
+  const tag = kind === 'head' ? 'hdr' : 'ftr';
+  return `${HEAD}<w:${tag} ${W}>${ps.join('')}</w:${tag}>`;
+}
+const sectPr = (s: PageSetup, refs: string, endnotes: boolean): string => `<w:sectPr>${refs}${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${MARGIN[s.margins]}" w:right="${MARGIN[s.margins]}" w:bottom="${MARGIN[s.margins]}" w:left="${MARGIN[s.margins]}" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`;
+const document = (body: string, last: string): string => `${HEAD}<w:document ${W}><w:body>${body}${last}</w:body></w:document>`;
 const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
-const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="${WORD}.footer+xml"/></Types>`;
+const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/></Types>`;
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const rels = (list: Array<[string, string]>): string => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${REL}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
 
@@ -78,16 +94,33 @@ export const DOCX_MIME = `${WORD}.document`;
 export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Uint8Array | null {
   const doc = proseDocWithNotes(title, parts, ids, plan, attach);
   if (!doc) return null;
+  // each setup's foot and head, one part for each different one (two setups that print alike share it)
+  const feet: string[] = [], heads: string[] = [];
+  // Word gives a Section with no head or foot the one before's, so once any Section has one, every other says plainly that it has none
+  const own = doc.pages.map((s) => ({ foot: edge('foot', s), head: edge('head', s) }));
+  const none = (tag: 'hdr' | 'ftr'): string => `${HEAD}<w:${tag} ${W}><w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p></w:${tag}>`;
+  if (own.some((o) => o.foot)) own.forEach((o) => { o.foot ??= none('ftr'); });
+  if (own.some((o) => o.head)) own.forEach((o) => { o.head ??= none('hdr'); });
+  const slot = (list: string[], xml: string | null): number => (xml === null ? -1 : (list.includes(xml) ? list : (list.push(xml), list)).indexOf(xml));
+  const where = own.map((o) => ({ foot: slot(feet, o.foot), head: slot(heads, o.head) }));
+  const rid = (kind: 'foot' | 'head', i: number): string => `rId${3 + i + (kind === 'head' ? feet.length : 0)}`;
+  const refs = doc.pages.map((_, k) => `${where[k].head >= 0 ? `<w:headerReference w:type="default" r:id="${rid('head', where[k].head)}"/>` : ''}${where[k].foot >= 0 ? `<w:footerReference w:type="default" r:id="${rid('foot', where[k].foot)}"/>` : ''}`);
+  const sect = (k: number, last: boolean): string => sectPr(doc.pages[k], refs[k], last && doc.endnotes.length > 0);
+  // a setup's last paragraph carries the break to the next (Word's own section break, on a new page); the document's last setup ends the body
+  const lastOf = (k: number): number => { let at = -1; doc.blocks.forEach((b, i) => { if ((b.sec ?? 0) === k) at = i; }); return at; };
+  const breaks = new Map<number, string>(doc.pages.slice(0, -1).map((_, k) => [lastOf(k), sect(k, false)]));
+  const body = doc.blocks.map((b, i) => para(b, Math.round(doc.pages[b.sec ?? 0].lineSpacing * 240), breaks.get(i))).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();
   const files: Array<[string, string]> = [
-    ['[Content_Types].xml', TYPES.replace('</Types>', `${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}</Types>`)],
+    ['[Content_Types].xml', TYPES.replace('</Types>', `${feet.map((_, i) => `<Override PartName="/word/footer${i + 1}.xml" ContentType="${WORD}.footer+xml"/>`).join('')}${heads.map((_, i) => `<Override PartName="/word/header${i + 1}.xml" ContentType="${WORD}.header+xml"/>`).join('')}${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}</Types>`)],
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
-    ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ['footer', 'footer1.xml'], ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`])])],
-    ['word/document.xml', document(doc.blocks.map(para).join(''), doc.endnotes.length > 0)],
+    ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`])])],
+    ['word/document.xml', document(body, sect(doc.pages.length - 1, true))],
     ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}</w:styles>`)],
     ['word/numbering.xml', numbering()],
-    ['word/footer1.xml', footer()],
+    ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
+    ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list)]),
   ];
   return zipStore(files.map(([name, text]) => ({ name, data: enc.encode(text) })));

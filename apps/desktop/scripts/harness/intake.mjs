@@ -65,11 +65,13 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
 
-  await front('?arbor2room=day');
+  //>  await front('?arbor2room=day');   // SUPERSEDED (FIX, Dec 16: the first-time intake is on for everyone): off is now asked for, kept verbatim
+  await front('?intake=0&arbor2room=day');
   const pressed1 = await write();
   await soft("!!document.querySelector('.forward-only-editor') || !!document.querySelector('.wz-chooser')");
   const g1 = await ev(STATE);
-  ok('G1 without ?intake=1 nothing changes: Write leaves the doors for a Page as today, and no intake screen is drawn', pressed1 && !g1.intake && /^#\/page\//.test(g1.hash), { pressed1, ...g1 });
+  //>  ok('G1 without ?intake=1 nothing changes: Write leaves the doors for a Page as today, and no intake screen is drawn', pressed1 && !g1.intake && /^#\/page\//.test(g1.hash), { pressed1, ...g1 });   // SUPERSEDED (FIX, Dec 16: the first-time intake is on for everyone), kept verbatim
+  ok('G1 [successor, Dec 16] with ?intake=0 the door is as it was: Write leaves the doors for a Page, and no intake screen is drawn', pressed1 && !g1.intake && /^#\/page\//.test(g1.hash), { pressed1, ...g1 });
 
   await front('?intake=1&arbor2room=day');
   const before = await ev(SAVED);

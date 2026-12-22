@@ -70,7 +70,9 @@ const PLACES = [
   ["data-category='theme'", '24-themes'], ["data-category='settings'", '25-settings'], ['.wz-reorg-where-item::before', '18-where-you-are'],
   ["data-mode-key='freewrite'", '12-free-write'], ["data-mode-key='draft'", '13-draft'], ["data-mode-key='revise'", '14-revise'], ["data-mode-key='workshop'", '15-workshop'], ["data-mode-key='publish'", '16-publish'], ['[data-page-plan-door]', '17-boards'],
   ['#wz-sliver-tab-text', '02-text'], ['#wz-sliver-tab-ink', '27-ink'], ['#wz-sliver-tab-parts', '28-sections'],
-  ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-links', '30-sources'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
+  // PARKED 2026-12-18 (TRUST, Notes slice 3 small tip; Fable, Dec 17, 5:25 pm item 3: Nomad's middle tab is Notes and wears its word, no glyph, since the final set has none; Nick, Dec 16). The line as it stood, verbatim; live successor below:
+  //> ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-links', '30-sources'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
+  ['#wz-tutor-tab-plan', '29-the-plan'], ['#wz-tutor-tab-tutor', '03-feedback'], ['#wz-tutor-tab-export', '16-publish'],
 ];
 const unworn = PLACES.filter(([part, slug]) => { const d = drawn(part); return !(d && files[slug] && d.svg.includes(files[slug])); });
 ok('N3 every place that draws a glyph wears its file from the README\'s table', unworn.length === 0, unworn.slice(0, 4).map(([p, s]) => `${p} wants ${s}`).join(' | '));

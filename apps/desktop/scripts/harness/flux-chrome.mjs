@@ -54,7 +54,9 @@ const MENU = (panelSel, gripSel) => `(() => { const p = document.querySelector($
   return { open: p.getAttribute('data-open'), image: s.backgroundImage, layers: (s.backgroundImage.match(/linear-gradient/g) || []).length, beamY: parseFloat(s.getPropertyValue('--beam-y')), slideTop: sr.top,
     gripMid: gr.top + gr.height / 2, panelShadow: getComputedStyle(p).boxShadow, tabs, anims, panelTop: pr.top }; })()`;
 const floating = (m) => !!m && m.tabs.length === 3 && m.tabs.every((t) => opaque(t.bg)) && m.tabs[1].left - m.tabs[0].right >= 8 && m.tabs[2].left - m.tabs[1].right >= 8;
-const outlined = (m) => !!m && m.open === 'true' && m.layers === 4 && m.panelShadow === 'none' && floating(m)
+// M1 (Nick, Dec 21): the outline is three lines now (top, far side, foot); the fourth, up the side that faces the page, is gone. The original line, parked verbatim:
+// const outlined = (m) => !!m && m.open === 'true' && m.layers === 4 && m.panelShadow === 'none' && floating(m)
+const outlined = (m) => !!m && m.open === 'true' && m.layers === 3 && m.panelShadow === 'none' && floating(m)
   && Math.abs((m.slideTop + m.beamY) - m.tabs[0].mid) <= 2 && Math.abs(m.gripMid - m.tabs[0].mid) <= 3;
 
 // every rail box and the ... box, top to bottom: whole inside the window, and each below the one before (pins aside: they stand two to a row)
@@ -204,7 +206,9 @@ await withHarness(async (app) => {
   await sleep(90);
   const rm = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
   const rmFrame = await app.evalJs("({ running: document.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '') && a.playState === 'running').length, rail: getComputedStyle(document.querySelector('[data-reorg-rail]')).backgroundImage, top: getComputedStyle(document.querySelector('.reorg-top')).backgroundImage })");
-  ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 4 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
+  // M1 (Nick, Dec 21): three layers now; the line before, parked verbatim:
+  // ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 4 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
+  ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 3 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
   await app.emulateMedia([]);
 
   // ---- Distraction Free (the account's own switch, through the app's seam for it) ----
@@ -214,7 +218,9 @@ await withHarness(async (app) => {
   await sleep(90);
   const df = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
   const dfRun = await app.evalJs("document.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '') && a.playState === 'running' && a.effect.getComputedTiming().duration > 20).length");
-  ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 4 && dfRun === 0, { df, dfRun });
+  // M1 (Nick, Dec 21): three layers now; the line before, parked verbatim:
+  // ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 4 && dfRun === 0, { df, dfRun });
+  ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 3 && dfRun === 0, { df, dfRun });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);

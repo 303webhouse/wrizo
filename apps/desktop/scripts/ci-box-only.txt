@@ -6,6 +6,8 @@ glitch-meter.mjs
 rhizome-latency.mjs
 rhizome-latency-mutant.mjs
 typing-latency-scroll.mjs
+# NOMAD (Fable, Dec 19, 11:02 pm): Nomad by day at 2560 x 1250, the page staying put and the walk advancing while she types; CHAT 1 runs it in L98's box turn on both builds
+nomad-typing-latency.mjs
 arbor2-caret-latency.mjs
 l-method.mjs
 # Run only under a room pin the box launcher sets (WS_URL_SEARCH='?arbor2=1&arbor2room=day'): the pair sets no WS_URL_SEARCH, so each fails its own

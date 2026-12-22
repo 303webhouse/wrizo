@@ -92,7 +92,9 @@ await withHarness(async (app) => {
     ['RAIL', '#/page/dp-1', '.forward-only-editor', '[data-reorg-rail], .desk-rail, .desk-frame-strip', ['link', 'file', 'address']],
     ['PAGE', '#/page/dp-1', '.forward-only-editor', '.forward-only-editor', ['link', 'file']],
     ['BOARD', '#/page/db-1', '.board-canvas', '.board-canvas', ['link', 'file', 'address']],
-    ['JOURNAL', '#/journal', '.board-canvas', '.board-canvas', ['link', 'file']],
+    // PARKED 2026-12-17 (INK, Notes slice 2: /journal is the Notes home in the redesign, a list of notes with no canvas). The line as it stood, verbatim; live successor below:
+    //>    ['JOURNAL', '#/journal', '.board-canvas', '.board-canvas', ['link', 'file']],
+    ['JOURNAL', '#/journal', '[data-notes-home]', '[data-notes-home]', ['link', 'file']],
     ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
   ];
   const KINDS = { link, file, address };
@@ -103,7 +105,11 @@ await withHarness(async (app) => {
       // //   await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, await spot(app, sel), KINDS[kind]());
       // Live successor: the same line, told that over the Board's canvas a file's drop happens and ends cancelled (the Board's own handler), as it does over a field.
       const p = await spot(app, sel);
-      if (name === 'BOARD' && kind === 'file') p.inField = true;
+      // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+      //> if (name === 'BOARD' && kind === 'file') p.inField = true;
+      // PARKED 2026-12-17 (INK, Notes slice 2: the Notes home has no canvas to take a file). The line as it stood, verbatim; live successor below:
+      //> if ((name === 'BOARD' || name === 'JOURNAL') && kind === 'file') p.inField = true;   // /journal is the Notes Board: its canvas takes the drop, as any Board's does
+      if (name === 'BOARD' && kind === 'file') p.inField = true;   // the Notes home takes no drop, so a file dropped there is refused like any other spot that takes none
       await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, p, KINDS[kind]());
     }
   }

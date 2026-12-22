@@ -1,0 +1,78 @@
+/* NOTES, slice 1 (TRUST): the New Note box, the line under it (Kept, Undo), the once-only line about the Journal, and the pop-out's rows. Colours and faces are the theme's own tokens. */
+.wz-note-veil{ position:fixed; inset:0; z-index:1200; display:flex; align-items:flex-start; justify-content:center; padding:18vh 16px 16px; background:rgba(0,0,0,.28); }
+.wz-note-box{ width:min(460px, 100%); box-sizing:border-box; display:flex; flex-direction:column; background:var(--ink-900, #14161a); color:var(--text-hi, #e8e6e0); border:1px solid var(--ink-border, #3a3f47); border-radius:var(--radius-sm, 4px); box-shadow:0 10px 30px rgba(0,0,0,.45); font-family:var(--font-ui); }
+.wz-note-head{ display:flex; align-items:center; gap:8px; padding:10px 10px 8px 14px; border-bottom:1px solid var(--ink-border, #3a3f47); }
+.wz-note-title{ font-size:14px; }
+.wz-note-to{ margin-left:auto; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-mid, #9aa0a8); border:1px solid var(--ink-border, #3a3f47); border-radius:999px; padding:3px 10px; }
+.wz-note-close, .wz-note-moved button[data-notes-moved-close]{ width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid transparent; border-radius:var(--radius-sm, 4px); color:var(--text-mid, #9aa0a8); cursor:pointer; padding:0; }
+.wz-note-close:hover, .wz-note-moved button[data-notes-moved-close]:hover{ color:var(--text-hi, #e8e6e0); border-color:var(--ink-border, #3a3f47); }
+.wz-note-field{ display:block; width:100%; box-sizing:border-box; resize:vertical; min-height:110px; max-height:46vh; padding:12px 14px; background:transparent; color:inherit; border:0; outline:none; font:inherit; font-size:15px; line-height:1.5; }
+.wz-note-field::placeholder{ color:var(--text-mid, #9aa0a8); }
+.wz-note-foot{ display:flex; align-items:center; gap:8px; padding:8px 10px 10px 14px; border-top:1px solid var(--ink-border, #3a3f47); }
+.wz-note-from{ display:inline-flex; align-items:center; gap:6px; min-width:0; font-size:12px; color:var(--text-mid, #9aa0a8); }
+.wz-note-from-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wz-note-keep{ margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:8px; padding:7px 12px; background:none; color:var(--text-hi, #e8e6e0); border:1px solid var(--text-mid, #9aa0a8); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; cursor:pointer; }
+.wz-note-keep:disabled{ opacity:.45; cursor:default; }
+.wz-note-keep kbd{ font:inherit; font-size:11px; color:var(--text-mid, #9aa0a8); }
+.wz-note-line, .wz-note-moved{ position:fixed; z-index:1100; left:50%; transform:translateX(-50%); bottom:18px; box-sizing:border-box; max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px; padding:8px 8px 8px 14px; background:var(--ink-900, #14161a); color:var(--text-hi, #e8e6e0); border:1px solid var(--ink-border, #3a3f47); border-radius:var(--radius-sm, 4px); box-shadow:0 6px 20px rgba(0,0,0,.35); font-family:var(--font-ui); font-size:13px; }
+.wz-note-moved{ bottom:64px; }
+.wz-note-line button, .wz-note-moved button[data-notes-put-back]{ flex:none; padding:6px 10px; background:none; color:inherit; border:1px solid var(--text-mid, #9aa0a8); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; cursor:pointer; }
+.wz-cascade-action.wz-notes-new{ display:flex; align-items:center; gap:9px; }
+[data-theme='flux'] .wz-strip-glyph .wz-note-glyph{ display:block; width:16px; height:16px; }
+.wz-notes-row{ display:flex; align-items:baseline; gap:10px; width:100%; }
+.wz-notes-row-words{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; }
+.wz-notes-row-when{ flex:none; font-size:11px; color:var(--text-mid, #9aa0a8); }
+/* THE NOTES HOME, slice 2 (INK; components/notes/NotesHome.tsx). The grid, the Cards and the bar are a tag's view's own (46-tag-view.css); this is what the home adds. */
+.wz-noteshome .wz-tagview-head{ gap:12px; }
+.wz-noteshome-reach{ display:inline-flex; border:1px solid var(--ink-border); }
+.wz-noteshome-reach > button{ padding:4px 11px; border:0; background:none; font:inherit; font-size:11.5px; color:var(--text-mid); cursor:pointer; }
+.wz-noteshome-reach > button[aria-pressed='true']{ background:var(--ink-border); color:var(--text-hi); }
+.wz-noteshome-reach > button:disabled{ opacity:.4; cursor:default; }
+.wz-noteshome-doors{ margin-left:auto; display:flex; align-items:center; gap:6px; }
+.wz-noteshome-doors button, .wz-noteshome-views button{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:28px; height:26px; padding:0; border:1px solid transparent; border-radius:var(--radius-sm, 4px); background:none; color:var(--text-mid); cursor:pointer; }
+.wz-noteshome-doors button{ border-color:var(--ink-border); }
+.wz-noteshome-doors button:hover, .wz-noteshome-views button:hover{ color:var(--text-hi); border-color:var(--text-mid); }
+.wz-noteshome-views{ display:flex; align-items:center; gap:4px; }
+.wz-noteshome-views button svg{ width:16px; height:16px; }
+.wz-noteshome-views button[aria-pressed='true']{ color:var(--text-hi); border-color:var(--ink-border); }
+.wz-noteshome-list.wz-noteshome-list.wz-noteshome-list{ grid-template-columns:minmax(0, 720px); gap:8px; }
+.wz-noteshome-foot{ display:flex; align-items:baseline; gap:10px; margin-top:9px; font-size:11.5px; color:var(--ink-on-card-meta, var(--text-mid)); }
+.wz-noteshome-from{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.wz-noteshome-from:hover{ text-decoration:underline; }
+.wz-noteshome-when{ margin-left:auto; flex:none; }
+.wz-noteshome :is(.wz-noteshome-reach, .wz-noteshome-doors) button:focus-visible, .wz-noteshome-views button:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
+/* NOTES, slice 2, the pop-out and the box (INK; components/cascade/NotesPanel.tsx, components/notes/NoteTagList.tsx). */
+.wz-notes-search{ position:relative; margin:8px 0 2px; }
+.wz-notes-search > input{ box-sizing:border-box; width:100%; padding:6px 28px 6px 9px; border:1px solid var(--ink-border, #3a3f47); background:none; color:inherit; font:inherit; font-size:12.5px; }
+.wz-notes-search > input::placeholder{ color:var(--text-mid, #9aa0a8); }
+.wz-notes-search-hint{ position:absolute; right:8px; top:50%; transform:translateY(-50%); padding:0 5px; border:1px solid var(--ink-border, #3a3f47); font-size:11px; color:var(--text-mid, #9aa0a8); pointer-events:none; }
+.wz-cascade-action.wz-notes-tags{ display:flex; align-items:center; gap:8px; width:100%; }
+.wz-notes-tags-count{ margin-left:auto; font-size:11.5px; color:var(--text-mid, #9aa0a8); }
+.wz-notes-newest{ display:flex; align-items:baseline; justify-content:space-between; margin:10px 0 2px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid, #9aa0a8); }
+.wz-notes-new-count{ letter-spacing:0; text-transform:none; font-size:11.5px; color:var(--accent-rest, currentColor); }
+.wz-notes-new-line{ margin:0 0 4px; font-size:11.5px; color:var(--text-mid, #9aa0a8); }
+.wz-note-box{ position:relative; }
+.wz-note-picker{ --card-stock:var(--ink-900, #14161a); --ink-on-card:var(--text-hi, #e8e6e0); --card-hairline:var(--ink-border, #3a3f47); position:absolute; z-index:5; }
+/* NOTES, slice 3 (TRUST): From This Page, the first group of the Back menu's Notes tab. Its head is the Assets head's; the rows are the pop-out's. Tokens only, so every theme wears it as it wears the Sources groups under it. */
+.wz-notes-here{ margin:0 0 10px; }
+.wz-notes-here-head{ display:flex; align-items:center; gap:8px; min-height:32px; }
+.wz-notes-here-head > span:first-child{ flex:1; min-width:0; }
+.wz-notes-here-count{ margin-left:4px; font-size:11.5px; color:var(--text-mid); }
+.wz-notes-here-new{ flex:none; display:inline-flex; align-items:center; gap:3px; min-width:28px; height:28px; padding:0 6px; background:none; color:var(--text-mid); border:1px solid transparent; border-radius:var(--radius-sm, 4px); font:inherit; font-size:15px; line-height:1; cursor:pointer; }
+.wz-notes-here-new:hover, .wz-notes-here-new:focus-visible{ color:var(--text-hi); border-color:var(--ink-border, currentColor); }
+.wz-notes-here-list{ list-style:none; margin:0; padding:0; }
+.wz-notes-here-item{ margin:0 0 6px; }
+.wz-notes-here-row{ display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; box-sizing:border-box; padding:8px 10px; background:none; color:var(--text-hi); border:1px solid var(--ink-border, currentColor); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; line-height:1.4; text-align:left; cursor:pointer; }
+.wz-notes-here-row:hover, .wz-notes-here-row:focus-visible{ border-color:var(--text-mid); }
+.wz-notes-here-words{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.wz-notes-here-when{ align-self:flex-end; font-size:11px; color:var(--text-mid); }
+.wz-note-tag{ color:var(--accent-rest, var(--text-hi)); }
+/* the Sources head's + and, in Flux, its one "?" beside it (Notes slice 3, small tip): one flex item, so the head's row keeps its two ends */
+.wz-back-assets-tools{ display:inline-flex; align-items:center; gap:6px; flex:none; }
+/* NOTES, a wide window (INK, Dec 18; Fable's 11:35 pm order, item 2). At 2560 x 1250 the home and a tag's view drew one 1100 px column with the rest bare, and the pop-out kept its 300 px strip beside 2200 px of free ground. Layout only, only from 1800 px up (1366 is as it was): the column grows with the window and its Cards stay 300-380 px, so more of them stand in a row (six at 2560); the Notes pop-out takes a 400 px strip, and never more than the room between the rail and the page (--wz-rail-room, measured while it is open), so it does not cover the page. The type is not touched here: one rule for it goes to Nick. */
+@media (min-width:1800px){
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview.is-framed{ width:min(100%, 2200px); }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-grid{ grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+  .wz-tagview-host{ --frame-max:2200px; }   /* the frame's own cap (1720 px) is what held the column; this lifts it on these two screens only, and the cascade anchor reads the same token, so its left edge follows */
+  :root[data-theme] .wz-cascade-panel.wz-cascade-panel.wz-cascade-panel[data-category='journal']:not([data-visible='false']){ width:min(400px, var(--wz-rail-room, 400px)); max-width:min(400px, var(--wz-rail-room, 400px)); }
+}

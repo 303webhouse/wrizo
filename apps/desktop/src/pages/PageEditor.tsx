@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard } from '../store/persistence';
+import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
 import { INTAKE_GATE } from '../store/intakeGate';
@@ -50,6 +50,7 @@ import { specialOf } from '../reorg/docKinds';
 import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
+import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
@@ -58,9 +59,10 @@ import type { Stroke } from '../types';
 import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
-import { textV2On } from '../reorg/textV2';
 import { CopyIcon } from '../components/DrawerIcons';
 import { BoardEditor } from '../components/BoardEditor';
+import { NotesHome } from '../components/notes/NotesHome';
+import { getSystemKind } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -384,6 +386,8 @@ function PageEditorView({ id }: { id: string }) {
   // below stops applying the instant the row exists.
   const unbornRef = useRef(unborn);
   unbornRef.current = unborn;
+  // "+ New Section" asks the Front menu's row for the new Section to take the caret (for its name), so this blank page does not take it at mount; read once, here (reorg/menuCarry.ts)
+  const [nameFirst] = useState(() => sectionNameWanted() && isUnborn(id));
   const lastSavedRef = useRef(initialText);
   const editorRef = useRef<HTMLDivElement>(null);
   // TOOLS #14-r3: the size box's HELD highlight (see holdSizeSelection below). A hook, so it lives up here with the others, above the vanished-page early return - r2 put it below that return (hooks-order-ast red)
@@ -1022,7 +1026,7 @@ function PageEditorView({ id }: { id: string }) {
         insertMarkerRef={insertMarkerRef}
         initialText={modeSeed}
         mode={mode}
-        autoFocus={initialText.trim() === ''}
+        autoFocus={initialText.trim() === '' && !nameFirst}
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         lens={lensActive}
@@ -1255,8 +1259,8 @@ function PageEditorView({ id }: { id: string }) {
         { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
         { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
         { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
-        // ?textv2=1: Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
-        ...(textV2On() ? [{ id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } }] : []),
+        // Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
+        { id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } },
       ] },
     ]);
     return true;
@@ -1341,6 +1345,7 @@ function PageEditorView({ id }: { id: string }) {
     onToggleEraser: () => setEraserArmed(a => !a),
     onDrawOnBoard: mode === 'journal' ? undefined : openDrawOnBoard,
     sheet: () => inkSheetRef.current,
+    swatchEntry: { entryId: id },
   };
   const pageInkTab = pageInk
     ? { instrument: { value: instrumentNow, onChange: setInstrument, onPenDown: penDownToPage }, inkOptions: instrumentNow === 'ink' ? inkZone : undefined }
@@ -1761,7 +1766,7 @@ export function PageEditor() {
   useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
-  if (entry?.pageType === 'board') return <BoardEditor key={id} id={id} />;
+  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <BoardEditor key={id} id={id} />;
   if (entry?.pageType === 'script') return <ScriptEditor key={id} id={id} />;
   // ITEM 104 HOTFIX — THE VANISHED-PAGE DECISION BELONGS HERE, NOT INSIDE THE
   // VIEW. PageEditorView still carries `useCascade` BELOW its own `if (!entry)`

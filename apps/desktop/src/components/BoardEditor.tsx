@@ -62,6 +62,7 @@ import { isPictureCard, useTraceOver } from './board/useTraceOver';
 import type { PageFaceSubject } from './PageFace';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
+import { journalMove } from '../store/notes';
 import { DeckWizard } from './DeckWizard';
 import { DECKS } from '../decks/library';
 import { StepHelp } from './StepHelp';
@@ -197,7 +198,7 @@ export function BoardEditor({ id }: { id: string }) {
   // behavior is untouched by every one of those branches (S3's own "User
   // Boards are untouched by this slice" law).
   const systemKind = getSystemKind(initialEntry);
-  const isSystemBoard = !!systemKind;
+  const isSystemBoard = !!systemKind && systemKind !== 'notes';   // Notes is hers to write on: its Cards are made, changed and deleted like any Board's
   // AB1 S1 — DeskFrame owns the viewport at >=1100px only; below that this
   // renders its exact pre-AB1 markup. No mode strip on Board (Trellis-side
   // by design — matches w1.mjs's existing "board never gets mode tabs"
@@ -221,8 +222,8 @@ export function BoardEditor({ id }: { id: string }) {
   const unbornRef = useRef(unborn);
   unbornRef.current = unborn;
 
-  // a system board and a page's paired Plan board take no part in the way-back (the slot keeps the page's own departure); decided once per mount [BoardEditor §21]
-  const [participatesInWayBack] = useState(() => !isSystemBoard && !getPairedPageId(id));
+  // a system board, the Notes Board and a page's paired Plan board take no part in the way-back (the slot keeps the page's own departure); decided once per mount [BoardEditor §21]
+  const [participatesInWayBack] = useState(() => !systemKind && !getPairedPageId(id));
   // W2 - THE WALK'S CARET: a card written in the Walk is a writing surface, so "Write this" (and any departure from the Walk) keeps the caret in the card for the way back. Only while the Walk's card editor is mounted; every other board
   // view still hands this hook neither element nor offset, as before. The step itself and the view are the Deck's own device-local memory (setWalkPos, boardMode).
   const walkEditor = () => document.querySelector<HTMLElement>('.walk-card .board-popup-editor');
@@ -514,7 +515,7 @@ export function BoardEditor({ id }: { id: string }) {
   );
   // describePageHome knows nothing of system boards, so their home label comes from the lexicon here (trash, shelf, journal) [BoardEditor §26]
   const homeLabel = systemKind
-    ? t(systemKind === 'trash' ? 'boardHomeLabelTrash' : systemKind === 'shelf' ? 'boardHomeLabelShelf' : 'boardHomeLabelJournal')
+    ? t(systemKind === 'notes' ? 'drawerPlaceNotes' : systemKind === 'trash' ? 'boardHomeLabelTrash' : systemKind === 'shelf' ? 'boardHomeLabelShelf' : 'boardHomeLabelJournal')
     : describedHomeLabel;
   // B1 S3 — a system Board's own home/membership is never alterable via the
   // Page face's generic sending grammar: filing it into a project would
@@ -538,7 +539,7 @@ export function BoardEditor({ id }: { id: string }) {
     onAddTag: addTag,
     onRemoveTag: removeTag,
     onOpenPortToBoard: () => setPortOpen(true),
-    onOpenPin: isSystemBoard ? () => {} : () => setPinOpen(true),
+    onOpenPin: systemKind ? () => {} : () => setPinOpen(true),
   };
   const cascade = useCascade({ subject: pageFaceSubject, project, navigate });
 
@@ -833,7 +834,9 @@ export function BoardEditor({ id }: { id: string }) {
   // own click on the sliver's "From a deck…" row (see sliverContent below —
   // absent whole on a system Board, the same law onAddCard/onAddPageCard/
   // onAddExistingPage already carry).
-  const onAddFromDeck = () => setDeckWizardOpen(true);
+  // NOMAD: one layer at a time (Nick, Dec 17, 8:22 pm: the Presets "confuse the User since the first step of options remains on the screen"): the Front menu that held this row closes through
+  // its own path as the Presets open (nomad-presets-one.mjs). The other themes keep today's behaviour; PRESETS-B owns theirs.
+  const onAddFromDeck = () => { if (theme === 'nomad') closeDrawer('tools'); setDeckWizardOpen(true); };
 
   // BG1 S1 — "New Lane," STORYBOARD's own door. The lane-append mechanism
   // already existed (BoardProjection.tsx's own `addLane`) but was unreachable
@@ -1006,7 +1009,7 @@ export function BoardEditor({ id }: { id: string }) {
   // of anywhere sensible). Home ('/') is the correct, uniform fallback for
   // a page with no project and no natural "up" — the exact same reasoning
   // PageEditor.tsx's own backTo already applies to a loose-origin page.
-  const backTo = project ? `/project/${project.id}` : isSystemBoard ? '/' : '/journal';
+  const backTo = project ? `/project/${project.id}` : systemKind ? '/' : '/journal';
   // ITEM 133 — one derivation (store/entryText.ts's boardName), not this file's
   // own third reading of the same field.
   const title = boardName(initialEntry.text, 'Untitled');
@@ -1113,7 +1116,11 @@ export function BoardEditor({ id }: { id: string }) {
     // place keeps no board menu, as before.
     if (systemKind === 'trash') {
       const n = getDeletedEntries().length + getTrashedCards().length;
-      const title = n === 1 ? t('emptyTrashQuestionOne') : t('emptyTrashQuestionMany').replace('{n}', String(n));
+      const asked = n === 1 ? t('emptyTrashQuestionOne') : t('emptyTrashQuestionMany').replace('{n}', String(n));
+      // until she has been told that her Journal's Pages came here, the question names them
+      const moved = journalMove();
+      const hers = moved && !moved.told ? moved.count : 0;
+      const title = hers === 0 ? asked : `${asked} ${hers === 1 ? t('emptyTrashJournalOne') : t('emptyTrashJournalMany').replace('{n}', String(hers))}`;
       openContextMenu(x, y, [{ label: t('ctxEmptyTrash'), disabled: n === 0, onSelect: () => requestDelete(() => { emptyTrash(); setSelectedId(null); flushNow(); }, { title, always: true }) }]);
       return;
     }
@@ -1629,6 +1636,7 @@ export function BoardEditor({ id }: { id: string }) {
           shape={sheetOf(popupBox)!}
           strokes={popupBox.strokes ?? NO_STROKES}
           historyKey={`${id}:${popupBox.id}`}
+          swatchEntry={{ entryId: id, boxId: popupBox.id }}
           onStrokes={(next) => setBoxes(prev => prev.map(b => (b.id === popupBox.id ? { ...b, strokes: next } : b)))}
           pen={boardPen}
           onPick={(n) => setBoardPen((p) => ({ ...p, ...n }))}
@@ -1679,7 +1687,7 @@ export function BoardEditor({ id }: { id: string }) {
   const unbornHrefFromThisBoard = (): string | null => {
     if (systemKind === 'trash') return null;
     if (systemKind === 'journal') return unbornHref({ origin: 'journal' });
-    if (systemKind === 'shelf') return unbornHref({ origin: 'loose' });
+    if (systemKind === 'shelf' || systemKind === 'notes') return unbornHref({ origin: 'loose' });
     // ITEM 87 (clause 1) — a page opened FROM a board is a page to work on, so
     // this door declares Draft too, the same as the cascade's New Page.
     return unbornHref({ origin: 'loose', binderId: project?.id ?? null, pairBoardId: id });
@@ -1869,7 +1877,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true, swatchEntry: { entryId: id } }
           : undefined,
       }
     : {};

@@ -1,0 +1,1 @@
+L95 pair evidence. full-pair-50415148129-77fecc21a.md is the pair for the deployed train (970/970 on both legs). first-cut-red-pair-50368723550-81a121c1b.md is the first cut (train-l95-1), four files red on both legs, which waited for TRUST's mended tip. Speed turns: docs/evidence/box-logs/speed-dec19-l95-l94/.

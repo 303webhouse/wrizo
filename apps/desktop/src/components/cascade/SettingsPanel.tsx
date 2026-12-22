@@ -1,5 +1,6 @@
 import { useAskBeforeDelete, setAskBeforeDelete } from '../../store/deleteGate';
 import { useNoAi, setNoAi } from '../../store/noAi';
+import { useThemePrefs, setThemePrefs } from '../../store/themePrefs';
 import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { getCurrentUser } from '../../store/currentUser';
@@ -37,6 +38,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const signingOut = useSigningOut();
   const askBeforeDelete = useAskBeforeDelete();
   const noAi = useNoAi();
+  const fadeMenus = useThemePrefs().fade === 'on';   // the old Fade pref, which the dissolve already reads (store/themePrefs.ts); On by default
   const theme = useTheme();
   const cast = useCast();
   const casts = useRef<HTMLDivElement>(null);   // the Shade row's two swatches name themselves (InkTip)
@@ -113,6 +115,11 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <a className="wz-cascade-action" href="#/privacy" target="_blank" rel="noopener">{t('settingsPrivacy')}</a>
         <a className="wz-cascade-action" href="#/terms" target="_blank" rel="noopener">{t('settingsTerms')}</a>
       </div>
+      {/* TRUST (Nick, Dec 18, 11:03 am: "we need an option in all the themes for a User to turn off the menu fade. Some may find that distracting/annoying"): the one switch, the same place in every theme. Off, the bars stay up while she types */}
+      <button type="button" className="wz-cascade-switch" role="switch" data-fade-menus aria-checked={fadeMenus ? 'true' : 'false'} onClick={() => setThemePrefs({ fade: fadeMenus ? 'off' : 'on' })}>
+        <span>{t('settingsFadeMenus')}</span>
+        <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+      </button>
       {/* BOARD CONTEXT MENU: the one setting for every delete - ticking "Don't ask me again" in the dialog turns it off; this turns it back on (per device) */}
       <button type="button" className="wz-cascade-switch" role="switch" aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
         <span>{t('settingsAskBeforeDelete')}</span>

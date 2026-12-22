@@ -11,7 +11,6 @@ import { machina2Enabled } from './machina2/flag';
 import { MachinaWordmark } from './machina2/wordmark';
 import { FLUX3 } from './flux3/flag';
 import { FluxAppMark } from './flux3/fluxMark';
-import { NomadMark } from './nomad/NomadMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
 import { LegalPage } from './pages/LegalPage';
@@ -19,6 +18,9 @@ import { AlphaCard } from './components/AlphaCard';
 import { NoticeLine } from './components/NoticeLine';
 import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
+import { NewNoteBox } from './components/notes/NewNoteBox';
+import { JournalMoved } from './components/notes/JournalMoved';
+import { getOrCreateNotesBoard } from './store/notes';
 import { TagView } from './reorg/tags/TagView';
 import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
@@ -37,6 +39,8 @@ import { FluxBlockCaret } from './components/FluxBlockCaret';
 import { ContextMenuHost } from './components/ContextMenuHost';
 import { HelpPop } from './components/HelpPop';
 import { DeleteDialog } from './components/DeleteDialog';
+import { PageActDialog } from './reorg/PageActDialog';
+import { cancelPageAct } from './reorg/pageActs';
 import { DestructiveConfirm } from './components/DestructiveConfirm';
 import { PurgedElsewhereNotice } from './components/PurgedElsewhereNotice';
 import { SamePageNotice } from './components/SamePageNotice';
@@ -82,6 +86,7 @@ import './reorg/story/storyGate';
 import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
+import { useSizeT } from './store/sizeT';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -107,7 +112,7 @@ import { PLANS_GATE } from './store/plansGate';
 // sees it after the bridge.
 function JournalBoardGate() {
   const location = useLocation();
-  const board = getOrCreateSystemBoard('journal');
+  const board = getOrCreateNotesBoard();   // Notes stands where the Journal stood: every old link to /journal lands on it
   return <Navigate to={`/page/${board.id}`} replace state={location.state} />;
 }
 
@@ -291,6 +296,12 @@ function SignedOutRouteGuard({ authState }: { authState: AuthState }) {
   return <Navigate to="/" replace />;
 }
 
+// TRUST, Dec 18 (Fable, 3:01 pm, item 3): THE NOTICE AND THE TERMS STAND ALONE. On #/privacy and #/terms the app draws the notice, its "back" link and nothing else: not the desk rail (the old New Note / Notes / Projects column, which a signed-out writer has no use for and which showed a missing-glyph box), not the corner mark, not the top-right controls (Full Screen, Sign Out), not the New Note box or the Journal's moved line. A wrapper that mounts nothing on those two routes, so the parts keep their own code and no other route changes. scripts/harness/legal-bare-dec18.mjs.
+function OffLegal({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return isLegalRoute(pathname) ? null : <>{children}</>;
+}
+
 function BrandMark() {
   const { pathname } = useLocation();
   const theme = useTheme();
@@ -305,8 +316,9 @@ function BrandMark() {
   // MACHINA'S MARK IS WRIZO under its look (Nick, Nov 21, via Fable 1:30 pm): the mockup's five letters and the brass notch on the O, real markup
   // so the notch can stand on the O (machina2/wordmark.tsx); the same corner box, so it recedes while she types as the mark always has
   if (theme === 'machina' && machina2Enabled()) return <div className="brand-mark machina2-wordmark" aria-hidden="true"><MachinaWordmark /></div>;
-  // NOMAD'S MARK is Nick's own hand-drawn WRIZO (nomad/NomadMark.tsx), used as is, in the same corner box (top left)
-  if (theme === 'nomad') return <div className="brand-mark nomad-mark" aria-hidden="true"><NomadMark /></div>;
+  // NOMAD DRAWS NO MARK HERE (Nick, Dec 17, 8:22 pm: "The Wrizo logo probably shouldn't even be visible anywhere in this theme (other than the splash screen)"). His hand-drawn WRIZO
+  // (nomad/NomadMark.tsx) stands only in the splash and its finished frame on the front door (SplashBraid.tsx); nomad-no-mark.mjs reads every working screen for it
+  if (theme === 'nomad') return null;
   // FLUX'S MARK (S5, v5): WRIZ and the brass cursor, with its 60 s idle glitch, in the same corner box
   if (theme === 'flux' && FLUX3) return <div className="brand-mark flux5-appmark" aria-hidden="true"><FluxAppMark /></div>;
   // ITEM arbor-quiet-brass — a div, not an <img>: a CSS mask (index.css's own
@@ -329,6 +341,7 @@ export function App() {
   useEffect(() => subscribe(forceRender), []);
   // the writing goal's mirror on the account (store/writingGoalPref.ts): mounted for the whole session, whatever the route or sign-in state
   useWritingGoalMirror();
+  useSizeT();   // --wz-t, the size tables' one rule (store/sizeAt.ts, styles/52-size-tokens.css)
   // installed once for the whole session (App.tsx mounts regardless of route or auth state), not tied to SyncIndicator's own mount, which renders in more than one place; see beforeUnloadGuard.ts for the reasoning and the Electron exclusion [App §3]
   useEffect(() => installBeforeUnloadGuard(), []);
 
@@ -497,9 +510,20 @@ export function App() {
     <WritingSessionProvider>
       <HashRouter>
         {/* EVERYTHING ROUND THE PAGE IS COVERED TOO (components/Boundary.tsx): a part that cannot be drawn takes only its own place, a pop-up closes, decoration shows nothing */}
+        {/* PARKED 2026-12-18 (TRUST, the legal pages stand alone). The five lines as they stood, verbatim; the successor wraps them so a notice route mounts none of them:
         <Covered part="desk-rail"><DeskRail /></Covered>
+        <NewNoteBox />
+        <JournalMoved signedIn={authState === 'authed'} />
         <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
         <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
+        */}
+        <OffLegal>
+        <Covered part="desk-rail"><DeskRail /></Covered>
+        <NewNoteBox />
+        <JournalMoved signedIn={authState === 'authed'} />
+        <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
+        <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
+        </OffLegal>
         {/* The splash, mounted at the app root rather than on a route: it belongs to every app OPENING, not to '/'. It renders once per load, is pointer-events:none throughout, and dims whatever is mounted behind it (Arrival at boot). `ready` is Arrival's own boot-bar derivation (authState !== 'loading'), so the splash holds longer while the app is not ready. [App §5] */}
         {startBusy && <StartBusy onTry={() => askAgain.current()} />}
         <CoveredQuiet part="splash"><Splash ready={authState !== 'loading'} authed={authState === 'loading' ? null : authState === 'authed'} /></CoveredQuiet>
@@ -508,7 +532,7 @@ export function App() {
         <CoveredQuiet part="caret"><FluxBlockCaret /></CoveredQuiet>
         {/* BOARD CONTEXT MENU: the one small menu and the one "Send to Trash?" dialog, mounted once - every surface asks for them through store/contextMenu.ts and store/deleteGate.ts */}
         <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
-        <CoveredPop part="delete" close={() => resolveDelete(false)}><DeleteDialog /></CoveredPop>
+        <CoveredPop part="delete" close={() => { resolveDelete(false); cancelPageAct(); }}><DeleteDialog /><PageActDialog /></CoveredPop>
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
         <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
         {/* DELETE FOR GOOD: the in-app typed confirmation for the account-wide paths (change 1), and the quiet line when a page open here was
@@ -545,7 +569,7 @@ export function App() {
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/drawers" element={<DrawersPage />} />
-        <Route path="/shelf" element={<Navigate to="/journal" replace />} />
+        <Route path="/shelf" element={<Navigate to="/shelf-board" replace />} />
         <Route path="/shelf-board" element={<ShelfBoardGate />} />
         <Route path="/project/new" element={<CreateProject />} />
         {/* #13 step 12a: the old project screens are gone; their routes stay only as a redirect to a live surface (store/legacyProjectRoute.ts) */}

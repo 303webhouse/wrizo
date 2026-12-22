@@ -2,7 +2,7 @@
 // Read live in each theme on the redesign as it ships (?reorg=1), at 1366 x 768. Step 1: the rail's Pages (Recent) and Shelf rows, and the Page's own place.
 //
 //   M1  every Page row of Recent has one quiet "more" button (and the Shelf's rows too), with a name that says whose it is
-//   M2  a right-click on the row opens the SAME list as the button (open, pin, trash; the Shelf's adds "Add to a project")
+//   M2  a right-click on the row opens the SAME list as the button (open, pin, move, copy to, add to this project when she is in one, trash: a Recent row's list since Dec 19; the Shelf's adds "Add to a project")
 //   M3  the menu key and Shift+F10, on the row's open button, open that list too
 //   M4  Esc closes it and the page never moved (PAGE IS PRIMARY: it is an overlay)
 //   M5  a press on a list item acts: Pin pins the row (and says Unpin next time)
@@ -73,14 +73,18 @@ await withHarness(async (app) => {
     await rightClick(app, `${rowSel} .wz-reorg-list-open`); await sleep(400);
     const byRight = await app.evalJs(LIST);
     await esc(app); await sleep(300);
-    ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
+    // PARKED (TRUST, Dec 19; Nick, 12:54 pm: a Recent Page's list also holds Move, Copy To and, in a Project, Add to This Project): the list is no longer three rows. Successor below, same claim (the right-click opens the SAME list as the button), the new list.
+    // PARKED (was "M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)"): ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
+    ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to, [add to this project], trash)`, byButton.length >= 5 && byButton.length <= 6 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
 
     await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'key'); await sleep(400);
     const byKey = await app.evalJs(LIST);
     await esc(app); await sleep(300);
     await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'f10'); await sleep(400);
     const byF10 = await app.evalJs(LIST);
-    ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length === 3 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
+    // PARKED (TRUST, Dec 19): as M2 above; successor, same claim, the new list.
+    // PARKED (was "M3 [${name}]: the menu key and Shift+F10 open that list too"): ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length === 3 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
+    ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length >= 5 && byButton.length <= 6 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
 
     const shown = await app.evalJs("!!document.querySelector('.wz-ctx')");
     await esc(app); await sleep(300);

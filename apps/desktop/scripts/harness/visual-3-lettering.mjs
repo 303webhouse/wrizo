@@ -10,6 +10,8 @@ process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
+// SUCCESSOR, Dec 17 (FIX, the intake on for everyone): this file reads the front door's doors and links as they stand with the intake off. A new device with the intake on is read in intake-on-dec16.mjs.
+process.env.WS_INTAKE = '0';
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];

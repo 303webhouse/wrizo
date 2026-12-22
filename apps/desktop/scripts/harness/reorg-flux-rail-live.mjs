@@ -79,7 +79,10 @@ const LIVE = "(() => { const read = (c) => { const b = document.querySelector(`.
 // const r2 = (x) => !!x && x.doors.length === 5 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
 // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme: five doors, and three named boxes at the foot). Was, verbatim:
 //> const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
-const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// PARKED 2026-12-20 (POLISH, S2b: Nick, Dec 19, 1:01 pm: "10 and 11" - Flux's rail words are 10 px at 1366 and 11 at 2560, no longer 9; the check as it stood, verbatim; the live successor below). The old line:
+//> const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// SUCCESSOR: the same reading with the name at 10 px at 1366 (53-size-s2b.css, var(--sz-rail-words))
+const r2 = (x) => !!x && x.doors.length === 5 && x.foot.length === 3 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '10px' && d.tt === 'uppercase');
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
@@ -139,7 +142,9 @@ await withHarness(async (app) => {
   //  ok('R1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
   // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
   //> ok('R1 [successor 2] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
-  ok('R1 [successor 3] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF, and the foot TRASH · THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF'], ['TRASH', 'THEMES', 'SETTINGS']]), d0 && words(d0));
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('R1 [successor 3] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF, and the foot TRASH · THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF'], ['TRASH', 'THEMES', 'SETTINGS']]), d0 && words(d0));
+  ok('R1 [Notes successor] the doors read PROJECTS · PAGES · BOARDS · NOTES · SHELF, and the foot TRASH · THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'NOTES', 'SHELF'], ['TRASH', 'THEMES', 'SETTINGS']]), d0 && words(d0));
   ok('R2 every door is a command box: a 1 px #1D4A52 edge, a 2 px left edge, its name in 9 px capitals', r2(d0), d0 && [...d0.doors, ...d0.foot].map((x) => [x.word, x.top, x.left, x.size, x.tt]));
   const faced = d0 && d0.doors.length ? { ...d0, doors: d0.doors.map((x, i) => (i === 0 ? { ...x, top: '2px rgb(118, 118, 118)' } : x)) } : null;
   ok('MUT-R2 the same reading with the browser\'s own button face turns R2\'s test red', !!faced && !r2(faced), faced && faced.doors[0].top);
@@ -276,6 +281,10 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-reorg-rail]')", { label: `the page ${id}`, timeout: 15000 }).catch(() => {});
     await sleep(800);
   }
+  // 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal): the door counts notes, so she is given two (the pop-out lists her newest four), and R15 counts them as it counted the Journal's Pages.
+  await app.evalJs("for (const t of ['first note for the count', 'second note for the count']) window.wrizoNotes.add(t); window.wrizoFlushNow(); null");
+  await app.evalJs("location.hash = '#/page/fl-2'; null"); await sleep(900);
+  await app.evalJs("location.hash = '#/page/fl-1'; null"); await sleep(900);
   const reads = {};
   for (const cat of Object.keys(LISTS)) {
     await openDoor(cat);
@@ -285,7 +294,9 @@ await withHarness(async (app) => {
   }
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: page, project, board, Journal in the hints): the original, verbatim:
   // const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'doc' : 'docs'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'drive' : 'drives'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 doc or circuit not filed in a drive' : `${n} docs and circuits not filed in a drive`), plan: (n) => `${n} ${n === 1 ? 'circuit' : 'circuits'} in this drive`, journal: (n) => `${n} ${n === 1 ? 'doc' : 'docs'} in the Log` };
-  const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'page' : 'pages'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'project' : 'projects'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 page or board not filed in a project' : `${n} pages and boards not filed in a project`), plan: (n) => `${n} ${n === 1 ? 'board' : 'boards'} in this project`, journal: (n) => `${n} ${n === 1 ? 'page' : 'pages'} in the Journal` };
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'page' : 'pages'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'project' : 'projects'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 page or board not filed in a project' : `${n} pages and boards not filed in a project`), plan: (n) => `${n} ${n === 1 ? 'board' : 'boards'} in this project`, journal: (n) => `${n} ${n === 1 ? 'page' : 'pages'} in the Journal` };
+  const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'page' : 'pages'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'project' : 'projects'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 page or board not filed in a project' : `${n} pages and boards not filed in a project`), plan: (n) => `${n} ${n === 1 ? 'board' : 'boards'} in this project`, journal: (n) => `${n} ${n === 1 ? 'note' : 'notes'}` };
   const r15 = (x) => Object.keys(LISTS).every((c) => !!x[c] && x[c].n >= 1 && x[c].reading === pad2(x[c].n) && (x[c].head === null || x[c].head === x[c].n) && x[c].hint === hintFor[c](x[c].n) && !x[c].trash);
   ok('R15 each door\'s count is exactly the rows its own pop-out lists, its head agrees, its hint names it, the Trash is left out', r15(reads), reads);
   const short = reads['reorg-projects'] ? { ...reads, 'reorg-projects': { ...reads['reorg-projects'], reading: pad2(reads['reorg-projects'].n - 1) } } : null;
@@ -348,12 +359,16 @@ await withHarness(async (app) => {
   // R23, R24 (Fable, Nov 23, 6:14 pm: the double LOG, fixed on the join): on a Log page the rail says LOG once, and that door is her place
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Log is the "Journal", so the rail's door is counted by that word): the original, verbatim:
   // const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'LOG').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
-  const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'JOURNAL').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'JOURNAL').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
+  const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'NOTES').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
   await open(app, `?arbor2=0&reorg=1&flux3=1${DOOR}`, { id: 'fl-j' });
   const logRail = await app.evalJs(LOG_RAIL);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Journal"): the original, verbatim:
   // ok('R23 on a Log page the rail says LOG once, and the LOG door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
-  ok('R23 [successor] on a Journal page the rail says JOURNAL once, and the JOURNAL door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('R23 [successor] on a Journal page the rail says JOURNAL once, and the JOURNAL door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
+  ok('R23 [Notes successor] on a Page born in the Journal the rail says NOTES once, and the NOTES door is not her place: no aria-current, no orange edge', !!logRail && logRail.words === 1 && logRail.current !== 'location' && logRail.left !== ORANGE, logRail);
   // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): R24 read this Page in Draft straight from the load. It now presses Draft first; the check's line is unchanged.
   await app.evalJs("document.querySelector('.desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
   await app.evalJs(door('journal')); await sleep(700);
@@ -365,7 +380,9 @@ await withHarness(async (app) => {
   await app.evalJs("document.getElementById('r23-mut')?.remove(); null");
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Journal"; the mutant itself, a cloned door, is unchanged): the original, verbatim:
   // ok('MUT-R23 a second LOG drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
-  ok('MUT-R23 [successor] a second JOURNAL drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('MUT-R23 [successor] a second JOURNAL drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
+  ok('MUT-R23 [Notes successor] a second NOTES drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
   await open(app, '?reorg=1&arbor2=0', { theme: 'machina' });
   const dm = await app.evalJs(DOORS);
   await app.evalJs(door('reorg-projects')); await sleep(700);
@@ -377,7 +394,9 @@ await withHarness(async (app) => {
   //  ok('R11 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
   // PARKED Dec 15 (Nick, 1:40 pm: "Put trash as a lone icon a space above the other three", in every theme). Was, verbatim:
   //> ok('R11 [successor 2] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
-  ok('R11 [successor 3] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF (the Trash is at the foot), with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
+  //> ok('R11 [successor 3] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF (the Trash is at the foot), with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  ok('R11 [Notes successor] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · NOTES · SHELF (the Trash is at the foot), with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'NOTES', 'SHELF']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
 });
 
 ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });

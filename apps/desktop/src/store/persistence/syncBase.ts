@@ -1,3 +1,5 @@
+import type { JournalEntry } from '../../types';
+
 // #79 - THE SYNC BASE. Two devices, one page, both edited since they last synced: neither saw the other's words, and a push replaced the server's whole text (last write wins), so one side's words vanished. To keep both, a pull merges
 // THREE texts (store/textMerge.ts, the #76 whole-line merge), and a three-way merge needs the BASE: the page's text as of this device's last sync. The client kept no such copy, so this is it.
 //   - written when a page FIRST goes dirty (the text it had before the edit: the clean copy is the server's state as this device last saw it)
@@ -62,9 +64,10 @@ export function getSyncBase(id: string): string | null {
 /** Dropped whoever wrote it: this window may never have seen the page's base (another window of the app wrote it), and it is still removed. */
 export function dropSyncBase(id: string): void {
   try {
-    localStorage.removeItem(PAGE + id);
+    const ids = [id, id + '#board'];   // a Board's Card marks go with its text base (boardBase.ts)
+    for (const k of ids) localStorage.removeItem(PAGE + k);
     const ix = readIndex();
-    if (ix.some((e) => e[0] === id)) writeIndex(ix.filter((e) => e[0] !== id));
+    if (ix.some((e) => ids.includes(e[0]))) writeIndex(ix.filter((e) => !ids.includes(e[0])));
   } catch { /* ignore */ }
 }
 
@@ -80,3 +83,49 @@ export function clearSyncBases(): void {
 
 /** Test/inspection seam. */
 export function syncBaseIds(): string[] { return readIndex().map((e) => e[0]); }
+
+// A BOARD'S MERGE BASE. A Board is one record with its Cards inside it, so merging two devices' copies needs what the Board was when this device last synced it: otherwise "a Card she took off here" and "a Card the other device just
+// made" look the same. Kept beside the Page's text base, above ( device-local, never sent, dropped when the Board is clean, cleared at sign-out) and as MARKS only, a short hash per Card and per field: none of her words.
+export interface BoardBase { cards: Record<string, string>; fields: Record<string, string> }
+
+/** Fields the merge handles by name; every other field of the record is merged whole, by who changed it. */
+export const BOARD_OWN: ReadonlySet<string> = new Set(['id', 'updatedAt', 'boxes', 'text']);
+
+// keys sorted and empty fields dropped: the server keeps Cards as jsonb, which hands keys back in its own order
+export function canon(v: unknown): string {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    return '{' + Object.keys(o).filter((k) => o[k] !== undefined && o[k] !== null).sort().map((k) => JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}';
+  }
+  return JSON.stringify(v) ?? 'null';
+}
+
+/** '' for a field that is not there. */
+export function markOf(v: unknown): string {
+  if (v === undefined || v === null) return '';
+  const s = canon(v);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36) + '.' + s.length.toString(36);
+}
+
+const keyOf = (id: string): string => id + '#board';
+
+/** This copy is what the account holds, as this device now knows it. Nothing for a Page. */
+export function setBoardBase(rec: JournalEntry | undefined): void {
+  if (!rec || rec.pageType !== 'board') return;
+  const cards: Record<string, string> = {}, fields: Record<string, string> = {};
+  for (const b of rec.boxes ?? []) cards[b.id] = markOf(b);
+  for (const [k, v] of Object.entries(rec)) if (!BOARD_OWN.has(k) && v !== undefined && v !== null) fields[k] = markOf(v);
+  setSyncBase(keyOf(rec.id), JSON.stringify({ cards, fields }));
+}
+
+export function getBoardBase(id: string): BoardBase | null {
+  const raw = getSyncBase(keyOf(id));
+  if (raw === null) return null;
+  try {
+    const v = JSON.parse(raw) as BoardBase;
+    return v && typeof v.cards === 'object' && v.cards && typeof v.fields === 'object' && v.fields ? v : null;
+  } catch { return null; }
+}
