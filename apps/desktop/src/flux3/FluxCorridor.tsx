@@ -11,6 +11,8 @@
 //     #140 (Nick, Nov 2026: "too herky jerky"): the speed FOLLOWS HER PACE, NOT EACH KEY: it changes only when the average has moved by a clear step.
 //     #140 ROUND TWO (Nick, Nov 26: "more of a ramp up and ramp down with a bit more of a buffer"; "a false stop and then lurches"): ONE EASED RAMP UP, ONE EASED RAMP DOWN.
 //     From rest she has to be writing for PACE.startMs before anything moves; then the speed eases up (a critically damped follower, about 3 s, no corners).
+//     W1 (Nick, Dec 21, 3:33 pm: "I should have to write at a quickish pace for a bit longer to get up to top speed, and top speed could definitely be faster"): the same ramp up to rate 3 (about 86 words a minute); above it
+//     the speed climbs at most PACE.climbPerSec, to a top of 8 (was 5) at 14 keys a second (about 168 words a minute, was 12 keys a second). Slowing down is as it was.
 //   - WHEN SHE STOPS nothing changes for PACE.quietMs; then ONE planned slow-down brings the corridor to rest EXACTLY on a slot (so the picture at rest is the video's). THE SPEED ONLY EVER FALLS: where the
 //     slot is further than the slow-down would carry it, it holds its speed a little first; it never speeds up to get there. Writing again, it goes on slowing for PACE.startMs, then eases back up.
 //     Nothing moves while she thinks. The animations START PAUSED (css: animation-play-state, [data-run] runs them), so one that begins
@@ -47,7 +49,10 @@ export const PACE = {
   holdMaxMs: 2000,   // or held at speed this long first; further than that it stops where the slow-down ends
   maxStep: 0.45,     // never more than this much playbackRate in one tick, however far it has to go
   minRate: 0.6,      // while she writes, never slower than this (so a stop never drags)
-  maxKps: 12,        // a fast typist's characters a second: the rate stops rising here
+  maxKps: 14,        // a fast typist's characters a second: the rate stops rising here (W1: was 12; the top is 8, was 5)
+  climbFrom: 3,      // W1 (Nick, Dec 21: "a quickish pace for a bit longer to get up to top speed"): up to this rate the speed rises as it did; above it, never faster than climbPerSec,
+  climbPerSec: 0.4,  // so from a quickish pace (rate 3, about 86 words a minute) the top takes about 12 s of writing at that pace
+  kneeKps: 7.2,      // the pace that gives climbFrom
   limeKps: 8,        // at or above this (smoothed), the lime frame shows
 };
 export const POP_MS = 300;   // the brass tint's length
@@ -56,9 +61,13 @@ export const GLOW_SETTLE_MS = 3000;   // then eases down this long to the floor
 export const GLOW_FLOOR = 0.4;        // and from her first goal on never falls under 40% for this session (memory only: nothing is saved)
 export const GLOW_EASE_MS = 1200;     // a change in her count eases over this
 const STEP_S = 1.1;          // a frame's step from one slot to the next at playbackRate 1 (flux-v3.css flux3-cor-step: keep the two in step)
-const MAX_RATE = 5;          // the playbackRate at a fast typist's pace
-// the playback rate while she writes at a pace in keys a second: minRate at least, MAX_RATE at maxKps and above
-export const rateFor = (pace: number): number => Math.max(PACE.minRate, Math.min(1, pace / PACE.maxKps) * MAX_RATE);
+const MAX_RATE = 8;          // the playbackRate at a fast typist's pace (W1: was 5)
+// the playback rate while she writes at a pace in keys a second: minRate at least; the same slope as ever up to the knee (climbFrom at kneeKps: 5 a rate per 12 keys a second), then a steeper one to MAX_RATE at maxKps and above
+export const rateFor = (pace: number): number => {
+  const p = Math.min(pace, PACE.maxKps);
+  const r = p <= PACE.kneeKps ? p * (PACE.climbFrom / PACE.kneeKps) : PACE.climbFrom + (p - PACE.kneeKps) * ((MAX_RATE - PACE.climbFrom) / (PACE.maxKps - PACE.kneeKps));
+  return Math.max(PACE.minRate, r);
+};
 
 // ---- the corridor's geometry (a frame's size = 1 / its depth; the vanishing point at 21% of the window's height) ----
 export const FRAME_SLOTS = 8;                 // frames showing at once
@@ -254,7 +263,9 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
         const to = rateFor(pace), w = PACE.followPerSec, dt = PACE.tickMs / 1000;
         const off = rate - to, b = vel + w * off, fall = Math.exp(-w * dt);
         const eased = to + (off + b * dt) * fall;
-        const next = rate + Math.max(-PACE.maxStep, Math.min(PACE.maxStep, eased - rate));
+        let next = rate + Math.max(-PACE.maxStep, Math.min(PACE.maxStep, eased - rate));
+        // W1: above climbFrom the speed climbs no faster than climbPerSec (a quickish pace is held a while before the top)
+        if (next > rate && next > PACE.climbFrom) next = Math.min(next, Math.max(rate, PACE.climbFrom) + PACE.climbPerSec * dt);
         vel = next === eased ? (b - w * (off + b * dt)) * fall : (next - rate) / dt;
         box.setAttribute('data-run', '');
         setRate(next);
