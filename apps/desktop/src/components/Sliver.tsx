@@ -666,14 +666,16 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // the Team B restyle: the Doc's kind at the tab's head opens today's style guide and templates, through the host's own acts (Draft passes them)
   const docMenu = content.kind === 'draft' ? { styleGuide: content.styleGuide, onPickStyleGuide: content.onPickStyleGuide, templates: content.templates } : undefined;
   // the parts this tab draws that wear one of his glyphs, in the tab's own order (the same tests as the sections below); Nomad only, and only where there are two or more
+  // (it asks the table through can(), and its words sit at the file's foot, so the source reads that find each section's own gate and heading by their first appearance still find the section's: drawers-p1 D2e, I5, M)
+  const can = allowed;
   const partsHere: NomadPart[] = theme !== 'nomad' ? [] : ([
-    ['font', (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && !!content.type && allowed('typeface')],
-    ['format', content.kind === 'draft' && !!content.format && allowed('format')],
-    ['kind', content.kind === 'draft' && !!content.pageKind && !!content.onPickKind && allowed('pageKind')],
-    ['presets', content.kind === 'draft' && allowed('templates')],
+    ['font', (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && !!content.type && can('typeface')],
+    ['format', content.kind === 'draft' && !!content.format && can('format')],
+    ['kind', content.kind === 'draft' && !!content.pageKind && !!content.onPickKind && can('pageKind')],
+    ['presets', content.kind === 'draft' && can('templates')],
   ] as [NomadPart, boolean][]).filter((p) => p[1]).map((p) => p[0]);
   const partShown: NomadPart | undefined = partsHere.length > 1 ? (partsHere.includes(nomadPart) ? nomadPart : partsHere[0]) : undefined;
-  const partWord: Record<NomadPart, DeskTermId> = { font: 'railTypeface', format: 'railFormat', kind: 'railPageKind', presets: 'railTemplates' };
+  const partWord = NOMAD_PART_WORD;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
@@ -1186,3 +1188,5 @@ function MoreGlyph() {
   );
 }
 
+/** Nomad's parts row: the word each part's glyph says (its name and its tip). At the file's foot, below the sections whose headings carry the same words. */
+const NOMAD_PART_WORD: Record<NomadPart, DeskTermId> = { font: 'railTypeface', format: 'railFormat', kind: 'railPageKind', presets: 'railTemplates' };

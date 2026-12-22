@@ -78,6 +78,24 @@ function landCut(): void {
   if (holes.length === 0) { root.style.removeProperty('--nomad-land-cut'); return; }
   root.style.setProperty('--nomad-land-cut', `polygon(evenodd, 0px 0px, 100% 0px, 100% 100%, 0px 100%, 0px 0px, ${holes.join(', ')})`);
 }
+// A CUT MENU SAYS SO (Fable, Dec 21, 3:48 pm, mend I item 1): every scroller inside an open menu that holds more than it shows wears data-nomad-cut ('more' while there is more below it,
+// 'end' at its foot); nomad-v1.css draws the thin scrollbar on a cut one and fades its last 24 px while there is more. One that fits wears nothing. Watched, not polled. nomad-n2-cut I1, I2
+function markCut(): void {
+  for (const s of ['.wz-sliver-panel', '.wz-tutor-panel']) {
+    const p = document.querySelector<HTMLElement>(s);
+    if (!p) continue;
+    const open = p.getAttribute('data-open') === 'true';
+    for (const e of [p, ...p.querySelectorAll<HTMLElement>('*')]) {
+      const was = e.getAttribute('data-nomad-cut');
+      const oy = open ? getComputedStyle(e).overflowY : '';
+      const cut = open && (oy === 'auto' || oy === 'scroll') && e.clientHeight > 40 && e.scrollHeight > e.clientHeight + 1;
+      const now = cut ? (e.scrollTop + e.clientHeight < e.scrollHeight - 1 ? 'more' : 'end') : null;
+      if (now !== was) { if (now) e.setAttribute('data-nomad-cut', now); else e.removeAttribute('data-nomad-cut'); }
+    }
+  }
+}
+let cutQueued = false;
+function cutSoon(): void { if (cutQueued) return; cutQueued = true; requestAnimationFrame(() => { cutQueued = false; markCut(); }); }
 let landWatched = false;
 function watchLand(): void {
   if (landWatched || typeof MutationObserver === 'undefined') return;
@@ -87,10 +105,16 @@ function watchLand(): void {
   const look = () => {
     for (const s of ['.wz-sliver-panel', '.wz-tutor-panel']) { const p = document.querySelector(s); if (p && sized && !seen.has(p)) { seen.add(p); sized.observe(p); } }
     landCut();
+    cutSoon();
   };
   new MutationObserver(look).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-open'] });
   new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-front-at', 'data-nomad-back-at'] });
   window.addEventListener('resize', landCut);
+  window.addEventListener('resize', cutSoon);
+  // a fold opened or shut, a part pressed, a list shown: only changes inside a menu are looked at; and a scroll inside one moves its fade
+  new MutationObserver((ms) => { if (ms.some((m) => m.target instanceof Element && !!m.target.closest('.wz-sliver-panel, .wz-tutor-panel'))) cutSoon(); })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-expanded', 'data-nomad-part', 'data-open'] });
+  document.addEventListener('scroll', (e) => { if (e.target instanceof Element && e.target.closest('.wz-sliver-panel, .wz-tutor-panel')) cutSoon(); }, true);
   look();
 }
 function marginOf(side: Side, to: 'sheet' | 'words' = 'sheet'): [number, number] | null {

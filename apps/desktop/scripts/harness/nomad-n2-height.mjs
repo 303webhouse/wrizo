@@ -36,6 +36,9 @@ const MENU = `(() => { const p = document.querySelector('.wz-sliver-panel'); if 
     room: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nomad-front-max')) || 0,
     body: bb ? { y: Math.round(bb.top), b: Math.round(bb.bottom), sh: body.scrollHeight, ch: body.clientHeight, st: body.scrollTop, bar: body.offsetWidth - body.clientWidth } : null,
     list: list && list.getBoundingClientRect().height > 0 ? { bar: list.offsetWidth - list.clientWidth, h: Math.round(list.getBoundingClientRect().height) } : null,
+    // mend I: the menu's own scrollers (overflow auto or scroll), each with its bar's width and whether it is cut; and the first one's view, which is where the cut is
+    scs: [p, ...p.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40 && e.getBoundingClientRect().height > 0).map((e) => ({ cls: e.className.toString().split(' ')[0], cut: e.scrollHeight > e.clientHeight + 1, bar: e.offsetWidth - e.clientWidth })),
+    view: (() => { const v = [p, ...p.querySelectorAll('*')].find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.clientHeight > 40 && e.getBoundingClientRect().height > 0); const r = (v || p).getBoundingClientRect(); return { y: Math.round(r.top), b: Math.round(r.bottom), st: v ? v.scrollTop : 0 }; })(),
     faces: all('.wz-type-row'), size: box(size), sizeWord: sb ? sb.content : null, steps, para: all('.reorg-v2-style-btn'), folds: all('.reorg-text-fold-btn'), smalls }; })()`;
 const near = (a, b, d) => Math.abs(a - b) <= d;
 const inside = (x, body) => !!x && !!body && x.y >= body.y - 1 && x.b <= body.b + 1;
@@ -97,12 +100,18 @@ await withHarness(async (app) => {
     J({ high: gh, m2: m2 && { at: m2.at, top: m2.top }, low: gl, m3: m3 && { at: m3.at, bottom: m3.bottom } }));
   ok('H3 where the room is deep the menu is as tall as what it holds: nothing to scroll, well short of the room', !!m2 && !!m2.body && m2.body.sh <= m2.body.ch + 1 && m2.room > 0 && m2.h <= m2.room - 40, J({ h: m2 && m2.h, room: m2 && m2.room, body: m2 && m2.body }));
 
-  ok('H4 no scrollbar drawn at rest: the menu\'s body and the font list take no width for one', !!m1 && !!m1.body && m1.body.bar === 0 && (!m1.list || m1.list.bar === 0) && !!m2 && !!m2.body && m2.body.bar === 0, J({ body: m1 && m1.body, list: m1 && m1.list }));
+  // PARKED, NOT DELETED (mend I, Fable Dec 21 3:48 pm: 'No scrollbar at rest' was for a menu that fits; a cut one draws the thin bar):
+  //>ok('H4 no scrollbar drawn at rest: the menu\'s body and the font list take no width for one', !!m1 && !!m1.body && m1.body.bar === 0 && (!m1.list || m1.list.bar === 0) && !!m2 && !!m2.body && m2.body.bar === 0, J({ body: m1 && m1.body, list: m1 && m1.list }));
+  ok('H4 no scrollbar drawn at rest where the menu fits: every scroller in it that is not cut takes no width for a bar', !!m1 && m1.scs.length >= 1 && m1.scs.every((s) => s.cut || s.bar === 0) && !!m2 && m2.scs.every((s) => s.cut || s.bar === 0), J({ door: m1 && m1.scs, ground: m2 && m2.scs }));
   const st = m1 ? m1.steps.filter(Boolean) : [];
   ok('H5 Size is a row with its word: 44 high, "Size" at its left, the stepper at its right', !!m1 && !!m1.size && m1.size.h >= 44 && /Size/.test(m1.sizeWord || '') && st.length === 2 && st[0].x > m1.size.x + 40 && near(st[1].r, m1.size.r, 6), J({ size: m1 && m1.size, word: m1 && m1.sizeWord, steps: st }));
   const under = m1 ? [...m1.faces.slice(0, 4), m1.size, ...m1.para, ...m1.folds] : [];
-  ok('H6 from the highest door at 2560, Font open: four faces, Size, Paragraph and the fold rows all stand inside the menu without scrolling', !!m1 && m1.faces.length >= 4 && m1.para.length >= 1 && m1.folds.length >= 1 && under.every((x) => inside(x, m1.body)) && m1.body.st === 0,
-    J({ body: m1 && m1.body, faces: m1 && m1.faces.map((x) => [x.y, x.b]), size: m1 && m1.size, para: m1 && m1.para, folds: m1 && m1.folds }));
+  // PARKED, NOT DELETED (mend I: it measured inside .wz-sliver-body, which is never clipped (the menu scrolls in .wz-drawer-body), so it passed on a cut menu; Fable's 3:48 pm item 1 takes the cut as it is, said):
+  //>ok('H6 from the highest door at 2560, Font open: four faces, Size, Paragraph and the fold rows all stand inside the menu without scrolling', !!m1 && m1.faces.length >= 4 && m1.para.length >= 1 && m1.folds.length >= 1 && under.every((x) => inside(x, m1.body)) && m1.body.st === 0,
+  //>  J({ body: m1 && m1.body, faces: m1 && m1.faces.map((x) => [x.y, x.b]), size: m1 && m1.size, para: m1 && m1.para, folds: m1 && m1.folds }));
+  const seenTop = m1 ? [...m1.faces.slice(0, 4), m1.size].filter(Boolean) : [];
+  ok('H6 from the highest door at 2560, Font open: four faces and the Size row stand above the cut (inside the menu\'s own scroller\'s view); whatever does not stand above it is in a scroller marked cut', !!m1 && m1.faces.length >= 4 && seenTop.length === 5 && seenTop.every((x) => inside(x, m1.view)) && m1.view.st === 0 && ([...m1.para, ...m1.folds].every((x) => inside(x, m1.view)) || m1.scs.some((s) => s.cut)),
+    J({ view: m1 && m1.view, scs: m1 && m1.scs, faces: m1 && m1.faces.map((x) => [x.y, x.b]), size: m1 && m1.size, para: m1 && m1.para, folds: m1 && m1.folds }));
   const sm = m1 ? m1.smalls : [];
   ok('H7 no small icon from another theme: the scope buttons, the search and the Actions row each show a word in a capsule', sm.length >= 4 && sm.every((x) => !x.svg && x.said.length > 1 && x.h >= 30 && x.h <= 46 && x.w > x.h && x.r >= x.h / 2 - 1), J({ smalls: sm }));
 
