@@ -62,7 +62,7 @@ async function checks(T, W) {
   const missing = ids.filter((id) => !(id in tbl)), extra = Object.keys(tbl).filter((id) => !ids.includes(id));
   const counts = {}; for (const id of ids) counts[tbl[id]] = (counts[tbl[id]] ?? 0) + 1;
   ok('P1: all 55 presets (54 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 55 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
-  ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 4, Story 11, Paper 9, Work 17, Article 9', J(counts) === J(Object.fromEntries(Object.keys(COUNTS).map((k) => [k, counts[k]]))) && Object.entries(COUNTS).every(([k, v]) => counts[k] === v), counts);
+  ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 4, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries(COUNTS).every(([k, v]) => counts[k] === v), counts);
   ok('P1: the review\'s own named presets: Personal Essay, Lyric Essay and Collage Essay are Blank; Treatment, Series Bible and Podcast Episode are Story; Nonfiction Book is Paper; Nonfiction Book Proposal and How-To Guide are Work; Feature is Article',
     ['personal-essay', 'lyric-essay', 'collage-essay'].every((i) => tbl[i] === 'blank') && ['treatment', 'series-bible', 'podcast-episode', 'session-notes'].every((i) => tbl[i] === 'story') && tbl['nonfiction-book'] === 'paper' && tbl['nonfiction-book-proposal'] === 'work' && tbl['how-to-guide'] === 'work' && tbl.feature === 'article', tbl);
 
@@ -135,14 +135,14 @@ const real = await checks(T0, W);
 
 const swap = (from, to) => (t) => { if (!t.includes(from)) throw new Error('mutant did not land: ' + from.slice(0, 50)); return t.replace(from, to); };
 const MUTANTS = [
-  ['Promise 1 is dropped: a used tool is hidden anyway', swap('hiddenRows: rule.rows.filter((r) => !used.has(r))', 'hiddenRows: [...rule.rows]'), /^P5/],
+  ['Promise 1 is dropped: a used tool is hidden anyway', swap('const hiddenRows = rule.rows.filter((r) => !used.has(r));', 'const hiddenRows = [...rule.rows];'), /^P5/],
   ['ink on the Page no longer keeps Ink', swap('const keepInk = facts.hasInk === true;', 'const keepInk = false;'), /^P5/],
-  ['a script is given a middle tab that is not built', swap("return built.has(target) ? target : todayMiddle(type);", "return target;"), /^P3/],
-  ['an untyped Page reads the project\'s kind', swap('const type = typeOf(facts);', 'const type = typeOf(facts) ?? (facts.kind === "article" ? "article" : null);'), /^P4/],
+  ['a script is given a middle tab that is not built', swap('else middle = built.has(target) ? shown(target) : todayMiddle(type);', 'else middle = shown(target);'), /^P3/],
+  ['an untyped Page reads the project\'s kind', swap('const type = typeOf(facts);', 'const type = typeOf(facts) ?? ((facts as { kind?: string }).kind === "article" ? "article" : null);'), /^P4/],
   ['a Board is typed by what is stored with it', swap("if (facts.pageType === 'board') return null;", ''), /^P4/],
   ['a preset is left out of the table', swap("'podcast-episode': 'story',", ''), /^P1/],
-  ['Story hides the Citations questions no more', swap("story: { target: 'names', rows: ['bullets', 'footnote', 'subscript', 'superscript'], questions: ['citations']", "story: { target: 'names', rows: ['bullets', 'footnote', 'subscript', 'superscript'], questions: []"), /^P2/],
-  ['a Page\'s facts are written to', swap('const used = usedRows(facts.text ?? \'\');', "const used = usedRows(facts.text ?? ''); (facts as { text?: string }).text = facts.text;"), /^P6/],
+  ['Story hides the Citations questions no more', swap("questions: ['citations'], shelf: 'fiction'", "questions: [], shelf: 'fiction'"), /^P2/],
+  ['a Page\'s facts are written to', swap("const used = usedRows(facts.text ?? '');", "const used = usedRows(facts.text ?? ''); (facts as { text?: string }).text = facts.text;"), /^P6/],
 ];
 
 let failed = 0, total = 0;
