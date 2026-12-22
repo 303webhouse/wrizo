@@ -35,3 +35,4 @@
 :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .board-popup-editor{ font-size:calc(max(16px, var(--sz-card-words)) * var(--card-type-k, 1)); }
 :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .wz-cf-value, :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields input.wz-cf-name, :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .wz-cf-add{ box-sizing:border-box; min-height:var(--sz-btn-h); }
 :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields button{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); }
+:is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .board-popup-eyebrow{ font-size:max(11px, var(--sz-menu-label)); }

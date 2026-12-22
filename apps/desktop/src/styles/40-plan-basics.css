@@ -15,7 +15,7 @@
 /* S2 - the row she types: a "+" before the field */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-add[data-plan-add-wrap]{ display:flex; align-items:center; gap:6px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-add[data-plan-add-wrap] .wz-back-plan-input{ flex:1 1 auto; width:auto; min-width:0; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-plus{ flex:none; width:14px; text-align:center; font-family:var(--font-ui); font-size:max(14px, var(--sz-card-title)); line-height:1; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-plus{ flex:none; width:14px; text-align:center; font-family:var(--font-ui); font-size:max(14px, var(--sz-btn-icon)); line-height:1; color:var(--text-mid); }
 
 /* S4 - two quiet marks: the row with no Section, and the one line at the foot */
 /* the row's width (Fable, Dec 7): at rest the name has the row, and the tick or the quiet "no Section" stands at its right edge (B4); the doors - the Section door, the remove, the three dots - lie OVER the row's right end on hover or focus */
@@ -48,7 +48,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-words{ flex:none; font-size:max(11px, var(--sz-menu-label)); color:var(--text-low); font-variant-numeric:tabular-nums; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-tick{ flex:none; font-size:max(13px, var(--sz-btn-words)); color:var(--text-hi); padding-right:2px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-arrow{ flex:none; align-self:center; color:var(--text-mid); font-size:max(16px, var(--sz-card-title)); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-arrow{ flex:none; align-self:center; color:var(--text-mid); font-size:max(16px, var(--sz-btn-icon)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-note{ margin:12px 0 0; font-size:max(11px, var(--sz-menu-label)); line-height:1.5; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-foot{ display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--ink-border-strong); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-pfs-footnote{ flex:1 1 auto; font-size:max(11px, var(--sz-menu-label)); color:var(--text-low); }
@@ -60,7 +60,7 @@
 /* SAVE AS PRESET (PRESETS-B, My Presets P1; mockup A2): three columns in the From My Sections box */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-sap{ width:min(960px, calc(100vw - 48px)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-sap-body{ gap:24px; min-height:340px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-sap-name{ box-sizing:border-box; width:100%; height:32px; margin:0 0 16px; padding:0 10px; background:transparent; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:max(13px, var(--sz-btn-words)); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-sap-name{ box-sizing:border-box; width:100%; height:32px; margin:0 0 16px; padding:0 10px; background:transparent; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:max(13px, var(--sz-card-title)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-sap-name:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-sap label.wz-pfs-colhead{ display:block; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-sap-kind{ display:inline-block; margin-bottom:16px; padding:3px 8px; border:1px solid var(--text-hi); font-size:max(10px, var(--sz-menu-label)); letter-spacing:.12em; text-transform:uppercase; }
@@ -96,7 +96,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-mine-card:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-mine-map{ box-sizing:border-box; display:flex; flex-direction:column; gap:5px; height:78px; overflow:hidden; padding:9px 10px; border:1px solid var(--ink-border-strong); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-mine-bar{ flex:none; display:block; height:5px; background:linear-gradient(90deg, var(--bar) 0 2px, transparent 2px 5px, color-mix(in srgb, var(--bar) 55%, transparent) 5px); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-mine-name{ font-size:max(13px, var(--sz-btn-words)); font-weight:600; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-mine-name{ font-size:max(13px, var(--sz-card-title)); font-weight:600; overflow-wrap:anywhere; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-mine-kind{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:max(11px, var(--sz-menu-label)); color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-mine-asks{ padding:1px 5px; border:1px solid var(--ink-border-strong); font-size:max(9px, var(--sz-menu-label)); letter-spacing:.12em; text-transform:uppercase; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-mine-made{ font-size:max(10px, var(--sz-menu-label)); color:var(--text-mid); }

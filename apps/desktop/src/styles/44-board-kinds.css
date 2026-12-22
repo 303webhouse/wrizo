@@ -16,7 +16,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile:hover{ border-color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile[aria-checked='true']{ border-color:var(--accent-rest); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile-name{ font-size:max(13px, var(--sz-btn-words)); font-weight:600; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile-name{ font-size:max(13px, var(--sz-card-title)); font-weight:600; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile-line{ font-size:max(11px, var(--sz-menu-label)); line-height:1.45; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-foot{ display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--ink-border-strong); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-footnote{ flex:1 1 auto; font-size:max(11px, var(--sz-menu-label)); line-height:1.45; color:var(--text-low); }
@@ -52,7 +52,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn > .wz-plan-switch-name{ grid-column:2; grid-row:1; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn > .wz-plan-switch-where{ grid-column:2; grid-row:2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-where{ flex:none; font-size:max(10px, var(--sz-menu-label)); letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus{ flex:none; width:32px; padding:0; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:max(15px, var(--sz-card-title)); line-height:1; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus{ flex:none; width:32px; padding:0; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:max(15px, var(--sz-btn-icon)); line-height:1; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn:hover, :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus:hover{ border-color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn:focus-visible, :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-menu{ position:absolute; z-index:6; top:calc(100% + 4px); left:0; right:40px; background:var(--desk-ground); border:1px solid var(--ink-border-strong); box-shadow:0 10px 24px rgba(0,0,0,.35); }

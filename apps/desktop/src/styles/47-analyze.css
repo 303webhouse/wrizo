@@ -1,7 +1,7 @@
 /* ANALYZE MY PROJECT (build step 5, the first slice; drawings F18 and F19): a card at the top of Feedback and a drawer beside the Back menu, over the page. Machina, behind ?plans=1 (components render nothing otherwise). */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-card{ display:block; width:100%; box-sizing:border-box; margin:0 0 10px; padding:10px 12px; text-align:left; background:var(--chrome-surface); border:1px solid var(--brass); color:var(--text-hi); font-family:var(--font-ui); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-card:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-an-card-name{ display:flex; align-items:center; gap:8px; font-size:max(13px, var(--sz-btn-words)); font-weight:400; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-an-card-name{ display:flex; align-items:center; gap:8px; font-size:max(13px, var(--sz-card-title)); font-weight:400; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-card-line{ display:block; margin-top:4px; font-size:max(11.5px, var(--sz-menu-label)); line-height:1.4; color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-icon{ flex:none; }
 /* the panel's dock button stands in the top corner: the card starts below it */
@@ -57,7 +57,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-go button{ flex:0 1 auto; min-width:0; max-width:220px; height:28px; padding:0 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:max(12px, var(--sz-btn-words)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-go button[data-an-go='plan']{ flex:none; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-foot{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 24px; padding:12px 0; border-top:1px solid var(--ink-border-strong); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-an-prev{ width:30px; height:30px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:max(15px, var(--sz-card-title)); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-an-prev{ width:30px; height:30px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:max(15px, var(--sz-btn-icon)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-an-next{ margin-left:auto; }
 
 /* the Plan row she was sent to */
