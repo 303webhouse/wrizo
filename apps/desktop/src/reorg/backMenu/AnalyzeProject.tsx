@@ -8,6 +8,7 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { plansOn } from '../../store/plansGate';
 import { openInText } from '../pageStage';
 import { LEVELS, structureFacts, structureQuestions, type LevelId } from './analyzeFacts';
+import { sizeAt } from '../../store/sizeAt';
 
 // ANALYZE MY PROJECT (build step 5, the first slice; Fable, Dec 10, 7:31 am; drawings F18 and F19). A card at the top of Feedback and, on a press, a wide drawer beside the Back menu, over the page: nothing
 // under it moves. NO AI is called. With AI on, "Ask" lays her question in Feedback's composer, unsent; with No AI on, "Copy My Question" copies it. NOTHING IS SAVED: where she was, her ticks and her typed
@@ -110,7 +111,7 @@ export function AnalyzeProject({ t, entryId, noAi, late, inDraft, menuOpen, kept
       if (!menu) return;
       // a window with no room beside the menu: the drawer takes the window, and its × gives the menu back
       if (menu.left < 520) { setPlace({ top: 8, right: 8, width: window.innerWidth - 16, height: window.innerHeight - 16 }); return; }
-      setPlace({ top: Math.round(menu.top), right: Math.round(window.innerWidth - menu.left), width: Math.round(Math.min(694, menu.left - 92)), height: Math.round(menu.height) });
+      setPlace({ top: Math.round(menu.top), right: Math.round(window.innerWidth - menu.left), width: Math.round(Math.min(sizeAt(window.innerWidth, 694, 870), menu.left - 92)), height: Math.round(menu.height) });
     };
     measure();
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };

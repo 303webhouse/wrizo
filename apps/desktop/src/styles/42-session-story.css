@@ -18,7 +18,7 @@
 
 /* The Plan's head: the chip that opens the notes beside, and the one Undo */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-plan{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0 0 8px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-story-from{ padding:3px 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:max(10.5px, var(--sz-menu-label)); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-story-from{ padding:3px 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:max(10.5px, var(--sz-card-tag)); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-from:hover{ color:var(--text-hi); border-color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-from:disabled{ opacity:.5; cursor:default; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-story-plan .wz-story-undo{ align-self:stretch; }

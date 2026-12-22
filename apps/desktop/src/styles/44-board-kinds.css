@@ -9,7 +9,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-body{ padding:18px 20px 20px; overflow-y:auto; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-name{ box-sizing:border-box; width:100%; height:32px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:max(13px, var(--sz-btn-words)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-name:focus{ outline:none; border-color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-label{ margin:18px 0 8px; font-size:max(10px, var(--sz-menu-label)); letter-spacing:.16em; text-transform:uppercase; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-label{ margin:18px 0 8px; font-size:max(10px, var(--sz-card-tag)); letter-spacing:.16em; text-transform:uppercase; color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tiles{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; min-height:118px; padding:18px 16px 14px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile .wz-kind-mark{ color:var(--text-mid); margin-bottom:4px; }
@@ -17,19 +17,19 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile[aria-checked='true']{ border-color:var(--accent-rest); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile-name{ font-size:max(13px, var(--sz-card-title)); font-weight:600; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile-line{ font-size:max(11px, var(--sz-menu-label)); line-height:1.45; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-tile-line{ font-size:max(11px, var(--sz-card-tag)); line-height:1.45; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-foot{ display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--ink-border-strong); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-footnote{ flex:1 1 auto; font-size:max(11px, var(--sz-menu-label)); line-height:1.45; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-footnote{ flex:1 1 auto; font-size:max(11px, var(--sz-card-tag)); line-height:1.45; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-btn{ flex:none; height:30px; padding:0 12px; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-btn:hover{ border-color:var(--ink-border-strong); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-newboard-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
 
 /* the chip beside the Board's name */
-:is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip{ flex:none; display:inline-flex; align-items:center; gap:6px; height:22px; margin:0 4px; padding:0 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-ui); font-size:max(10px, var(--sz-menu-label)); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip{ flex:none; display:inline-flex; align-items:center; gap:6px; height:22px; margin:0 4px; padding:0 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-ui); font-size:max(10px, var(--sz-bar-words)); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip:hover, :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip[aria-expanded='true']{ color:var(--text-hi); border-color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip-arrow{ font-size:max(9px, var(--sz-menu-label)); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-kind-chip-arrow{ font-size:max(9px, var(--sz-bar-words)); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-menu{ position:fixed; z-index:230; box-sizing:border-box; width:220px; padding:6px 0 0; background:var(--desk-ground); border:1px solid var(--ink-border-strong); font-family:var(--font-ui); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-item{ display:flex; align-items:center; gap:10px; width:100%; height:30px; padding:0 12px; background:none; border:0; border-left:2px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); text-align:left; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-item .wz-kind-mark{ color:var(--text-mid); }
@@ -37,7 +37,7 @@
 [data-theme='machina'][data-room='light'] .wz-kind-item:hover, [data-theme='machina'][data-room='light'] .wz-kind-item:focus-visible{ background:rgba(0,0,0,.06); }
 :root[data-theme='plateau'][data-arbor2-room='day'] .wz-kind-item:hover, :root[data-theme='plateau'][data-arbor2-room='day'] .wz-kind-item:focus-visible{ background:rgba(0,0,0,.06); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-kind-item[aria-checked='true']{ border-left-color:var(--accent-rest); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-kind-foot{ margin:6px 0 0; padding:10px 12px; border-top:1px solid var(--ink-border-strong); font-size:max(11px, var(--sz-menu-label)); line-height:1.45; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-kind-foot{ margin:6px 0 0; padding:10px 12px; border-top:1px solid var(--ink-border-strong); font-size:max(11px, var(--sz-card-tag)); line-height:1.45; color:var(--text-low); }
 
 /* MORE THAN ONE PLAN (step 4 S2; mockup B4): the switcher where the Plan Board's name stood, "+" beside it. Drawn only with the switch on. */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch{ position:relative; display:flex; align-items:stretch; gap:8px; margin:0 0 8px; font-family:var(--font-ui); }
@@ -51,12 +51,12 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn > :last-child{ grid-column:3; grid-row:1 / span 2; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn > .wz-plan-switch-name{ grid-column:2; grid-row:1; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn > .wz-plan-switch-where{ grid-column:2; grid-row:2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-where{ flex:none; font-size:max(10px, var(--sz-menu-label)); letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-where{ flex:none; font-size:max(10px, var(--sz-card-tag)); letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus{ flex:none; width:32px; padding:0; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:max(15px, var(--sz-btn-icon)); line-height:1; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn:hover, :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus:hover{ border-color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-btn:focus-visible, :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-plus:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-menu{ position:absolute; z-index:6; top:calc(100% + 4px); left:0; right:40px; background:var(--desk-ground); border:1px solid var(--ink-border-strong); box-shadow:0 10px 24px rgba(0,0,0,.35); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-head{ padding:10px 12px 4px; font-size:max(10px, var(--sz-menu-label)); letter-spacing:.14em; text-transform:uppercase; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-head{ padding:10px 12px 4px; font-size:max(10px, var(--sz-card-tag)); letter-spacing:.14em; text-transform:uppercase; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-item{ display:flex; align-items:center; gap:8px; width:100%; min-height:30px; padding:0 10px; background:none; border:0; border-left:2px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:max(13px, var(--sz-btn-words)); text-align:left; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-item:hover, :is([data-theme='machina'], [data-theme='plateau']) .wz-plan-switch-item:focus-visible{ background:rgba(255,255,255,.05); outline:none; }
 [data-theme='machina'][data-room='light'] .wz-plan-switch-item:hover, [data-theme='machina'][data-room='light'] .wz-plan-switch-item:focus-visible{ background:rgba(0,0,0,.06); }
@@ -66,7 +66,7 @@
 
 /* THE PROJECT'S SERIES PLAN (step 4 S5; mockup B8): another book's rows are dimmed (still reached and still edited), and its heading says so. */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-back-plan-row[data-plan-other] > *:not(.wz-plan-doors):not(.wz-row-grip){ opacity:.45; }   /* the grip keeps its own: hidden until the row is hovered or focused */
-:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-other-book{ flex:none; padding:1px 5px; border:1px solid var(--ink-border-strong); font-family:var(--font-ui); font-size:max(10px, var(--sz-menu-label)); letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); white-space:nowrap; }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-plan-other-book{ flex:none; padding:1px 5px; border:1px solid var(--ink-border-strong); font-family:var(--font-ui); font-size:max(10px, var(--sz-card-tag)); letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); white-space:nowrap; }
 
 /* A PRESET MEETS A PLAN (step 4 S3; mockup B6): the box is A Plan From My Sections' own (.wz-pfs); its three choices stand side by side, each with a small picture of the result: her rows grey, the preset's in the type colour */
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-body{ padding:20px; overflow-y:auto; }
@@ -76,7 +76,7 @@
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-choice[aria-pressed='true']{ border-color:var(--text-hi); box-shadow:inset 0 0 0 1px var(--text-hi); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-choice:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-name{ font-size:max(13px, var(--sz-btn-words)); font-weight:600; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-meet-says{ flex:1 1 auto; font-size:max(11px, var(--sz-menu-label)); line-height:1.5; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau']) .wz-meet-says{ flex:1 1 auto; font-size:max(11px, var(--sz-card-tag)); line-height:1.5; color:var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-pic{ display:flex; flex-direction:column; gap:4px; padding:10px; min-height:96px; border:1px solid var(--ink-border); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-pic > i{ display:block; height:6px; background:var(--text-hi); }
 :is([data-theme='machina'], [data-theme='plateau']) .wz-meet-pic > i[data-meet-bar='hers']{ background:var(--ink-border-strong); }
