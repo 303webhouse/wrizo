@@ -12,7 +12,7 @@ import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
-import { planHost, runElementHtml, styleRun, type RunHtml, type StyledRun } from './freeWriteHost';
+import { compositionDraft, planHost, runElementHtml, styleRun, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
@@ -141,6 +141,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const noopRef = useRef(0);      // consecutive ineffective ("locked") backspaces
   const composingRef = useRef(false); // IME composition in progress (mobile soft keyboards)
   const skipCompEndRef = useRef(false); // ignore the stale compositionend a delete-abort triggers
+  const draftRef = useRef<CompositionDraft | null>(null); // what the browser drew of a composition (freeWriteHost.ts)
   const writerMovedRef = useRef(false); // #33: the writer moved the caret (a press, a navigation key); cleared by the next insert, in handleInput
   const [, force] = useReducer((n: number) => n + 1, 0);
 
@@ -270,9 +271,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // Native listeners (not React synthetic) so input is captured identically on
   // hardware and soft/tablet keyboards. We preventDefault and let React own the
   // rendered content — EXCEPT during IME composition, where the browser must own
-  // the composing text (preventDefault there makes mobile-typed text vanish). The
-  // host renders via innerHTML, so the post-composition re-render cleanly replaces
-  // the browser's draft nodes.
+  // the composing text (preventDefault there makes mobile-typed text vanish). At
+  // compositionend what the browser drew is taken back (freeWriteHost.ts) and the
+  // words are drawn from the model, once.
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
@@ -573,23 +574,26 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       };
     }
 
+    const draft = compositionDraft(el);
+    draftRef.current = draft;
     const onBeforeInput = (e: InputEvent) => {
       const it = e.inputType || '';
       // Backspace/delete ALWAYS strikes — even mid-composition. Mobile keyboards
       // "recompose" a word when you backspace into it; if we hand those deletes to
       // the browser (the composition path) the first letters get ERASED instead of
-      // struck. So intercept deletes first: abort the (re)composition (the innerHTML
-      // re-render wipes its draft node) and strike from our model.
+      // struck. So intercept deletes first: abort the (re)composition (its draft is
+      // taken back) and strike from our model.
       if (it.startsWith('delete')) {
         e.preventDefault();
         if (it.toLowerCase().includes('forward')) return; // no forward erasure
         if (composingRef.current || e.isComposing) skipCompEndRef.current = true;
         composingRef.current = false;
+        draft.undo();
         handleBackspace();
         return;
       }
       // Inserts: hand off to the IME while composing (so typing/autocorrect work).
-      if (composingRef.current || e.isComposing || it === 'insertCompositionText') return;
+      if (composingRef.current || e.isComposing || it === 'insertCompositionText') { draft.before(); return; }
       e.preventDefault();
       if (it === 'insertFromPaste' || it === 'insertFromDrop') {
         if (gateRef.current?.noPaste) return;
@@ -614,12 +618,14 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // that skip keydown are caught by the beforeinput delete branch above.
       if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); }
     };
-    const onCompStart = () => { composingRef.current = true; };
+    const onInput = () => draft.after();
+    const onCompStart = () => { composingRef.current = true; draft.forget(); };
     const onCompEnd = (e: CompositionEvent) => {
       composingRef.current = false;
+      draft.undo(); // the browser's copy of the words goes; the model draws them
       if (skipCompEndRef.current) { skipCompEndRef.current = false; return; } // a delete aborted this composition
       const data = e.data || '';
-      if (data) handleTyped(data); // commit the finalized text; the re-render replaces the browser's draft
+      if (data) handleTyped(data); // commit the finalized text
     };
     const block = (e: Event) => e.preventDefault(); // cut: block (removes committed text). Copy-out is NOT blocked.
     // copy-out writes the derived text's characters and markup; struck letters are history, not prose, so they are left out [ForwardOnlyEditor §3]
@@ -656,6 +662,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
 
     el.addEventListener('beforeinput', onBeforeInput as EventListener);
     el.addEventListener('keydown', onKeyDown);
+    el.addEventListener('input', onInput);
     el.addEventListener('compositionstart', onCompStart);
     el.addEventListener('compositionend', onCompEnd as EventListener);
     el.addEventListener('paste', blockPaste);
@@ -670,6 +677,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       el.removeEventListener('copy', onCopyFree);
       el.removeEventListener('beforeinput', onBeforeInput as EventListener);
       el.removeEventListener('keydown', onKeyDown);
+      el.removeEventListener('input', onInput);
       el.removeEventListener('compositionstart', onCompStart);
       el.removeEventListener('compositionend', onCompEnd as EventListener);
       el.removeEventListener('paste', blockPaste);
@@ -827,9 +835,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   }, [nudge]);
   const isEmpty = content.length === 0 && word.length === 0;
 
-  // Render the editable content via innerHTML (not React child spans). Setting
-  // innerHTML on each render fully REPLACES the DOM — which is what lets IME work:
-  // the post-composition render wipes the browser's draft nodes, and React skips
+  // Render the editable content via innerHTML (not React child spans). A composition's
+  // draft is taken back at compositionend (freeWriteHost.ts); React skips
   // the update entirely when the html string is unchanged (so an unrelated parent
   // re-render mid-composition can't clobber the composing text). When empty the
   // host has no children, so the browser can place a caret. Placeholder + nudge
@@ -911,6 +918,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   useLayoutEffect(() => {
     const host = hostRef.current;
     if (!shut || !host || freeEdit) return;
+    draftRef.current?.forget(); // the host is written whole: nothing noted of the old one is undone on it
     host.innerHTML = `${committedHtml}<span class="fo-word">${wordHtml}</span>`;
     wordWritten.current = { el: host.lastElementChild, html: wordHtml };
   }, [shut]);   // eslint-disable-line react-hooks/exhaustive-deps

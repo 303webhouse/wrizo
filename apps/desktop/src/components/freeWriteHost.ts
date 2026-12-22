@@ -41,3 +41,30 @@ export function planHost(prev: readonly RunHtml[] | null, next: readonly RunHtml
   }
   return { kind: 'full' };
 }
+
+// THE BROWSER'S OWN DRAWING OF A COMPOSITION, TAKEN BACK (DICT-1, Fable, Dec 22). A soft keyboard and dictation compose: the browser writes the word into the host itself, and Free Write then draws it from its model. Since the host
+// is appended to rather than written whole (above), the browser's copy was left standing: every composed word drawn twice. So what the BROWSER changes is noted - only between its `beforeinput` and its `input`, never our own writes -
+// and undone at compositionend: the host is as it was before the word, and the model's write is the one drawing. The page is neither read nor written whole: the cost is the size of the browser's own changes.
+export interface CompositionDraft { before(): void; after(): void; forget(): void; undo(): void }
+export function compositionDraft(host: Node): CompositionDraft {
+  let notes: MutationRecord[] = [];
+  let seen: MutationRecord[] = [];
+  const watch = new MutationObserver((r) => { seen.push(...r); });
+  const stop = (): void => { watch.takeRecords(); watch.disconnect(); seen = []; };
+  return {
+    before() { stop(); watch.observe(host, { subtree: true, childList: true, characterData: true, characterDataOldValue: true }); },
+    after() { notes.push(...seen, ...watch.takeRecords()); stop(); },
+    forget() { notes = []; },
+    undo() {
+      stop();
+      for (let i = notes.length - 1; i >= 0; i -= 1) {
+        const m = notes[i];
+        if (m.type === 'characterData') { (m.target as CharacterData).data = m.oldValue ?? ''; continue; }
+        m.addedNodes.forEach((n) => { if (n.parentNode === m.target) m.target.removeChild(n); });
+        const next = m.nextSibling?.parentNode === m.target ? m.nextSibling : null;
+        m.removedNodes.forEach((n) => { m.target.insertBefore(n, next); });
+      }
+      notes = [];
+    },
+  };
+}
