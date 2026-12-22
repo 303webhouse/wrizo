@@ -167,7 +167,7 @@ export const CANONICAL_CHROME = {
   inkMineBring: 'Import Swatches…',
   inkMineBringAll: 'Bring in all',
   inkMineBringThese: 'Bring in',
-  inkMineNone: 'No other Project or Shelf has swatches to bring in.',
+  inkMineNone: 'No other swatches to import.',
   inkDrawOnBoard: 'Draw on a Board',
   inkLoadFail: 'The drawing tools did not load.',
   inkRetry: 'Retry',
