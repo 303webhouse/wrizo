@@ -50,7 +50,7 @@ const CENSUS = `(() => {
     const cx = Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), cy = Math.min(H - 1, Math.max(0, r.top + r.height / 2)); const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
     const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
-    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.webkitTextFillColor) || P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
     const a = L(fg), b = L(bg), c = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); const px = parseFloat(cs.fontSize); const dis = !!e.closest('[disabled],[aria-disabled="true"]');
     const bar = (px >= ${LARGE_PX}) ? ${BAR_LARGE} : dis ? ${BAR_OFF} : ${BAR};
     if (c < bar) {
@@ -59,14 +59,15 @@ const CENSUS = `(() => {
     }
   }
   // a MARK with no words that is OFF (a disabled icon button) reads 3 to 1 as well (the brief: "for a control that is off, for a mark with no words")
-  for (const svg of document.querySelectorAll('button svg, [role="button"] svg')) {
-    const e = svg.closest('button,[role="button"]'); if (!e || !e.closest('[disabled],[aria-disabled="true"]')) continue;
+  for (const svg of document.querySelectorAll('button svg, [role="button"] svg, .wz-reorg-box svg')) {
+    const e = svg.closest('.wz-reorg-box') || svg.closest('button,[role="button"]'); if (!e) continue;
+    if (!e.closest('[disabled],[aria-disabled="true"]') && !svg.closest('.wz-reorg-box')) continue;   // an icon that is off, or the icon in a rail box (the pins)
     const r = svg.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
     const cs = getComputedStyle(svg); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = svg; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
     const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
-    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = (cs.stroke !== 'none' && P(cs.stroke)) || (cs.fill !== 'none' && P(cs.fill)) || P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
     const a2 = L(fg), b2 = L(bg), c = (Math.max(a2, b2) + .05) / (Math.min(a2, b2) + .05);
     if (c < ${BAR_OFF}) out.push({ ratio: Math.round(c * 100) / 100, bar: ${BAR_OFF}, word: '(mark) ' + String(e.getAttribute('aria-label') || e.getAttribute('data-tip') || e.title || '').slice(0, 26), cls: 'mark ' + e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().split(/\\s+/).slice(0, 2).join('.') + ' (off)', px: 0, pic: img });
   }
