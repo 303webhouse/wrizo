@@ -506,21 +506,31 @@ try { await withHarness(async (app) => {
   await jackedOpen('The nudge waits four seconds.', 'dark');
   const readNudge = () => ev(`(() => { const n = document.querySelector('.flux3-nudge'); if (!n) return null; const c = getComputedStyle(n); const cr = document.querySelector('.flux-block-caret'); const q = n.getBoundingClientRect(); const cb = cr ? cr.getBoundingClientRect() : null; return { text: n.textContent, color: c.color, below: cb ? q.top > cb.bottom : null, anim: c.animationName }; })()`);
   let nd = null;
-  for (let i = 0; i < 130 && !nd; i += 1) { nd = await readNudge(); if (!nd) await sleep(100); }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot; the wait is read for up to 20 s). The original, verbatim:
+  //> for (let i = 0; i < 130 && !nd; i += 1) { nd = await readNudge(); if (!nd) await sleep(100); }
+  for (let i = 0; i < 200 && !nd; i += 1) { nd = await readNudge(); if (!nd) await sleep(100); }
   const nTimes = await ev('({ at: window.__f4.nudgeAt, mount: window.__f4.mountAt })');
   const nDelay = nTimes.at !== null && nTimes.mount !== null ? nTimes.at - nTimes.mount : null;
   const notRed = (c) => { const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return !!m && +m[1] <= +m[2]; };
   const nudgeOk = (n) => !!n && /^KEEP THE SIGNAL · ANY WORD WILL DO$/.test(String(n.text).toUpperCase()) && (crOn(n.color) || 0) >= 4.5 && notRed(n.color) && n.below === true;
-  ok('NUDGE after 4 s of stillness (counted once the entry line has gone: the earliest ~7.6 s after entry) one quiet line stands below her text: KEEP THE SIGNAL · ANY WORD WILL DO, 4.5:1 or better, not red (printed: shown ' + (nDelay && Math.round(nDelay)) + ' ms after entry)', nudgeOk(nd) && nDelay !== null && nDelay >= 7400 && nDelay <= 9800, JSON.stringify({ nd, nDelay }));
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot; ). The original, verbatim:
+  //> ok('NUDGE after 4 s of stillness (counted once the entry line has gone: the earliest ~7.6 s after entry) one quiet line stands below her text: KEEP THE SIGNAL · ANY WORD WILL DO, 4.5:1 or better, not red (printed: shown ' + (nDelay && Math.round(nDelay)) + ' ms after entry)', nudgeOk(nd) && nDelay !== null && nDelay >= 7400 && nDelay <= 9800, JSON.stringify({ nd, nDelay }));
+  ok('NUDGE after 9 s of stillness (counted once the entry line has gone: the earliest ~12.6 s after entry) one quiet line stands below her text: KEEP THE SIGNAL · ANY WORD WILL DO, 4.5:1 or better, not red (printed: shown ' + (nDelay && Math.round(nDelay)) + ' ms after entry)', nudgeOk(nd) && nDelay !== null && nDelay >= 12400 && nDelay <= 15500, JSON.stringify({ nd, nDelay }));
   await app.typeKeys('x'); await sleep(200);
   const ndGone = await readNudge();
   let ndBack = null;
-  for (let i = 0; i < 60 && !ndBack; i += 1) { await sleep(100); ndBack = await readNudge(); }
-  ok('NUDGE-KEY her next key clears it at once, and after another 4 s of stillness it comes back (no countdown, no penalty)', ndGone === null && nudgeOk(ndBack), JSON.stringify({ ndGone, ndBack }));
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot; ). The original, verbatim:
+  //> for (let i = 0; i < 60 && !ndBack; i += 1) { await sleep(100); ndBack = await readNudge(); }
+  for (let i = 0; i < 130 && !ndBack; i += 1) { await sleep(100); ndBack = await readNudge(); }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot; ). The original, verbatim:
+  //> ok('NUDGE-KEY her next key clears it at once, and after another 4 s of stillness it comes back (no countdown, no penalty)', ndGone === null && nudgeOk(ndBack), JSON.stringify({ ndGone, ndBack }));
+  ok('NUDGE-KEY her next key clears it at once, and after another 9 s of stillness it comes back (no countdown, no penalty)', ndGone === null && nudgeOk(ndBack), JSON.stringify({ ndGone, ndBack }));
   ok('MUT-NUDGE the reader goes RED on a red line, a line that is not below her text and a wrong word, and green on the real one', !nudgeOk({ ...nd, color: 'rgb(255, 0, 0)' }) && !nudgeOk({ ...nd, below: false }) && !nudgeOk({ ...nd, text: 'HURRY UP' }) && nudgeOk(nd), '');
   const exR2 = await readExit(true);   // (a reduced-motion page, to read the nudge's animation)
   let ndR = null;
-  for (let i = 0; i < 50 && !ndR; i += 1) { ndR = await readNudge(); if (!ndR) await sleep(100); }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot; ). The original, verbatim:
+  //> for (let i = 0; i < 50 && !ndR; i += 1) { ndR = await readNudge(); if (!ndR) await sleep(100); }
+  for (let i = 0; i < 170 && !ndR; i += 1) { ndR = await readNudge(); if (!ndR) await sleep(100); }
   ok('NUDGE-STILL with reduced motion the nudge is a cut (no fade animation)', !!ndR && ndR.anim === 'none', JSON.stringify({ ndR, exR2: !!exR2 }));
   await shortPage('A draft page with some words', { mode: 'drafting' });
   await sleep(5300);
@@ -540,26 +550,48 @@ try { await withHarness(async (app) => {
   // ---- IDLE-SWITCH and IDLE-STILLNESS (draft 23, 6a.9): the Skin switch "Idle line" (off = never shows) and the two rules (stillness is neither typing nor the pointer moving; the count starts when the entry line has gone) -----
   await ev("(() => { const p = JSON.parse(localStorage.getItem('wrizo-theme-prefs') || '{}'); p.idle = 'off'; localStorage.setItem('wrizo-theme-prefs', JSON.stringify(p)); })()");
   await shortPage('The idle line is switched off.');
-  await sleep(9800);
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> await sleep(9800);
+  //> const idleOff =
+  await sleep(14500);
   const idleOff = await ev("({ nudge: document.querySelectorAll('.flux3-nudge').length, at: window.__f4.nudgeAt, prefs: JSON.parse(localStorage.getItem('wrizo-theme-prefs') || '{}').idle })");
   await ev("(() => { const p = JSON.parse(localStorage.getItem('wrizo-theme-prefs') || '{}'); p.idle = 'on'; localStorage.setItem('wrizo-theme-prefs', JSON.stringify(p)); })()");
   await shortPage('The idle line is switched on.');
-  await sleep(9800);
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> await sleep(9800);
+  //> const idleOn =
+  await sleep(14500);
   const idleOn = await ev("({ nudge: document.querySelectorAll('.flux3-nudge').length, at: window.__f4.nudgeAt, prefs: JSON.parse(localStorage.getItem('wrizo-theme-prefs') || '{}').idle })");
   const switchOk = (off, on) => off.prefs === 'off' && off.nudge === 0 && off.at === null && on.prefs === 'on' && on.nudge === 1;
-  ok('IDLE-SWITCH with the Skin switch "Idle line" OFF the line never shows (9.8 s of stillness), and with it ON (the default) it does', switchOk(idleOff, idleOn), JSON.stringify({ idleOff, idleOn }));
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> ok('IDLE-SWITCH with the Skin switch "Idle line" OFF the line never shows (9.8 s of stillness), and with it ON (the default) it does', switchOk(idleOff, idleOn), JSON.stringify({ idleOff, idleOn }));
+  ok('IDLE-SWITCH with the Skin switch "Idle line" OFF the line never shows (14.5 s of stillness), and with it ON (the default) it does', switchOk(idleOff, idleOn), JSON.stringify({ idleOff, idleOn }));
   ok('MUT-IDLE-SWITCH the reader goes RED when the line shows with the switch off, and when it does not show with the switch on', !switchOk({ ...idleOff, nudge: 1, at: 100 }, idleOn) && !switchOk(idleOff, { ...idleOn, nudge: 0 }), '');
   await shortPage('The pointer is not stillness.');
   let movedNudge = 0;
-  for (let i = 0; i < 11; i += 1) { await app.mouseMove(300 + i * 40, 500 + (i % 2) * 30); await sleep(1000); movedNudge += await ev("document.querySelectorAll('.flux3-nudge').length"); }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> for (let i = 0; i < 11; i += 1) { await app.mouseMove(300 + i * 40, 500 + (i % 2) * 30); await sleep(1000); movedNudge += await ev("document.querySelectorAll('.flux3-nudge').length"); }
+  for (let i = 0; i < 16; i += 1) { await app.mouseMove(300 + i * 40, 500 + (i % 2) * 30); await sleep(1000); movedNudge += await ev("document.querySelectorAll('.flux3-nudge').length"); }
   const afterMoves = await ev('window.__f4.nudgeAt');
   let stillAt = null;
-  for (let i = 0; i < 70 && stillAt === null; i += 1) { await sleep(100); if ((await ev("document.querySelectorAll('.flux3-nudge').length")) > 0) stillAt = i; }
-  ok('IDLE-STILLNESS the pointer moving is not stillness: no line for 11 s while the pointer moves every second (past the 7.6 s earliest), then it comes within ~4 s of the pointer stopping', movedNudge === 0 && afterMoves === null && stillAt !== null && stillAt < 60, JSON.stringify({ movedNudge, afterMoves, stillAt }));
-  const nd2 = await ev(`(() => { const n = document.querySelector('.flux3-nudge'); const c = document.querySelector('.flux-block-caret'); if (!n || !c) return null; const q = n.getBoundingClientRect(), k = c.getBoundingClientRect(); return { cx: Math.round(q.left + q.width / 2), w: innerWidth, lines: +(((q.top + q.height / 2) - (k.top + k.height / 2)) / k.height).toFixed(2) }; })()`);
-  const placeOk = (p) => !!p && Math.abs(p.cx - p.w / 2) <= 2 && p.lines >= 1.25 && p.lines <= 1.95;
-  ok('IDLE-PLACE the line is centred on the corridor\'s centre line and its centre stands about 1.6 lines below her writing line (printed: ' + (nd2 && nd2.lines) + ' lines)', placeOk(nd2), JSON.stringify(nd2));
-  ok('MUT-IDLE-PLACE the reader goes RED when the line is off the centre line or only half a line below', !placeOk({ ...nd2, cx: nd2.cx + 40 }) && !placeOk({ ...nd2, lines: 0.5 }) && placeOk(nd2), '');
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> for (let i = 0; i < 70 && stillAt === null; i += 1) { await sleep(100); if ((await ev("document.querySelectorAll('.flux3-nudge').length")) > 0) stillAt = i; }
+  for (let i = 0; i < 140 && stillAt === null; i += 1) { await sleep(100); if ((await ev("document.querySelectorAll('.flux3-nudge').length")) > 0) stillAt = i; }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> ok('IDLE-STILLNESS the pointer moving is not stillness: no line for 11 s while the pointer moves every second (past the 7.6 s earliest), then it comes within ~4 s of the pointer stopping', movedNudge === 0 && afterMoves === null && stillAt !== null && stillAt < 60, JSON.stringify({ movedNudge, afterMoves, stillAt }));
+  ok('IDLE-STILLNESS the pointer moving is not stillness: no line for 16 s while the pointer moves every second (past the 12.6 s earliest), then it comes within ~9 s of the pointer stopping', movedNudge === 0 && afterMoves === null && stillAt !== null && stillAt < 110, JSON.stringify({ movedNudge, afterMoves, stillAt }));
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> const nd2 = await ev(`(() => { const n = document.querySelector('.flux3-nudge'); const c = document.querySelector('.flux-block-caret'); if (!n || !c) return null; const q = n.getBoundingClientRect(), k = c.getBoundingClientRect(); return { cx: Math.round(q.left + q.width / 2), w: innerWidth, lines: +(((q.top + q.height / 2) - (k.top + k.height / 2)) / k.height).toFixed(2) }; })()`);
+  const nd2 = await ev(`(() => { const n = document.querySelector('.flux3-nudge'); const c = document.querySelector('.flux-block-caret'); if (!n || !c) return null; const q = n.getBoundingClientRect(), k = c.getBoundingClientRect(); return { cx: Math.round(q.left + q.width / 2), w: innerWidth, lines: +(((q.top + q.height / 2) - (k.top + k.height / 2)) / k.height).toFixed(2), foot: Math.round(innerHeight - (q.top + q.height / 2)), clear: q.top > k.bottom }; })()`);
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> const placeOk = (p) => !!p && Math.abs(p.cx - p.w / 2) <= 2 && p.lines >= 1.25 && p.lines <= 1.95;
+  const placeOk = (p) => !!p && Math.abs(p.cx - p.w / 2) <= 2 && p.foot >= 50 && p.foot <= 62 && p.clear === true;
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> ok('IDLE-PLACE the line is centred on the corridor\'s centre line and its centre stands about 1.6 lines below her writing line (printed: ' + (nd2 && nd2.lines) + ' lines)', placeOk(nd2), JSON.stringify(nd2));
+  ok('IDLE-PLACE the line is centred on the corridor\'s centre line and its centre stands at the window\'s foot, 56 px up (printed: ' + (nd2 && nd2.foot) + ' px), clear of her words', placeOk(nd2), JSON.stringify(nd2));
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> ok('MUT-IDLE-PLACE the reader goes RED when the line is off the centre line or only half a line below', !placeOk({ ...nd2, cx: nd2.cx + 40 }) && !placeOk({ ...nd2, lines: 0.5 }) && placeOk(nd2), '');
+  ok('MUT-IDLE-PLACE the reader goes RED when the line is off the centre line, at the old place under her writing line, or only half way down the window', !placeOk({ ...nd2, cx: nd2.cx + 40 }) && !placeOk({ ...nd2, foot: nd2.foot + 300 }) && !placeOk({ ...nd2, foot: 400 }) && placeOk(nd2), '');
 
   // ---- LEAVE-X (Nick 3:43 pm): the circled X ------------------------------------------------------------------------------------------------------------------------------------------
   const xid = await jackedOpen('The circled X appears with the pointer.', 'dark');
