@@ -11,6 +11,10 @@
 //     #140 (Nick, Nov 2026: "too herky jerky"): the speed FOLLOWS HER PACE, NOT EACH KEY: it changes only when the average has moved by a clear step.
 //     #140 ROUND TWO (Nick, Nov 26: "more of a ramp up and ramp down with a bit more of a buffer"; "a false stop and then lurches"): ONE EASED RAMP UP, ONE EASED RAMP DOWN.
 //     From rest she has to be writing for PACE.startMs before anything moves; then the speed eases up (a critically damped follower, about 3 s, no corners).
+//     W1 (Nick, Dec 21, 3:33 pm: "I should have to write at a quickish pace for a bit longer to get up to top speed, and top speed could definitely be faster"; Fable, Dec 22: THE TOP IS EARNED BY HOLDING):
+//     the same ramp up to rate 3. From there, while her WRITING pace (keys a second over the time she is writing, a breath of 0.6 s or more counted out) is PACE.holdKps (5.5, about 66 words a minute) or more, the target
+//     is the top, 8 (was 5), whatever the pace, and the speed climbs PACE.climbPerSec (0.4) a second toward it: about 15 s of steady quickish writing. A breath of up to PACE.breathMs (2 s) drops nothing (it holds
+//     where it is and does not stop). Under PACE.holdKps it is as before: 5 rate to 12 keys a second. Slowing down is as it was.
 //   - WHEN SHE STOPS nothing changes for PACE.quietMs; then ONE planned slow-down brings the corridor to rest EXACTLY on a slot (so the picture at rest is the video's). THE SPEED ONLY EVER FALLS: where the
 //     slot is further than the slow-down would carry it, it holds its speed a little first; it never speeds up to get there. Writing again, it goes on slowing for PACE.startMs, then eases back up.
 //     Nothing moves while she thinks. The animations START PAUSED (css: animation-play-state, [data-run] runs them), so one that begins
@@ -47,7 +51,14 @@ export const PACE = {
   holdMaxMs: 2000,   // or held at speed this long first; further than that it stops where the slow-down ends
   maxStep: 0.45,     // never more than this much playbackRate in one tick, however far it has to go
   minRate: 0.6,      // while she writes, never slower than this (so a stop never drags)
-  maxKps: 12,        // a fast typist's characters a second: the rate stops rising here
+  climbFrom: 3,      // W1 (Nick, Dec 21: "a quickish pace for a bit longer to get up to top speed"): up to this rate the speed rises as it did; above it, never faster than climbPerSec,
+  climbPerSec: 0.4,  // so from rate 3 the top (8) takes 12.5 s of writing at a held pace
+  kneeKps: 7.2,      // the pace that gave rate 3 before W1 (5 rate to 12 keys a second): the slope under holdKps
+  holdKps: 5.5,      // Fable, Dec 22: at or above this writing pace (about 66 words a minute) the target is the top, whatever the pace
+  holdLeaveKps: 5.0, // and it is kept until the pace is under this (a steady 6 keys a second dips below 5.5 now and then: a dip is not a fall)
+  breathMs: 2000,    // a breath this long or less, in a held climb, drops nothing (the quiet that ends a run is quietMs otherwise)
+  breathGapMs: 600,  // a gap between keys this long is a breath: it is counted out of the time her writing pace is read over
+  holdSpanMs: 1500,  // her writing pace is read over at least this much writing, and six keys
   limeKps: 8,        // at or above this (smoothed), the lime frame shows
 };
 export const POP_MS = 300;   // the brass tint's length
@@ -56,9 +67,22 @@ export const GLOW_SETTLE_MS = 3000;   // then eases down this long to the floor
 export const GLOW_FLOOR = 0.4;        // and from her first goal on never falls under 40% for this session (memory only: nothing is saved)
 export const GLOW_EASE_MS = 1200;     // a change in her count eases over this
 const STEP_S = 1.1;          // a frame's step from one slot to the next at playbackRate 1 (flux-v3.css flux3-cor-step: keep the two in step)
-const MAX_RATE = 5;          // the playbackRate at a fast typist's pace
-// the playback rate while she writes at a pace in keys a second: minRate at least, MAX_RATE at maxKps and above
-export const rateFor = (pace: number): number => Math.max(PACE.minRate, Math.min(1, pace / PACE.maxKps) * MAX_RATE);
+const MAX_RATE = 8;          // the playbackRate of a held quickish pace (W1: was 5, at 12 keys a second)
+// the playback rate she is heading for: the top while her pace is held at holdKps or more (W1: earned by holding, the climb is climbPerSec's); under it the slope as ever (5 rate per 12 keys a second), minRate at least
+export const rateFor = (pace: number, held = false): number => (held ? MAX_RATE : Math.max(PACE.minRate, Math.min(pace, PACE.holdKps) * (PACE.climbFrom / PACE.kneeKps)));
+// her WRITING pace at `now`, keys a second over the last windowMs (or since she began) with every breath (a gap between keys of breathGapMs or more, and the quiet since her last key if that is one) counted out: 0 until six keys and holdSpanMs of writing
+export const writingPace = (keys: number[], now: number, since: number): number => {
+  const t0 = Math.max(now - PACE.windowMs, since);
+  let n = 0, quiet = 0, prev = -1;
+  for (const k of keys) {
+    if (k < t0) continue;
+    if (prev < 0 ? k - t0 >= PACE.breathGapMs : k - prev >= PACE.breathGapMs) quiet += prev < 0 ? k - t0 : k - prev;
+    n += 1; prev = k;
+  }
+  if (prev >= 0 && now - prev >= PACE.breathGapMs) quiet += now - prev;
+  const span = now - t0 - quiet;
+  return n >= 6 && span >= PACE.holdSpanMs ? n / (span / 1000) : 0;
+};
 
 // ---- the corridor's geometry (a frame's size = 1 / its depth; the vanishing point at 21% of the window's height) ----
 export const FRAME_SLOTS = 8;                 // frames showing at once
@@ -176,6 +200,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     let rate = 0;
     let vel = 0;             // how fast the speed itself is changing (per second), so a ramp has no corners
     let driving = false;     // she is writing and the speed follows her
+    let held = false;        // her writing pace is a held quickish one (holdKps in, holdLeaveKps out): the climb to the top
     let began = 0;           // the first key of this run of writing
     let filled = false;      // the pace has been read over a full window
     let fast = false;
@@ -235,26 +260,34 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       const now = performance.now();
       while (keys.length && now - keys[0] > PACE.windowMs) keys.shift();
       const average = keys.length / (PACE.windowMs / 1000);
-      // her unbroken run of keys: back from the newest while no gap is as long as quietMs
+      // her unbroken run of keys: back from the newest while no gap is as long as quietMs (breathMs in a held climb: a breath of up to two seconds drops nothing)
+      const gap = driving && held ? PACE.breathMs : PACE.quietMs;
       let run = keys.length ? 1 : 0;
-      while (run && run < keys.length && keys[keys.length - run] - keys[keys.length - run - 1] < PACE.quietMs) run += 1;
-      const writing = run > 0 && now - keys[keys.length - 1] < PACE.quietMs;
-      if (!writing) driving = false;
+      while (run && run < keys.length && keys[keys.length - run] - keys[keys.length - run - 1] < gap) run += 1;
+      const writing = run > 0 && now - keys[keys.length - 1] < gap;
+      if (!writing) { driving = false; held = false; }
       else if (!driving && run >= PACE.startKeys && now - keys[keys.length - run] >= PACE.startMs) {
-        driving = true; pace = 0; vel = 0; filled = false;
+        driving = true; pace = 0; vel = 0; filled = false; held = false;
         began = keys[keys.length - run];
         window.clearTimeout(settle); settle = 0; plan = null;
       }
-      if (driving) {
+      if (driving && now - keys[keys.length - 1] >= PACE.quietMs) {
+        // a breath inside a held climb: nothing changes (the speed holds, no key, no new reading)
+        box.setAttribute('data-run', '');
+      } else if (driving) {
         // her pace now: the 4 s average; just after a start from nothing (no older keys in the window), over as long as she has been writing
         const full = keys[0] < began || now - began >= PACE.windowMs;
         const heard = keys.length / ((full ? PACE.windowMs : Math.max(1500, now - began)) / 1000);
         // the first full window is taken as it is (the early figure is a guess); after that only a clear step moves it
         if (!pace || (full && !filled) || Math.abs(heard - pace) >= Math.max(PACE.stepKps, pace * PACE.stepShare)) { pace = heard; filled = full; }
-        const to = rateFor(pace), w = PACE.followPerSec, dt = PACE.tickMs / 1000;
+        const wp = writingPace(keys, now, began);
+        held = held ? wp >= PACE.holdLeaveKps : wp >= PACE.holdKps;
+        const to = rateFor(pace, held), w = PACE.followPerSec, dt = PACE.tickMs / 1000;
         const off = rate - to, b = vel + w * off, fall = Math.exp(-w * dt);
         const eased = to + (off + b * dt) * fall;
-        const next = rate + Math.max(-PACE.maxStep, Math.min(PACE.maxStep, eased - rate));
+        let next = rate + Math.max(-PACE.maxStep, Math.min(PACE.maxStep, eased - rate));
+        // W1: above climbFrom the speed climbs no faster than climbPerSec (a quickish pace is held a while before the top)
+        if (held && next > rate && next > PACE.climbFrom) next = Math.min(next, Math.max(rate, PACE.climbFrom) + PACE.climbPerSec * dt);
         vel = next === eased ? (b - w * (off + b * dt)) * fall : (next - rate) / dt;
         box.setAttribute('data-run', '');
         setRate(next);
