@@ -9,6 +9,7 @@
 //   S2  for every new line after the fifth, signal for it is on the screen within 250 ms of the line going up (the page's clip hides its text at once; the signal comes in the same frames)
 //   S3  no signal row changes its scale faster than 0.0025 a millisecond or its opacity faster than 0.005 (a frame: 0.04 and 0.08; the old rows ease up the page; none jumps)
 //   S4  the signal for a new line starts at the page text's own size (scale 0.96 or more) and eases to its row's size: it grows out of the text it replaced
+//   S6  cost: the frame a new line goes up in is not a long frame: at most 40 ms from the frame before it (the signal's own building is in that frame, after the layout and before the paint)
 //   S5  reduced motion (a second, shorter run): the rows are placed at once (no transition on a row), and they still draw
 //   MUT the judges go RED on the trace's own shape (a line with no signal for 3 s; a row that steps 0.075 in a frame) and pass a followed, eased run
 // Run: node scripts/harness/wirein-signal-follows.mjs (from apps/desktop; Actions or the box).
@@ -58,6 +59,8 @@ const biggestStep = (F) => {
 const firstScales = (F, evs) => evs.map((i) => { const before = keysIn(F[i - 1]); for (let j = i; j < F.length && F[j][0] - F[i][0] <= 1500; j += 1) { const r = F[j][2].find((x) => x[3] > 0 && !before.has(x[0])); if (r) return r[1]; } return null; });
 const judgeFollow = (F) => { const evs = lineEvents(F, 5); const ms = evs.map((i) => followMs(F, i)); return { n: evs.length, ms, worst: ms.some((m) => m == null) ? null : Math.max(...ms), pass: evs.length >= 4 && ms.every((m) => m != null && m <= 250) }; };
 const judgeStep = (F) => { const s = biggestStep(F); return { ...s, pass: s.ds <= 0.0025 && s.dop <= 0.005 }; };
+const eventFrameMs = (F) => lineEvents(F, 5).map((i) => F[i][0] - F[i - 1][0]);
+const median = (v) => { const a = [...v].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
 const judgeStart = (F) => { const evs = lineEvents(F, 5); const sc = firstScales(F, evs); return { sc, pass: evs.length >= 4 && sc.every((v) => v != null && v >= 0.96) }; };
 
 // a synthetic run for the judges: a line goes up every 200 frames; `followAt` frames after it a new row key stands (starting at `startScale`), and the old rows step by one row's worth, in one frame (steps 1) or eased over `steps` frames
@@ -119,6 +122,8 @@ try {
   ok('S3: no signal row changes faster than 0.0025 in scale or 0.005 in opacity a millisecond (a frame: 0.04 and 0.08)', st.pass, J({ fastestScalePerMs: r1(st.ds * 1000) / 1000, fastestOpacityPerMs: r1(st.dop * 1000) / 1000 }));
   const sc = judgeStart(F);
   ok('S4: a new line\'s signal starts at the text\'s own size (0.96 or more) and eases to its row', sc.pass, J({ firstScales: sc.sc }));
+  const evMs = eventFrameMs(F), allMs = F.slice(1).map((f, i) => f[0] - F[i][0]);
+  ok('S6 the frame a new line goes up in is not a long one (at most 40 ms; the median frame is ' + r1(median(allMs)) + ' ms)', evMs.length >= 4 && Math.max(...evMs) <= 40, J({ eventFrameMs: evMs.map((m) => Math.round(m * 10) / 10), medianFrameMs: r1(median(allMs)) }));
   const R = await run(true);
   const rowsSeen = R.filter((x) => x[2].length).length;
   const moveOf = (v) => { const [prop, dur] = String(v || '|').split('|'); return /(^|, )(transform|opacity|all)(,|$)/.test(prop) && dur.split(', ').some((d) => parseFloat(d) > 0.001); };
