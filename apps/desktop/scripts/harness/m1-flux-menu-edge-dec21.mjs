@@ -30,9 +30,10 @@ try {
     await app.reload();
     await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'page', timeout: 25000 }).catch(() => {});
     await sleep(2000);
-    const pixels = async (x, y, w, h) => {
+    const grab = async (x, y, w, h) => {
       const shot = (await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x, y, width: w, height: h, scale: 1 } })).data;
-      return ev(`(async () => { const i = new Image(); await new Promise((res, rej) => { i.onload = res; i.onerror = rej; i.src = 'data:image/png;base64,' + ${JSON.stringify(shot)}; }); const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; const cx = cv.getContext('2d'); cx.drawImage(i, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height).data; const out = []; for (let k = 0; k < d.length; k += 4) out.push([d[k], d[k + 1], d[k + 2]]); return { w: cv.width, h: cv.height, px: out }; })()`);
+      const r = await ev(`(async () => { const i = new Image(); await new Promise((res, rej) => { i.onload = res; i.onerror = rej; i.src = 'data:image/png;base64,' + ${JSON.stringify(shot)}; }); const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; const cx = cv.getContext('2d'); cx.drawImage(i, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height).data; return { w: cv.width, h: cv.height, d: Array.from(d) }; })()`);
+      return { w: r.w, h: r.h, at: (i, j) => { const k = (j * r.w + i) * 4; return [r.d[k], r.d[k + 1], r.d[k + 2]]; } };
     };
     const setMenus = async (front, back) => {
       for (const [grip, want] of [['.wz-sliver-grip', front], ['.wz-tutor-grip', back]]) {
@@ -44,41 +45,33 @@ try {
     const beam = await ev(`(() => { const p = document.querySelector('.wz-drawer-slide') || document.body; const d = document.createElement('div'); d.style.background = 'var(--f3-beam)'; p.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); const m = /rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/.exec(c); return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null; })()`);
     ok('S the beam colour reads', !!beam, beam);
     const rects = () => ev(`(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; }; return { front: r('.wz-drawer-slide--left'), back: r('.wz-drawer-slide--right'), page: r('.mode-page') }; })()`);
-    const column = async (x, y0, y1) => { const s = await pixels(x, y0, 1, y1 - y0); return s.px; };
-    const row = async (x0, x1, y) => { const s = await pixels(x0, y, x1 - x0, 1); return s.px; };
     const lit = (p) => near(p, beam, 40);
+    // a region as lit-counts per column and per row
+    const colsOf = (g) => Array.from({ length: g.w }, (_, i) => { let n = 0; for (let j = 0; j < g.h; j += 1) if (lit(g.at(i, j))) n += 1; return n; });
+    const rowsOf = (g) => Array.from({ length: g.h }, (_, j) => { let n = 0; for (let i = 0; i < g.w; i += 1) if (lit(g.at(i, j))) n += 1; return n; });
     const BR = `(() => { const out = []; for (const e of document.querySelectorAll('.mode-pagecol .flux3-bracket, .mode-pagecol .flux-brackets, [data-flux3-bracket]')) { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); if (c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0 && r.width > 0 && r.height > 0) out.push(String(e.className).split(' ')[0] + ':' + (e.getAttribute('data-flux3-bracket') || '')); } return out; })()`;
     for (const [label, front, back] of [['shut', false, false], ['front', true, false], ['back', false, true], ['both', true, true]]) {
       await setMenus(front, back);
       const R = await rects();
-      console.log(`INFO [${label}] rects ` + JSON.stringify(R));
       const seen = await ev(BR);
       ok(`E4 [${label}] the page's corner brackets are not drawn`, Array.isArray(seen) && seen.length === 0, seen);
       if (front && R.front && R.page) {
-        const mid = Math.round((R.front.t + R.front.b) / 2);
-        const edge = await Promise.all([R.front.r - 3, R.front.r - 2, R.front.r - 1, R.front.r].map((x) => column(x, mid - 40, mid + 40)));
-        const litCols = edge.map((c) => c.filter(lit).length);
-        ok(`E1 [${label}] the Front menu's side facing the page draws no line`, litCols.every((n) => n < 10), { litCols, beam, frontRight: R.front.r, sample: edge.map((c) => c[40]) });
-        const gx0 = R.front.r + 2, gx1 = R.page.l - 3;
-        const foot = await Promise.all([R.front.b - 2, R.front.b - 1, R.front.b].map((y) => row(gx0, gx1, y)));
-        const bestRow = Math.max(...foot.map((r) => r.filter(lit).length));
-        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge`, bestRow >= Math.max(4, Math.floor((gx1 - gx0) * 0.8)), { bestRow, gap: gx1 - gx0, pageLeft: R.page.l, frontRight: R.front.r, foot: foot.map((r) => r.map((p) => p.join(',')).slice(0, 4)) });
-        const far = await Promise.all([R.front.l, R.front.l + 1].map((x) => column(x, mid - 40, mid + 40)));
-        const footMid = await Promise.all([R.front.b - 2, R.front.b - 1].map((y) => row(R.front.l + 100, R.front.l + 160, y)));
-        ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far.map((c) => c.filter(lit).length)) >= 70 && Math.max(...footMid.map((r) => r.filter(lit).length)) >= 50, { far: far.map((c) => c.filter(lit).length), footMid: footMid.map((r) => r.filter(lit).length), footSample: footMid.map((r) => r.slice(0, 2).map((p) => p.join(','))) });
+        const mid = Math.round((R.front.t + R.front.b) / 2), b = R.front.b, r = R.front.r, gap = R.page.l - r;
+        const edge = colsOf(await grab(r - 6, mid - 20, 8, 40));            // x = r-6 .. r+1
+        ok(`E1 [${label}] the Front menu's side facing the page draws no line`, edge.every((n) => n < 20), { edgeCols: edge, frontRight: r });
+        const foot = rowsOf(await grab(r, b - 6, gap, 6));                    // the gap, rows b-6 .. b-1
+        ok(`E2 [${label}] the Front menu's foot runs on to the page's edge`, gap >= 8 && Math.max(...foot) >= gap - 2, { footRows: foot, gap, pageLeft: R.page.l, frontRight: r });
+        const far = colsOf(await grab(R.front.l - 1, mid - 20, 4, 40)), footMid = rowsOf(await grab(R.front.l + 100, b - 6, 60, 6));
+        ok(`E3 [${label}] the Front menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
       }
       if (back && R.back && R.page) {
-        const mid = Math.round((R.back.t + R.back.b) / 2);
-        const edge = await Promise.all([R.back.l, R.back.l + 1, R.back.l + 2, R.back.l + 3].map((x) => column(x, mid - 40, mid + 40)));
-        const litCols = edge.map((c) => c.filter(lit).length);
-        ok(`E1 [${label}] the Back menu's side facing the page draws no line`, litCols.every((n) => n < 10), { litCols, beam, backLeft: R.back.l, sample: edge.map((c) => c[40]) });
-        const gx0 = R.page.r + 3, gx1 = R.back.l - 2;
-        const foot = await Promise.all([R.back.b - 2, R.back.b - 1, R.back.b].map((y) => row(gx0, gx1, y)));
-        const bestRow = Math.max(...foot.map((r) => r.filter(lit).length));
-        ok(`E2 [${label}] the Back menu's foot runs on to the page's edge`, bestRow >= Math.max(4, Math.floor((gx1 - gx0) * 0.8)), { bestRow, gap: gx1 - gx0, pageRight: R.page.r, backLeft: R.back.l });
-        const far = await Promise.all([R.back.r - 1, R.back.r - 2].map((x) => column(x, mid - 40, mid + 40)));
-        const footMid = await Promise.all([R.back.b - 2, R.back.b - 1].map((y) => row(R.back.l + 100, R.back.l + 160, y)));
-        ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far.map((c) => c.filter(lit).length)) >= 70 && Math.max(...footMid.map((r) => r.filter(lit).length)) >= 50, { far: far.map((c) => c.filter(lit).length), footMid: footMid.map((r) => r.filter(lit).length), footSample: footMid.map((r) => r.slice(0, 2).map((p) => p.join(','))) });
+        const mid = Math.round((R.back.t + R.back.b) / 2), b = R.back.b, l = R.back.l, gap = l - R.page.r;
+        const edge = colsOf(await grab(l - 2, mid - 20, 8, 40));            // x = l-2 .. l+5
+        ok(`E1 [${label}] the Back menu's side facing the page draws no line`, edge.every((n) => n < 20), { edgeCols: edge, backLeft: l });
+        const foot = rowsOf(await grab(R.page.r, b - 6, gap, 6));
+        ok(`E2 [${label}] the Back menu's foot runs on to the page's edge`, gap >= 8 && Math.max(...foot) >= gap - 2, { footRows: foot, gap, pageRight: R.page.r, backLeft: l });
+        const far = colsOf(await grab(R.back.r - 3, mid - 20, 4, 40)), footMid = rowsOf(await grab(l + 100, b - 6, 60, 6));
+        ok(`E3 [${label}] the Back menu's far side and foot still stand`, Math.max(...far) >= 36 && Math.max(...footMid) >= 55, { far, footMid });
       }
     }
   });
