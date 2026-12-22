@@ -9,7 +9,7 @@ const rows = (app) => app.evalJs("(() => { window.wrizoFlushNow(); const g = (k)
 const sectionOf = async (app, title) => { const s = await rows(app); const set = s.sets.find((p) => p.title === title); const e = set && s.entries.find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; };
 
 async function at(app, ctx, ready, page = 'pl-page') {
-  await app.emulateDpr(1, 1366, 768);
+  await app.emulateDpr(1, ctx.width || 1366, (ctx.width || 1366) >= 2560 ? 1250 : 768);   // the job's size (the size brief's frames are at 2560 x 1250 and 1366)
   await app.evalJs(`(() => { const has = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => e.id);
     if (!has.includes('pl-page')) window.wrizoCreateJournalPage({ id: 'pl-page', text: 'The harbour was quiet when she arrived.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' });
     window.wrizoFlushNow(); localStorage.removeItem('wrizo-plans'); return true; })()`);
