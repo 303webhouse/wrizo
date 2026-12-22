@@ -79,7 +79,8 @@ await withHarness(async (app) => {
 
   // 1. Sign out is refused, with the sheet.
   await app.click('Sign Out');
-  await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'blocked sheet shown' });
+  // (TRUST, Dec 22: the stalled push of step 0b is still under way, and sign-out now waits for it up to its cap, so the sheet comes at the cap. The line as it stood: await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'blocked sheet shown' });)
+  await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'blocked sheet shown' });
   const body = await app.evalJs(`document.querySelector('.wz-logout-sheet-body')?.textContent || ''`);
   // ARCHIVED PARK (#13 step 14): archive/arrival-signin-walk.mjs.parked.md record 1
   ok('(W1) [word-diet successor] the sheet says changes have not saved, in the approved words',
@@ -102,7 +103,8 @@ await withHarness(async (app) => {
 
   // 3. Sign out anyway: two steps.
   await app.click('Sign Out');
-  await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'sheet again' });
+  // (TRUST, Dec 22: the same. The line as it stood: await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'sheet again' });)
+  await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'sheet again' });
   // ITEM word-diet (Fable, review fix) — click by class, not text (logoutAnyway).
   await clickBySelector(app, '.wz-logout-anyway', 'the sign-out-anyway button');
   const confirmShown = await app.evalJs(`!!document.querySelector('.wz-logout-confirm')`);
