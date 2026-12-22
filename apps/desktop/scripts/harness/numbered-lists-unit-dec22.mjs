@@ -1,10 +1,13 @@
 // NUMBERED LISTS, N-0 (Nick: "Numbered lists: go", Dec 22, 3:53 pm; Fable's 3:56 pm: "the engine and the keys"; the plan is docs/plans/numbered-lists-dec22.md). PURE, no screen, red first, BROWSERLESS: needs no box turn.
 // What this builds: the READER (a lead token `#. `, beside `- `, read by readLead only where a road asks), the COUNT (listNumbers, one pure function that the editor, Word, PDF, the web page, a text export and the AI will all call), and the CENSUS of every road that reads or draws a marker.
-//   L1  the marker is `#. `: read where asked (numbers: true) after tabs and before words; a heading (`# `, `## `) is not one; `1. ` typed is words, not a marker; `#.` with no space and `#.x` are words; a bullet is still a bullet
+//   L1  the marker is `#. `: read where asked (lists: true) after tabs and before words; a heading (`# `, `## `) is not one; `1. ` and `1) ` typed are words; `#.` with no space, `#.x` and an unknown kind are words; a bullet is still a bullet
 //   L2  NOTHING reads it until a road asks: without the option `#. ` is plain words, so no road changes by the reader alone (an older tab reads it as words too)
 //   L3  the count: a run of consecutive numbered lines is one list and counts 1, 2, 3; a blank line or a plain line (words, a bullet, a heading) ends it, and the next numbered line begins at 1
 //   L4  levels: more tabs before the marker is a deeper level; it counts apart under the line above and begins at 1 each time its parent moves on; a jump of two levels still begins at 1
-//   L5  the style by level is 1. then a. then i., round again; a. past z is aa.; numerals to 3999, the figures beyond; upper styles in capitals; a Doc's own styles are taken as given
+//   L5  the six kinds (1. 1) a. A. i. I.) and the three sets of levels (1 a i · I A 1 · 1 / 1.1 / 1.1.1); a. past z is aa.; numerals to 3999, the figures beyond
+//   L9  the marker names its own kind, and the FIRST line of the run is the one that is read (Fable, 4:21 pm), so deleting the first item changes nothing
+//   L10 Start At (`=5`) and Carry On From Above (`+`), carried by every line of the list
+//   L11 three more bullets by tokens nobody types: `-_ ` dash, `-} ` arrow, `-% ` tick
 //   L6  the number is NEVER SAVED: counting writes nothing (frozen lines go through), the same words always count the same, and an insert in the middle renumbers by counting alone (no line after it is rewritten)
 //   L7  two devices: each adds an item to the same list, the merge keeps every line of both, and the count of the merged words is simply one run (no conflict, nothing to reconcile)
 //   L8  a word is a word: a numbered line counted by the goal's counter... (see C-roads: the marker leaves the word count when the road moves in N-1)
@@ -73,14 +76,18 @@ function checks(T) {
   const labels = (lines, opts) => count(lines, opts).map((c) => (c ? c.label : null));
 
   // L1
-  ok('L1: "#. " is a marker where a road asks: it leads, after tabs and before her words, and it is a token of its own kind', J(kinds('#. one', N)) === J(['number']) && lead('#. one', N).length === 3 && J(kinds('\t\t#. one', N)) === J(['tab', 'tab', 'number']) && lead('\t#. one', N).length === 4, [kinds('#. one', N), kinds('\t\t#. one', N)]);
-  ok('L1: a heading is not a marker ("# " and "## " stay headings: the dot decides it), a bullet is still a bullet, and the marker stacks with a quote and an indent', J(kinds('# Title', N)) === J(['heading']) && J(kinds('## Title', N)) === J(['heading']) && J(kinds('- one', N)) === J(['bullet']) && J(kinds('> #. one', N)) === J(['quote', 'number']) && J(kinds('>| #. one', N)) === J(['block', 'number']), [kinds('# Title', N), kinds('> #. one', N)]);
-  ok('L1: "1. " typed stays words (nothing typed turns into a list by itself), and so do "#." with no space, "#.x", "##. x" and a marker in the middle of a line', ['1. one', '#.', '#.one', '##. one', 'word #. one', ' #. one'].every((l) => !kinds(l, N).includes('number')), ['1. one', '#.', '#.one', '##. one', 'word #. one', ' #. one'].map((l) => kinds(l, N)));
-  ok('L1: a marker with nothing after it is still a numbered (empty) line, and a heading may follow it', J(kinds('#. ', N)) === J(['number']) && J(kinds('#. # Title', N)) === J(['number', 'heading']), [kinds('#. ', N), kinds('#. # Title', N)]);
+  const L = { lists: true };
+  const kindsOf = (line, opts = L) => kinds(line, opts);
+  ok('L1: "#. " is a marker where a road asks: it leads, after tabs and before her words, and it is a token of its own kind', J(kindsOf('#. one')) === J(['number']) && lead('#. one', L).length === 3 && J(kindsOf('\t\t#. one')) === J(['tab', 'tab', 'number']) && lead('\t#. one', L).length === 4, [kindsOf('#. one'), kindsOf('\t\t#. one')]);
+  ok('L1: a heading is not a marker ("# " and "## " stay headings: the dot decides it), a bullet is still a bullet, and the marker stacks with a quote and an indent', J(kindsOf('# Title')) === J(['heading']) && J(kindsOf('## Title')) === J(['heading']) && J(kindsOf('- one')) === J(['bullet']) && J(kindsOf('> #. one')) === J(['quote', 'number']) && J(kindsOf('>| #. one')) === J(['block', 'number']), [kindsOf('# Title'), kindsOf('> #. one')]);
+  const WORDS_ONLY = ['1. one', '1) one', '#.', '#.one', '##. one', 'word #. one', ' #. one', '#b. one', '#a one', '#.= one', '#a.=0x one', '#.=5x one'];
+  ok('L1: "1. " and "1) " typed stay words (nothing typed turns into a list by itself), and so do "#." with no space, "#.x", a marker in the middle of a line, an unknown kind ("#b. ") and a start that is not a number', WORDS_ONLY.every((l) => !kindsOf(l).includes('number')), WORDS_ONLY.map((l) => [l, kindsOf(l)]));
+  ok('L1: a marker with nothing after it is still a numbered (empty) line, and a heading may follow it', J(kindsOf('#. ')) === J(['number']) && J(kindsOf('#. # Title')) === J(['number', 'heading']), [kindsOf('#. '), kindsOf('#. # Title')]);
 
   // L2
-  const plainLines = ['#. one', '\t#. two', '#. # Title'];
-  ok('L2: without the option "#. " is plain words, so no road changes by the reader alone: the lead is what it was (nothing, or the tabs and the heading)', plainLines.every((l) => !kinds(l).includes('number')) && lead('#. one').length === 0 && lead('\t#. two').length === 1 && lead('#. # Title').length === 0, plainLines.map((l) => lead(l).length));
+  const plainLines = ['#. one', '\t#. two', '#. # Title', '#a. x', '-_ d', '-} a', '-% t'];
+  ok('L2: without the option nothing here is read: "#. ", the kinds and the three new bullets are plain words, so no road changes by the reader alone', plainLines.every((l) => !kinds(l).some((k) => k === 'number' || /^bullet-(dash|arrow|tick)$/.test(k))) && lead('#. one').length === 0 && lead('\t#. two').length === 1 && lead('-_ d').length === 0, plainLines.map((l) => lead(l).length));
+  ok('L2: the old option (numbers: true) still asks for the same reading', J(kinds('#. one', { numbers: true })) === J(['number']));
 
   // L3
   ok('L3: a run of numbered lines counts 1, 2, 3', J(labels(['#. a', '#. b', '#. c'])) === J(['1.', '2.', '3.']) && J(count(['#. a', '#. b']).map((c) => c.n)) === J([1, 2]), labels(['#. a', '#. b', '#. c']));
@@ -95,14 +102,33 @@ function checks(T) {
   ok('L4: a list may begin deeper than it ends and a jump of two levels begins at 1 (nothing is invented between)', J(labels(['\t#. a', '\t#. b', '#. c'])) === J(['a.', 'b.', '1.']) && J(labels(['#. a', '\t\t#. deep', '#. b'])) === J(['1.', 'i.', '2.']), [labels(['\t#. a', '\t#. b', '#. c']), labels(['#. a', '\t\t#. deep', '#. b'])]);
   ok('L4: a plain line at any level ends the whole list (a nested child does not keep the parent\'s run across a gap)', J(labels(['#. a', '\t#. x', 'gap', '\t#. y', '#. b'])) === J(['1.', 'a.', null, 'a.', '1.']), labels(['#. a', '\t#. x', 'gap', '\t#. y', '#. b']));
 
-  // L5
-  const eleven = Array.from({ length: 11 }, () => '#. x');
-  ok('L5: the levels are 1. then a. then i. and round again (a fourth level is 1.)', J(labels(['#. a', '\t#. b', '\t\t#. c', '\t\t\t#. d'])) === J(['1.', 'a.', 'i.', '1.']), labels(['#. a', '\t#. b', '\t\t#. c', '\t\t\t#. d']));
+  // L5: the kinds (picture 10): six kinds and three sets of levels
+  const run = (m, k = 3) => labels(Array.from({ length: k }, () => m + 'x'));
+  ok('L5: the six kinds, by their markers: 1. · 1) · a. · A. · i. · I.', J(run('#. ')) === J(['1.', '2.', '3.']) && J(run('#) ')) === J(['1)', '2)', '3)']) && J(run('#a. ')) === J(['a.', 'b.', 'c.']) && J(run('#A. ')) === J(['A.', 'B.', 'C.']) && J(run('#i. ')) === J(['i.', 'ii.', 'iii.']) && J(run('#I. ')) === J(['I.', 'II.', 'III.']), [run('#) '), run('#A. '), run('#I. ')]);
+  const lv = (m) => labels([m + 'a', '\t' + m + 'b', '\t\t' + m + 'c']);
+  ok('L5: the three sets of levels of the picture: 1. a. i. · I. A. 1. · 1 / 1.1 / 1.1.1', J(lv('#. ')) === J(['1.', 'a.', 'i.']) && J(lv('#I. ')) === J(['I.', 'A.', '1.']) && J(lv('#.. ')) === J(['1', '1.1', '1.1.1']) && J(lv('#) ')) === J(['1)', 'a)', 'i)']), [lv('#. '), lv('#I. '), lv('#.. ')]);
+  ok('L5: the outline counts under its parents: 1, 1.1, 1.2, 2, 2.1', J(labels(['#.. a', '\t#.. b', '\t#.. c', '#.. d', '\t#.. e'])) === J(['1', '1.1', '1.2', '2', '2.1']), labels(['#.. a', '\t#.. b', '\t#.. c', '#.. d', '\t#.. e']));
   const many = (k, lvl) => labels(Array.from({ length: k }, () => '\t'.repeat(lvl) + '#. x'));
   ok('L5: letters run a to z and then aa, ab (27 is aa., 52 is az., 53 is ba.)', many(27, 1)[25] === 'z.' && many(27, 1)[26] === 'aa.' && many(53, 1)[51] === 'az.' && many(53, 1)[52] === 'ba.', [many(27, 1)[25], many(27, 1)[26], many(53, 1)[52]]);
-  ok('L5: numerals: 4 is iv., 9 is ix., 14 is xiv., 40 is xl., 1994 is mcmxciv., and from 4000 the figures', typeof T.numberLabel === 'function' && [[4, 'iv.'], [9, 'ix.'], [14, 'xiv.'], [40, 'xl.'], [1994, 'mcmxciv.'], [3999, 'mmmcmxcix.'], [4000, '4000.']].every(([k, w]) => T.numberLabel(k, 'lower-roman') === w), typeof T.numberLabel === 'function' ? [4, 9, 14, 40, 1994, 4000].map((k) => T.numberLabel(k, 'lower-roman')) : 'missing');
-  ok('L5: the upper styles are capitals (A., IV.), and a Doc\'s own styles by level are taken as given', typeof T.numberLabel === 'function' && T.numberLabel(2, 'upper-alpha') === 'B.' && T.numberLabel(4, 'upper-roman') === 'IV.' && J(labels(['#. a', '\t#. b'], { styles: ['upper-roman', 'upper-alpha'] })) === J(['I.', 'A.']) && J(labels(['#. a', '\t#. b'], { styles: [] })) === J(['1.', 'a.']), [typeof T.numberLabel === 'function' ? T.numberLabel(2, 'upper-alpha') : 'missing', labels(['#. a', '\t#. b'], { styles: ['upper-roman', 'upper-alpha'] })]);
-  ok('L5: eleven items count to 11. (nothing caps a list)', labels(eleven)[10] === '11.', labels(eleven)[10]);
+  ok('L5: numerals: 4 is iv., 9 is ix., 14 is xiv., 40 is xl., 1994 is mcmxciv., and from 4000 the figures; capitals for the upper styles and a paren for a 1)', typeof T.numberLabel === 'function' && [[4, 'iv.'], [9, 'ix.'], [14, 'xiv.'], [40, 'xl.'], [1994, 'mcmxciv.'], [3999, 'mmmcmxcix.'], [4000, '4000.']].every(([k, w]) => T.numberLabel(k, 'lower-roman') === w) && T.numberLabel(4, 'upper-roman') === 'IV.' && T.numberLabel(2, 'upper-alpha') === 'B.' && T.numberLabel(3, 'decimal', ')') === '3)', typeof T.numberLabel === 'function' ? [4, 9, 14, 40, 1994, 4000].map((k) => T.numberLabel(k, 'lower-roman')) : 'missing');
+  ok('L5: eleven items count to 11. (nothing caps a list)', labels(Array.from({ length: 11 }, () => '#. x'))[10] === '11.');
+
+  // L9: the first line of the run is the one that is read
+  ok('L9: the FIRST line of a run says which kind: later lines that say another are read as the first says (two devices can never show "a. b. 3.")', J(labels(['#a. x', '#. y', '#I. z'])) === J(['a.', 'b.', 'c.']) && J(count(['#A. x', '#. y']).map((c) => c.kind)) === J(['upper-alpha', 'upper-alpha']), labels(['#a. x', '#. y', '#I. z']));
+  ok('L9: so deleting the first item changes nothing about the kind: every line carries it', J(labels(['#a. one', '#a. two', '#a. three'])) === J(['a.', 'b.', 'c.']) && J(labels(['#a. two', '#a. three'])) === J(['a.', 'b.']), labels(['#a. two', '#a. three']));
+  ok('L9: a gap starts another list, with its own first line: "1. 2." then "a. b."', J(labels(['#. x', '#. y', 'gap', '#a. z', '#a. w'])) === J(['1.', '2.', null, 'a.', 'b.']), labels(['#. x', '#. y', 'gap', '#a. z', '#a. w']));
+
+  // L10: Start At and Carry On From Above
+  ok('L10: Start At: "#.=5 " begins the list at 5 (read from its first line, every line carrying it), and 1 is the same as none', J(labels(['#.=5 a', '#.=5 b', '#.=5 c'])) === J(['5.', '6.', '7.']) && J(labels(['#.=1 a', '#.=1 b'])) === J(['1.', '2.']) && J(labels(['#.=5 a', '#. b'])) === J(['5.', '6.']), labels(['#.=5 a', '#.=5 b', '#.=5 c']));
+  ok('L10: Start At with a letter or a numeral: "#a.=3 " is c., "#I.=4 " is IV.', J(labels(['#a.=3 a', '#a.=3 b'])) === J(['c.', 'd.']) && J(labels(['#I.=4 a'])) === J(['IV.']), [labels(['#a.=3 a']), labels(['#I.=4 a'])]);
+  ok('L10: its deeper lines begin at 1 whatever the list starts at', J(labels(['#.=5 a', '\t#.=5 b', '#.=5 c'])) === J(['5.', 'a.', '6.']), labels(['#.=5 a', '\t#.=5 b', '#.=5 c']));
+  ok('L10: Carry On From Above: a list with "+" goes on from where the list above ended, across a paragraph in the middle', J(labels(['#. a', '#. b', 'a paragraph in the middle', '#.+ c', '#.+ d'])) === J(['1.', '2.', null, '3.', '4.']), labels(['#. a', '#. b', 'a paragraph in the middle', '#.+ c', '#.+ d']));
+  ok('L10: a carry-on with nothing above it begins at 1, and a second carry-on goes on from the one before', J(labels(['#.+ a', '#.+ b'])) === J(['1.', '2.']) && J(labels(['#. a', 'gap', '#.+ b', 'gap', '#.+ c'])) === J(['1.', null, '2.', null, '3.']), labels(['#. a', 'gap', '#.+ b', 'gap', '#.+ c']));
+  ok('L10: the marker\'s own words round-trip: numberToken writes each kind, a start and a carry, and parseNumberToken reads exactly that back', typeof T.numberToken === 'function' && typeof T.parseNumberToken === 'function' && [['decimal-dot', {}, '#. '], ['decimal-paren', {}, '#) '], ['lower-alpha', { start: 5 }, '#a.=5 '], ['upper-roman', { carry: true }, '#I.+ '], ['outline', {}, '#.. '], ['decimal-dot', { start: 1 }, '#. '], ['upper-alpha', { start: 2, carry: true }, '#A.+ ']].every(([k, o, w]) => T.numberToken(k, o) === w && T.parseNumberToken(w)?.length === w.length && T.parseNumberToken(w)?.mark.kind === k), typeof T.numberToken === 'function' ? T.numberToken('lower-alpha', { start: 5 }) : 'missing');
+
+  // L11: three more bullets
+  ok('L11: three more bullets by tokens nobody types: "-_ " dash, "-} " arrow, "-% " tick (read where asked, beside the round, hollow and square), and "--" is still her dialogue', J(kindsOf('-_ a')) === J(['bullet-dash']) && J(kindsOf('-} a')) === J(['bullet-arrow']) && J(kindsOf('-% a')) === J(['bullet-tick']) && J(kindsOf('-- she said')) === J([]) && J(kindsOf('-+ a')) === J(['bullet-circle']) && J(kindsOf('\t-_ a')) === J(['tab', 'bullet-dash']), [kindsOf('-_ a'), kindsOf('-- she said')]);
+  ok('L11: a new bullet ends a numbered list, like any plain line', J(labels(['#. a', '-_ x', '#. b'])) === J(['1.', null, '1.']), labels(['#. a', '-_ x', '#. b']));
 
   // L6
   const frozen = deepFreeze(['#. one', '\t#. two', '', '#. three']);
@@ -111,7 +137,7 @@ function checks(T) {
   ok('L6: counting writes nothing and counts the same words the same way every time: frozen lines go through, twice, to one answer', threw === null && first === second && JSON.parse(first ?? '[]').length === 4, threw ?? first);
   const before = ['#. a', '#. b', '#. c'], after = ['#. a', '#. NEW', '#. b', '#. c'];
   ok('L6: an insert in the middle renumbers by counting alone: the lines after it are the very same words, and they simply count one higher', before.every((l) => after.includes(l)) && J(labels(after)) === J(['1.', '2.', '3.', '4.']) && J(labels(before)) === J(['1.', '2.', '3.']), labels(after));
-  ok('L6: no figure is ever part of what is saved: the marker carries no number, so nothing but the words changes when a list grows', ['#. a', '#. b', '#. c', '#. d'].every((l) => /^#\. [a-z]$/.test(l)));
+  ok('L6: no figure is ever part of what is saved but a start the writer chose: a counted list\'s lines carry no number', ['#. a', '#a. b', '#I. c', '#.. d'].every((l) => !/\d/.test(l.slice(0, l.indexOf(' ')))) && /\d/.test('#.=5 a'.slice(0, 5)));
 
   // L7
   const base = ['#. one', '#. two'], phoneAdds = [...base, '#. from the phone'], tabletAdds = [...base, '#. from the tablet'];
@@ -119,7 +145,7 @@ function checks(T) {
   ok('L7: two devices each add an item: every line of both is kept in the merge, and the count of the merged words is one run 1 to 4 (each device alone said 3; there is no "3." written to conflict)', merged.length === 4 && J(labels(merged)) === J(['1.', '2.', '3.', '4.']) && J(labels(phoneAdds)) === J(['1.', '2.', '3.']) && J(labels(tabletAdds)) === J(['1.', '2.', '3.']) && !merged.some((l) => /\d/.test(l)), labels(merged));
 
   // L8: the stripped words
-  ok('L8: the lead length with the option is the marker\'s own (a road that moves in N-1 cuts exactly "#. " from her words), and the words after it are untouched', lead('\t#. her words', N).length === 4 && '\t#. her words'.slice(lead('\t#. her words', N).length) === 'her words', lead('\t#. her words', N).length);
+  ok('L8: the lead length with the option is the marker\'s own (a road that moves in N-1 cuts exactly the marker from her words, whatever its kind), and the words after it are untouched', lead('\t#. her words', L).length === 4 && lead('#a.=5 her words', L).length === 6 && lead('#I.+ her words', L).length === 5 && '\t#. her words'.slice(lead('\t#. her words', L).length) === 'her words', [lead('\t#. her words', L).length, lead('#a.=5 her words', L).length]);
   return out;
 }
 
@@ -142,17 +168,24 @@ const real = [...checks(T0), ...censusChecks()];
 
 const swap = (from, to) => (t) => { if (!t.includes(from)) throw new Error('mutant did not land: ' + from.slice(0, 50)); return t.replace(from, to); };
 const MUTANTS = [
-  ['the marker is read without being asked', swap("if (opts.numbers === true && line.startsWith(NUMBER_TOKEN, i))", "if (line.startsWith(NUMBER_TOKEN, i))"), /^L2/],
-  ['the marker is "#." with no space', swap("export const NUMBER_TOKEN = '#. ';", "export const NUMBER_TOKEN = '#.';"), /^L1/],
-  ['the marker is "# ", which is a heading', swap("export const NUMBER_TOKEN = '#. ';", "export const NUMBER_TOKEN = '# ';"), /^L1/],
-  ['a plain line does not end a list', swap("if (at < 0) { counters = []; out.push(null); continue; }", "if (at < 0) { out.push(null); continue; }"), /^L3/],
+  ['the marker is read without being asked', swap("if (lists) {", "if (true) {"), /^L2/],
+  ['the marker needs no space after it ("#.x" is a marker)', swap("if (text[k] !== ' ') continue;", ""), /^L1/],
+  ['"# " (a heading) is read as a marker', swap("[['..', 'outline'],", "[['', 'decimal-dot'], ['..', 'outline'],"), /^L1/],
+  ['a plain line does not end a list', swap("counters = []; list = null; out.push(null); continue; }", "out.push(null); continue; }"), /^L3/],
   ['a deeper line is counted with its parent', swap("const level = lead.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;", "const level = 0;"), /^L4/],
   ['a parent that moves on does not restart its children', swap("counters.length = Math.min(counters.length, level + 1);", ""), /^L4/],
-  ['the styles do not go round', swap("styles[level % styles.length]", "styles[Math.min(level, styles.length - 1)]"), /^L5/],
+  ['the levels do not go round', swap("styles[level % styles.length]", "styles[Math.min(level, styles.length - 1)]"), /^L5/],
   ['a letter past z is not aa', swap("for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) s = String.fromCharCode(97 + ((k - 1) % 26)) + s; return s;", "return String.fromCharCode(97 + ((n - 1) % 26));"), /^L5/],
   ['numerals do not stop at 3999', swap("n < 4000) return roman(n)", "n < 100000) return roman(n)"), /^L5/],
-  ['the count is written back into the lines', swap("out.push({ n, level, label: numberLabel(n, styles[level % styles.length]) });", "(lines as string[])[out.length] = line.replace('#. ', n + '. '); out.push({ n, level, label: numberLabel(n, styles[level % styles.length]) });"), /^L6/],
-  ['the lead is cut short of the marker', swap("tokens.push({ kind: 'number', text: NUMBER_TOKEN, start: i, end: i + NUMBER_TOKEN.length }); i += NUMBER_TOKEN.length; continue;", "tokens.push({ kind: 'number', text: NUMBER_TOKEN, start: i, end: i + 1 }); i += 1; continue;"), /^L8|^L1/],
+  ['a 1) list is counted with a dot', swap("const close = kind === 'decimal-paren' ? ')' : '.';", "const close = '.';"), /^L5/],
+  ['the outline counts without its parents', swap("Array.from({ length: level + 1 }, (_, k) => counters[k] ?? 1).join('.')", "String(n)"), /^L5/],
+  ['the first line of the run is not the one read', swap("if (first) list = mine;", "list = mine;"), /^L9/],
+  ['Start At is ignored', swap("(((list as NumberMark).start ?? 1) - 1)", "0"), /^L10/],
+  ['Carry On is ignored', swap("(list as NumberMark).carry ? lastEnd :", "false ? lastEnd :"), /^L10/],
+  ['the count is written back into the lines', swap("out.push({ n, level, label, kind });", "(lines as string[])[out.length] = line.replace(/^(\\t*)#\\S* /, '$1' + n + '. '); out.push({ n, level, label, kind });"), /^L6/],
+  ['the lead is cut short of the marker', swap("i += nm.length; continue;", "i += 1; continue;"), /^L8/],
+  ['"-_ " is not read as a bullet', swap("{ kind: 'bullet-dash', text: '-_ ' }, ", ""), /^L11/],
+  ['the dash bullet is "--", which is dialogue', swap("text: '-_ ' }", "text: '-- ' }"), /^L11/],
 ];
 
 let failed = 0, total = 0;
