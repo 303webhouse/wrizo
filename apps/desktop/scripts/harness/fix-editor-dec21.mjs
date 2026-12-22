@@ -30,7 +30,7 @@ const TEXT = [0, 1, 2, 3, 4].map((i) => SENTENCE.repeat(3 + (i % 2))).map((p) =>
 
 // B2's page: about 700 words, so the page has page breaks (and their marks) in it, as Nick's three-page Page did
 const LONG = Array.from({ length: 12 }, (_, i) => SENTENCE.repeat(4 + (i % 3)).trim()).join('\n');
-const THEMES = ['flux', 'plateau', 'machina'];
+const THEMES = ['machina', 'plateau', 'flux'];
 const SIZES = [{ w: 2560, h: 1250, dpr: 1 }, { w: 1366, h: 768, dpr: 1 }];
 
 await withHarness(async (app) => {
