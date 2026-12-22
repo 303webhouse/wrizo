@@ -66,8 +66,10 @@ const INSTRUMENT = `(() => {
 const norm = (f) => String(f || '').replace(/[\s'"]/g, '').toLowerCase();
 // M1 (Nick, Dec 21, 3:42 pm: Flux's corner brackets "go altogether"): the two brackets still stand in the page's column, outside the glass, in the cyan, but are NOT DRAWN (display:none, flux-v3.css); three other checks count them in the DOM. The original line, parked verbatim:
 // const brackets = (f) => !!f && !!f.tl && !!f.br && f.tl.vis && f.br.vis && !f.insetVis
+//   && f.tl.rect.l < f.page.l && f.tl.rect.t < f.page.t && f.br.rect.r > f.page.r && f.br.rect.b > f.page.b
+//   && f.tl.top === CYAN && f.tl.left === CYAN && f.tl.right === 'none' && f.tl.bottom === 'none' && f.br.topS === 'none' && f.br.leftS === 'none';
+// (a mark that is not drawn has no box, so its place is not read; its cyan, its two borders and its absence from the screen are)
 const brackets = (f) => !!f && !!f.tl && !!f.br && !f.tl.vis && !f.br.vis && !f.insetVis
-  && f.tl.rect.l < f.page.l && f.tl.rect.t < f.page.t && f.br.rect.r > f.page.r && f.br.rect.b > f.page.b
   && f.tl.top === CYAN && f.tl.left === CYAN && f.tl.right === 'none' && f.tl.bottom === 'none' && f.br.topS === 'none' && f.br.leftS === 'none';
 const noGrid = (f) => !!f && !f.ringVis && Object.values(f.bgs).every((b) => !b || b === 'none');
 const headRe = (id, words, blocks, links) => new RegExp(`^DOC // 0x${nodeHex(id)}\\s+${words} WORDS · ${blocks} BLOCKS · ${links} CONNECTIONS?$`);
