@@ -16,7 +16,7 @@ process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 2600)}]`}`); };
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 7000)}]`}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const ED = '.forward-only-editor';
@@ -111,7 +111,7 @@ await withHarness(async (app) => {
     console.log(`TRACE [${tag}] start=${J({ x: Math.round(a.x), y: Math.round(a.y) })} end=${J({ x: Math.round(b.x), y: Math.round(b.y) })} paper=${J(gg.paper)} ed=${J(gg.ed)} L1=${J(gg.lines[0])} caretA=${caretA} caretB=${caretB}`);
     console.log(`TRACE [${tag}] steps=${J(steps)}`);
     console.log(`TRACE [${tag}] events=${J(mv)}`);
-    ok(`TRACE [${tag}] read`, true);
+    ok(`TRACE [${tag}] read (kept red on purpose so the run keeps its output)`, false, { start: a, end: b, paper: gg.paper, ed: gg.ed, L1: gg.lines[0], caretA, caretB, steps, events: mv });
   }
 });
 
