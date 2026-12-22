@@ -11,14 +11,18 @@ import { colourAt, dominantColours } from '../../store/inkPicture';
 import { keepHex, type SwatchHome } from '../../store/inkSwatchHome';
 
 /** The picture to read: a file she chose, or an address the app already shows it from (a Photo Card's). */
-export type PictureSource = { file: Blob } | { url: string };
+export type PictureSource = { file: Blob } | { url: string } | { failed: true };   // failed: the Card's picture has no address (not on this device, and none to fetch it from): the window opens in its failed state
 
-const LONG_SIDE = 480;   // the picture is drawn at most this big, whatever it was: enough to see and to read its colours
+// the picture is drawn at most this big, whatever it was: enough to see and to read its colours; bigger on a big screen (from 1920 up the window is 720 wide: styles/14-ink-tab.css)
+const longSide = (): number => (typeof window !== 'undefined' && window.innerWidth >= 1920 ? 640 : 480);
 
 type Pixels = { data: Uint8ClampedArray; width: number; height: number };
 
-export function PictureSwatch({ home, source, onClose, onKept }: { home: SwatchHome; source: PictureSource; onClose: () => void; onKept?: () => void }) {
+export function PictureSwatch({ home, source, onClose, onKept, returnTo }: { home: SwatchHome; source: PictureSource; onClose: () => void; onKept?: () => void; returnTo?: HTMLElement | null }) {
   const { t } = useDeskLexicon();
+  // focus goes back where it was when she is done, as HelpPop does: the element that had it when this window opened (or the one the door names, when the door's own control is already gone)
+  const back = useRef<HTMLElement | null>(returnTo ?? (document.activeElement as HTMLElement | null));
+  useEffect(() => () => { const el = back.current; try { if (el && el.isConnected) el.focus(); } catch { /* gone */ } }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pixels = useRef<Pixels | null>(null);
   const doneRef = useRef<HTMLButtonElement>(null);
@@ -30,9 +34,10 @@ export function PictureSwatch({ home, source, onClose, onKept }: { home: SwatchH
     let live = true;
     (async () => {
       try {
+        if ('failed' in source) { if (live) setState('failed'); return; }
         const blob = 'file' in source ? source.file : await (await fetch(source.url)).blob();
         const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
-        const k = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height));
+        const k = Math.min(1, longSide() / Math.max(bitmap.width, bitmap.height));
         const width = Math.max(1, Math.round(bitmap.width * k)), height = Math.max(1, Math.round(bitmap.height * k));
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext('2d', { willReadFrequently: true });
