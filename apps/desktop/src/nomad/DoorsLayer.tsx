@@ -5,9 +5,11 @@ import { useWriteQuiet } from '../flux3/jackIn';
 import { doorsFor, STILL_PER_SIDE, Y_MIN, Y_MAX } from './doors';
 import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
-import { openMenu } from './keys';
+import { openMenu, ringOf } from './keys';
 import { KeptStars } from './KeptStars';
 import { horizonHeight } from './horizon';
+import { useMenusOnPage } from '../store/themeCustom';
+import { useStandingHands } from '../store/menusDrawers';
 
 // ROUND 2, BY DAY (Nick, Dec 18, note A: "the path is speckled with points of light glistening off the crystals in the sand"; the Wrizors' "A day": "the walk's path switchbacking up to the
 // horizon, behind the page and through each side's door places, so the places are the same day and night and the first door never moves"; nomad-n1-grounds.mjs G5). One path a side, in that
@@ -52,6 +54,14 @@ interface Box { railRight: number; pageLeft: number; pageRight: number; panelLef
 const GAP = 28;      // clear air between a door's column and the page
 const EDGE = 20;     // and between a door's column and the screen or the rail
 const MIN_MARGIN = 44;
+// THE FIRST TIME (round 2, B; picture 02: "Every point of light is ringed in two soft pulses, left then right, about 1.6 s in all, with 'Front Menu' and 'Back Menu' named once. The rings are pale,
+// not orange. It plays once. With reduced motion the rings hold for 3 s."). Played once on this device (Fable, Dec 18: a device-only flag like store/firstRun.ts), marked when it starts, so a reload
+// in the middle never plays it again. It waits for the splash to go (counted: at most 15 s of looking, then it plays). nomad-n2b-pulses.mjs
+const NAMED = 'wrizo-nomad-doors-named';
+const named = (): boolean => { try { return localStorage.getItem(NAMED) === '1'; } catch { return true; } };
+const PULSE_MS = 800, HOLD_MS = 3000, SPLASH_LOOKS = 75;
+type Intro = 'left' | 'right' | 'both';
+const roomy = (b: Box, side: 'left' | 'right'): boolean => side === 'left' ? b.pageLeft - GAP - (Math.max(b.railRight, b.panelLeft) + EDGE) >= MIN_MARGIN : Math.min(b.vw, b.panelRight) - EDGE - (b.pageRight + GAP) >= MIN_MARGIN;
 
 const pageIdOf = (hash: string): string | null => {
   const m = /^#\/page\/([^/?#]+)/.exec(hash);
@@ -87,7 +97,8 @@ function measure(): Box | null {
   // PARKED, NOT DELETED (N1a: the margins end at the sheet, not the words):
   //>  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
   return { railRight: rail && rail.width > 0 && rail.right < edgeL ? rail.right : 0, pageLeft: edgeL, pageRight: edgeR,
-    panelLeft: Math.max(front && front.left < r.left ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
+    // N2: a menu floating from its point (nomad/keys.ts) stands over the sky and takes no margin: the doors stay where they are
+    panelLeft: Math.max(front && front.left < r.left && !document.documentElement.hasAttribute('data-nomad-front-at') ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right && !document.documentElement.hasAttribute('data-nomad-back-at') ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
 }
 const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh);
 
@@ -101,6 +112,28 @@ export function DoorsLayer() {
   const quiet = useWriteQuiet();
   // MORE DOORS ARRIVE AS SHE WRITES (S3b; §0e: "With the flourish on, more arrive... they are doors too"): her words as read at her last pause
   const progress = useProgress();
+  const [intro, setIntro] = useState<Intro | null>(null);
+  // MENUS ON THE PAGE (round 2, D): the points of light stay as scenery and stop being doors: no press, no tab stop, nothing read out, and no first-time pulses naming them
+  const onPage = useMenusOnPage();
+  // THE POINT SHE PRESSED STAYS LIT (round 2, B: "The point turns orange with its circle lit while the menu is open"; Fable, Dec 21, 7:32 am, N2 item 4): the door she pressed is marked until its
+  // side's menu folds away (the drawers' own record of which stand open), then it goes out. nomad-n2-mend M4
+  const hands = useStandingHands();
+  const [lit, setLit] = useState<{ side: 'left' | 'right'; id: string } | null>(null);
+  const [wasOpen, setWasOpen] = useState(false);
+  const litOpen = !!lit && (lit.side === 'left' ? hands.tools : hands.tutor);
+  useEffect(() => {
+    if (litOpen) { setWasOpen(true); return; }
+    if (wasOpen) { setWasOpen(false); setLit(null); }
+  }, [litOpen, wasOpen]);
+  const showing = !quiet && !!pageIdOf(hash) && !!box && (roomy(box, 'left') || roomy(box, 'right'));
+  // THE HANDLES GO ONLY WHERE A DOOR STANDS (Fable, Dec 21, 7:32 am, N2 item 5, "with both switches off, the page wears no handles"; a Board, or a margin too narrow for doors, keeps its handle,
+  // or its menu could not be opened): the sides whose margin holds doors on this Page, quiet or not (so nothing comes and goes while she types). nomad-v1.css hides that side's handle. nomad-n2-mend M6
+  const doorSides = !pageIdOf(hash) || !box ? '' : (['left', 'right'] as const).filter((s) => roomy(box, s)).join(' ');
+  useEffect(() => {
+    const root = document.documentElement;
+    if (doorSides) root.setAttribute('data-nomad-doors', doorSides); else root.removeAttribute('data-nomad-doors');
+  }, [doorSides]);
+  useEffect(() => () => document.documentElement.removeAttribute('data-nomad-doors'), []);
 
   useEffect(() => {
     let page: Element | null = null;
@@ -122,6 +155,23 @@ export function DoorsLayer() {
     return () => { document.removeEventListener('wz-rail-popout', onPop); window.removeEventListener('hashchange', onHash); window.removeEventListener('resize', take); window.clearInterval(poll); ro?.disconnect(); };
   }, []);
 
+  useEffect(() => {
+    if (!showing || onPage || named()) return undefined;
+    const timers: number[] = [];
+    let looks = 0;
+    const start = (): void => {
+      try { localStorage.setItem(NAMED, '1'); } catch { /* a device that keeps nothing sees it each time */ }
+      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { setIntro('both'); timers.push(window.setTimeout(() => setIntro(null), HOLD_MS)); return; }
+      setIntro('left');
+      timers.push(window.setTimeout(() => setIntro('right'), PULSE_MS));
+      timers.push(window.setTimeout(() => setIntro(null), PULSE_MS * 2));
+    };
+    const wait = (): void => { if (!document.querySelector('.wz-splash') || looks >= SPLASH_LOOKS) start(); else { looks += 1; timers.push(window.setTimeout(wait, 200)); } };
+    wait();
+    return () => { timers.forEach((n) => window.clearTimeout(n)); setIntro(null); };
+  }, [showing, onPage]);
+
   if (quiet) return null;
   const id = pageIdOf(hash);
   if (!id || !box) return null;
@@ -138,7 +188,7 @@ export function DoorsLayer() {
   const placed = (side: 'left' | 'right'): Pt[] => { const [lo, hi] = lane[side]; return hi - lo < MIN_MARGIN ? [] : doors.filter((d) => d.side === side).map((d) => [Math.round(lo + d.x * (hi - lo)), Math.round(d.y * box.vh)] as Pt); };
   const paths = (['left', 'right'] as const).map((side) => { const stops = placed(side); return stops.length ? { side, ...pathThrough(stops, lane[side], box.vh, seedOf(id + ':' + side)) } : null; });
   return (
-    <div className="nomad-doors" data-still={still ? 'true' : 'false'}>
+    <div className="nomad-doors" data-still={still ? 'true' : 'false'} data-intro={intro ?? undefined}>
       <svg className="nomad-paths" aria-hidden="true" focusable="false">
         {paths.map((p) => p && (
           <g key={p.side} className="nomad-path" data-side={p.side}>
@@ -154,9 +204,18 @@ export function DoorsLayer() {
         const px = lo + d.x * (hi - lo);
         const style = { left: `${Math.round(px)}px`, top: `${Math.round(d.y * box.vh)}px`, '--tone': d.tone } as CSSProperties;
         return (
-          <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={d.id === firstOf[d.side] ? 0 : -1}
-            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={() => openMenu(d.side)} />
+          <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={!onPage && d.id === firstOf[d.side] ? 0 : -1} aria-hidden={onPage ? 'true' : undefined} data-scenery={onPage ? 'true' : undefined}
+            aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" data-lit={lit && lit.id === d.id ? 'true' : undefined}
+            onClick={(e) => { if (onPage) return; const b = e.currentTarget.getBoundingClientRect(); setLit({ side: d.side, id: d.id }); setWasOpen(false); openMenu(d.side, { x: b.left + b.width / 2, y: b.top + b.height / 2, r: ringOf(e.currentTarget, b) }); }}>
+            {intro === 'both' || intro === d.side ? <span className="nomad-door-ring" aria-hidden="true" /> : null}
+          </button>
         );
+      })}
+      {intro && (['left', 'right'] as const).filter((s) => intro === 'both' || intro === s).map((s) => {
+        const d = doors.find((x) => x.id === firstOf[s]);
+        const [lo, hi] = lane[s];
+        if (!d || hi - lo < MIN_MARGIN) return null;
+        return <span key={`name-${s}`} className="nomad-door-name" data-side={s} aria-hidden="true" style={{ left: `${Math.round(lo + d.x * (hi - lo))}px`, top: `${Math.round(d.y * box.vh)}px` }}>{s === 'left' ? 'Front Menu' : 'Back Menu'}</span>;
       })}
     </div>
   );

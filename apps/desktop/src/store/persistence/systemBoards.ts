@@ -57,6 +57,9 @@ function findSystemBoard(kind: SystemBoardKind): JournalEntry | null {
   return found ? clone(found) : null;
 }
 
+// A read that never makes it: the one system Board of this kind (a copy), or null. It copies that one record and nothing else, where getJournalEntries() copies and sorts the whole library.
+export function peekSystemBoard(kind: SystemBoardKind): JournalEntry | null { return findSystemBoard(kind); }
+
 const SYSTEM_BOARD_TITLE_TERM: Record<SystemBoardKind, DeskTermId> = {
   journal: 'drawerPlaceJournal',
   trash: 'drawerPlaceTrash',
