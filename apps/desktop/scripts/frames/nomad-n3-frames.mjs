@@ -16,15 +16,16 @@ const J = JSON.stringify;
 const NICK = [2560, 1250], OURS = [1366, 768], R = Math.sqrt(3) / 2, ID = 'n3-board';
 const c = (id, x, y, w, h, text, extra = {}) => ({ id, kind: 'text', x, y, w, h, z: Number(id.slice(1)), text, sizedByHand: true, ...extra });
 const CARDS = [
-  c('n1', 0.02, 0.05, 0.16, 0.03, 'The bell rings at low water and nobody owns up to it. #odren'),
-  c('n2', 0.24, 0.05, 0.18, 0.03, 'Find out who holds the guild key. #todo'),
-  c('n3', 0.49, 0.04, 0.17, 0.09, 'Mara crosses before dawn. She counts the steps. #mara', { cardShape: 'square' }),
-  c('n4', 0.74, 0.03, 0.14, 0.14, 'The tide went out like a held breath. #line', { cardShape: 'circle' }),
-  c('n5', 0.02, 0.17, 0.2, 0.2 * R, 'Three who know: Ilse, Odren, the Warden.', { cardShape: 'triangle' }),
-  c('n6', 0.27, 0.21, 0.18, 0.1, 'What the sea lends, it wants back. #theme', { cardShape: 'square', cardTurn: -8 }),
-  c('n7', 0.53, 0.2, 0.16, 0.16 * R, 'The guild: six captains, one key. #guild', { cardShape: 'hexagon', cardTurn: 12 }),
-  c('n8', 0.76, 0.24, 0.18, 0.03, 'Ilse can\'t swim. Nobody in Corrow knows. #ilse'),
-  c('n9', 0.76, 0.3, 0.18, 0.03, 'The Warden was a diver, once. #warden'),
+  // picture 06's Cards at picture 06's sizes; a Board in Nomad is 1,098 px wide where the picture's is the whole window, so they stand in three rows
+  c('n1', 0.04, 0.05, 0.28, 0.03, 'The bell rings at low water and nobody owns up to it. #odren'),
+  c('n2', 0.38, 0.05, 0.28, 0.03, 'Find out who holds the guild key. #todo'),
+  c('n3', 0.69, 0.04, 0.27, 0.14, 'Mara crosses before dawn. She counts the steps. #mara', { cardShape: 'square' }),
+  c('n5', 0.02, 0.17, 0.35, 0.35 * R, 'Three who know: Ilse, Odren, the Warden.', { cardShape: 'triangle' }),
+  c('n6', 0.4, 0.24, 0.27, 0.14, 'What the sea lends, it wants back. #theme', { cardShape: 'square', cardTurn: -8 }),
+  c('n4', 0.71, 0.22, 0.25, 0.25, 'The tide went out like a held breath. #line', { cardShape: 'circle' }),
+  c('n7', 0.38, 0.52, 0.28, 0.28 * R, 'The guild: six captains, one key. #guild', { cardShape: 'hexagon', cardTurn: 12 }),
+  c('n8', 0.71, 0.55, 0.25, 0.03, 'Ilse can\'t swim. Nobody in Corrow knows. #ilse'),
+  c('n9', 0.71, 0.62, 0.25, 0.03, 'The Warden was a diver, once. #warden'),
   { id: 'n10', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 10, connA: 'n7', connB: 'n8' },
 ];
 const LONG = 'The Warden was a diver, once, and the rope he used is still on the hook by the guild door, where nobody has ever asked about it, and nobody will until the third bell has rung over the water.';
@@ -66,7 +67,7 @@ const picked = (size, id, over = null, name = id) => async (app, ctx) => {
   await say(app, name, ctx, { up });
 };
 const turnedNone = (size) => async (app, ctx) => {
-  const up = await board(app, ctx, size, CARDS.map((b) => (b.id === 'n1' ? { ...b, x: 0.06, y: 0.1, cardTurn: 15 } : b)));
+  const up = await board(app, ctx, size, CARDS.map((b) => (b.id === 'n1' ? { ...b, x: 0.06, y: 0.08, cardTurn: 15 } : b)));
   await click(app, await at(app, 'n1')); await app.mouseMove(size[0] - 8, size[1] - 8); await sleep(500);
   await say(app, 'none', ctx, { up });
 };
