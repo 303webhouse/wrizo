@@ -26,7 +26,7 @@ const ACT = "(() => { const t = document.createElement('i'); t.style.color = 'va
 const SEEN = `const seen = (e) => { if (!e) return null; const b = e.getBoundingClientRect(), s = getComputedStyle(e), m = getComputedStyle(e, '::before');
   const shown = b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.05 && !e.closest('[hidden]:not(.wz-type-list-inline)');
   return { shown, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), b: Math.round(b.bottom), r: parseFloat(s.borderTopLeftRadius) || 0,
-    glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', gw: parseFloat(m.width) || 0, color: s.color, bg: s.backgroundImage, fs: parseFloat(s.fontSize), part: e.getAttribute('data-part'),
+    glyph: (m.maskImage || m.webkitMaskImage || 'none') !== 'none', gw: parseFloat(m.width) || 0, color: s.color, bg: s.backgroundImage, ring: (() => { const a = getComputedStyle(e, '::after'); return a.content !== 'none' && a.display !== 'none' && Number(a.opacity) >= 0.9 && /radial-gradient/.test(a.webkitMaskImage || a.maskImage || '') ? parseFloat(a.width) || 0 : 0; })(), fs: parseFloat(s.fontSize), part: e.getAttribute('data-part'),
     text: (e.textContent || '').trim().slice(0, 30), pressed: e.getAttribute('aria-pressed') || e.getAttribute('aria-selected') }; };`;
 const MENU = `(() => { ${SEEN} const p = document.querySelector('.wz-sliver-panel'); if (!p) return null; const b = p.getBoundingClientRect();
   const q = (s) => [...p.querySelectorAll(s)].map(seen).filter((x) => x && x.shown);
@@ -41,6 +41,7 @@ const MENU = `(() => { ${SEEN} const p = document.querySelector('.wz-sliver-pane
 const circle = (x) => !!x && x.w >= 43 && x.w <= 46 && Math.abs(x.w - x.h) <= 1 && x.r >= x.w / 2 - 1;
 const near = (a, b, d) => Math.abs(a - b) <= d;
 const ringed = (x, act) => !!x && x.color === act && /radial-gradient/.test(x.bg || '');
+const ringedTab = (x, act) => !!x && x.color === act && (/radial-gradient/.test(x.bg || '') || x.ring >= 40); // (N2 last list, Fable, Dec 22, 7:05 am, item 1: "One ring." The chosen tab's ring is its own circle (the ::after, 44 in a floating menu), not a drawn second one)
 
 await withHarness(async (app) => {
   const press = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(50); await app.mouseUp(p.x, p.y); await sleep(900); };
@@ -89,7 +90,9 @@ await withHarness(async (app) => {
   ok('L1 the Text glyph on the page\'s edge opens the Front menu laid out: not floating, the band\'s full height, clear of her words', !!grip && !!m && m.open === 'true' && !m.floating && m.h >= m.bandH * 0.85 && m.right <= m.wordsLeft + 2, J({ grip, menu: m && { open: m.open, floating: m.floating, h: m.h, bandH: m.bandH, right: m.right, wordsLeft: m.wordsLeft } }));
   const on = m ? m.tabs.filter((x) => x.pressed === 'true') : [];
   const tabRight = m && m.tabs.length ? Math.max(...m.tabs.map((x) => x.x + x.w)) : 0;
-  ok('L2 its tabs are his glyphs in 44 circles, the one she is on ringed orange; a close at the tab row\'s right', !!m && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringed(on[0], act)
+  // PARKED, NOT DELETED (N2 last list, Fable, Dec 22, 7:05 am, item 1: "One ring." The chosen tab's ring is its own circle (the ::after, 44 in a floating menu), not a drawn second one), verbatim:
+  //>ok('L2 its tabs are his glyphs in 44 circles, the one she is on ringed orange; a close at the tab row\'s right', !!m && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringed(on[0], act)
+  ok('L2 its tabs are his glyphs in 44 circles, the one she is on ringed orange; a close at the tab row\'s right', !!m && m.tabs.length >= 2 && m.tabs.every(circle) && on.length === 1 && ringedTab(on[0], act)
     && m.close.length === 1 && m.close[0].w >= 44 && m.close[0].x > tabRight && m.close[0].x + m.close[0].w <= m.right && Math.abs(m.close[0].y - m.tabs[0].y) <= 8, J({ act, tabs: m && m.tabs, close: m && m.close }));
   const folds = m ? m.folds : [];
   const descending = folds.every((f, i) => i === 0 || f.y > folds[i - 1].y);

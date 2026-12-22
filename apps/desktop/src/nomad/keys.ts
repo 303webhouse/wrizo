@@ -98,12 +98,21 @@ let cutQueued = false;
 // PARKED, NOT DELETED (mend J: a menu opened beside its point is refitted before its cut is marked): function cutSoon(): void { if (cutQueued) return; cutQueued = true; requestAnimationFrame(() => { cutQueued = false; markCut(); }); }
 function cutSoon(): void { if (cutQueued) return; cutQueued = true; requestAnimationFrame(() => { cutQueued = false; refit('left'); refit('right'); markCut(); }); }
 let landWatched = false;
+// the watcher of the menus' insides: on the body (a menu's rows are React's), so it is connected only while a menu is open, and gone when both are shut (N2 last list, Fable, Dec 22, 7:05 am)
+let inner: MutationObserver | null = null, innerOn = false;
+function innerFit(): void {
+  if (!inner) return;
+  const open = ['.wz-sliver-panel', '.wz-tutor-panel'].some((s) => document.querySelector(s)?.getAttribute('data-open') === 'true');
+  if (open && !innerOn) { inner.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-expanded', 'data-nomad-part', 'data-open'] }); innerOn = true; }
+  else if (!open && innerOn) { inner.disconnect(); innerOn = false; }
+}
 function watchLand(): void {
   if (landWatched || typeof MutationObserver === 'undefined') return;
   landWatched = true;
   const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => landCut());
   const seen = new WeakSet<Element>();
   const look = () => {
+    innerFit();
     for (const s of ['.wz-sliver-panel', '.wz-tutor-panel']) { const p = document.querySelector(s); if (p && sized && !seen.has(p)) { seen.add(p); sized.observe(p); } }
     landCut();
     cutSoon();
@@ -113,8 +122,10 @@ function watchLand(): void {
   window.addEventListener('resize', landCut);
   window.addEventListener('resize', cutSoon);
   // a fold opened or shut, a part pressed, a list shown: only changes inside a menu are looked at; and a scroll inside one moves its fade
-  new MutationObserver((ms) => { if (ms.some((m) => m.target instanceof Element && !!m.target.closest('.wz-sliver-panel, .wz-tutor-panel'))) cutSoon(); })
-    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-expanded', 'data-nomad-part', 'data-open'] });
+  // PARKED, NOT DELETED (N2 last list, Fable, Dec 22, 7:05 am: "A watcher runs while she types ... Connect it while a menu is open; disconnect when both are shut"), verbatim:
+  //> new MutationObserver((ms) => { if (ms.some((m) => m.target instanceof Element && !!m.target.closest('.wz-sliver-panel, .wz-tutor-panel'))) cutSoon(); })
+  //>   .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-expanded', 'data-nomad-part', 'data-open'] });
+  inner = new MutationObserver((ms) => { if (ms.some((m) => m.target instanceof Element && !!m.target.closest('.wz-sliver-panel, .wz-tutor-panel'))) cutSoon(); });
   document.addEventListener('scroll', (e) => { if (e.target instanceof Element && e.target.closest('.wz-sliver-panel, .wz-tutor-panel')) cutSoon(); }, true);
   look();
 }

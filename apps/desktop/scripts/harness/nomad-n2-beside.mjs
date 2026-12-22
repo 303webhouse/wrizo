@@ -11,6 +11,9 @@
 //       on no track (its gutter's ground is the menu's ground), with no arrows (nothing drawn at either end while it stands mid-way), darker than the sand
 //   J2  the same by night: and never white (no channel of the line above 175)
 //   J3  nothing of hers sits under a bar: in every cut scroller, at 1366 and at 2560, nothing she can read or press reaches past the scroller's own width, and nothing in it scrolls sideways
+//   J4  (successor, Fable, Dec 22, 7:05 am: "The ruling is (b), and it is Nick's own", Decision 4 at 1366: "a menu opens on the roomier side of its point of light, and scrolls inside itself when it is
+//       taller than the room"): with under 200 px beside the point the menu opens the roomier way, up or down, its end at the ring, cut with the fade and the bar; at 200 and over it stands beside
+//   PARKED, NOT DELETED (the old J4, before the ruling):
 //   J4  a door at mid height, 1366: the content fits neither above nor below the highest door, so the menu opens beside it: its near side edge at the door's ring, between the top bar and the foot
 //       (16 clear of each), never over her words, and cut only if the window cannot hold it
 //   J5  where the content fits, the rule stands: the Back menu from the right side's highest door at 2560 opens up or down, its end at the ring, and is not beside
@@ -34,11 +37,12 @@ const PLACE = (sel, attr) => `(() => { const p = document.querySelector('${sel}'
   const bar = [...document.querySelectorAll('.chrome-top')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top < innerHeight / 2).reduce((a, r) => Math.max(a, r.bottom), 0);
   const foot = [...document.querySelectorAll('.nomad-here')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2).reduce((a, r) => Math.min(a, r.top), innerHeight);
   const wd = (document.querySelector('.forward-only-editor') || document.querySelector('.mode-page')).getBoundingClientRect();
+  const railEl = document.querySelector('.wz-reorg-rail'); const strip = railEl && getComputedStyle(railEl).visibility !== 'hidden' ? document.querySelector('.desk-frame-strip') : null; const railRight = strip ? strip.getBoundingClientRect().right : 0;
   const body = p.querySelector('.wz-drawer-body'); const view = body ? body.getBoundingClientRect() : b;
   const rows = [...p.querySelectorAll('.nomad-part, .reorg-v2-scope, .wz-type-row, .wz-type-size, .reorg-text-fold-btn, .reorg-v2-style-btn, .wz-front-find')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
   const said = (e) => ((e.getAttribute('aria-label') || e.innerText || '').trim().split('\\n')[0] || e.className.toString().split(' ')[0]).slice(0, 22);
   return { at: document.documentElement.getAttribute('${attr}'), open: p.getAttribute('data-open'), left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height),
-    bar: Math.round(bar), foot: Math.round(foot), words: [Math.round(wd.left), Math.round(wd.right)], cut: !!body && body.scrollHeight > body.clientHeight + 1,
+    bar: Math.round(bar), foot: Math.round(foot), words: [Math.round(wd.left), Math.round(wd.right)], railRight: Math.round(railRight), cut: !!body && body.scrollHeight > body.clientHeight + 1, marked: !!body && body.hasAttribute('data-nomad-cut'),
     above: rows.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom <= view.bottom + 1; }).map(said), below: rows.filter((e) => e.getBoundingClientRect().bottom > view.bottom + 1).map(said) }; })()`;
 // every cut scroller in the menu: where its bar's gutter stands (after scrolling it to mid-way), and what reaches past its own width
 const CUTS = (sel) => `(() => { const p = document.querySelector('${sel}'); if (!p) return [];
@@ -132,7 +136,13 @@ await withHarness(async (app) => {
   const roomOf = (m) => (m.foot - CLEAR) - (m.bar + CLEAR);
   const beside = (m, d) => !!m && !!d && m.at === 'beside' && (near(m.left, d.x + d.ring, 2) || near(m.right, d.x - d.ring, 2)) && m.top >= m.bar + CLEAR - 1 && m.bottom <= m.foot - CLEAR + 1 && (m.right <= m.words[0] + 0.5 || m.left >= m.words[1] - 0.5) && (!m.cut || m.h >= roomOf(m) - 2);
   const byRule = (m, d) => !!m && !!d && !m.cut && ((m.at === 'low' && near(m.bottom, d.y - d.ring, 2)) || (m.at === 'high' && near(m.top, d.y + d.ring, 2)));
-  ok('J4 a door at mid height, 1366: holding more than fits above or below it, the menu opens beside the highest door, its near edge at the ring, between the top bar and the foot (16 clear), off her words, cut only if the window cannot hold it', beside(s, sd), J({ door: sd, menu: s }));
+  // PARKED, NOT DELETED (mend J's J4, before Fable's ruling of Dec 22, 7:05 am: "The ruling is (b) ... With under 200 px beside the point, the menu opens the roomier way, up or down"), verbatim:
+  //> ok('J4 a door at mid height, 1366: holding more than fits above or below it, the menu opens beside the highest door, its near edge at the ring, between the top bar and the foot (16 clear), off her words, cut only if the window cannot hold it', beside(s, sd), J({ door: sd, menu: s }));
+  // the room beside the door, in the words' margin (keys.ts marginOf 'words': the rail's edge, or the window's when it is folded, to the words, 12 clear of each), less the ring
+  const side = sd && s ? { left: Math.round((sd.x - sd.ring) - (s.railRight + 12)), right: Math.round((s.words[0] - 12) - (sd.x + sd.ring)) } : null;
+  const room = side ? Math.max(side.left, side.right) : null;
+  const roomier = (m, d) => !!m && !!d && ((m.at === 'high' && near(m.top, d.y + d.ring, 2) && (m.foot - CLEAR) - (d.y + d.ring) >= (d.y - d.ring) - (m.bar + CLEAR)) || (m.at === 'low' && near(m.bottom, d.y - d.ring, 2) && (d.y - d.ring) - (m.bar + CLEAR) > (m.foot - CLEAR) - (d.y + d.ring))) && (!m.cut || m.marked);
+  ok('J4 a door at mid height, 1366 (the ruling, Nick\'s Decision 4): under 200 px beside the point the menu opens the roomier way, up or down, its end at the ring, cut with the fade; at 200 and over it stands beside', room != null && (room < 200 ? roomier(s, sd) : beside(s, sd)), J({ door: sd, room: side, menu: s }));
   ok('J5 where it fits, the rule stands: the Back menu from the right side\'s highest door at 2560 opens up or down, its end at the ring, not beside', byRule(k, bd), J({ door: bd, menu: k }));
   ok('J6 2560, from the left side\'s highest door: the Front menu stands by the same rule (up or down, its end at the ring, uncut; or beside as in J4)', byRule(f, fd) || beside(f, fd), J({ door: fd, menu: f }));
 });
