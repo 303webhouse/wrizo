@@ -6,7 +6,7 @@ import type { LensId } from './backMenu/feedbackLenses';
 // MENUS BY TYPE OF PAGE, THE TABLE (Nick ruled Dec 22, 12:06 pm: "M1-M4: Defaulted M5-6: yes"; Fable's review menus-by-page-type-dec22.md, sections 3, 5 and 6; her order of 12:15 pm). PURE: a Page's facts in; its type, its middle tab, the rows its Text tab
 // hides, the questions its Feedback hides and the shelf its Plan presets open at, out. Nothing here reads or writes anything of hers, and no screen asks it yet: this is the table the screens will read. Browserless: scripts/harness/page-types-unit-dec22.mjs.
 //
-// THE TYPE is one of seven. Where it is KEPT is not decided here (the plan in reports/INK.md Dec 22, 2:50 pm proposes `docSettings.menuType`, not `projects.kind`): menusFor takes the type as a fact, `menuType`. A Page with no (valid) type keeps today's
+// THE TYPE is one of seven. Where it is KEPT: `docSettings.menuType`, never `projects.kind` (Fable, Dec 22, 12:45 pm; a Page with no Doc record keeps it in its `pageSettings`, as the style guide does). This file reads nothing: menusFor takes the type as a fact, `menuType`. A Page with no (valid) type keeps today's
 // menus, whatever else is stored: a project's `kind` is never read here. A real script Page (pageType 'script') is a script by its structure; a Board is never typed.
 export type PageType = 'blank' | 'story' | 'script' | 'poem' | 'paper' | 'work' | 'article';
 export const PAGE_TYPES: readonly PageType[] = ['blank', 'story', 'script', 'poem', 'paper', 'work', 'article'];
@@ -19,8 +19,24 @@ export type MiddleTab = 'ink' | 'names' | 'figures' | 'none';
 export type TabKey = 'ink' | 'names-script' | 'names-story' | 'figures';
 export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink']);
 
-/** The rows of the Text tab that any type may hide. Emphasis (bold, italic, underline), fonts and sizes are never hidden by any type. */
-export type TextRow = 'bullets' | 'heading' | 'quote' | 'indent' | 'align' | 'strike' | 'superscript' | 'subscript' | 'footnote';
+/** TODAY'S WHOLE LIST of the Text tab's tools, one per button (the alignment trio is one tool: no type hides it). Each is, on every typed Page, out front, in More, or behind the eye: exactly one. */
+export type Tool =
+  | 'bold' | 'italic' | 'underline' | 'strike' | 'superscript' | 'subscript' | 'heading' | 'headingSteps' | 'spacing' | 'bullets' | 'quote' | 'indent' | 'outdent' | 'align' | 'footnote' | 'endnote' | 'symbols';
+export const TOOLS: readonly Tool[] = ['bold', 'italic', 'underline', 'strike', 'superscript', 'subscript', 'heading', 'headingSteps', 'spacing', 'bullets', 'quote', 'indent', 'outdent', 'align', 'footnote', 'endnote', 'symbols'];
+/** Every action the formatter knows (store/draftFormat.ts FormatAction), as the tool it is: the check reads the union and fails on an action with no tool here. The symbols are a picker, not an action: they are in TOOLS and in no action. */
+export const TOOL_OF_ACTION: Readonly<Record<string, Tool>> = {
+  bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strike', sup: 'superscript', sub: 'subscript', heading: 'heading', 'heading-up': 'headingSteps', 'heading-down': 'headingSteps', spacing: 'spacing',
+  para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', quote: 'quote', indent: 'indent', outdent: 'outdent',
+  'block-indent': 'indent', 'block-outdent': 'outdent', 'align-left': 'align', 'align-center': 'align', 'align-right': 'align', footnote: 'footnote', endnote: 'endnote',
+};
+/** In More on every type, unless the type hides it (Fable, Dec 22, 12:45 pm, 4: "a tool that isn't out front and isn't hidden sits in More"). */
+const MORE_ALWAYS: readonly Tool[] = ['strike', 'spacing', 'endnote', 'symbols', 'headingSteps'];
+
+/** The rows a type may hide, as the unit the words can show she has used; each brings back the buttons it names (Footnote brings Endnote, Indent brings Outdent: the eye counts BUTTONS). */
+export type HideRow = 'bullets' | 'heading' | 'indent' | 'superscript' | 'subscript' | 'footnote';
+const BUTTONS: Readonly<Record<HideRow, readonly Tool[]>> = {
+  bullets: ['bullets'], heading: ['heading'], indent: ['indent', 'outdent'], superscript: ['superscript'], subscript: ['subscript'], footnote: ['footnote', 'endnote'],
+};
 
 /** The 55 presets by id: the review's section 3, exactly. */
 export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
@@ -36,14 +52,14 @@ export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'blog-post': 'article', 'newsletter': 'article', 'news-story': 'article', 'feature': 'article', 'op-ed': 'article', 'profile': 'article', 'explainer': 'article', 'investigation': 'article', 'column': 'article',
 };
 
-interface Rule { tab: TabKey; rows: readonly TextRow[]; questions: readonly LensId[]; shelf: FamilyId | null }
-// the review's section 5: "Hidden (the eye brings it back)" per type, and "Plan opens its presets at her type's own shelf" (the door's family). Greyed rows ("Set by APA") are the style guide's, not the type's: not here.
+interface Rule { tab: TabKey; rows: readonly HideRow[]; questions: readonly LensId[]; shelf: FamilyId | null }
+// the review's section 5, as Fable corrected it at 12:45 pm: strikethrough is in More on every type (so no type hides it), and the bullets stay hidden on a Paper in this line until Nick answers (the Wrizors keep them). Greyed rows ("Set by APA") are the style guide's.
 const RULES: Readonly<Record<PageType, Rule>> = {
   blank: { tab: 'ink', rows: [], questions: [], shelf: null },
   story: { tab: 'names-story', rows: ['bullets', 'footnote', 'subscript', 'superscript'], questions: ['citations'], shelf: 'fiction' },
   script: { tab: 'names-script', rows: [], questions: [], shelf: 'script' },
   poem: { tab: 'ink', rows: ['bullets', 'footnote', 'heading', 'subscript', 'superscript'], questions: ['citations', 'punctuation'], shelf: 'poetry' },
-  paper: { tab: 'figures', rows: ['bullets', 'strike'], questions: [], shelf: 'academic' },
+  paper: { tab: 'figures', rows: ['bullets'], questions: [], shelf: 'academic' },
   work: { tab: 'figures', rows: [], questions: ['citations'], shelf: 'business' },
   article: { tab: 'figures', rows: ['indent', 'subscript', 'superscript'], questions: [], shelf: 'journalism' },
 };
@@ -53,27 +69,32 @@ export interface PageFacts {
   pageType?: string | null;
   /** the type she chose (not read from anywhere here: the caller says it) */
   menuType?: string | null;
-  /** the Page's words, as stored */
-  text?: string;
-  /** the Page carries ink (strokes) */
+  /** the words of EVERY Section of the Page (a Doc's Sections, in any order): "used" means anywhere in the Page. Read when the menu opens, never on a key. */
+  texts?: readonly string[];
+  /** the Page carries ink (strokes) in any Section */
   hasInk?: boolean;
 }
 
 export interface PageMenus {
   type: PageType | null;
   middle: MiddleTab;
-  /** the Text tab's rows that are hidden: the type's, less every one she has already used */
-  hiddenRows: TextRow[];
-  /** the Feedback questions that are hidden */
+  /** the Text tab's tools that are hidden behind the eye: the type's, less every one she has already used; null for an untyped Page (today's menus, untouched) */
+  hiddenTools: Tool[];
+  /** out front, and in More: with hiddenTools, every tool exactly once; null for an untyped Page */
+  front: Tool[] | null;
+  more: Tool[] | null;
+  /** the Feedback questions that are hidden (the eye of that tab) */
   hiddenQuestions: LensId[];
   /** the shelf of the Plan's presets the Plan opens at; null = today's */
   planShelf: FamilyId | null;
-  /** rows the type would hide that stay because she has used them (PROMISE 1) */
-  keptRows: TextRow[];
+  /** tools the type would hide that stay because she has used them (PROMISE 1) */
+  keptTools: Tool[];
   /** ink is on the Page and the type would have swapped the Ink tab out: it stays (PROMISE 1) */
   keptInk: boolean;
-  /** what the eye at the foot of the tab says: how many are hidden */
-  hiddenCount: number;
+  /** each eye counts and opens its OWN tab: the Text eye is how many buttons come back (none = no eye), the Feedback eye how many questions */
+  eye: { text: number; feedback: number };
+  /** the tools list is null for an untyped Page: kept as one name so a screen reads one shape */
+  tools: Tool[] | null;
 }
 
 /** The tab a Page has today, before any of this: Ink, and a real script has none. */
@@ -86,23 +107,22 @@ function typeOf(facts: PageFacts): PageType | null {
   return CHOSEN.includes(facts.menuType as PageType) ? (facts.menuType as PageType) : null;
 }
 
-/** Every row of the Text tab that the words already use: read with the app's own readers (markRuns, footnotes), so a typed `*` or an escaped `^` is not a use. */
-export function usedRows(text: string): Set<TextRow> {
-  const used = new Set<TextRow>();
-  const { body, notes } = readNotes(text);
-  if (notes.length > 0 || markersIn(body).length > 0) used.add('footnote');
-  for (const line of text.split('\n')) {
-    for (const t of readLead(line).tokens) {
-      if (t.kind === 'bullet' || t.kind === 'bullet-circle' || t.kind === 'bullet-square') used.add('bullets');
-      else if (t.kind === 'heading') used.add('heading');
-      else if (t.kind === 'quote') used.add('quote');
-      else if (t.kind === 'tab' || t.kind === 'block') used.add('indent');
-      else if (t.kind === 'align-center' || t.kind === 'align-right') used.add('align');
-    }
-    for (const r of readMarks(line)) {
-      if (r.kind === 'strike') used.add('strike');
-      else if (r.kind === 'sup') used.add('superscript');
-      else if (r.kind === 'sub') used.add('subscript');
+/** Every hideable row the words of the Page already use, anywhere in it: read with the app's own readers (markRuns, footnotes), so a typed `*` or an escaped `^` is not a use. */
+export function usedRows(texts: readonly string[]): Set<HideRow> {
+  const used = new Set<HideRow>();
+  for (const text of texts) {
+    const { body, notes } = readNotes(text);
+    if (notes.length > 0 || markersIn(body).length > 0) used.add('footnote');
+    for (const line of text.split('\n')) {
+      for (const t of readLead(line).tokens) {
+        if (t.kind === 'bullet' || t.kind === 'bullet-circle' || t.kind === 'bullet-square') used.add('bullets');
+        else if (t.kind === 'heading') used.add('heading');
+        else if (t.kind === 'tab' || t.kind === 'block') used.add('indent');
+      }
+      for (const r of readMarks(line)) {
+        if (r.kind === 'sup') used.add('superscript');
+        else if (r.kind === 'sub') used.add('subscript');
+      }
     }
   }
   return used;
@@ -111,16 +131,21 @@ export function usedRows(text: string): Set<TextRow> {
 /** The menus of a Page. `built` is the tabs that exist yet: a middle tab that is not built leaves today's where it is, so nobody loses a tab and finds an empty space. */
 export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TODAY): PageMenus {
   const type = typeOf(facts);
-  if (!type) return { type: null, middle: 'ink', hiddenRows: [], hiddenQuestions: [], planShelf: null, keptRows: [], keptInk: false, hiddenCount: 0 };
+  if (!type) return { type: null, middle: 'ink', hiddenTools: [], front: null, more: null, hiddenQuestions: [], planShelf: null, keptTools: [], keptInk: false, eye: { text: 0, feedback: 0 }, tools: null };
   const rule = RULES[type];
-  const used = usedRows(facts.text ?? '');
+  const used = usedRows(facts.texts ?? []);
   const keepInk = facts.hasInk === true;
-  const hiddenRows = rule.rows.filter((r) => !used.has(r));
-  const keptRows = rule.rows.filter((r) => used.has(r));
+  const hiddenRowList = rule.rows.filter((r) => !used.has(r));
+  const keptRowList = rule.rows.filter((r) => used.has(r));
+  const hiddenTools = hiddenRowList.flatMap((r) => BUTTONS[r]);
+  const keptTools = keptRowList.flatMap((r) => BUTTONS[r]);
+  const rest = TOOLS.filter((t) => !hiddenTools.includes(t));
+  const more = rest.filter((t) => MORE_ALWAYS.includes(t));
+  const front = rest.filter((t) => !MORE_ALWAYS.includes(t));
   const target = rule.tab;
   const swapsInk = target !== 'ink' && type !== 'script';
   let middle: MiddleTab;
   if (swapsInk && keepInk) middle = 'ink';
   else middle = built.has(target) ? shown(target) : todayMiddle(type);
-  return { type, middle, hiddenRows, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptRows, keptInk: swapsInk && keepInk, hiddenCount: hiddenRows.length + rule.questions.length };
+  return { type, middle, hiddenTools, front, more, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptTools, keptInk: swapsInk && keepInk, eye: { text: hiddenTools.length, feedback: rule.questions.length }, tools: [...front, ...more, ...hiddenTools] };
 }

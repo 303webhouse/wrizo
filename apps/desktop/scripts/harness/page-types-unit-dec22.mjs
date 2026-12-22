@@ -75,7 +75,7 @@ async function checks(T, W) {
       !!got && got.type === type && got.middle === middle && J(got.tools) === J(tools) && J(got.qs) === J(qs) && got.shelf === shelf && !!got.eye && got.eye.text === eye && got.eye.feedback === qs.length, got);
   }
   const mixed = menus(typed('poem'));
-  ok('P2: each eye counts and opens its own tab: the two Poem questions never count on the Text tab, and the six Text buttons never count in Feedback', !!mixed && mixed.eye.text === 6 && mixed.eye.feedback === 2 && mixed.hiddenTools.every((x) => !['citations', 'punctuation'].includes(x)), mixed);
+  ok('P2: each eye counts and opens its own tab: the two Poem questions never count on the Text tab, and the six Text buttons never count in Feedback', !!mixed && mixed.eye?.text === 6 && mixed.eye?.feedback === 2 && (mixed.hiddenTools ?? []).every((x) => !['citations', 'punctuation'].includes(x)), mixed);
 
   // P3
   const inkOnly = new Set(['ink']);
@@ -109,7 +109,7 @@ async function checks(T, W) {
   for (const [r, t, text, back] of USED) {
     const got = row(facts({ menuType: t, texts: [text] }));
     const also = sorted(EXPECT[t][1].filter((x) => !back.includes(x)));
-    ok(`P5: ${t}: ${r} already on the Page keeps its tool (${J(text.slice(0, 22))}), and the rest of the type's hiding stands (${back.join(' and ')} come${back.length > 1 ? '' : 's'} back)`, !!got && back.every((b) => !got.tools.includes(b)) && J(got.tools) === J(also) && got.eye.text === also.length, got);
+    ok(`P5: ${t}: ${r} already on the Page keeps its tool (${J(text.slice(0, 22))}), and the rest of the type's hiding stands (${back.join(' and ')} come${back.length > 1 ? '' : 's'} back)`, !!got && back.every((b) => !got.tools.includes(b)) && J(got.tools) === J(also) && got.eye?.text === also.length, got);
   }
   ok('P5: "used" means anywhere in the Page, every Section of it: a bullet in the third Section keeps the tool in the first', J(row(facts({ menuType: 'story', texts: ['plain', 'plain', 'a\n- b'] }))?.tools) === J(sorted(EXPECT.story[1].filter((x) => x !== 'bullets'))));
   ok('P5: and Sections with no bullet anywhere hide it as the type says', J(row(facts({ menuType: 'story', texts: ['plain', 'also plain'] }))?.tools) === J(sorted(EXPECT.story[1])));
@@ -118,7 +118,7 @@ async function checks(T, W) {
   const inked = menus(facts({ menuType: 'paper', hasInk: true }));
   ok('P5: ink already on a Page keeps Ink in the middle, even where its type would swap it for Figures, and says so', !!inked && inked.middle === 'ink' && inked.keptInk === true && menus(facts({ menuType: 'paper' }))?.keptInk === false && menus(facts({ menuType: 'paper', hasInk: false }))?.middle === 'figures', inked);
   const kept = menus(facts({ menuType: 'story', texts: ['- a\n^x^'] }));
-  ok('P5: the Page says which tools it kept for her, apart from the eye\'s count (kept ones are not hidden, so they are not counted)', !!kept && J(sorted(kept.keptTools)) === J(['bullets', 'superscript']) && kept.eye.text === sorted(kept.hiddenTools).length, kept);
+  ok('P5: the Page says which tools it kept for her, apart from the eye\'s count (kept ones are not hidden, so they are not counted)', !!kept && J(sorted(kept.keptTools)) === J(['bullets', 'superscript']) && kept.eye?.text === sorted(kept.hiddenTools).length, kept);
   ok('P5: a script has nothing to hide, so nothing it uses is "kept"', J(menus(facts({ pageType: 'script', texts: ['- a\n^x^'] }))?.keptTools) === J([]));
 
   // P6
@@ -151,7 +151,7 @@ async function checks(T, W) {
   }
   ok('P8: on each of the seven types, whether or not she has used the hidden tools, today\'s whole list is out front, in More, or behind the eye: each tool exactly once', partitions.length === 14 && partitions.every((p) => p[2]), partitions.filter((p) => !p[2]));
   const m1 = menus(facts({ menuType: 'work' })), m2 = menus(facts({ menuType: 'story' }));
-  ok('P8: More holds strikethrough, paragraph spacing, endnote, symbols and the heading steps on every type (endnote only where Footnote is not hidden: it goes behind the eye with it)', !!m1 && J(sorted(m1.more)) === J(MORE) && !!m2 && J(sorted(m2.more)) === J(['headingSteps', 'spacing', 'strike', 'symbols']) && m2.hiddenTools.includes('endnote'), { work: m1?.more, story: m2?.more });
+  ok('P8: More holds strikethrough, paragraph spacing, endnote, symbols and the heading steps on every type (endnote only where Footnote is not hidden: it goes behind the eye with it)', !!m1 && J(sorted(m1.more)) === J(MORE) && !!m2 && J(sorted(m2.more)) === J(['headingSteps', 'spacing', 'strike', 'symbols']) && (m2.hiddenTools ?? []).includes('endnote'), { work: m1?.more, story: m2?.more });
   ok('P8: Footnote brings Endnote, Indent brings Outdent: two buttons each (Poem\'s footnote and Article\'s indent), and Heading brings only itself', J(sorted(row(typed('poem'))?.tools.filter((x) => ['footnote', 'endnote'].includes(x)))) === J(['endnote', 'footnote']) && J(sorted(row(typed('article'))?.tools.filter((x) => ['indent', 'outdent'].includes(x)))) === J(['indent', 'outdent']) && !row(typed('poem'))?.tools.includes('headingSteps'));
   return out;
 }
@@ -162,14 +162,18 @@ const real = await checks(T0, W);
 
 const swap = (from, to) => (t) => { if (!t.includes(from)) throw new Error('mutant did not land: ' + from.slice(0, 50)); return t.replace(from, to); };
 const MUTANTS = [
-  ['Promise 1 is dropped: a used tool is hidden anyway', swap('const hiddenRows = rule.rows.filter((r) => !used.has(r));', 'const hiddenRows = [...rule.rows];'), /^P5/],
+  ['Promise 1 is dropped: a used tool is hidden anyway', swap('const hiddenRowList = rule.rows.filter((r) => !used.has(r));', 'const hiddenRowList = [...rule.rows];'), /^P5/],
   ['ink on the Page no longer keeps Ink', swap('const keepInk = facts.hasInk === true;', 'const keepInk = false;'), /^P5/],
   ['a script is given a middle tab that is not built', swap('else middle = built.has(target) ? shown(target) : todayMiddle(type);', 'else middle = shown(target);'), /^P3/],
   ['an untyped Page reads the project\'s kind', swap('const type = typeOf(facts);', 'const type = typeOf(facts) ?? ((facts as { kind?: string }).kind === "article" ? "article" : null);'), /^P4/],
   ['a Board is typed by what is stored with it', swap("if (facts.pageType === 'board') return null;", ''), /^P4/],
   ['a preset is left out of the table', swap("'podcast-episode': 'story',", ''), /^P1/],
   ['Story hides the Citations questions no more', swap("questions: ['citations'], shelf: 'fiction'", "questions: [], shelf: 'fiction'"), /^P2/],
-  ['a Page\'s facts are written to', swap("const used = usedRows(facts.text ?? '');", "const used = usedRows(facts.text ?? ''); (facts as { text?: string }).text = facts.text;"), /^P6/],
+  ['a Page\'s facts are written to', swap('const used = usedRows(facts.texts ?? []);', 'const used = usedRows(facts.texts ?? []); (facts as { texts?: readonly string[] }).texts = facts.texts;'), /^P6/],
+  ['"used" is read in the first Section only', swap('const used = usedRows(facts.texts ?? []);', 'const used = usedRows((facts.texts ?? []).slice(0, 1));'), /^P5/],
+  ['More is not kept: every tool not hidden is out front', swap("const more = rest.filter((t) => MORE_ALWAYS.includes(t));", "const more: Tool[] = [];"), /^P8/],
+  ['Footnote no longer brings Endnote (a button goes missing from the eye)', swap("footnote: ['footnote', 'endnote'],", "footnote: ['footnote'],"), /^P2/],
+  ['a tool falls out of the list', swap("'footnote', 'endnote', 'symbols'];\n/** Every action", "'footnote', 'symbols'];\n/** Every action"), /^P8/],
 ];
 
 let failed = 0, total = 0;
