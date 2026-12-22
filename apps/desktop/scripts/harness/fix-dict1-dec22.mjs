@@ -7,7 +7,7 @@
 //   D2  typed keys and a strike between compositions: still once (nothing of ours is ever taken back)
 //   D3  a page born empty; a page that ends in a new line; after a strike
 //   D4  a press in the MIDDLE of the page, or a SELECTION, then a composition: the old words stay as they are, the new word enters at the tip (forward-only)
-//   D5  a composition abandoned (nothing committed); a delete that stops one: no trace of the draft
+//   D5  a composition abandoned (nothing committed); a delete that stops one: no trace of the draft, and the NEXT composed word is still taken
 //   D6  nothing new in the keystroke that a writer would feel: on a long page the committed words keep their own DOM node (the page is not written whole), no scroller moves at the commit, the caret is at the tip
 // MUT lines prove each reader can go RED. Red first on main for D1 to D4.
 // Run: node scripts/harness/fix-dict1-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
@@ -112,8 +112,8 @@ await withHarness(async (app) => {
     ok('D5 a delete that stops a composition: no trace of the draft', !afterDelete.includes('harb') && extra.length === 0, detail);
     // 'Start. ' less the struck space is 'Start.'; whatever of the next word the model took, the page draws that and no more
     ok('D5 a delete that stops a composition: the page draws what it keeps', k !== null && d === 'Start. ' + k.slice('Start.'.length), detail);
-    console.log(`OBSERVE D5 the next composed word after a delete stopped one: ${k && k.endsWith('x') ? 'KEPT' : 'NOT KEPT'} ${detail}`);
-    ok('OBSERVED D5 the next composed word (a record, not a law)', true, detail);
+    // the aborted composition sends no compositionend (the log: a NEW compositionstart follows the delete), so the skip it armed must not swallow the next word
+    ok('D5 a delete that stops a composition: the next composed word is kept', k === 'Start.x' && d === 'Start. x', detail);
   } catch (e) { ok('D5 a delete that stops a composition: the scenario ran', false, String(e && e.message || e).slice(0, 300)); }
 
   // D6 - a long page, scrolled to its tip
