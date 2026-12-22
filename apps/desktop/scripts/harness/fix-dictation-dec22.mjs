@@ -223,9 +223,12 @@ const phoneSurface = (which) => ({
   themes: ['phone'],
   // the phone keeps a note in more than one place (the page, the waiting copy, its drafts): the check reads KEY BY KEY, so a word held twice in ONE key is a double and a word held once in two keys is not
   stored: (app) => app.evalJs("(() => { let all = ''; for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ''; all += ' ' + v; } return all; })()"),
-  perKey: (app, word) => which === 'note'
-    ? Promise.resolve(Object.fromEntries(PHONE.sent.map((b, i) => [`sync#${i}`, (b.match(new RegExp(word, 'gi')) || []).length]).filter(([, n]) => n)))
-    : app.evalJs(`(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const n = ((localStorage.getItem(k) || '').match(new RegExp(${J(word)}, 'gi')) || []).length; if (n) out[k] = n; } return out; })()`),
+  // the Note sheet's words, once Send is pressed, wait in the queue and go to the server: both places are read (a body the phone pushed counts as a key of its own)
+  perKey: async (app, word) => {
+    const stored = await app.evalJs(`(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const n = ((localStorage.getItem(k) || '').match(new RegExp(${J(word)}, 'gi')) || []).length; if (n) out[k] = n; } return out; })()`);
+    const pushed = Object.fromEntries(PHONE.sent.map((b, i) => [`sync#${i}`, (b.match(new RegExp(word, 'gi')) || []).length]).filter(([, n]) => n));
+    return { ...stored, ...pushed };
+  },
   open: async (app, theme) => {
     PHONE.sent.length = 0;
     await bootDesk(app, 'flux', 390, 844);
