@@ -23,6 +23,8 @@ export type DeskTermId =
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
   // INK I2a (Nick's Flux review, Dec 21): the Colour row's built-in rows and her own swatches (ink/InkTab.tsx)
   | 'inkPalette' | 'inkGreys' | 'inkMine' | 'inkMineAdd' | 'inkMineKeep' | 'inkMineRemove' | 'inkMineFull' | 'inkMineBring' | 'inkMineBringAll' | 'inkMineBringThese' | 'inkMineNone'
+  // INK I3 (a swatch from a picture): the two doors and the picture's own window (ink/PictureSwatch.tsx)
+  | 'inkPictureFrom' | 'inkPictureMake' | 'inkPictureTitle' | 'inkPictureHint' | 'inkPictureSuggested' | 'inkPictureKept' | 'inkPictureAlready' | 'inkPictureDone' | 'inkPictureOnly' | 'inkPictureFailed' | 'inkPictureSample'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'

@@ -17,6 +17,8 @@ import type { ExportKind, ExportPaper } from '../../store/inkExport';
 import { GREYS, PALETTE, addSwatch, atCap, bringIn, live, removeSwatch } from '../../store/inkSwatches';
 import { homeSwatches, otherHomesWithSwatches, setHomeSwatches, swatchHomeOf } from '../../store/inkSwatchHome';
 import { generateId } from '../../store/persistence';
+import { pictureKind } from '../../store/filesCore';
+import { PictureSwatch, type PictureSource } from './PictureSwatch';
 
 // VISUAL 1a.1 - THE INK TAB (VISUAL's ink-tab-plan §1, Nick's ruling of Nov 23). Loaded on the first INK open (InkTabSlot.tsx), never in the first download.
 //   the face    two lines: the brush in her hand (with her last brushes) and the size; the inks and the eraser. It never scrolls away. Move and Undo stay on the page until slice 1b.2.
@@ -160,6 +162,10 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   // I2a: her own colours (Mine) and bringing in another home's; read only while the Colour row is open, never on a keystroke
   const [, setTick] = useState(0);
   const [bring, setBring] = useState<{ from: number | null; picked: string[] } | null>(null);
+  // I3: a picture she chose, held only while its window is open (the file is read here and goes nowhere); and the one line a refusal says
+  const [picture, setPicture] = useState<PictureSource | null>(null);
+  const [pictureLine, setPictureLine] = useState('');
+  const pictureInput = useRef<HTMLInputElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const brushRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -480,11 +486,20 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   <div className="wz-ink-doors" data-mine-doors="">
                     <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('inkMineAdd')}</button>
                     <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => setBring(bring === null ? { from: null, picked: [] } : null)}>{t('inkMineBring')}</button>
+                    <button type="button" className="reorg-colour-customize" data-mine-picture="" disabled={full} onClick={() => pictureInput.current?.click()}>{t('inkPictureFrom')}</button>
+                    <input ref={pictureInput} type="file" accept="image/png,image/jpeg,image/webp" hidden data-mine-picture-file="" onChange={async (e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      e.target.value = '';
+                      if (!file) return;
+                      if (await pictureKind(file)) { setPictureLine(''); setPicture({ file }); } else setPictureLine(t('inkPictureOnly'));
+                    }} />
                     {full && <span className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</span>}
+                    {pictureLine && <span className="wz-ink-note" role="status" data-mine-picture-line="">{pictureLine}</span>}
                   </div>
                   {heldMine && (
                     <button type="button" className="mode-tbtn wz-ink-mine-remove" data-mine-remove="" onClick={() => { if (setHomeSwatches(home, removeSwatch(mineAll, heldMine.id, new Date().toISOString()))) setTick((n) => n + 1); }}>{t('inkMineRemove')}</button>
                   )}
+                  {picture && <PictureSwatch home={home} source={picture} onClose={() => setPicture(null)} onKept={() => setTick((k) => k + 1)} />}
                 </>
               )}
               {/* any colour: the custom row of the reorg picker (reorg/ColourPicker.tsx) - the same field, preview, words and rule: any colour, no warning, no refusal. With a home, "New Swatch" under Mine opens it */}
