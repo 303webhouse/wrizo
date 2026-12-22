@@ -2,8 +2,9 @@ import { useEffect, type MutableRefObject, type Dispatch, type SetStateAction } 
 import { type Box } from '../../types';
 import { getBoardScale } from '../../flux3/boardZoom';
 import { getJournalEntryIncludingDeleted, livePinFor, isCardLinkedToEntry, generateId, toggleEntryLink, pinAspectFor } from '../../store/persistence';
-import { MOUSE_DRAG_THRESHOLD, NEW_CARD_W, NEW_CARD_H, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, MEASURE_TOLERANCE_PX, groupMembers, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
+import { MOUSE_DRAG_THRESHOLD, NEW_CARD_W, NEW_CARD_H, MIN_TEXT_W, MIN_TEXT_H, BOARD_MAX_Y, BOARD_BREATHING_ROOM, naturalPx, MEASURE_TOLERANCE_PX, groupMembers, resizedAsDrawn, LONG_PRESS_MS, TOUCH_CANCEL_THRESHOLD, MIN_INK_W, MIN_PIN_W, MIN_PIN_H, type LastAction } from './geometry';
 import { CARD_H } from '../../decks/layout';
+import { drawnShape, drawnTurn, handlePoint, keptOnBoard, lowestEdge, pointOn, rightPoint, roomOf, straighten, withCardTurn, type Point } from '../../store/cardShape';
 import { type BoardView } from '../../store/boardKind';
 import { stopWaiting } from '../../store/studioFind';
 
@@ -46,7 +47,9 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let phase: 'idle' | 'pending' | 'dragging' | 'resizing' | 'creating' = 'idle';
+    let phase: 'idle' | 'pending' | 'dragging' | 'resizing' | 'creating' | 'turning' = 'idle';
+    // NOMAD N3 - the Card being turned: its centre on the screen (which a turn never moves), where the pointer took hold, and the turn it had
+    let turning: { id: string; cx: number; cy: number; from: number; start: number } | null = null;
     // BOARD CLICK-TO-CREATE - the press that may become a card: where it began (client px), whether it has been dragged past the threshold, and the geometry the ghost shows
     let createOrigin: { x: number; y: number } | null = null;
     let createDragged = false;
@@ -82,7 +85,16 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
     let flashTimers: ReturnType<typeof setTimeout>[] = [];
     const LINKABLE = new Set<string>(['text', 'ink', 'page-pin']);
 
+    // NOMAD N3: the corner of a turned or shaped Card is a point of its outline (the star its handle stands on), not of the upright rectangle the browser gives for it. null: an ordinary Card, read off the screen as before
+    const drawnClient = (boxId: string, at: (b: Box) => Point): Point | null => {
+      const b = boxesRef.current.find(q => q.id === boxId);
+      if (!b || (!drawnTurn(b) && !drawnShape(b))) return null;
+      const c = canvas.getBoundingClientRect(), p = at(b);
+      return { x: c.left + p.x * c.width, y: c.top + p.y * c.width };   // both axes are fractions of the width
+    };
     const cornerOf = (boxId: string) => {
+      const d = drawnClient(boxId, handlePoint);
+      if (d) { const c = canvas.getBoundingClientRect(); return { x: d.x - c.left, y: d.y - c.top }; }
       const el = canvas.querySelector(`[data-box-id="${boxId}"]`) as HTMLElement | null;
       if (!el) return null;
       const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect();
@@ -91,6 +103,8 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
     // CONNECTOR-B: the arm lives in a VIEWPORT overlay (a portal on body, position:fixed) - it has to reach the rail's thumbnails, which are outside the board, and the board canvas clips. Its coordinates are CLIENT
     // coordinates, so there is no canvas offset to subtract. The lines between cards stay inside the canvas (clipped to the board, never over the rail).
     const cornerClient = (boxId: string) => {
+      const d = drawnClient(boxId, handlePoint);
+      if (d) return d;
       const el = canvas.querySelector(`[data-box-id="${boxId}"]`) as HTMLElement | null;
       if (!el) return null;
       const r = el.getBoundingClientRect();
@@ -100,6 +114,8 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
     const originClient = () => {
       if (!connect) return null;
       if (connect.origin === 'corner') return cornerClient(connect.src);
+      const d = drawnClient(connect.src, rightPoint);
+      if (d) return d;
       const el = canvas.querySelector(`[data-box-id="${connect.src}"]`) as HTMLElement | null;
       if (!el) return null;
       const r = el.getBoundingClientRect();
@@ -374,9 +390,41 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
           held.className = 'nomad-held-place';
           held.setAttribute('aria-hidden', 'true');
           held.style.left = `${el.offsetLeft}px`; held.style.top = `${el.offsetTop - 12}px`; held.style.width = `${el.offsetWidth}px`;
+          // N3: the place it left wears the same turn and the same shape
+          const b = boxesRef.current.find(q => q.id === mid), lines = el.querySelector(':scope > .nomad-card-lines');
+          if (b && (drawnTurn(b) || lines)) {
+            held.dataset.held = lines ? 'shape' : 'turned';
+            held.style.top = `${el.offsetTop}px`; held.style.height = `${el.offsetHeight}px`; held.style.transform = `rotate(${drawnTurn(b)}deg)`;
+            if (lines) held.appendChild(lines.cloneNode(true));
+          }
           canvas.appendChild(held);
         }
       }
+    };
+
+    // NOMAD N3 - THE TURN: the Card follows the pointer round its own centre, in whole degrees; almost straight is straight, and Shift goes by fifteens
+    const beginTurn = (boxId: string, e: PointerEvent) => {
+      const b = boxesRef.current.find(q => q.id === boxId);
+      if (!b) return;
+      const c = canvas.getBoundingClientRect(), at = pointOn(b, [0.5, 0.5]);
+      const cx = c.left + at.x * c.width, cy = c.top + at.y * c.width;
+      phase = 'turning';
+      canvas.dataset.turning = 'true';
+      startBoxes = boxesRef.current;
+      turning = { id: boxId, cx, cy, from: Math.atan2(e.clientY - cy, e.clientX - cx), start: drawnTurn(b) };
+      if (activePointerId != null) { try { canvas.setPointerCapture(activePointerId); } catch { /* gone */ } }
+    };
+    const endTurn = (commit: boolean) => {
+      const turned = turning?.id;
+      turning = null;
+      phase = 'idle';
+      delete canvas.dataset.turning;
+      lastGestureEndRef.current = performance.now();
+      clearBoardSelection();
+      if (!turned || boxesRef.current === startBoxes) return;
+      if (!commit) { setBoxes(startBoxes); return; }
+      lastActionRef.current = { before: startBoxes, ids: [turned], fields: ['cardTurn', 'x', 'y'], stamp: true };   // one turn, one Undo
+      setCanUndo(true);
     };
 
     const beginResize = (boxId: string) => {
@@ -407,6 +455,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       if (activePointerId != null && canvas.hasPointerCapture(activePointerId)) {
         try { canvas.releasePointerCapture(activePointerId); } catch { /* already released */ }
       }
+      if (phase === 'turning') { endTurn(commit); return; }
       // FX8 S3 — `finish` is the ONE shared exit for every gesture this
       // effect drives (a plain click that never crossed the drag threshold,
       // a committed move, a committed resize, or a cancel/revert of either)
@@ -421,7 +470,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
         const moved = [...movingIds], at = new Date().toISOString();
         const placedNow = phase === 'dragging' && stopWaiting(boxesRef.current, startBoxes, moved, at) !== boxesRef.current;
         if (placedNow) setBoxes(prev => stopWaiting(prev, startBoxes, moved, at));
-        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: moved, fields: placedNow ? ['x', 'y', 'fields'] : ['x', 'y'] } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: ['w', 'h', 'sizedByHand'] };
+        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: moved, fields: placedNow ? ['x', 'y', 'fields'] : ['x', 'y'] } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: startBoxes.some(b => b.id === resizingId && drawnTurn(b)) ? ['x', 'y', 'w', 'h', 'sizedByHand'] : ['w', 'h', 'sizedByHand'] };   // a turned Card is moved as it grows (resizedAsDrawn)
         setCanUndo(true);
       } else if (!commit && (phase === 'dragging' || phase === 'resizing')) {
         setBoxes(startBoxes); // release outside canvas / cancel: revert to the pre-gesture snapshot
@@ -453,7 +502,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
           const cur = boxesRef.current.find(b => b.id === resizedId);
           const el = measureEls.current.get(resizedId);
           if (cur && cur.sizedByHand) touchedRef.current.add(resizedId);   // only a resize that really moved the card (its first frame set the mark) counts as acting on it - a press on the handle that went nowhere touches nothing
-          if (cur && cur.sizedByHand && el) clear = Math.abs(cur.h * pageWidthPx - Math.max(naturalPx(el), (cur.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx)) <= MEASURE_TOLERANCE_PX;
+          if (cur && cur.sizedByHand && el && !drawnShape(cur)) clear = Math.abs(cur.h * pageWidthPx - Math.max(naturalPx(el), (cur.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx)) <= MEASURE_TOLERANCE_PX;
         }
         if (clear) setBoxes(prev => prev.map(b => { if (b.id !== resizedId) return b; const { sizedByHand: _s, ...rest } = b; void _s; return rest; }));
         else setBoxes(prev => prev.slice());
@@ -485,7 +534,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // for "a control inside a card needs its own untouched click, not
       // the canvas's own select/drag machinery") — stand down whole, let
       // the click proceed natively to the button's own onClick.
-      if (target.closest('.board-layer-toggle, .board-step-help, .board-fit, .board-card-more')) return;   // W3: the step "?" inside a card needs its own untouched click, like the layer toggle
+      if (target.closest('.board-layer-toggle, .board-step-help, .board-fit, .board-card-more, .nomad-shape-strip')) return;   // W3: the step "?" inside a card needs its own untouched click, like the layer toggle
 
       // THE GREEN TACK IS RETIRED (connector-a): there is no pin to press. A card is connected from its corner square (below).
       const handleEl = target.closest('.board-handle') as HTMLElement | null;
@@ -505,6 +554,16 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
         e.preventDefault(); e.stopPropagation();
         clearBoardSelection();
         enterConnect(kId, true, e, 'knob');
+        return;
+      }
+
+      // NOMAD N3 - the turn handle, above the selected Card's top edge
+      if (target.closest('.nomad-turn') && boxEl) {
+        const tId = boxEl.dataset.boxId!;
+        if (e.button !== 0 || tId !== selectedIdRef.current || tracedRef.current.includes(tId)) return;
+        clearBoardSelection();
+        startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
+        beginTurn(tId, e);
         return;
       }
 
@@ -613,18 +672,31 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
         // moving freely up and sideways. A stop, never a correction — and no card
         // is ever relocated by the arrival of a limit.
         const movingStart = startBoxes.filter(b => ids.has(b.id));
-        const lowestBottom = Math.max(...movingStart.map(b => b.y + b.h));
+        const lowestBottom = Math.max(...movingStart.map(lowestEdge));
         const dyLimit = (BOARD_MAX_Y - BOARD_BREATHING_ROOM) - lowestBottom;
         const dy = Math.min(dyRaw, Math.max(0, dyLimit));
         // the right edge stops a drag as the bottom does: the canvas width never grows (x and w are fractions of it); clamped on the shared delta, and floored at 0 so a card already past the edge is never yanked back [BoardEditor §41]
-        const rightmost = Math.max(...movingStart.map(b => b.x + b.w));
+        const rightmost = Math.max(...movingStart.map(b => { const r = roomOf(b); return r.x + r.w; }));
         const dxLimit = 1 - rightmost;
         const dx = Math.min(dxRaw, Math.max(0, dxLimit));
-        setBoxes(startBoxes.map(b => (ids.has(b.id) ? { ...b, x: Math.max(0, b.x + dx), y: Math.max(0, b.y + dy) } : b)));
+        setBoxes(startBoxes.map(b => (ids.has(b.id) ? { ...b, x: Math.max(b.x - roomOf(b).x, b.x + dx), y: Math.max(b.y - roomOf(b).y, b.y + dy) } : b)));
+        return;
+      }
+      if (phase === 'turning' && turning) {
+        e.preventDefault();
+        const t = turning, raw = t.start + ((Math.atan2(e.clientY - t.cy, e.clientX - t.cx) - t.from) * 180) / Math.PI;
+        const next = withCardTurn(startBoxes, t.id, e.shiftKey ? Math.round(raw / 15) * 15 : straighten(raw), new Date().toISOString());
+        setBoxes(next === startBoxes ? next : next.map(b => (b.id === t.id ? keptOnBoard(b, BOARD_MAX_Y - BOARD_BREATHING_ROOM) : b)));
         return;
       }
       if (phase === 'resizing' && resizingId && resizeStart) {
         e.preventDefault();
+        const own = startBoxes.find(b => b.id === resizingId);
+        if (own && (drawnTurn(own) || drawnShape(own))) {   // NOMAD N3: in its own axes (geometry.ts)
+          const k = pageWidthPx * getBoardScale(), pin = resizeStart.pinAspect;
+          setBoxes(startBoxes.map(b => (b.id === resizingId ? resizedAsDrawn(b, (e.clientX - startX) / k, (e.clientY - startY) / k, pin) : b)));
+          return;
+        }
         const dx = (e.clientX - startX) / (pageWidthPx * getBoardScale());
         const minW = resizeStart.kind === 'text' ? MIN_TEXT_W : resizeStart.kind === 'ink' ? MIN_INK_W : MIN_PIN_W;
         const newW = Math.max(minW, resizeStart.w + dx);
@@ -682,6 +754,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       endConnect();
       clearFlashTimers();
       delete canvas.dataset.resizing;
+      delete canvas.dataset.turning;
       document.removeEventListener('contextmenu', onCtx, true);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);

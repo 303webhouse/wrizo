@@ -349,6 +349,14 @@ export const CANONICAL_CHROME = {
   boardPortedBadge: 'From Pages',
   boardEditCopy: 'Edit copy',
   boardFitToText: 'Fit to text',
+  // Nomad's Cards (N3): the handle that turns one, and the strip of shapes (picture 06)
+  cardTurn: 'Turn',
+  cardShape: 'Shape',
+  cardShapeNone: 'None',
+  cardShapeSquare: 'Square',
+  cardShapeCircle: 'Circle',
+  cardShapeTriangle: 'Triangle',
+  cardShapeHexagon: 'Hexagon',
   boardLayerBringFront: 'Bring to front',
   boardLayerSendBack: 'Send to back',
   // ITEM arbor-quiet-brass — was 'thread' (composed at the call site as "— thread:

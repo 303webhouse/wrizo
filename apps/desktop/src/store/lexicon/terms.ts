@@ -113,6 +113,7 @@ export type DeskTermId =
   | 'boardLayerBringFront' | 'boardLayerSendBack'
   // the Fit-to-text icon on a hand-sized card: its tooltip and accessible name, per theme [deskLexicon §4]
   | 'boardFitToText'
+  | 'cardTurn' | 'cardShape' | 'cardShapeNone' | 'cardShapeSquare' | 'cardShapeCircle' | 'cardShapeTriangle' | 'cardShapeHexagon'
   // FX5 S5 — the olive pin (the connection grab, replacing the dead
   // handle-double-click gesture whole) + the footer line/toggle threads
   // render as.

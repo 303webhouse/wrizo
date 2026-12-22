@@ -1,6 +1,6 @@
 import type { JournalEntry, Box } from '../../types';
 import { liveBoxes, isHiddenSelf } from '../boxTombstones';
-import { keptShape } from '../cardShape';
+import { keptShape, lowestEdge } from '../cardShape';
 import { cache, durableSeam, generateId } from './core';
 import { createBinder } from './projects';
 import { saveJournalEntry } from './journal';
@@ -68,7 +68,7 @@ export function appendToBoard(sourceIds: string[], boardEntryId: string, include
   if (!board || board.pageType !== 'board') return null;
   const existing = board.boxes ?? [];
   const liveNow = liveBoxes(existing);   // tombstones do not take up room
-  const startY = liveNow.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP;
+  const startY = liveNow.reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + BOARD_STACK_GAP;
   const startZ = liveNow.reduce((m, b) => Math.max(m, b.z), 0) + 1;
   const newBoxes = buildPortedBoxes(sourceIds, includeInk, startY, startZ);
   saveJournalEntry({ ...board, boxes: [...existing, ...newBoxes] });
@@ -203,7 +203,7 @@ export function pinPageToBoard(entryId: string, boardEntryId: string, opts?: { d
   if (wouldNestCycle(entryId, boardEntryId)) return null;
   const existing = board.boxes ?? [];
   if (liveBoxes(existing).some(b => b.kind === 'page-pin' && b.entryId === entryId)) return board; // already pinned — idempotent (a tombstoned pin is NOT a membership)
-  const startY = liveBoxes(existing).reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP;
+  const startY = liveBoxes(existing).reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + BOARD_STACK_GAP;
   const startZ = existing.reduce((m, b) => Math.max(m, b.z), 0) + 1;
   // a new membership is NOT displayed until the writer places it: onCanvas:false is written explicitly (absence means displayed); the seat still computes for a later Display; the silhouette comes from the entry [persistence §17]
   const silhouette = pinSilhouetteFor(source);
@@ -262,7 +262,7 @@ export function copyCardToBoard(sourceBoardId: string, boxId: string, targetBoar
   if (box.kind !== 'text' && box.kind !== 'ink') return null;
 
   const existing = target.boxes ?? [];
-  const startY = liveBoxes(existing).reduce((m, b) => Math.max(m, b.y + b.h), 0) + COPY_OFFSET;
+  const startY = liveBoxes(existing).reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + COPY_OFFSET;
   const startZ = liveBoxes(existing).reduce((m, b) => Math.max(m, b.z), 0) + 1;
   // the copy is built from a WHITELIST, not spread-and-strip: a new Box field travels only when someone says so (a strip list let sourceEntryId through) [persistence §20]
   const copy: Box = {

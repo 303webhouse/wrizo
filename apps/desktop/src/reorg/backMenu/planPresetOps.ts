@@ -2,6 +2,7 @@ import type { Box } from '../../types';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { boardStructure, isCardBox } from '../../store/boardStructure';
 import { liveBoxes } from '../../store/boxTombstones';
+import { lowestEdge } from '../../store/cardShape';
 import type { PlanPreset } from './planPresets';
 
 // FILLING THE PLAN FROM A PRESET (the Plan tab's Presets, Nov 20; plan-presets-draft.md). Pure: a preset's rows become ordinary Plan cards on the Page's own board, appended below what is
@@ -17,7 +18,7 @@ export function presetBoxes(boxes: Box[], preset: PlanPreset, t: (k: DeskTermId)
   const seqs = cards.map((c) => c.seq).filter((n): n is number => typeof n === 'number');
   const top = boardStructure(liveBoxes(boxes)).lanes[0]?.items ?? [];
   let seq = Math.max(seqs.length ? Math.max(...seqs) : -1, top.length - 1) + 1;
-  let y = cards.reduce((m, c) => Math.max(m, c.y + c.h), 0.05) + 0.02;
+  let y = cards.reduce((m, c) => Math.max(m, lowestEdge(c)), 0.05) + 0.02;
   const now = stampNow();
   const made: Box[] = [];
   const leaders: string[] = [];

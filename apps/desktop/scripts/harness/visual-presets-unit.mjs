@@ -35,11 +35,13 @@ const ok = (name, fn) => {
 const Swatches = load(read('../../src/store/inkSwatches.ts'));
 const Carry = load(read('../../src/store/carrySwatches.ts'), { './inkSwatches': Swatches });
 const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches': Carry });
-const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb });
+// N3 (NOMAD, Dec 22): the foot of a turned Card is store/cardShape.ts's to say; loaded for real, in a theme that is not Nomad (nothing is turned here)
+const Turned = load(read('../../src/store/cardShape.ts') || 'export {};', { '../nomad/flag': { isNomad: () => false } });
+const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb, './cardShape': Turned });
 const Ink = load(read('../../src/store/ink.ts'));
 const Shape = load(read('../../src/store/inkShape.ts'), { './ink': Ink });
 const source = read('../../src/store/visualPresets.ts');
-const P = load(source || 'export {};', { './inkSheet': Sheet, './inkShape': Shape, './boxTombstones': Tomb });
+const P = load(source || 'export {};', { './inkSheet': Sheet, './inkShape': Shape, './boxTombstones': Tomb, './cardShape': Turned });
 
 const near = (a, b, by = 1e-6) => Math.abs(a - b) < by;
 let n = 0;

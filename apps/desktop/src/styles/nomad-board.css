@@ -96,6 +96,78 @@
 :root[data-nomad][data-theme='nomad'] .board-box[data-target='false'] > .board-tcircle{ display:none; }   /* a joined card has its knot; the circle is only for the card under the arm */
 :root[data-nomad][data-theme='nomad'] :is(.board-card-more, .board-layer-toggle, .board-fit){ background:transparent; border-color:transparent; color:var(--nomad-muted); }
 
+/* ---------- ROUND 2, N3: A CARD AS A SHAPE, AND TURNED (Nick, Dec 18, note E; the Wrizors' picture 06; Fable, Dec 22, 12:05 pm). nomad/cardShapes.tsx puts data-shape, data-turned and their measures on the Card; no other theme reads
+   them. The turn is on the Card's own element, so all that hangs on it turns with it. The shape is cut on its FACE, never on the Card, so the handles, the stars and what stands outside the outline are whole; the Card itself
+   takes no press, so one just outside a triangle falls to the Board. The words sit in the shape's inner box (percentages of the Card's width; each box's corners are inside the outline's lines). ---------- */
+:root[data-nomad][data-theme='nomad'] .board-box[data-turned]{ transform:rotate(var(--card-turn)); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape]{ pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > :is(.board-text, .board-handle, .wz-split-handle, .board-graft-knob, .board-layer-toggle, .board-card-more, .board-step-help, .nomad-turn){ pointer-events:auto; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-text{ clip-path:var(--card-face); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='square'] > .board-text{ padding:20px 22px; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'][data-kind='text'] > .board-text{ padding:15.2% 17% 24%; text-align:center; align-content:safe center; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'][data-kind='text'] > .board-text{ padding:45.5% 24% 4%; text-align:center; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'][data-kind='text'] > .board-text{ padding:15.6% 16%; text-align:center; align-content:safe center; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-kind='text']:is(*, :hover)::before{ content:none; }   /* the caret starts a Card with no border; a shape has its own outline */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape]:focus-visible{ outline:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-card-lines{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; fill:none; stroke:color-mix(in srgb, var(--nomad-muted) 55%, transparent); stroke-width:1.2px; stroke-linecap:round; }
+:root[data-nomad][data-theme='nomad'] .nomad-card-star{ stroke:none; fill:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box:is(:hover, [data-target='true'], [data-peer='true']) > .nomad-card-lines{ stroke:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], .is-selected) > .nomad-card-lines{ stroke:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], .is-selected) > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .board-box:focus-visible > .nomad-card-lines{ stroke:var(--nomad-act); stroke-dasharray:5 5; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true'] > .nomad-card-lines{ stroke:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true'] > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-lifted='true']{ filter:drop-shadow(0 22px 24px var(--nomad-lift-shadow)); }
+
+/* the size handle IS the star nearest the lower right (a triangle's right corner): a 20 px place to press, the star showing through it. In connecting mode it is the link's circle, on the same star */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > :is(.board-handle, .wz-split-handle){ right:auto; bottom:auto; left:calc(var(--card-hx) - 10px); top:calc(var(--card-hy) - 10px); width:20px; height:20px; border:0; background:transparent; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-handle[data-circle='true']{ left:calc(var(--card-hx) - 5px); top:calc(var(--card-hy) - 5px); width:10px; height:10px; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-tcircle{ right:auto; bottom:auto; left:calc(var(--card-hx) - 5px); top:calc(var(--card-hy) - 5px); }
+
+/* the small controls keep clear of the outline, each just outside it on the right; Fit to Text just under its foot */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='square'] > :is(.board-card-more, .board-layer-toggle){ right:-28px; top:14px; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='square'] > .board-layer-toggle{ top:36px; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'] > .board-graft-knob{ right:auto; left:calc(85.4% + 10px); top:calc(14.6% - 30px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'] > .board-card-more{ right:auto; left:calc(93.3% + 10px); top:calc(25% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'] > .board-layer-toggle{ right:auto; left:calc(98.5% + 10px); top:calc(38% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'] > .board-graft-knob{ right:auto; left:calc(67.5% + 16px); top:calc(35% - 11px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'] > .board-card-more{ right:auto; left:calc(75% + 16px); top:calc(50% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'] > .board-layer-toggle{ right:auto; left:calc(82.5% + 16px); top:calc(65% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'] > .board-graft-knob{ right:auto; left:calc(87.5% + 12px); top:calc(25% - 28px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'] > .board-card-more{ right:auto; left:calc(96% + 12px); top:calc(42% - 12px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'] > .board-layer-toggle{ right:auto; left:calc(94% + 14px); top:calc(62% - 4px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-fit{ right:auto; left:calc(50% - 8px); bottom:-24px; }
+
+/* the handle that turns it: a ring on a stem above the top edge, or under the foot where above would be off the Board. 32 px to press */
+:root[data-nomad][data-theme='nomad'] .nomad-turn{ position:absolute; left:calc(50% - 16px); top:-61px; width:32px; height:32px; z-index:6; cursor:grab; touch-action:none; outline:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn::before{ content:''; position:absolute; left:9px; top:9px; width:14px; height:14px; box-sizing:border-box; border-radius:50%; border:1.3px solid var(--nomad-act); background:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .nomad-turn::after{ content:''; position:absolute; left:15.4px; top:23px; width:1.2px; height:26px; background:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-turn[data-below]{ top:auto; bottom:-61px; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn[data-below]::after{ top:-17px; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn:is(:hover, :active)::before{ background:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-turn:focus-visible::before{ outline:1.3px dashed var(--nomad-act); outline-offset:4px; }
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-turning='true'], :root[data-nomad][data-theme='nomad'] .board-canvas[data-turning='true'] *{ cursor:grabbing !important; }
+:root[data-nomad][data-theme='nomad'] :is(.board-connections[data-thread-armed='true'] ~ .board-box, .board-canvas[data-dragging='true'] .board-box, .board-canvas[data-resizing='true'] .board-box) > .nomad-turn{ visibility:hidden; }
+
+/* the place a dragged Card left wears its turn and its shape, dashed */
+:root[data-nomad][data-theme='nomad'] .nomad-held-place[data-held]{ border-top:0; }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place[data-held='turned']::before{ content:''; position:absolute; left:0; right:0; top:-12px; border-top:1px dashed var(--nomad-loop); }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place > .nomad-card-lines{ stroke:var(--nomad-loop); stroke-dasharray:4 5; }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-loop); }
+
+/* the strip of shapes, upright under the selected Card: words, the one she wears in an orange capsule (picture 06) */
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip{ position:absolute; z-index:100002; transform:translateX(-50%); margin-top:calc(48px + 16px * var(--wz-t, 0)); display:flex; align-items:center; gap:4px; box-sizing:border-box; height:calc(40px + 2px * var(--wz-t, 0)); padding:0 10px; border-radius:21px; background:var(--chrome-surface);
+  box-shadow:0 18px 40px var(--nomad-lift-shadow); white-space:nowrap; cursor:default; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip[data-clear]{ margin-top:84px; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button{ position:relative; box-sizing:border-box; height:calc(28px + 1px * var(--wz-t, 0)); padding:0 calc(12px + 1px * var(--wz-t, 0)); border:1.5px solid transparent; border-radius:15px; background:transparent; color:var(--nomad-muted);
+  font-family:var(--font-ui); font-weight:500; font-size:round(nearest, calc(12px + 1px * var(--wz-t, 0)), .5px); line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button::after{ content:''; position:absolute; left:0; right:0; top:-8px; bottom:-8px; }   /* the strip's whole height takes the press */
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button:hover{ color:var(--nomad-ink); border-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button[aria-pressed='true']{ color:var(--nomad-act); border-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button:focus-visible{ outline:none; border-color:var(--nomad-act); border-style:dashed; }
+:root[data-nomad][data-theme='nomad'] .board-canvas:is([data-turning='true'], [data-resizing='true']) .nomad-shape-strip{ visibility:hidden; }
+:root[data-nomad][data-theme='nomad'][data-chrome-receded='true'] :is(.nomad-shape-strip, .nomad-turn), :root[data-nomad][data-theme='nomad'] [data-chrome-receded='true'] :is(.nomad-shape-strip, .nomad-turn){ opacity:0; pointer-events:none; }
+
 /* ---------- threads: today's straight lines stay in the page, unseen and unpressed; Nomad's own curve is seen and pressed ---------- */
 :root[data-nomad][data-theme='nomad'] line.board-connection-line{ opacity:0; }
 :root[data-nomad][data-theme='nomad'] line.board-connection-hit{ pointer-events:none !important; }
