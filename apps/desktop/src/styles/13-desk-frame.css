@@ -1009,7 +1009,7 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
   background:none; border:1px solid var(--ink-border-strong); border-radius:0; text-align:center; white-space:nowrap; cursor:pointer; }
 .wz-type-scope:hover{ color:var(--text-hi); }
 .wz-type-scope[data-on='true']{ color:var(--choice); border-color:var(--choice); }
-.wz-type-scope[aria-disabled='true']{ opacity:.4; cursor:default; }
+.wz-type-scope[aria-disabled='true']{ opacity:.75; cursor:default; }   /* WORDS row 9: Selection with nothing selected is off, and reads 3 to 1 (it was .4) */
 .wz-type-scope[aria-disabled='true']:hover{ color:var(--text-mid); }
 .wz-type[data-scoped='true'] .wz-type-list-inline{ border:none; padding:0; }
 .wz-type[data-scoped='true'] .wz-type-row[data-current='true']{ color:var(--choice); }
