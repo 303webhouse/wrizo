@@ -1,0 +1,88 @@
+// S4b - THE FLOOR (POLISH, Dec 22; Fable Dec 21, 1:05 pm: "one sheet, each selector max(today, the floor) or a named exception, frames at 2560 and 1366, full pair"). The census of
+// size-s4b-census, run again as a check: on the Page (Page Setup, the font list, the Ink tab, the Back menu, the rail's pop-outs) and the Notes home, Arbor, Machina and Flux, at 2560 x 1250 and 1366 x 768,
+//   F   no visible word is under the floor (11 px at 1366, 13 at 2560, painted) except the NAMED EXCEPTIONS below
+//   R   the font list's rows and the Add box draw at the Font box's words' size
+//   C   the Ink tab's swatch chips reach the smallest press (24 at 1366, 28 at 2560)
+//   S   a Section's foot paints 11 px at 1366 and 15 at 2560 (it painted as large as her words)
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+let count = 0, fails = 0;
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
+const rows = [];
+// the named exceptions (56-size-s4b.css says why each stays): the rail's own words and boxes; the page-foot readouts; the top bar's "Section n of m"; glyphs that are icons; the format bar's caret; one
+// generic "Full Screen" on the Notes home
+const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
+  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/];
+const extra = [];
+const CENSUS = (floor) => `(() => { const out = {}; const note = (e, fs, text) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return;
+  if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return; let z = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.zoom && c.zoom !== '1' && c.zoom !== 'normal') z *= parseFloat(c.zoom) || 1; if (c.transform && c.transform !== 'none') { const m = new DOMMatrix(c.transform); z *= Math.hypot(m.a, m.b) || 1; } }
+  const painted = Math.round(fs * z * 10) / 10; if (painted >= ${floor}) return; const cls = (typeof e.className === 'string' ? e.className : '').trim().split(/\\s+/).filter(Boolean).slice(0, 2).join('.'); const up = e.parentElement && typeof e.parentElement.className === 'string' ? e.parentElement.className.trim().split(/\\s+/)[0] : '';
+  const key = (up ? '.' + up + ' > ' : '') + e.tagName.toLowerCase() + (cls ? '.' + cls : '') + ' | ' + fs + ' | ' + painted; out[key] = out[key] || { n: 0, text }; out[key].n += 1; };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (!t) continue; const e = n.parentElement; if (!e || e.closest('script,style,.wz-letter-measure,.forward-only-editor')) continue; note(e, parseFloat(getComputedStyle(e).fontSize), t.slice(0, 28)); }
+  for (const i of document.querySelectorAll('input:not([type=range]):not([type=checkbox]), textarea, select')) { const v = i.value || i.getAttribute('placeholder') || ''; if (v) note(i, parseFloat(getComputedStyle(i).fontSize), v.slice(0, 28)); }
+  return out; })()`;
+const WORDS = 'The morning light came in low across the table, and she began to write.';
+const THEMES = ['plateau', 'machina', 'flux'];
+
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    const click = async (sel, wait = 600) => { const hit = await ev(`(() => { const b = document.querySelector(${q(sel)}); if (b) b.click(); return !!b; })()`); await sleep(wait); return hit; };
+    for (const theme of THEMES) {
+      for (const [W, H] of [[2560, 1250], [1366, 768]]) {
+        const floor = Math.round((11 + 2 * (W - 1366) / 1194) * 10) / 10;
+        await app.emulateDpr(1, W, H);
+        await app.goto('/');
+        await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','5'); null");
+        await app.reload();
+        await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'seams', timeout: 30000 });
+        await ev(`(() => { const Wn = window; Wn.wrizoTheme.set(${q(theme)}); const d = Wn.wrizoCreateDrawer('Fiction'); const m = Wn.wrizoCreateProject('The Mill'); Wn.wrizoSetProjectDrawer(m.id, d.id);
+          Wn.wrizoCreateJournalPage({ id: 'w-ch1', text: 'Chapter 1 \\n${WORDS}', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: m.id, orderIndex: 0 });
+          Wn.wrizoCreateJournalPage({ id: 'w-ch2', text: 'Chapter 2 \\n${WORDS}', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: m.id, orderIndex: 1 });
+          localStorage.setItem('wrizo-mode-page-w-ch1', 'drafting'); Wn.wrizoFlushNow(); return true; })()`);
+        const page = async () => { await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/page/w-ch1'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1500); };
+        const read = async (screen) => { const got = await ev(CENSUS(floor)); for (const [k, v] of Object.entries(got || {})) rows.push([theme, W, screen, k, v.n, v.text]);
+          const m = await ev(`(() => { const one = (s) => [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().width > 0); const fs = (s) => { const e = one(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
+            const chip = one('.wz-ink-chips .wz-ink-chip'); const foot = one('.reorg-part-foot'); let painted = null; if (foot) { const k = parseFloat(getComputedStyle(foot).getPropertyValue('--wz-k')) || 1; painted = Math.round(parseFloat(getComputedStyle(foot).fontSize) * k * 10) / 10; }
+            return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted }; })()`);
+          extra.push({ theme, W, screen, ...m }); };
+        const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
+        await page();
+        await front(); await click('#wz-sliver-tab-text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        await read('text+pagesetup');
+        await click('.wz-type-face', 600); await click('.wz-type-add', 600);
+        await read('text+fontlist');
+        await page(); await front();
+        const tabs = await ev("[...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].map((t) => t.id)");
+        for (const id of tabs) { if (id === 'wz-sliver-tab-text') continue; await click('#' + id, 700); for (const f of await ev("[...document.querySelectorAll('.wz-sliver [data-text-fold][aria-expanded=\"false\"], .wz-sliver [aria-expanded=\"false\"][data-fold]')].slice(0, 6).map((b, i) => { b.setAttribute('data-census-fold', i); return i; })")) await click(`[data-census-fold="${f}"]`, 400); await read('front:' + id.replace('wz-sliver-tab-', '')); }
+        await page(); if (await ev("!!document.querySelector('.wz-tutor-grip')")) { await click('.wz-tutor-grip', 900); await read('back'); }
+        await page();
+        const cats = await ev("[...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-category]')].map((b) => b.getAttribute('data-category'))");
+        for (const c of cats) { await page(); await click(`.wz-reorg-rail .wz-strip-item[data-category="${c}"]`, 900); await read('rail:' + c); }
+        await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/notes'); null"); await app.reload(); await sleep(2500); await read('notes-home');
+        const under = rows.filter((r) => r[0] === theme && r[1] === W && !EXCEPT.some((re) => re.test(r[3].split(' | ')[0])));
+        ok(`F [${theme} ${W}] no word under the floor but the named exceptions`, under.length === 0, under.map((r) => `${r[2]} ${r[3]} "${r[5]}"`).slice(0, 14));
+        const mine = extra.filter((x) => x.theme === theme && x.W === W);
+        const fontRead = mine.find((x) => x.screen === 'text+fontlist') || {};
+        ok(`R [${theme} ${W}] the font rows and the Add box draw at the Font box's words`, fontRead.face !== null && fontRead.row === fontRead.face && fontRead.add === fontRead.face, fontRead);
+        const chips = mine.map((x) => x.chip).filter((v) => v !== null);
+        ok(`C [${theme} ${W}] the swatch chips reach the smallest press`, chips.length > 0 && chips.every((v) => v >= (W === 2560 ? 28 : 24) - 0.1), chips);
+        const feet = mine.map((x) => x.foot).filter((v) => v !== null);
+        ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? 15 : 11} px`, feet.length > 0 && feet.every((v) => Math.abs(v - (W === 2560 ? 15 : 11)) <= 0.6), feet.slice(0, 4));
+      }
+    }
+  });
+} catch (e) {
+  count += 1; fails += 1; console.log('HARNESS ERROR: ' + String(e && e.stack || e).slice(0, 1200));
+}
+const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 's4b-floor');
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'census.tsv'), ['theme\twidth\tscreen\tselector | font | painted\tcount\tsample', ...rows.map((r) => r.join('\t'))].join('\n') + '\n');
+console.log(`ROWS ${rows.length}`);
+console.log(fails ? `SIZE-S4B-DEC22 VERIFY: FAIL - ${fails}/${count}` : `SIZE-S4B-DEC22 VERIFY: PASS (${count} checks)`);
+process.exit(fails ? 1 : 0);
