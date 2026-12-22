@@ -109,7 +109,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgBackPlan: 'Plan',
   reorgBackTabsLabel: 'Plan, Notes and Feedback',
   // ONE NAME (Fable, Dec 21: "Before You Export", in the Export window and for this tab). PARKED, as it stood: reorgBackExport: { f: 'Before you publish', m: 'Before You Publish' },
-  reorgBackExport: { f: 'Before you export', m: 'Before You Export' },
+  reorgBackExport: { a: 'Before you export', f: 'Before you export', m: 'Before You Export' },
   reorgBxNoneTicked: 'Nothing is ticked to go out. Tick at least one Section to export.',
   reorgBxPlanOne: '{n} Plan row with no Section',
   reorgBxPlanMany: '{n} Plan rows with no Section',
