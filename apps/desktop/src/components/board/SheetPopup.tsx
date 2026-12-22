@@ -22,10 +22,12 @@ const BESIDE = 438;   // VISUAL 2.6: what a Script beside the Sheet takes (its c
 
 const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
 
-export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
+export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
   shape: SheetShape;
   strokes: Stroke[];
   historyKey: string;
+  /** whose colours the Sheet's Ink tab keeps (I2a): the Board and the Card */
+  swatchEntry?: { entryId: string; boxId?: string };
   onStrokes: (next: Stroke[]) => void;
   pen: InkPen;
   onPick: (next: Partial<InkPen>) => void;
@@ -103,7 +105,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
     <div className="board-popup-backdrop wz-sheet-backdrop" role="presentation">
       <div ref={dialogRef} className="wz-sheet-pop" role="dialog" aria-modal="true" aria-label={`${t('inkRowSheets')}: ${t(SHEET_TERM[shape])}`} data-sheet={shape}>
         <div className="wz-sheet-tools">
-          <InkTabSlot opts={{ pen, onPick, eraserArmed, onToggleEraser, onSheet: true, lettering: true, sheet: () => sheetRef.current }} />
+          <InkTabSlot opts={{ pen, onPick, eraserArmed, onToggleEraser, onSheet: true, lettering: true, sheet: () => sheetRef.current, swatchEntry }} />
         </div>
         <div className="wz-sheet-main">
           <div className="board-popup-strip">
