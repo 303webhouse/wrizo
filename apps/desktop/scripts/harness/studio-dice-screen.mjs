@@ -13,6 +13,10 @@
 //   D18  the tray is shut at every visit
 //   D19  Roll: a locked line keeps its word and every other line changes; a person and the room have their own lines
 //   D20  typing in the tray never reaches the Board's keys: Backspace keeps the selected Card, Escape shuts the tray
+//   D21  no dashes and no edge on what was rolled: a name and a rolled line stand on a quiet fill (Fable, Dec 22, 12:52 pm)
+//   D22  in Nomad the mark, the tray and everything in it have square corners
+//   D23  the Board's own Undo, up from an earlier move, is put away by a dice press: it must not take back the move for the name (Fable, 1:52 pm)
+//   D24  the helping green reads, 4.5 to 1 or better, in every theme by day and by night, wherever Studio writes with it: the tray's tag, the Tutor's "Asked" tag, the Board's "Not Placed Yet" 
 // RED on the tree without the build. Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-dice-screen.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -224,8 +228,124 @@ async function run(app, part) {
   ok('D0d every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
 
-for (const part of ['load', 'wide', 'press', 'noai']) {
-  try { await withHarness((app) => run(app, part)); } catch (e) { ok(`RUN ${part}: the scenario ran to its end`, false, String(e?.stack || e).slice(0, 600)); }
+async function moved(app) {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const centre = (sel, dy) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + (${dy || 0} || Math.min(r.height / 2, 14))) } : null; })()`);
+  const press = async (sel, wait = 450) => { const at = await centre(sel); if (!at) return false; await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait); return true; };
+  const drag = async (sel, dx, dy) => {
+    const p = await centre(sel, 40); if (!p) return false;
+    await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y);
+    for (let i = 1; i <= 10; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + (dx * i) / 10, y: p.y + (dy * i) / 10, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(30); }
+    await app.mouseUp(p.x + dx, p.y + dy); await sleep(900); return true;
+  };
+  const card = (id) => `.board-box[data-box-id="${id}"]`;
+  const boardUndo = () => ev("[...document.querySelectorAll('button.btn-quiet')].some((b) => b.textContent.trim() === 'Undo' && !b.closest('[data-dice-tray]'))");
+  const where = (id) => ev(`(() => { const e = document.querySelector(${J(card(id))}); return e ? e.style.left + ',' + e.style.top : null; })()`);
+  const ctrlZ = () => ev("(() => { document.activeElement?.blur?.(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true })); return null; })()");
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null`);
+  await app.reload();
+  await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
+  await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';
+    window.wrizoCreateJournalPage({ id: 'du-b', text: 'Salt road', pageType: 'board', origin: 'loose', source: 'page', createdAt: at, boxes: [
+      { id: 'kind-k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: at, cardKindDef: { id: 'k1', name: 'Place', fields: [{ id: 'f-size', name: 'Size', type: 'text' }] } },
+      { id: 'du-varn', kind: 'text', text: 'Varn', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1 },
+      { id: 'du-empty', kind: 'text', text: '', x: 0.35, y: 0.05, w: 0.2, h: 0.1, z: 2 },
+      { id: 'du-port', kind: 'text', text: 'Port Ash', x: 0.65, y: 0.05, w: 0.2, h: 0.1, z: 3, cardKind: 'k1' },
+    ] }); window.wrizoFlushNow(); return null; })()`);
+  await ev("location.hash = '#/page/du-b'");
+  await until(`!!document.querySelector(${J(card('du-varn'))}) && !document.querySelector('.wz-splash')`, 'the Board');
+  await sleep(1500);
+  await press('[data-dice-mark]', 1500);
+  await press('[data-dice-samples]', 200); await app.cdp('Input.insertText', { text: SAMPLES }); await sleep(250);
+  await press('[data-dice-go]', 500);
+
+  const start = await where('du-varn');
+  await drag(card('du-varn'), 40, 60);
+  const after = await where('du-varn');
+  const up = await boardUndo();
+  await press(card('du-empty'), 500);
+  await press('[data-dice-name]:nth-of-type(1)', 600);
+  const gone = !(await boardUndo());
+  await ctrlZ(); await sleep(900);
+  const stays = await where('du-varn');
+  const words = await ev(`document.querySelector(${J(card('du-empty'))})?.textContent.trim()`);
+  ok('D23a a move puts the Board\'s Undo up; a name pressed puts it away, and Ctrl+Z then moves nothing back', start !== after && up && gone && stays === after && !!words, { start, after, up, gone, stays, words });
+
+  await drag(card('du-varn'), 40, 40);
+  const after2 = await where('du-varn');
+  const up2 = await boardUndo();
+  await press('[data-dice-tool="roll"]'); await press(card('du-port'), 600); await press('[data-dice-go]');
+  const pressed = await press('button[data-dice-word="size"]', 600);
+  const gone2 = !(await boardUndo());
+  await ctrlZ(); await sleep(900);
+  ok('D23b the same for a rolled word put into a field', up2 && pressed && gone2 && (await where('du-varn')) === after2, { up2, pressed, gone2, after2, now: await where('du-varn') });
+}
+
+// what a line of text reads at against what it sits on: every background up the tree, composited, and the text over that
+const MEASURE = `window.__ratio = (el) => {
+  if (!el) return null;
+  const parse = (s) => { let m = /rgba?\\(([^)]+)\\)/.exec(s); if (m) { const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+    m = /color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?\\)/.exec(s); return m ? [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : Number(m[4])] : [0, 0, 0, 0]; };
+  const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+  const stack = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c[3] > 0) stack.push(c); if (c[3] >= 1) break; }
+  let bg = [255, 255, 255, 1]; for (let i = stack.length - 1; i >= 0; i -= 1) bg = over(stack[i], bg);
+  const fg = over(parse(getComputedStyle(el).color), bg);
+  const lum = (c) => [0, 1, 2].map((i) => { const v = c[i] / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+  return { ratio: Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100, fg: fg.slice(0, 3).map(Math.round).join(' '), bg: bg.slice(0, 3).map(Math.round).join(' ') };
+}; null`;
+
+// [theme, the room she picks, the page's tone]; Flux has no day room, so only its page's tone turns
+const LOOKS = [['machina', 'light', 'light'], ['machina', 'dark', 'dark'], ['machina', 'dark', 'light'], ['plateau', 'light', 'light'], ['plateau', 'dark', 'dark'], ['plateau', 'dark', 'light'],
+  ['flux', null, 'light'], ['flux', null, 'dark'], ['nomad', 'light', 'light'], ['nomad', 'dark', 'dark']];
+
+async function dress(app) {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const press = async (sel, wait = 400) => { const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e || e.disabled) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(r.height / 2, 14)) } : null; })()`); if (!at) return false; await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait); return true; };
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null`);
+  await app.reload();
+  await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
+  await ev(`(() => { window.wrizoCreateJournalPage({ id: 'dd-b', text: 'Salt road', pageType: 'board', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 'dd-varn', kind: 'text', text: 'Varn', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1 }] }); window.wrizoFlushNow(); return null; })()`);
+  const reads = []; const edged = []; const round = [];
+  for (const [theme, room, page] of LOOKS) {
+    const tag = `${theme} ${room ?? '-'} page ${page}`;
+    await ev(`localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page, fade: 'on' }))}); location.hash = '#/page/dd-b'; null`);
+    await app.reload();
+    await until("!!document.querySelector('.board-box[data-box-id=\"dd-varn\"]') && !document.querySelector('.wz-splash')", 'the Board');
+    if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
+    await sleep(2500);
+    const worn = await ev("(() => { const r = document.documentElement; return { theme: r.getAttribute('data-theme'), page: r.getAttribute('data-page'), room: r.getAttribute('data-machina2-room') || r.getAttribute('data-arbor2-room') || r.getAttribute('data-nomad-room') || null }; })()");
+    await press('[data-dice-mark]', 1800);
+    await press('[data-dice-samples]', 200); await app.cdp('Input.insertText', { text: SAMPLES }); await sleep(250);
+    await press('[data-dice-go]', 500);
+    await ev(MEASURE);
+    const name = await ev("(() => { const e = document.querySelector('[data-dice-name]'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor, read: window.__ratio(e) }; })()");
+    const trayTag = await ev("window.__ratio(document.querySelector('[data-dice-rolled]'))");
+    await press('[data-dice-tool="roll"]'); await press('[data-dice-go]', 500);
+    const line = await ev("(() => { const e = document.querySelector('[data-dice-line]'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor }; })()");
+    // Studio's two other green words, stood where Studio draws them: the Tutor's "Asked" tag in the panel and the Board's "Not Placed Yet" on the paper
+    const asked = await ev("(() => { const host = document.querySelector('.wz-tutor-body') || document.querySelector('.wz-tutor-panel'); if (!host) return null; const s = document.createElement('span'); s.className = 'wz-studio-tag'; s.textContent = 'Asked'; host.appendChild(s); const r = window.__ratio(s); s.remove(); return r; })()");
+    const waiting = await ev("(() => { const host = document.querySelector('.board-canvas'); if (!host) return null; const b = document.createElement('div'); b.className = 'wz-studio-band'; b.innerHTML = '<span class=\"wz-studio-band-label\">Not Placed Yet</span>'; host.appendChild(b); const r = window.__ratio(b.firstChild); b.remove(); return r; })()");
+    for (const [what, r] of [['the tray tag', trayTag], ['Asked', asked], ['Not Placed Yet', waiting]]) reads.push({ look: tag, what, ...(r ?? { ratio: 0 }), worn });
+    for (const [what, d] of [['a name', name], ['a line', line]]) if (!d || d.edge > 0 || /rgba\(0, 0, 0, 0\)|transparent/.test(d.fill)) edged.push({ look: tag, what, ...(d ?? {}) });
+    if (theme === 'nomad') round.push(...(await ev(`[...document.querySelectorAll('.wz-dice-mark, .wz-dice-tray, .wz-dice-tray *')].filter((e) => e instanceof HTMLElement && getComputedStyle(e).borderTopLeftRadius !== '0px').map((e) => e.className || e.tagName).slice(0, 8)`)).map((c) => tag + ': ' + c));
+  }
+  const rooms = reads.every((r) => r.worn.theme === r.look.split(' ')[0]);
+  const low = reads.filter((r) => !(r.ratio >= 4.5)).map((r) => `${r.look} · ${r.what} ${r.ratio} (${r.fg} on ${r.bg})`);
+  console.log('READS ' + reads.map((r) => `${r.look}|${r.what}|${r.ratio}`).join(' ; '));
+  ok('D24 the helping green reads 4.5 to 1 or better: every theme, day and night, the tray\'s tag, the Asked tag and Not Placed Yet', rooms && reads.length === LOOKS.length * 3 && low.length === 0, low);
+  ok('D21 what was rolled stands on a quiet fill with no edge and no dashes, in every theme, day and night', edged.length === 0, edged);
+  ok('D22 in Nomad the mark, the tray and everything in it have square corners', round.length === 0, round);
+}
+
+for (const part of ['load', 'wide', 'press', 'noai', 'undo', 'dress']) {
+  try { await withHarness((app) => (part === 'undo' ? moved(app) : part === 'dress' ? dress(app) : run(app, part))); } catch (e) { ok(`RUN ${part}: the scenario ran to its end`, false, String(e?.stack || e).slice(0, 600)); }
 }
 let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
