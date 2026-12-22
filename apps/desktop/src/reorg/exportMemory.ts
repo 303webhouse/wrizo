@@ -5,9 +5,8 @@
 //   - A value that is not one of the ways out reads as not set. Writing the same value again writes nothing, so exporting the same way twice never moves a loose Page in Recent.
 //   - A typed name NEVER renames the Page. One that is the Page's own name is not kept, so a later rename of the Page carries to its files.
 import type { JournalEntry, PageSettings } from '../types';
-import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, saveJournalEntry } from '../store/persistence';
-import { getUserPageDefaults } from '../store/pageDefaults';
+import { wholePageSettings } from '../store/wholePageSettings';
 import { safeFilenameBase } from '../store/pageExport';
 import { docSettingsOf, hasMadeDoc, setDocSetting } from './docSettings';
 
@@ -46,7 +45,8 @@ export function rememberExport(entryId: string, patch: { last?: WayOut; name?: s
   if (name === null) delete next.name; else if (name !== undefined) next.name = name;
   if (next.last === now.last && next.name === now.name) return false;
   if (hasMadeDoc(entryId)) return setDocSetting(entryId, { export: { ...(patch.last !== undefined ? { last: patch.last } : {}), ...(name !== undefined ? { name } : {}) } });
-  const base = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) } as PageSettings & Record<string, unknown>;
+  // from what the Page SHOWS, never from her Default (Fable, Dec 22): an old Page with no settings shows the plain ones, and exporting it must not change how it looks
+  const base = { ...wholePageSettings(e.pageSettings) } as PageSettings & Record<string, unknown>;
   const kept = { ...(base.export as object | undefined), ...next } as Record<string, unknown>;
   if (next.name === undefined) delete kept.name;
   base.export = kept as PageSettings['export'];
