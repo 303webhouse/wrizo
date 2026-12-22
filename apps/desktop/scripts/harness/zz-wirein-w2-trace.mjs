@@ -1,6 +1,6 @@
 // VISUAL-B, Dec 21 (Fable 3:35 pm, item 1, W2): TRACE BEFORE MENDING. A PROBE: it prints, it asserts nothing, and it is never on a train.
 // Nick: "the coded lines of text that vanish up are showing up too late, and there's a kind of skip that happens when a new line goes up. It should just smoothly scroll up but all the text should transform."
-// Flux, Wire In (Free Write), 1366 x 768. She writes at about 6 keys a second for 36 s (a page of five lines or more), stops 2.5 s, writes 12 s, stops 2.5 s. Every animation frame it reads: the page's scroll position, how many lines the page holds,
+// Flux, Wire In (Free Write), 1366 x 768. She writes about 8 keys a second in six runs of 14 s with a 1 s breath between (a page of eight lines or more), then stops 2.5 s. Every animation frame it reads: the page's scroll position, how many lines the page holds,
 // how many signal words stand, in which rows, the row holders' scale and opacity, and the compile log (when the compile ran and why it stopped). Then it finds each new line and says, in ms from the key that began it:
 //   - when the line two above the caret was taken from the page's text (the page's clip hides every line older than two: it is instant),
 //   - when signal first stood on that line,
@@ -50,9 +50,9 @@ try { await withHarness(async (app) => {
   await ev("document.querySelector('.forward-only-editor').focus({ preventScroll: true }); true");
   const TEXT = 'the river ran under the window of the room where she had left her coat and the morning came in slow across the table while she kept on writing ';
   let ti = 0;
-  const write = async (ms) => { const end = Date.now() + ms; while (Date.now() < end) { await app.typeKeys(TEXT[ti % TEXT.length]); ti += 1; await sleep(160); } };
-  await write(36000); await sleep(2500);
-  await write(12000); await sleep(2500);
+  const write = async (ms) => { const end = Date.now() + ms; while (Date.now() < end) { await app.typeKeys(TEXT[ti % TEXT.length]); ti += 1; await sleep(70); } };
+  for (let seg = 0; seg < 6; seg += 1) { await write(14000); await sleep(1000); }
+  await sleep(2500);
   const data = await ev('({ frames: window.__w2.frames, keys: window.__w2.keys, log: window.__wzCompileLog || [] })');
   const F = data.frames, K = data.keys;
   console.log(`TRACE frames ${F.length}, keys ${K.length}, compile log ${data.log.length}`);
@@ -61,6 +61,22 @@ try { await withHarness(async (app) => {
   const lineAt = [];
   for (let i = 1; i < F.length; i += 1) if (F[i][2] > F[i - 1][2] && F[i - 1][2] > 0) lineAt.push(i);
   console.log(`TRACE new lines: ${lineAt.length}`);
+  // every frame where the signal rows change at all (a compile drawing): what the rows were the frame before and what they are, per row: [words, scale, opacity]. A smooth glide would show many small steps; a jump shows one big one.
+  const ev2 = [];
+  for (let i = 1; i < F.length; i += 1) { const a = JSON.stringify(F[i - 1][4]), b = JSON.stringify(F[i][4]); if (a !== b) ev2.push(i); }
+  console.log(`TRACE row-change frames: ${ev2.length}`);
+  let shown = 0, bigScale = 0, bigOp = 0;
+  for (const i of ev2) {
+    const k = [...K].reverse().find((x) => x <= F[i][0]); const lastKey = k == null ? null : F[i][0] - k;
+    let ds = 0, dop = 0; for (const [row, v] of Object.entries(F[i][4])) { const p = F[i - 1][4][row]; if (p) { ds = Math.max(ds, Math.abs(v[1] - p[1])); dop = Math.max(dop, Math.abs(v[2] - p[2])); } }
+    bigScale = Math.max(bigScale, ds); bigOp = Math.max(bigOp, dop);
+    if (shown < 10) { shown += 1; console.log(`TRACE row change at ${r1(F[i][0])} ms (last key ${r1(lastKey)} ms before): biggest scale step ${r1(ds * 1000) / 1000}, biggest opacity step ${r1(dop * 100) / 100}; before ${JSON.stringify(F[i - 1][4])} now ${JSON.stringify(F[i][4])}`); }
+  }
+  console.log(`TRACE biggest one-frame step of any row: scale ${r1(bigScale * 1000) / 1000}, opacity ${r1(bigOp * 100) / 100}`);
+  // the longest stretch of steady writing (keys under 700 ms apart) in which the page gained a line but no row had changed since
+  let lagMax = 0;
+  for (const i of lineAt) { let j = i; while (j < F.length && !ev2.includes(j)) j += 1; if (j < F.length) lagMax = Math.max(lagMax, F[j][0] - F[i][0]); }
+  console.log(`TRACE longest wait from a new line to the next row change: ${r1(lagMax)} ms`);
   let n = 0;
   for (const i of lineAt) {
     const t0 = F[i][0];
