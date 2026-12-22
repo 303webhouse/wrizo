@@ -3,6 +3,7 @@
 // this check makes that a test and not a comment. TWO HALVES (Fable's 6): every road that sends or writes out a Page's WORDS, and every road that carries `pageSettings` out.
 //   E1  the door: store/forEgress.ts is the one function the words leave through; today it is the identity (nothing in the words is hers alone yet) and it never writes to what it is given
 //   E2  the Tutor's two roads (the delta and the selection) go through it (components/tutor/assemble.ts)
+//   E2b the door is WIRED (Fable, Dec 22, 2:06 pm): it takes the whole words and the range, and a Page with a table, cut by the Tutor's own cursor inside it, sends one label counted from the whole Page, never a raw row; the same for a selection
 //   E3  THE SINKS: every file in src that has a sink primitive (a Blob, the clipboard, a fetch, a download, an object URL, a beacon, a print) is listed here with its class; a new sink file, or a blind one that starts to see a Page, fails until it is listed
 //   E4  THE WORDS' ROADS: each file that turns a Page's words into something that leaves, is counted or is a name, by file, with what it strips today (the door, wordsOnly, readNotes, nothing); it can only change by changing this table
 //   E5  THE SETTINGS' ROADS: each file among the sinks and roads that reads `pageSettings`, with the KEYS it reads (named, never the whole object); `marks` is on none, and no road spreads or passes the whole object out
@@ -83,7 +84,7 @@ const wholeUses = (t) => noComments(t).split('\n').map((l) => l.trim()).filter((
 
 async function loadDoor() {
   try {
-    const res = await esbuild.build({ stdin: { contents: "export * from './store/forEgress';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
+    const res = await esbuild.build({ stdin: { contents: "export * from './store/forEgress'; export { assembleTutorDelta, capSelection } from './components/tutor/assemble';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
     return await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text + `\n//${n++}`).toString('base64'));
   } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 120) }; }
 }
@@ -98,6 +99,12 @@ function checks(files, door) {
   const delta = /export function assembleTutorDelta[\s\S]*?\n}/.exec(as)?.[0] ?? '', sel = /export function capSelection[\s\S]*?\n}/.exec(as)?.[0] ?? '';
   ok('E2: the Tutor\'s two roads, the delta and the selection, go through the door (it is imported, and each function calls it)', /import \{[^}]*forEgress[^}]*\} from '[^']*forEgress'/.test(as) && /forEgress\(/.test(delta) && /forEgress\(/.test(sel), { imported: /forEgress/.test(as), delta: /forEgress\(/.test(delta), sel: /forEgress\(/.test(sel) });
 
+  const tab = '```figure:table Ledger\n| Port | Hulls |\n| --- | --- |\n| Varn | 9 |\n| Orrin | 4 |\n```';
+  const page = 'She read it twice.\n![x](file:ab12cd34){w=10 h=10}\nThen this.\n' + tab + '\nShe shut the book.', cut = page.indexOf('| Orrin');
+  let d1 = null, d2 = null, d3 = null, d4 = null;
+  try { d1 = door.assembleTutorDelta(page, { at: 'x', chars: cut }); d2 = door.capSelection(page.slice(cut, cut + 9), page); d3 = door.forEgress(page, { start: cut, end: page.length }); d4 = door.forEgress(page); } catch (e) { d1 = String(e.message).slice(0, 80); }
+  ok('E1b: the door takes the whole words and a range: a stretch cut inside a table is one label counted from the whole Page; the whole Page has each figure as one label', d3 === '[Table 1]\nShe shut the book.' && typeof d4 === 'string' && d4.includes('[Figure 1]') && d4.includes('[Table 1]') && !d4.includes('Varn'), { d3, d4 });
+  ok('E2b: the Tutor\'s delta is cut by the Page\'s own cursor, and a table cut inside it goes as one label, no row raw; a selection inside a table the same (the whole words are given beside it)', !!d1 && d1.delta === '[Table 1]\nShe shut the book.' && !!d2 && d2.text === '[Table 1]' && d2.wordsSent === 0, { d1, d2 });
   const sinks = sinkFiles(files), want = [...BLIND, ...Object.keys(SEEING)].sort();
   ok('E3: the sink files are the listed ones, all of them (a new one is a new road out: list it with its class)', J(sinks) === J(want), { newOnes: sinks.filter((f) => !want.includes(f)), gone: want.filter((f) => !sinks.includes(f)) });
   const seesNow = (f) => Object.entries(SEES).filter(([, re]) => re.test(noComments(files.get(f) ?? ''))).map(([k]) => k);

@@ -11,6 +11,8 @@
 //   S  SEGMENTS   Free Write and the phone show a figure as one closed block (lossless)
 //   B  BLOCKS     a split or a move never lands inside a figure
 //   R  RULE B     a picture names its file as `file:<id>` in its own row, and nowhere else in a figure does `file:` appear: the sweep that reads every row as text keeps the file
+//   H  THE THREE THAT BROKE IT (Fable, Dec 22, 2:06 pm; her cases are F:\\wrizo-work\\fable-orders\\figures-cases-dec22.mjs): H1 the door takes the WHOLE words and the range (a stretch cut inside a table is one label, counted from the whole Page); H2 Replace and Rename say what each run is and what goes in is escaped for it;
+//                 H3 a chart's number is kept as she typed it and its value worked out (no exponent); and a random round trip of tables, pictures and charts
 //   U  PURE       imports nothing, reads no page, writes nothing; and NOTHING READS IT YET
 // Run: node scripts/harness/figures-engine-dec22.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
@@ -55,7 +57,7 @@ async function checks(src) {
     ok('G1: the three forms are read, in order, with their offsets (a picture, a table, a chart)', J(f.map((x) => x.kind)) === J(['picture', 'table', 'chart']) && f.every((x) => PAGE.slice(x.start, x.end) === [PIC, TAB, CHT][f.indexOf(x)]), f.map((x) => [x.kind, x.start, x.end]));
     ok('G2: a picture says its caption, file and size; a table its header and rows; a chart its kind and its numbers', f[0].caption === 'A harbour at dusk' && f[0].id === 'ab12cd34' && f[0].w === 1200 && f[0].h === 800
       && f[1].caption === 'Costs by quarter' && J(f[1].header) === J(['Quarter', 'Cost']) && J(f[1].rows) === J([['Q1', '12'], ['Q2', '18']])
-      && f[2].caption === 'Sales by region' && f[2].chart === 'bars' && J(f[2].rows) === J([{ label: 'North', value: 40 }, { label: 'South', value: 25.5 }]), f);
+      && f[2].caption === 'Sales by region' && f[2].chart === 'bars' && J(f[2].rows.map((r) => ({ label: r.label, value: r.value }))) === J([{ label: 'North', value: 40 }, { label: 'South', value: 25.5 }]), f);
     const words = [
       ['a pasted pipe table', '| a | b |\n| --- | --- |\n| 1 | 2 |'], ['an image with a web address', '![x](https://example.com/a.png){w=10 h=10}'], ['a plain code fence', '```table\n| a | b |\n```'], ['a fence named figure with no close', '```figure:table Cap\n| a | b |\n| --- | --- |\n| 1 | 2 |'],
       ['a picture with no size', '![x](file:ab12cd34)'], ['a picture with a size of nothing', '![x](file:ab12cd34){w=0 h=800}'], ['a picture whose file is not an id', '![x](file:a b){w=1 h=1}'], ['a table whose rows do not match its header', '```figure:table Cap\n| a | b |\n| --- | --- |\n| 1 |\n```'],
@@ -74,7 +76,7 @@ async function checks(src) {
     ok('M2: a table made is read back: cells with a pipe or a backslash, an empty cell, a caption with quotes', rt?.kind === 'table' && J(rt.header) === J(['A | b', 'C\\d']) && J(rt.rows) === J([['1', 'two | three'], ['', 'x']]) && rt.caption === 'Table of "things"', [t, rt]);
     ok('M3: a cell or a caption with a line break is made one line (never a broken block)', (() => { const x = F.makeTable(['a'], [['one\ntwo']], 'cap\nline'); const r = F.readFigures(x)[0]; return r?.rows[0][0] === 'one two' && r.caption === 'cap line' && F.readFigures(x).length === 1; })());
     const c = F.makeChart('pie', [{ label: 'A | B', value: 3 }, { label: 'C', value: -2.5 }], 'Shares');
-    ok('M4: a chart made is read back, each kind of the four (bars, line, pie, dots), a label with a pipe, a negative number', J(F.readFigures(c)[0]?.rows) === J([{ label: 'A | B', value: 3 }, { label: 'C', value: -2.5 }]) && ['bars', 'line', 'pie', 'dots'].every((k) => F.readFigures(F.makeChart(k, [{ label: 'a', value: 1 }], 'c'))[0]?.chart === k), c);
+    ok('M4: a chart made is read back, each kind of the four (bars, line, pie, dots), a label with a pipe, a negative number', J(F.readFigures(c)[0]?.rows.map((r) => ({ label: r.label, value: r.value }))) === J([{ label: 'A | B', value: 3 }, { label: 'C', value: -2.5 }]) && ['bars', 'line', 'pie', 'dots'].every((k) => F.readFigures(F.makeChart(k, [{ label: 'a', value: 1 }], 'c'))[0]?.chart === k), c);
     ok('M5: a maker given nothing to draw makes nothing (no size, a bad id, no rows, a kind there is not, a caption of nothing is allowed)', F.makePicture('x', 10, 10, '') === null && F.makePicture('ab12cd34', 0, 10, '') === null && F.makeTable([], [], '') === null && F.makeChart('radar', [{ label: 'a', value: 1 }], '') === null && F.makeChart('bars', [], '') === null && F.makePicture('ab12cd34', 10, 10, '') !== null);
   });
 
@@ -140,6 +142,57 @@ async function checks(src) {
     ok('R2b: and the sweep\'s own reading (every `file:<id>` in the row as text) finds the same ids a picture names', (PAGE.match(/file:([A-Za-z0-9_-]{6,64})/g) ?? []).map((s) => s.slice(5)).join() === F.filesNamed(PAGE).join());
   });
 
+
+  step('H', () => {
+    let seed = 12345; const rnd = (k) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % k; };
+    const alpha = ['a', 'b', ' ', '|', '\\', ']', '[', '`', '\n', '```', '\\|', 'é', '{', '}', '(', ')', ':', '-', '1', 'file:', '![', '\t', '\r\n', '—'];
+    const word = () => Array.from({ length: rnd(9) }, () => alpha[rnd(alpha.length)]).join(''); const norm = (x) => x.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+    let bad = 0, first = null;
+    for (let k = 0; k < 3000; k++) { const cols = 1 + rnd(3), h = Array.from({ length: cols }, word), rows = Array.from({ length: rnd(4) }, () => Array.from({ length: cols }, word)), cap = word(); const t = F.makeTable(h, rows, cap); const g = F.readFigures('Before.\n' + t + '\nAfter.');
+      const good = g.length === 1 && g[0].kind === 'table' && J(g[0].header) === J(h.map(norm)) && J(g[0].rows) === J(rows.map((r) => r.map(norm))) && g[0].caption === norm(cap); if (!good) { bad++; first ??= { h, rows, cap }; } }
+    ok('H0a: 3,000 random tables (pipes, backslashes, brackets, fences, line breaks in every cell and caption) come back exactly as made', bad === 0, first);
+    bad = 0; first = null;
+    for (let k = 0; k < 3000; k++) { const cap = word(); const g = F.readFigures(F.makePicture('abcdef12', 10 + rnd(5000), 10 + rnd(5000), cap)); if (!(g.length === 1 && g[0].caption === norm(cap))) { bad++; first ??= { cap }; } }
+    ok('H0b: 3,000 random pictures come back exactly as made', bad === 0, first);
+    bad = 0; first = null;
+    for (let k = 0; k < 3000; k++) { const rows = Array.from({ length: 1 + rnd(4) }, () => ({ label: word() + 'x', value: ((rnd(1000000) / 1000000) - 0.5) * 10 ** (rnd(20) - 9) })); const t = F.makeChart('bars', rows, word()); const g = t ? F.readFigures(t) : []; if (!(g.length === 1 && g[0].rows.every((r, i) => r.value === rows[i].value && r.label === norm(rows[i].label)))) { bad++; first ??= { t }; } }
+    ok('H0c: 3,000 random charts, every number small or large, come back exactly as made (no number is written with an exponent)', bad === 0, first);
+  });
+
+  step('H1', () => {
+    const T = F.makeTable(['Port', 'Hulls'], [['Varn', '9'], ['Orrin', '4'], ['Low Hallow', '2']], 'What the ledger says');
+    const page = 'She read it twice.\n' + F.makeTable(['a'], [['b']], 'first') + '\nThen this.\n' + T + '\nShe shut the book.', cut = page.indexOf('| Orrin');
+    ok('H1a: the door takes the WHOLE words and the range: a stretch cut inside a table is one label, counted from the whole Page ("Table 2", not "Table 1"), and no row goes raw', F.forEgressText(page, { start: cut, end: page.length }) === '[Table 2]\nShe shut the book.', F.forEgressText(page, { start: cut, end: page.length }));
+    ok('H1b: a range that starts before a figure and ends inside it: the words, then the one label', F.forEgressText(page, { start: page.indexOf('Then this'), end: cut + 4 }) === 'Then this.\n[Table 2]', F.forEgressText(page, { start: page.indexOf('Then this'), end: cut + 4 }));
+    ok('H1c: a range with no figure in it is the plain slice; a range of a whole Page is the whole door; no range is the whole door', F.forEgressText(page, { start: 0, end: 18 }) === 'She read it twice.' && F.forEgressText(page, { start: 0, end: page.length }) === F.forEgressText(page) && F.forEgressText(page, { start: 5, end: 5 }) === '' && F.forEgressText(page, { start: 99999, end: 99999 + 5 }) === '');
+    ok('H1d: two figures in one range, the second cut: each is one label, both numbered from the whole Page', F.forEgressText(page, { start: page.indexOf('a |') > 0 ? page.indexOf('| a') : 0, end: cut + 2 }) === 'She read it twice.\n'.slice(0, 0) + '[Table 1]\nThen this.\n[Table 2]', F.forEgressText(page, { start: page.indexOf('| a'), end: cut + 2 }));
+  });
+
+  step('H2', () => {
+    const T = F.makeTable(['Port', 'Hulls'], [['Varn', '9'], ['Orrin', '4']], 'What the ledger says');
+    const runs = F.searchableRuns(T);
+    ok('H2a: each run says what it is (a caption, a cell, a label, a value, a picture\'s caption, plain words)', runs.map((r) => r.kind).join() === 'caption,cell,cell,cell,cell,cell,cell' && F.searchableRuns(PIC)[0].kind === 'picture-caption' && F.searchableRuns('plain')[0].kind === 'plain' && F.searchableRuns(CHT).map((r) => r.kind).join() === 'caption,label,value,label,value', [runs.map((r) => r.kind), F.searchableRuns(CHT).map((r) => r.kind)]);
+    const i = T.indexOf('Varn');
+    const rep = F.applyReplace(T, i, i + 4, 'Varn | Upper');
+    ok('H2b: Replace "Varn" with "Varn | Upper" in a cell: the table is still a table, the cell says what went in (the pipe is escaped for a cell)', rep !== null && F.readFigures(rep).length === 1 && F.readFigures(rep)[0].rows[0][0] === 'Varn | Upper' && F.readFigures(rep)[0].rows[0].length === 2, rep);
+    const pi = PIC.indexOf('harbour'), pr = F.applyReplace(PIC, pi, pi + 7, 'a ] b \\ c');
+    ok('H2c: a "]" or a backslash into a picture\'s caption is escaped for it (still a picture, the caption as typed)', pr !== null && F.readFigures(pr).length === 1 && F.readFigures(pr)[0].caption === 'A a ] b \\ c at dusk', pr);
+    const ti = T.indexOf('What'), tr = F.applyReplace(T, ti, ti + 4, 'one\ntwo');
+    ok('H2d: a line break into a caption or a cell is a space (never a broken block)', tr !== null && F.readFigures(tr).length === 1 && F.readFigures(tr)[0].caption === 'one two ledger says', tr);
+    const ci = CHT.indexOf('40'), cv = F.applyReplace(CHT, ci, ci + 2, '10.50'), cn = F.applyReplace(CHT, ci, ci + 2, 'many');
+    ok('H2e: in a chart\'s number only a number goes in: "10.50" is kept as typed, "many" is refused (null: no change, nothing broken)', cv !== null && F.readFigures(cv)[0].rows[0].text === '10.50' && F.readFigures(cv)[0].rows[0].value === 10.5 && cn === null, [cv, cn]);
+    const page = 'one two\n' + PIC + '\nthree';
+    ok('H2f: plain words take what goes in as it is; a match across two runs is refused (null)', F.applyReplace(page, 0, 3, 'a|b]c') === 'a|b]c two\n' + PIC + '\nthree' && F.applyReplace(page, 4, page.indexOf('three') + 2, 'x') === null);
+  });
+
+  step('H3', () => {
+    const c = F.makeChart('bars', [{ label: 'dose', value: 0.00000012 }], 'x');
+    ok('H3a: 0.00000012 is written as a plain number and read back as the same value (not 1.2e-7)', c !== null && !/e[-+]?\d/i.test(c.split('\n')[1]) && F.readFigures(c)[0]?.rows[0].value === 0.00000012, c);
+    const k = F.makeChart('bars', [{ label: 'a', value: 12.5, text: '12.50' }], '');
+    ok('H3b: a number kept as she typed it: "12.50" stays 12.50 in the line, and its value is 12.5', k.split('\n')[1] === 'a | 12.50' && F.readFigures(k)[0].rows[0].text === '12.50' && F.readFigures(k)[0].rows[0].value === 12.5, k);
+    ok('H3c: a number that is not one is refused (as the typed text): the chart is not made', F.makeChart('bars', [{ label: 'a', value: 1, text: 'twelve' }], '') === null && F.makeChart('bars', [{ label: 'a', value: 1e21 }], '') !== null && F.readFigures(F.makeChart('bars', [{ label: 'a', value: 1e21 }], ''))[0]?.rows[0].value === 1e21);
+  });
+
   step('U', () => {
     const code = (src ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const noImports = !/^\s*import\s/m.test(code) && !/\brequire\(/.test(code), noDom = !/\b(document|window|localStorage|navigator|setTimeout|requestAnimationFrame)\b/.test(code);
@@ -147,7 +200,7 @@ async function checks(src) {
     const readers = [];
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && p !== FILE && (/from '[^']*store\/figures'/.test(lf(fs.readFileSync(p, 'utf8'))) || (path.dirname(p) === path.join(SRC, 'store') && /from '\.\/figures'/.test(lf(fs.readFileSync(p, 'utf8')))))) readers.push(path.relative(SRC, p)); });
     walk(SRC);
-    ok('U2: NOTHING READS IT YET (no other file in src imports it): no screen, no export, no count, no AI call, until the screens exist', readers.length === 0, readers);
+    ok('U2: NOTHING READS IT BUT THE DOOR (store/forEgress.ts): no screen, no export, no count, until the screens exist', J(readers) === J(['store\\forEgress.ts']) || J(readers) === J(['store/forEgress.ts']), readers);
   });
   return out;
 }
@@ -165,6 +218,10 @@ const MUTANTS = [
   ['a split inside a figure stays inside', () => swap('/*SNAP*/', '/*SNAP*/ return offset;'), /^B1/],
   ['a chart writes a file name', () => swap('/*FILES*/', '/*FILES*/ ids.push("zzzzzz");'), /^R1|^R2b/],
   ['a name shows the raw line', () => swap('/*NAME*/', '/*NAME*/ return text.split("\\n")[0] ?? "";'), /^P1/],
+  ['the door cuts by the Page\'s own cursor and so sends rows raw', () => swap('/*RANGE*/', '/*RANGE*/ if (range) return forEgressText(text.slice(range.start, range.end));'), /^H1a|^H1b/],
+  ['Replace puts a pipe into a cell as it is', () => swap('/*ESC*/', '/*ESC*/ return s;'), /^H2b|^H2c/],
+  ['a number is written as JavaScript writes it', () => swap('/*EXP*/', '/*EXP*/ return String(n);'), /^H3a|^H0c/],
+  ['the typed number is not kept', () => swap('/*TYPED*/', '/*TYPED*/ text = String(value);'), /^H3b/],
   ['the module reaches for the page', () => swap('export function readFigures', 'const probe = typeof document;\nexport function readFigures'), /^U1/],
 ];
 
