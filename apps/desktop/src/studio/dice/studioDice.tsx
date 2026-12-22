@@ -6,6 +6,7 @@ import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { DiceHost, DiceUndo } from './host';
+import { DieMark, DoorMark, NamesMark } from './marks';
 
 type Tool = 'roll' | 'room' | 'names';
 const TOOLS: ReadonlyArray<{ id: Tool; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];
@@ -16,29 +17,13 @@ const LINE_WORDS: Record<string, DeskTermId> = {
 // a press on a word keeps the focus where it was: the Board's selected Card stays selected, and her keys stay hers
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 
-const Die = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-    <circle cx="5" cy="5" r="1.2" fill="currentColor" /><circle cx="8" cy="8" r="1.2" fill="currentColor" /><circle cx="11" cy="11" r="1.2" fill="currentColor" />
-  </svg>
-);
-const Door = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path d="M3.5 14.5V1.5h9v13M1.5 14.5h13" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="10" cy="8" r="1" fill="currentColor" />
-  </svg>
-);
-const Letters = () => (
-  <svg viewBox="0 0 18 16" width="16" height="14" aria-hidden="true">
-    <path d="M1 14L5.5 2.5 10 14M2.6 10h5.8M16.5 7.5V14M16.5 9a3 3 0 1 0 0 3.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  </svg>
-);
 const Lock = ({ shut }: { shut: boolean }) => (
   <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
     <rect x="3" y="7" width="10" height="7.5" rx="1" fill={shut ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" />
     <path d={shut ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0'} fill="none" stroke="currentColor" strokeWidth="1.4" />
   </svg>
 );
-const ICONS: Record<Tool, () => JSX.Element> = { roll: Die, room: Door, names: Letters };
+const ICONS: Record<Tool, () => JSX.Element> = { roll: DieMark, room: DoorMark, names: NamesMark };
 
 interface Done { said: DeskTermId; undo: DiceUndo }
 
@@ -85,8 +70,8 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
         {TOOLS.map(({ id, word }) => {
           const Icon = ICONS[id];
           return (
-            <button key={id} type="button" className="wz-dice-tool" data-dice-tool={id} aria-pressed={tool === id} onMouseDown={holdFocus} onClick={() => setTool(id)}>
-              <Icon /><span>{t(word)}</span>
+            <button key={id} type="button" className="wz-dice-tool" data-dice-tool={id} aria-pressed={tool === id} aria-label={t(word)} title={t(word)} onMouseDown={holdFocus} onClick={() => setTool(id)}>
+              <Icon />
             </button>
           );
         })}
@@ -139,7 +124,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
       <div className="wz-dice-end">
         <button type="button" className="wz-dice-shut" data-dice-shut="" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
         <button type="button" className="wz-dice-go" data-dice-go="" disabled={tool === 'names' && !sounds.trim()} onMouseDown={holdFocus} onClick={go}>
-          <Die /><span>{t(rolled ? 'diceAgain' : 'diceRoll')}</span>
+          <DieMark /><span>{t(rolled ? 'diceAgain' : 'diceRoll')}</span>
         </button>
         {done && (
           <span className="wz-dice-done" data-dice-done="">

@@ -15,8 +15,9 @@
 .wz-dice-tray button{ margin:0; font:inherit; color:inherit; cursor:pointer; }
 .wz-dice-tray button:focus-visible, .wz-dice-tray input:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 .wz-dice-tools{ flex:none; display:flex; gap:2px; padding:8px; border-right:1px solid var(--ink-border-strong); }
-.wz-dice-tool{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:56px; padding:4px 6px; background:none; border:0; border-bottom:2px solid transparent; font-size:var(--sz-floor) !important; letter-spacing:.1em; text-transform:uppercase; }
-.wz-dice-tool > svg{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); }
+/* icons without words; the word shows on hover (Nick, Dec 4: menus are icons first) */
+.wz-dice-tool{ display:flex; align-items:center; justify-content:center; min-width:calc(var(--sz-btn-h) + 8px); min-height:var(--sz-btn-h); padding:4px 6px; background:none; border:0; border-bottom:2px solid transparent; }
+.wz-dice-tool > svg{ width:calc(var(--sz-btn-icon) + 4px); height:calc(var(--sz-btn-icon) + 4px); }
 .wz-dice-tool[aria-pressed='true']{ color:var(--text-hi); border-bottom-color:var(--accent-green); }
 .wz-dice-body{ flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:center; align-content:center; gap:10px 14px; padding:10px 14px; }
 .wz-dice-over{ display:block; margin:0 0 3px; font-size:var(--sz-floor); letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }

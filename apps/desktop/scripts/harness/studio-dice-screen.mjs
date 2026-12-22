@@ -93,7 +93,10 @@ async function run(app, part) {
     await press('[data-dice-mark]', 1500);
     const after = { files: await loaded(), canvas: await rect('.board-canvas-wrap'), same: await ev("document.querySelector('.board-canvas')?.__dice === 1"), tray: await rect(TRAY), open: await trayOpen(), zoom: await rect('.board-zoom'), frame: await rect('.board-canvas-wrap'), tools: await ev("[...document.querySelectorAll('[data-dice-tool]')].map((b) => b.getAttribute('data-dice-tool') + ':' + b.textContent.trim())") };
     ok('D11b the press loads exactly one new file for the tray', after.files.filter((f) => f.endsWith('.js')).length === 1, after.files);
-    ok('D14b the tray opens with three marks, Roll, Room and Names, and no mark that does nothing', after.open && J(after.tools) === J(['roll:Roll', 'room:Room', 'names:Names']), after);
+    // PARKED (the Wrizors' marks, Dec 22: icons without words, the word on hover; Fable 12:52 pm item 4, put in when Nick has answered), the old line verbatim:
+    //   ok('D14b the tray opens with three marks, Roll, Room and Names, and no mark that does nothing', after.open && J(after.tools) === J(['roll:Roll', 'room:Room', 'names:Names']), after);
+    const named = await ev("[...document.querySelectorAll('[data-dice-tool]')].map((b) => b.getAttribute('data-dice-tool') + ':' + b.getAttribute('title') + ':' + b.textContent.trim() + ':' + (b.querySelector('svg') ? 'mark' : ''))");
+    ok('D14b the tray opens with three marks, Roll, Room and Names, each an icon with its word on hover, and no mark that does nothing', after.open && J(named) === J(['roll:Roll::mark', 'room:Room::mark', 'names:Names::mark']), named);
     ok('D14c the Board neither moves nor resizes nor remounts when the tray opens', J(after.canvas) === J(before.canvas) && after.same === true, { before: before.canvas, after: after.canvas, same: after.same });
     ok('D17b at 1366 the open tray is clear of the zoom bar and inside the Board\'s frame', apart(after.tray, after.zoom) && !!after.tray && after.tray.l >= after.frame.l && after.tray.r <= after.frame.r && after.tray.t >= after.frame.t, after);
     const sel = await ev(`(() => { const t = document.querySelector(${J(TRAY)}); return { select: getComputedStyle(t).userSelect, drag: t.querySelectorAll('[draggable="true"]').length }; })()`);
