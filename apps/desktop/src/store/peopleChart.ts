@@ -23,6 +23,7 @@ export interface PeopleChart {
   rows: Seat[][][];      // top row first; a row is a list of sets of partners, each standing side by side
   lines: ChartLine[];
   noParent: string[];    // "No Parent Yet": everyone with no parent link, whether or not they stand in a row
+  noHouse: string[];     // "No House Yet": everyone no House link names
   houses: ChartHouse[];
   loops: string[][];     // each a set of people who are one another's parents; they stand in no row until she mends it
 }
@@ -242,5 +243,7 @@ export function peopleChart(boxes: readonly Box[], boardId: string): PeopleChart
   }
 
   const listed = [...houses.values()];
-  return { rows, lines: drawn, noParent, houses: [...listed.filter((h) => !h.gap), ...listed.filter((h) => h.gap)], loops };
+  const housed = new Set(listed.flatMap((h) => h.people));
+  const noHouse = cards.filter((c) => people.has(c.id) && !housed.has(c.id)).map((c) => c.id);
+  return { rows, lines: drawn, noParent, noHouse, houses: [...listed.filter((h) => !h.gap), ...listed.filter((h) => h.gap)], loops };
 }
