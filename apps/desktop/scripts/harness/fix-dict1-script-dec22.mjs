@@ -11,6 +11,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
 
+process.env.WS_PLACE = '1';
+process.env.WS_REORG = '1';
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
