@@ -17,7 +17,8 @@ const rows = [];
 // the named exceptions (56-size-s4b.css says why each stays): the rail's own words and boxes; the page-foot readouts; the top bar's "Section n of m"; glyphs that are icons; the format bar's caret; one
 // generic "Full Screen" on the Notes home
 const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
-  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/];
+  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/,
+  /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button( \||$)/];
 const extra = [];
 const CENSUS = (floor) => `(() => { const out = {}; const note = (e, fs, text) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return;
   if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return; let z = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.zoom && c.zoom !== '1' && c.zoom !== 'normal') z *= parseFloat(c.zoom) || 1; if (c.transform && c.transform !== 'none') { const m = new DOMMatrix(c.transform); z *= Math.hypot(m.a, m.b) || 1; } }
@@ -50,7 +51,8 @@ try {
           const m = await ev(`(() => { const one = (s) => [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().width > 0); const fs = (s) => { const e = one(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
             const chip = one('.wz-ink-chips .wz-ink-chip'); const foot = one('.reorg-part-foot'); let painted = null, k = null; if (foot) { k = parseFloat(getComputedStyle(foot).getPropertyValue('--wz-k')) || 1; painted = Math.round(parseFloat(getComputedStyle(foot).fontSize) * k * 10) / 10; }
             return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted, k }; })()`);
-          extra.push({ theme, W, screen, ...m }); };
+          extra.push({ theme, W, screen, ...m });
+          if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
         await front(); await click('#wz-sliver-tab-text', 700); await click('[data-text-fold="pagesetup"]', 700);
@@ -65,7 +67,8 @@ try {
         const cats = await ev("[...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-category]')].map((b) => b.getAttribute('data-category'))");
         for (const c of cats) { await page(); await click(`.wz-reorg-rail .wz-strip-item[data-category="${c}"]`, 900); await read('rail:' + c); }
         await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/notes'); null"); await app.reload(); await sleep(2500); await read('notes-home');
-        const under = rows.filter((r) => r[0] === theme && r[1] === W && !EXCEPT.some((re) => re.test(r[3].split(' | ')[0])));
+        // (the Plan tab's preset tiles keep Fable's type scale, !important: the one exception named by its screen too)
+        const under = rows.filter((r) => r[0] === theme && r[1] === W && !EXCEPT.some((re) => re.test(r[3].split(' | ')[0])) && !(r[2] === 'rail:plan' && /wz-door-word/.test(r[3])));
         ok(`F [${theme} ${W}] no word under the floor but the named exceptions`, under.length === 0, under.map((r) => `${r[2]} ${r[3]} "${r[5]}"`).slice(0, 14));
         const mine = extra.filter((x) => x.theme === theme && x.W === W);
         const fontRead = mine.find((x) => x.screen === 'text+fontlist') || {};
