@@ -223,6 +223,10 @@
    This is legacy's; `.desk-frame-stage--screenplay .mode-pagecol` is the
    framed one. */
 .script-page{ font-family:var(--font-script); container-type:inline-size; }
+/* ONE PAGE SIZE under the frame's 1100 too (Fable, Dec 22): the sheet is as wide as an ordinary Page is there (12-studio-chrome.css .mode-pagecol: 64vw up to 700, and 94vw up to 620 at 900 and under), and its
+   type is its width over 51, as everywhere. */
+.script-page .script-sheet{ font-size:min(min(700px, 64vw) / 51, 100cqw / 51); }
+@media (max-width:900px){ .script-page .script-sheet{ font-size:min(min(620px, 94vw) / 51, 100cqw / 51); } }
 /* the screenplay sheet is a page of its own: US Letter at 12pt, where 1in = 6em and Courier's 1ch = 0.6em, so the page (51em by 66em), the margins (9em left, 6em right, top and bottom), the 60ch measure and the 1em line all follow from one number. Every dimension is em, so changing that number scales the whole sheet as one object and the grid never reflows. box-sizing:border-box makes width:51em the page including its margins; height is exact, so every sheet in the sequence is the same page [board-card §7] */
 .script-sheet{
   color:var(--ink-on-paper); background:var(--paper);
