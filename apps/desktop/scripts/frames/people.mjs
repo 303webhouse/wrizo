@@ -1,0 +1,74 @@
+// PEOPLE AND HOUSES, for looking (PRESETS-B, Dec 22): the two pickers (B2), in Machina. The job's tone is set as the room (dark = night, light = day). A signed-in writer against a stand-in server in the page, so
+// two drawn portraits and a shield go in through the file seam. A frame is a LOOK, never a verdict. Seeded through the app's own seams, never raw collection writes.
+//   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=2560,1366 -f tones=dark,light \
+//      -f screens_file=apps/desktop/scripts/frames/people.mjs -f screens=pick-portrait,picked,seat-places,seat-set
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = JSON.stringify;
+export const AT = '2026-04-01T00:00:00.000Z';
+export const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
+export const def = (id, name, fields) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id, name, fields } });
+export const link = (id, name, to) => ({ id, name, type: 'link', ...(to ? { to } : {}) });
+export const PERSON = def('person', 'Person', [link('parent', 'Parent', 'person'), link('parent2', 'Other Parent', 'person'), link('partner', 'Partner', 'person'), link('house', 'House', 'house'), { id: 'born', name: 'Born', type: 'text' }, link('portrait', 'Portrait')]);
+export const HOUSE = def('house', 'House', [link('crest', 'Crest'), link('seat', 'Seat')]);
+
+const FAKE_SERVER = `(() => {
+  const orig = window.fetch.bind(window);
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  window.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.includes('/auth/me')) return json({ id: 'u-people', email: 'writer@example.invalid', name: 'Test' });
+    if (u.includes('/api/sync')) return json({ serverTime: new Date().toISOString(), pull: {} });
+    if (u.includes('/api/file/')) return json({}, 201);
+    if (/\\/api\\/(prefs|rail|page-defaults|proofing|theme-unlock)/.test(u)) return json({}, 404);
+    return orig(url, init);
+  };
+})();`;
+const DRAW = `window.__portrait = (ground) => new Promise((res) => { const c = document.createElement('canvas'); c.width = 320; c.height = 400; const g = c.getContext('2d');
+  g.fillStyle = ground; g.fillRect(0, 0, 320, 400); g.fillStyle = '#3c434c'; g.beginPath(); g.arc(160, 140, 72, 0, 7); g.fill(); g.beginPath(); g.ellipse(160, 370, 130, 140, 0, 0, 7); g.fill(); c.toBlob(res, 'image/png'); });
+window.__shield = (mark) => new Promise((res) => { const c = document.createElement('canvas'); c.width = 300; c.height = 300; const g = c.getContext('2d');
+  g.fillStyle = '#f0ede4'; g.fillRect(0, 0, 300, 300); g.strokeStyle = '#23272c'; g.lineWidth = 14; g.beginPath(); g.moveTo(60, 50); g.lineTo(240, 50); g.lineTo(240, 150); g.quadraticCurveTo(230, 230, 150, 265); g.quadraticCurveTo(70, 230, 60, 150); g.closePath(); g.stroke(); g.beginPath(); if (mark === 'wave') { g.moveTo(95, 120); g.bezierCurveTo(130, 85, 165, 155, 205, 120); g.moveTo(95, 165); g.bezierCurveTo(130, 130, 165, 200, 205, 165); } else { g.moveTo(105, 195); g.lineTo(195, 85); } g.stroke(); c.toBlob(res, 'image/png'); });`;
+
+/** A signed-in writer in Machina with real pictures; `boards(refs)` gives [id, title, boxes] for each Board; opens the first. */
+export async function seed(app, ctx, boards) {
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_SERVER });
+  await app.emulateDpr(1, ctx.width, ctx.width >= 2560 ? 1250 : 768);
+  await app.evalJs("indexedDB.deleteDatabase('wrizo-files'); null");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoFiles === 'object' && typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
+  await sleep(1200);
+  await app.evalJs(DRAW + 'null');
+  const refs = await app.evalJs(`(async () => { const out = []; for (const p of [await __portrait('#c5cbd3'), await __portrait('#d8d2c4'), await __shield('wave'), await __shield('bar')]) { const a = await wrizoFiles.addFile(p, out.length + '.png'); out.push(a.ref || a.why); } return out; })()`);
+  const made = boards(refs);
+  await app.evalJs(`(() => { for (const [id, text, boxes] of ${J(made)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes }); window.wrizoFlushNow(); return true; })()`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${made[0][0]}'); null`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.board-canvas [data-box-id]')", { label: 'the Board', timeout: 20000 });
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
+  await sleep(1200);
+}
+export const press = async (app, sel, wait = 900) => {
+  const hit = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return false; e.click(); return true; })()`);
+  if (!hit) console.log(`  absent: ${sel}`);
+  await sleep(wait);
+  return hit;
+};
+export const openCard = async (app, id) => {
+  const at = await app.evalJs(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+  if (at) { await app.doubleClick(at.x, at.y); await sleep(1100); } else console.log(`  absent card: ${id}`);
+};
+export const settle = async (app) => { await app.evalJs('document.activeElement?.blur(); null'); await app.mouseMove(3, 300); await sleep(900); };
+const choose = async (app, sel, label) => { await app.evalJs(`(() => { const s = document.querySelector(${J(sel)}); if (!s) return false; const o = [...s.options].find((x) => x.textContent === ${J(label)}); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`); await sleep(900); };
+
+const card = (id, text, x, y, extra = {}) => ({ id, kind: 'text', x, y, w: 0.18, h: 0.16, z: 1, text, updatedAt: AT, ...extra });
+const pickerBoards = (refs) => [
+  ['fr-people', 'People', [card('ph1', 'Hesper at the harbour', 0.04, 0.08, { file: refs[0] }), card('ph2', 'Dob at the ford', 0.26, 0.08, { file: refs[1] }), card('cr1', 'The Oake shield', 0.48, 0.08, { file: refs[2] }), card('cr2', 'The Ferrow shield', 0.7, 0.08, { file: refs[3] }),
+    card('ser', 'Hesper Oake', 0.04, 0.36, { cardKind: 'person' }), card('oake', 'Oake\nHarbour-keepers of Varn since the flood.', 0.26, 0.36, { cardKind: 'house' }), card('quay', 'The Quay', 0.48, 0.36, { cardKind: 'pl' }), META, PERSON, HOUSE, def('pl', 'Place', [])]],
+];
+
+export default {
+  'pick-portrait': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'ser'); await press(app, '.board-popup [data-card-picture-pick]'); await settle(app); },
+  'picked': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'ser'); await press(app, '.board-popup [data-card-picture-pick]'); await press(app, '.board-popup [data-picture="ph1"]'); await settle(app); },
+  'seat-places': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'oake'); await press(app, '.board-popup [data-card-field="crest"] [data-card-picture-pick]'); await press(app, '.board-popup [data-picture="cr1"]'); await settle(app); },
+  'seat-set': async (app, ctx) => { await seed(app, ctx, pickerBoards); await openCard(app, 'oake'); await press(app, '.board-popup [data-card-field="crest"] [data-card-picture-pick]'); await press(app, '.board-popup [data-picture="cr1"]'); await choose(app, '.board-popup [data-card-place-pick]', 'The Quay'); await settle(app); },
+};
