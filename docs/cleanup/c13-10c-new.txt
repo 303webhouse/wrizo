@@ -2595,3 +2595,4 @@ reorgPartPutBack=Put It Back
 reorgPartPutBackDone=Put back.
 reorgPartPutBackNo=Not put back: its Page is gone from the Trash.
 reorgPartTrashOnly=This is the only Part. To trash the whole Page, use Trash in Pages.
+deleteDialogConfirmTrash=Trash

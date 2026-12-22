@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { usePendingDelete, resolveDelete } from '../store/deleteGate';
 import { useDeskLexicon } from '../store/deskLexicon';
 
-// BOARD CONTEXT MENU - the one "Send to Trash?" dialog (theme words) with Cancel / Delete and "Don't ask me again". Mounted ONCE (App.tsx); every delete opens it through store/deleteGate.ts.
+// BOARD CONTEXT MENU - the one "Send to Trash?" dialog (theme words) with Cancel / Trash (Delete, for what is gone for good) and "Don't ask me again". Mounted ONCE (App.tsx); every delete opens it through store/deleteGate.ts.
 // Portalled to body so it covers the rail too (the deckwizard-backdrop law), a real alertdialog: focus lands on Cancel, Tab stays inside, Esc and a press on the scrim cancel, the focus returns to where it was.
 export function DeleteDialog() {
   const pending = usePendingDelete();
@@ -50,7 +50,7 @@ export function DeleteDialog() {
         )}
         <div className="wz-delete-btns">
           <button type="button" className="wz-delete-btn" ref={cancelRef} onClick={() => resolveDelete(false)}>{t('deleteDialogCancel')}</button>
-          <button type="button" className="wz-delete-btn wz-delete-go" onClick={() => resolveDelete(true, dontAsk)}>{t('deleteDialogConfirm')}</button>
+          <button type="button" className="wz-delete-btn wz-delete-go" onClick={() => resolveDelete(true, dontAsk)}>{pending.word === 'delete' ? t('deleteDialogConfirm') : t('deleteDialogConfirmTrash')}</button>
         </div>
       </div>
     </div>,

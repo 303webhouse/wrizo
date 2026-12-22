@@ -60,7 +60,8 @@ const BARE = [];   // none: a bare read of the module is half the board now
 // names the file in code but reads no text of it: a browser check's own words, a comment-free label, or a tool that reads by revision
 const NOT_A_READER = ['harness/b2.mjs', 'harness/fx7.mjs', 'c13/c13-9-ts-comments.mjs', 'global-css.mjs', 'c13/c13-10g-readers.mjs',
   'typing-latency-readers-guard.mjs',   // walks every file and classifies each DOM-text read by FILE: its own coverage + rot checks prove it
-  'c13/c13-10-seams-check.mjs'];   // names the module as MODULE_PARTS's one shipped KEY (A0's successor); reads no text of it
+  'c13/c13-10-seams-check.mjs',   // names the module as MODULE_PARTS's one shipped KEY (A0's successor); reads no text of it
+  'harness/ask-words-dec22.mjs'];   // lists BoardEditor.tsx as one file of its census of `requestDelete(` calls and counts them in its source; reads no text of the board's DOM
 
 // a literal whose count moves on what its script reads, and why that is not a reader's answer changing: [script, literal source, reason]
 const EXPLAINED = [

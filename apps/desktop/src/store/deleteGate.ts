@@ -24,7 +24,11 @@ export function useAskBeforeDelete(): boolean {
 }
 
 // ---- the pending request the dialog host renders ----
-export interface PendingDelete { run: () => void; title?: string; noDontAsk?: boolean }
+export type ConfirmWord = 'trash' | 'delete';
+export interface PendingDelete { run: () => void; title?: string; noDontAsk?: boolean; word: ConfirmWord }
+
+/** What the dialog's press says (Fable, Dec 22): an ask that is `always` is a permanent act (emptying the Trash, one thing out of it, removing a link): "Delete". Every other ask sends to the Trash, where it can be put back: "Trash". */
+export const confirmWordOf = (opts?: { always?: boolean }): ConfirmWord => (opts?.always ? 'delete' : 'trash');
 let pending: PendingDelete | null = null;
 const pendingListeners = new Set<() => void>();
 const notifyPending = () => pendingListeners.forEach(l => l());
@@ -32,7 +36,7 @@ const notifyPending = () => pendingListeners.forEach(l => l());
 /** The gate. Runs `run` now when the writer has turned asking off; otherwise opens the dialog and runs it on Delete. `title` overrides the dialog's question (a permanent delete asks a different one). */
 export function requestDelete(run: () => void, opts?: { title?: string; always?: boolean; noDontAsk?: boolean }): void {
   if (!opts?.always && !currentAsk()) { run(); return; }
-  pending = { run, title: opts?.title, noDontAsk: opts?.noDontAsk };
+  pending = { run, title: opts?.title, noDontAsk: opts?.noDontAsk, word: confirmWordOf(opts) };
   notifyPending();
 }
 
