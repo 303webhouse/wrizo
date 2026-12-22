@@ -5,6 +5,7 @@
 //   N2  it comes 8.9 to 9.9 s after her last key
 //   N3  it stands centred on the window (within 2 px) and its centre is 50 to 62 px up from the window's foot
 //   N4  it is clear of her words and the caret (its top is below the caret's bottom)
+//   N6  its words are 11 px at 1366 and 15 px at 2560 (the one size rule, store/sizeAt.ts), judged on a second pass at 2560 x 1250, where N1 to N5 hold as well
 //   N5  it reads KEEP THE SIGNAL · ANY WORD WILL DO and is opaque once its fade is done (the words and the fade are as before)
 //   MUT the judges go RED on today's note (4 s, under her writing line) and pass the new one
 // Run: node scripts/harness/wirein-note-foot.mjs (from apps/desktop; Actions or the box).
@@ -22,12 +23,13 @@ const N1 = (mid) => mid.has === false && mid.el >= 7900;
 const N2 = (d) => d != null && d >= 8900 && d <= 9900;
 const N3 = (p) => !!p && Math.abs(p.cx - p.w / 2) <= 2 && p.foot >= 50 && p.foot <= 62;
 const N4 = (p) => !!p && p.clear === true;
+const N6 = (p, w) => !!p && p.fs === (w >= 2560 ? 15 : 11);
 const N5 = (p) => !!p && /^KEEP THE SIGNAL · ANY WORD WILL DO$/.test(String(p.text).trim().toUpperCase()) && p.op >= 0.99;
 
-try { await withHarness(async (app) => {
+for (const [VW, VH] of [[1366, 768], [2560, 1250]]) { try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 20000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
-  await app.emulateDpr(1, 1366, 768);
+  await app.emulateDpr(1, VW, VH);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','flux'); true");
   await app.reload();
@@ -47,14 +49,16 @@ try { await withHarness(async (app) => {
   let d = null;
   for (let i = 0; i < 90 && d === null; i += 1) { await sleep(100); d = await ev('window.__pin.shown === null ? null : Math.round(window.__pin.shown - window.__pin.key)'); }
   await sleep(1200);
-  const p = await ev(`(() => { const n = document.querySelector('.flux3-nudge'); const c = document.querySelector('.flux-block-caret'); if (!n) return null; const q = n.getBoundingClientRect(), k = c ? c.getBoundingClientRect() : null; const cs = getComputedStyle(n); return { text: n.textContent, op: +cs.opacity, cx: Math.round(q.left + q.width / 2), w: innerWidth, foot: Math.round(innerHeight - (q.top + q.height / 2)), clear: k ? q.top > k.bottom : null }; })()`);
-  console.log(`MEASURE ${J({ mid, shownAfterKeyMs: d, p })}`);
-  ok(`N1 the note is absent 8 s after her last key (el ${mid.el} ms, has ${mid.has})`, N1(mid), J(mid));
-  ok(`N2 it comes 8.9 to 9.9 s after her last key (${d} ms)`, N2(d), '');
-  ok(`N3 it is centred on the window and its centre is 50 to 62 px up from the foot (cx ${p && p.cx} of ${p && p.w / 2}, foot ${p && p.foot} px)`, N3(p), J(p));
-  ok('N4 it is clear of her words and the caret', N4(p), J(p));
-  ok('N5 it reads KEEP THE SIGNAL · ANY WORD WILL DO and is opaque once its fade is done', N5(p), J(p));
-}); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); }
+  const p = await ev(`(() => { const n = document.querySelector('.flux3-nudge'); const c = document.querySelector('.flux-block-caret'); if (!n) return null; const q = n.getBoundingClientRect(), k = c ? c.getBoundingClientRect() : null; const cs = getComputedStyle(n); return { text: n.textContent, op: +cs.opacity, fs: parseFloat(cs.fontSize), cx: Math.round(q.left + q.width / 2), w: innerWidth, foot: Math.round(innerHeight - (q.top + q.height / 2)), clear: k ? q.top > k.bottom : null }; })()`);
+  console.log(`MEASURE ${VW} ${J({ mid, shownAfterKeyMs: d, p })}`);
+  const tag = `${VW}: `;
+  ok(`N1 ${tag}the note is absent 8 s after her last key (el ${mid.el} ms, has ${mid.has})`, N1(mid), J(mid));
+  ok(`N2 ${tag}it comes 8.9 to 9.9 s after her last key (${d} ms)`, N2(d), '');
+  ok(`N3 ${tag}it is centred on the window and its centre is 50 to 62 px up from the foot (cx ${p && p.cx} of ${p && p.w / 2}, foot ${p && p.foot} px)`, N3(p), J(p));
+  ok(`N4 ${tag}it is clear of her words and the caret`, N4(p), J(p));
+  ok(`N6 ${tag}its words are ${VW >= 2560 ? 15 : 11} px (${p && p.fs}), by the one size rule`, N6(p, VW), J(p));
+  ok(`N5 ${tag}it reads KEEP THE SIGNAL · ANY WORD WILL DO and is opaque once its fade is done`, N5(p), J(p));
+}); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); } }
 
 // MUT: today's note (4.0 s, about 1.6 lines under her line: a centre of 285 px up from the foot of a 768 px window) against the new
 const todays = { mid: { has: true, el: 7900 }, d: 4000, p: { text: 'Keep the signal · any word will do', op: 1, cx: 683, w: 1366, foot: 285, clear: true } };
