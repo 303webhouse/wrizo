@@ -12,6 +12,7 @@
 // Fable's three on 881d64732 (Dec 22, 2:24 pm):
 //   F8  the Table's rows are 40 at 2560 and 30 at 1366, the name and its kind on one line in the middle of the row
 //   F9  Analyze's window is 870 at 2560 and 694 at 1366, and the hint in its question field is not cut
+//   F11 the "It Makes" list beside a rested card grows with its window: 15 px words at 2560 in a 300 px list, as today at 1366 in 240
 //   F10 labels, notes and counts take the Card tag's size, so in Arbor (menus in small capitals) a Card's count is never bigger than its name
 //
 // Run:  node apps/desktop/scripts/harness/size-plans-dec22.mjs   (on the runner; a box turn on this machine)
@@ -133,6 +134,17 @@ await withHarness(async (app) => {
   ok('F8 the Table\'s rows are 40 at 2560 and 30 at 1366, name and kind on one line in the middle', rowsAt(2560, 40) && rowsAt(1366, 30), { big: got['rows 2560'], small: got['rows 1366'] });
   const an = (w, want) => !!got[`an ${w}`] && Math.abs(got[`an ${w}`].w - want) <= 2 && got[`an ${w}`].hint <= got[`an ${w}`].room;
   ok('F9 Analyze\'s window is 870 at 2560 and 694 at 1366, its hint not cut', an(2560, 870) && an(1366, 694), { big: got['an 2560'], small: got['an 1366'] });
+  const plate = async (width) => {
+    await shot('board-presets', width, 'dark');
+    const at = await ev("(() => { const c = document.querySelector('.deck-wizard-dialog [data-deck-id=\"three-act\"]'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+    await app.mouseMove(4, 4);
+    await sleep(500);
+    if (at) await app.mouseMove(at.x, at.y);
+    await sleep(1100);
+    return ev("(() => { const p = document.querySelector('.wz-bp-plate'); if (!p) return null; return { w: Math.round(p.getBoundingClientRect().width), words: [...p.querySelectorAll('.wz-plate-part-name')].map((e) => parseFloat(getComputedStyle(e).fontSize)), label: parseFloat(getComputedStyle(p.querySelector('.wz-plate-label') || p).fontSize) }; })()");
+  };
+  const big = await plate(2560), small = await plate(1366);
+  ok('F11 the "It Makes" list beside a rested card grows with its window: 15 px words in a 300 px list at 2560, 240 at 1366', !!big && !!small && Math.abs(big.w - 300) <= 2 && big.words.length >= 3 && big.words.every((x) => x >= 15) && big.label >= 13 && Math.abs(small.w - 240) <= 2 && small.words.every((x) => x >= 11), { big, small });
   await fresh(2560, 'plateau');
   await screens.room(app, { tone: 'dark', width: 2560, theme: 'plateau' });
   await sleep(500);
@@ -140,7 +152,7 @@ await withHarness(async (app) => {
   ok('F10 in Arbor no label or count is bigger than a Card\'s name; labels are the Card tag\'s 14 at 2560', sizes.theme === 'plateau' && sizes.names.length >= 4 && sizes.labels.length >= 4 && Math.max(...sizes.labels) <= 14 && Math.max(...sizes.labels) < Math.min(...sizes.names), sizes);
 });
 
-const WANT = SIZES.length * Object.keys(WINDOWS).length + 10;
+const WANT = SIZES.length * Object.keys(WINDOWS).length + 11;
 const passed = checks.filter((c) => c.pass).length;
 const clean = passed === checks.length && checks.length === WANT;
 console.log(clean ? `\nSIZE-PLANS-DEC22 VERIFY: PASS (${checks.length} checks)` : `\nSIZE-PLANS-DEC22 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed (${checks.length} of ${WANT} ran)`);
