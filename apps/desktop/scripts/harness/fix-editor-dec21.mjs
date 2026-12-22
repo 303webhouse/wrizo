@@ -79,7 +79,7 @@ await withHarness(async (app) => {
       const x = from.x + ((to.x - from.x) * i) / steps, y = from.y + ((to.y - from.y) * i) / steps;
       await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1, pointerType: 'mouse' });
       await sleep(25);
-      if (i === 1 || i === 4 || i === steps) trace.push({ at: i, x: Math.round(x), y: Math.round(y), on: await what({ x, y }), sel: (await sel()).text.length });
+      if (i === 1 || i === 4 || i === steps) trace.push({ at: i, x: Math.round(x), y: Math.round(y), on: await what({ x, y }), sel: (await sel()).text.length, ao: await ev('getSelection().anchorOffset'), fo: await ev('getSelection().focusOffset') });
     }
     const before = await sel();
     trace.push({ events: (await ev('window.__ev')).slice(0, 14), active: await ev(`document.activeElement && (document.activeElement.className || document.activeElement.tagName).toString().slice(0, 40)`), selDetail: await ev(`(() => { const s = getSelection(); const n = (x) => x ? ((x.nodeName || '') + ':' + (x.nodeType === 3 ? x.data.slice(0, 12) : (x.className || '').toString().slice(0, 14))) : null; return { type: s.type, rc: s.rangeCount, a: n(s.anchorNode), ao: s.anchorOffset, f: n(s.focusNode), fo: s.focusOffset, hasFocus: document.hasFocus(), ce: document.querySelector('.forward-only-editor').isContentEditable, us: getComputedStyle(document.elementFromPoint(${from.x}, ${from.y}) || document.body).userSelect }; })()`) });
@@ -98,6 +98,7 @@ await withHarness(async (app) => {
       let g = await geo();
       for (let i = 0; i < 8; i += 1) { await sleep(500); const g2 = await geo(); const same = g2.lines[0] && g.lines[0] && Math.abs(g2.lines[0].top - g.lines[0].top) < 0.5 && Math.abs(g2.paper.bottom - g.paper.bottom) < 0.5; g = g2; if (same) break; }   // the running sheet settles after the Page opens
       if (!g.lines || g.lines.length < 4) { ok(`B1 [${tag}] premise: the Page shows four lines or more`, false, { n: g.n, ed: g.ed, vh: g.vh }); continue; }
+      const derive = (g) => {
       const L1 = g.lines[0], L3 = g.lines[2], LN = g.lines[g.lines.length - 1];
       const start = { x: L1.left + (L1.right - L1.left) * 0.35, y: (L1.top + L1.bottom) / 2 };
       const endIn = { x: L3.left + (L3.right - L3.left) * 0.6, y: (L3.top + L3.bottom) / 2 };
@@ -106,9 +107,15 @@ await withHarness(async (app) => {
       const right = { x: Math.min(g.paper.right - 6, g.ed.right + Math.max(8, (g.paper.right - g.ed.right) / 2)), y: endIn.y };
       const left = { x: Math.max(g.paper.left + 6, g.ed.left - Math.max(8, (g.ed.left - g.paper.left) / 2)), y: endIn.y };
       const below = { x: endIn.x, y: Math.min(g.paper.bottom - 8, LN.bottom + 30) };
-      const spots = { 'the row past the line end': row, 'the right margin': right, 'the left margin': left, 'below the last line': below };
+      return { start, endIn, below, spots: { 'the row past the line end': row, 'the right margin': right, 'the left margin': left, 'below the last line': below } };
+      };
+      const { start: start0, endIn: endIn0, below: below0, spots } = derive(g);
       const premise = await Promise.all(Object.entries(spots).map(async ([k, p]) => [k, await what(p)]));
-      for (const [name, p] of Object.entries(spots)) {
+      for (const name of Object.keys(spots)) {
+        // each drag from a fresh read: a drag below the text scrolls the scroller, and the next one must not start from the last one's picture
+        await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; null; })()`);
+        await sleep(250);
+        const gg = await geo(); const dd = derive(gg); const start = dd.start; const p = dd.spots[name];
         if (name === 'the right margin' && g.paper.right - g.ed.right < 12) { ok(`B1 [${tag}] ${name}: the paper has a margin there to release in`, true, 'no margin at this size: skipped'); continue; }
         if (name === 'the left margin' && g.ed.left - g.paper.left < 12) { ok(`B1 [${tag}] ${name}: the paper has a margin there to release in`, true, 'no margin at this size: skipped'); continue; }
         await ev(`(() => { const ed = document.querySelector(${J(ED)}); ed.focus(); const s = getSelection(); s.removeAllRanges(); null; })()`);
@@ -118,6 +125,8 @@ await withHarness(async (app) => {
         ok(`B1 [${tag}] a drag released in ${name} keeps its selection`, before.inEd && !before.collapsed && s.inEd && !s.collapsed && s.text === before.text, { before: before.text.length, after: s.text.length, collapsedAfter: s.collapsed, inEd: s.inEd, landedOn: premise.find(([k]) => k === name)?.[1], start, p, trace });
       }
       // B1b: the paper-press behaviour that must stay
+      await ev(`(() => { const sc = document.querySelector('.mode-scroll'); if (sc) sc.scrollTop = 0; null; })()`); await sleep(250);
+      const below = derive(await geo()).below;
       await press({ x: below.x, y: below.y });
       const caretEnd = await ev(`(() => { const ed = document.querySelector(${J(ED)}); const s = getSelection(); if (!s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return { at: r.toString().replace(/\\u200b/g, '').length, total: ed.innerText.replace(/\\u200b/g, '').length }; })()`);
       ok(`B1b [${tag}] a press below the last line puts the caret at the end of her words`, !!caretEnd && caretEnd.at >= caretEnd.total - 1, caretEnd);
