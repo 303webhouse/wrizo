@@ -180,10 +180,18 @@ await withHarness(async (app) => {
       ok('D9d: a press keeps the colour in the Board\'s home (the Shelf: this Board is in no Project), and the Board has no new card', liveHexes(s9.shelf).includes('#2D7FD3') && (await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;")) === n0, s9.shelf);
       await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
       // D10: a Photo Card whose picture cannot be had (its file has no address) opens the window in its failed state, with its one line
-      const bcItems = await menuOf('bc');
+      // the card is found and its menu asked for at its middle, up to three times (a right-click made just as a window closed can be taken by the close)
+      let bcItems = [], bcInfo = null;
+      for (let a = 0; a < 3 && !bcItems.includes('Make a Swatch…'); a += 1) {
+        await run(app, 'await window.__vi.sleep(700); return null;');
+        bcInfo = await run(app, `const el = document.querySelector('.board-canvas .board-box[data-box-id="bc"]'); if (!el) return { found: false, boxes: [...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.getAttribute('data-box-id')) }; const b = el.getBoundingClientRect();
+          el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, button: 2 })); await window.__vi.sleep(600);
+          return { found: true, rect: [b.left, b.top, b.width, b.height].map(Math.round), menus: document.querySelectorAll('[role="menu"]').length, items: [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((e) => e.textContent.trim()) };`);
+        bcItems = bcInfo?.items ?? [];
+      }
       const bcClicked = await run(app, "const it = [...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…'); if (!it) return false; it.click(); await window.__vi.sleep(1200); return true;");
       const d10 = await run(app, "const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const f = w.querySelector('[data-picture-failed]'); const c = w.querySelector('[data-picture-canvas]'); return { line: f ? f.textContent : null, canvasHidden: !!c && (c.hidden || getComputedStyle(c).display === 'none'), suggestions: w.querySelectorAll('[data-picture-suggest]').length };");
-      ok('D10: a Photo Card whose picture cannot be had opens the window in its failed state: its one line, no picture, no colours', !!d10 && /could not be read/.test(d10.line ?? '') && d10.canvasHidden === true && d10.suggestions === 0, { d10, bcItems, bcClicked });
+      ok('D10: a Photo Card whose picture cannot be had opens the window in its failed state: its one line, no picture, no colours', !!d10 && /could not be read/.test(d10.line ?? '') && d10.canvasHidden === true && d10.suggestions === 0, { d10, bcInfo, bcClicked });
       await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
     }
   }
