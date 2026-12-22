@@ -484,8 +484,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   </div>
                   {/* two worded doors under Mine, in the button style "+ Custom..." wore (Fable, Dec 21, 5:49 pm): at 24 the first is off and its words stand beside it */}
                   <div className="wz-ink-doors" data-mine-doors="">
-                    <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setCustom(true); }}>{t('inkMineAdd')}</button>
-                    <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => setBring(bring === null ? { from: null, picked: [] } : null)}>{t('inkMineBring')}</button>
+                    <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setBring(null); setCustom(true); }}>{t('inkMineAdd')}</button>
+                    <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => { if (bring === null) setCustom(false); setBring(bring === null ? { from: null, picked: [] } : null); }}>{t('inkMineBring')}</button>
                     <input ref={pictureInput} type="file" accept="image/png,image/jpeg,image/webp" hidden data-mine-picture-file="" onChange={async (e) => {
                       const file = e.target.files?.[0] ?? null;
                       e.target.value = '';

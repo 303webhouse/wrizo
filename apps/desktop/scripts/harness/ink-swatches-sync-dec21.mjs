@@ -1,7 +1,7 @@
 // I2b, HER SWATCHES ACROSS TWO DEVICES, in the real app: the two places a Project is merged in persistence/syncApply.ts (the pull's own applyRemoteRecords) and the box merge of a Board (mergeBoxLists), reached through the seams
 // (wrizoApplyRemoteProject, wrizoApplyRemoteBoard, wrizoMarkClean: a fixture for "another device pushed this", never raw storage). The pure rules are in ink-swatches-sync-unit-dec21.mjs; this proves they are WIRED.
 //   P1  the pulled copy is NEWER and this device holds no unsynced edit: it wins the Project (its title, its other settings), and the swatch only this device had joins it; the Project is stamped after the pulled copy and is unsynced, so it goes back
-//   P2  this device holds an unsynced edit: it stays the winner (its title), takes the swatch the other device made, and is stamped after the pulled copy
+//   P2a/P2b  this device holds an unsynced edit: it stays the winner (its title) and takes the swatch the other device made; its time does NOT move when it is older than the pulled copy, and moves one millisecond when it is newer (Fable, Dec 22; the old P2 is parked below)
 //   P3  a delete made here (a stamp) is not undone by a pulled copy that still holds the swatch
 //   P4  no swatch anywhere: the pulled copy is stored exactly as it came, and is not marked unsynced
 //   B1  a Board with an unsynced edit here and a pulled copy: the board-meta box holds the swatches of both, and the other cards are as they were
@@ -39,13 +39,22 @@ await withHarness(async (app) => {
     const d = await dirty(here?.id);
     ok('P1: a newer pulled Project wins the Project (its title and settings) and takes the swatch only this device had; stamped after the pulled copy and unsynced, so it goes back', !!after && after.title === 'Alder (phone)' && after.docSettings.font === 'There' && JSON.stringify(live(after.docSettings.swatches)) === JSON.stringify(['a', 'b']) && after.updatedAt > '2099-01-01T00:00:00.000Z' && d === true, { title: after?.title, font: after?.docSettings?.font, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt, dirty: d });
   }
-  // P2: an unsynced edit here
+  // P2 (Fable, Dec 22, 7:05 am): an unsynced edit here. The old P2 asserted the older copy is stamped AFTER the pulled one; that is the wrong law (the account takes only a newer stamp, so an older copy stamped up
+  // over a pulled copy beats the other device's newer title, font and Trash). Parked verbatim below, with two successors:
+  // OLD (parked): ok('P2: with an unsynced edit here, this copy stays the winner (its title, its settings), takes the swatch the other device made, and is stamped after the pulled copy', !!after && after.title === 'Birch (mine)' && after.docSettings.font === 'Here' && JSON.stringify(live(after.docSettings.swatches)) === JSON.stringify(['a', 'b']) && after.updatedAt > '2099-01-01T00:00:00.000Z' && d === true, { title: after?.title, font: after?.docSettings?.font, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt });
+  const mineAfterPull = async (title, pulledAt) => {
+    const here = await make(title, [sw('a', '#111111', 1)], false);
+    const mine = await run(app, `return window.wrizoPatchProject(${J(here?.id)}, { title: ${J(title + ' (mine)')} });`);
+    const after = await pull(here ?? { id: 'none' }, { title: title + ' (theirs)', updatedAt: pulledAt, docSettings: { font: 'There', swatches: [sw('b', '#222222', 2)] } });
+    return { mine, after, d: await dirty(here?.id) };
+  };
   {
-    const here = await make('Birch', [sw('a', '#111111', 1)], false);
-    await run(app, `return window.wrizoPatchProject(${J(here?.id)}, { title: 'Birch (mine)' });`);
-    const after = await pull(here ?? { id: 'none' }, { title: 'Birch (theirs)', updatedAt: '2099-01-01T00:00:00.000Z', docSettings: { font: 'There', swatches: [sw('b', '#222222', 2)] } });
-    const d = await dirty(here?.id);
-    ok('P2: with an unsynced edit here, this copy stays the winner (its title, its settings), takes the swatch the other device made, and is stamped after the pulled copy', !!after && after.title === 'Birch (mine)' && after.docSettings.font === 'Here' && JSON.stringify(live(after.docSettings.swatches)) === JSON.stringify(['a', 'b']) && after.updatedAt > '2099-01-01T00:00:00.000Z' && d === true, { title: after?.title, font: after?.docSettings?.font, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt });
+    const { mine, after, d } = await mineAfterPull('Birch', '2099-01-01T00:00:00.000Z');
+    ok('P2a: an unsynced copy here that is OLDER than the pulled one stays the winner (its title, its settings), takes the swatch the other device made, and its time does NOT move (the account would take it over the other device\'s newer copy otherwise)', !!after && !!mine && after.title === 'Birch (mine)' && after.docSettings.font === 'Here' && J(live(after.docSettings.swatches)) === J(['a', 'b']) && after.updatedAt === mine.updatedAt && d === true, { title: after?.title, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt, was: mine?.updatedAt, dirty: d });
+  }
+  {
+    const { mine, after, d } = await mineAfterPull('Cedar', '2000-01-01T00:00:00.000Z');
+    ok('P2b: an unsynced copy here that is NEWER than the pulled one stays the winner, takes the swatch, and moves by one millisecond', !!after && !!mine && after.title === 'Cedar (mine)' && J(live(after.docSettings.swatches)) === J(['a', 'b']) && Date.parse(after.updatedAt) === Date.parse(mine.updatedAt) + 1 && d === true, { title: after?.title, swatches: live(after?.docSettings?.swatches), at: after?.updatedAt, was: mine?.updatedAt, dirty: d });
   }
   // P3: a delete here is not undone
   {
