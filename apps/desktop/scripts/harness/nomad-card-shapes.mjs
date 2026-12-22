@@ -22,6 +22,7 @@
 //   S18 no Card of words shows a scroll bar, shaped or plain (the frames of run 51167739311 showed one down the right side of most)
 //   S19 a Card dragged by its words selects none of them, and its stars stand over its lifted face, whole
 //   S20 a Card with few words takes picture 06's own size when she picks a shape: a circle 184 wide at 1366 and 284 at 2560, a triangle 265 and 408, a hexagon 206 and 322, a straight line between (3 px either way)
+//   S21 while a joined Card is turned nothing is selected: not its words, not its "linked to" line, not another Card's (Fable, Dec 22, 2:04 pm: "nothing is selected mid-turn")
 // Run: node scripts/harness/nomad-card-shapes.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -29,7 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = JSON.stringify;
-const EXPECTED = 22;
+const EXPECTED = 23;
 const ID = 'cs-board', R = Math.sqrt(3) / 2, VIEW = [1600, 1100];
 const LONG = 'The Warden was a diver, once, and the rope he used is still on the hook by the guild door, where nobody has ever asked about it, and nobody will until the third bell has rung over the water and the ferry has come in.';
 const BOXES = [
@@ -41,7 +42,7 @@ const BOXES = [
   { id: 'cs-f', kind: 'text', x: 0.72, y: 0.3, w: 0.18, h: 0.08, z: 6, text: 'A plain Card.', sizedByHand: true },
   { id: 'cs-g', kind: 'text', x: 0.72, y: 0.42, w: 0.18, h: 0.08, z: 7, text: 'A shape from later.', sizedByHand: true, cardShape: 'zz-star' },
   { id: 'cs-h', kind: 'text', x: 0.05, y: 0.52, w: 0.15, h: 0.15, z: 8, text: LONG, sizedByHand: true, cardShape: 'circle' },
-  { id: 'cs-i', kind: 'text', x: 0.4, y: 0.6, w: 0.2, h: 0.05, z: 10, text: 'Low tide.' },
+  { id: 'cs-i', kind: 'text', x: 0.4, y: 0.5, w: 0.2, h: 0.05, z: 10, text: 'Low tide.' },
   { id: 'cs-l', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 9, connA: 'cs-e', connB: 'cs-f' },
 ];
 const seed = Object.fromEntries(BOXES.map((b) => [b.id, b]));
@@ -75,7 +76,7 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', way(1), o); await sleep(200); return seen;
   };
   const drag = (a, b, during = null) => along((t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }), {}, during);
-  const arc = (c, r, from, to, o = {}) => along((t) => { const d = ((from + (to - from) * t) * Math.PI) / 180; return { x: c.x + r * Math.sin(d), y: c.y - r * Math.cos(d) }; }, o);
+  const arc = (c, r, from, to, o = {}, during = null) => along((t) => { const d = ((from + (to - from) * t) * Math.PI) / 180; return { x: c.x + r * Math.sin(d), y: c.y - r * Math.cos(d) }; }, o, during);
   const key = async (k, code, vk, modifiers = 0) => { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk, modifiers }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, modifiers }); await sleep(250); };
   const undo = () => key('z', 'KeyZ', 90, 2);
   const clear = async () => { await key('Escape', 'Escape', 27); await key('Escape', 'Escape', 27); };
@@ -270,6 +271,13 @@ await withHarness(async (app) => {
     for (const [word, lo, hi] of [['Circle', 184, 284], ['Triangle', 265, 408], ['Hexagon', 206, 322]]) { await press(word); const s = await look('cs-i'); got[word] = [s.w, Math.round(lo + (hi - lo) * t)]; }
     await press('None');
     return [Object.values(got).every(([w, want]) => Math.abs(w - want) <= 3), got];
+  });
+  await tried('S21 while a joined Card is turned nothing is selected', async () => {
+    const t = await pick('cs-e'); const h = await ev(HANDLE); if (!h) return [false, 'no handle'];
+    const mid = on(t.c, t.b, [0.5, 0.5]), foot = await ev("document.querySelector('.board-canvas [data-box-id=\"cs-e\"] > .board-card-footer')?.textContent || ''"), got = [];
+    // round past the words, the line under them and the Card beside it, read at three places on the way
+    for (const to of [72, 132, 192]) got.push(await arc(mid, far(mid, h), 12, to, {}, () => ev("({ words: String(getSelection()), turning: document.querySelector('.board-canvas').dataset.turning || null })")).then(async (r) => { await undo(); return r; }));
+    return [foot.length > 0 && got.every((g) => g && g.turning === 'true' && g.words === ''), { foot, got }];
   });
   await tried('S15 its menu stands upright and outside the Card', async () => {
     const t = await pick('cs-e'), m = middle(t.c, t.b);
