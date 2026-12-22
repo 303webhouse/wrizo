@@ -150,7 +150,9 @@ await withHarness(async (app) => {
 
   const project = async (theme) => {
     await boot(theme);
-    await ev("location.hash = '#/page/pg-1'; null");
+    // opened the way the older Project check opens it (reorg-projects-live): the boot address pins the older rail looks
+    await ev("history.replaceState(null, '', '/?reorg=1#/page/pg-1'); null");
+    await app.reload();
     await soft("!!document.querySelector('[data-reorg-rail] [data-category=reorg-projects]')", 20000);
     await sleep(900);
     const click = async (sel, wait = 500) => { const hit = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
@@ -161,7 +163,8 @@ await withHarness(async (app) => {
     await click('[data-guide] [data-guide-start]', 2200);
     const said = await ev("document.body.innerText.includes('Your people and their Houses, linked into a family')");
     const boards = await ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board' && e.origin === 'project').map((e) => ({ name: e.text, cards: (e.boxes || []).filter((b) => b.kind === 'text').length, kinds: (e.boxes || []).filter((b) => b.cardKindDef).map((b) => b.cardKindDef.id).sort() })); })()");
-    return { makes, said, boards };
+    const why = await ev("({ theme: document.documentElement.getAttribute('data-theme'), rail: !!document.querySelector('[data-reorg-rail] [data-category=reorg-projects]'), panel: !!document.querySelector('.wz-reorg-projects'), guide: !!document.querySelector('[data-guide]') })");
+    return { makes, said, boards, why };
   };
   const w1 = await project('machina');
   const people = w1.boards.find((b) => b.name === 'People');
