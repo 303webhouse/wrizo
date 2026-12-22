@@ -1,0 +1,240 @@
+// THE ENGINE UNDER FIGURES, THE PURE PART (Fable, Dec 22, 1:52 pm: "F-1's engine: store/figures.ts, pure, red first, read by nothing"; plan: docs/plans/marks-and-figures-dec22.md, section 2). Nothing here imports anything and nothing reaches a page:
+// a function of its arguments (checked by scripts/harness/figures-engine-dec22.mjs). NOTHING READS IT YET: no screen, no export, no count, no AI call, until the screens exist.
+//   A FIGURE  is IN THE WORDS as block lines, so split, join, move, undo and the line merge carry it as they carry a paragraph:
+//             a picture  `![caption](file:<id>){w=1200 h=800}`            one line; the size is in the line so the page can lay the row out before the picture loads
+//             a table    ```figure:table <caption>  then  | a | b |  /  | --- | --- |  /  | 1 | 2 |  then  ```
+//             a chart    ```figure:chart <bars|line|pie|dots> <caption>  then  label | number  rows, then  ```        (the drawing is worked out each time, never saved)
+//   OWN PRESS NOTHING TYPED OR PASTED TURNS INTO ONE: the reader knows only these forms (a pasted pipe table, an image with a web address, a plain code fence are words); a form that is half there (no close, no size, rows that do not fit) is words.
+//   NUMBERS   "Figure 1", "Table 1": worked out when read, saved in no line. Pictures and charts share a count; tables have their own.
+//   THE DOOR  forEgressText: what the AI sees, "[Table 1]" and nothing inside. NAME: a Page's name, Recent, a mirrored Card and search never show a figure's raw line. FIND: captions and cells, never the `file:` name. COUNT: a figure's words
+//             are left out. SEGMENTS: Free Write and the phone show a figure as one closed block. A split never lands inside one. RULE B: a picture names its file as `file:<id>` in its own row, and nothing else here writes `file:`.
+export type FigureKind = 'picture' | 'table' | 'chart';
+export type ChartKind = 'bars' | 'line' | 'pie' | 'dots';
+export interface Span { start: number; end: number }
+export interface Figure {
+  kind: FigureKind;
+  /** the block's first character, and the end of its last line (not its newline) */
+  start: number;
+  end: number;
+  caption: string;
+  /** "Figure 1" or "Table 1", worked out when read */
+  label: string;
+  id?: string;
+  w?: number;
+  h?: number;
+  header?: string[];
+  rows?: unknown[];
+  chart?: ChartKind;
+  /** where Find may look inside it (captions and cells), as source offsets */
+  runs: Span[];
+}
+export interface Segment { kind: 'text' | 'figure'; text: string; label?: string; figure?: Figure }
+
+const CHARTS: readonly ChartKind[] = ['bars', 'line', 'pie', 'dots'];
+const ID = /^[A-Za-z0-9_-]{6,64}$/;
+const PICTURE = /^!\[((?:[^\]\\]|\\.)*)\]\(file:([A-Za-z0-9_-]{6,64})\)\{w=(\d{1,5}) h=(\d{1,5})\}$/;
+const NUMBER = /^-?\d+(\.\d+)?$/;
+const oneLine = (s: string): string => s.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+const escCell = (s: string): string => oneLine(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+const escCaption = (s: string): string => oneLine(s).replace(/\\/g, '\\\\').replace(/\]/g, '\\]');
+const unescCaption = (s: string): string => s.replace(/\\(.)/g, '$1');
+
+interface Cell { text: string; start: number; end: number }
+/** One line split on its unescaped pipes: each cell's words (unescaped) and where they stand in the line (trimmed). */
+function cellsOf(line: string, from: number, to: number): Cell[] {
+  const cells: Cell[] = [];
+  let text = '', a = from;
+  const push = (b: number) => {
+    let s = a, e = b;
+    while (s < e && line[s] === ' ') s += 1;
+    while (e > s && line[e - 1] === ' ') e -= 1;
+    cells.push({ text: text.trim(), start: s, end: e });
+  };
+  for (let i = from; i < to; i += 1) {
+    const ch = line[i];
+    if (ch === '\\' && i + 1 < to && (line[i + 1] === '|' || line[i + 1] === '\\')) { text += line[i + 1]; i += 1; continue; }
+    if (ch === '|') { push(i); text = ''; a = i + 1; continue; }
+    text += ch;
+  }
+  push(to);
+  return cells;
+}
+/** `| a | b |` as its cells, or null when the line is not a row. */
+function rowOf(line: string): Cell[] | null {
+  const t = line.trimEnd();
+  if (!t.startsWith('|') || t.length < 2 || !t.endsWith('|') || t.endsWith('\\|')) return null;
+  return cellsOf(t, 1, t.length - 1);
+}
+
+function readBlock(lines: string[], starts: number[], i: number, j: number): Omit<Figure, 'start' | 'end' | 'label'> | null {
+  const open = lines[i];
+  const base = starts[i];
+  const body = lines.slice(i + 1, j);
+  if (open.startsWith('```figure:table')) {
+    const info = open.slice('```figure:table'.length);
+    if (info !== '' && !info.startsWith(' ')) return null;
+    const caption = info.trim();
+    const capRun: Span[] = caption ? [{ start: base + open.indexOf(caption, '```figure:table'.length), end: base + open.indexOf(caption, '```figure:table'.length) + caption.length }] : [];
+    if (body.length < 2) return null;
+    const head = rowOf(body[0]), rule = rowOf(body[1]);
+    if (!head || !rule || head.length === 0 || rule.length !== head.length || !rule.every((c) => /^:?-{3,}:?$/.test(c.text))) return null;
+    const rows: string[][] = [];
+    const runs: Span[] = [...capRun];
+    const at = (k: number, cs: Cell[]) => cs.forEach((c) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end }); });
+    at(0, head);
+    for (let k = 2; k < body.length; k += 1) {
+      const r = rowOf(body[k]);
+      if (!r || r.length !== head.length) return null;
+      rows.push(r.map((c) => c.text));
+      at(k, r);
+    }
+    return { kind: 'table', caption, header: head.map((c) => c.text), rows, runs };
+  }
+  if (open.startsWith('```figure:chart ')) {
+    const rest = open.slice('```figure:chart '.length);
+    const sp = rest.indexOf(' ');
+    const kind = (sp < 0 ? rest : rest.slice(0, sp)) as ChartKind;
+    if (!CHARTS.includes(kind) || body.length === 0) return null;
+    const caption = sp < 0 ? '' : rest.slice(sp + 1).trim();
+    const runs: Span[] = [];
+    if (caption) { const cs = base + open.length - rest.length + sp + 1; runs.push({ start: cs, end: cs + caption.length }); }
+    const rows: { label: string; value: number }[] = [];
+    for (let k = 0; k < body.length; k += 1) {
+      const cs = cellsOf(body[k], 0, body[k].length);
+      if (cs.length !== 2 || !NUMBER.test(cs[1].text) || cs[0].text === '') return null;
+      rows.push({ label: cs[0].text, value: Number(cs[1].text) });
+      for (const c of cs) if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end });
+    }
+    return { kind: 'chart', caption, chart: kind, rows, runs };
+  }
+  return null;
+}
+
+/** Every figure in the words, in order, with its place and its number. Only the app's own forms count. */
+export function readFigures(text: string): Figure[] {
+  if (!text.includes('![') && !text.includes('```figure:')) return [];
+  /*OWN*/
+  const lines = text.split('\n');
+  const starts: number[] = [];
+  let pos = 0;
+  for (const l of lines) { starts.push(pos); pos += l.length + 1; }
+  const out: Figure[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const pm = PICTURE.exec(line);
+    if (pm) {
+      const w = Number(pm[3]), h = Number(pm[4]);
+      if (w > 0 && h > 0) {
+        const raw = pm[1];
+        out.push({ kind: 'picture', start: starts[i], end: starts[i] + line.length, caption: unescCaption(raw), label: '', id: pm[2], w, h, runs: raw ? [{ start: starts[i] + 2, end: starts[i] + 2 + raw.length }] : [] });
+      }
+      continue;
+    }
+    if (line.startsWith('```figure:')) {
+      let j = i + 1;
+      while (j < lines.length && lines[j] !== '```') j += 1;
+      if (j >= lines.length) continue;
+      const b = readBlock(lines, starts, i, j);
+      if (b) { out.push({ ...b, start: starts[i], end: starts[j] + 3, label: '' }); i = j; }
+    }
+  }
+  let pictures = 0, tables = 0;
+  for (const f of out) f.label = `${/*COUNT*/ f.kind === 'table' ? 'Table' : 'Figure'} ${f.kind === 'table' ? (tables += 1) : (pictures += 1)}`;
+  return out;
+}
+
+/** A picture as its one line. Null when there is no file or no size. */
+export function makePicture(id: string, w: number, h: number, caption: string): string | null {
+  if (!ID.test(id) || !(w >= 1 && w <= 99999) || !(h >= 1 && h <= 99999)) return null;
+  return `![${escCaption(caption)}](file:${id}){w=${Math.round(w)} h=${Math.round(h)}}`;
+}
+/** A table as its block. Null when it has no columns. */
+export function makeTable(header: readonly string[], rows: readonly (readonly string[])[], caption: string): string | null {
+  if (header.length === 0) return null;
+  const row = (cells: readonly string[]) => `| ${cells.map(escCell).join(' | ')} |`;
+  const body = rows.map((r) => row(Array.from({ length: header.length }, (_, k) => r[k] ?? '')));
+  const cap = oneLine(caption);
+  return ['```figure:table' + (cap ? ' ' + cap : ''), row(header), `| ${header.map(() => '---').join(' | ')} |`, ...body, '```'].join('\n');
+}
+/** A chart as its block. Null when it has no rows or no such kind. */
+export function makeChart(kind: string, rows: readonly { label: string; value: number }[], caption: string): string | null {
+  if (!CHARTS.includes(kind as ChartKind) || rows.length === 0 || rows.some((r) => !Number.isFinite(r.value) || oneLine(r.label) === '')) return null;
+  const cap = oneLine(caption);
+  return [`\`\`\`figure:chart ${kind}${cap ? ' ' + cap : ''}`, ...rows.map((r) => `${escCell(r.label)} | ${r.value}`), '```'].join('\n');
+}
+
+/** What the AI is sent: each figure is one line, "[Figure 1]" or "[Table 1]", and nothing of what is inside. A Page with no figure comes back as the same string. */
+export function forEgressText(text: string): string {
+  /*SAME*/
+  const figs = readFigures(text);
+  if (figs.length === 0) return text;
+  let out = '', pos = 0;
+  for (const f of figs) { out += text.slice(pos, f.start) + /*DOOR*/ `[${f.label}]`; pos = f.end; }
+  return out + text.slice(pos);
+}
+
+/** The words with the figures taken out, and the line each stood on (no blank left where one stood). For the count, Recent, a mirrored Card and search. */
+export function stripFigures(text: string): string {
+  /*STRIP*/
+  const figs = readFigures(text);
+  if (figs.length === 0) return text;
+  let out = '', pos = 0;
+  for (const f of figs) {
+    let from = f.start, to = f.end;
+    if (text[to] === '\n') to += 1;
+    else if (to === text.length && from > pos && text[from - 1] === '\n') from -= 1;
+    out += text.slice(pos, from);
+    pos = to;
+  }
+  return out + text.slice(pos);
+}
+
+/** A Page's name from its words: its first plain line; a Page that is only figures is named for its first ("Figure 1"). Never a figure's raw line. */
+export function nameSource(text: string): string {
+  /*NAME*/
+  for (const l of stripFigures(text).split('\n')) if (l.trim()) return l.trim();
+  return readFigures(text)[0]?.label ?? '';
+}
+
+/** Where Find and Replace may look: the plain words between the figures, and inside a figure its captions and cells. Never the `file:` name, the size, the fence or a pipe. */
+export function searchableRuns(text: string): Span[] {
+  const runs: Span[] = [];
+  let pos = 0;
+  for (const f of readFigures(text)) {
+    if (f.start > pos) runs.push({ start: pos, end: f.start });
+    /*RUNS*/
+    runs.push(...f.runs);
+    pos = f.end;
+  }
+  if (pos < text.length) runs.push({ start: pos, end: text.length });
+  return runs;
+}
+
+/** The Page as text and closed blocks, in order, losslessly: the segments joined are the words exactly. For Free Write and the phone. */
+export function segments(text: string): Segment[] {
+  const out: Segment[] = [];
+  let pos = 0;
+  for (const f of readFigures(text)) {
+    /*SEG*/
+    if (f.start > pos) out.push({ kind: 'text', text: text.slice(pos, f.start) });
+    out.push({ kind: 'figure', text: text.slice(f.start, f.end), label: f.label, figure: f });
+    pos = f.end;
+  }
+  if (pos < text.length) out.push({ kind: 'text', text: text.slice(pos) });
+  return out;
+}
+
+/** A split or a move at `offset` never lands inside a figure: inside one it goes to the figure's start. */
+export function snapOutOfFigure(text: string, offset: number): number {
+  /*SNAP*/
+  for (const f of readFigures(text)) if (offset > f.start && offset < f.end) return f.start;
+  return offset;
+}
+
+/** The files a Page names through its pictures, once each, in order (Rule B: the sweep reads every `file:<id>` in the row as text, so a picture's own row names it). */
+export function filesNamed(text: string): string[] {
+  const ids: string[] = [];
+  for (const f of readFigures(text)) if (f.id && !ids.includes(f.id)) ids.push(f.id);
+  /*FILES*/
+  return ids;
+}

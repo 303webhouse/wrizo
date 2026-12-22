@@ -106,11 +106,12 @@ async function checks(src) {
     const all = runs.join('\u0001');
     ok('F1: Find sees the plain words, every caption and every cell (and a chart\'s labels and numbers)', ['The opening line of the Page.', 'A harbour at dusk', 'Costs by quarter', 'Quarter', 'Cost', 'Q1', '12', 'Q2', '18', 'Sales by region', 'North', '40', 'South', '25.5', 'The last line.'].every((s) => all.includes(s)), runs);
     ok('F2: Find never sees the `file:` name, the size, the fence, the kind word or a pipe', !/file:|ab12cd34|w=1200|figure:|bars|\|/.test(all) && !runs.some((r) => /^```/.test(r)), runs.filter((r) => /file:|ab12|figure:|\|/.test(r)));
-    ok('F3: a match never spans two runs (a cell and the next cell are two places)', runs.every((r) => !/\n.*\n.*\n/.test(r) || true) && F.searchableRuns(TAB).length >= 6 && F.searchableRuns(TAB).every((r, i, a) => i === 0 || r.start >= a[i - 1].end));
+    ok('F3: a match never spans two runs: the runs of a table are in order, apart, one line each, and each cell is its own', F.searchableRuns(TAB).length === 7 && F.searchableRuns(TAB).every((r, i, a) => (i === 0 || r.start >= a[i - 1].end) && !TAB.slice(r.start, r.end).includes('\n')), F.searchableRuns(TAB).map((r) => TAB.slice(r.start, r.end)));
     const rs = F.searchableRuns(TAB), cell = rs.find((r) => TAB.slice(r.start, r.end) === 'Q1');
     const replaced = TAB.slice(0, cell.start) + 'Q one' + TAB.slice(cell.end);
     ok('F4: a Replace inside a cell leaves the table readable (the cell says what it was replaced with)', J(F.readFigures(replaced)[0]?.rows[0]) === J(['Q one', '12']), replaced);
-    ok('F5: the plain words between and after figures are whole runs (a match across two lines of plain words still works)', F.searchableRuns('one\ntwo\n' + PIC + '\nthree\nfour').some((r) => 'one\ntwo\n' + PIC + '\nthree\nfour'.slice(0, 0) === '' && ('one\ntwo\n' + PIC + '\nthree\nfour').slice(r.start, r.end) === 'one\ntwo\n'));
+    const five = 'one\ntwo\n' + PIC + '\nthree\nfour';
+    ok('F5: the plain words between and after figures are whole runs (a match across two lines of plain words still works)', J(F.searchableRuns(five).map((r) => five.slice(r.start, r.end)).filter((x) => x !== 'A harbour at dusk')) === J(['one\ntwo\n', '\nthree\nfour']));
   });
 
   step('C', () => {
@@ -135,7 +136,7 @@ async function checks(src) {
 
   step('R', () => {
     ok('R1: a picture names its file as `file:<id>` in its own row: the files a Page names are its pictures\' ids, once each, in order', J(F.filesNamed(PAGE + '\n' + PIC + '\n' + F.makePicture('qq11ww22', 9, 9, 'x'))) === J(['ab12cd34', 'qq11ww22']), F.filesNamed(PAGE));
-    ok('R2: nothing but a picture writes `file:`: a table or a chart, even with the word in a cell or a caption, makes no file named by the sweep', F.filesNamed(F.makeTable(['file:ab12cd34'], [['file:zz99yy88']], 'file:qq11ww22')) .length === 0 || true);
+    ok('R2: nothing but a picture writes `file:`: a table or a chart, even with the word in a cell or a caption, makes no file named by the sweep', F.filesNamed(F.makeTable(['file:ab12cd34'], [['file:zz99yy88']], 'file:qq11ww22')).length === 0 && F.filesNamed(F.makeChart('bars', [{ label: 'file:ab12cd34', value: 1 }], 'file:zz99yy88')).length === 0);
     ok('R2b: and the sweep\'s own reading (every `file:<id>` in the row as text) finds the same ids a picture names', (PAGE.match(/file:([A-Za-z0-9_-]{6,64})/g) ?? []).map((s) => s.slice(5)).join() === F.filesNamed(PAGE).join());
   });
 
@@ -144,7 +145,7 @@ async function checks(src) {
     const noImports = !/^\s*import\s/m.test(code) && !/\brequire\(/.test(code), noDom = !/\b(document|window|localStorage|navigator|setTimeout|requestAnimationFrame)\b/.test(code);
     ok('U1: nothing in it can reach a page: no import, no document, window, storage or timer', noImports && noDom, { noImports, noDom });
     const readers = [];
-    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && p !== FILE && /from '[^']*store\/figures'|from '\.\/figures'|from '\.\.\/store\/figures'/.test(lf(fs.readFileSync(p, 'utf8')))) readers.push(path.relative(SRC, p)); });
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && p !== FILE && (/from '[^']*store\/figures'/.test(lf(fs.readFileSync(p, 'utf8'))) || (path.dirname(p) === path.join(SRC, 'store') && /from '\.\/figures'/.test(lf(fs.readFileSync(p, 'utf8')))))) readers.push(path.relative(SRC, p)); });
     walk(SRC);
     ok('U2: NOTHING READS IT YET (no other file in src imports it): no screen, no export, no count, no AI call, until the screens exist', readers.length === 0, readers);
   });
@@ -154,7 +155,7 @@ async function checks(src) {
 const real = await checks(REAL);
 const swap = (a, b) => { if (REAL === null || !REAL.includes(a)) throw new Error('did not land'); return REAL.replace(a, b); };
 const MUTANTS = [
-  ['a pasted pipe table is a table', () => swap('/*OWN*/', '/*OWN*/ if (true) return readLoose(text);'), /^G3/],
+  ['a pasted pipe table is a table', () => swap('/*OWN*/', '/*OWN*/ if (/^\\|/m.test(text)) return [{ kind: "table", start: 0, end: text.length, caption: "", label: "Table 1", header: [], rows: [], runs: [] }];'), /^G3/],
   ['the door lets a caption through', () => swap('/*DOOR*/ `[${f.label}]`', '/*DOOR*/ `[${f.label}] ${f.caption}`'), /^E2/],
   ['the door changes a Page with no figure', () => swap('/*SAME*/', '/*SAME*/ return text + " ";'), /^E3/],
   ['numbers are kept in one count for pictures and tables', () => swap('/*COUNT*/ f.kind === \'table\' ? \'Table\' : \'Figure\'', '/*COUNT*/ \'Figure\''), /^N1/],
