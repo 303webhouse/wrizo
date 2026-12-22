@@ -77,22 +77,22 @@
 :root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true']{ box-shadow:none; }
 /* the grip's own stub of line stops at the tab row's inset (so its end square never lies on a tab box): it is the start of the beam, level with it */
 :root[data-flux3][data-theme='flux'] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']::after{ width:8px; }
-/* the outline: top (level with the tab row, so the boxes stand on it), the far side, the foot, and the side her tab is on */
+/* the outline: top (level with the tab row, so the boxes stand on it), the far side and the foot. M1 (Nick, Dec 21: "get rid of the inner line of the Front and Back menus and have them just reattached to the bottom corner of the page edge"): the fourth line, up the side her tab is on, is gone; the foot runs on to the page's edge instead (flux-v3.css .flux3-join). The old line, parked: background-image: four gradients, background-size: 100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px calc(100% - var(--beam-y)); and the positions' fourth value (left: right 0 bottom 0; right: left 0 bottom 0). */
 :root[data-flux3][data-theme='flux'] .wz-drawer-slide{ --beam-y:0px; border-color:transparent; background-repeat:no-repeat;
-  background-image:linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam));
-  background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px calc(100% - var(--beam-y)); }
+  background-image:linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam));
+  background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px; }
 :root[data-flux3][data-theme='flux'] .wz-drawer-slide[data-tabs]{ --beam-y:33px; }   /* the grip's middle, and the tab row's */
-:root[data-flux3][data-theme='flux'] .wz-drawer-slide--left{ background-position:right 0 top var(--beam-y), left 0 top var(--beam-y), left 0 bottom 0, right 0 bottom 0; }
-:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right{ background-position:left 0 top var(--beam-y), right 0 top var(--beam-y), right 0 bottom 0, left 0 bottom 0; }
-/* the draw: along the top from her tab, down the far side, back along the foot, up to her tab. One play after a press, on the menu's own layer (the slide keeps its own wz-drawer-live) */
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide--left{ background-position:right 0 top var(--beam-y), left 0 top var(--beam-y), left 0 bottom 0; }
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right{ background-position:left 0 top var(--beam-y), right 0 top var(--beam-y), right 0 bottom 0; }
+/* the draw: along the top from her tab, down the far side, back along the foot (M1: and on across the gap to the page's edge, flux-v3.css .flux3-join; the line up to her tab is gone). One play after a press, on the menu's own layer (the slide keeps its own wz-drawer-live) */
 :root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand] > .wz-drawer-slide{
   animation:wz-drawer-live var(--drawer-dur) linear, flux-beam-draw .62s ease-in-out both; }
 @keyframes flux-beam-draw{
-  0%{ background-size:0% 1px, 1px 0%, 0% 1px, 1px 0%; }
-  30%{ background-size:100% 1px, 1px 0%, 0% 1px, 1px 0%; }
-  55%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 0% 1px, 1px 0%; }
-  78%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px 0%; }
-  100%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px calc(100% - var(--beam-y)); }
+  0%{ background-size:0% 1px, 1px 0%, 0% 1px; }
+  30%{ background-size:100% 1px, 1px 0%, 0% 1px; }
+  55%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 0% 1px; }
+  78%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px; }
+  100%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px; }
 }
 @media (prefers-reduced-motion: reduce){
   :root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-flux-hand] > .wz-drawer-slide{ animation-name:wz-drawer-live, none; }
