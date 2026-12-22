@@ -8,6 +8,7 @@
 //   SCRIPT   (four themes, control) a real script still reads Screenplay at that head and offers a script's presets
 //   SETUP    (four themes) a script's Front menu draws no Page Settings and no Section Settings
 //   PROSE    (four themes, control) an ordinary Page of the same Doc still draws both
+//   NOTE     (Arbor and Flux) where the script's tab would stand empty, one line says why; Machina and Nomad draw no such line (their tab keeps its Presets)
 //   ACTS     (Machina) a preset, and a Quick Preset, on a labelled Page make ordinary Sections, never scripts
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-faults-dec22.mjs
@@ -29,7 +30,7 @@ const THEMES = [['machina', true], ['nomad', true], ['plateau', false], ['flux',
 const TEXT = `(() => { const vis = (e) => e.getClientRects().length > 0; const all = (s) => [...document.querySelectorAll('.wz-sliver ' + s)];
   return { on: document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') === 'true', sections: all('.wz-sliver-section').filter(vis).length,
     page: all('[data-text-fold="pagesetup"]').length, section: all('[data-text-fold="sectionsetup"]').length, zones: all('.wz-page-setup').length,
-    kinds: all('[data-page-kind]').filter(vis).map((b) => b.dataset.pageKind), checked: all('[data-page-kind][aria-checked="true"]').filter(vis).map((b) => b.dataset.pageKind) }; })()`;
+    note: all('[data-script-layout-note]').filter(vis).map((b) => (b.textContent || '').trim()).join('|'), kinds: all('[data-page-kind]').filter(vis).map((b) => b.dataset.pageKind), checked: all('[data-page-kind][aria-checked="true"]').filter(vis).map((b) => b.dataset.pageKind) }; })()`;
 const rows = "JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')";
 
 await withHarness(async (app) => {
@@ -89,6 +90,8 @@ await withHarness(async (app) => {
       { plainHead, labelHead, labelGroups, storedAfter });
     ok(`SCRIPT ${theme} (control): a real script reads as a screenplay at that head, not as a plain Page, and offers a script's presets`, wornScript === theme && !!scriptHead && scriptHead !== plainHead && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
     ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
+    if (hasKind) ok(`NOTE ${theme}: a script's tab keeps its Presets and draws no line about them`, wornScript === theme && script.note === '' && script.sections > 0, script);
+    else ok(`NOTE ${theme}: a script's tab is not left empty: one line says its layout follows its format`, wornScript === theme && /layout follows its format/.test(script.note), script);
   }
 
   // ACTS: the two acts that read the label, each on its own labelled loose Page
@@ -119,7 +122,7 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 22;
+const EXPECTED = 26;
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-FAULTS-DEC22 VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-FAULTS-DEC22 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);

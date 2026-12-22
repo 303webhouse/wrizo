@@ -1897,6 +1897,8 @@ export const CANONICAL_CHROME = {
   // discovered: numbers/headers/footers are sheet furniture for printed and
   // exported output; the screen page stays one continuous sheet.
   pageSetupExportNote: 'Margins and line spacing show on the page as you set them.',
+  // SCRIPT (Dec 22): a script's Text tab where a theme draws nothing else on it (Arbor, Flux): it carries no Page Settings, so it says why
+  scriptLayoutNote: "A script's layout follows its format. Nothing to set here.",
   // ITEM 83 M4 (R1) — Free Write's STYLING zone. Underline joins Bold and
   // Italic by founder word, overruling Chamber 1's "nothing else".
   stylingHeading: 'Styling',

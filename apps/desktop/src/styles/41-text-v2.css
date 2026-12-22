@@ -77,3 +77,7 @@
 .reorg-text-fold-head{ display:flex; align-items:center; }
 :root:root:root .reorg-text-fold-head > .reorg-text-fold-btn{ flex:1 1 auto; width:auto; min-width:0; }
 .reorg-text-fold-aside{ flex:none; display:inline-flex; align-items:center; margin-left:6px; }   /* the "?" stands beside the button, at the menu's right edge, on the heading's line */
+
+/* SCRIPT (Dec 22): the one line on a script's Text tab where the tab would otherwise stand empty (Arbor, Flux). The size tables' menu row words: 12 at 1366, 15 above. */
+.reorg-v2-script-note p{ margin:0; font-family:var(--font-ui); font-size:12px; line-height:1.5; color:var(--text-mid); }
+@media (min-width:1367px){ .reorg-v2-script-note p{ font-size:15px; } }

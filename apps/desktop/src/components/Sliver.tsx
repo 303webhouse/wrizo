@@ -758,6 +758,10 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
         <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} /></div>
       )}
+      {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
+      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && frontKindHead(theme) && (
+        <div className="wz-sliver-section reorg-v2-script-note"><p data-script-layout-note="">{t('scriptLayoutNote')}</p></div>
+      )}
 
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}

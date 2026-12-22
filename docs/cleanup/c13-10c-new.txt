@@ -2595,3 +2595,5 @@ reorgPartPutBack=Put It Back
 reorgPartPutBackDone=Put back.
 reorgPartPutBackNo=Not put back: its Page is gone from the Trash.
 reorgPartTrashOnly=This is the only Part. To trash the whole Page, use Trash in Pages.
+# A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
+scriptLayoutNote=A script's layout follows its format. Nothing to set here.
