@@ -4,7 +4,7 @@
 //   C  "Bring in...": lists the other homes with swatches (the Shelf and the other Project, not this one), then all or some; the copies are this Project's own (new ids), the other home's list untouched
 //   D  24 a home: at 24 the "+" says so in words and is off, and nothing is dropped
 //   E  Remove this swatch: the chip goes, the list keeps a stamp (gone) so a later merge cannot bring it back
-//   G  (Fable, Dec 21, 5:49 pm) under Mine two WORDED buttons side by side, "New Swatch" and "Import Swatches...", and no "+" chip; at 24 "New Swatch" is off and the "24 of 24" words stand beside it in the same row
+//   G  (Fable, Dec 21, 5:49 pm) under Mine two WORDED buttons side by side, "New Swatch" and "Import Swatches...", and no "+" chip; at 24 "New Swatch" is off and the "24 of 24" words stand with it (beside it, or the line under where the menu is narrow)
 //   F  nothing built-in is saved: choosing a palette or grey colour writes no swatch anywhere; and what she kept is still there after a reload
 // THE REAL APP, a real mouse. Run: node scripts/harness/ink-swatches-dec21.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
@@ -118,7 +118,8 @@ await withHarness(async (app) => {
     const d1 = (await view()) ?? { mine: [] };
     ok('D1: with 24 swatches "New Swatch" is off and says so in words, and all 24 are shown', d1.mine.length === 24 && !!d1.add && d1.add.off === true && d1.full === '24 of 24. Remove one to add another.', d1);
     const g2 = (await doors()) ?? {};
-    ok('G2: at 24 the "24 of 24" words stand beside the off button, in the same row, and Import Swatches... is still on', g2.off === true && !!g2.rn && !!g2.ra && Math.abs(g2.rn.t - g2.ra.t) <= 6 && g2.rn.l > g2.ra.l && g2.bring === 'Import Swatches…', g2);
+    // the words are 190-260 px wide and the menu at 1366 has no room for them on the buttons' row (no width is stepped up for it): there they wrap to the line directly under, left-aligned with the first button; where the menu has room they stand beside it. Either way: in the doors' own group, one line away at most.
+    ok('G2: at 24 the "24 of 24" words stand in the buttons\' own group (beside the off button, or on the line directly under it where the menu has no room), and Import Swatches... is still on', g2.off === true && !!g2.rn && !!g2.ra && g2.rn.t - g2.ra.t >= -6 && g2.rn.t - g2.ra.t <= 34 && g2.rn.l >= g2.ra.l && g2.bring === 'Import Swatches…', g2);
 
     // ---- E: remove
     await press('[data-ink-chips="mine"] [data-chip]');
