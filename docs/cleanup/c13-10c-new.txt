@@ -2575,3 +2575,12 @@ importKindNote=Note
 importKindNoteHint=a support page — a loose note
 importGo=Import as a page
 reorgApplyAllSections=Apply to All Sections
+# TRASH A SECTION (FIX, Dec 21): the ask, the line after, the one refusal, Put It Back (reorg/PartsList.tsx; the theme nouns for the refusal are reorg theme words, in the Arbor, Flux and one-words reorg files)
+reorgPartTrashAsk=Send “{name}” ({words}) to the Trash?
+reorgPartTrashAskNested=Send “{name}” ({words}) and the {n} under it to the Trash?
+reorgPartTrashed=“{name}” is in the Trash.
+reorgPartTrashedNested=“{name}” and the {n} under it are in the Trash.
+reorgPartPutBack=Put It Back
+reorgPartPutBackDone=Put back.
+reorgPartPutBackNo=Not put back: its Page is gone from the Trash.
+reorgPartTrashOnly=This is the only Part. To trash the whole Page, use Trash in Pages.
