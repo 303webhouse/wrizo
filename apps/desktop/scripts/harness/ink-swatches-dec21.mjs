@@ -19,7 +19,8 @@ const checks = [];
 let theme = '';
 const ok = (called, pass, detail = '') => mark(`[${theme}] ${called}`, pass, detail);
 const mark = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
-const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
+// a missing control is a RED check, not a crash: a page exception reads as null and the verdict line still prints
+const run = (app, js) => app.evalJs(`(async () => { ${js} })()`).catch((e) => { console.log('  (page: ' + String(e.message).slice(0, 90) + ')'); return null; });
 const WORDS = 'The coat stayed on the seat.';
 
 await withHarness(async (app) => {
@@ -35,11 +36,11 @@ await withHarness(async (app) => {
     ok('T the page wears the theme asked for', worn === theme, { worn });
 
     // two Projects, one with 24 swatches (D), made through the app's seams, then the Desk
-    const made = await run(app, `
+    const made = (await run(app, `
       const p1 = window.wrizoCreateProject('Tidebreak'), p2 = window.wrizoCreateProject('Saltmarsh'), p3 = window.wrizoCreateProject('Full House');
       const many = Array.from({ length: 24 }, (_, i) => ({ id: 'f' + i, hex: '#' + (0x200000 + i * 4099).toString(16).toUpperCase().padStart(6, '0'), at: '2026-12-21T09:00:' + String(i).padStart(2, '0') + '.000Z' }));
       window.wrizoPatchProject(p3.id, { docSettings: { swatches: many } });
-      return { p1: p1.id, p2: p2.id, p3: p3.id };`);
+      return { p1: p1.id, p2: p2.id, p3: p3.id };`)) ?? {};
     const stored = () => run(app, `
       window.wrizoFlushNow && window.wrizoFlushNow(); await window.__vi.sleep(150);
       const projects = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]');
@@ -61,60 +62,60 @@ await withHarness(async (app) => {
     const press = (sel) => run(app, `const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); await window.__vi.sleep(450); return true;`);
     const keepColour = async (hex) => {
       await press('[data-mine-add]');
-      await run(app, `const f = document.querySelector('.wz-ink-custom .reorg-colour-hex'); f.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, ${JSON.stringify(hex)}); f.dispatchEvent(new Event('input', { bubbles: true })); await window.__vi.sleep(250);`);
+      await run(app, `const f = document.querySelector('.wz-ink-custom .reorg-colour-hex'); if (!f) return; f.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, ${JSON.stringify(hex)}); f.dispatchEvent(new Event('input', { bubbles: true })); await window.__vi.sleep(250);`);
       await press('[data-colour-keep]');
     };
 
     // ---- A: a loose Page -> the Shelf
     await open(null);
-    const a1 = await view();
+    const a1 = (await view()) ?? { mine: [] };
     ok('A1: a loose Page: Palette has 8 colours and Greys 8, Mine has the "+" and no swatch, and the old "Custom..." door is not there', a1.palette === 8 && a1.greys === 8 && a1.mine.length === 0 && !!a1.add && !a1.add.off, a1);
     await keepColour('#12AB34');
-    const a2 = await view();
+    const a2 = (await view()) ?? { mine: [] };
     ok('A2: Keep makes a swatch in Mine and it is the colour in her hand', a2.mine.join() === '#12AB34' && (await run(app, "return document.querySelector('[data-ink-chips=\"mine\"] [data-chip=\"#12AB34\"]')?.getAttribute('aria-checked');")) === 'true', a2);
-    const a3 = await stored();
+    const a3 = await stored() ?? { shelf: [], p1: [], p2: [], p3: [] };
     ok('A3: a Page with no Project keeps it on the SHELF (its board-meta box), and no Project holds a swatch', liveHexes(a3.shelf).join() === '#12AB34' && a3.p1.length === 0 && a3.p2.length === 0, a3);
     await press('[data-ink-chips="palette"] [data-chip]');
     await press('[data-ink-chips="greys"] [data-chip]');
-    const a4 = await stored();
+    const a4 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     ok('F1: choosing a palette or a grey colour saves nothing: the Shelf still holds the one swatch, and no Project holds any', liveHexes(a4.shelf).join() === '#12AB34' && a4.p1.length === 0 && a4.p2.length === 0, a4);
 
     // ---- B: a Page in a Project -> the Project
     await open({ projectId: made.p1, source: 'page', origin: 'project' });
-    const b1 = await view();
+    const b1 = (await view()) ?? { mine: [] };
     ok('B1: a Page in a Project: Mine starts empty (the Shelf\'s colour is not shown here)', b1.mine.length === 0 && b1.palette === 8, b1);
     await keepColour('#AA1111');
     await keepColour('#2222BB');
-    const b2 = await stored();
+    const b2 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     ok('B2: what she keeps is kept in the PROJECT (docSettings.swatches), the Shelf\'s list as it was', liveHexes(b2.p1).join() === '#2222BB,#AA1111' && liveHexes(b2.shelf).join() === '#12AB34' && b2.p2.length === 0, b2);
 
     // ---- C: bring in
     await open({ projectId: made.p2, source: 'page', origin: 'project' });
     await press('[data-mine-bring]');
-    const c1 = await run(app, "return [...document.querySelectorAll('[data-bring-home]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim());");
+    const c1 = (await run(app, "return [...document.querySelectorAll('[data-bring-home]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim());")) ?? [];
     ok('C1: "Bring in..." lists the other homes that have swatches (the Shelf and the other Project, with their counts), and not this Project', c1.length === 2 && c1.some((t) => /Tidebreak\s*2/.test(t)) && c1.some((t) => /Shelf\s*1/.test(t)) && !c1.some((t) => /Saltmarsh/.test(t)), c1);
     await run(app, "[...document.querySelectorAll('[data-bring-home]')].find((b) => /Tidebreak/.test(b.textContent)).click(); await window.__vi.sleep(450);");
     await press('[data-bring-chip="#AA1111"]');
     await press('[data-bring-these]');
-    const c2 = await stored();
-    const c2view = await view();
+    const c2 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
+    const c2view = (await view()) ?? { mine: [] };
     ok('C2: "Bring in" with one chosen brings that one: this Project has it, with an id of its own, and the other Project\'s list is as it was', c2.p2.length === 1 && c2.p2[0].hex === '#AA1111' && !c2.p1.some((s) => s.id === c2.p2[0].id) && liveHexes(c2.p1).join() === '#2222BB,#AA1111' && c2view.mine.join() === '#AA1111', { p1: c2.p1.length, p2: c2.p2, mine: c2view.mine });
     await press('[data-mine-bring]');
     await run(app, "[...document.querySelectorAll('[data-bring-home]')].find((b) => /Shelf/.test(b.textContent)).click(); await window.__vi.sleep(450);");
     await press('[data-bring-all]');
-    const c3 = await stored();
+    const c3 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     ok('C3: "Bring in all" from the Shelf brings its colour in as this Project\'s own; the Shelf and the other Project are as they were', liveHexes(c3.p2).join() === '#12AB34,#AA1111' && liveHexes(c3.shelf).join() === '#12AB34' && liveHexes(c3.p1).join() === '#2222BB,#AA1111', c3);
 
     // ---- D: 24 a home
     await open({ projectId: made.p3, source: 'page', origin: 'project' });
-    const d1 = await view();
+    const d1 = (await view()) ?? { mine: [] };
     ok('D1: with 24 swatches the "+" is off and says so in words, and all 24 are shown', d1.mine.length === 24 && !!d1.add && d1.add.off === true && d1.full === '24 of 24. Remove one to add another.', d1);
 
     // ---- E: remove
     await press('[data-ink-chips="mine"] [data-chip]');
     await press('[data-mine-remove]');
-    const e1 = await stored();
-    const e1view = await view();
+    const e1 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
+    const e1view = (await view()) ?? { mine: [] };
     ok('E1: Remove this swatch: the chip goes, the list keeps a stamp for it (gone), 23 stand, the "+" is on again', e1view.mine.length === 23 && e1.p3.length === 24 && e1.p3.filter((s) => s.gone).length === 1 && !!e1view.add && !e1view.add.off && e1view.full === null, { mine: e1view.mine.length, stored: e1.p3.length, gone: e1.p3.filter((s) => s.gone).length, add: e1view.add });
 
     // ---- F: it is there after a reload
@@ -123,7 +124,7 @@ await withHarness(async (app) => {
     await app.evalJs(PAGE);
     await app.evalJs(PAGE3);
     await open({ projectId: made.p1, source: 'page', origin: 'project' });
-    const f2 = await view();
+    const f2 = (await view()) ?? { mine: [] };
     ok('F2: after a reload the Project\'s own swatches are there (Mine in the Project she is in), nothing else', f2.mine.slice().sort().join() === '#2222BB,#AA1111', f2);
   }
 });
