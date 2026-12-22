@@ -51,7 +51,7 @@ function checks(src) {
   {
     const p = picture([[RED, RED, BLUE, BLUE], [RED, RED, BLUE, BLUE], [RED, RED, BLUE, BLUE], [RED, RED, BLUE, BLUE]]);
     ok('AT1: a click in the middle of a flat area is that colour', colourAt(p.data, p.w, p.h, 0, 1) === hexOf(RED) && colourAt(p.data, p.w, p.h, 3, 2) === hexOf(BLUE), [colourAt(p.data, p.w, p.h, 0, 1), colourAt(p.data, p.w, p.h, 3, 2)]);
-    const edge = colourAt(p.data, p.w, p.h, 1, 1, 1), corner = colourAt(p.data, p.w, p.h, 0, 0, 1);
+    const edge = colourAt(p.data, p.w, p.h, 1, 1), corner = colourAt(p.data, p.w, p.h, 0, 0);
     ok('AT2: the little square is an average, and it stays inside the picture: on the red/blue edge a mix; in a corner (4 pixels of its square) still pure red', edge !== hexOf(RED) && edge !== hexOf(BLUE) && corner === hexOf(RED), { edge, corner });
     const clear = picture([[CLEAR, CLEAR], [CLEAR, [10, 20, 30, 255]]]);
     ok('AT3: a click on clear pixels takes the colours around that are there; on nothing but clear, or outside the picture, gives nothing', colourAt(clear.data, clear.w, clear.h, 0, 0, 1) === '#0A141E' && colourAt(clear.data, clear.w, clear.h, 0, 0, 0) === null && colourAt(p.data, p.w, p.h, -1, 0) === null && colourAt(p.data, p.w, p.h, 4, 0) === null, [colourAt(clear.data, clear.w, clear.h, 0, 0, 1), colourAt(clear.data, clear.w, clear.h, 0, 0, 0)]);
@@ -99,7 +99,7 @@ function checks(src) {
 
 const MUTANTS = SRC === null ? [] : [
   ['a colour not upper-cased', ".toString(16).padStart(2, '0')).join('').toUpperCase()", ".toString(16).padStart(2, '0')).join('')", /^HEX/],
-  ['the click takes one pixel, not the square', 'for (let yy = y - radius; yy <= y + radius; yy++)', 'for (let yy = y; yy <= y; yy++)', /^AT2/],
+  ['the click takes one pixel, not the square', 'x: number, y: number, radius = 1): string | null', 'x: number, y: number, radius = 0): string | null', /^AT2/],
   ['clear pixels counted in the click', 'if (data[i + 3] < ALPHA_MIN) continue; // the click', '// the click', /^AT3/],
   ['clear pixels counted in the picture', 'if (data[i + 3] < ALPHA_MIN) continue; // the picture', '// the picture', /^TOP4/],
   ['the least first', 'b.count - a.count || a.bin - b.bin', 'a.count - b.count || a.bin - b.bin', /^TOP1/],
