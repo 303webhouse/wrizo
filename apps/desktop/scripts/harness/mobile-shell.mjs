@@ -81,6 +81,7 @@ function serve() {
     if (p === '/auth/logout') { A.who = null; res.writeHead(204); return res.end(); }
     if (p.startsWith('/auth/')) return A.who ? send(res, 200, { id: A.who, email: '', name: A.who }) : send(res, 401, { error: 'unauthorized' });
     if (p === '/api/sync') {
+      if (A.slow) await new Promise((r) => setTimeout(r, A.slow));
       const b = JSON.parse(body || '{}');
       if (!b.lastSyncAt && b.pull !== false) A.wholeReads += 1;
       for (const c of COLLECTIONS) for (const r of b.push?.[c] ?? []) { const have = A.rows[c].get(r.id); if (!have || r.updatedAt > have.row.updatedAt) put(c, r); }
@@ -705,6 +706,7 @@ try {
     await until("document.querySelector('[data-waiting]')", 'waiting before sign-out');
     const keysBefore = await waitingKeys();
     A.offline = false;
+    A.slow = Number(process.env.PROBE_SLOW || 6000);
     await size(1280, 800); await open('/');
     // on a writing page the desk keeps Sign out in its corner menu; elsewhere it stands in the header
     const signOut = "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Sign Out')";
@@ -712,6 +714,9 @@ try {
     if (!(await js(`!!(${signOut})`))) await js(`document.querySelector('[aria-label="Desk menu"]').click()`);
     await until(signOut, 'the desk sign-out button');
     await js(`(${signOut}).click()`);
+    await sleep(1500);
+    console.log('PROBE after the press: dirty=' + await js("localStorage.getItem('writer-studio-dirty-v1')") + ' sheet=' + await js("document.querySelector('.wz-logout-sheet')?.innerText || 'none'"));
+    A.slow = 0;
     ok('OUT a waiting note is gone after sign-out at the desk', await until("Object.keys(localStorage).every((k) => !k.startsWith('wrizo.mobile.'))", 'the wipe') && keysBefore.some((k) => k.startsWith('wrizo.mobile.waiting.')), JSON.stringify(await waitingKeys()));
     await size(390, 844); await open('/m/');
     ok('OUT signed out, the companion shows only Sign In', await until("document.querySelector('a.mc-btn') && !document.querySelector('.mc-bar')", 'the sign-in door'));
