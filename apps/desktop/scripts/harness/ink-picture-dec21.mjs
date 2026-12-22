@@ -8,6 +8,10 @@
 //   D7  a file that is not a picture says so in one line and opens nothing
 //   D8  at 24 swatches the door is off, as New Swatch is
 //   D9  the other door: a Photo Card's right-click on a Board offers "Make a swatch from this picture" (a card with no picture does not); it opens the same window on the card's own picture, and a press keeps the colour in the Board's home
+//   D10 (Fable, Dec 22, 9:25 am) a Photo Card whose picture cannot be had (no address for it) opens the window in its failed state, with its one line, not nothing
+//   D11 Done and Escape give focus back to where she was, as HelpPop does
+//   D12 the window is 720 wide from 1920 up, and draws a picture at up to 640 on its long side; under 1920 as it was (420 wide, 480)
+//   D9 words (same day): the Card's menu says "Make a Swatch...", and the window's title "Swatch from a Picture"
 // THE REAL APP, a real mouse. Run: node scripts/harness/ink-picture-dec21.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -75,7 +79,7 @@ await withHarness(async (app) => {
       const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
       await window.__vi.sleep(1200); return true;`);
     const win = () => run(app, `const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const cv = w.querySelector('[data-picture-canvas]'); const b = cv.getBoundingClientRect();
-      return { canvas: { w: cv.width, h: cv.height }, shown: { l: b.left, t: b.top, w: b.width, h: b.height }, suggest: [...w.querySelectorAll('[data-picture-suggest]')].map((e) => e.getAttribute('data-picture-suggest')).sort(), line: (w.querySelector('[data-picture-line]') || {}).textContent || '' };`);
+      return { title: ((w.querySelector('.board-sheet-title') || {}).textContent || '').trim(), canvas: { w: cv.width, h: cv.height }, shown: { l: b.left, t: b.top, w: b.width, h: b.height }, suggest: [...w.querySelectorAll('[data-picture-suggest]')].map((e) => e.getAttribute('data-picture-suggest')).sort(), line: (w.querySelector('[data-picture-line]') || {}).textContent || '' };`);
     const pageRect = () => run(app, `const e = document.querySelector('.forward-only-editor'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(',') + '|' + e.innerText.trim();`);
 
     await open(null);
@@ -85,6 +89,7 @@ await withHarness(async (app) => {
       return { text: p && p.textContent.trim(), cls: p && p.className, doors, same: !!p && !!a && p.className === a.className, inGroup: !!(p && grp && grp.contains(p)), rp: r(p), rg: r(grp), ra: r(a), rb: r(bring), off: !!(p && p.disabled) };`) ?? {};
     ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine still has its two doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 2 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
     const before = await pageRect();
+    await run(app, "document.querySelector('[data-mine-picture]')?.focus(); return null;");
     const opened = await choose('png');
     const w1 = await win();
     ok('D2: a picture she chooses opens the window: the picture on a canvas as big as it was (90 x 30), and its three colours as suggestions', opened === true && !!w1 && w1.canvas.w === 90 && w1.canvas.h === 30 && J(w1.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']), w1);
@@ -104,11 +109,16 @@ await withHarness(async (app) => {
     ok('D5: only the colour is kept: each swatch is {id, hex, at} and nothing else, no file was added to her files, no picture bytes are in what is stored', s3.shelf.every((x) => Object.keys(x).sort().join() === 'at,hex,id') && !!d5 && d5.png === false && d5.files === 0, { shelf: s3.shelf, d5 });
     await run(app, "document.querySelector('[data-picture-done]').click(); await window.__vi.sleep(400);");
     const after = await pageRect(), gone = await win(), v1 = (await view()) ?? { mine: [] };
+    const f1 = await run(app, "const a = document.activeElement; return !!a && a.hasAttribute('data-mine-picture');");
+    ok('D11a: Done gives focus back to where she was (the From a Picture button), not the page body', f1 === true, f1);
     ok('D6b: Done closes it where she was: the page is as it was, and Mine shows the two colours she kept', gone === null && after === before && v1.mine.slice().sort().join() === '#D83A34,#F2C230', { gone, v1: v1.mine });
+    await run(app, "document.querySelector('[data-mine-picture]')?.focus(); return null;");
     await choose('png');
     await app.key('Escape');
     await run(app, 'await window.__vi.sleep(400);');
     ok('D6c: Escape closes it too', (await win()) === null);
+    const f2 = await run(app, "const a = document.activeElement; return !!a && a.hasAttribute('data-mine-picture');");
+    ok('D11b: Escape gives focus back to where she was too', f2 === true, f2);
     await run(app, "if (!document.querySelector('[data-colour-custom-row]')) { document.querySelector('[data-mine-add]')?.click(); await window.__vi.sleep(400); } return null;");
     await choose('text');
     const d7 = await run(app, "return { window: !!document.querySelector('[data-picture-swatch]'), line: (document.querySelector('[data-mine-picture-line]') || {}).textContent || '' };") ?? {};
@@ -120,6 +130,22 @@ await withHarness(async (app) => {
     ok('D8: with 24 swatches New Swatch is off, so the picture door is not on offer', !!d8 && d8.addOff === true && d8.picture === false, d8);
 
     // ---- D9: the other door, a Photo Card on a Board (only the first theme: the menu is the same in all)
+    // D12 (Fable, Dec 22): from 1920 up the window is 720 wide and draws the picture at up to 640 on its long side; under 1920 as it was (420, 480)
+    if (theme === THEMES[0]) {
+      const BIG = `const c = document.createElement('canvas'); c.width = 800; c.height = 400; const x = c.getContext('2d');
+        x.fillStyle = '#D83A34'; x.fillRect(0, 0, 267, 400); x.fillStyle = '#2D7FD3'; x.fillRect(267, 0, 266, 400); x.fillStyle = '#F2C230'; x.fillRect(533, 0, 267, 400);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));`;
+      for (const [w, h, wantInner, wantLong] of [[2560, 1250, 720, 640], [1366, 768, 420, 480]]) {
+        await app.emulateDpr(1, w, h);
+        await run(app, "await window.__vi.sleep(500); if (!document.querySelector('[data-colour-custom-row]')) { document.querySelector('[data-mine-add]')?.click(); await window.__vi.sleep(400); } return null;");
+        await run(app, `${BIG}
+          const input = document.querySelector('[data-mine-picture-file]'); const dt = new DataTransfer(); dt.items.add(new File([blob], 'wide.png', { type: 'image/png' })); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true })); await window.__vi.sleep(1500); return null;`);
+        const m = await run(app, "const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const i = w.querySelector('.board-sheet-inner').getBoundingClientRect(); const c = w.querySelector('[data-picture-canvas]'); return { inner: Math.round(i.width), long: Math.max(c.width, c.height), shown: Math.round(c.getBoundingClientRect().width) };");
+        ok(`D12: at ${w} the window is ${wantInner} wide and the picture is drawn at up to ${wantLong} on its long side`, !!m && Math.abs(m.inner - wantInner) <= 2 && m.long === wantLong, m);
+        await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
+      }
+    }
+
     if (theme === THEMES[0]) {
       await app.goto('/');
       await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before the board' });
@@ -129,26 +155,35 @@ await withHarness(async (app) => {
         const real = window.fetch.bind(window);
         window.fetch = (u, o) => (String(u).includes('/api/file/stubpicture1') ? Promise.resolve(new Response(blob, { status: 200, headers: { 'content-type': 'image/png' } })) : real(u, o));
         window.wrizoCreateJournalPage({ id: 'pic-board', text: 'A board', pageType: 'board', origin: 'journal', source: 'page', createdAt: '2026-12-01T00:00:00.000Z',
-          boxes: [{ id: 'pc', kind: 'text', text: 'Her caption', file: 'file:stubpicture1', x: 0.2, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'tc', kind: 'text', text: 'Only words', x: 0.6, y: 0.2, w: 0.3, h: 0.25, z: 1 }] });
+          boxes: [{ id: 'pc', kind: 'text', text: 'Her caption', file: 'file:stubpicture1', x: 0.2, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'tc', kind: 'text', text: 'Only words', x: 0.6, y: 0.2, w: 0.3, h: 0.25, z: 1 }, { id: 'bc', kind: 'text', text: 'Lost picture', file: 'file:short', x: 0.2, y: 0.6, w: 0.3, h: 0.25, z: 1 }] });
         window.wrizoFlushNow(); location.hash = '#/page/pic-board'; await window.__vi.sleep(2500); return null;`);
       await app.waitFor("!!document.querySelector('.board-canvas .board-box[data-box-id=\"pc\"]')", { label: 'the Photo Card', timeout: 20000 }).catch(() => {});
       const menuOf = (id) => run(app, `const el = document.querySelector('.board-canvas .board-box[data-box-id=${JSON.stringify(id)}]'); if (!el) return null; const b = el.getBoundingClientRect();
         el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 8, clientY: b.top + 8, button: 2 })); await window.__vi.sleep(500);
         const items = [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((e) => e.textContent.trim()); return items;`);
       const withPicture = (await menuOf('pc')) ?? [];
-      ok('D9a: a Photo Card\'s right-click offers "Make a swatch from this picture"', withPicture.includes('Make a swatch from this picture'), withPicture);
+      // OLD (parked; the words changed, Fable Dec 22): ok('D9a: a Photo Card\'s right-click offers "Make a swatch from this picture"', withPicture.includes('Make a swatch from this picture'), withPicture);
+      ok('D9a: a Photo Card\'s right-click offers "Make a Swatch…"', withPicture.includes('Make a Swatch…') && !withPicture.includes('Make a swatch from this picture'), withPicture);
       await run(app, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return null;");
       const without = (await menuOf('tc')) ?? [];
-      ok('D9b: a card with no picture does not', !without.includes('Make a swatch from this picture'), without);
+      // OLD (parked; the words changed, Fable Dec 22): ok('D9b: a card with no picture does not', !without.includes('Make a swatch from this picture'), without);
+      ok('D9b: a card with no picture does not', !without.includes('Make a Swatch…'), without);
       await run(app, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return null;");
       await menuOf('pc');
-      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a swatch from this picture')?.click(); await window.__vi.sleep(1500);");
+      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…')?.click(); await window.__vi.sleep(1500);");
       const n0 = await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;");
       const w9 = await win();
-      ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']), w9);
+      // OLD (parked; the words changed, Fable Dec 22): ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']), w9);
+      ok('D9c: choosing it opens the same window on the card\'s own picture, with its three colours, titled "Swatch from a Picture"', !!w9 && J(w9.suggest) === J(['#2D7FD3', '#D83A34', '#F2C230']) && w9.title === 'Swatch from a Picture', w9);
       await run(app, "document.querySelector('[data-picture-suggest=\"#2D7FD3\"]')?.click(); await window.__vi.sleep(500);");
       const s9 = (await stored()) ?? { shelf: [] };
       ok('D9d: a press keeps the colour in the Board\'s home (the Shelf: this Board is in no Project), and the Board has no new card', liveHexes(s9.shelf).includes('#2D7FD3') && (await run(app, "return document.querySelectorAll('.board-canvas .board-box').length;")) === n0, s9.shelf);
+      await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
+      // D10: a Photo Card whose picture cannot be had (its file has no address) opens the window in its failed state, with its one line
+      await menuOf('bc');
+      await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Make a Swatch…')?.click(); await window.__vi.sleep(1200);");
+      const d10 = await run(app, "const w = document.querySelector('[data-picture-swatch]'); if (!w) return null; const f = w.querySelector('[data-picture-failed]'); const c = w.querySelector('[data-picture-canvas]'); return { line: f ? f.textContent : null, canvasHidden: !!c && (c.hidden || getComputedStyle(c).display === 'none'), suggestions: w.querySelectorAll('[data-picture-suggest]').length };");
+      ok('D10: a Photo Card whose picture cannot be had opens the window in its failed state: its one line, no picture, no colours', !!d10 && /could not be read/.test(d10.line ?? '') && d10.canvasHidden === true && d10.suggestions === 0, d10);
       await run(app, "document.querySelector('[data-picture-done]')?.click(); await window.__vi.sleep(300); return null;");
     }
   }
