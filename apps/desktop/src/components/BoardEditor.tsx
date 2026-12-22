@@ -1636,6 +1636,7 @@ export function BoardEditor({ id }: { id: string }) {
           shape={sheetOf(popupBox)!}
           strokes={popupBox.strokes ?? NO_STROKES}
           historyKey={`${id}:${popupBox.id}`}
+          swatchEntry={{ entryId: id, boxId: popupBox.id }}
           onStrokes={(next) => setBoxes(prev => prev.map(b => (b.id === popupBox.id ? { ...b, strokes: next } : b)))}
           pen={boardPen}
           onPick={(n) => setBoardPen((p) => ({ ...p, ...n }))}
@@ -1876,7 +1877,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true, swatchEntry: { entryId: id } }
           : undefined,
       }
     : {};

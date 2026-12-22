@@ -45,7 +45,9 @@
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     await sleep(500);
-    ok('P2: the INK tab shows the face and a closed Studio, and the paper is in ink', !!q('.wz-ink-face') && !!q('.wz-ink-studio') && q('.wz-ink-studio').getAttribute('aria-expanded') === 'false' && paper() === 'ink', { paper: paper() });
+    // PARKED - SUPERSEDED (Nick, Dec 21, Fable 3:35 pm I1: the Ink tab opens with Studio already open). The original, verbatim:
+    //> ok('P2: the INK tab shows the face and a closed Studio, and the paper is in ink', !!q('.wz-ink-face') && !!q('.wz-ink-studio') && q('.wz-ink-studio').getAttribute('aria-expanded') === 'false' && paper() === 'ink', { paper: paper() });
+    ok('P2 [successor, Dec 21]: the INK tab shows the face and an open Studio, and the paper is in ink', !!q('.wz-ink-face') && !!q('.wz-ink-studio') && q('.wz-ink-studio').getAttribute('aria-expanded') === 'true' && paper() === 'ink', { paper: paper() });
     await v().setStudio(true);
     const door = q('.wz-ink-studio-body .wz-ink-door');
     const bodyText = text(q('.wz-ink-studio-body'));
