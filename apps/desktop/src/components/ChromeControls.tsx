@@ -147,7 +147,8 @@ export function FullscreenToggle() {
       type="button"
       onClick={toggle}
       aria-label={active ? 'Exit full screen' : 'Enter full screen'}
-      style={{ fontFamily: 'inherit', fontSize: '0.75rem', color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
+      className="wz-fullscreen-toggle"
+      style={{ fontFamily: 'inherit', fontSize: '0.75rem', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
     >
       {active ? 'Exit Full Screen' : 'Full Screen'}
     </button>
