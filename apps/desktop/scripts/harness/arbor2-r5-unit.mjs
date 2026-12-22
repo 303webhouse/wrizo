@@ -9,7 +9,15 @@
 //   R4  every r5 rule is in the Arbor file and scoped under the flag (no rule outside :root[data-arbor2] except the mockup's own classes and
 //       the two @font-face blocks, which only load when a flagged rule asks for the face)
 import fs from 'node:fs';
-import { pergola, flutterDelay, flutterMs } from '../../src/arbor2/sun.ts';
+// sun.ts now imports './flag' (no extension), which Node's type stripping cannot resolve: the module is bundled by esbuild (as the other browserless checks do), not loaded raw.
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const esbuild = createRequire(createRequire(path.join(desktop, 'package.json')).resolve('vite'))('esbuild');
+const built = await esbuild.build({ stdin: { contents: "export * from './src/arbor2/sun.ts';", resolveDir: desktop, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false });
+const sun = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
+const { pergola, flutterDelay, flutterMs } = sun;
 
 const checks = [];
 const ok = (name, pass, detail) => checks.push({ name, pass: !!pass, detail });
