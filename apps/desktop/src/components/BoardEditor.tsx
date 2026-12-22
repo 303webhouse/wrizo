@@ -141,6 +141,9 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
+import { DiceDoor } from '../studio/dice/DiceDoor';
+import { useDiceHost } from './board/useDiceHost';
+import { STUDIO_GATE } from '../store/studioGate';
 import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
@@ -956,6 +959,9 @@ export function BoardEditor({ id }: { id: string }) {
     return () => ro.disconnect();
   }, [inkNow, !!initialEntry]);
 
+  // STUDIO's dice (TUTOR-B): what the tray at the Board's foot may read of this Board and write into it. A hook, so it stands above the early return.
+  const diceHost = useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn: plansOn(theme) });
+
   if (!initialEntry) return null;
 
   // FX4 S4 — "minimums = content extents": the canvas can never be dragged
@@ -1570,6 +1576,8 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
+      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 

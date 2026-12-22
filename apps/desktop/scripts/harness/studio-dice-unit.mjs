@@ -4,7 +4,8 @@
 //   D2  the Name Forge, 300 seeds on three sets of her names: twenty results, all different, none one of her names, no stutter, no letter and no run of consonants or vowels that her names lack
 //   D3  what it cannot do it says, and it never pads: one name, names with no vowel, another alphabet, and two short names (fewer than twenty)
 //   D4  a locked line keeps its word, every other line gets a new one, a seed repeats, and every word is from its table
-//   D5  the two pure files import nothing from the app
+//   D5  the pure files import nothing from the app, and the tray and its door import no store, no Tutor and no Board (so STUDIO's room can take them as they are)
+//   D15 where a named Card goes: the first free place in view, never over one of hers, and none when there is none
 //   D6  nothing in src/studio/dice reaches the network, the browser's storage or the app's saved data
 // RED on the tree without the build. Run (from apps/desktop): node scripts/harness/studio-dice-unit.mjs
 import fs from 'node:fs';
@@ -121,9 +122,33 @@ const runs = (w) => { const out = []; let cur = ''; for (const c of w) { if (cur
 {
   const imports = ['tables.ts', 'nameForge.ts'].flatMap((n) => [...src(n).matchAll(/^\s*(?:import|export)\b[^\n]*\bfrom\s+['"]([^'"]+)['"]/gm)].map((m) => `${n} <- ${m[1]}`));
   ok(imports.length === 0, 'D5 the tables and the forge import nothing', imports.join(', '));
+  const moves = ['DiceDoor.tsx', 'studioDice.tsx', 'host.ts'].filter((n) => fs.existsSync(new URL(n, DIR)));
+  const tied = moves.flatMap((n) => [...src(n).matchAll(/^import (?!type )[^\n]*from\s+['"]([^'"]+)['"]/gm)].filter((m) => !['react', './nameForge', './tables', './host'].includes(m[1])).map((m) => `${n} <- ${m[1]}`));
+  ok(moves.length === 3 && tied.length === 0, 'D5b the tray and its door import only React and each other\'s files (no store, no Tutor, no Board)', moves.length === 3 ? tied.join(', ') : 'files: ' + moves.join(' '));
   const files = fs.readdirSync(DIR).filter((n) => /\.tsx?$/.test(n));
   const reach = files.flatMap((n) => { const code = src(n).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); const hit = code.match(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|\blocalStorage\b|\bsessionStorage\b|indexedDB|store\/persistence/g); return hit ? [`${n}: ${hit.join(' ')}`] : []; });
   ok(reach.length === 0, `D6 nothing in src/studio/dice (${files.length} files) reaches the network, the browser's storage or the saved data`, reach.join('; '));
+}
+
+// ---- D15: the placer ----
+if (!fs.existsSync(new URL('freeSpot.ts', DIR))) ok(false, 'D15 src/studio/dice/freeSpot.ts exists');
+else {
+  const P = load(src('freeSpot.ts'));
+  const view = { x: 0, y: 0, w: 1, h: 0.5 };
+  const hit = (s, t) => s && s.x < t.x + t.w && t.x < s.x + 0.2 && s.y < t.y + t.h && t.y < s.y + 0.08;
+  const bare = P.freeSpot(view, [], 0.2, 0.08);
+  ok(!!bare && bare.x < 0.05 && bare.y < 0.05, 'D15a on a bare Board the first place is at the top left of what she sees', JSON.stringify(bare));
+  const die = seeded(5); let over = 0; let out = 0; let found = 0;
+  for (let n = 0; n < 500; n++) {
+    const taken = Array.from({ length: 1 + Math.floor(die() * 14) }, () => ({ x: die() * 0.9, y: die() * 0.45, w: 0.08 + die() * 0.3, h: 0.04 + die() * 0.16 }));
+    const s = P.freeSpot(view, taken, 0.2, 0.08);
+    if (!s) continue;
+    found += 1;
+    if (taken.some((t) => hit(s, t))) over += 1;
+    if (s.x < 0 || s.y < 0 || s.x + 0.2 > 1 || s.y + 0.08 > 0.5) out += 1;
+  }
+  ok(found > 100 && over === 0 && out === 0, 'D15b over 500 crowded Boards a place it gives covers no Card and stays in view', JSON.stringify({ found, over, out }));
+  ok(P.freeSpot(view, [{ x: 0, y: 0, w: 1, h: 0.5 }], 0.2, 0.08) === null, 'D15c with no room it says none', '');
 }
 
 verdict();

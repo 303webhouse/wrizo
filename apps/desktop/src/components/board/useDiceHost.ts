@@ -1,0 +1,90 @@
+// STUDIO'S DICE ON THIS BOARD (TUTOR-B; Fable, Dec 22, 12:05 pm): what the tray (studio/dice/) may read of the open Board and the two writes a press may make, each through the Board's own setBoxes, so the Board's own
+// save keeps them and nothing is saved that was not saved before. "Nothing of hers is written over": a name goes into a Card only when it has no words, a rolled word into a field only when it is empty, and each
+// Undo takes back its own press and leaves alone whatever she has changed since.
+import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react';
+import { generateId, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
+import { withCardText } from '../../store/textMarks';
+import { rowsOfCard, withCardValue } from '../../store/cardKinds';
+import { sheetOf } from '../../store/inkSheet';
+import { addPlacement } from '../../store/walk';
+import type { BoardView } from '../../store/boardKind';
+import type { DeskTermId } from '../../store/lexicon/terms';
+import { freeSpot, type Area } from '../../studio/dice/freeSpot';
+import type { DiceCard, DiceHost } from '../../studio/dice/host';
+import { ADD_CARD_GAP, NEW_CARD_H, groupMembers, maxBottom } from './geometry';
+import { clearOfMenu } from './useBoardBox';
+import type { Box } from '../../types';
+
+const NAMED_W = 0.2;   // a name's Card is a small one, the width Studio's place Cards have
+
+export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn }: {
+  id: string;
+  t: (term: DeskTermId) => string;
+  boxes: Box[];
+  boxesRef: MutableRefObject<Box[]>;
+  setBoxes: Dispatch<SetStateAction<Box[]>>;
+  lastSavedRef: MutableRefObject<Box[]>;
+  selectedId: string | null;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  wrapRef: RefObject<HTMLDivElement | null>;
+  boardMode: BoardView;
+  /** fields are drawn on this Board (plansOn(theme)): where they are not, a rolled word is only to read */
+  fieldsOn: boolean;
+}): DiceHost {
+  // the one selected Card she writes on herself: not a group, a Sheet, a picture, a ported Page's Card or a saved talk
+  const chosen = boxes.find((b) => b.id === selectedId);
+  const own = chosen && chosen.kind === 'text' && !chosen.sourceEntryId && !chosen.file && !chosen.talk && !sheetOf(chosen) && groupMembers(boxes, chosen.groupId).length <= 1 ? chosen : null;
+  const card: DiceCard | null = own ? {
+    id: own.id,
+    empty: !(own.text ?? '').trim(),
+    fields: fieldsOn && own.cardKind ? rowsOfCard(boxes, own).filter((r) => r.type === 'text' && !!r.name).map((r) => ({ id: r.id, name: r.name as string, empty: !r.value })) : [],
+  } : null;
+
+  /** a free place in what she can see above the tray, else under everything */
+  const place = (): { x: number; y: number; seen: boolean } => {
+    const canvas = canvasRef.current, wrap = wrapRef.current;
+    const c = canvas?.getBoundingClientRect();
+    if (canvas && wrap && c && c.width) {
+      const unit = (r: DOMRect): Area => ({ x: (r.left - c.left) / c.width, y: (r.top - c.top) / c.width, w: r.width / c.width, h: r.height / c.width });
+      const frame = unit(wrap.getBoundingClientRect());
+      const tray = wrap.parentElement?.querySelector<HTMLElement>('.wz-dice-tray:not([hidden])');
+      const floor = Math.min(frame.y + frame.h, tray ? unit(tray.getBoundingClientRect()).y : Infinity);
+      const x = Math.max(0, frame.x), y = Math.max(0, frame.y);
+      const taken = [...canvas.querySelectorAll('.board-box, .flux3-node-h, .flux3-node-f, .flux3-node-t')].map((el) => unit(el.getBoundingClientRect()));
+      const spot = freeSpot({ x, y, w: Math.min(1, frame.x + frame.w) - x, h: floor - y }, taken, NAMED_W, NEW_CARD_H);
+      if (spot) return { ...spot, seen: true };
+    }
+    return { x: clearOfMenu(NAMED_W), y: maxBottom(boxesRef.current) + ADD_CARD_GAP, seen: false };
+  };
+
+  const name = (word: string) => {
+    if (card?.empty) {
+      const into = card.id;
+      setBoxes((prev) => prev.map((b) => (b.id === into && !(b.text ?? '').trim() ? withCardText(b, word) : b)));
+      return () => setBoxes((prev) => prev.map((b) => (b.id === into && b.text === word ? withCardText(b, '') : b)));
+    }
+    const at = place();
+    const placement = addPlacement(boardMode, boxesRef.current);
+    const made: Box = { id: generateId(), kind: 'text', x: at.x, y: at.y, w: NAMED_W, h: NEW_CARD_H, z: boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: word, ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+    setBoxes((prev) => [...prev, made]);
+    if (!at.seen) requestAnimationFrame(() => requestAnimationFrame(() => canvasRef.current?.querySelector(`[data-box-id="${made.id}"]`)?.scrollIntoView({ block: 'nearest' })));
+    return () => {
+      const now = boxesRef.current.find((b) => b.id === made.id);
+      if (!now || now.text !== word || now.fields || now.cardKind) return;   // she has made it her own since: it stays
+      saveBoardBoxes(id, boxesRef.current);
+      stashDeletedBoxes(id, [made.id]);
+      setBoxes((prev) => prev.filter((b) => b.id !== made.id));
+      lastSavedRef.current = boxesRef.current;
+    };
+  };
+
+  const fill = (field: string, word: string) => {
+    const at = card?.fields.find((f) => f.empty && f.name.trim().toLowerCase() === field.toLowerCase());
+    if (!card || !at) return null;
+    const into = card.id, fieldId = at.id;
+    setBoxes((prev) => withCardValue(prev, into, fieldId, word));
+    return () => setBoxes((prev) => (prev.find((b) => b.id === into)?.fields?.[fieldId] === word ? withCardValue(prev, into, fieldId, null) : prev));
+  };
+
+  return { card, name, fill, t };
+}
