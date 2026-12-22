@@ -2691,6 +2691,12 @@ export const CANONICAL_CHROME = {
   cardFieldLink: "link · {to}",
   cardFieldDoc: "Doc",
   cardFieldPick: "Choose…",
+  // THE TWO PICKERS (B2, Dec 22; the words of the plan, which Fable took)
+  cardFieldPicture: "Picture",
+  cardFieldPlace: "Place",
+  cardFieldOtherBoard: "On Another Board…",
+  cardFieldNoPictures: "No Pictures on This Board Yet",
+  cardFieldNoPlaces: "No Places Yet",
   cardFieldClear: "Clear “{name}”",
   cardFieldRemove: "Remove “{name}”",
   cardFieldMove: "Move “{name}”",

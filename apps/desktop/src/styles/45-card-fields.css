@@ -36,3 +36,12 @@
 :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .wz-cf-value, :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields input.wz-cf-name, :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .wz-cf-add{ box-sizing:border-box; min-height:var(--sz-btn-h); }
 :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields button{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); }
 :is([data-theme='machina'], [data-theme='plateau']) .board-popup--fields .board-popup-eyebrow{ font-size:max(11px, var(--sz-card-tag)); }
+/* THE TWO PICKERS (B2): a picture is a square, chosen from a small grid of squares; square corners, no outline where the picture makes its own edge */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-picturing{ display:flex; flex-direction:column; align-items:stretch; gap:8px; width:100%; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) button.wz-cf-open{ cursor:pointer; text-align:left; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-pictures{ display:grid; grid-template-columns:repeat(auto-fill, minmax(calc(64px + 16px * var(--wz-t)), 1fr)); gap:8px; max-height:calc(220px + 60px * var(--wz-t)); overflow:auto; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-picture{ display:block; padding:0; border:2px solid transparent; background:none; cursor:pointer; aspect-ratio:1; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-picture:hover, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-picture:focus-visible{ border-color:var(--text-hi); outline:none; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-picture .wz-cf-thumb{ width:100%; height:100%; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-thumb{ display:inline-block; flex:none; width:var(--sz-btn-h); height:var(--sz-btn-h); object-fit:cover; object-position:top; background:var(--ink-800, var(--ink-border)); vertical-align:middle; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cf-none{ color:var(--text-mid); font-size:max(12px, var(--sz-card-tag)); }

@@ -2613,3 +2613,9 @@ peopleFieldCrest=Crest
 peopleFieldHistory=History
 peopleFieldSeat=Seat
 guideProjRoomWbPeople=Your people and their Houses, linked into a family
+# THE TWO PICKERS OF PEOPLE AND HOUSES (PRESETS-B, B2, Dec 22): pictures and places (reorg/CardFields.tsx)
+cardFieldPicture=Picture
+cardFieldPlace=Place
+cardFieldOtherBoard=On Another Board…
+cardFieldNoPictures=No Pictures on This Board Yet
+cardFieldNoPlaces=No Places Yet

@@ -92,6 +92,7 @@ import { GoalCelebration } from './WritingIncentives';
 import { addChildren, sceneDoorFor, childTitleOf, childQuestionOf } from '../store/childSteps';
 import { graftTo } from '../store/grafts';
 import { usePlace } from '../store/usePlace';
+import { sectionsOf } from '../store/place';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
@@ -1598,7 +1599,8 @@ export function BoardEditor({ id }: { id: string }) {
     <BoardCardPopup
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && !placeFacts(id, boxes, popupBox, setBoxes) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
-        facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} />,
+        facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
+          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: e.boxes }))} />,
         panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
