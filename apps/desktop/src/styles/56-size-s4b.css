@@ -1,0 +1,49 @@
+/* S4b: THE FLOOR (POLISH, Dec 22; Fable's Dec 21 1:05 pm "one sheet, each selector max(today, the floor) or a named exception"). The census of every visible word under the size table's floor for its width
+   (11 px at 1366 to 13 at 2560) on the Page with Page Setup, the font list, the Ink tab, the Back menu and the rail's pop-outs open, and the Notes home (size-s4b-census, run 51184250551), lifted here. Words that
+   are labels take the table's menu LABEL row (11 -> 13, the floor itself); words that are a row's own words take its ROW row (12 -> 15) or its BUTTON words; arrows and carets take the arrow row. Every rule reads
+   max(the largest a theme drew there, the token): nothing shrinks. Machina, Arbor and Flux only (Nomad's sizes are NOMAD's).
+   NAMED EXCEPTIONS, not lifted here: the rail's own words and its box (the table's own 10 -> 11 row); the readouts at the page's foot (page count, word count, Flux's foot line: they stand on the page's tracks and a
+   taller foot would move the page, page-primacy canon); the top bar's "Section n of m" and its dot (pinned by machina-one-size-dec4); glyphs that are icons in a ring or a corner (the "?", "i", the pop-out's x,
+   the box settings' caret). */
+@media (min-width:1366px){
+  /* Page Setup: the smallest words in the menu beside 15 px neighbours; lifted to their rows' own */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-page-setup-label, .wz-page-setup-value, .wz-page-setup-apply){ font-size:max(12px, var(--sz-menu-row-words)); }
+
+  /* the font list and "Add a font": they rise together, to the Font box's words above them (S4's type-add-field pin: the box keeps the rows' size) */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-type-row, .wz-type-addinput){ font-size:max(14px, var(--sz-btn-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-type-addgo, .wz-type-addlookup){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type-num-unit{ font-size:max(11px, var(--sz-menu-label)); }
+
+  /* the Front menu's Sections list, its style button and the Text tab's "More" (each keeps what it was at 1366 where that was at or over 11) */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-parts-head{ font-size:max(10px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-parts-num, .reorg-parts-words, .reorg-text-fold-word){ font-size:max(11px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-parts-tool, .reorg-parts-structure-btn){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-dockind-btn{ font-size:max(12px, var(--sz-btn-words)); }
+
+  /* the Ink tab's rows, groups and stepper; its swatch chips to the smallest press (they are 22 px in a 540 menu) */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-ink-row-word, .wz-ink-door, .wz-ink-studio-word){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-group{ font-size:max(10px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-size-value{ font-size:max(10.5px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-size .mode-tbtn{ font-size:max(11px, var(--sz-menu-arrow)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-chips .wz-ink-chip{ width:max(22px, var(--sz-press-min)); height:max(22px, var(--sz-press-min)); }
+
+  /* arrows and carets */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-ink-arrow, .reorg-dockind-caret, .reorg-parts-structure-fold, .reorg-text-fold-mark){ font-size:max(10px, var(--sz-menu-arrow)); }
+
+  /* the rail's pop-outs: their words, the labels to the label row and the rows' words to the row row */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-doors-kicker, .wz-sections-heading){ font-size:max(10px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-notes-newest{ font-size:max(10.5px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-reorg-head-count, .wz-reorg-group-head, .wz-door-hint, .wz-door-channel, .wz-door-tag, .wz-sections-sort, .wz-reorg-row-meta, .wz-reorg-recent-sort > button,
+    .wz-reorg-box-settings-title, .wz-reorg-box-settings-for, .wz-notes-search-hint){ font-size:max(11px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-notes-tags-count, .wz-notes-here-count){ font-size:max(11.5px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cascade-panel-title{ font-size:max(12px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-save-project, .wz-cascade-panel-body .wz-page-setup-note){ font-size:max(10px, var(--sz-menu-row-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-cascade-empty, .wz-reorg-empty, .wz-cascade-link, .wz-cascade-row > button, .wz-door-word, .wz-place-page-title){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-notes-search > input{ font-size:max(12.5px, var(--sz-menu-row-words)); }
+
+  /* the Notes home's doors in the desk's own rail */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .desk-rail-label{ font-size:max(11px, var(--sz-menu-label)); }
+
+  /* a Section's foot, on the page: it was painted as large as her words (11 px x the page's zoom, 19.6 at 2560); it paints 11 -> 15 */
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot{ font-size:calc((11px + 4px * var(--wz-t)) / var(--wz-k, 1)); }
+}
