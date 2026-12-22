@@ -5,6 +5,26 @@
 :root[data-nomad][data-theme='nomad']{ --nomad-loop:var(--nomad-faint); --nomad-thread:color-mix(in srgb, var(--nomad-muted) 66%, transparent); --nomad-lift-shadow:rgba(0, 0, 0, .5); }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-loop:var(--nomad-dim); --nomad-lift-shadow:rgba(60, 62, 44, .22); }
 
+/* ---------- THE BOARD IS THE WINDOW (the Wrizors' picture 06; Fable, Dec 22, 3:56 pm: "The sky and the sand are its ground, both sizes, night and day": "no box, no edge, no column"). components/board/useBoardBox.ts gives the
+   Open view the window from edge to edge and marks the stage; the Cards lie on the land. nomad-board-window.mjs reads all of it live. ---------- */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-wrap{ border-color:transparent !important; background:transparent; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas{ background:transparent !important; }
+/* THE SKY IS QUIETER UNDER A BOARD, so every word on a Card reads at 4.5 or better wherever the Card lies, at the horizon too: the ember pool, which is under a page's sheet everywhere else, is down to a third. No patch behind the words */
+:root[data-nomad][data-theme='nomad'][data-nomad-board]{ --nomad-ember-alpha:.13; }
+:root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-room='light']{ --nomad-ember-alpha:.05; }
+/* the corner that sizes the canvas shows when she comes to it: at rest it drew the corner of a box that is gone */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle{ opacity:0; transition:opacity .15s ease; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle:is(:hover, :active){ opacity:1; }
+/* the handles go with the edge (nomad-v1.css hides a side's handle where a point of light stands). Where one is kept (Menus on the Page, or a Board too full for a point) it stands inside the window's own edge, its menu beside it */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor.desk-frame-sliver-anchor--board{ left:var(--board-l); right:auto; width:300px; max-width:none; pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board .wz-sliver{ pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board :is(.wz-sliver-grip, .wz-sliver-panel[data-open='true']){ pointer-events:auto; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board .wz-sliver .wz-sliver-grip{ left:0; right:auto; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r) - 16px); right:auto; width:16px; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board .wz-tutor-grip{ left:0; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-panel-anchor--board{ right:calc(var(--board-r) + 16px); }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-filter{ left:42px; right:42px; }
+
 /* ---------- CARDS, OPTION B (Nick, Dec 17, 8:22 pm, ruling 7: "Let's go with the bracket mockup for now"; Fable's order item 2a, sketches nomad-cards-dec17 "B"): no edge at rest. Her words lie on
    the ground from the Card's own left edge, and a short line starts each Card, just above its top-left corner. Corner brackets show the Card's bounds while the pointer is over it, while it is
    selected (a press, a drag or a resize selects it, and so does a tap on a touch screen), while the connecting arm is over it, and on keyboard focus. One ::before draws both (the line alone, or

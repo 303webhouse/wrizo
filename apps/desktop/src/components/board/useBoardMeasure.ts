@@ -55,7 +55,8 @@ export function useBoardMeasure({ wrapRef, boardMode }: {
       raf = 0;
       // Never collapse: a very short viewport gets a small wrap that scrolls its
       // content, never a fall-back to the width-only 78vh.
-      const avail = Math.max(160, Math.round(stage.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 2));
+      const foot = stage.hasAttribute('data-board-window') ? window.innerHeight : stage.getBoundingClientRect().bottom - 2;   // Nomad's Board is the window: it runs to the window's foot (useBoardBox.ts)
+      const avail = Math.max(160, Math.round(foot - el.getBoundingClientRect().top));
       // THRASH GUARD (the deskFrameActive race lineage): the ResizeObserver
       // watches the STAGE, never the wrap, and the stage is `flex:1;
       // min-height:0` — its height is fixed by the flex column, NOT by the
@@ -73,7 +74,8 @@ export function useBoardMeasure({ wrapRef, boardMode }: {
     const ro = new ResizeObserver(schedule);
     ro.observe(stage);
     window.addEventListener('resize', schedule);
-    return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', schedule); };
+    document.addEventListener('wz-board-moved', schedule);   // the Board was placed again (useBoardBox.ts), as when she changes theme
+    return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', schedule); document.removeEventListener('wz-board-moved', schedule); };
   }, [boardMode === 'open']);   // W1: as the width measure above - re-attach when the wrap (re)mounts
   return { containerWidthPx, widthMeasured, availHeightPx };
 }

@@ -56,6 +56,7 @@ export function floatBox(at: Point, margin: [number, number], band: [number, num
 }
 /** The page's band: its top and bottom (the window's, less an edge, where there is no page). */
 function bandOf(): [number, number] {
+  if (rootHas('data-nomad-board')) return standRoom();   // a Board is the window: between the top bar and the corner signs
   const p = document.querySelector('.mode-page')?.getBoundingClientRect();
   return p && p.height > 0 ? [Math.max(0, p.top), Math.min(window.innerHeight, p.bottom)] : [FLOAT_EDGE, window.innerHeight - FLOAT_EDGE];
 }
@@ -130,6 +131,11 @@ function watchLand(): void {
   look();
 }
 function marginOf(side: Side, to: 'sheet' | 'words' = 'sheet'): [number, number] | null {
+  // ON A BOARD THERE IS NO PAGE TO KEEP CLEAR OF (Fable, Dec 22, 3:56 pm: the Board is the window): a menu lies over it, as in the other themes, anywhere between the rail and the window's edge
+  if (rootHas('data-nomad-board')) {
+    const r = document.querySelector('.wz-reorg-rail'), strip = r && getComputedStyle(r).visibility !== 'hidden' ? document.querySelector('.desk-frame-strip')?.getBoundingClientRect() : undefined;
+    return [(strip && strip.width > 0 ? strip.right : 0) + FLOAT_EDGE, window.innerWidth - FLOAT_EDGE];
+  }
   // PARKED, NOT DELETED (item 1): const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
   const words = to === 'sheet' ? document.querySelector('.mode-page') : (document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page'));
   if (!words) return null;
@@ -257,7 +263,8 @@ function gripAt(side: Side): Point | null {
 }
 function startAt(side: Side, at?: Point): Point | null {
   if (rootHas('data-nomad-laid-out')) return null;
-  return at ?? (rootHas('data-nomad-on-page') ? gripAt(side) : highestDoor(side));
+  // a Board so full that a side has no point clear of its Cards keeps that side's handle, and the menu opens from it
+  return at ?? (rootHas('data-nomad-on-page') ? gripAt(side) : highestDoor(side) ?? (rootHas('data-nomad-board') ? gripAt(side) : null));
 }
 /** A press on a handle opens the app's own drawer by itself: in Nomad, say first where it opens (from the handle under "Menus on the Page" alone; beside the page otherwise, never where a door last left it). */
 function onGrip(e: MouseEvent): void {
@@ -265,7 +272,7 @@ function onGrip(e: MouseEvent): void {
   const g = (e.target as Element | null)?.closest?.('.wz-sliver-grip, .wz-tutor-grip');
   if (!g || g.getAttribute('aria-expanded') === 'true') return;
   const side: Side = g.classList.contains('wz-sliver-grip') ? 'left' : 'right';
-  setFloat(side, rootHas('data-nomad-on-page') && !rootHas('data-nomad-laid-out') ? gripAt(side) : null);
+  setFloat(side, (rootHas('data-nomad-on-page') || rootHas('data-nomad-board')) && !rootHas('data-nomad-laid-out') ? gripAt(side) : null);
 }
 
 /** Open the Front (left) or the Back (right) menu, floating from `at` (her point; a key's is the side's highest door). False when this surface has no such menu. */
