@@ -1,6 +1,7 @@
 // STUDIO'S DICE ON A BOARD, THE SCREEN (TUTOR-B; Fable, Dec 22, 12:05 pm: "Nick said yes to STUDIO's first slice, so the door is yours": one small dice mark at the foot of every Board, laid over the canvas as the zoom bar is
 // and clear of it; a tray with Roll, Room and Names; shut at every visit, nothing remembered; not in the Feedback tab, and "No AI" leaves it alone). The real app, a real pointer. The D numbers are the plan's.
-//   D7   no press makes a request (fetch, XHR and beacons counted across every press)
+//   D7   no press makes a request of its own: fetch, XHR and beacons are recorded across every press; the only ones allowed are the app's own save and settings calls (it makes them with no tray at all), and none of
+//        those carries a rolled name she did not press. A probe the check sends itself proves the record sees a request
 //   D8   with No AI on the mark and the tray are there and work, and the Board's Feedback tab is as it was (gone)
 //   D9   rolling and forging write nothing: the browser's storage is the same, key for key, and so no rolled word is anywhere a request could read it from (D10)
 //   D11  the tray's file is not loaded until the mark is first pressed, then exactly one new file is; a Page opened cold loads none
@@ -45,7 +46,14 @@ async function run(app, part) {
   const lines = () => ev("Object.fromEntries([...document.querySelectorAll('[data-dice-line]')].map((l) => [l.getAttribute('data-dice-line'), l.getAttribute('data-word')]))");
   const fillable = () => ev("[...document.querySelectorAll('button[data-dice-word]')].map((b) => b.getAttribute('data-dice-word'))");
   const typeIn = async (text) => { await press('[data-dice-samples]', 200); await app.cdp('Input.insertText', { text }); await sleep(250); };
-  const SPY = `(() => { window.__calls = []; const f = window.fetch; window.fetch = (...a) => { window.__calls.push('fetch ' + String(a[0])); return f(...a); }; const o = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) { window.__calls.push('xhr ' + u); return o.apply(this, arguments); }; const b = navigator.sendBeacon?.bind(navigator); if (b) navigator.sendBeacon = (u, d) => { window.__calls.push('beacon ' + u); return b(u, d); }; null; })()`;
+  const SPY = `(() => { window.__calls = []; const note = (url, body) => window.__calls.push({ url: String(url), body: typeof body === 'string' ? body : '' });
+    const f = window.fetch; window.fetch = (u, o) => { note(u?.url ?? u, o?.body); return f(u, o); };
+    const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return open.apply(this, arguments); }; XMLHttpRequest.prototype.send = function (d) { note(this.__u, d); return send.apply(this, arguments); };
+    const b = navigator.sendBeacon?.bind(navigator); if (b) navigator.sendBeacon = (u, d) => { note(u, d); return b(u, d); }; null; })()`;
+  // the app's own: it saves and reads her settings by these with or without the tray (the run of this check on the tree with no dice saw all three)
+  const OWN = ['/api/sync', '/api/prefs', '/api/rail'];
+  const calls = () => ev('window.__calls.slice()');
+  const others = (list) => list.map((c) => c.url.replace(/^https?:\/\/[^/]+/, '').split('?')[0]).filter((u) => !OWN.includes(u));
 
   const seed = async ({ noAi = false, width = 1366, height = 768 } = {}) => {
     await app.emulateDpr(1, width, height);
@@ -122,7 +130,7 @@ async function run(app, part) {
     const got = await names();
     const tab = await ev("!!document.querySelector('#wz-tutor-tab-tutor')");
     ok('D8 with No AI on: the mark and the tray work (twenty names), and the Board has no Feedback tab, as before', got.length === 20 && tab === false, { got: got.length, tab });
-    ok('D7b with No AI on no press made a request', (await ev('window.__calls.length')) === 0, await ev('window.__calls'));
+    ok('D7b with No AI on no press made a request of its own', others(await calls()).length === 0, others(await calls()));
     ok('D0c every control pressed was reached by a real pointer', unreached.length === 0, unreached);
     return;
   }
@@ -206,7 +214,13 @@ async function run(app, part) {
   await press('[data-dice-undo]', 300); await sleep(2600);
   now = await stored();
   ok('D16d Undo clears Size and leaves Age', !now.find((c) => c.id === 'dc-port')?.fields?.['f-size'] && now.find((c) => c.id === 'dc-port')?.fields?.['f-age'] === 'very old', now.find((c) => c.id === 'dc-port'));
-  ok('D7a no press made a request', (await ev('window.__calls.length')) === 0, await ev('window.__calls'));
+  const all = await calls();
+  ok('D7a no press made a request of its own: nothing but the app\'s save and settings calls', others(all).length === 0, others(all));
+  const pressed = [second[0], second[1]];   // the two she pressed are her Cards now
+  const leaked = first.concat(second).filter((n) => !pressed.includes(n) && all.some((c) => new RegExp('\\b' + n + '\\b').test(c.body)));
+  ok('D7c and none of those calls carries a rolled name she did not press', second.length === 20 && leaked.length === 0, leaked);
+  await ev("fetch('/api/dice-probe').catch(() => {}); null"); await sleep(300);
+  ok('D7d control: a request the check sends itself is seen and counted', J(others(await calls())) === J(['/api/dice-probe']), others(await calls()));
   ok('D0d every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
 

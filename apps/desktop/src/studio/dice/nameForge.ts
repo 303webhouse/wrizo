@@ -83,7 +83,9 @@ export function forge(names: readonly string[], rng: () => number, want: number 
   const tails: string[] = [];
   for (const w of hers) {
     for (let i = 1; i < w.length; i++) {
-      if (isVowel(w[i - 1]) !== isVowel(w[i])) { heads.push(w.slice(0, i)); tails.push(w.slice(i)); }
+      if (isVowel(w[i - 1]) === isVowel(w[i])) continue;
+      heads.push(w.slice(0, i));
+      if (hasVowel(w.slice(i))) tails.push(w.slice(i));   // a tail of consonants alone made "Orriw"
     }
   }
   const hasRun = new Set<string>();

@@ -1,7 +1,7 @@
 // BROWSERLESS CHECK for STUDIO'S DICE, THE PURE FILES (TUTOR-B; Fable, Dec 22, 7:05 am: "build now what no door changes: tables.ts, nameForge.ts, D1 to D4, and the pure files' half of D5 and D6, red first"; 9:25 am for the columns).
 // The studio-client-unit pattern: apps/desktop/src/studio/dice/*.ts are loaded through TypeScript and run as they are.
 //   D1  every table has its die's count of entries; no entry is empty, longer than two words or repeated in its table; Roll has a place (size, age, terrain, weather) and a person (role, manner, want), Roll the Room has time, weather, light, ways out
-//   D2  the Name Forge, 300 seeds on three sets of her names: twenty results, all different, none one of her names, no stutter, no letter and no run of consonants or vowels that her names lack
+//   D2  the Name Forge, 300 seeds on three sets of her names: twenty results, all different, none one of her names, no stutter, no letter and no run of consonants or vowels that her names lack, and no ending her names do not end with
 //   D3  what it cannot do it says, and it never pads: one name, names with no vowel, another alphabet, and two short names (fewer than twenty)
 //   D4  a locked line keeps its word, every other line gets a new one, a seed repeats, and every word is from its table
 //   D5  the pure files import nothing from the app, and the tray and its door import no store, no Tutor and no Board (so STUDIO's room can take them as they are)
@@ -52,7 +52,7 @@ const isV = (c) => 'aeiouyàáâäãåæèéêëìíîïòóôöõøùúûüœ'.
 const runs = (w) => { const out = []; let cur = ''; for (const c of w) { if (cur && isV(c) !== isV(cur[0])) { out.push(cur); cur = ''; } cur += c; } if (cur) out.push(cur); return out; };
 // ---- D2 ----
 {
-  const short = []; const same = []; const hers = []; const stutter = []; const foreign = [];
+  const short = []; const same = []; const hers = []; const stutter = []; const foreign = []; const tails = [];
   for (const set of SETS) {
     const low = set.map((s) => s.toLowerCase());
     const have = low.flatMap((w) => runs(w));
@@ -64,6 +64,8 @@ const runs = (w) => { const out = []; let cur = ''; for (const c of w) { if (cur
         if (low.includes(w)) hers.push(w);
         if (/(.{2,3})\1/.test(w) || /(.)\1\1/.test(w)) stutter.push(w);
         if (!runs(w).every((r) => r.length === 1 ? low.some((s) => s.includes(r)) : have.some((h) => h.includes(r)))) foreign.push(w);
+        let from = w.length - 1; while (from > 0 && !isV(w[from])) from -= 1;   // the last vowel and whatever follows it
+        if (!low.some((s) => s.endsWith(w.slice(from)))) tails.push(w);
       }
     }
   }
@@ -72,6 +74,7 @@ const runs = (w) => { const out = []; let cur = ''; for (const c of w) { if (cur
   ok(hers.length === 0, 'D2c none of her own names comes back', hers.slice(0, 5).join(', '));
   ok(stutter.length === 0, 'D2d no stutter and no letter three times running', stutter.slice(0, 5).join(', '));
   ok(foreign.length === 0, 'D2e every letter, and every run of consonants or of vowels, is one her names have', foreign.slice(0, 8).join(', '));
+  ok(tails.length === 0, 'D2h a name ends as one of hers ends (its last vowel and whatever follows it): no "Orriw", no "Orrirn"', tails.slice(0, 8).join(', '));
   const eye = F.forge(SETS[0], seeded(7)).names;
   ok(eye.every((w) => /^\p{Lu}/u.test(w) && w.length >= 3 && w.length <= 14), 'D2f each is a capitalised word of a name\'s length', eye.join(' '));
   ok(JSON.stringify(F.forge(SETS[0], seeded(7)).names) === JSON.stringify(eye) && JSON.stringify(F.forge(SETS[0], seeded(8)).names) !== JSON.stringify(eye), 'D2g a seed repeats and another seed differs', '');
