@@ -10,6 +10,7 @@
 //   H9  Houses with their people; an empty House is listed; a House is never a person
 //   H10 someone with two partners stands between them; a parent with no parents stands just above their own child
 //   H11 reading writes nothing, and reads the same twice
+//   H13 everyone with no House is listed for "No House Yet"; a House itself never is (the chart's Houses view; Nick's defaults, Dec 22)
 //   H12 500 people in under 50 ms (the middle of seven runs)
 //
 // Run:  node apps/desktop/scripts/harness/people-chart-unit.mjs
@@ -27,7 +28,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 12;
+const WANT = 13;
 
 if (!fs.existsSync(path.join(SRC, 'store', 'peopleChart.ts'))) {
   console.log('FAIL  src/store/peopleChart.ts does not exist yet\n\nPEOPLE-CHART-UNIT VERIFY: FAIL - 1/1 failed');
@@ -192,6 +193,11 @@ run('H12: 500 people, five generations in couples, ten Houses, are worked out in
   const line = chart(Array.from({ length: 500 }, (_, i) => P(`n${i}`, i ? { parent: `n${i - 1}` } : {})));
   const pass = seats(c).length === 500 && c.rows.length === 5 && c.houses.length === 10 && line.rows.length === 500 && mid < 50;
   return [pass, `middle ${mid.toFixed(1)} ms of ${times.map((t) => t.toFixed(0)).join(' ')}; rows ${c.rows.length}, seats ${seats(c).length}`];
+});
+
+run('H13: everyone with no House is listed for "No House Yet", in Card order; a lost House still counts as one; a House never', () => {
+  const c = chart([card('oake', 'house'), card('ash', 'house', {}, { deletedAt: T }), P('a', { house: 'oake' }), P('b'), P('c', { house: 'ash' }), P('d', { parent: 'b' })]);
+  return [J(c.noHouse) === J(['b', 'd']), J(c.noHouse)];
 });
 
 const passed = checks.filter((c) => c.pass).length;
