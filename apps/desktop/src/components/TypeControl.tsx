@@ -303,7 +303,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
           {deviceRows((n) => face?.source === 'device' && face.name === n, (n) => { onPickFace(deviceFace(n)); setOpen(false); })}
         </ul>
       )}
-      <div className="wz-type-size" data-word={t('typeSizeWord')}>   {/* data-word: Nomad shows it as the row's word (picture 04a); no other theme reads it */}
+      <div className="wz-type-size" data-word={theme === 'nomad' ? t('typeSizeWord') : undefined}>   {/* data-word: Nomad shows it as the row's word (picture 04a); on Nomad only, so every other theme's type control is main's to the byte */}
         <button type="button" className="mode-tbtn wz-type-step" aria-label={t('typeSmaller')} aria-disabled={down === null} onMouseDown={keepFocus} onClick={() => { if (down !== null) sizeTo(down); }}>{'−'}</button>
         {/* ARBOR v2 MOCKUP r17 (the Wrizors' note md5 a17aae25: "- [ 11 pt ] +"): under the flag the number and its unit share one hairline box; r10
             put the wrapper back around main's input after the rebase took main's markup. Off the flag the input stands bare in the row, as on main
