@@ -51,6 +51,10 @@ try {
           await shot(`m1-flux-${label}-${W}`);
           console.log(`INFO [flux, ${W}, ${label}] ` + JSON.stringify(g));
           ok(`[flux, ${W}, ${label}] the frame is taken`, !!g.page, g);
+          if (label === 'both') {
+            const probe = await ev(`(() => { const out = {}; for (const [k, x, y] of [['frontEdge', 707, 600], ['frontEdgeL', 706, 600], ['pageEdgeL', 724, 600], ['backEdge', 1852, 600], ['pageEdgeR', 1836, 600], ['frontFoot', 600, 1204], ['backFoot', 2100, 1204]]) { out[k] = document.elementsFromPoint(x, y).slice(0, 4).map((e) => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { sel: e.tagName.toLowerCase() + '.' + String(e.className).split(' ').slice(0, 3).join('.'), box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], bw: [c.borderTopWidth, c.borderRightWidth, c.borderBottomWidth, c.borderLeftWidth].join(' '), bc: c.borderRightColor, sh: c.boxShadow.slice(0, 80), bg: c.backgroundImage.slice(0, 60), ol: c.outlineStyle }; }); } return out; })()`);
+            console.log('PROBE ' + JSON.stringify(probe));
+          }
         }
       }
     }
