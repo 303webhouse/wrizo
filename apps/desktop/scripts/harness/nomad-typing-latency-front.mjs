@@ -121,6 +121,7 @@ await withHarness(async (app) => {
   await app.mouseMove(2550, 1240);
   await settle();
   const front0 = await app.evalJs(FRONT);
+  await app.evalJs('window.__ntl = []');   // only the 300 typed keys are timed, not the press that opened the menu
   const len0 = (await caret(app))?.textLength ?? null, box0 = await pageBox(app);
   const after = [];
   for (const run of RUNS) {
