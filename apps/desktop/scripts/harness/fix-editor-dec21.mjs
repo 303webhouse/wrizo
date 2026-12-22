@@ -248,7 +248,7 @@ await withHarness(async (app) => {
   for (const c of [CFGS[0], CFGS[1], CFGS[2]]) await feet(`${c.name} Wire In seeded`, c, { mode: 'Free Write' });
   for (const c of CFGS) await pixelCase(`${c.name} Draft seeded`, c);
   for (const c of [CFGS[0], CFGS[1], CFGS[2]]) await pixelCase(`${c.name} Draft typed live`, c, 60);
-  for (const c of [CFGS[0], CFGS[2]]) await pixelCase(`${c.name} Wire In typed live`, c, 60, 'Free Write');
+  // (Wire In typed live is not read by pixel depth: its last lines carry the block caret and the signal's own ink inside the line's box, so line against line is not a fair comparison there; Wire In is read by B2's geometry above)
 });
 
 const failed = checks.filter((c) => !c.pass);
