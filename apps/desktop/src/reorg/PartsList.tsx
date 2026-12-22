@@ -12,7 +12,7 @@ import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
 import { MoveMark, TrashMark } from './menuMarks';
 import { requestDelete } from '../store/deleteGate';
-import { setTrashNote, useTrashNote } from './trashNote';
+import { holdTrash, setTrashNote, takeTrash, useTrashNote } from './trashNote';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -397,22 +397,27 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const words = fill(t(f.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: f.words });
     requestDelete(() => trashNow(p.id), { title: fill(t(f.nested ? 'reorgPartTrashAskNested' : 'reorgPartTrashAsk'), { name: f.name, words, n: f.nested }) });
   };
+  const finishTrash = (id: string) => {
+    const r = trashPart(id);
+    if (!r.ok) { say(t('reorgPartTrashOnly')); return; }
+    flushNow();
+    setSaid(null); setUndo(null);
+    setTrashNote({ token: r.token, text: fill(t(r.token.nested ? 'reorgPartTrashedNested' : 'reorgPartTrashed'), { name: r.token.name, n: r.token.nested }) });
+  };
   const trashNow = (id: string) => {
     const f = trashFacts(id);
     if (!f || !docId) return;
     save();
-    const finish = () => {
-      const r = trashPart(id);
-      if (!r.ok) { say(t('reorgPartTrashOnly')); return; }
-      flushNow();
-      setSaid(null); setUndo(null);
-      setTrashNote({ token: r.token, text: fill(t(r.token.nested ? 'reorgPartTrashedNested' : 'reorgPartTrashed'), { name: r.token.name, n: r.token.nested }) });
-    };
     const s = parts.findIndex((x) => x.id === f.run[0]);
     const target = f.run.includes(latest.id) ? (parts[s - 1] ?? parts[s + f.run.length]) : null;
     const te = target ? getJournalEntry(target.id) : null;
-    if (te) { movingToSection(te.id); navigate(routeForEntry(te)); requestAnimationFrame(() => requestAnimationFrame(finish)); } else finish();
+    if (te) { holdTrash(id, te.id); movingToSection(te.id); navigate(routeForEntry(te)); } else finishTrash(id);
   };
+  // the Section she was on goes to the Trash once the page she was sent to is the one open (this list is drawn again for it)
+  useEffect(() => {
+    const id = takeTrash(latest.id);
+    if (id) requestAnimationFrame(() => finishTrash(id));
+  }, [latest.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const putBack = () => {
     if (!trashNote) return;
     save();
@@ -504,7 +509,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="down" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}><MoveMark way="down" /></button>
               {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="in" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}><MoveMark way="in" /></button>}
               {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="out" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}><MoveMark way="out" /></button>}
-              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="trash" data-tip={onlyRun(hs, he) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(hs, he) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(hs, he) ? 'true' : undefined} disabled={!docId} onClick={() => trash(hp)}><TrashMark /></button>
+              <button type="button" className="reorg-parts-tool reorg-part-trash" data-structure-trash="" data-tip={onlyRun(hs, he) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(hs, he) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(hs, he) ? 'true' : undefined} disabled={!docId} onClick={() => trash(hp)}><TrashMark /></button>
             </span>
             <InkTip root={foldRef} />
             <button type="button" className="reorg-parts-tool" data-structure-act="join" disabled={here <= 1} onClick={() => join(hp)}>{t('reorgPartJoin')}</button>
@@ -592,8 +597,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     <button type="button" data-part-act="down" className="reorg-part-move" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}><MoveMark way="down" /></button>
                     {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-move" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><MoveMark way="in" /></button>}
                     {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-move" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><MoveMark way="out" /></button>}
+                    <button type="button" data-part-trash="" className="reorg-part-trash" data-tip={onlyRun(s, e) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(s, e) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(s, e) ? 'true' : undefined} disabled={!docId} onClick={() => trash(p)}><TrashMark /></button>
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
-                    <button type="button" data-part-act="trash" className="reorg-part-move" data-tip={onlyRun(s, e) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(s, e) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(s, e) ? 'true' : undefined} disabled={!docId} onClick={() => trash(p)}><TrashMark /></button>
                     {storyOn && isSessionSection(p.id) && (
                       <button type="button" data-part-act="story" className="reorg-part-move" data-tip={t('reorgStoryOpen')} aria-label={t('reorgStoryOpen')} aria-haspopup="dialog" onClick={(ev) => { askStory(p.id, ev.currentTarget); setOpenMenu(null); }}><StoryMark /></button>
                     )}

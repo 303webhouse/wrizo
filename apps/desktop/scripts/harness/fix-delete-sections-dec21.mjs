@@ -85,10 +85,10 @@ await withHarness(async (app) => {
     await ev(`document.querySelector('[data-part-more=${J(id)}]')?.click(); null`);
     await soft(`!!document.querySelector('[data-part-menu=${J(id)}]')`, 5000);
   };
-  const menuTrash = (id) => ev(`(() => { const b = document.querySelector('[data-part-menu=${J(id)}] [data-part-act="trash"]'); return b ? { text: (b.textContent || '').trim(), tip: b.getAttribute('data-tip'), label: b.getAttribute('aria-label'), disabled: b.disabled, aria: b.getAttribute('aria-disabled') } : null; })()`);
-  const clickMenuTrash = async (id) => { await ev(`document.querySelector('[data-part-menu=${J(id)}] [data-part-act="trash"]')?.click(); null`); await new Promise((r) => setTimeout(r, 500)); };
+  const menuTrash = (id) => ev(`(() => { const b = document.querySelector('[data-part-menu=${J(id)}] [data-part-trash]'); return b ? { text: (b.textContent || '').trim(), tip: b.getAttribute('data-tip'), label: b.getAttribute('aria-label'), disabled: b.disabled, aria: b.getAttribute('aria-disabled') } : null; })()`);
+  const clickMenuTrash = async (id) => { await ev(`document.querySelector('[data-part-menu=${J(id)}] [data-part-trash]')?.click(); null`); await new Promise((r) => setTimeout(r, 500)); };
   const structOpen = () => ev(`(() => { const b = document.querySelector('[data-parts-structure-toggle]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); return !!b; })()`);
-  const structTrash = () => ev(`(() => { const b = document.querySelector('[data-structure-act="trash"]'); return b ? { text: (b.textContent || '').trim(), tip: b.getAttribute('data-tip'), label: b.getAttribute('aria-label'), disabled: b.disabled, aria: b.getAttribute('aria-disabled') } : null; })()`);
+  const structTrash = () => ev(`(() => { const b = document.querySelector('[data-structure-trash]'); return b ? { text: (b.textContent || '').trim(), tip: b.getAttribute('data-tip'), label: b.getAttribute('aria-label'), disabled: b.disabled, aria: b.getAttribute('aria-disabled') } : null; })()`);
   const putBack = async () => { await ev(`document.querySelector('[data-trash-undo]')?.click(); null`); await new Promise((r) => setTimeout(r, 900)); };
   const sameRows = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -144,7 +144,7 @@ await withHarness(async (app) => {
       await soft(`location.hash.includes(${J(id('bravo'))}) && !!document.querySelector(${J(ED)})`, 12000); await new Promise((r) => setTimeout(r, 900));
       await menuOpen(); await structOpen(); await new Promise((r) => setTimeout(r, 300));
       const rect3 = await rect();
-      await ev(`document.querySelector('[data-structure-act="trash"]')?.click(); null`); await new Promise((r) => setTimeout(r, 500));
+      await ev(`document.querySelector('[data-structure-trash]')?.click(); null`); await new Promise((r) => setTimeout(r, 500));
       await pressDialog(true);
       await soft(`location.hash.includes(${J(id('alpha'))})`, 8000); await new Promise((r) => setTimeout(r, 1500));
       const h3 = await route(), open3 = await ev(`document.querySelector('.wz-sliver')?.getAttribute('data-open')`), tab3 = await ev(`document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected')`), l3 = await line();

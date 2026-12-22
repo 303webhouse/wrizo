@@ -12,3 +12,13 @@ export function useTrashNote(docId: string | null): TrashNote | null {
   const n = useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => note);
   return n && docId && n.token.docId === docId ? n : null;
 }
+
+// THE TRASH THAT WAITS FOR THE PAGE TO SWAP: the Section she is on is trashed only once she is on the one she was sent to (the page she leaves would otherwise find itself in the Trash and send her to the Desk). The list that mounts
+// for the new page takes it (a few seconds at most; after that it is forgotten).
+let held: { id: string; goTo: string; at: number } | null = null;
+export function holdTrash(id: string, goTo: string): void { held = { id, goTo, at: Date.now() }; }
+export function takeTrash(openId: string): string | null {
+  if (!held || held.goTo !== openId) return null;
+  const h = held; held = null;
+  return Date.now() - h.at < 5000 ? h.id : null;
+}
