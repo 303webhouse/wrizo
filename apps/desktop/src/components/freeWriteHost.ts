@@ -45,8 +45,8 @@ export function planHost(prev: readonly RunHtml[] | null, next: readonly RunHtml
 // THE BROWSER'S OWN DRAWING OF A COMPOSITION, TAKEN BACK (DICT-1, Fable, Dec 22). A soft keyboard and dictation compose: the browser writes the word into the host itself, and Free Write then draws it from its model. Since the host
 // is appended to rather than written whole (above), the browser's copy was left standing: every composed word drawn twice. So what the BROWSER changes is noted - only between its `beforeinput` and its `input`, never our own writes -
 // and undone at compositionend: the host is as it was before the word, and the model's write is the one drawing. The page is neither read nor written whole: the cost is the size of the browser's own changes. Her caret goes back with
-// it: putting a text node's characters back drops the caret to the node's start, and a composition that commits nothing has no later write to move it.
-export interface CompositionDraft { before(): void; after(): void; forget(): void; undo(): void }
+// it when nothing will be written next: putting a text node's characters back drops the caret to the node's start. After a commit the editor places the caret itself, and a second placing would cost a layout on a long page.
+export interface CompositionDraft { before(): void; after(): void; forget(): void; undo(giveCaretBack: boolean): void }
 export function compositionDraft(host: Node): CompositionDraft {
   let notes: MutationRecord[] = [];
   let seen: MutationRecord[] = [];
@@ -62,7 +62,7 @@ export function compositionDraft(host: Node): CompositionDraft {
     },
     after() { notes.push(...seen, ...watch.takeRecords()); stop(); },
     forget() { notes = []; },
-    undo() {
+    undo(giveCaretBack) {
       stop();
       if (!notes.length) return;
       for (let i = notes.length - 1; i >= 0; i -= 1) {
@@ -73,7 +73,7 @@ export function compositionDraft(host: Node): CompositionDraft {
         m.removedNodes.forEach((n) => { m.target.insertBefore(n, next); });
       }
       // only while the page still has the focus: a composition ended by her leaving must not pull her back
-      if (was && was[0].isConnected && was[2].isConnected && host.contains(document.activeElement)) document.getSelection()?.setBaseAndExtent(...was);
+      if (giveCaretBack && was && was[0].isConnected && was[2].isConnected && host.contains(document.activeElement)) document.getSelection()?.setBaseAndExtent(...was);
       notes = [];
     },
   };

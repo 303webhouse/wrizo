@@ -588,7 +588,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (it.toLowerCase().includes('forward')) return; // no forward erasure
         if (composingRef.current || e.isComposing) skipCompEndRef.current = true;
         composingRef.current = false;
-        draft.undo();
+        draft.undo(true);
         handleBackspace();
         return;
       }
@@ -622,7 +622,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const onCompStart = () => { composingRef.current = true; skipCompEndRef.current = false; draft.forget(); }; // a NEW composition is not the one a delete stopped (that one may never send its end)
     const onCompEnd = (e: CompositionEvent) => {
       composingRef.current = false;
-      draft.undo(); // the browser's copy of the words goes; the model draws them
+      draft.undo(!e.data); // the browser's copy of the words goes; the model draws them
       if (skipCompEndRef.current) { skipCompEndRef.current = false; return; } // a delete aborted this composition
       const data = e.data || '';
       if (data) handleTyped(data); // commit the finalized text
