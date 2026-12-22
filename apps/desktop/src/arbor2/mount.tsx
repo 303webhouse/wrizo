@@ -108,13 +108,13 @@ const setRoom = (c: Choice) => { const v = dataRoomOf(c); if (v) root.setAttribu
 // rule reaches another theme; under the explicit ?arbor2=1 it stays on, as before.
 const markArbor = () => { if (isArbor2()) root.setAttribute('data-arbor2', 'true'); else root.removeAttribute('data-arbor2'); };
 markArbor();
-subscribeTheme(() => { markArbor(); applyRoom(); });   // (leaving Arbor takes the room's colours off <html> at once; coming back writes them again at once, inside the fade or not)
+subscribeTheme(() => { markArbor(); applyRoom(); shadeSun(); });   // (leaving Arbor takes the room's colours off <html> at once; coming back writes them again at once, inside the fade or not)
 // NICK RULED (Nov 9, 11:29 pm, via Fable): the night room takes brown B - set before the room's tokens are first read; the bar's Night browns row
 // (Now / A / B / C) is gone with A and C (styles/arbor-v2.css). In-session attribute, nothing stored.
 root.setAttribute('data-arbor2-brown', 'b');
 applyRoom();
 mountScrollReveal();   // 4b (Fable, Nov 10; Nick's Nov 4 rule): the page's scrollbar shows only while she scrolls, hovers on it or drags it
-mountSun(root);   // item 6: the day room's light (r19: its old pergola is no longer drawn - arbor-v2.css; sun.ts still writes the afternoon's ground)
+const shadeSun = mountSun(root);   // item 6: the day room's light (r19: its old pergola is no longer drawn - arbor-v2.css; sun.ts still writes the afternoon's ground)
 mountPergola();   // r19 §18.1: the Wrizors' pergola shadow, in the room and at 4% on the page at rest (pergola.ts; stores nothing)
 mountPaper();     // the sun layer has a hole over the page, the vignette too off Typewriter (paper.ts; r22: the zoomed page's sheet retired)
 mountChrome(root);    // r5 §2c.1: the top bar drawn flush to the window's top, the "..." inside it (chrome.ts; the page never moves)
