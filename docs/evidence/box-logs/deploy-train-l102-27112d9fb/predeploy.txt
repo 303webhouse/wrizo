@@ -1,0 +1,6 @@
+﻿predeploy 2026-12-22 20:40:12Z
+train-l102-1 27112d9fb4df468f640dc5b7998891f273d6d9e0
+main 4d781f58414a21aabaa752e7572ea4a4aaf1d904
+pair: default on fa82af0ee 1011/1017 (51127350271), the six red files all check files, mended and green on both legs (51145456749 on 6d1070e18, 51145870456 on 27112d9fb); parked 1017/1017 on 27112d9fb (51145884999); browserless 51145863868 green; Fable read the mends (Dec 22, 12:17 pm)
+bundle index-BTja3nfm.js equals the pair's on both legs
+server diff none; box turn L102 vs L101 level (docs/evidence/box-logs/speed-dec22-l102-l101, -long)

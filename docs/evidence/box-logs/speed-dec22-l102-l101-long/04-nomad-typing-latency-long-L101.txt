@@ -1,0 +1,12 @@
+INFO  NT5 (not judged on the long page) marks {"m0":25,"m1":25}
+INFO  NT-LATENCY-LONG keydown -> second frame, 300 keys: median 52.2 ms, p95 54 ms, max 101.6 ms
+
+ROWS-SHADOW VERIFY: PASS (302 renders checked, shadow == DOM on every one)
+PASS  NT0 (premise) Nomad, by day, 2560 x 1250; the Page scrolls; the walk has marks on the ground  [{"up":true,"theme":"nomad","room":"light","size":[2560,1250],"scrolls":true,"land":true,"paths":102,"marks":25}]
+PASS  NT1 Ctrl+End puts the caret at the very end, on screen, and neither its place on screen nor the scroll moves as the rows settle (2 px)  [{"e0":{"offset":254412,"top":797.3,"visible":true,"scrollTop":56544,"atBottom":false,"scrollHeight":57380,"textLength":254412},"e1":{"offset":254412,"top":797.3,"visible":true,"scrollTop":56544,"atBottom":false,"scrollHeight":57380,"textLength":254412}}]
+PASS  NT2 a real click three-quarters down lands the caret on the character clicked (within one), and the line does not move, on the click or as the rows settle (2 px)  [{"target":{"x":1345,"y":617,"offset":191840,"wordTop":598.1},"c0":{"offset":191840,"top":390.9,"visible":true,"scrollTop":42692,"atBottom":false,"scrollHeight":57380,"textLength":254412},"c1":{"offset":191840,"top":390.9,"visible":true,"scrollTop":42692,"atBottom":false,"scrollHeight":57380,"textLength":254412}}]
+PASS  NT3 typing there advances the caret by one, and the line stays where it is (2 px)  [{"c1":{"offset":191840,"top":390.9,"visible":true,"scrollTop":42692,"atBottom":false,"scrollHeight":57380,"textLength":254412},"t1":{"offset":191841,"top":390.9,"visible":true,"scrollTop":42692,"atBottom":false,"scrollHeight":57380,"textLength":254413}}]
+PASS  NT4 300 real keystrokes at the end in six runs: every key lands, the caret stays on screen after each run, and the scroll never moves back up  [{"len0":254413,"len1":254713,"after":[{"offset":254463,"visible":true,"scrollTop":56569,"marks":25},{"offset":254513,"visible":true,"scrollTop":56569,"marks":25},{"offset":254563,"visible":true,"scrollTop":56588,"marks":25},{"offset":254613,"visible":true,"scrollTop":56607,"marks":25},{"offset":254663,"visible":true,"scrollTop":56607,"marks":25},{"offset":254713,"visible":true,"scrollTop":56625,"marks":25}]}]
+PASS  NT6 the page does not move or resize while she types (2 px)  [{"box0":[724,96,1112,1043],"box1":[724,96,1112,1043]}]
+
+NOMAD-TYPING-LATENCY-LONG VERIFY: PASS (6 checks)

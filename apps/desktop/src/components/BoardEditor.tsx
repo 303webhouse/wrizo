@@ -100,6 +100,9 @@ import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from 
 import type { InkPen } from './InkStratum';
 import { InkLayer } from './ink/InkLayer';
 import { SheetPopup } from './board/SheetPopup';
+import { PictureSwatch, type PictureSource } from './ink/PictureSwatch';
+import { fileUrl } from '../store/files';
+import { swatchHomeOf } from '../store/inkSwatchHome';
 import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { useReorgPiece } from '../reorg/themeGate';
@@ -404,6 +407,8 @@ export function BoardEditor({ id }: { id: string }) {
   // the entryId of the card currently being pinned, or null. Reuses
   // PinToBoardSheet verbatim (S2's own words — "nothing new invented").
   const [shelfPinEntryId, setShelfPinEntryId] = useState<string | null>(null);
+  const swatchReturn = useRef<HTMLElement | null>(null);   // where focus was when the card's menu opened: the swatch window gives it back
+  const [swatchPicture, setSwatchPicture] = useState<PictureSource | null>(null);   // INK I3: a Photo Card's picture, open in the swatch window (only its colour is kept)
   // B2 S5 — the board-side "Existing page…" door (ExistingPagePicker.tsx).
   const [existingPageOpen, setExistingPageOpen] = useState(false);
 
@@ -1088,9 +1093,11 @@ export function BoardEditor({ id }: { id: string }) {
     const box = boxesRef.current.find(b => b.id === boxId);
     if (!box || box.kind === 'connection' || box.kind === 'board-meta') return;
     const items: ContextMenuItem[] = [];
+    swatchReturn.current = document.activeElement as HTMLElement | null;
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
     if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), onSelect: () => toggleTrace(box.id) });
+    if (isPictureCard(box) && !isSystemBoard && box.file) { const ref = box.file; items.push({ label: t('inkPictureMake'), onSelect: () => { void fileUrl(ref).then((url) => setSwatchPicture(url ? { url } : { failed: true }), () => setSwatchPicture({ failed: true })); } }); }
     if (box.kind === 'text' && box.sourceEntryId) items.push({ label: t('boardEditCopy'), onSelect: () => setPopupBoxId(box.id) });
     // W5 - the writer's finished-mark, on a Deck's text cards: "Mark lit" / "Unmark" (Flux [LOCK] / [UNLOCK]) - the same door as the Walk's, last of the card's own acts
     if (deckBoard && box.kind === 'text' && !isSystemBoard) items.push({ label: isLit(box) ? t('walkUnlit') : t('walkLit'), onSelect: () => toggleLit(box) });
@@ -1893,6 +1900,7 @@ export function BoardEditor({ id }: { id: string }) {
       {portOpen && <PortToBoardSheet sourceIds={[id]} onClose={() => setPortOpen(false)} />}
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
       {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
+      {swatchPicture && <PictureSwatch home={swatchHomeOf(id)} source={swatchPicture} returnTo={swatchReturn.current} onClose={() => setSwatchPicture(null)} />}
       {existingPageOpen && <ExistingPagePicker boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced}
         beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}
     </>
