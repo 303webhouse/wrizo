@@ -28,6 +28,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
 
+const PHONE = { sent: [] };   // the phone's stand-in server (url, server) and every body the phone pushed to /api/sync
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist-web');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon' };
 // the phone's page is its own entry (/m/) with its own bundle: the same tiny stand-in as mobile-shell.mjs, signed in, with nothing to sync
@@ -39,7 +40,7 @@ function servePhone() {
     if (p === '/auth/signup-status') return send(res, 200, { open: true });
     if (p === '/auth/logout') { res.writeHead(204); return res.end(); }
     if (p.startsWith('/auth/')) return send(res, 200, { id: 'main', email: '', name: 'main' });
-    if (p === '/api/sync') return send(res, 200, { serverTime: new Date().toISOString(), pull: {}, rejected: [] });
+    if (p === '/api/sync') { PHONE.sent.push(body); return send(res, 200, { serverTime: new Date().toISOString(), pull: {}, rejected: [] }); }
     if (p === '/api/rail') return send(res, 200, { rail: { pins: {}, boxes: {} } });
     if (p === '/api/prefs') return send(res, 200, { prefs: null });
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
@@ -216,15 +217,17 @@ const SURFACES = {
     save: async (app) => { await app.evalJs("document.querySelector('[data-new-note-keep]') && document.querySelector('[data-new-note-keep]').click()"); await sleep(500); await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()'); await sleep(300); },
   },
 };
-const PHONE = {};
 const phoneSurface = (which) => ({
   hasCount: false,
   phone: true,
   themes: ['phone'],
   // the phone keeps a note in more than one place (the page, the waiting copy, its drafts): the check reads KEY BY KEY, so a word held twice in ONE key is a double and a word held once in two keys is not
   stored: (app) => app.evalJs("(() => { let all = ''; for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ''; all += ' ' + v; } return all; })()"),
-  perKey: (app, word) => app.evalJs(`(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const n = ((localStorage.getItem(k) || '').match(new RegExp(${J(word)}, 'gi')) || []).length; if (n) out[k] = n; } return out; })()`),
+  perKey: (app, word) => which === 'note'
+    ? Promise.resolve(Object.fromEntries(PHONE.sent.map((b, i) => [`sync#${i}`, (b.match(new RegExp(word, 'gi')) || []).length]).filter(([, n]) => n)))
+    : app.evalJs(`(() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const n = ((localStorage.getItem(k) || '').match(new RegExp(${J(word)}, 'gi')) || []).length; if (n) out[k] = n; } return out; })()`),
   open: async (app, theme) => {
+    PHONE.sent.length = 0;
     await bootDesk(app, 'flux', 390, 844);
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     if (!PHONE.url) { const sv = await servePhone(); PHONE.url = sv.url; PHONE.server = sv.server; }
@@ -249,7 +252,7 @@ const phoneSurface = (which) => ({
   read: async (app) => ({ visible: await app.evalJs(`document.querySelector(${J(which === 'pad' ? 'textarea[data-write-page]' : '#mc-note')}).value`), count: null }),
   select: (app, word) => app.evalJs(SELECT_JS(`document.querySelector(${J(which === 'pad' ? 'textarea[data-write-page]' : '#mc-note')})`, word)),
   replace: (app, data) => app.evalJs(REPLACE_JS(`document.querySelector(${J(which === 'pad' ? 'textarea[data-write-page]' : '#mc-note')})`, data)),
-  save: async (app) => { await sleep(900); },   // the phone keeps its words as she types (page.keep / the waiting note); read from storage as it stands
+  save: async (app) => { if (which === 'note') { await app.evalJs("(() => { const b = document.querySelector('[data-send]'); if (b) b.click(); return !!b; })()"); await sleep(1800); } else await sleep(900); },   // the Write page keeps its words as she types (the waiting note); the Note sheet keeps them when she presses Send, and the stand-in server records what was sent
 });
 SURFACES.phonepad = phoneSurface('pad');
 SURFACES.phonenote = phoneSurface('note');
