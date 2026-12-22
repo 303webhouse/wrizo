@@ -72,6 +72,7 @@ export const MODULE_PARTS = {
     'components/board/useBoardTakes.ts',   // what storage gains for the open Board
     'components/board/useBoardReflow.ts',
     'components/board/shapeFit.ts',   // NOMAD N3: how large a shape must be for her words
+    'components/board/CardTurnHandle.tsx',   // NOMAD N3: the handle that turns a Card
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
     'components/board/useBoardPictures.ts',   // a picture dropped or pasted onto a Board
     'components/board/BoardFilter.tsx',   // T5: the filter row at the Board's head

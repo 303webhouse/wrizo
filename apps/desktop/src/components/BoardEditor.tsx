@@ -108,7 +108,8 @@ import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
-import { CardLines, cardLook, ShapeStrip, TurnHandle } from '../nomad/cardShapes';
+import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
+import { TurnHandle } from './board/CardTurnHandle';
 import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, outerBox, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
