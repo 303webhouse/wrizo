@@ -23,7 +23,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (x) => JSON.stringify(x);
 const EXPECTED = 7;
-const SIZES = [[2560, 1250], [1366, 768]];
+const SIZES = [[1366, 768], [2560, 1250]];
 const WORDS = 'The bell rang at low water and nobody owned up to it. Mara counted the steps from the quay to the gate and wrote the number on her wrist.\n\nBy the third night the ferry had stopped running, and the town began to talk about the far well as if it had always been there.';
 // the observers of the whole body's rows, counted from before the app starts
 const WATCH = `(() => { const P = MutationObserver.prototype, O = P.observe, D = P.disconnect, live = new Set();
@@ -49,12 +49,13 @@ const INFO = `(() => { const e = document.querySelector('[data-rk]'); if (!e) re
   const svg = b.content === 'none' || b.display === 'none' ? e.querySelector('svg') : null; const q = svg && svg.getBoundingClientRect();
   return { box: { x: r.left, y: r.top, w: r.width, h: r.height }, after, back, before: !svg && b.content !== 'none' && b.display !== 'none', svg: q ? { cx: q.left + q.width / 2, cy: q.top + q.height / 2, w: q.width, h: q.height } : null }; })()`;
 const PAINT = {
-  glyph: "[data-rk]::before{ background:#00ff00 !important; -webkit-mask:none !important; mask:none !important; filter:none !important; transition:none !important; } [data-rk]::after{ visibility:hidden !important; transition:none !important; } [data-rk]{ background:none !important; transition:none !important; }",
-  after: "[data-rk]::after{ -webkit-mask:none !important; mask:none !important; background:#ff00ff !important; filter:none !important; transition:none !important; } [data-rk]::before{ visibility:hidden !important; } [data-rk] svg{ visibility:hidden !important; } [data-rk]{ background:none !important; transition:none !important; }",
-  back: "[data-rk]{ background:#ff00ff !important; transition:none !important; } [data-rk]::after{ visibility:hidden !important; transition:none !important; } [data-rk]::before{ visibility:hidden !important; } [data-rk] svg{ visibility:hidden !important; }",
+  glyph: ["[data-rk]::before{ background:#00ff00 !important; -webkit-mask:none !important; mask:none !important; filter:none !important; transition:none !important; } [data-rk]::after{ visibility:hidden !important; transition:none !important; }", 'none'],
+  after: ["[data-rk]::after{ -webkit-mask:none !important; mask:none !important; background:#ff00ff !important; filter:none !important; transition:none !important; } [data-rk]::before{ visibility:hidden !important; } [data-rk] svg{ visibility:hidden !important; }", 'none'],
+  back: ["[data-rk]::after{ visibility:hidden !important; transition:none !important; } [data-rk]::before{ visibility:hidden !important; } [data-rk] svg{ visibility:hidden !important; }", '#ff00ff'],
 };
-const STYLE = (css) => `(() => { let s = document.getElementById('rk-style'); if (!s) { s = document.createElement('style'); s.id = 'rk-style'; document.head.appendChild(s); } s.textContent = ${J(css)}; return true; })()`;
-const UNSTYLE = "(() => { const s = document.getElementById('rk-style'); if (s) s.remove(); return true; })()";
+const STYLE = ([css, bg]) => `(() => { let s = document.getElementById('rk-style'); if (!s) { s = document.createElement('style'); s.id = 'rk-style'; document.head.appendChild(s); } s.textContent = ${J(css)};
+  const e = document.querySelector('[data-rk]'); if (e) { e.style.setProperty('background', ${J(bg)}, 'important'); e.style.setProperty('transition', 'none', 'important'); } return true; })()`;
+const UNSTYLE = "(() => { const s = document.getElementById('rk-style'); if (s) s.remove(); const e = document.querySelector('[data-rk]'); if (e) { e.style.removeProperty('background'); e.style.removeProperty('transition'); } return true; })()";
 // a gradient's stops as [alpha, px from its centre]; a step is hard when the paint turns over in under a quarter pixel
 const split = (s) => { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
 const alphaOf = (c) => { if (/^transparent/.test(c)) return 0; const m = c.match(/^rgba\(([^)]*)\)/); if (m) return Number(m[1].split(',')[3]); return 1; };
@@ -64,7 +65,7 @@ const hardSteps = (paint, w, h) => { const g = (paint.match(/radial-gradient\(([
   const bad = []; for (let i = 1; i < st.length; i++) { const p = st[i - 1], q = st[i]; if (p.a == null || q.a == null || p.at == null || q.at == null) { bad.push('unread: ' + p.raw + ' | ' + q.raw); continue; } if (Math.abs(p.a - q.a) >= 0.5 && q.at - p.at < 0.25) bad.push(`${p.raw} -> ${q.raw}`); } return bad; };
 
 await withHarness(async (app) => {
-  let w = 2560, h = 1250;
+  let [w, h] = SIZES[0];
   const away = async () => { await app.mouseMove(Math.round(w / 2), 40); await sleep(300); };
   const press = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(60); await app.mouseUp(p.x, p.y); await sleep(1200); };
   const reset = async () => { await app.key('Escape'); await sleep(250); await app.key('Escape'); await app.evalJs('document.activeElement && document.activeElement.blur()'); await away(); await sleep(700); };
@@ -122,9 +123,12 @@ await withHarness(async (app) => {
       await sleep(900); await away();
       const where = `${w} ${room === 'light' ? 'day' : 'night'}`;
       all.push(...(await rings(where, ['rail', 'modes', 'cairn'])));
-      // the rail's glyph under the pointer, where the rail stands
+      // the rail: it stands when the cairn is pressed; its chosen glyph, then one under the pointer
+      const cairn = await app.evalJs("(() => { const e = document.querySelector('.nomad-here'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + 16), y: Math.round(r.top + r.height / 2) }; })()");
+      if (cairn) { await press(cairn); await app.mouseMove(Math.round(w / 2), Math.round(h / 2)); await sleep(500); all.push(...(await rings(where + ' (the rail standing)', ['rail']))); }
       const rg = await app.evalJs("(() => { const e = [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item > .wz-strip-glyph')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && getComputedStyle(x).visibility !== 'hidden' && !x.parentElement.classList.contains('active'); }); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
-      if (rg) { await app.mouseMove(rg.x, rg.y); await sleep(500); const got = await app.evalJs(TAG(".wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph")); if (got) { const save = HOSTS[0][1]; HOSTS[0][1] = '.wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph'; all.push(...(await rings(where + ' (under the pointer)', ['rail']))); HOSTS[0][1] = save; } await away(); }
+      if (rg) { await app.mouseMove(rg.x, rg.y); await sleep(500); const got = await app.evalJs(TAG(".wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph")); if (got) { const save = HOSTS[0][1]; HOSTS[0][1] = '.wz-reorg-rail .wz-strip-item:hover > .wz-strip-glyph'; all.push(...(await rings(where + ' (under the pointer)', ['rail']))); HOSTS[0][1] = save; } }
+      await reset();
       const fd = (await doors('left'))[0];
       if (fd) { await press(fd); await away();
         if (watchOpen == null) watchOpen = await app.evalJs("typeof window.__nomadRowWatchers === 'function' ? window.__nomadRowWatchers() : null");
@@ -137,7 +141,10 @@ await withHarness(async (app) => {
         }
         await reset(); }
       const bd = (await doors('right'))[0];
-      if (bd) { await press(bd); await away(); const got = await rings(where, ['back tab']); if (got.length) seen.back++; all.push(...got); await reset(); }
+      if (bd) { await press(bd); await away();
+        const gt = await app.evalJs("(() => { if (document.querySelector(\".wz-tutor-panel .wz-drawer-tab[aria-selected='true']:not(#wz-tutor-tab-links):not([data-mark='true'])\")) return null; const e = [...document.querySelectorAll(\".wz-tutor-panel .wz-drawer-tab:not(#wz-tutor-tab-links):not([data-mark='true'])\")].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+        if (gt) { await press(gt); await away(); }
+        const got = await rings(where, ['back tab']); if (got.length) seen.back++; all.push(...got); await reset(); }
     }
   }
   await sleep(600);
