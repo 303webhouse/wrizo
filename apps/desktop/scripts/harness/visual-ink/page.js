@@ -266,7 +266,9 @@
     ok('R3: see-through - at 60% the stroke carries alpha 0.4', last(id).alpha === 0.4 && last(id).size === 17, pick(last(id), FIELDS));
 
     await openRow('colour');
-    await click('.wz-ink-row-body [data-colour-custom]');
+    // PARKED - SUPERSEDED (INK I2a, Dec 21; the pair found it): the Ink tab's Colour row has a home for her swatches, and its door to the hex field is the worded button "New Swatch" ([data-mine-add]); "+ Custom..." stays only where there is no home. The line, verbatim:
+    // await click('.wz-ink-row-body [data-colour-custom]');
+    await click('.wz-ink-row-body [data-mine-add], .wz-ink-row-body [data-colour-custom]');
     await setValue('.wz-ink-row-body [data-colour-hex]', 'red');
     const refused = q('.wz-ink-row-body [data-colour-use]') && q('.wz-ink-row-body [data-colour-use]').disabled;
     // the field opens holding '#': a code typed or pasted with its own '#', or with none, is the same colour
