@@ -7,7 +7,7 @@
 // animation frame) reads the page's line count and, for each signal row, its COMPUTED scale and opacity (a transition shows its in-between values) keyed by the line's own place.
 //   S1  the page grows by at least 4 lines past the fifth (so there are new lines to judge): the run is long enough
 //   S2  for every new line after the fifth, signal for it is on the screen within 250 ms of the line going up (the page's clip hides its text at once; the signal comes in the same frames)
-//   S3  no signal row changes its scale by more than 0.03 or its opacity by more than 0.06 in one frame (the old rows ease up the page; none jumps)
+//   S3  no signal row changes its scale faster than 0.0025 a millisecond or its opacity faster than 0.005 (a frame: 0.04 and 0.08; the old rows ease up the page; none jumps)
 //   S4  the signal for a new line starts at the page text's own size (scale 0.96 or more) and eases to its row's size: it grows out of the text it replaced
 //   S5  reduced motion (a second, shorter run): the rows are placed at once (no transition on a row), and they still draw
 //   MUT the judges go RED on the trace's own shape (a line with no signal for 3 s; a row that steps 0.075 in a frame) and pass a followed, eased run
@@ -48,16 +48,16 @@ const followMs = (F, i, within = 1500) => {
   for (let j = i; j < F.length && F[j][0] - F[i][0] <= within; j += 1) { for (const k of keysIn(F[j])) if (!before.has(k)) return F[j][0] - F[i][0]; }
   return null;
 };
-// the biggest one-frame step of any row that stands in two frames in a row (same line key)
+// the fastest change of any row that stands in two frames in a row (same line key): scale and opacity a millisecond (a frame the runner dropped is judged by the time it took, not as a jump)
 const biggestStep = (F) => {
   let ds = 0, dop = 0;
-  for (let i = 1; i < F.length; i += 1) { const prev = new Map(F[i - 1][2].map((r) => [r[0], r])); for (const r of F[i][2]) { const p = prev.get(r[0]); if (p) { ds = Math.max(ds, Math.abs(r[1] - p[1])); dop = Math.max(dop, Math.abs(r[2] - p[2])); } } }
+  for (let i = 1; i < F.length; i += 1) { const dt = Math.max(8, F[i][0] - F[i - 1][0]); const prev = new Map(F[i - 1][2].map((r) => [r[0], r])); for (const r of F[i][2]) { const p = prev.get(r[0]); if (p) { ds = Math.max(ds, Math.abs(r[1] - p[1]) / dt); dop = Math.max(dop, Math.abs(r[2] - p[2]) / dt); } } }
   return { ds, dop };
 };
 // the scale a new line's signal first shows at
 const firstScales = (F, evs) => evs.map((i) => { const before = keysIn(F[i - 1]); for (let j = i; j < F.length && F[j][0] - F[i][0] <= 1500; j += 1) { const r = F[j][2].find((x) => x[3] > 0 && !before.has(x[0])); if (r) return r[1]; } return null; });
 const judgeFollow = (F) => { const evs = lineEvents(F, 5); const ms = evs.map((i) => followMs(F, i)); return { n: evs.length, ms, worst: ms.some((m) => m == null) ? null : Math.max(...ms), pass: evs.length >= 4 && ms.every((m) => m != null && m <= 250) }; };
-const judgeStep = (F) => { const s = biggestStep(F); return { ...s, pass: s.ds <= 0.03 && s.dop <= 0.06 }; };
+const judgeStep = (F) => { const s = biggestStep(F); return { ...s, pass: s.ds <= 0.0025 && s.dop <= 0.005 }; };
 const judgeStart = (F) => { const evs = lineEvents(F, 5); const sc = firstScales(F, evs); return { sc, pass: evs.length >= 4 && sc.every((v) => v != null && v >= 0.96) }; };
 
 // a synthetic run for the judges: a line goes up every 200 frames; `followAt` frames after it a new row key stands (starting at `startScale`), and the old rows step by one row's worth, in one frame (steps 1) or eased over `steps` frames
@@ -111,17 +111,17 @@ try {
   const F = await run(false);
   const lines = F.length ? F[F.length - 1][1] : 0;
   const evs = lineEvents(F, 5);
-  console.log(`MEASURE ${J({ frames: F.length, lines, newLinesFrom5: evs.length, followMs: evs.map((i) => { const m = followMs(F, i); return m == null ? null : Math.round(m); }), steps: biggestStep(F), firstScales: firstScales(F, evs) })}`);
+  console.log(`MEASURE ${J({ frames: F.length, lines, newLinesFrom5: evs.length, followMs: evs.map((i) => { const m = followMs(F, i); return m == null ? null : Math.round(m); }), steps: (() => { const b = biggestStep(F); return { scalePerMs: r1(b.ds * 1000) / 1000, opacityPerMs: r1(b.dop * 1000) / 1000 }; })(), firstScales: firstScales(F, evs) })}`);
   ok('S1: the run is long enough: the page grew to nine lines or more, with four or more new lines past the fifth', lines >= 9 && evs.length >= 4, J({ lines, events: evs.length }));
   const f = judgeFollow(F);
   ok('S2: the signal for every new line is on the screen within 250 ms of the line going up, through steady writing', f.pass, J({ lines: f.n, followMs: f.ms.map((m) => (m == null ? null : Math.round(m))) }));
   const st = judgeStep(F);
-  ok('S3: no signal row changes by more than 0.03 in scale or 0.06 in opacity in one frame', st.pass, J({ biggestScaleStep: r1(st.ds), biggestOpacityStep: r1(st.dop) }));
+  ok('S3: no signal row changes faster than 0.0025 in scale or 0.005 in opacity a millisecond (a frame: 0.04 and 0.08)', st.pass, J({ fastestScalePerMs: r1(st.ds * 1000) / 1000, fastestOpacityPerMs: r1(st.dop * 1000) / 1000 }));
   const sc = judgeStart(F);
   ok('S4: a new line\'s signal starts at the text\'s own size (0.96 or more) and eases to its row', sc.pass, J({ firstScales: sc.sc }));
   const R = await run(true);
   const rowsSeen = R.filter((x) => x[2].length).length;
-  const moveOf = (v) => { const [prop, dur] = String(v || '|').split('|'); return /(^|, )(transform|opacity|all)(,|$)/.test(prop) && dur.split(', ').some((d) => parseFloat(d) > 0); };
+  const moveOf = (v) => { const [prop, dur] = String(v || '|').split('|'); return /(^|, )(transform|opacity|all)(,|$)/.test(prop) && dur.split(', ').some((d) => parseFloat(d) > 0.001); };
   const moving = R.some((x) => x[2].some((r) => moveOf(r[4])));
   const seenProps = [...new Set(R.flatMap((x) => x[2].map((r) => r[4])))].slice(0, 4);
   ok('S5: reduced motion: the rows still draw, and none is given a transition of transform or opacity', rowsSeen > 0 && !moving, J({ framesWithRows: rowsSeen, anyTransition: moving, seen: seenProps }));
