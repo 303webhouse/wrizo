@@ -195,7 +195,7 @@ export function runsOfMark(line: string, mark: string): Array<{ open: number; cl
 // (`>< ` centre, `>> ` right, `>| ` BLOCK indent - one per level, `> ` quote, `- ` bullet) in any order, and last of all a heading
 // mark (`# `, `## `), after which the rest of the line is text. This used to be spelled four times (the formatter's two copies,
 // the decorator's, and Copy My Words' regex chain); it is read here, with POSITIONS, and every consumer takes it from here.
-export type LeadKind = 'tab' | 'align-center' | 'align-right' | 'block' | 'quote' | 'bullet' | 'bullet-circle' | 'bullet-square' | 'heading';
+export type LeadKind = 'tab' | 'align-center' | 'align-right' | 'block' | 'quote' | 'bullet' | 'bullet-circle' | 'bullet-square' | 'number' | 'heading';
 export interface LeadToken { kind: LeadKind; text: string; start: number; end: number }
 
 /** The block-indent token. `>| ` at the start of a line is the whole-paragraph indent: one token per level, the paragraph's lines all
@@ -214,12 +214,17 @@ const DIRECTIVES: ReadonlyArray<{ kind: LeadKind; text: string }> = [
   { kind: 'bullet', text: '- ' },
 ];
 
-export function readLead(line: string, opts: { headings?: boolean } = {}): { tokens: LeadToken[]; length: number } {
+/** NUMBERED LISTS (N-0; docs/plans/numbered-lists-dec22.md): a numbered line leads with a MARKER, not a number: `#. `, a lead token beside `- `. The number is never saved (it is counted, by listNumbers), so an insert rewrites no line after it and two devices that each add an item conflict on nothing.
+ *  `#. ` is not a heading (`# `: the dot decides it). Read ONLY where a road asks (`numbers: true`): until a road is moved to read it (N-1 the editor, N-2 the files), `#. ` is plain words there, as it is in an older tab. */
+export const NUMBER_TOKEN = '#. ';
+
+export function readLead(line: string, opts: { headings?: boolean; numbers?: boolean } = {}): { tokens: LeadToken[]; length: number } {
   const headings = opts.headings !== false;
   const tokens: LeadToken[] = [];
   let i = 0;
   for (;;) {
     if (line[i] === '\t') { tokens.push({ kind: 'tab', text: '\t', start: i, end: i + 1 }); i++; continue; }
+    if (opts.numbers === true && line.startsWith(NUMBER_TOKEN, i)) { tokens.push({ kind: 'number', text: NUMBER_TOKEN, start: i, end: i + NUMBER_TOKEN.length }); i += NUMBER_TOKEN.length; continue; }
     const d = DIRECTIVES.find(x => line.startsWith(x.text, i));
     if (d) { tokens.push({ kind: d.kind, text: d.text, start: i, end: i + d.text.length }); i += d.text.length; continue; }
     if (headings) {
@@ -231,6 +236,43 @@ export function readLead(line: string, opts: { headings?: boolean } = {}): { tok
     break;
   }
   return { tokens, length: i };
+}
+
+// ---- THE COUNT OF A NUMBERED LIST (N-0) --------------------------------------------------------------------------------
+// ONE pure function counts every numbered line, and the editor, Word, PDF, the web page, a plain-text export and the AI all call it, so they cannot disagree. Nothing is written: the number is worked out from the words each time it is wanted.
+export type NumberStyle = 'decimal' | 'lower-alpha' | 'lower-roman' | 'upper-alpha' | 'upper-roman';
+/** By level, as the plan has it: 1. then a. then i., and round again. A Doc's style guide may say otherwise (a later slice); the count does not care which. */
+export const NUMBER_STYLES: readonly NumberStyle[] = ['decimal', 'lower-alpha', 'lower-roman'];
+export interface ListNumber { n: number; level: number; label: string }
+
+const alpha = (n: number): string => { let s = ''; for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) s = String.fromCharCode(97 + ((k - 1) % 26)) + s; return s; };
+const ROMAN: ReadonlyArray<readonly [number, string]> = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']];
+const roman = (n: number): string => { let s = ''; let r = n; for (const [v, t] of ROMAN) while (r >= v) { s += t; r -= v; } return s; };
+/** The label a counted number is written as: `3.`, `c.`, `iii.` (upper-case for the upper styles). A number past what a letter or a numeral can say (4000 and over for numerals) falls back to its figures. */
+export function numberLabel(n: number, style: NumberStyle = 'decimal'): string {
+  if (style === 'lower-alpha') return alpha(n) + '.';
+  if (style === 'upper-alpha') return alpha(n).toUpperCase() + '.';
+  if (style === 'lower-roman' && n < 4000) return roman(n) + '.';
+  if (style === 'upper-roman' && n < 4000) return roman(n).toUpperCase() + '.';
+  return String(n) + '.';
+}
+
+/** The count of every line of a text, one entry per line: null for a line that is not numbered. A run of consecutive numbered lines is one list; a blank line or any plain line ends it and the next numbered line begins at 1. A deeper line (more tabs before its marker) counts apart under the line above it, and begins at 1 each time its parent moves on. */
+export function listNumbers(lines: readonly string[], opts: { styles?: readonly NumberStyle[] } = {}): (ListNumber | null)[] {
+  const styles = opts.styles && opts.styles.length ? opts.styles : NUMBER_STYLES;
+  const out: (ListNumber | null)[] = [];
+  let counters: number[] = [];
+  for (const line of lines) {
+    const lead = readLead(line, { numbers: true });
+    const at = lead.tokens.findIndex((t) => t.kind === 'number');
+    if (at < 0) { counters = []; out.push(null); continue; }
+    const level = lead.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;
+    counters.length = Math.min(counters.length, level + 1);
+    counters[level] = (counters[level] ?? 0) + 1;
+    const n = counters[level];
+    out.push({ n, level, label: numberLabel(n, styles[level % styles.length]) });
+  }
+  return out;
 }
 
 /** `text` with the markers of `runs` taken out (positions from readMarks on that same text): what the page SHOWS, as plain text. */
