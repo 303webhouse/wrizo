@@ -407,6 +407,7 @@ export function App() {
   // push is capped (LOGOUT_PUSH_CAP_MS, ~8 s): finished, failed or stalled, the decision is the unsaved count, so a
   // stalled push ends at the sheet and never signs out silently past unsaved work.
   const handleLogout = async (force: LogoutAsk = false) => {
+    ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'asked signingOut=' + getSigningOut());
     if (getSigningOut()) return;
     setSigningOut(true);
     try {
@@ -414,10 +415,13 @@ export function App() {
       // screenplay's too, which is not in the editors' list), so the unsaved count below sees it, and the unmount that
       // follows the wipe has nothing left to write back.
       saveHerWords();
+      ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'words saved');
       if (force !== true) {
         const attempt = await attemptSignOut(() => syncForSignOut(), countDirtyRecords);
+        ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'push ' + JSON.stringify(attempt));
         // a file still waiting to upload is unsaved work like any other (the file store)
         const waiting = await waitingFilesAfterSending();
+        ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'files waiting=' + waiting);
         if (attempt.kind === 'blocked') {
           // Names the records the account refused, and only those that are still unsaved.
           const dirtyIds = new Set(Object.values(getDirtyRecords()).flat().map((r) => (r as { id: string }).id));
@@ -436,7 +440,9 @@ export function App() {
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
       // this device below, and the boot cleanup ends the server session on the next load.
+      ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'ending the server session');
       await endServerSession(apiLogout);
+      ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'server session ended');
       // Mark first: even if the local reset below fails, this device stays on the sign-in screen.
       markSignedOutHere();
       clearLastPlace(); // RESUME ON OPEN: this device's pointer goes with the session (it cannot throw, so "mark first" still holds)
@@ -445,6 +451,7 @@ export function App() {
       clearLastSyncAt();
       const leaving = getCurrentUser()?.id;
       resetLocalData(leaving);
+      ((window as any).__logout ||= []).push(Math.round(performance.now()) + ' ' + 'wiped, leaving=' + leaving);
       await dropWaitingFiles(leaving).catch(() => {});   // her files that never went up leave with her, as her unsaved words do
       clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
       forgetThemeUnlock();   // #132: one account's open themes are never shown to the next
