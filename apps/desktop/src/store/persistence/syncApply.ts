@@ -79,10 +79,10 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           if (sky) { loc.pageSettings = sky; if (loc.updatedAt > rem.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString(); changed = true; }
         }
       } else if (name === 'projects') {
-        // HER SWATCHES (INK I2b): the unsynced copy here stays the winner, and takes the colours the other device made; stamped newer than the pulled copy when it holds any it does not, or the account refuses it
+        // HER SWATCHES (INK I2b): the unsynced copy here stays the winner, and takes the colours the other device made. The time moves only when this copy already beats the pulled one (as the goals' carry above): an OLDER copy keeps its older time, so the account does not take it over a newer title, font or Trash on the other device
         const loc = collection.find(r => r.id === rec.id) as unknown as Project | undefined;
         if (loc && carryProjectSwatches(loc, rec as unknown as Project)) {
-          if (loc.updatedAt <= rec.updatedAt) loc.updatedAt = new Date(Date.parse(rec.updatedAt) + 1).toISOString();
+          if (loc.updatedAt > rec.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString();
           changed = true;
         }
       }
@@ -115,7 +115,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         const inc = incoming as unknown as Project;
         if (carryProjectSwatches(inc, collection[index] as unknown as Project)) {
           inc.updatedAt = new Date(Date.parse(rec.updatedAt) + 1).toISOString();   // the account takes only a newer stamp
-          dirty[name].add(rec.id); persistDirty();
+          dirty[name].add(rec.id); persistDirty(); scheduleFlush(name);   // written now, as sendSkyBack does: for another window's write flushAfter is false
         }
       }
       collection[index] = incoming;

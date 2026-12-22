@@ -164,6 +164,11 @@ function wiring() {
   ok('W1: syncApply carries a Project\'s swatches in the two places a Project is merged: the pulled copy that is newer, and the unsynced copy here', calls === 2 && /name === 'projects'/.test(s) && /if \(carryProjectSwatches\(inc,/.test(s) && /carryProjectSwatches\(loc,/.test(s), { calls });
   ok('W2: mergeBoxLists carries a box\'s swatches for the box that wins, whichever side wins', (t.match(/carryBoxSwatches\(/g) ?? []).length >= 2 && /import \{ carryBoxSwatches \} from '\.\/carrySwatches'/.test(t));
   ok('W3: a Project that wins by the newer pull and gains a swatch is sent back stamped one millisecond after the pulled copy, and marked unsynced', /carryProjectSwatches\(inc, [^)]*\)\) \{\s*inc\.updatedAt = new Date\(Date\.parse\(rec\.updatedAt\) \+ 1\)[^\n]*\n\s*dirty\[name\]\.add\(rec\.id\); persistDirty\(\);/.test(s));
+  // Fable, Dec 22, 7:05 am: the unsynced copy's time moves only when it already beats the pulled copy (an older copy stamped up over a pulled one would win the account over a newer title, font and Trash); the colour a pulled copy gained is written now
+  ok('W4: an unsynced Project that takes a pulled copy\'s swatch moves its time (one millisecond) only when it is already newer than the pulled copy', /carryProjectSwatches\(loc, [^)]*\)\) \{\s*if \(loc\.updatedAt > rec\.updatedAt\) loc\.updatedAt = new Date\(Date\.parse\(loc\.updatedAt\) \+ 1\)/.test(s) && !/loc\.updatedAt <= rec\.updatedAt/.test(s));
+  ok('W5: a pulled Project that wins and gains a swatch is written at once (scheduleFlush), as sendSkyBack does, for a write from another window has flushAfter false', /carryProjectSwatches\(inc, [^)]*\)\) \{[^}]*persistDirty\(\); scheduleFlush\(name\);/.test(s));
+  const home = read('store', 'inkSwatchHome.ts') ?? '';
+  ok('W6: the Shelf\'s swatches are read from the Shelf alone (peekSystemBoard), not by copying and sorting her whole library (getJournalEntries)', /peekSystemBoard\('shelf'\)/.test(home) && !/getJournalEntries\(/.test(home));
   return out;
 }
 

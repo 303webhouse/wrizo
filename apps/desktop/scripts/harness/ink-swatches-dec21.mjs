@@ -101,8 +101,17 @@ await withHarness(async (app) => {
     await press('[data-mine-bring]');
     const c1 = (await run(app, "return [...document.querySelectorAll('[data-bring-home]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim());")) ?? [];
     ok('C1: "Bring in..." lists every OTHER home that has swatches (the Shelf and the two other Projects, with their counts), and not this Project', c1.length === 3 && c1.some((t) => /Tidebreak\s*2/.test(t)) && c1.some((t) => /Full House\s*24/.test(t)) && c1.some((t) => /Shelf\s*1/.test(t)) && !c1.some((t) => /Saltmarsh/.test(t)), c1);
+    // H2 (Fable, Dec 22): opening New Swatch closes Import, and opening Import closes New Swatch
+    await press('[data-mine-add]');
+    const h2a = (await run(app, "return { bring: !!document.querySelector('[data-mine-bring-panel]'), hex: !!document.querySelector('[data-colour-custom-row]') };")) ?? {};
+    await press('[data-mine-bring]');
+    const h2b = (await run(app, "return { bring: !!document.querySelector('[data-mine-bring-panel]'), hex: !!document.querySelector('[data-colour-custom-row]') };")) ?? {};
+    ok('H2: opening New Swatch closes Import, and opening Import closes New Swatch (one at a time)', h2a.bring === false && h2a.hex === true && h2b.bring === true && h2b.hex === false, { h2a, h2b });
     await run(app, "[...document.querySelectorAll('[data-bring-home]')].find((b) => /Tidebreak/.test(b.textContent)).click(); await window.__vi.sleep(450);");
     await press('[data-bring-chip="#AA1111"]');
+    // H1 (Fable, Dec 22): one set of words: the door says Import Swatches..., so inside it is Import All and Import
+    const h1 = (await run(app, "const q = (s) => (document.querySelector(s) || {}).textContent || ''; return { door: q('[data-mine-bring]'), all: q('[data-bring-all]'), these: q('[data-bring-these]') };")) ?? {};
+    ok('H1: one set of words: the door says "Import Swatches...", and inside it the buttons say "Import All" and "Import"', h1.door === 'Import Swatches…' && h1.all === 'Import All' && h1.these === 'Import', h1);
     await press('[data-bring-these]');
     const c2 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     const c2view = (await view()) ?? { mine: [] };
@@ -123,6 +132,8 @@ await withHarness(async (app) => {
 
     // ---- E: remove
     await press('[data-ink-chips="mine"] [data-chip]');
+    const h1r = (await run(app, "return (document.querySelector('[data-mine-remove]') || {}).textContent || '';")) ?? '';
+    ok('H1b: the remove button says "Remove Swatch"', h1r === 'Remove Swatch', h1r);
     await press('[data-mine-remove]');
     const e1 = (await stored()) ?? { shelf: [], p1: [], p2: [], p3: [] };
     const e1view = (await view()) ?? { mine: [] };
