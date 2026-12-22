@@ -6,13 +6,13 @@
 //   a pause   - (400 ms) the copy takes the whole text (only the changed rows are rebuilt and measured), the list is published, and the marks and
 //               the count move together (spec §4);
 //   open      - the copy's rows are measured in idle slices of 50 rows (about 7 ms each at 50k), after first paint; a resize or the zoom only redraws
-//               the marks (the copy reads no window).
+//               the marks (the copy reads no window). A Doc's closed Sections are laid ONE to a slice (Fable, Dec 22: 40 laid at once held a pause).
 // The sound keeps #63's rules: it rings only for a turn the writing made (a key within 1.5 s) and once per page per sitting [usePageBreaks §1]
 // PAGE NUMBERS S1 (Dec 22): the count is the WORD file's (store/pageGeometry.ts). The copy is set in the face, size and line the file will have, never the screen's; the page holds what her margin, head
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidOfText, liveChain, type DocPart } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { sameSetup, type PageSetup } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
@@ -116,16 +116,32 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const dress = dressOf(mine.setup, mine.face, mine.points);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
       page.setLines(texts[at]!.split('\n'));
-      const pump = () => {
+      // the closed Sections the file takes: the ones still kept are read at once, a missing one is laid in a slice of its own (never in the task that laid the open page)
+      const closed = new Map<number, Laid>();
+      let next = 0;
+      const pump = (slice: boolean) => {
         sliceT = 0;
         if (dead || !page) return;
-        if (!page.measureSome(SLICE_ROWS)) { sliceT = window.setTimeout(pump, 0); return; }
+        const later = () => { sliceT = window.setTimeout(() => pump(true), 0); };
+        if (!page.measureSome(SLICE_ROWS)) { later(); return; }
         const laid = page.laid();
         if (!laid) return;
+        for (; next < run.parts.length; next += 1) {
+          const p = run.parts[next]!;
+          if (next === at || !holds(p, texts[next]!)) continue;
+          const dressOfIt = dressOf(p.setup, p.face, p.points);
+          let got = laidKept(key, dressOfIt, texts[next]!);
+          if (!got) {
+            if (!slice) { later(); return; }
+            got = layText(chain, key, dressOfIt, texts[next]!, Math.max(LAID_KEPT, run.parts.length));
+            closed.set(next, got); next += 1; later(); return;
+          }
+          closed.set(next, got);
+        }
         const parts: RunPart[] = run.parts.map((p, i) => {
           const f = frames[i]!;
-          const units = i !== at && !holds(p, texts[i]!) ? [] : framed(i === at ? laid : laidOfText(chain, key, dressOf(p.setup, p.face, p.points), texts[i]!), f);
-          return { units, H: f.H, newPage: f.newPage };
+          const its = i === at ? laid : closed.get(i);
+          return { units: its ? framed(its, f) : [], H: f.H, newPage: f.newPage };
         });
         const paged = paginate(parts);
         const own = paged.parts[at]!;
@@ -135,7 +151,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         if (live) publish(live);
       };
       clearTimeout(sliceT);
-      pump();
+      pump(false);
     };
     // per key, once the key's frame is drawn: the caret's row takes the key in the copy and the walk decides the sound (when the copy already holds
     // this many lines)

@@ -7,6 +7,7 @@
 //   R6  the gap is not kept at a page's top; a heading is, and goes to the next page with its line
 //   R8  never one line of a paragraph alone at a page's foot or head (Word's widow and orphan control)
 //   R9  a page's last line may hang what the spacing adds below it
+//   R10 the laid Sections kept are the newest `cap`, a key read again made newest
 //   R7  Sections that print alike flow on, one that differs starts a new page, an empty one takes none; pages are counted straight on
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -71,6 +72,11 @@ try {
   ]);
   ok('R7 alike flow on, a different one starts a page, an empty one takes none, counted straight on',
     out.total === 3 && out.parts[0].before === 0 && out.parts[1].before === 0 && out.parts[1].breaks.join() === '10' && !out.parts[1].startsPage && out.parts[1].used0 === 30 && out.parts[3].before === 2 && out.parts[3].startsPage, out);
+  const kept = new Map();
+  ['a', 'b', 'c'].forEach((k) => B.keepLast(kept, k, k, 3));
+  B.keepLast(kept, 'a', 'A', 3);
+  B.keepLast(kept, 'd', 'd', 3);
+  ok('R10 only the newest are kept, and a key kept again is the newest', [...kept.keys()].join() === 'c,a,d' && kept.get('a') === 'A', [...kept]);
 } catch (e) {
   count += 1; fails += 1; console.log('HARNESS ERROR: ' + String(e && e.stack || e).slice(0, 900));
 }

@@ -9,7 +9,7 @@
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
-import { type LineUnit } from './pageBreaks';
+import { keepLast, type LineUnit } from './pageBreaks';
 import { pageSetupOf, type PageSetup } from './proseDoc';
 import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
 import { rosterFace } from './fontRoster';
@@ -354,17 +354,26 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   };
 }
 
-// a Section that is not open, laid in a copy of the open page's chain in ITS OWN dress, kept in memory by text, chain and dress (never stored) [pageMeasure §3]
-const laidSections = new Map<string, { lines: readonly string[]; units: LineUnit[] }>();
-export function laidOfText(chain: Level[], key: string, dress: Dress, text: string): { lines: readonly string[]; units: LineUnit[] } {
-  const k = `${key}|${dressKey(dress)}\u0000${text}`;
+// a Section that is not open, laid in a copy of the open page's chain in ITS OWN dress, kept in memory by text, chain and dress (never stored). Only the newest are kept (`cap`: the last 64 laid, or the
+// whole of a Doc longer than that, so a long Doc is not laid again at every pause) [pageMeasure §3]
+export type Laid = { lines: readonly string[]; units: LineUnit[] };
+export const LAID_KEPT = 64;
+const laidSections = new Map<string, Laid>();
+const laidKey = (key: string, dress: Dress, text: string): string => `${key}|${dressKey(dress)}\u0000${text}`;
+/** The Section as last laid, or undefined when it must be laid again. */
+export function laidKept(key: string, dress: Dress, text: string): Laid | undefined {
+  const k = laidKey(key, dress, text);
   const hit = laidSections.get(k);
-  if (hit) return hit;
+  if (hit) { laidSections.delete(k); laidSections.set(k, hit); }
+  return hit;
+}
+/** Lay one Section now (its whole text, in one copy) and keep it. */
+export function layText(chain: Level[], key: string, dress: Dress, text: string, cap: number): Laid {
   const L = new LetterPage(chain, key, dress);
   try {
     L.setLines(text.split(NL)); L.measureSome(Infinity);
     const laid = L.laid() ?? { lines: [], units: [] };
-    laidSections.set(k, laid);
+    keepLast(laidSections, laidKey(key, dress, text), laid, cap);
     return laid;
   } finally { L.destroy(); }
 }

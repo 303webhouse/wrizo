@@ -111,6 +111,13 @@ export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total
   return { parts: out, total: page + 1 };
 }
 
+/** Keep `value` under `key` as the newest, and only the `cap` newest keys. */
+export function keepLast<K, V>(kept: Map<K, V>, key: K, value: V, cap: number): void {
+  kept.delete(key);
+  kept.set(key, value);
+  while (kept.size > cap) kept.delete(kept.keys().next().value as K);
+}
+
 /** The 1-based page (within its section) that holds clean offset `offset`: 1 + the breaks at or before it. Arithmetic, no layout. */
 export function pageAt(breaks: readonly number[], offset: number): number {
   let lo = 0, hi = breaks.length;
