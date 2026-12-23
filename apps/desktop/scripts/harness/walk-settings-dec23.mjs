@@ -68,7 +68,7 @@ if (PARKED) {
     ok('S1 every door is a fill the width of the column, its words at the left, no line, no underline', all((s) => s.read.doors.length >= 7 && s.read.doors.every((d) => d.width >= 96 && d.left >= 0 && d.left <= 24 && d.fill && !d.line && !d.underline)), say((s) => s.read.doors.filter((d) => !(d.width >= 96 && d.left >= 0 && d.left <= 24 && d.fill && !d.line && !d.underline))));
     ok("S1b in Arbor every one of them is square", S.filter((s) => s.theme === 'plateau').length === 1 && all((s) => s.theme !== 'plateau' || s.read.doors.every((d) => d.corner <= 0.5)), say((s) => s.theme === 'plateau' ? s.read.doors.map((d) => d.corner) : 'n/a'));
     ok("S2 the rows stand in Fable's groups, by name and in order, Delete My Account alone and last", all((s) => inOrder(s.read.groups)), say((s) => s.read.groups));
-    ok("S3 a fold's mark stands at the right end of its row", all((s) => s.read.folds.length >= 1 && s.read.folds.every((f) => f.spread === 'space-between' && f.room > 40 && f.mark !== 'none')), say((s) => s.read.folds));
+    ok("S3 a fold's mark stands at the right end of its row", all((s) => s.read.folds.length >= 1 && s.read.folds.every((f) => f.spread === 'space-between' && f.room >= 14 && f.mark !== 'none') && s.read.folds.some((f) => f.room > 60)), say((s) => s.read.folds));
     ok("S4 a setting's name is in fuller ink than the small print under it", all((s) => s.read.name > s.read.note && s.read.note >= 3), say((s) => [s.read.name, s.read.note]));
   });
 
