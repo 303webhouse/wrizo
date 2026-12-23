@@ -18,7 +18,9 @@ const CUT_KEEP_MS = 10 * 60 * 1000;
 
 const now = (): string => new Date().toISOString();
 const newId = (): string => `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-const emit = (id: string, cause: MarkCause) => { listeners.get(id)?.forEach((fn) => fn(cause)); };
+// A KEY NEVER REBUILDS THE LIST (Dec 23, from the key-cost profile at 50,000 words with 200 marks: the page's own JavaScript per key was 11 ms with none and 20 ms with them, 5 to 6 of it a deep copy of the whole entry made by the list's "other Sections" line on every key, because every key made a new marks list and so a new snapshot). While she types the list holds the snapshot it has; her pause (and every press, undo, eye or arrival) lets go of it.
+const typing = new Set<string>();
+const emit = (id: string, cause: MarkCause) => { if (cause !== 'text') typing.delete(id); listeners.get(id)?.forEach((fn) => fn(cause)); };
 
 export function markSubscribe(id: string, fn: (cause: MarkCause) => void): () => void {
   let set = listeners.get(id);
@@ -63,6 +65,7 @@ export function markTextChanged(id: string, next: string): void {
   const out = afterEdit(s.text, next, s.marks, s.placed, now());
   s.text = next;
   s.marks = out.marks; s.placed = out.placed;
+  typing.add(id);
   if (out.cut.length) { s.cut = out.cut; s.cutAt = Date.now(); }
   emit(id, 'text');
   pauseSoon(id);
@@ -177,6 +180,7 @@ export function markView(id: string): MarksSnapshot {
   if (!s) return EMPTY;
   const show = eyes.get(id) !== false;
   const last = views.get(id);
+  if (last && typing.has(id) && last.show === show) return last.snap;
   if (last && last.marks === s.marks && last.placed === s.placed && last.show === show) return last.snap;
   const live = runOrder(s.marks, s.placed);
   const nums = numbers(s.marks, s.placed);
@@ -247,5 +251,5 @@ export function markRelocate(id: string): boolean {
 
 export const markOffset = (id: string, markId: string): number | null => slots.get(id)?.placed[markId]?.start ?? null;
 export const markEnd = (id: string, markId: string): number | null => slots.get(id)?.placed[markId]?.end ?? null;
-export function markForget(id: string): void { slots.delete(id); views.delete(id); }
+export function markForget(id: string): void { slots.delete(id); views.delete(id); typing.delete(id); }
 export type { MarkAct, MarkColour };
