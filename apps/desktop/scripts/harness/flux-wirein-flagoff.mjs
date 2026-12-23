@@ -62,8 +62,11 @@ const MUTANTS = {
   // [SUPERSEDED, #124 (Nov 25): FluxNudge's own constants (PLACE_MS, HALF, GAP) now stand between the wait and isTyping in the bundle, so these matched 0. Plain number constants are allowed between. The originals, verbatim:
   //   idleSoon: [/=4e3(?=,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
   //   idleLate: [/=4e3(?=,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=6e3', 'js'],  ]
-  idleSoon: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
-  idleLate: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=6e3', 'js'],
+  // [SUPERSEDED, W3 (Dec 22: FluxNudge's wait is 9 s, was 4): both anchors matched 0, so neither mutant landed; and "made 6 s" would now be SOONER, not later. The originals, verbatim:
+  //   idleSoon: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
+  //   idleLate: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=6e3', 'js'],  ]
+  idleSoon: [/=9e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
+  idleLate: [/=9e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=14e3', 'js'],
   idleOff: [/[\w$]+\(\)\.idle==="off"/g, '!0', 'js'],
 };
 const countOf = (re, text) => { re.lastIndex = 0; let n = 0; while (re.exec(text)) n += 1; re.lastIndex = 0; return n; };
@@ -292,7 +295,7 @@ try { await withHarness(async (app) => {
   await mutantRun('idleHidden', probes.idle, 'the idle line hidden by its own rule -> W12');
   await mutantRun('idleOff', probes.idle, 'the idle line\'s switch read as off -> W12');
   await mutantRun('idleSoon', probes.idlePin, 'the wait made 2 s -> W12b');
-  await mutantRun('idleLate', probes.idlePin, 'the wait made 6 s -> W12b');
+  await mutantRun('idleLate', probes.idlePin, 'the wait made 14 s -> W12b');
   mutant = null;
 }); } catch (e) { failedRun = true; console.error('HARNESS ERROR', e && e.stack ? e.stack : e); }
 
