@@ -1,0 +1,53 @@
+/* THE SCREENPLAY'S ELEMENTS (TUTOR-B; Fable, Dec 22, 7:26 pm; the Wrizors' picture menus-r2-01; reorg/ScriptElements.tsx): eight rows, a name and its key. The line she is on is a quiet fill with a brass edge;
+   no outlines (his Dec 15 note). Sizes follow the size tables' tokens (52-size-tokens.css). */
+.wz-elements{ display:flex; flex-direction:column; gap:1px; }
+.wz-element{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--sz-menu-row-h); margin:0; padding:0 8px; background:none; border:0; border-left:3px solid transparent; border-radius:0;
+  font:inherit; font-size:var(--sz-menu-row-words); text-align:left; color:var(--text-hi); cursor:pointer; }
+.wz-element:hover, .wz-element:focus-visible{ background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
+.wz-element:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-element[aria-selected='true']{ background:color-mix(in srgb, var(--text-hi) 9%, transparent); border-left-color:var(--brass); font-weight:600; }
+.wz-element-key{ flex:none; font-size:var(--sz-floor); font-weight:400; color:var(--text-mid); white-space:nowrap; }
+/* Nomad's sizes, as POLISH's drawn look takes them (58-drawn-look.css): rows 44, words 13 on a laptop to 15.5 at 2560 (Fable, Dec 22, 8:58 pm). `:not(#_)` outranks the theme's own chip rules, as that sheet does */
+:root[data-theme='nomad'] .wz-element:not(#_){ min-height:44px; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] .wz-element:not(#_) .wz-element-name{ font-size:inherit; }
+
+/* THE SCREENPLAY'S NAMES (TUTOR-B; the Wrizors' pictures menus-r2-03 to 05; reorg/ScriptNamesTab.tsx): two lists with their counts in columns; a row's marks show under the pointer or the focus, between the name and
+   the counts. On a narrow menu they take the counts' place. Rename Everywhere's place is kept empty.
+   ONE GRID A LIST (Fable, Dec 22, 10:13 pm, and Dec 23): the head and its rows share it, so a count's column is as wide as its head in every theme and stands under it. THE MENU'S OWN WIDTH SAYS WHICH LAYOUT IT IS, not
+   the window's: Nomad's small menu is narrow at 2560 too, and there the marks' column kept its room at rest and left the names none. */
+.wz-names{ container:wz-names / inline-size; display:flex; flex-direction:column; gap:18px; font-size:var(--sz-menu-row-words); }
+.wz-names-group{ display:grid; grid-template-columns:minmax(0, 1fr) auto max-content max-content; column-gap:12px; }
+.wz-names-list{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; list-style:none; margin:0; padding:0; }
+.wz-names-head, .wz-name-row{ grid-column:1 / -1; display:grid; grid-template-columns:subgrid; align-items:center; padding:0 8px; }
+.wz-names-head{ min-height:24px; font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-names-title{ grid-column:1 / 3; }
+.wz-names-title [data-names-count]{ margin-left:10px; }
+.wz-names-scenes-col, .wz-name-scenes{ grid-column:3; grid-row:1; text-align:right; }
+.wz-names-speeches-col, .wz-name-speeches{ grid-column:4; grid-row:1; text-align:right; }
+.wz-names-group:not([data-speeches]) .wz-names-scenes-col, .wz-names-group:not([data-speeches]) .wz-name-scenes{ grid-column:4; }
+.wz-name-row{ min-height:var(--sz-menu-row-h); border-radius:0; }
+.wz-name-row:hover, .wz-name-row:focus-within{ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+.wz-name{ grid-column:1; grid-row:1; min-width:0; margin:0; padding:0; background:none; border:0; font:inherit; font-weight:400; text-align:left; color:var(--text-hi); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+.wz-name-row:hover .wz-name, .wz-name-row:focus-within .wz-name{ font-weight:600; }
+.wz-name:focus-visible, .wz-name-mark:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-name-num{ color:var(--text-mid); font-variant-numeric:tabular-nums; }
+.wz-name-marks{ grid-column:2; grid-row:1; display:flex; gap:4px; visibility:hidden; }
+.wz-name-row:hover .wz-name-marks, .wz-name-row:focus-within .wz-name-marks{ visibility:visible; }
+.wz-name-mark{ display:inline-flex; align-items:center; justify-content:center; width:var(--sz-press-min); height:var(--sz-press-min); margin:0; padding:0; background:none; border:0; color:var(--text-mid); cursor:pointer; }
+.wz-name-mark:hover{ color:var(--text-hi); }
+.wz-name-mark-kept{ cursor:default; }
+.wz-names-empty{ margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+@container wz-names (min-width:440px){
+  .wz-names-speeches-col, .wz-name-speeches{ padding-left:32px; }
+}
+@container wz-names (max-width:439.98px){
+  .wz-names-title, .wz-name{ grid-column:1 / 3; }
+  .wz-name-marks{ grid-column:3 / 5; justify-self:end; }
+  .wz-name-mark-kept{ display:none; }
+  .wz-name-row:hover .wz-name-num, .wz-name-row:focus-within .wz-name-num{ visibility:hidden; }
+}
+@container wz-names (max-width:259.98px){
+  .wz-names-head{ letter-spacing:normal; text-transform:none; }
+}
+:root[data-theme='nomad'] .wz-names:not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] .wz-name-row:not(#_){ min-height:44px; }

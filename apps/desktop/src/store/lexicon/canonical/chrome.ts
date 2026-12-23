@@ -2811,4 +2811,23 @@ export const CANONICAL_CHROME = {
   diceTime: "Time",
   diceLight: "Light",
   diceWays: "Ways Out",
+  // the screenplay's Elements list (TUTOR-B; Fable, Dec 22, 7:26 pm): the industry's own names, one set in every theme
+  scriptElements: "Elements",
+  scriptElScene: "Scene Heading",
+  scriptElAction: "Action",
+  scriptElCharacter: "Character",
+  scriptElParen: "Parenthetical",
+  scriptElDialogue: "Dialogue",
+  scriptElTransition: "Transition",
+  scriptElShot: "Shot",
+  scriptElGeneral: "General",
+  // and its Names tab; "Her Card" says Node in Flux's own table
+  scriptNames: "Names",
+  scriptCharacters: "Characters",
+  scriptLocations: "Locations",
+  scriptScenesCol: "Scenes",
+  scriptSpeechesCol: "Speeches",
+  scriptNextPlace: "Next Place",
+  scriptHerCard: "Her Card",
+  scriptNamesEmpty: "No names yet. Characters and locations list themselves here as you write them.",
 } satisfies Partial<Record<DeskTermId, string>>;

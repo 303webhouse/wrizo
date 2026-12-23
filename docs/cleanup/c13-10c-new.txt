@@ -2738,3 +2738,23 @@ helpGathered=What you have gathered: notes, sources, and the Pages and Boards jo
 reorgTextLines=Lines
 reorgEyeHidden={n} Hidden
 reorgEyeShown={n} Shown
+# THE SCREENPLAY'S ELEMENTS (TUTOR-B, Dec 22): the eight kinds of line in a script's Front menu
+scriptElements=Elements
+scriptElScene=Scene Heading
+scriptElAction=Action
+scriptElCharacter=Character
+scriptElParen=Parenthetical
+scriptElDialogue=Dialogue
+scriptElTransition=Transition
+scriptElShot=Shot
+scriptElGeneral=General
+# THE SCREENPLAY'S NAMES (TUTOR-B, Dec 22)
+scriptNames=Names
+scriptCharacters=Characters
+scriptLocations=Locations
+scriptScenesCol=Scenes
+scriptSpeechesCol=Speeches
+scriptNextPlace=Next Place
+scriptHerCard=Her Card
+scriptNamesEmpty=No names yet. Characters and locations list themselves here as you write them.
+scriptHerCard@flux=Her Node

@@ -12,7 +12,7 @@ import { useForwardLock, setForwardLock } from '../store/forwardLock';
 type Open = 'tags' | null;
 
 /** The Front menu's Text tab: the page's tags on their own, for the Tags section; the same list, the same add and remove. */
-export function TagsArea({ actions }: { actions: PageActions }) {
+export function TagsArea({ actions }: { actions: Pick<PageActions, 'tags'> }) {   // only her tags: a script's Elements tab has these and no other act
   const { t } = useDeskLexicon();
   const [draft, setDraft] = useState('');
   const commit = () => { const tag = draft.trim(); if (!tag) return; actions.tags.onAdd(tag); setDraft(''); };

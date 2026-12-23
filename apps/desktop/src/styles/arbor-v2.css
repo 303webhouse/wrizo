@@ -200,7 +200,7 @@
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-drawer-tab{ color:#EFE4CB; border-color:transparent; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(#wz-sliver-tab-format, #wz-tutor-tab-tutor){ background:#56632E; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(#wz-sliver-tab-presets, #wz-tutor-tab-links){ background:#7FA0BC; color:#2B1D12; }
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(#wz-sliver-tab-ink, #wz-tutor-tab-board){ background:#A8392F; }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(#wz-sliver-tab-ink, #wz-sliver-tab-names, #wz-tutor-tab-board){ background:#A8392F; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-drawer-tab:hover{ filter:brightness(1.06); }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-drawer-tab[data-on='true']{ box-shadow:0 3px 0 0 var(--brass), 0 4px 0 0 #2B1D12; }
 /* Tools: index tabs on the panel's top edge - the cloths stand on the drawer's top rule, their own widths, uneven gaps, the second tilted */
@@ -792,7 +792,7 @@
   display:flex; align-items:center; justify-content:center; font:600 10px/1 var(--arbor2-chrome-face); letter-spacing:.16em; text-transform:uppercase; cursor:pointer; }
 /* r19 - the chosen tab keeps its own cloth (spec draft 35 §18.3, superseding the Nov 2 brass fill): it only comes forward, below. No brass on
    any tab: the focus ring is the tab's own word colour. */
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2 :is(#wz-sliver-tab-format, #wz-sliver-tab-presets, #wz-sliver-tab-ink, #wz-tutor-tab-tutor, #wz-tutor-tab-links, #wz-tutor-tab-board)[data-on='true']{ z-index:3; box-shadow:none; text-decoration-line:none; }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2 :is(#wz-sliver-tab-format, #wz-sliver-tab-presets, #wz-sliver-tab-ink, #wz-sliver-tab-names, #wz-tutor-tab-tutor, #wz-tutor-tab-links, #wz-tutor-tab-board)[data-on='true']{ z-index:3; box-shadow:none; text-decoration-line:none; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2 .wz-drawer-tab:focus-visible{ outline:2px solid currentColor; outline-offset:-4px; }
 /* Tools: on the drawer's top edge, from its inner padding (the drawer's left is 16 px into its anchor: the opener's width) */
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--left{ bottom:100%; left:calc(100% + 14px); }
@@ -833,11 +833,11 @@
    tab reaches 3 px into it, so tab and border are one piece of cloth (GRAFTS chosen = a blue border, BOARD = madder). */
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(#wz-sliver-tab-format[data-on='true']){ --arbor2-chosen-l:#56632E; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(#wz-sliver-tab-presets[data-on='true']){ --arbor2-chosen-l:#7FA0BC; }
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(#wz-sliver-tab-ink[data-on='true']){ --arbor2-chosen-l:#A8392F; }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(:is(#wz-sliver-tab-ink, #wz-sliver-tab-names)[data-on='true']){ --arbor2-chosen-l:#A8392F; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-stage:has(#wz-tutor-tab-tutor[data-on='true']){ --arbor2-chosen-r:#56632E; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-stage:has(#wz-tutor-tab-links[data-on='true']){ --arbor2-chosen-r:#7FA0BC; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-stage:has(#wz-tutor-tab-board[data-on='true']){ --arbor2-chosen-r:#A8392F; }
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(:is(#wz-sliver-tab-format, #wz-sliver-tab-presets, #wz-sliver-tab-ink)[data-on='true']) .wz-drawer-slide--left{ box-shadow:inset 0 3px 0 var(--arbor2-chosen-l), inset 3px 0 0 var(--arbor2-chosen-l), inset 0 -3px 0 var(--arbor2-chosen-l); }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(:is(#wz-sliver-tab-format, #wz-sliver-tab-presets, #wz-sliver-tab-ink, #wz-sliver-tab-names)[data-on='true']) .wz-drawer-slide--left{ box-shadow:inset 0 3px 0 var(--arbor2-chosen-l), inset 3px 0 0 var(--arbor2-chosen-l), inset 0 -3px 0 var(--arbor2-chosen-l); }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-stage:has(:is(#wz-tutor-tab-tutor, #wz-tutor-tab-links, #wz-tutor-tab-board)[data-on='true']) .wz-tutor-panel .wz-drawer-slide--right{ box-shadow:inset 0 3px 0 var(--arbor2-chosen-r), inset -3px 0 0 var(--arbor2-chosen-r), inset 0 -3px 0 var(--arbor2-chosen-r); }
 /* the Tutor drawer's body no longer keeps clear of cloths inside it (they stand outside now); it keeps clear of its 5 px band */
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-drawer-slide--right .wz-drawer-body{ margin-right:5px; }

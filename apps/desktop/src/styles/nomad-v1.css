@@ -39,7 +39,7 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light']{
   --nomad-ground:#F5F4E6; --nomad-ink:#1F2415; --nomad-muted:#50573A; --nomad-faint:#A7AC85; --nomad-dim:#7E8C5F; --nomad-mark:#6E754F;
   --nomad-choice-keyline:#262B19;
-  --nomad-act:#A65300; --nomad-act-word:#984B00;
+  --nomad-act:#A65300; --nomad-act-word:#904700;   /* was #984B00: 4.27 in the capsule of a chosen word (Names, Notes), 4.6 now (Fable, Dec 23) */
   --nomad-horizon-alpha:.30; --nomad-ember-color:#BEAA64; --nomad-ember-alpha:.14;
   --ink-950:#F5F4E6; --lamp-glow:linear-gradient(#F5F4E6, #F5F4E6);
   --chrome-surface:#EDECD8; --rail-surface:#F5F4E6; --ink-900:#EDECD8; --ink-800:#D8D8BE;
