@@ -3,16 +3,15 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { JournalEntry, StyleGuide } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getProject, subscribe } from '../store/persistence';
-import { applyPreset, applyQuickPreset, applyStyleGuide, addSpecialPart } from './docKindActs';
-import { PRESETS, QUICK_MAX, STYLES, parseQuickNames, presetHere, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
+import { applyPreset, applyQuickPreset, addSpecialPart } from './docKindActs';
+import { PRESETS, QUICK_MAX, parseQuickNames, presetHere, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
 import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
 import { styleGuideOf } from './docSettings';
-import { hasStyleTab, typeOfPage } from './styleHold';
-import { PageSetupZone } from '../components/cascade/PagePanel';
-import { frontKindHead } from './frontTabs';
-import { useTheme } from '../store/theme';
 
+// TWO DOORS IN PLACE OF THE KIND BOX (Fable, Dec 22, 8:26 pm; picture 09; round 2 section 6): PRESETS is a button on the Sections heading, SPECIAL SECTIONS a button beside New Section; the box that wore the
+// Doc's kind is gone, the Style Guide lives on the Text tab (./StyleSection.tsx on a Paper and an Article, ./StyleGuideRow.tsx in Page Settings elsewhere), and the old Presets list at the foot of Text goes for
+// every Page (./frontTabs.ts), so the page's own shapes are the first group of Presets in every theme. What follows is the history of the box these two replace.
 // THE DOC'S KIND AT THE HEAD OF THE PARTS TAB (the Team B restyle, slice 2; Nick, Nov 20, 1A: "the head of the Front menu's PARTS tab shows the
 // Doc's kind ... the head is a toggle menu"; Decision 1: Research is a Standard Doc with a preset, so the kinds today are Standard and Screenplay;
 // the stage menus, draft 3: "At the head in BUILD and EDIT: the Doc's kind. It opens Style Guide (MLA · APA · Chicago · AP), Presets, Page Setup
@@ -30,17 +29,16 @@ export interface DocMenuHost {
   onPickStyleGuide?: (next: StyleGuide) => void;
   templates?: { key: string; label: string; selected?: boolean; onApply: () => void }[];
 }
-type Item = 'style' | 'setup' | 'special' | 'presets';
-const GUIDE_WORD = { none: 'reorgDocStyleNone', mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' } as const;
+export type DocDoor = 'special' | 'presets';
+const DOOR_WORD: Record<DocDoor, 'reorgDocSpecialParts' | 'reorgDocPresets'> = { special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix'];
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
 const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
-export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void }) {
+export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** which door is drawn here */ door: DocDoor }) {
   const { t } = useDeskLexicon();
-  const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const [sub, setSub] = useState<Item | null>(null);
+  const sub = open ? door : null;
   // QUICK PRESET (item 14): the one field's text lives here and nowhere else (never stored); it is gone when the Presets list closes
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickText, setQuickText] = useState('');
@@ -50,71 +48,42 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
   const screenplay = entry.pageType === 'script';
   // a preset that gives its Page a kind of its own ("Session Notes") is not offered on a screenplay Project: the new kind would take the screenplay away (Fable, Dec 9)
   const keepsKind = !!entry.projectId && getProject(entry.projectId)?.kind === 'screenplay';
-  const kindWord = t(screenplay ? 'reorgDocKindScreenplay' : 'reorgDocKindStandard');
-  const close = (focus: boolean) => { setOpen(false); setSub(null); if (focus) toggle.current?.focus(); };
+  const close = (focus: boolean) => { setOpen(false); if (focus) toggle.current?.focus(); };
 
   useEffect(() => { if (!open || sub !== 'presets') { setQuickOpen(false); setQuickText(''); } }, [open, sub]);
   useEffect(() => {
     if (!open) return;
-    const press = (e: PointerEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) { setOpen(false); setSub(null); } };
+    const press = (e: PointerEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('pointerdown', press, true);
     return () => document.removeEventListener('pointerdown', press, true);
   }, [open]);
 
-  // SCRIPT #16 (Fable, Nov 30): a screenplay has Special Parts for one thing, its Title Page, which leads the script's PDF
-  const items: Item[] = [
-    // ONE HOME (Fable, Dec 22, 8:10 pm): a Paper's and an Article's Style Guide heads the Text tab (./StyleSection.tsx), so it is not offered here a second time. As it stood: ...(!screenplay ? ['style' as const] : []),
-    ...(!screenplay && !hasStyleTab(typeOfPage(entry.id)) ? ['style' as const] : []),
-    // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes):
-    // 'setup',
-    'special',
-    'presets',
-  ];
-  // bug #116: Arbor's Front menu retires FORMAT's template rows into this menu (frontTabs.ts), so on a PROSE page they are here, with the host's own acts (an empty page takes one
-  // in place; a page with words opens a new page). Not on a screenplay, and not its Screenplay row on prose: each would be the one-click kind change Nick's 1A retired (Fable, Nov 23,
-  // 7:28 pm: "leave the template doors out on a screenplay until Convert exists"). Machina keeps its rows on TEXT, so its menu is unchanged.
-  // FLUX TOO (Fable, Dec 4, 8:32 pm): Flux retires the same Text rows (frontKindHead) and had no door to her page shapes at all, so it takes Arbor's place
-  const templates = frontKindHead(theme) && !screenplay ? (host?.templates ?? []).filter((r) => r.key !== 'screenplay') : [];
-  // ONE PRESETS ROW (Fable, Dec 4, 5:41 pm: Arbor's "Templates" here reads Presets): her page shapes are the first group inside that one list, not a second row of the same name
-  const WORD: Record<Item, Parameters<typeof t>[0]> = { style: 'reorgDocStyleGuide', setup: 'reorgDocPageSetup', special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
-  // the Doc's own style guide (its record, else the page's own), followed live: choosing one writes the Doc, and the check mark moves
+  // bug #116: the host's own ready-made rows, on a PROSE page (an empty page takes one in place; a page with words opens a new page). Not on a screenplay, and not its Screenplay row on prose: each would be
+  // the one-click kind change Nick's 1A retired (Fable, Nov 23, 7:28 pm). In every theme now that the Text tab's list is gone (it was Arbor's and Flux's alone: frontKindHead).
+  const templates = !screenplay ? (host?.templates ?? []).filter((r) => r.key !== 'screenplay') : [];
+  // the Doc's own style guide (its record, else the page's own), followed live: it names the sources Part
   const guide: DocStyle = useSyncExternalStore(subscribe, () => styleGuideOf(entry.id) ?? 'none');
   const act = (run: () => void) => { beforeWrite(); run(); flushNow(); close(true); };
 
   const onKey = (e: ReactKeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
+  const word = t(DOOR_WORD[door]);
   return (
-    <div className="reorg-dockind" ref={wrap} onKeyDown={onKey}>
-      <button type="button" ref={toggle} className="reorg-dockind-btn" data-doc-kind="" aria-haspopup="true" aria-expanded={open ? 'true' : 'false'}
-        aria-label={t('reorgDocKindAria').replace('{kind}', kindWord)} onClick={() => { setOpen((o) => !o); setSub(null); }}>
-        <span>{kindWord}</span><span className="reorg-dockind-caret" aria-hidden="true">▾</span>
+    <div className="reorg-dockind" data-door={door} ref={wrap} onKeyDown={onKey}>
+      <button type="button" ref={toggle} className="reorg-dockind-btn" {...(door === 'presets' ? { 'data-doc-kind': '' } : { 'data-doc-menu-item': 'special' })} aria-haspopup="true" aria-expanded={open ? 'true' : 'false'}
+        onClick={() => setOpen((o) => !o)}>
+        <span>{word}</span>{door === 'special' && <span className="reorg-dockind-caret" aria-hidden="true">▾</span>}
       </button>
       {open && (
-        <div className="reorg-dockind-menu" data-doc-menu="" role="group" aria-label={kindWord}>
-          {items.map((it, i) => (
-            <div key={it} className="reorg-dockind-item">
-              <button type="button" data-doc-menu-item={it} aria-expanded={sub === it ? 'true' : 'false'} autoFocus={i === 0}
-                onClick={() => setSub((s) => (s === it ? null : it))}>
-                <span>{t(WORD[it])}</span><span className="reorg-dockind-fold" aria-hidden="true">▸</span>
-              </button>
-              {sub === it && it === 'style' && (
-                <div className="reorg-dockind-sub" data-doc-sub="style" role="radiogroup" aria-label={t('reorgDocStyleGuide')}>
-                  {STYLES.map((g) => (
-                    <button key={g} type="button" role="radio" data-style-pick={g} aria-checked={guide === g ? 'true' : 'false'}
-                      onClick={() => act(() => { applyStyleGuide(entry.id, g); })}>{t(GUIDE_WORD[g])}</button>
-                  ))}
-                </div>
-              )}
-              {sub === it && it === 'setup' && (
-                <div className="reorg-dockind-sub reorg-dockind-setup" data-doc-sub="setup"><PageSetupZone entry={entry} switches /></div>
-              )}
-              {sub === it && it === 'special' && (
+        <div className="reorg-dockind-menu" data-doc-menu="" role="group" aria-label={word}>
+          <div className="reorg-dockind-item">
+              {sub === 'special' && (
                 <div className="reorg-dockind-sub" data-doc-sub="special">
                   {SPECIALS.filter((k) => (!screenplay || k === 'title') && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
                 </div>
               )}
-              {sub === it && it === 'presets' && (
+              {sub === 'presets' && (
                 <div className="reorg-dockind-sub" data-doc-sub="presets">
                   {/* QUICK PRESET (PRESETS-B item 14; words PROPOSED): the top of the list. Her own Part names, one per line, added the way a preset's are; the list is not kept. */}
                   <button type="button" data-quick-preset="" aria-expanded={quickOpen ? 'true' : 'false'} onClick={() => setQuickOpen((o) => !o)}>{t('reorgQuickPreset')}</button>
@@ -156,8 +125,7 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
                   ))}
                 </div>
               )}
-            </div>
-          ))}
+          </div>
         </div>
       )}
     </div>

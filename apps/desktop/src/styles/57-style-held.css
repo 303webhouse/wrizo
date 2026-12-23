@@ -3,6 +3,11 @@
 /* Page Settings' two rows at its head (picture 16), then a hairline */
 .reorg-type-rows{ display:flex; flex-direction:column; gap:2px; padding-bottom:6px; margin-bottom:2px; border-bottom:1px solid var(--ink-border); }
 .reorg-type-select{ border:1px solid transparent; background:var(--ink-800); color:var(--text-hi); font-family:var(--font-ui); font-size:var(--drawn-words, 12px); min-height:var(--drawn-h, 28px); padding:0 8px; }
+/* The Sections heading with its Presets button, and Special Sections beside New Section (picture 09): each door's list opens across the row it stands on */
+.reorg-parts-headrow{ position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.reorg-parts-tools{ position:relative; }
+:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind{ position:static; margin:0; }
+:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind-sub{ margin-left:0; border-left:0; padding:0 0 4px 12px; }
 .reorg-guide{ display:flex; flex-direction:column; gap:2px; }
 .reorg-style-guides{ flex-wrap:wrap; }
 .reorg-style-guides .wz-page-setup-chip{ flex:1 1 auto; }

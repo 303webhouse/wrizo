@@ -8,6 +8,7 @@ import { DrawerNote } from '../components/DrawerNote';
 import { hasSections } from './pageSetupScope';
 import { HELD_KEYS, useStyleHold } from './styleHold';
 import { PageTypeRows } from './PageTypeRows';
+import { StyleGuideRow } from './StyleGuideRow';
 import { flushNow } from '../store/persistence';
 
 const STYLE_ROWS = new Set(HELD_KEYS);
@@ -30,6 +31,8 @@ export function PageSetupFolds({ entryId, fallback, flush = flushNow }: { entryI
       <TextFold k="pagesetup" on label={t('reorgDocPageSetup')} onToggle={() => setAll(false)} aside={<DrawerNote label="About export and print">{t('pageSetupExportNote')}</DrawerNote>}>
         {/* TYPE and MIDDLE TAB at its head (round 2 section 7; picture 16), then a hairline, then today's rows */}
         <PageTypeRows entryId={entryId} flush={flush} />
+        {/* the Style Guide, where no Style tab holds it (picture 16) */}
+        {!styled && <StyleGuideRow entryId={entryId} flush={flush} />}
         <PageSetupZone entry={entry} switches scope="page" onWrote={bump} applyAll={all} onApplyAll={setAll} noteUp hideKeys={styled ? STYLE_ROWS : undefined} />
       </TextFold>
       {hasSections(entryId) && (
