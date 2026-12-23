@@ -139,38 +139,51 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
         const t = words.find((n) => n.nodeType === 3 && n.textContent.trim());
         let left = null;
         if (t) { const r2 = document.createRange(); r2.setStart(t, 0); r2.setEnd(t, 1); left = Math.round((r2.getBoundingClientRect().left - base) * 10) / 10; }
-        const em = parseFloat(getComputedStyle(line).fontSize);
+        const zoom = box.width / (line.offsetWidth || box.width);   // the page is drawn scaled: a rect is in screen pixels, a font size in the page's own
+        const em = parseFloat(getComputedStyle(line).fontSize) * zoom;
         return { text: line.textContent.replace(/[\u200b]/g, '').slice(-12), left, em, top: Math.round(box.top * 10) / 10, height: Math.round(box.height * 10) / 10, lh: parseFloat(getComputedStyle(line).lineHeight) || null };
       });
     })()`);
-    const typeList = async (marker) => {
+    // a numbered list carries its marker on Enter; a bullet is typed on each line (Enter does not carry a bullet), and Tab takes the line its level
+    const typeList = async (marker, carries) => {
       await app.key('Enter'); await sleep(120); await app.key('Enter'); await sleep(120);
-      await app.typeKeys(marker + 'zero'); await sleep(150);
-      await app.key('Enter'); await sleep(120);
-      await app.key('Tab'); await sleep(150);
-      await app.typeKeys('one'); await sleep(150);
-      await app.key('Enter'); await sleep(120);
-      await app.key('Tab'); await sleep(150);
-      await app.typeKeys('two'); await sleep(250);
+      for (const [word, tabs] of [['zero', 0], ['one', 1], ['two', 2]]) {
+        if (word !== 'zero') { await app.key('Enter'); await sleep(120); }
+        if (!carries || word === 'zero') { await app.typeKeys(marker); await sleep(100); }
+        // an item made by Enter stands at the level of the one above it: one Tab takes it a level further; a typed bullet starts at the margin
+        for (let k = 0; k < (carries ? Math.min(tabs, 1) : tabs); k += 1) { await app.key('Tab'); await sleep(150); }
+        await app.typeKeys(word); await sleep(200);
+      }
     };
-    for (const [kind, marker, tail] of [['bullets', '- ', 'zero'], ['numbers', '1. ', 'zero']]) {
-      await typeList(marker);
+    const checkLevels = async (kind, typed) => {
+      if (typed) await typeList('1. ', true);
       const all = await levelsOf(app);
       const mine = all.slice(-3);
       const em = mine[0] ? mine[0].em : 16;
       const lefts = mine.map((x) => x.left);
       const stepsOk = mine.length === 3 && lefts.every((x) => x !== null) && Math.abs((lefts[1] - lefts[0]) - 2 * em) < 3 && Math.abs((lefts[2] - lefts[1]) - 2 * em) < 3;
-      ok(`${tag} L12 (${kind}): three levels, each item stands one step (2 em) further in than the one above it`, stepsOk, J({ lefts, em }));
+      ok(`${tag} L12 (${kind}): three levels, each item stands one step (2 em) further in than the one above it`, stepsOk, J({ lefts, em, tail: marks(await shownText(app)).split('\n').slice(-6), html: String(await app.evalJs(`${ED}.innerHTML`)).slice(-1500) }));
       const lineH = mine.map((x) => x.height);
       const tops = mine.map((x) => x.top);
       const oneLine = mine.length === 3 && lineH.every((h) => Math.abs(h - lineH[0]) < 2) && Math.abs((tops[1] - tops[0]) - lineH[0]) < 3 && Math.abs((tops[2] - tops[1]) - lineH[0]) < 3;
       ok(`${tag} L13 (${kind}): each item is one line of height and sits one line under the one above (no empty line above an inner item)`, oneLine, J({ tops, lineH }));
-    }
+    };
+    await checkLevels('numbers', true);
 
     // 5. PAGE IS PRIMARY: the page did not move or resize
     const end = await pageRect(app);
     ok(`${tag} L10: the page's rect is the same after the list (the editor's left, top and width and the frame's left, top and width; the height is the text's own)`,
       J(before.editor) === J(end.editor) && end.frame.left === before.frame.left && end.frame.top === before.frame.top && end.frame.width === before.frame.width, J({ before, end }));
+
+    // 6. THE BULLETS' LEVELS: a bullet is made by the button (a typed "- " is kept as the characters she typed), so the list is seeded through the app's own seam and the page opened again
+    const pageId = await app.evalJs(PAGE_ID);
+    await app.evalJs(`window.wrizoPatchEntry(${J(pageId)}, { text: '- zero\\n\\t- one\\n\\t\\t- two' }); window.wrizoFlushNow(); null`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page again', timeout: 20000 });
+    await sleep(500);
+    await toDraft(app);
+    await sleep(400);
+    await checkLevels('bullets', false);
   });
 }
 
