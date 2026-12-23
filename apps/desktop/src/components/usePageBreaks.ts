@@ -22,6 +22,7 @@ import { subscribePageDress } from '../store/pageDress';
 import { clearMarks, drawMarks } from '../store/pageMarks';
 import { rowsFor, lineOf, caretPastSeam } from '../store/lineRows';
 import { renumberSeams, screenLineStart, seamsOf, seamsStand, setSeams, stepOffSeam, type Seam } from '../store/seams';
+import { getJournalEntry } from '../store/persistence';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -54,6 +55,8 @@ function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame)
 
 // PAGE NUMBERS S2: what a setup puts at a page's edges, as the Word file does (store/proseDocx.ts edge): her line centred, then the number where she put it
 const shows = (s: PageSetup): boolean => s.pageNumbers.on || (s.headers.on && !!s.headers.text) || (s.footers.on && !!s.footers.text);
+// her ink stands where it was drawn, not on the words: a seam would move the words out from under it, so an inked page has none
+const inked = (id: string | null): boolean => !!id && !!getJournalEntry(id)?.strokes?.some((t) => !t.eraser);
 function seamAt(brk: number, at: number, above: PageSetup, below: PageSetup, page: number): Seam {
   return {
     brk, at,
@@ -100,7 +103,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
 
     // THE SEAMS (S2), in Revise: where each stands is the start of the SCREEN line that holds the break. null: the rows cannot answer just now (an edit not yet drawn)
     const seamList = (ed: HTMLElement): Seam[] | null => {
-      if (ed.getAttribute('spellcheck') !== 'true' || !mySetup) return [];
+      if (ed.getAttribute('spellcheck') !== 'true' || !mySetup || inked(id)) return [];
       const R = rowsFor(ed);
       if (!R) return [];
       if (R.stale) return null;
@@ -119,7 +122,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let seamKey = '', seamSpots: (string | number)[] = [];
     let composing = false;   // an input method is writing: its text node is left alone
     const drawSeams = (ed: HTMLElement) => {
-      if (ed.getAttribute('spellcheck') !== 'true') {
+      if (ed.getAttribute('spellcheck') !== 'true' || inked(id)) {
         if (seamsOf(ed).length) { setSeams(ed, [], [], []); mo.takeRecords(); }
         seamKey = '';
         return;
