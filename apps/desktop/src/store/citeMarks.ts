@@ -8,6 +8,7 @@ import { CITE_FORM } from '../reorg/footnotes';
 export interface Cite { id: string; page: string; sentence: boolean; start: number; end: number }
 /** The cites in her words, in order. */
 export function citesIn(text: string): Cite[] {
+  if (!text.includes('[@')) return [];   // most pages have none: look before reading (names and counts ask on every key)
   return Array.from(text.matchAll(new RegExp(String.raw`(?<!\\)${CITE_FORM}`, 'g'))).map((m) => ({ id: m[1], page: pageOf(m[2]), sentence: !!(m[3] || m[4]), start: m.index ?? 0, end: (m.index ?? 0) + m[0].length }));
 }
 const pageOf = (p: string | undefined): string => (p ?? '').replace(/^pp?\.\s*/i, '').trim();
@@ -39,7 +40,7 @@ export function printCites(root: HTMLElement): void {
 const WITH_GAP = () => new RegExp(String.raw`([ \t])?(?<!\\)${CITE_FORM}`, 'g');
 const citeFrom = (m: string[], at: number): Cite => ({ id: m[2], page: pageOf(m[3]), sentence: !!(m[4] || m[5]), start: at, end: at + m[0].length });
 /** The words with no cite in them at all: for a name, and for any reader that takes nothing. */
-export const stripCites = (text: string): string => text.replace(WITH_GAP(), '');
+export const stripCites = (text: string): string => (text.includes('[@') ? text.replace(WITH_GAP(), '') : text);
 /** Each cite replaced by its words; one with nothing to print leaves no gap. */
 export const citesAsWords = (text: string, words: (c: Cite) => string): string =>
   text.replace(WITH_GAP(), (...m: unknown[]) => { const got = m.slice(0, 6) as string[], out = words(citeFrom(got, m[m.length - 2] as number)); return out ? `${got[1] ?? ''}${out}` : ''; });

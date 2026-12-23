@@ -99,12 +99,13 @@ export function markerAt(text: string, label: string): { start: number; end: num
 }
 
 /** One line without its markers (the counter's own line-by-line read, store/wordCount.ts). */
-export const stripMarkers = (line: string): string => line.replace(MARKER_G, '');
+// a note's mark and a cite, both: neither is one of her words. The cite pattern runs only where there is one to find (this is read on every key)
+export const stripMarkers = (line: string): string => { const t = line.replace(MARKER_G, ''); return t.includes('[@') ? t.replace(new RegExp(String.raw`[ \t]?(?<!\\)${CITE_FORM}`, 'g'), '') : t; };
 
 /** What a goal counts: the words without the notes and without the markers. */
 export function wordsOnly(text: string): string {
   const { body } = readNotes(text);
-  return body.replace(MARKER_G, '').replace(new RegExp(String.raw`[ \t]?(?<!\\)${CITE_FORM}`, 'g'), '');
+  return stripMarkers(body);
 }
 
 /** A split that carries the notes: each note goes to the half holding its marker (a note with no marker stays above; one cited in both halves is copied to both). No notes: the stand-in's result, untouched. */
