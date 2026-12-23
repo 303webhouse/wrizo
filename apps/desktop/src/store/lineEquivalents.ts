@@ -20,12 +20,16 @@ export const CANONICAL_MEASURE_CH = 60;
 // empty document is zero lines written, not one). Prose paragraphs wrap at
 // the canonical measure, ceil'd (a 61-char line at a 60ch measure is 2
 // lines, not 1.02).
+// the last answer is kept: a goal asks twice in one render, over the whole page each time (Dec 23)
+let asked: { text: string; measure: number; total: number } | null = null;
 export function countLineEquivalents(text: string, measureCh: number = CANONICAL_MEASURE_CH): number {
   if (!text) return 0;
+  if (asked && asked.text === text && asked.measure === measureCh) return asked.total;
   const segments = withoutFontMarks(text).split('\n');   // a style span's marks are not lines written [lineEquivalents §1]
   let total = 0;
   for (const seg of segments) {
     total += seg.length === 0 ? 1 : Math.max(1, Math.ceil(seg.length / measureCh));
   }
+  asked = { text, measure: measureCh, total };
   return total;
 }

@@ -7,7 +7,7 @@
 //   N5  four notes across, none past the window, her words 13.5 px at 1366 and 15.5 at 2560 or more
 //   N6  every word on the screen reads 4.5 or better on the ground behind it, at the brightest dusk the horizon takes; a control that is off, 3 or better, its own faintness counted (Fable, Dec 22, 8:11 pm)
 //   N7  the bar's three acts are words, not glyphs, inside the window; the one under the pointer wears a capsule
-//   N8  This Project or Everything: the chosen one wears a capsule in her act colour (by day #A65300, and its word #984B00: Fable, Dec 22, 9:10 pm)
+//   N8  This Project or Everything: the chosen one wears a capsule in her act colour (by day #A65300, and its word a step darker, #904700: Fable, Dec 22, 9:10 pm and Dec 23)
 //   once: S1 the list view wears the same; S2 opening the screen, choosing and letting go saves nothing; S3 Machina's notes keep their boxes
 //         S4 by day the path winds under the notes, drawn with the land (Fable, Dec 22, 7:19 pm: "Scenery only"): no point of light stands here, by day or night, no menu's side is marked, and the first-time pulses are not spent
 // Run: node scripts/harness/nomad-notes-home.mjs   (from apps/desktop, dist-web built; the harness job on Actions)

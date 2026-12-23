@@ -11,6 +11,8 @@ const emit = () => listeners.forEach((l) => l());
 
 /** Start a pick for a page (the view opened). */
 export function openPick(key: string, plan = false, attach: readonly string[] = []): void { pick = { key, off: EMPTY, plan, attach: attach.length > 0 ? new Set(attach) : EMPTY }; emit(); }
+/** Whether a pick is live for this page (the Publish sheet under the Export window: the window joins it and leaves it standing). */
+export const picking = (key: string): boolean => pick.key === key;
 /** End it (the view closed). */
 export function closePick(key: string): void { if (pick.key === key) { pick = { key: null, off: EMPTY, plan: false, attach: EMPTY }; emit(); } }
 /** The Parts ticked out of this page's publication; empty when the pick is not this page's. */

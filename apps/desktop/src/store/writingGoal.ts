@@ -117,7 +117,7 @@ export function useWritingGoal(): WritingGoal | null {
 export function countGoalWords(text: string): number {
   let n = 0;
   for (const line of wordsOnly(text).split('\n')) {
-    const rest = line.slice(readLead(line, { headings: true }).length);
+    const rest = line.slice(readLead(line, { headings: true, lists: true }).length);
     for (const w of removeMarkers(rest, readMarks(rest)).split(/\s+/)) if (/[\p{L}\p{N}]/u.test(w)) n++;
   }
   return n;

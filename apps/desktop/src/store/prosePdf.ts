@@ -68,15 +68,16 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
 }
 
 interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number }; left: number; room: number }
-const BULLETS = ['•', 'o', '-'];
+// the manuscript face (Courier Prime, latin) has the en dash and no arrow or tick: the arrow is drawn ">" and the tick "+" (N-2); a number is drawn as the page counts it, right-aligned in its gutter
+const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
 
 function setBlock(b: Block, g: Geo): Set {
-  const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
+  const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 * (1 + (b.tabs ?? 0)) : 0) + (b.num ? 36 * (b.num.level + 1) : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
   const right = g.right - (b.quote ? 36 : 0);
   const room = Math.max(CHAR_PT * 10, right - left);
-  const first = (b.tabs ?? 0) * 36;
+  const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
   const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room));
-  return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : {}), left, room };
+  return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
 }
 
 /** One setup's page. The first baseline is 783 - M from the foot of the paper (792 - M - 9), a line stays while its baseline is at or above the foot limit M; the head and the foot (her line wrapped to the measure, then the number where she put it) stand in the margin, `edge` from the paper's edge, and move the body in only when they are taller than the margin leaves room for. */

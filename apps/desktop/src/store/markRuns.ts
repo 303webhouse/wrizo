@@ -273,6 +273,19 @@ export function readLead(line: string, opts: { headings?: boolean; numbers?: boo
   return { tokens, length: i };
 }
 
+/** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). `text` with the bullets and the numbered markers at the head of its lines taken out; a quote's mark, a block's and a heading's are as they were. The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
+export function withoutListMarkers(text: string): string {
+  if (!/(?:^|\n)[\t>#-]/.test(text)) return text;   // one look over the page: with no such line there is nothing to take out, and the page is not cut into lines on every key (Fable, Dec 23)
+  return text.split('\n').map((line) => {
+    if (!/^[\t>#-]/.test(line)) return line;   // no marker can stand in a line that does not begin with one of these: most lines of a page are this one and are never read
+    let out = '', at = 0;
+    for (const t of readLead(line, { lists: true }).tokens) {
+      if (t.kind === 'number' || t.kind.startsWith('bullet')) { out += line.slice(at, t.start); at = t.end; }
+    }
+    return at === 0 ? line : out + line.slice(at);
+  }).join('\n');
+}
+
 // ---- THE COUNT OF A NUMBERED LIST (N-0) --------------------------------------------------------------------------------
 // ONE pure function counts every numbered line, and the editor, Word, PDF, the web page, a plain-text export and the AI all call it, so they cannot disagree. Nothing is written: the number is worked out from the words each time it is wanted.
 export type NumberStyle = 'decimal' | 'lower-alpha' | 'lower-roman' | 'upper-alpha' | 'upper-roman';
@@ -303,11 +316,12 @@ export function listNumbers(lines: readonly string[]): (ListNumber | null)[] {
   let list: NumberMark | null = null;
   let lastEnd = 0;                       // where the list above ended (its first level's last count), for a carry-on
   for (const line of lines) {
-    const lead = readLead(line, { lists: true });
-    const at = lead.tokens.findIndex((t) => t.kind === 'number');
+    // a numbered line always carries its marker's "#": a line without one is not read at all (a long Page with one list asks only the lines that could be in it)
+    const lead = line.indexOf('#') < 0 ? null : readLead(line, { lists: true });
+    const at = lead === null ? -1 : lead.tokens.findIndex((t) => t.kind === 'number');
     if (at < 0) { if (list) lastEnd = counters[0] ?? lastEnd; counters = []; list = null; out.push(null); continue; }
-    const level = lead.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;
-    const mine = lead.tokens[at].list as NumberMark;
+    const level = lead!.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;
+    const mine = lead!.tokens[at].list as NumberMark;
     const first = list === null;
     if (first) list = mine;              // the first line of the run is the one that is read
     const kind = (list as NumberMark).kind;
@@ -338,8 +352,8 @@ export function removeMarkers(text: string, runs: MarkRun[], escapes: number[] =
 
 /** One line as plain reading text: its structure tokens gone, its emphasis markers gone, and ONLY those the reader accepts - so
  *  "2 * 3 * 4" exports exactly as it is shown. (Copy My Words uses this; the decorator paints from the same two readers.) */
-export function stripLine(line: string): string {
-  const rest = line.slice(readLead(line).length);
+export function stripLine(line: string, opts: { lists?: boolean } = {}): string {
+  const rest = line.slice(readLead(line, opts.lists ? { lists: true } : {}).length);
   // TYPED-LITERAL: the escapes' backslashes go too - the reader sees the typed character itself
   return removeMarkers(rest, readMarks(rest), readEscapes(rest));
 }
@@ -368,3 +382,32 @@ export function withoutFontMarks(text: string): string {
     return fonts.length ? line.slice(0, lead) + removeMarkers(rest, fonts) : line;
   }).join('\n');
 }
+
+/** One edit of a text: at `at`, `del` characters out, `ins` in. */
+export interface TextEdit { at: number; del: number; ins: string }
+const numberedLine = (line: string): boolean => line.includes('#') && readLead(line, { lists: true }).tokens.some((t) => t.kind === 'number');
+/** KEEP THE COUNT (N-1, Fable's 9:10 pm 4). An edit that took the number off a line in the MIDDLE of a list (a Backspace in front of its words, a bullet put on that one line, Enter on an empty item) would start the rest again at 1: the next numbered line is made to Carry On, so Rope stays 2 where Salt, Bread, Rope had Bread taken out. `before` and `after` are the text either side of that ONE edit (same number of lines; anything else is left alone). The edits are the carry marks put in, so the caller can move its caret past them and record it all as the one step. */
+export function healRuns(before: string, after: string): { text: string; edits: TextEdit[] } {
+  if (!before.includes('#')) return { text: after, edits: [] };
+  const b = before.split('\n'), a = after.split('\n');
+  if (b.length !== a.length) return { text: after, edits: [] };
+  const lost = a.map((l, i) => numberedLine(b[i]) && !numberedLine(l));
+  if (!lost.some(Boolean)) return { text: after, edits: [] };
+  const off: number[] = []; { let p = 0; for (const l of a) { off.push(p); p += l.length + 1; } }
+  const edits: TextEdit[] = [];
+  for (let i = 0; i < a.length; i++) {
+    if (!lost[i] || (i > 0 && lost[i - 1])) continue;
+    let j = i; while (j < a.length && lost[j]) j++;
+    if (i === 0 || j >= a.length || !numberedLine(a[i - 1]) || !numberedLine(a[j])) continue;
+    const tok = readLead(a[j], { lists: true }).tokens.find((t) => t.kind === 'number');
+    const mark = tok?.list as NumberMark | undefined;
+    if (!tok || !mark || mark.carry) continue;
+    edits.push({ at: off[j] + tok.start, del: tok.end - tok.start, ins: numberToken(mark.kind, { start: mark.start, carry: true }) });
+  }
+  if (edits.length === 0) return { text: after, edits };
+  let out = '', cur = 0;
+  for (const x of edits) { out += after.slice(cur, x.at) + x.ins; cur = x.at + x.del; }
+  return { text: out + after.slice(cur), edits };
+}
+/** Where a position of the text before `edits` stands after them. */
+export const afterEdits = (p: number, edits: readonly TextEdit[]): number => edits.reduce((d, x) => (p > x.at ? d + x.ins.length - x.del : d), p);

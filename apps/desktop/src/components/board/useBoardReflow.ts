@@ -6,8 +6,9 @@ import { shapeWidthPx, shapeLeastPx } from './shapeFit';
 import { CARD_H } from '../../decks/layout';
 import { fitDealtRows } from '../../decks/rowFit';
 
-export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId }: {
+export function useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId }: {
   pageWidthPx: number;
+  theme: string;   // each theme has its own size of words on a Card (store/boardCardSize.ts), so another theme is another measure
   widthMeasured: boolean;
   touchedRef: MutableRefObject<Set<string>>;
   boxes: Box[];
@@ -101,5 +102,5 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
     if (boxes === lastSavedRef.current) lastSavedRef.current = fitted;
     setBoxes(fitted);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boxes, pageWidthPx, popupBoxId, fontTick, photoTick, widthMeasured]);
+  }, [boxes, pageWidthPx, theme, popupBoxId, fontTick, photoTick, widthMeasured]);
 }

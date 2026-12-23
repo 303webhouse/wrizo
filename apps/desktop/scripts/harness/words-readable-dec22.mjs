@@ -60,6 +60,20 @@ const CENSUS = `(() => {
       out.push({ ratio: Math.round(c * 100) / 100, bar, word: t.slice(0, 34), cls: cls + (dis ? ' (off)' : ''), px, pic: img });
     }
   }
+  // THE HINT IN AN EMPTY FIELD (row 12): "Search presets", "NAME", "Type a row". Unless a rule chose, it is the browser's own grey, #757575, in every theme. Read from the ::placeholder box itself.
+  for (const el of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
+    if (el.value) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== el && !el.contains(top)) continue;
+    const ph = getComputedStyle(el, '::placeholder'); const fg0 = P(ph.color); if (!fg0) continue;
+    let op = parseFloat(ph.opacity); if (!(op >= 0)) op = 1; for (let a = el; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
+    const stack = []; let img = false; for (let a = el; a; a = a.parentElement) { if (a !== el && !COVERS(a, r)) continue; const s2 = getComputedStyle(a); const b = P(s2.backgroundColor); if (s2.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
+    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+    const a = L(fg), b = L(bg), c = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); const px = parseFloat(cs.fontSize);
+    const bar = (px >= ${LARGE_PX}) ? ${BAR_LARGE} : ${BAR};
+    if (c < bar) out.push({ ratio: Math.round(c * 100) / 100, bar, word: ('hint: ' + String(el.getAttribute('placeholder'))).slice(0, 34), cls: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : ''), px, pic: img });
+  }
   // a MARK with no words that is OFF (a disabled icon button) reads 3 to 1 as well (the brief: "for a control that is off, for a mark with no words")
   for (const svg of document.querySelectorAll('button svg, [role="button"] svg, .wz-reorg-box svg')) {
     const e = svg.closest('.wz-reorg-box') || svg.closest('button,[role="button"]'); if (!e) continue;
@@ -164,15 +178,26 @@ for (const T of THEMES) {
             for (let i = 0; i < Math.min(n, 8); i += 1) if (await click(g, i, 700)) await take(`menus-${i}`);
             if (n) { for (let k = missed.length - 1; k >= 0; k -= 1) if (/menu tabs$/.test(missed[k])) missed.splice(k, 1); }
           }
+          // 3b the font list, open, with the chosen face in it (row 14: the chosen face is read in the text colour, marked by a fill and a bar). Opened from whichever tab of the Front menu holds the face button.
+          {
+            let seen = false;
+            const nt = await ev("[...document.querySelectorAll('.wz-sliver-panel [role=tab], .wz-drawer-tabs [role=tab]')].filter((e) => e.getBoundingClientRect().width > 0).length");
+            for (let i = 0; i < Math.min(nt, 8) && !seen; i += 1) {
+              await ev(`(() => { const t = [...document.querySelectorAll('.wz-sliver-panel [role=tab], .wz-drawer-tabs [role=tab]')].filter((e) => e.getBoundingClientRect().width > 0)[${i}]; if (t) t.click(); return true; })()`); await sleep(700);
+              const has = await ev("(() => { const b = document.querySelector('.wz-type-face'); if (!b || b.getBoundingClientRect().width < 2) return false; if (b.getAttribute('aria-expanded') !== 'true') b.click(); return true; })()");
+              if (has) { await sleep(600); seen = await ev("!!document.querySelector(\".wz-type-row[data-current='true']\")"); if (seen) await take('font-list'); }
+            }
+            if (!seen) missed.push('the font list (no chosen face open)');
+          }
           // 4 the five modes
           const nm = await ev("[...document.querySelectorAll('.desk-mode-tab')].filter((e) => e.getBoundingClientRect().width > 0).length");
           for (let i = 0; i < nm; i += 1) { await click('.desk-mode-tab', i, 1300); await take(`mode-${i}`); }
           if (nm < 4) missed.push(`modes (${nm} seen)`);
           // 5 the rail's pop-outs
-          const doors = await ev("[...document.querySelectorAll('.wz-strip-item[data-category]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getAttribute('data-category'))");
-          const nr = doors.length;
+          const cats = await ev("[...document.querySelectorAll('[data-category]')].filter((e) => e.getBoundingClientRect().width > 0 && e.classList.contains('wz-strip-item')).map((e) => e.getAttribute('data-category'))");
+          const nr = Array.isArray(cats) ? cats.length : 0;
           for (let i = 0; i < nr; i += 1) {
-            if (await click(`.wz-strip-item[data-category="${doors[i]}"]`, 0, 1000)) { await take(`rail-${i}`); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); }
+            if (await click(`.wz-strip-item[data-category=${cats[i]}]`, 0, 1000)) { await take(`rail-${i}`); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); }
             // a rail item that is a door leaves the Page: come back to it before the next one
             if (!String(await ev('location.hash')).includes(ids[0])) await goTo(`#/page/${ids[0]}`);
           }

@@ -3,10 +3,11 @@
 // this codebase), so "extraction" is just line/whitespace work. Shared so J2 can
 // reuse firstLine() for routed-scene/project titles. No dependency.
 import { stripLine } from './markRuns';
+import { stripCites } from './citeMarks';
 
 // titles and excerpts are plain text: every derivation reads a line through the one reader (markRuns stripLine); a line that is only markup is skipped [entryText §1]
 export function plainLines(text: string): string[] {
-  return text.split('\n').map(l => stripLine(l.trimStart()).trim()).filter(Boolean);
+  return text.split('\n').map(l => stripLine(l.trimStart(), { lists: true }).trim()).filter(Boolean);
 }
 
 /** The first line with anything to read, as plain text; undefined when there is none. */
@@ -14,7 +15,7 @@ export function firstPlainLine(text: string): string | undefined {
   // #85: the same answer as plainLines(text)[0], without reading every line of the page: the page's title is asked for on every keystroke, and reading all of a 50,000-word page's lines for its first one cost ~20 ms a key
   for (let from = 0; from <= text.length;) {
     const nl = text.indexOf('\n', from);
-    const line = stripLine((nl < 0 ? text.slice(from) : text.slice(from, nl)).trimStart()).trim();
+    const line = stripLine((nl < 0 ? text.slice(from) : text.slice(from, nl)).trimStart(), { lists: true }).trim();
     if (line) return line;
     if (nl < 0) break;
     from = nl + 1;
@@ -24,7 +25,7 @@ export function firstPlainLine(text: string): string | undefined {
 
 // the opening non-empty line: entries have no titles, so this derives a label [entryText §2]
 export function firstLine(text: string): string {
-  return firstPlainLine(text) || 'Untitled';
+  return firstPlainLine(stripCites(text)) || 'Untitled';
 }
 
 // ITEM 133 — THE BOARD'S NAME, derived in ONE place.

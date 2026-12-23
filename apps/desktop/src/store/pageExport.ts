@@ -1,7 +1,11 @@
-import type { JournalEntry, Project } from '../types';
+import type { Box, JournalEntry, Project } from '../types';
+import { cardText } from './references';
+import { SOURCE_KIND_ID, referenceOf } from './sourceKind';
+import { citesOut } from './citePrinter';
 import { firstLine } from './entryText';
 import { liveBoxes } from './boxTombstones';
 import { stripMarkdownConventions } from './draftFormat';
+import { listsForMarkdown, listsForPlain } from './listFile';
 import { serializeScriptDoc, plainScriptWords } from './scriptText';
 import { outlineBody } from './outlineText';
 import { bibliographyBody } from './bibliographyText';
@@ -82,6 +86,15 @@ function withInkNote(body: string, entry: JournalEntry): string {
 // points at rather than duplicating that page's content here (the
 // referenced page gets its own full entry elsewhere in a multi-page export,
 // or can be downloaded directly on its own).
+// A SOURCE CARD'S DETAILS GO OUT WITH ITS WORDS: its words are its title once its boxes are filled, and a file that carried only the words would lose her authors and year
+function withSourceDetails(box: Box): string {
+  const text = box.text ?? '';
+  if (box.cardKind !== SOURCE_KIND_ID || !box.fields) return text;
+  const details = cardText(referenceOf(box.fields));
+  if (!details || text.trim() === details) return text;
+  return !text.includes('\n') && details.split('\n')[0] === text.trim() ? details : `${text}\n\n${details}`;
+}
+
 function boardBody(entry: JournalEntry, plainCards = false): string {
   // S4 (E1.1) — the whitelist INVERTED. This loop used to filter the boxes
   // down to a text/ink/page-pin whitelist and SILENTLY DROP everything else,
@@ -110,7 +123,8 @@ function boardBody(entry: JournalEntry, plainCards = false): string {
     if (box.kind === 'connection' || box.kind === 'board-meta') continue; // not cards — skipped by name (lane titles ride the header above)
     if (box.kind === 'text') {
       const title = firstLine(box.text ?? '');
-      parts.push(`## ${title}\n\n${plainCards ? stripMarkdownConventions(box.text ?? '') : (box.text ?? '')}`);   // the .txt reads the words [pageExport §1]
+      const words = withSourceDetails(box);
+      parts.push(`## ${title}\n\n${plainCards ? stripMarkdownConventions(words) : words}`);   // the .txt reads the words [pageExport §1]
     } else if (box.kind === 'ink') {
       parts.push(`## Ink card\n\n${INK_PLACEHOLDER}`);
     } else if (box.kind === 'page-pin') {
@@ -136,6 +150,16 @@ ${INK_PLACEHOLDER} (drawn on the board itself)`);
 // than perfectly (S3's own words) — a Script page uses the existing
 // serializeScriptDoc; a Board uses the card-list rendering above.
 export function pageBodyFormatted(entry: JournalEntry): string {
+  const dialect = pageBodyDialect(entry);
+  // N-2: a numbered line is written with its counted number ("1. words"), and the three more bullets as the glyph she sees; the page's own dialect (pageBodyDialect) keeps its marker for the roads that read it (Publish's web page, Word, the PDF)
+  return entry.pageType === 'script' || entry.pageType === 'board' || entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography' ? dialect : listsForMarkdown(dialect);
+}
+
+// A CITE LEAVES AS IT PRINTS (Cite step 5; store/citePrinter.ts): the file's words are read with each cite already turned. The count's words (pageBodyBare) are not: a cite is not counted
+const asItLeaves = (entry: JournalEntry): JournalEntry => (entry.pageType === 'script' || entry.pageType === 'board' || !entry.text?.includes('[@') ? entry : { ...entry, text: citesOut(entry.text, entry.id) });
+/** The page's words as the page keeps them, markers and all: the source the web page, Word and the PDF are made from (they count the numbers themselves). */
+export function pageBodyDialect(source: JournalEntry): string {
+  const entry = asItLeaves(source);
   if (entry.pageType === 'script') return entry.script ? serializeScriptDoc(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry);
   // PAGE TEMPLATES - an Outline writes its derived numbers (no leading tab: that is a code block in Markdown) and a Bibliography one
@@ -147,11 +171,18 @@ export function pageBodyFormatted(entry: JournalEntry): string {
 
 // "Copy My Words"'s own payload, reused: the same text, conventions
 // stripped back to honest plain reading text.
-export function pageBodyPlain(entry: JournalEntry): string {
+export function pageBodyPlain(source: JournalEntry): string {
+  const entry = asItLeaves(source);
   if (entry.pageType === 'script') return entry.script ? plainScriptWords(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry, true); // the .txt strips the cards' conventions and style spans to their words [pageExport §2]
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'plain');
   if (entry.pageSettings?.template === 'bibliography') return bibliographyBody(entry.text ?? '', 'plain');
+  return stripMarkdownConventions(listsForPlain(entry.text ?? ''));   // N-2: the counted number is written ("1. words"); nothing else of the marks is
+}
+
+/** The words with every mark and every number taken out: what is COUNTED (a number is not a word she wrote). Same as the .txt for a page with no list. */
+export function pageBodyBare(entry: JournalEntry): string {
+  if (entry.pageType === 'script' || entry.pageType === 'board' || entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') return pageBodyPlain(entry);
   return stripMarkdownConventions(entry.text ?? '');
 }
 
@@ -159,6 +190,10 @@ export interface PageExportFiles {
   base: string; // filename WITHOUT extension — callers append .md / .txt
   md: string;
   txt: string;
+  /** N-2: the page as it keeps itself, markers and all (the web page, Word and the PDF read this, and count the numbers themselves) */
+  src: string;
+  /** N-2: the words with no number written (what is counted) */
+  bare: string;
 }
 
 // SCRIPT #7 (finding 30): a screenplay's first line is a slugline or FADE IN, so its file is named for its Doc and its Part. With neither, its first line.
@@ -207,6 +242,8 @@ export function exportPageFiles(entry: JournalEntry): PageExportFiles {
     base,
     md: withInkNote(pageBodyFormatted(entry), entry),
     txt: withInkNote(pageBodyPlain(entry), entry),
+    src: withInkNote(pageBodyDialect(entry), entry),
+    bare: withInkNote(pageBodyBare(entry), entry),
   };
 }
 

@@ -6,7 +6,7 @@ import { escapeTyped, replaceRange } from './hiddenMarks';
 
 /** One stored line as it shows. Shown character i is `line.slice(from[i], to[i])`'s last character; its escape's backslash belongs to it. */
 export function shownLine(line: string): { shown: string; from: number[]; to: number[]; lead: number } {
-  const lead = readLead(line).length;
+  const lead = readLead(line, { lists: true }).length;
   const rest = line.slice(lead);
   const escapes = new Set(readEscapes(rest));
   const marks = new Set<number>();

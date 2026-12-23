@@ -896,6 +896,10 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
   color:var(--text-mid); font-family:var(--font-ui); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
   cursor:pointer; transition:color .15s ease, border-color .15s ease; }
 .wz-drawer-tab:hover{ color:var(--text-hi); border-color:var(--ink-border-strong); }
+/* A LONG WORD IN THE ROW ("Story Bible"; components/DrawerTabs.tsx says so): on a laptop's narrow menu three equal tabs broke it over two lines, half under the tab's edge. There each tab is as wide as its word (Fable, Dec 23). Arbor's stand upright and Nomad's are signs */
+@media (max-width:1600px){
+  :root:root:root:root:is([data-theme='machina'], [data-theme='flux']) .wz-drawer-tabs[data-long] .wz-drawer-tab{ flex:1 1 auto; min-width:0; padding:0; letter-spacing:0; white-space:nowrap; }
+}
 .wz-drawer-tab[data-on='true']{ color:var(--accent-rest); border-color:var(--accent-rest); background:none; }
 .wz-drawer-tab:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
 /* PHASE 1 (S3) - the "?" note beside a tab's word. The overlay shares the tab row's columns, ignores the pointer except on the "?" itself, and
@@ -959,6 +963,9 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-format-mark{ display:block; }
 .wz-bullet-control{ position:relative; display:inline-flex; align-items:center; }
 .wz-bullet-toggle{ width:16px; min-width:16px; padding:0; font-size:9px; }
+/* THE LISTS' BOX (picture menus-r2-10): two buttons and one box under the row; square corners, the pick in the page's accent. It overlays the menu's own tools and never the page. */
+.wz-lists{ position:relative; display:inline-flex; align-items:center; }
+/* the box itself: 59-lists-box.css */
 .wz-bullet-menu{ position:absolute; top:100%; left:0; z-index:40; display:flex; flex-direction:column; gap:2px;
   padding:4px; background:var(--ink-900); border:1px solid var(--ink-border); }
 /* PAGE TEMPLATES (approved mockup cursor/templates @ 0fc9afef) - the picker: one row per template, a tiny page sketch and its word. Brass marks the
@@ -1005,7 +1012,8 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-type-addinput:focus-visible, .wz-type-addgo:focus-visible, .wz-type-addlookup:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 /* the "Default (<face>)" row stays on ONE line in the narrow drawer: an ellipsis, the full name in its title (hover) and aria-label (focus) */
 .wz-type-row[data-default='true']{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.wz-type-row[data-current='true']{ color:var(--accent-rest); }
+/* WORDS row 14 (Fable, Dec 22): the chosen face was orange on near-white (1.97:1 in Machina by day). Its words take the text colour like every row's; what is chosen shows by a fill and a bar on the row's own edge (Nomad draws its own mark, below its sheet) */
+.wz-type-row[data-current='true']{ color:var(--text-hi); background:var(--ink-800, rgba(0,0,0,.06)); box-shadow:inset 3px 0 0 var(--accent-rest); }
 /* the scoped Typeface section: two scopes over the roster as a list; brass marks the scope in force and its current face (none for a mixed highlight); a dead Selection is dimmed and inert; choosing is the preview, no Apply; nothing moves the page [desk-frame §44] */
 /* a scope label is never cut: each button is as wide as its label and grows to share the row; when the two cannot sit side by side, the second wraps under the first. No ellipsis [desk-frame §45] */
 .wz-type-scopes{ flex:1 0 100%; display:flex; flex-wrap:wrap; gap:6px; }
@@ -1013,12 +1021,12 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
   background:none; border:1px solid var(--ink-border-strong); border-radius:0; text-align:center; white-space:nowrap; cursor:pointer; }
 .wz-type-scope:hover{ color:var(--text-hi); }
 .wz-type-scope[data-on='true']{ color:var(--choice); border-color:var(--choice); }
-.wz-type-scope[aria-disabled='true']{ opacity:.4; cursor:default; }
+.wz-type-scope[aria-disabled='true']{ opacity:var(--off-word); cursor:default; }
 .wz-type-scope[aria-disabled='true']:hover{ color:var(--text-mid); }
 .wz-type[data-scoped='true'] .wz-type-list-inline{ border:none; padding:0; }
-.wz-type[data-scoped='true'] .wz-type-row[data-current='true']{ color:var(--choice); }
+.wz-type[data-scoped='true'] .wz-type-row[data-current='true']{ color:var(--text-hi); box-shadow:inset 3px 0 0 var(--choice); }
 .wz-type-size{ display:flex; align-items:center; gap:2px; }
-.wz-type-step[aria-disabled='true']{ opacity:.35; cursor:default; }
+.wz-type-step[aria-disabled='true']{ opacity:var(--off-mark); cursor:default; }
 .wz-type-num{ width:3.2em; text-align:center; padding:3px 2px; background:none; color:var(--text-hi);
   border:1px solid var(--ink-border); font:inherit; font-size:13px; }
 /* FX7 S2 — Free Write's own Bold/Italic two-press bracket: the mark is

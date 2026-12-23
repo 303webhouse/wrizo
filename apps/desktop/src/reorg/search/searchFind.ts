@@ -1,4 +1,6 @@
 import type { Box, JournalEntry } from '../../types';
+import { citesIn } from '../../store/citeMarks';
+import { rowsOfCard } from '../../store/cardKinds';
 import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
@@ -45,7 +47,10 @@ export const hitKey = (entryId: string, boxId: string | null, at: number): strin
 
 function pageHits(e: JournalEntry, q: string): Hit[] {
   const text = e.text ?? '';
-  return findAll(text, q).map((at) => ({ key: hitKey(e.id, null, at), entryId: e.id, boxId: null, at, len: q.length, text }));
+  // a cite's stored code is not her words: a find inside one is no find (store/citeMarks.ts)
+  const cites = citesIn(text);   // read once, not once a find: "the" on a long page is thousands of finds
+  const at0 = findAll(text, q);
+  return (cites.length ? at0.filter((at) => !cites.some((c) => at < c.end && at + q.length > c.start)) : at0).map((at) => ({ key: hitKey(e.id, null, at), entryId: e.id, boxId: null, at, len: q.length, text }));
 }
 
 function boardName(b: JournalEntry): string { return firstLine(b.text ?? '').trim(); }
@@ -56,7 +61,9 @@ function boardHits(b: JournalEntry, q: string): Hit[] {
   for (const box of liveBoxes(b.boxes) as Box[]) {   // a deleted card (a tombstone) is not a hit; box-tombstones T11 counts raw `.boxes` reads
     if (box.kind !== 'text') continue;
     const title = (box as Box & { title?: string }).title ?? '';
-    const words = [title, box.text ?? ''].filter(Boolean).join(' · ');
+    // her boxes after its words (Fable, Dec 23, 8:15 am): a source is found by its author, a Person by Also Called; a box she removed is not searched. Replace never touches them (replace.ts)
+    const boxed = rowsOfCard(liveBoxes(b.boxes) as Box[], box).map((r) => (typeof r.value === 'string' ? r.value.trim() : ''));
+    const words = [title, box.text ?? '', ...boxed].filter(Boolean).join(' · ');
     for (const at of findAll(words, q)) out.push({ key: hitKey(b.id, box.id, at), entryId: b.id, boxId: box.id, at, len: q.length, text: words });
   }
   return out;

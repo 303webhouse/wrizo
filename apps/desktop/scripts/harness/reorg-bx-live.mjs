@@ -120,7 +120,9 @@ await withHarness(async (app) => {
   const nothing = await app.evalJs(BX);
   const sh2 = await app.evalJs(SHEET);
   ok('BX5 nothing ticked: the block line says so, the export and copy buttons are disabled, and the empty-Parts line is gone',
-    !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.mdOff === true && sh2.copyOff === true, { nothing, sh2 });
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.mdOff === true && sh2.copyOff === true, { nothing, sh2 });
+    !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.copyOff === true, { nothing, sh2 });
   await app.evalJs("document.querySelector('[data-pub-all]').click(); null"); await sleep(300);
 
   const after = await app.evalJs(PAGE);

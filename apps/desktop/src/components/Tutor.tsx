@@ -1,4 +1,5 @@
 import { liveBoxes } from '../store/boxTombstones';
+import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -1349,6 +1350,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
           {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}
+          {/* STORY BIBLE (reorg/StoryBible.tsx): a script's second Back tab; her Cards above the Notes tab's own list */}
+          {back && rightTab === 'links' && menuTypeOf(entry.id) === 'script' && <StoryBible entryId={entry.id} open={open} />}
           {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back && !boardBack ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
             help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? notesHelp : undefined} />}
           </SideDrawer>

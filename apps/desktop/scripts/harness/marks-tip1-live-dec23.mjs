@@ -13,6 +13,7 @@
 //   K10 another device's marks arriving while she has words selected do not touch her selection; they are drawn when she puts the selection down
 //   K11 Free Write shows none: no spans, no list, no bar; the marks are still in the entry; Draft shows them again
 //   K12 nothing leaks into the words: the editor's text is the entry's text byte for byte with marks and without
+//   K15 a highlight on a numbered line and after a list, typed in, keeps its number and colour
 //   K14 the eye clear of the panel's corner button; the colours as a chip, no word, no outline
 //   K13 typing at 50,000 words with 200 marks costs the same as with none (per key, measured below)
 // Run: harness.yml files=marks-tip1-live-dec23.mjs (Actions or the box).
@@ -246,6 +247,23 @@ try { await withHarness(async (app) => {
   await open(ID);
   const look = await ev(`(() => { const eye = document.querySelector('[data-marks-eye]'), dock = document.querySelector('.wz-tutor-dock-btn'); const a = eye && eye.getBoundingClientRect(), b = dock && dock.getBoundingClientRect(); const over = !!(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top); const btns = [...document.querySelectorAll('[data-marks] .wz-marks-colours [data-mark-colour]')].map((x) => ({ t: x.textContent.trim(), chip: !!x.querySelector('.wz-marks-chip'), bw: getComputedStyle(x).borderTopWidth })); return { over, dock: !!b, btns }; })()`);
   ok('K14 the eye does not stand under the panel\'s corner button, and the three colours are a chip "Aa" with no word and no outline (the name is in the tip)', look && !look.over && look.btns.length === 3 && look.btns.every((b) => b.t === 'Aa' && b.chip && b.bw === '0px'), J(look));
+
+  // K15: a highlight on a numbered line and on a line after a list, typed in, keeps its number and its colour (Fable, 10:49 am, item 1: the L107 train's numbered lines)
+  {
+    const ID7 = 'mk7-page', T7 = '#. First beta line\n#. Second gamma line\n\nAfter the list alpha delta.';
+    await ev(`window.wrizoCreateJournalPage(${J({ id: ID7, text: T7, createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); true`);
+    await open(ID7);
+    const at7 = (w) => [T7.indexOf(w), T7.indexOf(w) + w.length];
+    await select(...at7('beta')); await sleep(250); await press(colourBtn(1), 400);
+    await select(...at7('alpha delta')); await sleep(250); await press(colourBtn(2), 400);
+    const read7 = () => ev(`(() => { const ed = document.querySelector('${ED}'); return { n: [...ed.querySelectorAll('.md-number')].map((e) => e.getAttribute('data-n')), mk: [...ed.querySelectorAll('.wz-mk')].map((e) => e.className.replace('wz-mk ', '') + ':' + e.textContent) }; })()`);
+    const before7 = await read7();
+    const mid = T7.indexOf('beta') + 2;
+    await select(mid, mid); await sleep(200);
+    await app.typeKeys('z'); await sleep(900);
+    const after7 = await read7();
+    ok('K15 a highlight on a numbered line and one on a line after the list, typed in, keep their numbers and their colours', J(before7.n) === '["1.","2."]' && J(after7.n) === '["1.","2."]' && J(before7.mk) === '["wz-mk-1:beta","wz-mk-2:alpha delta"]' && J(after7.mk) === '["wz-mk-1:bezta","wz-mk-2:alpha delta"]', J({ before7, after7 }));
+  }
 
   // K13: typing at 50,000 words
   const VOCAB = ['river', 'stone', 'winter', 'harbour', 'lantern', 'orchard', 'ferry', 'salt', 'ember', 'quiet', 'thread', 'meadow', 'copper', 'window', 'garden'];

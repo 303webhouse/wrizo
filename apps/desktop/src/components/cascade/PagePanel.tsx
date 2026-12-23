@@ -119,12 +119,6 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         <DrawerNote label="About export and print">{t('pageSetupExportNote')}</DrawerNote>
       </div>
       )}
-      {scope === 'page' && onApplyAll && hasSections(entry.id) && (
-        <label className="wz-page-setup-apply" data-setup-apply="">
-          <input type="checkbox" checked={!!applyAll} onChange={(e) => onApplyAll(e.target.checked)} />
-          <span>{t('reorgApplyAllSections')}</span>
-        </label>
-      )}
       {scope === 'section' && departed.size === 0 && <p className="wz-page-setup-note wz-page-setup-note--same" data-setup-same="">{t('reorgSetupSameAsPage')}</p>}
 
       {!hideKeys?.has('margins') && (<div className="wz-page-setup-row">
@@ -195,6 +189,14 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
           )}
         </div>
       ))}
+
+      {/* under the rows it governs (Fable, Dec 23; picture 12 of set 2) */}
+      {scope === 'page' && onApplyAll && hasSections(entry.id) && (
+        <label className="wz-page-setup-apply" data-setup-apply="">
+          <input type="checkbox" checked={!!applyAll} onChange={(e) => onApplyAll(e.target.checked)} />
+          <span>{t('reorgApplyAllSections')}</span>
+        </label>
+      )}
 
       {/* R6's own closing clause: the writer's defaults live at the bottom of
           the PAGE menu, and are a COPY of this page's settings (see

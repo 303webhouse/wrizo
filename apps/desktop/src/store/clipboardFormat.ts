@@ -1,5 +1,6 @@
 // a copy puts two formats on the clipboard - plain characters for other apps and Wrizo's markup for Wrizo - both from the one reader (markRuns), line by line, so they cannot disagree [clipboardFormat §1]
 import { escapeTyped, replaceRange } from './hiddenMarks';
+import { citePrinted } from './citeMarks';
 import { closeMark, readEscapes, readLead, readMarks, removeMarkers, stripLine, type MarkRun } from './markRuns';
 import { recordShadow } from './voiceWall';
 
@@ -11,8 +12,7 @@ export interface CopyPayload {
   /** The stored markup of the selection, balanced (what Wrizo receives). */
   fragment: string;
   /** How many lines of the fragment were written as literal text because their markup would not have read back the same. */
-  fallbackLines: number;
-}
+  fallbackLines: number; kept?: string }
 
 const KINDS = ['bold', 'italic', 'underline', 'strike', 'sup', 'sub'] as const;
 // a run's closing mark: `mark` for emphasis, `]{.font-<slug>}` for a font span
@@ -46,7 +46,7 @@ const signature = (v: Array<{ ch: string; style: string }>): string => v.map((x)
 
 /** One line's share of a copy: the selection [a, b) in that line's own positions. */
 function linePiece(line: string, a: number, b: number): { plain: string; fragment: string; fellBack: boolean } {
-  const leadLen = readLead(line).length;
+  const leadLen = readLead(line, { lists: true }).length;
   const keepLead = a === 0 && (b > leadLen || b === line.length);
   const rest = line.slice(leadLen);
   let ra = Math.max(a, leadLen) - leadLen;
@@ -89,8 +89,8 @@ function linePiece(line: string, a: number, b: number): { plain: string; fragmen
   }
   const fragment = leadText + body;
   // the line reads back as the same characters with the same styles, or it is written as literal text
-  const back = visibleOf(fragment.slice(readLead(fragment).length));
-  if (readLead(fragment).length === leadText.length && signature(back) === signature(chosen)) return { plain, fragment, fellBack: false };
+  const back = visibleOf(fragment.slice(readLead(fragment, { lists: true }).length));
+  if (readLead(fragment, { lists: true }).length === leadText.length && signature(back) === signature(chosen)) return { plain, fragment, fellBack: false };
   return { plain, fragment: leadText + escapeTyped(plain, leadText, leadText.length), fellBack: true };
 }
 
@@ -112,12 +112,13 @@ export function copyPayload(text: string, s: number, e: number): CopyPayload {
     }
     ls = le + 1;
   }
-  return { plain: plains.join('\n'), fragment: frags.join('\n'), fallbackLines };
+  const kept = plains.join('\n'), plain = citePrinted(kept);   // a cite leaves as it prints (store/citeMarks.ts)
+  return { plain, fragment: frags.join('\n'), fallbackLines, ...(plain !== kept ? { kept } : {}) };
 }
 
 /** The Wrizo envelope written under WRIZO_MIME: the fragment, with the plain text it was copied beside. */
 export function writeEnvelope(p: CopyPayload): string {
-  return JSON.stringify({ v: 1, text: p.fragment, plain: p.plain });
+  return JSON.stringify({ v: 1, text: p.fragment, plain: p.plain, ...(p.kept !== undefined ? { kept: p.kept } : {}) });
 }
 
 // write both formats and record the PLAIN text as the writer's own ink, so pasting it back passes the Voice Wall; no text/html is written [clipboardFormat §2]
@@ -131,7 +132,7 @@ export function putOnClipboard(dt: DataTransfer, p: CopyPayload, hers = true): v
 // the paste half: the Voice Wall runs first; Wrizo's markup is used only when the envelope reads and the markup shows exactly the characters a literal paste would, otherwise the paste is literal [clipboardFormat §3]
 
 const lf = (t: string): string => t.replace(/\r\n?/g, '\n');   // a platform clipboard may carry text/plain with CRLF; the envelope does not
-const stripAll = (t: string): string => t.split('\n').map(stripLine).join('\n');
+const stripAll = (t: string): string => t.split('\n').map((l) => stripLine(l, { lists: true })).join('\n');
 
 /** The fragment a paste's Wrizo envelope carries, or null when it cannot be trusted: not JSON, not version 1, no text, a plain text that
  *  is not the text/plain pasted beside it (a stale envelope, or another app's text), or markup that does not read as its own plain text. */
@@ -140,10 +141,10 @@ export function readEnvelope(raw: string | null | undefined, plain: string): str
   let env: unknown;
   try { env = JSON.parse(raw); } catch { return null; }
   if (!env || typeof env !== 'object') return null;
-  const { v, text, plain: ep } = env as { v?: unknown; text?: unknown; plain?: unknown };
+  const { v, text, plain: ep, kept } = env as { v?: unknown; text?: unknown; plain?: unknown; kept?: unknown };
   if (v !== 1 || typeof text !== 'string' || typeof ep !== 'string') return null;
   if (lf(ep) !== lf(plain)) return null;
-  if (stripAll(text) !== lf(ep)) return null;
+  if (stripAll(text) !== lf(typeof kept === 'string' ? kept : ep)) return null;   // with a cite in it, the markup reads as the words she kept, not as they printed
   return text;
 }
 
@@ -155,15 +156,15 @@ function fitFragment(fragment: string, text: string, at: number): string {
   const prefix = text.slice(ls, at);
   const lines = fragment.split('\n');
   let first = lines[0];
-  if (readLead(prefix).length !== prefix.length) first = first.slice(readLead(first).length);
+  if (readLead(prefix, { lists: true }).length !== prefix.length) first = first.slice(readLead(first, { lists: true }).length);
   const le = text.indexOf('\n', at);
   const line = text.slice(ls, le < 0 ? text.length : le);
-  const lead = readLead(line).length;
+  const lead = readLead(line, { lists: true }).length;
   const p = at - ls - lead;
   if (p >= 0) {
     const kinds = new Set(readMarks(line.slice(lead)).filter((r) => p >= r.open + r.mark.length && p <= r.close).map((r) => r.kind));
     if (kinds.size) {
-      const fl = readLead(first).length;
+      const fl = readLead(first, { lists: true }).length;
       const rest = first.slice(fl);
       first = first.slice(0, fl) + removeMarkers(rest, readMarks(rest).filter((r) => kinds.has(r.kind)));
     }

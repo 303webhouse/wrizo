@@ -143,6 +143,7 @@ await withHarness(async (app) => {
   await seed(app);
   const cases = [
     ['machina-empty', 'machina', 'b116-empty', '.script-el'],
+    ['machina-standard', 'machina', 'b116-prose', '.forward-only-editor'],
     ['arbor-empty', 'plateau', 'b116-empty', '.script-el'],
     ['arbor-words', 'plateau', 'b116-words', '.script-el'],
     ['arbor-standard', 'plateau', 'b116-prose', '.forward-only-editor'],
