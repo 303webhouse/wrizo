@@ -26,7 +26,7 @@ try {
   const inline = C.citesAsWords(TEXT, (c) => (c.id === 'c-a' ? (c.page ? `(Alder, 2019, p. ${c.page})` : '(Alder, 2019)') : ''));
   ok('U3 a cite leaves as its printed words; one with nothing to print leaves no gap', inline === 'The ledgers say so (Alder, 2019, p. 41). Two agree.[^1] As put it (Alder, 2019).\n\n[^1]: They gave one date.', inline);
   const chi = C.citesAsNotes(TEXT, (c) => `note for ${c.id}`);
-  ok('U4 in Chicago a cite leaves as a note of its own, after hers', chi === 'The ledgers say so[^cite-1]. Two agree.[^1] As[^cite-2] put it[^cite-3].\n\n[^1]: They gave one date.\n[^cite-1]: note for c-a\n[^cite-2]: note for c-b\n[^cite-3]: note for c-a', chi);
+  ok('U4 in Chicago a cite leaves as a note of its own, every note line in the order its mark stands', chi === 'The ledgers say so[^cite-1]. Two agree.[^1] As[^cite-2] put it[^cite-3].\n\n[^cite-1]: note for c-a\n[^1]: They gave one date.\n[^cite-2]: note for c-b\n[^cite-3]: note for c-a', chi);
   const at = TEXT.indexOf('c-b');
   ok('U5 a find inside a cite is no find; her own words are', C.inCite(TEXT, at, 3) === true && C.inCite(TEXT, TEXT.indexOf('ledgers'), 7) === false, at);
   ok('U6 a name made from her first line carries no cite', C.stripCites('A title [@c-a] of hers') === 'A title of hers', C.stripCites('A title [@c-a] of hers'));
