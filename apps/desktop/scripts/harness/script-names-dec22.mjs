@@ -62,7 +62,9 @@ await withHarness(async (app) => {
   const counts = () => ev("Number(document.querySelector('[data-script-names]')?.getAttribute('data-counts') || 0)");
   const marks = (name) => ev(`(() => { const r = document.querySelector('[data-name-row="${name}"]'); if (!r) return null; return { marks: [...r.querySelectorAll('[data-mark]')].filter((m) => m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden').map((m) => m.dataset.mark), counts: [...r.querySelectorAll('[data-name-scenes], [data-name-speeches]')].filter((c) => c.getClientRects().length && getComputedStyle(c).visibility !== 'hidden').length }; })()`);
   const sheet = () => ev("(() => { const r = document.querySelector('.script-sheet')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()");
-  const openMenu = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 900); };
+  // NOMAD'S SCRIPT PAGE HAS NO EDGE HANDLES (NOMAD's script-page; Fable, Dec 22, 10:34 pm): its menus open from the points of light. Whichever door the page shows is the one pressed.
+  const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
+  const openMenu = async () => { if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900); };
   const namesTab = async () => { await openMenu(); await press('#wz-sliver-tab-names', 800); };
 
   // A LOOK STARTS ON A DOCUMENT OF ITS OWN, AND IS SEEDED ONLY ONCE THAT DOCUMENT HAS SIGNED IN. goto() only sleeps, so a reload() after it could take goto's late load for its own and seed a document about to be replaced.
@@ -89,7 +91,7 @@ await withHarness(async (app) => {
       W.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${ids[0]}'); null`);
     await fresh();
-    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140) + ' | boots ' + sessionStorage.getItem('wz-boots')"));
+    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip, .nomad-door') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140) + ' | boots ' + sessionStorage.getItem('wz-boots')"));
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
     await sleep(1500);
     return { ids, board: `sn-${tag}-b` };
