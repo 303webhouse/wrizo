@@ -54,7 +54,7 @@ import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
 import { citesIn, printCites, setCitePrinter } from '../store/citeMarks';
-import { citePrinterFor, sourceCards } from '../store/citePrinter';
+import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
@@ -728,7 +728,7 @@ function PageEditorView({ id }: { id: string }) {
   const baseRef = useRef(notesBefore);
   baseRef.current = notesBefore;
   useEffect(() => {
-    const print = () => { setCitePrinter(citePrinterFor(id, dt)); const ed = editorRef.current; if (ed) { printCites(ed); numberNotes(ed, baseRef.current); } };
+    const print = () => { setCitePrinter(citePrinterFor(id, dt), citeNamerFor(dt)); const ed = editorRef.current; if (ed) { printCites(ed); numberNotes(ed, baseRef.current); } };
     print();
     return subscribe(() => { if (editorRef.current?.querySelector('.md-cite')) print(); });
   }, [id]);

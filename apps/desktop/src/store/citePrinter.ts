@@ -1,6 +1,6 @@
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
-import { citeOf, type CiteAsk } from './citeForms';
+import { citeName, citeOf, type CiteAsk } from './citeForms';
 import { citesAsNotes, citesAsWords, type CitePrinter } from './citeMarks';
 import { deskTerm } from './deskLexicon';
 import type { DeskTermId } from './lexicon/terms';
@@ -20,6 +20,12 @@ function guideOf(pageId: string): 'mla' | 'apa' | 'chicago' | 'ap' | null {
 }
 
 /** What a page's cites print as: in its guide's form (None and AP take MLA's), from the Source Card each names. Sources are the whole Project's, so every Board's are read. */
+export function citeNamerFor(say: (k: DeskTermId) => string): (id: string) => string {
+  const cards = sourceCards();
+  return (id) => nameOf(cards.get(id)?.box, say);
+}
+const nameOf = (card: Box | undefined, say: (k: DeskTermId) => string): string => { if (!card) return say('citeMissing'); const r = referenceOf(card.fields); return citeName(r) || say('citeNoDetails'); };
+
 export function citePrinterFor(pageId: string, say: (k: DeskTermId) => string): CitePrinter {
   const style = layoutStyleFor(guideOf(pageId) ?? 'none') ?? 'mla';
   const cards = sourceCards();
@@ -41,7 +47,7 @@ export function citesOut(text: string, pageId: string): string {
   if (!text.includes('[@')) return text;
   const style = layoutStyleFor(guideOf(pageId) ?? 'none') ?? 'mla', cards = sourceCards(), seen = new Set<string>();
   if (style !== 'chicago') return citesAsWords(text, (c) => wordsOf(cards.get(c.id)?.box, deskTerm, { style, page: c.page, form: c.sentence ? 'sentence' : 'brackets' }));
-  return citesAsNotes(text, (c) => { const later = seen.has(c.id); seen.add(c.id); return citeNoteWords(cards, c.id, c.page, later, deskTerm); });
+  return citesAsNotes(text, (c) => { const later = seen.has(c.id); seen.add(c.id); return citeNoteWords(cards, c.id, c.page, later, deskTerm); }, (c) => (c.sentence ? nameOf(cards.get(c.id)?.box, deskTerm) : ''));
 }
 
 /** Whether this Page's guide makes a cite a note (Chicago). */
