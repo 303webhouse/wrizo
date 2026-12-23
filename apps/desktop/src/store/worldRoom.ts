@@ -10,7 +10,8 @@ import type { DeskTermId } from './lexicon/terms';
 import { withPeopleKinds } from './peopleKinds';
 import { isPictureField } from './peoplePickers';
 import { placeKindId } from './studioFind';
-import { cardIsEmpty, walkOrder } from './walk';
+import { walkOrder } from './walk';
+import { promptToShow } from './guided';
 
 // THE WORLD ROOM'S READING (PRESETS-B; Fable, Dec 23, 10:24 am item 3; world-room-build-brief-dec23.md sections 1 and 2). Pure, and no screen asks it yet. One table, three things on it, each one of her
 // Project's own Boards, never a copy. Which Board stands where is worked out here from what each Board is and then her order, and is never saved. Nothing here writes; nothing is guessed from her words.
@@ -131,7 +132,8 @@ export function timelineRows(board: WorldBoard, boards: readonly WorldBoard[], w
     const row = rowOf(card, at);
     const when = whenOf(boxes, card, words);
     if (when) row.when = when;
-    if (card.deckStep && card.prompt && cardIsEmpty(card)) row.asks = card.prompt;
+    const asks = card.deckStep ? promptToShow(card) : null;   // the one reader of a preset's question (store/guided.ts)
+    if (asks) row.asks = asks;
     return row;
   });
 }
