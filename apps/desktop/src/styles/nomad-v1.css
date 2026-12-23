@@ -99,9 +99,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ --ink-border-strong:var(--nomad-mark); }
 /* the page's own scrollbar: unseen at rest; thin while she scrolls, hovers on it or drags it (data-arbor2-sb, the app's one reveal); never while she writes. The last rule weighs what the "on" rule
    weighs, so it stands after it. */
-:root[data-nomad][data-theme='nomad'] .mode-scroll{ --wz-sb-thumb:transparent; }
-:root[data-nomad][data-theme='nomad'] .mode-scroll[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
-:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .mode-scroll{ --wz-sb-thumb:transparent; }
+:root[data-nomad][data-theme='nomad'] :is(.mode-scroll, .desk-frame-stage--screenplay .desk-frame-scroll-cap){ --wz-sb-thumb:transparent; }
+:root[data-nomad][data-theme='nomad'] :is(.mode-scroll, .desk-frame-stage--screenplay .desk-frame-scroll-cap)[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] :is(.mode-scroll, .desk-frame-stage--screenplay .desk-frame-scroll-cap){ --wz-sb-thumb:transparent; }
 :root[data-nomad][data-theme='nomad'] body::before{ display:none; }
 :root[data-nomad][data-theme='nomad'] body::after{ box-shadow:none; }
 
@@ -616,7 +616,8 @@
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-text-fold-btn > .reorg-text-fold-word{ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px) !important; text-transform:none; letter-spacing:0; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-text-fold-head{ align-items:center; }
 /* N2 mend F (the frames beside 04a and 04b): Notes, a word in a capsule, wears no glyph's ring */
-:root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tab#wz-tutor-tab-links::after{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-drawer-tab#wz-tutor-tab-links::after{ display:none; }   /* a word is never ringed: a circle ran through it with the menus laid out (Fable, Dec 22, 8:58 pm) */
+:root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tab#wz-tutor-tab-links[aria-selected='true']{ border:1.5px solid var(--nomad-act); border-radius:999px; color:var(--nomad-act-word); }
 /* the font list shows about four faces, then scrolls inside itself, so Size and the rows follow it (picture 04a) */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-list-inline{ max-height:176px !important; overflow-y:auto !important; }
 /* the face she wears is marked by its dot; its word stays her ink */
