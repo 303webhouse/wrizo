@@ -173,7 +173,45 @@ const EVENT = def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }]
 const asked = (id, x, extra = {}) => card(id, 'Event\n', x, 0.1, { cardKind: 'event', prompt: 'What happened, when, and who knows about it?', deckStep: { deck: 'timeline', step: 'event' }, ...extra });
 const eventBoards = () => [['fr-ev', 'Timeline', [card('flood', 'The flood\nLow Hallow goes under. Varn takes its people in.', 0.04, 0.1, { cardKind: 'event', fields: { when: 'Ledger 398' }, seq: 0 }), asked('q1', 0.3, { seq: 1 }), asked('q2', 0.56, { seq: 2 }), META, EVENT]]];
 
+// THE WORLD ROOM (Dec 23): a Project with a Page and its three Boards; the room is reached by the rail's own door, from the Page
+async function world(app, ctx, empty) {
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_SERVER });
+  await app.emulateDpr(1, ctx.width, ctx.width >= 2560 ? 1250 : 768);
+  await app.evalJs("indexedDB.deleteDatabase('wrizo-files'); null");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoFiles === 'object' && typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
+  await sleep(1200);
+  await app.evalJs(DRAW + 'null');
+  const refs = await app.evalJs(`(async () => { const out = []; for (const p of [await __portrait('#c5cbd3'), await __portrait('#d8d2c4'), await __shield('wave')]) { const a = await wrizoFiles.addFile(p, 'w' + out.length + '.png'); out.push(a.ref || a.why); } return out; })()`);
+  const pic = (id, file) => ({ id, kind: 'image', x: 0.7, y: 0.02, w: 0.1, h: 0.12, z: 0, file, updatedAt: AT });
+  const who = (id, text, seq, f) => card(id, text, 0.04, 0.05 + seq * 0.14, { cardKind: 'person', seq, ...(f ? { fields: f } : {}) });
+  const when = (id, text, seq, w) => card(id, text, 0.04, 0.05 + seq * 0.14, { cardKind: 'event', seq, ...(w ? { fields: { when: w } } : {}) });
+  const oake = { e: 'w-cast', b: 'oake' };
+  const cast = [pic('ph1', refs[0]), pic('ph2', refs[1]), pic('cr1', refs[2]), card('oake', 'Oake', 0.6, 0.6, { cardKind: 'house', fields: { crest: { e: 'w-cast', b: 'cr1' } } }),
+    who('maren', 'Maren Oake\nHarbourmaster. Counts every hull twice. #varn', 0, { portrait: { e: 'w-cast', b: 'ph1' }, house: oake }),
+    who('jory', 'Jory Oake\nMaren’s brother. Sails the salt barges and is never where he said. #varn', 1, { portrait: { e: 'w-cast', b: 'ph2' }, house: oake }),
+    who('dob', 'Dob\nFerryman at Orrin’s Ford. Owes Maren money. #ford', 2), who('hull', 'The Hull-Counter\nA boy Maren pays in bread. #varn', 3), PERSON, HOUSE];
+  const time = [when('abbey', 'The Glass Abbey is founded\nThe first ledger is begun. #abbey', 0, 'Ledger 371'), when('flood', 'The flood\nLow Hallow goes under. Varn takes its people in. #varn', 1, 'Ledger 398'),
+    when('sluice', 'Hesper shuts the sluice\nNine minutes late, by her own count.', 2, 'Ledger 398'), when('home', 'Jory comes home\nOn a salt barge, in the wrong season.', 3), def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }])];
+  const map = [{ id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT }, card('varn', 'Varn', 0.42, 0.18, { w: 0.16, h: 0.08 }), card('ford', 'Orrin’s Ford', 0.18, 0.42, { w: 0.2, h: 0.08 }), card('light', 'Tern Light', 0.7, 0.35, { w: 0.18, h: 0.08 })];
+  const boards = empty ? [['w-map', 'Map', [map[0]]]] : [['w-cast', 'People', cast], ['w-time', 'Timeline', time], ['w-map', 'Map', map]];
+  await app.evalJs(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'); const set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+    window.wrizoCreateJournalPage({ id: 'w-page', text: 'The harbour book, counted twice.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
+    for (const [id, text, boxes] of ${J(boards)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
+    window.wrizoFlushNow(); return true; })()`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&plans=1&arbor2=0&flux3=0#/page/w-page'); null`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
+  await sleep(900);
+  await press(app, '[data-world-door]', 2500);
+}
+
 export default {
+  'world-room': async (app, ctx) => { await world(app, ctx, false); await settle(app); },
+  'world-room-card': async (app, ctx) => { await world(app, ctx, false); await press(app, '[data-world-card="maren"]', 1500); await settle(app); },
+  'world-first': async (app, ctx) => { await world(app, ctx, true); await settle(app); },
   'event-board': async (app, ctx) => { await seed(app, ctx, eventBoards); await settle(app); },
   'event-card': async (app, ctx) => { await seed(app, ctx, eventBoards); await openCard(app, 'flood'); await settle(app); },
   'story-names': (app, ctx) => storyNames(app, ctx, false),
