@@ -21,3 +21,5 @@
    its menu (that sheet's rows 1 to 3). */
 :root[data-flux3][data-theme='flux'] .reorg-parts-list > li[data-part-li] > .reorg-scene-fold{ grid-row:4; grid-column:1 / -1; }
 :root[data-flux3][data-theme='flux'] .reorg-parts-list > li[data-part-li] > .reorg-scenes{ grid-row:5; grid-column:1 / -1; }
+/* the page a scene starts on (Fable, Dec 23; the Wrizors' menus-r2 02): at the row's end, a size under the name, never cut */
+.reorg-scene-page{ flex:none; padding:0 4px; font-size:11px; color:var(--text-mid); font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }

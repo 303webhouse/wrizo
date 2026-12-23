@@ -297,6 +297,12 @@ export function ScriptEditor({ id }: { id: string }) {
     return subscribe(take);
   }, [id]);
 
+  // THE TOP BAR'S SCENE (Fable, Dec 23): the scene her caret is in, counted through the whole script; a blank heading is not yet a scene. The lines above the first are its opening.
+  const headings = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' && el.text.trim() ? 1 : 0), 0);
+  const scenesBefore = headings(rest.earlier), scenesHere = headings(elements);
+  const scenesInAll = scenesBefore + scenesHere + headings(rest.later);
+  const sceneAt = scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
+
   // Document index by element id. The projection preserves document order, so a
   // running counter would also work — but it would be a counter whose
   // correctness depended on the traversal order of two nested maps, and this
@@ -1150,7 +1156,7 @@ export function ScriptEditor({ id }: { id: string }) {
         {/* the nav row recedes with the rest of the framed chrome [ScriptEditor §15] */}
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
-            <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
+            <TopRail kind="script" entry={initialEntry} scene={sceneAt} beforeWrite={() => { flushScriptNow(); flushNow(); }}
               stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />

@@ -143,7 +143,7 @@ export type DeskTermId =
   // THE REORG'S TOP RAIL (src/reorg/TopRail.tsx, behind ?reorg=1 in Machina): new words only
   | 'reorgTopWhere' | 'reorgTopRename' | 'reorgTopPlace' | 'reorgTopPartOf' | 'reorgTopPlaceNoDoc' | 'reorgTopPlaceOne' | 'reorgTopPlaceMany' | 'reorgTopConnect' | 'reorgTopConnectAnother' | 'reorgTopConnectRecent' | 'reorgTopConnectNew' | 'reorgTopConnectOn' | 'reorgTopConnectUnborn' | 'reorgTopConnectNewHeld' | 'reorgTopSearch' | 'reorgTopSearchSoon'
   // THE REORG'S FRONT MENU (plan steps 3.1 and 3.2: reorg/frontTabs.ts, reorg/PartsList.tsx)
-  | 'reorgFrontLabel' | 'reorgFrontParts' | 'reorgPartsHead' | 'reorgPartsOf' | 'reorgScenesOf' | 'reorgPartN' | 'reorgTopPartsDrop' | 'reorgPartPrevTo' | 'reorgPartNextTo' | 'reorgPartNoPrev' | 'reorgPartNoNext' | 'reorgPartEnd' | 'reorgPartNext'
+  | 'reorgFrontLabel' | 'reorgFrontParts' | 'reorgPartsHead' | 'reorgPartsOf' | 'reorgScenesOf' | 'reorgScenePage' | 'reorgTopSceneOf' | 'reorgPartN' | 'reorgTopPartsDrop' | 'reorgPartPrevTo' | 'reorgPartNextTo' | 'reorgPartNoPrev' | 'reorgPartNoNext' | 'reorgPartEnd' | 'reorgPartNext'
   // PUBLISHING AS A VIEW (src/reorg/PublishView.tsx, behind ?reorg=1 in Machina)
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
   // TRASH A SECTION (FIX, Dec 21): the ask, the line after, the one refusal, Put It Back

@@ -2815,3 +2815,6 @@ scriptRenameLeftOne=1 left as it was.
 scriptRenameUndo=Undo
 scriptRenameUndone=Put back.
 scriptRenameUndoLeft=Put back. {n} changed since, and left as they are.
+# SCENES' PAGES AND THE TOP BAR'S SCENE (SCRIPT, Dec 23)
+reorgScenePage=p. {n}
+reorgTopSceneOf=Scene {n} of {m}

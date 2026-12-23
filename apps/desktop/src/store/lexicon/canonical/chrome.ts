@@ -1539,6 +1539,9 @@ export const CANONICAL_CHROME = {
   reorgPartsHead: 'Parts of this doc',
   reorgPartsOf: 'The parts of {name}',
   reorgScenesOf: 'Scenes in {name}',
+  // each scene's page, beside its name, and the top bar's "Scene 4 of 25" (SCRIPT, Dec 23; the Wrizors' menus-r2 02)
+  reorgScenePage: 'p. {n}',
+  reorgTopSceneOf: 'Scene {n} of {m}',
   reorgPartN: 'Part {n}',
   reorgTopPartsDrop: 'All the Parts of this doc',
   reorgPartPrevTo: 'Previous Part: {part}',
