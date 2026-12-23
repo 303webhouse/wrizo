@@ -49,7 +49,7 @@
 @container wz-names (max-width:259.98px){
   .wz-names-head{ letter-spacing:normal; text-transform:none; }
 }
-:root[data-theme='nomad'] .wz-names:not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] :is(.wz-names, .wz-rn):not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
 :root[data-theme='nomad'] .wz-name-row:not(#_){ min-height:44px; }
 
 /* RENAME EVERYWHERE, in the Names tab (SCRIPT, Dec 23; menus-r2 06 and menus-2 11; reorg/ScriptRename.tsx). The list runs to the foot of the tab, its two buttons held there. */

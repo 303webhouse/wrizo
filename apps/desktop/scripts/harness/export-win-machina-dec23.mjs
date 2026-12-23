@@ -3,6 +3,7 @@
 //   XW2  five ways out, each numbered; a number chooses, Enter exports, and the way she used is chosen next time
 //   XW3  Export Word File saves <Doc>.docx; a typed name names the file, is kept, and never renames the Doc
 //   XW4  PDF shows the file's own page with "Page 1 of n", and the head counts its pages
+//   XW11 the PDF's page keeps bold and italic; Make Default stands at the right (Fable, Dec 23)
 //   XW5  nothing ticked: the line says so and "Tick Every Section" stands where Export stood
 //   XW6  Margins pressed in the window is the Page's own setting
 //   XW9  the Publish sheet's ticks carry into the window, and stand when it closes
@@ -18,11 +19,12 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['XW1', 'XW2', 'XW3', 'XW4', 'XW5', 'XW6', 'XW9', 'XW7', 'XW10', 'XW8', 'XW0'];
+const NAMES = ['XW1', 'XW2', 'XW3', 'XW4', 'XW11', 'XW5', 'XW6', 'XW9', 'XW7', 'XW10', 'XW8', 'XW0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
-const WORDS = (k) => Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of chapter ${k}: the tide had gone out further than anyone on the quay could remember.`).join('\n\n');
+// the first chapter opens on a bold word and an italic one, for the preview's faces
+const WORDS = (k) => (k === 1 ? 'She was **late** and *quiet*.\n\n' : '') + Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of chapter ${k}: the tide had gone out further than anyone on the quay could remember.`).join('\n\n');
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -103,6 +105,10 @@ await withHarness(async (app) => {
   await frame('export-pdf-machina-2560');
   const m = /^Page 1 of (\d+)$/.exec(w6?.pager || '');
   ok('XW4 PDF shows the file\'s own page, "Page 1 of n", and the head counts its pages', !!w6 && w6.sheet === 'pdf' && w6.runs > 5 && !!m && Number(m[1]) > 1 && w6.sum.startsWith(`${m[1]} Pages`), { pager: w6?.pager, sum: w6?.sum, runs: w6?.runs });
+
+  const faces = await ev("(() => { const t = [...document.querySelectorAll('[data-export-sheet=\"pdf\"] text')]; const of = (w) => t.filter((e) => e.textContent.includes(w)).map((e) => [getComputedStyle(e).fontWeight, getComputedStyle(e).fontStyle])[0] || null; return { late: of('late'), quiet: of('quiet'), plain: of('She was') }; })()");
+  const def = await ev("(() => { const b = document.querySelector('[data-export-setup] .wz-page-setup .wz-cascade-action'); if (!b) return null; const r = b.getBoundingClientRect(), p = b.closest('.wz-page-setup').getBoundingClientRect(); return { share: Math.round((r.width / p.width) * 100) / 100, right: Math.round(p.right - r.right) }; })()");
+  ok('XW11 the PDF\'s page keeps its bold and italic, and Make Default stands at the right, its own width', !!faces && J(faces.late) === J(['700', 'normal']) && J(faces.quiet) === J(['400', 'italic']) && J(faces.plain) === J(['400', 'normal']) && !!def && def.share < 0.5 && def.right <= 20, { faces, def });
 
   for (const id of ids) await press(`[data-export-part="${id}"] input`, 300);
   const w7 = await win();

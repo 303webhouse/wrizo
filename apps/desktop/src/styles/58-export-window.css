@@ -68,3 +68,5 @@
   .wz-export-keys{ display:none; }
   .wz-export-head .wz-export-sum{ margin-right:auto; }
 }
+/* Make Default stands at the right, its own width, as in Page Settings (Fable, Dec 23) */
+.wz-export-setup .wz-page-setup .wz-cascade-action{ display:block; width:fit-content; margin-left:auto; }

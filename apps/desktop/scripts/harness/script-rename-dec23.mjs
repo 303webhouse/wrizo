@@ -192,7 +192,7 @@ await withHarness(async (app) => {
     await type('Jonah');
     const p = await panel();
     const go = await onScreen('[data-rename-go]');
-    const field = theme === 'nomad' ? await ev("(() => { const f = document.querySelector('[data-rename-new]'); f.focus(); const note = document.querySelector('.wz-rn-note').getBoundingClientRect(); const foot = document.querySelector('.wz-rn-foot').getBoundingClientRect(); return { ring: getComputedStyle(f).outlineStyle, under: Math.round(foot.bottom - note.bottom) }; })()") : null;
+    const field = theme === 'nomad' ? await ev("(() => { const f = document.querySelector('[data-rename-new]'); f.focus(); const note = document.querySelector('.wz-rn-note').getBoundingClientRect(); const foot = document.querySelector('.wz-rn-foot').getBoundingClientRect(); return { ring: getComputedStyle(f).outlineStyle, under: Math.round(foot.bottom - note.bottom), words: parseFloat(getComputedStyle(document.querySelector('.wz-rn-line')).fontSize), field: parseFloat(getComputedStyle(f).fontSize) }; })()") : null;
     await frame(`rename-${theme}-2560`);
     await press('[data-rename-go]', 1200);
     const done = (await said()).done;
@@ -202,7 +202,7 @@ await withHarness(async (app) => {
     const restored = J(await all(t)) === J(was);
     themed.push({ theme, data, count: p && p.count, go, done: done && done[1], changed, restored, field });
   }
-  ok('RN11 Arbor, Flux and Nomad the same', themed.every((t) => t.data === t.theme && t.count === '7 Places · 7 Ticked' && t.go === true && t.done === '7 places in this script.' && t.changed && t.restored && (t.theme !== 'nomad' || (t.field.ring === 'none' && t.field.under >= 26))), themed);
+  ok('RN11 Arbor, Flux and Nomad the same', themed.every((t) => t.data === t.theme && t.count === '7 Places · 7 Ticked' && t.go === true && t.done === '7 places in this script.' && t.changed && t.restored && (t.theme !== 'nomad' || (t.field.ring === 'none' && t.field.under >= 26 && t.field.words >= 15 && t.field.field >= 15))), themed);
 
   ok('RN0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-rename' });
