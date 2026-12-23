@@ -53,3 +53,17 @@
 :root[data-nomad][data-theme='nomad']:has(.wz-room) .desk-frame-instrument{ visibility:hidden; }
 /* 4. the Back menu's tabs are one height beside a Page: a glyph's tab has 34 at least (nomad-glyphs.css), and Notes, a word, had 26 */
 :root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tabs > .wz-drawer-tab{ height:34px; }
+
+/* ---------- PRESETS ON A BOARD: her own two doors (Fable, Dec 23, 12:20 am). My Presets and Save as Preset stood as two outlined boxes in a row of their own; they stand at the right end of the kinds' row, in the Search field's fill,
+   and the Presets move up. nomad-presets-one P10 ---------- */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-doors.wz-bp:has(> .wz-bp-own){ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) auto; gap:0 12px; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp:has(> .wz-bp-own) > .wz-bp-doors{ grid-area:1 / 1; align-self:center; margin:18px 0 20px; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp > .wz-bp-own{ grid-area:1 / 2; justify-self:end; align-self:center; justify-content:flex-end; margin:18px 0 20px; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp:has(> .wz-bp-own) > .wz-bp-cards{ grid-area:2 / 1 / 3 / -1; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp:has(> .wz-bp-own) > .wz-bp-foot{ grid-area:3 / 1 / 4 / -1; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-own > .wz-bp-mine{ flex:none; width:auto; height:36px; gap:10px; margin:0; padding:0 14px; border-color:transparent; background-color:var(--nomad-tone); color:var(--text-hi); font:500 14px var(--font-contentLabel); white-space:nowrap; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-own > .wz-bp-mine:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); outline:none; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-own [data-mine-count]{ color:var(--nomad-muted); }
+/* the "?" on a Preset: a circle, as in her menus */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-drawer-note-btn{ width:24px; height:24px; border-radius:50%; border-color:var(--nomad-muted); color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-drawer-note-btn:is(:hover, :focus-visible, [aria-expanded='true']){ border-color:var(--nomad-act); color:var(--nomad-act); outline:none; }

@@ -110,9 +110,12 @@ try { await withHarness(async (app) => {
       const s = await ev(MEASURE_SCRIPT);
       await shot(`${theme}-${w}-${kind}`);
       ok(`S0-B [successor] [${tag}]: the Front menu's TEXT tab offers a screenplay no Page Settings and no Section Settings`, s.open && s.textOn && s.folds === 0 && s.zones === 0, J(s));
-      // SUPERSEDED (Fable, Dec 22, 8:26 pm: the old Forms (Presets) list left the foot of Text for every Page; its names are on the Sections heading's Presets list). As it stood:
-      // if (theme === 'machina' && w > 1366) ok(`S3 [${tag}]: no Form's name is cut short`, s.names > 0 && s.cut.length === 0, J({ names: s.names, cut: s.cut, panel: s.panel }));
-      if (theme === 'machina' && w > 1366) ok(`S3-B [${tag}]: the Text tab holds no Form (the list moved to Sections' Presets)`, s.names === 0, J({ names: s.names, panel: s.panel }));
+      // PARKED (TUTOR-B; the ruled Elements tab, Fable, Dec 22, 7:26 pm and round 2 section 3: "the eight elements, then Tags. No More"), the old line verbatim:
+      //   if (theme === 'machina' && w > 1366) ok(`S3 [${tag}]: no Form's name is cut short`, s.names > 0 && s.cut.length === 0, J({ names: s.names, cut: s.cut, panel: s.panel }));
+      if (theme === 'machina' && w > 1366) {
+        const eight = await ev("[...document.querySelectorAll('.wz-sliver [data-script-element] .wz-element-name')].map((e) => [e.textContent.trim(), e.scrollWidth > e.clientWidth + 1])");
+        ok(`S3-E [successor] [${tag}]: a screenplay's menu holds its eight kinds of line, none cut short, and no Form`, eight.length === 8 && eight.every(([, cut]) => !cut) && s.names === 0, J({ eight, forms: s.names }));
+      }
       ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!s.col && Math.abs(shut.col[2] - s.col[2]) <= 1 && Math.abs(shut.col[1] - s.col[1]) <= 1 && !!s.panel && s.panel[2] <= s.col[0] + 1 && !!s.rail && s.panel[0] >= s.rail[2], J({ shut: shut.col, open: s.col, panel: s.panel, rail: s.rail }));
       if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-B`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
       continue;

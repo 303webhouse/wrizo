@@ -46,7 +46,7 @@
 .btn-quiet:hover { color: var(--text-hi); text-decoration: underline; }
 
 .btn-brass:disabled,
-.btn-quiet:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-quiet:disabled { opacity:var(--off-word); cursor: not-allowed; }
 
 /* Ember wordmark lockup (branding §3). Mark + gap + lift scale with font-size;
    --lockup-lift is the single value to fine-tune the flame's float (v1 = 15px

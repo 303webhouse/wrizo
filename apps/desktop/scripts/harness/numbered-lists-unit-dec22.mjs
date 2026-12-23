@@ -41,6 +41,8 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
   'store/markRuns.ts': 'N-0: the reader and the count (this file)',
+  'store/listKeys.ts': 'N-1: the keys (the typed "1. ", Enter, Tab and Shift Tab, Start At and Carry On): pure, and the one place the editor asks',
+  'store/lineRows.ts': 'N-1: a row\'s counted number is found from the lines above it (numberLabelAt) and set after every write (applyListNumbers)',
   'store/draftDecoration.ts': 'N-1: the editor draws the counted number (it needs the count per line where a bullet needs none)',
   'store/draftFormat.ts': 'N-1: the button, Tab and Enter (the marker is carried to the next line; Enter on an empty one ends the list; a bullet swaps its marker and keeps its level)',
   'store/hiddenMarks.ts': 'N-1: the caret never stops inside the marker (a lead token is hidden like a bullet\'s)',
@@ -60,8 +62,10 @@ const ROADS = {
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
-  'store/proseDocx.ts': 'N-2: Word: a real list, a decimal / lowerLetter / lowerRoman numbering part, each list its own numId',
+  'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
+  'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
+  'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
 };
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
 const rel = (f) => path.relative(SRC, f).split(path.sep).join('/');
@@ -174,7 +178,7 @@ const MUTANTS = [
   ['the marker needs no space after it ("#.x" is a marker)', swap("if (text[k] !== ' ') continue;", ""), /^L1/],
   ['"# " (a heading) is read as a marker', swap("[['..', 'outline'],", "[['', 'decimal-dot'], ['..', 'outline'],"), /^L1/],
   ['a plain line does not end a list', swap("counters = []; list = null; out.push(null); continue; }", "out.push(null); continue; }"), /^L3/],
-  ['a deeper line is counted with its parent', swap("const level = lead.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;", "const level = 0;"), /^L4/],
+  ['a deeper line is counted with its parent', swap("const level = lead!.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;", "const level = 0;"), /^L4/],
   ['a parent that moves on does not restart its children', swap("counters.length = Math.min(counters.length, level + 1);", ""), /^L4/],
   ['the levels do not go round', swap("styles[level % styles.length]", "styles[Math.min(level, styles.length - 1)]"), /^L5/],
   ['a letter past z is not aa', swap("for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) s = String.fromCharCode(97 + ((k - 1) % 26)) + s; return s;", "return String.fromCharCode(97 + ((n - 1) % 26));"), /^L5/],

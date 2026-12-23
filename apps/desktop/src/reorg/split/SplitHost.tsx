@@ -48,7 +48,7 @@ export function SplitHost({ pageId }: { pageId: string }) {
     const trip = takeTripBack(pageId);
     if (!trip) return;
     if (trip.look) keepLook(trip.boardId, trip.look);
-    openSplit(pageId, { entryId: trip.boardId });
+    if (trip.beside !== false) openSplit(pageId, { entryId: trip.boardId });
     const place = trip.script;
     if (!place) return restoreTripPage(trip.wb);
     // a screenplay puts her back itself, once it has said it is open (after this, its child's, effect)

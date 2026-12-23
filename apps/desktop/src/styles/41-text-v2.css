@@ -13,6 +13,7 @@
 /* alignment and the lists on one line */
 .reorg-v2-line{ display:flex; flex-wrap:nowrap; align-items:center; gap:0; }
 .reorg-v2-line .mode-tbtn{ min-width:26px; padding:0 4px; }
+:root[data-theme='nomad'] .reorg-v2-line{ flex-wrap:wrap; row-gap:4px; }   /* Nomad's small menu: with the numbers in the row the third way to line up stood past its edge (Fable, Dec 23) */
 .reorg-v2-gap{ flex:1 1 4px; min-width:4px; }
 
 /* THE FOOT IS PINNED: the menu's body scrolls inside its box and the foot (Find, Page Setup, the three dots) stays at the bottom edge; nothing lies over a control (the body shrinks, the foot does not move) */
@@ -33,7 +34,7 @@
 .reorg-v2-scope{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }
 .reorg-v2-scope:hover, .reorg-v2-scope:focus-visible{ color:var(--text-hi); }
 .reorg-v2-scope[data-on='true']{ color:var(--text-hi); border-color:var(--accent-rest); }
-.reorg-v2-scope[aria-disabled='true']{ opacity:.75; cursor:default; }   /* WORDS row 9: Selection with nothing selected is a mark that is off, and reads 3 to 1 (it was .4: 1.85 to 2.34) */
+.reorg-v2-scope[aria-disabled='true']{ opacity:var(--off-mark); cursor:default; }   /* WORDS row 9: Selection with nothing selected is a mark that is off, and reads 3 to 1 (it was .4: 1.85 to 2.34) */
 
 /* Font and Format side by side where the menu is wide enough (Sliver.tsx measures it) */
 .wz-sliver-body[data-v2='wide']{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; align-content:start; align-items:start; }

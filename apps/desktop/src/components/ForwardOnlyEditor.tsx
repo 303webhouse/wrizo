@@ -6,8 +6,12 @@ import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
+import { enterInList, shiftList, startList } from '../store/listKeys';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
-import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
+import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { reorgFor } from '../reorg/flag';
+import { getTheme } from '../store/theme';
+import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
@@ -112,6 +116,8 @@ interface Props {
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
   lens?: 'outline' | 'bibliography' | null;
   onLensKey?: (e: KeyboardEvent) => boolean;
+  // how many notes stand in the Sections before this page's, so its drawn numbers run on (store/noteMarks.ts); absent = none
+  noteBase?: NoteBase;
   // THE INTAKE'S GATE (piece E; pages/Intake.tsx): forward-only mode only. `take` says how much of what is arriving may land; once `shut` is true nothing lands, nothing strikes and nothing composes;
   // `noPaste` makes paste and drop do nothing, her own copied words too. A host without it is unchanged.
   gate?: ForwardGate;
@@ -123,7 +129,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
+  { noteBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -146,6 +152,20 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  // THE NOTES' NUMBERS (store/noteMarks.ts): filled in after every draw (a row redrawn or the whole page), before the screen paints; a page with no marks costs one look
+  const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
+  noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
+  useLayoutEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    numberNotes(node, noteBaseRef.current);
+    // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
+    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.querySelector('.md-fn') !== null);
+    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) numberNotes(node, noteBaseRef.current); });
+    seen.observe(node, { childList: true, subtree: true });
+    return () => seen.disconnect();
+  }, []);
+  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const onForwardRef = useRef(onForward);
@@ -250,13 +270,15 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       contentRef.current = append(contentRef.current, wordRef.current);
       wordRef.current = '';
     }
+    // a note's mark at the tip is one thing: one press takes it whole (store/noteMarks.ts)
+    const mark = reorgFor(getTheme()) ? tipMark(derivedText(contentRef.current)) : 0;
     if (forwardLockRef.current === false) {
-      contentRef.current = eraseTail(contentRef.current, 1);
+      contentRef.current = eraseTail(contentRef.current, mark || 1);
       changed();
       return;
     }
     bsRef.current += 1;
-    const r = strikeStep(contentRef.current, bsRef.current);
+    const r = strikeStep(contentRef.current, bsRef.current, mark);
     if (r.changed) {
       contentRef.current = r.content;
       noopRef.current = 0;
@@ -373,6 +395,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // undo reverts it as its own step, distinct from the keystroke
         // that triggered it.
         const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
+        const spaced = justTypedSpace;
         justTypedSpace = false;
         if (trigger) {
           applyingEmDash = true;
@@ -410,6 +433,17 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             redecorate(after.plain, afterCaret);
             return;
           }
+        }
+        // N-1 (numbered lists): "1." or "1)" and the space just typed, at the start of a line, becomes the list's marker. The typed characters close as their OWN step first and the marker records on top, so ONE Undo gives her "1. " back
+        // (the em dash's own order, above). Only here, in the Draft editor: Free Write is forward-only and never rewrites what she wrote, and a script is another editor.
+        const started = spaced ? startList(plain, caret) : null;
+        if (started) {
+          undoStack.record({ text: plain, caret }, 'boundary');
+          onChangeRef.current(started.text);
+          onForwardRef.current?.();
+          undoStack.record({ text: started.text, caret: started.start }, 'atomic');
+          redecorate(started.text, started.start);
+          return;
         }
         undoStack.record({ text: plain, caret }, kind);
         redecorate(plain, caret);
@@ -490,9 +524,30 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // isn't hijacked. keydown-level
       // preventDefault (not beforeinput) mirrors ScriptEditor.tsx's own
       // proven Enter-handling pattern elsewhere in this codebase.
+      // N-1: Enter makes the next item (or ends the list on an empty one), Tab and Shift+Tab move the numbered lines a level. A key that is not on a numbered line is not this one's and goes on to do what it did.
+      const onListKeyDraft = (e: KeyboardEvent): boolean => {
+        if (e.isComposing || composingDraft || applyingEmDash || e.ctrlKey || e.metaKey || e.altKey) return false;
+        const enter = e.key === 'Enter' && !e.shiftKey;
+        if (!enter && e.key !== 'Tab') return false;
+        const o = getSelectionOffsets(el);
+        if (!o) return false;
+        const text = plainNow();
+        const s0 = Math.min(o.start, text.length), e0 = Math.min(o.end, text.length);
+        const r = enter ? enterInList(text, s0, e0) : shiftList(text, s0, e0, e.shiftKey);
+        if (!r) return false;
+        e.preventDefault();
+        marks.reset();
+        undoStack.record({ text: r.text, caret: r.start }, enter ? 'boundary' : 'atomic');
+        onChangeRef.current(r.text);
+        onForwardRef.current?.();
+        redecorate(r.text, r.start);
+        if (r.end !== r.start) setSelectionOffsets(el, r.start, r.end);
+        return true;
+      };
       const onKeyDownDraft = (e: KeyboardEvent) => {
         // the lens's own keys (Tab, Shift+Tab, Enter) come first and once; a handled key is the lens's and nothing after it sees it (otherwise one Enter is done twice) [ForwardOnlyEditor §2]
         if (onLensKeyRef.current?.(e)) { e.stopImmediatePropagation(); return; }
+        if (onListKeyDraft(e)) { e.stopImmediatePropagation(); return; }
         // ITEM 211 — a raw newline inside a styled run would leave each line one unpaired, visible mark, so the text is computed
         // (store/hiddenMarks.ts enterAt): the run closes before the newline and opens again after it. Recorded as a 'boundary' step
         // (FX6 S1: Enter completes a line the way a typed space completes a word).

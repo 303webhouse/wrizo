@@ -79,10 +79,10 @@
 .wz-sliver-mode-btn svg{ display:block; }
 /* PHASE 1 (S4) - GREYED = unusable. A Seg row (or the goal number) whose mode is off, and the Format group while Typewriter is on. These are real
    disabled controls (unfocusable, unclickable, announced as unavailable); this is only how they LOOK. */
-.mode-crow[data-disabled='true'], .wz-tw-number[data-disabled='true']{ opacity:.4; }
+.mode-crow[data-disabled='true'], .wz-tw-number[data-disabled='true']{ opacity:var(--off-word); }
 .mode-crow[data-disabled='true'] .mode-seg button:disabled, .wz-tw-number input:disabled{ cursor:default; }
 .wz-sliver-fieldset{ border:0; margin:0; padding:0; min-width:0; display:flex; flex-direction:column; gap:8px; }
-.wz-sliver-fieldset:disabled{ opacity:.4; }
+.wz-sliver-fieldset:disabled{ opacity:var(--off-word); }
 /* A locked group explains itself: its buttons let the pointer fall through to the fieldset, so hovering anywhere on it shows the fieldset's tooltip
    ("Typewriter Mode is on") rather than a button's own name. */
 .wz-sliver-fieldset:disabled button{ cursor:default; pointer-events:none; }
@@ -331,7 +331,7 @@
    answer for itself. Unlike the Free Write roster's spent ask, `:disabled` IS
    correct here: there is nothing for a press to say that the selection itself
    would not say better. */
-.wz-tutor-draft-ask:disabled{ opacity:.45; cursor:default; }
+.wz-tutor-draft-ask:disabled{ opacity:var(--off-word); cursor:default; }
 /* ITEM 84 — the disclosure's v4 sentence, ABOVE v3's body (open-threads.md's
    "annotation form": v3 stands verbatim beneath). It leads and it is the one the
    eye should take first, so it carries the weight; v3's rule below is untouched
