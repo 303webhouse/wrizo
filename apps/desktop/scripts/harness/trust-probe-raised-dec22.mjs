@@ -22,13 +22,9 @@ const DRAWN = "[...document.querySelectorAll('.forward-only-editor .md-fn')].fil
 const PAGE = "(() => ['.mode-pagecol', '.forward-only-editor'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width].map((v) => Math.round(v)).join(','); }).join(' | '))()";
 
 const VARIANTS = {
-  old: '.md-fn-ch{font-size:inherit!important;-webkit-text-fill-color:transparent}',
-  zero: '',
-  block: '.md-fn-ch{font-size:inherit!important;display:inline-block;width:0;-webkit-text-fill-color:transparent}',
-  blockNowrap: '.md-fn-ch{font-size:inherit!important;display:inline-block;width:0;-webkit-text-fill-color:transparent}.md-fn{white-space:nowrap}',
-  absolute: '.md-fn-ch{font-size:inherit!important;position:absolute;-webkit-text-fill-color:transparent}',
-  absNowrap: '.md-fn-ch{font-size:inherit!important;position:absolute;-webkit-text-fill-color:transparent}.md-fn{white-space:nowrap}',
-  margin: '.md-fn-ch{font-size:inherit!important;margin-left:-.55ch;-webkit-text-fill-color:transparent}',
+  small: ".md-fn-ch{font-size:inherit!important;display:inline-block;width:0;-webkit-text-fill-color:transparent}.md-fn{white-space:nowrap}",
+  full: ".md-fn-ch{font-size:inherit!important;display:inline-block;width:0;-webkit-text-fill-color:transparent}.md-fn{white-space:nowrap}.md-fn-n{font-size:inherit!important;vertical-align:baseline!important;line-height:inherit!important}.md-fn-n::before{font-size:.66em;vertical-align:super;line-height:0}",
+  old: ".md-fn-ch{font-size:inherit!important;-webkit-text-fill-color:transparent}",
 };
 const MIX = Array.from({ length: 300 }, (_, i) => ['a', 'bb', 'ccc', 'dddd', 'eeeee', 'ffffff', 'ggggggg'][i % 7] + (i % 3 ? '' : '.') + '[^1]' + (i % 4 === 1 ? ',' : i % 4 === 2 ? 'x' : '')).join(' ') + '\n\n[^1]: A note.';
 try {
@@ -45,15 +41,18 @@ try {
       localStorage.setItem('wrizo-mode-page-fr-1', 'drafting'); localStorage.setItem('wrizo-mode-page-fr-3', 'drafting'); window.wrizoFlushNow(); return true; })()`);
     const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure'))";
     const open = async (id, css) => { await js(`location.hash = '#/page/${id}'; null`); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 }); await js(`(() => { const s = document.createElement('style'); s.textContent = ${J(css)}; document.head.appendChild(s); return null; })()`); await sleep(1200); };
-    for (const [name, css] of Object.entries(VARIANTS)) {
-      await open('fr-1', css);
-      const widths = await js(`(() => { const c = document.createElement('canvas').getContext('2d'); return [...${LIVE}.querySelectorAll('.md-fn:not(.md-fn-def)')].map((m) => { const n = m.querySelector('.md-fn-n'), s = getComputedStyle(n, '::before'); c.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(' '); return +(m.getBoundingClientRect().width - c.measureText(n.dataset.n).width).toFixed(1); }); })()`);
-      await js(`(() => { const ed = ${LIVE}; ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), t = w.nextNode(); getSelection().setBaseAndExtent(t, 3, t, 3); return null; })()`);
-      await app.key('End'); await sleep(300);
-      const caret = await js(`(() => { const r = getSelection().getRangeAt(0), q = r.getClientRects()[0] || r.getBoundingClientRect(); const m = ${LIVE}.querySelectorAll('.md-fn:not(.md-fn-def)')[1].getBoundingClientRect(); return [+q.height.toFixed(1), +(q.left - m.right).toFixed(1)]; })()`);
-      await open('fr-3', css);
-      const wraps = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); const box = (node, i) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); }; let before = 0, after = 0; const lines = new Set(); for (const m of ed.querySelectorAll('.md-fn:not(.md-fn-def)')) { const inside = texts.filter((x) => m.contains(x)); let p = texts.indexOf(inside[0]) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const a = box(texts[p], texts[p].data.length - 1), b = m.querySelector('.md-fn-n').getBoundingClientRect(); lines.add(Math.round(a.top)); if (Math.abs(a.top - b.top) > a.height * 0.9) before += 1; const q = texts[texts.indexOf(inside[inside.length - 1]) + 1]; if (q && /^[,x]/.test(q.data)) { const c = box(q, 0); if (Math.abs(c.top - a.top) > a.height * 0.9) after += 1; } } return { lines: lines.size, numberStartsLine: before, nextCharParted: after }; })()`);
-      ok(`${name}`, false, { extraWidth: widths, caret, ...wraps });
+    for (const [w, h] of [[1366, 768], [2560, 1250]]) for (const theme of ['plateau', 'machina', 'flux', 'nomad']) {
+      await app.emulateDpr(1, w, h);
+      await js(`localStorage.setItem('wrizo-theme', '${theme}'); localStorage.setItem('wrizo-nomad-tour-seen', '1'); null`);
+      for (const [name, css] of Object.entries(VARIANTS)) {
+        await open('fr-3', css);
+        const r = await js(`(() => { const ed = ${LIVE}; const marks = [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')]; const nodes = []; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) nodes.push(t); const R = document.createRange(); const rects = (list) => list.flatMap((n) => { R.selectNodeContents(n); return [...R.getClientRects()]; }).filter((q) => q.height >= 4); const count = (list) => { const tops = rects(list).map((q) => q.top).sort((x, y) => x - y), lt = []; for (const v of tops) if (!lt.length || v - lt[lt.length - 1] > 3) lt.push(v); return lt.length; }; const rows = [...ed.querySelectorAll('.wz-row')]; const row = rows.find((x) => x.querySelector('.md-fn')) || ed; const inRow = nodes.filter((n) => row.contains(n)); const plain = inRow.filter((n) => !n.parentElement.closest('.md-fn')); let d = 0; for (const m of marks.slice(0, 40)) { const ch = m.querySelector('.md-fn-ch').firstChild; const i = nodes.indexOf(m.querySelector('.md-mark-hidden').firstChild); let p = i - 1; while (p >= 0 && !nodes[p].data.length) p -= 1; R.setStart(nodes[p], nodes[p].data.length - 1); R.setEnd(nodes[p], nodes[p].data.length); const a = R.getBoundingClientRect(); R.selectNodeContents(ch); const b = R.getBoundingClientRect(); if (Math.abs(b.top - a.top) < 40) d = Math.abs(b.top - a.top) > Math.abs(d) ? +(b.top - a.top).toFixed(1) : d; } const g = marks[0].querySelector('.md-fn-n'), c2 = document.createElement('canvas').getContext('2d'), s2 = getComputedStyle(g, '::before'); c2.font = [s2.fontStyle, s2.fontWeight, s2.fontSize, s2.fontFamily].join(' '); return { lines: count(plain), counted: count(inRow), dTop: d, extra: +(marks[0].getBoundingClientRect().width - c2.measureText(g.dataset.n).width).toFixed(1) }; })()`);
+        await open('fr-1', css);
+        await js(`(() => { const ed = ${LIVE}; ed.focus(); const t = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(t, 3, t, 3); return null; })()`);
+        await app.key('End'); await sleep(300);
+        const caret = await js(`(() => { const r = getSelection().getRangeAt(0), q = r.getClientRects()[0] || r.getBoundingClientRect(); const m = ${LIVE}.querySelectorAll('.md-fn:not(.md-fn-def)')[1].getBoundingClientRect(); return [+q.height.toFixed(1), +(q.left - m.right).toFixed(1)]; })()`);
+        ok(`${w} ${theme} ${name}`, false, { ...r, caret });
+      }
     }
   });
 } catch (e) { ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)); }

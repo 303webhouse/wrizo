@@ -14,6 +14,8 @@ const TWO = 'Three books survive.[^1] Two agree.[^2]\n\n[^1]: Tonnage is in the 
 // what stands around the caret, in the editor's own characters
 // many marks after words of many lengths, with and without a full stop, so that line ends fall everywhere among them
 const WRAP = Array.from({ length: 300 }, (_, i) => ['a', 'bb', 'ccc', 'dddd', 'eeeee', 'ffffff', 'ggggggg'][i % 7] + (i % 3 ? '' : '.') + '[^1]').join(' ') + '\n\n[^1]: A note.';
+// labels that do not match what will print, so a copy that draws her labels is caught
+const OUT = 'One.[^7] Two.[^4] Three.[^e3]\n\n[^7]: The first.\n[^4]: The second.\n[^e3]: The third.';
 const AT = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.rangeCount || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; })()";
 // each drawn mark: its stored characters, what is drawn, whether the characters are invisible
 // the writer's page, not the hidden copy that counts its pages
@@ -42,6 +44,9 @@ try {
       const q = window.wrizoCreateBinder('Line Ends', 'book', d.id);
       window.wrizoCreateJournalPage({ id: 'fr-3', text: ${J(WRAP)}, createdAt: '2026-04-01T00:00:02.000Z', source: 'page', origin: 'project', projectId: q.id, pageType: 'manuscript' });
       localStorage.setItem('wrizo-mode-page-fr-3', 'drafting');
+      const o = window.wrizoCreateBinder('Out Of Step', 'book', d.id);
+      window.wrizoCreateJournalPage({ id: 'fr-4', text: ${J(OUT)}, createdAt: '2026-04-01T00:00:03.000Z', source: 'page', origin: 'project', projectId: o.id, pageType: 'manuscript' });
+      localStorage.setItem('wrizo-mode-page-fr-4', 'drafting');
       localStorage.setItem('wrizo-mode-page-fr-1', 'drafting'); localStorage.setItem('wrizo-mode-page-fr-2', 'drafting'); window.wrizoFlushNow(); return true; })()`);
     const open = async (id) => {
       await js(`location.hash = '#/page/${id}'; null`);
@@ -107,9 +112,6 @@ try {
     await caretTo(3); await app.key('End'); await sleep(250);
     const caret = await js(`(() => { const s = getSelection(); if (!s.rangeCount) return null; const r = s.getRangeAt(0), q = r.getClientRects()[0] || r.getBoundingClientRect(); const m = ${LIVE}.querySelectorAll('.md-fn:not(.md-fn-def)')[1].getBoundingClientRect(); return { tall: +q.height.toFixed(1), off: +(q.left - m.right).toFixed(1) }; })()`);
     ok('R20 the caret after a mark at the end of a line can be seen, beside the number', !!caret && caret.tall >= 10 && Math.abs(caret.off) <= 2, caret);
-    await sleep(1500);
-    const copies = await js("(() => { const get = (all) => all.map((n) => n.dataset.n).join(' '); return { page: get([...document.querySelectorAll('.forward-only-editor .md-fn-n')].filter((n) => !n.closest('.wz-letter-measure'))), copy: get([...document.querySelectorAll('.wz-letter-measure .md-fn-n')]) }; })()");
-    ok('R22 the hidden copy that counts her pages draws the same numbers', copies.copy.length > 0 && copies.copy === copies.page, copies);
     // copy, cut, split and join, and a tablet keyboard's composing: her words as they were before the numbers
     const line1 = ONE.split('\n')[0], mark = ONE.indexOf('[^1]'), dot = ONE.indexOf('do.');
     const select = (a, b) => js(`(() => { const ed = ${LIVE}; ed.focus(); const at = (n) => { const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let p = 0, t; while ((t = w.nextNode())) { if (p + t.data.length >= n) return [t, n - p]; p += t.data.length; } return null; }; const x = at(${a}), y = at(${b}); getSelection().setBaseAndExtent(x[0], x[1], y[0], y[1]); return true; })()`);
@@ -140,6 +142,9 @@ try {
     const word = await read('fr-1');
     ok('R27 deleting a word back from a mark leaves no half of it', word !== ONE && !/\[\^(?![\w-]+\])/.test(word) && word.split('[').length === word.split(']').length, word);
     await app.keyCombo('z'); await stored('fr-1', ONE);
+    await open('fr-4'); await sleep(1500);
+    const copies = await js("(() => { const get = (all) => all.map((n) => n.dataset.n).join(' '); return { page: get([...document.querySelectorAll('.forward-only-editor .md-fn-n')].filter((n) => !n.closest('.wz-letter-measure'))), copy: get([...document.querySelectorAll('.wz-letter-measure .md-fn-n')]) }; })()");
+    ok('R22 the hidden copy that counts her pages draws the same numbers', copies.page === '1 2 i 1 2 i' && copies.copy === copies.page, copies);
     await open('fr-3');
     const wraps = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); let bad = 0; const lines = new Set(); const marks = [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')]; for (const m of marks) { let p = texts.indexOf(m.querySelector('.md-mark-hidden').firstChild) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const prev = texts[p], r = document.createRange(); r.setStart(prev, prev.data.length - 1); r.setEnd(prev, prev.data.length); const a = r.getBoundingClientRect(), b = m.querySelector('.md-fn-n').getBoundingClientRect(); lines.add(Math.round(a.top)); if (Math.abs(a.top - b.top) > a.height * 0.9) bad += 1; } return { marks: marks.length, lines: lines.size, bad }; })()`);
     ok('R21 a raised number stays with the word before it: it never starts a line', wraps.marks === 300 && wraps.lines > 8 && wraps.bad === 0, wraps);
