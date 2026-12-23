@@ -1,7 +1,8 @@
 // ARBOR'S BACK TABS HOLD THEIR WORDS (Fable, Dec 22, 7:32 pm: "at 2560 it is 98 px tall for a word of 94, so its slanted ends cut the F and the K. Plan and Notes fit; so does everything at 1366 and 1920.
 // By my eye it wants about 24 more"). Arbor, the Back menu open, on a Page:
 //   F   every Back tab's word stands clear of its slanted ends (at least 10 px each end), at 2560, 1920 and 1366
-//   S   at 1366 the tabs are as before (98 px, the open one 106)
+//   S   at 1366 the tabs are 108 px (the open one 116)
+//   G   a script's two long words stand clear too (Fable, 8:58 pm: STORY BIBLE is 112 long at 2560, 79 at 1366), put in each tab in turn
 //   Q   each tab's "?" stands beside its own tab
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -34,8 +35,15 @@ try {
       await sleep(1500);
       const got = await ev(READ);
       ok(`F [${W}] every Back tab's word stands clear of its slanted ends`, got.tabs.length >= 2 && got.tabs.every((t) => t.above >= 10 && t.below >= 10), got.tabs.map((t) => [t.word, t.h, t.above, t.below]));
-      if (W === 1366) ok('S [1366] the tabs are as before (98, the open one 106)', got.tabs.every((t) => Math.abs(t.h - (t.on ? 106 : 98)) <= 1), got.tabs.map((t) => [t.word, t.on, t.h]));
+      // SUPERSEDED (Fable, Dec 22, 8:58 pm: "108 on a laptop (116)"). As it stood: if (W === 1366) ok('S [1366] the tabs are as before (98, the open one 106)', got.tabs.every((t) => Math.abs(t.h - (t.on ? 106 : 98)) <= 1), ...)
+      if (W === 1366) ok('S [1366] the tabs are 108, the open one 116', got.tabs.every((t) => Math.abs(t.h - (t.on ? 116 : 108)) <= 1), got.tabs.map((t) => [t.word, t.on, t.h]));
       ok(`Q [${W}] each "?" stands beside its own tab`, got.notes.every((y) => got.tabs.some((t) => y > t.top && y < t.bottom)), { notes: got.notes.map(Math.round), tabs: got.tabs.map((t) => [Math.round(t.top), Math.round(t.bottom)]) });
+      for (const word of ['Story Bible', 'Structure']) {
+        await ev(`document.querySelectorAll('.arbor2-c2--right .wz-drawer-tab').forEach((t) => { t.textContent = ${JSON.stringify(word)}; }); null`);
+        await sleep(300);
+        const long = await ev(READ);
+        ok(`G [${W}] "${word}" stands clear of the slanted ends in every tab`, long.tabs.length >= 2 && long.tabs.every((t) => t.above >= 10 && t.below >= 10), long.tabs.map((t) => [t.h, t.above, t.below]));
+      }
     }
   });
 } catch (e) {
