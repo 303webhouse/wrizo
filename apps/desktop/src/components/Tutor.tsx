@@ -226,6 +226,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
+  // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
+  useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
