@@ -122,8 +122,12 @@ await withHarness(async (app) => {
       const r = sh.getBoundingClientRect(), c = col.getBoundingClientRect();
       return { heightPx: Math.round(r.height * 100) / 100, heightIn: Math.round((r.height / 96) * 1000) / 1000, fenceBelowPaper: Math.round(c.bottom - r.bottom) };
     })()`);
-    ok(`SC1 S1 @ ${width}px (was "S1 (script): the sheet's bottom edge sits within the 32-48px fence"): the script sheet is a true 11in page — taller than the stage, scrolling inside the cap — with FX3's own fence still riding below it`,
-      Math.abs(scriptPage.heightIn - 11) <= 0.02 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page). As it stood, verbatim:
+    // ok(`SC1 S1 @ ${width}px (was "S1 (script): the sheet's bottom edge sits within the 32-48px fence"): the script sheet is a true 11in page — taller than the stage, scrolling inside the cap — with FX3's own fence still riding below it`,
+    //   Math.abs(scriptPage.heightIn - 11) <= 0.02 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
+    //   JSON.stringify({ ...scriptPage, stageBottom: stageScript.bottom, sheetBottom: sheet.bottom }));
+    ok(`SC1 S1 @ ${width}px [one page size] (was "S1 (script): the sheet's bottom edge sits within the 32-48px fence"): the script sheet is 8.5 : 11 at an ordinary Page\'s width — taller than the stage, scrolling inside the cap — with FX3's own fence still riding below it`,
+      Math.abs(sheet.width - (width === 1280 ? 746 : 1048)) <= 1 && Math.abs(scriptPage.heightPx - sheet.width * 11 / 8.5) <= 1.5 && scriptPage.fenceBelowPaper >= 30 && scriptPage.fenceBelowPaper <= 50,
       JSON.stringify({ ...scriptPage, stageBottom: stageScript.bottom, sheetBottom: sheet.bottom }));
   }
 
@@ -710,14 +714,21 @@ if (process.env.HARNESS_PARKED === '1') {
       const col = document.querySelector('.mode-pagecol').getBoundingClientRect();
       return {
         staleFence: Math.round(stage.bottom - sheet.bottom),
+        sheetWidth: Math.round(sheet.width * 100) / 100, sheetHeight: Math.round(sheet.height * 100) / 100,
         sheetHeightIn: Math.round((sheet.height / 96) * 1000) / 1000,
         fenceBelowPaper: Math.round(col.bottom - sheet.bottom),
         overflowsStage: sheet.height > stage.height,
       };
     })()`);
-    pok('PARKED (was "S1 (script, S7 mirrors prose): the sheet\'s bottom edge sits within the same 32-48px fence") — SC1 S1: an 11in page is TALLER than the stage and scrolls inside the cap, so a paper-bottom-to-stage-bottom fence no longer exists; the fence FX3 guarded now rides below the paper inside the column; live successor in this file\'s own live S1 section',
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page). As it stood, verbatim:
+    // pok('PARKED (was "S1 (script, S7 mirrors prose): the sheet\'s bottom edge sits within the same 32-48px fence") — SC1 S1: an 11in page is TALLER than the stage and scrolls inside the cap, so a paper-bottom-to-stage-bottom fence no longer exists; the fence FX3 guarded now rides below the paper inside the column; live successor in this file\'s own live S1 section',
+    //   scriptFenceParked.overflowsStage === true
+    //     && Math.abs(scriptFenceParked.sheetHeightIn - 11) <= 0.02
+    //     && scriptFenceParked.fenceBelowPaper >= 30 && scriptFenceParked.fenceBelowPaper <= 50,
+    //   JSON.stringify(scriptFenceParked));
+    pok('PARKED [one page size] (was "S1 (script, S7 mirrors prose): the sheet\'s bottom edge sits within the same 32-48px fence") — SC1 S1: an 11in page is TALLER than the stage and scrolls inside the cap, so a paper-bottom-to-stage-bottom fence no longer exists; the fence FX3 guarded now rides below the paper inside the column; live successor in this file\'s own live S1 section',
       scriptFenceParked.overflowsStage === true
-        && Math.abs(scriptFenceParked.sheetHeightIn - 11) <= 0.02
+        && Math.abs(scriptFenceParked.sheetWidth - 746) <= 1 && Math.abs(scriptFenceParked.sheetHeight - scriptFenceParked.sheetWidth * 11 / 8.5) <= 1.5
         && scriptFenceParked.fenceBelowPaper >= 30 && scriptFenceParked.fenceBelowPaper <= 50,
       JSON.stringify(scriptFenceParked));
 
