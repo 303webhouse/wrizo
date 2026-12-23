@@ -37,6 +37,8 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, size[0], size[1]);
     await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/#/page/nn-notes'); null`); await app.reload(); await up();
     if (theme === 'nomad') { await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await soft(`document.documentElement.getAttribute('data-nomad-room') === '${room}'`); }
+    // the home can open on This Project, which holds only its own notes (Fable, Dec 22, 7:59 pm: "I must press Everything first")
+    await soft("!!document.querySelector('[data-notes-home]')", 20000); await ev("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return true; })()");
     const there = await soft("document.querySelectorAll('[data-note-card]').length >= 12", 20000); await soft("document.fonts.status === 'loaded'"); await app.mouseMove(size[0] / 2, 4); await sleep(900);
     return there && (await ev("document.documentElement.getAttribute('data-theme')")) === theme;
   };

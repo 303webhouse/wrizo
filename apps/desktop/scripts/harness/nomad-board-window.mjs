@@ -84,7 +84,7 @@ await withHarness(async (app) => {
 
   // each word's colour against the real pixels behind it: her words are hidden, the ground is photographed, and the worst pixel in each word's own box is taken
   const words = async () => {
-    //>const list = await ev(`(() => { const out = []; for (const e of document.querySelectorAll('.board-canvas .board-box')) { const t = e.querySelector('.board-text'); if (!t) continue; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 4 && r.bottom < innerHeight && r.top > 0) out.push({ id: e.dataset.boxId, word: n.data.trim().slice(0, 12), color: getComputedStyle(n.parentElement).color, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }); } } return out; })()`);
+    const list = await ev(`(() => { const out = []; for (const e of document.querySelectorAll('.board-canvas .board-box')) { const t = e.querySelector('.board-text'); if (!t) continue; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 4 && r.bottom < innerHeight && r.top > 0) out.push({ id: e.dataset.boxId, word: n.data.trim().slice(0, 12), color: getComputedStyle(n.parentElement).color, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }); } } return out; })()`);
     await ev("(() => { const s = document.createElement('style'); s.id = 'zz-hide'; s.textContent = '.board-canvas .board-text, .board-canvas .board-text *{ color:transparent !important; -webkit-text-fill-color:transparent !important; } .board-canvas .board-box::before, .nomad-door{ visibility:hidden !important; }'; document.head.appendChild(s); return true; })()");
     await sleep(350);
     const png = await app.cdp('Page.captureScreenshot', { format: 'png' });
@@ -162,7 +162,7 @@ await withHarness(async (app) => {
         views[`${v} ${size[0]}`] = { ...at, vw: size[0], ...m };
       }
     }
-    const list = await ev("(() => { const a = document.querySelector('.board-area'); const r = a && a.getBoundingClientRect(); return { w: r && r.width, mark: document.documentElement.hasAttribute('data-nomad-board') }; })()");
+    //>const list = await ev("(() => { const a = document.querySelector('.board-area'); const r = a && a.getBoundingClientRect(); return { w: r && r.width, mark: document.documentElement.hasAttribute('data-nomad-board') }; })()");
     //>ok('P5 a Page keeps its points in its margins, and a Board\'s list keeps its column', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && tab && !list.mark && list.w <= 1101, { mark: p.mark, doors: p.doors, sheet, tab, list });
     const seen = Object.values(views);
     ok('P5b a Page keeps its points in its margins, and every view of a Board takes the window', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && seen.length >= 4 && seen.every((v) => v.mark && !v.canvas && Math.abs(v.l - 84) <= 2 && Math.abs(v.vw - 84 - v.r) <= 2 && ['left', 'right'].every((side) => v[side].lane && v[side].menu)), { mark: p.mark, doors: p.doors.length, sheet, views });
