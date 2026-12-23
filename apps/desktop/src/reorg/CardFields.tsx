@@ -204,10 +204,10 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
 
 const plainName = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** A Person or a House, by the preset's ids or the kind's own name: those two open with a face. Every other kind of Card stays as it is. */
-export function faceKind(boxes: Box[], card: Box): 'person' | 'house' | null {
+/** A Person, a House or a Place (Find Places' kind, or one of that name), by the presets' ids or the kind's own name: those three open with a face. Every other kind of Card stays as it is. */
+export function faceKind(boxes: Box[], card: Box): 'person' | 'house' | 'place' | null {
   const name = plainName(kindsOn(boxes).find((k) => k.id === card.cardKind)?.name ?? '');
-  return card.cardKind === 'person' || name === 'person' ? 'person' : card.cardKind === 'house' || name === 'house' ? 'house' : null;
+  return card.cardKind === 'person' || name === 'person' ? 'person' : card.cardKind === 'house' || name === 'house' ? 'house' : card.cardKind === 'studio-place' || name === 'place' ? 'place' : null;
 }
 
 type Mark = 'link' | 'house' | 'place' | 'page';
@@ -232,7 +232,7 @@ function CardMark({ mark }: { mark: Mark }) {
   return <span className="wz-cf-mark" data-cf-mark={mark} aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d={MARK_PATH[mark]} /></svg></span>;
 }
 
-/** The portrait (a Person) or the crest (a House) at the Card's left; her initial where there is none. A press shows the Board's pictures, to set it or take it back. */
+/** The portrait (a Person), the crest (a House) or the picture (a Place, wider than tall) at the Card's left; her initial where there is none. A press shows the Board's pictures, to set it or take it back. */
 export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: Box; apply: CardFieldsProps['apply']; boardId: string }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);

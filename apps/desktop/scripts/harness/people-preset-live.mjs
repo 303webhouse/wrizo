@@ -26,7 +26,9 @@ const card = (id, text, x) => ({ id, kind: 'text', x, y: 0.08, w: 0.2, h: 0.14, 
 const BOXES = [card('a', 'Ser Odren', 0.04), card('b', 'Ilse Varro', 0.28), card('h', 'Oake', 0.52), META];
 const PANEL = '.deck-wizard-dialog';
 const PEOPLE = `${PANEL} [data-kinds-preset="people-and-houses"]`;
-const PERSON_ROWS = ['Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Bio'];
+// PARKED (PRESETS-B, Dec 22: Also Called is the Person's first field now). The former line, verbatim:
+//>const PERSON_ROWS = ['Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Bio'];
+const PERSON_ROWS = ['Also Called', 'Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Bio'];
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -181,11 +183,15 @@ await withHarness(async (app) => {
   const w1 = await project('machina');
   const people = w1.boards.find((b) => b.name === 'People');
   ok('W1: a new Worldbuilding Project in Machina has a fourth Board, People, with the two kinds and no Card; its room says what it is for',
-    J(w1.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People']) && w1.boards.length === 4 && !!people && people.cards === 0 && J(people.kinds) === J(['house', 'person']) && w1.said, w1);
+    // PARKED (PRESETS-B, Dec 22: a Places Board stands beside People). The former line, verbatim:
+    //>J(w1.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People']) && w1.boards.length === 4 && !!people && people.cards === 0 && J(people.kinds) === J(['house', 'person']) && w1.said, w1);
+    J(w1.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People', 'Places']) && w1.boards.length === 5 && !!people && people.cards === 0 && J(people.kinds) === J(['house', 'person']) && w1.said, w1);
   const w2 = await project('flux');
   // PARKED (PRESETS-B, Dec 22: Flux has Plans now, so its Worldbuilding Project has the People Board too). The former line, verbatim:
   //>ok('W2: the same Project made in Flux has its three Boards and no People Board', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline']) && w2.boards.length === 3 && !w2.boards.some((b) => b.name === 'People') && !w2.said, w2);
-  ok('W2 [successor]: the same Project made in Flux has the same four Boards, the People Board with its two kinds and no Card', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People']) && w2.boards.length === 4 && w2.boards.some((b) => b.name === 'People' && b.cards === 0 && J(b.kinds) === J(['house', 'person'])) && w2.said, w2);
+  // PARKED (PRESETS-B, Dec 22: the Places Board). The former line, verbatim:
+  //>ok('W2 [successor]: the same Project made in Flux has the same four Boards, the People Board with its two kinds and no Card', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People']) && w2.boards.length === 4 && w2.boards.some((b) => b.name === 'People' && b.cards === 0 && J(b.kinds) === J(['house', 'person'])) && w2.said, w2);
+  ok('W2 [Places successor]: the same Project made in Flux has the same five Boards, the People Board with its two kinds and no Card', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People', 'Places']) && w2.boards.length === 5 && w2.boards.some((b) => b.name === 'People' && b.cards === 0 && J(b.kinds) === J(['house', 'person'])) && w2.said, w2);
 });
 
 const passed = checks.filter((c) => c.pass).length;

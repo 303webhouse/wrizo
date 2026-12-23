@@ -2329,6 +2329,7 @@ export const CANONICAL_CHROME = {
   guideProjRoomWbWorld: "Rules, history, places and peoples, a Card each",
   guideProjRoomWbTimeline: "What happened, in order",
   guideProjRoomWbPeople: "Your people and their Houses, linked into a family",
+  guideProjRoomWbPlaces: "Your places, each with its history",
   guideProjRoomBsLine: "for several books in one world",
   guideProjRoomBsBookOne: "The first book, chapter by chapter",
   guideProjRoomBsArc: "The long question, then one turn a book",

@@ -98,8 +98,8 @@ import { sectionsOf } from '../store/place';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
-import { PEOPLE_PRESET } from '../decks/people';
-import { withPeopleKinds } from '../store/peopleKinds';
+import { PEOPLE_PRESET, PLACES_PRESET } from '../decks/people';
+import { withPeopleKinds, withPlaces } from '../store/peopleKinds';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
 import type { InkPen } from './InkStratum';
@@ -893,14 +893,15 @@ export function BoardEditor({ id }: { id: string }) {
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
-    if (deck.id === PEOPLE_PRESET.id) {
-      // People and Houses adds two kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has both is left as it was)
-      const next = withPeopleKinds(boxesRef.current, deskTerm, new Date().toISOString());
+    if (deck.id === PEOPLE_PRESET.id || deck.id === PLACES_PRESET.id) {
+      // People and Houses, and Places, add kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has them is left as it was)
+      const placing = deck.id === PLACES_PRESET.id;
+      const next = (placing ? withPlaces : withPeopleKinds)(boxesRef.current, deskTerm, new Date().toISOString());
       const added = next !== boxesRef.current;
       showDealt();
       landingRef.current = null;
       if (added) { boxesRef.current = next; setBoxes(next); }
-      actionToast.show(t(added ? 'peoplePresetDone' : 'peoplePresetHeld'));
+      actionToast.show(t(placing ? (added ? 'placesPresetDone' : 'placesPresetHeld') : (added ? 'peoplePresetDone' : 'peoplePresetHeld')));
       return;
     }
     const result = materializeDeck(deck, answers, boxesRef.current);
@@ -1700,6 +1701,7 @@ export function BoardEditor({ id }: { id: string }) {
   // nothing on a Storyboard or an Outline). All three are portals: they take no room
   // People and Houses follows Card fields' own gate, and only a Board of hers takes it (decks/people.ts)
   const people = plansOn(theme) && !isSystemBoard ? PEOPLE_PRESET : undefined;
+  const places = people ? PLACES_PRESET : undefined;
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
@@ -1711,7 +1713,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} places={places} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

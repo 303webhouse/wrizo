@@ -2654,3 +2654,16 @@ deleteDialogConfirmTrash=Trash
 deleteDialogConfirmRemove=Remove
 # A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
 scriptLayoutNote=A script's layout follows its format. Nothing to set here.
+# THE PLACE CARD AND ALSO CALLED (PRESETS-B, Dec 22; place-card-brief-dec22.md): the kind, its fields, its row in a Board's Presets, its Board in a Worldbuilding Project
+peopleFieldAlsoCalled=Also Called
+placeKind=Place
+placeFieldSize=Size
+placeFieldCondition=Condition
+placeFieldTerrain=Terrain
+placeFieldWeather=Weather
+placesPresetName=Places
+placesPresetLine=A Place Card: its other names, its picture, its land and weather, and its history.
+placesPresetMakes=Adds a kind of Card
+placesPresetDone=Place is ready: open a Card and choose its Kind.
+placesPresetHeld=This Board already has Place.
+guideProjRoomWbPlaces=Your places, each with its history
