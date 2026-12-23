@@ -620,7 +620,9 @@ await withHarness(async (app) => {
     for (let y = r.top + 280; y < Math.min(r.bottom, innerHeight - 120); y += 25) for (let x = r.left + 40; x < r.right - 60; x += 25) if (document.elementFromPoint(x, y) === c) return { x: Math.round(x), y: Math.round(y) };
     return null; })()`);
   if (!fx) ok('K15 fixture: an empty point on the Flux board', false, 'none');
-  else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+  //>else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept
