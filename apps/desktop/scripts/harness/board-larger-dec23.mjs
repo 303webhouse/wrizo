@@ -44,17 +44,17 @@ await withHarness(async (app) => {
     await sleep(500); o.first = await stored();
     for (const w of [2560, 1920, 1366, 2560]) { o.there = (await open(w)) && o.there !== false; o.at[w] = await ev(READ); o.at[w].same = (await stored()) === o.first; }
     // a drag, at 2560: the pointer goes 160 right and 90 down
-    const a = await ev("(() => { const r = document.querySelector('.board-canvas [data-box-id=\"b1\"]').getBoundingClientRect(); return { x: r.left + 60, y: r.bottom - 14, l: r.left, t: r.top }; })()");
+    const a = await ev("(() => { const r = document.querySelector('.board-canvas [data-box-id=\"b1\"]').getBoundingClientRect(); const c = document.querySelector('.board-canvas').getBoundingClientRect(); return { x: r.left + 60, y: r.bottom - 14, l: r.left - c.left, t: r.top - c.top, board: [Math.round(c.left), Math.round(c.top)], wide: c.width }; })()");
     await app.mouseMove(a.x, a.y); await app.mouseDown(a.x, a.y); for (let i = 1; i <= 8; i += 1) { await app.mouseMove(a.x + 20 * i, a.y + 90 * i / 8); await sleep(30); } await app.mouseUp(a.x + 160, a.y + 90); await sleep(3000);
-    const b = await ev("(() => { const r = document.querySelector('.board-canvas [data-box-id=\"b1\"]').getBoundingClientRect(); return { l: r.left, t: r.top }; })()"), was = JSON.parse(o.first), now = JSON.parse(await stored());
-    o.drag = { dx: Math.round(b.l - a.l), dy: Math.round(b.t - a.t), moved: now.filter((q) => { const p = was.find((z) => z.id === q.id); return p && (p.x !== q.x || p.y !== q.y); }).map((q) => q.id) };
+    const b = await ev("(() => { const r = document.querySelector('.board-canvas [data-box-id=\"b1\"]').getBoundingClientRect(); const c = document.querySelector('.board-canvas').getBoundingClientRect(); return { l: r.left - c.left, t: r.top - c.top, board: [Math.round(c.left), Math.round(c.top)] }; })()"), was = JSON.parse(o.first), now = JSON.parse(await stored());
+    o.drag = { dx: Math.round(b.l - a.l), dy: Math.round(b.t - a.t), saved: ['x', 'y'].map((k) => Math.round((now.find((q) => q.id === 'b1')[k] - was.find((q) => q.id === 'b1')[k]) * a.wide)), board: [a.board, b.board], moved: now.filter((q) => { const p = was.find((z) => z.id === q.id); return p && (p.x !== q.x || p.y !== q.y); }).map((q) => q.id) };
     S.push(o);
   }
   // a change of theme on the open Board saves nothing either
   const before = await stored(); await ev("window.wrizoTheme?.set?.('machina'); null"); await sleep(3200); const after = await stored();
   const say = (f) => J(S.map((s) => [s.theme, f(s)])), all = (f, list = S) => list.length > 0 && list.every((s) => { try { return !!f(s); } catch { return false; } }), three = S.filter((s) => s.table);
   ok('S1 her saved Board is byte for byte the same after opening at 2560, 1920 and 1366, in four themes, and after a change of theme', all((s) => s.there && s.first.length > 900 && [2560, 1920, 1366].every((w) => s.at[w].same && s.at[w].theme === s.theme && s.at[w].n === 7)) && before === after, say((s) => [2560, 1920, 1366].map((w) => `${w} ${s.at[w].same}`)));
-  ok("S2 a dragged Card goes the pointer's way to the pixel, and it alone is saved moved", all((s) => Math.abs(s.drag.dx - 160) <= 2 && Math.abs(s.drag.dy - 90) <= 2 && J(s.drag.moved) === '["b1"]'), say((s) => s.drag));
+  ok("S2 a dragged Card goes the pointer's way to the pixel, and it alone is saved moved", all((s) => Math.abs(s.drag.dx - 160) <= 2 && Math.abs(s.drag.dy - 90) <= 2 && Math.abs(s.drag.saved[0] - 160) <= 2 && Math.abs(s.drag.saved[1] - 90) <= 2 && J(s.drag.moved) === '["b1"]'), say((s) => s.drag));
   ok('S3 the whole Board stands in its window at 2560, at true size', all((s) => s.at[2560].side <= 1 && !s.at[2560].zoomed && s.at[2560].canvas > 2200), say((s) => [s.at[2560].canvas, s.at[2560].side, s.at[2560].zoomed]));
   ok("W1 at 2560 the Cards' words, titles, tags and padding are the table's in Machina, Arbor and Flux", all((s) => ['words', 'title', 'tag', 'pad'].every((k) => Math.abs(s.at[2560][k] * s.at[2560].k - s.table[k]) <= 0.5), three), say((s) => ['words', 'title', 'tag', 'pad'].map((k) => s.at[2560][k])));
   ok('W2 at 1366 they are what they were', all((s) => s.at[1366].words === 15 && s.at[1366].title === 15), say((s) => ['words', 'title', 'tag', 'pad'].map((k) => s.at[1366][k])));
