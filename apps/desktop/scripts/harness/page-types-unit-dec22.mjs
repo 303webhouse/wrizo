@@ -299,11 +299,16 @@ MUTANTS.push(
   ['the swap is ignored', swap('const picked = chosenTab(facts, type);', 'const picked = null as MiddleChoice | null;'), /^P10/],
   ['a script is typed only by what her Doc keeps', swap("if (facts.pageType === 'script') return 'script';", "if (facts.pageType === 'script' && !facts.menuType) return 'script';"), /^P13/],
   ['a Board takes the type her Doc keeps', swap("if (facts.pageType === 'board') return null;\n  if (facts.pageType === 'script')", "if (facts.pageType === 'script')"), /^P(4|13)/],
-  ['a tab that is not built is given anyway', swap('const swapped = picked !== null && built.has(keyOf(picked));', 'const swapped = picked !== null;'), /^P10/],
+  // SUCCESSOR (PRESETS-B; Fable, Dec 23, 8:53 am: her pick stands on a Page with ink, so the lines these rewrite read otherwise). The former lines, verbatim:
+  //>['a tab that is not built is given anyway', swap('const swapped = picked !== null && built.has(keyOf(picked));', 'const swapped = picked !== null;'), /^P10/],
+  //>['ink on the Page no longer outranks the swap', swap("if (swapped && keepInk && picked !== 'ink') {", 'if (false) {'), /^P10/],
+  //>['the type\'s own tab is stored', swap('  if (choice === shown(RULES[type].tab)) return null;\n', ''), /^P10/],
+  //>['a swap changes the hidden tools too', swap('hiddenTools, front, more, hiddenQuestions', 'hiddenTools: swapped ? [] : hiddenTools, front, more, hiddenQuestions'), /^P10/],
+  ['a tab that is not built is given anyway', swap('const taken = picked !== null && built.has(keyOf(picked));', 'const taken = picked !== null;'), /^P10/],
   ['a script reads the swap', swap("if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES", "if (type && CHOICES"), /^P10/],
-  ['ink on the Page no longer outranks the swap', swap("if (swapped && keepInk && picked !== 'ink') {", 'if (false) {'), /^P10/],
-  ['the type\'s own tab is stored', swap('  if (choice === shown(RULES[type].tab)) return null;\n', ''), /^P10/],
-  ['a swap changes the hidden tools too', swap('hiddenTools, front, more, hiddenQuestions', 'hiddenTools: swapped ? [] : hiddenTools, front, more, hiddenQuestions'), /^P10/],
+  ['ink on the Page outranks her pick again', swap('if (taken) middle = picked as MiddleTab;', "if (taken && !(keepInk && picked !== 'ink')) middle = picked as MiddleTab;"), /^P10/],
+  ['the type\'s own tab is stored', swap('  if (choice === shown(RULES[type].tab) && !hasInk) return null;\n', ''), /^P10/],
+  ['a swap changes the hidden tools too', swap('hiddenTools, front, more, hiddenQuestions', 'hiddenTools: taken ? [] : hiddenTools, front, more, hiddenQuestions'), /^P10/],
 );
 
 let failed = 0, total = 0;

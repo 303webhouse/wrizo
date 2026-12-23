@@ -1200,8 +1200,8 @@ export type DeskTermId =
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
   | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptHerCard' | 'scriptNamesEmpty'
-  // a story's Names tab (reorg/StoryNamesTab.tsx), and why a Page with ink keeps Ink in the middle
-  | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty' | 'reorgMiddleInkKept'
+  // a story's Names tab (reorg/StoryNamesTab.tsx)
+  | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty'
   // first names (reorg/FirstNameOffer.tsx): what the offer says, and the line after it
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
   // and Story Bible beside them (reorg/StoryBible.tsx)

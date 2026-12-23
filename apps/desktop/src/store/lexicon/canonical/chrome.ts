@@ -2846,7 +2846,6 @@ export const CANONICAL_CHROME = {
   storyNamesSectionsCol: "Sections",
   storyNamesMentionsCol: "Mentions",
   storyNamesEmpty: "No People or Places Cards yet. Each one you make is listed here, with where you mention it.",
-  reorgMiddleInkKept: "This Page has ink, so Ink stays.",
   storyNamesOffer: "“{word}” {n} Times. Count Them Too",
   storyNamesOfferOne: "“{word}” 1 Time. Count It Too",
   storyBibleOffer: "“{word}” in {n} Scenes. Count Them Too",
