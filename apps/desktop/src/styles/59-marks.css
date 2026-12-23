@@ -51,3 +51,28 @@
 .wz-marks-others{ margin:10px 0 0; }
 .wz-marks-others > summary{ cursor:pointer; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 12px); color:var(--text-mid); padding:4px 6px; }
 .wz-marks-others > summary:hover, .wz-marks-others > summary:focus-visible{ color:var(--text-hi); outline:none; }
+
+/* HER COMMENTS (Marks tip 2; brief section 2 and 4). A Comment has a number: in the list and in the page's right margin (components/MarkNumbers.tsx). The number sits on a solid ground of its colour with white digits (6:1 or better) and a rim in the colour's own line, so it reads on every page tone.
+   Sizes (brief section 4): margin number 17 | 24 px, the box 262 | 400 wide, the bar's buttons 28 | 36. A layer of its own, position:fixed: the page's rect, rows and words are the same with the numbers and the box open or shut. */
+:root{ --wz-mk-num-1:#2F5C9E; --wz-mk-num-2:#A8344F; --wz-mk-num-3:#6E6350; --wz-mk-num-ink:#FFFFFF; }
+.wz-marknums{ position:fixed; left:0; top:0; width:0; height:0; z-index:40; pointer-events:none; }
+.wz-marknum{ position:fixed; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:calc(17px + 7px * var(--wz-t, 0)); height:calc(17px + 7px * var(--wz-t, 0)); padding:0; margin:0; border:1px solid var(--wz-mk-rim, transparent); background:var(--wz-mk-num, #444); color:var(--wz-mk-num-ink); font-family:var(--font-ui); font-size:calc(10px + 4px * var(--wz-t, 0)); font-weight:600; line-height:1; letter-spacing:0; cursor:pointer; pointer-events:auto; }
+.wz-marknum-1{ --wz-mk-num:var(--wz-mk-num-1); --wz-mk-rim:var(--wz-mk-line-1); }
+.wz-marknum-2{ --wz-mk-num:var(--wz-mk-num-2); --wz-mk-rim:var(--wz-mk-line-2); }
+.wz-marknum-3{ --wz-mk-num:var(--wz-mk-num-3); --wz-mk-rim:var(--wz-mk-line-3); }
+.wz-marknum-more{ --wz-mk-num:#3A3F46; --wz-mk-rim:#8A9099; width:auto; min-width:calc(17px + 7px * var(--wz-t, 0)); padding:0 3px; }
+.wz-marknum:hover, .wz-marknum:focus-visible, .wz-marknum[data-open='true']{ outline:2px solid var(--brass, #d98b2b); outline-offset:1px; }
+.wz-marks-num{ flex:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:calc(17px + 7px * var(--wz-t, 0)); height:calc(17px + 7px * var(--wz-t, 0)); border:1px solid var(--wz-mk-rim, transparent); background:var(--wz-mk-num, #444); color:var(--wz-mk-num-ink); font-size:calc(10px + 4px * var(--wz-t, 0)); font-weight:600; line-height:1; }
+.wz-marks-said{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.wz-marks-comment-words{ color:var(--text-hi); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-marks-said .wz-marks-words{ color:var(--text-mid); font-size:calc(var(--sz-menu-row-words, 12px) - 1px); }
+.wz-marks-row[data-lit='true'] .wz-marks-go{ border-color:var(--brass, #d98b2b); }
+.wz-marks-row[data-gone='true'] .wz-marks-words{ font-style:italic; }
+.wz-marks-comment{ min-width:calc(28px + 8px * var(--wz-t, 0)); }
+.wz-markbox{ position:fixed; z-index:72; box-sizing:border-box; width:calc(262px + 138px * var(--wz-t, 0)); max-width:calc(100vw - 16px); padding:6px; background:var(--desk-ground, #1c1f23); border:1px solid var(--ink-border-strong); color:var(--text-hi); }
+.wz-markbox-bar{ display:flex; align-items:center; gap:4px; margin:0 0 6px; }
+.wz-markbox-gap{ flex:1; }
+.wz-markbox-bar button{ position:static; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); padding:0; background:none; border:1px solid transparent; border-bottom:2px solid transparent; color:var(--text-hi); font-size:calc(15px + 4px * var(--wz-t, 0)); line-height:1; cursor:pointer; }
+.wz-markbox-bar button[data-on='true']{ border-bottom-color:var(--brass, #d98b2b); }
+.wz-markbox-bar button:hover, .wz-markbox-bar button:focus-visible{ border-color:var(--text-low); outline:none; }
+.wz-markbox-words{ display:block; box-sizing:border-box; width:100%; min-height:calc(54px + 20px * var(--wz-t, 0)); padding:8px; resize:none; background:var(--desk-ground-raised, rgba(255,255,255,.05)); border:0; outline:none; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); line-height:1.4; }

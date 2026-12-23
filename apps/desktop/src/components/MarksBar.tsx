@@ -21,7 +21,7 @@ export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a
         const host = (range.commonAncestorContainer instanceof Element ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest('.forward-only-editor');
         const box = host ? range.getBoundingClientRect() : null;
         if (box && box.width > 0) {
-          const w = onFormat ? 6 * 34 + 10 : 3 * 34 + 8;
+          const w = onFormat ? 7 * 34 + 10 : 4 * 34 + 8;
           const above = box.top - H - GAP;
           next = { w, left: Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, box.left + box.width / 2 - w / 2))), top: Math.round(above >= 8 ? above : box.bottom + GAP) };
         }
@@ -46,6 +46,9 @@ export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a
       {([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => (
         <button key={c} type="button" className={`wz-marks-${c}`} data-mark-colour={c} aria-label={t(term)} title={t(term)} onClick={() => paint(c)}><span className="wz-marks-swatch" aria-hidden="true" /></button>
       ))}
+      <button type="button" data-mark-comment="" aria-label={t('marksComment')} title={t('marksComment')} onClick={() => askMarks(entryId, { op: 'comment' })}>
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" /></svg>
+      </button>
     </div>,
     document.body,
   );

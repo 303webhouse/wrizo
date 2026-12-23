@@ -9,7 +9,7 @@ import { marksOfSettings, marksPatch } from './partMarks';
 import { getJournalEntry, saveJournalEntry } from './persistence';
 import type { Piece } from './markDraw';
 
-export type MarkCause = 'text' | 'pause' | 'press' | 'undo' | 'eye' | 'remote' | 'load' | 'sel' | 'note' | 'box';
+export type MarkCause = 'text' | 'pause' | 'press' | 'undo' | 'eye' | 'remote' | 'load' | 'sel' | 'note' | 'box' | 'lit';
 interface Slot { text: string; marks: Stored[]; placed: Placed; cut: Mark[]; cutAt: number; saved: Stored[] }
 const slots = new Map<string, Slot>();
 const eyes = new Map<string, boolean>();            // the eye, per Page, for this session: open unless she shut it
@@ -159,22 +159,25 @@ export function markPieces(id: string, start: number, len: number): Piece[] {
 const NO: Piece[] = [];
 
 export interface MarkRow { id: string; c: MarkColour; words: string; gone: boolean; start: number | null; /** her words on it (a Comment), or null */ note: string | null; /** its number down the page (a Comment whose words stand), or null */ n: number | null }
-export interface MarksSnapshot { count: number; show: boolean; rows: MarkRow[]; atCap: boolean }
-const EMPTY: MarksSnapshot = { count: 0, show: true, rows: [], atCap: false };
-const views = new Map<string, { marks: Stored[]; placed: Placed; show: boolean; snap: MarksSnapshot }>();
+export interface MarksSnapshot { count: number; show: boolean; rows: MarkRow[]; atCap: boolean; /** the mark whose box is open */ box: string | null; /** the marks the margin's "+2" lit in the list */ lit: readonly string[] }
+const EMPTY: MarksSnapshot = { count: 0, show: true, rows: [], atCap: false, box: null, lit: [] };
+const views = new Map<string, { marks: Stored[]; placed: Placed; show: boolean; box: string | null; lit: readonly string[]; snap: MarksSnapshot }>();
+const NO_LIT: readonly string[] = [];
+const lights = new Map<string, readonly string[]>();
 
 /** The list, as rows in the order they run down the page. The same object back while nothing changed (a store the list can subscribe to). */
 export function markView(id: string): MarksSnapshot {
   const s = slots.get(id);
   if (!s) return EMPTY;
   const show = eyes.get(id) !== false;
+  const box = boxes.get(id)?.mark ?? null, lit = lights.get(id) ?? NO_LIT;
   const last = views.get(id);
-  if (last && last.marks === s.marks && last.placed === s.placed && last.show === show) return last.snap;
+  if (last && last.marks === s.marks && last.placed === s.placed && last.show === show && last.box === box && last.lit === lit) return last.snap;
   const live = runOrder(s.marks, s.placed);
   const nums = numbers(s.marks, s.placed);
   const rows: MarkRow[] = live.map((m) => ({ id: m.id, c: m.c as MarkColour, words: m.qe ? `${m.q} … ${m.qe}` : m.q, gone: !s.placed[m.id], start: s.placed[m.id]?.start ?? null, note: isComment(m) ? (m.note as string) : null, n: nums[m.id] ?? null }));
-  const snap: MarksSnapshot = { count: rows.length, show, rows, atCap: rows.length >= 200 };
-  views.set(id, { marks: s.marks, placed: s.placed, show, snap });
+  const snap: MarksSnapshot = { count: rows.length, show, rows, atCap: rows.length >= 200, box, lit };
+  views.set(id, { marks: s.marks, placed: s.placed, show, box, lit, snap });
   return snap;
 }
 
@@ -212,7 +215,27 @@ export function markCloseBox(id: string): MarkAct | null {
   boxes.delete(id);
   const now = slots.get(id)?.marks.find((x) => x.id === b.mark) ?? null;
   emit(id, 'box');
+  if (!now || now.gone) return null;   // a bin (or an Undo) took the mark: that act is its own step
   return noteAct(b.mark, b.before, now);
+}
+/** The newest live mark whose words hold the words [start, end): the one a Comment button opens instead of making another. Null when there is none. */
+export function markMarkAt(id: string, start: number, end: number): string | null {
+  const s = slots.get(id);
+  if (!s) return null;
+  let best: Mark | null = null;
+  for (const m of s.marks) {
+    if (m.gone) continue;
+    const p = s.placed[m.id];
+    if (p && p.start <= start && p.end >= end && (!best || (m as Mark).at >= best.at)) best = m as Mark;
+  }
+  return best ? best.id : null;
+}
+/** The margin's "+2" lights these marks in the list (an empty list puts the light out). */
+export function markLight(id: string, ids: readonly string[]): void {
+  const was = lights.get(id) ?? NO_LIT;
+  if (was.length === ids.length && was.every((x, i) => x === ids[i])) return;
+  if (ids.length) lights.set(id, ids); else lights.delete(id);
+  emit(id, 'lit');
 }
 /** Her words on a mark, as she types: written to the entry at once (the box debounces its own typing), no act (the box's close makes one). */
 export function markNote(id: string, markId: string, note: string): void {
@@ -239,5 +262,5 @@ export function markRelocate(id: string): boolean {
 
 export const markOffset = (id: string, markId: string): number | null => slots.get(id)?.placed[markId]?.start ?? null;
 export const markEnd = (id: string, markId: string): number | null => slots.get(id)?.placed[markId]?.end ?? null;
-export function markForget(id: string): void { slots.delete(id); views.delete(id); }
+export function markForget(id: string): void { slots.delete(id); views.delete(id); boxes.delete(id); lights.delete(id); }
 export type { MarkAct, MarkColour };

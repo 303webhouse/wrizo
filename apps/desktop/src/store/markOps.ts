@@ -70,6 +70,9 @@ export function runOrder(marks: readonly Stored[], placed: Placed): Mark[] {
 /** A mark is a Comment when it carries words of hers. */
 export const isComment = (m: Stored): m is Mark => !m.gone && typeof (m as Mark).note === 'string' && (m as Mark).note !== '';
 
+/** The most characters a Comment holds (the engine's cap, handed on so a screen need not read the engine). */
+export { NOTE_CAP };
+
 /** Her words put on the mark `id` (a plain highlight becomes a Comment; empty words make it a plain highlight again). The key is ABSENT when there are none, as the engine writes it. Nothing when the words are what they were or the mark is not there. No act: the box records ONE act for a burst of typing (`noteAct`). */
 export function setNote(text: string, marks: readonly Stored[], id: string, note: string, at: string): Pressed {
   const was = marks.find((m): m is Mark => m.id === id && isLive(m));

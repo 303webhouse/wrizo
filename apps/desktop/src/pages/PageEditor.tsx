@@ -22,6 +22,8 @@ import { firstLine } from '../store/entryText';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
 import { useSurfaceSelection } from '../components/useSurfaceSelection';
 import { MarksBar } from '../components/MarksBar';
+import { MarkNumbers } from '../components/MarkNumbers';
+import { MarkBox } from '../components/MarkBox';
 import { ModeSwitcher } from '../components/ModeSwitcher';
 import { ModeStage, PEN_INKS } from '../components/ModeStage';
 import type { InkPen, InkPermission } from '../components/InkStratum';
@@ -1081,7 +1083,7 @@ function PageEditorView({ id }: { id: string }) {
       {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
       {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} />}
+      {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
       {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}

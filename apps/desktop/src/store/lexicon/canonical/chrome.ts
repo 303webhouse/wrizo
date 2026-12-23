@@ -2024,6 +2024,9 @@ export const CANONICAL_CHROME = {
   marksAtCap: "The most marks a Page holds is 200. Bin one to make another.",
   marksGoneNote: "Its words are gone.",
   marksOthers: "In Other Sections",
+  marksClose: "Close",
+  marksBoxLabel: "Your words on this mark",
+  marksMoreLabel: "Show these marks in the list",
   // PAGE SETTINGS' TWO ROWS (round 2 section 7): the type of a Page and its middle tab
   reorgTypeLabel: 'Type',
   reorgTypeBlank: 'Blank',
