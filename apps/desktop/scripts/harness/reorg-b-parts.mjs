@@ -322,15 +322,19 @@ await withHarness(async (app) => {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
   const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
   const mach = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'overrides', 'machina.ts'), 'utf8');
-  const used = ['reorg/PartsList.tsx', 'reorg/DocKindMenu.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  // SUPERSEDED (POLISH, Dec 23; the two doors, Fable Dec 22 8:26 and 9:10: the button that named the kind is gone, and Style Guide and Page Settings stand in their own files). As it stood, verbatim:
+  // const used = ['reorg/PartsList.tsx', 'reorg/DocKindMenu.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  const used = ['reorg/PartsList.tsx', 'reorg/DocKindMenu.tsx', 'reorg/StyleGuideRow.tsx', 'reorg/StyleSection.tsx', 'reorg/PageSetupFolds.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
   // ORIGINAL, SUPERSEDED Nov 21 (the kind menu's Special Parts are drawn from reorg/docKinds.ts, six of them, the sources Part wearing the style guide's word: the menu no longer draws the two words the old list did, so those two keys are
   // declared but not drawn there). The original, verbatim:
   // const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
   //   'reorgSpecialTitle', 'reorgSpecialBibliography', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
   // const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
   // ok('W1 every new word is a lexicon key (terms.ts, the canonical table, used in the source); the headings read in Title Case', missing.length === 0 && title.length === 0, { missing, title });
-  const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
-    'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
+  // SUPERSEDED (same reason: the three kind words are drawn nowhere now; the seven below are). As it stood, verbatim:
+  // const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
+  // 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
+  const need = ['reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
   const gone = (src) => need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !src.includes(`'${k}'`));
   const missing = gone(used);
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:

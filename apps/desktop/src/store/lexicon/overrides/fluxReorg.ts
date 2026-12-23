@@ -50,7 +50,8 @@ export const FLUX_REORG_WORDS = {
   reorgTagF: 'Deep cyan',
   reorgDocKindStandard: 'Plain',
   reorgDocKindScreenplay: 'Script',
-  reorgDocStyleGuide: 'Style guide',
+  // Title Case in every theme (Fable, Dec 23, 12:00 am: "It is Style Guide everywhere.")
+  reorgDocStyleGuide: 'Style Guide',
   // PARKED (POLISH, Dec 19; Nick's 8: Flux keeps its own noun, Frame, with the same second word as the others): reorgDocPageSetup: 'Frame', reorgDocSectionSetup: 'Section frame',
   reorgDocPageSetup: 'Frame settings',
   reorgDocSectionSetup: 'Section settings',

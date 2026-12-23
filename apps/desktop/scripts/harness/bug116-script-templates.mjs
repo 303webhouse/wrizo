@@ -115,14 +115,24 @@ const LAYOUT = `(() => {
   const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], .wz-sliver [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
   return { w: innerWidth, rail: box('.desk-frame-strip'), panel: box('.wz-sliver-panel'), page: box('.mode-page'), controls: controls.map((e) => ({ what: e.getAttribute('data-doc-menu-item') || (e.hasAttribute('data-doc-kind') ? 'kind' : e.id.replace('wz-sliver-tab-', 'tab-')), ...hit(e) })) };
 })()`;
+const ROWS = `(() => [...document.querySelectorAll('[data-doc-menu] button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+  return { what: 'row:' + (e.textContent || '').trim().slice(0, 20), left: Math.round(r.left), right: Math.round(r.right), leftEdge: at(r.left + 6), centre: at(r.left + r.width / 2), rightEdge: at(r.right - 6) }; }))()`;
 async function layouts(app) {
   const rows = [];
   for (const w of [1366, 1920]) {
     await app.emulateDpr(1, w, w === 1366 ? 768 : 1080);
     await sleep(700);
     await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
-    if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
-    rows.push(await app.evalJs(LAYOUT));
+    // SUPERSEDED (POLISH, Dec 23; Special Sections is a button of its own under the list's head, so Presets' open list lies over it, as an open list does): the doors and tabs are pressed with every list shut, the
+    // Presets list's own buttons with it open. As it stood, verbatim:
+    // if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
+    // rows.push(await app.evalJs(LAYOUT));
+    if (await app.evalJs("!!document.querySelector('[data-doc-menu]')")) { await app.evalJs("document.querySelector('.wz-sliver .reorg-dockind-btn[aria-expanded=\"true\"]')?.click(); null"); await sleep(280); }
+    const row = await app.evalJs(LAYOUT);
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(320);
+    row.controls.push(...(await app.evalJs(ROWS)));
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(220);
+    rows.push(row);
   }
   await app.emulateDpr(1, 1366, 768);
   await sleep(500);
@@ -179,7 +189,7 @@ await withHarness(async (app) => {
   // ok("B4 Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, and its tabs, kind menu and the menu's rows can be pressed from edge to edge", clear(got['arbor-empty']) && clear(got['arbor-words']), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
   const clearB = (layout) => !!layout && layout.length === 2 && layout.every((r) => !!r.rail && !!r.panel && r.panel[0] >= r.rail[1] && r.controls.length >= 4
     && r.controls.every((c) => c.centre && c.left >= r.rail[1] && (c.what.startsWith('tab-') || (c.leftEdge && c.rightEdge && c.right <= r.panel[1] + 1))));
-  ok("B4-B [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, every control starts past it, each tab can be pressed at its centre, and the kind menu and its rows from edge to edge inside the drawer", clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
+  ok("B4-B [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, every control starts past it, each tab can be pressed at its centre, and the kind menu and its rows from edge to edge inside the drawer", clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout) && [...got['arbor-empty'].layout, ...got['arbor-words'].layout].every((r) => r.controls.some((c) => c.what.startsWith('row:'))), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
   // the mutant is the live bundle's own reading at 1366 (run 45307844012): the drawer from x=11, the kind menu's centre under the rail
   const under = { rail: [0, 84], panel: [11, 275], controls: [{ what: 'kind', left: 26, right: 107, leftEdge: false, centre: false, rightEdge: true }, { what: 'setup', left: 27, right: 260, leftEdge: false, centre: true, rightEdge: true }, { what: 'presets', left: 27, right: 260, leftEdge: false, centre: true, rightEdge: true }, { what: 'tab-text', left: 25, right: 121, leftEdge: false, centre: false, rightEdge: false }] };
   ok('MUT-B4-B the drawer under the rail, as the live bundle drew it, goes RED', !clearB([under, under]), '');
