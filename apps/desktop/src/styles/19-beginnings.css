@@ -528,6 +528,8 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 /* a note's mark: her characters take no width; the number stands before the last one, at the top of the text, level with her words (the page counter reads by that) */
 /* no white-space rule on .md-fn: one there cost 20 ms on every key of a long page with 40 notes (measured Dec 23) */
 .md-fn-n{ font-size:.66em; vertical-align:text-top; line-height:normal; }
-.md-fn-n::before{ content:attr(data-n); }
+/* no line may end between a word and its mark: a word joiner (U+2060), drawn here only, so her words are untouched */
+.md-fn::before, .md-fn::after{ content:"\2060"; }
+.md-fn-n::before{ content:attr(data-n) "\2060"; }
 .md-fn-ch{ display:inline-block; width:0; -webkit-text-fill-color:transparent; }
 .md-fn-def .md-fn-n{ margin-right:.1em; }
