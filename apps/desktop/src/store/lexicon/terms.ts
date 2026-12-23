@@ -1200,6 +1200,8 @@ export type DeskTermId =
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
   | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptHerCard' | 'scriptNamesEmpty'
+  // a story's Names tab (reorg/StoryNamesTab.tsx), and why a Page with ink keeps Ink in the middle
+  | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty' | 'reorgMiddleInkKept'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';

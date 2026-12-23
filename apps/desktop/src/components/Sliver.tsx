@@ -42,8 +42,10 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
 import { ScriptElements } from '../reorg/ScriptElements';
 import { menuTypeOf } from '../reorg/docSettings';
-import { tabWordFor, WORDS_BUILT } from '../reorg/pageTypes';
+import { tabWordFor } from '../reorg/pageTypes';
 import { ScriptNamesTab, type NamesHost } from '../reorg/ScriptNamesTab';
+import { StoryNamesTab } from '../reorg/StoryNamesTab';
+import { useMiddleTab } from '../reorg/middleTab';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
@@ -382,7 +384,10 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const frontInstrument = ink;   // VISUAL 1a.3: BUILD and EDIT pass one too (the INK tab of the stage table)
   // THE JOURNAL'S SECTIONS TAB IS OFF (Nick, Nov 30; section 8). While Publish is up, that tab holds what goes out, so it stays then.
   const noSections = !!front?.entry && !front.publishing && isJournalPage(front.entry);
-  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, content.kind === 'draft' && !!content.script).filter((id) => id !== 'parts' || !noSections) : [];
+  // NAMES IN INK'S PLACE: a script's always; a story's in Draft and Revise (reorg/middleTab.ts). Free Write keeps Ink (it has no Page Settings to bring the pen back by), and with the pen down it is Ink.
+  const storyMiddle = useMiddleTab(reorgFront && content.kind !== 'freewrite' ? front?.entry?.id : undefined, open);
+  const namesHere = (content.kind === 'draft' && !!content.script) || (storyMiddle === 'names' && frontInstrument?.value !== 'ink');
+  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, namesHere).filter((id) => id !== 'parts' || !noSections) : [];
   const frontTab: FrontTab | undefined = !frontList.length ? undefined
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'
@@ -394,9 +399,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames' };
   // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
   const frontType = front?.entry ? menuTypeOf(front.entry.id) : null;
-  // Names is built for a script alone: a story keeps Ink, and its word, until its own Names stands
-  const builtHere = frontType === 'script' ? new Set([...WORDS_BUILT, 'Names']) : WORDS_BUILT;
-  const frontWord = (id: FrontTab): string => tabWordFor(frontType, id === 'text' ? 'text' : id === 'parts' ? 'parts' : 'middle', builtHere) ?? t(FRONT_WORD[id]);
+  // the middle one says what it holds, Names or Ink, whatever the type's own word there is
+  const frontWord = (id: FrontTab): string => (id === 'text' || id === 'parts' ? tabWordFor(frontType, id) : null) ?? t(FRONT_WORD[id]);
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab
     ? {
         items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: frontWord(id), disabled: true, title: t('reorgPubFrozen') } : { id, label: frontWord(id) })),
@@ -800,6 +804,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body" data-drawn="">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
   if (frontTab === 'names' && content.kind === 'draft' && content.script) return <div className="wz-sliver-body" data-drawn=""><ScriptNamesTab host={content.script.names} open={menuOpen} /></div>;
+  if (frontTab === 'names' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><StoryNamesTab entryId={frontEntry.id} open={menuOpen} /></div>;
 
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a

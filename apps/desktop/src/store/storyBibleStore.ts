@@ -22,9 +22,9 @@ const projectOf = (scriptId: string) => {
 
 const isHerBoard = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && e.pageType === 'board' && !e.deletedAt && !getSystemKind(e);
 
-function scriptBoards(scriptId: string): JournalEntry[] {
+function scriptBoards(scriptId: string, sectionIds?: readonly string[]): JournalEntry[] {
   const project = projectOf(scriptId);
-  const sections = project ? scriptSections(project.id).map((e) => e.id) : [];
+  const sections = sectionIds ? [...sectionIds] : project ? scriptSections(project.id).map((e) => e.id) : [];
   if (!sections.includes(scriptId)) sections.push(scriptId);
   const own = sections.flatMap((id) => {
     const linked = graftsOf({ entryId: id });
@@ -36,7 +36,8 @@ function scriptBoards(scriptId: string): JournalEntry[] {
   return [...out.values()];
 }
 
-export const bibleBoards = (scriptId: string, untitled: string): BibleBoard[] => scriptBoards(scriptId).map((e) => ({ id: e.id, name: boardName(e.text, untitled), boxes: liveBoxes(e.boxes) }));
+/** `sectionIds`: a story's Sections, whose Boards are its own (its Names tab, reorg/StoryNamesTab.tsx); left out, the script's Sections are read. */
+export const bibleBoards = (scriptId: string, untitled: string, sectionIds?: readonly string[]): BibleBoard[] => scriptBoards(scriptId, sectionIds).map((e) => ({ id: e.id, name: boardName(e.text, untitled), boxes: liveBoxes(e.boxes) }));
 
 /** Every name in this script, the Sections the Names tab counts. */
 export function bibleNames(scriptId: string) {

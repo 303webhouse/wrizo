@@ -2795,3 +2795,7 @@ sourceFieldPublisher=Publisher
 sourceFieldVolume=Volume (Issue)
 sourceFieldPages=Pages
 sourceFieldLink=DOI or Address
+storyNamesSectionsCol=Sections
+storyNamesMentionsCol=Mentions
+storyNamesEmpty=No People or Places Cards yet. Each one you make is listed here, with where you mention it.
+reorgMiddleInkKept=This Page has ink, so Ink stays.

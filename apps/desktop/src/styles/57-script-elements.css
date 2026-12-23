@@ -37,6 +37,8 @@
 .wz-name-mark:hover{ color:var(--text-hi); }
 .wz-name-mark-kept{ cursor:default; }
 .wz-names-empty{ margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+/* a story's Card she hasn't mentioned yet (reorg/StoryNamesTab.tsx) */
+.wz-name-row[data-quiet] .wz-name{ color:var(--text-mid); }
 @container wz-names (min-width:440px){
   .wz-names-speeches-col, .wz-name-speeches{ padding-left:32px; }
 }

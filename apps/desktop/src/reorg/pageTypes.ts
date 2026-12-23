@@ -17,7 +17,7 @@ const CHOSEN: readonly PageType[] = ['blank', 'story', 'poem', 'paper', 'work', 
 export type MiddleTab = 'ink' | 'names' | 'figures' | 'none';
 /** A tab that may be BUILT: Names is two jobs (a script's lists need nothing new; a story's need the People and Places Cards), so each is its own key. */
 export type TabKey = 'ink' | 'names-script' | 'names-story' | 'figures';
-export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink']);
+export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink', 'names-script', 'names-story']);
 
 /** THE SWAPPED MIDDLE TAB (S1: Nick said yes, Dec 22, 3:53 pm; Fable's 3:56 pm). On an ordinary Page she may pick any built tab at the head of Sections; the Page remembers it, kept beside the type (`docSettings.menuType`; a Page with no Doc record keeps it in its `pageSettings`) and ABSENT when it is the type's own. This file reads and writes nothing: the facts say what she picked, and `middleTabToKeep` says what to store. A script has no tab to swap; a Board and an untyped Page keep today's. */
 export type MiddleChoice = 'ink' | 'names' | 'figures';
@@ -58,7 +58,8 @@ export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default
 /** THE WORDS THAT ARE BUILT (Fable, Dec 22, 8:26 pm): "A tab whose inside isn't built keeps what it holds, under the word of what it holds: a paper's middle tab says Ink until Figures stands, a story's says Ink until Names does." A word is shown only when the tab behind it holds what the word promises. Scenes and Structure are the same Sections and the same Plan under the script's own word, so they stand; the rest wait for the lane that builds their inside, and each lane flips ITS word here in its own tip: Names (TUTOR-B), Figures (INK, Marks and Figures), Elements (TUTOR-B; the word also waits for Nick: he has asked whether it is the trade's own), Style (POLISH), Story Bible (PRESETS-B), Sources (TRUST). */
 // STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
 // STORY BIBLE IS BUILT (reorg/StoryBible.tsx; PRESETS-B, Dec 23): a script's second Back tab says it
-export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Scenes', 'Structure', 'Style', 'Story Bible']);
+// NAMES IS BUILT for both (reorg/ScriptNamesTab.tsx, reorg/StoryNamesTab.tsx; PRESETS-B, Dec 23)
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Style', 'Story Bible']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,

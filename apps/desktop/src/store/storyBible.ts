@@ -1,7 +1,7 @@
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn, rowsOfCard } from './cardKinds';
-import { namedCards, nameKey } from './cardNames';
+import { namedCards, nameKey, type NamedCard } from './cardNames';
 import { plainLines } from './entryText';
 import type { DeskTermId } from './lexicon/terms';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
@@ -37,14 +37,17 @@ const sceneMap = (list: Named): Map<string, Said> => {
   return out;
 };
 
+/** Her named Cards on one Board that are a Person, a Place or a House, each with its kind. Story Bible and a story's Names (store/storyNames.ts) read the same ones. */
+export function kindedCards(board: BibleBoard): (NamedCard & { kind: Kind })[] {
+  const kinds = new Map(kindsOn(liveBoxes(board.boxes)).map((k) => [k.id, nameKey(k.name)]));
+  return namedCards([board]).flatMap((c) => { const kind = kindOfCard(c.card.cardKind, kinds.get(c.card.cardKind ?? '') ?? ''); return kind ? [{ ...c, kind }] : []; });
+}
+
 export function storyBible(boards: readonly BibleBoard[], script: { characters: Named; locations: Named }): StoryBible {
   const rows: Record<Kind, { row: BibleRow; keys: string[] }[]> = { person: [], place: [], house: [] };
   for (const board of boards) {
     const boxes = liveBoxes(board.boxes);
-    const kinds = new Map(kindsOn(boxes).map((k) => [k.id, nameKey(k.name)]));
-    for (const { card, name, also } of namedCards([board])) {
-      const kind = kindOfCard(card.cardKind, kinds.get(card.cardKind ?? '') ?? '');
-      if (!kind) continue;
+    for (const { card, name, also, kind } of kindedCards(board)) {
       const value = rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value;
       const picture = value && typeof value === 'object' && value.e === board.id ? boxes.find((x) => x.id === value.b)?.file : undefined;
       const row: BibleRow = { board: board.id, boardName: board.name, card: card.id, name, words: plainLines(card.text ?? '').slice(1).join(' '), scenes: null, as: [], twin: false };
