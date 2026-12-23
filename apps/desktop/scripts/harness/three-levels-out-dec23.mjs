@@ -13,10 +13,15 @@ const lf = (s) => s.split('\r\n').join('\n');
 const read = (rel) => lf(fs.readFileSync(new URL(rel, new URL('../../', import.meta.url)), 'utf8'));
 const J = JSON.stringify;
 const D0 = new URL('../../', import.meta.url);
-const run = (src, mods) => {
+// A module is run with the imports it is given; one it is not given and that stands beside it in the same folder (a sibling another lane's change may add: proseDocx reads store/pageGeometry) is read from the source as it is, so a new neighbour never turns this check red for the wrong reason.
+const run = (src, mods, dir = 'src/store') => {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const module = { exports: {} };
-  new Function('require', 'exports', 'module', out)((p) => { if (mods && p in mods) return mods[p]; throw new Error('unstubbed import ' + p); }, module.exports, module);
+  new Function('require', 'exports', 'module', out)((p) => {
+    if (mods && p in mods) return mods[p];
+    if (/^\.\/[A-Za-z0-9]+$/.test(p)) return run(lf(fs.readFileSync(new URL(`${dir}/${p.slice(2)}.ts`, D0), 'utf8')), {}, dir);
+    throw new Error('unstubbed import ' + p);
+  }, module.exports, module);
   return module.exports;
 };
 const unzip = (bytes) => {
