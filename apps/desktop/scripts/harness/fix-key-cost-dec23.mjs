@@ -78,7 +78,8 @@ await withHarness(async (app) => {
   await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 });
   await ev('window.wrizoFlushNow(); null'); await sleep(300);
   const kept = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'kc-p') || {}).text ?? null");
-  ok('K3 what is saved is her words, the struck letter gone', typeof kept === 'string' && kept.endsWith('She writer kept one\nby the fires'), String(kept).slice(-60));
+  // the Backspace struck the 'n' she had just typed, so what is kept is 'kept oe' (the struck letter is drawn, not saved)
+  ok('K3 what is saved is her words, the struck letter gone', typeof kept === 'string' && kept.endsWith('She writer kept oe\nby the fires'), String(kept).slice(-60));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}  [${String(c.detail).slice(0, 300)}]`);
