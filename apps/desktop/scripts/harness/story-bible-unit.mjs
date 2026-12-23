@@ -7,6 +7,8 @@
 //   B5  by kind: Places are the locations, Houses stand only when she has one, a Card with no kind or another kind is not listed; a Card in the Trash is not listed
 //   B6  a row carries her words under the name and the picture the Card holds; reading writes nothing
 //   B7  400 Cards and a long script are worked out quickly (the middle of seven runs under 50 ms)
+//   B8  + makes its Card on the first Board that holds that kind, this script's own first; none, and there is no Board yet (cases 9 and 10)
+//   B9  the new Card is her name and nothing else, on a Board given the kind's fields, below what stands there; a Board that is a map keeps a place waiting under Not Placed Yet
 //
 // Run:  node apps/desktop/scripts/harness/story-bible-unit.mjs
 import { createRequire } from 'node:module';
@@ -23,12 +25,12 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 7;
+const WANT = 9;
 if (!fs.existsSync(path.join(SRC, 'store', 'storyBible.ts'))) {
   console.log('FAIL  src/store/storyBible.ts does not exist yet\n\nSTORY-BIBLE-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
-const res = await build({ stdin: { contents: "export * from './store/storyBible';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
+const res = await build({ stdin: { contents: "export * from './store/storyBible'; export { waitingCards } from './store/studioFind';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 
 const T = '2026-04-01T00:00:00.000Z';
@@ -84,6 +86,28 @@ run('B7: 400 Cards and a long script, quickly', () => {
   const boards = [board('a', 'People', ...cards)];
   const times = Array.from({ length: 7 }, () => { const t = performance.now(); m.storyBible(boards, names(who)); return performance.now() - t; }).sort((a, b) => a - b);
   return [times[3] < 50, `middle ${times[3].toFixed(1)} ms`];
+});
+
+run('B8: the Board for a new Card: one that holds the kind, the script\'s own first; none, and there is none', () => {
+  const bare = { id: 'bare', name: 'Ideas', boxes: [card('n', 'A note')] };
+  const kindOnly = { id: 'k', name: 'People', boxes: [def('person', 'Person')] };
+  const withOne = { id: 'w', name: 'Cast', boxes: [P('p', 'Ada')] };
+  const hers = { id: 'h', name: 'Where', boxes: [def('mine', 'Place'), card('q', 'Quay', { cardKind: 'mine' })] };
+  const got = [m.boardFor('person', [bare, withOne]), m.boardFor('person', [kindOnly, withOne]), m.boardFor('place', [bare, hers]), m.boardFor('place', [bare, withOne]), m.boardFor('person', [])];
+  return [J(got) === J(['w', 'k', 'h', null, null]), J(got)];
+});
+
+run('B9: the new Card is her name only, with the kind\'s fields on its Board; on a map a place waits', () => {
+  const say = (k) => ({ placeKind: 'Place' }[k] ?? k);
+  const empty = m.withNewCard([], { kind: 'place', name: 'Varn', say, now: T, id: 'new1', waits: false });
+  const had = [card('a', 'Ada', { cardKind: 'person', y: 0.4, h: 0.2 }), ...KINDS];
+  const next = m.withNewCard(had, { kind: 'person', name: 'Osse', say, now: T, id: 'new2', waits: false });
+  const waiting = m.withNewCard([], { kind: 'place', name: 'Varn', say, now: T, id: 'new3', waits: true });
+  const cards = (list) => list.filter((b) => b.kind === 'text');
+  const one = cards(empty)[0]; const made = cards(next).find((c) => c.id === 'new2'); const w = cards(waiting)[0];
+  return [cards(empty).length === 1 && one.text === 'Varn' && one.cardKind === 'studio-place' && !one.fields
+    && made.text === 'Osse' && made.cardKind === 'person' && made.y > 0.6 && !made.fields && had.filter((b) => b.kind === 'text').every((b) => next.includes(b))
+    && w.fields?.['studio-where'] === 'Not placed yet' && m.waitingCards(waiting).length === 1 && m.waitingCards(empty).length === 0, J([one, made, w])];
 });
 
 const passed = checks.filter((c) => c.pass).length;
