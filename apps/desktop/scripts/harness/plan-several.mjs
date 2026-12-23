@@ -204,7 +204,9 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- ONLY, SPEED
   await open('ps-many', { theme: 'plateau' });
   const arbor = await app.evalJs(SHOWN);
-  ok('M1: Arbor draws the first Plan, with no switcher and no "New Plan"', J(arbor.rows) === J(['A']) && !arbor.switcher && !arbor.neu, J(arbor));
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor draws the Plan switcher and "New Plan", as Machina does). The former line, verbatim:
+  //>ok('M1: Arbor draws the first Plan, with no switcher and no "New Plan"', J(arbor.rows) === J(['A']) && !arbor.switcher && !arbor.neu, J(arbor));
+  ok('M1 [successor]: Arbor draws the first Plan with its switcher and "New Plan", as Machina does (Dec 17)', J(arbor.rows) === J(['A']) && arbor.switcher === 'First' && !!arbor.neu, J(arbor));
   await open(page);
   const r0 = await app.evalJs('window.wrizoPlanRenders()');
   await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); })()");

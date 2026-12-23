@@ -78,7 +78,9 @@ await withHarness(async (app) => {
   await open(app, 'cf-off', { theme: 'plateau' });   // Arbor
   await openCard(app, 'a');
   const arbor = await screen(app);
-  ok('O2: Arbor with the switch on: today\'s box', !!arbor && arbor.cls === 'board-popup' && !arbor.facts && arbor.panel === null && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) !== 'machina', J(arbor));
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor opens a Card with its fields). The former line, verbatim:
+  //>ok('O2: Arbor with the switch on: today\'s box', !!arbor && arbor.cls === 'board-popup' && !arbor.facts && arbor.panel === null && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) !== 'machina', J(arbor));
+  ok('O2 [successor]: Arbor with the switch on: a Card opens with its fields, as in Machina', !!arbor && /board-popup--fields/.test(arbor.cls) && arbor.facts === true && arbor.panel === 'Fields for Person' && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) === 'plateau', J(arbor));
 
   await open(app, 'cf-main');
   await openCard(app, 'a');

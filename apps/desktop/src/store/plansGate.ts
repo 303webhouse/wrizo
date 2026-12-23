@@ -19,8 +19,8 @@ function read(): boolean {
 /** Plans and My Presets are on for this device. Decided once, at load. */
 export const PLANS_GATE: boolean = read();
 
-/** The themes Plans and My Presets are on in: Machina. */
-const THEMES: readonly string[] = ['machina'];
+/** The themes Plans and My Presets are on in: Machina, Arbor ('plateau'), Flux and Nomad. */
+const THEMES: readonly string[] = ['machina', 'plateau', 'flux', 'nomad'];
 
 /** Plans and My Presets are on: this device, in this theme. */
 export const plansOn = (theme: string): boolean => PLANS_GATE && THEMES.includes(theme);

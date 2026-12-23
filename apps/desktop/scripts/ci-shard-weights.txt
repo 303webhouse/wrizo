@@ -364,6 +364,7 @@ nomad-n2-rings.mjs 90
 nomad-note-box.mjs 150
 nomad-notes-home.mjs 200
 nomad-script-page.mjs 150
+plans-nomad-live.mjs 420
 nomad-room-live.mjs 13
 nomad-s1.mjs 1
 nomad-s2.mjs 1

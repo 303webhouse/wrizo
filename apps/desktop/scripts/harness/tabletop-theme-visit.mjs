@@ -3,7 +3,7 @@
 // its Sections and its five Boards. All of those rows are compared whole, deleted ones included.
 //   MADE          Machina, a device that asked for nothing: Projects, New, Something Else, Game, Start makes the Project (4 sets, 14 Sections, 5 Boards)
 //   MACHINA       every Section and Board of it opens (19) and Session to Story stands on the Session Notes Page. The rows as they are now are what every visit is compared with
-//   per theme     Arbor (plateau), Flux, Nomad: OPEN every Section and Board opens, each Board with every Card it holds · AWAY Session to Story is not offered · KEPT not one row of the Project differs, and none was added
+//   per theme     Arbor (plateau), Flux, Nomad: OPEN every Section and Board opens, each Board with every Card it holds · AWAY Session to Story is offered in Arbor (Plans is on there from Dec 17) and, from Dec 22, in Flux and Nomad · KEPT not one row of the Project differs, and none was added
 //   BACK          Machina again: all 19 open, Session to Story is on the Session Notes Page again, Threads is still the Campaign Bible's Plan Board, and not one row differs
 // Every press is a trusted pointer event on a control shown to be reached first. Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/tabletop-theme-visit.mjs
@@ -117,7 +117,13 @@ await withHarness(async (app) => {
     const failed = await openAll(app, all);
     ok(`OPEN ${name}: every Section and every Board of the Tabletop Campaign opens, each Board with all its Cards`, worn === `${id}|${id}` && failed.length === 0, { worn, failed });
     const story = await storyOn(app, session.id);
-    ok(`AWAY ${name}: the Session Notes Page opens as a plain Page, with no Session to Story`, !story);
+    // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor, so its Session Notes Page has Session to Story as in Machina). The former line, verbatim:
+    //>ok(`AWAY ${name}: the Session Notes Page opens as a plain Page, with no Session to Story`, !story);
+    // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+    //>ok(`AWAY ${name}: the Session Notes Page opens ${id === 'plateau' ? 'with Session to Story, as in Machina (Arbor has Plans from Dec 17)' : 'as a plain Page, with no Session to Story'}`, id === 'plateau' ? story : !story);
+    // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
+    //>ok(`AWAY ${name}: the Session Notes Page opens ${id === 'plateau' || id === 'flux' ? 'with Session to Story, as in Machina (Arbor has Plans from Dec 17, Flux from Dec 22)' : 'as a plain Page, with no Session to Story'}`, id === 'plateau' || id === 'flux' ? story : !story);
+    ok(`AWAY ${name}: the Session Notes Page opens with Session to Story, as in Machina (Arbor has Plans from Dec 17, Flux and Nomad from Dec 22)`, !!story);
     const d = differs(before.out, (await rowsNow(app)).out);
     ok(`KEPT ${name}: the visit rewrote nothing: the Drawer, the four sets, the Sections and the Boards are as they were, and no row was added`, d.length === 0, d);
   }

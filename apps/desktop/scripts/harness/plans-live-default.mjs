@@ -3,7 +3,7 @@
 // (Tabletop Campaign) in the Projects guide. The last two are tables the switch adds to, so they are read in the other themes too: they must not arrive there with the default.
 //   M1..M4  Machina, a device that asked for nothing: all four are there
 //   M5      and nothing was written to the device for it
-//   A, F, N Arbor, Flux and Nomad, a device that asked for nothing: no My Presets door, no Session Notes row, no Game answer
+//   A, F, N Arbor, Flux and Nomad, a device that asked for nothing (all three have Plans now: Dec 17, Dec 22, Dec 22): the My Presets door, the Session Notes row and the Game answer; Nomad at the Session Notes row
 //   A1, F1, N1 the same three on a device that once opened ?plans=1: still none
 //   Z1      ?plans=0 in Machina: all four are gone
 //   Z2      and they stay gone at the next open, with nothing in the address (the way back)
@@ -99,13 +99,36 @@ await withHarness(async (app) => {
   ok('M5 nothing was written to the device for it', key === null, { key });
 
   // Arbor and Flux are worn as they are live (the redesigns, which have all three doors), so each door is its own control. Nomad is read at the Section's list of presets, which is the door it draws here.
-  for (const [code, theme, word, all] of [['A', 'plateau', 'Arbor', true], ['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor is on for a device that asked for nothing, as Machina is, so only Flux and Nomad stay in this loop and Arbor's reading is its own line below). The former line, verbatim:
+  //>for (const [code, theme, word, all] of [['A', 'plateau', 'Arbor', true], ['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). So only Nomad stays in this loop and Flux is read below. The former line, verbatim:
+  //>for (const [code, theme, word, all] of [['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
+  for (const [code, theme, word, all] of [['N', 'nomad', 'Nomad', false]]) {
     for (const plans of [null, '1']) {
       await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
       const r = await four(app, theme, plans);
-      ok(`${code}${plans ? '1' : ''} ${word}, a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: no My Presets door, no "Session Notes" row, no Game answer`,
-        r.worn === theme && r.page && (!all || (r.m.doors && r.g.tiles > 6)) && !r.m.mine && r.n.rows > 40 && !r.n.notes && !r.g.game, r);
+      // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
+      //>ok(`${code}${plans ? '1' : ''} ${word}, a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: no My Presets door, no "Session Notes" row, no Game answer`,
+      //>  r.worn === theme && r.page && (!all || (r.m.doors && r.g.tiles > 6)) && !r.m.mine && r.n.rows > 40 && !r.n.notes && !r.g.game, r);
+      ok(`${code}${plans ? '1' : ''} ${word} [successor], a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: "Session Notes" is in the Section's list of presets (its My Presets door and Game answer: plans-nomad-live)`,
+        r.worn === theme && r.page && r.n.rows > 40 && r.n.notes, r);
     }
+  }
+
+  // Arbor (Dec 17): worn as it is live, a device that asked for nothing has all three doors, the Session Notes row and the Game answer, as Machina does
+  for (const plans of [null, '1']) {
+    await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
+    const r = await four(app, 'plateau', plans);
+    ok(`A${plans ? '1' : ''} Arbor [successor], a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: the My Presets door, the "Session Notes" row and the Game answer`,
+      r.worn === 'plateau' && r.page && r.m.doors && r.m.mine && r.n.notes && r.g.game, r);
+  }
+
+  // Flux (Dec 22): as Arbor, a device that asked for nothing has all three doors, the Session Notes row and the Game answer
+  for (const plans of [null, '1']) {
+    await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
+    const r = await four(app, 'flux', plans);
+    ok(`F${plans ? '1' : ''} Flux [successor], a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: the My Presets door, the "Session Notes" row and the Game answer`,
+      r.worn === 'flux' && r.page && r.m.doors && r.m.mine && r.n.notes && r.g.game, r);
   }
 
   const off = await four(app, 'machina', '0');
