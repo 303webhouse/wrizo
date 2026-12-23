@@ -145,7 +145,9 @@ await withHarness(async (app) => {
     const o = await openPresets();
     await storyDoor();
     const n = await ev(`({ cards: document.querySelectorAll('${PANEL} .wz-bp-card').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
-    ok(`O [${theme}] the Board's menu closes under Presets, and there is no People and Houses`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && !n.people, { worn: worn.theme, o, n });
+    // PARKED (PRESETS-B, Dec 22: Flux and Arbor have Plans now, so People and Houses stands there too; this holds once Plans' dresses and B1 are on one tree). The former line, verbatim:
+    //>ok(`O [${theme}] the Board's menu closes under Presets, and there is no People and Houses`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && !n.people, { worn: worn.theme, o, n });
+    ok(`O [${theme}] [successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux and Arbor), and not in Nomad`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === (theme !== 'nomad'), { worn: worn.theme, o, n });
   }
 
   const project = async (theme) => {
@@ -171,7 +173,9 @@ await withHarness(async (app) => {
   ok('W1: a new Worldbuilding Project in Machina has a fourth Board, People, with the two kinds and no Card; its room says what it is for',
     J(w1.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People']) && w1.boards.length === 4 && !!people && people.cards === 0 && J(people.kinds) === J(['house', 'person']) && w1.said, w1);
   const w2 = await project('flux');
-  ok('W2: the same Project made in Flux has its three Boards and no People Board', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline']) && w2.boards.length === 3 && !w2.boards.some((b) => b.name === 'People') && !w2.said, w2);
+  // PARKED (PRESETS-B, Dec 22: Flux has Plans now, so its Worldbuilding Project has the People Board too). The former line, verbatim:
+  //>ok('W2: the same Project made in Flux has its three Boards and no People Board', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline']) && w2.boards.length === 3 && !w2.boards.some((b) => b.name === 'People') && !w2.said, w2);
+  ok('W2 [successor]: the same Project made in Flux has the same four Boards, the People Board with its two kinds and no Card', J(w2.makes) === J(['Worldbuilding', 'Character Study', 'Timeline', 'People']) && w2.boards.length === 4 && w2.boards.some((b) => b.name === 'People' && b.cards === 0 && J(b.kinds) === J(['house', 'person'])) && w2.said, w2);
 });
 
 const passed = checks.filter((c) => c.pass).length;
