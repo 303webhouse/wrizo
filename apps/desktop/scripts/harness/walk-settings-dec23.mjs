@@ -1,5 +1,5 @@
 // walk-settings-dec23.mjs - SETTINGS AS ONE COLUMN OF ROWS IN GROUPS (VISUAL-B; Fable, Dec 23: the walk's row 9, then 1:57 pm). In Machina (night and day), Arbor, Flux and Nomad, at 2560 x 1250:
-//   S1  every door is one fill the width of the column, its words at the left, no line and no underline (they wore four shapes)
+//   S1  every door is one fill the width of the column, its words at the left, no line and no underline (they wore four shapes); in Arbor its corners are square, as every other fill in its menus is (Fable, 2:19 pm)
 //   S2  the groups, by name and in this order, air between: the look of things; what she lets happen; the two folds; her writing and account; the two legal pages; Sign Out; Delete My Account, alone
 //   S3  a fold's mark stands at the right end of its row
 //   S4  a setting's own name is in fuller ink than the small print under it
@@ -28,7 +28,7 @@ const READ = `(() => {
   const column = body.getBoundingClientRect().width - parseFloat(getComputedStyle(body).paddingLeft) - parseFloat(getComputedStyle(body).paddingRight);
   const doors = [...body.querySelectorAll('.wz-fullscreen-toggle, [data-download-everything], a[href="#/privacy"], a[href="#/terms"], [data-delete-open], .wz-reorg-session-fold, button.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option])')].filter(shown).map((e) => {
     const s = getComputedStyle(e), r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const words = [...g.getClientRects()].filter((q) => q.width > 0);
-    return { who: named(e) || e.textContent.trim().slice(0, 20), width: Math.round(100 * r.width / column), left: words.length ? Math.round(Math.min(...words.map((q) => q.left)) - r.left) : -1, line: ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && nums(s['border' + k + 'Color'])[3] > .08), fill: nums(s.backgroundColor)[3] > .03, underline: s.textDecorationLine.includes('underline') };
+    return { who: named(e) || e.textContent.trim().slice(0, 20), width: Math.round(100 * r.width / column), left: words.length ? Math.round(Math.min(...words.map((q) => q.left)) - r.left) : -1, line: ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && nums(s['border' + k + 'Color'])[3] > .08), fill: nums(s.backgroundColor)[3] > .03, underline: s.textDecorationLine.includes('underline'), corner: parseFloat(s.borderTopLeftRadius) || 0 };
   });
   const folds = [...body.querySelectorAll('.wz-reorg-session-fold')].filter(shown).map((e) => { const s = getComputedStyle(e), span = e.querySelector('span'); return { spread: s.justifyContent, room: Math.round(e.getBoundingClientRect().right - span.getBoundingClientRect().right), mark: getComputedStyle(e, '::after').content }; });
   let b = null; for (let x = body; x; x = x.parentElement) { const c = nums(getComputedStyle(x).backgroundColor); if (c[3] >= .97) { b = c; break; } }
@@ -66,13 +66,14 @@ if (PARKED) {
     const inOrder = (got) => { const want = GROUPS.map((g) => g.filter((n) => got.flat().includes(n))).filter((g) => g.length); return J(got.filter((g) => g.length)) === J(want) && ['fade', 'noAi', 'defaults', 'fullScreen', 'download', 'privacy', 'terms', 'delete'].every((n) => got.flat().includes(n)); };
     ok('S0 the screens under test: the theme asked for, Settings open, in all five passes', all((s) => s.theme === s.tag.split(' ')[0] && !!s.read), say((s) => s.theme));
     ok('S1 every door is a fill the width of the column, its words at the left, no line, no underline', all((s) => s.read.doors.length >= 7 && s.read.doors.every((d) => d.width >= 96 && d.left >= 0 && d.left <= 24 && d.fill && !d.line && !d.underline)), say((s) => s.read.doors.filter((d) => !(d.width >= 96 && d.left >= 0 && d.left <= 24 && d.fill && !d.line && !d.underline))));
+    ok("S1b in Arbor every one of them is square", S.filter((s) => s.theme === 'plateau').length === 1 && all((s) => s.theme !== 'plateau' || s.read.doors.every((d) => d.corner <= 0.5)), say((s) => s.theme === 'plateau' ? s.read.doors.map((d) => d.corner) : 'n/a'));
     ok("S2 the rows stand in Fable's groups, by name and in order, Delete My Account alone and last", all((s) => inOrder(s.read.groups)), say((s) => s.read.groups));
     ok("S3 a fold's mark stands at the right end of its row", all((s) => s.read.folds.length >= 1 && s.read.folds.every((f) => f.spread === 'space-between' && f.room > 40 && f.mark !== 'none')), say((s) => s.read.folds));
     ok("S4 a setting's name is in fuller ink than the small print under it", all((s) => s.read.name > s.read.note && s.read.note >= 3), say((s) => [s.read.name, s.read.note]));
   });
 
   for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-  const failed = checks.filter((c) => !c.pass).length + (checks.length === 5 ? 0 : 1);
+  const failed = checks.filter((c) => !c.pass).length + (checks.length === 6 ? 0 : 1);
   console.log(failed ? `WALK-SETTINGS-DEC23 VERIFY: FAIL (${failed} of ${checks.length})` : `WALK-SETTINGS-DEC23 VERIFY: PASS (${checks.length} checks)`);
   process.exitCode = failed ? 1 : 0;
 }
