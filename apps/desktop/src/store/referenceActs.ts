@@ -1,18 +1,29 @@
 // WHAT IMPORT REFERENCES WRITES BESIDE HER LIST (PRESETS-B; Fable accepted the plan Dec 2, 11:14 pm, item 11: "Become Sources" with no new field). One ordinary Board, a card for each entry she added (its title first,
-// its details under it), linked to the Page as a Source through the app's own paths. Nothing else is kept: the files are not stored (there is no file store yet) and no new field is written.
+// its details under it), linked to the Page as a Source through the app's own paths. The files are not stored (there is no file store yet); what each gave is kept in the Card's own boxes, in the
+// Source kind (Cite step 2, Nick's yes to S2; store/sourceKind.ts). No new saved field: a Card's values are saved, synced and downloaded as any Card's are.
 
 import { CARD_H, colWidth, colX, rowY } from '../decks/layout';
 import { addDocAsset, hasMadeDoc } from '../reorg/docSettings';
 import type { Box } from '../types';
+import { withCardKind, withCardValue } from './cardKinds';
+import type { DeskTermId } from './lexicon/terms';
+import type { Reference } from './references';
+import { SOURCE_KIND_ID, sourceValues, withSourceKind } from './sourceKind';
 import { graftTo } from './grafts';
 import { createJournalPage, flushNow, generateId, getJournalEntry } from './persistence';
 
 const COLS = 3;
 
-export function addReferenceBoard(pageId: string, cards: readonly string[], name: string): string | null {
+export function addReferenceBoard(pageId: string, cards: readonly { text: string; ref: Reference | null }[], name: string, say: (k: DeskTermId) => string): string | null {
   const page = getJournalEntry(pageId);
   if (!page || !cards.length) return null;
-  const boxes: Box[] = cards.map((text, i) => ({ id: generateId(), kind: 'text', x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: colWidth(COLS), h: CARD_H, z: i + 1, text }));
+  const made: Box[] = cards.map((c, i) => ({ id: generateId(), kind: 'text', x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: colWidth(COLS), h: CARD_H, z: i + 1, text: c.text }));
+  // each is a Source Card: what the file gave goes in its boxes; a line she pasted has none, and nothing is guessed into them (store/sourceKind.ts)
+  let boxes = withSourceKind(made, say, new Date().toISOString());
+  cards.forEach((c, i) => {
+    boxes = withCardKind(boxes, made[i].id, SOURCE_KIND_ID);
+    for (const [field, value] of Object.entries(c.ref ? sourceValues(c.ref) : {})) boxes = withCardValue(boxes, made[i].id, field, value);
+  });
   const board = createJournalPage({ pageType: 'board', projectId: page.projectId ?? null, origin: page.projectId ? 'project' : 'loose', text: name, boxes });
   if (hasMadeDoc(pageId)) addDocAsset(pageId, { entryId: board.id });
   else graftTo({ entryId: pageId }, { entryId: board.id });
