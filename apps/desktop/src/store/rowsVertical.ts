@@ -1,4 +1,4 @@
-import { rowsFor } from './lineRows';
+import { holdsRows, rowsFor } from './lineRows';
 import { SEAM } from './seams';
 import { revealCaret } from './caretInView';
 
@@ -49,9 +49,10 @@ function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | 
   let atRowStart = false;
   if (!row) {
     let next: Node | null = null;
-    if (fnode === el) next = el.childNodes[foff] ?? null;
-    else if (fnode.parentNode === el && fnode.nodeType === 3 && foff === (fnode as Text).length) next = fnode.nextSibling;
+    if (holdsRows(el, fnode)) next = fnode.childNodes[foff] ?? null;
+    else if (holdsRows(el, fnode.parentNode) && fnode.nodeType === 3 && foff === (fnode as Text).length) next = fnode.nextSibling ?? (fnode.parentNode !== el ? fnode.parentNode!.nextSibling : null);
     while (next && next.nodeType !== 1) next = next.nextSibling;
+    if (next && (next as Element).classList.contains('wz-chunk')) next = (next as Element).querySelector(':scope > .wz-row');
     if (next && (next as Element).classList.contains('wz-row')) { row = next as HTMLElement; atRowStart = true; }
   }
   if (!row) return null;
