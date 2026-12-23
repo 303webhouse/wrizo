@@ -9,6 +9,7 @@ import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
 import { walkLines, PAGE_TEXT_H, type LineUnit } from './pageBreaks';
+import { numberNotes } from './noteMarks';
 import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from './persistence';
 import { compareSections } from './place';
 
@@ -141,6 +142,7 @@ export class LetterPage {
       this.rows = Array.from(this.host.children).filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
       this.units = lines.map(() => null);
       this.lines = lines.slice();
+      this.number();
       return;
     }
     let a = 0;
@@ -166,7 +168,11 @@ export class LetterPage {
     this.lines = lines.slice();
     // a last row's markup depends on its being last (the end guard): when the count changes, the row that was last and the row now last are redrawn
     if (old.length !== lines.length) for (const i of new Set([old.length - 1, lines.length - 1])) if (i >= 0 && i < lines.length) this.redraw(i);
+    this.number();
   }
+
+  /** Note marks are measured as they print: as their numbers, never their labels (noteMarks.ts). Counted from this Section's own start. */
+  private number(): void { numberNotes(this.host, { fn: 0, en: 0 }); }
 
   private redraw(i: number): void {
     const html = rowMarkupFor(this.lines, i);
@@ -193,7 +199,11 @@ export class LetterPage {
   /** Re-measure one row now (the per-key path: one contained row's layout). */
   remeasure(i: number, line: string): boolean {
     if (i < 0 || i >= this.rows.length || this.lines.length !== this.rows.length) return false;
-    if (this.lines[i] !== line) { this.lines[i] = line; this.redraw(i); }
+    if (this.lines[i] !== line) {
+      const marked = line.includes('[^') || this.lines[i].includes('[^');
+      this.lines[i] = line; this.redraw(i);
+      if (marked) this.number();
+    }
     this.units[i] = unitOfRow(this.rows[i]);
     return true;
   }

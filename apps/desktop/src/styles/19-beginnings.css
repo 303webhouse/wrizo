@@ -525,6 +525,9 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 
 /* A FOOTNOTE'S MARK, DRAWN AS ITS NUMBER (TRUST, Dec 22; store/noteMarks.ts). Her characters stay in her words: all but the last are hidden in place; the last is made unseen and carries the number, raised,
    small, with no height of its own (the line does not grow), so the caret beside it keeps a letter's height. */
-.md-fn-n{ font-size:.66em; vertical-align:super; line-height:0; -webkit-text-fill-color:transparent; }
-.md-fn-n::before{ content:attr(data-n); -webkit-text-fill-color:currentColor; }
+/* a note's mark: her characters take no width; the number stands before the last one, at the top of the text, level with her words (the page counter reads by that) */
+.md-fn{ white-space:nowrap; }
+.md-fn-n{ font-size:.66em; vertical-align:text-top; line-height:normal; }
+.md-fn-n::before{ content:attr(data-n); }
+.md-fn-ch{ display:inline-block; width:0; -webkit-text-fill-color:transparent; }
 .md-fn-def .md-fn-n{ margin-right:.1em; }

@@ -1,9 +1,11 @@
 // A FOOTNOTE'S MARK, DRAWN AS A NUMBER (TRUST, Dec 22; Fable, 6:45 pm: the first half of Cite's page trial). Her words keep the real characters ([^1], [^e1]:); only what is drawn changes.
-// The decorator (draftDecoration.ts) wraps a mark: all but its last character hidden in place, the last one carrying the number drawn over it (CSS), so the caret always has a letter's height to stand by.
+// The decorator (draftDecoration.ts) wraps a mark: every character hidden in place (no width), the number drawn before the last one (CSS), in a box of the number's own size that the caret stands beside.
 // `numberNotes` fills the numbers in after a draw, counted as they will print (footnotes 1, 2; endnotes i, ii), across the Sections before this one. `noteTokens` is where a mark is one step for the keys.
 import { isNoteLine } from '../reorg/footnotes';
 
 export const isEndLabel = (label: string): boolean => /^e\d+$/.test(label);
+/** How long the mark is that her words end with, or 0: Free Write's Backspace takes it whole. */
+export const tipMark = (text: string): number => /(?<!\\)\[\^[\w-]+\]$/.exec(text)?.[0].length ?? 0;
 const roman = (n: number): string => {
   let out = '', left = n;
   for (const [v, r] of [[50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']] as const) while (left >= v) { out += r; left -= v; }
@@ -13,7 +15,7 @@ const roman = (n: number): string => {
 export const ownNumber = (label: string): string => (isEndLabel(label) ? roman(Number(label.slice(1))) : label);
 
 const span = (label: string, chars: string, def: boolean): string =>
-  `<span class="md-fn${def ? ' md-fn-def' : ''}" data-fn="${label}"><span class="md-mark md-mark-hidden">${chars.slice(0, -1)}</span><span class="md-fn-n" data-n="${ownNumber(label)}">${chars.slice(-1)}</span></span>`;
+  `<span class="md-fn${def ? ' md-fn-def' : ''}" data-fn="${label}"><span class="md-mark md-mark-hidden">${chars.slice(0, -1)}</span><span class="md-fn-n" data-n="${ownNumber(label)}"><span class="md-fn-ch">${chars.slice(-1)}</span></span></span>`;
 export const defSpan = (label: string, chars: string): string => span(label, chars, true);
 /** The marks in a stretch of escaped-for-HTML plain text. `escapedStart`: its first character followed a backslash, so a mark there is only words. */
 export const markSpans = (html: string, escapedStart: boolean): string =>

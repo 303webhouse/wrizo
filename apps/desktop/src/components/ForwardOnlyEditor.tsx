@@ -7,7 +7,9 @@ import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
-import { numberNotes, type NoteBase } from '../store/noteMarks';
+import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { reorgFor } from '../reorg/flag';
+import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
@@ -156,7 +158,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const node = hostRef.current;
     if (!node) return;
     numberNotes(node, noteBaseRef.current);
-    const seen = new MutationObserver(() => numberNotes(node, noteBaseRef.current));
+    // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
+    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.querySelector('.md-fn') !== null);
+    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) numberNotes(node, noteBaseRef.current); });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
@@ -265,13 +269,15 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       contentRef.current = append(contentRef.current, wordRef.current);
       wordRef.current = '';
     }
+    // a note's mark at the tip is one thing: one press takes it whole (store/noteMarks.ts)
+    const mark = reorgFor(getTheme()) ? tipMark(derivedText(contentRef.current)) : 0;
     if (forwardLockRef.current === false) {
-      contentRef.current = eraseTail(contentRef.current, 1);
+      contentRef.current = eraseTail(contentRef.current, mark || 1);
       changed();
       return;
     }
     bsRef.current += 1;
-    const r = strikeStep(contentRef.current, bsRef.current);
+    const r = strikeStep(contentRef.current, bsRef.current, mark);
     if (r.changed) {
       contentRef.current = r.content;
       noopRef.current = 0;
