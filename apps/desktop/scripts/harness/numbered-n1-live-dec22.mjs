@@ -36,12 +36,15 @@ const toDraft = async (app) => {
 };
 
 // the saved text of the open page, through the app's own flush
-const savedText = (app) => app.evalJs(`(() => {
+const savedText = async (app) => {
+  await app.waitFor(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const row = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${PAGE_ID}); return !!(row && row.text); })()`, { label: 'the typed words saved', timeout: 8000 }).catch(() => null);
+  return app.evalJs(`(() => {
   window.wrizoFlushNow && window.wrizoFlushNow();
   const id = ${PAGE_ID};
   const row = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === id);
   return row ? row.text : null;
 })()`);
+};
 const shownText = (app) => app.evalJs(`document.querySelector('${EDITOR}').textContent`);
 // the page's rect: the frame and the editor's own left, top and width (the height is the text's)
 const pageRect = (app) => app.evalJs(`(() => {
@@ -51,7 +54,7 @@ const pageRect = (app) => app.evalJs(`(() => {
   return { editor: r(e), frame: { ...r(frame), height: Math.round(frame.getBoundingClientRect().height * 10) / 10 } };
 })()`);
 // what the page DRAWS as each numbered line's number: the data-n and the pseudo-element's own content
-const drawn = (app) => app.evalJs(`(() => [...document.querySelectorAll('${EDITOR} .md-number')].map((el) => ({
+const drawn = (app) => app.evalJs(`(() => [...document.querySelector('${EDITOR}').querySelectorAll('.md-number')].map((el) => ({
   n: el.getAttribute('data-n'),
   content: getComputedStyle(el, '::before').content,
   shown: !!(el.offsetParent) && el.getBoundingClientRect().height > 0,
@@ -94,7 +97,7 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
     let nums = await drawn(app);
     ok(`${tag} L5: the page DRAWS 1. 2. 3. from the count (data-n and the drawn content), each on a visible line`, nums.length === 3 && nums.map((x) => x.n).join(',') === '1.,2.,3.' && nums.every((x) => x.content === `"${x.n}"` && x.shown), J({ nums, html: String(await app.evalJs(`document.querySelector('${EDITOR}').innerHTML`)).slice(0, 1600) }));
     const saved = marks(await savedText(app));
-    ok(`${tag} L6: the number is in no saved text: the page keeps "#. first", "#. second", "#. third" and no counted number`, /^#\. first\n#\. second\n#\. third$/.test(saved) && !/(^|\n)\d+\./.test(saved), J({ saved, row: await app.evalJs(`(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return { hash: location.hash, n: rows.length, ids: rows.map((e) => e.id).slice(0, 5), keys: rows[0] ? Object.keys(rows[0]).slice(0, 30) : null }; })()`) }));
+    ok(`${tag} L6: the number is in no saved text: the page keeps "#. first", "#. second", "#. third" and no counted number`, /^#\. first\n#\. second\n#\. third$/.test(saved) && !/(^|\n)\d+\./.test(saved), J({ saved, editors: await app.evalJs(`[...document.querySelectorAll('${EDITOR}')].map((e) => ({ rows: e.querySelectorAll('.md-number').length, w: Math.round(e.getBoundingClientRect().width), t: e.textContent.slice(0, 40) }))`), row: await app.evalJs(`(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return { hash: location.hash, n: rows.length, ids: rows.map((e) => e.id).slice(0, 5), keys: rows[0] ? Object.keys(rows[0]).slice(0, 30) : null }; })()`) }));
 
     // 3. Tab goes a level in, Shift Tab out
     await app.key('Tab');
