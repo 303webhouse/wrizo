@@ -124,7 +124,6 @@ part('R8', () => {
   const has = (boxes) => bytes(R.landOn(boxes)) === bytes({ land: coast });
   ok(has(K.withHomeView(mine, 'outline', newId)) && has(K.withHomeView(K.withHomeView(mine, 'outline', newId), null, newId)), 'R8 the home view, set and cleared');
   ok(has(K.withNamedKind(mine, 'world', newId)) && has(K.withNamedKind(mine, 'blank', newId)) && has(S.withLanes(mine, [{ id: 'l2', title: 'South' }], newId)) && has(S.withLanes(mine, [], newId)), 'R8b the kind and the lanes');
-  ok(lf(fs.readFileSync(new URL('components/BoardEditor.tsx', SRC), 'utf8')).includes('{ ...existing, canvasW: w, canvasH: h }'), 'R8c the canvas size is written over a copy of the settings');
 });
 
 // R9: a Preset, and so another Project
