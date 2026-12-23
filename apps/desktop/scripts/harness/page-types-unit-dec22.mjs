@@ -235,9 +235,14 @@ async function checks(T, W) {
     mid(facts({ pageType: 'script', middleTab: 'figures' })) === 'names' && mid(facts({ pageType: 'board', middleTab: 'figures', menuType: 'paper' })) === 'ink' && menus(facts({ middleTab: 'figures' }))?.type === null && mid(facts({ middleTab: 'figures' })) === 'ink' && menus(facts({ pageType: 'script', middleTab: 'figures' }))?.swapped === false,
     [mid(facts({ pageType: 'script', middleTab: 'figures' })), mid(facts({ middleTab: 'figures' }))]);
   const withInk = menus(chosen('story', 'figures', { hasInk: true }));
-  ok('P10: PROMISE 1 holds against a swap: ink already on the Page keeps Ink in the middle whatever tab she picked, and says so; picking Ink itself is a swap, not a kept tab',
-    withInk?.middle === 'ink' && withInk?.keptInk === true && withInk?.swapped === false && menus(chosen('paper', 'ink', { hasInk: true }))?.middle === 'ink' && menus(chosen('paper', 'ink', { hasInk: true }))?.keptInk === false && menus(chosen('paper', 'ink', { hasInk: true }))?.swapped === true,
-    [withInk?.middle, withInk?.keptInk, withInk?.swapped]);
+  // SUCCESSOR (Fable, Dec 23, 8:53 am: "she may pick Names on a Page with ink" - nothing is taken without her asking, and this is her asking). The former lines, verbatim:
+  //>ok('P10: PROMISE 1 holds against a swap: ink already on the Page keeps Ink in the middle whatever tab she picked, and says so; picking Ink itself is a swap, not a kept tab',
+  //>withInk?.middle === 'ink' && withInk?.keptInk === true && withInk?.swapped === false && menus(chosen('paper', 'ink', { hasInk: true }))?.middle === 'ink' && menus(chosen('paper', 'ink', { hasInk: true }))?.keptInk === false && menus(chosen('paper', 'ink', { hasInk: true }))?.swapped === true,
+  //>[withInk?.middle, withInk?.keptInk, withInk?.swapped]);
+  ok('P10: a pick of hers stands on a Page with ink, the type\'s own included; with no pick the ink still keeps Ink and says so',
+    withInk?.middle === 'figures' && withInk?.keptInk === false && withInk?.swapped === true && mid(chosen('story', 'names', { hasInk: true })) === 'names' && menus(chosen('story', 'names', { hasInk: true }))?.swapped === false && mid(chosen('paper', 'ink', { hasInk: true })) === 'ink'
+      && mid(typed('story', { hasInk: true })) === 'ink' && menus(typed('story', { hasInk: true }))?.keptInk === true && (typeof T.middleTabToKeep === 'function') && T.middleTabToKeep('story', 'names', true) === 'names' && T.middleTabToKeep('story', 'names') === null,
+    [withInk?.middle, withInk?.keptInk, mid(chosen('story', 'names', { hasInk: true })), mid(typed('story', { hasInk: true }))]);
   const everyChoice = ['ink', 'names', 'figures'];
   ok('P10: a swap moves nothing but the middle tab: the hidden tools, the front and More, the questions, the Plan shelf and both eyes are the type\'s own, for every type and every tab',
     SEVEN.filter((t) => t !== 'script').every((t) => everyChoice.every((tab) => { const a = menus(chosen(t, tab)), b = menus(typed(t)); const strip = (m) => ({ ...m, middle: 0, swapped: 0, keptInk: 0 }); return !!a && !!b && J(strip(a)) === J(strip(b)); })),

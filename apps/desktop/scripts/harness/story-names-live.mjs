@@ -4,7 +4,7 @@
 //   C               the Card mark opens her Card on its Board, and Back brings her to the Page
 //   W               what she types is counted two seconds after she stops
 //   M               Page Settings' Middle Tab brings Ink back, and Names again
-//   K               a Story Page with ink on it keeps Ink, and Names can't be picked there
+//   K               a Story Page with ink on it starts on Ink; she may pick Names, and Ink again, and her ink stays (Fable, Dec 23, 8:53 am)
 //   F               Free Write has no Front menu to change, and a Page with no type keeps Ink
 //   O               "+2" beside Maren Oake says "Maren" stands alone twice; nothing is written until the press, which puts it in her Card's Also Called and counts it; Undo puts the Card back (Fable, Dec 23, 8:24 am)
 // Run:  node apps/desktop/scripts/harness/story-names-live.mjs   (on the runner; a box turn on this machine)
@@ -132,8 +132,18 @@ await withHarness(async (app) => {
   at = await open({ width: 1366, height: 768, ink: true });
   await press('#wz-sliver-tab-text', 700);
   await fold();
-  const kept = await ev("({ tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), chips: Array.from(document.querySelectorAll('.wz-sliver-panel [data-middle-tab]')).map((b) => [b.dataset.middleTab, b.getAttribute('aria-checked'), b.disabled]) })");
-  ok('K a Story Page with ink keeps Ink, and Names can\'t be picked there', J(kept.tabs) === J(['Text', 'Ink', 'Sections']) && J(kept.chips) === J([['ink', 'true', false], ['names', 'false', true]]), kept);
+  const chips = () => ev("Array.from(document.querySelectorAll('.wz-sliver-panel [data-middle-tab]')).map((b) => [b.dataset.middleTab, b.getAttribute('aria-checked'), b.disabled])");
+  const inkOf = () => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.ids[0])}); return (e?.strokes || []).length; })()`);
+  const start = { tabs: await ev(TABS), chips: await chips(), ink: await inkOf() };
+  await press('.wz-sliver-panel [data-middle-tab="names"]', 900);
+  const picked = { tabs: await ev(TABS), ink: await inkOf() };
+  await fold();
+  await press('.wz-sliver-panel [data-middle-tab="ink"]', 900);
+  const again = { tabs: await ev(TABS), ink: await inkOf() };
+  // SUCCESSOR (Fable, Dec 23, 8:53 am: she may pick Names on a Page with ink). The former line, verbatim:
+  //>ok('K a Story Page with ink keeps Ink, and Names can\'t be picked there', J(kept.tabs) === J(['Text', 'Ink', 'Sections']) && J(kept.chips) === J([['ink', 'true', false], ['names', 'false', true]]), kept);
+  ok('K a Story Page with ink starts on Ink; Names can be picked, and Ink again, and her ink stays', J(start.tabs) === J(['Text', 'Ink', 'Sections']) && J(start.chips) === J([['ink', 'true', false], ['names', 'false', false]])
+    && J(picked.tabs) === J(['Text', 'Names', 'Sections']) && J(again.tabs) === J(['Text', 'Ink', 'Sections']) && start.ink === 1 && picked.ink === 1 && again.ink === 1, { start, picked, again });
 
   // F: Free Write, and a Page with no type
   at = await open({ width: 1366, height: 768, mode: 'journal' });
