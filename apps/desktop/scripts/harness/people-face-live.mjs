@@ -223,8 +223,11 @@ await withHarness(async (app) => {
       const p = pop.getBoundingClientRect(), l = line && line.getBoundingClientRect(), g = length && length.getBoundingClientRect();
       return { heights: rows.map((r) => Math.round(r.getBoundingClientRect().height)), one: Math.round(one), title: link && link.title, cut: !!link && link.scrollWidth > link.clientWidth, lines: link ? link.getClientRects().length : 0,
         gone: !!g && !!l && g.top >= l.bottom - 1, smaller: !length || parseFloat(getComputedStyle(length).fontSize) < parseFloat(getComputedStyle(link).fontSize), inside: p.right <= window.innerWidth + 1 && p.bottom <= window.innerHeight + 1, beside: !!document.querySelector('.board-popup-backdrop.wz-pc-beside') }; })()`);
-    ok(`K [${size[0]}]: a long Page name stays on one line, whole on hover; no field is taller than a line and a half; the length goes when there is no room; the Card ends inside the window`,
-      !!k && k.beside && k.title === LONG && k.cut && k.lines === 1 && k.gone && k.smaller && k.inside && k.heights.every((h) => h <= k.one * 1.5), k);
+    // PARKED (PRESETS-B, Dec 22: a Page with no title is named by its first 60 letters everywhere in the app; that is its whole name. Fable, 7:59 pm). The former lines, verbatim:
+    //>ok(`K [${size[0]}]: a long Page name stays on one line, whole on hover; no field is taller than a line and a half; the length goes when there is no room; the Card ends inside the window`,
+    //>!!k && k.beside && k.title === LONG && k.cut && k.lines === 1 && k.gone && k.smaller && k.inside && k.heights.every((h) => h <= k.one * 1.5), k);
+    ok(`K [${size[0]}]: a long Page name stays on one line, its name (the first 60 letters) on hover; no field is taller than a line and a half; the length goes when there is no room; the Card ends inside the window`,
+      !!k && k.beside && k.title === LONG.slice(0, 60) && k.cut && k.lines === 1 && k.gone && k.smaller && k.inside && k.heights.every((h) => h <= k.one * 1.5), k);
     await closeCard();
   }
 });
