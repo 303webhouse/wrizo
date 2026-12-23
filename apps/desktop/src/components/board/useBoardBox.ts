@@ -39,9 +39,9 @@ export function useBoardBox({ areaRef, narrows }: {
   const hands = useStandingHands();
   const theme = useTheme();
   const inward = menusOpenInward(theme, 'board');
-  // IN NOMAD THE BOARD IS THE WINDOW (the Wrizors' picture 06; Fable, Dec 22, 3:56 pm: "no box, no edge, no column. The sky and the sand are its ground"): the Open view runs from edge to edge and to the foot; a list, the
-  // Table and the Walk keep their column. data-nomad-board on <html> tells the sky, the points of light and the menus (nomad/DoorsLayer.tsx, nomad/keys.ts, styles/nomad-board.css)
-  const asWindow = theme === 'nomad' && narrows;
+  // IN NOMAD THE BOARD IS THE WINDOW (the Wrizors' picture 06; Fable, Dec 22, 3:56 pm: "no box, no edge, no column. The sky and the sand are its ground"): the Open view runs from edge to edge and to the foot. Every other view
+  // (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window") runs from lane to lane, 84 px a side, Nomad's own rail column, where its menus' handles stand. data-nomad-board on <html> tells the sky, the points of light and the menus (nomad/DoorsLayer.tsx, nomad/keys.ts, styles/nomad-board.css)
+  const asWindow = theme === 'nomad' && narrows, asLanes = theme === 'nomad' && !narrows;
   const railNames = useRailNames();
   const [boardBox, setBoardBox] = useState<{ l: number; w: number; r: number; natural: number } | null>(null);
   useLayoutEffect(() => {
@@ -63,7 +63,7 @@ export function useBoardBox({ areaRef, narrows }: {
       // ABOVE THE ONE-PANEL WIDTHS THE ROOM PAST THE STAGE IS THE BACK'S FIRST (POLISH; Fable, Dec 3, Machina at 2560): the Back's anchor runs `over` past the stage's right edge, into the window beside the
       // Board, and the Board gives up only what the window lacks. `over` does not turn on whether the Back is open, so a closing panel fades where it stood.
       const spare = onePanelAt(window.innerWidth) ? 0 : Math.max(0, document.documentElement.clientWidth - s.right);
-      const over = keep || inward || asWindow ? 0 : Math.floor(Math.min(spare, Math.max(0, 16 + openW - m)));
+      const over = keep || inward || asWindow || asLanes ? 0 : Math.floor(Math.min(spare, Math.max(0, 16 + openW - m)));
       const r = keep ? m : Math.max(m, narrows && hands.tutor ? 16 + openW - over : 0);
       let w = Math.max(240, W - l - r);
       let box = { l, r, natural };
@@ -79,12 +79,17 @@ export function useBoardBox({ areaRef, narrows }: {
         w = document.documentElement.clientWidth;
         box = { l: -s.left, r: s.right - w, natural: w };
       }
+      if (asLanes) {
+        const LANE = 84, wide = document.documentElement.clientWidth;
+        w = Math.max(240, wide - 2 * LANE);
+        box = { l: LANE - s.left, r: s.right - (wide - LANE), natural: w };
+      }
       stage.style.setProperty('--board-l', `${box.l}px`);
       stage.style.setProperty('--board-r', `${box.r}px`);
       stage.style.setProperty('--board-strip', `${intrusion}px`);
       stage.style.setProperty('--board-over', `${over}px`);
       stage.toggleAttribute('data-board-window', asWindow);
-      document.documentElement.toggleAttribute('data-nomad-board', asWindow);
+      document.documentElement.toggleAttribute('data-nomad-board', asWindow || asLanes);
       stage.toggleAttribute('data-menus-inward', inward);   // the anchors' rules for a Board whose menus lie over it (13-desk-frame.css; Flux's own are in flux-v3.css)
       setBoardBox((prev) => (prev && prev.l === box.l && prev.r === box.r && prev.w === w && prev.natural === box.natural ? prev : { ...box, w }));
       document.dispatchEvent(new Event('wz-board-moved'));   // the Tutor re-measures its panel against the board's new edge
@@ -105,6 +110,6 @@ export function useBoardBox({ areaRef, narrows }: {
     }
     window.addEventListener('resize', apply);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); stage.removeAttribute('data-board-window'); document.documentElement.removeAttribute('data-nomad-board'); };
-  }, [hands.tools, hands.tutor, inward, asWindow, railNames, narrows]);
+  }, [hands.tools, hands.tutor, inward, asWindow, asLanes, railNames, narrows]);
   return { boardBox };
 }

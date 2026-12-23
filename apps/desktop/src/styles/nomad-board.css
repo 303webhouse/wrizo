@@ -18,6 +18,8 @@
 :root[data-nomad][data-theme='nomad'] #nomad-room svg.nomad-paths{ position:absolute; left:0; top:0; width:100%; height:100%; }
 /* a floating menu's × stands where the Back menu's own "?" was: the "?" steps to its left */
 :root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tabnotes{ right:54px; top:25px; }
+/* her words in an open Card wear no box while she types: the caret says where she is, as in the other themes (Fable, Dec 22, 7:32 pm) */
+:root[data-nomad][data-theme='nomad'] .board-popup .board-popup-editor:focus-visible{ outline:none; }
 /* a Front menu with one tab draws no row of tabs (SideDrawer.tsx), and its first row ran 17 px into the ×'s box (Fable, Dec 22, 5:49 pm; nomad-board-window W5): its heading takes the ×'s own line, 12 to 56 px down, keeps it
    while the rows scroll, and the rows start under it */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel > .wz-drawer-slide:not(:has(> .wz-drawer-tabbar)) .wz-sliver-body > .wz-sliver-section:first-child > .wz-sliver-h{ position:sticky; top:12px; z-index:1; box-sizing:border-box; height:44px; margin-top:-4px; display:flex; align-items:center; background:var(--chrome-surface); box-shadow:0 -12px 0 var(--chrome-surface); }
