@@ -6,7 +6,7 @@ import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { DiceHost, DiceUndo } from './host';
-import { DieMark, DoorMark, NamesMark } from './marks';
+import { DieMark, DoorMark, NamesMark } from './dieMarks';
 
 type Tool = 'roll' | 'room' | 'names';
 const TOOLS: ReadonlyArray<{ id: Tool; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];

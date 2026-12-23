@@ -2,7 +2,7 @@
 // It opens the tray (studioDice.tsx), whose file is fetched on the first press and not before. Shut at every visit; nothing is remembered. No AI is called, so "No AI" leaves it alone.
 import { lazy, Suspense, useState, type SyntheticEvent } from 'react';
 import type { DiceHost } from './host';
-import { DieMark } from './marks';
+import { DieMark } from './dieMarks';
 
 // a tray that cannot be fetched is a mark that does nothing, never a Board that falls over
 const Tray = lazy(() => import('./studioDice').catch(() => ({ default: (): null => null })));

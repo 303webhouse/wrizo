@@ -126,7 +126,7 @@ const runs = (w) => { const out = []; let cur = ''; for (const c of w) { if (cur
   const imports = ['tables.ts', 'nameForge.ts'].flatMap((n) => [...src(n).matchAll(/^\s*(?:import|export)\b[^\n]*\bfrom\s+['"]([^'"]+)['"]/gm)].map((m) => `${n} <- ${m[1]}`));
   ok(imports.length === 0, 'D5 the tables and the forge import nothing', imports.join(', '));
   const moves = ['DiceDoor.tsx', 'studioDice.tsx', 'host.ts'].filter((n) => fs.existsSync(new URL(n, DIR)));
-  const tied = moves.flatMap((n) => [...src(n).matchAll(/^import (?!type )[^\n]*from\s+['"]([^'"]+)['"]/gm)].filter((m) => !['react', './nameForge', './tables', './host', './marks'].includes(m[1])).map((m) => `${n} <- ${m[1]}`));
+  const tied = moves.flatMap((n) => [...src(n).matchAll(/^import (?!type )[^\n]*from\s+['"]([^'"]+)['"]/gm)].filter((m) => !['react', './nameForge', './tables', './host', './dieMarks'].includes(m[1])).map((m) => `${n} <- ${m[1]}`));
   ok(moves.length === 3 && tied.length === 0, 'D5b the tray and its door import only React and each other\'s files (no store, no Tutor, no Board)', moves.length === 3 ? tied.join(', ') : 'files: ' + moves.join(' '));
   const files = fs.readdirSync(DIR).filter((n) => /\.tsx?$/.test(n));
   const reach = files.flatMap((n) => { const code = src(n).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); const hit = code.match(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|\blocalStorage\b|\bsessionStorage\b|indexedDB|store\/persistence/g); return hit ? [`${n}: ${hit.join(' ')}`] : []; });
