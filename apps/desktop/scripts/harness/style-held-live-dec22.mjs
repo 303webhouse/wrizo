@@ -20,7 +20,8 @@ const q = (s) => JSON.stringify(s);
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 const THEMES = [
-  { id: 'machina', name: 'machina' }, { id: 'plateau', name: 'arbor' }, { id: 'flux', name: 'flux' }, { id: 'nomad', name: 'nomad' },
+  // `guide`: each theme's own word for the heading (Arbor and Flux say "Style guide", as the Wrizors ruled for them)
+  { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style guide' }, { id: 'flux', name: 'flux', guide: 'Style guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
 ];
 const WORDS = 'The harbour keeps two calendars. The official one runs from January.';
 const STORE = "(() => JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))()";
@@ -86,7 +87,7 @@ try {
       await up(theme, 'st-1');
       await ev("window.__ed = document.querySelector('.forward-only-editor'); null");
       let v = await ev(READ);
-      ok(`S1 ${T} a Paper's Text tab leads with the Style Guide; under None the rows are awake, no "Set by" line`, !!v && v.first && v.head === 'Style Guide' && JSON.stringify(v.guides.map((g) => g[0])) === JSON.stringify(['None', 'MLA', 'APA', 'Chicago', 'AP'])
+      ok(`S1 ${T} a Paper's Text tab leads with the Style Guide; under None the rows are awake, no "Set by" line`, !!v && v.first && v.head === theme.guide && JSON.stringify(v.guides.map((g) => g[0])) === JSON.stringify(['None', 'MLA', 'APA', 'Chicago', 'AP'])
         && v.guides[0][1] && v.line === null && Object.values(v.rows).length === 3 && Object.values(v.rows).every((r) => !r.locked && !r.changed && !r.off), v);
       await click('[data-style-guide="apa"]', 900);
       v = await ev(READ); let st = await ev(SETUPS(['st-1', 'st-2']));
@@ -126,7 +127,7 @@ try {
       const none = await ev(READ);
       await click('[data-text-fold="pagesetup"]', 800);
       const bz = await ev(ZONE('pagesetup'));
-      ok(`S8 ${T} an Article has the Style Guide; a Page with no type has none, and keeps all its Page Settings rows`, !!art && art.head === 'Style Guide' && none === null && !!bz && bz.margins && bz.spacing && bz.numbers && bz.headers, { art: art && art.head, none, bz });
+      ok(`S8 ${T} an Article has the Style Guide; a Page with no type has none, and keeps all its Page Settings rows`, !!art && art.head === theme.guide && none === null && !!bz && bz.margins && bz.spacing && bz.numbers && bz.headers, { art: art && art.head, none, bz });
 
       const size = { machina: 15, arbor: 16, flux: 15, nomad: 15.5 }[theme.name], pitch = theme.name === 'nomad' ? 44 : 36;
       for (const room of theme.id === 'flux' ? ['dark'] : ['dark', 'light']) {

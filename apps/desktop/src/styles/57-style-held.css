@@ -1,13 +1,14 @@
 /* STYLE ON A PAPER AND AN ARTICLE (Fable, Dec 22; pictures 07, 08 and 15). Buttons, the chosen one and the held ones are the drawn look's (58-drawn-look.css: the tab wears data-drawn). Here only the rows:
    every word the row's own size, rows 36 apart at 2560 (the sheet's --drawn-h, less a 2px sliver between buttons), a held row's words in the quiet colour (read, never faded), the lock line and the dot. */
-.reorg-guide{ display:flex; flex-direction:column; gap:2px; }
+.reorg-guide{ display:flex; flex-direction:column; gap:0; }
 .reorg-style-guides{ flex-wrap:wrap; }
 .reorg-style-guides .wz-page-setup-chip{ flex:1 1 auto; }
-:root [data-drawn] .reorg-guide .wz-page-setup-row{ min-height:calc(var(--drawn-h) - 2px); row-gap:2px; margin:0; }
+/* `:not(#_)`: the size sheet's row floor (53-size-s2b.css) outranks a plain rule; with a gap on top of it the rows stood 38 apart, and Nomad's 44 was lost to 36 (Fable, Dec 22, 8:58 pm) */
+:root [data-drawn]:not(#_) .reorg-guide .wz-page-setup-row{ min-height:var(--drawn-h); row-gap:2px; margin:0; }
 :root [data-drawn]:not(#_) .reorg-guide .wz-page-setup-chip{ min-height:calc(var(--drawn-h) - 2px); }
 :root [data-drawn]:not(#_) .reorg-guide :is(.wz-sliver-h){ margin-bottom:2px; }
 :root [data-drawn]:not(#_) .reorg-guide :is(.wz-page-setup-label, .wz-page-setup-value, .reorg-style-setby, .reorg-style-says){ font-size:var(--drawn-words); color:var(--drawn-ink); }
-.reorg-style-setby{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:calc(var(--drawn-h, 30px) - 2px); }
+.reorg-style-setby{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:var(--drawn-h, 30px); }
 .reorg-style-setby > span{ flex:1 1 auto; }
 :root [data-drawn]:not(#_) .reorg-style-row[data-locked='true'] :is(.wz-page-setup-label, .wz-page-setup-value){ color:var(--drawn-quiet); }
 .reorg-style-row[data-locked='true'] .wz-page-setup-range{ filter:grayscale(1); cursor:default; }
