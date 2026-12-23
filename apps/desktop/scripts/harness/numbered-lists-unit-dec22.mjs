@@ -63,6 +63,7 @@ const ROADS = {
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
+  'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
   'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
 };
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));

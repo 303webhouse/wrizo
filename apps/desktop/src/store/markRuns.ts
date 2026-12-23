@@ -273,6 +273,19 @@ export function readLead(line: string, opts: { headings?: boolean; numbers?: boo
   return { tokens, length: i };
 }
 
+/** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). `text` with the bullets and the numbered markers at the head of its lines taken out; a quote's mark, a block's and a heading's are as they were. The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
+export function withoutListMarkers(text: string): string {
+  if (text.indexOf('\n') < 0 && !/^[\t>#-]/.test(text)) return text;
+  return text.split('\n').map((line) => {
+    if (!/^[\t>#-]/.test(line)) return line;   // no marker can stand in a line that does not begin with one of these: most lines of a page are this one and are never read
+    let out = '', at = 0;
+    for (const t of readLead(line, { lists: true }).tokens) {
+      if (t.kind === 'number' || t.kind.startsWith('bullet')) { out += line.slice(at, t.start); at = t.end; }
+    }
+    return at === 0 ? line : out + line.slice(at);
+  }).join('\n');
+}
+
 // ---- THE COUNT OF A NUMBERED LIST (N-0) --------------------------------------------------------------------------------
 // ONE pure function counts every numbered line, and the editor, Word, PDF, the web page, a plain-text export and the AI all call it, so they cannot disagree. Nothing is written: the number is worked out from the words each time it is wanted.
 export type NumberStyle = 'decimal' | 'lower-alpha' | 'lower-roman' | 'upper-alpha' | 'upper-roman';
