@@ -111,6 +111,8 @@
 .board-zoom > button:hover, .board-zoom > button:focus-visible{ color:var(--text-hi); outline:1px solid var(--text-hi); outline-offset:-1px; }
 /* Arbor: the paper's own quiet, with brass at the readout */
 [data-theme='plateau'] .board-zoom > button[data-board-zoom-act='home']{ color:var(--brass, var(--text-hi)); font-size:11.5px; letter-spacing:.04em; }
+/* WORDS row 8 (Fable, Dec 22): the readout was orange on cream (1.85:1) by day, and the check found the same at night: the button stands on the Board's paper in both rooms, so its word is the paper's ink (a chosen thing keeps the label colour: ruled in November) */
+:root[data-arbor2][data-theme='plateau'] .board-zoom > button[data-board-zoom-act='home']{ color:var(--ink-on-paper, var(--text-hi)); }
 /* Machina: the console's chrome surface, the figure in mono capitals */
 [data-theme='machina'] .board-zoom > button{ background:var(--chrome-surface, var(--paper)); font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
 .board-sheet{
