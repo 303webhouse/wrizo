@@ -9,7 +9,7 @@
 //   B7  400 Cards and a long script are worked out quickly (the middle of seven runs under 50 ms)
 //   B8  + makes its Card on the first Board that holds that kind, this script's own first; none, and there is no Board yet (cases 9 and 10)
 //   B9  the new Card is her name and nothing else, on a Board given the kind's fields, below what stands there; a Board that is a map keeps a place waiting under Not Placed Yet
-//   B10 a cue that is one word of a Card's name (JORY, and Jory Oake) is offered, "+ JORY", and the row comes up into the list with no count of its own (Fable, Dec 23, 8:24 am)
+//   B10 a cue that is one word of a Card's name (JORY, and Jory Oake) is offered, "+ JORY", with no count of its own (Fable, Dec 23, 8:24 am); the screen brings the row up into the list
 //   B11 no offer where another Card holds the word (two Oakes, a House called Oake), for a title, or where the word is already Also Called
 //
 // Run:  node apps/desktop/scripts/harness/story-bible-unit.mjs
@@ -113,9 +113,9 @@ run('B9: the new Card is her name only, with the kind\'s fields on its Board; on
 });
 
 const offered = (list) => list.map((r) => [r.card, r.scenes, r.offer ? `${r.offer.cue} ${r.offer.word} ${r.offer.n}` : '']);
-run('B10: a cue that is one word of her name is offered, and her row comes up', () => {
+run('B10: a cue that is one word of her name is offered, and nothing is counted by it', () => {
   const b = m.storyBible([board('a', 'People', P('mara', 'Mara'), P('j', 'Jory Oake'), P('z', 'Zed'))], names([['MARA', 1], ['JORY', 2, 3]]));
-  return [J(offered(b.characters)) === J([['mara', 1, ''], ['j', null, 'JORY Jory 2']]) && J(rows(b.otherCharacters)) === J([['z', null]]), J([offered(b.characters), rows(b.otherCharacters)])];
+  return [J(offered(b.characters)) === J([['mara', 1, '']]) && J(offered(b.otherCharacters)) === J([['j', null, 'JORY Jory 2'], ['z', null, '']]), J([offered(b.characters), offered(b.otherCharacters)])];
 });
 run('B11: no offer where another Card holds the word, for a title, or where it is already Also Called', () => {
   const b = m.storyBible([board('a', 'People', P('t', 'Tom Oake'), P('n', 'Ann Oake'), card('h', 'Reyes', { cardKind: 'house' }), P('c', 'Captain Reyes'), P('j', 'Jory Vane', { fields: { alsocalled: 'Jory' } }))], names([['OAKE', 1], ['CAPTAIN', 2], ['REYES', 3], ['JORY', 4]]));

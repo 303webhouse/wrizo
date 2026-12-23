@@ -40,7 +40,7 @@ const KNOWN = [
   ['store/ink.ts', "for (const word of line.split(' ')) {", "wrapped: a balloon's words laid in lines as they are painted, not a count"],
   // (Dec 23, TRUST's Cite step 3: a cite with no author names the source by its title, cut to its first four words)
   ['store/citeForms.ts', "main(title).replace(/^(a|an|the)\\s+/i, '').split(/\\s+/)", "brief: a source's TITLE cut to four words for a cite with no name, not a count of any page"],
-  ['store/storyNames.ts', ".split(' ').filter(Boolean)", "wordsOf: a Card's NAME split into the words to look for, not a count of any page"],
+  ['store/firstNames.ts', ".split(' ').filter(Boolean)", "wordsOf: a Card's NAME split into the words to look for, not a count of any page"],
   ['store/storyNames.ts', 'm[0].split(/\\s+/)', "the matched name's words, to check their capitals; not a count"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];

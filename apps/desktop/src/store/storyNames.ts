@@ -1,4 +1,6 @@
-import { nameKey } from './cardNames';
+import { liveBoxes } from './boxTombstones';
+import { namedCards, nameKey } from './cardNames';
+import { canTake, heldByOthers, partsOf, wordsOf } from './firstNames';
 import { kindedCards, type BibleBoard } from './storyBible';
 
 // A STORY'S NAMES, THE COUNT (PRESETS-B; Fable, Dec 23, today-dec23.md). Pure. Prose doesn't label its names, so the list is her own Person and Place Cards: each is looked for in her words, and nothing else
@@ -8,17 +10,16 @@ import { kindedCards, type BibleBoard } from './storyBible';
 //   where her Card writes a capital the words must too (a Card called Will does not count "will"); a Card written small matches either way
 //   the longer name wins where two overlap ("Maren Oake" is not also "Oake"), and a House's name takes its words the same way though Houses are not listed
 //   two Cards with one name are one row, on the first Board that has it
+//   a part of a name is never counted; where one word of a Person's name stands alone, the row says so (`offer`, store/firstNames.ts)
 
 export interface Mention { at: number; end: number; key: string }
 export interface StoryPlace { section: string; at: number; end: number }
-export interface StoryRow { name: string; board: string; card: string; sections: number; mentions: number; places: StoryPlace[] }
+export interface StoryRow { name: string; board: string; card: string; sections: number; mentions: number; places: StoryPlace[]; offer?: { word: string; n: number } }
 export interface StoryNames { characters: StoryRow[]; locations: StoryRow[] }
 
 const APOSTROPHE = /['‘’ʼ′]/g;
 const ANY_APOSTROPHE = "['‘’ʼ′]";
 
-/** A name as the words to look for, as her Card writes them. */
-const wordsOf = (form: string): string[] => form.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/^the (?=.)/i, '').split(' ').filter(Boolean);
 const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(APOSTROPHE, ANY_APOSTROPHE);
 const oneWord = (w: string): string => { const nfd = w.normalize('NFD'); return nfd === w ? escaped(w) : `(?:${escaped(w)}|${escaped(nfd)})`; };
 const capital = (w: string): boolean => /^[\p{Lu}\p{Lt}]/u.test(w.match(/\p{L}/u)?.[0] ?? '');
@@ -62,12 +63,23 @@ export function storyNames(boards: readonly BibleBoard[], sections: readonly { i
       lists[kind].set(key, row);
     }
   }
-  const inSections = sections.map((s) => ({ id: s.id, found: findNames(s.text, forms) }));
+  // the words that could stand alone for a Person: looked for in the same pass, where the full names have taken theirs first
+  const persons = new Set(boards.flatMap((b) => kindedCards(b).filter((c) => c.kind === 'person').map((c) => `${b.id} ${c.card.id}`)));
+  const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => c.card.cardKind).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
+  const parts = new Map([...lists.person].map(([key, row]) => [key, partsOf(row.name, [...row.keys], (w) => theirs(w, `person ${key}`))] as const));
+  const inSections = sections.map((s) => ({ id: s.id, found: findNames(s.text, [...forms, ...[...parts.values()].flat()]) }));
   const rowsOf = (list: Map<string, Listed>): StoryRow[] => [...list.values()].map(({ name, board, card, keys }) => {
     const places = inSections.flatMap((s) => s.found.filter((m) => keys.has(m.key)).map((m) => ({ section: s.id, at: m.at, end: m.end })));
     return { name, board, card, sections: new Set(places.map((p) => p.section)).size, mentions: places.length, places };
   }).sort((a, b) => b.mentions - a.mentions);
-  return { characters: rowsOf(lists.person), locations: rowsOf(lists.place) };
+  const alone = (word: string): number => inSections.reduce((n, s) => n + s.found.filter((m) => m.key === nameKey(word)).length, 0);
+  const boxesOf = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
+  const characters = rowsOf(lists.person).map((row): StoryRow => {
+    const boxes = boxesOf.get(row.board) ?? [];
+    const best = (parts.get(nameKey(row.name)) ?? []).map((word) => ({ word, n: alone(word) })).filter((p) => p.n > 0 && canTake(boxes, row.card, p.word)).sort((a, b) => b.n - a.n)[0];
+    return best ? { ...row, offer: best } : row;
+  });
+  return { characters, locations: rowsOf(lists.place) };
 }
 
 /** The next mention after where she is, on through the later Sections and round to the start. `order` is the Sections as she has them. */

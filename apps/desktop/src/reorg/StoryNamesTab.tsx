@@ -8,8 +8,9 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { editorPlainText } from '../store/lineRows';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
-import { bibleBoards } from '../store/storyBibleStore';
+import { bibleBoards, takeFirstName } from '../store/storyBibleStore';
 import { nextMention, storyNames, type StoryNames, type StoryPlace, type StoryRow } from '../store/storyNames';
+import { OfferButton, TakenLine, type TakenName } from './FirstNameOffer';
 import { readNotes } from './footnotes';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
@@ -28,6 +29,8 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
   const [counted, setCounted] = useState<{ view: StoryNames; ms: number; n: number } | null>(null);
   const times = useRef(0);
   const last = useRef<{ section: string; at: number } | null>(null);   // where the last press took her, for a page with no caret to read
+  const [taken, setTaken] = useState<TakenName | null>(null);
+  useEffect(() => { if (!open) setTaken(null); }, [open]);
   const untitled = t('reorgUntitled');   // a word, not `t`: `t` is new at every draw, and a count that hung on it counted again at every draw
   const boards = useCallback((sections: readonly { id: string }[]) => bibleBoards(entryId, untitled, sections.map((s) => s.id)), [entryId, untitled]);
   const count = useCallback(() => {
@@ -78,6 +81,15 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
     navigate(routeForEntry(board), { state: { openCardId: row.card } });
   };
 
+  // the offer's press: the word goes into her Card's Also Called, and the count takes it at once
+  const take = (row: StoryRow, word: string) => {
+    const undo = takeFirstName(row.board, row.card, word, t);
+    if (!undo) return;
+    setTaken({ word, name: row.name, undo });
+    count();
+  };
+  const says = (word: string, n: number) => (n === 1 ? t('storyNamesOfferOne') : t('storyNamesOffer')).replace('{word}', () => word).replace('{n}', String(n));
+
   if (!counted) return <div className="wz-names" data-story-names="" data-counts={0} />;
   const { view } = counted;
 
@@ -92,14 +104,14 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
         </div>
         <ul className="wz-names-list">
           {rows.map((row) => (
-            <li key={`${row.board} ${row.card}`} className="wz-name-row" data-name-row={row.name} data-quiet={row.mentions === 0 ? '' : undefined}>
+            <li key={`${row.board} ${row.card}`} className="wz-name-row" data-name-row={row.name} data-quiet={row.mentions === 0 ? '' : undefined} data-offer-row={row.offer ? '' : undefined}>
               <button type="button" className="wz-name" data-name="" onMouseDown={holdFocus} onClick={() => (row.mentions ? go(row) : openCard(row))}>{row.name}</button>
               <span className="wz-name-marks">
                 {row.mentions > 0 && <button type="button" className="wz-name-mark" data-mark="next" aria-label={t('scriptNextPlace')} title={t('scriptNextPlace')} onMouseDown={holdFocus} onClick={() => go(row)}><Arrow /></button>}
                 <button type="button" className="wz-name-mark" data-mark="card" aria-label={t('scriptHerCard')} title={t('scriptHerCard')} onMouseDown={holdFocus} onClick={() => openCard(row)}><Card /></button>
               </span>
               <span className="wz-name-num wz-name-scenes" data-name-sections="">{row.sections}</span>
-              <span className="wz-name-num wz-name-speeches" data-name-mentions="">{row.mentions}</span>
+              <span className="wz-name-num wz-name-speeches" data-name-mentions="">{row.offer && <OfferButton label={`+${row.offer.n}`} says={says(row.offer.word, row.offer.n)} onTake={() => take(row, (row.offer as { word: string }).word)} />}{row.mentions}</span>
             </li>
           ))}
         </ul>
@@ -114,6 +126,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
         {group('characters', t('scriptCharacters'), view.characters)}
         {group('locations', t('scriptLocations'), view.locations)}
       </>)}
+      {taken && <TakenLine line={t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => taken.name)} undoWord={t('storyNamesUndo')} onUndo={() => { taken.undo(); setTaken(null); count(); }} />}
     </div>
   );
 });

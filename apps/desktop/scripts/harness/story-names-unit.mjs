@@ -137,13 +137,13 @@ run('N17: the press writes Also Called, the count takes it, Undo puts the Card b
   const words = 'Maren Oake. Maren. Maren.';
   const was = J(b.boxes);
   const done = m.withAlsoCalled(b.boxes, 'm', 'Maren', say, T);
-  const after = done && one([{ ...b, boxes: done.boxes }], words).characters[0];
-  const back = done && m.withoutAlsoCalled(done.boxes, done.taken);
-  const changed = done && m.withoutAlsoCalled(done.boxes.map((x) => (x.id === 'm' ? { ...x, fields: { alsocalled: 'Harbourmaster, Maren, Ren' } } : x)), done.taken);
+  const after = done && one([{ ...b, boxes: done.next }], words).characters[0];
+  const back = done && m.withoutAlsoCalled(done.next, done.taken);
+  const changed = done && m.withoutAlsoCalled(done.next.map((x) => (x.id === 'm' ? { ...x, fields: { alsocalled: 'Harbourmaster, Maren, Ren' } } : x)), done.taken);
   const gone = board('g', P('o', 'Sela Varne'));
   gone.boxes = gone.boxes.map((x) => (x.id === 'kind-person' ? { ...x, cardKindDef: { ...x.cardKindDef, fields: x.cardKindDef.fields.map((f) => ({ ...f, hidden: true })) } } : x));
   const none = one([gone], 'Sela.').characters[0];
-  return [!!done && done.boxes.find((x) => x.id === 'm').fields.alsocalled === 'Harbourmaster, Maren' && after.mentions === 3 && !after.offer && J(back) === was && changed === null && !none.offer && m.withAlsoCalled(gone.boxes, 'o', 'Sela', say, T) === null,
+  return [!!done && done.next.find((x) => x.id === 'm').fields.alsocalled === 'Harbourmaster, Maren' && after.mentions === 3 && !after.offer && J(back) === was && changed === null && !none.offer && m.withAlsoCalled(gone.boxes, 'o', 'Sela', say, T) === null,
     J([done?.taken, after?.mentions, after?.offer ?? null, J(back) === was, changed, none.offer ?? null])];
 });
 
