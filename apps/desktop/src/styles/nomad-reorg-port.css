@@ -1,5 +1,5 @@
 /* NOMAD'S REORG CHROME, GENERATED. Do not edit: scripts/nomad-reorg-css.mjs writes this file from Machina's reorg sheets (22-reorg-rail.css, 23-reorg-top.css, 23-reorg-back.css, 18-desk-rail.css) and nomad-s2.mjs P1 fails if it drifts.
-   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 389 rules kept, 458 left behind. */
+   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 390 rules kept, 457 left behind. */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -114,16 +114,17 @@
 :root[data-nomad][data-theme='nomad'] .reorg-top-connect{ height: 24px; padding: 0 9px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 0; font-family: var(--font-chromeLabel, monospace); font-size: 11px; color: var(--text-hi); white-space: nowrap; cursor: pointer; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-back{ flex: none; height: 24px; padding: 0 9px; margin-right: 12px; box-sizing: border-box; display: inline-flex; align-items: center; background: none; border: 0; border-radius: 0; font-family: var(--font-chromeLabel, monospace); font-size: 11px; color: var(--text-hi); white-space: nowrap; cursor: pointer; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-connect.is-icon{ width: 24px; padding: 0; justify-content: center; font-size: 15px; line-height: 1; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-drop{ position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; width: 320px; box-sizing: border-box; border: 0; display: flex; flex-direction: column; font-family: var(--font-ui); }
-:root[data-nomad][data-theme='nomad'] .reorg-top-drop-head{ padding: 10px 14px 6px; font-family: var(--font-chromeLabel, monospace); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop{ position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; width: 320px; box-sizing: border-box; background: var(--chrome-surface); border: 0; display: flex; flex-direction: column; color: var(--text-mid); font-family: var(--font-ui); }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop-head{ padding: 10px 14px 6px; font-family: var(--font-chromeLabel, monospace); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-low); }
 :root[data-nomad][data-theme='nomad'] .reorg-top-drop-scroll{ max-height: 176px; overflow-y: auto; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-drop-row{ display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 14px; box-sizing: border-box; background: none; border: 0; border-bottom: 0; border-radius: 0; font: inherit; font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop-row{ display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 14px; box-sizing: border-box; background: none; border: 0; border-bottom: 0; border-radius: 0; font: inherit; font-size: 13px; color: var(--text-mid); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop-row:hover{ background: var(--ink-800); }
 :root[data-nomad][data-theme='nomad'] .reorg-top-drop-name{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-drop-meta{ flex: 0 0 auto; font-family: var(--font-chromeLabel, monospace); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop-meta{ flex: 0 0 auto; font-family: var(--font-chromeLabel, monospace); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-low); }
 :root[data-nomad][data-theme='nomad'] .reorg-top-drop-row.is-on{ cursor: default; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-drop-row.is-on:hover{ background: transparent; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-drop-new{ border-bottom: 0; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-drop-said{ padding: 8px 14px 10px; border-top: 0; font-size: 12px; line-height: 1.4; white-space: normal; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop-new{ border-bottom: 0; color: var(--help); }
+:root[data-nomad][data-theme='nomad'] .reorg-top-drop-said{ padding: 8px 14px 10px; border-top: 0; font-size: 12px; line-height: 1.4; color: var(--text-mid); white-space: normal; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-search-wrap{ position: relative; flex: none; display: flex; align-items: center; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-search{ height: 24px; width: 28px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 0; color: var(--text-mid); cursor: pointer; padding: 0; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-search:hover{ color: var(--text-hi); }
