@@ -50,6 +50,6 @@
 :root[data-flux3][data-theme='flux'] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-scene-fold{ grid-row:1; }
 .reorg-parts[data-script-scenes] .reorg-scene-fold-n{ display:none; }
 /* the act's row stops short of the fold, wherever a theme sets the count in it (Flux and Nomad set it at the row's far end) */
-:root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-parts-row{ padding-right:36px; }
+:root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-parts-row{ padding-right:40px; }
 /* Nomad holds the menus' row size at 12 for its old menus: the tab is as large as its Names rows (Fable, Dec 23) */
 :root[data-theme='nomad'] .reorg-parts[data-script-scenes] :is(.reorg-scene, .reorg-scene-num, .reorg-parts-name):not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
