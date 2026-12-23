@@ -29,3 +29,14 @@
 :root[data-theme='flux'] .wz-quiet-words{ color:#7EB4C4; }
 :root[data-theme='machina'] .wz-quiet-words{ color:#878E9C; font-family:'IBM Plex Mono', var(--font-mono, monospace); }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-quiet-words{ color:var(--text-low); }
+/* THE SEAM (page numbers S2; store/seams.ts): in Revise the text parts ONE PAGE INCH at a break: her footer and the number at the foot of the page above, the next page's header at the head of the page below,
+   set as the Word file sets them (centred, 10 pt, the number where she put it) in her own face and ink, quieter. Every box here is inline: nothing in it is text, and nothing adds a line to what she copies. */
+.forward-only-editor .wz-seam{ display:inline-block; width:100%; height:72.94px; vertical-align:top; line-height:0; user-select:none; cursor:default; opacity:.62; font-weight:400; font-style:normal; letter-spacing:0; text-indent:0; text-decoration:none; }
+.forward-only-editor :is(.wz-seam-foot, .wz-seam-head){ display:inline-block; width:100%; height:36.47px; vertical-align:top; font-size:10.13px; line-height:13px; text-align:center; white-space:pre; overflow:hidden; }
+.forward-only-editor .wz-seam-foot{ padding-top:6px; box-sizing:border-box; }
+.forward-only-editor .wz-seam-head{ padding-top:8px; box-sizing:border-box; }
+.forward-only-editor :is(.wz-seam-foot, .wz-seam-head)::before{ content:attr(data-a); display:block; }
+.forward-only-editor :is(.wz-seam-foot, .wz-seam-head)::after{ content:attr(data-b); display:block; }
+.forward-only-editor :is(.wz-seam-foot, .wz-seam-head)[data-right]::after{ text-align:right; }
+/* the line in Draft's Page Settings that says where the edges show: the menu's own size (a note's 10 is under the floor) */
+:root [data-drawn]:not(#_) .wz-page-setup-note[data-seam-hint]{ font-size:var(--drawn-words); line-height:1.4; }

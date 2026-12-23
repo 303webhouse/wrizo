@@ -2,6 +2,7 @@
 import { decorateLineForCard, EOF_GUARD, HAS_NUMBER, readEditorPlainText } from './draftDecoration';
 import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
+import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
 
 export interface Rows {
@@ -99,6 +100,15 @@ const localCaret = (R: Rows, i: number, caret: number | null) => {
   return l >= 0 && l <= R.lines[i].length ? l : null;
 };
 
+/** A row's markup as it was written: its seam (store/seams.ts) set aside. */
+function markupOf(row: HTMLElement): string {
+  if (!row.getElementsByClassName(SEAM).length) return row.innerHTML;
+  const c = row.cloneNode(true) as HTMLElement;
+  for (const e of Array.from(c.getElementsByClassName(SEAM))) e.remove();
+  joinCuts(c);
+  return c.innerHTML;
+}
+
 /** Render the whole page as rows (mount, and the recovery path). The caret is placed by the caller. */
 export function mountRows(el: HTMLElement, text: string, caret: number | null): Rows {
   const lines = text.split('\n');
@@ -113,6 +123,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   ROWS.set(el, R);
   applyOutlineLens(R);
   applyListNumbers(R);
+  placeSeams(el, R.rows, R.starts);
   verifyRows(R);
   return R;
 }
@@ -220,7 +231,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const row = R.rows[i]!;
     const atK = revealAt === null ? -1 : lineOf(R, revealAt);
     const want = lineHtml(R.lines, i, i === atK ? localCaret(R, i, revealAt) : null, R);
-    if (row.innerHTML === want) { written.set(row, want); keptAsIs = true; }
+    if (markupOf(row) === want) { written.set(row, want); keptAsIs = true; }
     else { row.innerHTML = want; written.set(row, want); }
     R.dirty = null;
   }
@@ -234,6 +245,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const mid = text.slice(midStart, midEnd).split('\n');
     if (R.revealLine > b) R.revealLine += mid.length - (b - a + 1);
     else if (R.revealLine >= a) R.revealLine = -1;
+    moveSeams(el, midStart, old.slice(midStart, b + 1 < oldL ? midEnd - delta : old.length), text.slice(midStart, midEnd));
     replaceRegion(R, a, b, mid, revealAt);
   }
   R.text = text;
@@ -249,6 +261,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   R.revealLine = at;
   applyOutlineLens(R);
   applyListNumbers(R);
+  placeSeams(el, R.rows, R.starts);
   if (caret !== null && !keptAsIs) placeRowsCaret(R, caret);
   verifyRows(R);
   return true;
@@ -271,7 +284,7 @@ export function revealRowsAtCaret(el: HTMLElement): boolean {
     if (row && writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, caret) : null, R))) changed = true;
   }
   R.revealLine = at;
-  if (changed) placeRowsCaret(R, caret);
+  if (changed) { placeSeams(el, R.rows, R.starts); placeRowsCaret(R, caret); }
   return changed;
 }
 
@@ -295,6 +308,7 @@ export function redrawRows(el: HTMLElement, ranges: ReadonlyArray<readonly [numb
     if (!row) continue;
     if (writeRow(row, lineHtml(R.lines, i, i === at && ends ? localCaret(R, i, ends.focus) : null, R))) changed = true;
   }
+  if (changed) placeSeams(el, R.rows, R.starts);   // a rewritten row lost its page seam (store/seams.ts)
   if (changed && ends) {
     const a = rowsPointFor(R, ends.anchor), b = rowsPointFor(R, ends.focus);
     const sel = window.getSelection();
@@ -382,7 +396,9 @@ export function rowsPointFor(R: Rows, target: number): { node: Node; offset: num
     if (acc > local) break;
     acc += len;
   }
-  const visible = cands.find((c) => !inHidden(c.node));
+  // at a page's first character (a seam stands there) the caret goes after the seam, where its line is, not at the end of the line above
+  const overSeam = (c: { node: Text; offset: number }) => c.offset === c.node.data.length && c.node.nextSibling instanceof Element && c.node.nextSibling.classList.contains(SEAM);
+  const visible = cands.find((c) => !inHidden(c.node) && !overSeam(c)) ?? cands.find((c) => !inHidden(c.node));
   if (visible) return visible;
   // #60: a row with NO text at all (an empty line between two others, or at the top): the caret belongs IN that row. The newline text between rows is a
   // point on the PREVIOUS line's end, and a caret put there is drawn at the writing area's right margin.
@@ -397,6 +413,14 @@ export function rowsPointFor(R: Rows, target: number): { node: Node; offset: num
   return { node: el, offset: Array.prototype.indexOf.call(el.childNodes, row) };   // the empty page: before its one empty row
 }
 
+/** After the seams are redrawn: a caret standing where one now is goes to the line after it. */
+export function caretPastSeam(el: HTMLElement, at: readonly number[]): void {
+  const R = liveRows(el);
+  const sel = window.getSelection();
+  if (!R || !sel || !sel.isCollapsed || !sel.anchorNode || !el.contains(sel.anchorNode)) return;
+  const c = rowsOffsetOf(R, sel.anchorNode, sel.anchorOffset);
+  if (c !== null && at.includes(c)) placeRowsCaret(R, c);
+}
 function placeRowsCaret(R: Rows, caret: number): void {
   const pt = rowsPointFor(R, caret);
   const sel = window.getSelection();
@@ -519,6 +543,7 @@ export function readNativeEdit(el: HTMLElement, opts: { keepHint?: boolean } = {
           const want = (prev ? 1 : 0) + 1 + (next ? 1 : 0);
           kept = seq.length === want && (!prev || sep(seq[0])) && seq[prev ? 1 : 0] === row && (!next || sep(seq[seq.length - 1]));
         }
+        moveSeams(el, R.starts[a], R.lines.slice(a, b + 1).join('\n'), mid.join('\n'));
         R.lines.splice(a, b - a + 1, ...mid);
         R.rows.splice(a, b - a + 1, ...mid.map((_, k) => (kept && k === 0 ? row : null)));
         R.keep = kept ? a : null;
@@ -536,6 +561,7 @@ export function readNativeEdit(el: HTMLElement, opts: { keepHint?: boolean } = {
   if (!ok) {
     // the whole page: today's read, from the DOM (no layout, unlike innerText), and the caret by today's whole walk
     plain = readEditorPlainText(el.textContent ?? '', null).plain;
+    moveSeams(el, 0, R.text, plain);
     R.lines = plain.split('\n');
     R.rows = R.lines.map(() => null);
     R.keep = null;
