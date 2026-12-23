@@ -8,6 +8,9 @@
 //   S7  AP: Page Numbers stays awake; Margins and Line Spacing are held, the spacing reads 1.0
 //   S8  an Article (a loose Page) has the Style Guide too; a Page with no type has none, and its Page Settings keeps all its rows
 //   S9  her words are untouched and the editor is the same node before and after
+//   L1  the drawn look at 2560, night and day: every word in the rows is the row's size (15, Arbor 16, Nomad 15.5); rows 36 apart (Nomad 44); no button draws an outline
+//   L2  the held rows are read: at least 4.5 to 1 against the menu they stand on; "Line Spacing" and "Page Numbers" wear capitals
+//   L3  one home: the Style Guide is gone from Sections' head menu on a Paper, and stays on a Page with no type
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/style-held-live-dec22.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -35,6 +38,22 @@ const ZONE = (fold) => `(() => { const z = document.querySelector('[data-text-fo
   const margins = z.querySelector('.wz-page-setup-seg [role=radio]'), range = z.querySelector('input[type=range]'), num = z.querySelector('[data-switch=pageNumbers]');
   return { margins: !!margins, spacing: !!range, numbers: !!num, headers: !!z.querySelector('[data-switch=headers]'), footers: !!z.querySelector('[data-switch=footers]'), apply: !!z.querySelector('[data-setup-apply]'),
     off: [!!margins && margins.disabled, !!range && range.disabled, !!num && num.disabled], def: [...z.querySelectorAll('button')].some((b) => /default/i.test(b.textContent)) }; })()`;
+
+// the look, read off the menu: word sizes, the rows' pitch, outlines, and each held word against its own ground
+const LOOK = `(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body'); const s = body && body.querySelector('[data-style-section]'); if (!s) return null;
+  const vis = (e) => e.getClientRects().length > 0;
+  const rgba = (c) => { const m = c.match(/^rgba?\\(([^)]+)\\)/) || c.match(/^color\\(srgb ([^)]+)\\)/); if (!m) return [0, 0, 0, 0]; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); const k = c.startsWith('color(') ? 255 : 1; return [p[0] * k, p[1] * k, p[2] * k, p.length > 3 ? p[3] : 1]; };
+  const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+  const ground = (e) => { const stack = []; for (let x = e; x; x = x.parentElement) { const c = rgba(getComputedStyle(x).backgroundColor); if (c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } } let out = [0, 0, 0]; for (let i = stack.length - 1; i >= 0; i -= 1) out = over(stack[i], out); return out; };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const ratio = (e) => { const g = ground(e); const c = rgba(getComputedStyle(e).color); const a = lum(over(c, g)), z = lum(g); return Math.round((Math.max(a, z) + .05) / (Math.min(a, z) + .05) * 10) / 10; };
+  const words = [...s.querySelectorAll('.wz-page-setup-chip, .wz-page-setup-label, .wz-page-setup-value, [data-style-setby-words]')].filter(vis);
+  const rows = [s.querySelector('[data-style-setby]'), ...s.querySelectorAll('[data-style-row]')].filter(Boolean).map((e) => e.getBoundingClientRect().top);
+  const outlined = [...body.querySelectorAll('.mode-tbtn, .wz-page-setup-chip')].filter(vis).filter((e) => { const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) > 0 && rgba(c.borderTopColor)[3] > 0; });
+  return { drawn: body.hasAttribute('data-drawn'), room: ['data-room', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room'].map((a) => document.documentElement.getAttribute(a)).join('|'),
+    sizes: [...new Set(words.map((e) => parseFloat(getComputedStyle(e).fontSize)))], pitch: rows.slice(1).map((t, i) => Math.round(t - rows[i])), outlined: outlined.length,
+    held: [...s.querySelectorAll('[data-style-row][data-locked=true] :is(.wz-page-setup-chip, .wz-page-setup-label, .wz-page-setup-value)')].filter(vis).map((e) => [e.textContent, ratio(e)]),
+    labels: [...s.querySelectorAll('.wz-page-setup-label')].map((e) => e.textContent) }; })()`;
 
 try {
   await withHarness(async (app) => {
@@ -108,6 +127,21 @@ try {
       await click('[data-text-fold="pagesetup"]', 800);
       const bz = await ev(ZONE('pagesetup'));
       ok(`S8 ${T} an Article has the Style Guide; a Page with no type has none, and keeps all its Page Settings rows`, !!art && art.head === 'Style Guide' && none === null && !!bz && bz.margins && bz.spacing && bz.numbers && bz.headers, { art: art && art.head, none, bz });
+
+      const size = { machina: 15, arbor: 16, flux: 15, nomad: 15.5 }[theme.name], pitch = theme.name === 'nomad' ? 44 : 36;
+      for (const room of theme.id === 'flux' ? ['dark'] : ['dark', 'light']) {
+        await app.emulateDpr(1, 2560, 1250);
+        await up(theme, 'st-1');
+        if (theme.id !== 'flux') { await ev(`document.documentElement.setAttribute('data-room', ${q(room)}); null`); await sleep(1200); }
+        await click('[data-style-guide="apa"]', 1200);
+        const look = await ev(LOOK);
+        ok(`L1 [${theme.name} ${room}] 2560: every word in the rows is ${size}, rows ${pitch} apart, no button outlined`, !!look && look.drawn && look.sizes.length === 1 && Math.abs(look.sizes[0] - size) <= 0.5 && look.pitch.length === 3 && look.pitch.every((p) => Math.abs(p - pitch) <= 1) && look.outlined === 0, look);
+        ok(`L2 [${theme.name} ${room}] the held rows are read (4.5 to 1), and the two names wear capitals`, !!look && look.held.length >= 8 && look.held.every(([, r]) => r >= 4.5) && look.labels.includes('Line Spacing') && look.labels.includes('Page Numbers'), look && { low: look.held.filter(([, r]) => r < 4.5), labels: look.labels, room: look.room });
+      }
+      await app.emulateDpr(1, 1366, 768);
+      const menuItems = async (pageId) => { await up(theme, pageId); await click('#wz-sliver-tab-parts', 900); await click('[data-doc-kind]', 700); return ev("[...document.querySelectorAll('[data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))"); };
+      const onPaper = await menuItems('st-1'), onBlank = await menuItems('st-blank');
+      ok(`L3 ${T} the Style Guide is gone from Sections' head menu on a Paper, and stays on a Page with no type`, onPaper.length > 0 && !onPaper.includes('style') && onBlank.includes('style'), { onPaper, onBlank });
     }
   });
 } catch (e) {

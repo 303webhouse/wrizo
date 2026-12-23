@@ -1,12 +1,15 @@
-/* STYLE ON A PAPER AND AN ARTICLE (Fable, Dec 22; pictures 07, 08 and 15). The guide chips and the held rows wear Page Settings' own chip and row styles (19-beginnings.css, 32-front-menu.css and each
-   theme's); only the lock line, the grey of a held row and the dot are drawn here. Grey is taken from the row's own colours, so no theme gets a colour of ours. */
-.reorg-v2-style{ display:flex; flex-direction:column; gap:8px; }
+/* STYLE ON A PAPER AND AN ARTICLE (Fable, Dec 22; pictures 07, 08 and 15). Buttons, the chosen one and the held ones are the drawn look's (58-drawn-look.css: the tab wears data-drawn). Here only the rows:
+   every word the row's own size, rows 36 apart at 2560 (the sheet's --drawn-h, less a 2px sliver between buttons), a held row's words in the quiet colour (read, never faded), the lock line and the dot. */
+.reorg-guide{ display:flex; flex-direction:column; gap:2px; }
 .reorg-style-guides{ flex-wrap:wrap; }
 .reorg-style-guides .wz-page-setup-chip{ flex:1 1 auto; }
-.reorg-style-setby{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-mid); }
+:root [data-drawn] .reorg-guide .wz-page-setup-row{ min-height:calc(var(--drawn-h) - 2px); row-gap:2px; margin:0; }
+:root [data-drawn]:not(#_) .reorg-guide .wz-page-setup-chip{ min-height:calc(var(--drawn-h) - 2px); }
+:root [data-drawn]:not(#_) .reorg-guide :is(.wz-sliver-h){ margin-bottom:2px; }
+:root [data-drawn]:not(#_) .reorg-guide :is(.wz-page-setup-label, .wz-page-setup-value, .reorg-style-setby, .reorg-style-says){ font-size:var(--drawn-words); color:var(--drawn-ink); }
+.reorg-style-setby{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:calc(var(--drawn-h, 30px) - 2px); }
 .reorg-style-setby > span{ flex:1 1 auto; }
-.reorg-style-row[data-locked='true']{ opacity:.55; }
-.reorg-style-row[data-locked='true'] :is(.wz-page-setup-chip, .wz-page-setup-range){ filter:grayscale(1); cursor:default; }
-.reorg-style-row[data-locked='true'] .wz-page-setup-chip:hover{ border-color:var(--ink-border); }
-.reorg-style-dot{ display:inline-block; width:7px; height:7px; margin-left:7px; border-radius:50%; background:var(--choice); vertical-align:middle; }
-.reorg-style-says{ font-size:11px; color:var(--text-low); }
+:root [data-drawn]:not(#_) .reorg-style-row[data-locked='true'] :is(.wz-page-setup-label, .wz-page-setup-value){ color:var(--drawn-quiet); }
+.reorg-style-row[data-locked='true'] .wz-page-setup-range{ filter:grayscale(1); cursor:default; }
+.reorg-style-dot{ display:inline-block; width:7px; height:7px; margin-left:7px; border-radius:50%; background:var(--drawn-line, var(--choice)); vertical-align:middle; }
+:root [data-drawn]:not(#_) .reorg-guide .reorg-style-says{ color:var(--drawn-quiet); }

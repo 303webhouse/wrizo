@@ -58,7 +58,7 @@ export function StyleSection({ entryId, flush }: { entryId: string; /** the Page
     </div>
   );
   return (
-    <div className="wz-sliver-section reorg-v2-style" data-style-section="">
+    <div className="wz-sliver-section reorg-guide" data-style-section="">
       <div className="wz-sliver-h">{t('reorgDocStyleGuide')}</div>
       <div className="wz-page-setup-seg reorg-style-guides" role="radiogroup" aria-label={t('reorgDocStyleGuide')}>
         {STYLES.map((g) => (

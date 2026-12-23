@@ -47,6 +47,7 @@ import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
 import { StyleSection } from '../reorg/StyleSection';
+import { hasStyleTab, typeOfPage } from '../reorg/styleHold';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
 import { flushNow, getJournalEntry } from '../store/persistence';
@@ -682,7 +683,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown}>
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown} data-drawn={v2 && frontEntry && hasStyleTab(typeOfPage(frontEntry.id)) ? '' : undefined}>
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (
