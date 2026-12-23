@@ -58,6 +58,15 @@ export function styleGuideOf(entryId: string): StyleGuide | null {
   return isStyleGuide(e.pageSettings?.styleGuide) ? e.pageSettings.styleGuide : null;
 }
 
+/** The type of a Page, as its menus are chosen (reorg/pageTypes.ts): kept in its Doc's `docSettings.menuType`, else the page's own `pageSettings.menuType`; null for a Page that has none, which keeps today's menus. Written by Page Settings and by a preset (their tips); read here, once. */
+export function menuTypeOf(entryId: string): string | null {
+  const e = getJournalEntry(entryId);
+  if (!e) return null;
+  const set = madeDocOf(e);
+  const own = (set?.docSettings as { menuType?: unknown } | undefined)?.menuType ?? (e.pageSettings as { menuType?: unknown } | undefined)?.menuType;
+  return typeof own === 'string' && own ? own : null;
+}
+
 const isClear = (v: unknown): boolean => v === null || v === 'none';
 const isWalkPlace = (v: unknown): v is { stepId: string } => !!v && typeof (v as { stepId?: unknown }).stepId === 'string' && !!(v as { stepId: string }).stepId;
 

@@ -189,7 +189,14 @@ async function checks(T, W) {
   };
   const wordsOf = (m) => (m?.words ? [m.words.text, m.words.middle, m.words.parts, m.words.plan, m.words.gathered, m.words.feedback] : null);
   ok('P11: the six places\' words, type by type (round 2, section 2): Elements, Style, Scenes, Structure, Story Bible and Sources are the type\'s own; Feedback is every type\'s', SEVEN.every((t) => J(wordsOf(menus(typed(t)))) === J(WORDS[t])), SEVEN.map((t) => [t, wordsOf(menus(typed(t)))]));
-  ok('P11: an untyped Page keeps today\'s menus: no words, no layout, and the words are not yet ruled (T1 to T4 are with Nick: a screen shows them only when he says)', menus(facts())?.words === null && menus(facts())?.frontGroups === null && T.TAB_WORDS_RULED === false, T.TAB_WORDS_RULED);
+  ok('P11: an untyped Page keeps today\'s menus: no words, no layout, and the words are ruled (Nick, Dec 22, 8:25 pm: T2 to T6 default, the script\'s Back tabs; Fable\'s 8:26 pm: turn them on)', menus(facts())?.words === null && menus(facts())?.frontGroups === null && T.TAB_WORDS_RULED === true, T.TAB_WORDS_RULED);
+  // P12 (Fable, Dec 22, 8:26 pm): THE WORDS ARE ON, ONE FUNCTION. A tab reads its word through tabWordFor; a word is shown only where its inside is built; a Page with no type changes nothing.
+  const place = ['text', 'middle', 'parts', 'plan', 'gathered', 'feedback'];
+  const shown = (type, built) => place.map((pl) => (typeof T.tabWordFor === 'function' ? T.tabWordFor(type, pl, built) : 'no function'));
+  const ALL = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Story Bible', 'Style', 'Figures', 'Sources']);
+  ok('P12: today only the words whose inside is built are shown: a script says Scenes and Structure and nothing else; every other tab keeps what it holds under its own word (a paper\'s middle tab says Ink until Figures stands, a story\'s until Names does)', J(shown('script')) === J([null, null, 'Scenes', 'Structure', null, null]) && ['story', 'paper', 'work', 'article', 'blank', 'poem'].every((t) => shown(t).every((w) => w === null)), SEVEN.map((t) => [t, shown(t)]));
+  ok('P12: with every inside built the words are the table\'s own, by type (the lanes flip their word in their own tip)', J(shown('script', ALL)) === J(['Elements', 'Names', 'Scenes', 'Structure', 'Story Bible', null]) && J(shown('paper', ALL)) === J(['Style', 'Figures', null, null, 'Sources', null]) && J(shown('article', ALL)) === J(['Style', 'Figures', null, null, null, null]) && J(shown('story', ALL)) === J([null, 'Names', null, null, null, null]) && J(shown('work', ALL)) === J([null, 'Figures', null, null, null, null]) && J(shown('blank', ALL)) === J(shown('poem', ALL)) && shown('poem', ALL).every((w) => w === null), SEVEN.map((t) => [t, shown(t, ALL)]));
+  ok('P12: a Page with no type, or one the table does not know, changes nothing (null for every place), and no word it returns is the standard one', [null, undefined, '', 'novel', 'Script'].every((t) => shown(t, ALL).every((w) => w === null)) && SEVEN.every((t) => place.every((pl, k) => shown(t, ALL)[k] === null || shown(t, ALL)[k] !== T.TAB_WORDS.blank[pl])), [null, undefined, '', 'novel'].map((t) => shown(t, ALL)));
 
   // P10 (S1): the swapped middle tab. In: the tab she picked (facts.middleTab). Out: that tab in the middle, and nothing else changed.
   const chosen = (t, tab, over = {}) => typed(t, { middleTab: tab, ...over });
@@ -257,7 +264,10 @@ MUTANTS.push(
   ['a Paper hides its bullets again, not its strikethrough', swap("paper: { tab: 'figures', rows: ['strike']", "paper: { tab: 'figures', rows: ['bullets']"), /^P2|^P9/],
   ['a script\'s Plan is not Structure', swap("plan: 'Structure'", "plan: 'Plan'"), /^P11/],
   ['Work draws its headings as a box', swap("work: { front: [['bullets'], ['numbers'], ['indent', 'outdent'], ['heading'], ['bold', 'italic', 'underline', 'strike'], ['quote'], ['align'], ['superscript'], ['subscript'], ['footnote'], ['font']], more: ['endnote', 'spacing', 'headingSteps', 'symbols'], headingLook: 'buttons' }", "work: { front: [['bullets'], ['numbers'], ['indent', 'outdent'], ['heading'], ['bold', 'italic', 'underline', 'strike'], ['quote'], ['align'], ['superscript'], ['subscript'], ['footnote'], ['font']], more: ['endnote', 'spacing', 'headingSteps', 'symbols'], headingLook: 'box' }"), /^P11/],
-  ['the words are turned on before Nick says', swap('export const TAB_WORDS_RULED = false;', 'export const TAB_WORDS_RULED = true;'), /^P11/],
+  ['the words are turned off again', swap('export const TAB_WORDS_RULED = true;', 'export const TAB_WORDS_RULED = false;'), /^P1[12]/],
+  ['a word is shown though its inside is not built', swap("word === STD_WORDS[place] || !built.has(word) ? null : word", "word === STD_WORDS[place] ? null : word"), /^P12/],
+  ['a Page with no type is given a word', swap("if (!TAB_WORDS_RULED || !type || !(type in TAB_WORDS)) return null;", "if (!TAB_WORDS_RULED) return null; if (!type || !(type in TAB_WORDS)) type = 'script';"), /^P12/],
+  ['the standard word is returned as if it were the type\'s', swap("word === STD_WORDS[place] || !built.has(word) ? null : word", "!built.has(word) && word !== STD_WORDS[place] ? null : word"), /^P12/],
   ['Poem\'s alignment moves to the back of the row', swap("poem: { front: [['align'], ['indent', 'outdent'], ['lineSpacing'], ['font'], ['bold', 'italic', 'underline']]", "poem: { front: [['indent', 'outdent'], ['lineSpacing'], ['font'], ['bold', 'italic', 'underline'], ['align']]"), /^P11/],
 );
 
