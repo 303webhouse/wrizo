@@ -73,7 +73,7 @@ import { ShowAs } from './ShowAs';
 import { BookFlip, BookThumbs } from './BookViews';
 import { hasKinds } from '../store/cardTable';
 import { kindsOn } from '../store/cardKinds';
-import { PeopleChartView } from '../reorg/PeopleChartView';
+import { PeopleChartView, type Beside } from '../reorg/PeopleChartView';
 import { CardTable } from '../reorg/CardTable';
 import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, namedKindOf, openingViewOf, withNamedKind, KIND_VIEW, type BoardView, type NamedKind } from '../store/boardKind';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
@@ -295,6 +295,10 @@ export function BoardEditor({ id }: { id: string }) {
   useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
   useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
   useEffect(() => { if (boardMode === 'table' || boardMode === 'chart') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
+  // the Card that stands beside the chart goes when the chart does
+  const [chartAt, setChartAt] = useState<Beside | null>(null);
+  const wasChartRef = useRef(false);
+  useEffect(() => { if (wasChartRef.current && boardMode !== 'chart') setPopupBoxId(null); wasChartRef.current = boardMode === 'chart'; }, [boardMode]);
   useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
@@ -1598,14 +1602,17 @@ export function BoardEditor({ id }: { id: string }) {
   // uses for Move/Copy/Pin) so it always centers regardless of scroll
   // position within a tall/wide board.
   const popupBox = popupBoxId ? boxes.find(b => b.id === popupBoxId) : null;
+  const beside = boardMode === 'chart' && chartAt ? chartAt : undefined;
   // the Card's own box: drawn over the canvas, and over the Table
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <BoardCardPopup
+      key={beside ? popupBox.id : undefined}
+      beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && !placeFacts(id, boxes, popupBox, setBoxes) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: e.boxes }))} />,
-        panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
+        panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
       talk={popupBox.talk}
@@ -1868,7 +1875,7 @@ export function BoardEditor({ id }: { id: string }) {
     : boardMode === 'thumbnails' ? thumbsContent
     : boardMode === 'chart' ? (
       <>
-        <PeopleChartView boxes={boxes} boardId={id} onOpen={(cardId) => { if (boxesRef.current.some((x) => x.id === cardId)) setPopupBoxId(cardId); }} />
+        <PeopleChartView boxes={boxes} boardId={id} open={popupBoxId} onOpen={(cardId, at) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(at ?? null); setPopupBoxId(cardId); }} />
         {cardBox}
       </>
     )

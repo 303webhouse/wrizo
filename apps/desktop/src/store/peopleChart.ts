@@ -253,3 +253,62 @@ export function byBorn(ids: readonly string[], bornOf: (id: string) => string | 
   const year = (id: string): number => { const n = /\d+/.exec(bornOf(id) ?? ''); return n ? Number(n[0]) : Number.POSITIVE_INFINITY; };
   return ids.map((id, i) => ({ id, i, y: year(id) })).sort((a, b) => (a.y === b.y ? a.i - b.i : a.y < b.y ? -1 : 1)).map((x) => x.id);
 }
+
+export interface PlaceSizes { box: number; mate: number; gap: number }
+/** Where each seat stands along its row (Fable, Dec 22, 5:32 pm: "children stand centred under their parents' line ... a row shifts only to make room"). The rows and their order are the arithmetic's; this only
+ *  places them, in px: a box's width, the space between partners, the least space between two sets. Each row wants its sets under their parents and over their children; sets that would overlap move as one. */
+export function placeRows(rows: readonly Seat[][][], lines: readonly ChartLine[], s: PlaceSizes): { x: Map<string, number>; width: number } {
+  interface Held { keys: string[]; w: number; x: number }
+  const held: Held[][] = rows.map((row) => { let x = 0; return row.map((set) => { const w = set.length * s.box + (set.length - 1) * s.mate; const g = { keys: set.map((q) => q.key), w, x }; x += w + s.gap; return g; }); });
+  const parents = new Map<string, string[]>(), kids = new Map<string, string[]>();
+  for (const l of lines) if (l.kind === 'parent' && !l.loop) { parents.set(l.to, [...(parents.get(l.to) ?? []), l.from]); kids.set(l.from, [...(kids.get(l.from) ?? []), l.to]); }
+  const centre = new Map<string, number>();
+  const settle = (row: Held[]): void => { for (const g of row) g.keys.forEach((k, i) => centre.set(k, g.x + i * (s.box + s.mate) + s.box / 2)); };
+  held.forEach(settle);
+  const mean = (a: number[]): number => a.reduce((t, n) => t + n, 0) / a.length;
+  const middle = (keys: readonly string[]): number | null => { const xs = keys.map((k) => centre.get(k)).filter((n): n is number => n !== undefined); return xs.length ? mean(xs) : null; };
+  // the row as near to where each set wants to be as the order and the gap allow; a set with no wish of its own stays beside its neighbour
+  const place = (row: Held[], wish: (number | null)[]): void => {
+    const want = wish.map((w) => w);
+    for (let i = 1; i < row.length; i += 1) if (want[i] === null && want[i - 1] !== null) want[i] = (want[i - 1] as number) + row[i - 1].w + s.gap;
+    for (let i = row.length - 2; i >= 0; i -= 1) if (want[i] === null && want[i + 1] !== null) want[i] = (want[i + 1] as number) - s.gap - row[i].w;
+    const blocks: { from: number; sum: number; n: number; w: number; off: number[] }[] = [];
+    row.forEach((g, i) => {
+      let b = { from: i, sum: want[i] ?? g.x, n: 1, w: g.w, off: [0] };
+      while (blocks.length) {
+        const a = blocks[blocks.length - 1];
+        if (a.sum / a.n + a.w + s.gap <= b.sum / b.n) break;
+        const shift = a.w + s.gap;
+        a.sum += b.sum - shift * b.n; a.n += b.n; a.off.push(...b.off.map((o) => o + shift)); a.w += s.gap + b.w;
+        blocks.pop(); b = a;
+      }
+      blocks.push(b);
+    });
+    for (const b of blocks) b.off.forEach((o, j) => { row[b.from + j].x = b.sum / b.n + o; });
+    settle(row);
+  };
+  // under the parents' line: a set's members who have parents, on average
+  const underParents = (row: Held[]): void => place(row, row.map((g) => {
+    const shifts = g.keys.map((k) => { const at = middle(parents.get(k) ?? []); return at === null ? null : at - (centre.get(k) as number); }).filter((n): n is number => n !== null);
+    return shifts.length ? g.x + mean(shifts) : null;
+  }));
+  // over the children: for each set of parents this set belongs to, its line over the middle of their children
+  const overChildren = (row: Held[]): void => place(row, row.map((g) => {
+    const families = new Map<string, string[]>();
+    for (const k of g.keys) for (const child of kids.get(k) ?? []) { const id = [...(parents.get(child) as string[])].sort().join(' '); const list = families.get(id) ?? []; if (!list.includes(child)) families.set(id, [...list, child]); }
+    const shifts = [...families].map(([id, children]) => (middle(children) as number) - (middle(id.split(' ')) as number));
+    return shifts.length ? g.x + mean(shifts) : null;
+  }));
+  for (let pass = 0; pass < 8; pass += 1) {
+    for (let r = 1; r < held.length; r += 1) underParents(held[r]);
+    for (let r = held.length - 2; r >= 0; r -= 1) overChildren(held[r]);
+  }
+  for (let r = 1; r < held.length; r += 1) underParents(held[r]);
+  if (held.length > 1) overChildren(held[0]);   // the top row has nobody above it: it can stand exactly over its children
+  const x = new Map<string, number>();
+  const lefts = held.flat().map((g) => g.x);
+  const zero = lefts.length ? Math.min(...lefts) : 0;
+  let width = 0;
+  for (const g of held.flat()) { g.keys.forEach((k, i) => x.set(k, g.x - zero + i * (s.box + s.mate))); width = Math.max(width, g.x - zero + g.w); }
+  return { x, width };
+}

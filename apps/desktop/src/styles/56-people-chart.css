@@ -1,44 +1,53 @@
-/* THE PEOPLE CHART (PRESETS-B; Part C; reorg/PeopleChartView.tsx; world-a 02 to 04). Sizes from the size table. Cards are a fill with no edge of their own; a hover or the keyboard draws one. Square corners.
-   Only Machina offers it today; the other themes' names stand ready for their turn. */
+/* THE PEOPLE CHART (PRESETS-B; Part C; reorg/PeopleChartView.tsx; world-a 02 to 04). The drawn sizes come from the view (--pc-*: 1366 to 2560). Boxes are a fill one step above the ground with no edge of
+   their own; a hover or the keyboard draws one, and the open Card's box wears the choice colour. Square corners. Only Machina offers it today; the other themes' names stand ready for their turn. */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc{ box-sizing:border-box; display:flex; flex-direction:column; gap:12px; width:100%; min-height:0; max-height:calc(100vh - 200px); font-family:var(--font-ui); color:var(--text-hi); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-modes{ display:flex; justify-content:flex-end; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mode{ box-sizing:border-box; height:var(--sz-btn-h); padding:0 16px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font:inherit; font-size:max(12px, var(--sz-btn-words)); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mode + .wz-pc-mode{ border-left-width:0; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mode[aria-pressed='true']{ color:var(--text-hi); box-shadow:inset 0 -2px 0 var(--choice, var(--accent-rest)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-scroll{ min-height:0; overflow:auto; display:flex; flex-direction:column; gap:16px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-family{ position:relative; display:flex; flex-direction:column; gap:calc(56px + 24px * var(--wz-t)); min-width:max-content; padding:4px 0 8px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-scroll{ min-height:0; overflow:auto; display:flex; flex-direction:column; align-items:stretch; gap:16px; }
+/* the open Card stands at the chart's right: the chart keeps clear of it and is not dimmed */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc[data-card-beside] .wz-pc-scroll{ margin-right:calc(var(--pc-card) + 24px); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-family{ flex:none; position:relative; display:flex; flex-direction:column; gap:var(--pc-row-gap); padding:4px 0 8px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-lines{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-lines path{ fill:none; stroke:var(--text-low); stroke-width:1.5; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-row{ display:flex; justify-content:center; align-items:flex-start; gap:calc(32px + 32px * var(--wz-t)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-couple{ display:flex; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mate + .wz-pc-mate{ position:relative; margin-left:32px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mate + .wz-pc-mate::before{ content:''; position:absolute; right:100%; top:50%; width:32px; height:4px; margin-top:-3px; border-top:1.5px solid var(--text-low); border-bottom:1.5px solid var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-row{ position:relative; height:var(--pc-box-h); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-couple{ position:absolute; top:0; display:flex; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mate + .wz-pc-mate{ position:relative; margin-left:var(--pc-mate); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-mate + .wz-pc-mate::before{ content:''; position:absolute; right:100%; top:50%; width:var(--pc-mate); height:4px; margin-top:-3px; border-top:1.5px solid var(--text-low); border-bottom:1.5px solid var(--text-low); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-place{ display:block; position:relative; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-seat, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-member{ box-sizing:border-box; display:flex; align-items:center; gap:10px; width:calc(200px + 64px * var(--wz-t)); padding:6px; background:var(--ink-900); border:1px solid transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-member{ width:100%; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-seat{ box-sizing:border-box; display:flex; align-items:center; gap:10px; width:var(--pc-box); min-height:var(--pc-box-h); padding:4px; background:var(--ink-800); border:1px solid transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc button:hover, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc button:focus-visible{ border-color:var(--text-mid); outline:none; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-gap{ justify-content:center; min-height:calc(60px + 16px * var(--wz-t)); color:var(--text-mid); font-style:italic; font-size:max(12px, var(--sz-btn-words)); cursor:default; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-face{ flex:none; display:inline-block; width:calc(48px + 16px * var(--wz-t)); height:calc(48px + 16px * var(--wz-t)); object-fit:cover; object-position:top; background:var(--ink-800, var(--ink-border)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc button[data-open-card]{ border-color:var(--choice, var(--accent-rest)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-gap{ justify-content:center; color:var(--text-mid); font-style:italic; font-size:max(12px, var(--sz-btn-words)); cursor:default; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-face{ flex:none; display:inline-block; width:var(--pc-face); height:var(--pc-face); object-fit:cover; object-position:top; background:var(--ink-900); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-initial{ display:inline-flex; align-items:center; justify-content:center; font-weight:600; font-size:max(14px, var(--sz-card-title)); color:var(--text-mid); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-words{ display:block; min-width:0; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-name{ display:block; font-weight:600; font-size:max(13px, var(--sz-card-title)); line-height:1.3; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-name{ display:block; min-width:0; font-weight:600; font-size:max(13px, var(--sz-card-title)); line-height:1.3; overflow-wrap:anywhere; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-under{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin-top:3px; color:var(--text-mid); font-size:max(11px, var(--sz-card-tag)); letter-spacing:.08em; text-transform:uppercase; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-house{ display:inline-flex; align-items:center; gap:5px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-house .wz-pc-face{ width:15px; height:15px; font-size:9px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-strip{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:12px; border-top:1px solid var(--ink-border); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-strip-head{ color:var(--text-mid); font-size:max(11px, var(--sz-card-tag)); letter-spacing:.1em; text-transform:uppercase; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-chip{ box-sizing:border-box; display:inline-flex; align-items:center; gap:8px; min-height:var(--sz-btn-h); padding:2px 12px 2px 4px; background:var(--ink-900); border:1px solid transparent; color:inherit; font:inherit; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-chip{ box-sizing:border-box; display:inline-flex; align-items:center; gap:8px; min-height:var(--sz-btn-h); padding:2px 12px 2px 3px; background:var(--ink-800); border:1px solid transparent; color:inherit; font:inherit; cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-chip .wz-pc-face{ width:var(--sz-press-min); height:var(--sz-press-min); font-size:max(11px, var(--sz-card-tag)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-chip .wz-pc-name{ font-size:max(12px, var(--sz-btn-words)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-chip .wz-pc-under, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-member .wz-pc-house{ display:none; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-loop-part{ display:inline-flex; align-items:center; gap:10px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-loop-arrow{ color:#7fb069; font-size:max(14px, var(--sz-card-title)); }
-[data-theme='machina'][data-room='light'] .wz-pc-loop-arrow{ color:#256238; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-loop-part{ display:inline-flex; align-items:center; gap:14px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-loop-arrow{ flex:none; width:var(--pc-arrow); height:calc(var(--pc-arrow) * 20 / 34); fill:none; stroke:#7fb069; stroke-width:1.6; }
+[data-theme='machina'][data-room='light'] .wz-pc-loop-arrow{ stroke:#256238; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-loop-words{ color:var(--text-mid); font-size:max(12px, var(--sz-btn-words)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-houses{ display:flex; align-items:flex-start; gap:24px; min-width:max-content; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-column{ display:flex; flex-direction:column; gap:6px; width:calc(280px + 120px * var(--wz-t)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-house-head{ box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; padding:10px; background:var(--ink-900); border:1px solid transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-houses{ flex:none; display:flex; align-items:flex-start; gap:var(--pc-column-gap); min-width:max-content; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-column{ display:flex; flex-direction:column; gap:8px; width:var(--pc-column); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-column > span{ display:block; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-house-head{ box-sizing:border-box; display:flex; align-items:center; gap:14px; width:100%; padding:12px; background:var(--ink-800); border:1px solid transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-house-head .wz-pc-face{ width:var(--pc-crest); height:var(--pc-crest); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-member{ box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; padding:4px 16px 4px 4px; background:var(--ink-800); border:1px solid transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-member .wz-pc-face{ width:var(--pc-member-face); height:var(--pc-member-face); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-member .wz-pc-born{ margin-left:auto; flex:none; color:var(--text-mid); font-size:max(11px, var(--sz-card-tag)); letter-spacing:.08em; text-transform:uppercase; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-count{ margin-left:8px; color:var(--text-mid); font-weight:400; font-size:max(11px, var(--sz-card-tag)); letter-spacing:.08em; text-transform:uppercase; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-about{ display:block; margin-top:4px; color:var(--text-mid); font-size:max(12px, var(--sz-btn-words)); line-height:1.4; }
 /* Born is left out on a small window (Nick's defaults, 8); it stays on the open Card */
 @media (max-width:1919px){ :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-pc-born{ display:none; } }
+/* the open Card at the chart's right (BoardCardPopup, beside): nothing dims, the chart stays pressable */
+.board-popup-backdrop.board-popup-backdrop.wz-pc-beside{ background:transparent; pointer-events:none; align-items:flex-start; justify-content:flex-end; padding:var(--pc-top) var(--pc-right) 16px 0; }
+.board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ pointer-events:auto; width:var(--pc-card); max-width:var(--pc-card); display:block; }

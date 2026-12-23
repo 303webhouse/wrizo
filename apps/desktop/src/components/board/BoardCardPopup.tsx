@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../../store/draftFormat';
@@ -25,8 +25,10 @@ import { escapeTyped } from '../../store/hiddenMarks';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside,
 }: {
+  // BESIDE THE PEOPLE CHART (reorg/PeopleChartView.tsx): the Card stands at the chart's right, nothing dims and the chart stays pressable. Esc closes it as ever; Tab is not held inside it. Absent, the pop-up.
+  beside?: { top: number; right: number; width: number };
   tagCard?: TagCardRef;   // T2: a text Card of her own, where "#" offers her tags (TagPicker.tsx); absent for a Sheet, a lettering box or a ported Card
   // KINDS AND FIELDS (reorg/CardFields.tsx; ?plans=1, Machina): the Card's facts above its words, the kind's field list beside them, the Board's name after "Card". Absent, the box is as it was.
   facts?: ReactNode;
@@ -371,7 +373,7 @@ export function BoardCardPopup({
     if (inline) return;   // W1: the Walk owns Esc and focus; there is no dialog to trap or close
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
-      if (e.key !== 'Tab') return;
+      if (e.key !== 'Tab' || beside) return;
       const dialogEl = dialogRef.current;
       if (!dialogEl) return;
       const focusable = [...dialogEl.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [contenteditable="true"]')];
@@ -510,13 +512,14 @@ export function BoardCardPopup({
     </>);
   }
   return createPortal(
-    <div className="board-popup-backdrop" role="presentation" onClick={onClose}>
+    <div className={beside ? 'board-popup-backdrop wz-pc-beside' : 'board-popup-backdrop'} role="presentation" onClick={onClose}
+      style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px` } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
-        className={panel ? 'board-popup board-popup--fields' : 'board-popup'}
+        className={panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
-        aria-modal="true"
+        aria-modal={beside ? undefined : true}
         aria-label={`Edit ${lex('board').toLowerCase()} card`}
         onClick={e => e.stopPropagation()}
       >

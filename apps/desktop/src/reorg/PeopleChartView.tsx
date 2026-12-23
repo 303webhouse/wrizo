@@ -1,29 +1,54 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { getJournalEntry } from '../store/persistence';
 import { boardName } from '../store/entryText';
-import { peopleChart, byBorn, type Gap, type Seat } from '../store/peopleChart';
+import { peopleChart, placeRows, byBorn, type Gap, type Seat } from '../store/peopleChart';
+import { sizeAt } from '../store/sizeAt';
 import { useFileUrl } from '../store/useFileUrl';
 import type { Box } from '../types';
 import type { DeskTermId } from '../store/lexicon/terms';
 
-// THE PEOPLE CHART (PRESETS-B; Part C; Fable, Dec 22, 4:21 pm: world-a 02 to 04, Nick's eight defaults taken). A third view mark on a People Board, beside the grid and the rows: Family and Houses. Drawn from the
-// links she set (store/peopleChart.ts), never saved, never guessed. A press on anyone opens their Card. "No Parent Yet" and "No House Yet" stand under the chart, a loop in a strip of its own.
+// THE PEOPLE CHART (PRESETS-B; Part C; Fable, Dec 22, 4:21 pm: world-a 02 to 04, Nick's eight defaults; 5:32 pm: seven to bring it to the drawings). A third view mark on a People Board, beside the grid and the
+// rows: Family and Houses. Drawn from the links she set (store/peopleChart.ts), never saved, never guessed. A press on anyone opens their Card at the chart's right. "No Parent Yet" and "No House Yet" stand under
+// the chart, a loop in a strip of its own.
 
 const GAP_WORD: Record<Gap, DeskTermId> = { trash: 'chartGapTrash', gone: 'chartGapGone', elsewhere: 'chartGapElsewhere' };
 
+/** Where the open Card stands: at the chart's right, from the window's edges. Absent where there is no room (it is then the ordinary pop-up). */
+export interface Beside { top: number; right: number; width: number }
+const BESIDE_FROM = 1200;
+
+const initialOf = (name: string): string => (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase();
+
 function Face({ file, name }: { file?: string; name: string }) {
   const url = useFileUrl(file);
-  return url ? <img className="wz-pc-face" src={url} alt="" draggable={false} /> : <span className="wz-pc-face wz-pc-initial" aria-hidden="true">{(name.trim()[0] ?? '·').toUpperCase()}</span>;
+  return url ? <img className="wz-pc-face" src={url} alt="" draggable={false} /> : <span className="wz-pc-face wz-pc-initial" aria-hidden="true">{initialOf(name)}</span>;
 }
 
-export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boardId: string; onOpen: (cardId: string) => void }) {
+function useWindowWidth(): number {
+  const [w, setW] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const on = () => setW(window.innerWidth);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return w;
+}
+
+export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]; boardId: string; open: string | null; onOpen: (cardId: string, beside?: Beside) => void }) {
   const { t } = useDeskLexicon();
   const [mode, setMode] = useState<'family' | 'houses'>('family');
+  const winW = useWindowWidth();
+  // the drawn sizes, 1366 then 2560 (world-a 02 and 03)
+  const size = { box: sizeAt(winW, 196, 300), mate: sizeAt(winW, 28, 176), gap: sizeAt(winW, 44, 200) };
+  const cardW = sizeAt(winW, 322, 540);
+  const vars = { '--pc-box': `${size.box}px`, '--pc-box-h': `${sizeAt(winW, 60, 94)}px`, '--pc-face': `${sizeAt(winW, 50, 84)}px`, '--pc-mate': `${size.mate}px`, '--pc-row-gap': `${sizeAt(winW, 90, 200)}px`,
+    '--pc-card': `${cardW}px`, '--pc-column': `${sizeAt(winW, 300, 572)}px`, '--pc-column-gap': `${sizeAt(winW, 24, 40)}px`, '--pc-member-face': `${sizeAt(winW, 42, 54)}px`, '--pc-crest': `${sizeAt(winW, 56, 72)}px`, '--pc-arrow': `${sizeAt(winW, 34, 52)}px` } as CSSProperties;
+
   // the Board's list as saved, deleted Cards in place, so a gap can say "In the Trash" rather than "Gone" (the editor holds the live Cards alone)
   const stored = getJournalEntry(boardId)?.boxes ?? [];
   const live = new Set(boxes.map((b) => b.id));
-  const chart = peopleChart([...boxes, ...stored.filter((b) => (b.deletedAt || b.purgedAt) && !live.has(b.id))], boardId);
+  const chart = peopleChart(boxes.concat(stored.filter((b) => (b.deletedAt || b.purgedAt) && !live.has(b.id))), boardId);
   const card = new Map(boxes.map((b) => [b.id, b]));
   const name = (id: string) => boardName(card.get(id)?.text ?? '', '—');
   const born = (id: string) => { const v = card.get(id)?.fields?.born; return typeof v === 'string' ? v : undefined; };
@@ -32,10 +57,19 @@ export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
   for (const h of chart.houses) if (!h.gap) for (const p of h.people) if (!houseOf.has(p)) houseOf.set(p, h.card);
   const seated = new Set(chart.rows.flat(2).map((s) => s.card));
 
-  const person = (id: string, cls = 'wz-pc-seat') => {
+  const root = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const isOpen = !!open && winW >= BESIDE_FROM;
+  const press = (id: string) => {
+    if (winW < BESIDE_FROM || !root.current || !scroller.current) { onOpen(id); return; }
+    onOpen(id, { top: Math.round(scroller.current.getBoundingClientRect().top), right: Math.max(8, Math.round(winW - root.current.getBoundingClientRect().right)), width: cardW });
+  };
+  const openMark = (id: string) => (open === id ? { 'data-open-card': '' } : {});
+
+  const person = (id: string) => {
     const house = houseOf.get(id);
     return (
-      <button type="button" className={cls} data-chart-card={id} onClick={() => onOpen(id)}>
+      <button type="button" className="wz-pc-seat" data-chart-card={id} {...openMark(id)} onClick={() => press(id)}>
         <Face file={linkedFile(id, 'portrait')} name={name(id)} />
         <span className="wz-pc-words">
           <span className="wz-pc-name">{name(id)}</span>
@@ -49,17 +83,28 @@ export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
       </button>
     );
   };
+  // a filled row (Houses) or a chip (a strip): the picture and the name, and in a row, Born at its right end
+  const small = (id: string, cls: 'wz-pc-member' | 'wz-pc-chip') => (
+    <button type="button" className={cls} data-chart-card={id} {...openMark(id)} onClick={() => press(id)}>
+      <Face file={linkedFile(id, 'portrait')} name={name(id)} />
+      <span className="wz-pc-name">{name(id)}</span>
+      {cls === 'wz-pc-member' && born(id) && <span className="wz-pc-born">{born(id)}</span>}
+    </button>
+  );
   const seat = (s: Seat) => (s.gap
     ? <span className="wz-pc-seat wz-pc-gap" data-chart-gap={s.gap} data-seat={s.key}>{t(GAP_WORD[s.gap])}</span>
     : <span className="wz-pc-place" data-seat={s.key}>{person(s.card)}</span>);
 
-  // the lines, measured from where the seats stand: one elbow for each child, from the middle of its parents down to it
+  // where each stands along its row, then the lines, measured from where the boxes stand: one elbow for each child, from between its parents down to it
+  const placed = placeRows(chart.rows, chart.lines, size);
   const area = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState<{ d: string; key: string }[]>([]);
   const parentsOf = new Map<string, string[]>();
   for (const l of chart.lines) if (l.kind === 'parent' && !l.loop) parentsOf.set(l.to, [...(parentsOf.get(l.to) ?? []), l.from]);
   const across = chart.lines.filter((l) => l.kind === 'partner' && l.across && !l.loop);
-  const signature = JSON.stringify([mode, chart.rows, [...parentsOf], across.map((l) => [l.from, l.to])]);
+  const setOf = new Map<string, string>();
+  chart.rows.forEach((row, r) => row.forEach((group, g) => group.forEach((s) => setOf.set(s.key, `${r}.${g}`))));
+  const signature = JSON.stringify([mode, chart.rows, [...parentsOf], across.map((l) => [l.from, l.to]), [...placed.x], winW, isOpen]);
   useLayoutEffect(() => {
     const el = area.current;
     if (!el || mode !== 'family') { setDrawn([]); return; }
@@ -69,16 +114,19 @@ export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
         const node = el.querySelector(`[data-seat="${CSS.escape(key)}"]`);
         if (!node) return null;
         const r = node.getBoundingClientRect();
-        return { x: r.left + r.width / 2 - base.left, top: r.top - base.top, bottom: r.bottom - base.top, mid: r.top + r.height / 2 - base.top };
+        return { key, x: r.left + r.width / 2 - base.left, top: r.top - base.top, bottom: r.bottom - base.top, mid: r.top + r.height / 2 - base.top };
       };
       const next: { d: string; key: string }[] = [];
       for (const [child, parents] of parentsOf) {
         const c = at(child), ps = parents.map(at).filter((p): p is NonNullable<ReturnType<typeof at>> => !!p);
         if (!c || !ps.length) continue;
+        const low = Math.max(...ps.map((p) => p.bottom));
+        const turn = Math.round(c.top - Math.max(12, (c.top - low) / 2));
+        const together = ps.length === 2 && setOf.get(ps[0].key) === setOf.get(ps[1].key);
         const x = ps.reduce((sum, p) => sum + p.x, 0) / ps.length;
-        const from = ps.length > 1 ? ps[0].mid : ps[0].bottom;
-        const turn = c.top - Math.max(12, (c.top - Math.max(...ps.map((p) => p.bottom))) / 2);
-        next.push({ key: `p ${child}`, d: `M ${x} ${from} V ${turn} H ${c.x} V ${c.top}` });
+        // two who stand together: one line from the middle of their double line; else one from each parent
+        const d = together ? `M ${x} ${ps[0].mid} V ${turn} H ${c.x} V ${c.top}` : ps.map((p) => `M ${p.x} ${p.bottom} V ${turn} H ${c.x} V ${c.top}`).join(' ');
+        next.push({ key: `p ${child}`, d });
       }
       for (const l of across) {
         const a = at(l.from), b = at(l.to);
@@ -96,22 +144,22 @@ export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
   const strip = (mark: string, label: DeskTermId, ids: string[]) => ids.length > 0 && (
     <div className="wz-pc-strip" data-chart-strip={mark}>
       <span className="wz-pc-strip-head">{t(label)} <span data-chart-count="">{ids.length}</span></span>
-      {ids.map((id) => <span key={id}>{person(id, 'wz-pc-chip')}</span>)}
+      {ids.map((id) => <span key={id}>{small(id, 'wz-pc-chip')}</span>)}
     </div>
   );
 
   return (
-    <div className="wz-pc" data-people-chart={mode}>
+    <div className="wz-pc" ref={root} style={vars} data-people-chart={mode} data-card-beside={isOpen ? '' : undefined}>
       <div className="wz-pc-modes" role="group" aria-label={t('viewLineage')}>
         {(['family', 'houses'] as const).map((m) => <button key={m} type="button" className="wz-pc-mode" data-chart-mode={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(m === 'family' ? 'chartFamily' : 'chartHouses')}</button>)}
       </div>
       {mode === 'family' ? (
-        <div className="wz-pc-scroll">
-          <div className="wz-pc-family" ref={area}>
+        <div className="wz-pc-scroll" ref={scroller}>
+          <div className="wz-pc-family" ref={area} style={{ width: placed.width }}>
             <svg className="wz-pc-lines" aria-hidden="true">{drawn.map((l) => <path key={l.key} d={l.d} />)}</svg>
             {chart.rows.map((row, i) => (
               <div className="wz-pc-row" key={i} data-chart-row={i}>
-                {row.map((group, g) => <div className="wz-pc-couple" key={g}>{group.map((s) => <span className="wz-pc-mate" key={s.key}>{seat(s)}</span>)}</div>)}
+                {row.map((group) => <div className="wz-pc-couple" key={group[0].key} style={{ left: placed.x.get(group[0].key) }}>{group.map((s) => <span className="wz-pc-mate" key={s.key}>{seat(s)}</span>)}</div>)}
               </div>
             ))}
           </div>
@@ -119,18 +167,23 @@ export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
           {chart.loops.map((loop) => (
             <div className="wz-pc-strip wz-pc-loop" data-chart-strip="loop" key={loop.join(' ')}>
               <span className="wz-pc-strip-head">{t('chartLoop')} <span data-chart-count="">{loop.length}</span></span>
-              {loop.map((id, i) => <span key={id} className="wz-pc-loop-part">{i > 0 && <span className="wz-pc-loop-arrow" aria-hidden="true">⇄</span>}{person(id, 'wz-pc-chip')}</span>)}
+              {loop.map((id, i) => (
+                <span key={id} className="wz-pc-loop-part">
+                  {i > 0 && <svg className="wz-pc-loop-arrow" viewBox="0 0 34 20" aria-hidden="true"><path d="M2 6H30M24 1l7 5-7 5M32 14H4M10 9l-7 5 7 5" /></svg>}
+                  {small(id, 'wz-pc-chip')}
+                </span>
+              ))}
               <span className="wz-pc-loop-words">{t(loop.length === 1 ? 'chartLoopSelf' : loop.length === 2 ? 'chartLoopTwo' : 'chartLoopMore')}</span>
             </div>
           ))}
         </div>
       ) : (
-        <div className="wz-pc-scroll">
+        <div className="wz-pc-scroll" ref={scroller}>
           <div className="wz-pc-houses">
             {chart.houses.map((h) => (
               <div className="wz-pc-column" key={h.key} data-chart-house={h.card}>
                 {h.gap ? <div className="wz-pc-house-head wz-pc-gap" data-chart-gap={h.gap}>{t(GAP_WORD[h.gap])}</div> : (
-                  <button type="button" className="wz-pc-house-head" data-chart-card={h.card} onClick={() => onOpen(h.card)}>
+                  <button type="button" className="wz-pc-house-head" data-chart-card={h.card} {...openMark(h.card)} onClick={() => press(h.card)}>
                     <Face file={linkedFile(h.card, 'crest')} name={name(h.card)} />
                     <span className="wz-pc-words">
                       <span className="wz-pc-name">{name(h.card)} <span className="wz-pc-count">{t(h.people.length === 1 ? 'chartPeopleOne' : 'chartPeople').replace('{n}', String(h.people.length))}</span></span>
@@ -138,7 +191,7 @@ export function PeopleChartView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
                     </span>
                   </button>
                 )}
-                {byBorn(h.people, born).map((id) => <span key={id}>{person(id, 'wz-pc-member')}</span>)}
+                {byBorn(h.people, born).map((id) => <span key={id}>{small(id, 'wz-pc-member')}</span>)}
               </div>
             ))}
           </div>
