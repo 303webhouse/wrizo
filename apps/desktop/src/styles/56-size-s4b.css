@@ -22,7 +22,7 @@
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-dockind-btn{ font-size:max(12px, var(--sz-btn-words)); }
 
   /* the Ink tab's rows, groups and stepper; its swatch chips to the smallest press (they are 22 px in a 540 menu) */
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-ink-row-word, .wz-ink-door, .wz-ink-studio-word){ font-size:max(12px, var(--sz-menu-row-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-ink-row-word, .wz-ink-door, .wz-ink-studio-word, .wz-ink-colour){ font-size:max(12px, var(--sz-menu-row-words)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-group{ font-size:max(10px, var(--sz-menu-label)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-slide-head{ font-size:max(11px, var(--sz-menu-label)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ink-size-value{ font-size:max(10.5px, var(--sz-menu-label)); }
