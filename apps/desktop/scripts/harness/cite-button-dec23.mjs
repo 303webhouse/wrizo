@@ -1,0 +1,88 @@
+// CITE, STEP 6: THE BUTTON (TRUST; Fable, Dec 23, 10:24 am; the Wrizors' pictures menus-r2-09): a Paper's Sources tab lists her Source Cards, Cited (with how many times, across the Page's Sections) and
+// Not Cited Yet, with Cite on each. A press puts the cite where her caret is. Sources are the whole Project's. Run (from apps/desktop): node scripts/harness/cite-button-dec23.mjs (a box turn, or Actions)
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (v) => JSON.stringify(v);
+const EXPECTED = 10;
+const checks = [];
+const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
+const card = (id, fields, text, y) => ({ id, kind: 'text', x: 40, y, w: 260, h: 120, z: 1, text, cardKind: 'source', fields });
+const book = (authors, year, title, publisher) => ({ 'src-type': 'Book', 'src-authors': authors, 'src-year': year, 'src-title': title, ...(publisher ? { 'src-publisher': publisher } : {}) });
+const CARDS = [card('c-alder', book('Alder, R.', '2019', 'Tide and Ledger', 'Varn University Press'), 'Tide and Ledger', 40),
+  card('c-brandt', { 'src-type': 'Article', 'src-authors': 'Brandt, K.; Oyelaran, T.', 'src-year': '2021', 'src-title': 'Two Clocks', 'src-container': 'Varn Historical Review' }, 'Two Clocks', 200),
+  card('c-ferro', book('Ferro, M.', '2014', 'What the Skippers Knew'), 'What the Skippers Knew', 360),
+  card('c-moss', book('Moss, J.', '2016', 'Small Boats in Winter', 'Quay Press'), 'Small Boats in Winter', 520)];
+const OTHER = [card('c-other', book('Elsewhere, E.', '2000', 'Another Project', 'P'), 'Another Project', 40)];
+const ONE = 'The harbour keeps two calendars [@c-alder]. The working one is not written down.';
+const TWO = 'As before [@c-alder|p. 88] and [@c-brandt].';
+const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure'))";
+const PAGE = "(() => { const p = document.querySelector('.mode-pagecol'); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })()";
+const LIST = "(() => { const root = document.querySelector('[data-cite-sources]'); if (!root) return null; const rows = (which) => [...root.querySelectorAll(`[data-cite-list=\"${which}\"] [data-source-card]`)].map((r) => [r.dataset.sourceCard, (r.querySelector('[data-cite-who]') || {}).textContent, (r.querySelector('[data-cite-count]') || {}).textContent || '', (r.querySelector('[data-cite-check]') || {}).textContent || '']); return { cited: rows('cited'), not: rows('not') }; })()";
+try {
+  await withHarness(async (app) => {
+    const js = (e) => app.evalJs(e);
+    const textOf = async (id) => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); return js(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).text ?? null)`); };
+    const press = async (sel) => {
+      const at = await js(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+      if (!at) return false;
+      await app.mouseMove(at[0], at[1]); await sleep(150); await app.mouseDown(at[0], at[1]); await app.mouseUp(at[0], at[1]); await sleep(900);
+      return true;
+    };
+    const caretTo = (n) => js(`(() => { const ed = ${LIVE}; ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let at = 0, t; while ((t = w.nextNode())) { if (at + t.data.length >= ${n}) { getSelection().setBaseAndExtent(t, ${n} - at, t, ${n} - at); return true; } at += t.data.length; } return false; })()`);
+    const open = async (id, mode = 'drafting') => {
+      await js(`localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); location.hash = '#/page/${id}'; null`); await app.reload();
+      await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", { label: `the page ${id}`, timeout: 25000 }).catch(() => {});
+      await sleep(700);
+      if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await js("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
+      await js("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(700);
+    };
+    await app.emulateDpr(1, 2560, 1250);
+    await app.goto('/');
+    await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+    await app.reload();
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoDocSettings && typeof window.wrizoCreateDrawer === 'function'", { label: 'the seams', timeout: 30000 });
+    await js(`(() => { const W = window; const mk = (row) => W.wrizoCreateJournalPage({ createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', ...row });
+      const drawer = W.wrizoCreateDrawer('Harbour'), elsewhere = W.wrizoCreateDrawer('Elsewhere');
+      const doc = W.wrizoCreateProject('Two Calendars', 'academic'), notes = W.wrizoCreateProject('The Archive', 'academic'), far = W.wrizoCreateProject('Far Off', 'academic');
+      W.wrizoSetProjectDrawer(doc.id, drawer.id); W.wrizoSetProjectDrawer(notes.id, drawer.id); W.wrizoSetProjectDrawer(far.id, elsewhere.id);
+      mk({ id: 'cb-src', pageType: 'board', projectId: notes.id, text: 'References', boxes: ${J(CARDS)} });
+      mk({ id: 'cb-far', pageType: 'board', projectId: far.id, text: 'Other references', boxes: ${J(OTHER)} });
+      mk({ id: 'cb', source: 'page', projectId: doc.id, text: ${J(ONE)} });
+      mk({ id: 'cb2', source: 'page', projectId: doc.id, text: ${J(TWO)}, createdAt: '2026-04-01T00:00:05.000Z' });
+      mk({ id: 'plain', source: 'page', text: 'A page with no sources.' });
+      W.wrizoDocSettings.set('cb', { styleGuide: 'apa' }); W.wrizoFlushNow(); return null; })()`);
+    await open('cb');
+    const first = await js(LIST);
+    ok('C1 Sources lists what she cited, with how many times across the Page\'s Sections, then what she has not; another Project\'s source is not there', !!first && J(first.cited.map((r) => [r[0], r[2]])) === J([['c-alder', '2×'], ['c-brandt', '1×']]) && J(first.not.map((r) => r[0])) === J(['c-ferro', 'c-moss']), first);
+    ok('C2 each is named and dated, and a book with no publisher says so', !!first && J(first.cited.map((r) => r[1])) === J(['Alder (2019)', 'Brandt & Oyelaran (2021)']) && first.not[0][3] === 'Check This: Publisher' && first.not[1][3] === '' && first.cited[0][3] === '', first);
+    const before = await js(PAGE), at = ONE.indexOf('. The working');
+    await caretTo(ONE.indexOf('. The working'));
+    await press('[data-source-card="c-ferro"] [data-cite-do]');
+    const want = ONE.slice(0, at) + ' [@c-ferro]' + ONE.slice(at), got = await textOf('cb');
+    const drawn = await js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => t.dataset.t)`);
+    ok('C3 Cite puts the cite where her caret is, drawn as APA prints it, the code kept in her words', got === want && J(drawn) === J(['(Alder, 2019)', '(Ferro, 2014)']), { got, drawn });
+    const after = await js(LIST);
+    ok('C4 the source moves to Cited, once', !!after && after.cited.some((r) => r[0] === 'c-ferro' && r[2] === '1×') && !after.not.some((r) => r[0] === 'c-ferro'), after);
+    await js(`(() => { const ed = ${LIVE}; ed.focus(); return null; })()`); await app.keyCombo('z'); await sleep(700);
+    ok('C5 one Undo takes it out', (await textOf('cb')) === ONE, await textOf('cb'));
+    ok('C6 the page has not moved', (await js(PAGE)) === before, [before, await js(PAGE)]);
+    await press('[data-source-card="c-moss"] [data-cite-open]');
+    const dock = await js("(() => { const t = document.body.textContent; return { here: location.hash, dock: !!document.querySelector('.wz-split, [data-split], .wz-linkdock, [data-link-dock]'), words: t.includes('Small Boats in Winter') }; })()");
+    ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, dock);
+    await open('cb', 'journaling');
+    await press('[data-source-card="c-moss"] [data-cite-do]');
+    const off = await js("(() => { const b = document.querySelector('[data-source-card=\"c-moss\"] [data-cite-do]'); return b ? b.getAttribute('aria-disabled') : null; })()");
+    ok('C8 in Free Write the button is off and nothing is written', off === 'true' && (await textOf('cb')) === ONE, [off, await textOf('cb')]);
+    await app.emulateDpr(1, 1366, 768);
+    await open('cb');
+    const small = await js("(() => { const root = document.querySelector('[data-cite-sources]'); const b = root && root.querySelector('[data-cite-do]'); if (!b) return null; const box = root.getBoundingClientRect(); const over = [...root.querySelectorAll('*')].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1); }).map((n) => n.className).slice(0, 4); return { name: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), over }; })()");
+    ok('C9 at 1366 the button is its icon, named for a screen reader, and nothing runs past the list', !!small && small.icon && small.name === 'Cite: Alder (2019)' && small.over.length === 0, small);
+    await open('plain');
+    const none = await js("!!document.querySelector('[data-cite-sources]')");
+    ok('C10 a page with no sources of its own and no style guide has no such list', none === false, none);
+  }, {});
+} catch (e) { console.log('CITE-BUTTON VERIFY: FAIL - it stopped: ' + (e && e.message)); process.exit(1); }
+const passed = checks.filter(Boolean).length;
+console.log(passed === checks.length && checks.length === EXPECTED ? `CITE-BUTTON VERIFY: PASS - ${passed}/${EXPECTED}` : `CITE-BUTTON VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed (of ${EXPECTED})`);
+process.exit(passed === checks.length && checks.length === EXPECTED ? 0 : 1);
