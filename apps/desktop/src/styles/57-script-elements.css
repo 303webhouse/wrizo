@@ -7,6 +7,3 @@
 .wz-element:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 .wz-element[aria-selected='true']{ background:color-mix(in srgb, var(--text-hi) 9%, transparent); border-left-color:var(--brass); font-weight:600; }
 .wz-element-key{ flex:none; font-size:var(--sz-floor); font-weight:400; color:var(--text-mid); white-space:nowrap; }
-/* Nomad's sizes, as POLISH's drawn look takes them (58-drawn-look.css): rows 44, words 13 on a laptop to 15.5 at 2560 (Fable, Dec 22, 8:58 pm). `:not(#_)` outranks the theme's own chip rules, as that sheet does */
-:root[data-theme='nomad'] .wz-element:not(#_){ min-height:44px; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
-:root[data-theme='nomad'] .wz-element:not(#_) .wz-element-name{ font-size:inherit; }
