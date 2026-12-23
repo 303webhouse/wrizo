@@ -521,11 +521,9 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 .wz-note-words{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* Nomad's chosen mark, one only: its sand filter wobbled the line and its dark edge showed as a second mark (Fable, 7:19 pm) */
 :root:root:root:root[data-nomad][data-theme='nomad'] .wz-notes-switch.mode-seg button.on::after{ filter:none; }
-::highlight(wz-note-jump){ background:color-mix(in srgb, var(--choice) 38%, transparent); }
+/* the note she pressed is lit on the page in Search's own mark (pages/PageEditor.tsx showNote): a ::highlight() name of its own made the first key redraw 17 elements more (keyflip-live) */
 
-/* A FOOTNOTE'S MARK, DRAWN AS ITS NUMBER (TRUST, Dec 22; store/noteMarks.ts). Her characters stay in her words: all but the last are hidden in place; the last is made unseen and carries the number, raised,
-   small, with no height of its own (the line does not grow), so the caret beside it keeps a letter's height. */
-/* a note's mark: her characters take no width; the number stands before the last one, at the top of the text, level with her words (the page counter reads by that) */
+/* A NOTE'S MARK, DRAWN AS ITS NUMBER (TRUST, Dec 22; store/noteMarks.ts). Her words keep the real characters: her characters take no width; the number stands before the last one, at the top of the text, level with her words (the page counter reads by that) */
 /* no white-space rule on .md-fn: one there cost 20 ms on every key of a long page with 40 notes (measured Dec 23) */
 .md-fn-n{ font-size:.66em; vertical-align:text-top; line-height:normal; }
 /* no line may end between a word and its mark: a word joiner (U+2060), drawn here only, so her words are untouched */
