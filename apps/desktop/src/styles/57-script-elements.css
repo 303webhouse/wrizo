@@ -10,3 +10,32 @@
 /* Nomad's sizes, as POLISH's drawn look takes them (58-drawn-look.css): rows 44, words 13 on a laptop to 15.5 at 2560 (Fable, Dec 22, 8:58 pm). `:not(#_)` outranks the theme's own chip rules, as that sheet does */
 :root[data-theme='nomad'] .wz-element:not(#_){ min-height:44px; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
 :root[data-theme='nomad'] .wz-element:not(#_) .wz-element-name{ font-size:inherit; }
+
+/* THE SCREENPLAY'S NAMES (TUTOR-B; the Wrizors' pictures menus-r2-03 to 05; reorg/ScriptNamesTab.tsx): two lists with their counts in columns; a row's marks show under the pointer or the focus, between the name and
+   the counts. On a narrow menu they take the counts' place. Rename Everywhere's place is kept empty. */
+.wz-names{ display:flex; flex-direction:column; gap:18px; font-size:var(--sz-menu-row-words); }
+.wz-names-list{ list-style:none; margin:0; padding:0; }
+.wz-names-head, .wz-name-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto 4.6em 5.6em; align-items:center; column-gap:6px; padding:0 8px; }
+.wz-names-head{ min-height:24px; font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-names-title{ grid-column:1 / 3; }
+.wz-names-title [data-names-count]{ margin-left:10px; }
+.wz-names-scenes-col, .wz-name-scenes{ grid-column:3; grid-row:1; text-align:right; }
+.wz-names-speeches-col, .wz-name-speeches{ grid-column:4; grid-row:1; text-align:right; }
+.wz-names-group:not([data-speeches]) .wz-names-scenes-col, .wz-names-group:not([data-speeches]) .wz-name-scenes{ grid-column:4; }
+.wz-name-row{ min-height:var(--sz-menu-row-h); border-radius:0; }
+.wz-name-row:hover, .wz-name-row:focus-within{ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+.wz-name{ grid-column:1; grid-row:1; min-width:0; margin:0; padding:0; background:none; border:0; font:inherit; text-align:left; color:var(--text-hi); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+.wz-name:focus-visible, .wz-name-mark:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-name-num{ color:var(--text-mid); font-variant-numeric:tabular-nums; }
+.wz-name-marks{ grid-column:2; grid-row:1; display:flex; gap:4px; visibility:hidden; }
+.wz-name-row:hover .wz-name-marks, .wz-name-row:focus-within .wz-name-marks{ visibility:visible; }
+.wz-name-mark{ display:inline-flex; align-items:center; justify-content:center; width:var(--sz-press-min); height:var(--sz-press-min); margin:0; padding:0; background:none; border:0; color:var(--text-mid); cursor:pointer; }
+.wz-name-mark:hover{ color:var(--text-hi); }
+.wz-name-mark-kept{ cursor:default; }
+.wz-names-empty{ margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+@media (max-width:1600px){
+  .wz-name-row:hover .wz-name-num, .wz-name-row:focus-within .wz-name-num{ visibility:hidden; }
+  .wz-name-row:hover .wz-name-marks, .wz-name-row:focus-within .wz-name-marks{ grid-column:3 / 5; justify-self:end; }
+}
+:root[data-theme='nomad'] .wz-names:not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] .wz-name-row:not(#_){ min-height:44px; }

@@ -6,12 +6,13 @@ import { sectionsFor } from '../store/drawerSet';
 // surface show, as arbor2/drawerTabs.ts does for Arbor. Nothing is added to a tab but two things the reorg moves in: Page setup (from the
 // rail's Pages pop-out, which the reorg's rail no longer has) at the foot of TEXT, and the Parts list on its own tab. No section is lost: TEXT
 // is drawerSet's text sections, INK its ink sections. The tab she is on is in-session React state; nothing is stored.
-export type FrontTab = 'text' | 'ink' | 'parts';
+export type FrontTab = 'text' | 'ink' | 'parts' | 'names';   // names: a script's (TUTOR-B; a story's comes later)
 
 /** The Front menu's tabs on a writing surface: TEXT, then INK only where the host passes an instrument (Free Write, as today), then PARTS.
  *  A Board keeps today's drawer (no tabs): its menus are the stage table's second part, not built. */
-export function frontTabsFor(kind: DrawerKind, hasInstrument: boolean): FrontTab[] {
+export function frontTabsFor(kind: DrawerKind, hasInstrument: boolean, script = false): FrontTab[] {
   if (kind === 'board' || kind === 'empty') return [];
+  if (script) return ['text', 'names', 'parts'];
   return hasInstrument ? ['text', 'ink', 'parts'] : ['text', 'parts'];
 }
 
@@ -22,7 +23,7 @@ export const frontKindHead = (theme: string | null | undefined): boolean => them
 /** The sections a tab shows: drawerSet's own, unchanged, but in Arbor (retirePresets) the ready-made starts (templates) are not on FORMAT: they live in SECTIONS' head menu, the kind menu, as Arbor's Presets tab retires into it. PARTS shows none of them (the Parts list is the tab). */
 // VISUAL 1a.3: the last line also gives BUILD and EDIT their INK tab (the ink zone alone), a Front-menu tab only: the classic drawer's table gives Draft and Revise no ink
 export function frontSectionAllowed(kind: DrawerKind, tab: FrontTab, section: DrawerSection, retirePresets = false): boolean {
-  if (tab === 'parts') return false;
+  if (tab === 'parts' || tab === 'names') return false;   // both draw their own lists, not drawerSet's sections
   if (retirePresets && (section === 'templates' || section === 'pageKind')) return false;
   return sectionsFor(kind, tab).includes(section) || (tab === 'ink' && section === 'ink' && (kind === 'draft' || kind === 'revise'));
 }

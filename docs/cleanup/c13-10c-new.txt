@@ -2625,3 +2625,13 @@ scriptElDialogue=Dialogue
 scriptElTransition=Transition
 scriptElShot=Shot
 scriptElGeneral=General
+# THE SCREENPLAY'S NAMES (TUTOR-B, Dec 22)
+scriptNames=Names
+scriptCharacters=Characters
+scriptLocations=Locations
+scriptScenesCol=Scenes
+scriptSpeechesCol=Speeches
+scriptNextPlace=Next Place
+scriptHerCard=Her Card
+scriptNamesEmpty=No names yet. Characters and locations list themselves here as you write them.
+scriptHerCard@flux=Her Node

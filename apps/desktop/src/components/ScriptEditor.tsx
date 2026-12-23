@@ -1,13 +1,17 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
+import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getBinderPages, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
 import { flattenScenes, groupIntoScenes, createEmptyScriptDoc, newElement } from '../store/scriptDoc';
 import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
 import { INDENT_CH } from '../store/scriptMetrics';
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
-import { restOfScript } from '../store/scriptWhole';
+import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
+import { namedCards } from '../store/cardNames';
+import { routeForEntry } from '../store/routeForEntry';
+import { startBoardTrip } from '../reorg/split/fullTrip';
+import type { NamesHost } from '../reorg/ScriptNamesTab';
 import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
@@ -59,7 +63,7 @@ import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
-import { registerOpenScript, takeJump, type ScriptPlace } from '../reorg/search/openScript';
+import { registerOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
@@ -188,6 +192,11 @@ export function ScriptEditor({ id }: { id: string }) {
   // the Elements list's press: one unchanging function for the list, which reads this render's acts
   const pickElementRef = useRef<(type: ScriptElType) => void>(() => {});
   const pickElement = useCallback((type: ScriptElType) => pickElementRef.current(type), []);
+  // THE NAMES TAB's host (reorg/ScriptNamesTab.tsx): one unchanging object; each act reads this render's page
+  const namesRef = useRef<NamesHost>(null as unknown as NamesHost);
+  const namesHost = useMemo<NamesHost>(() => ({
+    sections: () => namesRef.current.sections(), here: () => namesRef.current.here(), go: (place) => namesRef.current.go(place), cards: () => namesRef.current.cards(), openCard: (board, card) => namesRef.current.openCard(board, card),
+  }), []);
   // her tags are read from the stored Page at each draw, and adding one draws nothing by itself: this does
   const [, setTagsShown] = useState(0);
   // SC2 S5 — where the writer's caret ACTUALLY is, as against `caretHint`, which
@@ -929,6 +938,34 @@ export function ScriptEditor({ id }: { id: string }) {
     if (next === 'screenplay') return; // already screenplay — nothing to do here
     requestProse();
   };
+  // her script's Names: the whole of it (a set the app made is not one script), and the Cards on its Project's Boards
+  const oneScript = !!project && !isAutoSet(project);
+  namesRef.current = {
+    sections: () => {
+      const mine = { id, elements: elementsRef.current };
+      if (!oneScript) return [mine];
+      const all = scriptSections(project!.id);
+      const list = all.map((e) => (e.id === id ? mine : { id: e.id, elements: scriptElements(e) }));
+      return all.some((e) => e.id === id) ? list : list.concat(mine);
+    },
+    here: () => { const el = elementsRef.current[activeIndex]; return el ? { section: id, element: el.id } : null; },
+    // the next place, her caret there: this Section at once, another one once it is up (the scene list's own road)
+    go: (place) => {
+      if (place.section === id) { goOpenScript(id, place.element); return; }
+      wantJump(place.section, place.element);
+      flushNow();
+      navigate(`/page/${place.section}`);
+    },
+    cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')) : []),
+    // her Card, on its Board: the Board's own Back brings her here again (the trip keeps her line and scroll; nothing opens beside her)
+    openCard: (board, card) => {
+      const entry = getJournalEntry(board);
+      if (!entry) return;
+      flushNow();
+      startBoardTrip(id, board, openScriptPlace(id), false);
+      navigate(routeForEntry(entry), { state: { openCardId: card } });
+    },
+  };
   const sliverContent: SliverContent = {
     kind: 'draft',
     // this page's own id, so the Sliver's formatLocked and toggle read typewriterForPage, never the shared mirror [ScriptEditor §11]
@@ -939,6 +976,7 @@ export function ScriptEditor({ id }: { id: string }) {
     script: {
       current: activeEl?.t ?? null,
       onPick: pickElement,
+      names: namesHost,
       tags: { list: initialEntry.tags ?? [], onAdd: (tag) => { addTag(tag); setTagsShown((n) => n + 1); }, onRemove: (tag) => { removeTag(tag); setTagsShown((n) => n + 1); } },
     },
     // Screenplay is the current choice here (pressing it changes nothing); another template converts an EMPTY screenplay in place, and opens a new page from one with words [ScriptEditor §12]

@@ -96,7 +96,9 @@ await withHarness(async (app) => {
       await open({ theme, room, page, width, height });
       await openMenu();
       const words1 = await tabs();
-      if (J(words1) !== J(['Elements', 'Scenes'])) words.push(`${tag}: ${words1.join(',')}`);
+      // PARKED (TUTOR-B; the Names tab stands between them, Fable, Dec 22, 7:26 pm), the old line verbatim:
+      //   if (J(words1) !== J(['Elements', 'Scenes'])) words.push(`${tag}: ${words1.join(',')}`);
+      if (J(words1) !== J(['Elements', 'Names', 'Scenes'])) words.push(`${tag}: ${words1.join(',')}`);
       await onLine(1);
       const v = await ev(LOOK);
       const want = ROWS.map(([id, name], i) => [id, name, `Ctrl ${i + 1}`, 'option']);
@@ -111,7 +113,9 @@ await withHarness(async (app) => {
       if (!reads.length || bad.length) low.push(`${tag}: ${reads.length ? bad.slice(0, 3).map(([w, r]) => `${w} ${r}`).join(', ') : 'no words'}`);
     }
   }
-  ok('E1 a script\'s Front tabs read Elements and Scenes, in every theme by day and night, at 2560 and 1366', words.length === 0, words);
+  // PARKED (TUTOR-B; the Names tab stands between them, Fable, Dec 22, 7:26 pm), the old line verbatim:
+  //   ok('E1 a script\'s Front tabs read Elements and Scenes, in every theme by day and night, at 2560 and 1366', words.length === 0, words);
+  ok('E1 a script\'s Front tabs read Elements, Names and Scenes, in every theme by day and night, at 2560 and 1366', words.length === 0, words);
   ok('E2 Elements is one list of eight, names and keys, the line she is on chosen, Tags under it, and nothing of Page Settings, kinds, presets or the old line', lists.length === 0, lists.slice(0, 4));
   ok('E10 the names and the keys read 4.5 to 1 or better, every theme by day and by night, at both widths', low.length === 0, low.slice(0, 6));
   ok('E12 in Nomad the rows are 44 high and the words 15.5 at 2560, 13 at 1366', nomad.length === 0, nomad);

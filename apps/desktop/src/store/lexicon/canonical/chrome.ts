@@ -2729,4 +2729,13 @@ export const CANONICAL_CHROME = {
   scriptElTransition: "Transition",
   scriptElShot: "Shot",
   scriptElGeneral: "General",
+  // and its Names tab; "Her Card" says Node in Flux's own table
+  scriptNames: "Names",
+  scriptCharacters: "Characters",
+  scriptLocations: "Locations",
+  scriptScenesCol: "Scenes",
+  scriptSpeechesCol: "Speeches",
+  scriptNextPlace: "Next Place",
+  scriptHerCard: "Her Card",
+  scriptNamesEmpty: "No names yet. Characters and locations list themselves here as you write them.",
 } satisfies Partial<Record<DeskTermId, string>>;

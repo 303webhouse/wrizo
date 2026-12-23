@@ -12,6 +12,7 @@ import { FLUX_OVERRIDES as LIVE } from './flux';
 // deskLexicon.ts imports FLUX_OVERRIDES from HERE. With the switch off this module hands back the live table itself (the same object), so what the lexicon gives is byte-identical; with it on, Flux's table is the live one with
 // these cells laid over it. These words are read only by the reorg's surfaces, which stay Machina's until each Flux piece is lifted in reorg/themeGate.ts, so lifting a cell is the only thing that shows them.
 export const FLUX_REORG_WORDS = {
+  scriptHerCard: 'Her Node',   // a script's Names: the mark that opens her Card (TUTOR-B)
   reorgUnfiled: 'Orphans',
   reorgAllProjects: 'All drives',
   reorgNewProject: 'New drive',

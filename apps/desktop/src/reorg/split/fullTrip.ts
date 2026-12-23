@@ -23,7 +23,7 @@ import type { ScriptPlace } from '../search/openScript';
 /** The split's Board as she had it: its view, zoom and place. */
 export interface SplitLook { view: BoardView; cam: { s: number; x: number; y: number } }
 // `look` marks the trip a chip made (to a tag's view): Full Screen's trips carry none
-export interface BoardTrip { pageId: string; boardId: string; back: boolean; wb: WayBackSession | null; script: ScriptPlace | null; look?: SplitLook }
+export interface BoardTrip { pageId: string; boardId: string; back: boolean; wb: WayBackSession | null; script: ScriptPlace | null; look?: SplitLook; beside?: false }   // beside false: she had no split (a script's Names, TUTOR-B)
 
 let trip: BoardTrip | null = null;
 const listeners = new Set<() => void>();
@@ -31,8 +31,8 @@ const notify = () => listeners.forEach((l) => l());
 const subscribeTrip = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 /** Full Screen pressed on Board `boardId` beside page `pageId`: the trip starts (replacing any other). A screenplay hands in her place: its way back carries none. */
-export function startBoardTrip(pageId: string, boardId: string, script: ScriptPlace | null = null): void {
-  trip = { pageId, boardId, back: false, wb: null, script };
+export function startBoardTrip(pageId: string, boardId: string, script: ScriptPlace | null = null, beside = true): void {
+  trip = { pageId, boardId, back: false, wb: null, script, ...(beside ? {} : { beside: false as const }) };
   notify();
 }
 /** A chip pressed on Board `boardId` beside page `pageId`: the same trip, to that tag's view. */

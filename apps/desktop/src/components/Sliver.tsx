@@ -41,7 +41,8 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
 import { ScriptElements } from '../reorg/ScriptElements';
 import { menuTypeOf } from '../reorg/docSettings';
-import { tabWordFor } from '../reorg/pageTypes';
+import { tabWordFor, WORDS_BUILT } from '../reorg/pageTypes';
+import { ScriptNamesTab, type NamesHost } from '../reorg/ScriptNamesTab';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
@@ -142,7 +143,7 @@ export type SliverContent =
       actions?: PageActions;
       // A SCRIPT (TUTOR-B; Fable, Dec 22, 7:26 pm): only ScriptEditor passes this. The first Front tab is then Elements, the eight kinds of line, and the tabs say a script's words (reorg/pageTypes.ts).
       // `onPick` is one unchanging function (the list is memoised on it): a press is the key.
-      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void; tags: PageActions['tags'] };
+      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void; tags: PageActions['tags']; names: NamesHost };
       structure: StructureKind;
       onSwitchStructure: (next: StructureKind) => void;
       // ITEM 122 — the Draft rail gains an active state it never had. Optional,
@@ -376,17 +377,19 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const frontInstrument = ink;   // VISUAL 1a.3: BUILD and EDIT pass one too (the INK tab of the stage table)
   // THE JOURNAL'S SECTIONS TAB IS OFF (Nick, Nov 30; section 8). While Publish is up, that tab holds what goes out, so it stays then.
   const noSections = !!front?.entry && !front.publishing && isJournalPage(front.entry);
-  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument).filter((id) => id !== 'parts' || !noSections) : [];
+  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, content.kind === 'draft' && !!content.script).filter((id) => id !== 'parts' || !noSections) : [];
   const frontTab: FrontTab | undefined = !frontList.length ? undefined
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'
     : frontList.includes(frontPick) && frontPick !== 'ink' ? frontPick : 'text';
   useLayoutEffect(() => { noteFrontMenu(open, frontTab ?? ''); }, [open, frontTab]);
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
-  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
+  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames' };
   // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
   const frontType = front?.entry ? menuTypeOf(front.entry.id) : null;
-  const frontWord = (id: FrontTab): string => tabWordFor(frontType, id === 'text' ? 'text' : id === 'ink' ? 'middle' : 'parts') ?? t(FRONT_WORD[id]);
+  // Names is built for a script alone: a story keeps Ink, and its word, until its own Names stands
+  const builtHere = frontType === 'script' ? new Set([...WORDS_BUILT, 'Names']) : WORDS_BUILT;
+  const frontWord = (id: FrontTab): string => tabWordFor(frontType, id === 'text' ? 'text' : id === 'parts' ? 'parts' : 'middle', builtHere) ?? t(FRONT_WORD[id]);
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab
     ? {
         items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: frontWord(id), disabled: true, title: t('reorgPubFrozen') } : { id, label: frontWord(id) })),
@@ -460,7 +463,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           onPopoutHold={setPopoutHold}
         />
         </>)}>
-        <SliverToolsBody content={content} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} />
+        <SliverToolsBody content={content} menuOpen={open} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} />
         </SideDrawer>
       </div>
       {reorgFront && <FrontBar />}
@@ -640,7 +643,7 @@ const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   bibliography: 'helpTemplateBibliography',
 };
 
-function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, frontPublishing }: { content: SliverContent; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean }) {
+function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, frontHost, frontPublishing }: { content: SliverContent; menuOpen: boolean; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
@@ -690,6 +693,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   const partWord = NOMAD_PART_WORD;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
+  if (frontTab === 'names' && content.kind === 'draft' && content.script) return <div className="wz-sliver-body"><ScriptNamesTab host={content.script.names} open={menuOpen} /></div>;
 
   return (
     <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown}>
