@@ -694,7 +694,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body" data-drawn="">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>   {/* THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either) */}
+    // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a
+    // text node at the body's head, in every drawer, the classic one too (reorg-front-menu's goldens)
+        <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (
@@ -805,7 +807,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
         <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
       )}
       {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
-      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && frontKindHead(theme) && (
+      {/* THE SAME IN EVERY THEME since the old Presets list left the Text tab (Fable, Dec 22, 8:26 pm): Machina's and Nomad's script tab would stand empty too. As it stood: ...&& frontKindHead(theme) && ( */}
+      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && (
         <div className="wz-sliver-section reorg-v2-script-note"><p data-script-layout-note="">{t('scriptLayoutNote')}</p></div>
       )}
 

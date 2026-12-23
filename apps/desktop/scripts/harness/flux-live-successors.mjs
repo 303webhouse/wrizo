@@ -369,7 +369,9 @@ await withHarness(async (app) => {
     await ev("document.querySelector('.wz-sliver-panel [data-doc-kind]')?.click(); null");
     await sleep(350);
     const menu = await ev("(document.querySelector('.wz-sliver-panel .reorg-dockind-menu, .wz-sliver-panel [data-doc-menu]') || {}).textContent || null");
-    ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head menu offers Presets', head === 'Typeface' && /Presets/.test(menu || ''), { head, menu: menu && menu.slice(0, 80) });
+    // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; TRACKS' Presets is a button whose list opens at once, so the list's own words no longer say "Presets"). As it stood: ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head menu offers Presets', head === 'Typeface' && /Presets/.test(menu || ''), { head, menu: menu && menu.slice(0, 80) });
+    const door = await ev("(() => ({ word: (document.querySelector('.wz-sliver-panel [data-doc-kind]')?.textContent || '').trim(), list: !!document.querySelector('.wz-sliver-panel [data-doc-sub=presets]') }))()");
+    ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head has a Presets button that opens its list', head === 'Typeface' && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-PROGRESS'], async () => {

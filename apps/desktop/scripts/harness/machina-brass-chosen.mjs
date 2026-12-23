@@ -79,13 +79,19 @@ await withHarness(async (app) => {
   // keyline. B1-B measures each option against the first opaque layer behind it. Verbatim:
   // ok('B1 in the light room every chosen option in the Front menu reads its words in the label colour (7:1 or better on the drawer) with a brass ring and a 1 px ink keyline; at least two on screen',
   //   b1(light), light && { ground: light.ground, chosen: light.chosen.map((c) => ({ ...c, ratio: +contrast(c.color, light.ground).toFixed(2) })) });
-  ok('B1-B in the light room every chosen option in the Front menu reads its words in the label colour (7:1 or better on the ground behind it) with a brass ring and a 1 px ink keyline; at least two on screen',
-    b1b(light), light && { chosen: light.chosen.map((c) => ({ ...c, ratio: +contrast(c.color, c.ground).toFixed(2) })) });
-  ok('B2 in the dark room the chosen options keep their brass words', !!dark && dark.room === 'dark' && dark.chosen.length >= 2 && dark.chosen.every((c) => c.color === BRASS), dark);
+  // SUPERSEDED (Fable, Dec 22: the drawn look on every Page's Text tab - the chosen button tinted with its line under it, dark words by day as the drawings have them; the old Presets list, the second chosen option here, left the tab). As it stood: 
+  // ok('B1-B in the light room every chosen option in the Front menu reads its words in the label colour (7:1 or better on the ground behind it) with a brass ring and a 1 px ink keyline; at least two on screen',
+  //   b1b(light), light && { chosen: light.chosen.map((c) => ({ ...c, ratio: +contrast(c.color, c.ground).toFixed(2) })) });
+  const b1d = (r) => !!r && r.room === 'light' && r.chosen.length >= 1 && r.chosen.every((c) => contrast(c.color, c.ground) >= 4.5 && /inset/.test(c.shadow));
+  ok('B1-D in the light room every chosen option in the Front menu reads its words (4.5:1 or better on the ground behind it) with the chosen line under it; at least one on screen',
+    b1d(light), light && { chosen: light.chosen.map((c) => ({ ...c, ratio: +contrast(c.color, c.ground).toFixed(2) })) });
+  // SUPERSEDED (Fable, Dec 22: the drawn look on every Page's Text tab - the chosen button tinted with its line under it, dark words by day as the drawings have them; the old Presets list, the second chosen option here, left the tab). As it stood: ok('B2 in the dark room the chosen options keep their brass words', !!dark && dark.room === 'dark' && dark.chosen.length >= 2 && dark.chosen.every((c) => c.color === BRASS), dark);
+  ok('B2 in the dark room the chosen options keep their brass words', !!dark && dark.room === 'dark' && dark.chosen.length >= 1 && dark.chosen.every((c) => c.color === BRASS), dark);
   const brassy = light ? { ...light, chosen: light.chosen.map((c) => ({ ...c, color: BRASS })) } : null;
   // SUPERSEDED (Nov 21, before this file's first green; Actions 44958991137 and 44959200615 on 147c939b / 83a35151): B1 is parked; its mutant moves to B1-B's test. Verbatim:
   // ok('MUT-B1 the light reading with the words back in brass turns B1\'s test red', !!brassy && brassy.chosen.length > 0 && brassy.chosen.some((c, i) => c.color !== light.chosen[i].color) && !b1(brassy), brassy && brassy.chosen);
-  ok('MUT-B1-B the light reading with the words back in brass turns B1-B\'s test red', !!brassy && brassy.chosen.length > 0 && brassy.chosen.some((c, i) => c.color !== light.chosen[i].color) && !b1b(brassy), brassy && brassy.chosen);
+  // SUPERSEDED with B1-B (the test it reads). As it stood: ok('MUT-B1-B the light reading with the words back in brass turns B1-B\'s test red', !!brassy && brassy.chosen.length > 0 && brassy.chosen.some((c, i) => c.color !== light.chosen[i].color) && !b1b(brassy), brassy && brassy.chosen);
+  ok('MUT-B1-D the light reading with the words back in brass turns B1-D\'s test red', !!brassy && brassy.chosen.length > 0 && brassy.chosen.some((c, i) => c.color !== light.chosen[i].color) && !b1d(brassy), brassy && brassy.chosen);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);

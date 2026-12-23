@@ -157,7 +157,10 @@ try {
       await app.emulateDpr(1, 1366, 768);
       const menuItems = async (pageId) => { await up(theme, pageId); await click('#wz-sliver-tab-parts', 900); await click('[data-doc-kind]', 700); return ev("[...document.querySelectorAll('[data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))"); };
       const onPaper = await menuItems('st-1'), onBlank = await menuItems('st-blank');
-      ok(`L3 ${T} the Style Guide is gone from Sections' head menu on a Paper, and stays on a Page with no type`, onPaper.length > 0 && !onPaper.includes('style') && onBlank.includes('style'), { onPaper, onBlank });
+      // SUPERSEDED (Fable, Dec 22: the box at Sections' head is gone; a Page with no Style tab chooses its guide in Page Settings). As it stood: ok(`L3 ${T} the Style Guide is gone from Sections' head menu on a Paper, and stays on a Page with no type`, onPaper.length > 0 && !onPaper.includes('style') && onBlank.includes('style'), { onPaper, onBlank });
+      await up(theme, 'st-blank'); await click('[data-text-fold="pagesetup"]', 800);
+      const rowOnBlank = await ev("(() => { const s = document.querySelector('[data-text-fold-body=pagesetup] [data-style-guide-row]'); return s ? [...s.options].map((o) => o.textContent) : null; })()");
+      ok(`L3 ${T} one home: no Style Guide at Sections' head on a Paper or a Page with no type; the latter chooses it in Page Settings`, !onPaper.includes('style') && !onBlank.includes('style') && JSON.stringify(rowOnBlank) === JSON.stringify(['None', 'MLA', 'APA', 'Chicago', 'AP']), { onPaper, onBlank, rowOnBlank });
     }
   });
 } catch (e) {

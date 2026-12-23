@@ -59,7 +59,8 @@ async function openSections(app) {
 async function openPresets(app) {
   await openSections(app);
   const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 400);
-  const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 500);
+  // SUPERSEDED (Fable, Dec 22: the kind box is gone; the Presets button opens its list at once). As it stood: const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 500);
+  const b = { pressed: await app.evalJs("!!document.querySelector('[data-doc-menu] [data-doc-sub=presets]')") };
   return [a, b];
 }
 const BUTTON = (id) => `(() => { const b = document.querySelector('[data-story-open=' + ${q(q(id))} + ']'); if (!b) return null; const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const ed = document.querySelector('.forward-only-editor'); const e = ed ? ed.getBoundingClientRect() : null; return { words: b.textContent.trim(), label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip'), seen: !!hit && b.contains(hit), clear: !!e && (r.bottom <= e.top + 1 || r.top >= e.bottom - 1 || r.left >= e.right - 1), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; })()`;
@@ -146,7 +147,8 @@ await withHarness(async (app) => {
     const after = await app.evalJs(STORE);
     const set = after.sets.find((p) => p.id === docId) || {};
     const text = after.entries.find((e) => e.id === id)?.text ?? '';
-    old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /Standard/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
+    // SUPERSEDED (Fable, Dec 22: the box that wore the Doc's kind is gone; the door reads Presets on every Page). As it stood: old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /Standard/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
+    old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^Presets/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
   }
   ok('OLD with the switch off the value, and a value no build knows, open as a plain Page and are kept, with every word, through typing, a new Section and a rename', old.length === 2 && old.every((o) => o.pass), old);
   await app.waitFor('!!window.wrizoPatchEntry', { label: 'the entry seam' });

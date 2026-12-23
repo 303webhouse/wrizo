@@ -47,6 +47,9 @@
 }
 :root [data-drawn]:not(#_) .reorg-v2-fontbox > .wz-type-face{ background:none; }
 :root [data-drawn]:not(#_) .wz-type-num-box .wz-type-num{ background:none; }
+/* NOTHING SHRINKS (the S4b floor): the Font box keeps its 14 where the size table is smaller, and Arbor's chip words their 13 */
+:root[data-theme='machina'] [data-drawn]:not(#_) .wz-type-face, :root[data-theme='plateau'] [data-drawn]:not(#_) .wz-type-face, :root[data-theme='flux'] [data-drawn]:not(#_) .wz-type-face{ font-size:max(14px, var(--drawn-words)); }
+:root[data-theme='plateau'] [data-drawn]:not(#_) .wz-page-setup-chip{ font-size:max(13px, var(--drawn-words)); }
 /* STEPPER: − and + bare beside the number's box */
 :root [data-drawn]:not(#_) :is(.wz-type-step, .drawn-step > .drawn-btn){ background:none; }
 /* a row of buttons sits 2px apart */

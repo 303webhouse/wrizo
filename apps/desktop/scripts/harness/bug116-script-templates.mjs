@@ -89,6 +89,8 @@ async function walk(app) {
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]').click(); null");
     await sleep(300);
     items = (await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))")) || [];
+    // (the Presets button opens its list at once: read it here)
+    folds.presets = (await app.evalJs(SEEN)).fold;
     note(`${t}/menu`, await app.evalJs(SEEN));
     for (const it of items) {
       await app.evalJs(`document.querySelector('[data-doc-menu] [data-doc-menu-item="${it}"]')?.click(); null`);
@@ -109,7 +111,8 @@ const hasAll = (w) => !!w && OTHERS.every((k) => w.reach.includes(k));
 const LAYOUT = `(() => {
   const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
   const hit = (e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); }; return { left: Math.round(r.left), right: Math.round(r.right), leftEdge: at(r.left + 6), centre: at(r.left + r.width / 2), rightEdge: at(r.right - 6) }; };
-  const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], [data-doc-menu] [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
+  // SUPERSEDED (Dec 22): the second door is Special Sections, outside the list. As it stood: const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], [data-doc-menu] [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
+  const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], .wz-sliver [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
   return { w: innerWidth, rail: box('.desk-frame-strip'), panel: box('.wz-sliver-panel'), page: box('.mode-page'), controls: controls.map((e) => ({ what: e.getAttribute('data-doc-menu-item') || (e.hasAttribute('data-doc-kind') ? 'kind' : e.id.replace('wz-sliver-tab-', 'tab-')), ...hit(e) })) };
 })()`;
 async function layouts(app) {
@@ -149,16 +152,23 @@ await withHarness(async (app) => {
     fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   }
   ok('B0 the fixture: all four pages opened, each with drawer tabs', cases.every(([n]) => !!got[n] && got[n].tabs.length > 0), Object.fromEntries(cases.map(([n]) => [n, got[n] ? got[n].tabs : null])));
-  ok("B1 the control: Machina's drawer shows Blank, Outline, Title Page and Bibliography on an empty screenplay", hasAll(got['machina-empty']), got['machina-empty']);
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // ok("B1 the control: Machina's drawer shows Blank, Outline, Title Page and Bibliography on an empty screenplay", hasAll(got['machina-empty']), got['machina-empty']);
+  // (B1's successor is below, with the ruled test)
   // ---- PARKED - SUPERSEDED (Fable, Nov 23, 7:28 pm: "leave the template doors out on a screenplay until Convert exists. There they'd be the one-click kind change Nick's 1A retired."). B2 and B3 asked for those doors; the ruling is that they stay out. The originals, verbatim:
   // ok('B2 Arbor, an empty screenplay: Blank, Outline, Title Page and Bibliography can each be reached', hasAll(got['arbor-empty']), got['arbor-empty']);
   // ok('B3 Arbor, a screenplay with words: Blank, Outline, Title Page and Bibliography can each be reached', hasAll(got['arbor-words']), got['arbor-words']);
   const SCRIPT_PRESETS = ['Feature', 'TV Half-Hour', 'TV Hour', 'Short Film'];
-  const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  const ruled = (w) => !!w && w.kind === 'Presets' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  ok("B1-B [successor]: Machina, an empty screenplay: no template door in the drawer, as in Arbor, and Presets offers the four screenplay presets", ruled(got['machina-empty']), got['machina-empty']);
   ok("B2-B [successor]: Arbor, an empty screenplay: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-empty']), got['arbor-empty']);
   ok("B3-B [successor]: Arbor, a screenplay with words: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-words']), got['arbor-words']);
   {
-    const base = { kind: 'Screenplay', reach: [], items: ['setup', 'presets'], folds: { presets: SCRIPT_PRESETS } };
+    // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+    // const base = { kind: 'Screenplay', reach: [], items: ['setup', 'presets'], folds: { presets: SCRIPT_PRESETS } };
+    const base = { kind: 'Presets', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
     ok('MUT-B2-B a template door on a screenplay goes RED, and so does a kind menu that lost its presets', ruled(base) && !ruled({ ...base, reach: ['outline'] }) && !ruled({ ...base, folds: { presets: [] } }), '');
   }
   parked.push({ name: 'PARKED (was "B2 Arbor, an empty screenplay: ... can each be reached") - ruled out until Convert exists; live successor: B2-B', pass: ruled(got['arbor-empty']), detail: '' });
