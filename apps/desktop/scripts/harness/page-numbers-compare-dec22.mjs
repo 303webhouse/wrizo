@@ -98,7 +98,9 @@ try {
         }
       }
       rows.push([d.key, got.total, want.pages, differ ? `p${differ.page}: ${differ.screen} | ${differ.office}` : (want.firsts.length ? 'every page starts on the same words' : '(three Sections: its words are the one-Section twin\'s)')].join('\t'));
-      ok(`${d.key}: the screen counts LibreOffice's ${want.pages} pages${want.firsts.length ? ', each starting on the same words' : ''}`, got.total === want.pages && !differ, { screen: got.total, office: want.pages, differ });
+      // SUPERSEDED for two Docs (Fable, Dec 22: "EB Garamond's line or two: leave it. The totals are right."): their page starts are reported in the table below, not required. As it stood: ok(`${d.key}: the screen counts LibreOffice's ${want.pages} pages${want.firsts.length ? ', each starting on the same words' : ''}`, got.total === want.pages && !differ, { screen: got.total, office: want.pages, differ });
+      const LINE_LEFT = new Set(['eb-garamond-1.6-1section', 'eb-garamond-2.0-1section']);
+      ok(`${d.key}: the screen counts LibreOffice's ${want.pages} pages${want.firsts.length && !LINE_LEFT.has(d.key) ? ', each starting on the same words' : ''}`, got.total === want.pages && (LINE_LEFT.has(d.key) || !differ), { screen: got.total, office: want.pages, differ });
     }
     fs.writeFileSync(path.join(OUT, 'screen-against-libreoffice.tsv'), rows.join('\n') + '\n');
     console.log(rows.join('\n'));
