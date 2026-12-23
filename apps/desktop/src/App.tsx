@@ -87,6 +87,8 @@ import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
+import { lazy, Suspense } from 'react';
+const WorldProbe = lazy(() => import('./reorg/worldProbe'));   // A PROBE, NEVER MERGED (PRESETS-B, Dec 23: the World room's first check)
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -590,6 +592,7 @@ export function App() {
         {/* the unborn surface, declared BEFORE /page/:id so the literal segment wins the match; a blank-surface door lands here with its descriptor in the query string and creates no row [App §6] */}
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
+        <Route path="/world-probe" element={<Suspense fallback={null}><WorldProbe /></Suspense>} />
         </Routes>
         </Boundary>
         </AppMain>
