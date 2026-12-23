@@ -25,7 +25,7 @@ const whole = (text) => { const t = withoutListMarkers(wordsOnly(withoutFontMark
 
 let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
 const WORDS = ['the', 'river', 'ran', 'under', 'a', 'window', 'of', 'her', 'room'];
-const pieces = () => [WORDS[rnd(WORDS.length)], ' ', '  ', '\t', ' ', '[^1]', '\\[^2]', '{.font-serif}', '{/.font}', '{.size-18}', '{/.size}', '**', '*', '_', '~~', '- ', '* ', '# ', '## ', '#. ', '#a. ', '> ', '-', '#', '>', '.', ',', '^', '\\'][rnd(30)];
+const pieces = () => [WORDS[rnd(WORDS.length)], ' ', '  ', '\t', ' ', '[^1]', '\\[^2]', '{.font-serif}', '{/.font}', '{.size-18}', '{/.size}', '**', '*', '_', '~~', '- ', '* ', '# ', '## ', '#. ', '#a. ', '> ', '-', '#', '>', '.', ',', '^', '\\', '[@c1]', ' [@c2|p. 4]', '[@c3|p. 9|sentence]'][rnd(33)]   /* a cite in its three forms (TRUST, Cite 4: a cite is no more her word than a note's mark) */;
 const line = () => { const k = rnd(9); if (k === 0) return ''; if (k === 1) return `[^${1 + rnd(3)}]: ${WORDS[rnd(9)]} ${WORDS[rnd(9)]}`; if (k === 2) return '   '; let s = ['', '- ', '#. ', '> ', '\t', '# ', ''][rnd(7)]; const n = 1 + rnd(12); for (let i = 0; i < n; i += 1) s += pieces() || 'x'; return s; };
 const page = (n) => Array.from({ length: n }, line);
 
