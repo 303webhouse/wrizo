@@ -1,6 +1,8 @@
 /* THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx; the Wrizors' export-01). Over the app: ways out, how it goes, the file's own page. Machina first; it draws from the theme's own surfaces and inks. */
 .wz-export-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
 .wz-export{ box-sizing:border-box; width:min(1840px, calc(100vw - 64px)); height:min(1040px, calc(100vh - 64px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-size:14px; outline:none; }
+/* the window itself takes the focus when it opens, for its keys: no ring round the whole of it */
+.wz-export:focus, .wz-export:focus-visible{ outline:none; box-shadow:none; }
 .wz-export-head{ display:flex; align-items:center; gap:14px; padding:16px 40px; border-bottom:1px solid var(--ink-border); flex:none; }
 .wz-export-head b{ font-size:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .wz-export-title, .wz-export h3{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; }

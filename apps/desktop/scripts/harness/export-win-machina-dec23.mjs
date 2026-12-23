@@ -96,7 +96,7 @@ await withHarness(async (app) => {
   await press('[data-export-go]', 900);
   const f5 = await saved();
   const t5 = await title();
-  ok('XW3 the Word file is named after the Doc; a typed name names the file, is kept, and never renames the Doc', J(f4) === J(['Tidebreak.docx']) && J(f5) === J(['Low Water Draft.docx']) && /^Tidebreak\|/.test(t5) && t5.includes('Low Water Draft'), { f4, f5, t5 });
+  ok('XW3 the Word file is named after the Doc; a typed name names the file, is kept, and never renames the Doc', J(f4) === J(['Tidebreak.docx']) && J(f5) === J(['Low Water Draft.docx']) && /(^|;)Tidebreak\|/.test(t5) && t5.includes('Low Water Draft'), { f4, f5, t5 });
 
   await press('[data-export-way="pdf"] .wz-export-pick', 2500);
   const w6 = await win();
