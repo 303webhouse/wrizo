@@ -266,7 +266,9 @@ for (const [w] of SIZES) {
   const mut = pick ? { ...a, items: a.items.map((x) => (x.key === pick.key ? { ...x, px: Math.round(x.px * 1.333 * 100) / 100 } : x)) } : null;
   ok('MUT-S one menu word a third larger turns S red', !!mut && sOk(a, same) && !sOk(a, mut), pick && pick.key);
   const s = a && a.shape.page;
-  ok('MUT-N the place read at 16 px turns N red', !!s && !placeOk({ ...s, place: 16 }) && placeOk({ ...s, place: 11 }), s && [s.mode, s.partName]);
+  // SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18: the count is 13 px at 2560 and 11 at 1366, on the size table's curve). The line as it stood, verbatim:
+  //> ok('MUT-N the place read at 16 px turns N red', !!s && !placeOk({ ...s, place: 16 }) && placeOk({ ...s, place: 11 }), s && [s.mode, s.partName]);
+  ok('MUT-N the place read at 16 px turns N red', !!s && !placeOk({ ...s, place: 16 }, BASE) && placeOk({ ...s, place: placeSize(BASE) }, BASE), s && [s.mode, s.partName]);
   const f = b && b.shape['page-front'], k = b && b.shape['page-back'];
   ok('MUT-M a 222 px Front menu beside a wider Back turns M\'s width red', !!f?.front && !!k?.back && !frontOk({ front: { ...f.front, w: 222 }, back: k.back }, 700), k && k.back);
 }
