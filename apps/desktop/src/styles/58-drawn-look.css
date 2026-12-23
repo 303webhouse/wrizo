@@ -119,3 +119,6 @@
 /* and a setting's own name stands in full ink, the small print under it quiet, in every theme (Fable, 1:39 pm: Nomad and Flux had it the other way round) */
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-switch, .wz-cascade-switch > span:not(.wz-cascade-switch-track), .wz-cascade-row > span:not(.wz-cascade-download-note)){ color:var(--drawn-ink); }
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-cascade-download-note{ color:var(--drawn-quiet); }
+/* Full Screen carries its own look inline (components/ChromeControls.tsx), so this one door needs !important; and the two folds stand in from the edges as the rows do */
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-fullscreen-toggle{ background:var(--drawn-fill) !important; text-decoration:none !important; font-size:var(--drawn-words) !important; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-settings-more{ margin:0; gap:4px; }
