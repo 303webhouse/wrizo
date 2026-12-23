@@ -61,8 +61,9 @@ const ROADS = {
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
-  'store/proseDocx.ts': 'N-2: Word: a real list, a decimal / lowerLetter / lowerRoman numbering part, each list its own numId',
+  'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
+  'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
 };
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
 const rel = (f) => path.relative(SRC, f).split(path.sep).join('/');

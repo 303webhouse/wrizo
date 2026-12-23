@@ -157,8 +157,8 @@ function roadChecks() {
     for (const c of callsOf(src)) if (!/lists:\s*true/.test(c.text) && !/stripLine\(l,\s*\{/.test(c.text) && !/^readLead\(line,\s*L\)/.test(c.text) && !/\bL\b/.test(c.text.replace(/^[a-zA-Z]+\(/, ''))) bad.push(f + ': ' + c.text.slice(0, 70));
   }
   ok('R: every road that moved in N-1 asks for the marker in every readLead and stripLine it makes (a call that does not reads "#. " as words and draws a bare line)', bad.length === 0, bad);
-  const stillPlain = N2.filter((f) => { const src = lf(fs.readFileSync(path.join(SRC, f), 'utf8')); return /lists:\s*true|numbers:\s*true/.test(src); });
-  ok('R: the roads of N-2 (Word, PDF, the web page, the plain-text export, the ink letter) do not read it yet: they are the next slice, and until it lands a numbered line is words in a file', stillPlain.length === 0, stillPlain);
+  const notYet = N2.filter((f) => { const src = lf(fs.readFileSync(path.join(SRC, f), 'utf8')); return !/lists:\s*true/.test(src); });
+  ok('R: the roads of N-2 (Word, PDF, the web page, the plain-text export, the ink letter) read the marker too: N-1 and N-2 go up in one release (Fable, 9:10 pm); their own check is numbered-n2-unit-dec22.mjs', notYet.length === 0, notYet);
   const fo = lf(fs.readFileSync(path.join(SRC, 'components/ForwardOnlyEditor.tsx'), 'utf8'));
   const inTrigger = fo.indexOf('const started = spaced ? startList(plain, caret) : null;');
   const rec = fo.slice(inTrigger, inTrigger + 700);

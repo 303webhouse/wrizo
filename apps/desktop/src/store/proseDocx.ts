@@ -34,17 +34,21 @@ function run(s: Seg): string {
 }
 
 function para(b: Block, line: number, sect = ''): string {
-  const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list ? 'ListParagraph' : '';
-  const left = b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
-  const first = b.tabs ? b.tabs * 720 : 0;
+  const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
+  // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
+  const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
+  const first = b.tabs && !b.num ? b.tabs * 720 : 0;
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
-  if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
+  if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
+  else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
   if (sect) p.push(sect);
-  const runs = b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
+  const face = b.lines[0]?.[0];
+  const label = b.num ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }) : '';
+  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 }
 
@@ -66,7 +70,8 @@ const noteStyles = (kind: 'footnote' | 'endnote'): string => {
 const styles = (): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${
   LEVELS.map(([n, sz, it]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/>${it ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`).join('')
 }<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0"/></w:pPr></w:style></w:styles>`;
-const numbering = (): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪'].map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${[1, 2, 3].map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}</w:numbering>`;
+// the three more bullets (N-2) are in the file only when a line uses one: a Page with none is written exactly as it always was
+const numbering = (more: boolean): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪', '–', '→', '✓'].slice(0, more ? 6 : 3).map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${[1, 2, 3, 4, 5, 6].slice(0, more ? 6 : 3).map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}</w:numbering>`;
 // ---- her page setup: margins (the screen's own 0.684 and 1.526 inch), the head and the foot
 const MARGIN: Record<PageSetup['margins'], number> = { normal: 1440, narrow: 985, wide: 2197 };
 const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
@@ -118,7 +123,7 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
     ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`])])],
     ['word/document.xml', document(body, sect(doc.pages.length - 1, true))],
     ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}</w:styles>`)],
-    ['word/numbering.xml', numbering()],
+    ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3))],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list)]),

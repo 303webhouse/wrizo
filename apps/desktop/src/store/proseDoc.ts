@@ -1,4 +1,4 @@
-import { readEscapes, readLead, readMarks, closeMark, type MarkRun } from './markRuns';
+import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun } from './markRuns';
 import { chosenParts, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
 import { faceForSlug } from './fontRoster';
 
@@ -39,8 +39,10 @@ type NoteKind = 'footnote' | 'endnote';
 export interface Block {
   heading?: number;
   quote?: boolean;
-  /** 1 round, 2 hollow, 3 square */
-  bullet?: 1 | 2 | 3;
+  /** 1 round, 2 hollow, 3 square, 4 dash, 5 arrow, 6 tick */
+  bullet?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** N-2: a numbered line: the number the page counts for it ("1.", "b)", "iii.", "1.2.3.") and the level it sits at (tabs before its marker). Drawn as written, so a file and the page can never disagree. */
+  num?: { label: string; level: number };
   /** a Plan row: set tight, as a list is */
   list?: boolean;
   align?: 'center' | 'right';
@@ -105,11 +107,15 @@ function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Se
 function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>): Block[] {
   const blocks: Array<{ key: string; block: Block; rests: string[] }> = [];
   let gap = true;
-  for (const line of text.split('\n')) {
-    const lead = readLead(line);
+  const all = text.split('\n');
+  const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once
+  for (let at = 0; at < all.length; at++) {
+    const line = all[at];
+    const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
-    let tabs = 0, indent = 0, level = 0, bullet: 0 | 1 | 2 | 3 = 0, quote = false, align: 'center' | 'right' | undefined;
+    const mine = counted[at] ?? null;
+    let tabs = 0, indent = 0, level = 0, bullet: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0, quote = false, align: 'center' | 'right' | undefined;
     for (const t of lead.tokens) {
       if (t.kind === 'tab') tabs += t.text.length;
       else if (t.kind === 'block') indent += 1;
@@ -117,12 +123,14 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>): Blo
       else if (t.kind === 'align-right') align = 'right';
       else if (t.kind === 'quote') quote = true;
       else if (t.kind === 'heading') level = Math.max(1, Math.min(6, t.text.trim().length));
-      else bullet = t.kind === 'bullet-circle' ? 2 : t.kind === 'bullet-square' ? 3 : 1;
+      else if (t.kind === 'number') continue;
+      else bullet = t.kind === 'bullet-circle' ? 2 : t.kind === 'bullet-square' ? 3 : t.kind === 'bullet-dash' ? 4 : t.kind === 'bullet-arrow' ? 5 : t.kind === 'bullet-tick' ? 6 : 1;
     }
-    const block: Block = { ...(level ? { heading: level } : {}), ...(quote ? { quote } : {}), ...(bullet && !level ? { bullet } : {}), ...(align ? { align } : {}), ...(indent ? { block: indent } : {}), ...(tabs ? { tabs } : {}), lines: [] };
+    if (mine) tabs = 0;   // a numbered line's tabs are its LEVEL, drawn by the number's own indent
+    const block: Block = { ...(level ? { heading: level } : {}), ...(quote ? { quote } : {}), ...(bullet && !level && !mine ? { bullet } : {}), ...(mine && !level ? { num: { label: mine.label, level: mine.level } } : {}), ...(align ? { align } : {}), ...(indent ? { block: indent } : {}), ...(tabs ? { tabs } : {}), lines: [] };
     const key = JSON.stringify(block);
     const prev = blocks[blocks.length - 1];
-    const alone = (b: Block) => !b.heading && !b.bullet;
+    const alone = (b: Block) => !b.heading && !b.bullet && !b.num;
     if (!gap && prev && prev.key === key && alone(block)) prev.rests.push(rest);
     else blocks.push({ key, block, rests: [rest] });
     gap = false;
@@ -197,7 +205,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   for (const p of chosen) {
     const face = { font: p.face, points: p.size };
     const n = numbered(p, counters, real);
-    const words = p.plain ? literal(p.txt, face) : prose(p.md.replace(/\s+$/, ''), face, n.labels);
+    const words = p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels);
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
@@ -221,7 +229,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     body.push(head(attach.label, base));
     for (const a of attach.items as DocxAsset[]) {
       body.push(head(a.title, base + 1));
-      body.push(...(a.plain ? literal(a.txt, {}) : prose(a.md.replace(/\s+$/, ''), {}, new Map())));
+      body.push(...(a.plain ? literal(a.txt, {}) : prose((a.src ?? a.md).replace(/\s+$/, ''), {}, new Map())));
     }
   }
   if (!pages.length) pages.push(pageSetupOf(chosen[0].page));

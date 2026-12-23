@@ -85,5 +85,5 @@ export function letterAt(strokes: Stroke[], x: number, y: number): number | null
 
 /** Her words as typed: the editor's bold and italic marks are not kept in a drawing, and a dash or a number of hers at a line's start stays. */
 export function plainWords(raw: string): string {
-  return raw.split('\n').map((line) => line.slice(0, readLead(line).length) + stripLine(line)).join('\n');
+  return raw.split('\n').map((line) => line.slice(0, readLead(line, { lists: true }).length) + stripLine(line, { lists: true })).join('\n');
 }

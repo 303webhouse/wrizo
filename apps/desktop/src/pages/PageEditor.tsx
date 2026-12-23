@@ -87,6 +87,7 @@ import { PAGE_KIND_DEFAULT, PAGE_SETTINGS_FALLBACK, STYLE_GUIDE_DEFAULT } from '
 import { PortToBoardSheet } from '../components/PortToBoardSheet';
 import { PinToBoardSheet } from '../components/PinToBoardSheet';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
+import { listsForPlain } from '../store/listFile';
 import { applyFormat, marksAt, headingLevelAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
 import { hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { createTabChord, type TabAct } from '../store/tabChord';
@@ -1434,7 +1435,7 @@ function PageEditorView({ id }: { id: string }) {
   // previously an unhandled promise rejection with zero fallback and zero
   // surfaced message, which this fix also closes.
   const doCopy = async (which: 'words' | 'formatted') => {
-    const payload = which === 'words' ? stripMarkdownConventions(textRef.current) : textRef.current;
+    const payload = which === 'words' ? stripMarkdownConventions(listsForPlain(textRef.current)) : textRef.current;
     const ok = await copyText(payload);
     publishToast.show(ok ? dt(which === 'words' ? 'publishCopyWordsConfirm' : 'publishCopyFormattedConfirm') : dt('publishCopyFailed'));
   };
