@@ -20,6 +20,18 @@ const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux
   /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/,
   /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button( \||$)/];
 const extra = [];
+const fable = [];
+// Fable's read of the first frames (Dec 22, 5:32 pm): names take the row's size and no row's second line is larger than its name; Arbor's plain small words take 11 -> 13, not its small-capitals label row;
+// a door's name keeps what it was; "Save as Preset" is small; hints and the ink stepper breathe; New Swatch and Import take the row's size; the margin words take the button's
+const FABLE = `(() => { const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const all = (s) => [...document.querySelectorAll(s)].filter(vis); const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+  const NAMES = '.reorg-parts-name, .wz-reorg-row-name, .wz-reorg-list-title, .wz-door-word, .wz-mine-name, .wz-door-pick-name, .wz-pageacts-name';
+  const pairs = []; for (const s of all('.reorg-parts-words, .reorg-parts-num, .wz-reorg-row-meta, .wz-door-hint, .wz-mine-kind, .wz-door-pick-size')) { let a = s.parentElement, n = null; for (let i = 0; a && i < 3 && !n; a = a.parentElement, i += 1) n = [...a.querySelectorAll(NAMES)].find(vis); if (n && fs(s) > fs(n) + 0.1) pairs.push([s.textContent.trim().slice(0, 20), fs(s), fs(n)]); }
+  const list = (s) => [...new Set(all(s).map(fs))];
+  const small = all('.reorg-parts-words, .wz-reorg-row-meta, .wz-reorg-recent-sort > button, .wz-notes-newest, .wz-sections-sort, .wz-reorg-box-settings-title, .wz-reorg-box-settings-for, .wz-type-num-unit').map((e) => [e.textContent.trim().slice(0, 16), fs(e)]);
+  const hint = all('.wz-door-hint').map((e) => Math.round(parseFloat(getComputedStyle(e).lineHeight) / fs(e) * 100) / 100);
+  const v = all('.wz-ink-size-value')[0]; let gap = null; if (v) { const r = v.getBoundingClientRect(); const row = v.parentElement; const d = row.querySelector('.wz-ink-size-down'), u = row.querySelector('.wz-ink-size-up'); if (d && u) gap = [Math.round((r.left - d.getBoundingClientRect().right) * 10) / 10, Math.round((u.getBoundingClientRect().left - r.right) * 10) / 10]; }
+  return { pairs, names: list('.reorg-parts-name, .wz-reorg-row-name, .wz-reorg-list-title'), small, door: all('.wz-door-word').filter((e) => !e.closest('.wz-bp')).map(fs), save: list('.wz-save-project'), hint: [...new Set(hint)], gap, swatch: list('[data-mine-add], [data-mine-bring]'), margin: list('.wz-page-setup-chip') }; })()`;
 const CENSUS = (floor) => `(() => { const out = {}; const note = (e, fs, text) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return;
   if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return; let z = 1; for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.zoom && c.zoom !== '1' && c.zoom !== 'normal') z *= parseFloat(c.zoom) || 1; if (c.transform && c.transform !== 'none') { const m = new DOMMatrix(c.transform); z *= Math.hypot(m.a, m.b) || 1; } }
   const painted = Math.round(fs * z * 10) / 10; if (painted >= ${floor}) return; const cls = (typeof e.className === 'string' ? e.className : '').trim().split(/\\s+/).filter(Boolean).slice(0, 2).join('.'); const up = e.parentElement && typeof e.parentElement.className === 'string' ? e.parentElement.className.trim().split(/\\s+/)[0] : '';
@@ -53,6 +65,7 @@ try {
             const fe = foot && foot.querySelector('.reorg-part-foot-end'); const end = fe ? Math.round(parseFloat(getComputedStyle(fe).fontSize) * k * 10) / 10 : null;
             return { face: fs('.wz-type-face'), row: fs('.wz-type-row'), add: fs('.wz-type-addinput'), chip: chip ? Math.round(chip.getBoundingClientRect().width * 10) / 10 : null, foot: painted, end, k }; })()`);
           extra.push({ theme, W, screen, ...m });
+          fable.push({ theme, W, screen, ...(await ev(FABLE)) });
           if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
@@ -76,6 +89,26 @@ try {
         ok(`R [${theme} ${W}] the font rows and the Add box draw at the Font box's words`, fontRead.face !== null && fontRead.row === fontRead.face && fontRead.add === fontRead.face, fontRead);
         const chips = mine.map((x) => x.chip).filter((v) => v !== null);
         ok(`C [${theme} ${W}] the swatch chips reach the smallest press`, chips.length > 0 && chips.every((v) => v >= (W === 2560 ? 28 : 24) - 0.1), chips);
+        const f = fable.filter((x) => x.theme === theme && x.W === W);
+        const wide = W === 2560, arbor = theme === 'plateau';
+        const flat = (k) => [...new Set(f.flatMap((x) => x[k] ?? []))];
+        const pairs = f.flatMap((x) => x.pairs.map((p) => [x.screen, ...p]));
+        ok(`N1 [${theme} ${W}] on no row is the second line larger than the name`, pairs.length === 0, pairs.slice(0, 8));
+        const names = flat('names'), rowSize = wide ? (arbor ? 16 : 15) : 13;
+        ok(`N2 [${theme} ${W}] a row's name takes the row's size (${rowSize})`, names.length > 0 && names.every((v) => Math.abs(v - rowSize) <= 0.1), names);
+        if (arbor) { const big = f.flatMap((x) => x.small).filter(([, v]) => v > (wide ? 13 : 11) + 0.1); ok(`A [${theme} ${W}] Arbor's plain small words are ${wide ? 13 : 11}`, big.length === 0, [...new Set(big.map((b) => `${b[0]} ${b[1]}`))].slice(0, 8)); }
+        const doors = flat('door'), least = theme === 'flux' ? 13 : 14;
+        ok(`D [${theme} ${W}] a door's name is no smaller than it was (${least})`, doors.length > 0 && doors.every((v) => v >= least - 0.1), doors);
+        const saves = flat('save');
+        ok(`P [${theme} ${W}] "Save as Preset" is a small button (${wide ? 13 : 11})`, saves.every((v) => Math.abs(v - (wide ? 13 : 11)) <= 0.1), saves);
+        const hints = flat('hint');
+        ok(`H [${theme} ${W}] a door's hint breathes (line 1.3)`, hints.length > 0 && hints.every((v) => v >= 1.28), hints);
+        const gaps = f.map((x) => x.gap).filter(Boolean);
+        ok(`G [${theme} ${W}] the ink stepper's number stands 6 px from - and +`, gaps.length > 0 && gaps.every((g) => g[0] >= 5.5 && g[1] >= 5.5), gaps.slice(0, 3));
+        const sw = flat('swatch'), swSize = wide ? (arbor ? 16 : 15) : 12;
+        ok(`W [${theme} ${W}] New Swatch and Import Swatches take the row's size (${swSize})`, sw.length > 0 && sw.every((v) => Math.abs(v - swSize) <= 0.1), sw);
+        const mg = flat('margin');
+        ok(`M [${theme} ${W}] the margin words take the button's size`, mg.length > 0 && mg.every((v) => (wide ? Math.abs(v - (arbor ? 16 : 15)) <= 0.1 : v >= (arbor ? 13 : 12) - 0.1)), mg);
         const feet = mine.filter((x) => x.foot !== null);
         // 15 px at 2560; at 1366 as before, 11 px x the page's own zoom (it keeps what it was there)
         ok(`S [${theme} ${W}] a Section's foot paints ${W === 2560 ? '15 px' : '11 px x the page zoom, as before'}`, feet.length > 0 && feet.every((x) => Math.abs(x.foot - (W === 2560 ? 15 : 11 * x.k)) <= 0.6 && x.end !== null && Math.abs(x.end - x.foot) <= 0.6), feet.slice(0, 3).map((x) => [x.foot, x.end, x.k]));
