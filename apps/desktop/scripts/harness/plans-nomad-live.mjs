@@ -7,7 +7,7 @@
 //     OFF     a control that is off can still be read: 3 or better, its own faintness counted (Fable, Dec 22, 5:32 pm: Make Page was 1 to 1 at night, From My Sections 2.7)
 //     ORANGE  her act is Nomad's own orange: by day nothing is the night's #FF9800
 //   RAIL  the rail's New Page doors, More and My Presets: the same four
-//   EDGE TO EDGE  the Project's window runs from the window's left edge to its right, and the corner sign can still be pressed over it
+//   EDGE TO EDGE  the Project's window runs from the window's left edge to its right, and the corner sign can still be pressed over it; the page's word count, which stands half above it, is not seen (Fable, Dec 22, 6:25 pm)
 //   TABS  the Back menu's tabs, beside a Page, are one height
 //   OFF   ?plans=0: no three doors on an empty Plan, no My Presets
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-nomad-live.mjs
@@ -134,8 +134,8 @@ await withHarness(async (app) => {
     const made = await app.evalJs("(() => { const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); return !!set; })()");
     const s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700), await ask(app, '[data-guide] [data-guide-option=game]', 900), await ask(app, '[data-guide] [data-guide-start]', 3000)];
     await judge(app, `ROOM Game, then Start, opens the Project room${tag}`, worn, room, '.wz-room-sheet', { s, made }, 20);
-    const wide = await app.evalJs("(() => { const e = document.querySelector('.wz-room'), g = document.querySelector('.nomad-here'); if (!e) return null; const r = e.getBoundingClientRect(), q = g && g.getBoundingClientRect(), at = q && document.elementFromPoint(q.left + 16, q.top + q.height / 2); return { l: r.left, r: r.right, vw: innerWidth, sign: !!(at && at.closest('.nomad-here')) }; })()");
-    ok(`EDGE TO EDGE the Project's window, the corner sign still over it${tag}`, !!wide && Math.abs(wide.l) <= 1 && Math.abs(wide.r - wide.vw) <= 1 && wide.sign, wide);
+    const wide = await app.evalJs("(() => { const e = document.querySelector('.wz-room'), g = document.querySelector('.nomad-here'); if (!e) return null; const r = e.getBoundingClientRect(), q = g && g.getBoundingClientRect(), at = q && document.elementFromPoint(q.left + 16, q.top + q.height / 2); const count = [...document.querySelectorAll('.wz-quiet-words, .wz-pagecount')]; return { l: r.left, r: r.right, vw: innerWidth, counts: count.length, seen: count.filter((x) => x.getBoundingClientRect().width > 0 && getComputedStyle(x).visibility !== 'hidden').map((x) => x.textContent), sign: !!(at && at.closest('.nomad-here')) }; })()");
+    ok(`EDGE TO EDGE the Project's window, the corner sign still over it, no word count cut off above it${tag}`, !!wide && wide.counts > 0 && wide.seen.length === 0 && Math.abs(wide.l) <= 1 && Math.abs(wide.r - wide.vw) <= 1 && wide.sign, wide);
     // the Plan of the Game's own Bible: rows, their Section doors, the Plan's name, Presets and the row she types
     const bible = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Campaign Bible'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
     worn = bible ? await open(app, bible, room) : null;
