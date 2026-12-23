@@ -9,7 +9,7 @@ import { PageSetupZone } from '../components/cascade/PagePanel';
 import { ExportAttach } from './ExportAttach';
 import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, downloadWord, downloadProsePdf, downloadPublication } from './publishing';
 import { attachedOf, includePlanOf, setDocSetting } from './docSettings';
-import { attachedNow, closePick, includePlanNow, openPick, pickOff, setIncludePlan, setPickOff, togglePick, useAttached, useIncludePlan, usePickOff } from './publishPick';
+import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setIncludePlan, setPickOff, togglePick, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { beforeExport } from './beforeExportRules';
 import type { PdfPage } from '../store/prosePdf';
@@ -55,10 +55,11 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    openPick(entryId, includePlanOf(entryId), attachedOf(entryId));
+    const mine = !picking(entryId);   // opened over the Publish sheet, her ticks there are these ticks
+    if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId));
     const was = document.activeElement as HTMLElement | null;
     ref.current?.focus({ preventScroll: true });
-    return () => { closePick(entryId); if (was && was.isConnected) was.focus({ preventScroll: true }); };
+    return () => { if (mine) closePick(entryId); if (was && was.isConnected) was.focus({ preventScroll: true }); };
   }, [entryId]);
 
   const many = !!doc && doc.parts.length > 1;

@@ -269,7 +269,7 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG: the whole-Doc publishing view laid over the paper (reorg/PublishView.tsx). Session state only: saved nowhere, and gone when she leaves the page.
   const [publishing, setPublishing] = useState(false);
   useEffect(() => { setPublishing(false); }, [entry.id]);
-  // THE EXPORT WINDOW (Fable, Dec 23; Machina first): over the app, the page under it untouched. Session state only; the sheet it came from closes, so one pick of what goes out is live at a time.
+  // THE EXPORT WINDOW (Fable, Dec 23; Machina first): over the app, the page under it untouched. Session state only; the sheet it came from stays as it was, and the two share one pick of what goes out.
   const [exporting, setExporting] = useState(false);
   useEffect(() => { setExporting(false); }, [entry.id]);
   useEffect(() => { clearAskedReturn(); }, [id]);   // the return chip's press is spent once this page has opened
@@ -1705,9 +1705,8 @@ function PageEditorView({ id }: { id: string }) {
                with ink on it. */
             inkPermission={inkPermission}
             /* THE REORG - the Part arrows cap the page's own scrollbar from the paper's overlay slot (switch off: exactly today's readouts) */
-            // the Export window is a portal to the body: it stands over everything and takes no room here
-            readouts={unborn ? undefined : reorgTop
-              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={barTheme === 'machina' ? () => { setPublishing(false); setExporting(true); } : undefined} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
+                        readouts={unborn ? undefined : reorgTop
+              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={barTheme === 'machina' ? () => setExporting(true) : undefined} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
               : <FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />}
             framed
             firstRunGateActive={gateActive}
@@ -1721,6 +1720,8 @@ function PageEditorView({ id }: { id: string }) {
         {chooser}
 
         {publishDialog}
+        {/* a portal to the body: it stands over everything and takes no room here */}
+        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
@@ -1799,6 +1800,8 @@ function PageEditorView({ id }: { id: string }) {
 
       {chooser}
       {publishDialog}
+        {/* a portal to the body: it stands over everything and takes no room here */}
+        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
       {headingPopEl}
     </div>
   );

@@ -5,6 +5,7 @@
 //   XW4  PDF shows the file's own page with "Page 1 of n", and the head counts its pages
 //   XW5  nothing ticked: the line says so and "Tick Every Section" stands where Export stood
 //   XW6  Margins pressed in the window is the Page's own setting
+//   XW9  the Publish sheet's ticks carry into the window, and stand when it closes
 //   XW7  at 1366×768 the name, the button and the five ways stand on screen
 //   XW8  in Flux the Publish sheet has no Export button yet
 //   XW0  every page opened and every control was reached by a real pointer
@@ -17,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['XW1', 'XW2', 'XW3', 'XW4', 'XW5', 'XW6', 'XW7', 'XW8', 'XW0'];
+const NAMES = ['XW1', 'XW2', 'XW3', 'XW4', 'XW5', 'XW6', 'XW9', 'XW7', 'XW8', 'XW0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -117,7 +118,14 @@ await withHarness(async (app) => {
   ok('XW6 Margins pressed in the window is the Page\'s own setting', wide && !!s1 && s1.settings?.margins === 'wide' && s0?.settings?.margins !== 'wide', { wide, s0: s0?.settings?.margins, s1: s1?.settings?.margins });
 
   await open({ width: 1366, height: 768 });
-  await openWindow();
+  await sheet();
+  await press('[data-reorg-pub] [data-pub-part]:nth-of-type(2) input', 400);
+  await press('[data-pub-window]', 900);
+  const carried = await ev("[...document.querySelectorAll('[data-export-part] input')].map((c) => c.checked)");
+  await key('Escape', 'Escape', 27);
+  const under = await ev("[...document.querySelectorAll('[data-reorg-pub] [data-pub-part]')].map((p) => p.getAttribute('data-pub-in'))");
+  ok('XW9 her ticks on the Publish sheet are the window\'s ticks, and the sheet stands as she left it', J(carried) === J([true, false, true]) && J(under) === J(['true', 'false', 'true']), { carried, under });
+  await press('[data-pub-window]', 900);
   const seen = await ev("['[data-export-name]', '[data-export-go]', '[data-export-way=\"docx\"]', '[data-export-way=\"txt\"]', '[data-export-close]'].map((s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })");
   await frame('export-word-machina-1366');
   ok('XW7 at 1366×768 the name, the button and the ways stand on screen', J(seen) === J([true, true, true, true, true]), seen);
