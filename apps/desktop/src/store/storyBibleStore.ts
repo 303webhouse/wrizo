@@ -3,9 +3,10 @@ import { liveBoxes } from './boxTombstones';
 import { namedKindOf } from './boardKind';
 import { boardName } from './entryText';
 import { graftsOf } from './grafts';
+import { scriptNames } from './scriptNames';
 import { addPageLink, createBoardPage, flushNow, generateId, getBinderPages, getJournalEntry, getPlanBoardId, getProject, getSystemKind, isAutoSet, saveBoardBoxes } from './persistence';
 import type { DeskTermId } from './lexicon/terms';
-import { scriptSections } from './scriptWhole';
+import { scriptElements, scriptSections } from './scriptWhole';
 import { boardFor, withNewCard, type BibleBoard } from './storyBible';
 import { holdsPlaced } from './studioFind';
 import { birth, mintUnbornId, readDescriptor, unbornHref } from './unbornPage';
@@ -36,6 +37,16 @@ function scriptBoards(scriptId: string): JournalEntry[] {
 }
 
 export const bibleBoards = (scriptId: string, untitled: string): BibleBoard[] => scriptBoards(scriptId).map((e) => ({ id: e.id, name: boardName(e.text, untitled), boxes: liveBoxes(e.boxes) }));
+
+/** Every name in this script, the Sections the Names tab counts. */
+export function bibleNames(scriptId: string) {
+  const project = projectOf(scriptId);
+  const list = project ? scriptSections(project.id) : [];
+  const mine = getJournalEntry(scriptId);
+  if (mine && !list.some((e) => e.id === scriptId)) list.push(mine);
+  return scriptNames(list.map((e) => ({ id: e.id, elements: scriptElements(e) })));
+}
+export const bibleProjectTitle = (scriptId: string): string | null => projectOf(scriptId)?.title ?? null;
 
 /** + : her word as a new Card, on the first Board that holds its kind, or on a new People or Places Board beside the script. `made` says the Board is new, so the screen can say where it went. */
 export function addBibleCard(scriptId: string, kind: 'person' | 'place', name: string, say: (k: DeskTermId) => string): { board: string; boardName: string; card: string; made: boolean } | null {

@@ -101,11 +101,3 @@ export function withNewCard(boxes: Box[], o: { kind: 'person' | 'place'; name: s
   if (o.waits && o.kind === 'place') card.fields = { [STUDIO_WHERE_ID]: STUDIO_WAITING };
   return out.concat(card);
 }
-
-/** Search: the rows whose name, the name the script used, or words hold what she typed. Capitals and apostrophes by cardNames' rule; nothing typed keeps all. */
-export function searchBible(bible: StoryBible, query: string): StoryBible {
-  const q = nameKey(query);
-  if (!q) return bible;
-  const keep = (list: BibleRow[]): BibleRow[] => list.filter((r) => [r.name, ...r.as, r.words].some((s) => nameKey(s).includes(q)));
-  return { characters: keep(bible.characters), otherCharacters: keep(bible.otherCharacters), locations: keep(bible.locations), otherLocations: keep(bible.otherLocations), houses: keep(bible.houses) };
-}

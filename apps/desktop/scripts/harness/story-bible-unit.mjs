@@ -9,7 +9,6 @@
 //   B7  400 Cards and a long script are worked out quickly (the middle of seven runs under 50 ms)
 //   B8  + makes its Card on the first Board that holds that kind, this script's own first; none, and there is no Board yet (cases 9 and 10)
 //   B9  the new Card is her name and nothing else, on a Board given the kind's fields, below what stands there; a Board that is a map keeps a place waiting under Not Placed Yet
-//   B10 Search keeps the rows whose name, other names or words hold what she typed, by cardNames' rule for capitals and apostrophes; empty keeps all
 //
 // Run:  node apps/desktop/scripts/harness/story-bible-unit.mjs
 import { createRequire } from 'node:module';
@@ -26,7 +25,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 10;
+const WANT = 9;
 if (!fs.existsSync(path.join(SRC, 'store', 'storyBible.ts'))) {
   console.log('FAIL  src/store/storyBible.ts does not exist yet\n\nSTORY-BIBLE-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
@@ -109,14 +108,6 @@ run('B9: the new Card is her name only, with the kind\'s fields on its Board; on
   return [cards(empty).length === 1 && one.text === 'Varn' && one.cardKind === 'studio-place' && !one.fields
     && made.text === 'Osse' && made.cardKind === 'person' && made.y > 0.6 && !made.fields && had.filter((b) => b.kind === 'text').every((b) => next.includes(b))
     && w.fields?.['studio-where'] === 'Not placed yet' && m.waitingCards(waiting).length === 1 && m.waitingCards(empty).length === 0, J([one, made, w])];
-});
-
-run('B10: Search keeps rows by name, by the name the script used and by her words; empty keeps all', () => {
-  const boards = [board('a', 'People', P('m', 'Maren Oake\nCounts every hull twice.', { fields: { alsocalled: 'Harbourmaster' } }), P('o', 'Osse\nCoils lines.'), card('q', 'The Quay', { cardKind: 'studio-place' }), card('h', 'O\u2019Brien', { cardKind: 'house' }))];
-  const b = m.storyBible(boards, names([['HARBOURMASTER', 1]], []));
-  const ids = (q) => { const r = m.searchBible(b, q); return [r.characters, r.otherCharacters, r.locations, r.otherLocations, r.houses].flatMap((l) => l.map((x) => x.card)).join(','); };
-  const got = [ids(''), ids('  '), ids('harbour'), ids('HULL'), ids('quay'), ids("o'brien"), ids('zzz')];
-  return [J(got) === J(['m,o,q,h', 'm,o,q,h', 'm', 'm', 'q', 'h', '']), J(got)];
 });
 
 const passed = checks.filter((c) => c.pass).length;
