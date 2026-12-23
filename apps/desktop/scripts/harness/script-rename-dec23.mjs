@@ -33,6 +33,8 @@ const S3 = [['scene', 'INT. FERRY DECK - DAY'], ['character', 'MARA'], ['dialogu
 const AFTER = [["INT. JONAH'S BOAT - DAY", 'Jonah counts the hulls twice.', 'JONAH', 'Nine in. I was told eight.', 'MARA', 'Count again, Jory.'],
   ['EXT. QUAY - NIGHT', 'Jorys nets lie where JONAH left them.', 'JONAH (V.O.)', 'Eight.'], ['INT. FERRY DECK - DAY', 'MARA', "That is Jonah's coat."]];
 const LONG = [['scene', 'INT. HARBOUR OFFICE - NIGHT'], ...Array.from({ length: 14 }, (_, i) => [['character', 'JORY'], ['dialogue', `Jory counts hull number ${i + 1} for the harbour.`]]).flat()];
+// the flat text as the app writes it (store/scriptText.ts): one line break between a cue and its speech, a blank line elsewhere. Seeded so, a write and its Undo can be compared byte for byte.
+const textOf = (rows) => rows.reduce((out, [t, x], i) => out + (i === 0 ? '' : ['character', 'paren', 'dialogue'].includes(rows[i - 1][0]) && ['paren', 'dialogue'].includes(t) ? '\n' : '\n\n') + (['scene', 'character', 'transition'].includes(t) ? x.toUpperCase() : x), '');
 const docOf = (id, rows) => {
   const scenes = [];
   rows.forEach(([t, text], i) => { const el = { id: `${id}-${i}`, t, text }; if (t === 'scene' || !scenes.length) scenes.push({ id: el.id, heading: el, body: [] }); else scenes[scenes.length - 1].body.push(el); });
@@ -81,7 +83,7 @@ await withHarness(async (app) => {
     await fresh();
     const ids = secs.map((_, k) => `rn-${tag}-${k}`);
     await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Ninth Boat ${tag}');
-      ${secs.map((r, k) => `W.wrizoCreateJournalPage({ id: ${J(ids[k])}, text: ${J(r.map((x) => x[1]).join('\n\n'))}, pageType: 'script', projectId: p.id, origin: 'project', source: 'page', orderIndex: ${k}, createdAt: '2026-04-01T00:00:0${k}.000Z' }); W.wrizoPatchEntry(${J(ids[k])}, { script: ${J(docOf(ids[k], r))} });`).join('\n')}
+      ${secs.map((r, k) => `W.wrizoCreateJournalPage({ id: ${J(ids[k])}, text: ${J(textOf(r))}, pageType: 'script', projectId: p.id, origin: 'project', source: 'page', orderIndex: ${k}, createdAt: '2026-04-01T00:00:0${k}.000Z' }); W.wrizoPatchEntry(${J(ids[k])}, { script: ${J(docOf(ids[k], r))} });`).join('\n')}
       W.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${ids[0]}'); null`);
     await fresh();
@@ -138,7 +140,7 @@ await withHarness(async (app) => {
   await press('[data-rename-undo]', 1200);
   const back = await all(ids);
   const s2 = await said();
-  ok('RN8 one Undo puts every place back, byte for byte', J(back) === J(before) && J(await sheetWords()) === J(words0) && s2.said === 'Put back.' && s2.done === null && s2.characters.includes('JORY'), { got: linesOf(back), s2 });
+  ok('RN8 one Undo puts every place back, byte for byte', J(back) === J(before) && J(await sheetWords()) === J(words0) && s2.said === 'Put back.' && s2.done === null && s2.characters.includes('JORY'), { got: linesOf(back), s2, same: before.map((b, i) => [b.text === back[i]?.text, b.script === back[i]?.script]) });
 
   // ---- RN9, a location ----
   await openRename('QUAY');
