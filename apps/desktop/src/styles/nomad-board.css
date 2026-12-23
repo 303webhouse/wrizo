@@ -18,6 +18,10 @@
 :root[data-nomad][data-theme='nomad'] #nomad-room svg.nomad-paths{ position:absolute; left:0; top:0; width:100%; height:100%; }
 /* a floating menu's × stands where the Back menu's own "?" was: the "?" steps to its left */
 :root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tabnotes{ right:54px; top:25px; }
+/* every other view of a Board runs from lane to lane of the window: the Back's handle stands in the right lane, on the Board's edge, as the Front's does on the left (it hung nearly 400 px short at 2560; Fable, Dec 22, 7:59 pm) */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r)); right:auto; width:16px; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .desk-frame-tutor-anchor--board .wz-tutor-grip{ left:0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-on-page] .desk-frame-stage[data-board-lanes] .desk-frame-tutor-anchor--board{ width:34px; }
 /* her words in an open Card wear no box while she types: the caret says where she is, as in the other themes (Fable, Dec 22, 7:32 pm) */
 :root[data-nomad][data-theme='nomad'] .board-popup .board-popup-editor:focus-visible{ outline:none; }
 /* a Front menu with one tab draws no row of tabs (SideDrawer.tsx), and its first row ran 17 px into the ×'s box (Fable, Dec 22, 5:49 pm; nomad-board-window W5): its heading takes the ×'s own line, 12 to 56 px down, keeps it
