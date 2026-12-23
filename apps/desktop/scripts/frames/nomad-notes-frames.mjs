@@ -18,7 +18,7 @@ const wear = async (app, ctx, size, notes) => {
       ...${J(notes)}.map(([text, d, from], i) => ({ id: 'nf-' + i, kind: 'text', x: 0.05, y: i * 0.1, w: 0.3, h: 0.08, z: 1, text, madeAt: at(d), updatedAt: at(d), ...(from ? { fromPage: 'nf-ch1' } : {}) }))] }); W.wrizoFlushNow(); return true; })()`);
   await sleep(300); await app.evalJs("history.replaceState(null, '', '/#/page/nf-notes'); null"); await app.reload(); await soft(app, "!!window.wrizoTheme", 20000); await soft(app, "!document.querySelector('.wz-splash')", 20000);
   await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}'); null`); await soft(app, `document.documentElement.getAttribute('data-nomad-room') === '${room}'`, 6000);
-  await soft(app, "document.querySelectorAll('[data-note-card]').length >= 8", 15000); await soft(app, "document.fonts.status === 'loaded'", 5000); await sleep(1600);
+  await soft(app, "!!document.querySelector('[data-notes-home]')", 15000); await app.evalJs("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return true; })()"); await soft(app, "document.querySelectorAll('[data-note-card]').length >= 8", 15000); await soft(app, "document.fonts.status === 'loaded'", 5000); await sleep(1600);
 };
 const mid = (app, sel, n = 0) => app.evalJs(`(() => { const e = document.querySelectorAll(${J(sel)})[${n}]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + Math.min(r.width / 2, 90)), y: Math.round(r.top + Math.min(r.height / 2, 12)) }; })()`);
 const press = async (app, p) => { if (!p) return; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(350); };

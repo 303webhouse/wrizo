@@ -6,7 +6,7 @@ const T = (id, i, text, extra = {}) => ({ id, kind: 'text', x: 0.05 + (i % 4) * 
 const CARDS = [
   T('v1', 0, 'The bell rings at low water and nobody owns up to it. #odren', { laneId: 'l1', seq: 1 }), T('v2', 1, 'Mara crosses before dawn. She counts the steps. #mara', { laneId: 'l1', seq: 2 }), T('v3', 2, 'Find out who holds the guild key. #todo', { laneId: 'l2', seq: 1 }),
   T('v4', 3, 'The tide went out like a held breath. #line', { laneId: 'l2', seq: 2 }), T('v5', 4, 'Three who know: Ilse, Odren, the Warden.', { laneId: 'l3', seq: 1 }), T('v6', 5, 'What the sea lends, it wants back. #theme', { laneId: 'l3', seq: 2 }), T('v7', 6, 'The Warden was a diver, once. #warden', { seq: 1 }),
-  { id: 'vmeta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', lanes: [{ id: 'l1', name: 'Low water' }, { id: 'l2', name: 'The guild' }, { id: 'l3', name: 'The flood' }], updatedAt: AT },
+  { id: 'vmeta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', lanes: [{ id: 'l1', title: 'Low water' }, { id: 'l2', title: 'The guild' }, { id: 'l3', title: 'The flood' }], updatedAt: AT },
 ];
 const view = (name, size, menu) => async (app, ctx) => {
   process.env.WS_ANON = '1'; const room = ctx.tone === 'light' ? 'light' : 'dark';
