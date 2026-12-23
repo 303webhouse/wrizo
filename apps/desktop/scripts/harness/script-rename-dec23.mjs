@@ -23,7 +23,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN11', 'RN0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
-const FRAMES = process.env.WS_FRAMES || '';
+// on Actions they go beside the results, so the run keeps them
+const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 
 const S1 = [['scene', "INT. JORY'S BOAT - DAY"], ['action', 'Jory counts the hulls twice.'], ['character', 'JORY'], ['dialogue', 'Nine in. I was told eight.'], ['character', 'MARA'], ['dialogue', 'Count again, Jory.']];
 const S2 = [['scene', 'EXT. QUAY - NIGHT'], ['action', 'Jorys nets lie where JORY left them.'], ['character', 'JORY (V.O.)'], ['dialogue', 'Eight.']];
