@@ -24,7 +24,7 @@ try {
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoFlushNow === 'function'", { label: 'the seams', timeout: 30000 });
-    const VARIANTS = { drawn: '', noLine: '.md-cite-t::before{text-decoration:none!important}', noBox: '.md-cite-t .md-fn-ch{display:inline!important;font-size:0!important}', noHidden: '.md-cite .md-mark-hidden{display:none!important}', today: '.md-cite-t::before{content:none!important}.md-cite-t .md-fn-ch{display:inline!important;width:auto!important;-webkit-text-fill-color:currentColor!important}.md-cite .md-mark-hidden{font-size:inherit!important;opacity:1!important}' };
+    const VARIANTS = { drawn: '', noLine: '.md-cite-t::before{text-decoration:none!important}', border: '.md-cite-t::before{text-decoration:none!important;border-bottom:1px dotted currentColor}', abs: '.md-cite-t .md-fn-ch{display:inline!important;width:auto!important;position:absolute}', drawnAgain: '/* the same as drawn */', today: '.md-cite-t::before{content:none!important}.md-cite-t .md-fn-ch{display:inline!important;width:auto!important;-webkit-text-fill-color:currentColor!important}.md-cite .md-mark-hidden{font-size:inherit!important;opacity:1!important}' };
     await js(`window.wrizoCreateJournalPage({ id: 'ms-src', pageType: 'board', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z', text: 'References', boxes: ${JSON.stringify(CARDS)} }); null`);
     for (const mode of ['drafting']) {
       const id = 'sp-' + mode;
@@ -37,7 +37,7 @@ try {
       await js("(() => { let s = document.getElementById('probe'); if (!s) { s = document.createElement('style'); s.id = 'probe'; document.head.appendChild(s); } s.textContent = ''; return null; })()");
       const med = {}, prof = {};
       const profiled = async (name, run) => { await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 200 }); await app.cdp('Profiler.start'); await run(); const { profile } = await app.cdp('Profiler.stop'); await app.cdp('Profiler.disable'); const byId = new Map(profile.nodes.map((n) => [n.id, n])), self = (prof[name] ||= new Map()); profile.samples.forEach((sid, i) => { const cf = byId.get(sid).callFrame; const k = `${cf.functionName || '(anon)'}@${cf.lineNumber + 1}:${cf.columnNumber + 1}`; self.set(k, (self.get(k) || 0) + (profile.timeDeltas[i] || 0)); }); };
-      for (let pass = 1; pass <= 8; pass += 1) for (const [name, css] of (pass % 2 ? Object.entries(VARIANTS) : Object.entries(VARIANTS).reverse())) {
+      for (let pass = 1; pass <= 10; pass += 1) for (const [name, css] of (pass % 2 ? Object.entries(VARIANTS) : Object.entries(VARIANTS).reverse())) {
         await js(`document.getElementById('probe').textContent = ${JSON.stringify(css)}; null`);
         if (mode === 'drafting') await js(`(() => { const ed = ${LIVE}; ed.focus(); const row = ed.querySelectorAll('.wz-row')[20 * ${every} - 1]; const t = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); row.scrollIntoView({ block: 'center' }); return null; })()`);
         else await js(`${LIVE}.focus(); null`);
@@ -51,5 +51,5 @@ try {
     }
   });
 } catch (e) { console.log('M50 stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e))); }
-console.log(`\nTRUST-MEASURE-CITES-50K VERIFY: ${ran === 40 ? 'PASS (40 readings)' : `FAIL - ${ran}/40 readings`}`);
-process.exit(ran === 40 ? 0 : 1);
+console.log(`\nTRUST-MEASURE-CITES-50K VERIFY: ${ran === 60 ? 'PASS (60 readings)' : `FAIL - ${ran}/60 readings`}`);
+process.exit(ran === 60 ? 0 : 1);
