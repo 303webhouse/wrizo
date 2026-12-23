@@ -100,6 +100,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const framed = useDeskFrameViewport();
   // THE REORG'S TOP RAIL: on only under ?reorg=1 in Machina (reorg/TopRail.tsx); off, this header is byte-for-byte what it was
   const reorgTop = useReorgTop();
+  const pubBtn = reorgTop ? 'reorg-pub-btn' : 'btn-quiet';   // a script's Publish wears the same buttons as a Page's (Fable, Dec 23)
   const [showPublish, setShowPublish] = useState(false);
   // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx), as on a prose page: 'side' = in it with the right side up, 'in' = the side closed. Session state only.
   const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
@@ -1243,31 +1244,31 @@ export function ScriptEditor({ id }: { id: string }) {
 
         {showPublish && (
           <div className="sprint-modal-backdrop" onClick={() => setShowPublish(false)}>
-            <div className="sprint-modal card" role="dialog" aria-label="Publish" onClick={e => e.stopPropagation()}>
+            <div className="sprint-modal card" data-script-publish={reorgTop ? '' : undefined} role="dialog" aria-label="Publish" onClick={e => e.stopPropagation()}>
               <div className="card-title">Publish</div>
               {/* E1 S4 — download, real and unmissable, ABOVE the (still
                   true) coming-soon line. */}
               <div style={{ fontWeight: 600, fontSize: 13, letterSpacing: '.02em', margin: '12px 0 6px' }}>{dt('publishDownloadTitle')}</div>
               <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-                <button type="button" className="btn-quiet publish-download-page-md" onClick={() => downloadThisPage('md')}>{dt('publishDownloadPageMd')}</button>
-                <button type="button" className="btn-quiet publish-download-page-txt" onClick={() => downloadThisPage('txt')}>{dt('publishDownloadPageTxt')}</button>
-                {project && <button type="button" className="btn-quiet publish-download-binder" onClick={downloadBinder}>{dt('publishDownloadBinder')}</button>}
-                <button type="button" className="btn-quiet publish-download-everything" onClick={downloadEverything}>{dt('publishDownloadEverything')}</button>
-                <button type="button" className="btn-quiet publish-pdf-page" onClick={() => downloadPdf('page')}>{dt('publishPdfPage')}</button>
-                {project && !isAutoSet(project) && <button type="button" className="btn-quiet publish-pdf-script" onClick={() => downloadPdf('script')}>{dt('publishPdfScript')}</button>}
-                <button type="button" className="btn-quiet publish-fountain" onClick={() => downloadScript('fountain')}>{dt('publishFountain')}</button>
-                <button type="button" className="btn-quiet publish-fdx" onClick={() => downloadScript('fdx')}>{dt('publishFdx')}</button>
+                <button type="button" className={`${pubBtn} publish-download-page-md`} onClick={() => downloadThisPage('md')}>{dt('publishDownloadPageMd')}</button>
+                <button type="button" className={`${pubBtn} publish-download-page-txt`} onClick={() => downloadThisPage('txt')}>{dt('publishDownloadPageTxt')}</button>
+                {project && <button type="button" className={`${pubBtn} publish-download-binder`} onClick={downloadBinder}>{dt('publishDownloadBinder')}</button>}
+                <button type="button" className={`${pubBtn} publish-download-everything`} onClick={downloadEverything}>{dt('publishDownloadEverything')}</button>
+                <button type="button" className={`${pubBtn} publish-pdf-page`} onClick={() => downloadPdf('page')}>{dt('publishPdfPage')}</button>
+                {project && !isAutoSet(project) && <button type="button" className={`${pubBtn} publish-pdf-script`} onClick={() => downloadPdf('script')}>{dt('publishPdfScript')}</button>}
+                <button type="button" className={`${pubBtn} publish-fountain`} onClick={() => downloadScript('fountain')}>{dt('publishFountain')}</button>
+                <button type="button" className={`${pubBtn} publish-fdx`} onClick={() => downloadScript('fdx')}>{dt('publishFdx')}</button>
               </div>
               {/* AB2 S5 — copy-out comes home to Publish; "the existing
                   copy-script-text rendering" is Copy Formatted verbatim. */}
               <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-                <button type="button" className="btn-quiet publish-copy-words" onClick={copyMyWords}>Copy My Words</button>
-                <button type="button" className="btn-quiet publish-copy-formatted" onClick={publishCopyFormatted}>Copy Formatted</button>
+                <button type="button" className={`${pubBtn} publish-copy-words`} onClick={copyMyWords}>Copy My Words</button>
+                <button type="button" className={`${pubBtn} publish-copy-formatted`} onClick={publishCopyFormatted}>Copy Formatted</button>
               </div>
               <p style={{ color: 'var(--text-mid)', fontSize: 14, margin: '0 0 16px' }}>
                 {dt('publishComingSoon')}
               </p>
-              <button type="button" className="btn-quiet" onClick={() => setShowPublish(false)}>Close</button>
+              <button type="button" className={pubBtn} onClick={() => setShowPublish(false)}>Close</button>
               {publishToast.node}
             </div>
           </div>
