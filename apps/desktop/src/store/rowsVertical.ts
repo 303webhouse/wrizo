@@ -1,4 +1,5 @@
 import { rowsFor } from './lineRows';
+import { SEAM } from './seams';
 import { revealCaret } from './caretInView';
 
 // THE PAGE'S ROWS AND THE VERTICAL KEYS (#65, #62). The page's rows (store/lineRows.ts) are inline-blocks, and the browser's Up and Down do not cross them the way they cross lines of one block:
@@ -20,7 +21,9 @@ const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'N
 const lineRects = (node: Node): DOMRect[] => {
   const r = document.createRange();
   r.selectNodeContents(node);
-  return [...r.getClientRects()].filter((q) => q.height > 0 && q.width >= 0);
+  // a page's seam (store/seams.ts) is a box with no line of text in it: it is not a line the caret can stand on
+  const seams = node instanceof Element ? [...node.getElementsByClassName(SEAM)].map((e) => e.getBoundingClientRect()) : [];
+  return [...r.getClientRects()].filter((q) => q.height > 0 && q.width >= 0 && !seams.some((z) => q.top >= z.top - 1 && q.bottom <= z.bottom + 1));
 };
 
 /** A row's rectangles grouped into its visual lines (one entry per line: where it starts, its top and its middle), top to bottom. */

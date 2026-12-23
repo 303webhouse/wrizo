@@ -18,7 +18,7 @@ const STYLE_ROWS = new Set(HELD_KEYS);
 /** THE FRONT MENU'S TEXT TAB, AFTER THE FORMATTING FOLDS (Nick, Dec 18, 11:03 am: "same spot everywhere ... in the Front menu under the Text tab as a toggle open menu after the more specific formatting options";
  *  Fable's order of 12:10 pm): PAGE SETUP, then SECTION SETUP under it. Both are folds like More and Tags, shut until pressed, the same place in all four themes. Page Setup writes the key she touched to every Section
  *  of her Page; Section Setup to the Section she is on (reorg/pageSetupScope.ts). The second is drawn only where the Page has more than one Section: on a one-Section Page it would say what the first says. */
-export function PageSetupFolds({ entryId, fallback, flush = flushNow }: { entryId: string; fallback: JournalEntry; /** the Page's unsaved words, saved before a type is written */ flush?: () => void }) {
+export function PageSetupFolds({ entryId, fallback, flush = flushNow, seamHint }: { entryId: string; fallback: JournalEntry; /** the Page's unsaved words, saved before a type is written */ flush?: () => void; /** she is in Draft: the fold says where the page's edges show */ seamHint?: boolean }) {
   const { t } = useDeskLexicon();
   // a write on either fold re-reads both: the Section fold's "same as the Page" follows the Page fold's change
   const [, bump] = useReducer((n: number) => n + 1, 0);
@@ -36,6 +36,7 @@ export function PageSetupFolds({ entryId, fallback, flush = flushNow }: { entryI
         {/* the Style Guide, where no Style tab holds it (picture 16) */}
         {!styled && <StyleGuideRow entryId={entryId} flush={flush} />}
         <PageSetupZone entry={entry} switches scope="page" onWrote={bump} applyAll={all} onApplyAll={setAll} noteUp hideKeys={styled ? STYLE_ROWS : undefined} />
+        {seamHint && <p className="wz-page-setup-note" data-seam-hint="">{t('reorgSetupSeamShows')}</p>}
       </TextFold>
       {hasSections(entryId) && (
         // Section Settings says which Section (Fable, Dec 22, 9:19 pm; the drawing's "Section Settings Results")
