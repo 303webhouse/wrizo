@@ -29,10 +29,13 @@ const TEXT = 'The rope was already there, and the well took the bucket back cold
 const enter = async (app) => { const p = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' };
   await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', ...p }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); };
 // the block, the caret's row (the line the native caret is on), the selection's anchor - read after two animation frames
+// SUPERSEDED (Dec 23, FIX's 691a328a2: Free Write's caret stands INSIDE the word span, no longer at the editor's own edge, so the row is the editor's child that holds it), kept verbatim:
+//>  const row = ae && (ae.closest('.wz-row') || (ae.matches && ae.matches('.forward-only-editor') ? ae.children[Math.max(0, Math.min(s.anchorOffset, ae.children.length - 1))] : null));
 const PROBE = `(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => {
   const b = document.querySelector('.flux-block-caret'); const ed = document.querySelector('.forward-only-editor'); const s = getSelection();
   const a = s && s.rangeCount ? s.anchorNode : null; const ae = a && (a.nodeType === 1 ? a : a.parentElement);
-  const row = ae && (ae.closest('.wz-row') || (ae.matches && ae.matches('.forward-only-editor') ? ae.children[Math.max(0, Math.min(s.anchorOffset, ae.children.length - 1))] : null));
+  const kidOf = (n) => { for (let k = n; k && k !== ed; k = k.parentElement) if (k.parentElement === ed) return k; return null; };
+  const row = ae && (ae.closest('.wz-row') || (ae.matches && ae.matches('.forward-only-editor') ? ae.children[Math.max(0, Math.min(s.anchorOffset, ae.children.length - 1))] : kidOf(ae)));
   const R = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, left: Math.round(r.left), height: Math.round(r.height * 10) / 10 }; };
   const rg = document.createRange(); rg.selectNodeContents(ed); const lines = [...rg.getClientRects()].filter((q) => q.height >= 4).map((q) => Math.round(q.top * 10) / 10);
   res({ block: R(b), row: R(row), rows: ed.children.length,   // a line is a child of the editor (a .wz-row in Draft, a plain line in Free Write)
