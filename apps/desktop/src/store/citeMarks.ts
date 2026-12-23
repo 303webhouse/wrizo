@@ -53,7 +53,12 @@ export function citesAsNotes(text: string, words: (c: Cite) => string): string {
     return `[^${label}]`;
   });
   if (!lines.length) return text;
-  return `${body}${/(^|\n)\[\^[\w-]+\]:[^\n]*$/.test(body) ? '\n' : '\n\n'}${lines.join('\n')}`;
+  // every note line, hers and the cites', in the order their marks stand: that is the order they are numbered in, on every screen and in every file
+  const rows = `${body}\n${lines.join('\n')}`.split('\n'), isNote = /^\[\^([\w-]+)\]:/;
+  let from = rows.length;
+  while (from > 0 && (isNote.test(rows[from - 1]) || !rows[from - 1].trim())) from -= 1;
+  const above = rows.slice(0, from).join('\n'), at = (row: string): number => { const i = above.indexOf(`[^${isNote.exec(row)?.[1]}]`); return i < 0 ? above.length : i; };
+  return `${above}\n\n${rows.slice(from).filter((r) => isNote.test(r)).sort((x, y) => at(x) - at(y)).join('\n')}`;
 }
 /** As the open page prints them (for Copy and the Tutor, which read only the open page); a note-form cite takes nothing. */
 export const citePrinted = (text: string): string => citesAsWords(text, (c) => printer?.(c.id, c.page, c.sentence) ?? '');
