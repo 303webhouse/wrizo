@@ -7,6 +7,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { askMarks } from '../store/markEvents';
 import { markNote, markSubscribe, markView, type MarkCause } from '../store/markState';
 import { rowsRectAt } from '../store/lineRows';
+import { sheetOf } from './MarkNumbers';
 import { NOTE_CAP } from '../store/markOps';
 
 const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: MarkCause) => { if (cause !== 'text' && cause !== 'sel') fn(); });
@@ -48,7 +49,8 @@ export function MarkBox({ entryId }: { entryId: string }) {
     const w = me.offsetWidth, h = me.offsetHeight;
     const below = box.bottom + GAP, above = box.top - GAP - h;
     const top = below + h <= window.innerHeight - 8 || above < 8 ? below : above;
-    setAt({ left: Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, box.left))), top: Math.round(top) });
+    const right = Math.min(window.innerWidth - 8, ed ? sheetOf(ed).right - 8 : window.innerWidth);   // never over a menu: the box stays on the sheet
+    setAt({ left: Math.round(Math.max(8, Math.min(right - w, box.left))), top: Math.round(top) });
   }, [row?.id, row?.start, row?.note, snap, tick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef<string | null>(null);
   useEffect(() => {

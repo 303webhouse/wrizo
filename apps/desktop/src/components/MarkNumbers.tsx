@@ -12,7 +12,7 @@ const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: Mar
 interface Put { key: string; left: number; top: number; label: string; ids: string[]; c: number | null; n: number | null }
 
 /** The sheet the editor stands on: the nearest ancestor that paints a ground and is wider than the column. */
-function sheetOf(ed: HTMLElement): DOMRect {
+export function sheetOf(ed: HTMLElement): DOMRect {
   const e = ed.getBoundingClientRect();
   let p: HTMLElement | null = ed.parentElement;
   while (p && p !== document.body) {
