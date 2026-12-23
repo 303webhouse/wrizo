@@ -519,7 +519,8 @@ reorgPresetGroupBusiness=Business
 reorgPresetGroupWeb=Web and Journalism
 reorgPresetGroupCreative=Creative
 reorgPresetGroupScreenplay=Screenplay
-reorgPartsStructure=Structure
+# was reorgPartsStructure=Structure (FIX, Dec 22: the fold of Split, Move, Merge and Nest is Arrange; "Structure" is a script's tab)
+reorgPartsStructure=Arrange
 reorgPartAssetsOne={n} asset
 reorgPartAssetsMany={n} assets
 # THE TEAM B RESTYLE, slice 3 (ARBOR, Nov 20): the Assets tab's head and each Part's fold

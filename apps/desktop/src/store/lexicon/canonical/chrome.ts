@@ -1304,7 +1304,7 @@ export const CANONICAL_CHROME = {
   reorgPresetGroupWeb: 'Web and Journalism',
   reorgPresetGroupCreative: 'Creative',
   reorgPresetGroupScreenplay: 'Screenplay',
-  reorgPartsStructure: 'Structure',
+  reorgPartsStructure: 'Arrange',   // the fold of Split, Move, Merge and Nest (Fable, Dec 22: "Structure" is a script's tab)
   reorgPartAssetsOne: '{n} asset',
   reorgPartAssetsMany: '{n} assets',
   // THE TEAM B RESTYLE, slice 3 (reorg/backMenu/AssetPartGroups.tsx; Nick, Nov 20: 1F, 1H): the Assets tab's head and each Part's fold. {n} a count, {part} a Part's name
