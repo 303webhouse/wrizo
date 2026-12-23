@@ -37,7 +37,7 @@ const LONG = [['scene', 'INT. HARBOUR OFFICE - NIGHT'], ...Array.from({ length: 
 // the flat text as the app writes it (store/scriptText.ts): one line break between a cue and its speech, a blank line elsewhere. Seeded so, a write and its Undo can be compared byte for byte.
 const textOf = (rows) => rows.reduce((out, [t, x], i) => out + (i === 0 ? '' : ['character', 'paren', 'dialogue'].includes(rows[i - 1][0]) && ['paren', 'dialogue'].includes(t) ? '\n' : '\n\n') + (['scene', 'character', 'transition'].includes(t) ? x.toUpperCase() : x), '');
 // twelve scenes (so the numbers reach two figures) and one long paragraph with the name far into it
-const MANY = [...Array.from({ length: 11 }, (_, i) => [['scene', `INT. ROOM ${i + 1} - DAY`], ['action', 'Jory waits.']]).flat(), ['scene', 'EXT. QUAY - NIGHT'],
+const MANY = [...Array.from({ length: 10 }, (_, i) => [['scene', `INT. ROOM ${i + 1} - DAY`], ['action', 'Jory waits.']]).flat(), ['scene', 'INT. ROOM 11 - DAY'], ['character', 'JORY'], ['dialogue', 'Eight.'], ['scene', 'EXT. QUAY - NIGHT'],
   ['action', 'The harbour lights go out one by one along the whole length of the mole, and the gulls settle on the bollards, and nobody at all is left to count the boats except Jory, who counts them twice and then a third time because the number will not come right however the tally is kept on the glass.']];
 const docOf = (id, rows) => {
   const scenes = [];
