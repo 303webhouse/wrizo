@@ -89,7 +89,7 @@ await withHarness(async (app) => {
   // ---- the dress, as drawing 09 (Fable, 6:45 pm), measured at 2560 x 1250 and 1366 x 768 ----
   const DRESS = `(() => { const f = document.querySelector('.wz-sliver [data-notes]'); if (!f) return null; const px = (e, p) => parseFloat(getComputedStyle(e)[p]); const head = f.querySelector('[data-notes-fold] .reorg-parts-head'); const b = [...f.querySelectorAll('[data-notes-to]')]; const rows = [...f.querySelectorAll('[data-note-row]')]; const words = rows.map((r) => r.querySelector('.wz-note-words'));
     return { head: head && px(head, 'fontSize'), caps: head && getComputedStyle(head).textTransform + ' ' + getComputedStyle(head).fontVariantCaps, btnH: b.map((x) => Math.round(x.getBoundingClientRect().height)), btnTop: b.map((x) => Math.round(x.getBoundingClientRect().top)), btnFont: b.map((x) => px(x, 'fontSize')), fill: b.map((x) => getComputedStyle(x).backgroundColor),
-      pitch: rows.length > 1 ? Math.round(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) : null, font: words[0] && px(words[0], 'fontSize'), face: words[0] && getComputedStyle(words[0]).fontFamily, long: words[2] && { cut: words[2].scrollWidth > words[2].clientWidth + 1, h: Math.round(words[2].getBoundingClientRect().height), overflow: getComputedStyle(words[2]).textOverflow } }; })()`;
+      pitch: rows.length > 1 ? Math.round(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) : null, font: words[0] && px(words[0], 'fontSize'), face: words[0] && getComputedStyle(words[0]).fontFamily, page: getComputedStyle(document.querySelector('.forward-only-editor')).fontFamily, long: words[2] && { cut: words[2].scrollWidth > words[2].clientWidth + 1, h: Math.round(words[2].getBoundingClientRect().height), overflow: getComputedStyle(words[2]).textOverflow } }; })()`;
   for (const [w, h] of [[2560, 1250], [1366, 768]]) {
     await app.emulateDpr(1, w, h);
     await openSections('ns-1');
@@ -97,7 +97,8 @@ await withHarness(async (app) => {
     if (w === 2560) {
       ok('D1 the head is one of the menu\'s labels: capitals, 13, the count beside it', !!d && d.head === 13 && /uppercase|small-caps/.test(d.caps), d);
       ok('D2 the switch is two filled buttons side by side, 36 high, words 15', !!d && d.btnH.every((x) => x >= 35 && x <= 37) && d.btnTop[0] === d.btnTop[1] && d.btnFont.every((x) => x === 15) && d.fill.every((c) => c !== 'rgba(0, 0, 0, 0)') && d.fill[0] !== d.fill[1], d);
-      ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && /Garamond/i.test(d.face) && d.pitch >= 28 && d.pitch <= 34, d);
+      // as first written, verbatim: ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && /Garamond/i.test(d.face) && d.pitch >= 28 && d.pitch <= 34, d);
+      ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && !!d.face && d.face === d.page && d.pitch >= 28 && d.pitch <= 34, d);
       ok('D4 a long note is one line, cut with an ellipsis', !!d && d.long?.cut && d.long.overflow === 'ellipsis' && d.long.h <= 24, d && d.long);
     } else ok('D5 at 1366 the rows are about 24 apart', !!d && d.pitch >= 22 && d.pitch <= 27, d);
   }
