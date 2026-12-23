@@ -59,7 +59,7 @@ const drawn = (app) => app.evalJs(`(() => [...document.querySelector('${EDITOR}'
   content: getComputedStyle(el, '::before').content,
   shown: !!(el.offsetParent) && el.getBoundingClientRect().height > 0,
 })))()`);
-const marks = (s) => (s ?? '').replace(/ /g, ' ');
+const marks = (s) => (s ?? '').replace(/[\u00a0\u200b]/g, (c) => (c === '\u00a0' ? ' ' : ''));   // a no-break space reads as a space; the editor's zero-width placeholder in an empty row is not a character she wrote
 
 for (const [w, h] of [[2560, 1300], [1366, 768]]) {
   const tag = `${w}`;
