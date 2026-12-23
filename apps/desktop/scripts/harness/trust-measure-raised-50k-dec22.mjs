@@ -10,6 +10,8 @@ const lines = []; { let w = 0, i = 7; while (w < 50000) { const len = 40 + (i % 
 const every = Math.floor(lines.length / 40), notes = [];
 for (let n = 1; n <= 40; n += 1) { lines[n * every - 1] += `[^${n}]`; notes.push(`[^${n}]: A note about the line above, number ${n}.`); }
 const TEXT = lines.join('\n') + '\n\n' + notes.join('\n');
+// the same page with the marks written as plain words: what this machine costs with nothing to draw
+const PLAIN = TEXT.split('[^').join('(').split(']').join(')');
 const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
 const INSTRUMENT = "(() => { if (window.__tk) return true; window.__tk = true; window.__t0 = 0; document.addEventListener('keydown', () => { window.__t0 = performance.now(); }, true); return true; })()";
 const AFTER = "new Promise((res) => requestAnimationFrame(() => setTimeout(() => res(performance.now() - window.__t0), 0)))";
@@ -23,9 +25,11 @@ try {
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoFlushNow === 'function'", { label: 'the seams', timeout: 30000 });
-    for (const mode of ['drafting', 'journal']) {
-      const id = 'm50-' + mode;
-      await js(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow(); null`);
+    let round = 0;
+    for (const mode of ['drafting', 'journal']) for (const kind of ['marks', 'plain', 'marks', 'plain']) {
+      round += 1;
+      const id = `m50-${round}`, text = kind === 'marks' ? TEXT : PLAIN;
+      await js(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow(); null`);
       const opened = Date.now();
       await js(`location.hash = '#/page/${id}'; null`);
       await app.waitFor(`!!document.querySelector('.forward-only-editor') && document.querySelector('.forward-only-editor').textContent.length > 100000`, { label: 'the long page', timeout: 90000 });
@@ -33,17 +37,21 @@ try {
       await sleep(4000);
       await js(INSTRUMENT);
       const drawn = await js(`${LIVE}.querySelectorAll('.md-fn').length`);
-      const type = async (label) => { const t = []; for (let i = 0; i < 52; i += 1) { await app.typeKeys('abcdefghij'[i % 10]); const dt = await js(AFTER); if (i >= 12) t.push(dt); } console.log(`M50 mode=${mode} ${label} drawn=${drawn} open=${openMs}ms keys=${t.length} median ${q(t, 0.5).toFixed(1)} ms p95 ${q(t, 0.95).toFixed(1)} ms`); ran += 1; await sleep(1500); };
-      if (mode === 'drafting') {
-        const atRow = (n) => js(`(() => { const ed = ${LIVE}; ed.focus(); const row = ed.querySelectorAll('.wz-row')[${n}]; const t = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); row.scrollIntoView({ block: 'center' }); return null; })()`);
-        await atRow(20 * every - 1); await sleep(600); await type('paragraph with a mark');
-        await atRow(20 * every); await sleep(600); await type('paragraph without one');
-      } else {
-        await js(`${LIVE}.focus(); null`); await sleep(600); await type('at the tip');
-      }
+      if (mode === 'drafting') await js(`(() => { const ed = ${LIVE}; ed.focus(); const row = ed.querySelectorAll('.wz-row')[20 * ${every} - 1]; const t = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); row.scrollIntoView({ block: 'center' }); return null; })()`);
+      else await js(`${LIVE}.focus(); null`);
+      await sleep(600);
+      const t = []; for (let i = 0; i < 72; i += 1) { await app.typeKeys('abcdefghij'[i % 10]); const dt = await js(AFTER); if (i >= 12) t.push(dt); }
+      console.log(`M50 mode=${mode} page=${kind} drawn=${drawn} open=${openMs}ms keys=${t.length} median ${q(t, 0.5).toFixed(1)} ms p95 ${q(t, 0.95).toFixed(1)} ms`); ran += 1;
+      await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 250 }); await app.cdp('Profiler.start');
+      for (let i = 0; i < 40; i += 1) { await app.typeKeys('pqrstuvwxy'[i % 10]); await js(AFTER); }
+      const { profile } = await app.cdp('Profiler.stop'); await app.cdp('Profiler.disable');
+      const self = new Map(), byId = new Map(profile.nodes.map((n) => [n.id, n]));
+      profile.samples.forEach((sid, i) => { const cf = byId.get(sid).callFrame; const k = `${cf.functionName || '(anonymous)'}@${String(cf.url).split('/').pop()}:${cf.lineNumber + 1}:${cf.columnNumber + 1}`; self.set(k, (self.get(k) || 0) + (profile.timeDeltas[i] || 0)); });
+      const top = [...self.entries()].filter(([k]) => !k.startsWith('(idle)')).sort((x, y) => y[1] - x[1]).slice(0, 7).map(([k, v]) => `${k} ${(v / 40000).toFixed(1)}`);
+      console.log(`M50P mode=${mode} page=${kind} ms per key: ${top.join(' | ')}`);
       await js("location.hash = '#/'; null"); await sleep(1500);
     }
   });
 } catch (e) { console.log('M50 stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e))); }
-console.log(`\nTRUST-MEASURE-RAISED-50K VERIFY: ${ran === 3 ? 'PASS (3 readings)' : `FAIL - ${ran}/3 readings`}`);
-process.exit(ran === 3 ? 0 : 1);
+console.log(`\nTRUST-MEASURE-RAISED-50K VERIFY: ${ran === 8 ? 'PASS (8 readings)' : `FAIL - ${ran}/8 readings`}`);
+process.exit(ran === 8 ? 0 : 1);
