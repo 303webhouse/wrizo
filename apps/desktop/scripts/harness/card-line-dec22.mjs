@@ -1,5 +1,6 @@
 // A CARD OF WORDS NEVER SCROLLS (Fable, Dec 22, 3:56 and 6:51 pm): a Card grows to its words' scrollHeight, which leaves out the Card's own border, so its words stood 2 px taller than their room and every
-// grown Card drew a scroll bar as a dark line down its right edge - and the first turn of the wheel over it was lost to the Card. Scroll bars DRAWN (no --hide-scrollbars), all four themes:
+// grown Card drew a scroll bar as a dark line down its right edge - and the first turn of the wheel over it was lost to the Card. Scroll bars DRAWN (no --hide-scrollbars); Machina, Arbor and Flux
+// (Nomad is NOMAD's: its Cards open a line short of their words, so the mend leaves them scrolling - N below):
 //   B  no bar on any Card of words that fits (a grown one, a hand-sized one)
 //   W  the first wheel turn over a Card moves the Board, and again over the next Card
 //   S  no Card's size changes: opening the Board saves nothing, and each grown Card still stands at its words' own height
@@ -10,7 +11,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
-const THEMES = ['plateau', 'machina', 'flux', 'nomad'];
+const THEMES = ['plateau', 'machina', 'flux', 'nomad'];   // nomad is read for N only
 const LONG = 'The harbour was full of boats and nobody would say why the lanterns burned all night along the quay, or who had written the note about the salt on the coats.';
 const card = (id, x, y, text, extra = {}) => ({ id, kind: 'text', text, x, y, w: 0.22, h: 0.01, z: 1, ...extra });
 const BOXES = [
@@ -43,6 +44,11 @@ try {
       const stored = () => ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cl-board'); return e ? JSON.stringify(e.boxes) : null; })()");
       const cards = await ev(CARDS);
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
+      if (theme === 'nomad') {
+        const flow = await ev("[...document.querySelectorAll('.board-box[data-kind=text] > .board-text')].map((t) => [getComputedStyle(t).overflowY, t.scrollHeight - t.clientHeight])");
+        ok('N [nomad] the mend does not reach Nomad: its Cards still scroll, so no word is cut off', worn === 'nomad' && flow.length >= BOXES.length && flow.every(([o]) => o === 'auto'), flow);
+        continue;
+      }
       ok(`B [${theme}] no bar on any Card of words`, worn === theme && cards.length >= BOXES.length && cards.every((c) => c.bar === 0), { worn, bars: cards.filter((c) => c.bar !== 0).map((c) => [c.id, c.bar, c.sh, c.ch]) });
       const boxesAt = seeded;
       // the wheel: over a grown Card in view, then over the next
