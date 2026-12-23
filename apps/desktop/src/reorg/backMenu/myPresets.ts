@@ -1,3 +1,4 @@
+import type { PageType } from '../pageTypes';
 import { useSyncExternalStore } from 'react';
 import type { JournalEntry, StyleGuide } from '../../types';
 import type { StoredFace } from '../../types/page';
@@ -10,7 +11,7 @@ import { wordCount } from '../../store/wordCount';
 import { firstPlainLine } from '../../store/entryText';
 import { getPref, prefsVersion, setPref, subscribePrefs } from '../prefsSaved';
 import { cleanName, colorHex, colorSlot, partsOfDoc, standIn, type Part } from '../parts';
-import { styleGuideOf } from '../docSettings';
+import { styleGuideOf, menuTypeOf } from '../docSettings';
 import { planRows } from './planOps';
 import { docOfPage, partOfRow } from './planPart';
 
@@ -41,7 +42,7 @@ export interface PresetSetup {
 }
 /** `section` is the position of the row's Section in `sections`; `ask` is the question under the row; `colour` is the row Card's own. */
 export interface PresetShapeRow { name: string; level: number; ask?: string; colour?: string; section?: number }
-export interface PresetShape { sections: PresetSection[]; setup?: PresetSetup; style?: StyleGuide; rows: PresetShapeRow[] }
+export interface PresetShape { sections: PresetSection[]; setup?: PresetSetup; style?: StyleGuide; /** the type of the Page it was saved from (Fable, Dec 22); absent: none */ type?: PageType; rows: PresetShapeRow[] }
 export interface MyPreset extends PresetShape { kind: 'page'; name: string; made: string }
 
 const live = (id: string): JournalEntry | undefined => cache.journalEntries.find((e) => e.id === id && !e.deletedAt);
@@ -100,7 +101,8 @@ export function shapeFromPage(pageId: string, plan?: string | null): (PresetShap
 
   const setup = setupOf(page);
   const style = styleGuideOf(pageId);
-  return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), rows, words };
+  const type = menuTypeOf(pageId);
+  return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), ...(type ? { type } : {}), rows, words };
 }
 
 /** A Plan Board's rows as a preset keeps them, each with the Card it came from. */
@@ -169,7 +171,7 @@ export function myPresets(): { id: string; preset: MyPreset }[] {
 }
 
 const presetOf = (name: string, made: string, shape: PresetShape): MyPreset =>
-  ({ kind: 'page', name, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), rows: shape.rows });
+  ({ kind: 'page', name, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), ...(shape.type ? { type: shape.type } : {}), rows: shape.rows });
 const sizeOf = (entries: object, fieldAt: Record<string, string>, at: string): number => JSON.stringify({ ...entries, fieldAt, at }).length;
 
 /** The editor's save over a preset of hers (P3): the same id and made date, stamped after its last change. One that shrinks is never refused for room. */

@@ -77,6 +77,7 @@ export function makePageFromPreset(preset: MyPreset, target: Partial<UnbornDescr
   }
   ids.forEach((id, i) => { const c = preset.sections[i]?.colour; if (c) setPartColor(id, c as PartColor | PartHex); });
   if (preset.style) setDocSetting(born.id, { styleGuide: preset.style });
+  if (preset.type) setDocSetting(born.id, { menuType: preset.type });
   if (preset.setup) ids.forEach((id) => setUp(id, preset.setup as PresetSetup));
   if (preset.rows.length) {
     const board = getOrCreatePlanBoard(born.id);

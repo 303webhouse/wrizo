@@ -1,3 +1,4 @@
+import { PRESET_TYPE, type PageType } from './pageTypes';
 import type { PageSettings } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, saveJournalEntry, saveProject } from '../store/persistence';
@@ -86,6 +87,12 @@ export function applyPreset(entryId: string, presetId: string): PresetResult {
   return applyPresetOf(entryId, preset);
 }
 
+/** The type a preset leaves on its Page: none for Blank and for a script, which is a script by its structure. */
+export function typeOfPreset(presetId: string): PageType | null {
+  const type = PRESET_TYPE[presetId];
+  return type && type !== 'blank' && type !== 'script' ? type : null;
+}
+
 /**
  * QUICK PRESET (PRESETS-B item 14, Nov 25): her own list of Part names, added exactly as a preset's are (the same act below: empty Parts, named; in an empty Doc they become the Doc, in a Doc with words they go after hers). The list is her words typed
  * into the one field and is NOT kept: no preset is stored, no name is remembered, and nothing is written but the Parts. The kind follows the Doc (a Screenplay Doc gets screenplay Parts). An empty list writes nothing.
@@ -132,5 +139,7 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   // Session Notes: the one preset that says what the Doc IS, so the action at its Sections' head can know it (a new value of the Doc's kind; Nick, Dec 9)
   const set = preset.docKind ? getProject(doc.docId) : null;
   if (set && preset.docKind) saveProject({ ...set, kind: preset.docKind });
+  // a preset of the app's gives the Page its type (Fable, Dec 22, 8:10 pm; INK's table): her menus follow the door she used. A Blank one leaves none; a script needs none; her typed list changes nothing
+  if (PRESET_TYPE[preset.id] !== undefined) setDocSetting(entryId, { menuType: typeOfPreset(preset.id) });
   return { ok: true, made, reused: plan.reuse };
 }

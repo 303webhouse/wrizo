@@ -85,7 +85,7 @@ await withHarness(async (app) => {
 
   await boot();
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
-  await press('[data-new-kind="blank"]', 1500);
+  await press('[data-new-doors] [data-door="blank"]', 1500);
   await sleep(600);
   await app.cdp('Input.insertText', { text: 'A line.' });
   await sleep(1500);

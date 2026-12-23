@@ -74,6 +74,8 @@ export interface ProofingRecord {
 }
 
 export interface PageSettings {
+  /** the Page's type where it has no Doc record, set by a preset (reorg/pageTypes.ts); never part of "my default" (store/pageDefaults.ts) */
+  menuType?: string;
   margins: 'normal' | 'narrow' | 'wide';
   lineSpacing: number;
   pageNumbers: { on: boolean; placement: 'bottom-center' | 'bottom-right' | 'top-right' };
