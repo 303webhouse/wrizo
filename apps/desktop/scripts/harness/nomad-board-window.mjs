@@ -12,8 +12,13 @@
 //   P2  the Board scrolled: the points still stand clear
 //   P3  Menus on the Page: both handles stand inside the window, and the points of light are scenery
 //   P4  a Board with no clear place keeps its handles, inside the window, and Ctrl+[ still opens the Front menu
-//   P5  a Page is as it was: its points in its margins, no mark of a Board on the window; a Board's list keeps its column
+// PARKED, NOT DELETED (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window"):
+//>   P5  a Page is as it was: its points in its margins, no mark of a Board on the window; a Board's list keeps its column
+//   P5b a Page is as it was: its points in its margins, no mark of a Board on the window; every other view of a Board (Storyboard, Outline, the Walk, the Table where it is offered) runs from lane to lane of the window, 84 px a side,
+//       at both sizes; its two handles stand in the lanes, off its words, and each opens its menu inside the window
 //   P6  by day the path runs under the Cards: it is drawn with the land, behind the Board, and it is seen (a line of it is on the screen)
+//   P7  a Card with more words than its saved height opens at its words' height, from a cold start, at both sizes, and nothing is saved for it (POLISH, Dec 22, 7:38 pm: a whole line short)
+//   P8  no box round a Card's words while she types in them; the top bar on a Board says Connect Page
 // Run: node scripts/harness/nomad-board-window.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -22,8 +27,9 @@ const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]`}`); };
 const J = JSON.stringify;
 const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'];
-const EXPECTED = 6 * SIZES.length * ROOMS.length + 6;
-const ID = 'bw-board', FULL = 'bw-full', PAGE = 'bw-page', AT = '2026-12-02T00:00:00.000Z';
+const EXPECTED = 6 * SIZES.length * ROOMS.length + 8;
+const LONG = 'The harbour was full of boats and nobody would say why the lanterns burned all night along the quay, or who had written the note about the salt on the coats.';
+const ID = 'bw-board', FULL = 'bw-full', SHORT = 'bw-short', PAGE = 'bw-page', AT = '2026-12-02T00:00:00.000Z';
 const c = (id, x, y, w, text, extra = {}) => ({ id, kind: 'text', x, y, w, h: 0.05, z: 1, text, sizedByHand: true, ...extra });
 // a Card at every height the ground changes, across the window
 const CARDS = [
@@ -78,7 +84,7 @@ await withHarness(async (app) => {
 
   // each word's colour against the real pixels behind it: her words are hidden, the ground is photographed, and the worst pixel in each word's own box is taken
   const words = async () => {
-    const list = await ev(`(() => { const out = []; for (const e of document.querySelectorAll('.board-canvas .board-box')) { const t = e.querySelector('.board-text'); if (!t) continue; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 4 && r.bottom < innerHeight && r.top > 0) out.push({ id: e.dataset.boxId, word: n.data.trim().slice(0, 12), color: getComputedStyle(n.parentElement).color, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }); } } return out; })()`);
+    //>const list = await ev(`(() => { const out = []; for (const e of document.querySelectorAll('.board-canvas .board-box')) { const t = e.querySelector('.board-text'); if (!t) continue; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 4 && r.bottom < innerHeight && r.top > 0) out.push({ id: e.dataset.boxId, word: n.data.trim().slice(0, 12), color: getComputedStyle(n.parentElement).color, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }); } } return out; })()`);
     await ev("(() => { const s = document.createElement('style'); s.id = 'zz-hide'; s.textContent = '.board-canvas .board-text, .board-canvas .board-text *{ color:transparent !important; -webkit-text-fill-color:transparent !important; } .board-canvas .board-box::before, .nomad-door{ visibility:hidden !important; }'; document.head.appendChild(s); return true; })()");
     await sleep(350);
     const png = await app.cdp('Page.captureScreenshot', { format: 'png' });
@@ -91,7 +97,7 @@ await withHarness(async (app) => {
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad-doors-named', '1'); history.replaceState(null, '', '/#/'); null");
   await app.reload(); await up();
-  await ev(`for (const [id, text, boxes] of [[${J(ID)}, 'The Crossing', ${J(CARDS)}], [${J(FULL)}, 'A full Board', ${J(PACKED)}]]) window.wrizoCreateJournalPage({ id, text, pageType: 'board', boxes, createdAt: ${J(AT)}, origin: null, source: null });
+  await ev(`for (const [id, text, boxes] of [[${J(ID)}, 'The Crossing', ${J(CARDS)}], [${J(FULL)}, 'A full Board', ${J(PACKED)}], [${J(SHORT)}, 'Cards that grow', ${J([0, 1, 2].map((i) => ({ id: `bs-${i}`, kind: 'text', x: 0.08 + i * 0.3, y: 0.1, w: 0.12 + i * 0.04, h: 0.01, z: 1, text: i === 2 ? `${LONG} ${LONG}` : LONG })))}]]) window.wrizoCreateJournalPage({ id, text, pageType: 'board', boxes, createdAt: ${J(AT)}, origin: null, source: null });
     window.wrizoCreateJournalPage({ id: ${J(PAGE)}, text: 'The harbour was quiet when she arrived.', createdAt: ${J(AT)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow && window.wrizoFlushNow(); null`);
   await sleep(400);
 
@@ -144,10 +150,37 @@ await withHarness(async (app) => {
   }
   {
     await goto(PAGE, 'dark', N); const p = await read(), sheet = await ev("(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return { l: r.left, r: r.right }; })()");
-    await goto(ID, 'dark', N); const tab = await ev("(() => { const b = document.querySelector('.show-as [data-board-mode-tab=\"outline\"]'); if (!b) return false; b.click(); return true; })()"); await sleep(1200);
+    // PARKED, NOT DELETED (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window"):
+    //>await goto(ID, 'dark', N); const tab = await ev("(() => { const b = document.querySelector('.show-as [data-board-mode-tab=\"outline\"]'); if (!b) return false; b.click(); return true; })()"); await sleep(1200);
+    const views = {};
+    for (const size of SIZES) {
+      await goto(ID, 'dark', size);
+      for (const v of ['storyboard', 'outline', 'walk', 'table']) {
+        if (!(await ev(`(() => { const b = document.querySelector('.show-as [data-board-mode-tab="${v}"]'); if (!b) return false; b.click(); return true; })()`))) continue;
+        await sleep(1200); const at = await ev("(() => { const r = document.querySelector('.board-area').getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), mark: document.documentElement.hasAttribute('data-nomad-board'), canvas: !!document.querySelector('[data-board-window]') }; })()"), m = {};
+        for (const [side, i] of [['left', 0], ['right', 1]]) { const g = (await read()).grips[i]; if (!g) { m[side] = 'no handle'; continue; } await click({ x: (g.l + g.r) / 2, y: (g.t + g.b) / 2 }); await sleep(900); const o = (await read()).menus[i]; m[side] = { lane: side === 'left' ? g.l >= 0 && g.r <= at.l + 1 : g.l >= at.r - 1 && g.r <= size[0], menu: !!o && o.l >= -1 && o.r <= size[0] + 1 && o.w >= 200 }; await key('Escape', 'Escape', 27); await sleep(500); }
+        views[`${v} ${size[0]}`] = { ...at, vw: size[0], ...m };
+      }
+    }
     const list = await ev("(() => { const a = document.querySelector('.board-area'); const r = a && a.getBoundingClientRect(); return { w: r && r.width, mark: document.documentElement.hasAttribute('data-nomad-board') }; })()");
-    ok('P5 a Page keeps its points in its margins, and a Board\'s list keeps its column', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && tab && !list.mark && list.w <= 1101, { mark: p.mark, doors: p.doors, sheet, tab, list });
+    //>ok('P5 a Page keeps its points in its margins, and a Board\'s list keeps its column', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && tab && !list.mark && list.w <= 1101, { mark: p.mark, doors: p.doors, sheet, tab, list });
+    const seen = Object.values(views);
+    ok('P5b a Page keeps its points in its margins, and every view of a Board takes the window', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && seen.length >= 4 && seen.every((v) => v.mark && !v.canvas && Math.abs(v.l - 84) <= 2 && Math.abs(v.vw - 84 - v.r) <= 2 && ['left', 'right'].every((side) => v[side].lane && v[side].menu)), { mark: p.mark, doors: p.doors.length, sheet, views });
     await ev("(() => { const b = document.querySelector('.show-as [data-board-mode-tab=\"open\"]'); b && b.click(); return true; })()"); await sleep(600);
+  }
+  {
+    const was = await boxes(SHORT), got = [];
+    for (const size of SIZES) { await goto(SHORT, 'dark', size); got.push(...(await ev("[...document.querySelectorAll('.board-canvas .board-box > .board-text')].map((t) => [innerWidth, t.closest('.board-box').dataset.boxId, t.clientHeight, t.scrollHeight - t.clientHeight])"))); }
+    ok('P7 a Card opens at its words\' own height, and nothing is saved for it', got.length === 6 && got.every((g) => g[3] <= 2) && was === await boxes(SHORT), { got, saved: was === await boxes(SHORT) });
+  }
+  {
+    await goto(ID, 'dark', N); const at = (await read()).cards.find((q) => q.id === 'bw-d'), p = at && { x: at.l + 40, y: at.t + 14 };
+    if (p) { await app.mouseMove(p.x, p.y); for (const n of [1, 2]) { await mouse('mousePressed', p, { clickCount: n }); await mouse('mouseReleased', p, { clickCount: n }); } await sleep(900); }
+    await ev("document.querySelector('.board-popup-editor')?.focus(); null"); await key('ArrowRight', 'ArrowRight', 39);
+    const o = await ev("(() => { const e = document.querySelector('.board-popup-editor'); if (!e) return null; const s = getComputedStyle(e); return { on: document.activeElement === e || e.contains(document.activeElement), ring: e.matches(':focus-visible'), line: s.outlineStyle, w: s.outlineWidth }; })()");
+    const word = await ev("[...document.querySelectorAll('[data-reorg-top-row] button')].map((b) => b.textContent.trim()).filter((q) => /^Connect/.test(q))");
+    ok('P8 no box round a Card\'s words while she types, and the top bar says Connect Page', !!o && o.on && o.ring && o.line === 'none' && word.length === 1 && word[0] === 'Connect Page', { o, word });
+    await key('Escape', 'Escape', 27);
   }
   { await goto(ID, 'light', N); const t = await read(); ok('P6 by day the path is drawn with the land, under the Cards', t.under, { under: t.under }); }
 });
