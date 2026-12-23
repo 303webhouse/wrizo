@@ -40,7 +40,7 @@ export function useBoardBox({ areaRef, narrows }: {
   const theme = useTheme();
   const inward = menusOpenInward(theme, 'board');
   // IN NOMAD THE BOARD IS THE WINDOW (the Wrizors' picture 06; Fable, Dec 22, 3:56 pm: "no box, no edge, no column. The sky and the sand are its ground"): the Open view runs from edge to edge and to the foot. Every other view
-  // (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window") runs from lane to lane, 84 px a side, Nomad's own rail column, where its menus' handles stand. data-nomad-board on <html> tells the sky, the points of light and the menus (nomad/DoorsLayer.tsx, nomad/keys.ts, styles/nomad-board.css)
+  // (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window") runs from lane to lane, 104 px a side: Nomad's own rail column (84, and it lies over the Board: a handle under it takes no press) and a lane of 20, as Machina's, where the menus' handles stand. data-nomad-board on <html> tells the sky, the points of light and the menus (nomad/DoorsLayer.tsx, nomad/keys.ts, styles/nomad-board.css)
   const asWindow = theme === 'nomad' && narrows, asLanes = theme === 'nomad' && !narrows;
   const railNames = useRailNames();
   const [boardBox, setBoardBox] = useState<{ l: number; w: number; r: number; natural: number } | null>(null);
@@ -80,7 +80,7 @@ export function useBoardBox({ areaRef, narrows }: {
         box = { l: -s.left, r: s.right - w, natural: w };
       }
       if (asLanes) {
-        const LANE = 84, wide = document.documentElement.clientWidth;
+        const LANE = 104, wide = document.documentElement.clientWidth;
         w = Math.max(240, wide - 2 * LANE);
         box = { l: LANE - s.left, r: s.right - (wide - LANE), natural: w };
       }
