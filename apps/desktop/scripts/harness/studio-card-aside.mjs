@@ -78,7 +78,7 @@ await withHarness(async (app) => {
   await press('[data-dice-mark]', 1500);
   await press('[data-dice-tool="names"]');
   await press('[data-dice-samples]', 200); await app.cdp('Input.insertText', { text: 'Varn Orrin Kettle Maren Hallow' }); await sleep(250);
-  await press('[data-dice-forge]', 700);
+  await press('[data-dice-go]', 700);
   await open('ca-empty');
   const at = await state();
   ok('A2 with the tray open the Card opens at the Board\'s right, wholly above the tray, and the Board is not blurred', aside(at), at);
