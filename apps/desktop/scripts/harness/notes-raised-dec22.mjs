@@ -4,13 +4,13 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
-const EXPECTED = 16;
+const EXPECTED = 18;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' | ' + checks[checks.length - 1].detail.slice(0, 300))); }; // eslint-disable-line no-console
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const ONE = 'The ledgers do.[^1] The working one runs from the landing.[^e1]\nA plain line with no mark at all.\n\n[^1]: Two skippers gave the date.\n[^e1]: The book was rebound.';
-const TWO = 'Three books survive.[^1] Two agree.\n\n[^1]: Tonnage is in the old measure.';
+const TWO = 'Three books survive.[^1] Two agree.[^2]\n\n[^1]: Tonnage is in the old measure.\n[^2]: The first leaf is gone.';
 // what stands around the caret, in the editor's own characters
 const AT = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.rangeCount || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; })()";
 // each drawn mark: its stored characters, what is drawn, whether the characters are invisible
@@ -83,6 +83,16 @@ try {
     await open('fr-2');
     const d2 = await js(DRAWN);
     ok('R15 the count runs on across Sections: Section 2\'s first footnote is 2', d2.some((m) => m.chars === '[^1]' && !m.def && m.shows === '2') && d2.some((m) => m.def && m.shows === '2'), d2);
+    // Revise draws them as Draft does; Publish numbers them across the Sections as the PDF and Word will
+    await js('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="revise"]\')?.click(); null'); await sleep(1500);
+    const rv = await js(DRAWN);
+    ok('R17 Revise draws it the same', rv.some((m) => m.chars === '[^1]' && !m.def && m.shows === '2' && m.hidden), rv);
+    await open('fr-1');
+    await js('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="publish"]\')?.click(); null');
+    await until("document.querySelectorAll('.reorg-pub-words').length >= 2"); await sleep(600);
+    const pub = await js("[...document.querySelectorAll('.reorg-pub-words')].map((w) => [...w.querySelectorAll('.md-fn:not(.md-fn-def) .md-fn-n')].map((n) => getComputedStyle(n, '::before').content.replace(/^\"|\"$/g, '')).join(' '))");
+    ok('R18 Publish counts the marks on from Section to Section', JSON.stringify(pub.slice(0, 2)) === JSON.stringify(['1 i', '2 3']), pub);
+
     await js("localStorage.setItem('wrizo-mode-page-fr-2', 'journal'); null");
     await open('fr-2');
     const d3 = await js(DRAWN);
