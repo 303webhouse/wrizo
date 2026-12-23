@@ -23,7 +23,7 @@
 :root[data-theme='plateau'] [data-drawn]{ --drawn-words:round(nearest, calc(12px + 4px * var(--wz-t, 0)), .5px); }
 :root[data-theme='nomad'] [data-drawn]{ --drawn-h:44px; --drawn-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); --drawn-ground:var(--ink-950); }
 /* by day */
-:root[data-theme='machina'][data-machina2-room='light'] [data-drawn]{ --drawn-fill:#FFFFFF; --drawn-tint:#FBEBD3; --drawn-chosen-ink:#8F4E00; --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 68%, var(--drawn-ground)); }
+:root[data-theme='machina'][data-machina2-room='light'] [data-drawn]{ --drawn-fill:#FFFFFF; --drawn-tint:#FBEBD3; --drawn-chosen-ink:#8F4E00; --drawn-line:#C96F00; --drawn-quiet:var(--text-low); }   /* Machina's day ink is already a mid grey: a mix of it read 3.97 (Fable, 8:26 pm), its own quiet token reads over 4.5 */
 :root[data-theme='plateau'][data-arbor2-room='day'] [data-drawn]{ --drawn-tint:color-mix(in srgb, #FF9800 20%, var(--ink-800)); --drawn-chosen-ink:#5E3200; --drawn-line:#B46200; --drawn-quiet:color-mix(in srgb, var(--text-hi) 76%, var(--drawn-ground)); }
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]{ --drawn-fill:#FFFEF6; --drawn-tint:color-mix(in srgb, #FF9800 16%, #FFFEF6); --drawn-chosen-ink:var(--text-hi); --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 70%, var(--drawn-ground)); }
 
