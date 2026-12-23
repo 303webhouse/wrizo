@@ -23,8 +23,8 @@
 :root[data-theme='plateau'] .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 5px * var(--wz-t, 0)), .5px); }
 :root .wz-split-board-list .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px); }
 .board-storyboard .board-sb-card-label[data-more]{ -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); }
-/* her arrows and the lane's chooser take no line at rest: they wake on the Card's lower edge, clear of her words, under the pointer or on the keyboard's focus. With no pointer to rest (a touch screen) they stand under the words, as they did */
-@media (hover:hover){
+/* her arrows and the lane's chooser take no line at rest: they wake on the Card's lower edge, clear of her words, under the pointer or on the keyboard's focus. On a touch screen, with no pointer to rest, they stand under the words as they did */
+@media not all and (hover:none) and (pointer:coarse){
   .board-storyboard .board-sb-card-ctl{ position:absolute; right:8px; bottom:-13px; z-index:2; flex:none; width:auto; padding:1px 4px; background:var(--sb-ground, var(--desk-ground)); opacity:0; pointer-events:none; }
   .board-storyboard .board-sb-card:is(:hover, :focus-within) .board-sb-card-ctl{ opacity:1; pointer-events:auto; }
 }
