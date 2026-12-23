@@ -55,6 +55,7 @@ const ROADS = {
   'components/BoardProjection.tsx': 'not a marker road: a Deck\'s Outline draws its own numbers (outlineRow.ts), not the lead token',
   'store/outlineRow.ts': 'not a marker road: the Outline\'s own number from a row\'s path in the tree',
   'store/lexicon/canonical/chrome.ts': 'not a marker road: the words of the bullet buttons (the number button\'s words come with N-1)',
+  'reorg/TypedTextTab.tsx': 'N-1: the typed Text tab draws the bullets tool where the table puts it (BulletControl, handed in by the Sliver); Numbers is not drawn until the lists\' box (INK)',
   'reorg/pageTypes.ts': 'N-0: round 2 asks for the marker now: a numbered line is a use of the Numbers row, so a type that hides Numbers keeps the tool (the one road that asks before N-1)',
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',

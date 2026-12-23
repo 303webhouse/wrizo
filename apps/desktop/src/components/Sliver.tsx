@@ -716,7 +716,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           the drawer's tenants. The control itself stays caption-free (his minimal-interface law); the section above it is
           headed "Typeface" like every other drawer zone. Absent, never greyed, wherever the host passes no `type` (a
           screenplay page). */}
-      {!typed && (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && allowed('typeface') && (
+      {(content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && !typed && allowed('typeface') && (
         <div className="wz-sliver-section wz-sliver-type"><div className="wz-sliver-h">{t('railTypeface')}</div><TypeControl {...content.type} scopeIcons={v2} /></div>
       )}
 
