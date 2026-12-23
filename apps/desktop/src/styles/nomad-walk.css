@@ -62,8 +62,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-notes-search input){ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action:is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category='settings'] .wz-cascade-action{ border-radius:999px; padding:6px 14px; text-decoration:none; }
-:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle{ padding:6px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); text-decoration:none; }
-:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); }
+/* its own style attribute says no ground and a line under it (ChromeControls.tsx), so these answer with !important */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle{ padding:6px 14px; border:1.5px solid transparent !important; border-radius:999px; background:var(--nomad-tone) !important; color:var(--nomad-ink); text-decoration:none !important; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle:is(:hover, :focus-visible){ background:var(--nomad-tone-over) !important; }
 :root[data-nomad][data-theme='nomad'] .wz-notes-search-hint{ border-color:transparent; }
 /* one switch in Nomad, the round one Customize has */
 :root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ border-radius:999px; }
@@ -140,3 +141,30 @@
 :root[data-nomad][data-theme='nomad'] .board-storyboard{ --sb-ground:color-mix(in srgb, var(--nomad-muted) 11%, var(--chrome-surface)); }
 :root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button:disabled{ color:var(--nomad-off); }
 :root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-wrap:not(:focus-visible){ border-color:transparent; }
+
+/* ---------- 15. THE WALK AT 1366 x 768 (Fable, Dec 23, 1:11 pm). Read live by scripts/harness/nomad-laptop-dec23.mjs ---------- */
+/* the Front menu on a Board: its rows are doors, full-width fills as the pop-outs' are */
+:root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel .wz-sliver-item-btn{ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel .wz-sliver-item-btn:is(:hover, [aria-expanded='true']):not(:disabled){ background-color:var(--nomad-tone-over); }
+/* the Sections tab's own buttons: capsules, on the menu's one left edge (the drawn look gives them its fill and 44 px by an id's weight, so these answer with !important) */
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-dockind-btn, .reorg-parts-tool){ min-height:32px !important; padding:4px 14px !important; border:1.5px solid transparent !important; border-radius:999px !important; background:var(--nomad-tone) !important; color:var(--nomad-ink) !important; text-decoration:none; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-dockind-btn, .reorg-parts-tool):is(:hover, [aria-expanded='true'], [aria-pressed='true']):not(:disabled){ background:var(--nomad-tone-over) !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-parts-tools{ padding-inline:0; gap:6px 8px; }
+/* a Section's name comes first: in the small menu its count gives way to its number, said whole to a screen reader and under the pointer */
+@media (max-width:1700px){ :root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel .reorg-parts-words > .reorg-parts-words-w{ display:none; } }
+/* a Board's list views start under the filter's funnel, which lay on the first lane's name */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .board-area > .board-projection, :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .board-projection{ margin-top:18px; }
+:root[data-nomad][data-theme='nomad'] .wz-back-plan-presets .wz-back-plan-btn{ border:1.5px solid transparent; border-radius:999px; padding-inline:14px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+/* Search Presets, and every such field: one line, in the act colour, where she is (it wore the app's dark focus ring outside its own edge) */
+:root[data-nomad][data-theme='nomad'] .wz-more-search:is(:focus, :focus-visible){ outline:2px solid var(--nomad-act); outline-offset:-2px; border-color:transparent; }
+/* the Back menu on a Board: the talk row ends inside the menu, and the "?" beside the tabs is a circle */
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-tutor-convo-input{ flex:1 1 0; width:0; min-width:0; }
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-tutor-convo-row{ align-items:center; }
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-help{ border-radius:50%; }
+/* a tag's page */
+:root[data-nomad][data-theme='nomad'] :is(.wz-tagview-back, .wz-tagview-group-by){ padding:4px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tagview-back, .wz-tagview-group-by):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-tagview-group-by[aria-pressed='true']{ border-color:var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-tagview-card .board-text{ border-color:transparent; box-shadow:none; background:transparent; }
+/* an open Card's side handle: its ground is its edge */
+:root[data-nomad][data-theme='nomad'] .board-popup-dock-grip{ border-color:transparent; }
