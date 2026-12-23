@@ -2738,3 +2738,16 @@ helpGathered=What you have gathered: notes, sources, and the Pages and Boards jo
 reorgTextLines=Lines
 reorgEyeHidden={n} Hidden
 reorgEyeShown={n} Shown
+# HER MARKS (INK, Dec 23; Marks tips 1 and 2): the list at the head of Feedback, its colours and its eye
+marksHead=Marks
+marksBlue=Blue
+marksRose=Rose
+marksStone=Stone
+marksComment=Comment
+marksShow=Show marks
+marksHide=Hide marks
+marksBin=Bin
+marksNone=No marks yet. Select some words and press a colour.
+marksAtCap=The most marks a Page holds is 200. Bin one to make another.
+marksGoneNote=Its words are gone.
+marksOthers=In Other Sections

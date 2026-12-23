@@ -394,6 +394,8 @@ export type DeskTermId =
   | 'kindNormal' | 'kindScreenplay' | 'kindResearch'
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
   | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
+  // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
+  | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
   // ITEM 83 M6 (R13.ii) — the board's Place-page list. The heading is a VERB

@@ -1,6 +1,7 @@
 // each logical line is its own inline-block row (`wz-row`, contain: layout style) with the '\n' left between rows, so textContent, innerText and copied text are byte-identical to one block while a keystroke lays out one row [lineRows §1]
 import { decorateLineForCard, EOF_GUARD, readEditorPlainText } from './draftDecoration';
 import { outlineNumbers, outlineRows } from './outlineText';
+import { paintRow, type Piece } from './markDraw';
 
 export interface Rows {
   el: HTMLElement;
@@ -55,8 +56,15 @@ export function lineOf(R: Rows, p: number): number {
 
 const rowHtml = (line: string, local: number | null) => decorateLineForCard(line, local);
 // The trailing empty line is where Enter leaves the caret. The guard has to be IN that row: after the row, Chrome draws it at the right margin.
-const lineHtml = (lines: string[], i: number, local: number | null) => {
-  const body = rowHtml(lines[i] ?? '', local);
+// HER MARKS (store/markDraw.ts): where a painter is set for an editor, each row's html carries its marks as spans, the way bold is carried; a row no mark touches is exactly what it was
+type RowPaint = (start: number, len: number) => Piece[];
+const PAINT = new WeakMap<HTMLElement, RowPaint>();
+/** The marks painter of an editor (null: none). Set BEFORE mountRows, which draws the first rows with it. */
+export function setRowPaint(el: HTMLElement, fn: RowPaint | null): void { if (fn) PAINT.set(el, fn); else PAINT.delete(el); }
+const lineHtml = (lines: string[], i: number, local: number | null, R?: Rows) => {
+  let body = rowHtml(lines[i] ?? '', local);
+  const paint = R ? PAINT.get(R.el) : undefined;
+  if (paint) { const pcs = paint(R!.starts[i], (lines[i] ?? '').length); if (pcs.length) body = paintRow(body, pcs); }
   return i === lines.length - 1 && lines.length > 1 && lines[i] === '' ? body + GUARD_HTML : body;
 };
 // no content-visibility here: a skipped row carries no text for innerText, Ctrl+End left the caret off screen, and the way-back restored scroll over estimated rows [lineRows §2]
@@ -76,7 +84,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false };
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
-  const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null));
+  const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null, R));
   el.innerHTML = bodies.map(rowSpan).join('\n');
   R.rows = [...el.children].filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
   R.rows.forEach((row, i) => written.set(row!, bodies[i]!));
@@ -124,7 +132,7 @@ function replaceRegion(R: Rows, a: number, b: number, mid: string[], caret: numb
   const next = b < L - 1 ? R.rows[b + 1] : null;
   R.lines.splice(a, b - a + 1, ...mid);
   recomputeStarts(R, a);
-  const inner = mid.map((l, k) => lineHtml(R.lines, a + k, localCaret(R, a + k, caret)));
+  const inner = mid.map((l, k) => lineHtml(R.lines, a + k, localCaret(R, a + k, caret), R));
   const html = (prev ? '\n' : '') + inner.map(rowSpan).join('\n') + (next ? '\n' : '');
   const range = document.createRange();
   if (prev) range.setStartAfter(prev); else range.setStart(el, 0);
@@ -169,7 +177,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const i = R.keep;
     const row = R.rows[i]!;
     const atK = revealAt === null ? -1 : lineOf(R, revealAt);
-    const want = lineHtml(R.lines, i, i === atK ? localCaret(R, i, revealAt) : null);
+    const want = lineHtml(R.lines, i, i === atK ? localCaret(R, i, revealAt) : null, R);
     if (row.innerHTML === want) { written.set(row, want); keptAsIs = true; }
     else { row.innerHTML = want; written.set(row, want); }
     R.dirty = null;
@@ -194,7 +202,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   for (const i of new Set([R.revealLine, at])) {
     if (i < 0 || i >= R.lines.length) continue;
     const row = R.rows[i];
-    if (row) writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, revealAt) : null));
+    if (row) writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, revealAt) : null, R));
   }
   R.revealLine = at;
   applyOutlineLens(R);
@@ -217,11 +225,53 @@ export function revealRowsAtCaret(el: HTMLElement): boolean {
   for (const i of new Set([R.revealLine, at])) {
     if (i < 0 || i >= R.lines.length) continue;
     const row = R.rows[i];
-    if (row && writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, caret) : null))) changed = true;
+    if (row && writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, caret) : null, R))) changed = true;
   }
   R.revealLine = at;
   if (changed) placeRowsCaret(R, caret);
   return changed;
+}
+
+/** HER MARKS: draw again the rows that wear a mark now or should after a press, an Undo or the eye: every row that carries a mark span, and the rows the `ranges` (plain offsets, the marks' places now) lie on. The selection and the caret stay where they were (put back by offsets). Never run in a key. */
+export function redrawRows(el: HTMLElement, ranges: ReadonlyArray<readonly [number, number]> = []): boolean {
+  const R = liveRows(el);
+  if (!R) return false;
+  const want = new Set<number>();
+  for (const span of el.querySelectorAll('.wz-mk')) {
+    const row = (span as HTMLElement).closest('.wz-row') as HTMLElement | null;
+    const i = row ? R.rows.indexOf(row) : -1;
+    if (i >= 0) want.add(i);
+  }
+  for (const [from, to] of ranges) if (to > from) for (let i = lineOf(R, from); i < R.lines.length && R.starts[i] < to; i += 1) want.add(i);
+  if (want.size === 0) return false;
+  const ends = rowsSelectionEnds(el);
+  const at = ends && ends.collapsed ? lineOf(R, ends.focus) : -1;
+  let changed = false;
+  for (const i of want) {
+    const row = R.rows[i];
+    if (!row) continue;
+    if (writeRow(row, lineHtml(R.lines, i, i === at && ends ? localCaret(R, i, ends.focus) : null, R))) changed = true;
+  }
+  if (changed && ends) {
+    const a = rowsPointFor(R, ends.anchor), b = rowsPointFor(R, ends.focus);
+    const sel = window.getSelection();
+    if (a && b && sel) sel.setBaseAndExtent(a.node, a.offset, b.node, b.offset);
+  }
+  return changed;
+}
+
+/** HER MARKS: where the plain offsets [start, end) are on screen: the first line's box (null when the page has no rows or the place is not drawn). A layout read: for a press or a pause, never a key. */
+export function rowsRectAt(el: HTMLElement, start: number, end: number): DOMRect | null {
+  const R = liveRows(el);
+  if (!R) return null;
+  const a = rowsPointFor(R, start), b = rowsPointFor(R, Math.max(start, end));
+  if (!a || !b) return null;
+  try {
+    const range = document.createRange();
+    range.setStart(a.node, a.offset); range.setEnd(b.node, b.offset);
+    const first = range.getClientRects()[0] ?? range.getBoundingClientRect();
+    return first && (first.width > 0 || first.height > 0) ? first : null;
+  } catch { return null; }
 }
 
 // ---- DOM point <-> plain offset, from the edited row ----------------------------------------------------------------------------

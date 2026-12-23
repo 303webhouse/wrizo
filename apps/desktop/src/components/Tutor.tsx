@@ -49,6 +49,7 @@ import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, s
 import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
 import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
+import { MarksList } from '../reorg/backMenu/MarksList';
 import { docOfPage } from '../reorg/backMenu/planPart';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
@@ -222,8 +223,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const hasKept = (getJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
   // ANALYZE MY PROJECT (build step 5; behind ?plans=1, Machina, a Project's document): it calls no AI, so the tab stays for it with No AI on. lensFrame is the Back menu, asked of the theme table above
   const analyzeHere = analyzeOn(tutorTheme) && lensFrame && !!docOfPage(entry.id);
+  // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback on a Page in Draft or Revise; it uses no AI, so the tab stays for it with No AI on
+  const marksHere = lensFrame && (mode === 'drafting' || mode === 'revise') && !inJournal;
   const [analyzeKept, keepAnalyze] = useAnalyzeKept(entry.id);
-  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere;   // in Workshop the tab holds the counts, which use no AI
+  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere && !marksHere;   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
@@ -1008,6 +1011,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     label: rowName,
   };
 
+  const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   const analyzeCard = analyzeHere ? (
     <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} inDraft={!inWorkshop} menuOpen={open}
       kept={analyzeKept} onKeep={keepAnalyze} onAsk={stageOwn} onShowPlan={() => setRightTab('plan')} />
@@ -1062,6 +1066,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
             </>) : noAiHere ? (<>
+              {marksCard}
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               <div className="wz-tutor-kept-log" data-kept-log="">
@@ -1089,6 +1094,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 `.wz-tutor-convo-log` for the full before/after) — it grows
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
+            {marksCard}
             {analyzeCard}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}

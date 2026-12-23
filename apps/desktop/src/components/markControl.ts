@@ -1,0 +1,86 @@
+// THE EDITOR'S SIDE OF HER MARKS (INK, Dec 23; Marks tip 1). Attached by ForwardOnlyEditor's free-edit branch (Draft and Revise) for a Page that has marks; the editor itself does little: it draws through lineRows' painter (store/markDraw.ts), calls this on the few moments a mark cares about, and
+// this takes what she pressed (store/markEvents.ts: the small bar and the list ask by window event; neither holds the editor), makes the one mark act, records it as its own Undo step (store/textUndo.ts `recordMark`), and draws the rows again with her selection and caret put back.
+//   EVERY CAUSE BUT A KEY redraws: a press, an Undo, the eye, another device's marks arriving at her pause. A key never reaches here beyond `store/markState.ts markTextChanged` (called from the autosave's change funnel), and the rows a key rewrites already carry their marks.
+//   A REDRAW AT A PAUSE never touches a selection: while words are selected it waits (the arriving marks are read at the next pause with the selection gone).
+import { getSelectionOffsets } from '../store/caretOffset';
+import { editorPlainText, redrawRows, rowsFor, rowsPointFor } from '../store/lineRows';
+import { MARK_EVENT, type MarkAsk } from '../store/markEvents';
+import { markBin, markOffset, markPlaces, markRecolour, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
+import type { MarkStep } from '../store/markActs';
+import type { TextUndoStack } from '../store/textUndo';
+import { subscribe as subscribeStore } from '../store/persistence';
+
+export interface MarkControl {
+  /** the input type of the edit about to happen (beforeinput) */
+  noteInput(inputType: string): void;
+  /** after her words were reported changed: a paste or a drop brings back the highlights her last cut took */
+  afterInput(): void;
+  /** Ctrl Z or Ctrl Shift Z walked a step: a mark act is put as it says; words put back bring their highlights back */
+  afterStep(snap: { mark?: MarkStep }): void;
+  detach(): void;
+}
+
+export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoStack): MarkControl {
+  let inputType = '';
+  let last: { start: number; end: number } | null = null;   // her last selection of words on the page (a press from the list keeps it though focus moved)
+  const places = (): Array<readonly [number, number]> => markPlaces(id);
+  const draw = () => { if (rowsFor(el)) redrawRows(el, places()); };
+  const selected = (): { start: number; end: number } | null => {
+    const sel = getSelectionOffsets(el);
+    return sel && sel.end > sel.start ? sel : null;
+  };
+  const onSelection = () => {
+    const sel = selected();
+    if (sel) last = sel;
+    else if (last && document.activeElement === el) last = null;   // the caret was put down on the page: the selection is gone
+    markSetSelected(id, !!(sel ?? last));
+  };
+  document.addEventListener('selectionchange', onSelection);
+
+  const unsub = markSubscribe(id, (cause) => {
+    if (cause === 'press' || cause === 'undo' || cause === 'eye') { draw(); return; }
+    if (cause === 'pause') {
+      if (selected()) return;                           // a pause never redraws over a selection
+      if (markRefresh(id, editorPlainText(el))) draw();
+      return;
+    }
+    if (cause === 'remote') { if (!selected()) draw(); }
+  });
+
+  const onAsk = (e: Event) => {
+    const d = (e as CustomEvent).detail as ({ id: string } & MarkAsk) | undefined;
+    if (!d || d.id !== id) return;
+    const text = editorPlainText(el);
+    if (d.op === 'paint') {
+      const sel = selected() ?? last;
+      if (!sel) return;
+      const p = markPaint(id, text, sel.start, sel.end, d.c);
+      if (p.act) undo.recordMark(p.act);
+      return;
+    }
+    if (d.op === 'recolour') { const p = markRecolour(id, d.mark, d.c); if (p.act) undo.recordMark(p.act); return; }
+    if (d.op === 'bin') { const p = markBin(id, d.mark); if (p.act) undo.recordMark(p.act); return; }
+    if (d.op === 'eye') { markSetEye(id, !markEye(id)); return; }
+    if (d.op === 'jump') {
+      const at = markOffset(id, d.mark);
+      const R = rowsFor(el);
+      const pt = R && at !== null ? rowsPointFor(R, at) : null;
+      const target = pt ? (pt.node.nodeType === 1 ? (pt.node as HTMLElement) : pt.node.parentElement) : null;
+      target?.scrollIntoView({ block: 'center' });
+    }
+  };
+  window.addEventListener(MARK_EVENT, onAsk);
+  // another device's marks reach the entry through the carry (store/carryMarks.ts): read them at a pause after the store changes, never in a key
+  let arrive: ReturnType<typeof setTimeout> | null = null;
+  const offStore = subscribeStore(() => { if (arrive) clearTimeout(arrive); arrive = setTimeout(() => { arrive = null; if (!selected() && markRefresh(id, editorPlainText(el))) draw(); }, 400); });
+
+  return {
+    noteInput(t) { inputType = t; },
+    afterInput() { if (inputType === 'insertFromPaste' || inputType === 'insertFromDrop') markReviveLast(id); inputType = ''; },
+    afterStep(snap) {
+      if (snap.mark) markStep(id, snap.mark);
+      else markReviveLast(id);
+    },
+    detach() { offStore(); if (arrive) clearTimeout(arrive); window.removeEventListener(MARK_EVENT, onAsk); document.removeEventListener('selectionchange', onSelection); unsub(); markSetSelected(id, false); },
+  };
+}
