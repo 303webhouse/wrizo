@@ -4,7 +4,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 5;
+const EXPECTED = 6;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const ONE = 'The ledgers say so [@c-alder|p. 41]. Two skippers agree.[^1]\n\n[^1]: They gave one date.';
@@ -36,6 +36,8 @@ try {
     await publish();
     const chi = await file();
     ok('A4 in Chicago the file has the cite as a note, numbered with hers in the order they stand', chi.includes('R. Alder, Tide and Ledger (2019), 41.') && chi.indexOf('Tide and Ledger (2019)') < chi.indexOf('They gave one date.') && !chi.includes('[@'), chi);
+    const feet = await js("[...document.querySelectorAll('.reorg-pub-words .md-fn-def .md-fn-n')].map((n) => getComputedStyle(n, '::before').content.replace(/[\"\\s\\u2060]/g, ''))");
+    ok('A6 in Publish the notes at the foot stand in the order they are numbered, hers and the cites together', J(feet) === J(['1', '2']), feet);
     ok('A5 her words are untouched', (await js("(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'cr-apa') || {}).text")) === ONE);
   });
 } catch (e) { ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)); }
