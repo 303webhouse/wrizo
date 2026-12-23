@@ -75,11 +75,11 @@
 /* THE SMALL MARKS THE WALK FOUND (Fable, Dec 23, 1:11 pm, row 18): "Section n of m", the run count, the page count, a Board's place line, "Connect Page" and every "?" are
    13 px at 2560 and 11 at 1366, on the size table's own curve. They leave the named exceptions above (size-s4b-dec22). */
 @media (min-width:1366px){
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.reorg-top-part-count, .reorg-top-dot, .machina-run-count, .wz-pagecount, .reorg-top-place, .reorg-top-connect:not(.is-icon), .wz-drawer-note-btn, button.wz-help, .machina2-room-help, .arbor2-room-help, .wz-tc-info){
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.reorg-top-part-count, .reorg-top-dot, .machina-run-count, .wz-pagecount, .reorg-top-place, .reorg-top-connect:not(.is-icon), .wz-drawer-note-btn, button.wz-help, .machina2-room-help, .arbor2-room-help, .wz-tc-info):not(.flux3-foot .wz-pagecount){
     font-size:round(nearest, calc(11px + 2px * var(--wz-t)), .5px) !important;
   }
   /* the two readouts at the page's foot keep their line's height: a taller foot would move the page (reorg-chrome-scale K11) */
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.machina-run-count, .wz-pagecount){ line-height:16px !important; }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.machina-run-count, .wz-pagecount):not(.flux3-foot .wz-pagecount){ line-height:16px !important; }
   /* and the Section's name beside its count is never the smaller of the two */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau']):not(#_) .reorg-top :is([data-top-name="part"], [data-top-name="part"] > *){ font-size:max(12px, round(nearest, calc(11px + 2px * var(--wz-t)), .5px)) !important; }
   :root:root:root[data-theme='flux']:not(#_) .reorg-top :is([data-top-name="part"], [data-top-name="part"] > *){ font-size:max(11.5px, round(nearest, calc(11px + 2px * var(--wz-t)), .5px)) !important; }
