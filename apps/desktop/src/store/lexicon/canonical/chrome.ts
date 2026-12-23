@@ -2844,6 +2844,9 @@ export const CANONICAL_CHROME = {
   scriptScenesCol: "Scenes",
   scriptSpeechesCol: "Speeches",
   scriptNextPlace: "Next Place",
+  // the Scenes tab's foot (SCRIPT, Dec 23; menus-r2 02)
+  scriptNewScene: "New Scene",
+  scriptNewAct: "New Act",
   scriptHerCard: "Her Card",
   scriptNamesEmpty: "No names yet. Characters and locations list themselves here as you write them.",
   // THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx; the Wrizors' export-01)
