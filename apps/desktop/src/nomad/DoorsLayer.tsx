@@ -51,7 +51,7 @@ function pathThrough(stops: Pt[], lane: number[], vh: number, seed: number): { p
 // never hide them, they hold them still at six a side (STILL_PER_SIDE); a new Page shows two, one a side. Only the margins are used: x runs between the rail and the page's left edge, and between the
 // page's right edge and the screen's edge, so no door is ever over her page, the rail or the modes (the kept stars she can point at, nomad/KeptStars.tsx, stand in the same margins, under the doors); a margin too narrow for a 24 px door (a phone, a wide open menu) has none, and the keys and the
 // rail still reach both menus. This layer reads the page's box when it opens, on resize and when the page resizes; it listens to no key and runs no frame loop (nomad-s1.mjs P2).
-interface Box { railRight: number; pageLeft: number; pageRight: number; panelLeft: number; panelRight: number; vw: number; vh: number; top?: number; taken?: number[][] }
+interface Box { railRight: number; pageLeft: number; pageRight: number; panelLeft: number; panelRight: number; vw: number; vh: number; top?: number; taken?: number[][]; scenery?: boolean }
 // ON A BOARD (Fable, Dec 22, 3:56 pm: "The points of light stand clear of the Cards, as round 2 has it"; the Wrizors' choice 4: "no point of light sits among the Cards. The ones clear of the Cards still open the menus"). The
 // Board is the window, so there are no margins: its left half holds the Front menu's points and its right half the Back's. Each side's places are the Board's own fixed sequence (nomad/doors.ts), and the first few that
 // stand clear of every Card, the corner sign and the top row are lit; one that a Card comes to cover goes out and the next in the sequence lights. A side with no clear place keeps its handle. `taken`: what they keep clear of.
@@ -68,6 +68,12 @@ function measureBoard(): Box | null {
   const rail = document.querySelector('.wz-reorg-rail'), strip = rail && getComputedStyle(rail).visibility !== 'hidden' ? document.querySelector('.desk-frame-strip')?.getBoundingClientRect() : null;
   const pop = document.querySelector('.wz-cascade-panel')?.getBoundingClientRect();
   return { railRight: strip && strip.width > 0 ? Math.round(strip.right) : 0, pageLeft: vw / 2, pageRight: vw / 2, panelLeft: pop && pop.width > 40 && pop.left < vw / 2 ? Math.round(pop.right) : 0, panelRight: vw, vw, vh, top: Math.round(wrap.top), taken };
+}
+/** THE NOTES HOME (Fable, Dec 22, 7:19 pm: by day "the path winding under the notes, as the Board has. Scenery only"): the whole window, with nothing to keep clear of; no point of light stands here and no menu opens. */
+function measureNotes(): Box | null {
+  if (!document.querySelector('[data-notes-home]')) return null;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  return { railRight: 0, pageLeft: vw / 2, pageRight: vw / 2, panelLeft: 0, panelRight: vw, vw, vh, top: 0, taken: [], scenery: true };
 }
 const GAP = 28;      // clear air between a door's column and the page
 const EDGE = 20;     // and between a door's column and the screen or the rail
@@ -103,7 +109,7 @@ const pageIdOf = (hash: string): string | null => {
 // HER PAGE IS HER WORDS' COLUMN (the first frames, Dec 2: .mode-page spans 92 to 1264 px at 1366 wide while the words run 230 to 1107, so measuring the surface left no margin and every door crowded into one 44 px strip):
 // the margins are read from the writing column itself, the editor, falling back to the surface where a page has no editor
 function measure(): Box | null {
-  const board = measureBoard();
+  const board = measureBoard() ?? measureNotes();
   if (board) return board;
   const page = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
   if (!page) return null;
@@ -133,7 +139,7 @@ function measure(): Box | null {
     // N2: a menu floating from its point (nomad/keys.ts) stands over the sky and takes no margin: the doors stay where they are
     panelLeft: Math.max(front && front.left < r.left && !document.documentElement.hasAttribute('data-nomad-front-at') ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right && !document.documentElement.hasAttribute('data-nomad-back-at') ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
 }
-const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh && a.top === b.top && String(a.taken) === String(b.taken));
+const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh && a.top === b.top && a.scenery === b.scenery && String(a.taken) === String(b.taken));
 
 export function DoorsLayer() {
   const [hash, setHash] = useState(() => location.hash);
@@ -158,12 +164,12 @@ export function DoorsLayer() {
     if (litOpen) { setWasOpen(true); return; }
     if (wasOpen) { setWasOpen(false); setLit(null); }
   }, [litOpen, wasOpen]);
-  const showing = !quiet && !!pageIdOf(hash) && !!box && (roomy(box, 'left') || roomy(box, 'right'));
+  const showing = !quiet && !!pageIdOf(hash) && !!box && !box.scenery && (roomy(box, 'left') || roomy(box, 'right'));
   // THE HANDLES GO ONLY WHERE A DOOR STANDS (Fable, Dec 21, 7:32 am, N2 item 5, "with both switches off, the page wears no handles"; a Board, or a margin too narrow for doors, keeps its handle,
   // or its menu could not be opened): the sides whose margin holds doors on this Page, quiet or not (so nothing comes and goes while she types). nomad-v1.css hides that side's handle. nomad-n2-mend M6
   const here = pageIdOf(hash), onBoard = !!box?.taken;
   const clear = onBoard && here && box ? boardDoors(here, box, lanesOf(box), still ? STILL_PER_SIDE : BOARD_PER_SIDE) : null;
-  const doorSides = !here || !box ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s))).join(' ');
+  const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s))).join(' ');
   useEffect(() => {
     const root = document.documentElement;
     if (doorSides) root.setAttribute('data-nomad-doors', doorSides); else root.removeAttribute('data-nomad-doors');
@@ -237,6 +243,7 @@ export function DoorsLayer() {
         ))}
       </svg>
   );
+  if (box.scenery) return land ? createPortal(path, land) : null;
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'} data-intro={intro ?? undefined}>
       {land ? createPortal(path, land) : path}
