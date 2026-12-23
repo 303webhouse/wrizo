@@ -74,7 +74,7 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
         <span>{word}</span>{door === 'special' && <span className="reorg-dockind-caret" aria-hidden="true">▾</span>}
       </button>
       {open && (
-        <div className="reorg-dockind-menu" data-doc-menu="" role="group" aria-label={word}>
+        <div className="reorg-dockind-menu" data-doc-menu="" data-drawn="" role="group" aria-label={word}>
           <div className="reorg-dockind-item">
               {sub === 'special' && (
                 <div className="reorg-dockind-sub" data-doc-sub="special">

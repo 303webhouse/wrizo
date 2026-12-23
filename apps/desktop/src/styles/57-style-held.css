@@ -22,3 +22,8 @@
 .reorg-style-row[data-locked='true'] .wz-page-setup-range{ filter:grayscale(1); cursor:default; }
 .reorg-style-dot{ display:inline-block; width:7px; height:7px; margin-left:7px; border-radius:50%; background:var(--drawn-line, var(--choice)); vertical-align:middle; }
 :root [data-drawn]:not(#_) :is(.reorg-guide, .reorg-held) .reorg-style-says{ color:var(--drawn-quiet); }
+/* THE TWO DOORS' LISTS (Fable, Dec 22, 9:10 pm): their rows the menu's own size and 36 apart (Nomad 15.5 and 44; the list scrolls inside itself), one hairline above Arrange, and in Nomad the open list one
+   step lighter than the menu it opens over. The list wears data-drawn for the drawn sheet's two sizes. */
+:root[data-theme]:not(#_) .reorg-dockind-menu :is(.reorg-dockind-sub > button, .reorg-dockind-group > button, .reorg-dockind-prow > button:first-child){ min-height:var(--drawn-h); padding-top:0; padding-bottom:0; font-size:var(--drawn-words); }
+:root[data-theme]:not(#_) .reorg-parts-tools + .reorg-parts-structure > .reorg-parts-structure-btn{ border-top:0; }
+:root[data-theme='nomad']:not(#_) .reorg-dockind-menu{ background:var(--drawn-fill); }

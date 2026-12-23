@@ -170,7 +170,10 @@ await withHarness(async (app) => {
     const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
     // SCRIPT, Dec 22: Page Kind lost its Screenplay chip (it saved a label and changed nothing). The golden is kept; a Draft Part's drawer is compared with it less that one chip, which the golden must have held.
     const chip = /<button type="button" role="radio" class="wz-page-setup-chip" data-page-kind="screenplay" aria-checked="false">[^<]*<\/button>/g;
-    const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
+    // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood: const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
+    const wantThen = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
+    const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
+    const wantNow = capped(wantThen);
     // SUPERSEDED for [flux.freewrite] only (#147: Wire In has no Front menu): O1 and O2 compared its drawer with the golden; the golden is kept and every other surface is still compared. The originals are the two ok() lines below, which ran for it too.
     if (theme === 'flux' && s === 'freewrite') {
       for (const reorg of [false, true]) {
