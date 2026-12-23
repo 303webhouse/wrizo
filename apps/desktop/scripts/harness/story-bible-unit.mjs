@@ -50,7 +50,8 @@ run('B1: those in this script first, by scenes, with the count; the rest after, 
 run('B2: "The Quay" counts QUAY; Also Called counts; MAREN is not Maren Oake, VARNE not Varn', () => {
   const boards = [board('a', 'People', P('maren', 'Maren Oake'), P('harb', 'Ser Odren', { fields: { alsocalled: 'Harbourmaster' } }), card('quay', 'The Quay', { cardKind: 'studio-place' }), card('varn', 'Varn', { cardKind: 'studio-place' }))];
   const b = m.storyBible(boards, names([['HARBOURMASTER', 1], ['MAREN', 2]], [['QUAY', 3], ['VARNE', 4]]));
-  return [J(rows(b.characters)) === J([['harb', 1]]) && J(rows(b.otherCharacters)) === J([['maren', null]]) && J(rows(b.locations)) === J([['quay', 1]]) && J(rows(b.otherLocations)) === J([['varn', null]]), J([rows(b.characters), rows(b.locations), rows(b.otherLocations)])];
+  return [J(rows(b.characters)) === J([['harb', 1]]) && J(rows(b.otherCharacters)) === J([['maren', null]]) && J(rows(b.locations)) === J([['quay', 1]]) && J(rows(b.otherLocations)) === J([['varn', null]])
+    && J(b.characters[0].as) === J(['HARBOURMASTER']) && b.locations[0].as.length === 0, J([rows(b.characters), rows(b.locations), rows(b.otherLocations)])];
 });
 
 run('B3: a scene counts once for a Card, however many of its names are in it', () => {
