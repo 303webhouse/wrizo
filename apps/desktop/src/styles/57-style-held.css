@@ -30,6 +30,13 @@
 /* Section Settings says which Section: its name after the word, quieter, one line (Fable, Dec 22, 9:19 pm) */
 .reorg-text-fold-after{ flex:1 1 auto; min-width:0; margin-left:8px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-mid); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); text-transform:none; letter-spacing:0; }   /* at the row's size: 12 at 2560 was under the floor */
 /* Page Settings' rows at the drawn size in Nomad too (they read 12.5 beside the held rows' 15.5) */
+/* A Section's name after the word never breaks the word: the name gives way (Fable, Dec 23, 8:15) */
+:root:root:root .reorg-text-fold-btn > .reorg-text-fold-word:has(+ .reorg-text-fold-after){ flex:0 0 auto; white-space:nowrap; }
+/* The rule over a heading with its "?" is the whole row's (Fable, Dec 23, 8:15): it was the button's and stopped at the "?". Drawn inside the row, so no height moves. Nomad draws no rule. */
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-text-fold-head{ box-shadow:inset 0 1px 0 var(--ink-border-strong); }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-text-fold-head > .reorg-text-fold-btn{ border-top-color:transparent; }
+/* Make Default is a button of its own width at the right of Page Settings' foot (Fable, Dec 23; picture 12 of set 2) */
+:root [data-drawn]:not(#_) [data-text-fold-body='pagesetup'] .wz-page-setup > .wz-cascade-action{ align-self:flex-end; width:auto; padding-left:12px; padding-right:12px; }
 /* its Style Guide row and "Apply to All Sections" with them (Fable, Dec 23, 12:00 am) */
 :root[data-theme='nomad']:not(#_) [data-drawn] .wz-page-setup :is(.wz-page-setup-label, .wz-page-setup-value, .wz-page-setup-apply, .wz-cascade-switch),
 :root[data-theme='nomad']:not(#_) [data-drawn] :is(.reorg-type-rows, .reorg-guide-row) :is(.wz-page-setup-label, .reorg-type-select){ font-size:var(--drawn-words); }
