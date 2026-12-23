@@ -2798,7 +2798,7 @@ export const CANONICAL_CHROME = {
   diceVowel: "The Name Forge reads names with vowels, in Latin letters for now.",
   diceFew: "{n} names from these sounds. Add another name for more.",
   diceSize: "Size",
-  diceAge: "Age",
+  diceCondition: "Condition",
   diceTerrain: "Terrain",
   diceWeather: "Weather",
   diceRole: "Role",

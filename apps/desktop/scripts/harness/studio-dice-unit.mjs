@@ -36,7 +36,9 @@ const F = load(src('nameForge.ts'));
 
 // ---- D1 ----
 {
-  const WANT = { place: [['size', 8], ['age', 8], ['terrain', 20], ['weather', 12]], person: [['role', 20], ['manner', 12], ['want', 12]], room: [['time', 12], ['weather', 12], ['light', 8], ['ways', 6]] };
+  // PARKED (Fable, Dec 22, 8:18 pm: "Age" becomes "Condition", the word and its key, so a rolled word finds the Place Card's field), the old line verbatim:
+  //  const WANT = { place: [['size', 8], ['age', 8], ['terrain', 20], ['weather', 12]], person: [['role', 20], ['manner', 12], ['want', 12]], room: [['time', 12], ['weather', 12], ['light', 8], ['ways', 6]] };
+  const WANT = { place: [['size', 8], ['condition', 8], ['terrain', 20], ['weather', 12]], person: [['role', 20], ['manner', 12], ['want', 12]], room: [['time', 12], ['weather', 12], ['light', 8], ['ways', 6]] };
   const got = Object.fromEntries(Object.entries(T.TABLES).map(([set, lines]) => [set, lines.map((l) => [l.id, l.table.length])]));
   ok(JSON.stringify(got) === JSON.stringify(WANT), 'D1a the three sets and their lines, each table the size of its die', JSON.stringify(got));
   const all = Object.values(T.TABLES).flat();
