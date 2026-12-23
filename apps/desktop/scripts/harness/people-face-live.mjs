@@ -85,9 +85,10 @@ await withHarness(async (app) => {
       card('hesper', 'Hesper Oake', { cardKind: 'person', fields: { house: to('oake') } }),
       card('oake', 'Oake\nHarbour-keepers of Varn since the flood.', { cardKind: 'house', fields: { crest: to('ph2'), seat: to('varn') } }),
       card('varn', 'Varn', { cardKind: 'pl' }),
+      card('ship', 'The Gull', { cardKind: 'sh' }),
       card('ph1', 'At the harbour', { file: refs[0] }), card('ph2', 'A shield', { file: refs[1] }),
       card('long', 'Ser Long', { cardKind: 'person', fields: { bio: { e: 'pg-long' } } }),
-      META, PERSON, HOUSE, def('pl', 'Place', [{ id: 'note', name: 'Note', type: 'text' }])];
+      META, PERSON, HOUSE, def('pl', 'Place', [{ id: 'note', name: 'Note', type: 'text' }]), def('sh', 'Ship', [{ id: 'note', name: 'Note', type: 'text' }])];
     await ev(`(() => { window.wrizoCreateJournalPage({ id: 'pg-bio', text: 'Sails the salt.', createdAt: ${J(AT)}, source: 'page', origin: 'loose' });
       window.wrizoCreateJournalPage({ id: 'pg-long', text: ${J(LONG)}, createdAt: ${J(AT)}, source: 'page', origin: 'loose' });
       window.wrizoCreateJournalPage({ id: ${J(BOARD)}, text: 'People', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes: ${J(boxes)} }); window.wrizoFlushNow(); return true; })()`);
@@ -184,7 +185,9 @@ await withHarness(async (app) => {
       ok('B: a Page link shows a page mark and its words', !!bio && bio.mark === 'page' && bio.words === '3 words', bio);
       await closeCard();
 
-      await openCard('varn');
+      // PARKED (PRESETS-B, Dec 22: a Place has a face now, so the other kind is one of her own). The former line, verbatim:
+      //>await openCard('varn');
+      await openCard('ship');
       const other = await ev("(() => { const p = document.querySelector('.board-popup'); return p ? { face: !!p.querySelector('[data-card-face]'), label: (p.querySelector('.wz-cf-row dt')?.textContent || '').trim(), shown: !!p.querySelector('.wz-cf-row dt') && getComputedStyle(p.querySelector('.wz-cf-row dt')).display !== 'none' && p.querySelector('.wz-cf-row dt').getBoundingClientRect().width > 10 } : null; })()");
       ok('O: another kind of Card opens as it did: no face, the Kind row with its word', !!other && !other.face && other.label === 'Kind' && other.shown, other);
       await closeCard();

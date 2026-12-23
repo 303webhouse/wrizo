@@ -103,7 +103,9 @@ await withHarness(async (app) => {
       ok(`L [${tag}] the Board's menu closes under Presets; People and Houses stands in the Story door; pressing it adds the two kinds and no Card, and says so`,
         worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && o.before && o.pressed && o.panel && !o.after
         && !!c && c.name === 'People and Houses' && c.line === 'A Person Card and a House Card, linked into a family.' && c.makes === 'Adds two kinds of Card' && c.map === 5
-        && did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:7']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
+        // PARKED (PRESETS-B, Dec 22: a Person has eight fields with Also Called). The former line, verbatim:
+        //>&& did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:7']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
+        && did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:8']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
         { worn, o, c, did, kinds: kinds(boxes), was });
       if (!first) continue;
       first = false;

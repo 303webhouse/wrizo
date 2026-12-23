@@ -1,6 +1,6 @@
 import type { Box } from '../types';
 import type { DeskTermId } from './lexicon/terms';
-import { kindsOn, withKind, withField, moveField } from './cardKinds';
+import { kindsOn, withKind, withField, moveField, fieldsOfKind } from './cardKinds';
 import { STUDIO_KIND_ID, STUDIO_FIELD_ID, STUDIO_WHERE_ID } from './studioFind';
 
 // PEOPLE AND HOUSES, THE TWO KINDS (PRESETS-B; Fable, Dec 22: "a special card preset for character creation with a prebuilt set of connections to other special card presets for houses/clans", Nick;
@@ -59,3 +59,6 @@ export function withPlaces(boxes: Box[], say: (k: DeskTermId) => string, now: st
   }
   return out;
 }
+
+/** Whether this Board's Place kind has been given the Place Card's fields: its Cards then open with their face and fields. Without them (Find Places alone) a Place Card keeps Studio's own few rows. */
+export const hasPlaceCard = (boxes: Box[]): boolean => fieldsOfKind(boxes, STUDIO_KIND_ID).some((f) => PLACE_FIELDS.some(([id]) => id === f.id));
