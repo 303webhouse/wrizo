@@ -118,8 +118,9 @@ for (const T of THEMES) {
 
           await app.emulateDpr(1, W, H);
           await app.goto('/');
-          const seeds = [['wrizo-first-run-complete', '1'], ['wrizo-intake', '0'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '5'], ['wrizo-theme', T.store], ...T.extra];
-          await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of ${J(seeds)}) localStorage.setItem(k, v); history.replaceState(null, '', '/${T.search}#/'); true`);
+          // her settings, not collections: each key written by name (the seeding law: nothing past the seams but a setting, and never through a variable key)
+          const nomadOn = T.id === 'nomad';
+          await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-intake', '0'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-theme', ${J(T.store)}); if (${J(nomadOn)}) { localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); } history.replaceState(null, '', '/${T.search}#/'); true`);
           await app.reload();
           await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoCreateBinder && !!window.wrizoThemePrefs && !document.querySelector('.wz-splash')", { label: 'the seams', timeout: 25000 });
           const ids = await ev(seedPages);
