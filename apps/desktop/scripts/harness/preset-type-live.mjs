@@ -30,6 +30,7 @@ await withHarness(async (app) => {
     return true;
   };
   const boot = async (hash = '#/page/pg-a') => {
+    await app.emulateDpr(1, 1366, 768);   // the desktop's window: the harness's own default is too small for the rail and the Tools menu
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','machina'); null");
     await app.reload();
