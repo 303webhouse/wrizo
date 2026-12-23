@@ -11,6 +11,12 @@
 //   N10 the next mention from her caret, on into the later Sections and round
 //   N11 reading writes nothing
 //   N12 60 Cards in 50,000 words are counted quickly (the middle of five runs under 250 ms)
+// FIRST NAMES (Fable, Dec 23, 8:24 am): a part of a name is never counted by itself; a Person's row says it is there
+//   N13 Will Oake and "Will you come?": the offer may stand, the count does not move by itself
+//   N14 two Oakes: no offer for Oake, on either
+//   N15 a word already in Also Called is counted and not offered; a House called Oake stops the offer of Oake
+//   N16 titles don't qualify; of two words that do, the one with more; places are offered nothing
+//   N17 a press writes the word in Also Called, the count takes it, and Undo puts the Card back; a removed Also Called is offered nothing
 //
 // Run:  node apps/desktop/scripts/harness/story-names-unit.mjs
 import { createRequire } from 'node:module';
@@ -27,12 +33,12 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 12;
+const WANT = 17;
 if (!fs.existsSync(path.join(SRC, 'store', 'storyNames.ts'))) {
   console.log('FAIL  src/store/storyNames.ts does not exist yet\n\nSTORY-NAMES-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
-const res = await build({ stdin: { contents: "export * from './store/storyNames';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
+const res = await build({ stdin: { contents: "export * from './store/storyNames';" + (fs.existsSync(path.join(SRC, 'store', 'firstNames.ts')) ? " export * from './store/firstNames';" : ''), resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 
 const T = '2026-04-01T00:00:00.000Z';
@@ -106,6 +112,39 @@ run('N12: 60 Cards in 50,000 words', () => {
   for (let i = 0; i < 5; i += 1) { const from = performance.now(); m.storyNames(boards, S(words.slice(0, words.length / 2), words.slice(words.length / 2))); times.push(performance.now() - from); }
   const mid = times.sort((a, b) => a - b)[2];
   return [mid < 250, `${Math.round(mid)} ms`];
+});
+
+const offers = (list) => list.map((r) => [r.name, r.mentions, r.offer ? `${r.offer.word} ${r.offer.n}` : '']);
+const say = (k) => ({ peopleFieldAlsoCalled: 'Also Called' }[k] ?? k);
+run('N13: Will Oake and "Will you come?": offered, never counted by itself', () => {
+  const r = one([board('a', P('w', 'Will Oake'))], 'Will you come? Will Oake came.');
+  return [J(offers(r.characters)) === J([['Will Oake', 1, 'Will 1']]), J(offers(r.characters))];
+});
+run('N14: two Oakes: no offer for Oake', () => {
+  const r = one([board('a', P('t', 'Tom Oake'), P('n', 'Ann Oake'))], 'Oake said. Oake left. Tom waved.');
+  return [J(offers(r.characters)) === J([['Tom Oake', 0, 'Tom 1'], ['Ann Oake', 0, '']]), J(offers(r.characters))];
+});
+run('N15: already in Also Called: counted, not offered; a House called Oake stops Oake', () => {
+  const r = one([board('a', P('m', 'Maren Oake', 'Maren'), H('h', 'Oake'))], 'Maren sat. Oake stood. Oake.');
+  return [J(offers(r.characters)) === J([['Maren Oake', 1, '']]), J(offers(r.characters))];
+});
+run('N16: no titles, the word with more, no offer for a place', () => {
+  const r = one([board('a', P('c', 'Captain Reyes'), P('m', 'Maren Tide'), P('s', 'Old Sister Bree'), L('q', 'North Quay'))], 'Captain. Captain. Reyes. Old Sister. Maren, Maren, Maren. Tide. North of it. Quay.');
+  return [J(offers(r.characters)) === J([['Captain Reyes', 0, 'Reyes 1'], ['Maren Tide', 0, 'Maren 3'], ['Old Sister Bree', 0, '']]) && J(offers(r.locations)) === J([['North Quay', 0, '']]), J([offers(r.characters), offers(r.locations)])];
+});
+run('N17: the press writes Also Called, the count takes it, Undo puts the Card back; a removed Also Called is offered nothing', () => {
+  const b = board('a', P('m', 'Maren Oake', 'Harbourmaster'));
+  const words = 'Maren Oake. Maren. Maren.';
+  const was = J(b.boxes);
+  const done = m.withAlsoCalled(b.boxes, 'm', 'Maren', say, T);
+  const after = done && one([{ ...b, boxes: done.boxes }], words).characters[0];
+  const back = done && m.withoutAlsoCalled(done.boxes, done.taken);
+  const changed = done && m.withoutAlsoCalled(done.boxes.map((x) => (x.id === 'm' ? { ...x, fields: { alsocalled: 'Harbourmaster, Maren, Ren' } } : x)), done.taken);
+  const gone = board('g', P('o', 'Sela Varne'));
+  gone.boxes = gone.boxes.map((x) => (x.id === 'kind-person' ? { ...x, cardKindDef: { ...x.cardKindDef, fields: x.cardKindDef.fields.map((f) => ({ ...f, hidden: true })) } } : x));
+  const none = one([gone], 'Sela.').characters[0];
+  return [!!done && done.boxes.find((x) => x.id === 'm').fields.alsocalled === 'Harbourmaster, Maren' && after.mentions === 3 && !after.offer && J(back) === was && changed === null && !none.offer && m.withAlsoCalled(gone.boxes, 'o', 'Sela', say, T) === null,
+    J([done?.taken, after?.mentions, after?.offer ?? null, J(back) === was, changed, none.offer ?? null])];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

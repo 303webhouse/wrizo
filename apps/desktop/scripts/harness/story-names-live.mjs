@@ -6,6 +6,7 @@
 //   M               Page Settings' Middle Tab brings Ink back, and Names again
 //   K               a Story Page with ink on it keeps Ink, and Names can't be picked there
 //   F               Free Write has no Front menu to change, and a Page with no type keeps Ink
+//   O               "+2" beside Maren Oake says "Maren" stands alone twice; nothing is written until the press, which puts it in her Card's Also Called and counts it; Undo puts the Card back (Fable, Dec 23, 8:24 am)
 // Run:  node apps/desktop/scripts/harness/story-names-live.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -14,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 9;
+const WANT = 10;
 
 const ONE = 'Maren Oake watched the harbour from the Anchor.\n\nJonah came late. The Harbourmaster did not wait for him.\n\nShe will not say it.';
 const TWO = "Jonah's boat was gone. Jonah was not in it.";
@@ -47,7 +48,7 @@ await withHarness(async (app) => {
     if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 1100);
   };
   let n = 0;
-  const open = async ({ theme = 'machina', width, height, mode = 'drafting', type = 'story', ink = false }) => {
+  const open = async ({ theme = 'machina', width, height, mode = 'drafting', type = 'story', ink = false, two = TWO }) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -56,7 +57,7 @@ await withHarness(async (app) => {
     const ids = [`sn-${tag}-1`, `sn-${tag}-2`];
     await ev(`(() => { const W = window; const p = W.wrizoCreateProject('Salt Road'); ${type ? `W.wrizoPatchProject(p.id, { docSettings: { menuType: ${J(type)} } });` : ''}
       W.wrizoCreateJournalPage({ id: ${J(ids[0])}, text: ${J(ONE)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 0, createdAt: '2026-04-01T00:00:00.000Z' });
-      W.wrizoCreateJournalPage({ id: ${J(ids[1])}, text: ${J(TWO)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 1, createdAt: '2026-04-01T00:00:01.000Z' });
+      W.wrizoCreateJournalPage({ id: ${J(ids[1])}, text: ${J(two)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 1, createdAt: '2026-04-01T00:00:01.000Z' });
       W.wrizoCreateJournalPage({ id: 'sn-${tag}-b', text: 'People', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(BOXES)} });
       ${ink ? `W.wrizoPatchEntry(${J(ids[0])}, { strokes: [{ points: [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.1 }] }] });` : ''}
       for (const id of ${J(ids)}) localStorage.setItem('wrizo-mode-page-' + id, ${J(mode)});
@@ -140,6 +141,19 @@ await withHarness(async (app) => {
   at = await open({ width: 1366, height: 768, type: null });
   const plain = await ev(TABS);
   ok('F Free Write has no Front menu to change, and a Page with no type keeps Ink', J(free) === J([]) && J(plain) === J(['Text', 'Ink', 'Sections']), { free, plain });
+  // O: a part of her name, offered and never counted by itself
+  at = await open({ width: 1366, height: 768, two: `${TWO} Maren waited. Maren left.` });
+  await toNames();
+  const card = () => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.board)}); return e ? e.boxes.find((b) => b.id === 'maren')?.fields?.alsocalled ?? null : null; })()`);
+  const offer = () => ev("(() => { const r = document.querySelector('[data-name-row=\"Maren Oake\"]'); const o = r && r.querySelector('[data-offer]'); const s = document.querySelector('[data-names-taken]'); return { offer: o ? o.textContent : null, says: o ? o.title : null, mentions: r?.querySelector('[data-name-mentions]')?.textContent.replace(o ? o.textContent : '', '') ?? null, line: s ? s.textContent : null }; })()");
+  const o0 = await offer(), c0 = await card();
+  await press('[data-name-row="Maren Oake"] [data-offer]', 1200);
+  const o1 = await offer(), c1 = await card();
+  await press('[data-names-taken] [data-names-undo]', 1200);
+  const o2 = await offer(), c2 = await card();
+  ok('O "+2" says "Maren" stands alone twice; the press puts it on her Card and counts it; Undo puts the Card back',
+    o0.offer === '+2' && o0.says === '“Maren” 2 Times. Count Them Too' && o0.mentions === '2' && c0 === 'Harbourmaster' && o1.offer === null && o1.mentions === '4' && c1 === 'Harbourmaster, Maren' && /“Maren” is on Maren Oake's Card now\./.test(o1.line || '')
+      && o2.offer === '+2' && o2.mentions === '2' && c2 === 'Harbourmaster' && o2.line === null, { o0, c0, o1, c1, o2, c2 });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
