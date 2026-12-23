@@ -1,10 +1,11 @@
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn, rowsOfCard } from './cardKinds';
-import { namedCards, nameKey } from './cardNames';
+import { namedCards, nameKey, type NamedCard } from './cardNames';
 import { plainLines } from './entryText';
 import type { DeskTermId } from './lexicon/terms';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
+import { canTake, heldByOthers, partsOf } from './firstNames';
 import { isPictureField } from './peoplePickers';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITING, STUDIO_WHERE_ID, withPlaceKind } from './studioFind';
 
@@ -17,7 +18,7 @@ import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITI
 
 export interface BibleBoard { id: string; name: string; boxes?: Box[] | null }
 type Named = readonly { name: string; scenes: readonly { no: number }[] }[];
-export interface BibleRow { board: string; boardName: string; card: string; name: string; words: string; picture?: string; scenes: number | null; as: string[]; twin: boolean }
+export interface BibleRow { board: string; boardName: string; card: string; name: string; words: string; picture?: string; scenes: number | null; as: string[]; twin: boolean; offer?: { word: string; cue: string; n: number } }
 export interface StoryBible { characters: BibleRow[]; otherCharacters: BibleRow[]; locations: BibleRow[]; otherLocations: BibleRow[]; houses: BibleRow[] }
 
 type Kind = 'person' | 'place' | 'house';
@@ -37,14 +38,17 @@ const sceneMap = (list: Named): Map<string, Said> => {
   return out;
 };
 
+/** Her named Cards on one Board that are a Person, a Place or a House, each with its kind. Story Bible and a story's Names (store/storyNames.ts) read the same ones. */
+export function kindedCards(board: BibleBoard): (NamedCard & { kind: Kind })[] {
+  const kinds = new Map(kindsOn(liveBoxes(board.boxes)).map((k) => [k.id, nameKey(k.name)]));
+  return namedCards([board]).flatMap((c) => { const kind = kindOfCard(c.card.cardKind, kinds.get(c.card.cardKind ?? '') ?? ''); return kind ? [{ ...c, kind }] : []; });
+}
+
 export function storyBible(boards: readonly BibleBoard[], script: { characters: Named; locations: Named }): StoryBible {
   const rows: Record<Kind, { row: BibleRow; keys: string[] }[]> = { person: [], place: [], house: [] };
   for (const board of boards) {
     const boxes = liveBoxes(board.boxes);
-    const kinds = new Map(kindsOn(boxes).map((k) => [k.id, nameKey(k.name)]));
-    for (const { card, name, also } of namedCards([board])) {
-      const kind = kindOfCard(card.cardKind, kinds.get(card.cardKind ?? '') ?? '');
-      if (!kind) continue;
+    for (const { card, name, also, kind } of kindedCards(board)) {
       const value = rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value;
       const picture = value && typeof value === 'object' && value.e === board.id ? boxes.find((x) => x.id === value.b)?.file : undefined;
       const row: BibleRow = { board: board.id, boardName: board.name, card: card.id, name, words: plainLines(card.text ?? '').slice(1).join(' '), scenes: null, as: [], twin: false };
@@ -69,7 +73,17 @@ export function storyBible(boards: readonly BibleBoard[], script: { characters: 
     met.sort((a, b) => (b.row.scenes as number) - (a.row.scenes as number) || a.first - b.first);
     return [met.map((m) => m.row), rest];
   };
-  const [characters, otherCharacters] = split(rows.person, sceneMap(script.characters));
+  const said = sceneMap(script.characters);
+  const [characters, otherCharacters] = split(rows.person, said);
+  // A CUE THAT IS ONE WORD OF HER NAME (Fable, Dec 23, 8:24 am: JORY, and a Card called Jory Oake) is offered, never counted by itself (store/firstNames.ts): the lists stand as they were, and the row says so.
+  const persons = new Set(rows.person.map(({ row }) => `${row.board} ${row.card}`));
+  const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => c.card.cardKind).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
+  const boxesOf = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
+  for (const { row, keys } of rows.person) {
+    const best = partsOf(row.name, keys, (w) => theirs(w, `person ${nameKey(row.name)}`)).map((word) => ({ word, hit: said.get(nameKey(word)) })).filter((p) => p.hit)
+      .sort((a, b) => (b.hit as Said).nos.size - (a.hit as Said).nos.size).find((p) => canTake(boxesOf.get(row.board) ?? [], row.card, p.word));
+    if (best?.hit) row.offer = { word: best.word, cue: best.hit.said[0], n: best.hit.nos.size };
+  }
   const [locations, otherLocations] = split(rows.place, sceneMap(script.locations));
   return { characters, otherCharacters, locations, otherLocations, houses: rows.house.map((h) => h.row) };
 }

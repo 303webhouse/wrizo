@@ -4,9 +4,10 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { storyBible, type BibleRow, type StoryBible as Bible } from '../store/storyBible';
-import { addBibleCard, bibleBoards, bibleNames, bibleProjectTitle } from '../store/storyBibleStore';
+import { addBibleCard, bibleBoards, bibleNames, bibleProjectTitle, takeFirstName } from '../store/storyBibleStore';
 import { useFileUrl } from '../store/useFileUrl';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
+import { OfferButton, TakenLine, type TakenName } from './FirstNameOffer';
 import { openScriptPlace } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
 
@@ -28,6 +29,8 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
   const [said, setSaid] = useState('');
   const [houses, setHouses] = useState(false);
   const [more, setMore] = useState(false);
+  const [taken, setTaken] = useState<TakenName | null>(null);
+  useEffect(() => { if (!open) setTaken(null); }, [open]);
   const untitled = t('reorgUntitled');
   const count = useCallback(() => {
     setData((was) => ({ bible: storyBible(bibleBoards(entryId, untitled), bibleNames(entryId)), project: bibleProjectTitle(entryId), n: (was?.n ?? 0) + 1 }));
@@ -44,6 +47,16 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
 
   if (!data) return <div className="wz-sb" data-story-bible="" data-counts={0} />;
   const { bible } = data;
+  // a row with an offer comes up into Characters: an offer folded away under More is one she never sees
+  const characters = [...bible.characters, ...bible.otherCharacters.filter((r) => r.offer)];
+  const others = bible.otherCharacters.filter((r) => !r.offer);
+  const take = (row: BibleRow, word: string) => {
+    const undo = takeFirstName(row.board, row.card, word, t);
+    if (!undo) return;
+    setTaken({ word, name: row.name, undo });
+    count();
+  };
+  const says = (word: string, n: number) => (n === 1 ? t('storyBibleOfferOne') : t('storyBibleOffer')).replace('{word}', () => word).replace('{n}', String(n));
 
   const openCard = (row: BibleRow) => {
     const board = getJournalEntry(row.board);
@@ -78,6 +91,7 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
             </span>
             {!!row.scenes && <span className="wz-sb-scenes">{row.scenes === 1 ? t('storyBibleScene') : t('storyBibleScenes').replace('{n}', String(row.scenes))}</span>}
           </button>
+          {row.offer && <OfferButton label={`+ ${row.offer.cue}`} says={says(row.offer.word, row.offer.n)} onTake={() => take(row, (row.offer as { word: string }).word)} />}
         </li>
       ))}
     </ul>
@@ -108,10 +122,11 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
   return (
     <div className="wz-sb" data-story-bible="" data-counts={data.n}>
       {said && <p className="wz-sb-said" data-sb-said="" role="status">{said}</p>}
-      {group('person', t('scriptCharacters'), bible.characters, bible.otherCharacters, t('storyBibleAddPerson'), t('storyBibleNoPeople'))}
+      {group('person', t('scriptCharacters'), characters, others, t('storyBibleAddPerson'), t('storyBibleNoPeople'))}
+      {taken && <TakenLine line={t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => taken.name)} undoWord={t('storyNamesUndo')} onUndo={() => { taken.undo(); setTaken(null); count(); }} />}
       {group('place', t('scriptLocations'), bible.locations, bible.otherLocations, t('storyBibleAddPlace'), t('storyBibleNoPlaces'))}
       {fold('houses', t('chartHouses'), houses, setHouses, bible.houses, true)}
-      {fold('more', data.project ? t('storyBibleMore').replace('{project}', () => data.project as string) : t('storyBibleMoreLoose'), more, setMore, [...bible.otherCharacters, ...bible.otherLocations], false)}
+      {fold('more', data.project ? t('storyBibleMore').replace('{project}', () => data.project as string) : t('storyBibleMoreLoose'), more, setMore, [...others, ...bible.otherLocations], false)}
     </div>
   );
 });

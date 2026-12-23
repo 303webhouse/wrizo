@@ -20,6 +20,10 @@ export interface NamedCard { board: string; card: Box; name: string; also: strin
 const ALSO_ID = 'alsocalled';
 const ALSO_NAME = 'also called';
 
+/** The kind's Also Called field, where she has one that shows: the preset's by its id (renamed or not), or one she made by its name. */
+export const alsoFieldOf = <F extends { id: string; name: string; hidden?: boolean }>(fields: readonly F[] | undefined): F | undefined =>
+  fields?.find((f) => f.id === ALSO_ID && !f.hidden) ?? fields?.find((f) => !f.hidden && f.name.replace(/\s+/g, ' ').trim().toLowerCase() === ALSO_NAME);
+
 /** The Also Called of one Card: the preset's field by its id (renamed or not), or a field she made by its name. A field she removed says nothing. */
 function alsoCalled(card: Box, fields: { id: string; name: string; hidden?: boolean }[] | undefined): string[] {
   const out: string[] = [];
