@@ -166,6 +166,8 @@ await withHarness(async (app) => {
   ok('K3 [successor] Style Guide > APA is saved to the DOC\'s own record (docSettings.styleGuide), sets APA\'s Page Setup on every Part of the Doc, writes no word, and touches nothing outside the Doc; the page\'s own styleGuide key is no longer the store',
     !!docRec && !!docRec.docSettings && docRec.docSettings.styleGuide === 'apa' && everyPartSet && textsSame && outsideSame && (w1b.pageSettings || {}).styleGuide === undefined, { docRec: docRec && docRec.docSettings, everyPartSet, textsSame, outsideSame });
 
+  // L104 (Fable, Dec 22): line spacing shows on her page now, so K3's APA (2.0) has made her words taller; K4 compares the page with what it was just before its own picks
+  const r0k4 = await app.evalJs(PAGE);
   const t4a = await app.evalJs(TEXTS);
   await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
   await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
@@ -187,7 +189,8 @@ await withHarness(async (app) => {
   ok('K4 [successor] Special Parts lists Title Page, Abstract, Table of Contents, Acknowledgements, References (APA\'s word), Appendix; Title Page adds "Title Page" (template title) FIRST; the sources pick adds "References" (template bibliography) LAST; she stays on her page; no other text changes',
     JSON.stringify(specials) === JSON.stringify([['title', 'Title Page'], ['abstract', 'Abstract'], ['toc', 'Table of Contents'], ['ack', 'Acknowledgements'], ['sources', 'References'], ['appendix', 'Appendix']])
       && order.length === 6 && order[0][1] === 'Title Page' && order[0][2] === 'title' && order[5][1] === 'References' && order[5][2] === 'bibliography'
-      && order.slice(1, 5).map((o) => o[0]).join(',') === 'wb-1,wb-2,wb-3,wb-4' && kept && r0 === r1 && sameNode && /wb-1/.test(here), { specials, order, kept, r0, r1, sameNode, here });
+      // PARKED, NOT DELETED (L104), verbatim: && order.slice(1, 5).map((o) => o[0]).join(',') === 'wb-1,wb-2,wb-3,wb-4' && kept && r0 === r1 && sameNode && /wb-1/.test(here), { specials, order, kept, r0, r1, sameNode, here });
+      && order.slice(1, 5).map((o) => o[0]).join(',') === 'wb-1,wb-2,wb-3,wb-4' && kept && r0k4 === r1 && sameNode && /wb-1/.test(here), { specials, order, kept, r0: r0k4, r1, sameNode, here });
 
   // K5 Presets (Fable, Nov 20, 4:15 pm; the approved draft): the Standard Doc's four groups (3 academic, 4 business, 4 web and journalism, 3 creative); a preset in a Doc with words adds its Parts after hers
   const t5a = await app.evalJs(TEXTS);

@@ -130,6 +130,8 @@ export const GATED_SEARCH: { readonly presets: Readonly<Record<string, readonly 
 };
 
 /** PRESETS-B: the search words of a Board's four Visual presets (load-sheet-visual.md section 3). No search covers a Board's presets yet, so they are kept here and attached to none (Fable, Dec 4, 12:53 am) */
+// People and Houses (decks/people.ts)
+export const PEOPLE_SEARCH: readonly string[] = ['family', 'family tree', 'lineage', 'genealogy', 'characters', 'clan', 'people', 'house'];
 export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "visual-thumbnail": ["thumbnails", "page roughs", "page layouts", "pacing"],
   "visual-comic": ["comic", "manga", "graphic novel", "panels"],

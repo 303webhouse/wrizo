@@ -14,35 +14,108 @@ export interface LineUnit {
   starts: number[];
   /** The row's first clean offset in the section's text. */
   base: number;
+  /** Space above its first line that a page's top does not keep (the file's gap between paragraphs). */
+  before?: number;
+  /** Space above its first line that goes with it, at a page's top too (a heading the file sets over it: it is never left at a page's foot). */
+  lead?: number;
+  /** The part of one line's pitch below the letters that the line spacing adds: a page's LAST line may hang it into the margin (Word and LibreOffice need only the line itself to fit). */
+  hang?: number;
 }
 
-// the text height of a page: 11 page-inches less the .85in top and bottom margins (desk-frame §9's padding), at scale 1 [pageBreaks §2]
-export const PAGE_TEXT_H = LETTER_IN_BASE * (11 - 2 * 0.85);
+// the text height of a page on normal margins: 11 page-inches less the file's inch at the top and the bottom, at scale 1. A Doc's own setup gives its own (store/pageGeometry.ts pageBody) [pageBreaks §2]
+export const PAGE_TEXT_H = LETTER_IN_BASE * 9;
 
 // THE WHOLE-LINE WALK: a page holds whole line boxes while the sum of their pitches (row height / row lines) fits the page's text height; the
 // break is the first character of the first line that does not fit. Nothing is decided from a deep pixel position, so a page 160 sheets down
-// breaks where page 2 would (the probe's 50k one-line drift came from chaining viewport rects) [pageBreaks §3]
-export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] {
+// breaks where page 2 would (the probe's 50k one-line drift came from chaining viewport rects). `used0` is what already stands on the page it
+// starts on (a Section that flows on from the one before); `used` is what stands on its last page [pageBreaks §3]
+export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {
   const br: number[] = [];
   const EPS = 1e-6;
-  let used = 0;
+  let used = used0;
   let i = 0;
   let j = 0;   // the first line of units[i] not yet placed
   while (i < units.length) {
     const u = units[i];
     const n = Math.max(1, u.n);
     const p = u.h / n;
-    const remain = (n - j) * p;
-    if (used + remain <= H + EPS) { used += remain; i++; j = 0; continue; }
-    let k = Math.floor((H - used) / p + EPS);
-    if (k <= 0 && used === 0) k = 1;   // a line taller than a page still takes one
+    const extra = j === 0 ? (u.lead ?? 0) + (used > 0 ? u.before ?? 0 : 0) : 0;
+    const remain = extra + (n - j) * p;
+    const over = u.hang ?? 0;
+    if (used + remain - over <= H + EPS) { used += remain; i++; j = 0; continue; }
+    let k = p > 0 ? Math.floor((H - used - extra + over) / p + EPS) : 0;
+    // Word's widow and orphan control (on unless a file says otherwise, and ours says nothing): never one line of a paragraph alone at a page's foot or at its head
+    const left = n - j;
+    if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; }
+    if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor((H + over) / p + EPS))) : 0;   // at a page's top something must be taken: a line taller than a page still takes one
     const line = j + k;
     if (line >= n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; }   // a guard: cannot happen while k < n - j
     br.push(u.base + (u.starts[line] ?? 0));
     used = 0;
     j = line;
   }
-  return br;
+  return { breaks: br, used };
+}
+/** The breaks of one run of lines that starts a page. */
+export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] { return walkRun(units, H).breaks; }
+
+// a line the file sets as a paragraph of its own: a heading, a quote, a list line (store/proseDoc.ts joins only plain lines of one look)
+const OWN_PARAGRAPH = /^\s*(#{1,6}\s|>|[-*+\u2022\u25cb\u25aa]\s|\d+[.)]\s)/;
+/** The file's paragraphs over the screen's lines, one unit each: plain lines that follow one another are one paragraph (the file joins them with line breaks), a blank line ends it and several end one. A blank
+ *  takes no line of its own; the first paragraph after it takes `gap` above it. A unit's line starts are offsets from its first line's. */
+export function paragraphUnits(lines: readonly string[], units: readonly LineUnit[], gap: number): LineUnit[] {
+  const out: LineUnit[] = [];
+  let cur: LineUnit | null = null, blank = false, joins = false;
+  units.forEach((u, i) => {
+    const line = lines[i] ?? '';
+    if (line.trim() === '') { blank = true; cur = null; return; }
+    const own = OWN_PARAGRAPH.test(line);
+    if (cur && joins && !own) {
+      cur.h += u.h;
+      cur.n += Math.max(1, u.n);
+      for (const s of u.starts) cur.starts.push(u.base - cur.base + s);
+      return;
+    }
+    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}) };
+    out.push(cur);
+    blank = false; joins = !own;
+  });
+  return out;
+}
+
+/** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */
+export interface RunPart { units: LineUnit[]; H: number; newPage: boolean }
+export interface PartPages {
+  /** Its own breaks, as offsets in its text. */
+  breaks: number[];
+  /** Pages of the Doc before the one its first line stands on: a caret's page is `before + pageAt(breaks, caret)`. */
+  before: number;
+  /** True when its first line opens a page of its own. */
+  startsPage: boolean;
+  /** What stood on the page it started on before it (the per-key walk starts there). */
+  used0: number;
+}
+/** Every Section's pages, counted straight on; a Section with nothing in it takes none. */
+export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total: number } {
+  let page = 0, used = 0, any = false;
+  const out = parts.map((part) => {
+    if (!part.units.length) return { breaks: [], before: page, startsPage: false, used0: used };
+    if (any && part.newPage) { page += 1; used = 0; }
+    any = true;
+    const used0 = used;
+    const r = walkRun(part.units, part.H, used0);
+    const at = { breaks: r.breaks, before: page, startsPage: used0 === 0, used0 };
+    page += r.breaks.length; used = r.used;
+    return at;
+  });
+  return { parts: out, total: page + 1 };
+}
+
+/** Keep `value` under `key` as the newest, and only the `cap` newest keys. */
+export function keepLast<K, V>(kept: Map<K, V>, key: K, value: V, cap: number): void {
+  kept.delete(key);
+  kept.set(key, value);
+  while (kept.size > cap) kept.delete(kept.keys().next().value as K);
 }
 
 /** The 1-based page (within its section) that holds clean offset `offset`: 1 + the breaks at or before it. Arithmetic, no layout. */
@@ -65,7 +138,7 @@ export interface PageBreakState {
   total: number;
   /** The caret's page in the Doc (before + pageAt(breaks, caret)). */
   page: number;
-  /** True when this section has a section above it: its first line then opens with a pair (spec §2). */
+  /** True when this section has a section above it and opens a page of its own: its first line then opens with a pair (spec §2). */
   sectionHead: boolean;
   /** Bumped whenever the breaks themselves change (the marks redraw on it; a caret move alone does not bump it). */
   version: number;

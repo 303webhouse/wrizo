@@ -1,4 +1,5 @@
 import { zipStore } from './zipStore';
+import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import { proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 
@@ -68,7 +69,6 @@ const styles = (): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault
 }<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0"/></w:pPr></w:style></w:styles>`;
 const numbering = (): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪'].map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${[1, 2, 3].map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}</w:numbering>`;
 // ---- her page setup: margins (the screen's own 0.684 and 1.526 inch), the head and the foot
-const MARGIN: Record<PageSetup['margins'], number> = { normal: 1440, narrow: 985, wide: 2197 };
 const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
 /** The head or the foot of one setup: her line (centred, small), then the page number where she put it. A foot with only a centred number is the file's first foot, written as it always was. Null: nothing stands there. */
 function edge(kind: 'head' | 'foot', s: PageSetup): string | null {
@@ -81,7 +81,7 @@ function edge(kind: 'head' | 'foot', s: PageSetup): string | null {
   const tag = kind === 'head' ? 'hdr' : 'ftr';
   return `${HEAD}<w:${tag} ${W}>${ps.join('')}</w:${tag}>`;
 }
-const sectPr = (s: PageSetup, refs: string, endnotes: boolean): string => `<w:sectPr>${refs}${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${MARGIN[s.margins]}" w:right="${MARGIN[s.margins]}" w:bottom="${MARGIN[s.margins]}" w:left="${MARGIN[s.margins]}" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`;
+const sectPr = (s: PageSetup, refs: string, endnotes: boolean): string => `<w:sectPr>${refs}${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${WORD_MARGIN_TWIPS[s.margins]}" w:right="${WORD_MARGIN_TWIPS[s.margins]}" w:bottom="${WORD_MARGIN_TWIPS[s.margins]}" w:left="${WORD_MARGIN_TWIPS[s.margins]}" w:header="${WORD_EDGE_TWIPS}" w:footer="${WORD_EDGE_TWIPS}" w:gutter="0"/></w:sectPr>`;
 const document = (body: string, last: string): string => `${HEAD}<w:document ${W}><w:body>${body}${last}</w:body></w:document>`;
 const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/></Types>`;

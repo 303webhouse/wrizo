@@ -72,6 +72,8 @@
 /* the row names keep their room (the Wrizors' pass 1, REAL 4): a Plan row's name and an asset row's label take the row's width, so the row's buttons wrap to a second line instead of squeezing the name to a few letters. Always visible: a touch screen has no hover */
 :root[data-arbor2][data-theme='plateau'] .wz-back-plan-row{ flex-wrap:wrap; row-gap:2px; }
 :root[data-arbor2][data-theme='plateau'] .wz-back-plan-row > .wz-back-plan-name{ flex:1 1 calc(100% - 40px); }
+/* with the Plan's basics on, a row ends in its tick or "no Section" at the right, as Machina's (B4): the name takes what is left (Fable, Dec 22) */
+:root[data-arbor2][data-theme='plateau'] .wz-back-plan[data-plan-basics] .wz-back-plan-row > .wz-back-plan-name{ flex:1 1 0; min-width:0; }
 :root[data-arbor2][data-theme='plateau'] .wz-back-asset{ flex-wrap:wrap; row-gap:2px; padding-top:3px; padding-bottom:3px; }
 :root[data-arbor2][data-theme='plateau'] .wz-back-asset .wz-links-label{ flex:1 1 calc(100% - 80px); }
 /* the "+" menus and short lists sit on Arbor's raised surface: #F6F1E4 by day, #261A12 by night */

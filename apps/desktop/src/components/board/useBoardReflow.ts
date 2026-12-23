@@ -1,6 +1,8 @@
-import { useState, useEffect, useLayoutEffect, type MutableRefObject, type Dispatch, type SetStateAction } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, type MutableRefObject, type Dispatch, type SetStateAction } from 'react';
 import { type Box } from '../../types';
-import { naturalPx, MIN_TEXT_H, MEASURE_TOLERANCE_PX } from './geometry';
+import { naturalPx, MIN_TEXT_H, MEASURE_TOLERANCE_PX, BOARD_MAX_Y } from './geometry';
+import { drawnShape, keptOnBoard, SHAPE_ASPECT } from '../../store/cardShape';
+import { shapeWidthPx, shapeLeastPx } from './shapeFit';
 import { CARD_H } from '../../decks/layout';
 import { fitDealtRows } from '../../decks/rowFit';
 
@@ -51,6 +53,7 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
     return () => document.removeEventListener('load', loaded, true);
   }, []);
 
+  const shapeSigs = useRef(new Map<string, string>());   // what a shaped Card was last fitted to: it is fitted again only when its words, its face or the Board's width change
   useLayoutEffect(() => {
     if (pageWidthPx <= 0 || !widthMeasured) return;
     // BUG 32c - sizedByHand: which cards are fitted to their content (grown AND shrunk) in this pass. A card is, when it is AUTO (no `sizedByHand`), not a ported notecard, and the writer has acted on it in this
@@ -67,6 +70,16 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
       const el = measureEls.current.get(b.id);
       if (!el) return b;
       const storedPx = b.h * pageWidthPx;
+      // NOMAD N3: a circle, a triangle and a hexagon keep their proportions, so they grow both ways, until every word lies inside the outline; one she has written in, and never sized, also draws in again
+      const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
+      if (shape && aspect) {
+        const sig = [shape, b.text, b.fontFace?.name, b.fontSize, pageWidthPx, fontTick].join('\u0000');
+        const draws = !b.sizedByHand && touched.has(b.id) && shapeSigs.current.get(b.id) !== sig;
+        shapeSigs.current.set(b.id, sig);
+        const wPx = shapeWidthPx(el, shape, draws ? shapeLeastPx(shape) : b.w * pageWidthPx, pageWidthPx);
+        if (Math.abs(wPx - b.w * pageWidthPx) <= MEASURE_TOLERANCE_PX && Math.abs(wPx * aspect - storedPx) <= MEASURE_TOLERANCE_PX) return b;
+        return keptOnBoard({ ...b, w: wPx / pageWidthPx, h: (wPx * aspect) / pageWidthPx }, BOARD_MAX_Y);
+      }
       if (!b.sizedByHand && !b.sourceEntryId && (touched.has(b.id) || (!!b.deckStep && touchedRows.has(rowOf(b))))) {
         const targetPx = Math.max(naturalPx(el), (b.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx);   // content height, never below the deal's own card height (a dealt card) or the least a text card can be
         if (Math.abs(targetPx - storedPx) <= MEASURE_TOLERANCE_PX) return b;

@@ -40,6 +40,7 @@ function dressOnly(v: PageSettings | null): PageSettings | null {
   const { kind, styleGuide, template, hiddenPlanCards, name, level, color, nomadSky, own, ownGone, menuType, middleTab, walk, lengthLimit, ...dress } = v as PageSettings & Record<string, unknown>;
   void menuType; void middleTab;   // the type is a fact about THIS page (Fable, Dec 22), as its style guide is
   void kind; void styleGuide; void template; void hiddenPlanCards; void name; void level; void color; void lengthLimit; void nomadSky; void own; void ownGone;
+  delete (dress as Record<string, unknown>).export;   // the Export window's memory (Nick, Dec 21; reorg/exportMemory.ts) is a fact about THIS page, never dress
   return dress as PageSettings;
 }
 

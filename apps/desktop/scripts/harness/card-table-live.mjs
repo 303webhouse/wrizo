@@ -104,7 +104,9 @@ await withHarness(async (app) => {
   ok('O1: switch off: no Table among the views, though the Board has kinds', off.views.length >= 3 && !off.views.includes('table') && !off.table && off.canvas, J(off));
   await open(app, 'ct-off', { theme: 'plateau' });   // Arbor
   const arbor = await screen(app);
-  ok('O2: Arbor with the switch on: none either', arbor.theme !== 'machina' && arbor.views.length >= 3 && !arbor.views.includes('table') && !arbor.table, J(arbor));
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the Table view). The former line, verbatim:
+  //>ok('O2: Arbor with the switch on: none either', arbor.theme !== 'machina' && arbor.views.length >= 3 && !arbor.views.includes('table') && !arbor.table, J(arbor));
+  ok('O2 [successor]: Arbor with the switch on: the Table is among the views, as in Machina', arbor.theme === 'plateau' && arbor.views.length >= 3 && arbor.views[arbor.views.length - 1] === 'table' && arbor.tableName === 'Table', J(arbor));
 
   await open(app, 'ct-none');
   const none = await screen(app);

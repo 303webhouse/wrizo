@@ -18,6 +18,7 @@ import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { TutorAgree } from '../../components/TutorAgree';
 import { withCardValue } from '../../store/cardKinds';
 import { linkTarget } from '../CardFields';
+import { drawnTurn, roomOf } from '../../store/cardShape';
 
 // STUDIO · THE FIRST PAIR, the screen (TUTOR-B; Fable, Dec 14, 2:28 am; STUDIO's frames of Dec 13). FIND PLACES and WHAT'S MISSING? on one Board in a Project, in the Feedback tab under Talk It Through.
 // Behind ?studio=1, OFF by default (store/studioGate.ts), and the server's STUDIO_ON; with No AI on nothing is drawn and no call is made.
@@ -88,7 +89,7 @@ function drawnNow(boxes: ReadonlyArray<import('../../types').Box>, aTitle: strin
   if (!(W > 0)) return undefined;
   const around = (el: HTMLElement): { above: number; below: number } => {
     const r = el.getBoundingClientRect();
-    const scale = r.width / el.offsetWidth || 1;
+    const scale = canvas.getBoundingClientRect().width / canvas.offsetWidth || 1;   // the Board's own scale: a turned Card's upright rectangle is wider than the Card
     let top = r.top, bottom = r.bottom;
     el.querySelectorAll('.flux3-node-h, .flux3-node-f, .flux3-node-t').forEach((f) => {
       const q = f.getBoundingClientRect();
@@ -205,7 +206,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
     const boxes = latest.boxes ?? [];
     const rows = view.rows.filter((r) => rowTicks.has(r.name));
     const now = new Date().toISOString();
-    const plan = planCards({ rows, held: boxes, relations: view.rels, now, newId: generateId, titleOf, drawn: drawnNow(boxes, titleOf(rows[0]?.pageId ?? '') || COPY.heading) });
+    const plan = planCards({ rows, held: boxes.map((b) => (drawnTurn(b) ? { ...b, ...roomOf(b) } : b)), relations: view.rels, now, newId: generateId, titleOf, drawn: drawnNow(boxes, titleOf(rows[0]?.pageId ?? '') || COPY.heading) });
     if (plan.cards.length === 0) return;
     saveJournalEntry({ ...latest, boxes: boxes.concat(withPlaceKind(boxes, now), plan.cards) });
     setAdded({ ids: plan.cards.map((c) => c.id) });
@@ -378,7 +379,7 @@ export function NotPlacedBand({ boxes, pageWidthPx }: { boxes: ReadonlyArray<imp
   if (!STUDIO_GATE) return null;
   const held = waitingCards(boxes);
   if (held.length === 0 || pageWidthPx <= 0) return null;
-  const top = Math.min(...held.map((b) => b.y)) - 0.04;
+  const top = Math.min(...held.map((b) => roomOf(b).y)) - 0.04;
   return (
     <div className="wz-studio-band" data-studio-band="" data-count={held.length} style={{ position: 'absolute', left: 0, right: 0, top: Math.max(0, top) * pageWidthPx, zIndex: 0, pointerEvents: 'none' }}>
       <span className="wz-studio-band-label">{COPY.waiting} · {held.length}</span>

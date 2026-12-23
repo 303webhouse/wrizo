@@ -1,5 +1,12 @@
 /* STUDIO · THE FIRST PAIR (behind ?studio=1; reorg/backMenu/StudioFeedback.tsx). Plain, theme-neutral dress on the theme variables the panel already uses: the layout and the words are STUDIO's frames of Dec 13; the Wrizors give each theme its own drawing.
    Words on paper (her name and her sentence) are slips; the app's own words (the "Asked" lines) are grey with a tag, never on paper. Brass is her own act. Nothing here moves the page: it all lives in the panel and the Board's own canvas. */
+/* ONE COLOUR FOR "THE APP HELPING" (Fable, Dec 22, 12:52 and 1:52 pm): --accent-green was named here and in 56-studio-dice.css and defined nowhere, so its night fallback was worn by day too (1.9 to 1 on Arbor's
+   tray). Defined once: the panel and the tray follow the room; what is written on a Board's paper follows the page's tone. By night the green it always fell back to; by day one that reads. */
+:root{ --accent-green:#7fb069; }
+:root[data-theme='machina'][data-machina2-room='light'], :root[data-theme='plateau'][data-arbor2-room='day'], :root[data-theme='nomad'][data-nomad-room='light']{ --accent-green:#256238; }
+:root[data-page='light'] .board-canvas{ --accent-green:#256238; }
+:root[data-page='dark'] .board-canvas{ --accent-green:#7fb069; }
+:root[data-theme='plateau'][data-page] .board-canvas{ --accent-green:#256238; }   /* Arbor's Board paper stays light by night too */
 .wz-studio{ display:block; margin:0 0 12px; font-size:12.5px; line-height:1.4; color:var(--text-mid, inherit); }
 .wz-studio-h{ margin:0 0 6px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low, inherit); }
 .wz-studio-over{ display:block; margin:0 0 6px; padding:0; background:none; border:0; text-align:left; font:inherit; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low, inherit); }
@@ -32,11 +39,11 @@
 .wz-studio-asked-line{ margin:4px 0 6px; color:var(--text-mid, inherit); }
 .wz-studio-sides{ display:flex; gap:6px; }
 .wz-studio-sides .wz-studio-slip{ font-size:11.5px; }
-.wz-studio-tag{ display:inline-block; margin:0 8px 0 0; padding:0 5px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-green, #7fb069); border:1px solid var(--accent-green, #7fb069); }
+.wz-studio-tag{ display:inline-block; margin:0 8px 0 0; padding:0 5px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-green); border:1px solid var(--accent-green); }
 .wz-studio-q{ display:flex; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--ink-border-strong, currentColor); color:var(--text-mid, inherit); }
 .wz-studio-q-text{ font-size:12.5px; }
 .wz-studio-band{ border-top:1px dashed var(--text-low, #8a8a7a); min-height:24px; background:rgba(120,120,100,.10); }
-.wz-studio-band-label{ display:block; padding:4px 14px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-green, #5d7a3a); }
+.wz-studio-band-label{ display:block; padding:4px 14px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-green); }
 
 /* STUDIO's frame 1: the block stands under the talk with a rule above it, the two buttons share the width. A step (the Pages, the list, the questions) takes the panel over, as frames 2 to 6 draw it: while one is open the rest of Feedback is hidden (the panel only; the Board never moves). */
 .wz-studio{ padding:10px 0 0; border-top:1px solid var(--ink-border-strong, currentColor); }

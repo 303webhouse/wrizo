@@ -13,7 +13,7 @@ export interface ProjectPage {
   /** the appendix's Section names, for a piece that is not a Pages preset yet */
   sections?: readonly string[];
 }
-export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards }
+export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards; kinds?: 'people' }
 /** The Plan cards: they hang from `page` (the bible's Page where there is one). `board`: the arriving Board that IS that Page's Plan Board; `structure`: a Plan loaded onto it. */
 export interface ProjectPlan { page: number; board?: number; structure?: string }
 export interface ProjectType {
@@ -168,4 +168,13 @@ export function addProjectTypes(list: readonly ProjectType[]): void {
   for (const t of list) if (!PROJECT_TYPES.some((x) => x.id === t.id) && !EXTRA.some((x) => x.id === t.id)) EXTRA.push(t);
 }
 
-export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id) ?? (extraHere() ? EXTRA.find((t) => t.id === id) : undefined);
+/** A Board a type gains in the same places (projectTypesGate.ts), with its line in the Project room. The table above keeps its own three. */
+const MORE = new Map<string, { board: ProjectBoard; line: GuideTermId }>();
+export function addProjectBoard(typeId: string, board: ProjectBoard, line: GuideTermId): void { MORE.set(typeId, { board, line }); }
+const withMore = (type: ProjectType | undefined): ProjectType | undefined => {
+  const more = type ? MORE.get(type.id) : undefined;
+  if (!type || !more || !extraHere()) return type;
+  return { ...type, boards: [...type.boards, more.board], ...(type.room ? { room: { ...type.room, boards: [...type.room.boards, more.line] } } : {}) };
+};
+
+export const projectType = (id: string | null | undefined): ProjectType | undefined => withMore(PROJECT_TYPES.find((t) => t.id === id) ?? (extraHere() ? EXTRA.find((t) => t.id === id) : undefined));

@@ -1,6 +1,7 @@
 import type { Box } from '../../types';
 import { boardStructure, flattenLane, isCardBox, withLane, withParent, withSeqOrder, type OutlineNode } from '../../store/boardStructure';
 import { liveBoxes } from '../../store/boxTombstones';
+import { lowestEdge } from '../../store/cardShape';
 import { outlineNumber, outlineTitleEdit, splitOutlineText } from '../../store/outlineRow';
 import { withoutFontMarks } from '../../store/markRuns';
 import { withCardText } from '../../store/textMarks';
@@ -190,7 +191,7 @@ export function addPlanRow(boxes: Box[], title: string, newId: () => string): Bo
   const seqs = cards.map((c) => c.seq).filter((n): n is number => typeof n === 'number');
   const top = boardStructure(liveBoxes(boxes)).lanes[0]?.items ?? [];
   const nextSeq = Math.max(seqs.length ? Math.max(...seqs) : -1, top.length - 1) + 1;
-  const lowest = cards.reduce((m, c) => Math.max(m, c.y + c.h), 0.05);
+  const lowest = cards.reduce((m, c) => Math.max(m, lowestEdge(c)), 0.05);
   const card: Box = { id: newId(), kind: 'text', x: 0.05, y: lowest + 0.02, w: 0.3, h: 0.12, z: maxZ + 1, text: clean, seq: nextSeq, updatedAt: stampNow() };
   return boxes.concat([card]);
 }
