@@ -1222,7 +1222,7 @@ function PageEditorView({ id }: { id: string }) {
     onTextChange(next);
     setModeSeed(next);
     setRemount((n) => n + 1);   // the editor mounts again on the written list
-    addReferenceBoard(id, items.map((x) => x.card), dt('refsBoard'));
+    addReferenceBoard(id, items.map((x) => ({ text: x.card, ref: x.ref })), dt('refsBoard'), dt);
     setImporting(null);
   };
   const pickTemplate = (pick: TemplateId) => {

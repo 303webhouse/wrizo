@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
-import { LIMIT_BYTES, cardText, layOut, pastedEntries, readReferences, sortKey, tooMuch, type LayoutStyle, type RefField } from '../store/references';
+import { LIMIT_BYTES, cardText, layOut, pastedEntries, readReferences, sortKey, tooMuch, type LayoutStyle, type RefField, type Reference } from '../store/references';
 
 // IMPORT REFERENCES (PRESETS-B; Fable accepted the plan Dec 2, 11:14 pm, items 9 and 10). A sheet over the page: she picks a .bib or .ris file, or pastes; code reads it (store/references.ts: no AI, nothing sent
 // anywhere) and lists each entry laid out in her style. NOTHING IS WRITTEN until she says which entries to add.
 
-export interface RefItem { line: string; card: string; check: RefField[] }
+export interface RefItem { line: string; card: string; check: RefField[]; ref: Reference | null }
 
 const FIELD_WORD: Record<RefField, DeskTermId> = { authors: 'refsFAuthors', year: 'refsFYear', title: 'refsFTitle', container: 'refsFContainer', publisher: 'refsFPublisher' };
 
@@ -15,8 +15,8 @@ const shown = (line: string) => line.split('*').map((part, i) => (i % 2 ? <em ke
 
 function itemsOf(text: string, style: LayoutStyle): { items: RefItem[]; asTyped: boolean } {
   const refs = readReferences(text);
-  if (refs) return { items: [...refs].sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map((r) => ({ ...layOut(r, style), card: cardText(r) })).map((x) => ({ line: x.text, card: x.card, check: x.check })), asTyped: false };
-  return { items: pastedEntries(text).map((line) => ({ line, card: line, check: [] })), asTyped: true };
+  if (refs) return { items: [...refs].sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map((r) => ({ ...layOut(r, style), card: cardText(r), ref: r })).map((x) => ({ line: x.text, card: x.card, check: x.check, ref: x.ref })), asTyped: false };
+  return { items: pastedEntries(text).map((line) => ({ line, card: line, check: [], ref: null })), asTyped: true };
 }
 
 export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle; onAdd: (items: RefItem[]) => void; onClose: () => void }) {
