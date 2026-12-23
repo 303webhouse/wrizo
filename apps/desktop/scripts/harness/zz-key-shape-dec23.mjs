@@ -16,6 +16,7 @@ const BUILD = `(shape, words) => {
   if (shape === 'ib') lines.forEach((l, n) => { const r = document.createElement('div'); r.style.cssText = 'display:inline-block;width:100%;vertical-align:top;contain:layout style'; r.textContent = l; ed.append(r); if (n < lines.length - 1) ed.append('\\n'); });
   else if (shape === 'block') lines.forEach((l, n) => { const r = document.createElement('div'); r.style.cssText = 'contain:layout style'; r.textContent = l + (n < lines.length - 1 ? '\\n' : ''); ed.append(r); });
   else if (shape === 'one') ed.textContent = lines.join('\\n');
+  else if (shape.startsWith('ibc')) { const size = +shape.slice(3); let chunk = null; lines.forEach((l, n) => { if (n % size === 0) { if (chunk) ed.append('\\n'); chunk = document.createElement('div'); chunk.style.cssText = 'display:inline-block;width:100%;vertical-align:top;contain:layout style'; ed.append(chunk); } else chunk.append('\\n'); const r = document.createElement('div'); r.style.cssText = 'display:inline-block;width:100%;vertical-align:top;contain:layout style'; r.textContent = l; chunk.append(r); }); }
   else if (shape === 'fw') { const run = document.createElement('span'); run.textContent = lines.join('\\n') + ' '; const word = document.createElement('span'); word.className = 'w'; ed.append(run, word); }
   else if (shape === 'fwb') { lines.forEach((l) => { const r = document.createElement('div'); r.style.cssText = 'contain:layout style'; const run = document.createElement('span'); run.textContent = l + '\\n'; r.append(run); ed.append(r); }); const word = document.createElement('span'); word.className = 'w'; ed.lastElementChild.append(word); }
   root.append(ed); document.body.append(root); return lines.length;
@@ -55,20 +56,19 @@ try { await withHarness(async (app) => {
     const sum = new Map(); const open = new Map();
     for (const e of mine) { let d = 0; if (e.ph === 'X') d = e.dur || 0; else if (e.ph === 'B') { open.set(e.name, e.ts); continue; } else if (e.ph === 'E' && open.has(e.name)) { d = e.ts - open.get(e.name); open.delete(e.name); } else continue; sum.set(e.name, (sum.get(e.name) || 0) + d); }
     const get = (n) => Math.round((sum.get(n) || 0) / KEYS / 100) / 10;
-    const rec = { words, name, task: get('RunTask'), dispatch: get('EventDispatch'), js: get('FunctionCall'), layout: get('Layout'), prepaint: get('PrePaint'), paint: get('Paint'), commit: get('Commit') };
+    const text = await ev("(() => { const ed = document.getElementById('kp-ed'); return { inner: ed.innerText.length, content: ed.textContent.length, blanks: (ed.innerText.match(/\\n\\n/g) || []).length }; })()");
+    const rec = { words, name, text, task: get('RunTask'), dispatch: get('EventDispatch'), js: get('FunctionCall'), layout: get('Layout'), prepaint: get('PrePaint'), paint: get('Paint'), commit: get('Commit') };
     out.push(rec); console.log('SHAPE ' + JSON.stringify(rec));
   };
   for (const words of [20000, 50000]) {
     await run(words, 'native, inline-block rows (Draft today), middle', 'ib', null, 'middle');
     await run(words, 'native, block rows with their newline, middle', 'block', null, 'middle');
+    await run(words, 'native, inline-block rows in chunks of 50, middle', 'ibc50', null, 'middle');
+    await run(words, 'native, inline-block rows in chunks of 150, middle', 'ibc150', null, 'middle');
     await run(words, 'native, one text node, middle', 'one', null, 'middle');
-    await run(words, 'free write as today: one run, caret by range', 'fw', 'range', 'end');
-    await run(words, 'free write: one run, caret by its text node', 'fw', 'text', 'end');
-    await run(words, 'free write: one run, no caret put back', 'fw', 'none', 'end');
-    await run(words, 'free write: paragraphs as blocks, caret by text node', 'fwb', 'text', 'end');
   }
 }); } catch (e) { console.log('ERROR', e && e.stack || e); }
 const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'key-shape');
 fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'shape.json'), JSON.stringify(out, null, 1));
-console.log(out.length === 14 ? 'KEY-SHAPE VERIFY: PASS (a measurement)' : 'KEY-SHAPE VERIFY: FAIL ' + out.length);
-process.exit(out.length === 14 ? 0 : 1);
+console.log(out.length === 10 ? 'KEY-SHAPE VERIFY: PASS (a measurement)' : 'KEY-SHAPE VERIFY: FAIL ' + out.length);
+process.exit(out.length === 10 ? 0 : 1);
