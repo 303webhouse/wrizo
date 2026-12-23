@@ -240,7 +240,7 @@ export function DoorsLayer() {
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'} data-intro={intro ?? undefined}>
       {land ? createPortal(path, land) : path}
-      {!still && !onBoard && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
+      {onBoard ? null : !still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
         left={[Math.max(box.railRight, box.panelLeft) + 12, box.pageLeft - 12]} right={[box.pageRight + 12, Math.min(box.vw, box.panelRight) - 12]} />}
       {doors.map((d) => {
         const [lo, hi] = lane[d.side];

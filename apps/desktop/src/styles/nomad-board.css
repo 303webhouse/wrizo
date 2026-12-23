@@ -12,6 +12,10 @@
 /* THE SKY IS QUIETER UNDER A BOARD, so every word on a Card reads at 4.5 or better wherever the Card lies, at the horizon too: the ember pool, which is under a page's sheet everywhere else, is down to a third. No patch behind the words */
 :root[data-nomad][data-theme='nomad'][data-nomad-board]{ --nomad-ember-alpha:.13; }
 :root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-room='light']{ --nomad-ember-alpha:.05; }
+/* by day the path runs on the land, under her Cards (nomad/DoorsLayer.tsx draws it there on a Board): #nomad-room sizes its own drawings to nothing unless they say so */
+:root[data-nomad][data-theme='nomad'] #nomad-room svg.nomad-paths{ position:absolute; left:0; top:0; width:100%; height:100%; }
+/* a floating menu's × stands where the Back menu's own "?" was: the "?" steps to its left */
+:root[data-nomad][data-theme='nomad'][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tabnotes{ right:54px; }
 /* the corner that sizes the canvas shows when she comes to it: at rest it drew the corner of a box that is gone */
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle{ opacity:0; transition:opacity .15s ease; }
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle:is(:hover, :active){ opacity:1; }
