@@ -2,10 +2,11 @@
 // The decorator (draftDecoration.ts) wraps a mark: every character hidden in place (no width), the number drawn before the last one (CSS), in a box of the number's own size that the caret stands beside.
 // `numberNotes` fills the numbers in after a draw, counted as they will print (footnotes 1, 2; endnotes i, ii), across the Sections before this one. `noteTokens` is where a mark is one step for the keys.
 import { isNoteLine } from '../reorg/footnotes';
+import { CITE_FORM } from './citeMarks';
 
 export const isEndLabel = (label: string): boolean => /^e\d+$/.test(label);
 /** How long the mark is that her words end with, or 0: Free Write's Backspace takes it whole. */
-export const tipMark = (text: string): number => /(?<!\\)\[(?:\^[\w-]+|@[\w-]+(?:\|[^\]|"\n]*){0,2})\]$/.exec(text)?.[0].length ?? 0;
+export const tipMark = (text: string): number => new RegExp(String.raw`(?<!\\)(?:\[\^[\w-]+\]|${CITE_FORM})$`).exec(text)?.[0].length ?? 0;
 const roman = (n: number): string => {
   let out = '', left = n;
   for (const [v, r] of [[50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']] as const) while (left >= v) { out += r; left -= v; }
@@ -31,12 +32,18 @@ export function noteBase(texts: readonly string[], markersOf: (text: string) => 
 
 /** Numbers every mark drawn under `root` (one Section), in the order the marks in the words stand; a note line takes its mark's number; a mark with no note line keeps its own label. Says the count so far, for the next Section. */
 export function numberNotes(root: HTMLElement, base: NoteBase): NoteBase {
-  const marks = Array.from(root.querySelectorAll<HTMLElement>('.md-fn'));
+  // a Chicago cite is a note too (citeMarks.ts): it takes the next number where it stands
+  const marks = Array.from(root.querySelectorAll<HTMLElement>('.md-fn, .md-cite[data-kind="note"]'));
   if (!marks.length) return base;
   const number = new Map<string, string>();
   const noted = new Set(marks.filter((m) => m.classList.contains('md-fn-def')).map((m) => m.dataset.fn));
   let fn = base.fn, en = base.en;
   for (const m of marks) {
+    if (m.classList.contains('md-cite')) {
+      const t = m.querySelector<HTMLElement>('.md-cite-t'), shows = String(++fn);
+      if (t && t.dataset.t !== shows) t.dataset.t = shows;
+      continue;
+    }
     const label = m.dataset.fn ?? '';
     if (!m.classList.contains('md-fn-def') && noted.has(label) && !number.has(label)) number.set(label, isEndLabel(label) ? roman(++en) : String(++fn));
   }
@@ -60,7 +67,7 @@ export function noteTokens(text: string, p: number): Token[] {
   const lead = isNoteLine(line) ? /^\[\^[\w-]+\]: ?/.exec(line) : null;
   if (lead) { out.push({ s: start, e: start + lead[0].length, def: true }); from = lead[0].length; }
   // a cite is one thing to the keys too (citeMarks.ts)
-  for (const m of line.slice(from).matchAll(/(?<!\\)\[(?:\^[\w-]+|@[\w-]+(?:\|[^\]|"\n]*){0,2})\]/g)) out.push({ s: start + from + (m.index ?? 0), e: start + from + (m.index ?? 0) + m[0].length, def: false });
+  for (const m of line.slice(from).matchAll(new RegExp(String.raw`(?<!\\)(?:\[\^[\w-]+\]|${CITE_FORM})`, 'g'))) out.push({ s: start + from + (m.index ?? 0), e: start + from + (m.index ?? 0) + m[0].length, def: false });
   return out;
 }
 /** Where a caret at `p` may stand: never inside a mark, and never before a note line's lead. */

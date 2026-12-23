@@ -532,4 +532,7 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 .md-fn-ch{ display:inline-block; width:0; -webkit-text-fill-color:transparent; }
 .md-fn-def .md-fn-n{ margin-right:.1em; }
 /* A CITE, drawn as it prints (store/citeMarks.ts): her characters take no width; the printed form is words of the line and may wrap with them */
+/* a Chicago cite is a raised number, as a note's mark is */
+.md-cite[data-kind="note"]::before, .md-cite[data-kind="note"]::after{ content:"\2060"; }
+.md-cite[data-kind="note"] .md-cite-t{ font-size:.66em; vertical-align:text-top; line-height:normal; }
 .md-cite-t::before{ content:attr(data-t); text-decoration:underline dotted color-mix(in srgb, currentColor 55%, transparent); text-underline-offset:.22em; }
