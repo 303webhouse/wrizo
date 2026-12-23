@@ -395,7 +395,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                 const tick = !script && part && part.written ? (
                   <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'✓'}</span>
                 ) : null;
-                const door = pinned || other || (script && !isAct(r)) ? null : (
+                const door = pinned || other ? null : (
                         <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-part={part ? 'open' : 'new'} aria-label={`${part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}: ${r.number}`} onClick={() => toPart(r)}>
                           {part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}
                         </button>
@@ -410,7 +410,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
               <MoreMenu id={r.boxId} name={r.number} row="li" items={() => {
                 const part = r.isPin || r.isInk ? null : partOfRow(snap.boardId, r.boxId, docNow);
                 return [
-                  ...(r.isPin || r.isInk || other || (script && !isAct(r)) ? [] : [{ label: part ? t('reorgPlanOpenPart') : t('reorgPlanToPart'), onSelect: () => toPart(r) } as ContextMenuItem, null]),
+                  ...(r.isPin || r.isInk || other ? [] : [{ label: part ? t('reorgPlanOpenPart') : t('reorgPlanToPart'), onSelect: () => toPart(r) } as ContextMenuItem, null]),
                   { label: t('reorgPlanRemove'), onSelect: () => remove(r.boxId, r.title) },
                   ...bookItems(r.boxId),
                 ];

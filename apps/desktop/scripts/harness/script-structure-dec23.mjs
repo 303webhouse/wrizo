@@ -3,7 +3,7 @@
 //   SS2  its head is the Structure's name with Presets at the right, and no Board's box; Presets stands nowhere else
 //   SS3  Three-Act: each act says its scenes by its name or place, "2 Scenes", "1 Scene", "No Scenes Yet"
 //   SS4  the beats are numbered on through the acts, and her words stand under a beat
-//   SS5  no "no Section" mark, no count at the foot, and only an act offers to be opened as an act
+//   SS5  no "no Section" mark, no count at the foot, no ticks; every row still offers to be opened as an act
 //   SS6  the count follows the script: a new scene in Act Two reads "2 Scenes"
 //   SS7  "From My Acts" speaks of acts and makes a row for each, with its count
 //   SS8  a prose Page's Plan tab is as it was
@@ -90,7 +90,7 @@ await withHarness(async (app) => {
   const w = await tab();
   const beats = (w?.rows || []).filter((r) => !r.act);
   ok('SS4 the beats are numbered on through the acts, and her words stand under a beat', beats.length > 5 && J(beats.map((r) => r.num)) === J(beats.map((_, i) => String(i + 1))) && beats.some((r) => r.words === 'A ninth boat with no name.' && /Inciting/.test(r.name)) && (w?.rows || []).filter((r) => r.act).every((r) => r.num === ''), { beats: beats.map((r) => [r.num, r.name, r.words]).slice(0, 4) });
-  ok('SS5 no "no Section" mark, no count at the foot, and only an act offers to be opened', !!w && w.rows.filter((r) => r.act).length === 3 && w.rows.filter((r) => !r.act).length > 5 && w.nosec === 0 && w.count === null && w.rows.filter((r) => r.act).every((r) => r.door === '→ Act') && w.rows.filter((r) => !r.act).every((r) => r.door === ''), w && { nosec: w.nosec, count: w.count, doors: w.rows.map((r) => [r.act, r.door]) });
+  ok('SS5 no "no Section" mark, no count at the foot, no ticks, and every row still offers to be opened as an act', !!w && w.rows.filter((r) => r.act).length === 3 && w.rows.filter((r) => !r.act).length > 5 && w.nosec === 0 && w.count === null && w.rows.every((r) => r.door === '→ Act'), w && { nosec: w.nosec, count: w.count, doors: w.rows.map((r) => [r.act, r.door]) });
   await ev(`window.wrizoPatchEntry(${J(ids[1])}, { script: ${J(docOf(ids[1], [...S2, ['scene', 'EXT. QUAY - NIGHT'], ['action', 'The ninth boat is gone.']]))} }); window.wrizoFlushNow(); null`);
   await sleep(1200);
   ok('SS6 the count follows the script', J(acts(await tab()).slice(0, 2)) === J([['Act One', '2 Scenes'], ['Act Two', '2 Scenes']]), acts(await tab()));
