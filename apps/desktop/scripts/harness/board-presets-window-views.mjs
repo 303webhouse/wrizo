@@ -55,7 +55,11 @@ await withHarness(async (app) => {
   const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
   // "From a Preset" in Tools: marked, then pressed like any control
   const fromTools = async () => {
-    if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
+    // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
+    //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
+    const from = await app.evalJs("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
+    if (from !== '.wz-sliver-grip') await wait(`!!document.querySelector(${JSON.stringify(from)})`, 6000);
+    if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(from, 900);
     const found = await app.evalJs("(() => { document.querySelectorAll('[data-pw-door]').forEach((e) => e.removeAttribute('data-pw-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-pw-door', ''); return !!b; })()");
     if (found) await press('[data-pw-door]', 700);
     return found;
