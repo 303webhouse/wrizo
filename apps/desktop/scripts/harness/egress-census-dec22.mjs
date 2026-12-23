@@ -30,8 +30,9 @@ const SINK = /new Blob\(|navigator\.clipboard|\bfetch\(|window\.print|createObje
 const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|getJournalEntry|loadJournal/ };
 
 // E3: every sink file; BLIND = reads no Page text, no pageSettings and no entry (so it cannot carry a Page's words or settings by construction); SEEING = reads one of them, and says what it does with it
+// (CHAT 1 at L104's cut, Fable's line of Dec 22, 5:49 pm: the picture swatch joins BLIND; it reads only the picture she chose.)
 const BLIND = [
-  'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
+  'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
   'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
