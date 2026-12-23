@@ -60,6 +60,8 @@ function load(rel, mods) {
 }
 const tombstones = { isTombstoned: (b) => !!b.deletedAt, isHiddenSelf: (b) => !!(b.deletedAt || b.purgedAt), liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) };
 const loadQueue = () => load('mobile/noteQueue.ts', {});
+// N3 (NOMAD, Dec 22): the foot of a turned Card is store/cardShape.ts's to say; loaded for real, in a theme that is not Nomad (nothing is turned here)
+const turned = load('store/cardShape.ts', { '../nomad/flag': { isNomad: () => false } }).M;
 // Notes slice 1: addNote.ts hands an unfiled note to store/notes, loaded for real over the same fake rows
 const loadNotes = (api) => load('store/notes.ts', {
   './persistence/core': { cache: { get journalEntries() { return api.getJournalEntries(); } }, clone, generateId: api.generateId, flushNow: () => {} },
@@ -69,8 +71,9 @@ const loadNotes = (api) => load('store/notes.ts', {
   './persistence/boards': { BOARD_STACK_GAP: 0.02, BOARD_TEXT_W: 0.3, MAX_PORTED_TEXT_H: 0.5, estimateTextBoxHeight: () => 0.12 },
   './boxTombstones': { ...tombstones, purgeMarker: (b, at) => ({ id: b.id, kind: b.kind, x: 0, y: 0, w: 0, h: 0, z: 0, purgedAt: at }) },
   './deskLexicon': { deskTerm: () => 'Notes' },
+  './cardShape': turned,
 }).M ?? { addNote: () => { throw new Error('store/notes.ts would not load'); } };
-const loadAdd = (api) => load('mobile/addNote.ts', { '../store/notes': loadNotes(api), './mobileBoard': { homeForPhoto: () => { throw new Error('no photo here'); } }, '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
+const loadAdd = (api) => load('mobile/addNote.ts', { '../store/notes': loadNotes(api), './mobileBoard': { homeForPhoto: () => { throw new Error('no photo here'); } }, '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/cardShape': turned, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
 const why = (L) => (L.missing ? 'the module does not exist yet' : L.error ? 'would not load: ' + L.error : '');
 const rejects = async (p) => { try { await p; return false; } catch { return true; } };
 

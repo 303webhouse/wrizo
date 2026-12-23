@@ -2,6 +2,9 @@
 // hidden letter page and walks the pages, only to decide the page-turn sound. It ran before the key's frame was drawn, so every key waited for it (about 10 ms at 50,000 words). Real CDP keys.
 //   W1  at 50,000 words, Draft and Free Write: when the key's first frame is done, the hidden letter page has not been touched yet
 //   W2  ...and it is touched right after, well before the 400 ms pause (the walk still runs on every key)
+//       SUPERSEDED (Fable, Dec 22, 9:40 pm: that one row's layout was 6 to 11 ms of every key at 50,000 words, and only a key near a page's foot can turn a page): W2-B, W4
+//   W2-B  at 50,000 words, writing where no page can turn: no key lays the hidden copy at all; her pause does
+//   W4  a line written with no pause from seven lines above a page's foot to past it, in the widest letters and in Free Write's hand too: the sound still comes on the very key that turns the page
 //   W3  the page-turn sound still comes on the key that turns the page: typed with no pause up to a turn, it plays once; the list then shows a new page, and one Backspace takes that page away again (so no key before it had turned)
 // INFO prints the key's time to its first frame (a hosted runner's clock is not Nick's PC; it never judges). The marks and the count are pagebreaks.mjs's to hold.
 import { withHarness } from '../runtime-verify.mjs';
@@ -30,6 +33,8 @@ const READ = "new Promise((res) => { const wait = () => (window.__walk.later ===
 
 const j1 = (o) => o.watched > 0 && o.keys > 0 && o.atFrame === 0;
 const j2 = (o) => o.watched > 0 && o.keys > 0 && o.later === o.keys;
+const j2b = (o) => o.watched > 0 && o.keys > 0 && o.later === 0 && o.pause === true && o.room > 0.2 && o.room < 0.7;
+const j4 = (o) => o.before === 1 && o.quiet === 0 && o.rangAt !== null && o.rangAt > 60 && o.plays === 1 && o.after === 2 && o.slowest < 400 && (o.back === null || o.back === 1);
 const j3 = (o) => o.before === 1 && o.quiet === 0 && o.rangAt !== null && o.plays === 1 && o.after === 2 && o.back === 1;
 
 await withHarness(async (app) => {
@@ -57,7 +62,16 @@ await withHarness(async (app) => {
     ok(`W0 ${id}: Arbor's night room is worn`, worn[0] === 'plateau' && worn[1] === 'night', JSON.stringify(worn));
   };
 
-  await seed('walk-big', pageOf(50000));
+  // (Dec 22: the text ends in the middle of a page, by the app's own list, so the keys of W1 and W2-B are typed where none of them can turn it)
+  const BIG = pageOf(50000).split('\n');
+  let room = null;
+  for (let cut = 0; cut < 40 && (room === null || room <= 0.25 || room >= 0.6); cut += 4) {
+    const text = BIG.slice(0, BIG.length - cut).join('\n');
+    await seed('walk-big', text);
+    await open('walk-big', 'drafting');
+    const br = (await list()).breaks;
+    room = (text.length - br[br.length - 1]) / (br[br.length - 1] - br[br.length - 2]);
+  }
   for (const [mode, label] of [['drafting', 'Draft'], ['journal', 'Free Write']]) {
     await open('walk-big', mode);
     // a few keys first: the chrome quiets on the first one, and the copy may be made anew
@@ -74,9 +88,13 @@ await withHarness(async (app) => {
     }
     console.log(`INFO ${label}: key to first frame, median ${med(ms)} ms over ${ms.length} keys; copy touched by the frame on ${o.atFrame}, by 150 ms after on ${o.later}`);
     ok(`W1 ${label}, 50,000 words: the page walk does not run before the key's first frame`, j1(o), JSON.stringify(o));
-    ok(`W2 ${label}, 50,000 words: the walk still runs on every key, right after the frame`, j2(o), JSON.stringify(o));
-    if (mode === 'drafting') { mutant('W1: the walk run before the frame', j1({ ...o, atFrame: o.keys })); mutant('W2: no walk at all', j2({ ...o, later: 0 })); }
+    // SUPERSEDED (Dec 22, W2-B), verbatim:
+    // ok(`W2 ${label}, 50,000 words: the walk still runs on every key, right after the frame`, j2(o), JSON.stringify(o));
+    // if (mode === 'drafting') { mutant('W1: the walk run before the frame', j1({ ...o, atFrame: o.keys })); mutant('W2: no walk at all', j2({ ...o, later: 0 })); }
     await sleep(900);
+    const b = { ...o, room: Math.round(room * 100) / 100, pause: await ev('window.__walk.touched') };
+    ok(`W2-B ${label}, 50,000 words, in the middle of a page: no key lays the hidden copy; her pause does`, j2b(b), JSON.stringify(b));
+    if (mode === 'drafting') { mutant('W1: the walk run before the frame', j1({ ...o, atFrame: o.keys })); mutant('W2-B: the copy laid on every key', j2b({ ...b, later: b.keys })); mutant('W2-B: her pause lays nothing', j2b({ ...b, pause: false })); }
   }
 
   // W3: a page one wrapped line short of its second page. How many one-line rows a page holds is read from the app's own list.
@@ -108,6 +126,28 @@ await withHarness(async (app) => {
   ok('W3 the page-turn sound comes on the key that turns the page, typed with no pause', j3(obs), JSON.stringify(obs));
   mutant('W3: no sound until the pause', j3({ ...obs, rangAt: null }));
   mutant('W3: the sound a key late', j3({ ...obs, back: 2 }));
+
+  // W4: seven lines above the foot, in capital Ws (the fewest letters a line can hold), never a pause: the copy is left alone at first and must be asked again in time
+  for (const [mode, label] of [['drafting', 'Draft'], ['journal', 'Free Write']]) {
+    await seed(`walk-long-${mode}`, [...Array.from({ length: perPage - 7 }, () => SHORT), 'W'].join('\n'));
+    await open(`walk-long-${mode}`, mode);
+    await ev("(() => { window.__plays = 0; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (/page-turn|line-feed/.test(this.src || '')) window.__plays++; return play.call(this); }; return true; })()");
+    const w4 = { before: (await list()).total, quiet: await ev('window.__plays'), rangAt: null, plays: 0, after: null, back: null, slowest: 0 };
+    let at = Date.now();
+    for (let i = 0; i < 700 && w4.rangAt === null; i += 1) {
+      await app.typeKeys(i % 6 === 4 ? ' ' : 'W');
+      const n = await ev("new Promise((res) => requestAnimationFrame(() => setTimeout(() => setTimeout(() => res(window.__plays), 0), 0)))");
+      if (i > 0) w4.slowest = Math.max(w4.slowest, Date.now() - at);
+      at = Date.now();
+      if (n > 0) w4.rangAt = i;
+    }
+    await sleep(900);
+    w4.plays = await ev('window.__plays');
+    w4.after = (await list()).total;
+    if (mode === 'drafting') { await app.key('Backspace'); await sleep(900); w4.back = (await list()).total; }
+    ok(`W4 ${label}: from seven lines above the foot, typed with no pause, the sound comes on the key that turns the page`, j4(w4), JSON.stringify(w4));
+    if (mode === 'drafting') { mutant('W4: no sound until the pause', j4({ ...w4, rangAt: null })); mutant('W4: the sound a key late', j4({ ...w4, back: 2 })); }
+  }
 });
 
 const passed = checks.filter((c) => c.pass).length;

@@ -5,10 +5,15 @@
 // (the live rows carry line-break and unicode-bidi a bare block lacks), so the copy carries the chain. --wz-k and --wz-zoom are pinned to 1:
 // nothing in it reads the window, so a resize or the Typewriter zoom never moves a break. It is hidden, inert and aria-hidden; nothing in it
 // is ever stored [pageMeasure §1]
+// PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
-import { walkLines, PAGE_TEXT_H, type LineUnit } from './pageBreaks';
+import { keepLast, type LineUnit } from './pageBreaks';
+import { pageSetupOf, type PageSetup } from './proseDoc';
+import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordSingle } from './pageGeometry';
+import { rosterFace } from './fontRoster';
+import { LETTER_IN_BASE } from './pageScale';
 import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from './persistence';
 import { compareSections } from './place';
 
@@ -96,17 +101,57 @@ export function unitOfRow(row: HTMLElement): LineUnit {
   return { h, n: lt.length, starts, base: 0 };
 }
 
+// ---- the file's dress over the copy (page numbers S1): the screen keeps her page's look; the copy is set in the face, size and line the Word file will have, so its pages are the file's ----
+/** A point of the file in the copy's px (scale 1). */
+export const PT_PX = LETTER_IN_BASE / 72;
+export interface Dress { family: string; sizePx: number; lineHeight: number; widthPx: number }
+// the copy is laid this many times larger and its heights read back divided: at 11 px a browser rounds each letter's width, and a line wraps a word early; the file wraps by the face's own widths
+const FINE = 8;
+// a face the table does not know (one added from her computer) is read once, off her browser's own `line-height: normal`
+const measured = new Map<string, number>();
+function singleOf(face: string, family: string): number {
+  if (WORD_SINGLE[face]) return wordSingle(face);
+  let v = measured.get(face);
+  if (v === undefined) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;font-size:100px;line-height:normal';
+    d.style.fontFamily = family;
+    d.textContent = 'Hg';
+    document.body.appendChild(d);
+    v = d.getBoundingClientRect().height / 100;
+    d.remove();
+    measured.set(face, v);
+  }
+  return wordSingle(face, v > 0.5 ? v : undefined);
+}
+/** The CSS family the file's face draws with here (Times New Roman when she chose none: the file says so). */
+export const familyOf = (face: string): string => rosterFace(face)?.stack ?? `'${face.replace(/['\\]/g, '')}', 'Times New Roman', serif`;
+/** How the file sets one Section: its face, size and line. */
+export function dressOf(setup: PageSetup, face: string, points: number): Dress {
+  const family = familyOf(face);
+  return { family, sizePx: points * PT_PX, lineHeight: setup.lineSpacing * singleOf(face, family), widthPx: (PAPER_PT.w - 2 * WORD_MARGIN_TWIPS[setup.margins] / 20) * PT_PX };
+}
+export const dressKey = (d: Dress): string => `${d.family}|${d.sizePx}|${d.lineHeight}|${d.widthPx}`;
+
+const fineUnit = (row: HTMLElement): LineUnit => { const u = unitOfRow(row); return { ...u, h: u.h / FINE }; };
+
 // ---- the copy ----
 export class LetterPage {
   readonly key: string;
+  /** The live chain's key alone (the dress aside): a resize asks whether the chain changed. */
+  readonly chain: string;
+  /** The letters that always fill a line of it: as many as are an em wide, and a fifth fewer. */
+  readonly least: number;
   private root: HTMLElement;
   private host: HTMLElement;
   private rows: HTMLElement[] = [];
   private lines: string[] = [];
   private units: (LineUnit | null)[] = [];
 
-  constructor(chain: Level[], key: string) {
-    this.key = key;
+  constructor(chain: Level[], key: string, dress: Dress) {
+    this.chain = key;
+    this.key = `${key}|${dressKey(dress)}`;
+    this.least = Math.max(1, Math.floor(dress.widthPx / (dress.sizePx * 1.2)));
     let root: HTMLElement | null = null, cur: HTMLElement | null = null;
     for (const [i, c] of [...TOP, ...chain].entries()) {
       const el = document.createElement(c.tag);
@@ -127,7 +172,10 @@ export class LetterPage {
     }
     this.root = root!;
     this.host = cur!;
-    this.host.style.position = 'relative';
+    const wide = `${dress.widthPx * FINE}px`;
+    // the file's own defaults where it says nothing: no kerning, no ligatures
+    Object.assign(this.host.style, { position: 'relative', fontFamily: dress.family, fontSize: `${dress.sizePx * FINE}px`, lineHeight: String(dress.lineHeight), width: wide, minWidth: wide, maxWidth: wide,
+      flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontKerning: 'none', fontVariantLigatures: 'none' });
     document.body.appendChild(this.root);
   }
 
@@ -185,7 +233,7 @@ export class LetterPage {
     for (let i = 0; i < this.units.length; i++) {
       if (this.units[i]) continue;
       if (left-- <= 0) return false;
-      this.units[i] = unitOfRow(this.rows[i]);
+      this.units[i] = fineUnit(this.rows[i]);
     }
     return true;
   }
@@ -194,21 +242,23 @@ export class LetterPage {
   remeasure(i: number, line: string): boolean {
     if (i < 0 || i >= this.rows.length || this.lines.length !== this.rows.length) return false;
     if (this.lines[i] !== line) { this.lines[i] = line; this.redraw(i); }
-    this.units[i] = unitOfRow(this.rows[i]);
+    this.units[i] = fineUnit(this.rows[i]);
     return true;
   }
 
   get lineCount(): number { return this.lines.length; }
+  /** Line `i` as the copy holds it. */
+  lineAt(i: number): string { return this.lines[i] ?? ''; }
   /** The clean offset where line `i` starts. */
   offsetOfLine(i: number): number { let p = 0; for (let k = 0; k < i && k < this.lines.length; k++) p += this.lines[k].length + 1; return p; }
   complete(): boolean { return this.units.every(Boolean); }
 
-  /** The breaks of the text it holds (clean offsets). Only when every row is measured. */
-  breaks(H: number = PAGE_TEXT_H): number[] | null {
+  /** The lines it holds, each with its clean offset. Only when every row is measured. */
+  laid(): { lines: readonly string[]; units: LineUnit[] } | null {
     if (!this.complete()) return null;
     let base = 0;
-    const us = this.units.map((u, i) => { const v = { ...(u as LineUnit), base }; base += this.lines[i].length + 1; return v; });
-    return walkLines(us, H);
+    const units = this.units.map((u, i) => { const v = { ...(u as LineUnit), base }; base += this.lines[i].length + 1; return v; });
+    return { lines: this.lines, units };
   }
 }
 
@@ -294,13 +344,41 @@ export function docSections(id: string): JournalEntry[] {
   return parts.some((x) => x.id === id) ? parts : [e];
 }
 
-// pages of a section that is not open, measured in a copy of the open page's chain and kept in memory by text and chain (never stored) [pageMeasure §3]
-const sectionPages = new Map<string, number>();
-export function pagesOfText(chain: Level[], key: string, text: string): number {
-  const k = key + '\u0000' + text;
-  const hit = sectionPages.get(k);
-  if (hit !== undefined) return hit;
-  const L = new LetterPage(chain, key);
-  try { L.setLines(text.split(NL)); L.measureSome(Infinity); const br = L.breaks(); const n = br ? br.length + 1 : 1; sectionPages.set(k, n); return n; }
-  finally { L.destroy(); }
+/** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
+export interface DocPart { id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number }
+export function docRun(id: string): { title: string | null; parts: DocPart[] } {
+  const entries = docSections(id);
+  const e = entries.find((x) => x.id === id);
+  const set = e?.projectId ? getProject(e.projectId) : null;
+  return {
+    title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null,
+    parts: entries.map((x) => ({
+      id: x.id, text: x.text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
+      points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
+    })),
+  };
+}
+
+// a Section that is not open, laid in a copy of the open page's chain in ITS OWN dress, kept in memory by text, chain and dress (never stored). Only the newest are kept (`cap`: the last 64 laid, or the
+// whole of a Doc longer than that, so a long Doc is not laid again at every pause) [pageMeasure §3]
+export type Laid = { lines: readonly string[]; units: LineUnit[] };
+export const LAID_KEPT = 64;
+const laidSections = new Map<string, Laid>();
+const laidKey = (key: string, dress: Dress, text: string): string => `${key}|${dressKey(dress)}\u0000${text}`;
+/** The Section as last laid, or undefined when it must be laid again. */
+export function laidKept(key: string, dress: Dress, text: string): Laid | undefined {
+  const k = laidKey(key, dress, text);
+  const hit = laidSections.get(k);
+  if (hit) { laidSections.delete(k); laidSections.set(k, hit); }
+  return hit;
+}
+/** Lay one Section now (its whole text, in one copy) and keep it. */
+export function layText(chain: Level[], key: string, dress: Dress, text: string, cap: number): Laid {
+  const L = new LetterPage(chain, key, dress);
+  try {
+    L.setLines(text.split(NL)); L.measureSome(Infinity);
+    const laid = L.laid() ?? { lines: [], units: [] };
+    keepLast(laidSections, laidKey(key, dress, text), laid, cap);
+    return laid;
+  } finally { L.destroy(); }
 }

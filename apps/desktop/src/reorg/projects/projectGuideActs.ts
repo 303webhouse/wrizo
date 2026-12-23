@@ -17,6 +17,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { setDocSetting } from '../docSettings';
 import { walkSteps } from '../walk/stepModel';
 import { projectCards } from './projectCards';
+import { withPeopleKinds } from '../../store/peopleKinds';
 import { projectType, type ProjectBoard, type ProjectPage } from './projectTypes';
 import './projectTypesGate';
 
@@ -42,6 +43,7 @@ function dealt(deck: DeckDefinition): Box[] {
 }
 function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
   if (b.cards) return projectCards(b.cards, t, generateId);
+  if (b.kinds === 'people') return withPeopleKinds([], t, new Date().toISOString());
   const deck = b.deck ? DECKS.find((d) => d.id === b.deck) : undefined;
   return deck ? dealt(deck) : [];
 }

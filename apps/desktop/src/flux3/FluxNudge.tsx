@@ -1,20 +1,22 @@
-// FLUX3 S4 - THE 4 s NUDGE (the Wrizors' concepts file, "Pausing"; Nick's ruling Nov 9, Jacked In only). After 4 s of stillness one quiet line fades in below her text: "KEEP THE SIGNAL · ANY WORD
+// FLUX3 S4 - THE NUDGE (the Wrizors' concepts file, "Pausing"; Nick's ruling Nov 9, Jacked In only). After 9 s of stillness (W3, Nick Dec 21: "comes in a little too soon and should be at the bottom of the page"; it was 4 s) one quiet line fades in at the window's foot: "KEEP THE SIGNAL · ANY WORD
 // WILL DO". Her next key clears it. No red, no countdown, no penalty. Through the lexicon (flux3JackedNudge). Reduced motion: no fade (a cut). Mounted only while jacked in, so it never exists in
 // another mode or theme. TO TAKE IT OUT: delete this file and the <FluxNudge /> in FluxJackedHints.tsx - nothing else reads it.
-//   - STILLNESS is neither typing nor moving the pointer (draft 23, 6a.9: so it never shows while she reaches for the X), and the 4 s COUNT STARTS once the entry line has gone: the earliest it can
-//     show is ~7.6 s after she jacks in, so the two lines never follow each other at once. Its own Skin switch ("Idle line", on by default; off = it never shows).
-//   - A key costs one assignment (the time of her last key) and, if the line is showing, one removal. The 4 s wait is ONE timer that looks at the clock when it fires.
-//   - The line is centred on the corridor's centre line, its centre about 1.6 lines below her writing line. #124 (Nick, Nov 2026): it is NEVER drawn over words. It stands under her last line, the caret and the
-//     "keep writing" hint, and is placed again every PLACE_MS while it shows (the page can move under it: a scroll, a resize, a late glide). With no room on the window it is not drawn.
+//   - STILLNESS is neither typing nor moving the pointer (draft 23, 6a.9: so it never shows while she reaches for the X), and the 9 s COUNT STARTS once the entry line has gone: the earliest it can
+//     show is ~12.6 s after she jacks in, so the two lines never follow each other at once. Its own Skin switch ("Idle line", on by default; off = it never shows).
+//   - A key costs one assignment (the time of her last key) and, if the line is showing, one removal. The wait is ONE timer that looks at the clock when it fires.
+//   - W3: the line is centred on the corridor's centre line, its centre FOOT_PX up from the window's foot (it was about 1.6 lines below her writing line). #124 (Nick, Nov 2026): it is NEVER drawn over words:
+//     it stands only where there is clear space under her last line, the caret and the "keep writing" hint, and is placed again every PLACE_MS while it shows (the page can move under it: a scroll, a resize, a late
+//     glide). With no room on the window it is not drawn.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { getThemePrefs } from '../store/themePrefs';
 import { EXIT_FADE_MS, EXIT_LINE_MS } from './jackIn';
 
-export const NUDGE_MS = 4000;
+export const NUDGE_MS = 9000;   // W3: was 4000. The corridor has come to rest about 4 s after she stops; the note comes about 5 s after that
+export const FOOT_PX = 56;      // W3: the line's centre this far up from the window's foot (the exit line stands at 32 px, in the first 3 s only)
 export const PLACE_MS = 120;   // how often a showing line is placed again
-const HALF = 6;    // half the line's own height (11 px type, line-height 1)
+const HALF = 8;    // half the line's own height at its largest (15 px type at 2560, line-height 1; 11 px at 1366: W3, Fable Dec 22, the one size rule)
 const GAP = 8;     // the clear space under her words
 const isTyping = (e: KeyboardEvent): boolean => e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace';
 
@@ -33,17 +35,15 @@ function lastLine(): DOMRect | null {
   return null;
 }
 
-// where the line stands NOW: about 1.6 lines below her writing line, and always under her last words, the caret and the "keep writing" hint. Null: no room on the window, so it is not drawn
+// where the line stands NOW (W3): at the window's foot, centred, and only if that is clear of her last words, the caret and the "keep writing" hint. Null: no room, so it is not drawn
 function placeNow(): { x: number; y: number } | null {
   const caret = document.querySelector('.flux-block-caret')?.getBoundingClientRect() ?? null;
   const text = lastLine();
-  const line = caret ?? text;   // no caret on the page (she clicked away): her last line stands for the writing line
-  const x = window.innerWidth / 2;
-  if (!line) return { x, y: window.innerHeight * 0.62 };   // an empty page: nothing to cover
   const hint = document.querySelector('.fo-nudge')?.getBoundingClientRect() ?? null;
   const floor = Math.max(caret?.bottom ?? -Infinity, text?.bottom ?? -Infinity, hint?.bottom ?? -Infinity);
-  const y = Math.max(line.top + line.height * 2.1, floor + GAP + HALF);
-  return y - HALF >= 0 && y + HALF <= window.innerHeight ? { x, y } : null;
+  const x = window.innerWidth / 2;
+  const y = window.innerHeight - FOOT_PX;
+  return y - HALF >= floor + GAP && y + HALF <= window.innerHeight ? { x, y } : null;
 }
 
 export function FluxNudge() {

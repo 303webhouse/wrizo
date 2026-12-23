@@ -582,8 +582,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // "recompose" a word when you backspace into it; if we hand those deletes to
       // the browser (the composition path) the first letters get ERASED instead of
       // struck. So intercept deletes first: abort the (re)composition (its draft is
-      // taken back) and strike from our model.
-      if (it.startsWith('delete')) {
+      // taken back) and strike from our model. Safari's deleteCompositionText is not one of them (SAF-1): it is a step of the composition itself, on
+      // the way to insertFromComposition, so it goes to the IME below like the rest.
+      if (it.startsWith('delete') && !it.includes('Composition')) {
         e.preventDefault();
         if (it.toLowerCase().includes('forward')) return; // no forward erasure
         if (composingRef.current || e.isComposing) skipCompEndRef.current = true;

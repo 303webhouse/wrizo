@@ -265,9 +265,13 @@ await withHarness(async (app) => {
   // page is US Letter by law (docs/wrizo-alpha/sc-committee-pass.md), so
   // script's column is now 8.5in and deliberately does NOT track prose's.
   // The live successor asserts the law that replaced it.
-  ok('SC1 S1 (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is a TRUE US Letter page — 8.5in wide — and no longer tracks prose\'s measure at all',
-    Math.abs(scriptGeomRect.width - 816) <= 1,
-    JSON.stringify({ proseGeomRect, scriptGeomRect, expectedIn: 8.5, expectedPx: 816 }));
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page). As it stood, verbatim:
+  // ok('SC1 S1 (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is a TRUE US Letter page — 8.5in wide — and no longer tracks prose\'s measure at all',
+  //   Math.abs(scriptGeomRect.width - 816) <= 1,
+  //   JSON.stringify({ proseGeomRect, scriptGeomRect, expectedIn: 8.5, expectedPx: 816 }));
+  ok('SC1 S1 [one page size] (was "S2: the script paper\'s rect matches the prose paper\'s width band"): the script paper is as wide as an ordinary Page at this window (818 at 1400)',
+    Math.abs(scriptGeomRect.width - 818) <= 1,
+    JSON.stringify({ proseGeomRect, scriptGeomRect, expectedPx: 818 }));
 
   const sceneAlign = await app.evalJs("(() => { const el = document.querySelector('.script-el[data-type=\"scene\"]'); return el ? getComputedStyle(el).textAlign : null; })()");
   ok('S2: a scene heading\'s computed text-align is left (Courier convention, S-arc margin rules)', sceneAlign === 'left', String(sceneAlign));
@@ -617,8 +621,13 @@ if (process.env.HARNESS_PARKED === '1') {
     await freshScriptPage(app);
     const scriptGeomRectParked = await app.evalJs(rectOf('.mode-pagecol'));
     // ARCHIVED PARK (#13 step 14): archive/fx1.mjs.parked.md record 7
-    pok('PARKED, generation 2 (was gen-1 "PARKED (was \'S2: the script paper\'s rect matches the prose paper\'s asserted width band [600,800], within 2px of the prose value\') — SC1 S1: script is a true 8.5in US Letter page and no longer shares prose\'s measure; prose\'s own band is unchanged") — page-size: script is still 816px; prose\'s PAPER is the ruled letter page (620px laid out) painted at k (x the zoom)',
-      Math.abs(scriptGeomRectParked.width - 816) <= 1
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Nick, Dec 18, 12:07 pm: one page size; Fable, Dec 22, 12:05 pm: a script's sheet is as wide as an ordinary Page). As it stood, verbatim:
+    // pok('PARKED, generation 2 (was gen-1 "PARKED (was \'S2: the script paper\'s rect matches the prose paper\'s asserted width band [600,800], within 2px of the prose value\') — SC1 S1: script is a true 8.5in US Letter page and no longer shares prose\'s measure; prose\'s own band is unchanged") — page-size: script is still 816px; prose\'s PAPER is the ruled letter page (620px laid out) painted at k (x the zoom)',
+    //   Math.abs(scriptGeomRectParked.width - 816) <= 1
+    //     && !!prosePaperParked && Math.abs(prosePaperParked.layoutW - 620) <= 0.5 && Math.abs(prosePaperParked.width - prosePaperParked.layoutW * prosePaperParked.k * prosePaperParked.z) <= 1,
+    //   JSON.stringify({ proseGeomRectParked, prosePaperParked, scriptGeomRectParked }));
+    pok('PARKED [one page size], generation 2 (was gen-1 "PARKED (was \'S2: the script paper\'s rect matches the prose paper\'s asserted width band [600,800], within 2px of the prose value\') — SC1 S1: script is a true 8.5in US Letter page and no longer shares prose\'s measure; prose\'s own band is unchanged") — page-size: script is still 816px; prose\'s PAPER is the ruled letter page (620px laid out) painted at k (x the zoom)',
+      Math.abs(scriptGeomRectParked.width - 818) <= 1
         && !!prosePaperParked && Math.abs(prosePaperParked.layoutW - 620) <= 0.5 && Math.abs(prosePaperParked.width - prosePaperParked.layoutW * prosePaperParked.k * prosePaperParked.z) <= 1,
       JSON.stringify({ proseGeomRectParked, prosePaperParked, scriptGeomRectParked }));
 

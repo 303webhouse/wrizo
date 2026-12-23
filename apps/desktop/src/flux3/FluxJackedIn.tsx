@@ -32,6 +32,8 @@ import { FluxJackedHints } from './FluxJackedHints';
 export const COMPILE_PAUSE_MS = 700;   // the pause the compile waits for (the Glitch bar's and the gutter's own pause)
 export const COMPILE_LINES = 2;        // the caret's line is 0, the line above it 1: from 2 up, the words compile
 export const DECOMPILE_MS = 420;       // the decompile's fade
+export const LINE_MATCH_PX = 6;        // a line is the same line as one kept if it stands within this many px of it (the layer's own px)
+export const EASE_MS = 320;            // W2 (Nick, Dec 21: "it should just smoothly scroll up but all the text should transform"): a row eases to its next step this long, the compositor's transform and opacity
 export const COMPILE_RETRY_MS = 200;   // a compile the flash budget refused asks again this soon (the budget refills inside a second; the glitch's own flashes can hold it at the very moment she pauses)
 // THE SIGNAL: every character, punctuation included, compiles to ONE WHOLE BLOCK (the mockup's filled and hollow blocks). A block is drawn, not
 // typed: each character has an equal slot of its word's own width and its block stands inside that slot, so no font metric can clip one (the
@@ -150,6 +152,13 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     let sig = '';
     let timer = 0;
     let raf = 0;
+    let easeRaf = 0;
+    // W2: the signal follows each new line AT the line (a ResizeObserver on the editor, in the frame the line is laid out, never in a key's own handler), and its rows ease to their next step.
+    // lineState is each line's last drawn target (scale, opacity) keyed by the line's place in the layer; growth says the editor has just gained one line and the next compile eases
+    // (Fable, Dec 22: a line is named by where it stands and matched to the nearest kept line within LINE_MATCH_PX, not by a rounded number a sub-pixel can tip over)
+    let lineState: { cy: number; k: number; op: number }[] = [];
+    let retry = 0;   // the compile a refused flash owes (its own timer: a key's schedule() never pushes it back)
+    const growth = { h: 0, flip: false };
     // THIS SESSION'S LINES ONLY: the caret's line when she jacked in (its top, counted from the editor's top in the editor's own layout px, so the
     // page's zoom cancels) is the floor; a word on that line or above it is the doc's older text and never becomes signal. Read once, at her first
     // key or selection change with a caret in the editor (a key's own keydown comes before its input, so the caret has not moved yet)
@@ -179,10 +188,18 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     const turnOver = (el: Element) => { el.querySelectorAll('i').forEach((b) => { b.className = b.className === 'f' ? 'h' : 'f'; }); };
 
     // harness mode only (the flash budget's pattern): why each compile stopped where it did, behind a flag read at call time; unset, nothing
-    const W = window as unknown as { __wzVerifyCompile?: boolean; __wzCompileLog?: [number, string][] };
+    const W = window as unknown as { __wzVerifyCompile?: boolean; __wzRefuseCompile?: number; __wzCompileLog?: [number, string][] };
     const why = (w: string) => { if (W.__wzVerifyCompile) (W.__wzCompileLog ??= []).push([Math.round(performance.now()), w]); };
+    // a compile: true if the flash budget refused it (the line is still owed, and so is its ease)
     const compile = () => {
       timer = 0;
+      if (retry) { window.clearTimeout(retry); retry = 0; }
+      watch();   // the editor may have been replaced since the last look
+      const refused = build(growth.flip && !still()) === true;   // a new line has gone up: the rows ease from where they stood (the new line from the page's own size)
+      if (refused) retry = window.setTimeout(compile, COMPILE_RETRY_MS);
+      else growth.flip = false;   // cleared only when the rows are drawn (or there was nothing to draw): a refused line comes back with its ease
+    };
+    const build = (animate: boolean): boolean | void => {
       if (!scroll.isConnected) { why('gone'); return; }
       const ed = editorOf(scroll);
       const sel = document.getSelection();
@@ -231,7 +248,8 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       // refused by the flash budget: asked again COMPILE_RETRY_MS later (the Wrizors' S4 r9 review: an open whose only pause was refused showed no rows at all until she paused again; Nov 9 r2: the
       // harness caught it 4 times in 10 - the idle glitch's flashes (sl-*, f3-glitchbar) were holding the budget at the moment of the pause, and a 700 ms retry could be refused again; a key still
       // resets the wait, so nothing compiles while keys land)
-      if (!tryFlash('f3-compile')) { why('refused'); timer = window.setTimeout(compile, COMPILE_RETRY_MS); return; }
+      if (W.__wzRefuseCompile && W.__wzRefuseCompile > 0) { W.__wzRefuseCompile -= 1; why('refused'); return true; }   // harness only: refuse the budget once, at a new line
+      if (!tryFlash('f3-compile')) { why('refused'); return true; }
       why(`drawn ${found.length}`);
       sig = next;
       if (seq) setSignalHighlight(hide);
@@ -241,6 +259,8 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       // one transform and one opacity per row, set here when the line ends. The words inside keep their own full-size slots and sit at their true places, so the holder's scale is what pulls the ends in.
       const cx = (window.innerWidth / 2 - L.left) / s;
       const holders = new Map<number, HTMLElement>();
+      const nextState: { cy: number; k: number; op: number }[] = [];
+      const easing: { hd: HTMLElement; k: number; op: number }[] = [];
       const holderFor = (row: number, cy: number): HTMLElement => {
         let hd = holders.get(row);
         if (hd) return hd;
@@ -248,7 +268,13 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
         hd.className = 'flux3-compile-row';
         hd.dataset.row = String(row);
         const k = Math.max(SIGNAL.rowMin, 1 - SIGNAL.rowShrink * (row - COMPILE_LINES + 1));   // the first signal row is one step back from the writing line's size
-        Object.assign(hd.style, { position: 'absolute', left: '0px', top: '0px', width: '100%', height: '0px', transformOrigin: `${cx}px ${cy}px`, transform: `scale(${k.toFixed(4)})`, opacity: Math.max(0, 1 - SIGNAL.rowFade * (row - COMPILE_LINES + 1)).toFixed(2) });
+        const op = Math.max(0, 1 - SIGNAL.rowFade * (row - COMPILE_LINES + 1));
+        nextState.push({ cy, k, op });
+        // easing: a line already standing starts where it stood, a line new to the signal at the page's own size and strength (the text it replaces)
+        const kept = animate ? lineState.reduce<{ cy: number; k: number; op: number } | null>((best, l) => (Math.abs(l.cy - cy) <= LINE_MATCH_PX && (!best || Math.abs(l.cy - cy) < Math.abs(best.cy - cy)) ? l : best), null) : null;
+        const from = animate ? (kept ?? { k: 1, op: 1 }) : { k, op };
+        Object.assign(hd.style, { position: 'absolute', left: '0px', top: '0px', width: '100%', height: '0px', transformOrigin: `${cx}px ${cy}px`, transform: `scale(${from.k.toFixed(4)})`, opacity: from.op.toFixed(2) });
+        if (animate && (from.k !== k || from.op !== op)) easing.push({ hd, k, op });
         hd.dataset.k = k.toFixed(4);
         layer.appendChild(hd);
         holders.set(row, hd);
@@ -274,6 +300,18 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
         holderFor(f.row, (f.r.top + f.r.height / 2 - L.top) / s).appendChild(el);
         words.set(el, { range: f.range, text: f.text });
       });
+      lineState = nextState;
+      if (easing.length) {
+        // the next frame: the transition and the target, so the style the layer was painted with is the start (transform and opacity only: the compositor's)
+        cancelAnimationFrame(easeRaf);
+        easeRaf = requestAnimationFrame(() => {
+          easing.forEach(({ hd, k, op }) => {
+            hd.style.transition = `transform ${EASE_MS}ms cubic-bezier(0.22, 0.7, 0.2, 1), opacity ${EASE_MS}ms ease-out`;
+            hd.style.transform = `scale(${k.toFixed(4)})`;
+            hd.style.opacity = op.toFixed(2);
+          });
+        });
+      }
     };
     const schedule = () => { if (timer) window.clearTimeout(timer); timer = window.setTimeout(compile, COMPILE_PAUSE_MS); };
     const opts = { capture: true, passive: true } as const;
@@ -285,17 +323,46 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     const onScroll = () => { snap.now = scroll.scrollTop; if (PAUSE.scrollPostpones || !timer) schedule(); };
     scroll.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', schedule);
+    // THE SIGNAL AT THE LINE (W2): the editor gains a line while she writes at its end; its signal is made in this same frame, after the layout and before the paint, so the page's clip and the
+    // signal trade places together. The 700 ms pause still makes the whole rebuild (a paste, the arrow keys, a delete); it finds the same words and changes nothing
+    let ro: ResizeObserver | null = null;
+    let watching: HTMLElement | null = null;
+    const watch = () => {
+      const ed = editorOf(scroll);
+      if (!ed || ed === watching || isSequence(ed) || typeof ResizeObserver === 'undefined') return;
+      ro ??= new ResizeObserver(() => {
+        const cur = watching;
+        if (!cur || !cur.isConnected) return;
+        const h = cur.offsetHeight;
+        const before = growth.h;
+        growth.h = h;
+        const lh = parseFloat(getComputedStyle(cur).lineHeight);
+        if (!before || !(lh > 0) || h - before < lh * 0.5) return;   // the first reading, or no new line
+        if (timer) { window.clearTimeout(timer); timer = 0; }
+        growth.flip = h - before <= lh * 1.5;                        // one line: ease; a paste of several: the rebuild is a cut
+        compile();
+        if (!timer) schedule();
+      });
+      if (watching) ro.unobserve(watching);
+      watching = ed;
+      growth.h = ed.offsetHeight;
+      ro.observe(ed);
+    };
+    watch();
     schedule();
 
     return () => {
       setSignalHighlight([]);
       if (timer) window.clearTimeout(timer);
+      if (retry) window.clearTimeout(retry);
       document.removeEventListener('keydown', onFirst, opts);
       document.removeEventListener('selectionchange', onFirst, opts);
       DOC_EVENTS.forEach((ev) => document.removeEventListener(ev, schedule, opts));
       scroll.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', schedule);
+      ro?.disconnect();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(easeRaf);
       // THE DECOMPILE: when she jacks out in Flux with signal showing (the page staying, or leaving to BUILD); anything else (the still state, another theme) is a cut. A refused flash drops the turn, never the fade
       if (!words.size || still() || document.documentElement.getAttribute('data-theme') !== 'flux') { layer.remove(); return; }
       // LEAVING TO BUILD REPLACES THE PAGE'S SCROLLER, and the layer (and every word's Range) goes with it. The fade then stands on in a fixed overlay at the signal's last screen place, whole,
@@ -319,11 +386,11 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       // the signal resolves: every block turns over (filled to hollow, hollow to filled), still whole, and fades off its word. The TURN is the one change the flash budget is asked for; a refusal
       // drops the turn and keeps the fade, so the rows are never cut away while she leaves (Fable, Nov 9: the rows visible all through the leave)
       const flip = tryFlash('f3-decompile');
-      layer.querySelectorAll<HTMLElement>('.flux3-compile-row').forEach((hd) => { hd.style.transform = 'none'; hd.style.opacity = '1'; });
+      layer.querySelectorAll<HTMLElement>('.flux3-compile-row').forEach((hd) => { hd.style.transition = 'none'; hd.style.transform = 'none'; hd.style.opacity = '1'; });
       if (flip) words.forEach((_, el) => turnOver(el));
       const start = performance.now();
       const end = start + DECOMPILE_MS;
-      if (!scroll.isConnected) { layer.querySelectorAll<HTMLElement>('.flux3-compile-row').forEach((hd) => { hd.style.transform = 'none'; hd.style.opacity = '1'; }); toOverlay(0); return; }
+      if (!scroll.isConnected) { layer.querySelectorAll<HTMLElement>('.flux3-compile-row').forEach((hd) => { hd.style.transition = 'none'; hd.style.transform = 'none'; hd.style.opacity = '1'; }); toOverlay(0); return; }
       // each glyph run follows its own word while the page settles out of the zoom (its Range is the word; the page's layout box moves under it)
       const follow = () => {
         if (!scroll.isConnected) { toOverlay(performance.now() - start); return; }

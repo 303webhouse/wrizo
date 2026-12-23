@@ -1,5 +1,6 @@
 import { plainLines } from '../../store/entryText';
 import type { Box } from '../../types';
+import { drawnShape, holdCorner, inOwnAxes, lowestEdge, outerBox, shapeSizedBy } from '../../store/cardShape';
 
 export const AUTOSAVE_MS = 2000;
 export const LONG_PRESS_MS = 350;         // mirrors the S25-verified Spread gesture
@@ -39,7 +40,7 @@ export function groupMembers(boxes: Box[], groupId: string | undefined): Box[] {
 }
 
 export function maxBottom(boxes: Box[]): number {
-  return boxes.reduce((m, b) => Math.max(m, b.y + b.h), 0);
+  return boxes.reduce((m, b) => Math.max(m, lowestEdge(b)), 0);   // a turned Card reaches lower than its box (Nomad N3); any other, its own foot
 }
 
 // FX5 S4 (b/c) — plain axis-aligned rectangle overlap, in the SAME
@@ -49,8 +50,24 @@ export function maxBottom(boxes: Box[]): number {
 // in this file — confirmed by reading it, not assumed); this helper is new
 // only for S4 (c)'s own layer-order icon, which needs to know WHEN two
 // cards genuinely overlap to decide whether to appear at all.
-export function boxesOverlap(a: Box, b: Box): boolean {
+export function boxesOverlap(p: Box, q: Box): boolean {
+  const a = outerBox(p), b = outerBox(q);   // as drawn: a turned Card's upright box in Nomad, its own box everywhere else
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+// NOMAD N3: a turned or shaped Card, resized from its handle. The pointer's move is read in the Card's own axes, a circle, a triangle and a hexagon keep their proportions, a picture, a drawing and a placed
+// Page keep theirs as before, and the corner across from the handle stays where it is. Only a Card drawn turned or shaped comes here; useBoardGestures' own branch sizes every other.
+export function resizedAsDrawn(b: Box, dx: number, dy: number, pinAspect: number | null): Box {
+  const d = inOwnAxes(b, dx, dy), shape = drawnShape(b);
+  const minW = b.kind === 'text' ? MIN_TEXT_W : b.kind === 'ink' ? MIN_INK_W : MIN_PIN_W;
+  let size = shape ? shapeSizedBy(b, shape, d, minW) : null;
+  if (!size && b.kind === 'ink') { const w = Math.max(minW, b.w + d.x); size = { w, h: w * (b.h / b.w) }; }
+  if (!size && b.kind === 'page-pin' && pinAspect != null) {
+    const byY = d.y / pinAspect, w = Math.max(minW, MIN_PIN_H / pinAspect, b.w + (Math.abs(d.x) >= Math.abs(byY) ? d.x : byY));
+    size = { w, h: Math.max(MIN_PIN_H, w * pinAspect) };
+  }
+  size ??= { w: Math.max(minW, b.w + d.x), h: Math.max(b.kind === 'text' ? MIN_TEXT_H : MIN_PIN_H, b.h + d.y) };
+  return holdCorner(b, { ...b, ...size });   // its place and its size only: that she sized it by hand is the gesture's own to say
 }
 
 // a bounded notecard read (title + up to 3 lines, ~160 chars): it trims what the card's face shows, never what is stored [BoardEditor §3]
@@ -63,4 +80,5 @@ export function notecardExcerpt(text: string): { title: string; excerpt: string 
 }
 
 // Undo puts back only what the action changed: the boxes it acted on, and what it changed on them ('gone': it took them away). `before` is read for those alone.
-export type LastAction = { before: Box[]; ids: readonly string[]; fields: readonly (keyof Box)[] | 'gone'; tick?: { line: number; left: string } } | null;
+export type LastAction = { before: Box[]; ids: readonly string[]; fields: readonly (keyof Box)[] | 'gone'; tick?: { line: number; left: string };
+  stamp?: true } | null;   // `stamp`: what it puts back is stamped now, so it wins the sync as the act did (a turn, a shape)

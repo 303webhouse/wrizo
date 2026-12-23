@@ -10,6 +10,7 @@ import type { Run, ScriptEl } from '../../types';
 import { forwardBackspace, forwardSeed, forwardText, forwardType } from '../../store/scriptForward';
 import { FURNITURE_STYLE, GHOST_TEXT, PLAINTEXT_MODE, elementStyle, elementStyleStatic } from './styles';
 import { keepCaretVisible, setCaretOffset } from './caret';
+import { compositionDraft } from '../freeWriteHost';
 
 // Commit-processing for an element that's about to stop being active:
 // auto (CONT'D) first (name-matching reads the raw typed case), then
@@ -128,6 +129,7 @@ export function ActiveScriptElement({
     let step = 0;
     let composing = false;
     let skipEnd = false;
+    const draft = compositionDraft(node);   // what the browser drew of a composition, taken back at its end (freeWriteHost.ts, DICT-1)
     const report = () => onInputRef.current(forwardText(runsRef.current));
     const typed = (text: string) => {
       if (!text) return;
@@ -166,24 +168,27 @@ export function ActiveScriptElement({
       if (e.key === 'Delete' || BACK_KEYS.has(e.key) || (mod && !e.altKey && /^[zy]$/i.test(e.key))) { stop(); return; }
     };
     const onForwardPress = () => caretToEnd(node);   // a press inside the line never takes the caret back into it
-    const onCompStart = () => { composing = true; };
+    const onCompStart = () => { composing = true; skipEnd = false; draft.forget(); };   // a NEW composition is not the one a delete stopped
+    const onDrawn = () => draft.after();
     const onCompEnd = (e: CompositionEvent) => {
       composing = false;
+      draft.undo(!e.data);   // the browser's copy of the words goes; the line draws them from her runs
       if (skipEnd) { skipEnd = false; paintRuns(node, runsRef.current); caretToEnd(node); return; }
       typed(e.data || '');
       if (!e.data) { paintRuns(node, runsRef.current); caretToEnd(node); }
     };
     const onForwardBeforeInput = (e: InputEvent) => {
       const it = e.inputType || '';
-      if (it.startsWith('delete')) {
+      if (it.startsWith('delete') && !it.includes('Composition')) {   // Safari's deleteCompositionText is the composition's own step, not her Backspace (SAF-1)
         e.preventDefault();
         if (it.toLowerCase().includes('forward')) return;
         if (composing || e.isComposing) skipEnd = true;
         composing = false;
+        draft.undo(true);
         backspace();
         return;
       }
-      if (composing || e.isComposing || it === 'insertCompositionText') return;
+      if (composing || e.isComposing || it === 'insertCompositionText') { draft.before(); return; }
       e.preventDefault();
       if (it === 'insertFromPaste' || it === 'insertFromDrop') {
         const text = extractIncomingText(e);
@@ -222,6 +227,7 @@ export function ActiveScriptElement({
       node.addEventListener('mouseup', onForwardPress);
       node.addEventListener('compositionstart', onCompStart);
       node.addEventListener('compositionend', onCompEnd as EventListener);
+      node.addEventListener('input', onDrawn);
       node.addEventListener('cut', blockForeign);
     }
 
@@ -236,6 +242,7 @@ export function ActiveScriptElement({
       node.removeEventListener('mouseup', onForwardPress);
       node.removeEventListener('compositionstart', onCompStart);
       node.removeEventListener('compositionend', onCompEnd as EventListener);
+      node.removeEventListener('input', onDrawn);
       node.removeEventListener('cut', blockForeign);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

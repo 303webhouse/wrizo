@@ -2,7 +2,7 @@
    this sheet gives the panel its size and the cards their dress in each theme. The panel hangs from the top, so opening a door only ever grows it downward and the doors never move under the pointer. */
 .deck-wizard-backdrop.deck-wizard-backdrop--presets{ align-items:flex-start; padding-top:max(24px, 9vh); }
 [data-theme='machina'] .deck-wizard-backdrop.deck-wizard-backdrop--presets{ padding-top:118px; }
-.deck-wizard-dialog.deck-wizard-dialog--presets, [data-theme='machina'] .deck-wizard-dialog.deck-wizard-dialog--presets{ display:flex; flex-direction:column; width:min(840px, calc(100vw - 108px)); max-width:none; max-height:min(760px, calc(100vh - 128px)); overflow:hidden; }
+.deck-wizard-dialog.deck-wizard-dialog--presets, [data-theme='machina'] .deck-wizard-dialog.deck-wizard-dialog--presets{ display:flex; flex-direction:column; width:min(calc(840px + 210px * var(--wz-t)), calc(100vw - 108px)); max-width:none; max-height:min(calc(760px + 190px * var(--wz-t)), calc(100vh - 128px)); overflow:hidden; }
 .deck-wizard-dialog--presets .deck-wizard-strip{ flex:none; }
 .deck-wizard-body.wz-bp-body, [data-theme='machina'] .deck-wizard-body.wz-bp-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:0; overflow:hidden; }
 
@@ -77,3 +77,23 @@
 :root[data-flux3][data-theme='flux'] .wz-bp-map{ color:var(--flux-glow); }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-map{ color:#006E91; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-map{ color:#FFF8EA; }
+
+/* THE SIZE TABLE (Fable, Dec 22, 2:29 pm: "the same treatment, 1050 wide"): a Board's Presets window grows with its words. max(what it was, the table's name), so 1366 stays. Nomad's window is NOMAD's. */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .deck-wizard-eyebrow{ font-size:max(11px, var(--sz-card-title)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .deck-wizard-close{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); font-size:max(11px, var(--sz-card-tag)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-search{ box-sizing:border-box; min-height:var(--sz-btn-h); font-size:max(13px, var(--sz-btn-words)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door{ width:calc(122px + 30px * var(--wz-t)); height:calc(124px + 24px * var(--wz-t)); }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door-word{ font-size:max(14px, var(--sz-card-title)); line-height:1.2; }   /* over S4b's door names (56-size-s4b.css) */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door-hint{ max-width:calc(112px + 28px * var(--wz-t)); font-size:max(11px, var(--sz-card-tag)); line-height:1.2; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-mine{ box-sizing:border-box; height:max(28px, var(--sz-btn-h)); font-size:max(12px, var(--sz-btn-words)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-more-count, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-kicker{ font-size:max(11px, var(--sz-card-tag)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-grid{ grid-template-columns:repeat(auto-fill, minmax(calc(230px + 58px * var(--wz-t)), 1fr)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-name{ font-size:max(14px, var(--sz-card-title)); line-height:1.22; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-line{ font-size:max(12.5px, var(--sz-btn-words)); line-height:1.3; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-makes{ font-size:max(11px, var(--sz-card-tag)); line-height:1.3; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-map{ width:calc(64px + 16px * var(--wz-t)); height:calc(44px + 11px * var(--wz-t)); }
+:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-item .wz-drawer-note-btn{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); font-size:max(11px, var(--sz-card-tag)); }
+/* "It Makes" grows with the window it stands beside (the plate is placed on the body, so it is named on its own) */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-bp-plate{ width:calc(240px + 60px * var(--wz-t)); font-size:max(12px, var(--sz-btn-words)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-bp-plate .wz-plate-label{ font-size:max(11px, var(--sz-card-tag)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-bp-plate .wz-plate-part-name{ font-size:max(12px, var(--sz-btn-words)); }

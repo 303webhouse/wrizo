@@ -2,6 +2,7 @@ import type { Box } from '../types';
 import type { ChildWord } from '../decks/types';
 import { DECKS } from '../decks/library';
 import { liveBoxes } from './boxTombstones';
+import { lowestEdge } from './cardShape';
 import { deskTerm, type DeskTermId } from './deskLexicon';
 
 // child cards under a step, pure: an ordinary text card nested with the existing parentId (no new data), titled "<Word> n", carrying the word's question as `prompt`; one level deep [childSteps §1]
@@ -58,7 +59,7 @@ export function addChildren(boxes: Box[], parentId: string, n: number, o: { titl
     const num = start + i + 1;
     made.push({
       id: o.newId(), kind: 'text',
-      x: Math.min(Math.max(0, 1 - parent.w), parent.x + 0.03 * (i + 1)), y: parent.y + parent.h + 0.02 * (i + 1), w: parent.w, h: parent.h, z: maxZ + 1 + i,
+      x: Math.min(Math.max(0, 1 - parent.w), parent.x + 0.03 * (i + 1)), y: lowestEdge(parent) + 0.02 * (i + 1), w: parent.w, h: parent.h, z: maxZ + 1 + i,
       text: `${o.title} ${num}\n`, prompt: o.question,
       parentId: parent.id,
       ...(parent.laneId ? { laneId: parent.laneId } : {}),
