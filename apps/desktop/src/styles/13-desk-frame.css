@@ -955,6 +955,30 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-format-mark{ display:block; }
 .wz-bullet-control{ position:relative; display:inline-flex; align-items:center; }
 .wz-bullet-toggle{ width:16px; min-width:16px; padding:0; font-size:9px; }
+/* THE LISTS' BOX (picture menus-r2-10): two buttons and one box under the row; square corners, the pick in the page's accent. It overlays the menu's own tools and never the page. */
+.wz-lists{ position:relative; display:inline-flex; align-items:center; }
+.wz-lists-num{ font:600 12px/1 var(--font-mono, monospace); }
+.wz-lists-box{ position:absolute; top:100%; left:0; z-index:40; width:min(320px, 86vw); display:flex; flex-direction:column; gap:6px; padding:10px 12px 12px;
+  background:var(--ink-900); border:1px solid var(--ink-border); box-sizing:border-box; }
+.wz-lists-head{ margin-top:4px; font:500 10px/1 var(--font-mono, monospace); letter-spacing:.14em; text-transform:uppercase; color:var(--text-mid); }
+.wz-lists-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
+.wz-lists-grid--levels{ grid-template-columns:repeat(3, 1fr); }
+.wz-lists-chip{ display:block; padding:6px 5px; background:var(--ink-800); border:1px solid transparent; border-radius:0; color:var(--text-mid); cursor:pointer; text-align:left; }
+.wz-lists-chip:hover{ color:var(--text-hi); }
+.wz-lists-chip[data-on='true']{ border-bottom-color:var(--brass); color:var(--brass); }
+.wz-lists-sample{ display:flex; flex-direction:column; gap:3px; font:400 9px/1.1 var(--font-mono, monospace); }
+.wz-lists-row{ display:flex; align-items:center; gap:4px; }
+.wz-lists-row i{ font-style:normal; min-width:1.6em; }
+.wz-lists-row b{ flex:1 1 auto; height:1px; background:currentColor; opacity:.55; }
+.wz-lists-line{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:28px; font-size:12px; color:var(--text-hi); }
+.wz-lists-step{ display:inline-flex; align-items:center; gap:6px; }
+.wz-lists-stepbtn{ width:22px; height:22px; padding:0; background:none; border:0; border-radius:0; color:var(--text-mid); cursor:pointer; }
+.wz-lists-stepbtn:disabled, .wz-lists-switch:disabled{ cursor:default; color:var(--text-mid); }
+.wz-lists-start{ min-width:44px; padding:3px 0; text-align:center; background:var(--ink-800); color:var(--text-hi); }
+.wz-lists-switch{ position:relative; width:34px; height:18px; padding:0; border:1px solid var(--ink-border); border-radius:9px; background:var(--ink-800); cursor:pointer; }
+.wz-lists-switch span{ position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:var(--text-mid); }
+.wz-lists-switch[data-on='true']{ border-color:var(--brass); }
+.wz-lists-switch[data-on='true'] span{ left:18px; background:var(--brass); }
 .wz-bullet-menu{ position:absolute; top:100%; left:0; z-index:40; display:flex; flex-direction:column; gap:2px;
   padding:4px; background:var(--ink-900); border:1px solid var(--ink-border); }
 /* PAGE TEMPLATES (approved mockup cursor/templates @ 0fc9afef) - the picker: one row per template, a tiny page sketch and its word. Brass marks the

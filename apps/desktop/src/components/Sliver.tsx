@@ -23,6 +23,7 @@ import { BEGINNING_GLYPH } from './BeginningsRow';
 import { TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import type { FormatAction, StructureKind } from '../store/draftFormat';
+import type { ListInfo } from '../store/listKeys';
 import type { PageKindSetting, StyleGuide } from '../types';
 import type { InkOpts } from './ink/InkTab';
 import { TIP_ICONS } from './ink/inkIcons';
@@ -146,6 +147,8 @@ export type SliverContent =
         boldOn?: boolean; italicOn?: boolean; underlineOn?: boolean; strikeOn?: boolean; supOn?: boolean; subOn?: boolean;
         // the caret line's heading level (1-6), or null: H lights on a heading line [Sliver §3]
         headingLevel?: number | null;
+        // the caret line's list (store/listKeys.ts listInfoAt): the lists' box lights what she has and shows Start At and Carry On From Above
+        listInfo?: ListInfo | null;
       };
       // the page's declared kind and, under Research, its style guide; optional: the screenplay surface passes none, since a script page has already declared what it is [Sliver §4]
       type?: SliverType;
@@ -503,7 +506,7 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
       </>) : null}
     </div>
     <div className="wz-sliver-format reorg-v2-line" onMouseDown={(e) => e.preventDefault()}>
-      <BulletControl onFormat={format.onFormat} t={t} />
+      <ListsBox onFormat={format.onFormat} t={t} info={format.listInfo} />
       <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={f('outdent')}><FormatMark kind="outdent" /></button>
       <button type="button" className="mode-tbtn" data-format-glyph="indent" title={t('draftIndent')} aria-label={t('draftIndent')} onClick={f('indent')}><FormatMark kind="indent" /></button>
       <span className="reorg-v2-gap" aria-hidden="true" />
@@ -581,30 +584,95 @@ function BulletMark({ kind }: { kind: 'disc' | 'circle' | 'square' }) {
   );
 }
 
-const BULLET_STYLES: readonly { action: FormatAction; kind: 'disc' | 'circle' | 'square'; term: DeskTermId }[] = [
-  { action: 'bullet', kind: 'disc', term: 'draftBullet' },
-  { action: 'bullet-circle', kind: 'circle', term: 'draftBulletCircle' },
-  { action: 'bullet-square', kind: 'square', term: 'draftBulletSquare' },
+// THE LISTS' BOX (Fable, Dec 22, 10:34 pm; picture menus-r2-10): two buttons, bullets and numbers, each with its ▾, and ONE box under the row: Bullets (six), Numbers and Letters (six), Levels (three), Start At, Carry On From Above.
+// Every press is the editor's own onFormat: the kinds are the draft's format actions, Start At and Carry On are list-start-up / list-start-down / list-carry. The box reads the caret line's list (listInfo) to light what she has.
+const BULLET_PICKS: readonly { action: FormatAction; kind: string; glyph: string; term: DeskTermId }[] = [
+  { action: 'bullet', kind: 'bullet', glyph: '\u2022', term: 'draftBullet' },
+  { action: 'bullet-circle', kind: 'bullet-circle', glyph: '\u25E6', term: 'draftBulletCircle' },
+  { action: 'bullet-square', kind: 'bullet-square', glyph: '\u25AA', term: 'draftBulletSquare' },
+  { action: 'bullet-dash', kind: 'bullet-dash', glyph: '\u2013', term: 'draftBulletDash' },
+  { action: 'bullet-arrow', kind: 'bullet-arrow', glyph: '\u2192', term: 'draftBulletArrow' },
+  { action: 'bullet-tick', kind: 'bullet-tick', glyph: '\u2713', term: 'draftBulletTick' },
+];
+const NUMBER_PICKS: readonly { action: FormatAction; kind: string; rows: readonly string[] }[] = [
+  { action: 'number', kind: 'decimal-dot', rows: ['1.', '2.', '3.'] },
+  { action: 'number-paren', kind: 'decimal-paren', rows: ['1)', '2)', '3)'] },
+  { action: 'number-lower-alpha', kind: 'lower-alpha', rows: ['a.', 'b.', 'c.'] },
+  { action: 'number-upper-alpha', kind: 'upper-alpha', rows: ['A.', 'B.', 'C.'] },
+  { action: 'number-lower-roman', kind: 'lower-roman', rows: ['i.', 'ii.', 'iii.'] },
+  { action: 'number-upper-roman', kind: 'upper-roman', rows: ['I.', 'II.', 'III.'] },
+];
+// the three level sets are the three kinds that decide how the inner levels count: 1 a i (decimal), I A 1 (upper roman), 1 1.1 1.1.1 (outline)
+const LEVEL_PICKS: readonly { action: FormatAction; kind: string; rows: readonly string[] }[] = [
+  { action: 'number', kind: 'decimal-dot', rows: ['1.', 'a.', 'i.'] },
+  { action: 'number-upper-roman', kind: 'upper-roman', rows: ['I.', 'A.', '1.'] },
+  { action: 'number-outline', kind: 'outline', rows: ['1', '1.1', '1.1.1'] },
 ];
 
-function BulletControl({ onFormat, t }: { onFormat: (action: FormatAction) => void; t: (term: DeskTermId) => string }) {
+function ListsBox({ onFormat, t, info }: { onFormat: (action: FormatAction) => void; t: (term: DeskTermId) => string; info?: ListInfo | null }) {
   const [open, setOpen] = useState(false);
-  const [style, setStyle] = useState(BULLET_STYLES[0]);
+  const [which, setWhich] = useState<'bullets' | 'numbers'>('bullets');
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const num = info && info.list === 'number' ? info : null;
+  const on = (kind: string): 'true' | 'false' => (info && info.kind === kind ? 'true' : 'false');
+  const toggle = (w: 'bullets' | 'numbers') => { if (open && which === w) setOpen(false); else { setWhich(w); setOpen(true); } };
+  const sample = (rows: readonly string[], deep?: boolean) => (
+    <span className="wz-lists-sample" aria-hidden="true">
+      {rows.map((r, k) => (<span key={k} className="wz-lists-row" style={deep ? { paddingLeft: `${k * 0.7}em` } : undefined}><i>{r}</i><b /></span>))}
+    </span>
+  );
   return (
-    <div className="wz-bullet-control">
-      <button type="button" className="mode-tbtn" data-format-glyph={style.action} title={t(style.term)} aria-label={t(style.term)} onClick={() => onFormat(style.action)}>
-        <BulletMark kind={style.kind} />
-      </button>
-      <button type="button" className="mode-tbtn wz-bullet-toggle" aria-expanded={open} aria-label={t('draftBulletStyles')} title={t('draftBulletStyles')} onClick={() => setOpen(v => !v)}>
-        <span aria-hidden="true">▾</span>
-      </button>
+    <div className="wz-lists" ref={wrap} data-lists-open={open ? 'true' : 'false'}>
+      <button type="button" className="mode-tbtn" data-format-glyph="bullet" data-lists-kind="bullets" title={t('draftBullet')} aria-label={t('draftBullet')} onClick={() => onFormat('bullet')}><BulletMark kind="disc" /></button>
+      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="bullets" data-on={open && which === 'bullets' ? 'true' : 'false'} aria-expanded={open && which === 'bullets'} aria-label={t('draftListBullets')} title={t('draftListBullets')} onClick={() => toggle('bullets')}><span aria-hidden="true">{'\u25BE'}</span></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="number" data-lists-kind="numbers" title={t('draftListNumbers')} aria-label={t('draftListNumbers')} onClick={() => onFormat('number')}><span aria-hidden="true" className="wz-lists-num">1.</span></button>
+      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="numbers" data-on={open && which === 'numbers' ? 'true' : 'false'} aria-expanded={open && which === 'numbers'} aria-label={t('draftListNumbers')} title={t('draftListNumbers')} onClick={() => toggle('numbers')}><span aria-hidden="true">{'\u25BE'}</span></button>
       {open && (
-        <div className="wz-bullet-menu" role="menu">
-          {BULLET_STYLES.map(s => (
-            <button key={s.action} type="button" role="menuitem" className="mode-tbtn" data-format-glyph={s.action} title={t(s.term)} aria-label={t(s.term)} onClick={() => { setStyle(s); setOpen(false); onFormat(s.action); }}>
-              <BulletMark kind={s.kind} />
-            </button>
-          ))}
+        <div className="wz-lists-box" role="group" data-lists-box>
+          <div className="wz-lists-head">{t('draftListBulletsHead')}</div>
+          <div className="wz-lists-grid">
+            {BULLET_PICKS.map((b) => (
+              <button key={b.action} type="button" className="wz-lists-chip" data-list-pick={b.action} data-on={on(b.kind)} aria-pressed={on(b.kind) === 'true'} title={t(b.term)} aria-label={t(b.term)} onClick={() => onFormat(b.action)}>
+                {sample([b.glyph, b.glyph, b.glyph])}
+              </button>
+            ))}
+          </div>
+          <div className="wz-lists-head">{t('draftListNumbersHead')}</div>
+          <div className="wz-lists-grid">
+            {NUMBER_PICKS.map((n) => (
+              <button key={n.action} type="button" className="wz-lists-chip" data-list-pick={n.action} data-on={on(n.kind)} aria-pressed={on(n.kind) === 'true'} aria-label={`${t('draftListNumbersHead')} ${n.rows.join(' ')}`} onClick={() => onFormat(n.action)}>
+                {sample(n.rows)}
+              </button>
+            ))}
+          </div>
+          <div className="wz-lists-head">{t('draftListLevelsHead')}</div>
+          <div className="wz-lists-grid wz-lists-grid--levels">
+            {LEVEL_PICKS.map((n) => (
+              <button key={n.kind} type="button" className="wz-lists-chip" data-list-level={n.kind} data-on={on(n.kind)} aria-pressed={on(n.kind) === 'true'} aria-label={`${t('draftListLevelsHead')} ${n.rows.join(' ')}`} onClick={() => onFormat(n.action)}>
+                {sample(n.rows, true)}
+              </button>
+            ))}
+          </div>
+          <div className="wz-lists-line" data-lists-start>
+            <span>{t('draftListStartAt')}</span>
+            <span className="wz-lists-step">
+              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-down" disabled={!num} aria-label={t('draftListStartDown')} title={t('draftListStartDown')} onClick={() => onFormat('list-start-down')}>&minus;</button>
+              <output className="wz-lists-start" data-list-start>{num ? num.start : 1}</output>
+              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-up" disabled={!num} aria-label={t('draftListStartUp')} title={t('draftListStartUp')} onClick={() => onFormat('list-start-up')}>+</button>
+            </span>
+          </div>
+          <div className="wz-lists-line" data-lists-carry>
+            <span>{t('draftListCarry')}</span>
+            <button type="button" role="switch" className="wz-lists-switch" data-list-pick="list-carry" aria-checked={!!num && num.carry} data-on={num && num.carry ? 'true' : 'false'} disabled={!num} aria-label={t('draftListCarry')} onClick={() => onFormat('list-carry')}><span aria-hidden="true" /></button>
+          </div>
         </div>
       )}
     </div>
@@ -734,7 +802,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           </div>
           {/* lists and quotes ride the existing `- ` and `> ` conventions; indent and alignment are line-prefix directives (store/draftFormat.ts documents why they are not metadata) [Sliver §22] */}
           <div className="wz-sliver-format" onMouseDown={e => e.preventDefault()}>
-            <BulletControl onFormat={content.format!.onFormat} t={t} />
+            <ListsBox onFormat={content.format!.onFormat} t={t} info={content.format!.listInfo} />
             <button type="button" className="mode-tbtn" title={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}>&ldquo;</button>
             {/* outdent, the exact decrement of Indent (floored at zero, counted in leading tabs, one shared helper); outdent before indent so the pair reads left to right [Sliver §23] */}
             <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={() => content.format!.onFormat('outdent')}><FormatMark kind="outdent" /></button>

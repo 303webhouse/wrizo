@@ -1,4 +1,5 @@
 import { insertNote } from '../reorg/footnotes';
+import { listInfoAt, setListStart } from './listKeys';
 import { afterEdits, healRuns, closeMark, fontCloseMark, spanCloseMark, numberToken, parseNumberToken, readLead, readMarks, runsOfMark, stripLine, withoutFontMarks, BLOCK_TOKEN, type NumberKind } from './markRuns';
 
 // Draft's tools: pure string transforms on `entry.text` (markdown conventions, no rich-text state) given a selection's linear offsets; the caller owns the DOM [draftFormat §1]
@@ -13,6 +14,7 @@ export type FormatAction =
   | 'para' | 'h1' | 'h2' | 'h3'
   | 'bullet' | 'bullet-circle' | 'bullet-square' | 'bullet-dash' | 'bullet-arrow' | 'bullet-tick'
   // N-1 (picture 10): the six kinds of numbered list: the kind is the marker she keeps and the number is counted (store/markRuns.ts)
+  | 'list-start-up' | 'list-start-down' | 'list-carry'   // the lists' box: Start At (one up, one down) and Carry On From Above (a switch)
   | 'number' | 'number-paren' | 'number-lower-alpha' | 'number-upper-alpha' | 'number-lower-roman' | 'number-upper-roman' | 'number-outline'
   | 'quote' | 'indent' | 'outdent' | 'block-indent' | 'block-outdent'
   | 'align-left' | 'align-center' | 'align-right'
@@ -587,6 +589,14 @@ function applyFormatCore(text: string, selStart: number, selEnd: number, action:
   if (action === 'sub') return toggleInline(text, start, end, FORMAT_MARK.sub);
   if (action === 'para') return setHeadingLines(text, start, end, null);
   if (action === 'h1' || action === 'h2' || action === 'h3') return setHeadingLines(text, start, end, Number(action[1]));
+  if (action === 'list-start-up' || action === 'list-start-down' || action === 'list-carry') {
+    const info = listInfoAt(text, start);
+    if (!info || info.list !== 'number') return { text, start, end };   // not on a numbered line: the box's Start At and Carry On are its own and need a list
+    const r = action === 'list-carry'
+      ? setListStart(text, start, { carry: !info.carry })
+      : setListStart(text, start, { start: Math.max(1, info.start + (action === 'list-start-up' ? 1 : -1)) === 1 ? null : Math.max(1, info.start + (action === 'list-start-up' ? 1 : -1)), carry: false });
+    return r ?? { text, start, end };
+  }
   if (action === 'heading') { const cur = headingLevelAt(text, start); return setHeading(text, start, cur === null ? 2 : null); }
   if (action === 'heading-up' || action === 'heading-down') {
     const cur = headingLevelAt(text, start);

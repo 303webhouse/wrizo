@@ -128,5 +128,25 @@ export function setListStart(text: string, caret: number, how: { start?: number 
   return { text: out, start: at, end: at };
 }
 
+/** What the lists' box shows about the line the caret is on (Fable's round 2, picture 10): a numbered line says its list's KIND, its START (as the list's first line says it; 1 when it says none) and whether the list CARRIES ON; a bullet says its kind. null off a list line. */
+export type ListInfo = { list: 'number'; kind: NumberKind; start: number; carry: boolean } | { list: 'bullet'; kind: string };
+export function listInfoAt(text: string, caret: number): ListInfo | null {
+  const ls = lineStart(text, caret);
+  const line = text.slice(ls, lineEnd(text, ls));
+  if (!listed(line)) return null;
+  const tok = readLead(line, L).tokens.find((t) => t.kind === 'number' || t.kind.startsWith('bullet'));
+  if (!tok) return null;
+  if (tok.kind !== 'number') return { list: 'bullet', kind: tok.kind };
+  let first = ls;
+  while (first > 0) {
+    const pls = lineStart(text, first - 1);
+    if (!numbered(text.slice(pls, first - 1))) break;
+    first = pls;
+  }
+  const ftok = readLead(text.slice(first, lineEnd(text, first)), L).tokens.find((t) => t.kind === 'number');
+  const mark = (ftok ?? tok).list as NumberMark;
+  return { list: 'number', kind: mark.kind, start: mark.start ?? 1, carry: mark.carry };
+}
+
 export type { NumberKind };
 export { parseNumberToken };

@@ -2595,3 +2595,16 @@ reorgPartPutBack=Put It Back
 reorgPartPutBackDone=Put back.
 reorgPartPutBackNo=Not put back: its Page is gone from the Trash.
 reorgPartTrashOnly=This is the only Part. To trash the whole Page, use Trash in Pages.
+# INK, Dec 23: the lists' box (Fable's round 2, picture menus-r2-10)
+draftListBullets=Bullets
+draftListBulletsHead=Bullets
+draftListNumbers=Numbers
+draftListNumbersHead=Numbers and Letters
+draftListLevelsHead=Levels
+draftListStartAt=Start At
+draftListCarry=Carry On From Above
+draftListStartUp=Start one higher
+draftListStartDown=Start one lower
+draftBulletDash=Dash bullet
+draftBulletArrow=Arrow bullet
+draftBulletTick=Tick bullet

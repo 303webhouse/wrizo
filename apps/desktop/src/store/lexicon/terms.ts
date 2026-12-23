@@ -370,7 +370,7 @@ export type DeskTermId =
   | 'twLineFade'
   | 'twPageScroll'
   // ITEM 83 M5 (R4/DR3) — Draft's grown roster and its conversion verb.
-  | 'draftHeading' | 'draftHeadingUp' | 'draftHeadingDown' | 'draftBullet' | 'draftBulletCircle' | 'draftBulletSquare' | 'draftBulletStyles' | 'draftQuote' | 'draftIndent' | 'draftOutdent' | 'draftSpacing'
+  | 'draftHeading' | 'draftHeadingUp' | 'draftHeadingDown' | 'draftBullet' | 'draftBulletCircle' | 'draftBulletSquare' | 'draftBulletStyles' | 'draftListBullets' | 'draftListNumbers' | 'draftListNumbersHead' | 'draftListLevelsHead' | 'draftListStartAt' | 'draftListCarry' | 'draftListStartUp' | 'draftListStartDown' | 'draftBulletDash' | 'draftBulletArrow' | 'draftBulletTick' | 'draftListBulletsHead' | 'draftQuote' | 'draftIndent' | 'draftOutdent' | 'draftSpacing'
   | 'railTemplates' | 'templateOutline' | 'templateBibliography' | 'templateTitlePage' | 'templateBlank' | 'templateScreenplay' | 'templateOpenedNewBack'
   | 'helpOutline' | 'helpTitlePage' | 'helpTemplateBlank' | 'helpTemplateScreenplay' | 'helpTemplateBibliography'
   | 'comingSoon' | 'railTypeface' | 'goalUnitWords' | 'railPageKind'

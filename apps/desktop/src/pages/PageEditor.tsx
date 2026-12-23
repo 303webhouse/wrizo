@@ -88,6 +88,7 @@ import { PortToBoardSheet } from '../components/PortToBoardSheet';
 import { PinToBoardSheet } from '../components/PinToBoardSheet';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import { listsForPlain } from '../store/listFile';
+import { listInfoAt, type ListInfo } from '../store/listKeys';
 import { applyFormat, marksAt, headingLevelAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
 import { hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { createTabChord, type TabAct } from '../store/tabChord';
@@ -401,6 +402,8 @@ function PageEditorView({ id }: { id: string }) {
   const [draftMarks, setDraftMarks] = useState({ bold: false, italic: false, underline: false, strike: false, sup: false, sub: false });
   // the caret line's heading level, and where the small floating +/- sits while a heading is selected [PageEditor §5]
   const [headingLevel, setHeadingLevel] = useState<number | null>(null);
+  // the lists' box reads the caret line's list: its kind, its start and whether it carries on (store/listKeys.ts listInfoAt); kept by value so a caret that stays in the same list does not draw the page again
+  const [listInfo, setListInfo] = useState<ListInfo | null>(null);
   const [headingPop, setHeadingPop] = useState<{ x: number; y: number } | null>(null);
   // FONT-SPAN: whether words are highlighted on the page, and their face - the Typeface section's scope and brass read it
   const [fontSel, setFontSel] = useState<{ has: boolean; face: string | null | 'mixed'; size: number | null | 'mixed' }>({ has: false, face: null, size: null });   // and its size [PageEditor §6]
@@ -487,6 +490,7 @@ function PageEditorView({ id }: { id: string }) {
       setDraftMarks(lit);
       const level = offset == null ? null : headingLevelAt(plain, offset);
       setHeadingLevel(level);
+      { const li = offset == null ? null : listInfoAt(plain, offset); setListInfo((prev) => (JSON.stringify(prev) === JSON.stringify(li) ? prev : li)); }
       // FONT-SPAN: a highlight on the page, and the face of its words (the same selectionchange that lights B and I)
       {
         const fs = window.getSelection();
@@ -1392,6 +1396,7 @@ function PageEditorView({ id }: { id: string }) {
               boldOn: draftMarks.bold, italicOn: draftMarks.italic,
               underlineOn: draftMarks.underline, strikeOn: draftMarks.strike, supOn: draftMarks.sup, subOn: draftMarks.sub,
               headingLevel,
+              listInfo,
             },
             // read through the default, never written at birth: a page that never chose has no `kind` key, reads 'normal', and stays byte-identical on disk [PageEditor §30]
             pageKind: entry.pageSettings?.kind ?? PAGE_KIND_DEFAULT,
