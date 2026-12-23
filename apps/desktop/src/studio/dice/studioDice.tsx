@@ -11,7 +11,7 @@ import { DieMark, DoorMark, NamesMark } from './dieMarks';
 type Tool = 'roll' | 'room' | 'names';
 const TOOLS: ReadonlyArray<{ id: Tool; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];
 const LINE_WORDS: Record<string, DeskTermId> = {
-  size: 'diceSize', age: 'diceAge', terrain: 'diceTerrain', weather: 'diceWeather', role: 'diceRole', manner: 'diceManner', want: 'diceWant', time: 'diceTime', light: 'diceLight', ways: 'diceWays',
+  size: 'diceSize', condition: 'diceCondition', terrain: 'diceTerrain', weather: 'diceWeather', role: 'diceRole', manner: 'diceManner', want: 'diceWant', time: 'diceTime', light: 'diceLight', ways: 'diceWays',
 };
 
 // a press on a word keeps the focus where it was: the Board's selected Card stays selected, and her keys stay hers
