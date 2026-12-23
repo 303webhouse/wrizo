@@ -51,9 +51,19 @@ try { await withHarness(async (app) => {
     const parent = new Map(); for (const n of p.nodes) for (const c of n.children || []) parent.set(c, n.id);
     const label = (n) => { const f = n.callFrame; return `${f.functionName || '(anon)'}:${f.lineNumber + 1}:${f.columnNumber + 1}`; };
     const chains = new Map();
-    p.samples.forEach((id, i) => { const n = byId.get(id); const chain = []; let cur = id; for (let d = 0; d < 14 && cur && chain.length < 6; d += 1) { const nn = byId.get(cur); const lab = label(nn); if (chain[chain.length - 1] !== lab) chain.push(lab); cur = parent.get(cur); } const key = chain.join(' < '); chains.set(key, (chains.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000); });
-    const busy = [...self.entries()].filter(([k]) => !/^\((idle|program|root)\)/.test(k)).reduce((x, [, v]) => x + v, 0);
-    return { wall, self, busy, chains };
+    const copiers = new Map();   // who asked for a copy: the caller of the function that deep-copies (Qj), summed over the recursion
+    const raws = p.samples.map((id) => { const r = []; let cur = id; for (let d = 0; d < 16 && cur; d += 1) { r.push(label(byId.get(cur))); cur = parent.get(cur); } return r; });
+    const selfCallers = new Set(); for (const r of raws) r.forEach((x, k) => { if (k > 0 && r[k - 1] === x) selfCallers.add(x); });
+    p.samples.forEach((id, i) => {
+      const raw = raws[i];
+      const _unused = []; let cur = id; for (let d = 0; d < 16 && cur; d += 1) { raw.push(label(byId.get(cur))); cur = parent.get(cur); }
+      const chain = raw.filter((x, k) => raw[k - 1] !== x).slice(0, 6);
+      // the deep copy is the one function that calls itself: the first label that repeats in a row names it; its caller is who asked for the copy
+      const rec = raw.findIndex((x) => selfCallers.has(x));
+      if (rec >= 0) { let k = rec; while (k < raw.length && raw[k] === raw[rec]) k += 1; const who = raw.slice(k, k + 4).filter((x, m, a) => a[m - 1] !== x).slice(0, 3).join(' < '); copiers.set(who, (copiers.get(who) || 0) + (p.timeDeltas[i] || 0) / 1000); }
+      const key = chain.join(' < '); chains.set(key, (chains.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000);
+    });    const busy = [...self.entries()].filter(([k]) => !/^\((idle|program|root)\)/.test(k)).reduce((x, [, v]) => x + v, 0);
+    return { wall, self, busy, chains, copiers };
   };
   await open();
   const none = await profile();
@@ -69,6 +79,9 @@ try { await withHarness(async (app) => {
   const chainRows = [...new Set([...none.chains.keys(), ...withMarks.chains.keys()])].map((k) => ({ k, none: (none.chains.get(k) || 0) / 60, marks: (withMarks.chains.get(k) || 0) / 60 })).map((r) => ({ ...r, d: r.marks - r.none })).sort((a, b) => b.d - a.d).slice(0, 5);
   console.log('  [KEYCOST] the call chains (self first, then its callers) whose time grew most:');
   for (const r of chainRows) console.log(`  [KEYCOST]   +${r.d.toFixed(2)} ms/key  ${r.k}`);
+  const copierRows = [...new Set([...none.copiers.keys(), ...withMarks.copiers.keys()])].map((k) => ({ k, none: (none.copiers.get(k) || 0) / 60, marks: (withMarks.copiers.get(k) || 0) / 60 })).map((r) => ({ ...r, d: r.marks - r.none })).sort((a, b) => b.d - a.d).slice(0, 8);
+  console.log('  [KEYCOST] who asks for a copy of the whole Page (the deep copy, by its caller), ms per key, marks minus none:');
+  for (const r of copierRows) console.log(`  [KEYCOST]   +${r.d.toFixed(2)}  (${r.none.toFixed(2)} -> ${r.marks.toFixed(2)})  ${r.k}`);
   ok('KEYCOST the profile ran on both pages and named what grew', rows.length > 5 && none.self.size > 5 && withMarks.self.size > 5, J({ rows: rows.length }));
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
