@@ -4,7 +4,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 11;
+const EXPECTED = 12;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 400))); };
 const ONE = 'The ledgers say so [@c-alder]. A second view [@c-brandt|p. 88] agrees [@c-gone].\nNamed: [@c-alder|p. 41|sentence] says it, and one [@c-empty] has no details.';
@@ -33,6 +33,8 @@ try {
     const d = await js(DRAWN);
     const shows = d.map((c) => c.shows);
     ok('P1 APA draws each cite as its guide prints it, her characters kept and unseen', J(shows) === J(['(Alder, 2019)', '(Brandt & Oyelaran, 2021, p. 88)', '(source missing)', 'Alder (2019, p. 41)', '(details missing)']) && d.every((c) => c.hidden) && d[0].chars === '[@c-alder]', d);
+    const line = await js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => { const s = getComputedStyle(t, '::before'); return s.textDecorationLine + ' ' + s.textDecorationStyle; })`);
+    ok('P12 each cite wears a dotted line, as the pictures draw it, so it reads apart from words she typed', line.length === 5 && line.every((x) => x === 'underline dotted'), line);
     ok('P2 her words are untouched by the drawing', (await stored('cp')) === ONE, await read('cp'));
     const s = ONE.indexOf('[@c-alder]'), e = s + '[@c-alder]'.length, before = await js(PAGE);
     await caretTo(s); await app.key('ArrowRight'); const right = await js(AT); await app.key('ArrowLeft');
