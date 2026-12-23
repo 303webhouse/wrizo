@@ -157,7 +157,9 @@ try {
       const a = seen['nomad@1366'] && seen['nomad@1366'][key], b = seen['nomad@2560'] && seen['nomad@2560'][key];
       if (!a || !b) { console.log(`ROW  nomad ${key} is not drawn on this screen`); continue; }
       // (the style button's WORDS are S2b's reach into Nomad, reported to Fable on Dec 20 (.wz-page-setup-row, .reorg-v2-style-btn read the menus' tokens in every theme): S4 does not add to it, and its line here is the height)
-      ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : ' and so are its words'}`, (key === 'style-btn' || a.fs === b.fs) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
+      // SUPERSEDED for setup-text and font-box (Fable, Dec 22: the drawn look wears Nomad's own table in its menus, its words 13 at 1366 and 15.5 at 2560). As it stood: ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : ' and so are its words'}`, (key === 'style-btn' || a.fs === b.fs) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
+      const drawnWords = key === 'setup-text' || key === 'font-box';
+      ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : drawnWords ? ', its words Nomad\'s table (13, 15.5)' : ' and so are its words'}`, (key === 'style-btn' || (drawnWords ? a.fs === 13 && b.fs === 15.5 : a.fs === b.fs)) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
     }
     { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) {
       ok(`[nomad] N the top bar's search icon is as it was`, a.topIcon === b.topIcon, [a.topIcon, b.topIcon]);

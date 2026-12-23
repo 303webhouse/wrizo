@@ -71,7 +71,8 @@ try {
           ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
           ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
           if (theme.id === 'machina') {
-            ok(`[${at}] the preset rows' words follow the table`, near(m.word, wide ? Math.max(13, V(W, 12, 15, 0.5)) : 13), m.word);
+            // SUPERSEDED (Fable, Dec 22, 8:26 pm: the old Presets list at the foot of Text goes for every Page; Presets is a button on the Sections heading). As it stood: ok(`[${at}] the preset rows' words follow the table`, near(m.word, wide ? Math.max(13, V(W, 12, 15, 0.5)) : 13), m.word);
+            ok(`[${at}] the old Presets list is gone from the Text tab`, m.word === null, m.word);
             // SUPERSEDED (S4b; Fable, Dec 22, 5:32 pm: "the three margin words take the button's"). This line's selector reads Page Setup's first chip, a margin word, not a Page Kind chip. The original, verbatim:
             // ok(`[${at}] the Page kind chips follow the table`, near(m.chip, wide ? Math.max(11, labelTok) : 11), m.chip);
             ok(`[${at}] the margin words (Page Setup's first chip) take the button's row`, near(m.chip, wide ? Math.max(11, V(W, 12, 15, 0.5)) : 12), m.chip);
