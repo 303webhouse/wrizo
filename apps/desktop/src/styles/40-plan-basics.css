@@ -164,7 +164,8 @@
 :root:root .wz-back-plan[data-script] .wz-back-plan-hint[data-plan-hint]{ font-style:italic; color:var(--text-low); }
 :root:root .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-hint{ order:6; padding-left:0; }
 .wz-back-plan[data-script] .wz-plan-words{ color:var(--text-mid); white-space:pre-line; }
-/* the doors lie over the name's line, never over her words */
+/* the doors lie over the name's line, never over her words, and on an act they stop short of its fold */
+:root:root .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-plan-doors{ right:26px; }
 :root:root .wz-back-plan[data-script] .wz-back-plan-row[data-beat] .wz-plan-doors{ bottom:auto; min-height:var(--sz-menu-row-h); }
 /* a narrow tab: the act's fold keeps its column and the count shows its number alone, as in Scenes (its words stay for the pop-up and a screen reader) */
 @container wz-structure (max-width:359.98px){

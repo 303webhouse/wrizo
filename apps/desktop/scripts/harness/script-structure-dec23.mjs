@@ -18,6 +18,7 @@
 //   N7   the count stands 12 after the act's name, on its line, with the fold; a narrow tab shows the number alone
 //   N8   a name has no edge at rest, in Flux too
 //   N9   the head is one row at 2560
+//   N10  an act's fold is pressed with the pointer on its row: the row's doors stop short of it
 // Run: node scripts/harness/script-structure-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6', 'SS7', 'SS8', 'SS9', 'SS0', 'N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9'];
+const NAMES = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6', 'SS7', 'SS8', 'SS9', 'SS0', 'N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -129,6 +130,22 @@ await withHarness(async (app) => {
   const n7 = ga.map((r) => r.count && r.fold && { gap: Math.round(r.count.left - r.nameRight), line: r.count.top < r.nameTop + r.line && r.count.top + r.count.h > r.nameTop, fold: r.fold.mid > r.nameTop - 4 && r.fold.mid < r.nameTop + r.line + 4 });
   ok('N7 the count stands 12 after the act\'s name, on its line, with the fold', n7.length === 3 && n7.every((x) => x && x.gap >= 9 && x.gap <= 15 && x.line && x.fold), n7);
   ok('N9 the head is one row at 2560: the name, the three marks, +, Presets', !!g && g.head.length === 6 && Math.max(...g.head) - Math.min(...g.head) <= 8, g?.head);
+  // the pointer on an act's name, then on its fold: what is under the fold must be the fold
+  const nameAt = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-name]');
+  let folded = null;
+  if (nameAt) {
+    await app.mouseMove(nameAt.x, nameAt.y); await sleep(500);
+    const f = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-fold]');
+    const shownBeats = () => ev("document.querySelectorAll('[data-back-plan] [data-plan-row][data-beat]').length");
+    const before = await shownBeats();
+    const under = f ? await ev(`(() => { const e = document.elementFromPoint(${f.x}, ${f.y}); return !!e && e.hasAttribute('data-plan-fold'); })()`) : false;
+    if (f) { await app.mouseMove(f.x, f.y); await sleep(300); await app.mouseDown(f.x, f.y); await app.mouseUp(f.x, f.y); await sleep(600); }
+    const shut1 = await shownBeats();
+    const g3 = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-fold]');
+    if (g3) { await app.mouseMove(g3.x, g3.y); await sleep(300); await app.mouseDown(g3.x, g3.y); await app.mouseUp(g3.x, g3.y); await sleep(600); }
+    folded = { under, before, shut: shut1, after: await shownBeats() };
+  }
+  ok('N10 an act folds and opens by a press on its fold, the pointer on its row', !!folded && folded.under && folded.shut === folded.before - 3 && folded.after === folded.before, folded);
   await ev(`window.wrizoPatchEntry(${J(ids[1])}, { script: ${J(docOf(ids[1], [...S2, ['scene', 'EXT. QUAY - NIGHT'], ['action', 'The ninth boat is gone.']]))} }); window.wrizoFlushNow(); null`);
   await sleep(1200);
   ok('SS6 the count follows the script', J(acts(await tab()).slice(0, 2)) === J([['Act One', '2 Scenes'], ['Act Two', '2 Scenes']]), acts(await tab()));
