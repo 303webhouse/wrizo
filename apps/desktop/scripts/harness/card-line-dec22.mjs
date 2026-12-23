@@ -40,6 +40,8 @@ try {
       await app.reload();
       await app.waitFor(`document.querySelectorAll('.board-box[data-kind="text"] > .board-text').length >= ${BOXES.length}`, { label: `${theme} board`, timeout: 25000 }).catch(() => {});
       await sleep(2500);
+      // the canvas draws in: measure only once it stands at its full width, the same over two reads (Fable, Dec 22, 7:59: Flux read 133 for 132 on a slower machine)
+      for (let i = 0, last = -1; i < 40; i += 1) { const w = await ev("Math.round(document.querySelector('.board-canvas-wrap')?.getBoundingClientRect().width || 0)"); if (w > 0 && w === last) break; last = w; await sleep(400); }
       const seeded = await stored0();
       const stored = () => ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cl-board'); return e ? JSON.stringify(e.boxes) : null; })()");
       const cards = await ev(CARDS);
