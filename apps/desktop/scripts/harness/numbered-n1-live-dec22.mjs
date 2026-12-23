@@ -162,7 +162,7 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
       const em = mine[0] ? mine[0].em : 16;
       const lefts = mine.map((x) => x.left);
       const stepsOk = mine.length === 3 && lefts.every((x) => x !== null) && Math.abs((lefts[1] - lefts[0]) - 2 * em) < 3 && Math.abs((lefts[2] - lefts[1]) - 2 * em) < 3;
-      ok(`${tag} L12 (${kind}): three levels, each item stands one step (2 em) further in than the one above it`, stepsOk, J({ lefts, em }));
+      ok(`${tag} L12 (${kind}): three levels, each item stands one step (2 em) further in than the one above it`, stepsOk, J({ lefts, em, tail: marks(await shownText(app)).split('\n').slice(-6), html: String(await app.evalJs(`${ED}.innerHTML`)).slice(-1500) }));
       const lineH = mine.map((x) => x.height);
       const tops = mine.map((x) => x.top);
       const oneLine = mine.length === 3 && lineH.every((h) => Math.abs(h - lineH[0]) < 2) && Math.abs((tops[1] - tops[0]) - lineH[0]) < 3 && Math.abs((tops[2] - tops[1]) - lineH[0]) < 3;
