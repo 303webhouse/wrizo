@@ -21,7 +21,8 @@ import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
 import { clearMarks, drawMarks } from '../store/pageMarks';
 import { rowsFor, lineOf, caretPastSeam } from '../store/lineRows';
-import { renumberSeams, screenLineStart, seamsOf, seamsStand, setSeams, stepOffSeam, type Seam } from '../store/seams';
+import { renumberSeams, screenLineStart, seamsOf, seamsStand, setEnds, setSeams, stepOffSeam, type Seam } from '../store/seams';
+import { getJournalEntry } from '../store/persistence';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -54,6 +55,8 @@ function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame)
 
 // PAGE NUMBERS S2: what a setup puts at a page's edges, as the Word file does (store/proseDocx.ts edge): her line centred, then the number where she put it
 const shows = (s: PageSetup): boolean => s.pageNumbers.on || (s.headers.on && !!s.headers.text) || (s.footers.on && !!s.footers.text);
+// her ink stands where it was drawn, not on the words: a seam or an end would move the words out from under it, so an inked page has neither
+const inked = (id: string | null): boolean => !!id && !!getJournalEntry(id)?.strokes?.some((t) => !t.eraser);
 function seamAt(brk: number, at: number, above: PageSetup, below: PageSetup, page: number): Seam {
   return {
     brk, at,
@@ -94,13 +97,14 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let lastPage = 0;
     let dead = false;
     let mySetup: PageSetup | null = null, aboveSetup: PageSetup | null = null;   // the open Section's page setup, and the one of the page above it (the seams')
+    let firstHere = false, lastHere = false;   // whether page 1 begins on this Section, and whether its last page ends with it (the page's two ends)
 
     const editor = () => scroll.querySelector('.forward-only-editor') as HTMLElement | null;
     const ring = (p: number) => { if (p !== lastPage) { const up = p > lastPage; lastPage = p; if (up) onTurn(p, Date.now() - lastKeyAt <= 1500); } };
 
     // THE SEAMS (S2), in Revise: where each stands is the start of the SCREEN line that holds the break. null: the rows cannot answer just now (an edit not yet drawn)
     const seamList = (ed: HTMLElement): Seam[] | null => {
-      if (ed.getAttribute('spellcheck') !== 'true' || !mySetup) return [];
+      if (ed.getAttribute('spellcheck') !== 'true' || !mySetup || inked(id)) return [];
       const R = rowsFor(ed);
       if (!R) return [];
       if (R.stale) return null;
@@ -119,7 +123,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let seamKey = '', seamSpots: (string | number)[] = [];
     let composing = false;   // an input method is writing: its text node is left alone
     const drawSeams = (ed: HTMLElement) => {
-      if (ed.getAttribute('spellcheck') !== 'true') {
+      if (ed.getAttribute('spellcheck') !== 'true' || inked(id)) {
         if (seamsOf(ed).length) { setSeams(ed, [], [], []); mo.takeRecords(); }
         seamKey = '';
         return;
@@ -144,6 +148,15 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       mo.takeRecords();   // our own spans are not a change of hers
     };
 
+    // THE PAGE'S TWO ENDS: page 1's header and the last page's footer stand at no break (in Revise, with the seams)
+    const drawEnds = (ed: HTMLElement) => {
+      const s = ed.getAttribute('spellcheck') === 'true' && !inked(id) ? mySetup : null;
+      const top = s && firstHere ? seamAt(0, 0, s, s, before) : null;
+      const end = s && lastHere ? seamAt(0, 0, s, s, before + breaks.length + 1) : null;
+      setEnds(ed, top && { a: top.head, b: top.headNum, right: true }, end && { a: end.foot, b: end.footNum, right: end.footRight });
+      mo.takeRecords();
+    };
+
     const publish = (ed: HTMLElement) => {
       const caret = cleanCaret(ed);
       const pageInSection = pageAt(breaks, caret ?? 0);
@@ -151,6 +164,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       setPageBreaks({ id, breaks, before, total, page: docPage, sectionHead: head });
       ring(docPage);
       drawSeams(ed);
+      drawEnds(ed);
       drawMarks(ed, head ? [0, ...breaks] : breaks);
     };
 
@@ -209,7 +223,11 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const paged = paginate(parts);
         const own = paged.parts[at]!;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
-        head = own.startsPage && parts.slice(0, at).some((x) => x.units.length > 0);
+        const written = (x: RunPart) => x.units.length > 0;
+        head = own.startsPage && parts.slice(0, at).some(written);
+        const next = parts.findIndex((x, i) => i > at && written(x));
+        firstHere = !parts.slice(0, at).some(written);
+        lastHere = next < 0 || paged.parts[next]!.startsPage;
         mySetup = mine.setup;
         aboveSetup = [...run.parts.slice(0, at)].reverse().find((p, i) => holds(p, texts[at - 1 - i]!))?.setup ?? null;
         const live = editor();
@@ -287,12 +305,13 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const chain = liveChain(ed);
         if (chain && page && page.chain !== chainKey(chain)) { settle(); return; }
         drawSeams(ed);   // a new width wraps her lines anew
+        drawEnds(ed);
         drawMarks(ed, head ? [0, ...breaks] : breaks);
       }, 120);
     };
 
     // the marks' own layer is not the text: its redraw must never count as a change (or every pause would schedule the next)
-    const mine = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest('.wz-pb-marks, .wz-seam');
+    const mine = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest('.wz-pb-marks, .wz-seam, .wz-page-end');
     // a scroll can land on a fractional offset (the Typewriter, a restored position): the marks are redrawn on whole device pixels once it rests
     let scrollT = 0;
     const onScroll = () => { clearTimeout(scrollT); scrollT = window.setTimeout(() => { const ed = editor(); if (ed && breaks.length + (head ? 1 : 0) > 0) drawMarks(ed, head ? [0, ...breaks] : breaks); }, 150); };
@@ -336,7 +355,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       document.removeEventListener('selectionchange', onSel);
       cancelAnimationFrame(firstRaf); clearTimeout(first); clearTimeout(pauseT); clearTimeout(sliceT); clearTimeout(selT); clearTimeout(marksT); cancelAnimationFrame(raf); clearTimeout(afterT);
       clearMarks(editor());
-      { const ed = editor(); if (ed) setSeams(ed, [], [], []); }
+      { const ed = editor(); if (ed) { setSeams(ed, [], [], []); setEnds(ed, null, null); } }
       page?.destroy();
       clearPageBreaks(id);
     };
