@@ -88,7 +88,7 @@ export function applyPreset(entryId: string, presetId: string): PresetResult {
 }
 
 /** The type a preset leaves on its Page: none for Blank and for a script, which is a script by its structure. */
-export function typeOfPreset(presetId: string): PageType | null {
+export function typeOfPreset(presetId: string): Exclude<PageType, 'blank' | 'script'> | null {
   const type = PRESET_TYPE[presetId];
   return type && type !== 'blank' && type !== 'script' ? type : null;
 }

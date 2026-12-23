@@ -42,7 +42,11 @@ export interface PresetSetup {
 }
 /** `section` is the position of the row's Section in `sections`; `ask` is the question under the row; `colour` is the row Card's own. */
 export interface PresetShapeRow { name: string; level: number; ask?: string; colour?: string; section?: number }
-export interface PresetShape { sections: PresetSection[]; setup?: PresetSetup; style?: StyleGuide; /** the type of the Page it was saved from (Fable, Dec 22); absent: none */ type?: PageType; rows: PresetShapeRow[] }
+/** The types a preset can carry: Blank is no type, and a script is a script by its structure. */
+export type PresetType = Exclude<PageType, 'blank' | 'script'>;
+const PRESET_TYPES: readonly string[] = ['story', 'poem', 'paper', 'work', 'article'];
+const keptType = (t: string | null): PresetType | undefined => (t && PRESET_TYPES.includes(t) ? (t as PresetType) : undefined);
+export interface PresetShape { sections: PresetSection[]; setup?: PresetSetup; style?: StyleGuide; /** the type of the Page it was saved from (Fable, Dec 22); absent: none */ type?: PresetType; rows: PresetShapeRow[] }
 export interface MyPreset extends PresetShape { kind: 'page'; name: string; made: string }
 
 const live = (id: string): JournalEntry | undefined => cache.journalEntries.find((e) => e.id === id && !e.deletedAt);
@@ -101,7 +105,7 @@ export function shapeFromPage(pageId: string, plan?: string | null): (PresetShap
 
   const setup = setupOf(page);
   const style = styleGuideOf(pageId);
-  const type = menuTypeOf(pageId);
+  const type = keptType(menuTypeOf(pageId));
   return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), ...(type ? { type } : {}), rows, words };
 }
 
