@@ -20,28 +20,30 @@ export const markSpans = (html: string, escapedStart: boolean): string =>
   html.replace(/\[\^([\w-]+)\]/g, (m, label: string, at: number) => (escapedStart && at === 0 ? m : span(label, m, false)));
 
 export interface NoteBase { fn: number; en: number }
-/** How many marks of each kind stand in the words of the Sections before this one. */
+/** How many marks of each kind stand in the words of the Sections before this one (`markersOf`: a Section's marks that have a note, as they print). */
 export function noteBase(texts: readonly string[], markersOf: (text: string) => readonly string[]): NoteBase {
   const base = { fn: 0, en: 0 };
   for (const t of texts) for (const l of new Set(markersOf(t))) base[isEndLabel(l) ? 'en' : 'fn'] += 1;
   return base;
 }
 
-/** Numbers every mark drawn under `root`, in the order the marks in the words stand; a note line takes its mark's number. */
-export function numberNotes(root: HTMLElement, base: NoteBase): void {
+/** Numbers every mark drawn under `root` (one Section), in the order the marks in the words stand; a note line takes its mark's number; a mark with no note line keeps its own label. Says the count so far, for the next Section. */
+export function numberNotes(root: HTMLElement, base: NoteBase): NoteBase {
   const marks = Array.from(root.querySelectorAll<HTMLElement>('.md-fn'));
-  if (!marks.length) return;
+  if (!marks.length) return base;
   const number = new Map<string, string>();
+  const noted = new Set(marks.filter((m) => m.classList.contains('md-fn-def')).map((m) => m.dataset.fn));
   let fn = base.fn, en = base.en;
   for (const m of marks) {
     const label = m.dataset.fn ?? '';
-    if (!m.classList.contains('md-fn-def') && !number.has(label)) number.set(label, isEndLabel(label) ? roman(++en) : String(++fn));
+    if (!m.classList.contains('md-fn-def') && noted.has(label) && !number.has(label)) number.set(label, isEndLabel(label) ? roman(++en) : String(++fn));
   }
   for (const m of marks) {
     const n = m.querySelector<HTMLElement>('.md-fn-n'), label = m.dataset.fn ?? '';
     const shows = number.get(label) ?? ownNumber(label);
     if (n && n.dataset.n !== shows) n.dataset.n = shows;
   }
+  return { fn, en };
 }
 
 // ---- one step for the keys ----

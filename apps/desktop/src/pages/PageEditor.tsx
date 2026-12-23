@@ -721,7 +721,7 @@ function PageEditorView({ id }: { id: string }) {
       const here = getJournalEntry(id);
       const doc = here ? partsOfDoc(here) : null;
       const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
-      const next = noteBase(texts, (t) => markersIn(readNotes(t).body));
+      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); return markersIn(r.body).filter((l) => noted.has(l)); });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
     };
     read();
