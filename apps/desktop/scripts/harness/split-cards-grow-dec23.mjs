@@ -1,11 +1,13 @@
 // split-cards-grow-dec23.mjs - IN SPLIT SCREEN A CARD SHOWS ALL ITS WORDS (Fable, Dec 23, 10:04 am: "a Card there grows on the screen to show its words, as on the open Board, and nothing is saved"). A Board beside a Page is about half as
 // wide as in its own window, and its words are the same 15, so a Card fitted to its words there showed its first line here, with nothing to say there was more. In the four themes, at 2560 x 1250 and 1366 x 768, a clean profile each:
-//   G1  every text Card's words stand inside it, whole: a tight one, one with a tag, a Person, one she sized by hand
+//   G1  every text Card with room under it shows all its words: a tight one, one with a tag, a Person, one she sized by hand
 //   G2  a Card with room keeps its height to the pixel, a Page Card keeps its own, and no Card moved
 //   G3  her saved Board is byte for byte the same after it was opened beside the Page, shut and opened again
 //   G4  a grown Card dragged by the pointer: its x and y are saved and nothing else, no other Card's
 //   G5  a grown Card made taller by its corner starts from the height she sees: 40 px down is 40 px taller, and that is what is saved
 //   G6  the canvas's paper reaches under the lowest grown Card
+//   G8  a Card grows into the room under it and no further: a long one with another close below stops 8 px over it, and its words fade at its foot (they ran over the Card below on a laptop, where a Card is 71 px wide here)
+//   G9  in Nomad no point of light stands on what is beside the Page
 //   G7  in Nomad a circle too small for its words grows both ways on the screen until every word is inside it
 // Verdict: `SPLIT-CARDS-GROW VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -18,6 +20,7 @@ const T = (id, x, y, text, m = {}) => ({ id, kind: 'text', x, y, w: 0.17, h: 0.0
 const BOXES = [
   T('g1', 0.03, 0.03, 'The bell rings at low water and nobody owns up to it. Ask Mara who was on the wall that night, and who said they were.'), T('g2', 0.22, 0.03, 'Mara crosses before dawn. She counts the posts on the way out and again on the way home. #mara'),
   T('g3', 0.41, 0.03, 'Hesper Oake\nKeeps the harbour at Varn. Knows the tables by heart and lies about them.', { cardKind: 'person', fields: { born: 'Ledger 361' } }), T('g4', 0.6, 0.03, 'The guild meets on Tuesdays, and lies about it. Three of them voted twice.', { sizedByHand: true }),
+  T('tall', 0.79, 0.28, 'The toll book has a page for every boat, and every boat has a debt, and every debt has a name beside it in red, and the names in red are read out on the first night of the year, and nobody claps.', { h: 0.05 }), T('under', 0.79, 0.36, 'Close below.', { h: 0.05 }),
   T('roomy', 0.79, 0.03, 'The crown is a bell.', { h: 0.16 }), { id: 'pp', kind: 'page-pin', x: 0.03, y: 0.36, w: 0.17, h: 0.22, z: 2, entryId: 'sg-page', updatedAt: AT },
   T('low', 0.41, 0.56, 'Below everything: the tide tables, the toll book, the names of the drowned, and the bill for the new bell, which nobody has paid.', { h: 0.035 }),
   T('ring', 0.6, 0.36, 'What the sea lends, it wants back, and it keeps its own tables. Nobody argues twice.', { w: 0.1, h: 0.1, cardShape: 'circle' }),
@@ -30,7 +33,7 @@ await withHarness(async (app) => {
   const stored = () => ev("JSON.stringify(window.wrizoStoredBoxes('sg-board'))");
   const beside = async () => { await ev("window.wrizoSplit.open('sg-page', { entryId: 'sg-board' }); null"); const there = await soft("!!document.querySelector('[data-split-board-canvas] [data-split-box=\"g1\"]')", 9000); await soft("document.fonts.status === 'loaded'", 5000); await sleep(1300); return there; };
   const READ = `(() => { const c = document.querySelector('[data-split-board-canvas]'); if (!c) return null; const cr = c.getBoundingClientRect(), W = c.offsetWidth, at = (id) => { const b = c.querySelector('[data-split-box="' + id + '"]'); if (!b) return null; const x = b.querySelector('.board-text'), r = b.getBoundingClientRect(), g = document.createRange(); let low = 0; if (x) { g.selectNodeContents(x); for (const k of g.getClientRects()) if (k.width > 1) low = Math.max(low, k.bottom); }
-      return { x: Math.round(r.left - cr.left), y: Math.round(r.top - cr.top), w: Math.round(r.width), h: Math.round(r.height), hid: x ? Math.max(0, Math.round(x.scrollHeight - x.clientHeight)) : 0, past: Math.round(low - r.bottom), side: x ? Math.max(0, x.scrollWidth - x.clientWidth) : 0, shape: b.dataset.shape || null }; };
+      return { x: Math.round(r.left - cr.left), y: Math.round(r.top - cr.top), w: Math.round(r.width), h: Math.round(r.height), hid: x ? Math.max(0, Math.round(x.scrollHeight - x.clientHeight)) : 0, past: Math.round(low - r.bottom), side: x ? Math.max(0, x.scrollWidth - x.clientWidth) : 0, shape: b.dataset.shape || null, cut: b.hasAttribute('data-cut'), fade: b.hasAttribute('data-cut') ? getComputedStyle(b, '::after').height : null }; };
     const all = {}; for (const b of c.querySelectorAll('[data-split-box]')) all[b.dataset.splitBox] = at(b.dataset.splitBox); return { theme: document.documentElement.dataset.theme, W, paper: Math.round(cr.height), foot: Math.max(...Object.values(all).map((q) => q.y + q.h)), all }; })()`;
   const S = [];
   for (const [w, h] of [[2560, 1250], [1366, 768]]) for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
@@ -40,7 +43,8 @@ await withHarness(async (app) => {
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')", 20000);
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'sg-page', text: 'The tide went out farther than anyone in Corrow had seen it go.', createdAt: AT, source: 'page', origin: 'loose' })}); window.wrizoCreateJournalPage(${J({ id: 'sg-board', text: 'The Crossing', pageType: 'board', origin: null, source: null, createdAt: AT, boxes: BOXES })}); window.wrizoFlushNow(); history.replaceState(null, '', '/?reorg=1#/page/sg-page'); true`);
     await sleep(300); await app.reload(); await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash') && !!window.wrizoSplit && typeof window.wrizoStoredBoxes === 'function'", 20000); await sleep(900);
-    o.first = await stored(); o.there = await beside(); o.read = await ev(READ);
+    o.first = await stored(); o.there = await beside(); await sleep(1500); o.read = await ev(READ);
+    o.points = await ev("(() => { const s = document.querySelector('.wz-split-asset'); if (!s) return null; const r = s.getBoundingClientRect(), d = [...document.querySelectorAll('.nomad-door')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0); return { all: d.length, on: d.filter((q) => q.left + q.width / 2 > r.left && q.left + q.width / 2 < r.right).length }; })()");
     await ev("window.wrizoSplit.close(); null"); await sleep(500); await beside(); await sleep(900); o.same = (await stored()) === o.first;
     // a grown Card dragged 60 right and 30 down; then its corner, 40 down
     const g = await ev("(() => { const r = document.querySelector('[data-split-box=\"g2\"]').getBoundingClientRect(); return { x: r.left + 24, y: r.top + 12 }; })()");
@@ -62,10 +66,12 @@ await withHarness(async (app) => {
   ok("G4 a dragged Card saves its place and nothing else", all((s) => J([...s.drag].sort()) === '["g2.x","g2.y"]'), say((s) => s.drag));
   ok('G5 made taller by its corner, it starts from the height she sees', all((s) => !!s.size && Math.abs(s.size.shown - s.size.from - 40) <= 2 && Math.abs(s.size.saved - s.size.from - 40) <= 2 && s.size.changed.every((c) => /^g2\.[wh]$/.test(c))), say((s) => s.size));
   ok("G6 the paper reaches under the lowest Card", all((s) => s.read.paper >= s.read.foot), say((s) => [s.read.paper, s.read.foot]));
+  ok('G8 a Card with another close below stops over it, and its words fade', all((s) => { const a = s.read.all.tall, b = s.read.all.under; return a.y + a.h <= b.y - 6 && a.y + a.h >= b.y - 10 && a.cut && a.hid > 2 && a.fade === '26px' && WORDS.every((id) => !s.read.all[id].cut); }), say((s) => [s.read.all.tall, s.read.all.under.y]));
+  ok('G9 in Nomad no point of light stands on the Board beside the Page', all((s) => !!s.points && s.points.on === 0, S.filter((s) => s.theme === 'nomad')), say((s) => s.points));
   ok('G7 in Nomad a circle grows both ways until its words are inside', all((s) => s.read.all.ring.shape === 'circle' && s.read.all.ring.hid <= 2 && s.read.all.ring.side <= 2 && Math.abs(s.read.all.ring.w - s.read.all.ring.h) <= 2 && s.read.all.ring.w > px(s, 'ring', 'w'), S.filter((s) => s.theme === 'nomad')), say((s) => s.read.all.ring));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 7 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 9 ? 0 : 1);
 console.log(failed ? `SPLIT-CARDS-GROW VERIFY: FAIL (${failed} of ${checks.length})` : `SPLIT-CARDS-GROW VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
