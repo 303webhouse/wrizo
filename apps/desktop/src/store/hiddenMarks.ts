@@ -27,7 +27,7 @@ interface LineInfo {
   hidden: Uint8Array;       // per character of the line: 0 visible, 1 hidden lead token, 2 hidden inline marker
 }
 
-const HIDDEN_LEAD = new Set(['bullet', 'bullet-circle', 'bullet-square', 'heading']);
+const HIDDEN_LEAD = new Set(['bullet', 'bullet-circle', 'bullet-square', 'bullet-dash', 'bullet-arrow', 'bullet-tick', 'number', 'heading']);
 const isWs = (c: string | undefined) => c !== undefined && c !== '\n' && /\s/.test(c);
 
 function lineAt(text: string, p: number): LineInfo {
@@ -35,7 +35,7 @@ function lineAt(text: string, p: number): LineInfo {
   const nl = text.indexOf('\n', start);
   const end = nl === -1 ? text.length : nl;
   const line = text.slice(start, end);
-  const lead = readLead(line);
+  const lead = readLead(line, { lists: true });
   const hidden = new Uint8Array(line.length);
   const tokens = lead.tokens.map(t => ({ ...t, start: t.start + start, end: t.end + start }));
   for (const t of lead.tokens) if (HIDDEN_LEAD.has(t.kind)) for (let i = t.start; i < t.end; i++) hidden[i] = 1;
@@ -69,7 +69,7 @@ const isEmptyInterior = (li: LineInfo, p: number) => li.runs.some(r => r.close =
 export function escapeTyped(ins: string, text: string, at: number): string {
   const ls = at <= 0 ? 0 : text.lastIndexOf('\n', at - 1) + 1;
   const prefix = text.slice(ls, at);
-  let atStart = readLead(prefix).length === prefix.length;
+  let atStart = readLead(prefix, { lists: true }).length === prefix.length;
   let out = '';
   for (const c of ins) {
     if (c === '\n') { out += c; atStart = true; continue; }

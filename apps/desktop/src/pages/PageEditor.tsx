@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
+import { subscribe, flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress, editorLine } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
 import { INTAKE_GATE } from '../store/intakeGate';
@@ -51,7 +51,9 @@ import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
-import { markerAt } from '../reorg/footnotes';
+import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
+import { noteBase, type NoteBase } from '../store/noteMarks';
+import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
@@ -89,6 +91,8 @@ import { PAGE_KIND_DEFAULT, PAGE_SETTINGS_FALLBACK, STYLE_GUIDE_DEFAULT } from '
 import { PortToBoardSheet } from '../components/PortToBoardSheet';
 import { PinToBoardSheet } from '../components/PinToBoardSheet';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
+import { listsForPlain } from '../store/listFile';
+import { listInfoAt, type ListInfo } from '../store/listKeys';
 import { applyFormat, marksAt, headingLevelAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
 import { hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { createTabChord, type TabAct } from '../store/tabChord';
@@ -402,6 +406,8 @@ function PageEditorView({ id }: { id: string }) {
   const [draftMarks, setDraftMarks] = useState({ bold: false, italic: false, underline: false, strike: false, sup: false, sub: false });
   // the caret line's heading level, and where the small floating +/- sits while a heading is selected [PageEditor §5]
   const [headingLevel, setHeadingLevel] = useState<number | null>(null);
+  // the lists' box reads the caret line's list: its kind, its start and whether it carries on (store/listKeys.ts listInfoAt); kept by value so a caret that stays in the same list does not draw the page again
+  const [listInfo, setListInfo] = useState<ListInfo | null>(null);
   const [headingPop, setHeadingPop] = useState<{ x: number; y: number } | null>(null);
   // FONT-SPAN: whether words are highlighted on the page, and their face - the Typeface section's scope and brass read it
   const [fontSel, setFontSel] = useState<{ has: boolean; face: string | null | 'mixed'; size: number | null | 'mixed' }>({ has: false, face: null, size: null });   // and its size [PageEditor §6]
@@ -488,6 +494,7 @@ function PageEditorView({ id }: { id: string }) {
       setDraftMarks(lit);
       const level = offset == null ? null : headingLevelAt(plain, offset);
       setHeadingLevel(level);
+      { const li = offset == null ? null : listInfoAt(plain, offset); setListInfo((prev) => (JSON.stringify(prev) === JSON.stringify(li) ? prev : li)); }
       // FONT-SPAN: a highlight on the page, and the face of its words (the same selectionchange that lights B and I)
       {
         const fs = window.getSelection();
@@ -712,6 +719,19 @@ function PageEditorView({ id }: { id: string }) {
     flushNow();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinFrom]);
+  // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
+  const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
+  useEffect(() => {
+    const read = () => {
+      const here = getJournalEntry(id);
+      const doc = here ? partsOfDoc(here) : null;
+      const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
+      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); return markersIn(r.body).filter((l) => noted.has(l)); });
+      setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
+    };
+    read();
+    return subscribe(read);
+  }, [id]);
   // "press one and the page goes to it" (the Footnotes fold, reorg/noteJump.ts): the mark is brought into view and lit for a moment; in Draft and Revise her caret stands just after it (never selecting it, so typing cannot replace it)
   const showNoteRef = useRef<(label: string) => void>(() => {});
   showNoteRef.current = (label: string) => {
@@ -1049,6 +1069,7 @@ function PageEditorView({ id }: { id: string }) {
       <ForwardOnlyEditor
         key={`${id}-${mode}-${remount}`}
         ref={editorRef}
+        noteBase={notesBefore}
         insertMarkerRef={insertMarkerRef}
         initialText={modeSeed}
         mode={mode}
@@ -1227,7 +1248,7 @@ function PageEditorView({ id }: { id: string }) {
     onTextChange(next);
     setModeSeed(next);
     setRemount((n) => n + 1);   // the editor mounts again on the written list
-    addReferenceBoard(id, items.map((x) => x.card), dt('refsBoard'));
+    addReferenceBoard(id, items.map((x) => ({ text: x.card, ref: x.ref })), dt('refsBoard'), dt);
     setImporting(null);
   };
   const pickTemplate = (pick: TemplateId) => {
@@ -1417,6 +1438,7 @@ function PageEditorView({ id }: { id: string }) {
               boldOn: draftMarks.bold, italicOn: draftMarks.italic,
               underlineOn: draftMarks.underline, strikeOn: draftMarks.strike, supOn: draftMarks.sup, subOn: draftMarks.sub,
               headingLevel,
+              listInfo,
             },
             // read through the default, never written at birth: a page that never chose has no `kind` key, reads 'normal', and stays byte-identical on disk [PageEditor §30]
             // a stored 'screenplay' label on an ordinary Page never changed it (Fable, Dec 22): it reads as the default, and the saved value stays
@@ -1461,7 +1483,7 @@ function PageEditorView({ id }: { id: string }) {
   // previously an unhandled promise rejection with zero fallback and zero
   // surfaced message, which this fix also closes.
   const doCopy = async (which: 'words' | 'formatted') => {
-    const payload = which === 'words' ? stripMarkdownConventions(textRef.current) : textRef.current;
+    const payload = which === 'words' ? stripMarkdownConventions(listsForPlain(textRef.current)) : textRef.current;
     const ok = await copyText(payload);
     publishToast.show(ok ? dt(which === 'words' ? 'publishCopyWordsConfirm' : 'publishCopyFormattedConfirm') : dt('publishCopyFailed'));
   };

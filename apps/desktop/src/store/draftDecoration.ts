@@ -10,11 +10,12 @@
 // input (only <span> wrapping is added), which is what lets a caller restore
 // a plain-text caret offset after re-decorating (see ForwardOnlyEditor.tsx).
 
-import { closeMark, readEscapes, readLead, readMarks, type MarkKind, type MarkRun } from './markRuns';
+import { closeMark, listNumbers, readEscapes, readLead, readMarks, type MarkKind, type MarkRun } from './markRuns';
 import { ensureFaceLoaded, faceForSlug, faceStack } from './fontRoster';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
 import { isNoteLine } from '../reorg/footnotes';
+import { defSpan, markSpans } from './noteMarks';
 
 function escHtml(s: string): string {
   return s.replace(/[&<>]/g, c => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'));
@@ -40,15 +41,17 @@ function decorateInlineForCard(text: string, caret: number | null): string {
   // alone and still holds every stored character (the 1:1 count the caret restore depends on). `seg` writes plain text with its escapes.
   const escapes = readEscapes(text);
   const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>';
+  const notes = reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
+  const plainHtml = (s: string, escaped: boolean): string => (notes ? markSpans(escHtml(s), escaped) : escHtml(s));
   const seg = (a: number, b: number): string => {
     let out = '';
     let from = a;
     for (const x of escapes) {
       if (x < a || x >= b) continue;
-      out += escHtml(text.slice(from, x)) + ESC;
+      out += plainHtml(text.slice(from, x), escapes.includes(from - 1)) + ESC;
       from = x + 1;
     }
-    return out + escHtml(text.slice(from, b));
+    return out + plainHtml(text.slice(from, b), escapes.includes(from - 1));
   };
   const cls: Record<MarkKind, string> = { bold: 'md-bold', italic: 'md-italic', underline: 'md-underline', strike: 'md-strike', sup: 'md-sup', sub: 'md-sub' };
   const emit = (lo: number, hi: number, within: MarkRun[]): string => {
@@ -106,21 +109,29 @@ function decorateInlineForCard(text: string, caret: number | null): string {
 // Character count stays 1:1: the prefix is still a real character, collapsed with `.md-mark-hidden` (font-size:0, never
 // display/visibility - see decorateInlineForCard's header) and revealed while the caret is within or beside it, so the
 // writer can still reach and delete it. Prefixes may stack (`> - `, `>< ` over a heading) and may follow leading tabs.
+/** A page may hold a numbered line only if some line leads with a marker (`#` + a kind's letters): the cheap look before the count. */
+export const HAS_NUMBER = /(?:^|\n)[\t>|< ]*#(?:\.\.|[aAiI]\.|\.|\))/;
+const LIST_KINDS = new Set(['bullet', 'bullet-circle', 'bullet-square', 'bullet-dash', 'bullet-arrow', 'bullet-tick', 'number']);
 const LINE_CLASS: Record<string, string> = {
   'align-center': 'md-align-center', 'align-right': 'md-align-right', block: 'md-block', quote: 'md-quote',
   bullet: 'md-bullet', 'bullet-circle': 'md-bullet md-bullet-circle', 'bullet-square': 'md-bullet md-bullet-square',
+  // N-1: three more bullets and the numbered line (its counted number is drawn from data-n, never stored; docs/plans/numbered-lists-dec22.md)
+  'bullet-dash': 'md-bullet md-bullet-dash', 'bullet-arrow': 'md-bullet md-bullet-arrow', 'bullet-tick': 'md-bullet md-bullet-tick', number: 'md-number',
 };
 
-export function decorateLineForCard(rawLine: string, caret: number | null): string {
+/** `label` is the counted number of a numbered line (store/markRuns.ts listNumbers), worked out by the caller from the lines above: this one line cannot know it. */
+export function decorateLineForCard(rawLine: string, caret: number | null, label: string | null = null): string {
   // STEP 3: the line's structure comes from the ONE reader (store/markRuns.ts readLead), with positions - so the caret-adjacent
   // reveal is a comparison against a token's own span, and this file no longer owns a copy of the token list.
-  const lead = readLead(rawLine);
+  const lead = readLead(rawLine, { lists: true });
   let open = '';
   let close = '';
   let head = '';                     // what is emitted so far INSIDE the innermost open wrapper
   let heading: { text: string; start: number; end: number } | null = null;
   let tabRun = '';                   // consecutive tabs are ONE mark span, as they always were (item83f's E3 counts spans)
-  const flushTabs = () => { if (tabRun) { head += `<span class="md-mark">${escHtml(tabRun)}</span>`; tabRun = ''; } };
+  let levels = 0;                    // the tabs standing right before the next line wrapper: a list line's own level (Fable, Dec 22, 10:34 pm: the tab took a line to itself, the item stood at the margin)
+  // the tabs standing before a list line's wrapper take the 2em step themselves (class md-tab-in), so the stylesheet needs no look at the neighbour on every key (Fable, Dec 23, 1:09 am)
+  const flushTabs = (beforeList = false) => { if (tabRun) { head += `<span class="md-mark${beforeList ? ' md-tab-in' : ''}">${escHtml(tabRun)}</span>`; levels += tabRun.length; tabRun = ''; } };
   for (const t of lead.tokens) {
     if (t.kind === 'tab') {
       // The indent mark never collapses (see decorateMarkdownForCard's own note): a tab IS the layout.
@@ -129,15 +140,18 @@ export function decorateLineForCard(rawLine: string, caret: number | null): stri
       flushTabs();
       heading = { text: t.text, start: t.start, end: t.end };
     } else {
-      flushTabs();
+      flushTabs(LIST_KINDS.has(t.kind));
       // A bullet's stored token (`- `, `-+ `, `-= `) is not something to edit by
       // hand. Showing it when the caret touches the mark puts `-=` on the page.
       // The glyph stays. Pressing the same style again removes the list.
-      const isBullet = t.kind === 'bullet' || t.kind === 'bullet-circle' || t.kind === 'bullet-square';
+      const isBullet = t.kind !== 'align-center' && t.kind !== 'align-right' && t.kind !== 'block' && t.kind !== 'quote';   // a list's stored token (a bullet's, a number's) is never shown, whatever the caret does
       const reveal = !isBullet && caret !== null && caret >= t.start && caret <= t.end;
       const markCls = reveal ? 'md-mark' : 'md-mark md-mark-hidden';
-      open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}"><span class="${markCls}">${escHtml(t.text)}</span>`;
+      // a list line one level in is a box of the width that is left after its tabs (store/draftDecoration.ts LIST_KINDS): the tab and the box share one line, wrapped lines return under the words
+      const inner = levels > 0 && LIST_KINDS.has(t.kind);
+      open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}${inner ? ' md-in' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}${inner ? ` style="--lv:${levels}"` : ''}><span class="${markCls}">${escHtml(t.text)}</span>`;
       head = '';
+      levels = 0;
       close = '</span>' + close;
     }
   }
@@ -154,7 +168,10 @@ export function decorateLineForCard(rawLine: string, caret: number | null): stri
     : inline;
   const html = open + head + body + close;
   // REORG FOOTNOTES (Nick, Nov 21): a note line ("[^1]: the note") is set apart (.md-note: smaller, quieter). The page draws rows, one line at a time, so this is a property of the LINE; a wrapper only, so the 1:1 character count the caret restore depends on holds
-  return reorgFor(getTheme()) && isNoteLine(rawLine) ? `<span class="md-note">${html}</span>` : html;   // the switch-over: note lines are drawn only where the reorg is on for her theme
+  if (!(reorgFor(getTheme()) && isNoteLine(rawLine))) return html;   // the switch-over: note lines are drawn only where the reorg is on for her theme
+  // the note's own line begins with its number in place of "[^1]:" (the lead is one mark; the words after it are drawn as any words)
+  const def = /^\[\^([\w-]+)\]:/.exec(rawLine);
+  return `<span class="md-note">${def ? defSpan(def[1], def[0]) + decorateInlineForCard(rawLine.slice(def[0].length), at === null ? null : at - def[0].length) : html}</span>`;
 }
 
 // what decorateLineForCard reads besides the line itself: a caller that keeps a line's html keys it with this (components/freeWriteHost.ts styleRun)
@@ -162,9 +179,10 @@ export const lineStyleKey = (): string => (reorgFor(getTheme()) ? 'notes' : 'pla
 
 export function decorateMarkdownForCard(text: string, caret: number | null): string {
   let consumed = 0;
-  return text
-    .split('\n')
-    .map(rawLine => {
+  const lines = text.split('\n');
+  const counted = HAS_NUMBER.test(text) ? listNumbers(lines) : null;   // the numbers are worked out once, from the whole text, and only where there is a numbered line
+  return lines
+    .map((rawLine, at) => {
       const localCaret = caret === null ? null : caret - consumed;
       const effLine = localCaret !== null && localCaret >= 0 && localCaret <= rawLine.length ? localCaret : null;
       consumed += rawLine.length + 1; // +1 for the '\n' this split() consumed
@@ -184,7 +202,7 @@ export function decorateMarkdownForCard(text: string, caret: number | null): str
       // silently un-indent the paragraph — trading a missing marker for a
       // deleted layout. So it wears the plain `.md-mark` register, always
       // visible, exactly as it did before.
-      return decorateLineForCard(rawLine, effLine);
+      return decorateLineForCard(rawLine, effLine, counted?.[at]?.label ?? null);
     })
     .join('\n');
 }

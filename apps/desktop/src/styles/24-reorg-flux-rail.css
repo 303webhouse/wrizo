@@ -36,7 +36,7 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-pin-view-btn:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:1px; }
 
 /* 3. a door that is not lit yet (DOCS in step 5, UNFILED in step 6): drawn, not pressable */
-:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item[aria-disabled='true']{ cursor:default; opacity:.45; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item[aria-disabled='true']{ cursor:default; opacity:var(--off-mark); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item[aria-disabled='true']:hover{ background:none; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-where-item[aria-disabled='true']{ opacity:1; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-label{ text-transform:uppercase; }

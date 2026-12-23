@@ -1,4 +1,4 @@
-import { readEscapes, readLead, readMarks, closeMark, type MarkRun } from '../store/markRuns';
+import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun } from '../store/markRuns';
 
 // THE PAGE'S WORDS AS WEB MARKUP, FOR A FILE AND THE CLIPBOARD (Fable, Nov 20, 1:27 pm: "Export > Web (HTML)" and "Copy as Formatted"). Pure: no store, no React.
 // The app's own on-screen markup (store/draftDecoration.ts) is built to be painted by the app's stylesheet (its marks are hidden by a class, its bold is a class), so it means nothing outside the
@@ -32,16 +32,22 @@ export function inlineHtml(rest: string): string {
   return out;
 }
 
-interface Block { kind: 'p' | 'h' | 'li'; key: string; quote: boolean; style: string; level: number; html: string; marker: string }
+interface Block { kind: 'p' | 'h' | 'li' | 'ol'; key: string; quote: boolean; style: string; level: number; html: string; marker: string; /** a numbered item: the page's own count for it */ label?: string; depth?: number }
+// the three more bullets, as the marker string a list item wears
+const GLYPH_MARKER: Readonly<Record<string, string>> = { 'bullet-dash': '"\u2013 "', 'bullet-arrow': '"\u2192 "', 'bullet-tick': '"\u2713 "' };
 
 /** The page's text as web markup, block by block. Empty text: an empty string. */
 export function markdownToHtml(text: string): string {
   const blocks: Block[] = [];
   let gap = true;   // a blank line (or the start) ends the paragraph before it
-  for (const line of text.split('\n')) {
-    const lead = readLead(line);
+  const all = text.split('\n');
+  const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once, so the web page and the screen read the same number
+  for (let at = 0; at < all.length; at++) {
+    const line = all[at];
+    const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
+    const mine = counted[at] ?? null;
     let tabs = 0, block = 0, align = '', quote = false, level = 0, marker = '';
     let kind: Block['kind'] = 'p';
     for (const t of lead.tokens) {
@@ -51,15 +57,20 @@ export function markdownToHtml(text: string): string {
       else if (t.kind === 'align-right') align = 'right';
       else if (t.kind === 'quote') quote = true;
       else if (t.kind === 'heading') { kind = 'h'; level = Math.max(1, Math.min(6, t.text.trim().length)); }
-      else if (t.kind === 'bullet' || t.kind === 'bullet-circle' || t.kind === 'bullet-square') { if (kind !== 'h') kind = 'li'; marker = t.kind === 'bullet-circle' ? 'circle' : t.kind === 'bullet-square' ? 'square' : ''; }
+      else if (t.kind === 'bullet' || t.kind === 'bullet-circle' || t.kind === 'bullet-square' || GLYPH_MARKER[t.kind]) { if (kind !== 'h') kind = 'li'; marker = t.kind === 'bullet-circle' ? 'circle' : t.kind === 'bullet-square' ? 'square' : GLYPH_MARKER[t.kind] ?? ''; }
+      else if (t.kind === 'number' && mine && kind !== 'h') { kind = 'ol'; }
     }
-    const style = [align ? `text-align:${align}` : '', block ? `margin-left:${block * 2}em` : '', tabs ? `text-indent:${tabs * 2}em` : '', marker ? `list-style-type:${marker}` : ''].filter(Boolean).join(';');
+    if (kind === 'ol') tabs = 0;   // a numbered line's tabs are its level, drawn by the item's own indent
+    // a bullet's tabs are its level too (two ems a level, as a numbered item's): the item stands in, its mark with it, and the first line is not pushed in past its own mark
+    const inward = kind === 'li' ? tabs : 0;
+    if (kind === 'li') tabs = 0;
+    const style = [align ? `text-align:${align}` : '', block || inward ? `margin-left:${(block + inward) * 2}em` : '', tabs ? `text-indent:${tabs * 2}em` : '', marker ? `list-style-type:${marker}` : ''].filter(Boolean).join(';');
     const key = `${kind}|${quote ? 'q' : ''}|${style}|${kind === 'h' ? level : ''}`;
     const prev = blocks[blocks.length - 1];
     const html = inlineHtml(rest);
     // consecutive lines of one kind and one look are one paragraph (their lines joined by a break), one list, or one quote; a heading is always alone
     if (!gap && prev && prev.key === key && kind === 'p') prev.html += `<br>\n${html}`;
-    else blocks.push({ kind, key, quote, style, level, html, marker });
+    else blocks.push({ kind, key, quote, style, level, html, marker, ...(kind === 'ol' && mine ? { label: mine.label, depth: mine.level } : {}) });
     gap = false;
   }
   const out: string[] = [];
@@ -72,6 +83,11 @@ export function markdownToHtml(text: string): string {
       const items = [b];
       while (blocks[i + 1] && blocks[i + 1].kind === 'li' && blocks[i + 1].key === b.key) items.push(blocks[++i]);
       html = `<ul${attr(b)}>${items.map((x) => `<li>${x.html}</li>`).join('')}</ul>`;
+    } else if (b.kind === 'ol') {
+      // N-2: one ordered list for the run, each item hung at its level and wearing the number the page counts for it, written (not a browser's own count, which could not honour Start At, Carry On or 1.2.3.)
+      const items = [b];
+      while (blocks[i + 1] && blocks[i + 1].kind === 'ol' && blocks[i + 1].key === b.key) items.push(blocks[++i]);
+      html = `<ol style="list-style:none;padding-left:0${b.style ? ';' + b.style : ''}">${items.map((x) => `<li style="margin-left:${(x.depth ?? 0) * 2}em"><span class="num">${escH(x.label ?? '')}</span> ${x.html}</li>`).join('')}</ol>`;
     } else html = `<p${attr(b)}>${b.html}</p>`;
     if (b.quote) {
       // quote lines of one look are one quote

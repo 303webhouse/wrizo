@@ -27,11 +27,11 @@
 input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its row ends in an ellipsis, not mid-letter (POLISH, Dec 13; Fable 10:32 am) */
 .wz-back-plan-input:hover{ border-color:var(--ink-border-strong); }
 .wz-back-plan-input:focus-visible{ border-color:var(--text-low); outline:none; }
-.wz-back-plan-input:disabled{ opacity:.45; }
+.wz-back-plan-input:disabled{ opacity:var(--off-word); }
 .wz-back-plan-acts{ display:flex; flex:none; gap:2px; }
 .wz-back-plan-btn{ position:static; width:22px; height:22px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-family:var(--font-ui); font-size:12px; line-height:1; cursor:pointer; }
 .wz-back-plan-btn:hover:not(:disabled), .wz-back-plan-btn:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
-.wz-back-plan-btn:disabled{ opacity:.3; cursor:default; }
+.wz-back-plan-btn:disabled{ opacity:var(--off-word); cursor:default; }
 /* "-> Part" / "Open Part" (a word, not a glyph) and the tick a Part with words earns: the tick is a shape and a name, never colour alone */
 .wz-back-plan-part{ width:auto; padding:0 6px; height:22px; white-space:nowrap; font-size:11px; border-color:var(--ink-border-strong); }
 /* a preset's prompt: one grey line under its heading, in the same column as the name (the row wraps; the Part's tick or the writer's words retire it) */
@@ -66,7 +66,7 @@ input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its r
 .wz-split-board-views, .wz-split-board-zoom{ display:flex; gap:4px; }
 .wz-split-board-bar button{ min-width:26px; height:24px; padding:0 8px; background:none; border:1px solid var(--ink-border); border-radius:0; font-family:var(--font-ui); font-size:12px; color:var(--text-mid); cursor:pointer; }
 .wz-split-board-bar button[aria-pressed='true']{ border-color:var(--text-hi); color:var(--text-hi); }
-.wz-split-board-bar button:disabled{ opacity:.4; cursor:default; }
+.wz-split-board-bar button:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-split-board-wrap{ position:relative; flex:1 1 auto; min-height:0; overflow:hidden; border:1px solid var(--ink-border); cursor:grab; touch-action:none; outline:none; }
 .wz-split-board-wrap[data-panning='true']{ cursor:grabbing; }
 .wz-split-board-wrap:focus-visible{ border-color:var(--text-hi); }
@@ -89,7 +89,7 @@ input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its r
 .wz-split-full-panel{ position:absolute; top:32px; bottom:32px; left:max(32px, calc((100% - 880px) / 2)); right:max(32px, calc((100% - 880px) / 2)); box-sizing:border-box;
   padding:16px 24px; background:var(--desk-ground); border:1px solid var(--ink-border); border-radius:0; }
 .wz-back-beside{ flex:none; }
-.wz-back-beside:disabled{ opacity:.45; cursor:default; }
+.wz-back-beside:disabled{ opacity:var(--off-word); cursor:default; }
 
 /* a Board's Plan (the Outline view, Machina, ?reorg=1): a preset row's grey prompt, on its own line under the title, and the Presets control below the rows */
 .board-outline-hint{ flex:0 0 100%; display:block; padding:0 6px 4px 22px; font-family:var(--font-ui); font-size:11px; line-height:1.35; color:var(--text-mid); }

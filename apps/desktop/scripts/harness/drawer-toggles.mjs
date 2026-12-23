@@ -120,13 +120,17 @@ function claims(s = { sliver: sliverSrc, stage: stageSrc, lex: lexSrc, pe: peSrc
     disabledBound: /<fieldset className="wz-sliver-fieldset" disabled=\{formatLocked\}/.test(tools),
     hookBeforeReturn: hook > 0 && early > hook,
     formatLockedPP,
-    wrapsFourRows: countOf(fBody, /className="wz-sliver-format/g) === 3 && /onFormat\('bold'\)/.test(fBody) && /onFormat\('align-right'\)/.test(fBody) && /<BulletControl/.test(fBody),
+    // SUPERSEDED (INK's lists' box stands where the bullets' control did; Fable, Dec 23). The original, verbatim:
+    // wrapsFourRows: countOf(fBody, /className="wz-sliver-format/g) === 3 && /onFormat\('bold'\)/.test(fBody) && /onFormat\('align-right'\)/.test(fBody) && /<BulletControl/.test(fBody),
+    wrapsFourRows: countOf(fBody, /className="wz-sliver-format/g) === 3 && /onFormat\('bold'\)/.test(fBody) && /onFormat\('align-right'\)/.test(fBody) && /<ListsBox/.test(fBody),
     // T7-B (Nov 21, train F): the reorg's TEXT tab adds format rows (ARBOR's Paragraph fold, INK's P / H picker and note rows) - every one INSIDE the
     // same fieldset. The claim is that the whole format group sits in it: at least the original three rows inside, and no format row outside it
     // (the Ink tool's own tip and nib rows are not the format group and sit in the Ink panel, as before)
     rowsIn: countOf(fBody, /className="wz-sliver-format/g),
     rowsOutside: countOf(tools, /className="wz-sliver-format(?! wz-ink-)/g) - countOf(fBody, /className="wz-sliver-format(?! wz-ink-)/g),
-    wrapsRows: countOf(fBody, /className="wz-sliver-format/g) >= 3 && countOf(tools, /className="wz-sliver-format(?! wz-ink-)/g) === countOf(fBody, /className="wz-sliver-format(?! wz-ink-)/g) && /onFormat\('bold'\)/.test(fBody) && /onFormat\('align-right'\)/.test(fBody) && /<BulletControl/.test(fBody),
+    // SUPERSEDED (INK's lists' box; Fable, Dec 23). The original, verbatim:
+    // wrapsRows: countOf(fBody, /className="wz-sliver-format/g) >= 3 && countOf(tools, /className="wz-sliver-format(?! wz-ink-)/g) === countOf(fBody, /className="wz-sliver-format(?! wz-ink-)/g) && /onFormat\('bold'\)/.test(fBody) && /onFormat\('align-right'\)/.test(fBody) && /<BulletControl/.test(fBody),
+    wrapsRows: countOf(fBody, /className="wz-sliver-format/g) >= 3 && countOf(tools, /className="wz-sliver-format(?! wz-ink-)/g) === countOf(fBody, /className="wz-sliver-format(?! wz-ink-)/g) && /onFormat\('bold'\)/.test(fBody) && /onFormat\('align-right'\)/.test(fBody) && /<ListsBox/.test(fBody),
     sectionOnly: countOf(tools, /<fieldset /g) === 1,
     // the greyed group says why: a tooltip from the lexicon on the fieldset, a legend for assistive tech, and buttons that let the pointer through to it
     tooltip: /<fieldset [^>]*title=\{formatLocked \? t\('formatLockedByTypewriter'\) : undefined\}>/.test(tools)
@@ -170,7 +174,9 @@ function claims(s = { sliver: sliverSrc, stage: stageSrc, lex: lexSrc, pe: peSrc
     onBrassNoFill: !!pressed && /color:var\(--choice\)/.test(pressed) && /background:none/.test(pressed) && !/border/.test(pressed) && !/color-mix|rgba?\(|#[0-9a-f]{3}/i.test(pressed),
     offQuiet: !!btn && /color:var\(--text-low\)/.test(btn) && /background:none/.test(btn),
     focusRing: /^\.wz-sliver-mode-btn:focus-visible\{[^}]*outline:2px solid var\(--brass\)/m.test(s.css),
-    greyRows: !!grey && /opacity:\.4/.test(grey), greyFormat: !!fgrey && /opacity:\.4/.test(fgrey),
+    // ROW 13 (INK, Dec 22): a greyed control's faintness is the one root name, --off-word (.6), no longer a number of its own; the .4 it was is parked here and the successor runs
+    // greyRows: !!grey && /opacity:\.4/.test(grey), greyFormat: !!fgrey && /opacity:\.4/.test(fgrey),
+    greyRows: !!grey && /opacity:(?:\.4|var\(--off-word\))/.test(grey), greyFormat: !!fgrey && /opacity:(?:\.4|var\(--off-word\))/.test(fgrey),
     fieldsetReset: !!fres && /border:0/.test(fres) && /min-width:0/.test(fres) && /padding:0/.test(fres),
     noLiteralColours: [pressed, btn, grey, fgrey].every((r) => !!r && !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(r)),
   };
@@ -190,7 +196,7 @@ function claims(s = { sliver: sliverSrc, stage: stageSrc, lex: lexSrc, pe: peSrc
     nine: countOf(barSeg, /<button /g) === 9 && countOf(barSeg, /<button type="button" disabled=\{typewriterOn\} className="mode-tbtn/g) === 9,
     running, runningPP, runningWI,
     tooltip: /title=\{rail\.tools === 'format' && typewriterOn \? deskT\('formatLockedByTypewriter'\) : undefined\}>/.test(s.stage),
-    grey: /^\.mode-bar \.mode-tbtn:disabled\{[^}]*opacity:\.4[^}]*pointer-events:none/m.test(s.css),
+    grey: /^\.mode-bar \.mode-tbtn:disabled\{[^}]*opacity:(?:\.4|var\(--off-word\))[^}]*pointer-events:none/m.test(s.css),   // row 13 (Dec 22): the one "off" (.6) took the .4; the old line is the first branch
   };
   out.icons = /export const TypewriterModeIcon/.test(s.icons) && /export const ProgressModeIcon/.test(s.icons) && /aria-hidden/.test(s.icons);
   out.fw = fwClaims(s, row, tw, pr);
@@ -361,7 +367,9 @@ const persistedShapeKept = (other, ws) => {
   // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote/i.test(l));
   // SUPERSEDED (Dec 6, FIX piece E mend: her saved goal's own hook, a second in-memory block of writingGoal.ts), kept verbatim:
   // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
-  const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  // SUPERSEDED (Dec 23, INK; Fable's ruling of 3:16 am: a list's marker is not one of her words, so the count reads past it: one line of writingGoal.ts, nothing kept), kept verbatim:
+  // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   const storageTouched = body.filter((l) => /localStorage|KEY|setItem|getItem|JSON\.|^[-+]\s*[a-zA-Z]+\??: /.test(l));
   const exportsGone = body.filter((l) => /^-\s*export /.test(l)).map((l) => (/export\s+(?:async\s+)?function\s+(\w+)/.exec(l) || [, l])[1]);
   const wsTouched = ws.split('\n').some((l) => (l.startsWith('-') || l.startsWith('+')) && !l.startsWith('---') && !l.startsWith('+++') && !/themeTracker|consultant/.test(l) && /wrizo-writing-settings|const KEY|^[-+]\s*[a-zA-Z]+\??: /.test(l));
@@ -569,7 +577,7 @@ mutant('the fieldset keeps the browser border and padding', 'css', (t) => mutate
 mutant('the narrow bar\'s Bold ignores the lock', 'stage', (t) => mutate(t, '<button type="button" disabled={typewriterOn} className="mode-tbtn" title="Bold"', '<button type="button" className="mode-tbtn" title="Bold"'), 'barFW');
 mutant('the narrow bar locks on the stored setting, not the running typewriter', 'stage', (t) => mutate(t, '<button type="button" disabled={typewriterOn} className="mode-tbtn" title="Italic"', '<button type="button" disabled={settings.typewriter} className="mode-tbtn" title="Italic"'), 'barFW');
 mutant('the narrow bar loses its tooltip', 'stage', (t) => mutate(t, "title={rail.tools === 'format' && typewriterOn ? deskT('formatLockedByTypewriter') : undefined}>", '>'), 'barFW');
-mutant('the narrow bar\'s locked buttons swallow the pointer', 'css', (t) => mutate(t, '.mode-bar .mode-tbtn:disabled{ opacity:.4; cursor:default; pointer-events:none; }', '.mode-bar .mode-tbtn:disabled{ opacity:.4; cursor:default; }'), 'barFW');
+mutant('the narrow bar\'s locked buttons swallow the pointer', 'css', (t) => mutate(t, '.mode-bar .mode-tbtn:disabled{ opacity:var(--off-word); cursor:default; pointer-events:none; }', '.mode-bar .mode-tbtn:disabled{ opacity:var(--off-word); cursor:default; }'), 'barFW');
 // FLUX WIRE IN (Nov 12) - the four narrow-bar mutants above were retargeted from barPP to barWI: barPP is permanently false on the new source (it pins the pre-guard text), so a
 // mutant reading it would "pass" without the mutation doing anything. This one is the successor's own: the Flux guard is dropped, the shared field runs the Typewriter in Flux again.
 // SUPERSEDED (Free Write = Typewriter, Nick, Nov 19, 2:10 pm; Fable's ruling): the guard text this mutant removed (`stageTheme !== 'flux' && ... && settings.typewriter;`) is gone from the source (the run is Free Write's, one line); the mutant could not land. The original, verbatim:

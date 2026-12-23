@@ -990,6 +990,16 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const travelToPin = (box: Box) => travelToEntry(box.entryId);
   // what a double press on a Card does: a ported Card travels to its source, a Card or a Sheet opens, a Page card travels
+  // a script's Names asked for one Card (TUTOR-B): it is selected, brought into view and opened, once, on arrival
+  useEffect(() => {
+    const want = (location.state as { openCardId?: string } | null)?.openCardId;
+    const box = want ? boxesRef.current.find((b) => b.id === want) : undefined;
+    if (!box) return undefined;
+    setSelectedId(box.id);
+    const frame = requestAnimationFrame(() => { canvasRef.current?.querySelector(`[data-box-id="${box.id}"]`)?.scrollIntoView({ block: 'nearest' }); openCard(box); });
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const openCard = (box: Box) => {
     if (box.kind === 'text' && box.sourceEntryId) travelToEntry(box.sourceEntryId);
     else if (box.kind === 'text' || sheetOf(box)) { setSelectedId(box.id); setPopupBoxId(box.id); }

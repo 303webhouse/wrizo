@@ -5,6 +5,9 @@
 }
 
 :root {
+  /* WORDS row 13 (Fable, Dec 22): ONE 'off'. A control that is off keeps this much of its ink: .6 for a word or a button in the bright ink, .75 for a mark in the middle ink. Every disabled rule reads one of the two; none chooses its own faintness. */
+  --off-word: .6;
+  --off-mark: .75;
   /* Ink — chrome and structure (warm, never blue) */
   --ink-950: #110600;   /* app background — deep espresso ground (Wrizo brand) */
   --ink-900: #1F1A16;   /* cards, surfaces */
@@ -229,3 +232,5 @@
   --radius: var(--radius-md);
 }
 
+/* WORDS row 12 (Fable, Dec 22): the hint in an empty field is the quiet word of the place it stands in, at full strength. Unless a place's own rule chooses (the Arrival pop-out, the paper, Flux's blues), it is --text-mid, never the browser's own #757575. :where() keeps this one at no weight, so any rule that names its place wins. */
+:where(input, textarea)::placeholder{ color:var(--text-mid); opacity:1; }

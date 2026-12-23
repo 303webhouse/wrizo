@@ -8,7 +8,7 @@
 //   SCRIPT   (four themes, control) a real script still reads Screenplay at that head and offers a script's presets
 //   SETUP    (four themes) a script's Front menu draws no Page Settings and no Section Settings
 //   PROSE    (four themes, control) an ordinary Page of the same Doc still draws both
-//   NOTE     (Arbor and Flux) where the script's tab would stand empty, one line says why; Machina and Nomad draw no such line (their tab keeps its Presets)
+//   NOTE     (four themes) a script's first tab holds its eight kinds of line and no line about its format (successor, TUTOR-B, Dec 22; it was: one line where the tab would stand empty)
 //   ACTS     (Machina) a preset, and a Quick Preset, on a labelled Page make ordinary Sections, never scripts
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-faults-dec22.mjs
@@ -90,12 +90,13 @@ await withHarness(async (app) => {
       { plainHead, labelHead, labelGroups, storedAfter });
     // SUPERSEDED (Fable, Dec 22: the box that wore the Page's kind is gone; the door reads Presets on every Page). As it stood: ok(`SCRIPT ${theme} (control): a real script reads as a screenplay at that head, not as a plain Page, and offers a script's presets`, wornScript === theme && !!scriptHead && scriptHead !== plainHead && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
     ok(`SCRIPT ${theme} (control): a real script's Presets offer a script's presets alone`, wornScript === theme && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
-    // SUPERSEDED (Fable, Dec 22: the old Presets list left the Text tab, so a script's tab may hold no section at all). As it stood: ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
-    ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
-    // SUPERSEDED (Fable, Dec 22: the old Presets list left the Text tab, so Machina and Nomad say the line too). As it stood: if (hasKind) ok(`NOTE ${theme}: a script's tab keeps its Presets and draws no line about them`, wornScript === theme && script.note === '' && script.sections > 0, script);
-    ok(`NOTE ${theme}: a script's tab is not left empty: one line says its layout follows its format`, wornScript === theme && /layout follows its format/.test(script.note), script);
-    // SUPERSEDED with the line above. As it stood: else ok(`NOTE ${theme}: a script's tab is not left empty: one line says its layout follows its format`, wornScript === theme && /layout follows its format/.test(script.note), script);
-    // (the line above reads every theme)
+    ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
+    // PARKED (TUTOR-B; Fable, Dec 22, 7:26 pm: a script's first tab is Elements, the eight kinds of line; the "nothing to set here" line goes; her presets are at the head of Scenes), the old lines verbatim:
+    //   if (hasKind) ok(`NOTE ${theme}: a script's tab keeps its Presets and draws no line about them`, wornScript === theme && script.note === '' && script.sections > 0, script);
+    //   else ok(`NOTE ${theme}: a script's tab is not left empty: one line says its layout follows its format`, wornScript === theme && /layout follows its format/.test(script.note), script);
+    await textTab();   // the rows are counted once the tab is drawn, not in the same breath as the press
+    const eight = await ev("[...document.querySelectorAll('.wz-sliver [data-script-element]')].filter((e) => e.getClientRects().length > 0).length");
+    ok(`NOTE ${theme}: a script's first tab is its eight kinds of line, with no line about its format`, wornScript === theme && script.note === '' && script.sections > 0 && eight === 8, { script, eight });
   }
 
   // ACTS: the two acts that read the label, each on its own labelled loose Page

@@ -39,7 +39,7 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light']{
   --nomad-ground:#F5F4E6; --nomad-ink:#1F2415; --nomad-muted:#50573A; --nomad-faint:#A7AC85; --nomad-dim:#7E8C5F; --nomad-mark:#6E754F;
   --nomad-choice-keyline:#262B19;
-  --nomad-act:#A65300; --nomad-act-word:#984B00;
+  --nomad-act:#A65300; --nomad-act-word:#904700;   /* was #984B00: 4.27 in the capsule of a chosen word (Names, Notes), 4.6 now (Fable, Dec 23) */
   --nomad-horizon-alpha:.30; --nomad-ember-color:#BEAA64; --nomad-ember-alpha:.14;
   --ink-950:#F5F4E6; --lamp-glow:linear-gradient(#F5F4E6, #F5F4E6);
   --chrome-surface:#EDECD8; --rail-surface:#F5F4E6; --ink-900:#EDECD8; --ink-800:#D8D8BE;
@@ -613,6 +613,7 @@
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type-list-inline[hidden]{ display:block !important; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type-list-inline{ position:static !important; max-height:none !important; border:0 !important; box-shadow:none !important; background:none !important; padding:0 !important; margin:0 !important; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-row{ display:flex !important; align-items:center; min-height:44px; padding:0 !important; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px) !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-row[data-current='true']{ box-shadow:none; background:none; }   /* WORDS row 14: Nomad has no boxes or bars: its chosen face keeps its own dot (below) */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-row[data-current='true']::after{ content:''; flex:none; width:6px; height:6px; margin-left:auto; border-radius:50%; background:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-size:where(:not([data-typed] *)){ min-height:44px; align-items:center; font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
 /* Paragraph, Page Settings and Section Settings as rows, 44 high, the arrow at the right */
@@ -713,8 +714,8 @@
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-v2-fontbox:where(:not([data-typed] *)){ flex-wrap:wrap; max-width:100%; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-v2-scopes:where(:not([data-typed] *)){ flex:0 1 auto !important; min-width:0; max-width:100%; }
 /* 3: a menu opened beside its point (keys.ts, data-nomad-*-at='beside') stands by its top edge and unfurls from the point: across and down where the point stands */
-:root[data-nomad][data-theme='nomad'][data-nomad-front-at='beside'] .wz-sliver .wz-sliver-panel{ transform-origin:var(--nomad-front-ox, 0) var(--nomad-front-oy, 50%); }
-:root[data-nomad][data-theme='nomad'][data-nomad-back-at='beside'] .wz-tutor-panel{ transform-origin:var(--nomad-back-ox, 100%) var(--nomad-back-oy, 50%); }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at='beside'], [data-nomad-front-at='over']) .wz-sliver .wz-sliver-panel{ transform-origin:var(--nomad-front-ox, 0) var(--nomad-front-oy, 50%); }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-back-at='beside'], [data-nomad-back-at='over']) .wz-tutor-panel{ transform-origin:var(--nomad-back-ox, 100%) var(--nomad-back-oy, 50%); }
 /* ---------- N2'S LAST LIST (N2 last list, Fable, Dec 22, 7:05 am; nomad-rings-dec22.png; his rule: "The shapes exactly as drawn"). nomad-n2-rings ----------
    1 one ring on a chosen tab: the tab's own circle (N1c's ::after) drawn at the tab's 44 in a floating menu; mend B's second, drawn ring is parked above
    3 the modes' corner sign: no gap beside the word that is not shown, so the glyph stands at its ring's centre

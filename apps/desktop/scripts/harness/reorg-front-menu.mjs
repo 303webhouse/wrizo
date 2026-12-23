@@ -50,6 +50,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
+const O3 = [];   // the Format row's lists control on each surface that has one, read once and judged as ONE check at the foot
 const THEMES = ['plateau', 'flux', 'machina'];
 const SURFACES = { draft: 'tr-g-2', freewrite: 'tr-l-1', script: 'tr-top-s', board: 'tr-g-b' };
 
@@ -165,6 +166,11 @@ await withHarness(async (app) => {
   const goldenTw = fs.existsSync(GOLDEN_TW_FILE) ? JSON.parse(fs.readFileSync(GOLDEN_TW_FILE, 'utf8')) : null;
   ok('O0: the golden of main\'s switch-off drawer is committed beside this file, with the tree it was captured from', !!golden && /^[0-9a-f]{40}$/.test(golden.capturedFrom || '') && !!golden.surfaces, GOLDEN_FILE);
   ok('O0 [successor]: the golden of the drawer as it is now (Free Write is the Typewriter) is committed beside this file, with the tree it was captured from (Actions run 44832637395)', !!goldenTw && /^[0-9a-f]{40}$/.test(goldenTw.capturedFrom || '') && !!goldenTw.surfaces && goldenTw.capturedFrom !== golden.capturedFrom, GOLDEN_TW_FILE);
+  // SUCCESSOR (INK, Dec 23; Fable's 4:02 am: "your four buttons stand there now in place of two"): the lists' box took the bullets' control's place in the Format row (one control of two buttons became two buttons and their toggles, Dec 23 `1a37e46a7`). The goldens are kept as they are: a drawer is the golden's DOM exactly, but for that one control, which each side is
+  // read with in the same place (a slot), and the drawer's own control must be the lists' (four buttons: bullets, its toggle, numbers, its toggle) and the old one gone.
+  const slotOf = (html) => app.evalJs(`(() => { const t = document.createElement('template'); t.innerHTML = ${q(html)}; const c = t.content.querySelector('.wz-bullet-control, .wz-lists'); if (c) c.replaceWith(document.createElement('i')); return t.content.firstElementChild ? t.content.firstElementChild.outerHTML : null; })()`);
+  const same = async (a, b) => { if (a == null || b == null) return false; if (a === b) return true; const x = await slotOf(a), y = await slotOf(b); return x !== null && x === y; };
+  const listsOf = (html) => app.evalJs(`(() => { const t = document.createElement('template'); t.innerHTML = ${q(html)}; const c = t.content.querySelector('.wz-lists'); return { old: !!t.content.querySelector('.wz-bullet-control'), lists: !!c, buttons: c ? [...c.children].filter((n) => n.tagName === 'BUTTON').length : 0 }; })()`);
   for (const theme of THEMES) for (const [s, id] of Object.entries(SURFACES)) {
     const want = golden && golden.surfaces[theme] && golden.surfaces[theme][s];
     const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
@@ -190,19 +196,20 @@ await withHarness(async (app) => {
     const less = s === 'board' && wantTw ? await app.evalJs(`(() => { const t = document.createElement('template'); t.innerHTML = ${q(wantTw)}; const had = ['.wz-sliver-goal', '.wz-sliver-instruments'].every((c) => !!t.content.querySelector(c)); t.content.querySelectorAll('.wz-sliver-goal, .wz-sliver-instruments').forEach((n) => n.remove()); return had ? t.content.firstElementChild.outerHTML : null; })()`) : null;
     // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
     // ok(`O1 [${theme}.${s}]: switch OFF - the drawer is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
-    if (s === 'board') ok(`O1 [Dec 4 successor] [${theme}.${s}]: switch OFF - the Board's drawer is the successor golden's DOM exactly, less the goal foot and the instruments row`, !!less && h === less, h === less ? '' : `got ${String(h).slice(-300)}`);
+    if (s === 'board') ok(`O1 [Dec 4 successor] [${theme}.${s}]: switch OFF - the Board's drawer is the successor golden's DOM exactly, less the goal foot and the instruments row`, !!less && (await same(h, less)), (await same(h, less)) ? '' : `got ${String(h).slice(-300)}`);
     // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
     // else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
-    else ok(`O1 [the false Screenplay successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle and, on a Draft Part, the Screenplay chip)`, !!wantNow && h === wantNow, h === wantNow ? '' : `got ${String(h).slice(0, 300)}`);
+    else ok(`O1 [the false Screenplay successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle and, on a Draft Part, the Screenplay chip)`, !!wantNow && (await same(h, wantNow)), (await same(h, wantNow)) ? '' : `got ${String(h).slice(0, 300)}`);
+    { const L = await listsOf(h); if (L.old || L.lists) O3.push({ at: `${theme}.${s}`, ...L }); }
     if (theme !== 'machina') {
       await open(app, theme, true, id); await openDrawer(app);
       const hOn = await app.evalJs(DRAWER());
       // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
       // ok(`O2 [${theme}.${s}]: switch ON - still main's DOM exactly (the Front menu is Machina's alone)`, !!want && hOn === want, hOn === want ? '' : `got ${String(hOn).slice(0, 300)}`);
-      if (s === 'board') ok(`O2 [Dec 4 successor] [${theme}.${s}]: switch ON - still that Board drawer exactly (the Front menu is Machina's alone)`, !!less && hOn === less, hOn === less ? '' : `got ${String(hOn).slice(-300)}`);
+      if (s === 'board') ok(`O2 [Dec 4 successor] [${theme}.${s}]: switch ON - still that Board drawer exactly (the Front menu is Machina's alone)`, !!less && (await same(hOn, less)), (await same(hOn, less)) ? '' : `got ${String(hOn).slice(-300)}`);
       // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
       // else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
-      else ok(`O2 [the false Screenplay successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly, a Draft Part's less the Screenplay chip (the Front menu is Machina's alone)`, !!wantNow && hOn === wantNow, hOn === wantNow ? '' : `got ${String(hOn).slice(0, 300)}`);
+      else ok(`O2 [the false Screenplay successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly, a Draft Part's less the Screenplay chip (the Front menu is Machina's alone)`, !!wantNow && (await same(hOn, wantNow)), (await same(hOn, wantNow)) ? '' : `got ${String(hOn).slice(0, 300)}`);
     }
   }
 
@@ -238,6 +245,7 @@ await withHarness(async (app) => {
 //   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
   // SCRIPT, Dec 22 (Fable, 12:05 pm: "no Page Settings and no Section Settings on a script"): read on the screenplay itself, for F3's successor below
+  onSections.script.eight = await app.evalJs("document.querySelectorAll('.wz-sliver [data-script-element]').length");
   onSections.script.noSetup = await app.evalJs("!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"], .wz-sliver [data-text-fold=\"sectionsetup\"], .wz-sliver .wz-page-setup')");
   // SUPERSEDED (SPRINT HAS NO MENUS (Nick, Nov 20, 1:13 and 1:20 pm; Fable 5:05 pm: behind the reorg's switch, Machina): with the switch on, a Free Write page draws no Front menu at all, so no TEXT, INK or PARTS tab and no pen: the Free Write page has no TEXT tab to compare). The original, verbatim:
   // ok('F3 [Draft Part, Free Write page, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Page setup at its foot',
@@ -288,10 +296,9 @@ await withHarness(async (app) => {
   // !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
   // && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
   const lessPresets = (list) => (Array.isArray(list) ? list.filter((w) => !/^(Presets|Forms)/.test(w)) : list);
-  const lessNote = (list) => (Array.isArray(list) ? list.filter((w) => !/reorg-v2-script-note/.test(w)) : list);
-  ok('F3 [successor 10]: TEXT holds the switch-off sections in order but the old Presets list ("Docs Kind" headed "Page Kind", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
-    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
-    && JSON.stringify(lessNote(onSections.script.sec)) === JSON.stringify(lessPresets(tagsWord(offSections.script))) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  ok('F3 [successor 11]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format; a screenplay\'s holds its eight kinds of line and Tags, and no Page Settings; Find stands at the foot of the menu',
+    !!offActions && Array.isArray(offSections.draft) && JSON.stringify(onSections.draft.sec) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+      && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
@@ -396,7 +403,8 @@ if (CAPTURE) {
   process.exit(0);
 }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 1 + 1 + THEMES.length * 4 + 2 * 4 + 5 + 4 + 1 + 1;
+ok(`O3 [Dec 23 successor]: switch OFF - on every surface whose drawer has a Format row, its lists control is the lists' box's two buttons and their toggles (four buttons) and the bullets' old control is gone (${O3.length} surfaces)`, O3.length > 0 && O3.every((x) => x.lists && !x.old && x.buttons === 4), JSON.stringify(O3.filter((x) => !(x.lists && !x.old && x.buttons === 4))));
+const EXPECTED = 1 + 1 + THEMES.length * 4 + 2 * 4 + 5 + 4 + 1 + 1 + 1;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-FRONT-MENU VERIFY: PASS (${checks.length} checks)`
