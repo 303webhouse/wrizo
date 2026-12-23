@@ -6,6 +6,8 @@
 //   W   a Work: Format first, H1 H2 H3 out front, no eye
 //   A   a Paper and an Article: Format above Font; a Paper hides one tool, an Article four
 //   G   a row never breaks inside a family of buttons
+//   C   (Fable, 10:13 pm) at both sizes: one column; the face box and the size on one line; the folds one row each, evenly (36 at 2560, 28 at 1366); the eye in the foot bar across from Find;
+//       no Page Kind row; the row of four last
 // NOT DRAWN YET: Numbers (the formatter has no numbered list until INK's N-1), so the eyes count one fewer than the drawings on a Story and a Poem.
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/typed-text-live-dec22.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -23,8 +25,18 @@ const READ = `(() => { const body = document.querySelector('.wz-sliver-panel .wz
   const names = (root, skip) => [...root.querySelectorAll('[data-tool], [data-eyed]')].filter((e) => !skip || !e.closest(skip)).map((e) => e.getAttribute('data-tool') || e.getAttribute('data-eyed'));
   const extra = body.querySelector('[data-typed-extra]');
   return { segs: [...body.querySelectorAll('[data-typed-seg]')].map((s) => [s.querySelector('.wz-sliver-h').textContent, names(s, '[data-typed-extra]')]), extra: extra ? names(extra) : [], eyes: extra ? extra.querySelectorAll('[data-eyed] .reorg-eyed-mark').length : 0,
-    more: names(body.querySelector('.reorg-typed-more') || document.createElement('div')), eye: body.querySelector('[data-eye]')?.textContent || null, on: body.querySelector('[data-eye]')?.getAttribute('aria-pressed') || null,
+    more: names(body.querySelector('.reorg-typed-more') || document.createElement('div')), eye: body.closest('.wz-sliver-panel').querySelector('[data-eye]')?.textContent || null, on: body.closest('.wz-sliver-panel').querySelector('[data-eye]')?.getAttribute('aria-pressed') || null,
     lit: !!body.querySelector('.reorg-v2-lit'), whole: [...body.querySelectorAll('.reorg-typed-group')].every((g) => new Set([...g.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => Math.round(b.getBoundingClientRect().top))).size <= 1) }; })()`;
+// the four mends, read off the menu: the column, the font's line, the folds' pitch, the foot, the Page Kind row
+const LAYOUT = `(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body'); if (!body) return null; const panel = body.closest('.wz-sliver-panel');
+  const r = (e) => e && e.getBoundingClientRect(); const segs = [...body.querySelectorAll('[data-typed-seg]')].map((s) => [Math.round(r(s).left), Math.round(r(s).width)]);
+  const box = r(body.querySelector('.reorg-typed .reorg-v2-fontbox')), size = r(body.querySelector('.reorg-typed .wz-type-size'));
+  const folds = ['more', 'pagesetup', 'sectionsetup', 'tags'].map((k) => r(body.querySelector('[data-text-fold="' + k + '"]'))).filter(Boolean).map((x) => x.top);
+  const eye = panel.querySelector('.wz-sliver-instruments [data-eye]'), find = panel.querySelector('[data-front-find]');
+  const last = [...body.children].filter((e) => e.getClientRects().length).pop();
+  return { segs, column: body.getAttribute('data-v2'), line: box && size ? Math.round(Math.abs((box.top + box.height / 2) - (size.top + size.height / 2))) : null, pitch: folds.slice(1).map((t, i) => Math.round(t - folds[i])),
+    eyeInBody: !!body.querySelector('[data-eye]'), foot: eye && find ? { dy: Math.round(Math.abs((r(eye).top + r(eye).height / 2) - (r(find).top + r(find).height / 2))), right: r(eye).left > r(find).right } : null,
+    kind: !!body.querySelector('.wz-sliver-page-kind'), lastIsFour: !!last && !!last.querySelector('.reorg-v2-icons') }; })()`;
 const SIG = `(() => [...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body :is(.wz-sliver-h, button, input, select)')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect();
   return [e.tagName, (e.getAttribute('data-format-glyph') || e.getAttribute('data-text-fold') || e.getAttribute('title') || e.textContent || e.type || '').trim().slice(0, 24), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(' '); }))()`;
 
@@ -86,6 +98,23 @@ try {
       await open(k);
       v = await ev(READ);
       ok(`A [${k}] Format above Font, its first tool the table's; "${eye}"`, !!v && same(v.segs.map((s) => s[0]), ['Format', 'Font']) && v.segs[0][1][0] === first && v.eye === eye && v.whole, v);
+    }
+    // a typed Doc of two Sections, so Section Settings stands among the folds
+    await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('Stories'); const p = W.wrizoCreateProject('Tidebreak'); W.wrizoSetProjectDrawer(p.id, d.id); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'article' } });
+      for (const [i, id] of ['tt-doc', 'tt-doc-2'].entries()) { W.wrizoCreateJournalPage({ id, text: 'Section ' + (i + 1), createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); }
+      W.wrizoFlushNow(); return true; })()`);
+    for (const [W, H, row] of [[2560, 1250, 36], [1366, 768, 28]]) {
+      await app.emulateDpr(1, W, H);
+      await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/page/tt-doc'); null");
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the Doc', timeout: 25000 }).catch(() => {});
+      await sleep(2000);
+      if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      await click('#wz-sliver-tab-text', 900);
+      const l = await ev(LAYOUT);
+      ok(`C1 [${W}] one column: every block the same left and width; the face box and the size on one line`, !!l && l.column === 'narrow' && l.segs.length === 2 && l.segs[0][0] === l.segs[1][0] && l.segs[0][1] === l.segs[1][1] && l.line !== null && l.line <= 4, l);
+      ok(`C2 [${W}] the folds stand one row each, evenly (${row})`, !!l && l.pitch.length === 3 && l.pitch.every((p) => Math.abs(p - row) <= 1), l && l.pitch);
+      ok(`C3 [${W}] the eye is in the foot bar, right of Find on its row, and not in the part that scrolls; no Page Kind row; the row of four last`, !!l && !l.eyeInBody && !!l.foot && l.foot.dy <= 6 && l.foot.right && !l.kind && l.lastIsFour, l);
     }
   });
 } catch (e) {

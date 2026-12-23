@@ -43,6 +43,16 @@
 .reorg-eyed{ position:relative; display:inline-flex; gap:2px; }
 .reorg-typed-block > .reorg-eyed{ display:block; }
 .reorg-eyed-mark{ position:absolute; top:-3px; right:-3px; line-height:0; padding:1px; border-radius:50%; background:var(--drawn-ground, var(--ink-900)); color:var(--drawn-quiet, var(--text-mid)); pointer-events:none; }
-.reorg-eye-foot{ display:flex; justify-content:flex-end; }
+.reorg-foot-tail{ margin-left:auto; display:inline-flex; }
 .reorg-eye{ display:inline-flex; align-items:center; gap:6px; min-height:var(--drawn-h, 28px); padding:0 4px; background:none; border:0; font-family:var(--font-ui); font-size:var(--drawn-words, 12px); color:var(--drawn-quiet, var(--text-mid)); cursor:pointer; }
 .reorg-eye[aria-pressed='true']{ color:var(--drawn-chosen-ink, var(--choice)); }
+/* ON A TYPED PAGE (Fable, Dec 22, 10:13 pm): Font on one line (the face box with its two marks inside, then - 12 +) and the folds one row each, evenly: 36 at 2560, 28 at 1366 */
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type{ flex-wrap:nowrap; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type > .reorg-v2-fontbox{ flex:1 1 0; min-width:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type > .wz-type-size{ flex:0 0 auto; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type-size :is(.wz-type-num-box, .wz-type-size > .wz-type-num){ flex:0 0 auto; width:calc(var(--drawn-h) * 1.8); }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] > :is(.reorg-typed-more, .reorg-v2-setup-section, .reorg-v2-tags){ margin-top:0; margin-bottom:0; padding-top:0; padding-bottom:0; border-top:0; border-bottom:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed]{ row-gap:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] > .reorg-typed{ margin-bottom:10px; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] :is(.reorg-text-fold, .reorg-v2-setup){ margin:0; gap:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .reorg-text-fold-btn{ box-sizing:border-box; min-height:var(--drawn-h); height:var(--drawn-h); padding-top:0; padding-bottom:0; }

@@ -28,12 +28,12 @@ const shownOf = (entryId: string): boolean => {
 
 export interface TypedMenus { menus: PageMenus; shown: boolean; hidden: Tool[]; kept: Tool[] }
 /** The table's answer for this Page, or null where today's tab stands. */
-export function useTypedMenus(entryId: string | undefined): TypedMenus | null {
+export function useTypedMenus(entryId: string | undefined, /** the menu is open: her words are read again each time it opens */ open = false): TypedMenus | null {
   const type = usePageType(entryId);
   const shown = useSyncExternalStore(subscribe, () => (entryId ? shownOf(entryId) : false));
   // her words, every Section's, as the menu opens (and as the Page or its type changes): never on a key
   const [read, setRead] = useState<{ key: string; texts: string[] }>({ key: '', texts: [] });
-  const key = `${entryId ?? ''}|${type ?? ''}`;
+  const key = `${entryId ?? ''}|${type ?? ''}|${open}`;
   if (read.key !== key) setRead({ key, texts: entryId && type ? sectionIdsOf(entryId).map((id) => getJournalEntry(id)?.text ?? '') : [] });
   if (!entryId || !type || !LAID.includes(type)) return null;
   const menus = menusFor({ pageType: getJournalEntry(entryId)?.pageType, menuType: type, texts: read.texts });
@@ -163,17 +163,17 @@ function PoemSpacing({ entryId, flush }: { entryId: string; flush: () => void })
   );
 }
 
-/** At the foot of the tab, right: how many tools the type keeps out of sight, and the press that shows them on this Page. */
+/** In the menu's foot bar, right, across from Find (not in the part that scrolls): how many tools the type keeps out of sight, and the press that shows them on this Page. */
 export function EyeFoot({ entryId, typed }: { entryId: string; typed: TypedMenus }) {
   const { t } = useDeskLexicon();
   const n = typed.hidden.length;
   if (!n) return null;
   return (
-    <div className="wz-sliver-section reorg-eye-foot">
+    <span className="reorg-foot-tail" data-drawn="">
       <button type="button" className="reorg-eye" data-eye="" aria-pressed={typed.shown} onMouseDown={(e) => e.preventDefault()}
         onClick={() => { setDocSetting(entryId, { menuShown: typed.shown ? null : true }); flushNow(); }}>
         <EyeMark /><span>{t(typed.shown ? 'reorgEyeShown' : 'reorgEyeHidden').replace('{n}', String(n))}</span>
       </button>
-    </div>
+    </span>
   );
 }
