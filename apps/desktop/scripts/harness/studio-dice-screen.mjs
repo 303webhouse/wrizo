@@ -9,6 +9,7 @@
 //   D14  the Board does not move, resize or remount as the tray opens and shuts
 //   D15  a pressed name: into an empty selected Card as its first line, else a new Card of her own (no kind, no marker), seen above the tray; a Card of hers with words is never written over; Undo takes back exactly that
 //   D16  a pressed rolled word fills the selected Card's empty field of that name, and only then; a filled field and a Card without the field leave the word only to read; Undo clears it
+//   D25  on a Person Card, Role, Manner and Want are only to read: a press writes nothing, even into a field of that name she added herself (Fable, Dec 22, 8:18 pm; the Place Card brief, case 14)
 //   D17  at 1366 and 2560 the mark is clear of the zoom bar and the resize corner, and the open tray is clear of the zoom bar and inside the Board's frame
 //   D18  the tray is shut at every visit
 //   D19  Roll: a locked line keeps its word and every other line changes; a person and the room have their own lines
@@ -68,10 +69,10 @@ async function run(app, part) {
     await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';
       window.wrizoCreateJournalPage({ id: 'dc-p', text: 'A Page\\nIts words.', origin: 'loose', source: 'page', createdAt: at });
       window.wrizoCreateJournalPage({ id: 'dc-b', text: 'Salt road', pageType: 'board', origin: 'loose', source: 'page', createdAt: at, boxes: [
-        { id: 'kind-k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: at, cardKindDef: { id: 'k1', name: 'Place', fields: [{ id: 'f-size', name: 'Size', type: 'text' }, { id: 'f-age', name: 'Age', type: 'text' }] } },
+        { id: 'kind-k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: at, cardKindDef: { id: 'k1', name: 'Place', fields: [{ id: 'f-size', name: 'Size', type: 'text' }, { id: 'f-cond', name: 'Condition', type: 'text' }] } },
         { id: 'dc-varn', kind: 'text', text: 'Varn\\nA harbour town.', x: 0.03, y: 0.03, w: 0.2, h: 0.1, z: 1 },
         { id: 'dc-empty', kind: 'text', text: '', x: 0.28, y: 0.03, w: 0.2, h: 0.08, z: 2 },
-        { id: 'dc-port', kind: 'text', text: 'Port Ash', x: 0.53, y: 0.03, w: 0.2, h: 0.1, z: 3, cardKind: 'k1', fields: { 'f-age': 'very old' } },
+        { id: 'dc-port', kind: 'text', text: 'Port Ash', x: 0.53, y: 0.03, w: 0.2, h: 0.1, z: 3, cardKind: 'k1', fields: { 'f-cond': 'very old' } },
       ] });
       ${noAi ? "window.wrizoPrefs.set('noAi', { on: true });" : ''}
       window.wrizoFlushNow(); return null; })()`);
@@ -124,6 +125,27 @@ async function run(app, part) {
     return;
   }
 
+  if (part === 'person') {
+    await seed();
+    await ev(`(() => { const at = '2026-04-01T00:00:00.000Z';
+      window.wrizoCreateJournalPage({ id: 'dc-w', text: 'Who', pageType: 'board', origin: 'loose', source: 'page', createdAt: at, boxes: [
+        { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: at, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'born', name: 'Born', type: 'text' }, { id: 'f-want', name: 'Want', type: 'text' }] } },
+        { id: 'dw-maren', kind: 'text', text: 'Maren', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, cardKind: 'person' },
+      ] }); window.wrizoFlushNow(); return null; })()`);
+    await ev("location.hash = '#/page/dc-w'");
+    await until(`!!document.querySelector(${J(card('dw-maren'))}) && !document.querySelector('.wz-splash')`, 'the People Board');
+    await sleep(1500);
+    await press('[data-dice-mark]', 1500);
+    await press('[data-dice-tool="roll"]'); await press('[data-dice-set="person"]'); await press(card('dw-maren'), 600); await press('[data-dice-go]');
+    const rolled = await lines();
+    const can = await fillable();
+    await sleep(2600);
+    const kept = await ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'dc-w').boxes.find((b) => b.id === 'dw-maren').fields ?? null");
+    ok('D25 on a Person Card, Role, Manner and Want are only to read: none can be pressed, not even her own Want field, and nothing is written', J(Object.keys(rolled)) === J(['role', 'manner', 'want']) && can.length === 0 && kept === null, { rolled, can, kept });
+    ok('D0e every control pressed was reached by a real pointer', unreached.length === 0, unreached);
+    return;
+  }
+
   // ---- the presses (with No AI on for part 'noai') ----
   await seed({ noAi: part === 'noai' });
   await openBoard();
@@ -149,7 +171,9 @@ async function run(app, part) {
   const place = await lines();
   await press('[data-dice-lock="size"]'); await press('[data-dice-go]');
   const again = await lines();
-  ok('D19a Roll, a place: size, age, terrain, weather; the locked line keeps its word and every other line changes', J(Object.keys(place)) === J(['size', 'age', 'terrain', 'weather']) && again.size === place.size && again.age !== place.age && again.terrain !== place.terrain && again.weather !== place.weather, { place, again });
+  // PARKED (Fable, Dec 22, 8:18 pm: "Age" becomes "Condition"), the old line verbatim:
+  //  ok('D19a Roll, a place: size, age, terrain, weather; the locked line keeps its word and every other line changes', J(Object.keys(place)) === J(['size', 'age', 'terrain', 'weather']) && again.size === place.size && again.age !== place.age && again.terrain !== place.terrain && again.weather !== place.weather, { place, again });
+  ok('D19a Roll, a place: size, condition, terrain, weather; the locked line keeps its word and every other line changes', J(Object.keys(place)) === J(['size', 'condition', 'terrain', 'weather']) && again.size === place.size && again.condition !== place.condition && again.terrain !== place.terrain && again.weather !== place.weather, { place, again });
   const tag = await ev(`(() => { const e = document.querySelector('[data-dice-rolled]'); return e ? e.textContent.trim() : null; })()`);
   ok('D19b what was rolled is tagged "rolled" in words', /rolled/i.test(tag || ''), tag);
   await press('[data-dice-set="person"]'); await press('[data-dice-go]');
@@ -212,15 +236,21 @@ async function run(app, part) {
   ok('D16a with a Card that has no such field selected, the words are only to read', (await fillable()).length === 0, await fillable());
   await press(card('dc-port'), 600);
   const can = await fillable();
-  ok('D16b with Port Ash selected (an empty Size, a filled Age), only Size can be pressed', J(can) === J(['size']), can);
+  // PARKED (Fable, Dec 22, 8:18 pm: "Age" becomes "Condition"), the old line verbatim:
+  //  ok('D16b with Port Ash selected (an empty Size, a filled Age), only Size can be pressed', J(can) === J(['size']), can);
+  ok('D16b with Port Ash selected (an empty Size, a filled Condition), only Size can be pressed', J(can) === J(['size']), can);
   const word = (await lines()).size;
   await press('button[data-dice-word="size"]', 300); await sleep(2600);
   now = await stored();
   const port = now.find((c) => c.id === 'dc-port');
-  ok('D16c pressing it fills Size with the word; Age and her words are as they were', port?.fields?.['f-size'] === word && port?.fields?.['f-age'] === 'very old' && port?.text === 'Port Ash', { word, port });
+  // PARKED (Fable, Dec 22, 8:18 pm: "Age" becomes "Condition"), the old line verbatim:
+  //  ok('D16c pressing it fills Size with the word; Age and her words are as they were', port?.fields?.['f-size'] === word && port?.fields?.['f-age'] === 'very old' && port?.text === 'Port Ash', { word, port });
+  ok('D16c pressing it fills Size with the word; Condition and her words are as they were', port?.fields?.['f-size'] === word && port?.fields?.['f-cond'] === 'very old' && port?.text === 'Port Ash', { word, port });
   await press('[data-dice-undo]', 300); await sleep(2600);
   now = await stored();
-  ok('D16d Undo clears Size and leaves Age', !now.find((c) => c.id === 'dc-port')?.fields?.['f-size'] && now.find((c) => c.id === 'dc-port')?.fields?.['f-age'] === 'very old', now.find((c) => c.id === 'dc-port'));
+  // PARKED (Fable, Dec 22, 8:18 pm: "Age" becomes "Condition"), the old line verbatim:
+  //  ok('D16d Undo clears Size and leaves Age', !now.find((c) => c.id === 'dc-port')?.fields?.['f-size'] && now.find((c) => c.id === 'dc-port')?.fields?.['f-age'] === 'very old', now.find((c) => c.id === 'dc-port'));
+  ok('D16d Undo clears Size and leaves Condition', !now.find((c) => c.id === 'dc-port')?.fields?.['f-size'] && now.find((c) => c.id === 'dc-port')?.fields?.['f-cond'] === 'very old', now.find((c) => c.id === 'dc-port'));
   const all = await calls();
   ok('D7a no press made a request of its own: nothing but the app\'s save and settings calls', others(all).length === 0, others(all));
   const pressed = [second[0], second[1]];   // the two she pressed are her Cards now
@@ -354,7 +384,7 @@ async function dress(app) {
   ok('D22 in Nomad the mark, the tray and everything in it have square corners', round.length === 0, round);
 }
 
-for (const part of ['load', 'wide', 'press', 'noai', 'undo', 'dress']) {
+for (const part of ['load', 'wide', 'press', 'noai', 'person', 'undo', 'dress']) {
   try { await withHarness((app) => (part === 'undo' ? moved(app) : part === 'dress' ? dress(app) : run(app, part))); } catch (e) { ok(`RUN ${part}: the scenario ran to its end`, false, String(e?.stack || e).slice(0, 600)); }
 }
 let fails = 0;
