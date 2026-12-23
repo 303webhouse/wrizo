@@ -59,6 +59,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-notes-search input){ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action:is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category='settings'] .wz-cascade-action{ border-radius:999px; padding:6px 14px; text-decoration:none; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle{ padding:6px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); text-decoration:none; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); }
 :root[data-nomad][data-theme='nomad'] .wz-notes-search-hint{ border-color:transparent; }
 /* one switch in Nomad, the round one Customize has */
 :root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ border-radius:999px; }
