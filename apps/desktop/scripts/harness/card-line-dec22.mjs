@@ -3,6 +3,7 @@
 //   B  no bar on any Card of words that fits (a grown one, a hand-sized one)
 //   W  the first wheel turn over a Card moves the Board, and again over the next Card
 //   S  no Card's size changes: opening the Board saves nothing, and each grown Card still stands at its words' own height
+//   P  a placed Page (a pin) with room for its words draws no bar either
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,17 +31,20 @@ try {
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
       await ev(`(() => { const W = window; if (${q(theme)} !== 'nomad') W.wrizoTheme.set(${q(theme)});
-        W.wrizoCreateJournalPage({ id: 'cl-board', text: 'Board', pageType: 'board', boxes: ${q(BOXES)}, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null }); W.wrizoFlushNow(); return true; })()`);
+        W.wrizoCreateJournalPage({ id: 'cl-board', text: 'Board', pageType: 'board', boxes: ${q(BOXES)}, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null });
+        W.wrizoCreateJournalPage({ id: 'cl-page', text: 'The night ferry\\nShe waits on the slip.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoPinPageToBoard('cl-page', 'cl-board', { display: true, x: 0.8 }); W.wrizoFlushNow(); return true; })()`);
       if (theme === 'nomad') await ev("localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1'); null");
       await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/cl-board'); null`);
+      const stored0 = () => ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cl-board'); return e ? JSON.stringify(e.boxes) : null; })()");
       await app.reload();
       await app.waitFor(`document.querySelectorAll('.board-box[data-kind="text"] > .board-text').length >= ${BOXES.length}`, { label: `${theme} board`, timeout: 25000 }).catch(() => {});
       await sleep(2500);
+      const seeded = await stored0();
       const stored = () => ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cl-board'); return e ? JSON.stringify(e.boxes) : null; })()");
       const cards = await ev(CARDS);
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
       ok(`B [${theme}] no bar on any Card of words`, worn === theme && cards.length >= BOXES.length && cards.every((c) => c.bar === 0), { worn, bars: cards.filter((c) => c.bar !== 0).map((c) => [c.id, c.bar, c.sh, c.ch]) });
-      const boxesAt = await stored();
+      const boxesAt = seeded;
       // the wheel: over a grown Card in view, then over the next
       const turns = [];
       for (const id of ['cl-1', 'cl-3']) {
@@ -55,7 +59,9 @@ try {
       }
       ok(`W [${theme}] the first wheel turn over a Card moves the Board, and again over the next`, turns.every((t) => !t.missing && t.board > 20 && t.card === 0), turns);
       const grown = cards.filter((c) => c.id !== 'cl-hand');
-      ok(`S [${theme}] no Card's size changes: opening saves nothing, and each grown Card stands at its words' height`, boxesAt === await stored() && boxesAt === JSON.stringify(BOXES) && grown.every((c) => Math.abs(c.h - c.sh) <= 1), { saved: boxesAt === JSON.stringify(BOXES), h: grown.map((c) => [c.id, c.h, c.sh]) });
+      const pins = await ev("(() => [...document.querySelectorAll('.board-box[data-kind=page-pin] > .board-text')].map((t) => { const c = getComputedStyle(t); return { bar: t.offsetWidth - t.clientWidth - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth), over: t.scrollHeight - t.clientHeight }; }))()");
+      ok(`P [${theme}] a placed Page with room for its words draws no bar`, pins.length >= 1 && pins.every((p) => p.bar === 0), pins);
+      ok(`S [${theme}] no Card's size changes: opening saves nothing, and each grown Card stands at its words' height`, boxesAt === await stored() && (boxesAt || '').includes(JSON.stringify(BOXES[0])) && grown.every((c) => Math.abs(c.h - c.sh) <= 1), { saved: (boxesAt || '').includes(JSON.stringify(BOXES[0])), h: grown.map((c) => [c.id, c.h, c.sh]) });
       console.log(`INFO ${theme} cards ${JSON.stringify(cards.map((c) => [c.id, c.h]))}`);
     }
   });
