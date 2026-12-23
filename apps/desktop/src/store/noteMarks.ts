@@ -1,8 +1,7 @@
 // A FOOTNOTE'S MARK, DRAWN AS A NUMBER (TRUST, Dec 22; Fable, 6:45 pm: the first half of Cite's page trial). Her words keep the real characters ([^1], [^e1]:); only what is drawn changes.
 // The decorator (draftDecoration.ts) wraps a mark: every character hidden in place (no width), the number drawn before the last one (CSS), in a box of the number's own size that the caret stands beside.
 // `numberNotes` fills the numbers in after a draw, counted as they will print (footnotes 1, 2; endnotes i, ii), across the Sections before this one. `noteTokens` is where a mark is one step for the keys.
-import { isNoteLine } from '../reorg/footnotes';
-import { CITE_FORM } from './citeMarks';
+import { CITE_FORM, isNoteLine } from '../reorg/footnotes';
 
 export const isEndLabel = (label: string): boolean => /^e\d+$/.test(label);
 /** How long the mark is that her words end with, or 0: Free Write's Backspace takes it whole. */

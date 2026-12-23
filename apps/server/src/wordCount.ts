@@ -9,6 +9,8 @@ const CLOSE_MARK = new RegExp(String.raw`(?<![\x5c])\]\{(?:${CLASS})(?: (?:${CLA
 // reorg/footnotes.ts wordsOnly does (polish10-wordcount.mjs holds the two equal; the shape is stated here once more, the apps share no module).
 const NOTE_LINE = /^\[\^[\w-]+\]: ?.*$/;
 const MARKER = /(?<![\x5c])\[\^[\w-]+\]/g;
+// nor is a cite (the desktop's reorg/footnotes.ts CITE_FORM, stated here once more as the marks are; polish10-wordcount.mjs holds the counts equal)
+const CITE = /[ \t]?(?<![\x5c])\[@[\w-]+(?:\|pp?\. ?[^\]|"\n]+(?:\|sentence)?|\|\|sentence)?\]/g;
 function withoutNotes(text: string): string {
   const lines = text.split('\n');
   let j = lines.length - 1;
@@ -40,6 +42,6 @@ function withoutListMarkers(text: string): string {
 }
 
 export function wordCount(text: unknown): number {
-  const m = withoutListMarkers(withoutNotes((typeof text === 'string' ? text : '').replace(CLOSE_MARK, '')).replace(MARKER, '')).trim().match(/\S+/g);
+  const m = withoutListMarkers(withoutNotes((typeof text === 'string' ? text : '').replace(CLOSE_MARK, '')).replace(MARKER, '').replace(CITE, '')).trim().match(/\S+/g);
   return m ? m.length : 0;
 }

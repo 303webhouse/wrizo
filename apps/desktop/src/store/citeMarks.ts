@@ -1,10 +1,10 @@
+import { CITE_FORM } from '../reorg/footnotes';
+
 // A CITE, DRAWN AS IT PRINTS (TRUST, Cite step 4; Fable, Dec 22, 8:34 pm). Her words keep [@cardId], [@cardId|p. 41] or [@cardId|p. 41|sentence]: the card says which source, the rest her page and
 // whether the name stands in her sentence. Only what is DRAWN changes, as a note's mark does (noteMarks.ts): her characters take no width and the printed form stands before the last, which keeps the caret.
 // The keys treat a cite as one thing through noteMarks.noteTokens. Pure: who prints is set by the open page (setCitePrinter, store/citePrinter.ts).
 
-// THE THREE FORMS, READ IN ONE PLACE (Fable, Dec 23, 5:02 am: so a fourth can't grow by accident): [@id], [@id|p. 41] and [@id|p. 41|sentence] (in her sentence with no page: [@id||sentence]).
-// Every reader of a cite takes this pattern; anything else stays plain words.
-export const CITE_FORM = String.raw`\[@([\w-]+)(?:\|(pp?\. ?[^\]|"\n]+)(\|sentence)?|\|(\|sentence))?\]`;
+// The three forms are read by one pattern, CITE_FORM (reorg/footnotes.ts); anything else stays plain words.
 export interface Cite { id: string; page: string; sentence: boolean; start: number; end: number }
 /** The cites in her words, in order. */
 export function citesIn(text: string): Cite[] {
@@ -34,3 +34,27 @@ export function printCites(root: HTMLElement): void {
     if (t && t.dataset.t !== out) t.dataset.t = out;
   }
 }
+
+// WHAT LEAVES HER PAGE (Cite step 5; Fable, Dec 22: every reader of her words gets the printed form or nothing, never the token)
+const WITH_GAP = () => new RegExp(String.raw`([ \t])?(?<!\\)${CITE_FORM}`, 'g');
+const citeFrom = (m: string[], at: number): Cite => ({ id: m[2], page: pageOf(m[3]), sentence: !!(m[4] || m[5]), start: at, end: at + m[0].length });
+/** The words with no cite in them at all: for a name, and for any reader that takes nothing. */
+export const stripCites = (text: string): string => text.replace(WITH_GAP(), '');
+/** Each cite replaced by its words; one with nothing to print leaves no gap. */
+export const citesAsWords = (text: string, words: (c: Cite) => string): string =>
+  text.replace(WITH_GAP(), (...m: unknown[]) => { const got = m.slice(0, 6) as string[], out = words(citeFrom(got, m[m.length - 2] as number)); return out ? `${got[1] ?? ''}${out}` : ''; });
+/** Each cite as a note of its own (Chicago): a mark where it stands, hard against the word, and its note line after hers. */
+export function citesAsNotes(text: string, words: (c: Cite) => string): string {
+  const lines: string[] = [];
+  const body = text.replace(WITH_GAP(), (...m: unknown[]) => {
+    const got = m.slice(0, 6) as string[], label = `cite-${lines.length + 1}`;
+    lines.push(`[^${label}]: ${words(citeFrom(got, m[m.length - 2] as number))}`);
+    return `[^${label}]`;
+  });
+  if (!lines.length) return text;
+  return `${body}${/(^|\n)\[\^[\w-]+\]:[^\n]*$/.test(body) ? '\n' : '\n\n'}${lines.join('\n')}`;
+}
+/** As the open page prints them (for Copy and the Tutor, which read only the open page); a note-form cite takes nothing. */
+export const citePrinted = (text: string): string => citesAsWords(text, (c) => printer?.(c.id, c.page, c.sentence) ?? '');
+/** Whether a find at `at` of `len` characters touches a cite's stored code. */
+export const inCite = (text: string, at: number, len: number): boolean => citesIn(text).some((c) => at < c.end && at + len > c.start);

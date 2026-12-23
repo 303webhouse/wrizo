@@ -2,7 +2,8 @@ import { styleGuideOf } from '../reorg/docSettings';
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { citeOf, type CiteAsk } from './citeForms';
-import type { CitePrinter } from './citeMarks';
+import { citesAsNotes, citesAsWords, type CitePrinter } from './citeMarks';
+import { deskTerm } from './deskLexicon';
 import type { DeskTermId } from './lexicon/terms';
 import { getJournalEntries } from './persistence';
 import { layoutStyleFor } from './references';
@@ -23,6 +24,14 @@ function wordsOf(card: Box | undefined, say: (k: DeskTermId) => string, ask: Cit
   const r = referenceOf(card.fields);
   if (!r.title && !r.authors.length && !r.editors.length) return say('citeNoDetails');   // nothing is guessed from the Card's words
   return citeOf(r, ask).replace(/\*/g, '');
+}
+
+/** A Page's words as they leave: each cite as its guide prints it, or in Chicago as a note after hers. The stored words are not touched. */
+export function citesOut(text: string, pageId: string): string {
+  if (!text.includes('[@')) return text;
+  const style = layoutStyleFor(styleGuideOf(pageId) ?? 'none') ?? 'mla', cards = sourceCards(), seen = new Set<string>();
+  if (style !== 'chicago') return citesAsWords(text, (c) => wordsOf(cards.get(c.id)?.box, deskTerm, { style, page: c.page, form: c.sentence ? 'sentence' : 'brackets' }));
+  return citesAsNotes(text, (c) => { const later = seen.has(c.id); seen.add(c.id); return citeNoteWords(cards, c.id, c.page, later, deskTerm); });
 }
 
 export interface SourceCard { box: Box; boardId: string }

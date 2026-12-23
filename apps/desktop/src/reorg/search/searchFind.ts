@@ -1,4 +1,5 @@
 import type { Box, JournalEntry } from '../../types';
+import { inCite } from '../../store/citeMarks';
 import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { getDrawers, getJournalEntry } from '../../store/persistence';
@@ -45,7 +46,8 @@ export const hitKey = (entryId: string, boxId: string | null, at: number): strin
 
 function pageHits(e: JournalEntry, q: string): Hit[] {
   const text = e.text ?? '';
-  return findAll(text, q).map((at) => ({ key: hitKey(e.id, null, at), entryId: e.id, boxId: null, at, len: q.length, text }));
+  // a cite's stored code is not her words: a find inside one is no find (store/citeMarks.ts)
+  return findAll(text, q).filter((at) => !inCite(text, at, q.length)).map((at) => ({ key: hitKey(e.id, null, at), entryId: e.id, boxId: null, at, len: q.length, text }));
 }
 
 function boardName(b: JournalEntry): string { return firstLine(b.text ?? '').trim(); }

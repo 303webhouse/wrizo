@@ -9,6 +9,8 @@ export type NoteKind = 'footnote' | 'endnote';
 const NOTE_LINE = /^\[\^([\w-]+)\]: ?(.*)$/;
 const MARKER_G = /(?<!\\)\[\^([\w-]+)\]/g;
 const isBlank = (l: string): boolean => /^\s*$/.test(l);
+// A CITE'S THREE FORMS, READ IN ONE PLACE (Fable, Dec 23, 5:02 am: so a fourth can't grow by accident): [@id], [@id|p. 41], [@id|p. 41|sentence] (with no page: [@id||sentence]). store/citeMarks.ts reads by this
+export const CITE_FORM = String.raw`\[@([\w-]+)(?:\|(pp?\. ?[^\]|"\n]+)(\|sentence)?|\|(\|sentence))?\]`;
 const isEndnoteLabel = (label: string): boolean => /^e\d+$/.test(label);
 
 /** The index of the first note line of the trailing note block, or lines.length when the text has none. */
@@ -99,7 +101,7 @@ export function markerAt(text: string, label: string): { start: number; end: num
 /** What a goal counts: the words without the notes and without the markers. */
 export function wordsOnly(text: string): string {
   const { body } = readNotes(text);
-  return body.replace(MARKER_G, '');
+  return body.replace(MARKER_G, '').replace(new RegExp(String.raw`[ \t]?(?<!\\)${CITE_FORM}`, 'g'), '');
 }
 
 /** A split that carries the notes: each note goes to the half holding its marker (a note with no marker stays above; one cited in both halves is copied to both). No notes: the stand-in's result, untouched. */

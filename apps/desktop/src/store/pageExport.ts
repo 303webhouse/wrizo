@@ -1,4 +1,5 @@
 import type { JournalEntry, Project } from '../types';
+import { citesOut } from './citePrinter';
 import { firstLine } from './entryText';
 import { liveBoxes } from './boxTombstones';
 import { stripMarkdownConventions } from './draftFormat';
@@ -150,7 +151,7 @@ export function pageBodyDialect(entry: JournalEntry): string {
   // entry per paragraph. A Title Page needs no branch: it is the page dialect, kept in .md and stripped in .txt like any page.
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');
   if (entry.pageSettings?.template === 'bibliography') return bibliographyBody(entry.text ?? '', 'formatted');
-  return entry.text ?? '';
+  return citesOut(entry.text ?? '', entry.id);
 }
 
 // "Copy My Words"'s own payload, reused: the same text, conventions
@@ -160,7 +161,7 @@ export function pageBodyPlain(entry: JournalEntry): string {
   if (entry.pageType === 'board') return boardBody(entry, true); // the .txt strips the cards' conventions and style spans to their words [pageExport §2]
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'plain');
   if (entry.pageSettings?.template === 'bibliography') return bibliographyBody(entry.text ?? '', 'plain');
-  return stripMarkdownConventions(listsForPlain(entry.text ?? ''));   // N-2: the counted number is written ("1. words"); nothing else of the marks is
+  return stripMarkdownConventions(listsForPlain(citesOut(entry.text ?? '', entry.id)));   // N-2: the counted number is written ("1. words"); nothing else of the marks is
 }
 
 /** The words with every mark and every number taken out: what is COUNTED (a number is not a word she wrote). Same as the .txt for a page with no list. */
