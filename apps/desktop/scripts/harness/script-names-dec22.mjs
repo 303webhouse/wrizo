@@ -45,11 +45,13 @@ const MEASURE = `window.__ratio = (el) => {
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
-  const unreached = []; const shut = [];
+  const unreached = []; const shut = []; let look = '';
+  // a control that could not be pressed says which look, and what the menu held at that moment
+  const missed = async (sel) => unreached.push(`${look} ${sel} ` + await ev(`JSON.stringify({ found: [...document.querySelectorAll(${J(sel)})].map((e) => Math.round(e.getBoundingClientRect().width)), menu: [...document.querySelectorAll('.wz-sliver')].map((m) => m.getAttribute('data-open')), tab: document.querySelector('[role="tab"][id^="wz-sliver-tab-"][aria-selected="true"]')?.id ?? null, names: document.querySelectorAll('[data-script-names] [data-name]').length })`));
   const mouse = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); };
   const at = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
-  const press = async (sel, wait = 400) => { const p = await at(sel); if (!p) { unreached.push(sel); return false; } await mouse(p.x, p.y); await sleep(wait); return true; };
-  const hover = async (sel) => { const p = await at(sel); if (!p) { unreached.push(sel); return false; } await app.mouseMove(p.x, p.y); await sleep(300); return true; };
+  const press = async (sel, wait = 400) => { const p = await at(sel); if (!p) { await missed(sel); return false; } await mouse(p.x, p.y); await sleep(wait); return true; };
+  const hover = async (sel) => { const p = await at(sel); if (!p) { await missed(sel); return false; } await app.mouseMove(p.x, p.y); await sleep(300); return true; };
   const onLine = async (i) => {
     const p = await ev(`(() => { const e = document.querySelector('.script-el[data-doc-index="${i}"]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = document.createRange(); r.selectNodeContents(e); const q = r.getClientRects(); const last = q[q.length - 1] || e.getBoundingClientRect(); return { x: Math.round(last.right + 2), y: Math.round(last.top + last.height / 2) }; })()`);
     if (!p) { unreached.push('line ' + i); return false; }
@@ -167,6 +169,7 @@ await withHarness(async (app) => {
   for (const [theme, room, page] of LOOKS) {
     for (const [width, height] of [[2560, 1250], [1366, 768]]) {
       const tag = `${theme} ${room ?? '-'} ${page} ${width}`;
+      look = tag;
       await open({ theme, room, page, width, height });
       await openMenu();
       const before = await sheet();
