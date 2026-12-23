@@ -94,7 +94,9 @@ run('W6: what her first mark would make; reading makes none', () => {
   const say = (k) => k;
   const made = ['people', 'map', 'timeline'].map((s) => { const f = m.firstMark(s); return [f.preset, f.nameTerm, f.boxes(say, T, () => 'id-1')]; });
   const w = (f) => m.worldBoards([{ id: 'new', name: f[1], boxes: f[2] }], 'guideProjBoardTimeline');   // each new Board under its own name
-  return [J(made.map((x) => x.slice(0, 2))) === J([['people-and-houses', 'guideProjBoardTtPeople'], ['map', 'boardKindMap'], ['timeline', 'guideProjBoardTimeline']]) && w(made[0]).people.board === 'new' && w(made[1]).map.board === 'new' && made[2][2].length === 0 && w(made[2]).timeline.board === 'new', J(made.map((x) => x.slice(0, 2)))];
+  // SUCCESSOR (PRESETS-B, Dec 23: the Event Card. A Timeline Board made from today on has the Event kind). The former line, verbatim:
+  //>return [J(made.map((x) => x.slice(0, 2))) === J([['people-and-houses', 'guideProjBoardTtPeople'], ['map', 'boardKindMap'], ['timeline', 'guideProjBoardTimeline']]) && w(made[0]).people.board === 'new' && w(made[1]).map.board === 'new' && made[2][2].length === 0 && w(made[2]).timeline.board === 'new', J(made.map((x) => x.slice(0, 2)))];
+  return [J(made.map((x) => x.slice(0, 2))) === J([['people-and-houses', 'guideProjBoardTtPeople'], ['map', 'boardKindMap'], ['timeline', 'guideProjBoardTimeline']]) && w(made[0]).people.board === 'new' && w(made[1]).map.board === 'new' && made[2][2].length === 1 && made[2][2][0].cardKindDef?.id === 'event' && w(made[2]).timeline.board === 'new', J(made.map((x) => x.slice(0, 2)))];
 });
 
 const drawer = m.createDrawer('The Salt Road');

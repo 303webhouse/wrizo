@@ -2804,3 +2804,5 @@ storyBibleOffer=“{word}” in {n} Scenes. Count Them Too
 storyBibleOfferOne=“{word}” in 1 Scene. Count It Too
 storyNamesTaken=“{word}” is on {name}'s Card now.
 storyNamesUndo=Undo
+eventKind=Event
+eventFieldWhen=When

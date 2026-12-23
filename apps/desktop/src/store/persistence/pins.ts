@@ -1,6 +1,7 @@
 import type { JournalEntry, Box } from '../../types';
 import { liveBoxes, isHiddenSelf } from '../boxTombstones';
 import { keptShape, lowestEdge } from '../cardShape';
+import { kindsOn, withField, withKindDef } from '../cardKinds';
 import { cache, durableSeam, generateId } from './core';
 import { createBinder } from './projects';
 import { saveJournalEntry } from './journal';
@@ -239,6 +240,16 @@ if (typeof window !== 'undefined') {
 // card transfer, copy only: a NEW box with a NEW id on the target board, source untouched, so edits cannot follow; threads do not travel (their endpoints are box ids on one board); a Box has no tags to carry [persistence §19]
 const COPY_OFFSET = 0.02;
 
+// the copied Card's kind, brought to a Board that has none by its id; and any field the Card holds that the kind there lacks
+function withKindsFor(target: Box[], source: Box[], card: Box): Box[] {
+  const def = card.cardKind ? kindsOn(source).find((k) => k.id === card.cardKind) : undefined;
+  if (!def) return target;
+  const now = new Date().toISOString();
+  const has = new Set(kindsOn(target).find((k) => k.id === def.id)?.fields.map((f) => f.id));
+  if (!has.size) return withKindDef(target, def, now);
+  return def.fields.filter((f) => card.fields?.[f.id] !== undefined && !has.has(f.id)).reduce((out, f) => withField(out, def.id, f, now), target);
+}
+
 /**
  * Copy one board-owned card onto another board. Returns the new box, or null
  * if the act is refused (a missing source, a non-copyable row kind, or a
@@ -276,12 +287,14 @@ export function copyCardToBoard(sourceBoardId: string, boxId: string, targetBoar
     ...(box.fontFace !== undefined ? { fontFace: box.fontFace } : {}),
     ...(box.fontSize !== undefined ? { fontSize: box.fontSize } : {}),
     ...(box.talk ? { talk: box.talk } : {}),   // a saved talk stays one where it is copied
+    ...(box.cardKind ? { cardKind: box.cardKind } : {}),   // her Card's kind and what she filled in go with it, to the letter (PRESETS-B, Dec 23)
+    ...(box.fields ? { fields: { ...box.fields } } : {}),
     ...(box.madeAt ? { madeAt: box.madeAt } : {}),   // a note stays dated, and stays from its Page, where it is copied
     ...(box.fromPage ? { fromPage: box.fromPage } : {}),
     ...keptShape(box),   // Nomad's shape and turn go with the copy (Fable, Dec 20)
     copiedFromBoardId: sourceBoardId,
   };
-  saveJournalEntry({ ...target, boxes: [...existing, copy] });
+  saveJournalEntry({ ...target, boxes: [...withKindsFor(existing, liveBoxes(source.boxes), copy), copy] });
   return copy;
 }
 

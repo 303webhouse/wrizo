@@ -3,6 +3,7 @@ import type { DeskTermId } from './lexicon/terms';
 import { kindsOn, withKind, withField, moveField, fieldsOfKind } from './cardKinds';
 import { STUDIO_KIND_ID, STUDIO_FIELD_ID, STUDIO_WHERE_ID, placeKindId } from './studioFind';
 import { SOURCE_KIND_ID, SOURCE_FIELD_IDS } from './sourceKind';
+import { EVENT_KIND_ID, WHEN_ID } from './eventKind';
 
 // PEOPLE AND HOUSES, THE TWO KINDS (PRESETS-B; Fable, Dec 22: "a special card preset for character creation with a prebuilt set of connections to other special card presets for houses/clans", Nick;
 // studio-people-brief-dec22.md). Pure. The kinds are ordinary Card kinds, written the way a kind she makes is written; only their ids are fixed (`person`, `house`, and the fields below), so the family
@@ -22,8 +23,8 @@ const PLACE_FIELDS: readonly (readonly [string, DeskTermId, 'text' | 'link', 'pa
   ['condition', 'placeFieldCondition', 'text'], ['terrain', 'placeFieldTerrain', 'text'], ['weather', 'placeFieldWeather', 'text'], ['history', 'peopleFieldHistory', 'link', 'page']];
 
 /** The app's kinds and their fields: the only ids a saved Board preset keeps (store/boardPreset.ts). They are not ids of anything of hers. */
-export const PEOPLE_KIND_IDS: ReadonlySet<string> = new Set([...Object.keys(FIELDS), STUDIO_KIND_ID, SOURCE_KIND_ID]);
-export const PEOPLE_FIELD_IDS: ReadonlySet<string> = new Set([...Object.values(FIELDS).flatMap((list) => list.map(([id]) => id)), ...PLACE_FIELDS.map(([id]) => id), STUDIO_FIELD_ID, STUDIO_WHERE_ID, ...SOURCE_FIELD_IDS]);
+export const PEOPLE_KIND_IDS: ReadonlySet<string> = new Set([...Object.keys(FIELDS), STUDIO_KIND_ID, SOURCE_KIND_ID, EVENT_KIND_ID]);
+export const PEOPLE_FIELD_IDS: ReadonlySet<string> = new Set([...Object.values(FIELDS).flatMap((list) => list.map(([id]) => id)), ...PLACE_FIELDS.map(([id]) => id), STUDIO_FIELD_ID, STUDIO_WHERE_ID, ...SOURCE_FIELD_IDS, WHEN_ID]);
 
 const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 

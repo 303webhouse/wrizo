@@ -2852,6 +2852,8 @@ export const CANONICAL_CHROME = {
   storyBibleOfferOne: "“{word}” in 1 Scene. Count It Too",
   storyNamesTaken: "“{word}” is on {name}'s Card now.",
   storyNamesUndo: "Undo",
+  eventKind: "Event",
+  eventFieldWhen: "When",
   storyBibleScene: "1 Scene",
   storyBibleScenes: "{n} Scenes",
   storyBibleMore: "More in {project}",

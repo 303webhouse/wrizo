@@ -1,4 +1,5 @@
 import { generateId } from '../store/persistence';
+import { kindsOn, withKindDef } from '../store/cardKinds';
 import type { Box } from '../types';
 import type { DeckDefinition, DeckAnswers } from './types';
 
@@ -27,6 +28,7 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
     // W3 - a guided step's question and its step key ride along as the two optional additive box fields; a card dealt without them gets neither key (byte-identical to before).
     if (spec.prompt) box.prompt = spec.prompt;
     if (spec.deckStep) box.deckStep = spec.deckStep;
+    if (spec.kind) box.cardKind = spec.kind.id;
     return box;
   });
 
@@ -53,8 +55,12 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
     }
   }
 
+  // a kind the cards are dealt as, once, where the Board has none by its id
+  const now = new Date().toISOString();
+  const defs = [...new Map(specs.flatMap((s) => (s.kind ? [[s.kind.id, s.kind] as const] : []))).values()].reduce((out, def) => (kindsOn(existing).some((k) => k.id === def.id) ? out : withKindDef(out, def, now)), [] as Box[]);
+
   return {
-    boxes: [...cardBoxes, ...threadBoxes],
+    boxes: [...cardBoxes, ...threadBoxes, ...defs],
     firstCardId: specs.length > 0 ? idByKey.get(specs[0].key)! : '',   // W3: a deal of nothing (From my pages with no pages picked) is empty, not a crash
     dealtIds: cardBoxes.map(b => b.id),
     grafts,

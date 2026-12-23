@@ -2,6 +2,7 @@ import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { namedKindOf, withNamedKind } from './boardKind';
 import { kindsOn } from './cardKinds';
+import { whenOf, withEventKind, EVENT_KIND_ID } from './eventKind';
 import { nameKey } from './cardNames';
 import { tagKey, tagsIn } from './cardTags';
 import { firstPlainLine, plainLines } from './entryText';
@@ -9,12 +10,12 @@ import type { DeskTermId } from './lexicon/terms';
 import { withPeopleKinds } from './peopleKinds';
 import { isPictureField } from './peoplePickers';
 import { placeKindId } from './studioFind';
-import { walkOrder } from './walk';
+import { cardIsEmpty, walkOrder } from './walk';
 
 // THE WORLD ROOM'S READING (PRESETS-B; Fable, Dec 23, 10:24 am item 3; world-room-build-brief-dec23.md sections 1 and 2). Pure, and no screen asks it yet. One table, three things on it, each one of her
 // Project's own Boards, never a copy. Which Board stands where is worked out here from what each Board is and then her order, and is never saved. Nothing here writes; nothing is guessed from her words.
 //   Map       a Board of the Map kind
-//   Timeline  a Board dealt from the Timeline preset (its Cards say so), or one she named Timeline
+//   Timeline  a Board dealt from the Timeline preset (its Cards say so), one with the Event kind, or one she named Timeline
 //   People    a Board with the Person kind (never one already a map or a timeline)
 //   the panel's ▾ offers her other Boards of the same sort; the Map's also her Places Boards, the Timeline's also her Storyboards
 
@@ -42,7 +43,7 @@ function whatIs(board: WorldBoard, timelineWord: string): Is {
     people: kinds.some((k) => persons.has(k.id)) || cards.some((c) => !!c.cardKind && persons.has(c.cardKind)),
     places: kinds.some((k) => k.id === place) || cards.some((c) => c.cardKind === place),
     map: named === 'map',
-    timeline: fromDeck('timeline') || nameKey(board.name) === nameKey(timelineWord),
+    timeline: fromDeck('timeline') || kinds.some((k) => k.id === EVENT_KIND_ID) || nameKey(board.name) === nameKey(timelineWord),
     storyboard: named === 'storyboard',
     world: named === 'world' || fromDeck('worldbuilding'),
   };
@@ -66,7 +67,8 @@ export function worldBoards(boards: readonly WorldBoard[], timelineWord: string)
 }
 
 export interface PersonRow { card: string; name: string; words: string; tags: string[]; picture?: string; house?: { name: string; crest?: string } }
-export interface EventRow { card: string; name: string; words: string; tags: string[]; picture?: string }
+/** `when` is her words, as typed; `asks` is the preset's question while its Card is still unanswered (never an event of hers). */
+export interface EventRow { card: string; name: string; words: string; tags: string[]; picture?: string; when?: string; asks?: string }
 
 // each tag once, as she typed it first
 const tagsOf = (text: string): string[] => {
@@ -124,7 +126,24 @@ export function peopleRows(board: WorldBoard, boards: readonly WorldBoard[]): Pe
 /** The Timeline panel: every Card of words on the standing Board, in the one order Storyboard and Outline keep. Never sorted. */
 export function timelineRows(board: WorldBoard, boards: readonly WorldBoard[]): EventRow[] {
   const at = cardsById(boards.some((b) => b.id === board.id) ? boards : [...boards, board]);
-  return walkOrder(liveBoxes(board.boxes)).map((card) => rowOf(card, at));
+  return walkOrder(liveBoxes(board.boxes)).map((card) => {
+    const row = rowOf(card, at);
+    const when = whenOf(card);
+    if (when) row.when = when;
+    if (card.deckStep && card.prompt && cardIsEmpty(card)) row.asks = card.prompt;
+    return row;
+  });
+}
+
+/** The Timeline's lines: neighbours with one When share a line, and those with none share theirs. In the Board's order; nothing is moved to meet its like. */
+export function byWhen(rows: readonly EventRow[]): { when: string | null; rows: EventRow[] }[] {
+  const lines: { when: string | null; rows: EventRow[] }[] = [];
+  for (const row of rows) {
+    const when = row.when?.trim() || null;
+    const last = lines[lines.length - 1];
+    if (last && last.when === when) last.rows.push(row); else lines.push({ when, rows: [row] });
+  }
+  return lines;
 }
 
 /** One tag pressed: the Cards of the three standing Boards that carry it. */
@@ -145,5 +164,5 @@ export function carrying(tag: string, standing: WorldBoards, boards: readonly Wo
 export function firstMark(slot: WorldSlot): { preset: string; nameTerm: DeskTermId; boxes: (say: (k: DeskTermId) => string, now: string, newId: () => string) => Box[] } {
   if (slot === 'people') return { preset: 'people-and-houses', nameTerm: 'guideProjBoardTtPeople', boxes: (say, now) => withPeopleKinds([], say, now) };
   if (slot === 'map') return { preset: 'map', nameTerm: 'boardKindMap', boxes: (_say, _now, newId) => withNamedKind([], 'map', newId) };
-  return { preset: 'timeline', nameTerm: 'guideProjBoardTimeline', boxes: () => [] };
+  return { preset: 'timeline', nameTerm: 'guideProjBoardTimeline', boxes: (say, now) => withEventKind([], say, now) };
 }
