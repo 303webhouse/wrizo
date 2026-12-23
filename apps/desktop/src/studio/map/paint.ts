@@ -8,11 +8,9 @@ function trace(ctx: CanvasRenderingContext2D, paths: Pt[][], closed: boolean): v
 }
 
 export function paint(ctx: CanvasRenderingContext2D, drawing: Drawing): void {
-  const land = drawing.layers.find((l) => l.name === 'land')?.paths ?? [];
-  ctx.lineJoin = 'round';
   for (const layer of drawing.layers) {
     ctx.save();
-    if (layer.onLand) { trace(ctx, land, true); ctx.clip('evenodd'); }
+    ctx.lineJoin = layer.name === 'coast' || layer.name === 'shores' ? 'round' : 'bevel';   // round corners cost, and only a heavy line shows them
     ctx.globalAlpha = layer.opacity ?? 1;
     ctx.fillStyle = layer.color; ctx.strokeStyle = layer.color; ctx.lineWidth = layer.width ?? 1;
     ctx.setLineDash(layer.dash ?? []);

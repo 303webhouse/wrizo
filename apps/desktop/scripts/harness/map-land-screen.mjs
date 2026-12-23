@@ -1,6 +1,7 @@
 // THE LAND'S DRAWING IN A REAL BROWSER (TUTOR-B; Fable, Dec 23, 9:31 am: "Under 60 ms for a whole sheet at 2560, kept as a picture so a pan costs nothing. One sheet of six lands to me."). Nothing on a screen asks for the drawing yet, so the
 // sources are put into the page here, as they are, and asked directly.
-//   M1  a whole sheet (1600 by 1000, the Map's size at a 2560 window and more) is drawn and painted in under 60 ms, the middle one of six lands
+//   M1  a whole sheet (1600 by 1000, the Map's size at a 2560 window and more) is drawn and painted in under 60 ms, the middle one of six lands. THE 60 IS FOR HER PC (34 ms there, Dec 23); a hosted runner has no graphics and
+//       is half as fast or worse (66 to 96 ms on the first build there), so on one the check holds 150, which only catches a drawing gone several times slower. The numbers are printed either way.
 //   M2  asked again, the same picture comes back at once
 //   M3  another land, size or look is another picture
 //   M4  each picture has its water, its land, its coast and its streams
@@ -44,7 +45,8 @@ await withHarness(async (app) => {
     return { cold: Math.round(cold), each }; })()`);
   const middle = [...times.each].sort((a, b) => a - b)[3];
   console.log(`MAP-LAND-MS sheet 1600x1000: the middle of six ${middle}, each ${times.each.join(' ')}, the first of a session ${times.cold}`);
-  ok('M1 a whole sheet is drawn and painted in under 60 ms', middle < 60, times);
+  const limit = process.env.GITHUB_ACTIONS ? 150 : 60;
+  ok(`M1 a whole sheet is drawn and painted in under ${limit} ms`, middle < limit, times);
 
   const again = await ev(`(() => { const P = window.__paint, l = window.__lands[5]; const a = P.pictureOf(l, 1600, 1000); const t = performance.now(); const b = P.pictureOf(l, 1600, 1000); return { same: a === b, ms: performance.now() - t }; })()`);
   ok('M2 asked again, the same picture comes back at once', again.same && again.ms < 5, again);

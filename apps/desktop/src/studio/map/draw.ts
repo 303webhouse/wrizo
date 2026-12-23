@@ -6,8 +6,8 @@ import { linesOf, swayed, type Ring, type River } from '../land/lines';
 
 export type Pt = [number, number];
 export interface Label { x: number; y: number; text: string; size: number }
-/** drawn in order. `fill` fills its paths; `line` strokes them; `text` writes its labels. `onLand`: only where there is land */
-export interface Layer { what: 'fill' | 'line' | 'text'; name: string; color: string; opacity?: number; width?: number; dash?: number[]; paths?: Pt[][]; labels?: Label[]; onLand?: true }
+/** drawn in order. `fill` fills its paths, leaving a hole wherever one lies inside another; `line` strokes them; `text` writes its labels */
+export interface Layer { what: 'fill' | 'line' | 'text'; name: string; color: string; opacity?: number; width?: number; dash?: number[]; paths?: Pt[][]; labels?: Label[] }
 export interface Drawing { w: number; h: number; layers: Layer[] }
 /** `name`: the look she picked, absent for the theme's own; `view`: '3d' when raised. One this copy cannot draw is drawn as the plain one. */
 export interface Look { name?: string; view?: '3d' }
@@ -35,13 +35,22 @@ function finer(z: Uint8Array): Float32Array {
   return out;
 }
 
-/** each point the average of its neighbours, so a contour keeps to the lie of the ground and drops its wrinkles */
+/** each point the average of its neighbours, so a contour keeps to the lie of the ground and drops its wrinkles (a sum carried along each row, then each column) */
 function calm(f: Float32Array, r: number): Float32Array {
   const half = new Float32Array(f.length), out = new Float32Array(f.length);
-  for (let y = 0; y < FH; y += 1) for (let x = 0; x < FW; x += 1) { let sum = 0; for (let k = -r; k <= r; k += 1) sum += f[y * FW + Math.max(0, Math.min(FW - 1, x + k))]; half[y * FW + x] = sum / (2 * r + 1); }
-  for (let y = 0; y < FH; y += 1) for (let x = 0; x < FW; x += 1) { let sum = 0; for (let k = -r; k <= r; k += 1) sum += half[Math.max(0, Math.min(FH - 1, y + k)) * FW + x]; out[y * FW + x] = sum / (2 * r + 1); }
+  const run = (from: Float32Array, to: Float32Array, start: number, step: number, n: number) => {
+    const at = (k: number) => from[start + Math.max(0, Math.min(n - 1, k)) * step];
+    let sum = 0;
+    for (let k = -r; k <= r; k += 1) sum += at(k);
+    for (let i = 0; i < n; i += 1) { to[start + i * step] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); }
+  };
+  for (let y = 0; y < FH; y += 1) run(f, half, y * FW, 1, FW);
+  for (let x = 0; x < FW; x += 1) run(half, out, x, FW, FH);
   return out;
 }
+
+/** every other point, and both ends: on a calmed field the line between is the same, and it is half the work to draw */
+const thinned = (line: Pt[]): Pt[] => line.filter((_, i) => i % 2 === 0 || i === line.length - 1);
 
 /** the lines where a field on the fine grid passes each level, in grid places; each either closes on itself or runs to the grid's edge */
 function isolines(f: Float32Array, levels: readonly number[]): Pt[][][] {
@@ -195,17 +204,19 @@ export function drawLand(land: Land, w: number, h: number, _look: Look = {}): Dr
   const fromFine = (p: Pt): Pt => [(p[0] / (FW - 1)) * w, (p[1] / (FH - 1)) * h];
   const step = w / (FW - 1);
   // a ring of a few steps is a wrinkle, not a hill
-  const heights = isolines(calm(finer(land.z), 2), CONTOURS).map((lines) => lines.filter((l) => l.length > 22).map((l) => eased(l.map(onSheet), 2)));
+  const heights = isolines(calm(finer(land.z), 2), CONTOURS).map((lines) => lines.filter((l) => l.length > 22).map((l) => thinned(eased(l.map(onSheet), 2))));
   const out = distanceFrom(coasts, false);
   const sea = isolines(out, [9, 20, 34].map((px) => Math.max(1, (px * scale) / step))).map((lines) => lines.filter((l) => l.length > 6).map((l) => eased(l.map(fromFine), 3)));
   const inner = lakes.length ? isolines(distanceFrom(lakes, true), [Math.max(1, (6 * scale) / step)])[0].filter((l) => l.length > 6).map((l) => eased(l.map(fromFine), 3)) : [];
   const shapes = coasts.map((r) => r.points.map(at)), water = lakes.map((r) => r.points.map(at));
+  const all: Pt[] = [[0, 0], [w, 0], [w, h], [0, h]];
   const layers: Layer[] = [
-    { what: 'fill', name: 'sea', color: WATER, paths: [[[0, 0], [w, 0], [w, h], [0, h]]] },
+    // the contours go down on bare paper, and the water, everything outside the land, is laid over them: nothing has to be clipped
+    { what: 'fill', name: 'land', color: PAPER, paths: [all] },
+    { what: 'line', name: 'contours', color: THIN, width: 0.85 * pen, paths: heights.filter((_, i) => i % 4 !== 3).flat() },
+    { what: 'line', name: 'thick', color: THICK, width: 1.35 * pen, paths: heights.filter((_, i) => i % 4 === 3).flat() },
+    { what: 'fill', name: 'sea', color: WATER, paths: [all, ...shapes] },
     ...[0.75, 0.48, 0.28].map((opacity, i): Layer => ({ what: 'line', name: `seaLine${i + 1}`, color: BLUE, opacity, width: pen, paths: sea[i] })),
-    { what: 'fill', name: 'land', color: PAPER, paths: shapes },
-    { what: 'line', name: 'contours', color: THIN, width: 0.85 * pen, onLand: true, paths: heights.filter((_, i) => i % 4 !== 3).flat() },
-    { what: 'line', name: 'thick', color: THICK, width: 1.35 * pen, onLand: true, paths: heights.filter((_, i) => i % 4 === 3).flat() },
     { what: 'fill', name: 'lakes', color: WATER, paths: water },
     { what: 'line', name: 'lakeLine', color: BLUE, opacity: 0.6, width: pen, paths: inner },
     { what: 'fill', name: 'streams', color: BLUE, paths: streams(rivers, w, h, pen) },
