@@ -8,6 +8,7 @@
 //   B3  Lineage: Family and Houses are two capsules with air between, only the chosen one ringed
 //   B4  the die at a Board's foot is a circle; the Walk's doors are capsules; the Storyboard's lanes and Cards have no drawn line
 //   B5  the strip of shapes under a chosen Card: no point of light stands on it
+//   B6  the open dice tray: no drawn line, Roll a capsule, its tools in circles, the one in hand ringed in the act colour (Fable, Dec 23, 3:16 am: "one theme, one button")
 //   L1  at 1366 a tab longer than its room takes the column over its point: taller than the rule's way gives it, between the top row and the corner signs, its x in sight; what fits its room stays by the rule
 // Verdict: `NOMAD-WALK VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -40,7 +41,7 @@ await withHarness(async (app) => {
   const run = async (size, room) => {
     const o = { tag: `${size[0]} ${room}` };
     await app.emulateDpr(1, size[0], size[1]); await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of ${J([['wrizo-first-run-complete', '1'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '4'], ['wrizo-nomad', '1'], ['wrizo-nomad-doors-named', '1'], ['wrizo-notes-journal-told', '1'], ['wrizo-theme', 'nomad']])}) localStorage.setItem(k, v); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-notes-journal-told', '1'); localStorage.setItem('wrizo-theme', 'nomad'); history.replaceState(null, '', '/?reorg=1#/'); null`);
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')", 20000);
     await ev(`(() => { const W = window, p = W.wrizoCreateProject('Tidebreak'); W.wrizoCreateJournalPage(${J({ id: 'wk-1', text: PAGE, createdAt: AT, source: 'page', origin: 'project', pageType: 'chapter' }).slice(0, -1)}, projectId: p.id }); W.wrizoCreateJournalPage(${J({ id: 'wk-2', text: 'The guild met on Tuesdays, and lied about it.', createdAt: AT, source: 'page', origin: 'project', pageType: 'chapter' }).slice(0, -1)}, projectId: p.id }); W.wrizoCreateJournalPage(${J({ id: 'wk-board', text: 'The Crossing', pageType: 'board', origin: null, source: null, createdAt: AT, boxes: BOXES })}); localStorage.setItem('wrizo-mode-page-wk-1', 'drafting'); W.wrizoFlushNow(); return true; })()`);
     await sleep(400);
@@ -66,6 +67,9 @@ await withHarness(async (app) => {
     o.board = await go('wk-board', room, '.board-canvas [data-box-id]');
     o.top = await ev(`(() => { const on = wk.all('.show-as-btn[aria-pressed="true"]')[0], caps = ['.wz-kind-chip', '.reorg-top-connect', '.board-pair'].map((s) => wk.all(s)[0]); return { circle: !!on && wk.round(on) && getComputedStyle(on).borderTopColor === wk.act(), others: wk.all('.show-as-btn[aria-pressed="false"]').every((e) => !wk.line(e)), found: caps.filter(Boolean).length, caps: caps.every((e) => !!e && wk.capsule(e) && !wk.line(e)), dotted: wk.all('.wz-kind-chip > svg').length }; })()`);
     o.die = await ev("(() => { const d = wk.all('.wz-dice-mark')[0]; return d ? { round: wk.round(d), line: wk.line(d) } : null; })()");
+    await tap('.wz-dice-mark'); await sleep(900);
+    o.tray = await ev(`(() => { const go = wk.all('.wz-dice-tray .wz-dice-go')[0], tools = wk.all('.wz-dice-tray .wz-dice-tool'), on = tools.filter((e) => e.getAttribute('aria-pressed') === 'true'), tray = wk.all('.wz-dice-tray')[0]; return { go: !!go && wk.capsule(go) && !wk.line(go), tools: tools.length, round: tools.every(wk.round), on: on.length, act: on.every((e) => getComputedStyle(e).borderTopColor === wk.act()), line: !!tray && wk.line(tray) }; })()`);
+    await tap('.wz-dice-mark'); await sleep(700);
     const c = await ev(`(() => { const e = document.querySelector('.board-canvas [data-box-id="wc"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + 60), y: Math.round(r.top + 14) }; })()`);
     if (c) { await app.mouseMove(c.x, c.y); await app.mouseDown(c.x, c.y); await app.mouseUp(c.x, c.y); await sleep(1300); }
     o.strip = await ev(`(() => { const s = wk.all('.nomad-shape-strip')[0]; if (!s) return null; const r = s.getBoundingClientRect(); return { on: wk.all('.nomad-door').filter((d) => { const b = d.getBoundingClientRect(); return b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom; }).length, doors: wk.all('.nomad-door').length }; })()`);
@@ -93,10 +97,11 @@ await withHarness(async (app) => {
   ok('B3 Lineage: two capsules with air between, only the chosen one ringed', all((s) => s.modes.n === 2 && s.modes.capsules && s.modes.gap >= 4 && J(s.modes.ringed) === '["true"]' && s.modes.act), say((s) => s.modes));
   ok("B4 the die a circle, the Walk's doors capsules, the Storyboard with no drawn line", all((s) => s.die.round && !s.die.line && s.doors.n >= 2 && s.doors.capsules && s.story.lanes >= 2 && s.story.cards >= 3 && s.story.line === 0), say((s) => [s.die, s.doors, s.story]));
   ok('B5 no point of light on the strip of shapes', all((s) => s.strip.on === 0 && s.strip.doors > 0), say((s) => s.strip));
+  ok('B6 the open dice tray: no drawn line, Roll a capsule, its tools in circles, the one in hand ringed in the act colour', all((s) => s.tray.go && s.tray.tools >= 2 && s.tray.round && s.tray.on === 1 && s.tray.act && !s.tray.line), say((s) => s.tray));
   ok('L1 at 1366 a long tab takes the column over its point, or stands beside it; it shows two thirds of its room or all it holds, and its x is in sight', all((s) => s.pressed && s.menu.x && s.menu.top >= s.menu.bar && s.menu.bottom <= s.menu.foot + 1 && (s.menu.want <= s.menu.h + 1 || s.menu.h >= 0.8 * (s.menu.foot - s.menu.bar))), say((s) => s.menu));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 10 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 11 ? 0 : 1);
 console.log(failed ? `NOMAD-WALK VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-WALK VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;

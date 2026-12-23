@@ -2,7 +2,7 @@
 // screens; what is measured here is Nomad's own dress, off the screen, night and day, at 2560 x 1250 and 1366 x 768:
 //   each of PLAN, KINDS, BOARD, MINE, EDITOR, ANALYZE, TABLE, GUIDE, and once each ROOM, ROWS and STORY: it opens in Nomad, by a real press, and in it
 //     EDGE    nothing wears a line all round it that can be seen (a line on one side divides, and may stay; a line in the thing's own fill colour is not seen): a tone makes the edge
-//     SQUARE  no corner is rounded
+//     SQUARE  no corner is rounded but a button's: a word that is a button is a capsule (Fable, Dec 23, 3:16 am: "Capsules in Plans' windows ... too: one theme, one button"), and each one is
 //     WORDS   every word reads at 4.5 or better on what is behind it (a control that is off is not counted)
 //     OFF     a control that is off can still be read: 3 or better, its own faintness counted (Fable, Dec 22, 5:32 pm: Make Page was 1 to 1 at night, From My Sections 2.7)
 //     ORANGE  her act is Nomad's own orange: by day nothing is the night's #FF9800
@@ -63,12 +63,12 @@ const READ = (roots) => `(() => {
   const name = (e) => (e.className && e.className.baseVal === undefined ? String(e.className).split(' ')[0] : e.tagName) + (e.textContent ? ':' + e.textContent.trim().slice(0, 14) : '');
   const seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > 0; };
   const all = [...document.querySelectorAll(${q(roots)})].filter(seen).flatMap((r) => [r, ...r.querySelectorAll('*')]).filter((e) => e.namespaceURI.endsWith('xhtml') && seen(e) && !e.closest('[aria-hidden="true"], .reorg-part-swatch'));
-  const act = 'rgb(255, 152, 0)', out = { n: all.length, edge: [], round: [], low: [], off: [], pale: [] };
+  const act = 'rgb(255, 152, 0)', out = { n: all.length, flat: all.filter((e) => e.matches('.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus') && parseFloat(getComputedStyle(e).borderTopLeftRadius) < e.getBoundingClientRect().height / 2 - 1).map(name), edge: [], round: [], low: [], off: [], pale: [] };
   for (const e of all) { const s = getComputedStyle(e), fill = rgb(s.backgroundColor)[3] > 0.02;
     const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((d) => parseFloat(s['border' + d + 'Width']) >= 0.5 && s['border' + d + 'Style'] !== 'none' && rgb(s['border' + d + 'Color'])[3] > 0.03);
     const own = rgb(s.backgroundColor), shows = (c) => !(fill && own[3] > 0.95 && [0, 1, 2].every((i) => Math.abs(c[i] - own[i]) < 3));
     if (sides.length === 4 && sides.every((d) => shows(rgb(s['border' + d + 'Color'])))) out.edge.push(name(e));
-    if (['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some((c) => parseFloat(s['border' + c + 'Radius']) > 0)) { if (!e.closest('.wz-kind-chip')) out.round.push(name(e)); }   // the Board's kind on the top row is a word that is a button: a capsule (Fable, Dec 23, 12:39 am)
+    if (['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some((c) => parseFloat(s['border' + c + 'Radius']) > 0)) { if (!e.closest('.wz-kind-chip, .wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus')) out.round.push(name(e)); }   // the Board's kind on the top row is a word that is a button: a capsule (Fable, Dec 23, 12:39 am)
     if ([s.color, s.backgroundColor, ...sides.map((d) => s['border' + d + 'Color'])].some((v) => v === act) || s.boxShadow.includes(act)) out.pale.push(name(e));
     if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !e.closest(':disabled, [aria-disabled="true"]')) { const b = behind(e), ink = over(rgb(s.color), b), x = lum(ink), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (r < 4.5) out.low.push(name(e) + ' ' + r.toFixed(2)); }
     if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && e.closest(':disabled, [aria-disabled="true"]')) { let dim = 1; for (let p = e; p; p = p.parentElement) dim *= +getComputedStyle(p).opacity; const b = behind(e), c = rgb(s.color), ink = over([c[0], c[1], c[2], c[3] * dim], b), x = lum(ink), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (r < 3) out.off.push(name(e) + ' ' + r.toFixed(2)); } }
@@ -78,7 +78,7 @@ const READ = (roots) => `(() => {
 const judge = async (app, label, worn, room, roots, steps, least = 4) => {
   await app.evalJs('document.activeElement && document.activeElement.blur(); null'); await app.mouseMove(6, 6); await sleep(350);
   const r = await app.evalJs(READ(roots));
-  const day = room === 'light', bad = { edge: r.edge.slice(0, 8), round: r.round.slice(0, 6), low: r.low.slice(0, 8), off: r.off.slice(0, 6), pale: day ? r.pale.slice(0, 6) : [] };
+  const day = room === 'light', bad = { edge: r.edge.slice(0, 8), round: r.round.slice(0, 6), flat: r.flat.slice(0, 6), low: r.low.slice(0, 8), off: r.off.slice(0, 6), pale: day ? r.pale.slice(0, 6) : [] };
   ok(label, worn === `nomad|${room}` && r.n >= least && Object.values(bad).every((l) => l.length === 0), { worn, n: r.n, ...bad, steps });
 };
 

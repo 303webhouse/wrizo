@@ -103,11 +103,26 @@
 :root[data-nomad][data-theme='nomad'] .wz-ink-size .mode-tbtn{ border-color:transparent; }
 /* its glyph has the dashed circle already (nomad-v1.css); the row drew two loose lines across the window's edge */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:focus-visible{ outline:none; }
+/* and the rail's "..." wore a box under the pointer */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item.wz-rail-more:is(:hover, :focus-visible, [aria-expanded='true']){ border-color:transparent; color:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] [role='menu'] [role='menuitem']:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:-3px; border-color:transparent; }
 
 /* ---------- 11. the Front menu's word buttons: the drawn look (58-drawn-look.css) made them 44 high, and nomad-v1.css rounds them for 32. A capsule's end is a half circle at any height ---------- */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-v2-scope:where(:not([data-typed] *)), .wz-front-find, .reorg-v2-icon:where(:not([data-typed] *))){ border-radius:999px !important; }
 
-/* ---------- 12. the open dice tray: its ground is its edge (its corners stay square: a tray is a window) ---------- */
+/* ---------- 12. the open dice tray: its ground is its edge; its corners stay square (a tray is a window), its buttons are capsules, and the tool in hand stands in a circle, in the act colour and not the tray's green.
+   56-studio-dice.css squares everything in it with !important, so these answer with the same ---------- */
 :root[data-nomad][data-theme='nomad'] .wz-dice-tray{ border-color:transparent; }
 :root[data-nomad][data-theme='nomad'] .wz-dice-go{ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray :is(input, textarea){ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray :is(.wz-dice-go, [data-dice-undo]){ padding-inline:14px; border-radius:999px !important; }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray .wz-dice-tool{ box-sizing:border-box; align-self:center; justify-self:center; width:36px; min-width:36px; height:36px; min-height:36px; padding:0; border:1.5px solid transparent; border-radius:50% !important; }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray .wz-dice-tool[aria-pressed='true']{ border-color:var(--nomad-act); color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray .wz-dice-tool:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+
+/* ---------- 13. one theme, one button (Fable, Dec 23, 3:16 am: "Capsules in Plans' windows and the dice tray too"): the word buttons of Plans, My Presets, New Board, Analyze, the Story views and the Table. A window, a field, a tile and a row keep
+   square corners ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus){ border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+/* and "Add a Font"'s two, Font and then + */
+:root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel :is(.wz-type-addgo, .wz-type-addlookup){ border-color:transparent; border-radius:999px !important; }
