@@ -1,0 +1,7 @@
+﻿L107 predeploy 2026-12-23 13:18:44 -07:00
+head 153d48dfaec1a11e98272ccfb77b9bfa9a70a148  tree 7af2a1a3b641db7573f9521dd47fad9b193ca6c1  origin/main 3db5fc086
+tracked dirty: 0
+server/package diff vs live L106 b8129c1bd: apps/server/src/wordCount.ts (+3/-1) only; no migrations; no package or lockfile change
+local bundle index-CyqF0NBV.js = hosted build of the same source; live before: index-DdLMx8dz; smoke before 6/6
+pair: default 51394041083 and parked 51411204935 on 9c979d0a1 (same five red files each); those five green on 153d48dfa both legs: 51413599239, 51413698003
+Fable: Dec 23 12:00 pm (mend) and 1:11 pm (table level, go on Nick's standing yes)
