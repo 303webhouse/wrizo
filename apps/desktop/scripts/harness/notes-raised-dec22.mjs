@@ -4,7 +4,7 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
-const EXPECTED = 22;
+const EXPECTED = 26;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' | ' + checks[checks.length - 1].detail.slice(0, 300))); }; // eslint-disable-line no-console
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -110,6 +110,30 @@ try {
     await sleep(1500);
     const copies = await js("(() => { const get = (all) => all.map((n) => n.dataset.n).join(' '); return { page: get([...document.querySelectorAll('.forward-only-editor .md-fn-n')].filter((n) => !n.closest('.wz-letter-measure'))), copy: get([...document.querySelectorAll('.wz-letter-measure .md-fn-n')]) }; })()");
     ok('R22 the hidden copy that counts her pages draws the same numbers', copies.copy.length > 0 && copies.copy === copies.page, copies);
+    // copy, cut, split and join, and a tablet keyboard's composing: her words as they were before the numbers
+    const line1 = ONE.split('\n')[0], mark = ONE.indexOf('[^1]'), dot = ONE.indexOf('do.');
+    const select = (a, b) => js(`(() => { const ed = ${LIVE}; ed.focus(); const at = (n) => { const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let p = 0, t; while ((t = w.nextNode())) { if (p + t.data.length >= n) return [t, n - p]; p += t.data.length; } return null; }; const x = at(${a}), y = at(${b}); getSelection().setBaseAndExtent(x[0], x[1], y[0], y[1]); return true; })()`);
+    const clip = (kind) => js(`(() => { const dt = new DataTransfer(); ${LIVE}.dispatchEvent(new ClipboardEvent('${kind}', { clipboardData: dt, bubbles: true, cancelable: true })); return dt.getData('text/plain'); })()`);
+    await select(0, line1.length); await sleep(150);
+    const clipped = await clip('copy');
+    ok('R23 Copy gives her real characters, never the drawn numbers', clipped === line1, clipped);
+    await select(dot, mark + 2); await sleep(150);
+    await clip('cut'); await sleep(300);
+    const cutTo = ONE.slice(0, dot) + ONE.slice(mark + 4);
+    const cut = await stored('fr-1', cutTo);
+    ok('R24 cutting a selection that ends inside a mark takes the whole mark, never half of it', cut === cutTo, cut);
+    await app.keyCombo('z'); await stored('fr-1', ONE);
+    await caretTo(mark + 4); await app.key('Enter'); await sleep(300);
+    const splitTo = ONE.slice(0, mark + 4) + '\n' + ONE.slice(mark + 4);
+    const split = await stored('fr-1', splitTo);
+    await app.key('Backspace'); await sleep(300);
+    const joined = await stored('fr-1', ONE);
+    ok('R25 Enter just after a mark splits there, and Backspace joins it back', split === splitTo && joined === ONE, [split, joined]);
+    await caretTo(mark + 4); await app.ime('wo'); await sleep(400);
+    const imeTo = ONE.slice(0, mark + 4) + 'wo' + ONE.slice(mark + 4);
+    const composed = await stored('fr-1', imeTo);
+    ok('R26 a tablet keyboard composing just after a mark lands after the whole mark', composed === imeTo, composed);
+    await app.keyCombo('z'); await stored('fr-1', ONE);
     await open('fr-3');
     const wraps = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); let bad = 0; const lines = new Set(); const marks = [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')]; for (const m of marks) { let p = texts.indexOf(m.querySelector('.md-mark-hidden').firstChild) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const prev = texts[p], r = document.createRange(); r.setStart(prev, prev.data.length - 1); r.setEnd(prev, prev.data.length); const a = r.getBoundingClientRect(), b = m.querySelector('.md-fn-n').getBoundingClientRect(); lines.add(Math.round(a.top)); if (Math.abs(a.top - b.top) > a.height * 0.9) bad += 1; } return { marks: marks.length, lines: lines.size, bad }; })()`);
     ok('R21 a raised number stays with the word before it: it never starts a line', wraps.marks === 300 && wraps.lines > 8 && wraps.bad === 0, wraps);
