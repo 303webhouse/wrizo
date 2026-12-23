@@ -47,8 +47,13 @@ try { await withHarness(async (app) => {
     const self = new Map();
     const byId = new Map(p.nodes.map((n) => [n.id, n]));
     p.samples.forEach((id, i) => { const n = byId.get(id); const f = n.callFrame; const key = `${f.functionName || '(anon)'} ${String(f.url).split('/').slice(-2).join('/')}:${f.lineNumber + 1}`; self.set(key, (self.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000); });
+    // who calls the function that grew: the chain of callers (nearest first) of every sample, per key, for the functions asked for
+    const parent = new Map(); for (const n of p.nodes) for (const c of n.children || []) parent.set(c, n.id);
+    const label = (n) => { const f = n.callFrame; return `${f.functionName || '(anon)'}:${f.lineNumber + 1}:${f.columnNumber + 1}`; };
+    const chains = new Map();
+    p.samples.forEach((id, i) => { const n = byId.get(id); const chain = []; let cur = id; for (let d = 0; d < 7 && cur; d += 1) { const nn = byId.get(cur); chain.push(label(nn)); cur = parent.get(cur); } const key = chain.join(' < '); chains.set(key, (chains.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000); });
     const busy = [...self.entries()].filter(([k]) => !/^\((idle|program|root)\)/.test(k)).reduce((x, [, v]) => x + v, 0);
-    return { wall, self, busy };
+    return { wall, self, busy, chains };
   };
   await open();
   const none = await profile();
@@ -61,6 +66,9 @@ try { await withHarness(async (app) => {
   console.log(`  [KEYCOST] the page's own JavaScript, all functions, per key: none ${(none.busy / 60).toFixed(2)} ms, with 200 marks ${(withMarks.busy / 60).toFixed(2)} ms`);
   console.log('  [KEYCOST] self ms per key, the functions whose own time grew most (marks minus none):');
   for (const r of rows.slice(0, 14)) console.log(`  [KEYCOST]   ${r.d >= 0 ? '+' : ''}${r.d.toFixed(2)}  (${r.none.toFixed(2)} -> ${r.marks.toFixed(2)})  ${r.k}`);
+  const chainRows = [...new Set([...none.chains.keys(), ...withMarks.chains.keys()])].map((k) => ({ k, none: (none.chains.get(k) || 0) / 60, marks: (withMarks.chains.get(k) || 0) / 60 })).map((r) => ({ ...r, d: r.marks - r.none })).sort((a, b) => b.d - a.d).slice(0, 5);
+  console.log('  [KEYCOST] the call chains (self first, then its callers) whose time grew most:');
+  for (const r of chainRows) console.log(`  [KEYCOST]   +${r.d.toFixed(2)} ms/key  ${r.k}`);
   ok('KEYCOST the profile ran on both pages and named what grew', rows.length > 5 && none.self.size > 5 && withMarks.self.size > 5, J({ rows: rows.length }));
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
