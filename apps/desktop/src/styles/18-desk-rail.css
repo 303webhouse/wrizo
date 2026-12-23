@@ -243,7 +243,7 @@
 .deck-wizard-page-n{ flex:0 0 22px; height:22px; display:flex; align-items:center; justify-content:center; border:1px solid var(--card-hairline); font-family:var(--font-mono); font-size:11px; color:var(--ink-on-card); }
 .deck-wizard-page-btn[aria-pressed="true"] .deck-wizard-page-n{ border-color:var(--accent-rest); }
 .deck-wizard-deal{ margin-top:14px; }
-.deck-wizard-deal:disabled{ opacity:.5; cursor:default; }
+.deck-wizard-deal:disabled{ opacity:var(--off-word); cursor:default; }
 .deck-wizard-note{ margin-top:14px; }
 .deck-wizard-note p{ color:var(--ink-on-card); font-size:14px; margin-bottom:10px; }
 .deck-wizard-foot{ display:flex; justify-content:space-between; padding:12px 16px 18px; }

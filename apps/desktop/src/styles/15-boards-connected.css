@@ -223,7 +223,7 @@
 /* the sheet owns a top margin (--ts-top), so the first row is never cut by the page's edge or a scroll; the fields are placed from it and the centred block stays at 40% of the sheet [boards-connected §9] */
 .wz-title-sheet{ --ts-top:1.6em; position:relative; width:100%; min-height:560px; font:inherit; color:inherit; }
 .wz-title-sheet input, .wz-title-sheet textarea{ font:inherit; color:inherit; background:transparent; border:0; outline:none; padding:0; margin:0; resize:none; caret-color:var(--brass); width:100%; }
-.wz-title-sheet input::placeholder, .wz-title-sheet textarea::placeholder{ color:color-mix(in srgb, currentColor 40%, transparent); }
+.wz-title-sheet input::placeholder, .wz-title-sheet textarea::placeholder{ color:var(--text-mid); opacity:1; }
 .wz-ts-contact{ position:absolute; top:var(--ts-top); left:0; width:28ch !important; max-width:50%; white-space:pre-wrap; line-height:1.5; }
 .wz-ts-words{ position:absolute; top:var(--ts-top); right:0; width:40% !important; text-align:right; }
 .wz-ts-mid{ position:absolute; top:40%; left:0; right:0; text-align:center; }
@@ -244,6 +244,15 @@
 .md-bullet-circle::before{ content:'\25E6'; }
 .md-bullet-square::before{ content:''; height:1em; vertical-align:middle; background:linear-gradient(currentColor, currentColor) center / 0.42em 0.42em no-repeat; }
 .md-bullet.md-revealed::before{ content:none; background:none; }
+/* N-1 (Fable's round 2, picture 10): three more bullets, and the numbered line. The NUMBER is never in her words: it is drawn from data-n, which the page sets from the count (store/markRuns.ts listNumbers); the stored marker (`#. `) is hidden like a bullet's. Hanging like a bullet, wider for what a number says (1.1.1. and iii. are wider than a dot). */
+.md-bullet-dash::before{ content:'\2013'; }
+.md-bullet-arrow::before{ content:'\2192'; }
+.md-bullet-tick::before{ content:'\2713'; }
+/* a list line one level in (draftDecoration.ts: class md-in, --lv = its tabs; the tab span before it wears md-tab-in). The tabs are real characters standing in front of the box, each one step (2em, the tab-size) wide, so the box takes the width that is left: it shares the tab's line instead of falling under it, and a wrapped line returns under the item's own words. The 1px is the room that keeps a fractional layout from wrapping the box [Fable, Dec 22, 10:34 pm]. */
+.md-tab-in{ tab-size:2em; }
+.md-line.md-in{ width:calc(100% - var(--lv, 0) * 2em - 1px); }
+.md-number{ padding-left:2.4em; text-indent:-2.4em; }
+.md-number::before{ content:attr(data-n); display:inline-block; min-width:2.4em; box-sizing:border-box; padding-right:.5em; text-indent:0; white-space:nowrap; }
 
 /* AB2 S2 DoD — the typewriter's hold-band on the SCRIPT surface, container-
    mode (the sheet lives inside the bounded .desk-frame-scroll-cap — finding

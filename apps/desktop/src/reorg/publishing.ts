@@ -107,13 +107,13 @@ export function readPublication(entryId: string): PubDoc | null {
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.template;
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     const nb = reorgFor(getTheme()) && prose ? readNotes(e.text ?? '') : null;
-    const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text), html: inlineHtml(n.text) })) : [];
+    const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
     const files = exportPageFiles(nb && nb.notes.length > 0 ? { ...e, text: writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) } : e);
-    const words = wordCount(files.txt);
+    const words = wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote
     parts.push({
-      id: e.id, name: r.name, level: r.level, md: files.md, txt: files.txt, ...(notes.length > 0 ? { notes } : {}),
+      id: e.id, name: r.name, level: r.level, md: files.md, txt: files.txt, src: files.src, ...(notes.length > 0 ? { notes } : {}),
       n: i + 1, heading: r.heading, words,
-      html: prose ? markdownToHtml(files.md) : plainToHtml(files.txt),
+      html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt),
       view: prose ? decorateMarkdownForCard(e.text ?? '', null) : esc(files.txt),
       empty: isEmptyPart(e, words),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
@@ -154,7 +154,7 @@ function assetOut(a: { entryId: string; boxId?: string }, untitled: string): Doc
   if (!s) return null;
   const files = exportPageFiles(s.src);
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
-  return { title: s.title, md: files.md, txt: files.txt, html: prose ? markdownToHtml(files.md) : plainToHtml(files.txt), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
+  return { title: s.title, md: files.md, txt: files.txt, src: files.src, html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
 }
 
 /** The Doc's own assets she can attach: each with the key it is ticked under and the name it is listed by. A missing one (a deleted page, a card gone from its board) is not offered. Light: no file is built. */

@@ -12,7 +12,7 @@
 .wz-note-from{ display:inline-flex; align-items:center; gap:6px; min-width:0; font-size:12px; color:var(--text-mid, #9aa0a8); }
 .wz-note-from-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .wz-note-keep{ margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:8px; padding:7px 12px; background:none; color:var(--text-hi, #e8e6e0); border:1px solid var(--text-mid, #9aa0a8); border-radius:var(--radius-sm, 4px); font:inherit; font-size:13px; cursor:pointer; }
-.wz-note-keep:disabled{ opacity:.45; cursor:default; }
+.wz-note-keep:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-note-keep kbd{ font:inherit; font-size:11px; color:var(--text-mid, #9aa0a8); }
 .wz-note-line, .wz-note-moved{ position:fixed; z-index:1100; left:50%; transform:translateX(-50%); bottom:18px; box-sizing:border-box; max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px; padding:8px 8px 8px 14px; background:var(--ink-900, #14161a); color:var(--text-hi, #e8e6e0); border:1px solid var(--ink-border, #3a3f47); border-radius:var(--radius-sm, 4px); box-shadow:0 6px 20px rgba(0,0,0,.35); font-family:var(--font-ui); font-size:13px; }
 .wz-note-moved{ bottom:64px; }
@@ -27,7 +27,7 @@
 .wz-noteshome-reach{ display:inline-flex; border:1px solid var(--ink-border); }
 .wz-noteshome-reach > button{ padding:4px 11px; border:0; background:none; font:inherit; font-size:11.5px; color:var(--text-mid); cursor:pointer; }
 .wz-noteshome-reach > button[aria-pressed='true']{ background:var(--ink-border); color:var(--text-hi); }
-.wz-noteshome-reach > button:disabled{ opacity:.4; cursor:default; }
+.wz-noteshome-reach > button:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-noteshome-doors{ margin-left:auto; display:flex; align-items:center; gap:6px; }
 .wz-noteshome-doors button, .wz-noteshome-views button{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:28px; height:26px; padding:0; border:1px solid transparent; border-radius:var(--radius-sm, 4px); background:none; color:var(--text-mid); cursor:pointer; }
 .wz-noteshome-doors button{ border-color:var(--ink-border); }

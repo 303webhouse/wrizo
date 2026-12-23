@@ -1,0 +1,33 @@
+/* THE LISTS' BOX (INK, Dec 23; reorg picture menus-r2-10; components/Sliver.tsx ListsBox): its own sheet, since it follows the size tables (52-size-tokens.css) and size-s0-dec18 names each sheet that does. */
+/* AS THE PICTURE (Fable, Dec 23): a well across the whole menu (Sliver.tsx measures it), filled tiles with no outline, sizes from the size tables; it was 320 wide with words at 9 and 10. */
+.wz-lists-box{ --lb-well:color-mix(in srgb, #000 30%, var(--ink-900)); --lb-tile:var(--drawn-fill, var(--ink-800)); container:wz-lists-box / inline-size;
+  position:absolute; top:calc(100% + 4px); left:0; z-index:40; width:min(320px, 86vw); display:flex; flex-direction:column; gap:var(--sz-lb-gap, 6px); padding:10px 12px 12px;
+  background:var(--lb-well); border:0; box-sizing:border-box; box-shadow:0 12px 26px rgba(0, 0, 0, .3); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-lists-box, :root[data-theme='plateau'][data-arbor2-room='day'] .wz-lists-box, :root[data-theme='nomad'][data-nomad-room='light'] .wz-lists-box{ --lb-well:color-mix(in srgb, var(--text-hi) 9%, var(--ink-900)); box-shadow:0 12px 26px rgba(0, 0, 0, .16); }
+/* its three headings are the menu's own (.wz-sliver-h): each look's face, size and capitals */
+.wz-lists-box > .wz-lists-head.wz-lists-head{ margin:6px 0 0; padding:0; border:0; }
+.wz-lists-box > .wz-lists-head.wz-lists-head:first-child{ margin-top:0; }
+.wz-lists-grid{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:4px; }
+.wz-lists-grid--levels{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+@container wz-lists-box (max-width:259.98px){ .wz-lists-grid:not(.wz-lists-grid--levels){ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.wz-lists-chip{ display:block; min-width:0; padding:7px 6px; overflow:hidden; background:var(--lb-tile); border:0; border-radius:0; color:var(--text-hi); cursor:pointer; text-align:left; }
+.wz-lists-chip:hover{ filter:brightness(1.08); }
+.wz-lists-chip:focus-visible, .wz-lists-stepbtn:focus-visible, .wz-lists-switch:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+.wz-lists-chip[data-on='true']{ background:var(--drawn-tint, var(--lb-tile)); color:var(--drawn-chosen-ink, var(--choice)); box-shadow:inset 0 -2px 0 var(--drawn-line, var(--choice)); }
+.wz-lists-sample{ display:flex; flex-direction:column; gap:3px; font-size:round(nearest, calc(11px + 2px * var(--wz-t, 0)), .5px); line-height:1.25; }
+.wz-lists-row{ display:flex; align-items:center; gap:4px; }
+.wz-lists-row i{ font-style:normal; flex:0 0 auto; min-width:1.3em; }
+.wz-lists-row b{ flex:1 1 auto; min-width:0; height:1px; background:currentColor; opacity:.55; }
+.wz-lists-line{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:var(--sz-menu-row-h); font-size:var(--sz-menu-row-words); color:var(--text-hi); }
+.wz-lists-step{ display:inline-flex; align-items:center; gap:4px; }
+.wz-lists-stepbtn{ width:var(--sz-btn-h); height:var(--sz-btn-h); padding:0; background:none; border:0; border-radius:0; font-size:var(--sz-menu-row-words); color:var(--text-mid); cursor:pointer; }
+.wz-lists-stepbtn:hover:enabled{ color:var(--text-hi); }
+.wz-lists-stepbtn:disabled, .wz-lists-switch:disabled{ cursor:default; color:var(--text-mid); }
+.wz-lists-start{ box-sizing:border-box; min-width:calc(44px + 14px * var(--wz-t, 0)); height:var(--sz-btn-h); display:inline-grid; place-items:center; background:var(--lb-tile); color:var(--text-hi); }
+.wz-lists-switch{ position:relative; width:36px; height:20px; padding:0; border:1px solid var(--text-mid); border-radius:10px; background:none; cursor:pointer; }
+.wz-lists-switch span{ position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--text-mid); }
+.wz-lists-switch[data-on='true']{ border-color:var(--drawn-line, var(--choice)); }
+.wz-lists-switch[data-on='true'] span{ left:18px; background:var(--drawn-line, var(--choice)); }
+/* Nomad has its own column of sizes: words 13 to 15.5, labels 13 */
+:root[data-theme='nomad'] .wz-lists-box :is(.wz-lists-line, .wz-lists-stepbtn){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] .wz-lists-box .wz-lists-sample{ font-size:13px; }

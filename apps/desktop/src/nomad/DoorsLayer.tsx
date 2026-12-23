@@ -60,15 +60,20 @@ const BOARD_PER_SIDE = 2, BOARD_PLACES = 48, BOARD_CLEAR = 34, BOARD_HIGH = 0.2,
 function measureBoard(): Box | null {
   if (!document.documentElement.hasAttribute('data-nomad-board')) return null;
   const wrap = document.querySelector('[data-board-window] .board-canvas-wrap')?.getBoundingClientRect();
-  if (!wrap || !(wrap.width > 0)) return null;
+  // A BOARD'S OTHER VIEWS (Fable, Dec 23, 12:44 am: "the two old edge handles... The points of light stand there in the Board's other views"): Storyboard, Outline, Walk, Table and Lineage stand in a column with a lane of sky each side
+  // (useBoardBox.ts), so the points stand in the lanes, as beside a Page, and the handles go
+  const column = wrap ? undefined : document.querySelector('[data-board-lanes] .board-area')?.getBoundingClientRect();
+  // PARKED, NOT DELETED (the canvas only): if (!wrap || !(wrap.width > 0)) return null;
+  const stand = wrap ?? column;
+  if (!stand || !(stand.width > 0)) return null;
   const vw = window.innerWidth, vh = window.innerHeight, taken: number[][] = [];
-  for (const el of document.querySelectorAll('[data-board-window] .board-box, [data-board-window] .wz-beginning, .nomad-here, .board-filter > *, .desk-mode-strip')) {
+  for (const el of document.querySelectorAll('[data-board-window] .board-box, [data-board-window] .wz-beginning, .nomad-shape-strip, .wz-dice-mark, .nomad-here, .board-filter > *, .desk-mode-strip')) {
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0 && r.right > 0 && r.left < vw && r.bottom > wrap.top && r.top < vh) taken.push([r.left, r.top, r.right, r.bottom].map(Math.round));
+    if (r.width > 0 && r.height > 0 && r.right > 0 && r.left < vw && r.bottom > stand.top && r.top < vh) taken.push([r.left, r.top, r.right, r.bottom].map(Math.round));
   }
   const rail = document.querySelector('.wz-reorg-rail'), strip = rail && getComputedStyle(rail).visibility !== 'hidden' ? document.querySelector('.desk-frame-strip')?.getBoundingClientRect() : null;
   const pop = document.querySelector('.wz-cascade-panel')?.getBoundingClientRect();
-  return { railRight: strip && strip.width > 0 ? Math.round(strip.right) : 0, pageLeft: vw / 2, pageRight: vw / 2, panelLeft: pop && pop.width > 40 && pop.left < vw / 2 ? Math.round(pop.right) : 0, panelRight: vw, vw, vh, top: Math.round(wrap.top), taken };
+  return { railRight: strip && strip.width > 0 ? Math.round(strip.right) : 0, pageLeft: column ? Math.round(column.left) : vw / 2, pageRight: column ? Math.round(column.right) : vw / 2, panelLeft: pop && pop.width > 40 && pop.left < vw / 2 ? Math.round(pop.right) : 0, panelRight: vw, vw, vh, top: Math.round(stand.top), taken };
 }
 /** THE NOTES HOME (Fable, Dec 22, 7:19 pm: by day "the path winding under the notes, as the Board has. Scenery only"): the whole window, with nothing to keep clear of; no point of light stands here and no menu opens. */
 function measureNotes(): Box | null {
@@ -170,7 +175,10 @@ export function DoorsLayer() {
   // or its menu could not be opened): the sides whose margin holds doors on this Page, quiet or not (so nothing comes and goes while she types). nomad-v1.css hides that side's handle. nomad-n2-mend M6
   const here = pageIdOf(hash), onBoard = !!box?.taken;
   const clear = onBoard && here && box ? boardDoors(here, box, lanesOf(box), still ? STILL_PER_SIDE : BOARD_PER_SIDE) : null;
-  const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s))).join(' ');
+  // AN OPEN MENU NEEDS NO HANDLE (the walk, Dec 23: Search, opened from the top row, takes the margin, and the old handle came back at its edge): it has its own ×, or its Close. Menus laid out as in Arbor and Machina keep theirs
+  const held = (s: 'left' | 'right'): boolean => (s === 'left' ? hands.tools : hands.tutor) && !document.documentElement.hasAttribute('data-nomad-laid-out');
+  // PARKED, NOT DELETED: const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s))).join(' ');
+  const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s)) || held(s)).join(' ');
   useEffect(() => {
     const root = document.documentElement;
     if (doorSides) root.setAttribute('data-nomad-doors', doorSides); else root.removeAttribute('data-nomad-doors');

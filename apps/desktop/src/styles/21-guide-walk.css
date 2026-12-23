@@ -11,7 +11,7 @@
 .wz-walk .wz-walk-side{ z-index:2; }
 /* every button of the walk's own; the reused scene chooser and "?" keep their own dress */
 .wz-walk button:where(:not(.scenes-chip, .scenes-add, .wz-drawer-note-btn)){ font:inherit; color:inherit; background:none; border:0; border-radius:0; cursor:pointer; padding:0; text-align:left; }
-.wz-walk button:disabled{ opacity:.4; cursor:default; }
+.wz-walk button:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-walk button:focus-visible, .wz-walk .wz-walk-field:focus-visible, .wz-walk .wz-walk-rename:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 .wz-walk .wz-walk-small{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-mid); }
 .wz-walk .wz-walk-actname{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
@@ -104,7 +104,7 @@
 .wz-walk .wz-walk-ai button.wz-lens-head{ padding:0 8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
 .wz-walk .wz-walk-ai button.wz-lens-prompt{ padding:6px 8px; border:1px solid var(--ink-border-strong); font-size:12.5px; line-height:1.35; color:var(--text-mid); }
 .wz-walk .wz-walk-ai button.wz-lens-prompt:hover:not(:disabled), .wz-walk .wz-walk-ai button.wz-lens-prompt:focus-visible{ color:var(--text-hi); border-color:var(--text-low); }
-.wz-walk .wz-walk-ai button.wz-lens-prompt[aria-disabled='true']{ opacity:.5; cursor:default; }
+.wz-walk .wz-walk-ai button.wz-lens-prompt[aria-disabled='true']{ opacity:var(--off-word); cursor:default; }
 .wz-walk .wz-walk-ai .wz-walk-ai-thread{ display:flex; flex-direction:column; gap:8px; }
 .wz-walk .wz-walk-ai .wz-walk-ai-empty, .wz-walk .wz-walk-ai .wz-walk-ai-asked{ margin:0; font-size:12px; line-height:1.4; color:var(--text-mid); overflow-wrap:anywhere; }
 /* the answer, in the live field's dress */

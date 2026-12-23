@@ -1,5 +1,6 @@
 // each logical line is its own inline-block row (`wz-row`, contain: layout style) with the '\n' left between rows, so textContent, innerText and copied text are byte-identical to one block while a keystroke lays out one row [lineRows §1]
-import { decorateLineForCard, EOF_GUARD, readEditorPlainText } from './draftDecoration';
+import { decorateLineForCard, EOF_GUARD, HAS_NUMBER, readEditorPlainText } from './draftDecoration';
+import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
 
 export interface Rows {
@@ -22,6 +23,9 @@ export interface Rows {
   keep: number | null;
   /** PAGE TEMPLATES: the Outline's number / level attributes are on some rows (so a lens that goes off knows to clear them). */
   lensDrawn: boolean;
+  /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
+  /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
+  numberedRows: HTMLElement[];
 }
 
 // What was last WRITTEN into each row, compared instead of the row's innerHTML: the browser's serialisation of our string is not
@@ -53,10 +57,27 @@ export function lineOf(R: Rows, p: number): number {
   return lo;
 }
 
-const rowHtml = (line: string, local: number | null) => decorateLineForCard(line, local);
+// N-1: a numbered line's counted number depends on the lines ABOVE it, so a row cannot know it from its own text. It is worked out from the run the line is in (and, for a list that carries on, the list above): the cost is the length of those runs, and nothing at all for a line that is not numbered.
+const isNumbered = (line: string): boolean => line.includes('#') && readLead(line, { lists: true }).tokens.some((t) => t.kind === 'number');
+const carries = (line: string): boolean => readLead(line, { lists: true }).tokens.some((t) => t.kind === 'number' && t.list?.carry === true);
+export function numberLabelAt(lines: readonly string[], i: number): string | null {
+  const line = lines[i] ?? '';
+  if (!isNumbered(line)) return null;
+  const runStart = (from: number): number => { let j = from; while (j > 0 && isNumbered(lines[j - 1])) j--; return j; };
+  let j = runStart(i);
+  // a list that carries on from the one above counts from where that one ended, so the window reaches back through every list it carries on from
+  while (carries(lines[j])) {
+    let k = j - 1;
+    while (k >= 0 && !isNumbered(lines[k])) k--;
+    if (k < 0) break;
+    j = runStart(k);
+  }
+  return listNumbers(lines.slice(j, i + 1))[i - j]?.label ?? null;
+}
+const rowHtml = (lines: string[], i: number, local: number | null) => decorateLineForCard(lines[i] ?? '', local, numberLabelAt(lines, i));
 // The trailing empty line is where Enter leaves the caret. The guard has to be IN that row: after the row, Chrome draws it at the right margin.
 const lineHtml = (lines: string[], i: number, local: number | null) => {
-  const body = rowHtml(lines[i] ?? '', local);
+  const body = rowHtml(lines, i, local);
   return i === lines.length - 1 && lines.length > 1 && lines[i] === '' ? body + GUARD_HTML : body;
 };
 // no content-visibility here: a skipped row carries no text for innerText, Ctrl+End left the caret off screen, and the way-back restored scroll over estimated rows [lineRows §2]
@@ -73,7 +94,7 @@ const localCaret = (R: Rows, i: number, caret: number | null) => {
 /** Render the whole page as rows (mount, and the recovery path). The caret is placed by the caller. */
 export function mountRows(el: HTMLElement, text: string, caret: number | null): Rows {
   const lines = text.split('\n');
-  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false };
+  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [] };
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
   const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null));
@@ -83,6 +104,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   R.revealLine = at;
   ROWS.set(el, R);
   applyOutlineLens(R);
+  applyListNumbers(R);
   verifyRows(R);
   return R;
 }
@@ -107,6 +129,26 @@ export function applyOutlineLens(R: Rows): void {
     if (row.dataset.lvl !== lvl) row.dataset.lvl = lvl;
   });
   R.lensDrawn = true;
+}
+
+/** N-1: after a write, a numbered row below the changed lines may need a different counted number though its own text did not change (a line inserted above, a list that ended). Only the number's attribute is set (the row's words, its caret and its markup are untouched), and only where it differs; a page with no numbered line costs one look. */
+export function applyListNumbers(R: Rows): void {
+  if (!HAS_NUMBER.test(R.text) && R.numberedRows.length === 0) return;
+  const nums = listNumbers(R.lines);
+  const now: HTMLElement[] = [];
+  const draw = (row: HTMLElement | undefined, want: string | null): void => {
+    if (!row) return;
+    const span = row.querySelector<HTMLElement>('.md-number');
+    if (!span) return;
+    if (want === null) { if (span.hasAttribute('data-n')) span.removeAttribute('data-n'); }
+    else { if (span.getAttribute('data-n') !== want) span.setAttribute('data-n', want); now.push(row); }
+  };
+  // the rows that have a number now ...
+  const had = new Set(R.numberedRows);
+  nums.forEach((n, i) => { if (n) { const row = R.rows[i]; if (row) had.delete(row); draw(row, n.label); } });
+  // ... and the ones that had one last time and no longer do (a row that is gone from the page is only forgotten)
+  for (const row of had) if (row.isConnected) draw(row, null);
+  R.numberedRows = now;
 }
 
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */
@@ -198,6 +240,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   }
   R.revealLine = at;
   applyOutlineLens(R);
+  applyListNumbers(R);
   if (caret !== null && !keptAsIs) placeRowsCaret(R, caret);
   verifyRows(R);
   return true;

@@ -23,7 +23,7 @@
 .wz-tc-switch i{ position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--text-mid); }
 .wz-tc-switch[aria-checked='true']{ border-color:var(--accent-rest); }
 .wz-tc-switch[aria-checked='true'] i{ left:16px; background:var(--accent-rest); }
-.wz-tc-switch:disabled{ cursor:default; opacity:.45; }
+.wz-tc-switch:disabled{ cursor:default; opacity:var(--off-word); }
 .wz-tc-fold{ all:unset; cursor:pointer; box-sizing:border-box; display:flex; justify-content:space-between; width:100%; min-height:34px; align-items:center;
   font:14px/1.3 var(--font-contentLabel); color:var(--text-hi); }
 .wz-tc-fold::after{ content:'\203A'; color:var(--text-mid); }

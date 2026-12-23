@@ -9,7 +9,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-btn{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:8px; height:30px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-btn:hover:not(:disabled), :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-btn:focus-visible{ border-color:var(--text-mid); outline:none; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-btn:disabled{ opacity:.35; cursor:default; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-btn:disabled{ opacity:var(--off-word); cursor:default; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-plan-empty-first{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
 
 /* S2 - the row she types: a "+" before the field */
@@ -56,7 +56,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pfs-btn:hover:not(:disabled){ border-color:var(--ink-border-strong); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pfs-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pfs-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pfs-make:disabled{ opacity:.35; cursor:default; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pfs-make:disabled{ opacity:var(--off-word); cursor:default; }
 /* SAVE AS PRESET (PRESETS-B, My Presets P1; mockup A2): three columns in the From My Sections box */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-sap{ width:min(960px, calc(100vw - 48px)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-sap-body{ gap:24px; min-height:340px; }

@@ -321,7 +321,7 @@ h1, h2, h3 {
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity:var(--off-word);
   cursor: not-allowed;
 }
 

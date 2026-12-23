@@ -8,7 +8,7 @@
 :root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-line[aria-expanded='true']::before{ content:'\2304'; }
 :root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-acts{ display:flex; flex-wrap:wrap; gap:6px 14px; padding:2px 12px 8px; }
 :root:is([data-theme='plateau'], [data-theme='flux']) :is(.reorg-replace-acts > button, .reorg-replace-one){ padding:0; border:0; background:none; font-family:var(--font-ui); font-size:12px; color:var(--text-hi); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-:root:is([data-theme='plateau'], [data-theme='flux']) :is(.reorg-replace-acts > button, .reorg-replace-one)[disabled]{ color:var(--text-mid); opacity:.55; cursor:default; }
+:root:is([data-theme='plateau'], [data-theme='flux']) :is(.reorg-replace-acts > button, .reorg-replace-one)[disabled]{ color:var(--text-mid); opacity:var(--off-mark); cursor:default; }
 :root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-said{ padding:0 12px 8px; font-size:12px; color:var(--text-mid); }
 :root:is([data-theme='plateau'], [data-theme='flux']) .reorg-search-row{ display:flex; align-items:flex-start; }
 :root:is([data-theme='plateau'], [data-theme='flux']) .reorg-search-row > .reorg-search-hit{ flex:1; min-width:0; }
