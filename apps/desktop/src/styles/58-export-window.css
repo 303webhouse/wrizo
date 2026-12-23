@@ -1,0 +1,65 @@
+/* THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx; the Wrizors' export-01). Over the app: ways out, how it goes, the file's own page. Machina first; it draws from the theme's own surfaces and inks. */
+.wz-export-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
+.wz-export{ box-sizing:border-box; width:min(1840px, calc(100vw - 64px)); height:min(1040px, calc(100vh - 64px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-size:14px; outline:none; }
+.wz-export-head{ display:flex; align-items:center; gap:14px; padding:16px 40px; border-bottom:1px solid var(--ink-border); flex:none; }
+.wz-export-head b{ font-size:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.wz-export-title, .wz-export h3{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+.wz-export-sum, .wz-export-keys{ font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); white-space:nowrap; }
+.wz-export-keys{ margin-left:auto; }
+.wz-export-icon{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex:none; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:18px; cursor:pointer; }
+.wz-export-icon:focus-visible, .wz-export button:focus-visible, .wz-export input:focus-visible{ outline:1px solid var(--brass); outline-offset:1px; }
+.wz-export-cols{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 560fr) minmax(0, 560fr) minmax(0, 520fr); gap:0; padding:24px 40px; }
+.wz-export-cols > section{ min-height:0; min-width:0; overflow-y:auto; padding:0 28px; }
+.wz-export-cols > section:first-child{ padding-left:0; }
+.wz-export-cols > section:last-child{ padding-right:0; }
+.wz-export-cols > section + section{ border-left:1px solid var(--ink-border); }
+.wz-export h3{ margin:0 0 12px; font-weight:400; color:var(--text-mid); }
+.wz-export h3 span{ margin-left:12px; letter-spacing:normal; text-transform:none; font-size:14px; }
+.wz-export-how h3{ margin-top:22px; padding-bottom:8px; border-bottom:1px solid var(--ink-border); }
+.wz-export-how h3:first-child{ margin-top:0; }
+.wz-export-cards{ display:grid; grid-template-columns:repeat(2, minmax(0, 268px)); gap:24px; }
+.wz-export-card{ position:relative; height:196px; background:color-mix(in srgb, var(--text-hi) 5%, transparent); border:2px solid transparent; }
+.wz-export-card.is-on{ border-color:var(--brass); }
+.wz-export-pick{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:6px; width:100%; height:100%; padding:16px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-export-doc{ display:inline-flex; align-items:flex-end; justify-content:center; width:58px; height:74px; margin-bottom:auto; padding-bottom:8px; box-sizing:border-box; border:1.5px solid var(--text-hi); font-size:11px; font-weight:700; }
+.wz-export-name{ font-size:16px; font-weight:700; }
+.wz-export-name i{ font-style:normal; font-weight:400; font-size:13px; color:var(--text-mid); }
+.wz-export-card.is-on .wz-export-name{ color:var(--brass); }
+.wz-export-for{ color:var(--text-mid); }
+.wz-export-num{ position:absolute; top:18px; right:58px; color:var(--text-mid); font-size:12px; }
+.wz-export-quick{ position:absolute; top:10px; right:10px; }
+.wz-export-parts{ list-style:none; margin:0 0 8px; padding:0; }
+.wz-export-parts label{ display:flex; align-items:center; gap:12px; min-height:32px; cursor:pointer; }
+.wz-export input[type='checkbox']{ accent-color:var(--brass); margin:0; }
+.wz-export-row{ display:flex; align-items:center; gap:12px; min-height:40px; }
+.wz-export-row > span:first-child{ margin-right:auto; }
+.wz-export-attached{ color:var(--text-mid); }
+.wz-export-switch{ width:18px; height:18px; }
+.wz-export-btn{ height:30px; padding:0 14px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; cursor:pointer; }
+.wz-export-see{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+.wz-export-preview{ flex:1 1 0; min-height:0; width:100%; display:flex; justify-content:center; }
+.wz-export-sheet{ height:100%; max-width:100%; aspect-ratio:612 / 792; box-shadow:0 2px 14px rgba(0,0,0,.35); }
+.wz-export-sheet text{ font-family:'Courier Prime', monospace; fill:#161616; }
+.wz-export-sheet line{ stroke:#161616; stroke-width:.7; }
+.wz-export-word{ box-sizing:border-box; overflow:hidden; padding:8% 10%; background:#fbfbf8; color:#1a1a1a; font-size:9px; line-height:1.6; }
+.wz-export-word p{ margin:0 0 .7em; }
+.wz-export-pager{ display:flex; align-items:center; gap:14px; color:var(--text-mid); }
+.wz-export-before, .wz-export-said{ margin:0; min-height:18px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-mid); text-align:center; }
+.wz-export-said{ text-transform:none; letter-spacing:normal; }
+.wz-export-file{ display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:0 12px; box-sizing:border-box; border:1px solid var(--ink-border); }
+.wz-export-file span{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+.wz-export-file input{ flex:1; min-width:0; background:none; border:0; color:var(--text-hi); font:inherit; }
+.wz-export-file i{ font-style:normal; color:var(--text-mid); }
+.wz-export-go{ flex:none; width:100%; min-height:56px; background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--brass); font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+@media (max-height:900px){
+  .wz-export-card{ height:124px; }
+  .wz-export-doc{ display:none; }
+  .wz-export-cols{ padding:16px 24px; }
+  .wz-export-head{ padding:10px 24px; }
+  .wz-export-go{ min-height:44px; }
+}
+@media (max-width:1500px){
+  .wz-export-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  .wz-export-keys{ display:none; }
+  .wz-export-head .wz-export-sum{ margin-right:auto; }
+}

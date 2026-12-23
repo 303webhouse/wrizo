@@ -19,9 +19,9 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 // a press on the sheet is never a press on the paper (ModeStage onPaperPress would put the caret into the editor under it)
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
-interface Props { entryId: string; onClose: () => void }
+interface Props { entryId: string; onClose: () => void; /** the Export window (reorg/ExportWindow.tsx), where this theme has it */ onExport?: () => void }
 
-function PublishViewImpl({ entryId, onClose }: Props) {
+function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const { t } = useDeskLexicon();
   // read as she opened it (the host flushed the open page's typing first, so this is the newest), and again only when the LIST changes (a Part moved from the Front menu): never on her words
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
@@ -102,6 +102,7 @@ function PublishViewImpl({ entryId, onClose }: Props) {
         <span className="reorg-pub-break" aria-hidden="true" />
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
+        {onExport && <button type="button" className="reorg-pub-btn" data-pub-window onClick={onExport}>{t('exportTitle')}</button>}
         <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
         <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
