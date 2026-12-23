@@ -1,6 +1,7 @@
 import type { Box, JournalEntry, Project } from '../types';
 import { cardText } from './references';
 import { SOURCE_KIND_ID, referenceOf } from './sourceKind';
+import { citesOut } from './citePrinter';
 import { firstLine } from './entryText';
 import { liveBoxes } from './boxTombstones';
 import { stripMarkdownConventions } from './draftFormat';
@@ -154,8 +155,11 @@ export function pageBodyFormatted(entry: JournalEntry): string {
   return entry.pageType === 'script' || entry.pageType === 'board' || entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography' ? dialect : listsForMarkdown(dialect);
 }
 
+// A CITE LEAVES AS IT PRINTS (Cite step 5; store/citePrinter.ts): the file's words are read with each cite already turned. The count's words (pageBodyBare) are not: a cite is not counted
+const asItLeaves = (entry: JournalEntry): JournalEntry => (entry.pageType === 'script' || entry.pageType === 'board' || !entry.text?.includes('[@') ? entry : { ...entry, text: citesOut(entry.text, entry.id) });
 /** The page's words as the page keeps them, markers and all: the source the web page, Word and the PDF are made from (they count the numbers themselves). */
-export function pageBodyDialect(entry: JournalEntry): string {
+export function pageBodyDialect(source: JournalEntry): string {
+  const entry = asItLeaves(source);
   if (entry.pageType === 'script') return entry.script ? serializeScriptDoc(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry);
   // PAGE TEMPLATES - an Outline writes its derived numbers (no leading tab: that is a code block in Markdown) and a Bibliography one
@@ -167,7 +171,8 @@ export function pageBodyDialect(entry: JournalEntry): string {
 
 // "Copy My Words"'s own payload, reused: the same text, conventions
 // stripped back to honest plain reading text.
-export function pageBodyPlain(entry: JournalEntry): string {
+export function pageBodyPlain(source: JournalEntry): string {
+  const entry = asItLeaves(source);
   if (entry.pageType === 'script') return entry.script ? plainScriptWords(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry, true); // the .txt strips the cards' conventions and style spans to their words [pageExport §2]
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'plain');

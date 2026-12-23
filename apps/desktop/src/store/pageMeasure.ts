@@ -15,6 +15,7 @@ import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordS
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
+import { printCites } from './citeMarks';
 import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from './persistence';
 import { compareSections } from './place';
 
@@ -220,7 +221,7 @@ export class LetterPage {
   }
 
   /** Note marks are measured as they print: as their numbers, never their labels (noteMarks.ts). Counted from this Section's own start. */
-  private number(): void { numberNotes(this.host, { fn: 0, en: 0 }); }
+  private number(): void { if (this.lines.some((l) => l.includes('[^') || l.includes('[@'))) { printCites(this.host); numberNotes(this.host, { fn: 0, en: 0 }); } }   // no mark, no walk
 
   private redraw(i: number): void {
     const html = rowMarkupFor(this.lines, i);
@@ -248,7 +249,7 @@ export class LetterPage {
   remeasure(i: number, line: string): boolean {
     if (i < 0 || i >= this.rows.length || this.lines.length !== this.rows.length) return false;
     if (this.lines[i] !== line) {
-      const marked = line.includes('[^') || this.lines[i].includes('[^');
+      const marked = /\[[\^@]/.test(line) || /\[[\^@]/.test(this.lines[i]);
       this.lines[i] = line; this.redraw(i);
       if (marked) this.number();
     }

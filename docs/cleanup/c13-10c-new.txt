@@ -2863,3 +2863,5 @@ exportPrev=Previous Page
 exportNext=Next Page
 exportPagesWords={p} Pages · {w} Words
 exportWords={w} Words
+citeMissing=(source missing)
+citeNoDetails=(details missing)

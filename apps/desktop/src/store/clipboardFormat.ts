@@ -1,5 +1,6 @@
 // a copy puts two formats on the clipboard - plain characters for other apps and Wrizo's markup for Wrizo - both from the one reader (markRuns), line by line, so they cannot disagree [clipboardFormat §1]
 import { escapeTyped, replaceRange } from './hiddenMarks';
+import { citePrinted } from './citeMarks';
 import { closeMark, readEscapes, readLead, readMarks, removeMarkers, stripLine, type MarkRun } from './markRuns';
 import { recordShadow } from './voiceWall';
 
@@ -11,8 +12,7 @@ export interface CopyPayload {
   /** The stored markup of the selection, balanced (what Wrizo receives). */
   fragment: string;
   /** How many lines of the fragment were written as literal text because their markup would not have read back the same. */
-  fallbackLines: number;
-}
+  fallbackLines: number; kept?: string }
 
 const KINDS = ['bold', 'italic', 'underline', 'strike', 'sup', 'sub'] as const;
 // a run's closing mark: `mark` for emphasis, `]{.font-<slug>}` for a font span
@@ -112,12 +112,13 @@ export function copyPayload(text: string, s: number, e: number): CopyPayload {
     }
     ls = le + 1;
   }
-  return { plain: plains.join('\n'), fragment: frags.join('\n'), fallbackLines };
+  const kept = plains.join('\n'), plain = citePrinted(kept);   // a cite leaves as it prints (store/citeMarks.ts)
+  return { plain, fragment: frags.join('\n'), fallbackLines, ...(plain !== kept ? { kept } : {}) };
 }
 
 /** The Wrizo envelope written under WRIZO_MIME: the fragment, with the plain text it was copied beside. */
 export function writeEnvelope(p: CopyPayload): string {
-  return JSON.stringify({ v: 1, text: p.fragment, plain: p.plain });
+  return JSON.stringify({ v: 1, text: p.fragment, plain: p.plain, ...(p.kept !== undefined ? { kept: p.kept } : {}) });
 }
 
 // write both formats and record the PLAIN text as the writer's own ink, so pasting it back passes the Voice Wall; no text/html is written [clipboardFormat §2]
@@ -140,10 +141,10 @@ export function readEnvelope(raw: string | null | undefined, plain: string): str
   let env: unknown;
   try { env = JSON.parse(raw); } catch { return null; }
   if (!env || typeof env !== 'object') return null;
-  const { v, text, plain: ep } = env as { v?: unknown; text?: unknown; plain?: unknown };
+  const { v, text, plain: ep, kept } = env as { v?: unknown; text?: unknown; plain?: unknown; kept?: unknown };
   if (v !== 1 || typeof text !== 'string' || typeof ep !== 'string') return null;
   if (lf(ep) !== lf(plain)) return null;
-  if (stripAll(text) !== lf(ep)) return null;
+  if (stripAll(text) !== lf(typeof kept === 'string' ? kept : ep)) return null;   // with a cite in it, the markup reads as the words she kept, not as they printed
   return text;
 }
 
