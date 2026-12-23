@@ -217,6 +217,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
+  // the row menu's two acts that name a Project (VISUAL-B, Dec 23)
+  rowActAdd: 'Add to This Project',
+  rowActFile: 'Add to a Project…',
   // the Export window (SCRIPT, Dec 23)
   exportWeb: { a: 'Web Page', f: 'Web Page', m: 'Web Page' },
   exportSectionsOf: { a: '{n} of {m} Sections', f: '{n} of {m} Sections', m: '{n} of {m} Sections' },

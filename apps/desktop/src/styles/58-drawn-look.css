@@ -66,3 +66,32 @@
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .drawn-btn):is(:disabled, [aria-disabled='true']):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
   background:color-mix(in srgb, var(--drawn-fill) 55%, var(--drawn-ground)); color:var(--drawn-quiet); box-shadow:inset 0 -2px 0 var(--drawn-quiet);
 }
+
+/* EVERY POP-OUT OF THE RAIL WEARS IT (Fable, Dec 23, 1:11 pm, the walk of Machina): the Front menu's fills and no outline, the orange line under the field she is in.
+   The buttons come by the list above; here are the pop-out's own: its fields, its two door buttons, Save as Preset, the small row marks and the "?" marks. */
+:root .wz-cascade-panel[data-drawn]:not(#_) :is(.wz-doors-more, .wz-save-project, .wz-reorg-icon-btn, .machina2-room-help, .arbor2-room-help, .wz-tc-info){
+  background:var(--drawn-fill); border-color:transparent; box-shadow:none; color:var(--drawn-ink);
+}
+:root .wz-cascade-panel[data-drawn]:not(#_) :is(.wz-doors-more, .wz-save-project, .wz-reorg-icon-btn, .machina2-room-help, .arbor2-room-help, .wz-tc-info):is(:hover, :focus-visible){ border-color:transparent; filter:brightness(1.08); }
+:root .wz-cascade-panel[data-drawn]:not(#_) input:is(:not([type]), [type='text'], [type='search']){ background:var(--drawn-fill); border-color:transparent; box-shadow:none; color:var(--drawn-ink); }
+:root .wz-cascade-panel[data-drawn]:not(#_) input:is(:not([type]), [type='text'], [type='search']):focus{ box-shadow:inset 0 -2px 0 var(--drawn-line); outline:none; }
+/* a choice in force keeps its mark */
+:root .wz-cascade-panel[data-drawn]:not(#_) .wz-cascade-action:is(.active, [aria-pressed='true']){ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
+
+/* THE SHELF'S ROWS (the walk: titles cut to "A line for the a…"): the title has the whole row and takes two lines if it needs them, the date stays on one line,
+   and where there is a pointer the row's boxes wake under it, or on focus, and take no line of their own at rest. A finger finds them as they were. */
+:root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-list-title{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+:root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-row-meta{ white-space:nowrap; }
+@media (hover:hover){
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_){ position:relative; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > .wz-reorg-list-open{ width:100%; flex:1 1 100%; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > :is([data-row-more], [data-unfiled-file], [data-unfiled-trash], [data-reorg-pin-toggle]:not([aria-pressed='true'])){
+    position:absolute; bottom:4px; opacity:0; pointer-events:none;
+  }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-unfiled-trash]{ right:6px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-unfiled-file]{ right:36px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-row-more]{ right:66px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-reorg-pin-toggle]:not([aria-pressed='true']){ right:96px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-reorg-pin-toggle][aria-pressed='true']{ position:absolute; bottom:4px; right:96px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_):is(:hover, :focus-within) > :is([data-row-more], [data-unfiled-file], [data-unfiled-trash], [data-reorg-pin-toggle]){ opacity:1; pointer-events:auto; }
+}
