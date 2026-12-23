@@ -99,7 +99,7 @@ export function ScriptRename({ host, name, open, onClose, onDone }: { host: Name
       <div className="wz-rn-names">
         <input className="wz-rn-old" data-rename-old="" readOnly tabIndex={-1} value={name} aria-label={t('scriptRenameOld')} />
         <span aria-hidden="true" className="wz-rn-arrow">→</span>
-        <input ref={field} className="wz-rn-new" data-rename-new="" value={to} aria-label={t('scriptRenameNew')} spellCheck={false} autoComplete="off" onChange={(e) => setTo(e.target.value)} />
+        <input ref={field} className="wz-rn-new" data-rename-new="" value={to} aria-label={t('scriptRenameNew')} autoComplete="off" onChange={(e) => setTo(e.target.value)} />
       </div>
       {stands && <p className="wz-rn-stands" data-rename-stands="">{fill(t('scriptRenameStands'), { name: typed.toLocaleUpperCase() })}</p>}
       <p className="wz-rn-count" data-rename-count="">{fill(t(places.length === 1 ? 'scriptRenamePlaceOne' : 'scriptRenamePlaces'), { n: places.length, m: n })}</p>
