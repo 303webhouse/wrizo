@@ -4,9 +4,13 @@
 //   K2  the letters go into one text node: the word span is not written from a string on every letter
 //   K3  her words and her caret are as before: drawn and saved as typed, the caret at the tip, one selectionchange a key still reaches those who listen (the drawn block caret, the way back, the page breaks)
 //   K4  after a strike, after Enter, and after she walks into the middle: the caret is at the tip again and the next letter lands there
-//   K5  Flux's drawn block caret still moves with each letter
+//   K5  Flux's drawn block caret still moves with each letter, onto the next word after a space, and down to a new line after Enter
+// Two pictures at 2560 (Flux, Machina) are kept beside the run, caret and all.
 // MUT the reader of K1 goes red on a page that places the caret by hand.
 // Run: node scripts/harness/fix-key-cost-dec23.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -74,12 +78,24 @@ await withHarness(async (app) => {
   const walked = await tip();
   await type('s');
   ok('K4 walked into the middle, then a letter: it lands at the tip and the caret follows it', walked === false && (await drawn()).endsWith('by the fires') && (await tip()) === true, { walked, drawn: (await drawn()).slice(-30) });
+  // K5 after a space and after Enter: the drawn caret goes on
+  const caretXY = () => ev("(() => { const c = document.querySelector('.flux-block-caret'); if (!c) return null; const r = c.getBoundingClientRect(); return r.width ? [Math.round(r.left), Math.round(r.top)] : null; })()");
+  const a = await caretXY(); await type(' '); const b = await caretXY(); await app.typeKeys('\n'); await sleep(400); const c = await caretXY(); await type('now'); const d = await caretXY();
+  ok('K5 after a space the drawn caret stands further on', !!a && !!b && b[0] > a[0] && b[1] === a[1], { a, b });
+  ok('K5 after Enter it stands on the new line, and moves with the letters there', !!b && !!c && !!d && c[1] > b[1] && d[1] === c[1] && d[0] > c[0], { b, c, d });
+  const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'key-cost');
+  fs.mkdirSync(dir, { recursive: true });
+  const shot = async (name) => fs.writeFileSync(path.join(dir, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  await app.emulateDpr(1, 2560, 1250); await sleep(900); await type(' here'); await shot('flux-2560-typing');
+  await ev("window.wrizoTheme.set('machina'); null"); await sleep(900);
+  await ev(`(() => { ${HOST}.focus(); return true; })()`); await type(' and on'); await shot('machina-2560-typing');
+  await app.emulateDpr(1, 1366, 768); await ev("window.wrizoTheme.set('flux'); null"); await sleep(600);
   await ev("location.hash = '#/drawers'"); await sleep(1200);
   await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 });
   await ev('window.wrizoFlushNow(); null'); await sleep(300);
   const kept = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'kc-p') || {}).text ?? null");
   // the Backspace struck the 'n' she had just typed, so what is kept is 'kept oe' (the struck letter is drawn, not saved)
-  ok('K3 what is saved is her words, the struck letter gone', typeof kept === 'string' && kept.endsWith('She writer kept oe\nby the fires'), String(kept).slice(-60));
+  ok('K3 what is saved is her words, the struck letter gone', typeof kept === 'string' && kept.endsWith('She writer kept oe\nby the fires \nnow here and on'), String(kept).slice(-60));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}  [${String(c.detail).slice(0, 300)}]`);
