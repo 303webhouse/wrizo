@@ -34,23 +34,34 @@ try { await withHarness(async (app) => {
       const m = nodes[Math.floor(nodes.length / 2)]; const s = getSelection(); s.collapse(m, m.nodeValue.length); m.parentElement.scrollIntoView({ block: 'center' }); return true; })()`);
     await sleep(800);
     await ev("(() => { if (!window.__kpOn) { window.__kpOn = 1; document.addEventListener('keydown', () => { window.__kp = performance.now(); }, true); } return true; })()");
-    const kinds = { letter: [], space: [], enter: [] };
-    for (let r = 0; r < 12; r += 1) for (const [kind, ch] of [['letter', 'a'], ['letter', 'b'], ['space', ' '], ['letter', 'c'], ['enter', '\n']]) { await app.typeKeys(ch); kinds[kind].push(await ev(AFTER)); await sleep(60); }
-    await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 200 }); await app.cdp('Profiler.start');
-    const KEYS = 60;
-    for (let i = 0; i < KEYS; i += 1) { await app.typeKeys('abc d'[i % 5]); await ev(AFTER); }
-    const { profile } = await app.cdp('Profiler.stop'); await app.cdp('Profiler.disable');
-    const byId = new Map(profile.nodes.map((nn) => [nn.id, nn])); const parent = new Map(); profile.nodes.forEach((nn) => (nn.children || []).forEach((c) => parent.set(c, nn.id)));
-    const name = (nn) => (nn.callFrame.functionName || '(anonymous)') + (nn.callFrame.url ? ' ' + String(nn.callFrame.url).split('/').pop().slice(0, 14) + ':' + (nn.callFrame.lineNumber + 1) : '');
-    const self = new Map(), total = new Map();
-    profile.samples.forEach((sid, i) => { const dt = profile.timeDeltas[i] || 0; let cur = byId.get(sid); self.set(name(cur), (self.get(name(cur)) || 0) + dt); const seen = new Set(); while (cur) { const k = name(cur); if (!seen.has(k)) { seen.add(k); total.set(k, (total.get(k) || 0) + dt); } cur = byId.get(parent.get(cur.id)); } });
-    const top = (m, k) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, k).map(([f, v]) => [f, Math.round(v / KEYS / 10) / 100]);
-    const med = (a) => { const s = a.slice().sort((x, y) => x - y); return Math.round(s[Math.floor(s.length / 2)] * 10) / 10; };
-    out.push({ words: n, stage, keyToFrame: { letter: med(kinds.letter), space: med(kinds.space), enter: med(kinds.enter) }, self: top(self, 40), total: top(total, 60) });
-    console.log(`KEY ${n} ${stage} letter ${med(kinds.letter)} space ${med(kinds.space)} enter ${med(kinds.enter)}`);
+    for (const variant of (stage === 'drafting' ? ['as is', 'cv', 'layer'] : ['as is', 'layer'])) {
+      await ev(`(() => { document.getElementById('kp-v')?.remove(); const s = document.createElement('style'); s.id = 'kp-v'; s.textContent = ${JSON.stringify(variant)} === 'cv' ? '.forward-only-editor .wz-row{ content-visibility:auto; contain-intrinsic-size:auto 1lh; }' : ${JSON.stringify(variant)} === 'layer' ? '.forward-only-editor{ will-change:transform; }' : ''; document.head.appendChild(s); return true; })()`);
+      await sleep(1500);
+      const kinds = { letter: [], space: [], enter: [] };
+      for (let r = 0; r < 8; r += 1) for (const [kind, ch] of [['letter', 'a'], ['letter', 'b'], ['space', ' '], ['letter', 'c'], ['enter', '\n']]) { await app.typeKeys(ch); kinds[kind].push(await ev(AFTER)); await sleep(60); }
+      const events = [];
+      let done; const complete = new Promise((res) => { done = res; });
+      const tap = (method, p) => { if (method === 'Tracing.dataCollected') events.push(...p.value); if (method === 'Tracing.tracingComplete') done(); };
+      app.tap(tap);
+      await app.cdp('Tracing.start', { traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'] }, transferMode: 'ReportEvents' });
+      const KEYS = 30;
+      for (let i = 0; i < KEYS; i += 1) { await app.typeKeys('abc d'[i % 5]); await ev(AFTER); }
+      await app.cdp('Tracing.end'); await complete;
+      // the renderer's main thread: the one that ran the key events
+      const keyTid = events.find((e) => e.name === 'EventDispatch' && e.args?.data?.type === 'keydown');
+      const mine = events.filter((e) => keyTid && e.pid === keyTid.pid && e.tid === keyTid.tid);
+      const sum = new Map(); const add = (n, d) => sum.set(n, (sum.get(n) || 0) + d);
+      const open = new Map();
+      for (const e of mine) { if (e.ph === 'X') add(e.name, e.dur || 0); else if (e.ph === 'B') open.set(e.name, e.ts); else if (e.ph === 'E' && open.has(e.name)) { add(e.name, e.ts - open.get(e.name)); open.delete(e.name); } }
+      const per = Object.fromEntries([...sum.entries()].sort((x, y) => y[1] - x[1]).slice(0, 16).map(([k, v]) => [k, Math.round(v / KEYS / 100) / 10]));
+      const layouts = mine.filter((e) => e.name === 'Layout').slice(0, 3).map((e) => e.args?.beginData || e.args?.data || null);
+      const med = (a) => { const s = a.slice().sort((x, y) => x - y); return Math.round(s[Math.floor(s.length / 2)] * 10) / 10; };
+      out.push({ words: n, stage, variant, keyToFrame: { letter: med(kinds.letter), space: med(kinds.space), enter: med(kinds.enter) }, per, layouts });
+      console.log(`KEY ${n} ${stage} ${variant} letter ${med(kinds.letter)} space ${med(kinds.space)} enter ${med(kinds.enter)} :: ${JSON.stringify(per)}`);
+    }
   }
 }); } catch (e) { console.log('ERROR', e && e.stack || e); }
 const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'key-profile');
 fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'profile.json'), JSON.stringify(out, null, 1));
-console.log(out.length === 4 ? 'KEY-PROFILE VERIFY: PASS (a measurement)' : 'KEY-PROFILE VERIFY: FAIL');
-process.exit(out.length === 4 ? 0 : 1);
+console.log(out.length === 10 ? 'KEY-PROFILE VERIFY: PASS (a measurement)' : 'KEY-PROFILE VERIFY: FAIL ' + out.length);
+process.exit(out.length === 10 ? 0 : 1);
