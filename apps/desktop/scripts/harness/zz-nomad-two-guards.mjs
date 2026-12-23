@@ -8,7 +8,7 @@ const guards = ['scripts/typing-latency-readers-guard.mjs', 'scripts/c13/c13-sta
 let failed = 0;
 for (const guard of guards) {
   const run = spawnSync(process.execPath, [guard], { cwd: desktop, encoding: 'utf8', timeout: 600000 });
-  const tail = `${run.stdout ?? ''}${run.stderr ?? ''}`.trim().split('\n').slice(-6).join('\n');
+  const tail = `${run.stdout ?? ''}${run.stderr ?? ''}`.trim().split('\n').slice(-20).join('\n');
   if (run.status !== 0) failed += 1;
   console.log(`${run.status === 0 ? 'PASS' : 'FAIL'}  ${guard} (exit ${run.status})\n${tail}`);
 }
