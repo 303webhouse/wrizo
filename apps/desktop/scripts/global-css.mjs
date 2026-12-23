@@ -75,6 +75,7 @@ export const MODULE_PARTS = {
     'components/board/CardTurnHandle.tsx',   // NOMAD N3: the handle that turns a Card
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
     'components/board/useBoardPictures.ts',   // a picture dropped or pasted onto a Board
+    'components/board/useDiceHost.ts',   // STUDIO's dice: what the tray at a Board's foot may read and write
     'components/board/BoardFilter.tsx',   // T5: the filter row at the Board's head
     'components/board/tagChips.ts',   // T1: a tag on a Card's face, drawn as a chip
     'components/board/TagPicker.tsx',   // T2: the "#" list in a Card's editor
