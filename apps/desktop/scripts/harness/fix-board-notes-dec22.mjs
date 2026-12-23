@@ -23,7 +23,7 @@ const READ = `(() => {
   const help = document.querySelector('.wz-tutor-panel .wz-drawer-tabnotes .wz-help');
   const inPane = document.querySelector('.wz-tutor-panel .wz-links-pane .wz-help');
   return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'),
-    rowName: document.querySelector('.wz-tutor-panel .wz-drawer-tabs[role="tablist"]')?.getAttribute('aria-label') ?? null,
+    rowName: document.getElementById('wz-tutor-tab-links')?.closest('[role="tablist"]')?.getAttribute('aria-label') ?? null,   // the row holding the tab: Arbor's cloth tabs stand outside the panel
     paneHelp: inPane ? inPane.getAttribute('aria-label') : null,
     boards: [...document.querySelectorAll('.wz-tutor-panel .wz-links-pane [data-graft-group="Boards"] .wz-links-label')].map((e) => (e.textContent || '').trim()),
     ids: tabs.map((t) => t.id.replace('wz-tutor-tab-', '')), words: tabs.map((t) => (t.textContent || '').trim()), chosen: tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.id.replace('wz-tutor-tab-', '') ?? null,
