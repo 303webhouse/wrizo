@@ -121,7 +121,9 @@ await withHarness(async (app) => {
   const offered = await screen(app);
   const went = await view(app, 'table');
   const all = await screen(app);
-  ok('V3: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views[offered.views.length - 1] === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
+  // PARKED (PRESETS-B, Dec 22: a Board with the Person kind also offers Lineage, after Table). The former line's opening, verbatim:
+  //>ok('V3: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views[offered.views.length - 1] === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
+  ok('V3 [successor]: an icon named "Table"; Name and Kind, every text Card by name, "7 of 7 Cards · sorted by Name"', offered.views.filter((v) => v !== 'chart').pop() === 'table' && offered.tableName === 'Table' && went && all.table && !all.canvas
     && all.heads.join() === 'Name,Kind' && all.rows.join() === 'loose,anon,brea,corrow,greyholm,ilse,odren' && all.chips.length === 0 && all.count === '7 of 7 Cards · sorted by Name'
     && J(all.cells.corrow) === J(['Corrow', 'Place']) && J(all.cells.loose) === J(['A loose thought', '—']) && all.offer.join() === 'Kind:Person/Place', J({ offered: offered.views, all }));
 
