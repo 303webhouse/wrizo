@@ -1,0 +1,15 @@
+BOX TURN: granted to lane "chat1" — token matches the grant file.
+REAPER: 0 harness browser(s), 0 owner(s) —  | floor=300s | targets=0
+REAPER: LIVE RUN PRESENT — BOX IS THEIRS. 1 foreign run(s); NOTHING is reaped, whatever any owner or age reads.
+  live pid=32284 "C:\Program Files\nodejs\node.exe" scripts/harness/guided-w3.mjs
+  This is the gate in front of both licences: a pathological file keeps its suite alive, so
+  its browsers are never reapable however old they look. It is the box-free test every
+  lane already runs by hand before taking the box, made canonical inside the runner.
+REAPER: survivors=0 (untouched) in 891ms
+SUITE START HARNESS_PARKED=unset files=1 tree=65d699806 bundle=index-C3Cjy8CK.js/2316287b out=F:\wrizo-work\lanes\chat1\docs\evidence\box-logs\speed-dec22-l104-l103\tmp\wrizo-suite-33800
+(node:33800) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[01/1] OK        exit=0   27s typing-latency-scroll.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; TYPING-LATENCY-SCROLL VERIFY: PASS (10 checks)
+
+SUITE DONE HARNESS_PARKED=unset — 1/1 of 1 returned a passing verdict
+SUITE RESULT: CLEAN — tree=65d699806 bundle=index-C3Cjy8CK.js/2316287b

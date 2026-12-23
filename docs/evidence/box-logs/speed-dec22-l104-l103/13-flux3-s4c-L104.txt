@@ -1,0 +1,91 @@
+S4C STRENGTH (frame j: left-edge midpoint contrast) [2.81,1.84,1.66,1.31,1.33,1.17,1.26,1.12]
+S4C GLOW after the goal: 1057ms 1.00 (target 1) | 2180ms 0.83 (target 0.402) | 3316ms 0.55 (target 0.402) | 4456ms 0.41 (target 0.402) | 5606ms 0.40 (target 0.402) | 6756ms 0.40 (target 0.402) | 7888ms 0.40 (target 0.402) | 9039ms 0.40 (target 0.402) | 10171ms 0.40 (target 0.402) | 11306ms 0.40 (target 0.402)
+S4C GLOW opacity 0/25/50/100 = 0.004 / 0.248 / 0.5 / 0.974311; blue channel above the 0% pixel: 3 / 6 / 10
+S4C VEIL ink (max red of each of the last lines, oldest first): {"short":[146,234],"filled":[6,6,146,234],"noClip":[146,146,146,234],"noDim":[6,6,232,235],"faintDim":[6,6,201,235],"darkDim":[6,6,93,234],"clip3":[6,146,146,234],"inlineInk":[6,6,232,234],"back":[6,6,146,232],"roomSeen":[183,33,146,232],"roomLine":[6,6,146,232],"long":[7,7,8,146,234]}
+
+ROWS-SHADOW VERIFY: PASS (2213 renders checked, shadow == DOM on every one)
+PASS L-CONTROL the L control reads right: Flux's TEXT page stands as the control and Wire In as the arm; a control that stood in Wire In, an arm that stood on TEXT and a wrong flag state are each refused
+PASS MUT-L-CONTROL the parked original test accepts a control that stood in Wire In (blind to it), and the successor refuses it
+PASS DEF Flux Free Write opens Jacked In (zoomed, marked) and is ALWAYS DARK even with the saved Page = light
+PASS CHROME no rail, strip, corkboard, hands or Glitch bar while jacked in (opacity 0, no pointer)
+PASS CHROME-RECT the page's rect does not move while the chrome is away (page primacy)
+PASS COR the corridor stands: nine stepping frames (eight at once) + the lime and brass ones, ONE svg of rails (a fan of >= 20) and ribs (>= 100 ticks) with no animation on it, first in the stage, inert; its animations touch only transform and opacity; no canvas
+PASS PACE the rate rises while she types fast (max 3.3), is set at most 4 times a second (3.1/s), and is 0 after she stops (0) with the frames holding still
+PASS ROWS some of this session's lines compiled (3 rows), at most six, each a step back (the row's scale x~0.92 of the one before, opacity ~-0.15)
+PASS ROW-SCALE each finished row is ONE holder (one transform, one opacity) scaled as a whole about the corridor centre line: every word sits at centre + k x its distance, no word or block has a transform of its own; 7.5% a row, floor 40%, 15% fainter
+PASS MUT-ROW-SCALE the reader goes RED when a row is scaled about its corner instead of the centre line, and green again undone
+PASS ROWS-SESSION none of the seeded (older) text became signal: every compiled word is one she typed this session
+PASS VISIBLE the line she is writing stands inside the page's painted box (the page keeps its room: --wz-page-hl > 100, the box taller than 300 px)
+PASS MUT-VISIBLE the reader goes RED on its mutant (the page squeezed to 90 px) and green again undone
+PASS CARET a press mid-page in Typewriter puts the caret at the END of her text
+PASS GLOW --f3-goal-glow is #57D0F5 at 12% then 4%, none at the edge, never above 14% (radial-gradient(ellipse at center, rgb(87 208 245 / .12) 0%, rgb(87 208 245 / .04) 55%, transparent 100%))
+PASS MUT-TONE-LIGHT the reader goes RED on its mutant (tone light) and green again undone
+PASS MUT-CHROME-VISIBLE the reader goes RED on its mutant (chrome visible) and green again undone
+PASS MUT-GLOW-20% the reader goes RED on its mutant (glow 20%) and green again undone
+PASS MUT-A-FRAME-REMOVED the reader goes RED on its mutant (a frame removed) and green again undone
+PASS POP a milestone pops one brass letter of CHECKPOINT (the newest) after the earned lime one, the unearned ones are DOTS at 4.5:1 or better (no ghost letters), no number, the corridor goes brass for ~0.3 s, and the word fades
+PASS MODE-NOTOGGLE Free Write in Flux IS Jacked In with no Typewriter toggle offered anywhere on the page (no off inside it)
+PASS ESC a tap leaves Jacked In for BUILD on the same doc: the mode is Draft, no Typewriter zoom, the saved (light) tone is back, the caret is at the END and its line is inside the page (visible), the chrome is back, and the reader read "not left" before the press
+PASS BUILD (Draft) is never Jacked In: not marked, no zoom, no Typewriter toggle, even with the shared Typewriter setting on
+PASS ESC-HOLD an Esc held ~0.75 s is not a tap: still Jacked In (the browser keeps the hold for leaving full screen)
+PASS F9 leaves Jacked In for BUILD on the same doc with the caret at the end (the backup where Esc exits full screen), and the reader read "not left" before
+PASS WINDOW the corridor is the whole window (fixed, 0,0, the window's size) and the ground #020C10 shows at six places where the room's navy and the sheet used to (within 8 of it in every channel)
+PASS MUT-WINDOW the reader goes RED when the room's navy shows at the left edge, and green again undone
+PASS EDGE no leftover 1 px line at x 422 (the zoomed sheet's old left edge): the column at x 422 matches the one 6 px left on 95% of the samples from y 179 to 750
+PASS MUT-EDGE the reader goes RED when a 1 px line stands at x 422, and green again undone
+PASS STRENGTH the eight frames stand at the video's depths (half-widths 0.91 .47 .32 .24 .19 .16 .14 .12) with its line strengths: nearest 2.2-3.6:1, next two 1.3-2.4, far five 1.08-1.65 (printed: 2.81 1.84 1.66 1.31 1.33 1.17 1.26 1.12)
+PASS MUT-STRENGTH the reader goes RED when one frame is missing (slot 3), and green again undone
+PASS GLOW-AFTER-GOAL after the goal the glow holds at full for ~2 s, eases down over ~3 s, and stands at 40% (+60% of the fill) from then on, never under 40%
+PASS MUT-GLOW-AFTER-GOAL the reader goes RED when the glow lets go before the hold is over, and when it dips under the 40% floor later
+PASS GLOW-BUILDS the glow reads the goal's progress: ~0 at the start of a lap, ~25% at 62 of 250 words, ~50% at 125, the whole recipe (1.0) at the goal (the lap's celebration)
+PASS GLOW-PIXEL the colour on her line, off her text, rises with the glow: the blue channel is ~+2.8 / +5.6 / +11.3 above the start-of-lap pixel at 25% / 50% / 100% (the recipe's gradient there is 4.9%)
+PASS GLOW-RECIPE at the goal the glow is #57D0F5 at 12% at the centre, 4% at 55%, none at the edge (never above 14%)
+PASS MUT-GLOW-16 the reader goes RED when the glow is set to 16% (the ruled ceiling is 14%), and green again undone
+PASS GLOW-NONE with no goal set the glow is 0 even at 125 words
+PASS GLOW-LANE the quiet lane (an oval of the ground's own colour) covers the rails and frames and sits BELOW the glow, so it never covers it
+PASS MUT-GLOW-LANE the reader goes RED when the glow is put under the lane, and green again undone
+PASS MARK the WRIZO mark is hidden for the whole Jacked In session: after entering, and again after she types and stops (and there is a mark on this page to hide)
+PASS MUT-MARK the reader goes RED when the mark is forced visible, and green again undone
+PASS EXIT the line is there from entry (first seen at full strength within 0.5 s of the corridor mounting), reads WIRED IN · ESC TO UNPLUG, is gone by ~3.6 s (3 s, then a 0.6 s fade), and is 4.5:1 or better on the ground (printed: life 3594 ms, 7.54:1)
+PASS EXIT-STILL with reduced motion the line is a cut: gone at ~3 s with no fade (printed: 2978 ms)
+PASS EXIT-KEY the key the line names is the key that leaves (pressed, it leaves to BUILD), the handler and the line read one constant (jackIn.ts), and the words come through the lexicon (no literal in the component)
+PASS MUT-EXIT the key reader goes RED when the line names a key that does not leave (F4, DEL) and green on the real ones
+PASS NUDGE after 9 s of stillness (counted once the entry line has gone: the earliest ~12.6 s after entry) one quiet line stands below her text: KEEP THE SIGNAL · ANY WORD WILL DO, 4.5:1 or better, not red (printed: shown 12591 ms after entry)
+PASS NUDGE-KEY her next key clears it at once, and after another 9 s of stillness it comes back (no countdown, no penalty)
+PASS MUT-NUDGE the reader goes RED on a red line, a line that is not below her text and a wrong word, and green on the real one
+PASS NUDGE-STILL with reduced motion the nudge is a cut (no fade animation)
+PASS NUDGE-ONLY the nudge, the exit line and the circled X exist only in Jacked In: none in BUILD (Draft), none in Arbor
+PASS NUDGE-ONE-CHANGE taking the nudge out is one small change: only FluxNudge.tsx itself and FluxJackedHints.tsx (one import, one element) mention it
+PASS IDLE-SWITCH with the Skin switch "Idle line" OFF the line never shows (14.5 s of stillness), and with it ON (the default) it does
+PASS MUT-IDLE-SWITCH the reader goes RED when the line shows with the switch off, and when it does not show with the switch on
+PASS IDLE-STILLNESS the pointer moving is not stillness: no line for 16 s while the pointer moves every second (past the 12.6 s earliest), then it comes within ~9 s of the pointer stopping
+PASS IDLE-PLACE the line is centred on the corridor's centre line and its centre stands at the window's foot, 56 px up (printed: 56 px), clear of her words
+PASS MUT-IDLE-PLACE the reader goes RED when the line is off the centre line, at the old place under her writing line, or only half way down the window
+PASS LEAVE-X [#148 successor] typing keeps it at opacity 0; pointer movement shows it; it is still there 3 still seconds later; a key hides it again
+PASS LEAVE-X-LOOK (draft 23, 6a.11) a real button named through the lexicon, a 48 px press area 20 px in from the corner around a 40 px circle 24 px in, FILLED with the ground colour, the X's arms 14 px, the hint "<name> (<key>)" naming the key that works, the quiet label colour at 3:1 or better against the ground (not brass), a 0.2 s fade
+PASS LEAVE-X-HOVER hover is Flux's choice colour (#00C2FF)
+PASS MUT-LEAVE-X the show reader goes RED when the button is kept invisible, and the hide reader goes RED when the button is kept showing through a key
+PASS LEAVE-X-CLICK a click is exactly an Esc tap: BUILD on the same doc, the caret at the END, the saved tone back (the reader read "not left" when the button was made dead)
+PASS LEAVE-X-STILL reduced motion is a cut (no transition on the button: every duration under a millisecond)
+PASS WIRE-IN-WORDS no string a writer can see in Flux contains "jack" (any case): the page's visible text and every label, title and hint while jacked, the entry line, and every value in the lexicon files (0 found)
+PASS MUT-WIRE-IN-WORDS the reader goes RED on the old words (the entry line, the X's name, its hint), a planted JACK in capitals, and a lexicon line with the word, and green on the new ones
+PASS VEIL (the veil's own look, the Typewriter's column mask off; the combined look is the frames') the dim is on HER WORDS ONLY: the writing line reads full strength (#E8F6FA), the line above it the dim (#8F9B9E), every older line shows nothing - on a page just begun, a page of ~5 lines and a long scrolled page; no mask-image and no ::before/::after box is on the editor (Nick, Nov 10: no dark box); the computed colour of the editor is transparent (the gradient paints the words)
+PASS MUT-VEIL the look reader goes RED when the clip is gone (an old line stays), the dim is gone (the line above reads bright), the dim is too faint, the dim is too dark, or the clip is a line too tall; the no-box reader goes RED when the old ground-coloured band is put back; the picture AND the colour reader go RED when an inline pen colour is set on the editor; and green again undone
+PASS VEIL-ROOM a bright line of the room across an older line is not read as her words, and the same line IS seen when the room is left drawn
+PASS CARET-N in Jacked In the caret is a block as wide as an "n" of the page's own font (printed: 14.94 px against an n of 14.95 px)
+PASS MUT-CARET-N the reader goes RED on the old 5 px bar, and green again undone
+PASS DIM the line above the writing line is dimmed to about #8F9B9E (the dim ink #8F9B9E: 6.92:1 on the ground, 5.64:1 at the glow's brightest; floor 4.5)
+PASS MUT-DIM the reader goes RED at a dim ink that is too bright (#C8D6DA, 12:1) and at one that is too faint (#5A6466, 3.4:1), green at #8F9B9E
+PASS GROUND-GATE while jacked the room's circuit ground is NOT drawn (no ground box on the page), and the rows have compiled (2 rows)
+PASS MUT-GROUND-GATE the reader goes RED when a ground box stands on the page while jacked, and green again undone
+PASS DECOMPILE the rows stay on the page, whole and visible, through the leave (every frame for 330 ms after the Esc tap holds the words and their blocks at opacity > 0), and are gone after the fade (107 frames sampled)
+PASS MUT-DECOMPILE the reader goes RED on a cut (the signal removed the instant she leaves) and green on the real fade
+PASS GROUND-BACK after Esc the ground is back on the BUILD page (one box), and its current is running (a point animating)
+PASS MUT-GROUND-BACK the reader goes RED when the current is stopped, and when the ground is gone
+PASS NEWPAGE-14 [successor] a page born in Flux under the flag is 11 pt (Nov 30) (got 11); VOICE the page's default face is Crimson Pro (got "Crimson Pro Variable", Georgia, serif)
+PASS L-METHOD-GREEN the method passes the control against itself (the box's own noise): the control against itself: clock [J median 12.8 <= C 12.8 + 1.3, J p95 28.9 <= C 28.8 + 4.5, J max 33.6 <= 100] cost [J median 21.2 <= C 20.9 + 1.8, J p95 35.6 <= C 34.9 + 3.1]
+FAIL L Corridor adds no latency beyond the control's own spread, on BOTH readings (the frame clock and the main-thread cost per key): Corridor: clock [J median 25.8 <= C 12.7 + 0.8, J p95 34.6 <= C 29.9 + 2.4, J max 41.3 <= 100] cost [J median 14.4 <= C 20.7 + 1.6, J p95 36.9 <= C 34.8 + 3.1]  {"C":{"clock":{"n":264,"median":12.700000047683716,"p95":29.899999856948853,"max":33.200000047683716},"cost":{"n":264,"median":20.700000047683716,"p95":34.799999952316284,"max":41}},"J":{"clock":{"n":264,"median":25.799999952316284,"p95":34.59999990463257,"max":41.299999952316284},"cost":{"n":264,"median":14.399999856948853,"p95":36.90000009536743,"max":56.50000023841858}}}
+FAIL L-MUT-5 the method calls a key that is 5 ms slower RED on the cost reading (the mutant landed: control + 5 ms mutant: clock [J median 15.6 <= C 12.9 + 0.9, J p95 29.9 <= C 30 + 3.2, J max 32.9 <= 100] cost [J median 20.1 <= C 21.9 + 2.4, J p95 37.2 <= C 36.4 + 3.1])  {"C":{"clock":{"n":264,"median":12.899999856948853,"p95":30,"max":32.59999990463257},"cost":{"n":264,"median":21.90000009536743,"p95":36.40000009536743,"max":47.40000009536743}},"J":{"clock":{"n":264,"median":15.599999904632568,"p95":29.90000009536743,"max":32.89999985694885},"cost":{"n":264,"median":20.09999990463257,"p95":37.200000047683716,"max":49.89999985694885}}}
+PASS L-MUT-10 the method calls a key that is 10 ms slower RED on the cost reading (the mutant landed: control + 10 ms mutant: clock [J median 14.2 <= C 13.1 + 1.6, J p95 28.6 <= C 29.8 + 3.3, J max 34.3 <= 100] cost [J median 16.8 <= C 21.6 + 4.1, J p95 41.7 <= C 34.2 + 3.2])
+
+FLUX3-S4C VERIFY: FAIL - 2/83 failed

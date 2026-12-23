@@ -1,0 +1,81 @@
+# L104: space-enter-cost on Actions, L103 65d699806 against 9de7e8544 (a renamed copy, chat1/measure-se-*)
+## run 51256714571 (L103)
+5000w letter: key-to-frame median 22.4 p95 24.4
+5000w space: key-to-frame median 22.4 p95 23.9
+5000w enter: key-to-frame median 21.8 p95 26
+20000w letter: key-to-frame median 22.2 p95 25.7
+20000w space: key-to-frame median 22.5 p95 25.6
+20000w enter: key-to-frame median 22.8 p95 24.4
+50000w letter: key-to-frame median 28.8 p95 42.7
+50000w space: key-to-frame median 35.4 p95 38
+50000w enter: key-to-frame median 35.8 p95 42.6
+## run 51256729837 (L104)
+5000w letter: key-to-frame median 22.4 p95 24.1
+5000w space: key-to-frame median 21.8 p95 36.2
+5000w enter: key-to-frame median 20.9 p95 23.5
+20000w letter: key-to-frame median 21.9 p95 26.2
+20000w space: key-to-frame median 22.3 p95 38.7
+20000w enter: key-to-frame median 21.8 p95 38.3
+50000w letter: key-to-frame median 37.8 p95 48.4
+50000w space: key-to-frame median 39 p95 50.3
+50000w enter: key-to-frame median 37.7 p95 45.8
+## run 51256748227 (L103)
+5000w letter: key-to-frame median 22 p95 24.5
+5000w space: key-to-frame median 21.2 p95 23.9
+5000w enter: key-to-frame median 21.9 p95 40.5
+20000w letter: key-to-frame median 26.5 p95 39.9
+20000w space: key-to-frame median 30.7 p95 38.4
+20000w enter: key-to-frame median 27.2 p95 34.8
+50000w letter: key-to-frame median 40.1 p95 53.6
+50000w space: key-to-frame median 49.7 p95 76.1
+50000w enter: key-to-frame median 43.4 p95 50.1
+## run 51256766835 (L104)
+5000w letter: key-to-frame median 21.9 p95 25.2
+5000w space: key-to-frame median 22 p95 32.1
+5000w enter: key-to-frame median 21.6 p95 23.7
+20000w letter: key-to-frame median 21.3 p95 29.2
+20000w space: key-to-frame median 22.1 p95 37.2
+20000w enter: key-to-frame median 22 p95 35.8
+50000w letter: key-to-frame median 38.4 p95 47.8
+50000w space: key-to-frame median 38.6 p95 61.7
+50000w enter: key-to-frame median 38.6 p95 39.5
+## run 51261922739 (L103)
+5000w letter: key-to-frame median 21.7 p95 25.8
+5000w space: key-to-frame median 21.3 p95 25.3
+5000w enter: key-to-frame median 21.9 p95 27.7
+20000w letter: key-to-frame median 27 p95 40
+20000w space: key-to-frame median 32.2 p95 42.4
+20000w enter: key-to-frame median 32.3 p95 39.2
+50000w letter: key-to-frame median 45.1 p95 59.6
+50000w space: key-to-frame median 52.8 p95 74.7
+50000w enter: key-to-frame median 49 p95 53.1
+## run 51261941037 (L104)
+5000w letter: key-to-frame median 21.9 p95 26.6
+5000w space: key-to-frame median 22 p95 22.9
+5000w enter: key-to-frame median 21.2 p95 23.3
+20000w letter: key-to-frame median 22 p95 32.8
+20000w space: key-to-frame median 22.4 p95 27.2
+20000w enter: key-to-frame median 21.6 p95 37
+50000w letter: key-to-frame median 37.8 p95 45.4
+50000w space: key-to-frame median 39.1 p95 57.4
+50000w enter: key-to-frame median 38.7 p95 50.3
+## run 51261959700 (L103)
+5000w letter: key-to-frame median 21.7 p95 24.7
+5000w space: key-to-frame median 20.7 p95 24.3
+5000w enter: key-to-frame median 21.2 p95 23.1
+20000w letter: key-to-frame median 22.1 p95 35.5
+20000w space: key-to-frame median 21.7 p95 31.9
+20000w enter: key-to-frame median 22.3 p95 30.8
+50000w letter: key-to-frame median 36.8 p95 48
+50000w space: key-to-frame median 38.8 p95 53.1
+50000w enter: key-to-frame median 38.1 p95 40.8
+## run 51261977117 (L104)
+5000w letter: key-to-frame median 22.3 p95 25.8
+5000w space: key-to-frame median 21.6 p95 23.7
+5000w enter: key-to-frame median 20.7 p95 25
+20000w letter: key-to-frame median 22.7 p95 38.5
+20000w space: key-to-frame median 22 p95 44.5
+20000w enter: key-to-frame median 23.2 p95 38.9
+50000w letter: key-to-frame median 39 p95 48.8
+50000w space: key-to-frame median 39 p95 66
+50000w enter: key-to-frame median 39.2 p95 44.3

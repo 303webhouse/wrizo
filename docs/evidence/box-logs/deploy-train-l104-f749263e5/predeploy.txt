@@ -1,0 +1,6 @@
+﻿predeploy 2026-12-23 07:46:48Z
+train-l104-1 f749263e59854d514b0bad59da5f1c02c6b675a5
+main 65d6998062149960f10059db323731680ec4b196
+pair: default 51228272070 on 3f7dd2dd4 (shard 4 re-run 51246645434), reds mended and re-checked (51254138050, 51261079240); parked 51254126250 on 9de7e8544 (shard 9 re-run 51271236850; item112a 51261079240; words-readable 51275801569 green both legs on f749263e5); browserless 51261076028 green
+bundle index-DPl-jRU-.js equals the pair's; live smoke 6/6 before the deploy
+server, package and lockfile diff none; Free Write cost on Actions read met (Fable, Dec 23 12:09 am)

@@ -1,0 +1,16 @@
+BUILD: tree=65d69980 bundle=index-C3Cjy8CK.js builtAt=2026-12-23T03:39:11.585Z lastSrcCommit=2026-12-22T23:39:08.000Z dirtySrcFiles=0 stale=false
+COST-INFO per round work median/p95: C 3.1/4.9 3/4.9 2.9/4.4 3/4.5 | X 3/5.8 3/4.4 2.8/3.7 3/4.5 | W 2.6/3.9 2.5/4.5 2.7/4.3 2.4/3.3 | M 2.6/4 2.7/3.6 2.7/3.7 2.7/3.7
+
+ROWS-SHADOW VERIFY: PASS (405 renders checked, shadow == DOM on every one)
+PASS  P1 every arm stood where it claims (C: Arbor; X: Flux in TEXT; W and M: Flux with Wire In mounted, the Corridor present; no ?flux3 in the URL and none on the root in any arm; the stand-in in M only; Page: Dark; the instrument in place): 16/16
+PASS  P2 the paper Typewriter is off in the Draft arms (C and X): 8/8; W and M are the Corridor (P1)
+PASS  P5 at least 40 keys painted in every arm-round (44 typed each)
+PASS  P6 no key was dropped: in every arm-round the stored page holds the seed plus every typed character
+FAIL  L typing in Wire In on today's Flux (no flag) adds no latency beyond the control's own spread: W median 26.3 <= C 24.7 + 0.8, W p95 35.8 <= C 32.5 + 0.5, no W key over 100 ms  -- C {"n":176,"median":24.7,"p95":32.5,"max":34.5} | W {"n":176,"median":26.3,"p95":35.8,"max":50.7} | C per round median/p95 24.6/32.5 24.7/32.5 25.1/32 25.4/32.2
+PASS  SPLIT (information) median/p95 ms: C Arbor 24.7/32.5 | X Flux TEXT 24.5/32 | W Wire In 26.3/35.8
+PASS  MUT premise: the mutant landed - with its layer undamped it drew through the typing (>= 80% of the frames while the keys landed, every round)
+PASS  COST (information) the key's own synchronous work, median/p95 ms: C Arbor 3/4.7 | X Flux TEXT 2.9/4.5 | W Wire In 2.5/4.3 | M undamped-layer mutant 2.7/3.8
+PASS  COST-W (information) Wire In against the control on the work reading: W median 2.5 vs C 3 + 0.2, p95 4.3 vs C 4.7 + 0.5: the measure passed; this line gates nothing
+PASS  B the build: served index-C3Cjy8CK.js = dist-web's index-C3Cjy8CK.js, built 2026-12-23T03:39:11.585Z after the last src commit 2026-12-22T23:39:08.000Z (tree 65d69980, 0 uncommitted src file(s))
+
+FLUX-WIREIN-LATENCY VERIFY: FAIL - 1/10 failed

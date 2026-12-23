@@ -1,0 +1,33 @@
+ODD short page, scale 1: 0 frames with the block more than 2 letters off; one frame is 17 ms; []
+MEASURE short page, scale 1: {"jacked":true,"dpr":1,"block":true,"words":75,"keys":68,"never":0,"textMs":{"median":9,"worst":17},"caretMs":{"median":9,"worst":17},"gapFrames":{"median":0,"worst":0},"behindLetters":0,"noBlockFrames":0,"frames":526,"selectionchanges":69,"behindAtRest":0}
+PASS K1 short page, scale 1: the block is painted with its letter (the same frame; never more than 1 after)  {"gapFrames":{"median":0,"worst":0},"caretMs":{"median":9,"worst":17},"textMs":{"median":9,"worst":17},"never":0}
+PASS K2 short page, scale 1: the block is never more than 2 letters behind the text  {"behindLetters":0,"behindAtRest":0}
+PASS K3 short page, scale 1: every key typed is on the page  {"typed":68,"shown":68}
+ODD short page, scale 2.5: 0 frames with the block more than 2 letters off; one frame is 17 ms; []
+MEASURE short page, scale 2.5: {"jacked":true,"dpr":2.5,"block":true,"words":75,"keys":68,"never":0,"textMs":{"median":10,"worst":18},"caretMs":{"median":10,"worst":18},"gapFrames":{"median":0,"worst":0},"behindLetters":0,"noBlockFrames":0,"frames":518,"selectionchanges":69,"behindAtRest":0}
+PASS K1 short page, scale 2.5: the block is painted with its letter (the same frame; never more than 1 after)  {"gapFrames":{"median":0,"worst":0},"caretMs":{"median":10,"worst":18},"textMs":{"median":10,"worst":18},"never":0}
+PASS K2 short page, scale 2.5: the block is never more than 2 letters behind the text  {"behindLetters":0,"behindAtRest":0}
+PASS K3 short page, scale 2.5: every key typed is on the page  {"typed":68,"shown":68}
+ODD long page, scale 1: 0 frames with the block more than 2 letters off; one frame is 17 ms; []
+MEASURE long page, scale 1: {"jacked":true,"dpr":1,"block":true,"words":5750,"keys":68,"never":0,"textMs":{"median":10,"worst":19},"caretMs":{"median":10,"worst":19},"gapFrames":{"median":0,"worst":0},"behindLetters":0,"noBlockFrames":0,"frames":540,"selectionchanges":69,"behindAtRest":0}
+PASS K1 long page, scale 1: the block is painted with its letter (the same frame; never more than 1 after)  {"gapFrames":{"median":0,"worst":0},"caretMs":{"median":10,"worst":19},"textMs":{"median":10,"worst":19},"never":0}
+PASS K2 long page, scale 1: the block is never more than 2 letters behind the text  {"behindLetters":0,"behindAtRest":0}
+PASS K3 long page, scale 1: every key typed is on the page  {"typed":68,"shown":68}
+ODD long page, scale 2.5: 0 frames with the block more than 2 letters off; one frame is 17 ms; []
+MEASURE long page, scale 2.5: {"jacked":true,"dpr":2.5,"block":true,"words":5750,"keys":68,"never":0,"textMs":{"median":10,"worst":18},"caretMs":{"median":10,"worst":18},"gapFrames":{"median":0,"worst":0},"behindLetters":0,"noBlockFrames":0,"frames":538,"selectionchanges":69,"behindAtRest":0}
+PASS K1 long page, scale 2.5: the block is painted with its letter (the same frame; never more than 1 after)  {"gapFrames":{"median":0,"worst":0},"caretMs":{"median":10,"worst":18},"textMs":{"median":10,"worst":18},"never":0}
+PASS K2 long page, scale 2.5: the block is never more than 2 letters behind the text  {"behindLetters":0,"behindAtRest":0}
+PASS K3 long page, scale 2.5: every key typed is on the page  {"typed":68,"shown":68}
+ODD short page, scale 2.5, processor 6x slower: 0 frames with the block more than 2 letters off; one frame is 17 ms; []
+MEASURE short page, scale 2.5, processor 6x slower: {"jacked":true,"dpr":2.5,"block":true,"words":75,"keys":68,"never":0,"textMs":{"median":26,"worst":39},"caretMs":{"median":26,"worst":39},"gapFrames":{"median":0,"worst":0},"behindLetters":0,"noBlockFrames":0,"frames":632,"selectionchanges":69,"behindAtRest":0}
+PASS K1 short page, scale 2.5, processor 6x slower: the block is painted with its letter (the same frame; never more than 1 after)  {"gapFrames":{"median":0,"worst":0},"caretMs":{"median":26,"worst":39},"textMs":{"median":26,"worst":39},"never":0}
+PASS K2 short page, scale 2.5, processor 6x slower: the block is never more than 2 letters behind the text  {"behindLetters":0,"behindAtRest":0}
+PASS K3 short page, scale 2.5, processor 6x slower: every key typed is on the page  {"typed":68,"shown":68}
+ODD long page, scale 2.5, processor 6x slower: 0 frames with the block more than 2 letters off; one frame is 24 ms; []
+MEASURE long page, scale 2.5, processor 6x slower: {"jacked":true,"dpr":2.5,"block":true,"words":5750,"keys":68,"never":0,"textMs":{"median":40,"worst":57},"caretMs":{"median":40,"worst":57},"gapFrames":{"median":0,"worst":0},"behindLetters":0,"noBlockFrames":0,"frames":520,"selectionchanges":69,"behindAtRest":0}
+PASS K1 long page, scale 2.5, processor 6x slower: the block is painted with its letter (the same frame; never more than 1 after)  {"gapFrames":{"median":0,"worst":0},"caretMs":{"median":40,"worst":57},"textMs":{"median":40,"worst":57},"never":0}
+PASS K2 long page, scale 2.5, processor 6x slower: the block is never more than 2 letters behind the text  {"behindLetters":0,"behindAtRest":0}
+PASS K3 long page, scale 2.5, processor 6x slower: every key typed is on the page  {"typed":68,"shown":68}
+PASS MUT: the judges go RED on a block that follows only at the end, and pass one that keeps up  {"late":{"median":3,"worst":3},"oneLate":{"median":1,"worst":1}}
+
+WIREIN-CARET-LAG VERIFY: PASS (19 checks)

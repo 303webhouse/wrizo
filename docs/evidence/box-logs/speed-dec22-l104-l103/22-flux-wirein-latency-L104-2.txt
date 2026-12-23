@@ -1,0 +1,16 @@
+BUILD: tree=030b67ac bundle=index-DeYEbv1I.js builtAt=2026-12-23T04:11:11.184Z lastSrcCommit=2026-12-23T02:49:01.000Z dirtySrcFiles=0 stale=false
+COST-INFO per round work median/p95: C 2.4/3.2 2.2/2.8 2.2/3.1 2.3/3.2 | X 2.1/2.8 2.2/3.2 2.3/3.2 2.1/2.7 | W 2.2/2.9 1.9/2.7 1.9/2.5 2/2.7 | M 2.2/2.8 2/2.8 2.1/2.7 2.2/3.1
+
+ROWS-SHADOW VERIFY: PASS (405 renders checked, shadow == DOM on every one)
+PASS  P1 every arm stood where it claims (C: Arbor; X: Flux in TEXT; W and M: Flux with Wire In mounted, the Corridor present; no ?flux3 in the URL and none on the root in any arm; the stand-in in M only; Page: Dark; the instrument in place): 16/16
+PASS  P2 the paper Typewriter is off in the Draft arms (C and X): 8/8; W and M are the Corridor (P1)
+PASS  P5 at least 40 keys painted in every arm-round (44 typed each)
+PASS  P6 no key was dropped: in every arm-round the stored page holds the seed plus every typed character
+PASS  L typing in Wire In on today's Flux (no flag) adds no latency beyond the control's own spread: W median 25.4 <= C 25 + 0.8, W p95 32.9 <= C 32.4 + 1.1, no W key over 100 ms
+PASS  SPLIT (information) median/p95 ms: C Arbor 25/32.4 | X Flux TEXT 24.9/32.7 | W Wire In 25.4/32.9
+PASS  MUT premise: the mutant landed - with its layer undamped it drew through the typing (>= 80% of the frames while the keys landed, every round)
+PASS  COST (information) the key's own synchronous work, median/p95 ms: C Arbor 2.2/3.2 | X Flux TEXT 2.2/3.2 | W Wire In 2/2.7 | M undamped-layer mutant 2.1/2.8
+PASS  COST-W (information) Wire In against the control on the work reading: W median 2 vs C 2.2 + 0.2, p95 2.7 vs C 3.2 + 0.4: the measure passed; this line gates nothing
+PASS  B the build: served index-DeYEbv1I.js = dist-web's index-DeYEbv1I.js, built 2026-12-23T04:11:11.184Z after the last src commit 2026-12-23T02:49:01.000Z (tree 030b67ac, 0 uncommitted src file(s))
+
+FLUX-WIREIN-LATENCY VERIFY: PASS (10 checks)
