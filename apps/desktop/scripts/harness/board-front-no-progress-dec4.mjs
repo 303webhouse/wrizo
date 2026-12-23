@@ -48,7 +48,7 @@ await withHarness(async (app) => {
     W.wrizoFlushNow(); })(); null`);
 
   // what opens the Front menu here: the handle where one is drawn, else Nomad's point of light (its points look again within two seconds)
-  const opener = async () => { for (let i = 0; i < 24; i += 1) { const s = await ev("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : document.querySelector(\".nomad-door[data-side='left']\") ? \".nomad-door[data-side='left']\" : ''"); if (s) return s; await new Promise((r) => setTimeout(r, 250)); } return '.wz-sliver-grip'; };
+  const opener = async () => { for (let i = 0; i < 24; i += 1) { const s = await ev("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : document.querySelector('.nomad-door[data-side=left]') ? '.nomad-door[data-side=left]' : ''"); if (s) return s; await new Promise((r) => setTimeout(r, 250)); } return '.wz-sliver-grip'; };
   for (const [theme, name] of [['plateau', 'Arbor'], ['machina', 'Machina'], ['flux', 'Flux'], ['nomad', 'Nomad']]) {
     for (const [w, h] of [[1366, 768], [2560, 1440]]) {
       const at = `[${name} ${w}]`;
