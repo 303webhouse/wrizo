@@ -14,8 +14,11 @@ export const SEAM = 'wz-seam';
 const STATE = new WeakMap<HTMLElement, Seam[]>();
 
 export const seamsOf = (el: HTMLElement): Seam[] => STATE.get(el) ?? [];
-export const sameSeams = (a: readonly Seam[], b: readonly Seam[]): boolean => a.length === b.length && a.every((s, i) => s.at === b[i]!.at && sigOf(s) === sigOf(b[i]!));
-const sigOf = (s: Seam): string => JSON.stringify([s.brk, s.foot, s.footNum, s.footRight, s.head, s.headNum]);
+// what a seam says, made once per seam: it is compared on every key
+const SIGS = new WeakMap<Seam, string>();
+const sigOf = (s: Seam): string => { let v = SIGS.get(s); if (v === undefined) { v = JSON.stringify([s.brk, s.foot, s.footNum, s.footRight, s.head, s.headNum]); SIGS.set(s, v); } return v; };
+/** Whether every seam the page should carry is on it. */
+export const seamsStand = (el: HTMLElement): boolean => el.getElementsByClassName(SEAM).length === (STATE.get(el)?.length ?? 0);
 
 /** Whether a node is a seam or stands inside one (the observers on the page skip their own). */
 export const inSeam = (n: Node): boolean => !!(n instanceof Element ? n : n.parentElement)?.closest(`.${SEAM}`);
@@ -78,7 +81,7 @@ function insertAt(row: HTMLElement, col: number, seam: HTMLElement): void {
 /** Make every row that should carry a seam carry it. Cheap where nothing is missing: a row that still holds its seams is left alone. */
 export function placeSeams(el: HTMLElement, rows: ReadonlyArray<HTMLElement | null>, starts: readonly number[]): void {
   const list = STATE.get(el);
-  if (!list || !list.length || !rows.length) return;
+  if (!list || !list.length || !rows.length || el.getAttribute('spellcheck') !== 'true') return;   // Revise only
   const rowOf = (p: number): number => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid]! <= p) lo = mid; else hi = mid - 1; } return lo; };
   for (let k = 0; k < list.length;) {
     const i = rowOf(list[k]!.at);

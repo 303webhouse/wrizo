@@ -21,7 +21,7 @@ import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
 import { clearMarks, drawMarks } from '../store/pageMarks';
 import { rowsFor, lineOf, rowsOffsetOf, caretPastSeam } from '../store/lineRows';
-import { sameSeams, screenLineStart, seamsOf, setSeams, type Seam } from '../store/seams';
+import { screenLineStart, seamsOf, seamsStand, setSeams, type Seam } from '../store/seams';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -116,14 +116,26 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       }
       return out;
     };
+    // what the seams were last measured for: her text, and whatever else wraps a line or changes their words. The same: nothing is touched
+    let seamText: string | null = null, seamKey = '';
+    let composing = false;   // an input method is writing: its text node is left alone
     const drawSeams = (ed: HTMLElement) => {
-      let want = seamList(ed);
+      if (ed.getAttribute('spellcheck') !== 'true') {
+        if (seamsOf(ed).length) { setSeams(ed, [], [], []); mo.takeRecords(); }
+        seamText = null;
+        return;
+      }
       const R = rowsFor(ed);
-      if (!want || !R || sameSeams(seamsOf(ed), want)) return;
-      // measured again with none on the page: a seam her words have moved off its line's start would bend the wrapping it is measured in
-      if (seamsOf(ed).length) { setSeams(ed, [], R.rows, R.starts); want = seamList(ed) ?? []; }
+      if (!R || R.stale || composing) return;
+      const cs = getComputedStyle(ed);
+      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, breaks, before, head, mySetup, aboveSetup]);
+      if (seamText === R.text && seamKey === key && seamsStand(ed)) return;
+      // measured with none on the page, always: a seam her words have moved off its line's start would bend the wrapping it is measured in
+      setSeams(ed, [], R.rows, R.starts);
+      const want = seamList(ed) ?? [];
       setSeams(ed, want, R.rows, R.starts);
       caretPastSeam(ed, want.map((x) => x.at));
+      seamText = R.text; seamKey = key;
       mo.takeRecords();   // our own spans are not a change of hers
     };
 
@@ -295,6 +307,9 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     if (col) attrs.observe(col, { attributes: true, subtree: true, attributeFilter: ['data-zoom', 'style', 'class', 'spellcheck'] });   // spellcheck: she went into or out of Revise
     attrs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-cast', 'data-arbor2-room'] });
     scroll.addEventListener('keydown', onKey, true);
+    const onCompose = (e: Event) => { composing = e.type === 'compositionstart'; };
+    scroll.addEventListener('compositionstart', onCompose, true);
+    scroll.addEventListener('compositionend', onCompose, true);
     document.addEventListener('selectionchange', onSel);
     // the first count, after first paint
     let first = 0;
@@ -304,6 +319,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       unsubscribe();
       mo.disconnect(); ro.disconnect(); attrs.disconnect();
       scroll.removeEventListener('keydown', onKey, true);
+      scroll.removeEventListener('compositionstart', onCompose, true);
+      scroll.removeEventListener('compositionend', onCompose, true);
       scroll.removeEventListener('scroll', onScroll);
       clearTimeout(scrollT);
       document.removeEventListener('selectionchange', onSel);
