@@ -66,7 +66,7 @@ export function MarksList({ t, entryId, onGo }: { t: (k: DeskTermId) => string; 
       {snap.count > 0 && (
         <ul className="wz-marks-rows" data-marks-rows="">
           {snap.rows.map((r) => (
-            <li key={r.id} className="wz-marks-row" data-mark-row={r.id} data-mark-colour={r.c} data-comment={r.note !== null ? 'true' : undefined} data-gone={r.gone ? 'true' : undefined} data-lit={snap.lit.includes(r.id) ? 'true' : undefined}>
+            <li key={r.id} className="wz-marks-row" data-mark-row={r.id} data-mark-colour={r.c} data-comment={r.note !== null ? 'true' : undefined} data-gone={r.gone ? 'true' : undefined} data-lit={snap.lit.includes(r.id) ? 'true' : undefined} data-open={snap.box === r.id ? 'true' : undefined}>
               <button type="button" className={`wz-marks-go wz-marks-${r.c}`} disabled={r.gone} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'jump', mark: r.id })}>
                 {r.n !== null ? <span className={`wz-marks-num wz-marknum-${r.c}`} data-mark-n={r.n} aria-hidden="true">{r.n}</span> : <span className="wz-marks-swatch" aria-hidden="true" />}
                 {r.note !== null

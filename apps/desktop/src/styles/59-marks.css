@@ -34,7 +34,7 @@
 .wz-marks-colour{ position:static; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:calc(40px + 10px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); padding:0 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-btn-words, 12px); cursor:pointer; }
 .wz-marks-colour:hover:not(:disabled), .wz-marks-colour:focus-visible{ border-color:var(--text-low); outline:none; }
 .wz-marks-colour:disabled{ color:var(--text-low); cursor:default; }
-.wz-marks-swatch{ display:inline-block; width:calc(14px + 4px * var(--wz-t, 0)); height:calc(14px + 4px * var(--wz-t, 0)); box-sizing:border-box; background:var(--wz-sw-ground); border-bottom:2px var(--wz-sw-style) var(--wz-sw-line); }
+.wz-marks-swatch{ flex:none; display:inline-block; width:calc(17px + 7px * var(--wz-t, 0)); height:calc(17px + 7px * var(--wz-t, 0)); box-sizing:border-box; background:var(--wz-sw-ground); border-bottom:2px var(--wz-sw-style) var(--wz-sw-line); }
 .wz-marks-note{ margin:0 0 8px; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 12px); line-height:1.4; color:var(--text-mid); }
 .wz-marks-rows{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
 .wz-marks-row{ display:flex; align-items:center; gap:8px; }
@@ -68,18 +68,28 @@
 .wz-marknum:hover, .wz-marknum:focus-visible, .wz-marknum[data-open='true']{ outline:2px solid var(--brass, #d98b2b); outline-offset:1px; }
 .wz-marks-num{ flex:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:calc(17px + 7px * var(--wz-t, 0)); height:calc(17px + 7px * var(--wz-t, 0)); border:1px solid var(--wz-mk-rim, transparent); background:var(--wz-mk-num, #444); color:var(--wz-mk-num-ink); font-size:calc(10px + 4px * var(--wz-t, 0)); font-weight:600; line-height:1; }
 .wz-marks-said{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
-.wz-marks-comment-words{ color:var(--text-hi); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.wz-marks-said .wz-marks-words{ color:var(--text-mid); font-size:calc(var(--sz-menu-row-words, 12px) - 1px); }
+.wz-marks-comment-words{ color:var(--text-hi); font-family:var(--font-proseSerif); font-size:calc(var(--sz-menu-row-words, 13px) + 2px); line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-marks-said .wz-marks-words{ color:var(--drawn-quiet, var(--text-mid)); font-family:var(--font-proseSerif); font-size:var(--sz-menu-row-words, 13px); }
 .wz-marks-row[data-lit='true'] .wz-marks-go{ border-color:var(--brass, #d98b2b); }
+/* Fable, Dec 23 12:53 pm (L109): the Comment whose box is open is lit in the list: a fill, and the orange line at its left */
+.wz-marks-row[data-open='true'] .wz-marks-go{ background:color-mix(in srgb, var(--text-hi) 9%, transparent); box-shadow:inset 2px 0 0 var(--drawn-line, var(--brass, #d98b2b)); }
+/* 2: the number stands at her first line, not between the two */
+.wz-marks-row[data-comment='true'] .wz-marks-go{ align-items:flex-start; }
+.wz-marks-row[data-comment='true'] .wz-marks-num{ margin-top:calc((1.35 * (var(--sz-menu-row-words, 13px) + 2px) - (17px + 7px * var(--wz-t, 0))) / 2); }
+/* 5: the x wakes under the pointer or on focus, as on every other row of the Back menu */
+@media (hover:hover){
+  .wz-marks-row .wz-marks-bin{ opacity:0; transition:opacity .12s; }
+  .wz-marks-row:hover .wz-marks-bin, .wz-marks-row:focus-within .wz-marks-bin, .wz-marks-bin:focus-visible{ opacity:1; }
+}
 .wz-marks-row[data-gone='true'] .wz-marks-words{ font-style:italic; }
 .wz-marks-comment{ min-width:calc(28px + 8px * var(--wz-t, 0)); }
-.wz-markbox{ position:fixed; z-index:72; box-sizing:border-box; width:calc(262px + 138px * var(--wz-t, 0)); max-width:calc(100vw - 16px); padding:6px; background:var(--desk-ground, #1c1f23); border:1px solid var(--ink-border-strong); color:var(--text-hi); }
+.wz-markbox{ position:fixed; z-index:72; box-sizing:border-box; width:calc(262px + 138px * var(--wz-t, 0)); max-width:calc(100vw - 16px); padding:6px; background:var(--drawn-ground, var(--desk-ground, #1c1f23)); border:0; box-shadow:0 8px 26px rgba(0,0,0,.34), 0 1px 3px rgba(0,0,0,.28); color:var(--text-hi); }
 .wz-markbox-bar{ display:flex; align-items:center; gap:4px; margin:0 0 6px; }
 .wz-markbox-gap{ flex:1; }
 .wz-markbox-bar button{ position:static; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); padding:0; background:none; border:1px solid transparent; border-bottom:2px solid transparent; color:var(--text-hi); font-size:calc(15px + 4px * var(--wz-t, 0)); line-height:1; cursor:pointer; }
 .wz-markbox-bar button[data-on='true']{ border-bottom-color:var(--brass, #d98b2b); }
 .wz-markbox-bar button:hover, .wz-markbox-bar button:focus-visible{ border-color:var(--text-low); outline:none; }
-.wz-markbox-words{ display:block; box-sizing:border-box; width:100%; min-height:calc(54px + 20px * var(--wz-t, 0)); padding:8px; resize:none; background:var(--desk-ground-raised, rgba(255,255,255,.05)); border:0; outline:none; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); line-height:1.4; }
+.wz-markbox-words{ display:block; box-sizing:border-box; width:100%; min-height:calc(54px + 20px * var(--wz-t, 0)); padding:8px; resize:none; background:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); border:0; outline:none; color:var(--text-hi); font-family:var(--font-proseSerif); font-size:var(--sz-menu-row-words, 13px); line-height:1.4; }
 /* NOMAD takes its page tone from its ROOM, not from data-page (which says light in both rooms; Fable, 9:49 am, item 5): by night the dark set, by day the light one. Its words carry a glow of the sheet's colour (nomad-v1.css); a marked word does not, it would turn its ground to a gradient. */
 :root[data-theme='nomad']:not([data-nomad-room='light']){
   --wz-mk-fill-1: #5B8FD9; --wz-mk-fill-2: #E0708F; --wz-mk-fill-3: #B3A58A;

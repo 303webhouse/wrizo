@@ -147,6 +147,30 @@ try { await withHarness(async (app) => {
   // Q9 (first half): nothing leaks
   ok('Q9 nothing leaks into the words: the editor\'s text is the entry\'s text byte for byte, and the numbers and the box are not inside the editor', (await edText()) === TEXT && (await ev(`!document.querySelector('${ED} [data-mark-number], ${ED} [data-mark-box]')`)), J({ same: (await edText()) === TEXT }));
 
+  // Q10: Fable's points of Dec 23, 12:53 pm (L109), read from the real rows
+  await wake();
+  const q10 = await ev(`(() => {
+    const rows = [...document.querySelectorAll('[data-mark-row]')];
+    const c = rows.find((r) => r.dataset.comment === 'true'), h = rows.find((r) => r.dataset.comment !== 'true');
+    if (!c || !h) return null;
+    const cw = c.querySelector('.wz-marks-comment-words'), cq = c.querySelector('.wz-marks-said .wz-marks-words'), hw = h.querySelector('.wz-marks-words'), n = c.querySelector('.wz-marks-num'), sw = h.querySelector('.wz-marks-swatch'), go = c.querySelector('.wz-marks-go');
+    const r = (el) => el.getBoundingClientRect(), f = (el) => getComputedStyle(el);
+    return { cwLeft: r(cw).left, hwLeft: r(hw).left, numW: r(n).width, swW: r(sw).width, numMid: r(n).top + r(n).height / 2, cwMid: r(cw).top + r(cw).height / 2,
+      face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: r(c) };
+  })()`);
+  await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 650, buttons: 0 }); await sleep(500);
+  const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
+  if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 20, y: q10.row.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 40, y: q10.row.top + 12, buttons: 0 }); await sleep(500); }
+  const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
+  ok('Q10 (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at her first line; her words are in the reading face, the Comment 2 over and the marked words quiet at the row\'s size; the x is off until the pointer is on the row',
+    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cwMid) < 4 && q10.face === q10.qface && q10.face !== q10.uiface && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && Number(binOff) === 0 && Number(binOn) === 1, J({ q10, binOff, binOn }));
+  await selectWords('folded in his pocket'); await sleep(200);
+  const nowNum = await numbers();
+  if (nowNum.length) await press(`[data-mark-number="${nowNum[0].id}"]`, 700);
+  const lit10 = await ev(`(() => { const li = document.querySelector('[data-mark-row][data-open="true"]'); const b = document.querySelector('[data-mark-box]'); const w = document.querySelector('[data-mark-words]'); if (!li || !b || !w) return null; const g = getComputedStyle(li.querySelector('.wz-marks-go')), bs = getComputedStyle(b), ws = getComputedStyle(w); return { shadow: g.boxShadow, bg: g.backgroundColor, boxBorder: bs.borderTopWidth, boxShadow: bs.boxShadow, wordsBg: ws.backgroundColor, boxBg: bs.backgroundColor, face: ws.fontFamily }; })()`);
+  ok('Q10 (points 6 and 7) the open Comment\'s row is lit in the list (a fill and a line at its left); the box has no line of its own, a soft shadow, and her words stand in a field with its own fill, in the reading face', !!lit10 && /inset/.test(lit10.shadow) && !/rgba\(0, 0, 0, 0\)/.test(lit10.bg) && lit10.boxBorder === '0px' && lit10.boxShadow !== 'none' && lit10.wordsBg !== lit10.boxBg && lit10.face === q10?.face, J({ lit10, face: q10?.face }));
+  await ev("document.querySelector('[data-mark-box-close]')?.click(); true"); await sleep(400);
+
   // Q8: more Comments on a line than the margin holds
   const ID8 = 'mk5-page';
   const LINE = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen.';
