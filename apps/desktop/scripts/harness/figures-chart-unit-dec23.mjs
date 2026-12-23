@@ -157,6 +157,8 @@ async function run(label, drawSrc, capsSrc) {
   ok('K3 a caption that ends its own way is not given another full stop', say('MLA', 'figure', { caption: 'Which book is right?' })[1][0] === 'Fig. 1. Which book is right?');
   // U
   ok('U1 the same rows give the same drawing', KINDS.every(([k, r]) => draw(k, r).svg === draw(k, r).svg));
+  const kindsIn = (file) => (fs.readFileSync(file, 'utf8').match(/type ChartKind = ([^;]+);/)?.[1] ?? '').replace(/\s/g, '');
+  ok('U4 the four kinds are the engine\'s four', kindsIn(DRAW).length > 0 && kindsIn(DRAW) === kindsIn(path.join(SRC, 'store', 'figures.ts')), [kindsIn(DRAW), kindsIn(path.join(SRC, 'store', 'figures.ts'))]);
   return fails;
 }
 

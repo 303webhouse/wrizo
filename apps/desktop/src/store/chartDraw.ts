@@ -5,7 +5,8 @@
 //   COLOUR  bars, a line and dots are the first colour; a pie takes the eight in order, never shuffled and never round again; her words are in the page's own ink
 //   PIE     more than eight slices, a number below zero, or nothing but zero: no pie (the drawing is bars, and `refused` says why)
 //   ROOM    where the labels need more height than was asked, the drawing is taller (`height` says how tall); no label stands on another
-import type { ChartKind } from './figures';
+// the engine's four kinds (store/figures.ts), written here too so this file reads nothing of it; its check holds the two lists together
+export type ChartKind = 'bars' | 'line' | 'pie' | 'dots';
 
 export interface ChartRow { label: string; value: number; text?: string }
 export interface ChartData { kind: ChartKind; rows: readonly ChartRow[]; xName?: string; yName?: string }
