@@ -101,7 +101,9 @@ await withHarness(async (app) => {
   // Arbor and Flux are worn as they are live (the redesigns, which have all three doors), so each door is its own control. Nomad is read at the Section's list of presets, which is the door it draws here.
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor is on for a device that asked for nothing, as Machina is, so only Flux and Nomad stay in this loop and Arbor's reading is its own line below). The former line, verbatim:
   //>for (const [code, theme, word, all] of [['A', 'plateau', 'Arbor', true], ['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
-  for (const [code, theme, word, all] of [['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). So only Nomad stays in this loop and Flux is read below. The former line, verbatim:
+  //>for (const [code, theme, word, all] of [['F', 'flux', 'Flux', true], ['N', 'nomad', 'Nomad', false]]) {
+  for (const [code, theme, word, all] of [['N', 'nomad', 'Nomad', false]]) {
     for (const plans of [null, '1']) {
       await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
       const r = await four(app, theme, plans);
@@ -116,6 +118,14 @@ await withHarness(async (app) => {
     const r = await four(app, 'plateau', plans);
     ok(`A${plans ? '1' : ''} Arbor [successor], a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: the My Presets door, the "Session Notes" row and the Game answer`,
       r.worn === 'plateau' && r.page && r.m.doors && r.m.mine && r.n.notes && r.g.game, r);
+  }
+
+  // Flux (Dec 22): as Arbor, a device that asked for nothing has all three doors, the Session Notes row and the Game answer
+  for (const plans of [null, '1']) {
+    await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
+    const r = await four(app, 'flux', plans);
+    ok(`F${plans ? '1' : ''} Flux [successor], a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: the My Presets door, the "Session Notes" row and the Game answer`,
+      r.worn === 'flux' && r.page && r.m.doors && r.m.mine && r.n.notes && r.g.game, r);
   }
 
   const off = await four(app, 'machina', '0');
