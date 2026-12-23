@@ -9,6 +9,10 @@
 //   N7  the held land is under 8 KB, and read back it draws the same lines
 //   N8  the time, measured
 //   M*  each of these goes red on a land spoiled on purpose
+// Fable's notes on the first sheets (Dec 23, 8:15 am):
+//   N9   water follows the frame: a river that reaches the sheet's edge leaves it; none runs along it
+//   N10  no threads: no slit or spit of land or water thinner than about a hundredth of the sheet
+//   N11  the grid does not show: no small stream runs ruler-straight
 // Run (from apps/desktop): node scripts/harness/new-land-unit.mjs
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -86,7 +90,7 @@ const coastBad = (lines) => {
 const filledOf = (z) => {
   const f = new Int16Array(N).fill(32767); const queue = [];
   for (let i = 0; i < N; i++) if (!isLand(z, i)) f[i] = 0;
-  for (let i = 0; i < N; i++) if (isLand(z, i) && nb(i, false).some((n) => !isLand(z, n))) { f[i] = z[i]; queue.push(i); }
+  for (let i = 0; i < N; i++) if (isLand(z, i) && (i % W === 0 || i % W === W - 1 || i < W || i >= N - W || nb(i, false).some((n) => !isLand(z, n)))) { f[i] = z[i]; queue.push(i); }   // (Fable, Dec 23: the edge drains like the sea)
   while (queue.length) { let best = 0; for (let k = 1; k < queue.length; k++) if (f[queue[k]] < f[queue[best]]) best = k; const c = queue.splice(best, 1)[0]; for (const n of nb(c, true)) if (isLand(z, n)) { const v = Math.max(z[n], f[c]); if (v < f[n]) { f[n] = v; queue.push(n); } } }
   return f;
 };
@@ -96,7 +100,7 @@ const riverBad = (land, lines, filled) => {
     if (r.points.length !== r.cells.length || r.widths.length !== r.points.length || r.points.length < 2) return `river ${k} is misshapen`;
     for (let i = 0; i + 1 < r.cells.length; i++) {
       const a = r.cells[i], b = r.cells[i + 1];
-      if (!nb(a, true).includes(b)) return `river ${k} jumps`;
+      if (a !== b && !nb(a, true).includes(b)) return `river ${k} jumps`;
       if (filled[b] > filled[a]) return `river ${k} runs uphill ${filled[a]} to ${filled[b]}`;
       if (r.widths[i + 1] < r.widths[i]) return `river ${k} narrows`;
     }
@@ -104,7 +108,8 @@ const riverBad = (land, lines, filled) => {
     if (r.end === 'sea' && isLand(land.z, last)) return `river ${k} stops short of the sea`;
     if (r.end === 'lake' && !inLake(end)) return `river ${k} stops short of its lake`;
     if (r.end === 'river' && !lines.rivers.some((o, j) => j !== k && o.points.slice(0, -1).some((p) => p[0] === end[0] && p[1] === end[1]))) return `river ${k} joins nothing`;
-    if (!['sea', 'lake', 'river'].includes(r.end)) return `river ${k} ends nowhere`;
+    if (r.end === 'edge' && !(end[0] === 0 || end[0] === 1 || end[1] === 0 || end[1] === 1)) return `river ${k} stops short of the frame`;
+    if (!['sea', 'lake', 'river', 'edge'].includes(r.end)) return `river ${k} ends nowhere`;
   }
   const x = crossings(lines.rivers.map((r) => r.points), false);
   return x ? `${x} river crossings` : '';
@@ -127,6 +132,54 @@ const lockBad = (old, fresh, next, c) => {
   return '';
 };
 const outsideMoved = (a, b, c) => { let n = 0; for (let i = 0; i < N; i++) if (cellDist(i, c) > c.r && a.z[i] !== b.z[i]) n++; return n; };
+
+// the longest stretch a river runs beside one side of the sheet (cells within two of it), as a share of the sheet's width
+const alongFrame = (lines) => {
+  let worst = 0;
+  const near = [(p) => p[0] * (W - 1) <= 2, (p) => (1 - p[0]) * (W - 1) <= 2, (p) => p[1] * (H - 1) <= 2, (p) => (1 - p[1]) * (H - 1) <= 2];
+  for (const r of lines.rivers) for (const side of near) {
+    let run = 0, from = null;
+    for (const p of r.points) { if (side(p)) { if (!from) from = p; else run = Math.max(run, Math.sqrt((p[0] - from[0]) ** 2 + ((p[1] - from[1]) / 1.6) ** 2)); } else from = null; }
+    worst = Math.max(worst, run);
+  }
+  return worst;
+};
+// the narrowest neck or slit of a coast: a point of one stretch against another stretch well along the line, in sheet widths
+const thinnest = (lines) => {
+  const P = (p) => [p[0], p[1] / 1.6], segs = [], grid = new Map(), key = (x, y) => x * 4096 + y, CELL = 0.02;
+  lines.coasts.forEach((r, ring) => r.points.forEach((p, i) => {
+    if (r.edge[i]) return;
+    const a = P(p), b = P(r.points[(i + 1) % r.points.length]), k = segs.push({ a, b, ring, i, n: r.points.length }) - 1;
+    for (let x = Math.floor(Math.min(a[0], b[0]) / CELL); x <= Math.floor(Math.max(a[0], b[0]) / CELL); x++) for (let y = Math.floor(Math.min(a[1], b[1]) / CELL); y <= Math.floor(Math.max(a[1], b[1]) / CELL); y++) { if (!grid.has(key(x, y))) grid.set(key(x, y), []); grid.get(key(x, y)).push(k); }
+  }));
+  let least = 1;
+  for (const s of segs) {
+    const [px, py] = s.a, cx = Math.floor(px / CELL), cy = Math.floor(py / CELL);
+    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (const k of grid.get(key(x, y)) ?? []) {
+      const t = segs[k];
+      // the same stretch is not a neck: eight points either way along the line are left out
+      if (t.ring === s.ring && Math.min((t.i - s.i + s.n) % s.n, (s.i - t.i + s.n) % s.n) <= 8) continue;
+      const dx = t.b[0] - t.a[0], dy = t.b[1] - t.a[1], u = Math.max(0, Math.min(1, ((px - t.a[0]) * dx + (py - t.a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      least = Math.min(least, Math.sqrt((px - t.a[0] - u * dx) ** 2 + (py - t.a[1] - u * dy) ** 2));
+    }
+  }
+  return least;
+};
+// the longest ruled stretch of any small stream: points carrying on within a few degrees of one direction, in cells
+const ruled = (lines) => {
+  let worst = 0;
+  for (const r of lines.rivers) {
+    let start = 0, dir = null;
+    for (let i = 1; i < r.points.length; i++) {
+      const dx = (r.points[i][0] - r.points[i - 1][0]) * (W - 1), dy = (r.points[i][1] - r.points[i - 1][1]) * (H - 1), len = Math.sqrt(dx * dx + dy * dy);
+      if (!len) continue;
+      const d = [dx / len, dy / len];
+      if (r.widths[i] > 1 || !dir || d[0] * dir[0] + d[1] * dir[1] < 0.995) { start = i - 1; dir = r.widths[i] > 1 ? null : d; }
+      if (dir) worst = Math.max(worst, Math.sqrt(((r.points[i][0] - r.points[start][0]) * (W - 1)) ** 2 + ((r.points[i][1] - r.points[start][1]) * (H - 1)) ** 2));
+    }
+  }
+  return worst;
+};
 
 // ---- N0 ----
 {
@@ -184,6 +237,24 @@ ok(rich >= total * 0.85, 'N3b and there is something to see: at least 85 lands i
   ok(!!up && riverBad(land, up, f) !== '', 'M3 a river run backwards fails');
   let low = -1; for (let i = 0; i < N; i++) if (!isLand(land.z, i)) { low = i; break; }
   ok(highBad(land, { ...lines, peaks: [{ x: 0, y: 0, cell: low }] }) !== '', 'M4 a peak set in the sea fails');
+}
+
+// ---- N9, N10, N11: Fable's notes (Dec 23, 8:15 am) ----
+{
+  const frame = [], thread = [], rule = [];
+  for (const shape of SHAPES) for (let seed = 1; seed <= 200; seed++) {
+    const land = L.roll(shape, seed), lines = linesOf(land);
+    const a = alongFrame(lines); if (a > 0.08) frame.push(`${shape} ${seed}: ${(a * 100).toFixed(0)}% of the width`);
+    const b = thinnest(lines); if (b < 0.007) thread.push(`${shape} ${seed}: ${(b * 100).toFixed(2)}%`);
+    const c = ruled(lines); if (c > 3.2) rule.push(`${shape} ${seed}: ${c.toFixed(1)} cells`);
+  }
+  ok(frame.length === 0, 'N9 no river runs along the sheet\'s edge for more than a twelfth of its width (200 seeds of each shape)', `${frame.length} fail: ${frame.slice(0, 5).join('; ')}`);
+  ok(thread.length === 0, 'N10 no slit or spit of the coast is thinner than about a hundredth of the sheet', `${thread.length} fail: ${thread.slice(0, 5).join('; ')}`);
+  ok(rule.length === 0, 'N11 no small stream runs ruler-straight for more than about three cells', `${rule.length} fail: ${rule.slice(0, 5).join('; ')}`);
+  const straight = [[0.1, 0.1], [0.12, 0.12], [0.14, 0.14], [0.16, 0.16], [0.18, 0.18], [0.2, 0.2]];
+  const along = { rivers: [{ points: [[0.0, 0.2], [0.005, 0.5], [0.01, 0.8]], widths: [1, 1, 1] }] };
+  const slit = { coasts: [{ points: [[0.2, 0.2], ...Array.from({ length: 12 }, (_, k) => [0.2 + 0.02 * (k + 1), 0.2]), ...Array.from({ length: 12 }, (_, k) => [0.46 - 0.02 * (k + 1), 0.204])], edge: new Array(25).fill(false) }] };
+  ok(alongFrame(along) > 0.08 && thinnest(slit) < 0.007 && ruled({ rivers: [{ points: straight, widths: straight.map(() => 1) }] }) > 3.2, 'M9 a river laid along the frame, a slit, and a ruled stream are each caught');
 }
 
 // ---- N5 ----
