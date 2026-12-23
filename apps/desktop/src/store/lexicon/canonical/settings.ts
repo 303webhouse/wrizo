@@ -105,6 +105,7 @@ export const CANONICAL_SETTINGS = {
 
   // one plain sentence per themed word, Arbor's forms; Flux's are in OVERRIDES [deskLexicon §58]
   helpGrafts: 'Grafts join pages, cards and boards.',
+  helpGathered: 'What you have gathered: notes, sources, and the Pages and Boards joined to this one.',   // the Notes tab's "?" (Fable, Dec 22); the same in every theme
   helpTemplates: 'Ready-made page layouts.',
   helpFreeWrite: 'Write forward only. No going back to edit.',
   helpPublish: 'Share a page as a link or a file.',

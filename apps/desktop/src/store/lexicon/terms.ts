@@ -277,7 +277,7 @@ export type DeskTermId =
   // flat lexicon lookup; only the surrounding labels/disclosures live here.
   | 'tutorOpen' | 'tutorClose' | 'tutorTitle'
   // PHASE 1 (S3) - the right drawer's tab row. 'drawerLinks' is the per-theme word that replaces "Connections" (Arbor: Grafts, Flux: Links).
-  | 'tutorTabTutor' | 'drawerLinks' | 'drawerRightTabsLabel'
+  | 'tutorTabTutor' | 'drawerLinks' | 'drawerRightTabsLabel' | 'drawerBoardTabsLabel'
   | 'tutorDockClose'
   | 'tutorLensConsistency' | 'tutorLensStructure' | 'tutorLensFragments'
   | 'tutorLensConsistencyEmpty' | 'tutorLensFragmentsEmpty' | 'tutorLensFragmentsNote'
@@ -704,7 +704,7 @@ export type DeskTermId =
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'
   // one plain sentence per themed word, behind its own "?" (store/help.ts, HelpButton) [deskLexicon §19]
-  | 'helpGrafts' | 'helpTemplates' | 'helpFreeWrite' | 'helpPublish'
+  | 'helpGrafts' | 'helpGathered' | 'helpTemplates' | 'helpFreeWrite' | 'helpPublish'
   | 'tutorConversationRetry' | 'pageHomeLoose' | 'pageHomeJournal' | 'pageHomeProject' | 'pageHomeAlso'
   // E1 S2 — Publish's copy path, working and legible. A brief confirmation
   // (the existing ActionToast quiet-line pattern) after a genuine copy
