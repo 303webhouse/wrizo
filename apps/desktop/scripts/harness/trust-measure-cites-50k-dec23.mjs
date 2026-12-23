@@ -26,7 +26,7 @@ try {
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoFlushNow === 'function'", { label: 'the seams', timeout: 30000 });
     const VARIANTS = { drawn: '', today: '.md-cite-t::before{content:none!important}.md-cite-t .md-fn-ch{display:inline!important;width:auto!important;-webkit-text-fill-color:currentColor!important}.md-cite .md-mark-hidden{font-size:inherit!important;opacity:1!important}' };
     await js(`window.wrizoCreateJournalPage({ id: 'ms-src', pageType: 'board', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z', text: 'References', boxes: ${JSON.stringify(CARDS)} }); null`);
-    for (const mode of ['drafting', 'journal']) {
+    for (const mode of ['drafting']) {
       const id = 'sp-' + mode;
       await js(`window.wrizoDocSettings && window.wrizoDocSettings.set('${id}', { styleGuide: 'apa' }); null`);
       await js(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })}); null`);
@@ -35,19 +35,22 @@ try {
       await sleep(4000);
       await js(INSTRUMENT);
       await js("(() => { let s = document.getElementById('probe'); if (!s) { s = document.createElement('style'); s.id = 'probe'; document.head.appendChild(s); } s.textContent = ''; return null; })()");
-      const med = {};
+      const med = {}, prof = {};
+      const profiled = async (name, run) => { await app.cdp('Profiler.enable'); await app.cdp('Profiler.setSamplingInterval', { interval: 200 }); await app.cdp('Profiler.start'); await run(); const { profile } = await app.cdp('Profiler.stop'); await app.cdp('Profiler.disable'); const byId = new Map(profile.nodes.map((n) => [n.id, n])), self = (prof[name] ||= new Map()); profile.samples.forEach((sid, i) => { const cf = byId.get(sid).callFrame; const k = `${cf.functionName || '(anon)'}@${cf.lineNumber + 1}:${cf.columnNumber + 1}`; self.set(k, (self.get(k) || 0) + (profile.timeDeltas[i] || 0)); }); };
       for (let pass = 1; pass <= 6; pass += 1) for (const [name, css] of (pass % 2 ? Object.entries(VARIANTS) : Object.entries(VARIANTS).reverse())) {
         await js(`document.getElementById('probe').textContent = ${JSON.stringify(css)}; null`);
         if (mode === 'drafting') await js(`(() => { const ed = ${LIVE}; ed.focus(); const row = ed.querySelectorAll('.wz-row')[20 * ${every} - 1]; const t = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); row.scrollIntoView({ block: 'center' }); return null; })()`);
         else await js(`${LIVE}.focus(); null`);
         await sleep(900);
         const t = []; for (let i = 0; i < 60; i += 1) { await app.typeKeys('abcdefghij'[i % 10]); const dt = await js(AFTER); if (i >= 8) t.push(dt); }
+        await profiled(name, async () => { for (let i = 0; i < 60; i += 1) { await app.typeKeys('klmnopqrst'[i % 10]); await js(AFTER); } await sleep(2500); });
         (med[name] ||= []).push(...t); ran += 1;
       }
+      for (const [name, self] of Object.entries(prof)) console.log(`M50P ${name} ms per key: ${[...self.entries()].filter(([k]) => !k.startsWith('(idle)')).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([k, v]) => `${k} ${(v / 360000).toFixed(2)}`).join(' | ')}`);
       for (const [name, all] of Object.entries(med)) console.log(`M50S mode=${mode} ${name} keys=${all.length} median ${q(all, 0.5).toFixed(1)} ms mean ${(all.reduce((x, y) => x + y, 0) / all.length).toFixed(1)} p95 ${q(all, 0.95).toFixed(1)} ms`);
       await js("location.hash = '#/'; null"); await sleep(1500);
     }
   });
 } catch (e) { console.log('M50 stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e))); }
-console.log(`\nTRUST-MEASURE-CITES-50K VERIFY: ${ran === 24 ? 'PASS (24 readings)' : `FAIL - ${ran}/24 readings`}`);
-process.exit(ran === 24 ? 0 : 1);
+console.log(`\nTRUST-MEASURE-CITES-50K VERIFY: ${ran === 12 ? 'PASS (12 readings)' : `FAIL - ${ran}/12 readings`}`);
+process.exit(ran === 12 ? 0 : 1);
