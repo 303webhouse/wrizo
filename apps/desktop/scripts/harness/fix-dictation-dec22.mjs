@@ -288,11 +288,13 @@ await withHarness(async (app) => {
           const counted = after.count ? Number((String(after.count).match(/\d+/) || [null])[0]) : null;
           const rec = { stream: stid, surface: sid, theme, verdict, saved: ST.law ? savedV : `${saved}x`, visibleTail: norm(after.visible).slice(-60), wordsOnPage: words, countRow: counted, anywhere, perKey, base: norm(before).slice(0, 20), ...note };
           observed.push(rec);
-          const openFW = sid === 'freewrite' && ['WORD', 'IMEPHRASE', 'HYPO', 'TWO'].includes(stid) && verdict === 'TWICE';
-          if (openFW) {   // OPEN DICT-1 (found by this check, Dec 22): reported, not mended here; the line below flips the day it is mended
-            console.log(`OPEN DICT-1 ${label}: a committed composition is drawn twice on Free Write (saved once; the count row counts it once) ${J(rec)}`);
-            ok(`OPEN DICT-1 ${label}: the doubled draw is still there (this line goes red the day it is mended, and is then retired with the carve-out)`, verdict === 'TWICE' && savedV === 'SAVED', J(rec));
-          } else if (ST.law) {
+          // RETIRED with the DICT-1 mend (Dec 22; Fable: the lines "are retired in the same commit"). They asserted the doubled draw was STILL there. Their successor is the LAW lines below, which now hold
+          // Free Write's compositions like every other surface's (and fix-dict1-dec22.mjs holds the mend's own edges). The old lines, verbatim:
+          //   const openFW = sid === 'freewrite' && ['WORD', 'IMEPHRASE', 'HYPO', 'TWO'].includes(stid) && verdict === 'TWICE';
+          //   if (openFW) {   // OPEN DICT-1 (found by this check, Dec 22): reported, not mended here; the line below flips the day it is mended
+          //     console.log(`OPEN DICT-1 ${label}: a committed composition is drawn twice on Free Write (saved once; the count row counts it once) ${J(rec)}`);
+          //     ok(`OPEN DICT-1 ${label}: the doubled draw is still there (this line goes red the day it is mended, and is then retired with the carve-out)`, verdict === 'TWICE' && savedV === 'SAVED', J(rec));
+          if (ST.law) {
             ok(`LAW ${label}: lands once, whole and in order, nothing left of the hypothesis (${verdict})`, verdict === 'LANDS', J(rec));
             ok(`LAW ${label}: what is saved holds the phrase once (${savedV})`, savedV === 'SAVED', J(rec));
             if (S.hasCount && counted !== null) ok(`LAW ${label}: the count row says the words on the page (${counted} vs ${words})`, counted === words, J(rec));

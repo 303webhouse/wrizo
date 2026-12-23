@@ -1,0 +1,5 @@
+PASS L-METHOD-GREEN the method passes the control against itself (the box's own noise): the control against itself: THE BAR, the key's work plus that frame's work [J median 3.8 <= C 3.7 + 0.4, J p95 19.7 <= C 20 + 3] clock, printed beside [J median 26.2 <= C 25.8 + 2.1, J p95 34.9 <= C 34.4 + 4.5, J max 43.4 <= 100]
+PASS L-MUT-5 the method calls a key that is 5 ms slower RED on the cost reading (the mutant landed: control + 5 ms mutant: THE BAR, the key's work plus that frame's work [J median 9.1 <= C 3.6 + 0.5, J p95 27.3 <= C 20.5 + 3.9] clock, printed beside [J median 26.5 <= C 25.8 + 2, J p95 34.1 <= C 34.1 + 2.8, J max 62.7 <= 100])
+PASS L-MUT-10 the method calls a key that is 10 ms slower RED on the cost reading (the mutant landed: control + 10 ms mutant: THE BAR, the key's work plus that frame's work [J median 22.1 <= C 3.7 + 0.7, J p95 33.4 <= C 21.3 + 4.3] clock, printed beside [J median 26.5 <= C 25.9 + 2.9, J p95 36.2 <= C 35.9 + 5.3, J max 46.1 <= 100])
+
+L-METHOD VERIFY: PASS (3 checks)

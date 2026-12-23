@@ -36,7 +36,8 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
           sheet lives. */}
       {/* PAGE SETUP IS ONE PLACE (POLISH, Dec 18; Nick, 11:03 am; Fable's order of 12:10 pm): with the redesign on, which is every writer, it stands on the Front menu's Text tab (reorg/PageSetupFolds.tsx) and not here. The old panel keeps it
           where it stood when the redesign is off (`?reorg=0`, the tests' way back; Fable, Dec 19, 5:02 pm: item83f's Make Default read it here). As it stood: <PageSetupZone entry={subject.entry} /> */}
-      {!reorgFor(typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null) && <PageSetupZone entry={subject.entry} />}
+      {/* a script reads none of Page Setup, so it is offered none (Fable, Dec 22) */}
+      {!reorgFor(typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null) && subject.entry.pageType !== 'script' && <PageSetupZone entry={subject.entry} />}
       {/* B2 S4 — Places: the Home zone (single-select) + Boards zone (true
           checkboxes), for the page underfoot. Supersedes PageFace's own
           retired Move/Copy verb. */}

@@ -57,7 +57,7 @@ import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
-import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
+import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
@@ -415,7 +415,7 @@ export function App() {
       // follows the wipe has nothing left to write back.
       saveHerWords();
       if (force !== true) {
-        const attempt = await attemptSignOut(() => syncOnce(), countDirtyRecords);
+        const attempt = await attemptSignOut(() => syncForSignOut(), countDirtyRecords);
         // a file still waiting to upload is unsaved work like any other (the file store)
         const waiting = await waitingFilesAfterSending();
         if (attempt.kind === 'blocked') {
