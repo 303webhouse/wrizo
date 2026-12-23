@@ -14,14 +14,14 @@
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanPoint, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { sameSetup, type PageSetup } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
 import { clearMarks, drawMarks } from '../store/pageMarks';
-import { rowsFor, lineOf, rowsOffsetOf, caretPastSeam } from '../store/lineRows';
-import { screenLineStart, seamsOf, seamsStand, setSeams, stepOffSeam, type Seam } from '../store/seams';
+import { rowsFor, lineOf, caretPastSeam } from '../store/lineRows';
+import { renumberSeams, screenLineStart, seamsOf, seamsStand, setSeams, stepOffSeam, type Seam } from '../store/seams';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -107,35 +107,40 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const out: Seam[] = [];
       if (head && aboveSetup && (shows(aboveSetup) || shows(mySetup))) out.push(seamAt(0, 0, aboveSetup, mySetup, before));
       if (!shows(mySetup)) return out;
+      // (in Draft and Revise her clean text IS the rows' text, so a break's offset is a place in them: no walk of the page)
       for (let k = 0; k < breaks.length; k += 1) {
-        const pt = cleanPoint(ed, breaks[k]!);
-        const raw = pt ? rowsOffsetOf(R, pt.node, pt.offset) : null;
-        if (raw === null) continue;
-        const i = lineOf(R, Math.min(raw, R.text.length)), row = R.rows[i];
-        if (row) out.push(seamAt(breaks[k]!, R.starts[i]! + screenLineStart(row, raw - R.starts[i]!), mySetup, mySetup, before + k + 1));
+        const i = lineOf(R, breaks[k]!), row = R.rows[i];
+        if (row) out.push(seamAt(breaks[k]!, R.starts[i]! + screenLineStart(row, breaks[k]! - R.starts[i]!), mySetup, mySetup, before + k + 1));
       }
       return out;
     };
-    // what the seams were last measured for: her text, and whatever else wraps a line or changes their words. The same: nothing is touched
-    let seamText: string | null = null, seamKey = '';
+    // WHAT THE SEAMS WERE LAST MEASURED FOR: what wraps a line or changes their words, and each break's place in ITS OWN paragraph. A letter typed anywhere else moves no seam (each row wraps by itself),
+    // so a pause then touches nothing: only a paragraph that holds a break, or a new width, face, setup or page count, is measured again
+    let seamKey = '', seamSpots: (string | number)[] = [];
     let composing = false;   // an input method is writing: its text node is left alone
     const drawSeams = (ed: HTMLElement) => {
       if (ed.getAttribute('spellcheck') !== 'true') {
         if (seamsOf(ed).length) { setSeams(ed, [], [], []); mo.takeRecords(); }
-        seamText = null;
+        seamKey = '';
         return;
       }
       const R = rowsFor(ed);
       if (!R || R.stale || composing) return;
       const cs = getComputedStyle(ed);
-      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, breaks, before, head, mySetup, aboveSetup]);
-      if (seamText === R.text && seamKey === key && seamsStand(ed)) return;
-      // measured with none on the page, always: a seam her words have moved off its line's start would bend the wrapping it is measured in
+      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, breaks.length, before, head, mySetup, aboveSetup]);
+      const spots: (string | number)[] = [];
+      for (const o of breaks) { const i = lineOf(R, o); spots.push(o - R.starts[i]!, R.lines[i]!); }
+      if (seamKey === key && spots.length === seamSpots.length && spots.every((v, i) => v === seamSpots[i]) && seamsStand(ed)) {
+        const lead = seamsOf(ed).length - (mySetup && shows(mySetup) ? breaks.length : 0);   // the Section's own head seam, at its first character
+        renumberSeams(ed, [...(lead > 0 ? [0] : []), ...breaks]);
+        return;
+      }
+      // measured with none on the page: a seam her words have moved off its line's start would bend the wrapping it is measured in
       setSeams(ed, [], R.rows, R.starts);
       const want = seamList(ed) ?? [];
       setSeams(ed, want, R.rows, R.starts);
       caretPastSeam(ed, want.map((x) => x.at));
-      seamText = R.text; seamKey = key;
+      seamKey = key; seamSpots = spots;
       mo.takeRecords();   // our own spans are not a change of hers
     };
 

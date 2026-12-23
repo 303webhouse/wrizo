@@ -16,7 +16,7 @@ const STATE = new WeakMap<HTMLElement, Seam[]>();
 export const seamsOf = (el: HTMLElement): Seam[] => STATE.get(el) ?? [];
 // what a seam says, made once per seam: it is compared on every key
 const SIGS = new WeakMap<Seam, string>();
-const sigOf = (s: Seam): string => { let v = SIGS.get(s); if (v === undefined) { v = JSON.stringify([s.brk, s.foot, s.footNum, s.footRight, s.head, s.headNum]); SIGS.set(s, v); } return v; };
+const sigOf = (s: Seam): string => { let v = SIGS.get(s); if (v === undefined) { v = JSON.stringify([s.foot, s.footNum, s.footRight, s.head, s.headNum]); SIGS.set(s, v); } return v; };
 /** Whether every seam the page should carry is on it. */
 export const seamsStand = (el: HTMLElement): boolean => el.getElementsByClassName(SEAM).length === (STATE.get(el)?.length ?? 0);
 
@@ -98,6 +98,14 @@ export function placeSeams(el: HTMLElement, rows: ReadonlyArray<HTMLElement | nu
     }
     k = j;
   }
+}
+
+/** The same seams, their breaks' offsets moved by her typing: only the names the marks find them by change. `brks` is in the page's own order. */
+export function renumberSeams(el: HTMLElement, brks: readonly number[]): void {
+  const list = STATE.get(el);
+  if (!list) return;
+  const drawn = el.getElementsByClassName(SEAM);
+  for (let i = 0; i < list.length && i < brks.length; i++) { list[i]!.brk = brks[i]!; drawn[i]?.setAttribute('data-brk', String(brks[i])); }
 }
 
 /** Take every seam off the page (a new list follows, or none). */
