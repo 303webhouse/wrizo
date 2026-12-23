@@ -46,9 +46,10 @@ import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
+import { StyleSection } from '../reorg/StyleSection';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
-import { getJournalEntry } from '../store/persistence';
+import { flushNow, getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 import { FrontBar } from '../reorg/FrontBar';
 import { InkTip } from './ink/InkTip';
@@ -693,6 +694,11 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
+
+      {/* A PAPER AND AN ARTICLE lead the Text tab with the Style Guide (Fable, Dec 22; reorg/StyleSection.tsx draws nothing on any other Page) */}
+      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
+        <StyleSection entryId={frontEntry.id} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+      )}
 
       {/* ITEM 207 - THE TYPE CONTROL, one component in three mountings (Free Write: small; Draft and Revise: full). It leads
           the drawer's tenants. The control itself stays caption-free (his minimal-interface law); the section above it is

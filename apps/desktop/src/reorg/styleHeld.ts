@@ -7,7 +7,7 @@ export type Margins = 'normal' | 'narrow' | 'wide';
 /** Where the page number stands, as the row draws it: Off, Foot or Head. */
 export type Place = 'off' | 'foot' | 'head';
 export type HeldKey = 'margins' | 'lineSpacing' | 'pageNumbers';
-export interface PageValues { margins: Margins; lineSpacing: number; pageNumbers: { on: boolean; placement: string } }
+export interface PageValues { margins: Margins; lineSpacing: number; pageNumbers: { on: boolean; placement: 'bottom-center' | 'bottom-right' | 'top-right' } }
 export interface HeldRow<T> { held: boolean; changed: boolean; says: T | null }
 export interface StyleHeld {
   guide: DocStyle;
