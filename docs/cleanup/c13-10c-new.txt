@@ -2615,3 +2615,13 @@ deleteDialogConfirmTrash=Trash
 deleteDialogConfirmRemove=Remove
 # A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
 scriptLayoutNote=A script's layout follows its format. Nothing to set here.
+# THE SCREENPLAY'S ELEMENTS (TUTOR-B, Dec 22): the eight kinds of line in a script's Front menu
+scriptElements=Elements
+scriptElScene=Scene Heading
+scriptElAction=Action
+scriptElCharacter=Character
+scriptElParen=Parenthetical
+scriptElDialogue=Dialogue
+scriptElTransition=Transition
+scriptElShot=Shot
+scriptElGeneral=General

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
@@ -185,6 +185,9 @@ export function ScriptEditor({ id }: { id: string }) {
   const scenesRef = useRef<Scene[]>(initialDoc.scenes);
   const lastSavedRef = useRef(elements);
   const activeElRef = useRef<HTMLDivElement | null>(null);
+  // the Elements list's press: one unchanging function for the list, which reads this render's acts
+  const pickElementRef = useRef<(type: ScriptElType) => void>(() => {});
+  const pickElement = useCallback((type: ScriptElType) => pickElementRef.current(type), []);
   // SC2 S5 — where the writer's caret ACTUALLY is, as against `caretHint`, which
   // is where the last ACTIVATION put it. Keyed by element id + seedNonce so it
   // can only ever be spent on a remount of the very same edit session; a genuine
@@ -496,6 +499,12 @@ export function ScriptEditor({ id }: { id: string }) {
 
   const retype = (nextType: ScriptElType) => {
     setElements(prev => prev.map((e, i) => (i === activeIndex ? { ...e, t: nextType } : e)));
+  };
+  // A PRESS IS THE KEY (TUTOR-B; the Elements list, reorg/ScriptElements.tsx): what Ctrl and a number do, the caret noted first so one Undo takes it back. Free Write's caret is at the end of the line.
+  pickElementRef.current = (nextType) => {
+    const node = activeElRef.current;
+    if (activeEl) noteKeyCaret(historyRef.current, activeEl.id, zoomed ? openLineText(node).length : node ? getCaretOffset(node) : 0);
+    retype(nextType);
   };
 
   const handleInput = (text: string) => {
@@ -925,6 +934,7 @@ export function ScriptEditor({ id }: { id: string }) {
     pageEmpty: !initialEntry?.script || isScriptEmpty(initialEntry.script),
     structure: 'screenplay',
     onSwitchStructure,
+    script: { current: activeEl?.t ?? null, onPick: pickElement },
     // Screenplay is the current choice here (pressing it changes nothing); another template converts an EMPTY screenplay in place, and opens a new page from one with words [ScriptEditor §12]
     templates: TEMPLATE_ORDER.map((key) => ({
       key,

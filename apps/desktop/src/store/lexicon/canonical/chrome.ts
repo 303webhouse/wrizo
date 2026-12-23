@@ -2719,4 +2719,14 @@ export const CANONICAL_CHROME = {
   cardTableCountOne: "{n} of 1 Card",
   cardTableSorted: "sorted by {field}",
   cardTableNone: "No Cards match.",
+  // the screenplay's Elements list (TUTOR-B; Fable, Dec 22, 7:26 pm): the industry's own names, one set in every theme
+  scriptElements: "Elements",
+  scriptElScene: "Scene Heading",
+  scriptElAction: "Action",
+  scriptElCharacter: "Character",
+  scriptElParen: "Parenthetical",
+  scriptElDialogue: "Dialogue",
+  scriptElTransition: "Transition",
+  scriptElShot: "Shot",
+  scriptElGeneral: "General",
 } satisfies Partial<Record<DeskTermId, string>>;

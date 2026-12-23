@@ -23,7 +23,7 @@ import { BEGINNING_GLYPH } from './BeginningsRow';
 import { TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import type { FormatAction, StructureKind } from '../store/draftFormat';
-import type { PageKindSetting, StyleGuide } from '../types';
+import type { PageKindSetting, StyleGuide, ScriptElType } from '../types';
 import type { InkOpts } from './ink/InkTab';
 import { TIP_ICONS } from './ink/inkIcons';
 import { InkTabSlot } from './ink/InkTabSlot';
@@ -39,6 +39,8 @@ import { wordCount } from '../store/wordCount';
 import type { JournalEntry } from '../types';
 import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
+import { TAB_WORDS } from '../reorg/pageTypes';
+import { ScriptElements } from '../reorg/ScriptElements';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
@@ -137,6 +139,9 @@ export type SliverContent =
       // PHASE 1 - the Actions section (Tags, Copy, Delete, Header/Footer). Present only on a born prose page; a screenplay host and an
       // unborn page pass none, and then the section is absent from the DOM, never greyed.
       actions?: PageActions;
+      // A SCRIPT (TUTOR-B; Fable, Dec 22, 7:26 pm): only ScriptEditor passes this. The first Front tab is then Elements, the eight kinds of line, and the tabs say a script's words (reorg/pageTypes.ts).
+      // `onPick` is one unchanging function (the list is memoised on it): a press is the key.
+      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void };
       structure: StructureKind;
       onSwitchStructure: (next: StructureKind) => void;
       // ITEM 122 — the Draft rail gains an active state it never had. Optional,
@@ -380,7 +385,11 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab
     ? {
-        items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: t(FRONT_WORD[id]), disabled: true, title: t('reorgPubFrozen') } : { id, label: t(FRONT_WORD[id]) })),
+        items: frontList.map((id) => {
+          // a script's words, from INK's table and nowhere else: Elements and Scenes (Names stands between them once its screen is built)
+          const label = content.kind === 'draft' && content.script && (id === 'text' || id === 'parts') ? TAB_WORDS.script[id] : t(FRONT_WORD[id]);
+          return front?.publishing && id !== 'parts' ? { id, label, disabled: true, title: t('reorgPubFrozen') } : { id, label };
+        }),
         value: frontTab,
         onChange: (v: FrontTab) => {
           if (front?.publishing && v !== 'parts') return;
@@ -659,7 +668,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // PHASE 1 - store/drawerSet.ts is the one statement of what each surface and tab may show. The host still decides whether a section
   // has data (a screenplay passes no type member); this decides whether it may appear here at all.
   const tab: LeftTab = content.instrument ? content.instrument.value : 'text';
-  const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
+  // a script's Elements tab holds the eight kinds and Tags and nothing else: no typeface, no kinds, no presets (her presets are at the head of Scenes)
+  const elementsTab = v2 && content.kind === 'draft' && !!content.script;
+  const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (elementsTab ? section === 'actions' : frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
     : arborTab ? arborSectionAllowed(content.kind as DrawerKind, arborTab, section) : sectionAllowed(content.kind as DrawerKind, tab, section));
   // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
   // Revise EDIT); the host lends its flush and, on a prose page, its split at the caret
@@ -691,6 +702,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       )}
       {/* the ink zone is real ink (the stratum's tips and colours), not text colour; absent in TEXT, never greyed [Sliver §19] */}
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
+
+      {elementsTab && content.kind === 'draft' && content.script && <ScriptElements current={content.script.current} onPick={content.script.onPick} />}
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
 
@@ -781,10 +794,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
         <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} /></div>
       )}
-      {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
-      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && frontKindHead(theme) && (
-        <div className="wz-sliver-section reorg-v2-script-note"><p data-script-layout-note="">{t('scriptLayoutNote')}</p></div>
-      )}
+      {/* The line "A script's layout follows its format. Nothing to set here." is gone (Fable, Dec 22, 7:26 pm): the tab holds her eight kinds of line now */}
 
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}

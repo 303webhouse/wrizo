@@ -1,0 +1,9 @@
+/* THE SCREENPLAY'S ELEMENTS (TUTOR-B; Fable, Dec 22, 7:26 pm; the Wrizors' picture menus-r2-01; reorg/ScriptElements.tsx): eight rows, a name and its key. The line she is on is a quiet fill with a brass edge;
+   no outlines (his Dec 15 note). Sizes follow the size tables' tokens (52-size-tokens.css). */
+.wz-elements{ display:flex; flex-direction:column; gap:1px; }
+.wz-element{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--sz-menu-row-h); margin:0; padding:0 8px; background:none; border:0; border-left:3px solid transparent; border-radius:0;
+  font:inherit; font-size:var(--sz-menu-row-words); text-align:left; color:var(--text-hi); cursor:pointer; }
+.wz-element:hover, .wz-element:focus-visible{ background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
+.wz-element:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-element[aria-selected='true']{ background:color-mix(in srgb, var(--text-hi) 9%, transparent); border-left-color:var(--brass); font-weight:600; }
+.wz-element-key{ flex:none; font-size:var(--sz-floor); font-weight:400; color:var(--text-mid); white-space:nowrap; }
