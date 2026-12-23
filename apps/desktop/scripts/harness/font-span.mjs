@@ -45,7 +45,7 @@ const scopeState = (app, root) => app.evalJs(`(() => { const t = document.queryS
   const tr = t.getBoundingClientRect();
   const sc = [...t.querySelectorAll('.wz-type-scope')].map(b => { const r = b.getBoundingClientRect(); return { text: b.textContent, on: b.dataset.on, dead: b.getAttribute('aria-disabled'),
     clipped: b.scrollWidth > b.clientWidth, sw: b.scrollWidth, cw: b.clientWidth, inside: r.left >= tr.left - 0.5 && r.right <= tr.right + 0.5 }; });
-  const cur = [...t.querySelectorAll('.wz-type-row')].filter(r => r.dataset.current === 'true').map(r => ({ name: r.textContent, color: getComputedStyle(r).color }));
+  const cur = [...t.querySelectorAll('.wz-type-row')].filter(r => r.dataset.current === 'true').map(r => ({ name: r.textContent, color: getComputedStyle(r).color, mark: getComputedStyle(r).boxShadow }));
   const probe = document.createElement('span'); probe.style.color = 'var(--brass)'; t.appendChild(probe); const brass = getComputedStyle(probe).color; probe.remove();
   return { scopes: sc, current: cur, brass }; })()`);
 // TYPING-LATENCY x FONT-SPAN (ledger 79): the page's rows - how many line rows the editor holds, and the row model's shadow-vs-DOM
@@ -100,7 +100,9 @@ await withHarness(async (app) => {
       !!sp && sp.words === 'counted gulls' && /Atkinson/.test(sp.family) && sp.marks.length === 2 && sp.marks.every((f) => f === '0px') && sp.sel === 'counted gulls', JSON.stringify(sp));
     // ARCHIVED PARK (#13 step 14): archive/font-span.mjs.parked.md record 1
     const choiceNow = await app.evalJs("(() => { const p = document.createElement('span'); p.style.color = 'var(--choice)'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()");
-    ok(`${T} PAGE: the picked face's row is the one in the choice colour (brass in Arbor, cyan in Flux)`, !!s2 && s2.current.length === 1 && s2.current[0].name === 'Atkinson Hyperlegible' && s2.current[0].color === choiceNow, JSON.stringify({ s2, choiceNow }));
+    // SUPERSEDED (Fable, Dec 23: INK's row 14; the picked face's words are the menu's own, readable, and a bar at its edge wears the choice colour). The original, verbatim:
+    // ok(`${T} PAGE: the picked face's row is the one in the choice colour (brass in Arbor, cyan in Flux)`, !!s2 && s2.current.length === 1 && s2.current[0].name === 'Atkinson Hyperlegible' && s2.current[0].color === choiceNow, JSON.stringify({ s2, choiceNow }));
+    ok(`${T} PAGE [successor]: the picked face's row is the one marked in the choice colour (brass in Arbor, cyan in Flux)`, !!s2 && s2.current.length === 1 && s2.current[0].name === 'Atkinson Hyperlegible' && s2.current[0].mark.includes(choiceNow), JSON.stringify({ s2, choiceNow }));
     const r1 = await rowsState(app);
     ok(`${T} PAGE + ROWS: the pick is written THROUGH the rows - the page is still rows, and the row model's shadow agrees with the page (no WZ-ROWS-MISMATCH; ledger 79's was shadow 60 vs dom 91)`,
       !!r1 && r1.rows === 1 && r1.mismatches === 0, JSON.stringify(r1));
