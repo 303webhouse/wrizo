@@ -66,7 +66,8 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
-export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void }) {
+// `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
+export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -316,7 +317,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     const boxEl = hit.closest('[data-split-box]');
     if (boxEl) {
       const b = storedLive().find((x) => x.id === boxEl.getAttribute('data-split-box'));
-      if (b && b.kind === 'text' && !b.sourceEntryId) { setSelected(b.id); setPopupId(b.id); }
+      if (b && b.kind === 'text' && !b.sourceEntryId) { setSelected(b.id); if (onOpenCard) onOpenCard(b.id); else setPopupId(b.id); }
       return;
     }
     const c = canvasRef.current;
@@ -477,7 +478,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
         </div>
       )}
       {popupBox && view === 'open' && (
-        <BoardCardPopup key={popupBox.id} scoped talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
+        <BoardCardPopup key={popupBox.id} scoped beside={beside} talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
           fontFace={popupBox.fontFace} fontSize={popupBox.fontSize}
           onCommit={(text) => popupRef.current.onText(popupBox.id, text)}
           onType={(patch) => popupRef.current.onType(popupBox.id, patch)}

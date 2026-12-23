@@ -1,0 +1,39 @@
+/* THE WORLD ROOM (PRESETS-B; Fable, Dec 23; the Wrizors' picture 01; reorg/world/WorldRoom.tsx). Machina first. Lists of her Cards at reading size at the sides, a Board's own canvas in the middle; how many stand at once
+   is by the width the room is GIVEN (data-tier), never the window's. */
+:is([data-theme='machina']) .wz-world{ box-sizing:border-box; display:flex; gap:18px; width:100%; height:100%; min-width:0; min-height:0; padding:0 24px 18px 60px; color:var(--text-hi); }
+:is([data-theme='machina']) .wz-world-cell{ display:flex; flex:0 0 430px; min-width:0; min-height:0; }
+:is([data-theme='machina']) .wz-world[data-tier='mid'] > .wz-world-cell{ flex-basis:320px; }
+:is([data-theme='machina']) .wz-world[data-tier='narrow']{ padding-left:14px; padding-right:14px; }
+:is([data-theme='machina']) .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+:is([data-theme='machina']) .wz-world-panel{ display:flex; flex-direction:column; flex:1 1 auto; min-width:0; min-height:0; }
+:is([data-theme='machina']) .wz-world-head{ display:flex; flex:0 0 auto; align-items:center; gap:14px; min-height:40px; border-bottom:2px solid var(--ink-border); }
+:is([data-theme='machina']) .wz-world-head h2{ margin:0; font-family:var(--font-chromeLabel, monospace); font-size:15px; font-weight:700; }
+:is([data-theme='machina']) .wz-world-count{ margin-left:7px; font-size:12.5px; font-weight:400; color:var(--text-mid); }
+:is([data-theme='machina']) .wz-world-other{ padding:4px 2px; border:0; background:none; color:var(--text-mid); font-family:var(--font-chromeLabel, monospace); font-size:13px; cursor:pointer; }
+:is([data-theme='machina']) .wz-world-other:hover{ color:var(--text-hi); }
+:is([data-theme='machina']) .wz-world-spring{ flex:1 1 auto; }
+:is([data-theme='machina']) .wz-world-add{ width:30px; height:30px; border:1px solid var(--ink-border); background:none; color:var(--text-hi); font-size:18px; line-height:1; cursor:pointer; }
+:is([data-theme='machina']) .wz-world-body{ display:flex; flex:1 1 auto; flex-direction:column; gap:8px; min-height:0; overflow-y:auto; padding:10px; background:var(--ink-900); }
+:is([data-theme='machina']) .wz-world-row{ box-sizing:border-box; display:flex; flex:0 0 auto; align-items:flex-start; gap:12px; width:100%; padding:10px 12px; border:1px solid transparent; background:var(--ink-800); color:var(--text-hi); font:inherit; text-align:left; cursor:pointer; }
+:is([data-theme='machina']) .wz-world-row:hover{ border-color:var(--ink-border); }
+:is([data-theme='machina']) .wz-world-row[aria-pressed='true']{ border-color:var(--accent-rest); }
+:is([data-theme='machina']) .wz-world-portrait{ display:flex; flex:0 0 46px; align-items:center; justify-content:center; width:46px; height:60px; overflow:hidden; background:var(--ink-900); color:var(--text-mid); font-family:var(--font-chromeLabel, monospace); font-size:20px; }
+:is([data-theme='machina']) .wz-world-portrait > img{ width:100%; height:100%; object-fit:cover; }
+:is([data-theme='machina']) .wz-world-words{ display:flex; flex:1 1 auto; flex-direction:column; gap:3px; min-width:0; overflow-wrap:anywhere; }
+:is([data-theme='machina']) .wz-world-house{ font-size:12px; color:var(--text-mid); }
+:is([data-theme='machina']) .wz-world-crest{ width:14px; height:14px; margin-right:5px; vertical-align:-2px; }
+:is([data-theme='machina']) .wz-world-name{ font-family:var(--font-chromeLabel, monospace); font-size:15px; font-weight:700; }
+:is([data-theme='machina']) .wz-world-line{ font-size:13.5px; line-height:1.45; }
+:is([data-theme='machina']) .wz-world-asks{ font-size:13.5px; font-style:italic; line-height:1.45; color:var(--text-mid); }
+:is([data-theme='machina']) .wz-world-tags{ flex:0 0 auto; font-size:12px; color:var(--text-mid); }
+:is([data-theme='machina']) .wz-world-when{ position:relative; margin-left:6px; padding-left:16px; border-left:1px solid var(--ink-border); }
+:is([data-theme='machina']) .wz-world-when::before{ content:''; position:absolute; left:-4px; top:5px; width:7px; height:7px; background:var(--text-hi); }
+:is([data-theme='machina']) .wz-world-when[data-world-when='']::before{ box-sizing:border-box; border:1px solid var(--text-mid); background:var(--ink-900); }
+:is([data-theme='machina']) .wz-world-when-words{ margin:0 0 6px; font-family:var(--font-chromeLabel, monospace); font-size:12.5px; line-height:17px; color:var(--text-mid); overflow-wrap:anywhere; }
+:is([data-theme='machina']) .wz-world-slot{ display:flex; flex-direction:column; }
+:is([data-theme='machina']) .wz-world-between{ align-self:center; width:44px; height:18px; margin:1px 0; border:0; background:none; color:var(--text-mid); font-size:15px; line-height:1; opacity:0; cursor:pointer; }
+:is([data-theme='machina']) .wz-world-slot:hover > .wz-world-between, :is([data-theme='machina']) .wz-world-between:focus-visible{ opacity:1; }
+@media (hover:none){ :is([data-theme='machina']) .wz-world-between{ opacity:1; } }
+:is([data-theme='machina']) .wz-world-first .wz-world-ask{ align-self:center; font-size:14px; color:var(--text-mid); }
+:is([data-theme='machina']) .wz-world-canvas{ display:flex; flex:1 1 auto; flex-direction:column; min-height:0; padding-top:8px; }
+:is([data-theme='machina']) .wz-world-draw{ margin:auto; padding:20px 30px; border:1px solid var(--ink-border); background:var(--ink-800); color:var(--text-hi); font-family:var(--font-chromeLabel, monospace); font-size:14px; cursor:pointer; }

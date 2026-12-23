@@ -1,0 +1,364 @@
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import type { Box, JournalEntry, StoredFace } from '../../types';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { useTheme } from '../../store/theme';
+import { flushNow, generateId, getDrawer, getJournalEntry, getProject, subscribe } from '../../store/persistence';
+import { registerFlush } from '../../store/flushRegistry';
+import { liveBoxes } from '../../store/boxTombstones';
+import { askReturn, getWayBack } from '../../store/wayBack';
+import { routeForEntry } from '../../store/routeForEntry';
+import { withCardText } from '../../store/textMarks';
+import { promptToShow } from '../../store/guided';
+import { boardName, firstLine } from '../../store/entryText';
+import { sectionsOf } from '../../store/place';
+import { useFileUrl } from '../../store/useFileUrl';
+import { byWhen, peopleRows, timelineRows, type EventRow, type PersonRow, type WorldBoard, type WorldSlot } from '../../store/worldRoom';
+import { whenOf, withNewEvent } from '../../store/eventKind';
+import { DeskFrame } from '../../components/DeskFrame';
+import { useCascade } from '../../components/Cascade';
+import { BoardCardPopup } from '../../components/board/BoardCardPopup';
+import { TopRail } from '../TopRail';
+import { listOf } from '../railData';
+import { CardFace, CardFacts, faceKind } from '../CardFields';
+import { SplitBoard } from '../split/SplitBoard';
+import { boardBoxes, makeBoard, personDraft, worldIn, worldOn, writeBoard } from './worldData';
+import { worldTrip } from './worldTrip';
+
+// THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
+// Boards, live, never a copy. People and the Timeline are lists of her Cards at reading size; only the Map is a Board's canvas. It lays itself out by the width it is GIVEN, never the window's (section 3a):
+// three at once when there is room for them, else the Map with one side, else one at a time. Nothing is saved by looking.
+//
+// NO CARD COVERS THE MAP: an opened Card stands in a side panel's place (the pop-up's own "beside" seat).
+
+type Side = WorldSlot;
+const NAMES: Record<Side, DeskTermId> = { people: 'guideProjBoardTtPeople', map: 'boardKindMap', timeline: 'guideProjBoardTimeline' };
+const WIDE = 1600;   // room for the two lists and the Map at once
+const MID = 1000;    // the Map and one side
+const SAVE_MS = 600;
+
+export default function WorldRoom() {
+  const { id = '' } = useParams();
+  const theme = useTheme();
+  if (!getDrawer(id) || !worldOn(theme)) return <Navigate to="/" replace />;
+  return <Room key={id} drawerId={id} />;
+}
+
+/** What the rail and the top row stand on: the Page she left, else the Project's first Page or Board. */
+function anchorOf(drawerId: string): JournalEntry | null {
+  const trip = worldTrip();
+  const page = trip?.drawerId === drawerId ? getJournalEntry(trip.pageId) : null;
+  if (page && !page.deletedAt) return page;
+  const list = listOf(drawerId);
+  return list.docs[0]?.parts[0] ?? list.boards[0]?.board ?? null;
+}
+
+function Room({ drawerId }: { drawerId: string }) {
+  const [anchor] = useState(() => anchorOf(drawerId));
+  const entry = anchor ? getJournalEntry(anchor.id) ?? anchor : null;
+  return entry ? <Framed drawerId={drawerId} entry={entry} /> : <Navigate to="/" replace />;
+}
+
+function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) {
+  const navigate = useNavigate();
+  const { t } = useDeskLexicon();
+  const project = (entry.projectId ? getProject(entry.projectId) : null) ?? null;
+  const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: firstLine(entry.text), memberships: [], onOpenPortToBoard: () => {}, onOpenPin: () => {} }, project, navigate });
+  // Pages → and Esc: the Page she left, her caret where it was (the app's own way back, store/wayBack.ts)
+  const goBack = () => {
+    flushNow();
+    const trip = worldTrip();
+    const page = trip?.drawerId === drawerId ? getJournalEntry(trip.pageId) : null;
+    if (page && !page.deletedAt) {
+      const wb = getWayBack();
+      askReturn(page.id);
+      navigate(wb && wb.entryId === page.id ? wb.route : routeForEntry(page));
+      return;
+    }
+    navigate(routeForEntry(entry));
+  };
+  const back = useRef(goBack);
+  back.current = goBack;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"], [data-split-board]')) return;
+      // something that Esc shuts first is open: a Card, a pop-out, the top row's drop
+      if (document.querySelector('[role="dialog"], [data-reorg-rail] .wz-strip-item.active:not([data-world-door]), [data-top-parts-drop]')) return;
+      back.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  return (
+    <div className="desk-frame-host wz-world-host">
+      <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
+        <TopRail kind="view" entry={entry} boardName={<span className="crumb-here">{t('worldRoom')}</span>}
+          views={<button type="button" className="reorg-top-back wz-world-pages" data-world-pages="" onClick={goBack}>{t('worldToPages')}</button>} />
+      </div>
+      <div style={{ height: 16 }} />
+      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
+        <Table drawerId={drawerId} />
+      </DeskFrame>
+    </div>
+  );
+}
+
+/** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
+interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
+interface Seat { top: number; right: number; width: number }
+
+function Table({ drawerId }: { drawerId: string }) {
+  const { t } = useDeskLexicon();
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => subscribe(bump), []);
+  const [table, setTable] = useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (!table) return;
+    const read = () => setWidth(table.clientWidth);
+    const watch = new ResizeObserver(read);
+    watch.observe(table);
+    read();
+    return () => watch.disconnect();
+  }, [table]);
+  const tier = width >= WIDE ? 'wide' : width >= MID ? 'mid' : 'narrow';
+  const [side, setSide] = useState<'people' | 'timeline'>('people');
+  const [one, setOne] = useState<Side>('map');
+  const [open, setOpen] = useState<Opened | null>(null);
+  const [seat, setSeat] = useState<Seat | null>(null);
+
+  const { boards, room } = worldIn(drawerId, t);
+  const byId = (id: string | null): WorldBoard | undefined => (id ? boards.find((b) => b.id === id) : undefined);
+  const peopleBoard = byId(room.people.board), mapBoard = byId(room.map.board), timelineBoard = byId(room.timeline.board);
+  const words = { event: t('eventKind'), when: t('eventFieldWhen') };
+  const people: PersonRow[] = peopleBoard ? peopleRows(peopleBoard, boards) : [];
+  const events: EventRow[] = timelineBoard ? timelineRows(timelineBoard, boards, words) : [];
+  const counts: Record<Side, number> = { people: people.length, map: 0, timeline: events.length };
+
+  // where an opened Card stands: a side panel's own place (the Timeline's where both lists show), never over the Map
+  const seatAt = (): void => {
+    const at = table?.querySelector<HTMLElement>(tier === 'wide' ? '[data-world-panel="timeline"]' : '[data-world-panel]:not([data-world-panel="map"])') ?? table?.querySelector<HTMLElement>('[data-world-panel]');
+    if (!at) return;
+    const r = at.getBoundingClientRect();
+    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width) });
+  };
+  useLayoutEffect(() => { if (open) seatAt(); }, [open?.card, tier, width]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- the opened Card's words: held for a moment, written on close, on the timer, on leaving and on the sign-out flush ----
+  const openRef = useRef(open);
+  openRef.current = open;
+  const held = useRef<{ card: string; board: string; text: string } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flush = () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const h = held.current;
+    held.current = null;
+    if (h && boardBoxes(h.board).some((b) => b.id === h.card && b.text !== h.text)) writeBoard(h.board, (was) => was.map((b) => (b.id === h.card ? withCardText(b, h.text) : b)));
+  };
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+  useEffect(() => {
+    const unregister = registerFlush(() => flushRef.current());
+    return () => { unregister(); flushRef.current(); };
+  }, []);
+  const onText = (text: string) => {
+    const o = openRef.current;
+    if (!o) return;
+    if (o.draft) {
+      // HER FIRST WORD: only now is the person written, and only now is an empty place given its Board
+      if (!text.trim()) return;
+      const board = o.board ?? makeBoard(drawerId, o.slot, t);
+      if (!board) return;
+      const card = withCardText(o.draft, text);
+      writeBoard(board, (was) => (o.slot === 'timeline' ? withNewEvent(was, { after: null, id: card.id, say: t, now: new Date().toISOString() }).map((b) => (b.id === card.id ? withCardText(b, text) : b)) : [...was, card]));
+      const written: Opened = { slot: o.slot, board, card: card.id };
+      openRef.current = written;
+      setOpen(written);
+      return;
+    }
+    held.current = { card: o.card, board: o.board as string, text };
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => flushRef.current(), SAVE_MS);
+  };
+  const onType = (patch: { fontFace?: StoredFace; fontSize?: number }) => {
+    const o = openRef.current;
+    if (!o || o.draft || !o.board) return;
+    flushRef.current();
+    writeBoard(o.board, (was) => was.map((b) => (b.id === o.card ? { ...b, ...patch } : b)));
+  };
+  const shut = () => {
+    const o = openRef.current;
+    flushRef.current();
+    // an event made between two Cards and left with no word and no When was never written
+    if (o?.board && !o.draft && o.slot === 'timeline') {
+      const boxes = boardBoxes(o.board);
+      const card = boxes.find((b) => b.id === o.card);
+      if (card && !card.text?.trim() && !whenOf(boxes, card, words) && !card.deckStep) writeBoard(o.board, (was) => was.filter((b) => b.id !== o.card));
+    }
+    openRef.current = null;
+    setOpen(null);
+  };
+  const press = (slot: Side, board: string, card: string) => { flushRef.current(); setOpen({ slot, board, card }); };
+  const addPerson = () => {
+    flushRef.current();
+    const draft = personDraft(peopleBoard ? boardBoxes(peopleBoard.id) : []);
+    setOpen({ slot: 'people', board: peopleBoard?.id ?? null, card: draft.id, draft });
+  };
+  // a + on the Timeline: on a Board, the Card is made there at once, her caret in its When; in an empty place nothing is written until her first word
+  const addEvent = (after: string | null) => {
+    flushRef.current();
+    const id = generateId();
+    if (!timelineBoard) {
+      setOpen({ slot: 'timeline', board: null, card: id, draft: { id, kind: 'text', x: 0.05, y: 0.05, w: 0.28, h: 0.1, z: 1, text: '' } });
+      return;
+    }
+    writeBoard(timelineBoard.id, (was) => withNewEvent(was, { after, id, say: t, now: new Date().toISOString() }));
+    setOpen({ slot: 'timeline', board: timelineBoard.id, card: id, focusWhen: true });
+  };
+  useEffect(() => {
+    if (!open?.focusWhen) return undefined;
+    const frame = requestAnimationFrame(() => document.querySelector<HTMLElement>('[role="dialog"] [data-card-field="when"] input, [role="dialog"] [data-card-field="when"] textarea')?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open?.card, open?.focusWhen]);
+  // her first mark on an empty Map is the Board itself, opened on its own screen, where Ink is
+  const navigate = useNavigate();
+  const drawMap = () => {
+    const board = makeBoard(drawerId, 'map', t);
+    const made = board ? getJournalEntry(board) : null;
+    if (made) { flushNow(); navigate(routeForEntry(made)); }
+  };
+
+  // the pop-up keeps the callbacks it was mounted with: they are read through refs
+  const onTextRef = useRef(onText);
+  onTextRef.current = onText;
+  const onTypeRef = useRef(onType);
+  onTypeRef.current = onType;
+  const shutRef = useRef(shut);
+  shutRef.current = shut;
+  const openBoxes = open?.board ? boardBoxes(open.board) : [];
+  const openBox = open ? (open.draft ?? openBoxes.find((b) => b.id === open.card)) : undefined;
+  const place = { kind: 'drawer' as const, id: drawerId };
+
+  const head = (panel: Side, names: Side[], on: Side, pick: (s: Side) => void, add?: { label: string; act: () => void }) => (
+    <header className="wz-world-head">
+      {names.map((n) => (n === on
+        ? <h2 key={n} data-world-name={n}>{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
+        : <button key={n} type="button" className="wz-world-other" data-world-other={n} onClick={() => pick(n)}>{t(NAMES[n])}</button>))}
+      <span className="wz-world-spring" />
+      {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
+    </header>
+  );
+
+  const peopleList = () => (
+    <div className="wz-world-body" data-world-rows="people">
+      {people.map((r) => (
+        <button key={r.card} type="button" className="wz-world-row wz-world-person" data-world-card={r.card} aria-pressed={open?.card === r.card} onClick={() => press('people', peopleBoard!.id, r.card)}>
+          <Portrait file={r.picture} name={r.name} />
+          <span className="wz-world-words">
+            {r.house && <span className="wz-world-house">{r.house.crest && <Crest file={r.house.crest} />}{r.house.name}</span>}
+            <span className="wz-world-name">{r.name || t('reorgUntitled')}</span>
+            {r.words && <span className="wz-world-line">{plain(r.words)}</span>}
+          </span>
+          <Tags tags={r.tags} />
+        </button>
+      ))}
+      {!people.length && (
+        <button type="button" className="wz-world-row wz-world-first" data-world-first="people" onClick={addPerson}>
+          <span className="wz-world-portrait" aria-hidden="true">+</span><span className="wz-world-ask">{t('worldWhoLives')}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  const timelineList = () => (
+    <div className="wz-world-body" data-world-rows="timeline">
+      {byWhen(events).map((line, i, lines) => (
+        <div key={line.rows[0].card} className="wz-world-when" data-world-when={line.when ?? ''}>
+          <p className="wz-world-when-words">{line.when ?? t('worldNoWhen')}</p>
+          {line.rows.map((r, j) => (
+            <div key={r.card} className="wz-world-slot">
+              <button type="button" className="wz-world-row wz-world-event" data-world-card={r.card} aria-pressed={open?.card === r.card} onClick={() => press('timeline', timelineBoard!.id, r.card)}>
+                <span className="wz-world-words">
+                  {r.name ? <span className="wz-world-name">{r.name}</span> : null}
+                  {r.asks ? <span className="wz-world-asks">{r.asks}</span> : r.words ? <span className="wz-world-line">{plain(r.words)}</span> : null}
+                </span>
+                <Tags tags={r.tags} />
+              </button>
+              {!(i === lines.length - 1 && j === line.rows.length - 1) && <button type="button" className="wz-world-between" data-world-add-after={r.card} aria-label={t('worldAddEvent')} title={t('worldAddEvent')} onClick={() => addEvent(r.card)}>+</button>}
+            </div>
+          ))}
+        </div>
+      ))}
+      {!events.length && (
+        <button type="button" className="wz-world-row wz-world-first" data-world-first="timeline" onClick={() => addEvent(null)}>
+          <span className="wz-world-portrait" aria-hidden="true">+</span><span className="wz-world-ask">{t('worldWhatHappened')}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  const panel = (slot: Side, names: Side[], pick: (s: Side) => void) => {
+    if (slot === 'map') {
+      const map = mapBoard ? getJournalEntry(mapBoard.id) : null;
+      return (
+        <section key="map" className="wz-world-panel wz-world-map" data-world-panel="map" aria-label={t('boardKindMap')}>
+          {head('map', names, 'map', pick)}
+          <div className="wz-world-canvas">
+            {map
+              ? <SplitBoard key={map.id} entry={map} onTag={() => {}} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />
+              : <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
+          </div>
+        </section>
+      );
+    }
+    return (
+      <section key="side" className={`wz-world-panel wz-world-side wz-world-${slot}`} data-world-panel={slot} aria-label={t(NAMES[slot])}>
+        {head(slot, names, slot, pick, slot === 'people' ? { label: t('worldAddPerson'), act: addPerson } : { label: t('worldAddEvent'), act: () => addEvent(events[events.length - 1]?.card ?? null) })}
+        {slot === 'people' ? peopleList() : timelineList()}
+      </section>
+    );
+  };
+
+  return (
+    <div ref={setTable} className="wz-world" data-world="" data-tier={width ? tier : undefined}>
+      {width > 0 && (tier === 'wide'
+        ? [<div key="p" className="wz-world-cell">{panel('people', ['people'], () => {})}</div>, panel('map', ['map'], () => {}), <div key="t" className="wz-world-cell">{panel('timeline', ['timeline'], () => {})}</div>]
+        : tier === 'mid'
+          ? [<div key="s" className="wz-world-cell">{panel(side, ['people', 'timeline'], (s) => setSide(s as 'people' | 'timeline'))}</div>, panel('map', ['map'], () => {})]
+          : [<div key="o" className="wz-world-cell">{panel(one, ['people', 'map', 'timeline'], setOne)}</div>])}
+      {open && openBox && seat && (
+        <BoardCardPopup key={open.card} scoped beside={seat}
+          initialText={openBox.text ?? ''}
+          talk={openBox.talk}
+          tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}
+          prompt={promptToShow({ ...openBox, text: '' }) ?? undefined}
+          whole={!openBox.deckStep}
+          {...(!open.draft && open.board ? {
+            where: boardName(getJournalEntry(open.board)?.text ?? '', ''),
+            face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }} boardId={open.board} /> : undefined,
+            facts: <CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
+              pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
+              boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />,
+          } : {})}
+          fontFace={openBox.fontFace} fontSize={openBox.fontSize}
+          onCommit={(text) => onTextRef.current(text)}
+          onType={(patch) => onTypeRef.current(patch)}
+          onClose={() => shutRef.current()} />
+      )}
+    </div>
+  );
+}
+
+// her words without the tags that stand beside them
+const plain = (words: string): string => words.replace(/(\s*#[^\s#]+)+\s*$/, '');
+const Tags = ({ tags }: { tags: string[] }) => (tags.length ? <span className="wz-world-tags">{tags.map((x) => `#${x}`).join(' ')}</span> : null);
+
+function Portrait({ file, name }: { file?: string; name: string }) {
+  const url = useFileUrl(file);
+  return <span className="wz-world-portrait" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</span>;
+}
+function Crest({ file }: { file: string }) {
+  const url = useFileUrl(file);
+  return url ? <img className="wz-world-crest" src={url} alt="" draggable={false} /> : null;
+}
