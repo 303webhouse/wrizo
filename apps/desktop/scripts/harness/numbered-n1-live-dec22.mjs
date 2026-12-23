@@ -92,9 +92,9 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
     const lines = marks(await shownText(app)).split('\n');
     ok(`${tag} L4: Enter makes the next item with the same marker (three items)`, lines.length >= 3 && lines.slice(0, 3).every((l) => l.startsWith('#. ')), J(lines));
     let nums = await drawn(app);
-    ok(`${tag} L5: the page DRAWS 1. 2. 3. from the count (data-n and the drawn content), each on a visible line`, nums.length === 3 && nums.map((x) => x.n).join(',') === '1.,2.,3.' && nums.every((x) => x.content === `"${x.n}"` && x.shown), J(nums));
+    ok(`${tag} L5: the page DRAWS 1. 2. 3. from the count (data-n and the drawn content), each on a visible line`, nums.length === 3 && nums.map((x) => x.n).join(',') === '1.,2.,3.' && nums.every((x) => x.content === `"${x.n}"` && x.shown), J({ nums, html: String(await app.evalJs(`document.querySelector('${EDITOR}').innerHTML`)).slice(0, 1600) }));
     const saved = marks(await savedText(app));
-    ok(`${tag} L6: the number is in no saved text: the page keeps "#. first", "#. second", "#. third" and no counted number`, /^#\. first\n#\. second\n#\. third$/.test(saved) && !/(^|\n)\d+\./.test(saved), J(saved));
+    ok(`${tag} L6: the number is in no saved text: the page keeps "#. first", "#. second", "#. third" and no counted number`, /^#\. first\n#\. second\n#\. third$/.test(saved) && !/(^|\n)\d+\./.test(saved), J({ saved, row: await app.evalJs(`(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return { hash: location.hash, n: rows.length, ids: rows.map((e) => e.id).slice(0, 5), keys: rows[0] ? Object.keys(rows[0]).slice(0, 30) : null }; })()`) }));
 
     // 3. Tab goes a level in, Shift Tab out
     await app.key('Tab');
