@@ -9,4 +9,6 @@ export function setSceneHere(entry: string, scene: string | null): void {
   listeners.forEach((l) => l());
 }
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-export const useSceneHere = (entry: string): string | null => useSyncExternalStore(subscribe, () => (here.entry === entry ? here.scene : null));
+export function useSceneHere(entry: string): string | null {
+  return useSyncExternalStore(subscribe, () => (here.entry === entry ? here.scene : null));
+}
