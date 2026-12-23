@@ -57,7 +57,7 @@ function Line({ place, on, typed }: { place: RenamePlace; on: boolean; typed: bo
   );
 }
 
-export function ScriptRename({ host, name, onClose, onDone }: { host: NamesHost; name: string; onClose: () => void; onDone: (done: Renamed) => void }) {
+export function ScriptRename({ host, name, open, onClose, onDone }: { host: NamesHost; name: string; open: boolean; onClose: () => void; onDone: (done: Renamed) => void }) {
   const { t } = useDeskLexicon();
   const [to, setTo] = useState('');
   const [sections, setSections] = useState(() => host.sections());
@@ -79,7 +79,7 @@ export function ScriptRename({ host, name, onClose, onDone }: { host: NamesHost;
   const n = places.filter(ticked).length;
   const differs = !!typed && typed.toLocaleUpperCase() !== name.toLocaleUpperCase();
   const stands = useMemo(() => differs && standsAlready(sections, typed), [sections, typed, differs]);
-  useEffect(() => { host.underline(places.filter(ticked)); });
+  useEffect(() => { host.underline(open ? places.filter(ticked) : []); });   // the lines are the open menu's: closed, her page is clean
   useEffect(() => () => host.underline([]), [host]);
   const go = () => {
     if (!differs || !n) return;

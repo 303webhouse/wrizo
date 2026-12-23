@@ -3,6 +3,7 @@
 //   RN2  it opens the panel: the old name, an empty new name with the caret, "7 Places · 7 Ticked", every place with its scene; no Rename button yet; nothing written
 //   RN3  typed, each ticked line strikes the old word and underlines the new, "Rename 7" and "Nothing changes until you press Rename."; nothing written
 //   RN4  the open page's places are underlined, its words and boxes untouched
+//   RN4b closing the menu takes the underlines off the page; opening it brings them back
 //   RN5  an unticked place leaves the count, the button and the page's underline
 //   RN6  Escape closes the panel only; nothing written, no underline left
 //   RN7  Rename writes every ticked place in all three Sections, the page shows them, and the tab says what changed
@@ -20,7 +21,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN11', 'RN0'];
+const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN4b', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN11', 'RN0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 // on Actions they go beside the results, so the run keeps them
@@ -110,6 +111,12 @@ await withHarness(async (app) => {
   const l1 = await lit();
   ok('RN4 the open page\'s places are underlined, its words and boxes untouched', J(l1) === J(['JORY', 'Jory', 'JORY', 'Jory']) && J(await sheetWords()) === J(words0) && J(await boxes()) === J(boxes0), { l1 });
   await frame('rename-machina-2560');
+  // the menu closed over an open panel leaves no line on her page, and opened again the panel and its lines are as she left them
+  const shutMenu = async () => { await press(await door(), 900); return ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'"); };
+  const closed = await shutMenu(); const litClosed = await lit();
+  await press(await door(), 900);
+  const litAgain = await lit(); const still = await panel();
+  ok('RN4b closed, the menu takes the underlines with it; opened again, the panel and its lines are back', closed && litClosed.length === 0 && litAgain.length === 4 && !!still && still.next === 'Jonah', { closed, litClosed, litAgain, still: still && still.next });
   await untick('Count again');
   const p2 = await panel();
   const l2 = await lit();

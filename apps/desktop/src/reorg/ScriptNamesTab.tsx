@@ -59,7 +59,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
 
   if (!counted) return <div className="wz-names" data-script-names="" data-counts={0} />;
   if (renaming) {
-    return <ScriptRename host={host} name={renaming} onClose={() => setRenaming(null)} onDone={(done: Renamed) => { keepRename(host.script(), done); setSaid(null); setRenaming(null); count(); }} />;
+    return <ScriptRename host={host} name={renaming} open={open} onClose={() => setRenaming(null)} onDone={(done: Renamed) => { keepRename(host.script(), done); setSaid(null); setRenaming(null); count(); }} />;
   }
   const done = lastRename(host.script());
   const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
