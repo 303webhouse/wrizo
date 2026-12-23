@@ -55,7 +55,8 @@ import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
 import { setCiteInsert } from '../store/citeInsert';
-import { citesIn, insertCiteAt, printCites, setCitePrinter } from '../store/citeMarks';
+import { CiteBox } from '../components/CiteBox';
+import { citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter } from '../store/citeMarks';
 import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -405,6 +406,9 @@ function PageEditorView({ id }: { id: string }) {
   const lastSavedRef = useRef(initialText);
   const editorRef = useRef<HTMLDivElement>(null);
   const citeAtRef = useRef<(cardId: string) => void>(() => {});
+  // the small box under a cite (components/CiteBox.tsx): which cite, and whether it asked for her keys
+  const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean } | null>(null);
+  useEffect(() => { setCiteBox(null); }, [id]);
   useEffect(() => { setCiteInsert((cardId) => citeAtRef.current(cardId)); return () => setCiteInsert(null); }, []);
   // TOOLS #14-r3: the size box's HELD highlight (see holdSizeSelection below). A hook, so it lives up here with the others, above the vanished-page early return - r2 put it below that return (hooks-order-ast red)
   const heldSelRef = useRef<{ start: number; end: number } | null>(null);
@@ -744,6 +748,8 @@ function PageEditorView({ id }: { id: string }) {
     const press = (e: MouseEvent) => {
       const cite = (e.target as Element | null)?.closest?.('.forward-only-editor .md-cite');
       if (!cite || cite.closest('.wz-letter-measure') || !window.getSelection()?.isCollapsed) return;
+      const n = Array.from(cite.closest('.forward-only-editor')?.querySelectorAll('.md-cite') ?? []).indexOf(cite);
+      if (mode === 'drafting') setCiteBox((was) => (was?.n === n && was.ask ? was : { n, ask: false }));
       const source = sourceCards().get(cite.getAttribute('data-cite') ?? '');
       if (!source) return;
       setLinkDock(id, { entryId: source.boardId, boxId: source.box.id });
@@ -751,7 +757,7 @@ function PageEditorView({ id }: { id: string }) {
     };
     document.addEventListener('click', press);
     return () => document.removeEventListener('click', press);
-  }, [id]);
+  }, [id, mode]);
   useEffect(() => {
     const read = () => {
       const here = getJournalEntry(id);
@@ -1158,6 +1164,10 @@ function PageEditorView({ id }: { id: string }) {
           historyKey={entry.id}
         />
       )}
+      {citeBox && citesIn(textRef.current)[citeBox.n] && (
+        <CiteBox key={citeBox.n} anchor={() => citeEl(citeBox.n)} page={citesIn(textRef.current)[citeBox.n].page} sentence={citesIn(textRef.current)[citeBox.n].sentence} ask={citeBox.ask} t={dt}
+          onKeep={(p, inSentence) => keepCite(citeBox.n, p, inSentence)} onClose={(back) => closeCiteBox(back)} />
+      )}
     </div>
   );
 
@@ -1334,8 +1344,24 @@ function PageEditorView({ id }: { id: string }) {
     getRegisteredUndoStack(el)?.record({ text: r.text, caret: r.caret }, 'atomic');
     setText(r.text);
     if (!writeRows(el, r.text, r.caret, r.caret)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, r.caret));
+    setCiteBox({ n: citesIn(r.text).findIndex((c) => c.end === r.caret), ask: true });   // Cite asks for the page
   };
   citeAtRef.current = citeAt;
+  const citeEl = (n: number): Element | null => editorRef.current?.querySelectorAll('.md-cite')[n] ?? null;
+  // what the box keeps: the cite's own code rewritten, one step to Undo
+  const keepCite = (n: number, page: string, sentence: boolean) => {
+    const el = editorRef.current;
+    const r = el && setCiteAt(textRef.current, n, page, sentence);
+    if (!el || !r || r.text === textRef.current) return;
+    getRegisteredUndoStack(el)?.record({ text: r.text, caret: r.caret }, 'atomic');
+    setText(r.text);
+    if (!writeRows(el, r.text, r.caret, null)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, null));
+  };
+  const closeCiteBox = (back: boolean) => {
+    const el = editorRef.current, c = citeBox && citesIn(textRef.current)[citeBox.n];
+    setCiteBox(null);
+    if (back && el && c) { el.focus(); setCaretOffset(el, c.end); }
+  };
   const applyRailFormat = (action: FormatAction) => {
     if (mode !== 'drafting') return;   // 112-A's guard, unchanged in scope
     if (typewriterForPage(id, textRef.current.trim().length === 0)) return;   // PHASE 1 (S4) / typewriter-scope: Format is greyed while THIS page's own Typewriter is on, and its shortcuts (Ctrl/Cmd+B/I/U) are blocked with it

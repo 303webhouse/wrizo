@@ -20,6 +20,14 @@ export function insertCiteAt(text: string, caret: number, id: string): { text: s
   const mark = `${lead}[@${id}]`;
   return { text: text.slice(0, caret) + mark + tail + text.slice(caret), caret: caret + mark.length };
 }
+/** Her words with the `n`th cite's page and place for the name set; the caret for right after it. A range of pages is kept as pp. */
+export function setCiteAt(text: string, n: number, page: string, sentence: boolean): { text: string; caret: number } | null {
+  const c = citesIn(text)[n];
+  if (!c) return null;
+  const p = page.replace(/[\]|"\n]/g, '').trim().replace(/^pp?\.\s*/i, '');
+  const mark = `[@${c.id}${p ? `|${/[-\u2013,]/.test(p) ? 'pp.' : 'p.'} ${p}` : sentence ? '|' : ''}${sentence ? '|sentence' : ''}]`;
+  return { text: text.slice(0, c.start) + mark + text.slice(c.end), caret: c.start + mark.length };
+}
 /** The cites in a stretch of escaped-for-HTML plain text, wrapped. `escapedStart`: its first character followed a backslash, so it is only words. */
 export const citeSpans = (html: string, escapedStart: boolean): string =>
   html.replace(new RegExp(CITE_FORM, 'g'), (m: string, id: string, p: string | undefined, s1: string | undefined, s2: string | undefined, at: number) => {

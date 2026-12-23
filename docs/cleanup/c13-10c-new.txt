@@ -2872,3 +2872,7 @@ citeCheck=Check This: {field}
 citeDraftOnly=Cite works in Draft
 citeOpenCard=Open Card
 citeImport=Import
+citeBoxPage=Page
+citeBoxName=Name
+citeBoxBrackets=In Brackets
+citeBoxSentence=In the Sentence
