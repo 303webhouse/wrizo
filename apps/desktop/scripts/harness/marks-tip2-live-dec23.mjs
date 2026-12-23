@@ -59,6 +59,8 @@ try { await withHarness(async (app) => {
   const numbers = () => ev("[...document.querySelectorAll('[data-mark-number]')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.markNumber, t: b.textContent, left: r.left, top: r.top, right: r.right }; })");
   // chrome dissolves while she writes (in the box too) and wakes on a real move of the mouse (useChromeDissolve: 12 px inside 400 ms); the presser's 1 px approach is not one
   const wake = async () => { for (const [x, y] of [[640, 300], [700, 320], [760, 340], [820, 360]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0 }); await sleep(40); } await sleep(1000); };
+  // her keys on the page (Ctrl Z, Backspace) are "the writer resumed writing" and the Back menu vanishes by its own law (Tutor.tsx): a check that needs the list opens it again, as she would, with the grip
+  const menu = async () => { if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip', 800); await wake(); } };
   const typeInBox = async (s) => { await ev("document.querySelector('[data-mark-words]')?.focus(); true"); await app.typeKeys(s); await sleep(500); };
 
   await open(ID);
@@ -121,7 +123,7 @@ try { await withHarness(async (app) => {
   const opened = (await boxRect()) !== null;
   await app.key('Escape'); await sleep(400);
   await selectWords('folded in his pocket'); await sleep(300);
-  await wake();
+  await menu();
   await selectWords('folded in his pocket'); await sleep(300);
   const probe5 = await ev(`(() => { const e = document.querySelector('[data-marks] [data-mark-colour="1"]'); if (!e) return null; const chain = []; for (let n = e; n; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.opacity !== '1' || cs.visibility !== 'visible') chain.push(String(n.className || n.tagName).slice(0, 40) + ':' + cs.opacity + ':' + cs.visibility); } const p = document.querySelector('.wz-tutor-panel'); return { chain, open: p && p.getAttribute('data-open'), dis: e.disabled, ae: document.activeElement && String(document.activeElement.className || document.activeElement.tagName).slice(0, 40) }; })()`);
   console.log('  [Q5] before the colour press: ' + J(probe5));
@@ -156,7 +158,7 @@ try { await withHarness(async (app) => {
   ok('Q9 nothing leaks into the words: the editor\'s text is the entry\'s text byte for byte, and the numbers and the box are not inside the editor', (await edText()) === TEXT && (await ev(`!document.querySelector('${ED} [data-mark-number], ${ED} [data-mark-box]')`)), J({ same: (await edText()) === TEXT }));
 
   // Q10: Fable's points of Dec 23, 12:53 pm (L109), read from the real rows
-  await wake();
+  await menu();
   const q10 = await ev(`(() => {
     const rows = [...document.querySelectorAll('[data-mark-row]')];
     const c = rows.find((r) => r.dataset.comment === 'true'), h = rows.find((r) => r.dataset.comment !== 'true');
