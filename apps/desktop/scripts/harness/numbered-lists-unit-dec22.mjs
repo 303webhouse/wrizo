@@ -175,7 +175,7 @@ const MUTANTS = [
   ['the marker needs no space after it ("#.x" is a marker)', swap("if (text[k] !== ' ') continue;", ""), /^L1/],
   ['"# " (a heading) is read as a marker', swap("[['..', 'outline'],", "[['', 'decimal-dot'], ['..', 'outline'],"), /^L1/],
   ['a plain line does not end a list', swap("counters = []; list = null; out.push(null); continue; }", "out.push(null); continue; }"), /^L3/],
-  ['a deeper line is counted with its parent', swap("const level = lead.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;", "const level = 0;"), /^L4/],
+  ['a deeper line is counted with its parent', swap("const level = lead!.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;", "const level = 0;"), /^L4/],
   ['a parent that moves on does not restart its children', swap("counters.length = Math.min(counters.length, level + 1);", ""), /^L4/],
   ['the levels do not go round', swap("styles[level % styles.length]", "styles[Math.min(level, styles.length - 1)]"), /^L5/],
   ['a letter past z is not aa', swap("for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) s = String.fromCharCode(97 + ((k - 1) % 26)) + s; return s;", "return String.fromCharCode(97 + ((n - 1) % 26));"), /^L5/],

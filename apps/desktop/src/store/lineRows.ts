@@ -24,7 +24,8 @@ export interface Rows {
   /** PAGE TEMPLATES: the Outline's number / level attributes are on some rows (so a lens that goes off knows to clear them). */
   lensDrawn: boolean;
   /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
-  drawnNumbers: boolean;
+  /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
+  numberedRows: HTMLElement[];
 }
 
 // What was last WRITTEN into each row, compared instead of the row's innerHTML: the browser's serialisation of our string is not
@@ -93,7 +94,7 @@ const localCaret = (R: Rows, i: number, caret: number | null) => {
 /** Render the whole page as rows (mount, and the recovery path). The caret is placed by the caller. */
 export function mountRows(el: HTMLElement, text: string, caret: number | null): Rows {
   const lines = text.split('\n');
-  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, drawnNumbers: false };
+  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [] };
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
   const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null));
@@ -132,19 +133,22 @@ export function applyOutlineLens(R: Rows): void {
 
 /** N-1: after a write, a numbered row below the changed lines may need a different counted number though its own text did not change (a line inserted above, a list that ended). Only the number's attribute is set (the row's words, its caret and its markup are untouched), and only where it differs; a page with no numbered line costs one look. */
 export function applyListNumbers(R: Rows): void {
-  if (!HAS_NUMBER.test(R.text) && !R.drawnNumbers) return;
+  if (!HAS_NUMBER.test(R.text) && R.numberedRows.length === 0) return;
   const nums = listNumbers(R.lines);
-  let any = false;
-  R.rows.forEach((row, i) => {
+  const now: HTMLElement[] = [];
+  const draw = (row: HTMLElement | undefined, want: string | null): void => {
     if (!row) return;
     const span = row.querySelector<HTMLElement>('.md-number');
     if (!span) return;
-    any = true;
-    const want = nums[i]?.label ?? null;
     if (want === null) { if (span.hasAttribute('data-n')) span.removeAttribute('data-n'); }
-    else if (span.getAttribute('data-n') !== want) span.setAttribute('data-n', want);
-  });
-  R.drawnNumbers = any;
+    else { if (span.getAttribute('data-n') !== want) span.setAttribute('data-n', want); now.push(row); }
+  };
+  // the rows that have a number now ...
+  const had = new Set(R.numberedRows);
+  nums.forEach((n, i) => { if (n) { const row = R.rows[i]; if (row) had.delete(row); draw(row, n.label); } });
+  // ... and the ones that had one last time and no longer do (a row that is gone from the page is only forgotten)
+  for (const row of had) if (row.isConnected) draw(row, null);
+  R.numberedRows = now;
 }
 
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */

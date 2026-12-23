@@ -1,7 +1,7 @@
 // NUMBERED LISTS, N-1: THE KEYS (docs/plans/numbered-lists-dec22.md; Fable's round 2, section 5: "As she types: '1.' and a space, or '1)' and a space, starts one, and one Undo gives her typed characters back. Enter makes the next. Tab goes in a level, Shift Tab comes out. Enter on an empty line ends it. The numbers count themselves.").
 // PURE: text and offsets in, text and offsets out, so every key is testable without a browser and the editor only carries the result across (store/hiddenMarksEditing, components/ForwardOnlyEditor). Nothing here counts: the number is never saved (markRuns.ts listNumbers), what these keys write is the MARKER, which names the list's kind.
 import { enterAt } from './hiddenMarks';
-import { numberToken, parseNumberToken, readLead, type NumberKind, type NumberMark } from './markRuns';
+import { healRuns, numberToken, parseNumberToken, readLead, type NumberKind, type NumberMark } from './markRuns';
 
 export interface ListEdit { text: string; start: number; end: number }
 
@@ -17,7 +17,7 @@ const numbered = (line: string): boolean => line.includes('#') && readLead(line,
 export function findListTrigger(text: string, caret: number): { start: number; end: number; token: string } | null {
   const ls = lineStart(text, caret);
   const head = text.slice(ls, caret);
-  const m = /^(\t*)(\d{1,6})([.)]) $/.exec(head);
+  const m = /^(\t*)(\d{1,2})([.)]) $/.exec(head);
   if (!m) return null;
   const prev = ls > 0 ? text.slice(lineStart(text, ls - 1), ls - 1) : '';
   const n = parseInt(m[2], 10);
@@ -46,11 +46,22 @@ export function enterInList(text: string, s: number, e: number): ListEdit | null
   const tok = lead.tokens[at];
   const col = s - ls;
   const rest = line.slice(lead.length);
-  if (col < lead.length || (col === lead.length && rest !== '')) return null;   // in front of her words: enter's own rule (the line moves down whole)
+  if (col < lead.length) return null;   // inside the marker's own tabs or the lead: enter's own rule
+  if (col === lead.length && rest !== '') {
+    // IN FRONT OF AN ITEM'S WORDS (Fable's 9:10 pm 2): an empty item opens ABOVE it and the caret stays in front of her words. The first line of a list is the one that carries its start and its carry, so a new first line takes them and the old one is plain.
+    const first = ls === 0 || !numbered(text.slice(lineStart(text, ls - 1), ls - 1));
+    const mark0 = tok.list as NumberMark;
+    const plain = lead.tokens.map((t, k) => (k === at ? numberToken(mark0.kind) : t.text)).join('');
+    const above = first ? lead.tokens.map((t) => t.text).join('') : plain;
+    const moved = first ? plain : lead.tokens.map((t) => t.text).join('');
+    const out = text.slice(0, ls) + above + '\n' + moved + rest + text.slice(le);
+    const caret = ls + above.length + 1 + moved.length;
+    return { text: out, start: caret, end: caret };
+  }
   if (col === lead.length && rest === '') {
     // an empty item: the list ends here. The tabs and the marker go; whatever else the line leads with (a quote) stays.
     const keep = lead.tokens.filter((t, k) => k !== at && t.kind !== 'tab').map((t) => t.text).join('');
-    const out = text.slice(0, ls) + keep + text.slice(le);
+    const out = healRuns(text, text.slice(0, ls) + keep + text.slice(le)).text;   // the lines below keep their count (Fable's 9:10 pm 4)
     return { text: out, start: ls + keep.length, end: ls + keep.length };
   }
   const r = enterAt(text, s, e);

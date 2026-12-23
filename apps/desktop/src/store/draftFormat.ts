@@ -1,5 +1,5 @@
 import { insertNote } from '../reorg/footnotes';
-import { closeMark, fontCloseMark, spanCloseMark, numberToken, parseNumberToken, readLead, readMarks, runsOfMark, stripLine, withoutFontMarks, BLOCK_TOKEN, type NumberKind } from './markRuns';
+import { afterEdits, healRuns, closeMark, fontCloseMark, spanCloseMark, numberToken, parseNumberToken, readLead, readMarks, runsOfMark, stripLine, withoutFontMarks, BLOCK_TOKEN, type NumberKind } from './markRuns';
 
 // Draft's tools: pure string transforms on `entry.text` (markdown conventions, no rich-text state) given a selection's linear offsets; the caller owns the DOM [draftFormat §1]
 
@@ -12,7 +12,7 @@ export type FormatAction =
   | 'bold' | 'italic' | 'underline' | 'strike' | 'sup' | 'sub' | 'heading' | 'heading-up' | 'heading-down' | 'spacing'
   | 'para' | 'h1' | 'h2' | 'h3'
   | 'bullet' | 'bullet-circle' | 'bullet-square' | 'bullet-dash' | 'bullet-arrow' | 'bullet-tick'
-  // N-1 (picture 10): the six kinds of numbered list; the kind is the marker she keeps, the number is counted (store/markRuns.ts)
+  // N-1 (picture 10): the six kinds of numbered list: the kind is the marker she keeps and the number is counted (store/markRuns.ts)
   | 'number' | 'number-paren' | 'number-lower-alpha' | 'number-upper-alpha' | 'number-lower-roman' | 'number-upper-roman' | 'number-outline'
   | 'quote' | 'indent' | 'outdent' | 'block-indent' | 'block-outdent'
   | 'align-left' | 'align-center' | 'align-right'
@@ -566,6 +566,12 @@ export function marksAt(text: string, caret: number): { bold: boolean; italic: b
 }
 
 export function applyFormat(text: string, selStart: number, selEnd: number, action: FormatAction): FormatResult {
+  const r = applyFormatCore(text, selStart, selEnd, action);
+  // a number taken off a line in the middle of a list must not start the rest again at 1: the next numbered line carries on (N-1, Fable's 9:10 pm 4), in the same step
+  const h = healRuns(text, r.text);
+  return h.edits.length === 0 ? r : { ...r, text: h.text, start: afterEdits(r.start, h.edits), end: afterEdits(r.end, h.edits) };
+}
+function applyFormatCore(text: string, selStart: number, selEnd: number, action: FormatAction): FormatResult {
   const start = Math.min(selStart, selEnd);
   const end = Math.max(selStart, selEnd);
   if (action === 'footnote' || action === 'endnote') {
