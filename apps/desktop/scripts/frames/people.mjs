@@ -143,7 +143,34 @@ const bible = async (app, ctx, more) => {
   await settle(app);
 };
 
+// A STORY'S NAMES: a two-Section story in a Project with People and Places Cards, its Front menu open
+const STORY = ['Maren Oake watched the harbour from the Anchor. Jonah came late, and the Harbourmaster did not wait for him.\n\nVarn was quiet. Jory counted the barges twice.', "Jonah's boat was gone by morning. Maren stood on the quay at Varn until Jory found her."];
+const storyCards = () => [card('maren', 'Maren Oake\nKeeps the harbour.', 0.04, 0.08, { cardKind: 'person', fields: { alsocalled: 'Harbourmaster, Maren' } }), card('jonah', 'Jonah\nAlways late.', 0.3, 0.08, { cardKind: 'person' }), card('jory', 'Jory\nSails the salt barges.', 0.56, 0.08, { cardKind: 'person' }),
+  card('osse', 'Osse\nNot in the story yet.', 0.76, 0.08, { cardKind: 'person' }), card('varn', 'Varn\nPort town.', 0.04, 0.4, { cardKind: 'studio-place' }), card('anchor', 'The Anchor\nA pub.', 0.3, 0.4, { cardKind: 'studio-place' }), META,
+  def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), def('studio-place', 'Place', [])];
+const story = async (app, ctx) => {
+  await seed(app, ctx, () => [['fr-sn-first', 'Ideas', [card('x', 'A note', 0.1, 0.1), META]]]);
+  await app.evalJs(`(() => { const W = window; const p = W.wrizoCreateProject('The Salt Road'); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'story' } });
+    ${J(STORY)}.forEach((text, i) => { W.wrizoCreateJournalPage({ id: 'fr-sn-' + i, text, projectId: p.id, origin: 'project', source: 'page', orderIndex: i, createdAt: ${J(AT)} }); localStorage.setItem('wrizo-mode-page-fr-sn-' + i, 'drafting'); });
+    W.wrizoCreateJournalPage({ id: 'fr-sn-people', text: 'People', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: ${J(AT)}, boxes: ${J(storyCards())} });
+    W.wrizoFlushNow(); return null; })()`);
+  await app.evalJs("location.hash = '#/page/fr-sn-0'; null");
+  await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 });
+  await sleep(1500);
+  if (!(await app.evalJs("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip', 1100);
+};
+const storyNames = async (app, ctx, row) => {
+  await story(app, ctx);
+  await press(app, '#wz-sliver-tab-names', 900);
+  await app.waitFor("!!document.querySelector('[data-story-names] [data-name-row]')", { label: 'the names', timeout: 15000 });
+  await settle(app);
+  if (row) { await app.evalJs(`document.querySelector('[data-story-names] [data-name-row="Jonah"] [data-name]')?.focus(); null`); await sleep(600); }
+};
+
 export default {
+  'story-names': (app, ctx) => storyNames(app, ctx, false),
+  'story-names-row': (app, ctx) => storyNames(app, ctx, true),
+  'story-middle-tab': async (app, ctx) => { await story(app, ctx); await press(app, '#wz-sliver-tab-text', 800); await press(app, '[data-text-fold="pagesetup"]', 900); await app.evalJs("document.querySelector('[data-middle-tab]')?.scrollIntoView({ block: 'center' }); null"); await settle(app); },
   'story-bible': (app, ctx) => bible(app, ctx, false),
   'story-bible-more': (app, ctx) => bible(app, ctx, true),
   'face-place': async (app, ctx) => { await seed(app, ctx, placeBoards); await pages(app); await openCard(app, 'varn'); await settle(app); },
