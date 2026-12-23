@@ -61,7 +61,7 @@ await withHarness(async (app) => {
     await spy();
     return ids;
   };
-  const sheet = async () => { await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", 'the Publish sheet', 10000); };
+  const sheet = async () => { if (!(await ev("!!document.querySelector('[data-reorg-pub]')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", 'the Publish sheet', 10000); };
   const openWindow = async () => { await sheet(); await press('[data-pub-window]', 900); };
   const row = (id) => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return e ? { settings: e.pageSettings || null } : null; })()`);
   const title = () => ev("JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').map((p) => p.title + '|' + JSON.stringify(p.docSettings?.export || null)).join(';')");
@@ -78,7 +78,7 @@ await withHarness(async (app) => {
   ok('XW1 Export on the Publish sheet; the window over the page, which neither moves nor remounts; Escape returns', !!w1 && !!r0 && J(r1) === J(r0) && gone && J(r2) === J(r0), { r0, r1, r2, gone });
 
   await openWindow();
-  await ev("document.querySelector('[data-export-window]').focus(); null");
+  await ev("document.querySelector('[data-export-window]')?.focus(); null");
   await key('3', 'Digit3', 51, '3');
   const w3 = await win();
   await key('Enter', 'Enter', 13, '\r');
