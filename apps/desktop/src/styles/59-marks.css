@@ -7,11 +7,13 @@
   --wz-mk-fill-1:#5B8FD9; --wz-mk-fill-2:#E0708F; --wz-mk-fill-3:#B3A58A;
   --wz-mk-line-1:#8DB6F0; --wz-mk-line-2:#F08BAA; --wz-mk-line-3:#C4B598;
   --wz-mk-p:34%;
+  --wz-mk-ink:#F2EFE8;
 }
 :root[data-page='light']{
-  --wz-mk-fill-1:#7FA8E8; --wz-mk-fill-2:#F08AA6; --wz-mk-fill-3:#C9BC9F;
+  --wz-mk-fill-1:#A3C8F1; --wz-mk-fill-2:#F1ACBF; --wz-mk-fill-3:#C1BCAD;
   --wz-mk-line-1:#2B5FA8; --wz-mk-line-2:#B0305A; --wz-mk-line-3:#6B5E48;
   --wz-mk-p:50%;
+  --wz-mk-ink:#1B1A17;
 }
 .forward-only-editor .wz-mk{ border-bottom-width:calc(2px + 1px * var(--wz-t, 0)); border-bottom-color:var(--wz-mk-line); border-bottom-style:var(--wz-mk-style); background-color:var(--wz-mk-ground); }
 .forward-only-editor .wz-mk-1{ --wz-mk-line:var(--wz-mk-line-1); --wz-mk-style:solid; --wz-mk-ground:color-mix(in srgb, var(--wz-mk-fill-1) var(--wz-mk-p), var(--paper, #fff)); }
@@ -53,3 +55,25 @@
 .wz-marks-others{ margin:10px 0 0; }
 .wz-marks-others > summary{ cursor:pointer; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 12px); color:var(--text-mid); padding:4px 6px; }
 .wz-marks-others > summary:hover, .wz-marks-others > summary:focus-visible{ color:var(--text-hi); outline:none; }
+
+/* NOMAD takes its page tone from its ROOM, not from data-page (which says light in both rooms; Fable, 9:49 am, item 5): by night the dark set, by day the light one. Its words carry a glow of the sheet's colour (nomad-v1.css); a marked word does not, it would turn its ground to a gradient. */
+:root[data-theme='nomad']:not([data-nomad-room='light']){
+  --wz-mk-fill-1: #5B8FD9; --wz-mk-fill-2: #E0708F; --wz-mk-fill-3: #B3A58A;
+  --wz-mk-line-1: #8DB6F0; --wz-mk-line-2: #F08BAA; --wz-mk-line-3: #C4B598;
+  --wz-mk-p: 34%; --wz-mk-ink:#F2EFE8;
+}
+:root[data-theme='nomad'][data-nomad-room='light']{
+  --wz-mk-fill-1: #A3C8F1; --wz-mk-fill-2: #F1ACBF; --wz-mk-fill-3: #C1BCAD;
+  --wz-mk-line-1: #2B5FA8; --wz-mk-line-2: #B0305A; --wz-mk-line-3: #6B5E48;
+  --wz-mk-p: 50%; --wz-mk-ink:#1B1A17;
+}
+.forward-only-editor .wz-mk{ text-shadow:none; }
+/* THE LINES ARE 2 PX ON THE SCREEN (the drawing's weight; Rose's double needs 3): the page is painted at --wz-k, so a px inside it is more than one on the glass */
+.forward-only-editor .wz-mk{ border-bottom-width:max(1px, round(nearest, calc(2px / var(--wz-k, 1)), .25px)); }
+.forward-only-editor .wz-mk-2{ border-bottom-width:max(1px, round(nearest, calc(3px / var(--wz-k, 1)), .25px)); }
+/* THE THREE BUTTONS AS DRAWN (picture 01): a chip "Aa" on the colour with its line, on the filled ground every button has (data-drawn, 58-drawn-look.css), no outline, no word: the name is in the tip. The eye is filled the same, and stands left of the panel's own corner button. */
+.wz-marks{ --sz-menu-row-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+.wz-marks-head{ padding-right:28px; }
+.wz-marks-eye, .wz-marks-colour{ border:0; }
+.wz-marks-colour{ min-width:0; padding:0 10px; }
+.wz-marks-chip{ display:inline-block; box-sizing:border-box; padding:1px 6px 0; min-width:calc(26px + 6px * var(--wz-t, 0)); text-align:center; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 12px); line-height:1.35; color:var(--wz-mk-ink, #1B1A17); background:var(--wz-sw-ground); border-bottom:2px var(--wz-sw-style) var(--wz-sw-line); }

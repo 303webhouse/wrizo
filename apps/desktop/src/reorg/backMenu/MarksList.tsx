@@ -43,14 +43,14 @@ export function MarksList({ t, entryId, onGo }: { t: (k: DeskTermId) => string; 
     <div className="wz-marks" data-marks="" data-marks-count={snap.count}>
       <div className="wz-marks-head">
         <span className="wz-marks-title" data-marks-title="">{t('marksHead')} {snap.count}</span>
-        <button type="button" className="wz-marks-eye" data-marks-eye="" aria-pressed={snap.show} aria-label={t(snap.show ? 'marksHide' : 'marksShow')} title={t(snap.show ? 'marksHide' : 'marksShow')}
+        <button type="button" className="wz-marks-eye drawn-btn" data-marks-eye="" aria-pressed={snap.show} aria-label={t(snap.show ? 'marksHide' : 'marksShow')} title={t(snap.show ? 'marksHide' : 'marksShow')}
           onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'eye' })}><Eye on={snap.show} /></button>
       </div>
       <div className="wz-marks-colours" role="group">
         {COLOURS.map(({ c, term }) => (
-          <button key={c} type="button" className={`wz-marks-colour wz-marks-${c}`} data-mark-colour={c} disabled={!selected || snap.atCap}
+          <button key={c} type="button" className={`wz-marks-colour drawn-btn wz-marks-${c}`} data-mark-colour={c} disabled={!selected || snap.atCap}
             onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'paint', c })} title={t(term)} aria-label={t(term)}>
-            <span className="wz-marks-swatch" aria-hidden="true" /><span>{t(term)}</span>
+            <span className="wz-marks-chip" aria-hidden="true">{t('marksChip')}</span>
           </button>
         ))}
       </div>
