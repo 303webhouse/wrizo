@@ -47,7 +47,7 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: 'bn-b', text: 'Plot board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', text: 'Alpha', x: 0.02, y: 0.05, w: 0.22, h: 0.12, z: 0 }] });
       W.wrizoCreateJournalPage({ id: 'bn-p', text: 'A page of words.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' });
       W.wrizoCreateJournalPage({ id: 'bn-b2', text: 'Second board', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'd1', kind: 'text', text: 'Beta', x: 0.02, y: 0.05, w: 0.22, h: 0.12, z: 0 }] });
-      W.wrizoPinPageToBoard('bn-b', 'bn-b2');   // the first Board is on a second one: what the old Board tab listed
+      W.wrizoAddPageLink('bn-b', { bEntryId: 'bn-b2' });   // the first Board is joined to a second one: what the old Board tab listed (a link, the pane's own rows; a pin makes none)
       W.wrizoFlushNow(); return null; })()`);
     await app.evalJs(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${id}'); null`);
     await app.reload();
