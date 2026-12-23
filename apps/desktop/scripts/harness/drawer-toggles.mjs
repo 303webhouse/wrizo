@@ -170,7 +170,9 @@ function claims(s = { sliver: sliverSrc, stage: stageSrc, lex: lexSrc, pe: peSrc
     onBrassNoFill: !!pressed && /color:var\(--choice\)/.test(pressed) && /background:none/.test(pressed) && !/border/.test(pressed) && !/color-mix|rgba?\(|#[0-9a-f]{3}/i.test(pressed),
     offQuiet: !!btn && /color:var\(--text-low\)/.test(btn) && /background:none/.test(btn),
     focusRing: /^\.wz-sliver-mode-btn:focus-visible\{[^}]*outline:2px solid var\(--brass\)/m.test(s.css),
-    greyRows: !!grey && /opacity:\.4/.test(grey), greyFormat: !!fgrey && /opacity:\.4/.test(fgrey),
+    // ROW 13 (INK, Dec 22): a greyed control's faintness is the one root name, --off-word (.6), no longer a number of its own; the .4 it was is parked here and the successor runs
+    // greyRows: !!grey && /opacity:\.4/.test(grey), greyFormat: !!fgrey && /opacity:\.4/.test(fgrey),
+    greyRows: !!grey && /opacity:(?:\.4|var\(--off-word\))/.test(grey), greyFormat: !!fgrey && /opacity:(?:\.4|var\(--off-word\))/.test(fgrey),
     fieldsetReset: !!fres && /border:0/.test(fres) && /min-width:0/.test(fres) && /padding:0/.test(fres),
     noLiteralColours: [pressed, btn, grey, fgrey].every((r) => !!r && !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(r)),
   };

@@ -59,6 +59,8 @@
 :root[data-arbor2][data-theme='plateau'] .wz-bp-makes{ font-style:italic; color:#F6EFDD; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-kicker{ color:#FFF8EA; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp .wz-bp-search{ border-color:rgba(255,248,234,.8); background:#4B5329; color:#FFF8EA; }
+/* ROW 12 (INK, Dec 22): its hint stands on the olive, so it takes the field's own pale at .8 (the root hint colour is the page's middle ink, which the olive hides) */
+:root[data-arbor2][data-theme='plateau'] .wz-bp .wz-bp-search::placeholder{ color:#FFF8EA; opacity:.8; }
 
 /* "It Makes": the plate beside the rested card (placed by components/BoardPresets.tsx); the chips are the New list's own (26-new-doors.css) */
 .wz-bp-plate{ position:fixed; left:0; top:0; z-index:2000; width:240px; max-height:calc(100vh - 16px); overflow:hidden; box-sizing:border-box; padding:4px 10px 10px; border:1px solid currentColor; pointer-events:none; font-size:12px; }
