@@ -224,7 +224,9 @@ await withHarness(async (app) => {
   })()`;
   const seen = () => app.evalJs(SEEN);
   const clear = (g) => !!g && g.hitText === 0 && g.hitHint === 0 && g.onScreen;
-  const waitIdle = () => waitSoft(app, "!!document.querySelector('.flux3-nudge')", { label: 'the idle line', timeout: 16000 });
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> const waitIdle = () => waitSoft(app, "!!document.querySelector('.flux3-nudge')", { label: 'the idle line', timeout: 16000 });
+  const waitIdle = () => waitSoft(app, "!!document.querySelector('.flux3-nudge')", { label: 'the idle line', timeout: 24000 });
   const toEnd = () => app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
   const fresh = async (themeId, id, text) => {
     await app.evalJs("location.hash = '#/'"); await sleep(300);
