@@ -54,7 +54,8 @@ import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
-import { citesIn, printCites, setCitePrinter } from '../store/citeMarks';
+import { setCiteInsert } from '../store/citeInsert';
+import { citesIn, insertCiteAt, printCites, setCitePrinter } from '../store/citeMarks';
 import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -403,6 +404,8 @@ function PageEditorView({ id }: { id: string }) {
   const [nameFirst] = useState(() => sectionNameWanted() && isUnborn(id));
   const lastSavedRef = useRef(initialText);
   const editorRef = useRef<HTMLDivElement>(null);
+  const citeAtRef = useRef<(cardId: string) => void>(() => {});
+  useEffect(() => { setCiteInsert((cardId) => citeAtRef.current(cardId)); return () => setCiteInsert(null); }, []);
   // TOOLS #14-r3: the size box's HELD highlight (see holdSizeSelection below). A hook, so it lives up here with the others, above the vanished-page early return - r2 put it below that return (hooks-order-ast red)
   const heldSelRef = useRef<{ start: number; end: number } | null>(null);
   // ITEM 122 — the Draft rail's active state. Read from the DOM caret rather
@@ -1320,6 +1323,19 @@ function PageEditorView({ id }: { id: string }) {
     }
     return true;
   };
+  // a cite from the Sources tab goes where her caret is, by a format press's own road: one step to Undo, and only where a format press is allowed (store/citeInsert.ts)
+  const citeAt = (cardId: string) => {
+    const el = editorRef.current;
+    if (!el || mode !== 'drafting' || typewriterForPage(id, textRef.current.trim().length === 0)) return;
+    el.focus();
+    const sel = getSelectionOffsets(el) ?? { start: textRef.current.length, end: textRef.current.length };
+    const r = insertCiteAt(textRef.current, Math.max(sel.start, sel.end), cardId);
+    if (!r) return;
+    getRegisteredUndoStack(el)?.record({ text: r.text, caret: r.caret }, 'atomic');
+    setText(r.text);
+    if (!writeRows(el, r.text, r.caret, r.caret)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, r.caret));
+  };
+  citeAtRef.current = citeAt;
   const applyRailFormat = (action: FormatAction) => {
     if (mode !== 'drafting') return;   // 112-A's guard, unchanged in scope
     if (typewriterForPage(id, textRef.current.trim().length === 0)) return;   // PHASE 1 (S4) / typewriter-scope: Format is greyed while THIS page's own Typewriter is on, and its shortcuts (Ctrl/Cmd+B/I/U) are blocked with it

@@ -16,6 +16,7 @@ import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { NotesHere } from './notes/NotesHere';
 import { startBoardTrip } from '../reorg/split/fullTrip';
+import { CiteSources } from '../reorg/backMenu/CiteSources';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -211,6 +212,10 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
         </button>
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
+      {backGroups && page && (
+        <CiteSources pageId={page.id} sectionIds={docParts.length ? docParts.map((d) => d.id) : [page.id]} t={t} canCite={mode === 'drafting' && !splitBlocked(mode)}
+          linked={[...sections.flatMap((s) => (s.kind === 'boards' ? s.entries.flatMap((e) => (e.board?.boardId ? [e.board.boardId] : [])) : [])), ...(page.planBoardId ? [page.planBoardId] : []), ...getPagePlanIds(page.id)]} />
+      )}
       {backGroups && page && (
         <SourceList sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
           plus={(

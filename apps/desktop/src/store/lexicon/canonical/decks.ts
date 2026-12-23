@@ -409,6 +409,8 @@ export const CANONICAL_DECKS = {
   peoplePresetHeld: "This Board already has Person and House.",
   citeMissing: "(source missing)",
   citeNoDetails: "(details missing)",
+  // THE SOURCES TAB'S CITE LISTS (reorg/backMenu/CiteSources.tsx)
+  citeCited: 'Cited', citeNotCited: 'Not Cited Yet', citeDo: 'Cite', citeCheck: 'Check This: {field}', citeDraftOnly: 'Cite works in Draft', citeOpenCard: 'Open Card', citeImport: 'Import',
   sourceKind: "Source",
   sourceFieldType: "Type",
   sourceFieldAuthors: "Authors (Last, First)",

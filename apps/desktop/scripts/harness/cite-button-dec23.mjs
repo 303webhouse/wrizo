@@ -68,7 +68,7 @@ try {
     ok('C5 one Undo takes it out', (await textOf('cb')) === ONE, await textOf('cb'));
     ok('C6 the page has not moved', (await js(PAGE)) === before, [before, await js(PAGE)]);
     await press('[data-source-card="c-moss"] [data-cite-open]');
-    const dock = await js("(() => { const t = document.body.textContent; return { here: location.hash, dock: !!document.querySelector('.wz-split, [data-split], .wz-linkdock, [data-link-dock]'), words: t.includes('Small Boats in Winter') }; })()");
+    const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); return { here: location.hash, dock: !!d, words: !!d && d.textContent.includes('Small Boats in Winter') }; })()");
     ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, dock);
     await open('cb', 'journaling');
     await press('[data-source-card="c-moss"] [data-cite-do]');
