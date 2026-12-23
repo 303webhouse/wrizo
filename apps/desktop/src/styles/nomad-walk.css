@@ -80,6 +80,10 @@
 /* ---------- 7. the little notes at the foot of the window ---------- */
 :root[data-nomad][data-theme='nomad'] .action-toast{ border-color:transparent; background:var(--chrome-surface); }
 :root[data-nomad][data-theme='nomad'] .action-toast button{ margin-left:10px; padding:2px 12px; }
+/* "Kept in Notes" is a line of its own (NewNoteBox.tsx) */
+:root[data-nomad][data-theme='nomad'] .wz-note-line{ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-note-line > button{ padding:3px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-note-line > button:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); }
 
 /* ---------- 8. New Board's head and foot, Workshop's side: their ground is their edge ---------- */
 :root[data-nomad][data-theme='nomad'] .wz-split-asset{ border-color:transparent; }
@@ -101,3 +105,7 @@
 
 /* ---------- 11. the Front menu's word buttons: the drawn look (58-drawn-look.css) made them 44 high, and nomad-v1.css rounds them for 32. A capsule's end is a half circle at any height ---------- */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-v2-scope:where(:not([data-typed] *)), .wz-front-find, .reorg-v2-icon:where(:not([data-typed] *))){ border-radius:999px !important; }
+
+/* ---------- 12. the open dice tray: its ground is its edge (its corners stay square: a tray is a window) ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray{ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-dice-go{ border-color:transparent; background-color:var(--nomad-tone); }
