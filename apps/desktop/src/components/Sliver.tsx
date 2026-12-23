@@ -47,7 +47,6 @@ import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
 import { StyleSection } from '../reorg/StyleSection';
-import { hasStyleTab, usePageType } from '../reorg/styleHold';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
 import { flushNow, getJournalEntry } from '../store/persistence';
@@ -654,7 +653,6 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   }, [v2, content.kind]);
   // NOMAD'S PARTS ROW (round 2, B; picture 04a; Fable, Dec 21, 7:32 am, N2 item 3): under the tabs, a second row of his glyphs, one for each part of the tab; the part pressed is the one shown
   const [nomadPart, setNomadPart] = useState<NomadPart>('font');
-  const pageType = usePageType(frontEntry?.id);
   if (content.kind === 'empty') return null;
   // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
   // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
@@ -681,10 +679,10 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   const partShown: NomadPart | undefined = partsHere.length > 1 ? (partsHere.includes(nomadPart) ? nomadPart : partsHere[0]) : undefined;
   const partWord = NOMAD_PART_WORD;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
-  if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
+  if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body" data-drawn="">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown} data-drawn={v2 && hasStyleTab(pageType) ? '' : undefined}>
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>   {/* THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either) */}
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (

@@ -2,6 +2,7 @@
  *
  * HOW TO WEAR IT: put `data-drawn` on the tab's body (or any box inside a menu). Everything in it takes:
  *   BUTTON    .mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn      one step above the ground at rest
+ *             (and the Sections tab's own: .reorg-parts-tool, .reorg-dockind-btn)
  *   CHOSEN    the same with data-on / aria-checked / aria-pressed 'true', or .on                                     tinted, its line under it
  *   BOX       .reorg-v2-style-btn, .wz-type-face, .reorg-v2-fontbox, .wz-type-num, .wz-type-num-box, .wz-page-setup-text, .drawn-box
  *   STEPPER   the type control's − 12 + (and .drawn-step > .drawn-btn, .drawn-box, .drawn-btn)                       − and + bare, the number a box
@@ -28,11 +29,11 @@
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]{ --drawn-fill:#FFFEF6; --drawn-tint:color-mix(in srgb, #FF9800 16%, #FFFEF6); --drawn-chosen-ink:var(--text-hi); --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 70%, var(--drawn-ground)); }
 
 /* BUTTON */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn){
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn){
   background:var(--drawn-fill); border-color:transparent; box-shadow:none; outline-offset:1px; color:var(--drawn-ink);
   min-height:var(--drawn-h); font-size:var(--drawn-words);
 }
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
 /* CHOSEN */
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
   background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line);
@@ -49,7 +50,7 @@
 /* a row of buttons sits 2px apart */
 :root [data-drawn]:not(#_) :is(.wz-page-setup-seg, .wz-sliver-format){ gap:2px; }
 /* OFF: the fill stays only where it is chosen */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-style-btn):is(:disabled, [aria-disabled='true']){
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-style-btn, .reorg-parts-tool):is(:disabled, [aria-disabled='true']){
   background:none; color:var(--drawn-quiet); opacity:1; filter:none; cursor:default;
 }
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .drawn-btn):is(:disabled, [aria-disabled='true']):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
