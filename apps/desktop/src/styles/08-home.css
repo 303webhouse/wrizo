@@ -149,6 +149,10 @@
   /* the move cursor over a card: pure affordance, the drag itself is BoardEditor.tsx's; the pin, handle and layer toggle are siblings, so the browser resolves their own cursors and no exclusion is needed [home §6] */
   cursor:grab;
 }
+/* A CARD OF WORDS NEVER SCROLLS (Fable, Dec 22): it grows to its words' scrollHeight, which leaves out the border, so a grown Card's words stood 2 px taller than their room - a scroll bar drawn as a dark line
+   down its right edge, and the first turn of the wheel over it lost to the Card. A Card already grows when its words would be cut, so nothing is hidden that it shows.
+   NOT IN NOMAD: there a Card opens a whole line (26 px) short of its words, so hiding would cut it off for good; Nomad keeps its own line (NOMAD's) until its Cards measure right. */
+:root:not([data-theme='nomad']) .board-box[data-kind='text'] > .board-text{ overflow:hidden; }
 /* Page-pin and ink cards wear the SAME Stacked treatment identically (S7's
    own words) — .board-pin already shares .board-text's class (below);
    .board-ink-canvas gets the identical border/background/shadow directly. */
