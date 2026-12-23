@@ -1,13 +1,19 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
+import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getBinderPages, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
 import { flattenScenes, groupIntoScenes, createEmptyScriptDoc, newElement } from '../store/scriptDoc';
 import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
 import { INDENT_CH } from '../store/scriptMetrics';
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
-import { restOfScript } from '../store/scriptWhole';
+import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
+import { namedCards } from '../store/cardNames';
+import { routeForEntry } from '../store/routeForEntry';
+import { startBoardTrip } from '../reorg/split/fullTrip';
+import { movingToSection } from '../reorg/menuCarry';
+import type { NamesHost } from '../reorg/ScriptNamesTab';
+import { underlineOnSheet } from '../reorg/ScriptRename';
 import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
@@ -59,7 +65,7 @@ import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
-import { registerOpenScript, takeJump, type ScriptPlace } from '../reorg/search/openScript';
+import { registerOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
@@ -185,6 +191,17 @@ export function ScriptEditor({ id }: { id: string }) {
   const scenesRef = useRef<Scene[]>(initialDoc.scenes);
   const lastSavedRef = useRef(elements);
   const activeElRef = useRef<HTMLDivElement | null>(null);
+  // the Elements list's press: one unchanging function for the list, which reads this render's acts
+  const pickElementRef = useRef<(type: ScriptElType) => void>(() => {});
+  const pickElement = useCallback((type: ScriptElType) => pickElementRef.current(type), []);
+  // THE NAMES TAB's host (reorg/ScriptNamesTab.tsx): one unchanging object; each act reads this render's page
+  const namesRef = useRef<NamesHost>(null as unknown as NamesHost);
+  const namesHost = useMemo<NamesHost>(() => ({
+    sections: () => namesRef.current.sections(), here: () => namesRef.current.here(), go: (place) => namesRef.current.go(place), cards: () => namesRef.current.cards(), openCard: (board, card) => namesRef.current.openCard(board, card),
+    script: () => namesRef.current.script(), underline: (places) => namesRef.current.underline(places),
+  }), []);
+  // her tags are read from the stored Page at each draw, and adding one draws nothing by itself: this does
+  const [, setTagsShown] = useState(0);
   // SC2 S5 — where the writer's caret ACTUALLY is, as against `caretHint`, which
   // is where the last ACTIVATION put it. Keyed by element id + seedNonce so it
   // can only ever be spent on a remount of the very same edit session; a genuine
@@ -279,6 +296,12 @@ export function ScriptEditor({ id }: { id: string }) {
     take();
     return subscribe(take);
   }, [id]);
+
+  // THE TOP BAR'S SCENE (Fable, Dec 23): the scene her caret is in, counted through the whole script; a blank heading is not yet a scene. The lines above the first are its opening.
+  const headings = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' && el.text.trim() ? 1 : 0), 0);
+  const scenesBefore = headings(rest.earlier), scenesHere = headings(elements);
+  const scenesInAll = scenesBefore + scenesHere + headings(rest.later);
+  const sceneAt = scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
 
   // Document index by element id. The projection preserves document order, so a
   // running counter would also work — but it would be a counter whose
@@ -496,6 +519,12 @@ export function ScriptEditor({ id }: { id: string }) {
 
   const retype = (nextType: ScriptElType) => {
     setElements(prev => prev.map((e, i) => (i === activeIndex ? { ...e, t: nextType } : e)));
+  };
+  // A PRESS IS THE KEY (TUTOR-B; the Elements list, reorg/ScriptElements.tsx): what Ctrl and a number do, the caret noted first so one Undo takes it back. Free Write's caret is at the end of the line.
+  pickElementRef.current = (nextType) => {
+    const node = activeElRef.current;
+    if (activeEl) noteKeyCaret(historyRef.current, activeEl.id, zoomed ? openLineText(node).length : node ? getCaretOffset(node) : 0);
+    retype(nextType);
   };
 
   const handleInput = (text: string) => {
@@ -918,6 +947,38 @@ export function ScriptEditor({ id }: { id: string }) {
     if (next === 'screenplay') return; // already screenplay — nothing to do here
     requestProse();
   };
+  // her script's Names: the whole of it (a set the app made is not one script), and the Cards on its Project's Boards
+  const oneScript = !!project && !isAutoSet(project);
+  namesRef.current = {
+    sections: () => {
+      const mine = { id, elements: elementsRef.current };
+      if (!oneScript) return [mine];
+      const all = scriptSections(project!.id);
+      const list = all.map((e) => (e.id === id ? mine : { id: e.id, elements: scriptElements(e) }));
+      return all.some((e) => e.id === id) ? list : list.concat(mine);
+    },
+    here: () => { const el = elementsRef.current[activeIndex]; return el ? { section: id, element: el.id } : null; },
+    // the next place, her caret there: this Section at once, another one once it is up (the scene list's own road)
+    go: (place) => {
+      if (place.section === id) { goOpenScript(id, place.element); return; }
+      wantJump(place.section, place.element);
+      movingToSection(place.section);   // the menu stays open on Names over there, as the scene list's own jump keeps it (reorg/menuCarry.ts)
+      flushNow();
+      navigate(`/page/${place.section}`);
+    },
+    cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')) : []),
+    script: () => (oneScript ? project!.id : id),
+    // Rename Everywhere's places on this Section, underlined on its sheet (reorg/ScriptRename.tsx): the words are not touched
+    underline: (places) => underlineOnSheet(places.filter((p) => p.section === id).flatMap((p) => { const index = docIndexById.get(p.id); return index === undefined ? [] : [{ index, start: p.edit.start, end: p.edit.start + p.edit.removed }]; })),
+    // her Card, on its Board: the Board's own Back brings her here again (the trip keeps her line and scroll; nothing opens beside her)
+    openCard: (board, card) => {
+      const entry = getJournalEntry(board);
+      if (!entry) return;
+      flushNow();
+      startBoardTrip(id, board, openScriptPlace(id), false);
+      navigate(routeForEntry(entry), { state: { openCardId: card } });
+    },
+  };
   const sliverContent: SliverContent = {
     kind: 'draft',
     // this page's own id, so the Sliver's formatLocked and toggle read typewriterForPage, never the shared mirror [ScriptEditor §11]
@@ -925,6 +986,12 @@ export function ScriptEditor({ id }: { id: string }) {
     pageEmpty: !initialEntry?.script || isScriptEmpty(initialEntry.script),
     structure: 'screenplay',
     onSwitchStructure,
+    script: {
+      current: activeEl?.t ?? null,
+      onPick: pickElement,
+      names: namesHost,
+      tags: { list: initialEntry.tags ?? [], onAdd: (tag) => { addTag(tag); setTagsShown((n) => n + 1); }, onRemove: (tag) => { removeTag(tag); setTagsShown((n) => n + 1); } },
+    },
     // Screenplay is the current choice here (pressing it changes nothing); another template converts an EMPTY screenplay in place, and opens a new page from one with words [ScriptEditor §12]
     templates: TEMPLATE_ORDER.map((key) => ({
       key,
@@ -1089,7 +1156,7 @@ export function ScriptEditor({ id }: { id: string }) {
         {/* the nav row recedes with the rest of the framed chrome [ScriptEditor §15] */}
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
-            <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
+            <TopRail kind="script" entry={initialEntry} scene={sceneAt} beforeWrite={() => { flushScriptNow(); flushNow(); }}
               stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />

@@ -217,6 +217,16 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
+  // the Export window (SCRIPT, Dec 23)
+  exportWeb: { a: 'Web Page', f: 'Web Page', m: 'Web Page' },
+  exportSectionsOf: { a: '{n} of {m} Sections', f: '{n} of {m} Sections', m: '{n} of {m} Sections' },
+  exportStop: { a: 'Nothing is ticked to go out. Tick at least one Section to export.', f: 'Nothing is ticked to go out. Tick at least one Section to export.', m: 'Nothing is ticked to go out. Tick at least one Section to export.' },
+  exportTickAll: { a: 'Tick Every Section', f: 'Tick Every Section', m: 'Tick Every Section' },
+  exportGoHtml: { a: 'Export Web Page', f: 'Export Web Page', m: 'Export Web Page' },
+  exportPageOf: { a: 'Page {n} of {m}', f: 'Page {n} of {m}', m: 'Page {n} of {m}' },
+  exportPrev: { a: 'Previous Page', f: 'Previous Page', m: 'Previous Page' },
+  exportNext: { a: 'Next Page', f: 'Next Page', m: 'Next Page' },
+  exportPagesWords: { a: '{p} Pages · {w} Words', f: '{p} Pages · {w} Words', m: '{p} Pages · {w} Words' },
   reorgTopPartOf: { a: 'Section {n} of {m}', f: 'Sec {n}/{m}', m: 'Section {n} of {m}' },   // Flux's crumb is the short one (Nick, Dec 2: wrizors-dec2 notes A4)
   reorgTopPlaceNoDoc: 'Board · no page yet',
   reorgTopPlaceOne: 'Board · {name}',
@@ -411,6 +421,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // C5 (Nick, Dec 2, 4:17 pm item 5): A CARD IS A CARD in every theme, and the two doors that said "port" say what they do. (Flux's "node" and Machina's "block" stay in their own tables, under this one.)
   graftPlaceThis: 'Place on a Card…',
   linksKindCard: 'Card',
+  scriptHerCard: 'Her Card',
   graftGroupCards: 'Cards',
   // Fable, Dec 3, 1:55 pm: a label that names a card is in Title Case. The row as it stood: graftPlanCardsOne: '1 card',
   graftPlanCardsOne: '1 Card',

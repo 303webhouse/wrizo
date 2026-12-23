@@ -25,6 +25,8 @@ export interface PubPart {
   md: string;
   /** the Part's words as a .txt file carries them */
   txt: string;
+  /** N-2: the Part's words as the page keeps them, its list markers and all: the web page, Word and the PDF are made from this and count the numbers themselves (absent: `md`) */
+  src?: string;
   /** the Part's words as web markup (the page's own marks collapsed, as the view draws them) */
   html: string;
   /** the notes this Part carries; the words hold noteMarker(label) where each was cited. Absent: none (a Part with no notes goes out exactly as it always did) */
@@ -100,7 +102,7 @@ export interface PubPlanRow { number: string; depth: number; title: string }
 export interface PubPlan { label: string; rows: PubPlanRow[] }
 
 /** THE ASSETS SHE ATTACHES (item 5b; stage menus A4: "Assets can be attached to the exported Doc, but only if she chooses, never by default"): each already read and written for the three formats. Opt-in: the caller passes it only for the assets she ticked. */
-export interface PubAsset { title: string; md: string; txt: string; html: string }
+export interface PubAsset { title: string; md: string; txt: string; html: string; /** N-2: the words as the page keeps them (Word and the PDF read this; absent: `md`) */ src?: string }
 export interface PubAttach { label: string; items: PubAsset[] }
 
 function planBlock(plan: PubPlan, format: PubFormat): string {

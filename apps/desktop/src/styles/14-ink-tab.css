@@ -18,7 +18,7 @@
 .wz-ink-arrow{ font-size:10px; line-height:1; }
 .wz-ink-size{ display:inline-flex; align-items:center; gap:1px; flex:0 0 auto; }
 .wz-ink-size .mode-tbtn{ min-width:22px; height:24px; padding:0; border-color:var(--ink-border); }
-.wz-ink-size .mode-tbtn:disabled{ opacity:.35; cursor:default; }
+.wz-ink-size .mode-tbtn:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-ink-size-value{ min-width:44px; text-align:center; font-size:10.5px; white-space:nowrap; }
 .wz-ink-face-line--ink .wz-sliver-inks{ flex:1 1 auto; flex-wrap:nowrap; gap:7px; min-width:0; }
 .wz-ink-face-line--ink .wz-ink-swatch{ width:20px; height:20px; flex:0 0 auto; }
@@ -172,7 +172,7 @@
 .wz-ink-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:2px; }
 .wz-ink-chip{ flex:0 0 auto; }
 .wz-ink-doors{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; padding:2px; }
-.wz-ink-doors .reorg-colour-customize:disabled{ opacity:.4; cursor:default; text-decoration:none; }
+.wz-ink-doors .reorg-colour-customize:disabled{ opacity:var(--off-word); cursor:default; text-decoration:none; }
 [data-theme='plateau'] .wz-ink-chip{ border-radius:50%; }
 .wz-ink-note{ font-size:12px; line-height:1.5; color:var(--text-mid); padding:2px; }
 .wz-ink-bring{ display:flex; flex-direction:column; gap:6px; }

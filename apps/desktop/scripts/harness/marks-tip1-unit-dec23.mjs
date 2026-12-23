@@ -24,7 +24,7 @@ const STUBS = {
   './fontRoster': 'export const ensureFaceLoaded = () => {}; export const faceForSlug = () => null; export const faceStack = () => "";',
   '../reorg/flag': 'export const reorgFor = () => false; export const REORG = false;',
   './theme': 'export const getTheme = () => "machina";',
-  '../reorg/footnotes': 'export const isNoteLine = () => false;',
+  '../reorg/footnotes': 'export const isNoteLine = () => false; export const CITE_FORM = String.raw`\\[@([\\w-]+)\\]`;',
 };
 async function bundle(entry, over = {}) {
   const res = await esbuild.build({
@@ -122,6 +122,15 @@ async function checks(over = {}) {
     ok('D6 an entity is one character: marking "& b" wraps the whole of &amp;, and a place is a place in the words', textOfHtml(h3) === 'a & b <c>' && h3.includes('<span class="wz-mk wz-mk-2" data-mk="e">&amp; b</span>'), h3);
     ok('D7 no pieces: the same html back, byte for byte', paintRow(plain, []) === plain && paintRow(bold, []) === bold);
     ok('D8 two runs side by side are two spans; a run that ends where the row does is closed', paintRow('abcd', [{ start: 0, end: 2, c: 1, id: 'a', at: T(1) }, { start: 2, end: 4, c: 2, id: 'b', at: T(1) }]) === '<span class="wz-mk wz-mk-1" data-mk="a">ab</span><span class="wz-mk wz-mk-2" data-mk="b">cd</span>');
+    // a numbered line carries its number as an attribute of the line's own span (the L107 train): a mark on its words keeps it, and the html without the mark is what it was
+    {
+      const lineN = decorateLineForCard('#. gamma words here', null, '2');
+      const at = lineN.indexOf('gamma') - lineN.slice(0, lineN.indexOf('gamma')).replace(/<[^>]*>/g, '').length;   // tags are not characters
+      const txt = lineN.replace(/<[^>]*>/g, '');
+      const k = txt.indexOf('gamma');
+      const painted = paintRow(lineN, [{ start: k, end: k + 5, c: 1, id: 'n', at: T(1) }]);
+      ok('D9b a mark on a numbered line keeps the line\'s number (data-n) and draws over its words only', /data-n="2"/.test(painted) && />gamma<\/span>/.test(painted) && textOfHtml(painted) === textOfHtml(lineN) && at >= 0, painted.slice(0, 240));
+    }
     // the real decorator
     const LINES = ['Plain words here.', '**bold** and *italic* and __under__ and ~~strike~~', '# A heading with **bold**', '- a bullet with words', '1. numbered words here', '\t\tindented with tabs', 'He said "quote" & it\'s <fine>', '> a quote line', 'x **a *b* c** y', '[words]{font-x}', ''];
     let kept = 0;

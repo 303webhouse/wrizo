@@ -51,7 +51,9 @@ for (const f of ['chrome', 'settings', 'decks', 'help']) {
     // const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);
     // SUPERSEDED (PRESETS-B, Nov 28, presets look part 2: the Guide in the door cards' dress; the approved sheets' own words, named one by one). The original, verbatim:
     // const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|door[A-Za-z]+|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor 2]
-    const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|door[A-Za-z]+|guideHead|guideNothingKept|guideOr|guideWithPlan|guidePartsOne|guidePartsMany|guidePlanRowsOne|guidePlanRowsMany|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor 3]
+    // SUPERSEDED (Fable, Dec 23: a script's Names, whose mark "Her Card" says Node in Flux): the matcher also reads that one key. The original, verbatim:
+    // const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|door[A-Za-z]+|guideHead|guideNothingKept|guideOr|guideWithPlan|guidePartsOne|guidePartsMany|guidePlanRowsOne|guidePlanRowsMany|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor 3]
+    const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|door[A-Za-z]+|guideHead|guideNothingKept|guideOr|guideWithPlan|guidePartsOne|guidePartsMany|guidePlanRowsOne|guidePlanRowsMany|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch|scriptHerCard):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor 3]
     if (m) canon.set(m[1], (m[2] ?? m[3] ?? m[4]).replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\u2026/g, '…'));
   }
 }
@@ -153,7 +155,10 @@ function suite(src) {
     // SUPERSEDED (PRESETS-B, Nov 28, presets look part 2: the Guide in the door cards' dress; the approved sheets' own words, named one by one). The original, verbatim:
     // const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && !DOOR_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor 2]
     const GUIDE_DRESS_WORDS = ['guideHead', 'guideNothingKept', 'guideOr', 'guideWithPlan', 'guidePartsOne', 'guidePartsMany', 'guidePlanRowsOne', 'guidePlanRowsMany'];
-    const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && !DOOR_WORDS.includes(k) && !GUIDE_DRESS_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor 3]
+    // SUPERSEDED (Fable, Dec 23: a script's Names, "Her Node"). The original, verbatim:
+    // const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && !DOOR_WORDS.includes(k) && !GUIDE_DRESS_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor 3]
+    const SCRIPT_WORDS = ['scriptHerCard'];
+    const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && !DOOR_WORDS.includes(k) && !GUIDE_DRESS_WORDS.includes(k) && !SCRIPT_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor 4]
     const merged = E.FLUX_OVERRIDES.flux;
     const kept = Object.keys(live).every((k) => k === NAMED || merged[k] === live[k]);   // [successor]
     const others = Object.keys(E.FLUX_OVERRIDES).sort().join(',') === Object.keys(LIVE.FLUX_OVERRIDES).sort().join(',');

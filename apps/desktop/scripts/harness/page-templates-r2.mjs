@@ -249,7 +249,9 @@ ok('P0 PART 1 leaves the process\'s fetch and localStorage as it found them (PAR
 const types = read('types/index.ts');
 ok('P1 PageSettings carries an OPTIONAL template (absent, never null) typed outline | title | bibliography', /template\?: PageTemplate;/.test(types) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography';/.test(types), '');
 const exp = read('store/pageExport.ts');
-ok('P2 both export seams (Copy and the files share them) read pageSettings.template, in the same place as the script and board branches', (exp.match(/pageSettings\?\.template === 'outline'/g) || []).length === 2 && (exp.match(/pageSettings\?\.template === 'bibliography'/g) || []).length === 2, '');
+// SUPERSEDED (Fable, Dec 23: INK's lists read the template in two more places, to leave an Outline's lines alone; the two seams are counted by what they return). The original, verbatim:
+// ok('P2 both export seams (Copy and the files share them) read pageSettings.template, in the same place as the script and board branches', (exp.match(/pageSettings\?\.template === 'outline'/g) || []).length === 2 && (exp.match(/pageSettings\?\.template === 'bibliography'/g) || []).length === 2, '');
+ok('P2 both export seams (Copy and the files share them) read pageSettings.template, in the same place as the script and board branches', (exp.match(/if \(entry\.pageSettings\?\.template === 'outline'\) return outlineBody\(/g) || []).length === 2 && (exp.match(/if \(entry\.pageSettings\?\.template === 'bibliography'\) return bibliographyBody\(/g) || []).length === 2, '');
 const sync = fs.readFileSync(path.join(DESKTOP, '..', 'server', 'src', 'sync.ts'), 'utf8');
 ok('P3 NO server change: page_settings stays a whole jsonb passthrough, and no template column or mapper exists', /page_settings/.test(sync) && !/template/i.test(fs.readFileSync(path.join(DESKTOP, '..', 'server', 'src', 'migrate.ts'), 'utf8').replace(/\/\/.*$/gm, '').replace(/Templates?/g, '')), '');
 
@@ -304,7 +306,9 @@ function lensPins(text, cssText, peText) {
     onlyOnAnOutline: /if \(R\.el\.dataset\.template !== 'outline'\) \{\s*if \(R\.lensDrawn\)/.test(text),
     clearsWhenOff: /delete row\.dataset\.ol; delete row\.dataset\.lvl; \} R\.lensDrawn = false;/.test(text),
     appliedOnMount: /ROWS\.set\(el, R\);\s*applyOutlineLens\(R\);/.test(text),
-    appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
+    // SUPERSEDED (Fable, Dec 23: a numbered list's own numbers are drawn right after the lens). The original, verbatim:
+    // appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
+    appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*applyListNumbers\(R\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
     cssNumberFromAttribute: /\.wz-row\[data-ol\]::before\{ content:attr\(data-ol\);/.test(cssText),
     cssBibliographyHangs: /\[data-template='bibliography'\] \.wz-row\{ padding-left:2\.4em; text-indent:-2\.4em;/.test(cssText),
     outlineTabThroughWriteRows: /if \(!writeRows\(el, result\.text, result\.start, null\)\) decorateEditorFor\([^;]*;\s*if \(result\.end > result\.start\) setSelectionOffsets/.test(peText),
@@ -325,7 +329,9 @@ const PIN_LABELS = {
 for (const k of Object.keys(PIN_LABELS)) ok(PIN_LABELS[k], pinsNow[k] === true, String(pinsNow[k]));
 const PIN_MUTANTS = [
   { name: 'the number is written into the row markup', file: 'lineRows', from: "if (row.dataset.ol !== nums[i]) row.dataset.ol = nums[i];", to: "row.insertAdjacentText('afterbegin', nums[i]);", red: ['attrsOnRowNotMarkup'] },
-  { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
+  // SUPERSEDED (Fable, Dec 23: the same line). The original, verbatim:
+  // { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
+  { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  applyListNumbers(R);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  applyListNumbers(R);\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
   { name: 'the lens is not applied at mount', file: 'lineRows', from: "ROWS.set(el, R);\n  applyOutlineLens(R);", to: "ROWS.set(el, R);", red: ['appliedOnMount'] },
   { name: 'the lens runs on every page', file: 'lineRows', from: "if (R.el.dataset.template !== 'outline') {", to: "if (false) {", red: ['onlyOnAnOutline'] },
   { name: 'the attributes are not cleared when the lens goes off', file: 'lineRows', from: "delete row.dataset.ol; delete row.dataset.lvl; } R.lensDrawn = false;", to: "} R.lensDrawn = false;", red: ['clearsWhenOff'] },
@@ -347,7 +353,9 @@ for (const m of PIN_MUTANTS) {
 ok(`all ${PIN_MUTANTS.length} pin mutations landed and ${PIN_MUTANTS.length} were killed`, pinLanded === PIN_MUTANTS.length && pinKilled === PIN_MUTANTS.length, `${pinLanded} landed / ${pinKilled} killed`);
 const fo = read('components/ForwardOnlyEditor.tsx');
 // ARCHIVED PARK (#13 step 14): archive/page-templates-r2.mjs.parked.md record 1
-const lensKeyDoor = (text) => /const onKeyDownDraft = \(e: KeyboardEvent\) => \{\s*(?:\/\/[^\n]*\n\s*)+if \(onLensKeyRef\.current\?\.\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}\s*(?:\/\/[^\n]*\n\s*)+marks\.enter\(e\);/.test(text) && (text.match(/onLensKeyRef\.current\?\.\(e\)/g) || []).length === 1;
+// SUPERSEDED (Fable, Dec 23: a list's own keys, INK, stand between the lens's door and the marks' Enter; the lens is still first). The original, verbatim:
+// const lensKeyDoor = (text) => /const onKeyDownDraft = \(e: KeyboardEvent\) => \{\s*(?:\/\/[^\n]*\n\s*)+if \(onLensKeyRef\.current\?\.\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}\s*(?:\/\/[^\n]*\n\s*)+marks\.enter\(e\);/.test(text) && (text.match(/onLensKeyRef\.current\?\.\(e\)/g) || []).length === 1;
+const lensKeyDoor = (text) => /const onKeyDownDraft = \(e: KeyboardEvent\) => \{\s*(?:\/\/[^\n]*\n\s*)+if \(onLensKeyRef\.current\?\.\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}\s*if \(onListKeyDraft\(e\)\) \{ e\.stopImmediatePropagation\(\); return; \}\s*(?:\/\/[^\n]*\n\s*)+marks\.enter\(e\);/.test(text) && (text.match(/onLensKeyRef\.current\?\.\(e\)/g) || []).length === 1;
 ok('R10 [first-listener successor]: the editor carries the lens as data-template, re-draws it when the template changes under it (refreshLens on [lens]), and the host key door is the FIRST thing onKeyDownDraft does - before the marks controller own Enter - exactly ONCE, stopping the event it handles',
   /data-template=\{lens \?\? undefined\}/.test(fo) && lensKeyDoor(fo) && /useEffect\(\(\) => \{ const h = hostRef\.current; if \(h\) refreshLens\(h\); \}, \[lens\]\);/.test(fo), '');
 const doorMutants = [

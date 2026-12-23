@@ -23,7 +23,8 @@ import { BEGINNING_GLYPH } from './BeginningsRow';
 import { TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import type { FormatAction, StructureKind } from '../store/draftFormat';
-import type { PageKindSetting, StyleGuide } from '../types';
+import type { ListInfo } from '../store/listKeys';
+import type { PageKindSetting, StyleGuide, ScriptElType } from '../types';
 import type { InkOpts } from './ink/InkTab';
 import { TIP_ICONS } from './ink/inkIcons';
 import { InkTabSlot } from './ink/InkTabSlot';
@@ -39,8 +40,12 @@ import { wordCount } from '../store/wordCount';
 import type { JournalEntry } from '../types';
 import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
+import { ScriptElements } from '../reorg/ScriptElements';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
+import { ScriptNamesTab, type NamesHost } from '../reorg/ScriptNamesTab';
+import { StoryNamesTab } from '../reorg/StoryNamesTab';
+import { useMiddleTab } from '../reorg/middleTab';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
@@ -141,6 +146,9 @@ export type SliverContent =
       // PHASE 1 - the Actions section (Tags, Copy, Delete, Header/Footer). Present only on a born prose page; a screenplay host and an
       // unborn page pass none, and then the section is absent from the DOM, never greyed.
       actions?: PageActions;
+      // A SCRIPT (TUTOR-B; Fable, Dec 22, 7:26 pm): only ScriptEditor passes this. The first Front tab is then Elements, the eight kinds of line, and the tabs say a script's words (reorg/pageTypes.ts).
+      // `onPick` is one unchanging function (the list is memoised on it): a press is the key.
+      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void; tags: PageActions['tags']; names: NamesHost };
       structure: StructureKind;
       onSwitchStructure: (next: StructureKind) => void;
       // ITEM 122 — the Draft rail gains an active state it never had. Optional,
@@ -151,6 +159,8 @@ export type SliverContent =
         boldOn?: boolean; italicOn?: boolean; underlineOn?: boolean; strikeOn?: boolean; supOn?: boolean; subOn?: boolean;
         // the caret line's heading level (1-6), or null: H lights on a heading line [Sliver §3]
         headingLevel?: number | null;
+        // the caret line's list (store/listKeys.ts listInfoAt): the lists' box lights what she has and shows Start At and Carry On From Above
+        listInfo?: ListInfo | null;
       };
       // the page's declared kind and, under Research, its style guide; optional: the screenplay surface passes none, since a script page has already declared what it is [Sliver §4]
       type?: SliverType;
@@ -374,7 +384,10 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const frontInstrument = ink;   // VISUAL 1a.3: BUILD and EDIT pass one too (the INK tab of the stage table)
   // THE JOURNAL'S SECTIONS TAB IS OFF (Nick, Nov 30; section 8). While Publish is up, that tab holds what goes out, so it stays then.
   const noSections = !!front?.entry && !front.publishing && isJournalPage(front.entry);
-  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument).filter((id) => id !== 'parts' || !noSections) : [];
+  // NAMES IN INK'S PLACE: a script's always; a story's where it has the Front menu, Draft and Revise (reorg/middleTab.ts). With the pen down it is Ink.
+  const storyMiddle = useMiddleTab(reorgFront ? front?.entry?.id : undefined, open);
+  const namesHere = (content.kind === 'draft' && !!content.script) || (storyMiddle === 'names' && frontInstrument?.value !== 'ink');
+  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, namesHere).filter((id) => id !== 'parts' || !noSections) : [];
   const frontTab: FrontTab | undefined = !frontList.length ? undefined
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'
@@ -383,10 +396,11 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout, and its eye stands in the foot bar (10:13 pm)
   const typed = useTypedMenus(reorgFront && frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? front?.entry?.id : undefined, open);
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
-  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
+  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames' };
   // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
   const frontType = front?.entry ? menuTypeOf(front.entry.id) : null;
-  const frontWord = (id: FrontTab): string => tabWordFor(frontType, id === 'text' ? 'text' : id === 'ink' ? 'middle' : 'parts') ?? t(FRONT_WORD[id]);
+  // the middle one says what it holds, Names or Ink, whatever the type's own word there is
+  const frontWord = (id: FrontTab): string => (id === 'text' || id === 'parts' ? tabWordFor(frontType, id) : null) ?? t(FRONT_WORD[id]);
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab
     ? {
         items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: frontWord(id), disabled: true, title: t('reorgPubFrozen') } : { id, label: frontWord(id) })),
@@ -443,7 +457,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         {/* the foot is universal on page-writing surfaces (prose and screenplay): its menu mounts and its settings persist here; never on card or board tools [Sliver §14] */}
         <SliverInstrumentRow
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
-          lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
+          // and on a script's Names, whose foot stood empty (the Wrizors' picture menus-1-02; Fable, Dec 22, 10:13 pm)
+          lead={reorgFront && (frontTab === 'text' || frontTab === 'names') && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
           tail={typed && front?.entry ? <EyeFoot entryId={front.entry.id} typed={typed} /> : null}
           // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes). The foot's icon, as it stood, verbatim:
@@ -461,7 +476,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           onPopoutHold={setPopoutHold}
         />
         </>)}>
-        <SliverToolsBody content={content} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} />
+        <SliverToolsBody content={content} menuOpen={open} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} />
         </SideDrawer>
       </div>
       {reorgFront && <FrontBar />}
@@ -525,7 +540,7 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
       </>) : null}
     </div>
     <div className="wz-sliver-format reorg-v2-line" onMouseDown={(e) => e.preventDefault()}>
-      <BulletControl onFormat={format.onFormat} t={t} />
+      <ListsBox onFormat={format.onFormat} t={t} info={format.listInfo} />
       <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={f('outdent')}><FormatMark kind="outdent" /></button>
       <button type="button" className="mode-tbtn" data-format-glyph="indent" title={t('draftIndent')} aria-label={t('draftIndent')} onClick={f('indent')}><FormatMark kind="indent" /></button>
       <span className="reorg-v2-gap" aria-hidden="true" />
@@ -603,30 +618,118 @@ function BulletMark({ kind }: { kind: 'disc' | 'circle' | 'square' }) {
   );
 }
 
-const BULLET_STYLES: readonly { action: FormatAction; kind: 'disc' | 'circle' | 'square'; term: DeskTermId }[] = [
-  { action: 'bullet', kind: 'disc', term: 'draftBullet' },
-  { action: 'bullet-circle', kind: 'circle', term: 'draftBulletCircle' },
-  { action: 'bullet-square', kind: 'square', term: 'draftBulletSquare' },
+/** The numbers' own sign, three counted lines, as the picture draws it (menus-r2-10): it was the word "1." beside a row of signs. */
+function NumbersMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="wz-format-mark" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 3h7M7 8h7M7 13h5.5" strokeWidth="1.5" />
+      <path d="M1.7 2.1L2.8 1.4V4.7M1.6 6.9Q2.7 5.9 3.6 6.7Q4.1 7.4 1.6 9.6H3.9M1.6 11.8Q3 10.9 3.6 11.8Q3.8 12.7 2.6 12.9Q4 13 3.7 14.2Q3 15.2 1.5 14.5" strokeWidth="1" />
+    </svg>
+  );
+}
+
+// THE LISTS' BOX (Fable, Dec 22, 10:34 pm; picture menus-r2-10): two buttons, bullets and numbers, each with its ▾, and ONE box under the row: Bullets (six), Numbers and Letters (six), Levels (three), Start At, Carry On From Above.
+// Every press is the editor's own onFormat: the kinds are the draft's format actions, Start At and Carry On are list-start-up / list-start-down / list-carry. The box reads the caret line's list (listInfo) to light what she has.
+const BULLET_PICKS: readonly { action: FormatAction; kind: string; glyph: string; term: DeskTermId }[] = [
+  { action: 'bullet', kind: 'bullet', glyph: '\u2022', term: 'draftBullet' },
+  { action: 'bullet-circle', kind: 'bullet-circle', glyph: '\u25E6', term: 'draftBulletCircle' },
+  { action: 'bullet-square', kind: 'bullet-square', glyph: '\u25AA', term: 'draftBulletSquare' },
+  { action: 'bullet-dash', kind: 'bullet-dash', glyph: '\u2013', term: 'draftBulletDash' },
+  { action: 'bullet-arrow', kind: 'bullet-arrow', glyph: '\u2192', term: 'draftBulletArrow' },
+  { action: 'bullet-tick', kind: 'bullet-tick', glyph: '\u2713', term: 'draftBulletTick' },
+];
+const NUMBER_PICKS: readonly { action: FormatAction; kind: string; rows: readonly string[] }[] = [
+  { action: 'number', kind: 'decimal-dot', rows: ['1.', '2.', '3.'] },
+  { action: 'number-paren', kind: 'decimal-paren', rows: ['1)', '2)', '3)'] },
+  { action: 'number-lower-alpha', kind: 'lower-alpha', rows: ['a.', 'b.', 'c.'] },
+  { action: 'number-upper-alpha', kind: 'upper-alpha', rows: ['A.', 'B.', 'C.'] },
+  { action: 'number-lower-roman', kind: 'lower-roman', rows: ['i.', 'ii.', 'iii.'] },
+  { action: 'number-upper-roman', kind: 'upper-roman', rows: ['I.', 'II.', 'III.'] },
+];
+// the three level sets are the three kinds that decide how the inner levels count: 1 a i (decimal), I A 1 (upper roman), 1 1.1 1.1.1 (outline)
+const LEVEL_PICKS: readonly { action: FormatAction; kind: string; rows: readonly string[] }[] = [
+  { action: 'number', kind: 'decimal-dot', rows: ['1.', 'a.', 'i.'] },
+  { action: 'number-upper-roman', kind: 'upper-roman', rows: ['I.', 'A.', '1.'] },
+  { action: 'number-outline', kind: 'outline', rows: ['1', '1.1', '1.1.1'] },
 ];
 
-function BulletControl({ onFormat, t }: { onFormat: (action: FormatAction) => void; t: (term: DeskTermId) => string }) {
+function ListsBox({ onFormat, t, info }: { onFormat: (action: FormatAction) => void; t: (term: DeskTermId) => string; info?: ListInfo | null }) {
   const [open, setOpen] = useState(false);
-  const [style, setStyle] = useState(BULLET_STYLES[0]);
+  const [which, setWhich] = useState<'bullets' | 'numbers'>('bullets');
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  // THE BOX IS AS WIDE AS THE MENU (the picture; Fable, Dec 23): it hung from its button at 320 and ran out under the page's edge, with the sixth bullet, the plus and the switch out of sight. Measured from the menu's
+  // body when it opens and when the menu changes width, so one column, two columns and Nomad's small menu each give it their whole width.
+  const [span, setSpan] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const at = wrap.current, body = at?.closest<HTMLElement>('.wz-sliver-body');
+    if (!open || !at || !body) return undefined;
+    const read = () => { const a = at.getBoundingClientRect(), b = body.getBoundingClientRect(), cs = getComputedStyle(body); const left = b.left + body.clientLeft + parseFloat(cs.paddingLeft);
+      const w = Math.round(body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), x = Math.round(left - a.left); setSpan((s) => (s && s.x === x && s.w === w ? s : { x, w })); };
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read); ro.observe(body);
+    return () => ro.disconnect();
+  }, [open]);
+  const num = info && info.list === 'number' ? info : null;
+  const on = (kind: string): 'true' | 'false' => (info && info.kind === kind ? 'true' : 'false');
+  const toggle = (w: 'bullets' | 'numbers') => { if (open && which === w) setOpen(false); else { setWhich(w); setOpen(true); } };
+  const sample = (rows: readonly string[], deep?: boolean) => (
+    <span className="wz-lists-sample" aria-hidden="true">
+      {rows.map((r, k) => (<span key={k} className="wz-lists-row" style={deep ? { paddingLeft: `${k * 0.7}em` } : undefined}><i>{r}</i><b /></span>))}
+    </span>
+  );
   return (
-    <div className="wz-bullet-control">
-      <button type="button" className="mode-tbtn" data-format-glyph={style.action} title={t(style.term)} aria-label={t(style.term)} onClick={() => onFormat(style.action)}>
-        <BulletMark kind={style.kind} />
-      </button>
-      <button type="button" className="mode-tbtn wz-bullet-toggle" aria-expanded={open} aria-label={t('draftBulletStyles')} title={t('draftBulletStyles')} onClick={() => setOpen(v => !v)}>
-        <span aria-hidden="true">▾</span>
-      </button>
+    <div className="wz-lists" ref={wrap} data-lists-open={open ? 'true' : 'false'}>
+      <button type="button" className="mode-tbtn" data-format-glyph="bullet" data-lists-kind="bullets" title={t('draftBullet')} aria-label={t('draftBullet')} onClick={() => onFormat('bullet')}><BulletMark kind="disc" /></button>
+      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="bullets" data-on={open && which === 'bullets' ? 'true' : 'false'} aria-expanded={open && which === 'bullets'} aria-label={t('draftListBullets')} title={t('draftListBullets')} onClick={() => toggle('bullets')}><span aria-hidden="true">{'\u25BE'}</span></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="number" data-lists-kind="numbers" title={t('draftListNumbers')} aria-label={t('draftListNumbers')} onClick={() => onFormat('number')}><NumbersMark /></button>
+      <button type="button" className="mode-tbtn wz-bullet-toggle" data-lists-toggle="numbers" data-on={open && which === 'numbers' ? 'true' : 'false'} aria-expanded={open && which === 'numbers'} aria-label={t('draftListNumbers')} title={t('draftListNumbers')} onClick={() => toggle('numbers')}><span aria-hidden="true">{'\u25BE'}</span></button>
       {open && (
-        <div className="wz-bullet-menu" role="menu">
-          {BULLET_STYLES.map(s => (
-            <button key={s.action} type="button" role="menuitem" className="mode-tbtn" data-format-glyph={s.action} title={t(s.term)} aria-label={t(s.term)} onClick={() => { setStyle(s); setOpen(false); onFormat(s.action); }}>
-              <BulletMark kind={s.kind} />
-            </button>
-          ))}
+        <div className="wz-lists-box" role="group" data-lists-box style={span ? { left: span.x, width: span.w } : undefined}>
+          <div className="wz-sliver-h wz-lists-head">{t('draftListBulletsHead')}</div>
+          <div className="wz-lists-grid">
+            {BULLET_PICKS.map((b) => (
+              <button key={b.action} type="button" className="wz-lists-chip" data-list-pick={b.action} data-on={on(b.kind)} aria-pressed={on(b.kind) === 'true'} title={t(b.term)} aria-label={t(b.term)} onClick={() => onFormat(b.action)}>
+                {sample([b.glyph, b.glyph, b.glyph])}
+              </button>
+            ))}
+          </div>
+          <div className="wz-sliver-h wz-lists-head">{t('draftListNumbersHead')}</div>
+          <div className="wz-lists-grid">
+            {NUMBER_PICKS.map((n) => (
+              <button key={n.action} type="button" className="wz-lists-chip" data-list-pick={n.action} data-on={on(n.kind)} aria-pressed={on(n.kind) === 'true'} aria-label={`${t('draftListNumbersHead')} ${n.rows.join(' ')}`} onClick={() => onFormat(n.action)}>
+                {sample(n.rows)}
+              </button>
+            ))}
+          </div>
+          <div className="wz-sliver-h wz-lists-head">{t('draftListLevelsHead')}</div>
+          <div className="wz-lists-grid wz-lists-grid--levels">
+            {LEVEL_PICKS.map((n) => (
+              <button key={n.kind} type="button" className="wz-lists-chip" data-list-level={n.kind} data-on={on(n.kind)} aria-pressed={on(n.kind) === 'true'} aria-label={`${t('draftListLevelsHead')} ${n.rows.join(' ')}`} onClick={() => onFormat(n.action)}>
+                {sample(n.rows, true)}
+              </button>
+            ))}
+          </div>
+          <div className="wz-lists-line" data-lists-start>
+            <span>{t('draftListStartAt')}</span>
+            <span className="wz-lists-step">
+              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-down" disabled={!num} aria-label={t('draftListStartDown')} title={t('draftListStartDown')} onClick={() => onFormat('list-start-down')}>&minus;</button>
+              <output className="wz-lists-start" data-list-start>{num ? num.start : 1}</output>
+              <button type="button" className="wz-lists-stepbtn" data-list-pick="list-start-up" disabled={!num} aria-label={t('draftListStartUp')} title={t('draftListStartUp')} onClick={() => onFormat('list-start-up')}>+</button>
+            </span>
+          </div>
+          <div className="wz-lists-line" data-lists-carry>
+            <span>{t('draftListCarry')}</span>
+            <button type="button" role="switch" className="wz-lists-switch" data-list-pick="list-carry" aria-checked={!!num && num.carry} data-on={num && num.carry ? 'true' : 'false'} disabled={!num} aria-label={t('draftListCarry')} onClick={() => onFormat('list-carry')}><span aria-hidden="true" /></button>
+          </div>
         </div>
       )}
     </div>
@@ -649,7 +752,7 @@ const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   bibliography: 'helpTemplateBibliography',
 };
 
-function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed }: { content: SliverContent; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null }) {
+function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed }: { content: SliverContent; menuOpen: boolean; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
@@ -677,7 +780,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // PHASE 1 - store/drawerSet.ts is the one statement of what each surface and tab may show. The host still decides whether a section
   // has data (a screenplay passes no type member); this decides whether it may appear here at all.
   const tab: LeftTab = content.instrument ? content.instrument.value : 'text';
-  const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
+  // a script's Elements tab holds the eight kinds and Tags and nothing else: no typeface, no kinds, no presets (her presets are at the head of Scenes)
+  const elementsTab = v2 && content.kind === 'draft' && !!content.script;
+  const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (elementsTab ? section === 'actions' : frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
     : arborTab ? arborSectionAllowed(content.kind as DrawerKind, arborTab, section) : sectionAllowed(content.kind as DrawerKind, tab, section));
   // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
   // Revise EDIT); the host lends its flush and, on a prose page, its split at the caret
@@ -698,6 +803,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   const partWord = NOMAD_PART_WORD;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body" data-drawn="">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
+  if (frontTab === 'names' && content.kind === 'draft' && content.script) return <div className="wz-sliver-body" data-drawn=""><ScriptNamesTab host={content.script.names} open={menuOpen} /></div>;
+  if (frontTab === 'names' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><StoryNamesTab entryId={frontEntry.id} open={menuOpen} /></div>;
 
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a
@@ -712,6 +819,12 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       )}
       {/* the ink zone is real ink (the stratum's tips and colours), not text colour; absent in TEXT, never greyed [Sliver §19] */}
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
+
+      {elementsTab && content.kind === 'draft' && content.script && (<>
+        <ScriptElements current={content.script.current} onPick={content.script.onPick} />
+        {/* Tags fold under the eight, and no other act of a Page's (the Wrizors' picture menus-r2-01: "No More") */}
+        <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>
+      </>)}
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
 
@@ -749,7 +862,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           unchanged) even though no visible text remains anywhere. */}
 
       {typed && content.kind === 'draft' && content.format && frontEntry && (
-        <TypedTools entryId={frontEntry.id} typed={typed} format={content.format} mark={(kind) => <FormatMark kind={kind} />} bullet={<BulletControl onFormat={content.format.onFormat} t={t} />}
+        <TypedTools entryId={frontEntry.id} typed={typed} format={content.format} mark={(kind) => <FormatMark kind={kind} />} bullet={<ListsBox onFormat={content.format.onFormat} t={t} info={content.format.listInfo} />}
           paraBox={<ParaBox format={content.format} t={t} />} font={content.type ? <TypeControl {...content.type} scopeIcons={v2} /> : null} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
       )}
 
@@ -789,7 +902,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           </div>
           {/* lists and quotes ride the existing `- ` and `> ` conventions; indent and alignment are line-prefix directives (store/draftFormat.ts documents why they are not metadata) [Sliver §22] */}
           <div className="wz-sliver-format" onMouseDown={e => e.preventDefault()}>
-            <BulletControl onFormat={content.format!.onFormat} t={t} />
+            <ListsBox onFormat={content.format!.onFormat} t={t} info={content.format!.listInfo} />
             <button type="button" className="mode-tbtn" title={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}>&ldquo;</button>
             {/* outdent, the exact decrement of Indent (floored at zero, counted in leading tabs, one shared helper); outdent before indent so the pair reads left to right [Sliver §23] */}
             <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={() => content.format!.onFormat('outdent')}><FormatMark kind="outdent" /></button>
@@ -812,11 +925,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
         <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
       )}
-      {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
-      {/* THE SAME IN EVERY THEME since the old Presets list left the Text tab (Fable, Dec 22, 8:26 pm): Machina's and Nomad's script tab would stand empty too. As it stood: ...&& frontKindHead(theme) && ( */}
-      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && (
-        <div className="wz-sliver-section reorg-v2-script-note"><p data-script-layout-note="">{t('scriptLayoutNote')}</p></div>
-      )}
+      {/* The line "A script's layout follows its format. Nothing to set here." is gone (Fable, Dec 22, 7:26 pm): the tab holds her eight kinds of line now */}
 
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}

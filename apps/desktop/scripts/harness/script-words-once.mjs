@@ -35,6 +35,7 @@ const P = run(read('../../src/reorg/parts.ts'), {
   '../types': { PAGE_SETTINGS_FALLBACK: {} }, '../store/markRuns': run(read('../../src/store/markRuns.ts')), './footnotes': run(read('../../src/reorg/footnotes.ts')),
   '../store/boxTombstones': { liveBoxes: (b) => b ?? [] }, '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api,
   '../store/wordCount': { wordCount: (t) => { counted.push(t); return count(t); } },
+  '../store/partMarks': run(read('../../src/store/partMarks.ts'), { './marks': run(read('../../src/store/marks.ts')) }),   // her marks (Marks tip 0): the real helpers, as markRuns is
 });
 
 const first = P.partsOfDoc('d1').map((p) => p.words);

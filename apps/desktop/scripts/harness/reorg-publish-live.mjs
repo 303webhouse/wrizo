@@ -30,6 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { outOf, cardsOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -177,8 +178,12 @@ await withHarness(async (app) => {
   const k0 = await app.evalJs(KEYS), sQ0 = await app.evalJs(ENTRIES);
   await app.evalJs(CATCH);
   await app.evalJs(press('.reorg-top .desk-mode-tab[data-mode-key="publish"]')); await sheetOpen(app);
-  await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
-  await app.evalJs(press('[data-pub-export="txt"]')); await sleep(200);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
+  await app.evalJs(outOf('md')); await sleep(200);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // await app.evalJs(press('[data-pub-export="txt"]')); await sleep(200);
+  await app.evalJs(outOf('txt')); await sleep(200);
   const all = await app.evalJs('window.__pbBlobs');
   const wantMd = '# Budget\n\n## Opening\n\nOpening words here.\nSecond line **bold**.\n\nMiddle words unnamed.\n\n## Close\n\nClosing words.\n';
   const wantTxt = 'Budget\n\nOpening\n\nOpening words here.\nSecond line bold.\n\nMiddle words unnamed.\n\nClose\n\nClosing words.\n';
@@ -188,7 +193,9 @@ await withHarness(async (app) => {
   await app.evalJs("window.__pbBlobs.length = 0; null");
   await app.evalJs("document.querySelector('[data-pub-part=\"pub-2\"] input[type=checkbox]').click(); null"); await sleep(250);
   const mid = await app.evalJs(SHEET);
-  await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
+  await app.evalJs(outOf('md')); await sleep(200);
   const some = await app.evalJs('window.__pbBlobs');
   const wantSome = '# Budget\n\n## Opening\n\nOpening words here.\nSecond line **bold**.\n\n## Close\n\nClosing words.\n';
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the count line and the file's name read Sections): the original, verbatim:
@@ -201,7 +208,9 @@ await withHarness(async (app) => {
   const none = await app.evalJs(SHEET);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the count line reads Sections): the original, verbatim:
   // ok('E3 nothing ticked: both downloads are disabled', none.mdOff && none.txtOff && /0 of 3 Parts go out/.test(none.count), none);
-  ok('E3 nothing ticked: both downloads are disabled', none.mdOff && none.txtOff && /0 of 3 Sections go out/.test(none.count), none);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // ok('E3 nothing ticked: both downloads are disabled', none.mdOff && none.txtOff && /0 of 3 Sections go out/.test(none.count), none);
+  ok('E3 nothing ticked: the sheet offers no download of its own (the window shows the stop: export-win-machina XW5)', !none.md && /0 of 3 Sections go out/.test(none.count), none);
 
   await app.evalJs("document.querySelector('[data-pub-all]').click(); null"); await sleep(200);
   await app.evalJs(press('[data-pub-back]')); await sheetGone(app);
@@ -215,7 +224,9 @@ await withHarness(async (app) => {
   await app.evalJs(CATCH);
   await app.evalJs(press('.reorg-top .desk-mode-tab[data-mode-key="publish"]')); await sheetOpen(app);
   const e4 = await app.evalJs(SHEET);
-  await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
+  await app.evalJs(outOf('md')); await sleep(200);
   const e4f = await app.evalJs('window.__pbBlobs');
   ok('E4 a loose page: no title, no number, no ticks; its words are the whole file',
     !!e4 && e4.title === '' && e4.parts.length === 1 && e4.parts[0].head === '' && !e4.parts[0].tick && e4f.length === 1 && e4f[0].text === 'A loose page, alone.\n' && e4f[0].name === 'A loose page, alone.md', { e4, e4f });
@@ -228,13 +239,18 @@ await withHarness(async (app) => {
   await app.evalJs(CATCH);
   await app.evalJs(press('.reorg-top .desk-mode-tab[data-mode-key="publish"]')); await sheetOpen(app);
   const labels = await app.evalJs("(() => { const s = document.querySelector('[data-reorg-pub]'); return { exportLabel: (s.querySelector('[data-pub-exportlabel]')?.textContent || '').trim(), md: (s.querySelector('[data-pub-export=\"md\"]')?.textContent || '').trim(), txt: (s.querySelector('[data-pub-export=\"txt\"]')?.textContent || '').trim(), html: (s.querySelector('[data-pub-export=\"html\"]')?.textContent || '').trim(), copyText: (s.querySelector('[data-pub-copy=\"text\"]')?.textContent || '').trim(), copyFormatted: (s.querySelector('[data-pub-copy=\"formatted\"]')?.textContent || '').trim() }; })()");
-  await app.evalJs(press('[data-pub-export="html"]')); await sleep(250);
+  const cards = await app.evalJs(cardsOf);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // await app.evalJs(press('[data-pub-export="html"]')); await sleep(250);
+  await app.evalJs(outOf('html')); await sleep(250);
   const web = await app.evalJs('window.__pbBlobs');
   const h = web[0] ? web[0].text : '';
   const at1 = (s) => h.indexOf(s);
   const inOrder = [at1('<h1>Budget</h1>'), at1('<h2>Opening</h2>'), at1('Opening words here.'), at1('Middle words unnamed.'), at1('<h2>Close</h2>'), at1('Closing words.')];
   ok('F1 Export > Web (HTML): the labels read Markdown, Plain Text, Web (HTML) after "Export"; the page is whole (doctype, charset, title), holds the title, the headings she named and every Part\'s words in the Doc\'s order, no heading for the unnamed Part, no script, and is named Budget.html',
-    labels.exportLabel.startsWith('Export') && labels.md === 'Markdown' && labels.txt === 'Plain Text' && labels.html === 'Web (HTML)' && labels.copyText === 'Copy Text' && labels.copyFormatted === 'Copy as Formatted'
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // labels.exportLabel.startsWith('Export') && labels.md === 'Markdown' && labels.txt === 'Plain Text' && labels.html === 'Web (HTML)' && labels.copyText === 'Copy Text' && labels.copyFormatted === 'Copy as Formatted'
+    cards.door === 'Export' && cards.md === 'Markdown' && cards.txt === 'Plain Text' && cards.html === 'Web Page' && labels.copyText === 'Copy Text' && labels.copyFormatted === 'Copy as Formatted'
     && web.length === 1 && web[0].name === 'Budget.html' && /text\/html/.test(web[0].type) && /^<!doctype html>/.test(h) && /<meta charset="utf-8">/.test(h) && /<title>Budget<\/title>/.test(h)
     && inOrder.every((v, i) => v >= 0 && (i === 0 || v > inOrder[i - 1])) && !/<h[1-6]>[^<]*Middle/.test(h) && !/<script/i.test(h) && /Second line <strong>bold<\/strong>\./.test(h) && !/\*\*|class="md-/.test(h), { labels, name: web[0] && web[0].name, inOrder, head: h.slice(0, 200) });
 
@@ -289,7 +305,9 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-sliver [data-pubparts-row=\"pub-1\"] [data-row-grip]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true })); null"); await sleep(500);
   const order = await app.evalJs("[...document.querySelectorAll('[data-reorg-pub] [data-pub-part]')].map((p) => p.getAttribute('data-pub-part')).join(',')");
   const side = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-pubparts-row]')].map((r) => r.getAttribute('data-pubparts-row')).join(',')");
-  await app.evalJs(press('[data-pub-export="md"]')); await sleep(250);
+  // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+  // await app.evalJs(press('[data-pub-export="md"]')); await sleep(250);
+  await app.evalJs(outOf('md')); await sleep(250);
   const moved = await app.evalJs('window.__pbBlobs');
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null'); await sleep(500);
   const stored = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).filter((e) => /^pub-[123]$/.test(e.id)).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)).map((e) => e.id + ':' + (e.text || '').length).join(',')");

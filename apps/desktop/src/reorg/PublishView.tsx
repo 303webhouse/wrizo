@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
@@ -18,9 +19,9 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 // a press on the sheet is never a press on the paper (ModeStage onPaperPress would put the caret into the editor under it)
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
-interface Props { entryId: string; onClose: () => void }
+interface Props { entryId: string; onClose: () => void; /** the Export window (reorg/ExportWindow.tsx), where this theme has it */ onExport?: () => void }
 
-function PublishViewImpl({ entryId, onClose }: Props) {
+function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const { t } = useDeskLexicon();
   // read as she opened it (the host flushed the open page's typing first, so this is the newest), and again only when the LIST changes (a Part moved from the Front menu): never on her words
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
@@ -34,6 +35,16 @@ function PublishViewImpl({ entryId, onClose }: Props) {
     ref.current?.focus({ preventScroll: true });
     return () => { closePick(entryId); if (was && was.isConnected) was.focus({ preventScroll: true }); };
   }, [entryId]);
+  // the notes' numbers run on from Section to Section, over those that go out, as the PDF and Word number them (store/noteMarks.ts)
+  useLayoutEffect(() => {
+    let base = { fn: 0, en: 0 };
+    ref.current?.querySelectorAll<HTMLElement>('[data-pub-part]').forEach((part) => {
+      const words = part.querySelector<HTMLElement>('.reorg-pub-words');
+      if (!words) return;
+      const next = numberNotes(words, base);
+      if (part.dataset.pubIn === 'true') base = next;
+    });
+  });
   if (!doc) return null;
   const many = doc.parts.length > 1;
   const chosen = doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id);
@@ -91,12 +102,15 @@ function PublishViewImpl({ entryId, onClose }: Props) {
         <span className="reorg-pub-break" aria-hidden="true" />
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
-        <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
-        <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => go('md')}>{t('reorgPubMd')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => go('txt')}>{t('reorgPubTxt')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => go('html')}>{t('reorgPubHtml')}</button>
+        {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; the other themes keep the row until the window is drawn for them */}
+        {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window onClick={onExport}>{t('exportTitle')}</button> : (<>
+          <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
+          <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => go('md')}>{t('reorgPubMd')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => go('txt')}>{t('reorgPubTxt')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => go('html')}>{t('reorgPubHtml')}</button>
+        </>)}
       </div>
     </div>
   );

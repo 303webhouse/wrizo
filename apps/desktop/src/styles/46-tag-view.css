@@ -34,7 +34,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-bar > span{ margin-right:10px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-bar > button{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:30px; padding:0; border:0; background:none; color:var(--text-hi); cursor:pointer; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-bar > button:is(:hover, [aria-pressed='true']){ background:var(--ink-border); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-bar > button:disabled{ opacity:.35; cursor:default; background:none; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview-bar > button:disabled{ opacity:var(--off-word); cursor:default; background:none; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tagview :is(button, select, input, .wz-tagview-card):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
 /* Nomad's Cards are words on the room itself: its tag list and a tag's Cards take the room's ink and ground, or they are light on cream by night */
 :root[data-theme='nomad'] :is(.wz-tag-picker, .wz-tagview-card){ --card-stock:var(--ink-900); --ink-on-card:var(--text-hi); --card-hairline:var(--ink-border); }

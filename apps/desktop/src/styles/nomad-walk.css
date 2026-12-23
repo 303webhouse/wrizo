@@ -1,0 +1,131 @@
+/* THE WALK (Fable, Dec 23, 12:39 am: "walk the whole theme, find what round 2 never reached, and mend it as you go"). The rules it holds every place to: a glyph stands in a circle; no drawn line where a fill makes the edge; square corners
+   on menus, pop-ups and pop-outs; a word beside a glyph is a bare label, a word that is a button is a capsule; one orange, for what is chosen; words at 4.5. Lines that DIVIDE (under a heading, between rows) stay. The tones are
+   nomad-plans.css's (--nomad-tone, -over, -act). Every rule is under Nomad; nomad/mount.tsx brings the sheet once, last. Read live by scripts/harness/nomad-walk.mjs. */
+
+/* the ground of a lit capsule: by day a lighter one than --nomad-tone-act, so the act's word on it holds 4.5 (at 16% it stood at 4.3) */
+:root[data-nomad][data-theme='nomad']{ --nomad-lit:var(--nomad-tone-act); --nomad-lit-over:color-mix(in srgb, var(--nomad-act) 24%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-lit:color-mix(in srgb, var(--nomad-act) 9%, transparent); --nomad-lit-over:color-mix(in srgb, var(--nomad-act) 11%, transparent); }
+
+/* ---------- 1. a word that is a button is a capsule: the delete question, Publish's row, the Walk's doors, a Board's top row, Settings' doors, a Section's order, a tag's page, the undo in a note ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-delete-btn, .reorg-pub-btn, .walk-door, .wz-kind-chip, .reorg-top-connect, .reorg-top .board-door, .board-pair, .wz-pc-mode, .wz-sections-sort, .wz-tagview-bar > button, .action-toast button){ border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); box-shadow:none; text-decoration:none; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-delete-btn, .reorg-pub-btn, .walk-door, .wz-kind-chip, .reorg-top-connect, .reorg-top .board-door, .board-pair, .wz-pc-mode, .wz-sections-sort, .wz-tagview-bar > button, .action-toast button):is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-delete-btn, .reorg-pub-btn, .walk-door, .wz-kind-chip, .reorg-top-connect, .reorg-top .board-door, .board-pair, .wz-pc-mode, .wz-tagview-bar > button, .action-toast button, .wz-kind-item, .show-as-btn, .wz-dice-mark):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-kind-item:focus-visible{ outline-offset:-2px; }
+/* the delete question: a window's ground is its edge, and the word that throws the page away is the act, dark enough by day (it stood at 1.8 to 1) */
+:root[data-nomad][data-theme='nomad'] .wz-delete-dialog{ border-color:transparent; background:var(--chrome-surface); }
+:root[data-nomad][data-theme='nomad'] .wz-delete-btn{ padding:5px 16px; }
+:root[data-nomad][data-theme='nomad'] .wz-delete-btn.wz-delete-go{ background-color:var(--nomad-lit); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-delete-btn.wz-delete-go:is(:hover, :focus-visible){ border-color:var(--nomad-act); background-color:var(--nomad-lit-over); color:var(--nomad-act-word); }
+/* Publish: its row had the browser's own grey buttons, and the browser's blue ticks */
+:root[data-nomad][data-theme='nomad'] .reorg-pub-btn{ padding:3px 12px; font:inherit; font-size:11px; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .reorg-pub-btn.is-quiet{ background-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .reorg-pub-btn:disabled{ color:var(--nomad-off); }
+:root[data-nomad][data-theme='nomad'] .reorg-pub input[type='checkbox']{ accent-color:var(--nomad-act); }
+/* the Walk's Card is a sheet: no line round it */
+:root[data-nomad][data-theme='nomad'] .walk-door{ padding:6px 16px; }
+:root[data-nomad][data-theme='nomad'] .walk-card{ border-color:transparent; }
+
+/* ---------- 2. a Board's top row ---------- */
+/* the chosen view stands in a circle (picture 04a's chosen glyph) */
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 4px * var(--wz-t, 0)); height:calc(28px + 4px * var(--wz-t, 0)); margin-block:calc(-2px - 2px * var(--wz-t, 0)); padding:0; border:1.5px solid transparent; border-radius:50%; }   /* the margins: the bar stays 40 high */
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn[aria-pressed='true']{ border-color:var(--nomad-act); }
+/* "Blank" is a word: its sign, a dotted square, went */
+:root[data-nomad][data-theme='nomad'] .wz-kind-chip{ height:auto; padding:2px 12px; }
+:root[data-nomad][data-theme='nomad'] .wz-kind-chip[data-kind='blank'] > svg{ display:none; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-connect{ padding:3px 12px; }
+:root[data-nomad][data-theme='nomad'] :is(.reorg-top .board-door, .board-pair){ padding:3px 12px; }
+/* "Undo" comes to the top row with her first change. It was a bare word 31 high, and the row grew for it: the whole Board went down 8 px as she let go of a Card. A capsule like its neighbours, and no taller */
+:root[data-nomad][data-theme='nomad'] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair){ padding:3px 12px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair):is(:hover, :focus-visible):not(:disabled){ background-color:var(--nomad-tone-over); }
+/* the row chosen in the kinds' menu, as in Nomad's other menus */
+:root[data-nomad][data-theme='nomad'] .wz-kind-item[aria-checked='true']{ border-color:transparent; background-color:var(--nomad-tone-act); box-shadow:inset 3px 0 0 var(--nomad-act); }
+/* a clear chip's letter is the ink: it was white, on nothing, by day */
+:root[data-nomad][data-theme='nomad'] .wz-back-tag[data-colour-slot='a']{ color:var(--nomad-ink); }
+
+/* ---------- 3. the People chart: two capsules, the chosen one lit ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-pc-modes{ gap:6px; }
+:root[data-nomad][data-theme='nomad'] .wz-pc-mode{ padding:0 16px; color:var(--nomad-muted); background-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-pc-mode + .wz-pc-mode{ border-left-width:1.5px; }
+/* it stands on the open sky, where a tint would take its word under 4.5 by day: a ring, as the strip under a Card has */
+:root[data-nomad][data-theme='nomad'] .wz-pc-mode[aria-pressed='true']{ border-color:var(--nomad-act); background-color:transparent; color:var(--nomad-act-word); box-shadow:none; }
+
+/* ---------- 4. the die at a Board's foot: a circle, as his glyphs have (56-studio-dice.css holds Nomad's corners square with !important) ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-dice-mark{ border:1.5px solid transparent; border-radius:50% !important; background:none; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-mark:is(:hover, :focus-visible){ outline-color:transparent; color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-mark[aria-expanded='true']{ border-color:var(--nomad-act); color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-mark:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+
+/* ---------- 5. the rail's pop-outs: the ground is the edge (the thick line down the left broke wherever a chosen row stood on it) ---------- */
+/* 49-rail-menu-options.css sets both lines for every theme with four :root's, so the right-hand one is answered with as many */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel{ --wz-rail-edge:transparent; }
+:root:root:root:root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category]{ border-right-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-notes-search input){ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action:is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category='settings'] .wz-cascade-action{ border-radius:999px; padding:6px 14px; text-decoration:none; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle{ padding:6px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); text-decoration:none; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-notes-search-hint{ border-color:transparent; }
+/* one switch in Nomad, the round one Customize has */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track > *{ border-radius:50%; }
+/* one orange by day, here too: these asked for the night's */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-switch-track, .wz-tc-switch, .wz-theme-card-nomad){ --accent-rest:var(--nomad-act); --brass:var(--nomad-act); --choice:var(--nomad-act); --accent:var(--nomad-act); }
+/* the room and Calm lifts: capsules, the chosen one lit (they were a box, with two lines under the chosen word) */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.mode-seg, .wz-tc-seg){ gap:4px; border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.mode-seg, .wz-tc-seg) button{ padding:3px 10px; border:1.5px solid transparent; border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-tc-seg button[aria-pressed='true']){ background-color:var(--nomad-tone-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-cascade-panel :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-tc-seg button[aria-pressed='true']){ color:var(--nomad-ink); }   /* by day a chosen capsule's word is the ink, as in the Front menu */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-tc-seg button[aria-pressed='true'])::after{ content:none; }
+
+/* ---------- 6. the Storyboard: lanes and Cards are grounds, not boxes in boxes ---------- */
+:root[data-nomad][data-theme='nomad'] .board-storyboard .board-lane{ border-color:transparent; background-color:var(--chrome-surface); }
+:root[data-nomad][data-theme='nomad'] .board-storyboard .board-sb-card{ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .board-storyboard .board-sb-lane{ border-color:transparent; }
+
+/* ---------- 7. the little notes at the foot of the window ---------- */
+:root[data-nomad][data-theme='nomad'] .action-toast{ border-color:transparent; background:var(--chrome-surface); }
+:root[data-nomad][data-theme='nomad'] .action-toast button{ margin-left:10px; padding:2px 12px; }
+/* "Kept in Notes" is a line of its own (NewNoteBox.tsx) */
+:root[data-nomad][data-theme='nomad'] .wz-note-line{ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-note-line > button{ padding:3px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-note-line > button:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); }
+
+/* ---------- 8. New Board's head and foot, Workshop's side: their ground is their edge ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-split-asset{ border-color:transparent; }
+
+/* ---------- 9. the Back menu's Consultant: its little signs were lined squares, its field a lined box ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-tutor-dock-btn, .wz-drawer-note-btn, .wz-tutor-convo-send, .wz-tutor-bible-add){ border:1.5px solid transparent; border-radius:50%; background:none; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tutor-dock-btn, .wz-drawer-note-btn){ width:20px; height:20px; border-color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tutor-convo-send, .wz-tutor-bible-add){ box-sizing:border-box; flex:none; width:34px; height:34px; padding:0; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tutor-dock-btn, .wz-drawer-note-btn, .wz-tutor-convo-send, .wz-tutor-bible-add):is(:hover, :focus-visible){ border-color:var(--nomad-act); color:var(--nomad-act); outline:none; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tutor-convo-input, .wz-tutor-bible-input){ border-color:transparent; background-color:var(--nomad-tone); }
+
+/* ---------- 10. a tag's page, the Ink tab's Studio, the rail's focus, a menu's focused row ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-tagview-card, .wz-tagview-said, .wz-tagview-choose, .wz-tagview-bar, .wz-tagview select){ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-ink-studio, .wz-ink-row)[aria-expanded='true']{ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-ink-size .mode-tbtn{ border-color:transparent; }
+/* its glyph has the dashed circle already (nomad-v1.css); the row drew two loose lines across the window's edge */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:focus-visible{ outline:none; }
+/* and the rail's "..." wore a box under the pointer */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item.wz-rail-more:is(:hover, :focus-visible, [aria-expanded='true']){ border-color:transparent; color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] [role='menu'] [role='menuitem']:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:-3px; border-color:transparent; }
+
+/* ---------- 11. the Front menu's word buttons: the drawn look (58-drawn-look.css) made them 44 high, and nomad-v1.css rounds them for 32. A capsule's end is a half circle at any height ---------- */
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-v2-scope:where(:not([data-typed] *)), .wz-front-find, .reorg-v2-icon:where(:not([data-typed] *))){ border-radius:999px !important; }
+
+/* ---------- 12. the open dice tray: its ground is its edge; its corners stay square (a tray is a window), its buttons are capsules, and the tool in hand stands in a circle, in the act colour and not the tray's green.
+   56-studio-dice.css squares everything in it with !important, so these answer with the same ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray{ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-dice-go{ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray :is(input, textarea){ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray :is(.wz-dice-go, [data-dice-undo]){ padding-inline:14px; border-radius:999px !important; }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray .wz-dice-tool{ box-sizing:border-box; align-self:center; justify-self:center; width:36px; min-width:36px; height:36px; min-height:36px; padding:0; border:1.5px solid transparent; border-radius:50% !important; }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray .wz-dice-tool[aria-pressed='true']{ border-color:var(--nomad-act); color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-dice-tray .wz-dice-tool:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+
+/* ---------- 13. one theme, one button (Fable, Dec 23, 3:16 am: "Capsules in Plans' windows and the dice tray too"): the word buttons of Plans, My Presets, New Board, Analyze, the Story views and the Table. A window, a field, a tile and a row keep
+   square corners ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus){ border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+/* and "Add a Font"'s two, Font and then + */
+:root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel :is(.wz-type-addgo, .wz-type-addlookup){ border-color:transparent; border-radius:999px !important; }

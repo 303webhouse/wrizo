@@ -9,6 +9,8 @@ const CLOSE_MARK = new RegExp(String.raw`(?<![\x5c])\]\{(?:${CLASS})(?: (?:${CLA
 // reorg/footnotes.ts wordsOnly does (polish10-wordcount.mjs holds the two equal; the shape is stated here once more, the apps share no module).
 const NOTE_LINE = /^\[\^[\w-]+\]: ?.*$/;
 const MARKER = /(?<![\x5c])\[\^[\w-]+\]/g;
+// nor is a cite (the desktop's reorg/footnotes.ts CITE_FORM, stated here once more as the marks are; polish10-wordcount.mjs holds the counts equal)
+const CITE = /[ \t]?(?<![\x5c])\[@[\w-]+(?:\|pp?\. ?[^\]|"\n]+(?:\|sentence)?|\|\|sentence)?\]/g;
 function withoutNotes(text: string): string {
   const lines = text.split('\n');
   let j = lines.length - 1;
@@ -21,7 +23,25 @@ function withoutNotes(text: string): string {
   return lines.slice(0, end).join('\n');
 }
 
+// A list's marker is not one of her words (Fable, Dec 23, 3:16 am; the desktop's store/markRuns.ts withoutListMarkers reads the same lead, and marker-words-unit-dec23.mjs holds the two equal):
+// the tokens at the head of a line, in the order the desktop reads them - a tab, a numbered marker (`#.` `#)` `#a.` `#A.` `#i.` `#I.` `#..`, then `=5` or `+`), a bullet (`- ` `-+ ` `-= ` `-_ ` `-} ` `-% `), a quote's, an alignment's or a block's.
+const LEAD_TOKEN = /\t|>< |>> |>\| |> |-\+ |-= |- |-_ |-\} |-% |#(?:\.\.|a\.|A\.|i\.|I\.|\.|\))(?:=\d{1,6}|\+)? /y;
+function withoutListMarkers(text: string): string {
+  return text.split('\n').map((line) => {
+    if (!/^[\t>#-]/.test(line)) return line;
+    let out = '', at = 0, i = 0;
+    for (;;) {
+      LEAD_TOKEN.lastIndex = i;
+      const m = LEAD_TOKEN.exec(line);
+      if (!m) break;
+      if (m[0][0] === '-' || m[0][0] === '#') { out += line.slice(at, i); at = i + m[0].length; }
+      i += m[0].length;
+    }
+    return at === 0 ? line : out + line.slice(at);
+  }).join('\n');
+}
+
 export function wordCount(text: unknown): number {
-  const m = withoutNotes((typeof text === 'string' ? text : '').replace(CLOSE_MARK, '')).replace(MARKER, '').trim().match(/\S+/g);
+  const m = withoutListMarkers(withoutNotes((typeof text === 'string' ? text : '').replace(CLOSE_MARK, '')).replace(MARKER, '').replace(CITE, '')).trim().match(/\S+/g);
   return m ? m.length : 0;
 }

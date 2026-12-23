@@ -162,7 +162,7 @@ try {
       // the Notes home's bar is words in Nomad now, 13 at 1366 and 14.5 at 2560; every other control stands as it did
       const ownWords = key === 'bar-btn' && a.fs === 13 && b.fs === 14.5;
       // SUPERSEDED for setup-text and font-box (Fable, Dec 22: the drawn look wears Nomad's own table in its menus, its words 13 at 1366 and 15.5 at 2560). As it stood: ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : ' and so are its words'}`, (key === 'style-btn' || a.fs === b.fs) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
-      const drawnWords = key === 'setup-text' || key === 'font-box';
+      const drawnWords = key === 'setup-text' || key === 'font-box' || key === 'add-input';   // the third since L105: "Add a Font"'s box wears that look too (Fable, Dec 23)
       ok(`[nomad] N ${key}: height ${a.h} at 1366 is the same at 2560${key === 'style-btn' ? '' : key === 'bar-btn' ? ', its words 13 and 14.5 [08a successor]' : drawnWords ? ', its words Nomad\'s table (13, 15.5)' : ' and so are its words'}`, (key === 'style-btn' || (key === 'bar-btn' ? ownWords : drawnWords ? a.fs === 13 && b.fs === 15.5 : a.fs === b.fs)) && Math.abs(a.h - b.h) <= 0.5, [a, b]);
     }
     { const a = seen['nomad@1366 extra'], b = seen['nomad@2560 extra']; if (a && b) {

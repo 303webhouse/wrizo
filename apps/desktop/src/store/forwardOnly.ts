@@ -124,10 +124,10 @@ function restOfSentenceLen(t: string): number {
 //   4: the previous word       5: rest of the current sentence    6+: locked
 // Struck content stays visible and is excluded from derived/saved prose by
 // derivedText (which filters by run.struck — granularity-agnostic).
-export function strikeStep(content: Run[], step: number): { content: Run[]; changed: boolean } {
+export function strikeStep(content: Run[], step: number, unit = 0): { content: Run[]; changed: boolean } {
   const t = lastUnstruckText(content);
   let n: number;
-  if (step === 1 || step === 2) n = 1;
+  if (step === 1 || step === 2) n = unit || 1;   // unit: what stands at the tip as one thing (a note's mark)
   else if (step === 3) n = trailingNonWS(t) > 0 ? trailingNonWS(t) : lastWordLen(t);
   else if (step === 4) n = lastWordLen(t);
   else if (step === 5) n = restOfSentenceLen(t);

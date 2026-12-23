@@ -17,7 +17,7 @@ const CHOSEN: readonly PageType[] = ['blank', 'story', 'poem', 'paper', 'work', 
 export type MiddleTab = 'ink' | 'names' | 'figures' | 'none';
 /** A tab that may be BUILT: Names is two jobs (a script's lists need nothing new; a story's need the People and Places Cards), so each is its own key. */
 export type TabKey = 'ink' | 'names-script' | 'names-story' | 'figures';
-export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink']);
+export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink', 'names-script', 'names-story']);
 
 /** THE SWAPPED MIDDLE TAB (S1: Nick said yes, Dec 22, 3:53 pm; Fable's 3:56 pm). On an ordinary Page she may pick any built tab at the head of Sections; the Page remembers it, kept beside the type (`docSettings.menuType`; a Page with no Doc record keeps it in its `pageSettings`) and ABSENT when it is the type's own. This file reads and writes nothing: the facts say what she picked, and `middleTabToKeep` says what to store. A script has no tab to swap; a Board and an untyped Page keep today's. */
 export type MiddleChoice = 'ink' | 'names' | 'figures';
@@ -35,7 +35,8 @@ export const TOOLS: readonly Tool[] = ['bold', 'italic', 'underline', 'strike', 
 /** Every action the formatter knows (store/draftFormat.ts FormatAction), as the tool it is: the check reads the union and fails on an action with no tool here. The symbols are a picker, not an action: they are in TOOLS and in no action. */
 export const TOOL_OF_ACTION: Readonly<Record<string, Tool>> = {
   bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strike', sup: 'superscript', sub: 'subscript', heading: 'heading', 'heading-up': 'headingSteps', 'heading-down': 'headingSteps', spacing: 'spacing',
-  para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', quote: 'quote', indent: 'indent', outdent: 'outdent',
+  para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', 'bullet-dash': 'bullets', 'bullet-arrow': 'bullets', 'bullet-tick': 'bullets',
+  number: 'numbers', 'number-paren': 'numbers', 'number-lower-alpha': 'numbers', 'number-upper-alpha': 'numbers', 'number-lower-roman': 'numbers', 'number-upper-roman': 'numbers', 'number-outline': 'numbers', 'list-start-up': 'numbers', 'list-start-down': 'numbers', 'list-carry': 'numbers', quote: 'quote', indent: 'indent', outdent: 'outdent',
   'block-indent': 'indent', 'block-outdent': 'outdent', 'align-left': 'align', 'align-center': 'align', 'align-right': 'align', footnote: 'footnote', endnote: 'endnote',
 };
 /** WHAT IS OUT FRONT AND WHAT IS IN MORE, TYPE BY TYPE (Fable's round 2, Dec 22, 4:21 pm, section 3: "out front, in this order"). Out front is a list of GROUPS, in order (a row of buttons breaks between groups, never inside one); More is a list; what a type HIDES is its rows (below); every tool of the type is in exactly one of the three. Paragraph (the box) and H1 H2 H3 are the one `heading` tool: its look is the type's (`headingLook`). A kept tool (one she has used on the Page) stands out front in a group of its own at the end. */
@@ -56,7 +57,9 @@ export interface TabWords { text: string; middle: string; parts: string; plan: s
 export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default", and the Back menu's tabs for a script; Fable's 8:26 pm: turn the words on
 /** THE WORDS THAT ARE BUILT (Fable, Dec 22, 8:26 pm): "A tab whose inside isn't built keeps what it holds, under the word of what it holds: a paper's middle tab says Ink until Figures stands, a story's says Ink until Names does." A word is shown only when the tab behind it holds what the word promises. Scenes and Structure are the same Sections and the same Plan under the script's own word, so they stand; the rest wait for the lane that builds their inside, and each lane flips ITS word here in its own tip: Names (TUTOR-B), Figures (INK, Marks and Figures), Elements (TUTOR-B; the word also waits for Nick: he has asked whether it is the trade's own), Style (POLISH), Story Bible (PRESETS-B), Sources (TRUST). */
 // STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
-export const WORDS_BUILT: ReadonlySet<string> = new Set(['Scenes', 'Structure', 'Style']);
+// STORY BIBLE IS BUILT (reorg/StoryBible.tsx; PRESETS-B, Dec 23): a script's second Back tab says it
+// NAMES IS BUILT for both (reorg/ScriptNamesTab.tsx, reorg/StoryNamesTab.tsx; PRESETS-B, Dec 23)
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Style', 'Story Bible']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,
@@ -155,18 +158,18 @@ export function typeOf(facts: PageFacts): PageType | null {
   return CHOSEN.includes(facts.menuType as PageType) ? (facts.menuType as PageType) : null;
 }
 
-/** The tab she picked, when it is a real one, on an ordinary Page, and not the type's own (which is the same as none). */
+/** The tab she picked, when it is a real one, on an ordinary Page. The type's own is kept only where ink would otherwise hold the middle (middleTabToKeep), and is a pick like any other. */
 function chosenTab(facts: PageFacts, type: PageType | null): MiddleChoice | null {
   const tab = facts.middleTab as MiddleChoice;
-  if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES.includes(tab) && tab !== shown(RULES[type].tab)) return tab;
+  if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES.includes(tab)) return tab;
   return null;
 }
 
-/** What to keep when she picks a tab: null (absent) when it is the type's own, no tab, or a Page that has no ordinary type. */
-export function middleTabToKeep(type: PageType | null, choice: unknown): MiddleChoice | null {
+/** What to keep when she picks a tab: null (absent) when it is no tab, a Page that has no ordinary type, or the type's own on a Page with no ink. On a Page with ink her pick of the type's own is kept too, or the ink would take the middle back. */
+export function middleTabToKeep(type: PageType | null, choice: unknown, hasInk = false): MiddleChoice | null {
   if (!type || type === 'script' || !CHOSEN.includes(type)) return null;
   if (!CHOICES.includes(choice as MiddleChoice)) return null;
-  if (choice === shown(RULES[type].tab)) return null;
+  if (choice === shown(RULES[type].tab) && !hasInk) return null;
   return choice as MiddleChoice;
 }
 
@@ -218,14 +221,14 @@ export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TO
   const target = rule.tab;
   const swapsInk = target !== 'ink' && type !== 'script';
   const picked = chosenTab(facts, type);
-  const swapped = picked !== null && built.has(keyOf(picked));
+  const taken = picked !== null && built.has(keyOf(picked));
   let middle: MiddleTab;
   let kept = false;
-  if (swapped && keepInk && picked !== 'ink') { middle = 'ink'; kept = true; }   // PROMISE 1: ink on the Page outranks the tab she swapped to
-  else if (swapped) middle = picked as MiddleTab;
+  // HER PICK STANDS, ink or no ink (Fable, Dec 23, 8:53 am: PROMISE 1 is that nothing is taken from her without her asking, and this is her asking). With no pick, ink on the Page keeps Ink: that is where such a Page starts.
+  if (taken) middle = picked as MiddleTab;
   else if (swapsInk && keepInk) { middle = 'ink'; kept = true; }
   else middle = built.has(target) ? shown(target) : todayMiddle(type);
-  return { type, middle, hiddenTools, front, more, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptTools, keptInk: kept, eye: { text: hiddenTools.length, feedback: rule.questions.length }, tools: [...front, ...more, ...hiddenTools], swapped: swapped && middle === picked, frontGroups, headingLook: layout.headingLook, words: TAB_WORDS[type] };
+  return { type, middle, hiddenTools, front, more, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptTools, keptInk: kept, eye: { text: hiddenTools.length, feedback: rule.questions.length }, tools: [...front, ...more, ...hiddenTools], swapped: taken && picked !== shown(target), frontGroups, headingLook: layout.headingLook, words: TAB_WORDS[type] };
 }
 
 /** THE ONE FUNCTION a tab asks for its word (every host, and every line that NAMES a tab): the type's word for the place when the words are ruled, the word's inside is built and it is not the standard word; null otherwise, and the host keeps its own word (its theme's, its language's). A Page with no type changes nothing. */
