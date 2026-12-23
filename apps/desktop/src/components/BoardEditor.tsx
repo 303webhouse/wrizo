@@ -1600,7 +1600,7 @@ export function BoardEditor({ id }: { id: string }) {
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && !placeFacts(id, boxes, popupBox, setBoxes) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
-          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: e.boxes }))} />,
+          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />,
         panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}

@@ -270,6 +270,8 @@ const RAW_BASELINE = {
   // STUDIO's Add to Board (TUTOR-B, Dec 14): a read-modify-write of the Board's own stored list that SPREADS it, so every tombstone and marker already there is carried; the Cards it reads (what is "on this Board", what
   // goes to What's Missing?) all go through liveBoxes.
   'reorg/backMenu/StudioFeedback.tsx': 1,
+  // THE TWO PICKERS (PRESETS-B, B2, Dec 22): another Board's places. `b.boxes` is the list the editor hands it, already through liveBoxes (BoardEditor, the Card's facts); no stored entry is read here.
+  'store/peoplePickers.ts': 1,
 };
 
 const base = await load();
