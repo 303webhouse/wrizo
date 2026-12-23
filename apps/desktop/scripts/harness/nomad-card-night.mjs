@@ -8,7 +8,9 @@
 //   C2  night: the editor's own ink and its caret read on the sheet, >= 4.5:1
 //   C3  night: the strip's eyebrow ("Card") and the close X read, >= 3:1
 //   C4  day: the same three reads (the day room was right; this keeps it so)
-//   C5  both rooms: the sheet is still the Card's cream stock (the mend changes the ink, not the sheet)
+// PARKED, NOT DELETED (Fable, Dec 22, 5:32 pm: "The open Card is day cream at night. It wears the night's own colours, like every other window"):
+//>   C5  both rooms: the sheet is still the Card's cream stock (the mend changes the ink, not the sheet)
+//   C5b night: the sheet is the night's own window ground (--chrome-surface), as every other window's; day: the cream stock, as before
 // Verdict: `NOMAD-CARD-NIGHT VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -98,7 +100,10 @@ await withHarness(async (app) => {
       } else {
         ok('C4 day: her typed words, the ink and caret 4.5:1 or more, the eyebrow and X 3:1 or more', typedIn && q(r.typed) >= 4.5 && q(r.editor) >= 4.5 && q(r.caret) >= 4.5 && q(r.eyebrow) >= 3 && q(r.close) >= 3, J(row));
       }
-      ok(`C5 ${T}: the sheet is still the Card's cream stock`, r.sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 1), J(r.sheet));
+      // PARKED, NOT DELETED (Fable, Dec 22, 5:32 pm: "The open Card is day cream at night. It wears the night's own colours, like every other window"):
+      //>  ok(`C5 ${T}: the sheet is still the Card's cream stock`, r.sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 1), J(r.sheet));
+      const own = room === 'dark' ? await ev("(() => { const h = getComputedStyle(document.documentElement).getPropertyValue('--chrome-surface').trim(); return /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null; })()") : STOCK;
+      ok(`C5b ${T}: the sheet is ${room === 'dark' ? "the night's own window ground" : "the Card's cream stock"}`, !!own && r.sheet.every((v, i) => Math.abs(v - own[i]) <= 1), J({ sheet: r.sheet, own }));
     } catch (err) {
       ok(`[${T}] the walk ran`, false, String(err && err.message || err).split('\n')[0]);
     }

@@ -287,7 +287,9 @@ const MUT = [
   ['a stale view resurrects a tombstoned card', 'store/boxTombstones.ts', (t) => t.replace('kept.push(c);                                                    // a stale view of a card someone deleted: the tombstone stands', 'kept.push(b);'), ['T3']],
   ['an explicit Undo does not stamp the restored card', 'store/boxTombstones.ts', (t) => t.replace('return { ...rest, updatedAt: now };', 'return { ...rest };'), ['T4']],
   ['a purge marker is no longer final in a merge', 'store/boxTombstones.ts', (t) => t.replace('if (isPurged(s)) { out.push(s); continue; }', ''), ['T9d']],
-  ['the merge ignores the per-box change time', 'store/boxTombstones.ts', (t) => t.replace('out.push(changedAt(s) > changedAt(p) ? s : p);', 'out.push(p);'), ['T9a', 'T9f']],
+  // PARKED 2026-12-21 (INK I2b: the winning box now also takes the other's swatches, so the pick has its carry around it). The line as it stood, verbatim:
+  // ['the merge ignores the per-box change time', 'store/boxTombstones.ts', (t) => t.replace('out.push(changedAt(s) > changedAt(p) ? s : p);', 'out.push(p);'), ['T9a', 'T9f']],
+  ['the merge ignores the per-box change time', 'store/boxTombstones.ts', (t) => t.replace('out.push(changedAt(s) > changedAt(p) ? carryBoxSwatches(s, p) : carryBoxSwatches(p, s));', 'out.push(p);'), ['T9a', 'T9f']],
   ['the sync pull never merges boxes', 'store/persistence/syncApply.ts', (t) => t.split('mergeBoxLists(').join('((a) => a)('), ['T9a', 'T9f']],
   ['the Trash board forgets deleted cards', 'store/persistence/systemBoards.ts', (t) => t.replace("const trashedNow = kind === 'trash' ? getTrashedCards() : [];", 'const trashedNow: ReturnType<typeof getTrashedCards> = [];'), ['T8']],
   ['getBoardsPinning counts a tombstoned pin', 'store/persistence/pins.ts', (t) => t.replace('liveBoxes(e.boxes).some(b => b.kind === \'page-pin\' && b.entryId === entryId))\n    .map(e => ({ id: e.id, title:', '(e.boxes ?? []).some(b => b.kind === \'page-pin\' && b.entryId === entryId))\n    .map(e => ({ id: e.id, title:'), ['T10']],

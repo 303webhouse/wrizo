@@ -3,7 +3,7 @@
 // (Tabletop Campaign) in the Projects guide. The last two are tables the switch adds to, so they are read in the other themes too: they must not arrive there with the default.
 //   M1..M4  Machina, a device that asked for nothing: all four are there
 //   M5      and nothing was written to the device for it
-//   A, F, N Arbor, Flux and Nomad, a device that asked for nothing: no My Presets door, no Session Notes row, no Game answer
+//   A, F, N Arbor, Flux and Nomad, a device that asked for nothing (all three have Plans now: Dec 17, Dec 22, Dec 22): the My Presets door, the Session Notes row and the Game answer; Nomad at the Session Notes row
 //   A1, F1, N1 the same three on a device that once opened ?plans=1: still none
 //   Z1      ?plans=0 in Machina: all four are gone
 //   Z2      and they stay gone at the next open, with nothing in the address (the way back)
@@ -46,7 +46,9 @@ async function mine(app) {
 }
 // the "Session Notes" row in a Section's list of presets. `rows` is the control: the list is open.
 async function notes(app) {
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip', 800);
+  // PARKED, NOT DELETED (NOMAD N2 mend A, Dec 21: in Nomad the handles are hidden and the Front menu opens from his doors). As it stood:
+  //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip', 800);
+  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { const grip = await press(app, '.wz-sliver-grip', 800); if (grip && grip.why && await has(app, ".nomad-door[data-side='left']")) await press(app, ".nomad-door[data-side='left']", 900); }
   await press(app, '#wz-sliver-tab-parts', 600);
   const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
   const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 600);
@@ -105,8 +107,11 @@ await withHarness(async (app) => {
     for (const plans of [null, '1']) {
       await app.evalJs("localStorage.removeItem('wrizo-plans'); null");
       const r = await four(app, theme, plans);
-      ok(`${code}${plans ? '1' : ''} ${word}, a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: no My Presets door, no "Session Notes" row, no Game answer`,
-        r.worn === theme && r.page && (!all || (r.m.doors && r.g.tiles > 6)) && !r.m.mine && r.n.rows > 40 && !r.n.notes && !r.g.game, r);
+      // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
+      //>ok(`${code}${plans ? '1' : ''} ${word}, a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: no My Presets door, no "Session Notes" row, no Game answer`,
+      //>  r.worn === theme && r.page && (!all || (r.m.doors && r.g.tiles > 6)) && !r.m.mine && r.n.rows > 40 && !r.n.notes && !r.g.game, r);
+      ok(`${code}${plans ? '1' : ''} ${word} [successor], a device that ${plans ? 'once opened ?plans=1' : 'asked for nothing'}: "Session Notes" is in the Section's list of presets (its My Presets door and Game answer: plans-nomad-live)`,
+        r.worn === theme && r.page && r.n.rows > 40 && r.n.notes, r);
     }
   }
 
