@@ -89,6 +89,7 @@ export function useBoardBox({ areaRef, narrows }: {
       stage.style.setProperty('--board-strip', `${intrusion}px`);
       stage.style.setProperty('--board-over', `${over}px`);
       stage.toggleAttribute('data-board-window', asWindow);
+      stage.toggleAttribute('data-board-lanes', asLanes);
       document.documentElement.toggleAttribute('data-nomad-board', asWindow || asLanes);
       stage.toggleAttribute('data-menus-inward', inward);   // the anchors' rules for a Board whose menus lie over it (13-desk-frame.css; Flux's own are in flux-v3.css)
       setBoardBox((prev) => (prev && prev.l === box.l && prev.r === box.r && prev.w === w && prev.natural === box.natural ? prev : { ...box, w }));
@@ -109,7 +110,7 @@ export function useBoardBox({ areaRef, narrows }: {
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(apply); });
     }
     window.addEventListener('resize', apply);
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); stage.removeAttribute('data-board-window'); document.documentElement.removeAttribute('data-nomad-board'); };
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); stage.removeAttribute('data-board-window'); stage.removeAttribute('data-board-lanes'); document.documentElement.removeAttribute('data-nomad-board'); };
   }, [hands.tools, hands.tutor, inward, asWindow, asLanes, railNames, narrows]);
   return { boardBox };
 }
