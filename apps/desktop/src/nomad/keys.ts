@@ -178,7 +178,7 @@ function setFloat(side: Side, at: Point | null): void {
   cutSoon();
 }
 /** Set the floating box on <html>: its four numbers, where the point stands across it and down it (the unfurl's origin), and which way it opened. */
-function place(side: Side, at: Point, box: FloatBox, way: 'low' | 'high' | 'beside'): void {
+function place(side: Side, at: Point, box: FloatBox, way: 'low' | 'high' | 'beside' | 'over'): void {
   const root = document.documentElement, v = FLOAT_VAR[side];
   // the menu unfurls from her point (item 4; nomad-v1.css: transform-origin): how far across the menu the point stands, and (beside it) how far down
   root.style.setProperty(`${v}-ox`, `${Math.round(Math.max(0, Math.min(box.width, at.x - box.left)))}px`);
@@ -237,6 +237,18 @@ function besideBox(side: Side, at: Point, want: number): FloatBox | null {
   }
   return null;
 }
+// A LONG TAB ON A LAPTOP (Fable, Dec 23, 12:39 am, 2: "When what it holds needs more, let it take the column down to the glyphs' row, over its own point (its × closes it, and the land is cut away under a menu already). Short tabs stay
+// as they are."). At 1366 no margin has room beside the point, so a menu that fits neither way stood at a third of a Paper's tab. It takes the column between the top bar and the corner signs, as much of it as it needs, over the point.
+// A shorter tab gives it back: 'over' is read again each time, as 'low' and 'high' are. `now`: its height by the rule's way; it only ever grows. nomad-walk.mjs L1-L3
+function overBox(side: Side, at: Point, want: number, now: number | null): FloatBox | null {
+  const [lo, hi] = standRoom(), sheet = marginOf(side, 'sheet'), words = marginOf(side, 'words');
+  const by = (sheet && floatBox(at, sheet, [lo, hi], Infinity)) || (words && floatBox(at, words, [lo, hi], Infinity)) || null;
+  if (!by || hi - lo < FLOAT_LOW || (now !== null && Math.min(want, hi - lo) <= now + 1)) return null;
+  // once it stands over its point its head stays where it is (her tabs are in it): a taller tab only lifts it as far as it must
+  const height = Math.min(want, hi - lo), was = now === null ? parseFloat(document.documentElement.style.getPropertyValue(`${FLOAT_VAR[side]}-top`)) : NaN;
+  const top = Math.round(Math.max(lo, Math.min(hi - height, Number.isFinite(was) ? was : at.y - height / 2)));
+  return { left: by.left, top, width: by.width, maxHeight: Math.floor(hi - top), low: false };
+}
 function refit(side: Side): void {
   const root = document.documentElement, at = lastAt[side], way = root.getAttribute(FLOAT_ATTR[side]);
   if (!at || !way || way === 'beside') return;
@@ -247,11 +259,15 @@ function refit(side: Side): void {
   const sheet = marginOf(side, 'sheet'), words = marginOf(side, 'words'), band = bandOf();
   const opened = (mid: number): FloatBox | null => (sheet && floatBox(at, sheet, band, mid)) || (words && floatBox(at, words, band, mid)) || null;
   const fits = (b: FloatBox | null): b is FloatBox => !!b && want <= b.maxHeight + 1;
-  if (fits(opened(window.innerHeight / 2))) return;   // the rule's way holds it
+  // PARKED, NOT DELETED (a menu that stood over its point goes back when its tab is short): if (fits(opened(window.innerHeight / 2))) return;   // the rule's way holds it
+  const rule = opened(window.innerHeight / 2);
+  if (fits(rule)) { if (way === 'over') place(side, at, rule, rule.low ? 'low' : 'high'); return; }   // the rule's way holds it
   const other = opened(way === 'low' ? Infinity : -Infinity);
   if (fits(other)) { place(side, at, other, other.low ? 'low' : 'high'); return; }
-  const by = besideBox(side, at, want);
-  if (by) place(side, at, by, 'beside');
+  const by = way === 'over' ? null : besideBox(side, at, want);   // over its point it stays: a rail that folds away must not make it jump
+  if (by) { place(side, at, by, 'beside'); return; }
+  const down = overBox(side, at, want, way === 'over' ? null : panel.offsetHeight);
+  if (down) place(side, at, down, 'over');
 }
 
 // ROUND 2, D (Customize Nomad; pictures 05a, 05b): "Menus Laid Out as in Arbor and Machina" stands every menu beside the page at its margin's full height (no float: DeskFrame lets the page yield, as in

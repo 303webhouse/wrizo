@@ -713,8 +713,8 @@
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-v2-fontbox:where(:not([data-typed] *)){ flex-wrap:wrap; max-width:100%; }
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-v2-scopes:where(:not([data-typed] *)){ flex:0 1 auto !important; min-width:0; max-width:100%; }
 /* 3: a menu opened beside its point (keys.ts, data-nomad-*-at='beside') stands by its top edge and unfurls from the point: across and down where the point stands */
-:root[data-nomad][data-theme='nomad'][data-nomad-front-at='beside'] .wz-sliver .wz-sliver-panel{ transform-origin:var(--nomad-front-ox, 0) var(--nomad-front-oy, 50%); }
-:root[data-nomad][data-theme='nomad'][data-nomad-back-at='beside'] .wz-tutor-panel{ transform-origin:var(--nomad-back-ox, 100%) var(--nomad-back-oy, 50%); }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at='beside'], [data-nomad-front-at='over']) .wz-sliver .wz-sliver-panel{ transform-origin:var(--nomad-front-ox, 0) var(--nomad-front-oy, 50%); }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-back-at='beside'], [data-nomad-back-at='over']) .wz-tutor-panel{ transform-origin:var(--nomad-back-ox, 100%) var(--nomad-back-oy, 50%); }
 /* ---------- N2'S LAST LIST (N2 last list, Fable, Dec 22, 7:05 am; nomad-rings-dec22.png; his rule: "The shapes exactly as drawn"). nomad-n2-rings ----------
    1 one ring on a chosen tab: the tab's own circle (N1c's ::after) drawn at the tab's 44 in a floating menu; mend B's second, drawn ring is parked above
    3 the modes' corner sign: no gap beside the word that is not shown, so the glyph stands at its ring's centre
