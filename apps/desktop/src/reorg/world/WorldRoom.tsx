@@ -22,6 +22,7 @@ import { TopRail } from '../TopRail';
 import { listOf } from '../railData';
 import { CardFace, CardFacts, faceKind } from '../CardFields';
 import { SplitBoard } from '../split/SplitBoard';
+import { tripBeside } from '../split/fullTrip';
 import { boardBoxes, makeBoard, personDraft, worldIn, worldOn, writeBoard } from './worldData';
 import { worldTrip } from './worldTrip';
 
@@ -84,7 +85,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"], [data-split-board]')) return;
       // something that Esc shuts first is open: a Card, a pop-out, the top row's drop
-      if (document.querySelector('[role="dialog"], [data-reorg-rail] .wz-strip-item.active:not([data-world-door]), [data-top-parts-drop]')) return;
+      if (document.querySelector('[role="dialog"], [data-world-menu], [data-reorg-rail] .wz-strip-item.active:not([data-world-door]), [data-top-parts-drop]')) return;
       back.current();
     };
     document.addEventListener('keydown', onKey);
@@ -129,8 +130,30 @@ function Table({ drawerId }: { drawerId: string }) {
   const [seat, setSeat] = useState<Seat | null>(null);
 
   const { boards, room } = worldIn(drawerId, t);
-  const byId = (id: string | null): WorldBoard | undefined => (id ? boards.find((b) => b.id === id) : undefined);
-  const peopleBoard = byId(room.people.board), mapBoard = byId(room.map.board), timelineBoard = byId(room.timeline.board);
+  const byId = (id: string | null | undefined): WorldBoard | undefined => (id ? boards.find((b) => b.id === id) : undefined);
+  // ▾: another of her Boards in a place, for this visit only; nothing is saved (the brief, section 3)
+  const [picked, setPicked] = useState<Partial<Record<Side, string>>>({});
+  const [menu, setMenu] = useState<Side | null>(null);
+  useEffect(() => {
+    if (!menu) return undefined;
+    const away = (e: Event) => { if (e.type === 'keydown' ? (e as KeyboardEvent).key === 'Escape' : !(e.target as Element).closest?.('[data-world-menu], [data-world-pick]')) setMenu(null); };
+    document.addEventListener('keydown', away);
+    document.addEventListener('pointerdown', away);
+    return () => { document.removeEventListener('keydown', away); document.removeEventListener('pointerdown', away); };
+  }, [menu]);
+  const standing = (slot: Side): WorldBoard | undefined => byId(picked[slot]) ?? byId(room[slot].board);
+  const peopleBoard = standing('people'), mapBoard = standing('map'), timelineBoard = standing('timeline');
+  // the Page she came from: the split mark puts a panel's Board beside it, and her there
+  const trip = worldTrip();
+  const came = trip?.drawerId === drawerId ? getJournalEntry(trip.pageId) : null;
+  const beside = (boardId: string) => {
+    if (!came || came.deletedAt) return;
+    flushRef.current();
+    flushNow();
+    tripBeside(came.id, boardId);
+    askReturn(came.id);
+    navigate(routeForEntry(came));
+  };
   const words = { event: t('eventKind'), when: t('eventFieldWhen') };
   const people: PersonRow[] = peopleBoard ? peopleRows(peopleBoard, boards) : [];
   const events: EventRow[] = timelineBoard ? timelineRows(timelineBoard, boards, words) : [];
@@ -240,15 +263,31 @@ function Table({ drawerId }: { drawerId: string }) {
   const openBox = open ? (open.draft ?? openBoxes.find((b) => b.id === open.card)) : undefined;
   const place = { kind: 'drawer' as const, id: drawerId };
 
-  const head = (panel: Side, names: Side[], on: Side, pick: (s: Side) => void, add?: { label: string; act: () => void }) => (
-    <header className="wz-world-head">
-      {names.map((n) => (n === on
-        ? <h2 key={n} data-world-name={n}>{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
-        : <button key={n} type="button" className="wz-world-other" data-world-other={n} onClick={() => pick(n)}>{t(NAMES[n])}</button>))}
-      <span className="wz-world-spring" />
-      {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
-    </header>
-  );
+  const head = (panel: Side, names: Side[], on: Side, pick: (s: Side) => void, add?: { label: string; act: () => void }) => {
+    const here = standing(panel);
+    const choices = [room[panel].board, ...room[panel].others].map(byId).filter((b): b is WorldBoard => !!b);
+    return (
+      <>
+        <header className="wz-world-head">
+          {names.map((n) => (n === on
+            ? <h2 key={n} data-world-name={n}>{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
+            : <button key={n} type="button" className="wz-world-other" data-world-other={n} onClick={() => pick(n)}>{t(NAMES[n])}</button>))}
+          {choices.length > 1 && <button type="button" className="wz-world-pick" data-world-pick={panel} aria-haspopup="menu" aria-expanded={menu === panel} aria-label={t('worldOtherBoard')} title={t('worldOtherBoard')} onClick={() => setMenu(menu === panel ? null : panel)}>▾</button>}
+          <span className="wz-world-spring" />
+          {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
+          {came && here && <button type="button" className="wz-world-add" data-world-split={panel} aria-label={t('reorgSplitOpen')} title={t('reorgSplitOpen')} onClick={() => beside(here.id)}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>
+          </button>}
+        </header>
+        {menu === panel && (
+          <div className="wz-world-menu" data-world-menu="" role="menu">
+            {choices.map((b) => <button key={b.id} type="button" role="menuitemradio" aria-checked={here?.id === b.id} data-world-board={b.id} onClick={() => { flushRef.current(); setOpen(null); setPicked((p) => ({ ...p, [panel]: b.id })); setMenu(null); }}>{b.name}</button>)}
+          </div>
+        )}
+        {here && here.id !== room[panel].board && <p className="wz-world-note" data-world-note={panel}>{t('worldBackNext').replace('{name}', () => t(NAMES[panel]))}</p>}
+      </>
+    );
+  };
 
   const peopleList = () => (
     <div className="wz-world-body" data-world-rows="people">

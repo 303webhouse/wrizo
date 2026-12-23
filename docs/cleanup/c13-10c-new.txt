@@ -2814,4 +2814,5 @@ worldWhatHappened=What happened here?
 worldNoWhen=No When Yet
 worldAddPerson=Add a Person
 worldAddEvent=Add an Event
-worldShut=Close
+worldOtherBoard=Show Another Board
+worldBackNext={name} is back here next time.

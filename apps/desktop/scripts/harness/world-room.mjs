@@ -6,6 +6,8 @@
 //   R5  live both ways: a word typed in the room's Card is on its Board, and a word put on the Board shows in the room
 //   R6  an empty place asks its question, and makes no Board until her first word - then exactly one
 //   R7  the width it is given: three at once on a wide screen, the Map with one side at 1366, one at a time when narrow; nothing over the Map
+//   R8  ▾ puts another of her Boards in a place for this visit, says so, and the next visit has the first again
+//   R9  the split mark puts a panel's Board beside her Page, and her back on it where she was
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/world-room.mjs      WR_FRAMES=<dir> saves pictures
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
-const WANT = 11;
+const WANT = 13;
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
@@ -54,6 +56,7 @@ await withHarness(async (app) => {
       make(road, 'Chapters', [{ id: 'page-road', text: ${J(LONG)} },
         { id: 'board-cast', pageType: 'board', text: 'People', boxes: ${J([PERSON, P('maren', 'Maren Oake\nHarbourmaster. Counts every hull twice. #varn', 0.05), P('jory', 'Jory Oake\nMaren’s brother.', 0.2)])} },
         { id: 'board-time', pageType: 'board', text: 'Timeline', boxes: ${J([EVENT, E('abbey', 'The Glass Abbey is founded\nThe first ledger is begun.', 0.05, 'Ledger 371'), E('flood', 'The flood\nLow Hallow goes under.', 0.2, 'Ledger 398'), E('sluice', 'Hesper shuts the sluice', 0.35, 'Ledger 398'), E('home', 'Jory comes home', 0.5)])} },
+        { id: 'board-crew', pageType: 'board', text: 'Crew', boxes: ${J([PERSON, P('bo', 'Bo Ferrow', 0.05)])} },
         { id: 'board-map', pageType: 'board', text: 'Map', boxes: ${J([mapMeta, card('varn', 'Varn', { x: 0.4, y: 0.2, w: 0.14, h: 0.08 })])} }]);
       make(bare, 'Letters', [{ id: 'page-bare', text: 'Dear Hesper.' }]);
       make(half, 'Half', [{ id: 'page-half', text: 'A land.' }, { id: 'board-half-map', pageType: 'board', text: 'Map', boxes: ${J([mapMeta])} }]);
@@ -132,6 +135,27 @@ await withHarness(async (app) => {
   await sleep(900);
   const inRoom = await text('[data-world-rows="people"] .wz-world-line');
   ok('R5: live both ways - a word typed in the room is on the Board, a word put on the Board shows in the room', /Never late\./.test(onBoard) && inRoom.includes('Home at last.'), J({ onBoard, inRoom }));
+
+  await click('[data-world-pick="people"]');
+  const choices = await text('[data-world-menu] button');
+  await click('[data-world-board="board-crew"]');
+  await shot('room-other-board-1366');
+  const crew = await text('[data-world-rows="people"] .wz-world-name'), note = await text('[data-world-note="people"]');
+  await click('[data-world-pages]'); await sleep(1500);
+  await click('[data-world-door]');
+  await waitSoft("!!document.querySelector('[data-world-rows=\"people\"]')", 'the next visit');
+  await sleep(600);
+  const again = await text('[data-world-rows="people"] .wz-world-name');
+  ok('R8: ▾ puts another of her Boards there for this visit, says so, and the next visit has the first again', J(choices) === J(['People', 'Crew']) && J(crew) === J(['Bo Ferrow']) && note[0] === 'People is back here next time.' && J(again) === J(['Maren Oake', 'Jory Oake']), J({ choices, crew, note, again }));
+  await click('[data-world-split="map"]');
+  await waitSoft("!!document.querySelector('[data-split-board]') && !!document.querySelector('[data-reorg-top-row] [data-top-world]')", 'beside her Page');
+  await sleep(1500);
+  await shot('room-beside-1366');
+  const split = { at: await q('location.hash'), board: await q("!!document.querySelector('[data-split-board]')"), room: await q("!!document.querySelector('[data-world]')"), caret: await caret() };
+  ok('R9: the split mark puts that Board beside her Page, her back on it where she was', /page-road/.test(split.at) && split.board && !split.room && split.caret === was.caret, J({ was, split }));
+  await click('[data-top-world]');
+  await waitSoft("!!document.querySelector('[data-world][data-tier]')", 'the room once more');
+  await sleep(700);
 
   for (const [w, h, name] of [[2560, 1250, 'wide'], [1366, 768, 'mid'], [900, 768, 'narrow']]) {
     await app.emulateDpr(1, w, h); await sleep(1200);
