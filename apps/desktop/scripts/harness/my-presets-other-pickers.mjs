@@ -174,7 +174,9 @@ await withHarness(async (app) => {
   await openWindow(app, 'ot-board');
   const windowDoors = await app.evalJs("[...document.querySelectorAll('[data-board-presets] [data-door]')].map((d) => d.querySelector('.wz-door-word')?.textContent.trim())");
   await press(app, '[data-board-presets] [data-door="story"]');
-  const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] [data-deck-id]')].map((c) => [c.getAttribute('data-deck-id'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
+  // PARKED (PRESETS-B, Dec 22, People and Houses): People and Houses is a card of the Story door that deals no deck, so the window's cards are read by either mark. The former line, verbatim:
+  //>const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] [data-deck-id]')].map((c) => [c.getAttribute('data-deck-id'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
+  const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] :is([data-deck-id], [data-kinds-preset])')].map((c) => [c.getAttribute('data-deck-id') || c.getAttribute('data-kinds-preset'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
   await press(app, '[data-bp-mine]', 900);
   const b1 = await look(app);
   ok('B1: a Board\'s "My Presets" opens the one picker - the preset doors of that Board\'s Presets window in its order, My Presets under them and marked',

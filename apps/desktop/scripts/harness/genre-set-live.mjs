@@ -87,8 +87,12 @@ await withHarness(async (app) => {
   const offList = await listOpen();
   await open('gs-had', { theme: 'plateau' });
   const arbor = { theme: await app.evalJs("document.documentElement.getAttribute('data-theme')"), view: await shown(), list: await listOpen() };
-  ok('OFF switch off, and Arbor with the switch on: the Plan reads its row, with no tag and no genre set in the Presets',
-    offTag.tag === null && J(offTag.rows) === J(['A Crime Breaks the Ordinary']) && !offList.ids.includes('mystery') && offList.ids.length > 5 && arbor.theme === 'plateau' && arbor.view.tag === null && arbor.view.rows.length === 1 && !arbor.list.ids.includes('mystery') && arbor.list.ids.length > 5,
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the genre sets now). The former lines, verbatim:
+  //>ok('OFF switch off, and Arbor with the switch on: the Plan reads its row, with no tag and no genre set in the Presets',
+  //>offTag.tag === null && J(offTag.rows) === J(['A Crime Breaks the Ordinary']) && !offList.ids.includes('mystery') && offList.ids.length > 5 && arbor.theme === 'plateau' && arbor.view.tag === null && arbor.view.rows.length === 1 && !arbor.list.ids.includes('mystery') && arbor.list.ids.length > 5,
+  //>J({ offTag: offTag.tag, off: offList.ids.length, arbor: [arbor.theme, arbor.view.tag, arbor.list.ids.length] }));
+  ok('OFF [successor] switch off: the Plan reads its row, with no tag and no genre set in the Presets; and Arbor with the switch on has the genre set (Dec 17)',
+    offTag.tag === null && J(offTag.rows) === J(['A Crime Breaks the Ordinary']) && !offList.ids.includes('mystery') && offList.ids.length > 5 && arbor.theme === 'plateau' && arbor.list.ids.includes('mystery') && arbor.list.ids.length > offList.ids.length,
     J({ offTag: offTag.tag, off: offList.ids.length, arbor: [arbor.theme, arbor.view.tag, arbor.list.ids.length] }));
 
   // ---------------------------------------------------------------- LIST, LOAD

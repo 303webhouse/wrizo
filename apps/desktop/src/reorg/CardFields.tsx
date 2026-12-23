@@ -3,6 +3,9 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { generateId, getJournalEntryIncludingDeleted, getTombstonedBox } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
 import { boardName } from '../store/entryText';
+import { isPictureField, isPlaceField, picturesOn, placesOn, otherPlaces, type OtherBoard } from '../store/peoplePickers';
+import { useFileUrl } from '../store/useFileUrl';
+import { wordCount } from '../store/wordCount';
 import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, renameField, withoutField, moveField, withCardKind, withCardValue, MAX_FIELDS, MAX_VALUE, type CardFieldRow } from '../store/cardKinds';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import type { Box, CardFieldDef } from '../types';
@@ -15,6 +18,8 @@ export interface CardFieldsProps {
   card: Box;
   apply: (change: (boxes: Box[]) => Box[]) => void;
   pages: () => { id: string; title: string }[];
+  /** the Project's other Boards, for a place (People and Houses) */
+  boards?: () => OtherBoard[];
 }
 
 const NEW = ' new';
@@ -41,12 +46,13 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
   );
 }
 
-export function CardFacts({ boxes, card, apply, pages, boardId }: CardFieldsProps & { boardId: string }) {
+export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { boardId: string; face?: boolean }) {
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
   const [naming, setNaming] = useState<string | null>(null);
   const known = kinds.find((k) => k.id === card.cardKind);
-  const rows = rowsOfCard(boxes, card);
+  // with a face (a Person, a House) the picture is at the Card's left and not in a row, and each link wears its mark
+  const rows = rowsOfCard(boxes, card).filter((r) => !(face && isPictureField(r.id)));
   const [namingLost, setNamingLost] = useState<string | null>(null);   // an unnamed field stays a box while she types in it (its first letter already names it)
   const make = () => {
     const name = (naming ?? '').trim();
@@ -57,7 +63,7 @@ export function CardFacts({ boxes, card, apply, pages, boardId }: CardFieldsProp
   };
   return (
     <dl className="wz-cf-facts" data-card-facts="">
-      <div className="wz-cf-row">
+      <div className="wz-cf-row" data-kind-row="">
         <dt>{t('cardKind')}</dt>
         <dd>
           {naming === null ? (
@@ -81,14 +87,78 @@ export function CardFacts({ boxes, card, apply, pages, boardId }: CardFieldsProp
             ? <dt><NameInput className="wz-cf-lost" name={row.name ?? ''} label={t('cardFieldPlain')} onName={(v) => apply((prev) => renameField(prev, card.cardKind as string, row.id, v, now()))}
                 onFocus={() => setNamingLost(row.id)} onDone={() => setNamingLost(null)} /></dt>
             : <dt>{row.name}</dt>}
-          <dd><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boardId={boardId} /></dd>
+          <dd>
+            {face && row.type === 'link' && !(row.value && typeof row.value === 'object')
+              ? <span className="wz-cf-empty"><CardMark mark={markOf(row, boxes)} /><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} /></span>
+              : <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} />}
+          </dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function FieldValue({ row, boxes, card, apply, pages, boardId }: CardFieldsProps & { row: CardFieldRow; boardId: string }) {
+const OTHER = ' other';
+
+/** A picture as a small square; the words beside it (or its label) say which. */
+function Thumb({ file, label }: { file: string; label: string }) {
+  const url = useFileUrl(file);
+  return url ? <img className="wz-cf-thumb" src={url} alt={label} draggable={false} /> : <span className="wz-cf-thumb" role="img" aria-label={label} />;
+}
+
+/** Portrait and Crest: the pictures on this Board, as squares, since a photo often has no words. */
+function PicturePick({ row, boxes, card, apply, boardId, name }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string }) {
+  const { t } = useDeskLexicon();
+  const [open, setOpen] = useState(false);
+  const pictures = picturesOn(boxes, card.id);
+  if (!pictures.length) return <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPictures')}</span>;
+  const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
+  return (
+    <span className="wz-cf-picturing" onKeyDown={shut}>
+      <button type="button" className="wz-cf-value wz-cf-open" data-card-picture-pick="" aria-expanded={open} aria-label={name} onClick={() => setOpen((v) => !v)}>{t('cardFieldPick')}</button>
+      {open && (
+        <span className="wz-cf-pictures" data-card-pictures="" role="group" aria-label={name}>
+          {pictures.map((p, i) => {
+            const label = boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`);
+            return (
+              <button key={p.id} type="button" className="wz-cf-picture" data-picture={p.id} aria-label={label} title={label}
+                onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, { e: boardId, b: p.id })); setOpen(false); }}><Thumb file={p.file as string} label={label} /></button>
+            );
+          })}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Seat: this Board's places first; "On Another Board…" then lists the Project's other Boards that hold one, each with its places. Two short lists, no typing. */
+function PlacePick({ row, boxes, card, apply, boards, boardId, name }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string }) {
+  const { t } = useDeskLexicon();
+  const [other, setOther] = useState(false);
+  const here = placesOn(boxes, card.id);
+  const others = otherPlaces(boards?.() ?? []);
+  if (!here.length && !others.length) return <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPlaces')}</span>;
+  const set = (e: string, b: string) => apply((prev) => withCardValue(prev, card.id, row.id, { e, b }));
+  if (other) {
+    return (
+      <select autoFocus className="wz-cf-value wz-cf-pick" data-card-place-other="" aria-label={name} value="" onBlur={() => setOther(false)}
+        onChange={(e) => { const [board, place] = e.target.value.split('|'); if (place) set(board, place); setOther(false); }}>
+        <option value="">{t('cardFieldPick')}</option>
+        {others.map((b) => <optgroup key={b.id} label={b.title}>{b.places.map((p) => <option key={p.id} value={`${b.id}|${p.id}`}>{boardName(p.text, '—')}</option>)}</optgroup>)}
+      </select>
+    );
+  }
+  return (
+    <select className="wz-cf-value wz-cf-pick" data-card-place-pick="" aria-label={name} value=""
+      onChange={(e) => { const v = e.target.value; if (v === OTHER) setOther(true); else if (v) set(boardId, v); }}>
+      <option value="">{t('cardFieldPick')}</option>
+      {here.map((p) => <option key={p.id} value={p.id}>{boardName(p.text, '—')}</option>)}
+      {others.length > 0 && <option value={OTHER}>{t('cardFieldOtherBoard')}</option>}
+    </select>
+  );
+}
+
+function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { row: CardFieldRow; boardId: string; face?: boolean }) {
   const { t } = useDeskLexicon();
   const name = row.name ?? t('cardFieldPlain');
   if (row.type === 'text') {
@@ -99,14 +169,26 @@ function FieldValue({ row, boxes, card, apply, pages, boardId }: CardFieldsProps
   }
   if (row.value && typeof row.value === 'object') {
     const target = linkTarget(boxes, row.value, boardId);
+    const picture = isPictureField(row.id) && row.value.e === boardId ? boxes.find((x) => x.id === (row.value as { b?: string }).b)?.file : undefined;
+    const mark = face ? markOf(row, boxes) : null;
+    // a House beside a name is its crest, small; a Page says how long it is
+    const crest = mark === 'house' && row.value.e === boardId ? crestOf(boxes, (row.value as { b?: string }).b) : undefined;
+    const words = mark === 'page' && !target.gone ? wordCount(getJournalEntryIncludingDeleted(row.value.e)?.text ?? '') : null;
     return (
       <span className="wz-cf-linked">
-        <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined}>{target.name}</span>
+        {mark && (crest ? <span data-cf-mark="house"><Thumb file={crest} label="" /></span> : <CardMark mark={mark} />)}
+        {picture && !target.gone && <Thumb file={picture} label={target.name} />}
+        <span className="wz-cf-line">
+          <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>
+          {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
+        </span>
         <button type="button" className="wz-cf-icon" aria-label={t('cardFieldClear').replace('{name}', () => name)} title={t('cardFieldClear').replace('{name}', () => name)}
           onClick={() => apply((prev) => withCardValue(prev, card.id, row.id, null))}>×</button>
       </span>
     );
   }
+  if (isPictureField(row.id)) return <PicturePick row={row} boxes={boxes} card={card} apply={apply} pages={pages} boardId={boardId} name={name} />;
+  if (isPlaceField(row.id)) return <PlacePick row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} name={name} />;
   const targets = row.to === 'page' ? pages().map((p) => ({ key: p.id, label: p.title, value: { e: p.id } }))
     : boxes.filter((x) => x.kind === 'text' && !x.deletedAt && !x.purgedAt && x.id !== card.id && x.cardKind === row.to).map((x) => ({ key: x.id, label: boardName(x.text, '—'), value: { e: boardId, b: x.id } }));
   return (
@@ -115,6 +197,75 @@ function FieldValue({ row, boxes, card, apply, pages, boardId }: CardFieldsProps
       <option value="">{t('cardFieldPick')}</option>
       {targets.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
     </select>
+  );
+}
+
+// ---------------------------------------------------------------------------- the face of a Person or a House (Fable, Dec 22, 7:19 pm; world-a 02 and 03)
+
+const plainName = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** A Person or a House, by the preset's ids or the kind's own name: those two open with a face. Every other kind of Card stays as it is. */
+export function faceKind(boxes: Box[], card: Box): 'person' | 'house' | null {
+  const name = plainName(kindsOn(boxes).find((k) => k.id === card.cardKind)?.name ?? '');
+  return card.cardKind === 'person' || name === 'person' ? 'person' : card.cardKind === 'house' || name === 'house' ? 'house' : null;
+}
+
+type Mark = 'link' | 'house' | 'place' | 'page';
+function markOf(row: CardFieldRow, boxes: Box[]): Mark {
+  if (row.to === 'page') return 'page';
+  if (isPlaceField(row.id)) return 'place';
+  return row.to === 'house' || plainName(kindsOn(boxes).find((k) => k.id === row.to)?.name ?? '') === 'house' ? 'house' : 'link';
+}
+const crestOf = (boxes: Box[], houseId: string | undefined): string | undefined => {
+  const house = boxes.find((x) => x.id === houseId);
+  const crest = house?.fields?.crest;
+  return crest && typeof crest === 'object' ? boxes.find((x) => x.id === crest.b)?.file : undefined;
+};
+
+const MARK_PATH: Record<Mark, string> = {
+  link: 'M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8',
+  house: 'M3 3h10v5.5c0 2.8-2.4 4.5-5 5.5-2.6-1-5-2.7-5-5.5z',
+  place: 'M8 14s4-4.1 4-7.5a4 4 0 1 0-8 0C4 9.900 8 14 8 14zM8 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  page: 'M4 2h5.500l2.500 2.500V14H4zM9.500 2v2.500H12',
+};
+function CardMark({ mark }: { mark: Mark }) {
+  return <span className="wz-cf-mark" data-cf-mark={mark} aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d={MARK_PATH[mark]} /></svg></span>;
+}
+
+/** The portrait (a Person) or the crest (a House) at the Card's left; her initial where there is none. A press shows the Board's pictures, to set it or take it back. */
+export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: Box; apply: CardFieldsProps['apply']; boardId: string }) {
+  const { t } = useDeskLexicon();
+  const [open, setOpen] = useState(false);
+  const row = rowsOfCard(boxes, card).find((r) => isPictureField(r.id));
+  const value = row && row.value && typeof row.value === 'object' ? row.value : null;
+  const file = value && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
+  const url = useFileUrl(file);
+  const name = row?.name ?? t('cardFieldPicture');
+  const initial = (boardName(card.text, '').trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase();
+  const picture = url ? <img src={url} alt={name} draggable={false} /> : <span aria-hidden="true">{initial}</span>;
+  const kind = faceKind(boxes, card) ?? undefined;
+  if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span></div>;
+  const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
+  const pictures = picturesOn(boxes, card.id);
+  return (
+    <div className="wz-cf-face" data-card-face="" data-face-kind={kind} onKeyDown={shut}>
+      <button type="button" className="wz-cf-face-open" aria-label={name} title={name} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{picture}</button>
+      {open && (
+        <div className="wz-cf-face-pick" role="group" aria-label={name}>
+          {!pictures.length && <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPictures')}</span>}
+          <span className="wz-cf-pictures" data-card-pictures="">
+            {pictures.map((p, i) => {
+              const label = boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`);
+              return (
+                <button key={p.id} type="button" className="wz-cf-picture" data-picture={p.id} aria-label={label} title={label}
+                  onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, { e: boardId, b: p.id })); setOpen(false); }}><Thumb file={p.file as string} label={label} /></button>
+              );
+            })}
+          </span>
+          {value && <button type="button" className="wz-cf-add" data-face-clear="" onClick={() => { apply((prev) => withCardValue(prev, card.id, row.id, null)); setOpen(false); }}>{t('cardFieldClear').replace('{name}', () => name)}</button>}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -127,7 +278,7 @@ export function CardKindPanel({ boxes, card, apply }: CardFieldsProps) {
   const kind = kinds.find((k) => k.id === kindId);
   const kindName = kind?.name || t('cardKind');
   const fields = fieldsOfKind(boxes, kindId);
-  const typeName = (f: CardFieldDef): string => (f.type === 'text' ? t('cardFieldText') : t('cardFieldLink').replace('{to}', () => (f.to === 'page' ? t('cardFieldDoc') : kinds.find((k) => k.id === f.to)?.name || t('cardKind'))));
+  const typeName = (f: CardFieldDef): string => (isPictureField(f.id) || isPlaceField(f.id) ? t('cardFieldLink').replace('{to}', () => t(isPictureField(f.id) ? 'cardFieldPicture' : 'cardFieldPlace')) : f.type === 'text' ? t('cardFieldText') : t('cardFieldLink').replace('{to}', () => (f.to === 'page' ? t('cardFieldDoc') : kinds.find((k) => k.id === f.to)?.name || t('cardKind'))));
   const add = () => {
     const name = (adding?.name ?? '').trim();
     if (!adding || !name) return;

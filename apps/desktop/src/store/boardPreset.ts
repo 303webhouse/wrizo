@@ -4,16 +4,18 @@ import { boardStructure, type OutlineNode } from './boardStructure';
 import { kindsOn } from './cardKinds';
 import { splitOutlineText } from './outlineRow';
 import { keptShape } from './cardShape';
+import { PEOPLE_FIELD_IDS, PEOPLE_KIND_IDS } from './peopleKinds';
 
 // A BOARD'S SHAPE (PRESETS-B; Fable, Dec 10, 11:30 am: GO on the plan's nine lines). Pure: what a saved Board preset keeps of a Board, and the Board it makes.
 // KEPT: the kind of Board and the view it opens in, its canvas, lane names; each Card's place, size, colour, shape, turn, lane, order and level; the kinds of Card with their field names; the
 // question under a Card. NEVER HER WORDS: no Card text, field value, picture, drawing, placed Page, line between Cards or tag, and no id of anything of hers.
+// The two People kinds keep their fixed ids and their fields' (Fable, Dec 22: "they are the app's kinds, not hers"; store/peopleKinds.ts), so the family chart and the pickers still know them.
 // ONE EXCEPTION, hers to make: a Card's first line is kept where she ticks it (`ticked`), all unticked to start.
 
 export const TITLE_MAX = 120;
 
-export interface ShapeField { name: string; type: 'text' | 'link'; to?: number | 'page' }   // `to`: the position of a kind in `kinds`, or a Page
-export interface ShapeKind { name: string; fields: ShapeField[] }
+export interface ShapeField { name: string; type: 'text' | 'link'; to?: number | 'page'; id?: string }   // `to`: the position of a kind in `kinds`, or a Page; `id`: a People kind's own field
+export interface ShapeKind { name: string; fields: ShapeField[]; app?: string }   // `app`: which of the app's kinds this is (person, house)
 /** `ask` is Box.prompt, `hint` Box.planHint; `lane`, `parent` and `kind` are positions in `lanes`, `cards` and `kinds`. */
 export interface ShapeCard {
   x: number; y: number; w: number; h: number; colour?: string; ask?: string; hint?: string; lane?: number; seq?: number; parent?: number; kind?: number; hand?: true; title?: string; cardShape?: string; cardTurn?: number;
@@ -57,14 +59,17 @@ export function cardLines(boxes: Box[]): CardLine[] {
 }
 
 function kindShapes(defs: CardKindDef[]): ShapeKind[] {
-  return defs.map((def) => ({
-    name: def.name,
-    fields: def.fields.filter((f) => !f.hidden).map((f) => {
-      const at = f.to && f.to !== 'page' ? defs.findIndex((d) => d.id === f.to) : -1;
-      const to: number | 'page' | undefined = f.to === 'page' ? 'page' : at >= 0 ? at : undefined;
-      return { name: f.name, type: f.type, ...(to !== undefined ? { to } : {}) };
-    }),
-  }));
+  return defs.map((def) => {
+    const app = PEOPLE_KIND_IDS.has(def.id) ? def.id : undefined;
+    return {
+      name: def.name, ...(app ? { app } : {}),
+      fields: def.fields.filter((f) => !f.hidden).map((f) => {
+        const at = f.to && f.to !== 'page' ? defs.findIndex((d) => d.id === f.to) : -1;
+        const to: number | 'page' | undefined = f.to === 'page' ? 'page' : at >= 0 ? at : undefined;
+        return { name: f.name, type: f.type, ...(to !== undefined ? { to } : {}), ...(app && PEOPLE_FIELD_IDS.has(f.id) ? { id: f.id } : {}) };
+      }),
+    };
+  });
 }
 
 export function shapeFromBoard(boxes: Box[], ticked: ReadonlySet<string>): BoardShape {
@@ -94,14 +99,14 @@ export function boardFromShape(shape: BoardShape, newId: () => string, now: stri
   const none = (id: string, kind: Box['kind']): Box => ({ id, kind, x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: now });
   const lanes = shape.lanes.map((title) => ({ id: newId(), title }));
   const metaId = newId();
-  const kindIds = shape.kinds.map(() => newId());
+  const kindIds = shape.kinds.map((k) => (k.app && PEOPLE_KIND_IDS.has(k.app) ? k.app : newId()));
   const defs: Box[] = shape.kinds.map((k, i) => ({
     ...none(`kind-${kindIds[i]}`, 'connection'),
     cardKindDef: {
       id: kindIds[i], name: k.name,
       fields: k.fields.map((f) => {
         const to = f.to === 'page' ? 'page' : typeof f.to === 'number' ? kindIds[f.to] : undefined;
-        return { id: newId(), name: f.name, type: f.type, ...(to ? { to } : {}) };
+        return { id: k.app && f.id && PEOPLE_FIELD_IDS.has(f.id) ? f.id : newId(), name: f.name, type: f.type, ...(to ? { to } : {}) };
       }),
     },
   }));

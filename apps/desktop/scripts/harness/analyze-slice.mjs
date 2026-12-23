@@ -205,7 +205,13 @@ await withHarness(async (app) => {
     await sleep(500);
     others[theme] = await app.evalJs("(() => ({ theme: document.documentElement.getAttribute('data-theme'), lenses: document.querySelectorAll('.wz-lens').length, card: !!document.querySelector('[data-analyze-card]') }))()");
   }
-  ok('M1: switch ON in Arbor, Flux and Nomad - Feedback is there and has no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && !o.card), J(others));
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the Analyze My Project card now; Flux and Nomad wait for theirs). The former line, verbatim:
+  //>ok('M1: switch ON in Arbor, Flux and Nomad - Feedback is there and has no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && !o.card), J(others));
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+  //>ok('M1 [successor]: switch ON: Arbor has the Analyze My Project card (Dec 17); Flux and Nomad have Feedback and no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && o.card === (theme === 'plateau')), J(others));
+  // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
+  //>ok('M1 [flux successor]: switch ON: Arbor (Dec 17) and Flux (Dec 22) have the Analyze My Project card; Nomad has Feedback and no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && o.card === (theme === 'plateau' || theme === 'flux')), J(others));
+  ok('M1 [nomad successor]: switch ON: Arbor (Dec 17), Flux and Nomad (Dec 22) have Feedback and the Analyze My Project card', Object.entries(others).length === 3 && Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && o.card), J(others));
 
   ok('P: every press was made by a pointer on a control that could be seen', unreached.length === 0, J(unreached));
 });
