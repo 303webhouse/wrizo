@@ -4,7 +4,7 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
-const EXPECTED = 29;
+const EXPECTED = 30;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' | ' + checks[checks.length - 1].detail.slice(0, 300))); }; // eslint-disable-line no-console
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -148,9 +148,22 @@ try {
     await open('fr-4'); await sleep(1500);
     const copies = await js("(() => { const get = (all) => all.map((n) => n.dataset.n).join(' '); return { page: get([...document.querySelectorAll('.forward-only-editor .md-fn-n')].filter((n) => !n.closest('.wz-letter-measure'))), copy: get([...document.querySelectorAll('.wz-letter-measure .md-fn-n')]) }; })()");
     ok('R22 the hidden copy that counts her pages draws the same numbers', copies.page === '1 2 i 1 2 i' && copies.copy === copies.page, copies);
+    // line ends fall differently in every face and at every size: all four themes, both sizes
+    const seen = [];
+    for (const [w, h] of [[1366, 768], [2560, 1250]]) {
+      await app.emulateDpr(1, w, h);
+      for (const theme of ['plateau', 'machina', 'flux', 'nomad']) {
+        await js(`localStorage.setItem('wrizo-theme', '${theme}'); localStorage.setItem('wrizo-nomad-tour-seen', '1'); null`);
+        await open('fr-3');
+        seen.push({ at: `${theme} ${w}`, ...(await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); let bad = 0, parted = 0; const lines = new Set(); const marks = [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')]; for (const m of marks) { let p = texts.indexOf(m.querySelector('.md-mark-hidden').firstChild) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const prev = texts[p], r = document.createRange(); r.setStart(prev, prev.data.length - 1); r.setEnd(prev, prev.data.length); const a = r.getBoundingClientRect(), b = m.querySelector('.md-fn-n').getBoundingClientRect(); lines.add(Math.round(a.top)); if (Math.abs(a.top - b.top) > a.height * 0.9) bad += 1; const q = texts[texts.indexOf([...texts].reverse().find((x) => m.contains(x))) + 1]; if (q && /^[,x]/.test(q.data)) { const c = document.createRange(); c.setStart(q, 0); c.setEnd(q, 1); if (Math.abs(c.getBoundingClientRect().top - a.top) > a.height * 0.9) parted += 1; } } return { marks: marks.length, lines: lines.size, bad, parted }; })()`)) });
+      }
+    }
+    ok('R21 a raised number stays with its word: it never starts a line, and a comma or letter after it stays too', seen.length === 8 && seen.every((x) => x.marks === 300 && x.lines > 8 && x.bad === 0 && x.parted === 0), seen.map((x) => `${x.at} ${x.lines}/${x.bad}/${x.parted}`).join(', '));
+    await app.emulateDpr(1, 1366, 768);
+    await js("localStorage.removeItem('wrizo-theme'); null");
     await open('fr-3');
-    const wraps = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); let bad = 0, parted = 0; const lines = new Set(); const marks = [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')]; for (const m of marks) { let p = texts.indexOf(m.querySelector('.md-mark-hidden').firstChild) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const prev = texts[p], r = document.createRange(); r.setStart(prev, prev.data.length - 1); r.setEnd(prev, prev.data.length); const a = r.getBoundingClientRect(), b = m.querySelector('.md-fn-n').getBoundingClientRect(); lines.add(Math.round(a.top)); if (Math.abs(a.top - b.top) > a.height * 0.9) bad += 1; const q = texts[texts.indexOf([...texts].reverse().find((x) => m.contains(x))) + 1]; if (q && /^[,x]/.test(q.data)) { const c = document.createRange(); c.setStart(q, 0); c.setEnd(q, 1); if (Math.abs(c.getBoundingClientRect().top - a.top) > a.height * 0.9) parted += 1; } } return { marks: marks.length, lines: lines.size, bad, parted }; })()`);
-    ok('R21 a raised number stays with its word: it never starts a line, and a comma or letter after it stays too', wraps.marks === 300 && wraps.lines > 8 && wraps.bad === 0 && wraps.parted === 0, wraps);
+    const own = await js(`(() => { const m = ${LIVE}.querySelector('.md-fn'); return [getComputedStyle(m).whiteSpace, getComputedStyle(m.parentElement).whiteSpace]; })()`);
+    ok('R31 a mark brings no line-breaking rule of its own (one such rule added 20 ms to every key on a long page)', own[0] === own[1], own);
 
     const level = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); const r = document.createRange(); let most = 0, n = 0; for (const m of [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')].slice(0, 80)) { let p = texts.indexOf(m.querySelector('.md-mark-hidden').firstChild) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; r.setStart(texts[p], texts[p].data.length - 1); r.setEnd(texts[p], texts[p].data.length); const a = r.getBoundingClientRect(); const inside = texts.filter((x) => m.contains(x)); r.selectNodeContents(inside[inside.length - 1]); const b = r.getBoundingClientRect(); if (Math.abs(b.top - a.top) < a.height * 0.9) { n += 1; most = Math.max(most, Math.abs(b.top - a.top)); } } return { n, most: +most.toFixed(2) }; })()`);
     ok('R30 what a mark holds sits level with her words, so the page counter never reads a mark as a line of its own', level.n > 40 && level.most <= 1, level);
