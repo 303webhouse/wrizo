@@ -1,8 +1,45 @@
 /* NOMAD'S BOARD (S5 part 3, board v2; Fable's ruling, glyphs/nomad-board-v2.html): text and Page Cards are thin hand-drawn loops holding their words; Sheets, pictures and ink keep their frames; threads are
    thin wavering lines with a knot (nomad/thread.tsx), shown only in connecting mode; a selected card wears the orange underline and the Connect knob (its glyph: nomad-glyphs.css). Every rule is under Nomad.
-   NOTHING HERE CHANGES A CARD'S SIZE: the loop is drawn OUTSIDE the card (nomad/thread.tsx LOOP_OUT), so no padding, face or box moves and no saved height changes when she changes theme. */
+   NOTHING HERE CHANGES A CARD'S SIZE: the loop is drawn OUTSIDE the card (nomad/thread.tsx LOOP_OUT), so no padding, face or box moves and no saved height changes when she changes theme.
+   ONE EXCEPTION, hers to choose: a Card she gives a SHAPE (N3, data-shape) insets its words so they lie inside the outline, and grows until they do; its other themes draw that size plain. */
 :root[data-nomad][data-theme='nomad']{ --nomad-loop:var(--nomad-faint); --nomad-thread:color-mix(in srgb, var(--nomad-muted) 66%, transparent); --nomad-lift-shadow:rgba(0, 0, 0, .5); }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-loop:var(--nomad-dim); --nomad-lift-shadow:rgba(60, 62, 44, .22); }
+
+/* ---------- THE BOARD IS THE WINDOW (the Wrizors' picture 06; Fable, Dec 22, 3:56 pm: "The sky and the sand are its ground, both sizes, night and day": "no box, no edge, no column"). components/board/useBoardBox.ts gives the
+   Open view the window from edge to edge and marks the stage; the Cards lie on the land. nomad-board-window.mjs reads all of it live. ---------- */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-wrap{ border-color:transparent !important; background:transparent; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas{ background:transparent !important; }
+/* THE SKY IS QUIETER UNDER A BOARD, so every word on a Card reads at 4.5 or better wherever the Card lies, at the horizon too: the ember pool, which is under a page's sheet everywhere else, is down to a third. No patch behind the words */
+:root[data-nomad][data-theme='nomad'][data-nomad-board]{ --nomad-ember-alpha:.13; }
+:root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-room='light']{ --nomad-ember-alpha:.05; }
+/* the night's one bright line, the red rim of the far ridge, crosses whatever words lie on it (2.8 to 1 at dusk): under a Board it is an ember of itself */
+:root[data-nomad][data-theme='nomad'][data-nomad-board] .nomad-ridge-rim{ stroke-opacity:.18; }
+/* by day the path runs on the land, under her Cards (nomad/DoorsLayer.tsx draws it there on a Board): #nomad-room sizes its own drawings to nothing unless they say so */
+:root[data-nomad][data-theme='nomad'] #nomad-room svg.nomad-paths{ position:absolute; left:0; top:0; width:100%; height:100%; }
+/* a floating menu's × stands where the Back menu's own "?" was: the "?" steps to its left */
+:root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tabnotes{ right:54px; top:25px; }
+/* her words in an open Card wear no box while she types: the caret says where she is, as in the other themes (Fable, Dec 22, 7:32 pm) */
+:root[data-nomad][data-theme='nomad'] .board-popup .board-popup-editor:focus-visible{ outline:none; }
+/* a Front menu with one tab draws no row of tabs (SideDrawer.tsx), and its first row ran 17 px into the ×'s box (Fable, Dec 22, 5:49 pm; nomad-board-window W5): its heading takes the ×'s own line, 12 to 56 px down, keeps it
+   while the rows scroll, and the rows start under it */
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel > .wz-drawer-slide:not(:has(> .wz-drawer-tabbar)) .wz-sliver-body > .wz-sliver-section:first-child > .wz-sliver-h{ position:sticky; top:12px; z-index:1; box-sizing:border-box; height:44px; margin-top:-4px; display:flex; align-items:center; background:var(--chrome-surface); box-shadow:0 -12px 0 var(--chrome-surface); }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel > .wz-drawer-slide:not(:has(> .wz-drawer-tabbar)) > .nomad-menu-close{ z-index:2; }
+/* the view she is in, in the top bar: her act colour, dark enough by day (it was the night's orange on cream; Fable, Dec 22, 5:32 pm) */
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn:is([aria-pressed='true'], :hover, :focus-visible){ color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn[aria-pressed='true']{ border-color:var(--nomad-act); }
+/* the corner that sizes the canvas shows when she comes to it: at rest it drew the corner of a box that is gone */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle{ opacity:0; transition:opacity .15s ease; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle:is(:hover, :active){ opacity:1; }
+/* the handles go with the edge (nomad-v1.css hides a side's handle where a point of light stands). Where one is kept (Menus on the Page, or a Board too full for a point) it stands inside the window's own edge, its menu beside it */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor.desk-frame-sliver-anchor--board{ left:var(--board-l); right:auto; width:300px; max-width:none; pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board .wz-sliver{ pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board :is(.wz-sliver-grip, .wz-sliver-panel[data-open='true']){ pointer-events:auto; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board .wz-sliver .wz-sliver-grip{ left:0; right:auto; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r) - 16px); right:auto; width:16px; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board .wz-tutor-grip{ left:0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-on-page] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r) - 34px); width:34px; }   /* under Menus on the Page a handle is its menu's glyph, 34 across */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-panel-anchor--board{ right:calc(var(--board-r) + 16px); }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-filter{ left:42px; right:42px; }
 
 /* ---------- CARDS, OPTION B (Nick, Dec 17, 8:22 pm, ruling 7: "Let's go with the bracket mockup for now"; Fable's order item 2a, sketches nomad-cards-dec17 "B"): no edge at rest. Her words lie on
    the ground from the Card's own left edge, and a short line starts each Card, just above its top-left corner. Corner brackets show the Card's bounds while the pointer is over it, while it is
@@ -95,6 +132,83 @@
 :root[data-nomad][data-theme='nomad'] :is(.board-handle[data-circle='true'], .board-tcircle)[data-solid='true']{ background:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .board-box[data-target='false'] > .board-tcircle{ display:none; }   /* a joined card has its knot; the circle is only for the card under the arm */
 :root[data-nomad][data-theme='nomad'] :is(.board-card-more, .board-layer-toggle, .board-fit){ background:transparent; border-color:transparent; color:var(--nomad-muted); }
+
+/* ---------- ROUND 2, N3: A CARD AS A SHAPE, AND TURNED (Nick, Dec 18, note E; the Wrizors' picture 06; Fable, Dec 22, 12:05 pm). nomad/cardShapes.tsx puts data-shape, data-turned and their measures on the Card; no other theme reads
+   them. The turn is on the Card's own element, so all that hangs on it turns with it. The shape is cut on its FACE, never on the Card, so the handles, the stars and what stands outside the outline are whole; the Card itself
+   takes no press, so one just outside a triangle falls to the Board. The words sit in the shape's inner box (percentages of the Card's width; each box's corners are inside the outline's lines). ---------- */
+/* a Card grows to hold her words, so it has nothing to scroll: up to 2 px left over by that measure (MEASURE_TOLERANCE_PX) drew a bar down its side, and on a square it stood beside the outline as a second line */
+:root[data-nomad][data-theme='nomad'] .board-box[data-kind='text'] > .board-text{ scrollbar-width:none; }
+:root[data-nomad][data-theme='nomad'] .board-canvas:is([data-dragging='true'], [data-turning='true'], [data-resizing='true']){ user-select:none; -webkit-user-select:none; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-turned]{ transform:rotate(var(--card-turn)); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape]{ pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > :is(.board-text, .board-handle, .wz-split-handle, .board-graft-knob, .board-layer-toggle, .board-card-more, .board-step-help, .nomad-turn){ pointer-events:auto; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-text{ clip-path:var(--card-face); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='square'] > .board-text{ padding:20px 22px; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'][data-kind='text'] > .board-text{ padding:15.2% 17% 24%; text-align:center; align-content:safe center; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'][data-kind='text'] > .board-text{ padding:45.5% 24% 4%; text-align:center; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'][data-kind='text'] > .board-text{ padding:15.6% 16%; text-align:center; align-content:safe center; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-kind='text']:not(:has(.board-photo-card))::before{ content:none; }   /* the caret starts a Card with no border; a shape has its own outline */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape]:focus-visible{ outline:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-card-lines{ position:absolute; left:0; top:0; z-index:1; overflow:visible; pointer-events:none; fill:none; stroke:color-mix(in srgb, var(--nomad-muted) 55%, transparent); stroke-width:1.2px; stroke-linecap:round; }
+:root[data-nomad][data-theme='nomad'] .nomad-card-star{ stroke:none; fill:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box:is(:hover, [data-target='true'], [data-peer='true']) > .nomad-card-lines{ stroke:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], .is-selected) > .nomad-card-lines{ stroke:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .board-box:is([data-selected='true'], .is-selected) > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .board-box:focus-visible > .nomad-card-lines{ stroke:var(--nomad-act); stroke-dasharray:5 5; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true'] > .nomad-card-lines{ stroke:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-lifted='true'] > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape][data-lifted='true']{ filter:drop-shadow(0 22px 24px var(--nomad-lift-shadow)); }
+
+/* the size handle IS the star nearest the lower right (a triangle's right corner): a 20 px place to press, the star showing through it. In connecting mode it is the link's circle, on the same star */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > :is(.board-handle, .wz-split-handle){ right:auto; bottom:auto; left:calc(var(--card-hx) - 10px); top:calc(var(--card-hy) - 10px); width:20px; height:20px; border:0; background:transparent; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-handle[data-circle='true']{ left:calc(var(--card-hx) - 5px); top:calc(var(--card-hy) - 5px); width:10px; height:10px; background:var(--nomad-ground); border:1.5px solid var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-tcircle{ right:auto; bottom:auto; left:calc(var(--card-hx) - 5px); top:calc(var(--card-hy) - 5px); }
+
+/* the small controls keep clear of the outline, each just outside it on the right; Fit to Text just under its foot */
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='square'] > :is(.board-card-more, .board-layer-toggle){ right:-28px; top:14px; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='square'] > .board-layer-toggle{ top:36px; }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'] > .board-graft-knob{ right:auto; left:calc(85.4% + 10px); top:calc(14.6% - 30px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'] > .board-card-more{ right:auto; left:calc(93.3% + 10px); top:calc(25% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='circle'] > .board-layer-toggle{ right:auto; left:calc(98.5% + 10px); top:calc(38% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'] > .board-graft-knob{ right:auto; left:calc(67.5% + 16px); top:calc(35% - 11px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'] > .board-card-more{ right:auto; left:calc(75% + 16px); top:calc(50% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='triangle'] > .board-layer-toggle{ right:auto; left:calc(82.5% + 16px); top:calc(65% - 8px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'] > .board-graft-knob{ right:auto; left:calc(87.5% + 12px); top:calc(25% - 28px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'] > .board-card-more{ right:auto; left:calc(96% + 12px); top:calc(42% - 12px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape='hexagon'] > .board-layer-toggle{ right:auto; left:calc(94% + 14px); top:calc(62% - 4px); }
+:root[data-nomad][data-theme='nomad'] .board-box[data-shape] > .board-fit{ right:auto; left:calc(50% - 8px); bottom:-24px; }
+
+/* the handle that turns it: a ring on a stem above the top edge, or under the foot where above would be off the Board. 32 px to press */
+:root[data-nomad][data-theme='nomad'] .nomad-turn{ position:absolute; left:calc(50% - 16px); top:-61px; width:32px; height:32px; z-index:6; cursor:grab; touch-action:none; outline:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn::before{ content:''; position:absolute; left:9px; top:9px; width:14px; height:14px; box-sizing:border-box; border-radius:50%; border:1.3px solid var(--nomad-act); background:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .nomad-turn::after{ content:''; position:absolute; left:15.4px; top:23px; width:1.2px; height:26px; background:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-turn[data-below]{ top:auto; bottom:-61px; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn[data-below]::after{ top:-17px; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn[data-over]::after{ display:none; }   /* over a Card taller than the window it is a ring alone */
+:root[data-nomad][data-theme='nomad'] .nomad-turn:is(:hover, :active)::before{ background:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-turn:focus-visible::before{ outline:1.3px dashed var(--nomad-act); outline-offset:4px; }
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-turning='true'], :root[data-nomad][data-theme='nomad'] .board-canvas[data-turning='true'] *{ cursor:grabbing !important; }
+:root[data-nomad][data-theme='nomad'] :is(.board-connections[data-thread-armed='true'] ~ .board-box, .board-canvas[data-dragging='true'] .board-box, .board-canvas[data-resizing='true'] .board-box) > .nomad-turn{ visibility:hidden; }
+
+/* the place a dragged Card left wears its turn and its shape, dashed */
+:root[data-nomad][data-theme='nomad'] .nomad-held-place[data-held]{ border-top:0; }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place[data-held='turned']::before{ content:''; position:absolute; left:0; right:0; top:-12px; border-top:1px dashed var(--nomad-loop); }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place > .nomad-card-lines{ stroke:var(--nomad-loop); stroke-dasharray:4 5; }
+:root[data-nomad][data-theme='nomad'] .nomad-held-place > .nomad-card-lines > .nomad-card-star{ fill:var(--nomad-loop); }
+
+/* the strip of shapes, upright under the selected Card: words, the one she wears in an orange capsule (picture 06, but square: Nick, Dec 19, "pop-ups and pop-outs should have square edges"; Fable, Dec 22, 12:50 pm) */
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip{ position:absolute; z-index:100002; transform:translateX(-50%); margin-top:calc(48px + 16px * var(--wz-t, 0)); display:flex; align-items:center; gap:4px; box-sizing:border-box; height:calc(40px + 2px * var(--wz-t, 0)); padding:0 10px; border-radius:0; background:var(--chrome-surface);
+  box-shadow:0 18px 40px var(--nomad-lift-shadow); white-space:nowrap; cursor:default; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip[data-clear]{ margin-top:84px; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip[data-placed]{ margin-top:0; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button{ position:relative; box-sizing:border-box; height:calc(28px + 1px * var(--wz-t, 0)); padding:0 calc(12px + 1px * var(--wz-t, 0)); border:1.5px solid transparent; border-radius:15px; background:transparent; color:var(--nomad-muted);
+  font-family:var(--font-ui); font-weight:500; font-size:round(nearest, calc(12px + 1px * var(--wz-t, 0)), .5px); line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button::after{ content:''; position:absolute; left:0; right:0; top:-8px; bottom:-8px; }   /* the strip's whole height takes the press */
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button:hover{ color:var(--nomad-ink); border-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button[aria-pressed='true']{ color:var(--nomad-act); border-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button:focus-visible{ outline:none; border-color:var(--nomad-act); border-style:dashed; }
+:root[data-nomad][data-theme='nomad'] .board-canvas:is([data-turning='true'], [data-resizing='true']) .nomad-shape-strip{ visibility:hidden; }
+:root[data-nomad][data-theme='nomad'][data-chrome-receded='true'] :is(.nomad-shape-strip, .nomad-turn), :root[data-nomad][data-theme='nomad'] [data-chrome-receded='true'] :is(.nomad-shape-strip, .nomad-turn){ opacity:0; pointer-events:none; }
 
 /* ---------- threads: today's straight lines stay in the page, unseen and unpressed; Nomad's own curve is seen and pressed ---------- */
 :root[data-nomad][data-theme='nomad'] line.board-connection-line{ opacity:0; }

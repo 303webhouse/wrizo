@@ -5,6 +5,7 @@ import { getSystemKind } from './persistence/systemBoards';
 import { restoreEntry } from './persistence/restore';
 import { BOARD_STACK_GAP, BOARD_TEXT_W, MAX_PORTED_TEXT_H, estimateTextBoxHeight } from './persistence/boards';
 import { liveBoxes, purgeMarker } from './boxTombstones';
+import { lowestEdge } from './cardShape';
 import { deskTerm } from './deskLexicon';
 
 // NOTES (TRUST, slice 1; Fable, Dec 16, 6:29 pm). A note is a text Card on a system Board marked `systemKind: 'notes'`, made on first use and listed nowhere among her Boards. Two devices offline can each make one: her notes are the
@@ -60,7 +61,7 @@ export function addNote(text: string, opts: { from?: string | null; id?: string;
   const live = liveBoxes(all).filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection');
   const now = new Date().toISOString();
   const box: Box = {
-    id: opts.id ?? generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
+    id: opts.id ?? generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
     h: Math.min(estimateTextBoxHeight(words), MAX_PORTED_TEXT_H), z: all.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: opts.id ? text : words,   // a phone note's words are kept exactly as she typed them
     updatedAt: now, madeAt: opts.at ?? now, ...(opts.from ? { fromPage: opts.from } : {}),
   };

@@ -7,6 +7,7 @@ import { createEmptyScriptDoc } from '../../store/scriptDoc';
 import { serializeScriptDoc } from '../../store/scriptText';
 import { birth, mintUnbornId, readDescriptor, unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { liveBoxes } from '../../store/boxTombstones';
+import { lowestEdge } from '../../store/cardShape';
 import { boardStructure, isCardBox } from '../../store/boardStructure';
 import { planToFill } from '../../store/planShowing';
 import { PLANS_GATE } from '../../store/plansGate';
@@ -25,7 +26,7 @@ function rowBoxes(boxes: Box[], rows: readonly PresetShapeRow[]): { next: Box[];
   const seqs = cards.map((c) => c.seq).filter((n): n is number => typeof n === 'number');
   const top = boardStructure(liveBoxes(boxes)).lanes[0]?.items ?? [];
   let seq = Math.max(seqs.length ? Math.max(...seqs) : -1, top.length - 1) + 1;
-  let y = cards.reduce((m, c) => Math.max(m, c.y + c.h), 0.05) + 0.02;
+  let y = cards.reduce((m, c) => Math.max(m, lowestEdge(c)), 0.05) + 0.02;
   const now = new Date().toISOString();
   const above: string[] = [];
   const made: Box[] = rows.map((row, i) => {

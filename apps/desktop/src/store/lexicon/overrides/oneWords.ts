@@ -219,7 +219,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgTopPlaceNoDoc: 'Board · no page yet',
   reorgTopPlaceOne: 'Board · {name}',
   reorgTopPlaceMany: 'Board · {n} pages',
-  reorgTopConnect: { f: 'Connect Pages', m: 'Connect Page' },
+  reorgTopConnect: { a: 'Connect Page', f: 'Connect Pages', m: 'Connect Page' },   // Nomad reads the first (CELL, below); Arbor's own table says the same (Fable, Dec 22, 7:48 pm)
   reorgTopConnectAnother: { a: 'Connect Page: link this board to another page', f: 'Connect Page: connect this board to another page', m: 'Connect Page: connect this board to another page' },
   reorgTopConnectRecent: 'Recent pages',
   reorgTopConnectNew: 'A new page',

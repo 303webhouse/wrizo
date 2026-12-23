@@ -2619,3 +2619,10 @@ scriptLayoutNote=A script's layout follows its format. Nothing to set here.
 # FIX, Dec 22: a Board's row read aloud, and what the Notes tab's "?" says
 drawerBoardTabsLabel=Notes and Feedback
 helpGathered=What you have gathered: notes, sources, and the Pages and Boards joined to this one.
+cardTurn=Turn
+cardShape=Shape
+cardShapeNone=None
+cardShapeSquare=Square
+cardShapeCircle=Circle
+cardShapeTriangle=Triangle
+cardShapeHexagon=Hexagon

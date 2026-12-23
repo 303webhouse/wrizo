@@ -1,6 +1,7 @@
 // VISUAL 2.1 - SHEETS (data B1, Nick, Nov 23: "an ink box with a fixed shape (page, frame, spread) that opens large ... one optional field for the shape. Her typed notes ... ride as a second box locked to the
 // sheet with the existing group link. No new field."). Pure: no DOM, nothing saved here; every act answers with a new list of boxes.
 import { isTombstoned } from './boxTombstones';
+import { lowestEdge } from './cardShape';
 import type { Box, SheetShape } from '../types';
 
 export const SHEET_SHAPES: readonly SheetShape[] = ['page', 'frame', 'spread'];
@@ -40,7 +41,7 @@ export function withNotes(boxes: Box[], sheetId: string, text: string, noteId: s
   if (note) return boxes.map((b) => (b.id === note.id ? { ...b, text } : b));
   if (!text.trim()) return boxes;
   const link = sheet.groupId ?? groupId;
-  const made: Box = { id: noteId, kind: 'text', x: sheet.x, y: sheet.y + sheet.h + NOTES_GAP, w: sheet.w, h: NOTES_H, z: sheet.z, groupId: link, text };
+  const made: Box = { id: noteId, kind: 'text', x: sheet.x, y: lowestEdge(sheet) + NOTES_GAP, w: sheet.w, h: NOTES_H, z: sheet.z, groupId: link, text };
   const linked = boxes.map((b) => (b.id === sheetId ? { ...b, groupId: link } : b));
   return [...linked, made];
 }

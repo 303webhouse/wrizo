@@ -3,6 +3,7 @@
 // has, card or ink. Nothing new is saved: Sheets (store/inkSheet.ts), text cards with the existing `prompt`, and straight line shapes on the Board's ink (store/inkShape.ts). Places are in Board widths, as
 // every card's are.
 import { liveBoxes } from './boxTombstones';
+import { lowestEdge } from './cardShape';
 import { newSheet } from './inkSheet';
 import { shapeStroke } from './inkShape';
 import type { Box, SheetShape, Stroke, StrokeShapeKind } from '../types';
@@ -32,7 +33,7 @@ export interface VisualPieces { boxes: Box[]; strokes: Stroke[]; firstId: string
 /** The lowest thing of hers, card or ink; null on a bare Board. */
 function bottomOf(boxes: Box[], strokes: Stroke[]): number | null {
   const ends = [
-    ...liveBoxes(boxes).filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta').map((b) => b.y + b.h),
+    ...liveBoxes(boxes).filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta').map(lowestEdge),
     ...strokes.filter((s) => !s.eraser).flatMap((s) => s.points.map((p) => p.y)),
   ];
   return ends.length ? ends.reduce((m, y) => Math.max(m, y), 0) : null;
