@@ -33,8 +33,11 @@ const room = (s) => s.name.w + (s.words?.w ?? 0);
 // PARKED (SCRIPT, Dec 23; a screenplay's Scenes tab is drawn as acts, menus-r2 02: a row is a name and its count of scenes, with no Section number), the old lines verbatim:
 // const rowHolds = (s, prose) => !!s.row && !!s.num && s.num.w > 0 && s.row.w >= s.li.w * 0.5 && (!s.more || onLine(s.more, s.row)) && !!prose?.name && s.name.w > 0 && (!s.name.cut || room(s) >= room(prose) - 2)
 //   && (!s.fold || (s.fold.w > 0 && s.fold.t >= s.row.b - 1 && s.fold.l >= s.li.l - 1 && s.fold.r <= s.li.r + 1));
+// PARKED (SCRIPT, Dec 23; the fold of an act stands on its row, menus-r2 02), the old lines verbatim:
+// const rowHolds = (s, prose) => !!s.row && s.row.w >= s.li.w * 0.5 && (!s.more || onLine(s.more, s.row)) && !!prose?.name && s.name.w > 0 && (!s.name.cut || room(s) >= room(prose) - 2)
+//   && (!s.fold || (s.fold.w > 0 && s.fold.t >= s.row.b - 1 && s.fold.l >= s.li.l - 1 && s.fold.r <= s.li.r + 1));
 const rowHolds = (s, prose) => !!s.row && s.row.w >= s.li.w * 0.5 && (!s.more || onLine(s.more, s.row)) && !!prose?.name && s.name.w > 0 && (!s.name.cut || room(s) >= room(prose) - 2)
-  && (!s.fold || (s.fold.w > 0 && s.fold.t >= s.row.b - 1 && s.fold.l >= s.li.l - 1 && s.fold.r <= s.li.r + 1));
+  && (!s.fold || (s.fold.w > 0 && s.fold.t >= s.row.t - 1 && s.fold.b <= s.row.b + 1 && s.fold.l >= s.li.l - 1 && s.fold.r <= s.li.r + 1));
 const listHolds = (s) => !s.list || (!!s.fold && s.list.t >= s.fold.b - 1 && s.list.l >= s.li.l - 1 && s.list.r <= s.li.r + 1 && s.scenes.length > 0 && s.scenes.every((b) => b.r <= s.li.r + 1 && b.l >= s.li.l - 1));
 
 await withHarness(async (app) => {

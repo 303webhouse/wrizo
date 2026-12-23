@@ -43,3 +43,9 @@
 .reorg-parts[data-script-scenes] .reorg-scene-page{ font-size:var(--sz-floor); }
 .reorg-parts[data-script-scenes] .reorg-scenes > li[data-here]{ box-shadow:inset 3px 0 0 var(--brass); background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
 .reorg-parts[data-script-scenes] .reorg-scenes > li[data-here] .reorg-scene{ font-weight:600; }
+/* the fold stands on the act's row, beside its menu, as drawn: the count is already said on the row */
+.reorg-parts[data-script-scenes] .reorg-parts-list [data-part-li]{ position:relative; }
+.reorg-parts[data-script-scenes] .reorg-parts-list .reorg-scene-fold{ position:absolute; top:2px; right:34px; width:24px; min-width:0; height:24px; flex:none; margin:0; padding:0; text-align:center; font-size:var(--sz-floor); }
+/* Flux lays a Section's row on a grid and puts the fold on its fourth line: an act's fold is back on the first */
+:root[data-flux3][data-theme='flux'] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-scene-fold{ grid-row:1; }
+.reorg-parts[data-script-scenes] .reorg-scene-fold-n{ display:none; }
