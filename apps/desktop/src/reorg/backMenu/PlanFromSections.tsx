@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { useDeskLexicon } from '../../store/deskLexicon';
+import { useScriptT } from './scriptPlanWords';
+import { menuTypeOf } from '../docSettings';
 import { sectionsForPlan, type SectionLine } from './planSections';
 
 // A PLAN FROM MY SECTIONS (the Plan's basics, slice S3; mockup B9): her Sections on the left in their own order with their words, the rows they will make on the right, "Make the Plan" and Cancel.
@@ -15,7 +16,7 @@ const SectionGlyph = () => (
 );
 
 export function PlanFromSections({ pageId, onMake, onClose }: { pageId: string; onMake: () => void; onClose: () => void }) {
-  const { t } = useDeskLexicon();
+  const t = useScriptT(menuTypeOf(pageId) === 'script');
   const lines = useMemo(() => sectionsForPlan(pageId), [pageId]);
   const rows = lines.filter((s) => !s.hasRow);
   const make = useRef<HTMLButtonElement | null>(null);

@@ -208,6 +208,12 @@ export type DeskTermId =
   // A FILTER ON A BOARD (T5; behind ?notes=1, Machina): the funnel, no words yet, the two ways of showing, the way out, the count
   | 'boardFilter' | 'boardFilterNoWords' | 'boardFilterDim' | 'boardFilterOnly' | 'boardFilterClose' | 'boardFilterCount' | 'boardFilterTag' | 'boardFilterTagOff' | 'boardFilterColour'
   // THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina): the empty Plan's three doors, the row field's hint, Plan From My Sections, the two quiet marks
+  | 'scriptStructure' | 'scriptPlanEmptyHead' | 'scriptPlanEmptyLine' | 'scriptPlanFromActs' | 'scriptPlanNoActs' | 'scriptPlanSecTitle'
+  | 'scriptPlanSecLeft' | 'scriptPlanSecLeftOne' | 'scriptPlanSecRight' | 'scriptPlanSecRightOne' | 'scriptPlanSecNote' | 'scriptPlanSecFoot'
+  | 'scriptPlanSecMake' | 'scriptPlanSecMade' | 'scriptPlanSecMadeOne' | 'scriptPlanToAct' | 'scriptPlanOpenAct' | 'scriptPlanAdd'
+  | 'scriptPlanInclude' | 'scriptPlanIncludeNone' | 'scriptPlanNew' | 'scriptPlanNewName' | 'scriptNoScenesYet' | 'scriptPlanMeetTitle'
+  | 'scriptPlanMeetAdd' | 'scriptPlanMeetNewLine' | 'scriptPlanMeetReplaceLine' | 'scriptPlanMeetReplaceLineOne' | 'scriptPlanMeetFoot' | 'scriptPlanMeetMade'
+  | 'scriptPlanMeetReplaced'
   | 'planEmptyHead' | 'planEmptyLine' | 'planEmptyType' | 'planEmptyPreset' | 'planEmptySections' | 'tagPickerLabel' | 'tagPickerNew' | 'tagPickerHint' | 'planAddHint' | 'planSecTitle' | 'planSecLeft' | 'planSecLeftOne' | 'planSecRight' | 'planSecRightOne' | 'planSecWords' | 'planSecWordsOne' | 'planSecNoWords' | 'planSecNote' | 'planSecFoot' | 'planSecMake' | 'planSecCancel' | 'planNoSection' | 'planFootCount' | 'planFootCountOne' | 'planSecMade' | 'planSecMadeOne' | 'planSecNone'
   | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
   | 'planSetHead' | 'planSetHide' | 'planSetShow' | 'planSetRemove' | 'planSetRemoved' | 'planSetMystery' | 'planSetMysteryCrime' | 'planSetMysteryCrimeP' | 'planSetMysteryFlaw' | 'planSetMysteryFlawP' | 'planSetMysteryClue' | 'planSetMysteryFalse' | 'planSetMysteryFalseP' | 'planNew' | 'planNewName' | 'planSwitchHere' | 'planSwitchHead' | 'planSwitchLabel' | 'planFootShowing'
