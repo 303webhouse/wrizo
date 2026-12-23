@@ -8,6 +8,7 @@ import { addPageLink, createBoardPage, flushNow, generateId, getBinderPages, get
 import type { DeskTermId } from './lexicon/terms';
 import { scriptElements, scriptSections } from './scriptWhole';
 import { boardFor, withNewCard, type BibleBoard } from './storyBible';
+import { withAlsoCalled, withoutAlsoCalled } from './firstNames';
 import { holdsPlaced } from './studioFind';
 import { birth, mintUnbornId, readDescriptor, unbornHref } from './unbornPage';
 
@@ -22,9 +23,9 @@ const projectOf = (scriptId: string) => {
 
 const isHerBoard = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && e.pageType === 'board' && !e.deletedAt && !getSystemKind(e);
 
-function scriptBoards(scriptId: string): JournalEntry[] {
+function scriptBoards(scriptId: string, sectionIds?: readonly string[]): JournalEntry[] {
   const project = projectOf(scriptId);
-  const sections = project ? scriptSections(project.id).map((e) => e.id) : [];
+  const sections = sectionIds ? [...sectionIds] : project ? scriptSections(project.id).map((e) => e.id) : [];
   if (!sections.includes(scriptId)) sections.push(scriptId);
   const own = sections.flatMap((id) => {
     const linked = graftsOf({ entryId: id });
@@ -36,7 +37,8 @@ function scriptBoards(scriptId: string): JournalEntry[] {
   return [...out.values()];
 }
 
-export const bibleBoards = (scriptId: string, untitled: string): BibleBoard[] => scriptBoards(scriptId).map((e) => ({ id: e.id, name: boardName(e.text, untitled), boxes: liveBoxes(e.boxes) }));
+/** `sectionIds`: a story's Sections, whose Boards are its own (its Names tab, reorg/StoryNamesTab.tsx); left out, the script's Sections are read. */
+export const bibleBoards = (scriptId: string, untitled: string, sectionIds?: readonly string[]): BibleBoard[] => scriptBoards(scriptId, sectionIds).map((e) => ({ id: e.id, name: boardName(e.text, untitled), boxes: liveBoxes(e.boxes) }));
 
 /** Every name in this script, the Sections the Names tab counts. */
 export function bibleNames(scriptId: string) {
@@ -47,6 +49,20 @@ export function bibleNames(scriptId: string) {
   return scriptNames(list.map((e) => ({ id: e.id, elements: scriptElements(e) })));
 }
 export const bibleProjectTitle = (scriptId: string): string | null => projectOf(scriptId)?.title ?? null;
+
+/** THE OFFER'S PRESS (store/firstNames.ts): `word` written in this Card's Also Called, on its Board. Gives the Undo, or null where it couldn't be written. */
+export function takeFirstName(board: string, card: string, word: string, say: (k: DeskTermId) => string): (() => void) | null {
+  const entry = getJournalEntry(board);
+  const done = entry && withAlsoCalled(liveBoxes(entry.boxes), card, word, say, new Date().toISOString());
+  if (!done) return null;
+  saveBoardBoxes(board, done.next);
+  flushNow();
+  return () => {
+    const now = getJournalEntry(board);
+    const back = now && withoutAlsoCalled(liveBoxes(now.boxes), done.taken);
+    if (back) { saveBoardBoxes(board, back); flushNow(); }
+  };
+}
 
 /** + : her word as a new Card, on the first Board that holds its kind, or on a new People or Places Board beside the script. `made` says the Board is new, so the screen can say where it went. */
 export function addBibleCard(scriptId: string, kind: 'person' | 'place', name: string, say: (k: DeskTermId) => string): { board: string; boardName: string; card: string; made: boolean } | null {

@@ -275,7 +275,7 @@ export function readLead(line: string, opts: { headings?: boolean; numbers?: boo
 
 /** A LIST'S MARKER IS NOT ONE OF HER WORDS (Fable, Dec 23, 3:16 am: "bullets, numbers and letters at the head of a line aren't counted, on the page and on the server in one tip, as Word and Google Docs do"). `text` with the bullets and the numbered markers at the head of its lines taken out; a quote's mark, a block's and a heading's are as they were. The server states the same grammar (apps/server/src/wordCount.ts; marker-words-unit-dec23 holds the two equal). */
 export function withoutListMarkers(text: string): string {
-  if (text.indexOf('\n') < 0 && !/^[\t>#-]/.test(text)) return text;
+  if (!/(?:^|\n)[\t>#-]/.test(text)) return text;   // one look over the page: with no such line there is nothing to take out, and the page is not cut into lines on every key (Fable, Dec 23)
   return text.split('\n').map((line) => {
     if (!/^[\t>#-]/.test(line)) return line;   // no marker can stand in a line that does not begin with one of these: most lines of a page are this one and are never read
     let out = '', at = 0;

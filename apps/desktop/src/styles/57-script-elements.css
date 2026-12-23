@@ -37,6 +37,22 @@
 .wz-name-mark:hover{ color:var(--text-hi); }
 .wz-name-mark-kept{ cursor:default; }
 .wz-names-empty{ margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+/* a story's Card she hasn't mentioned yet (reorg/StoryNamesTab.tsx) */
+.wz-name-row[data-quiet] .wz-name{ color:var(--text-mid); }
+/* FIRST NAMES (reorg/FirstNameOffer.tsx): the small grey offer beside a count, and the line after its press, with Undo */
+.wz-name-offer{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); margin:0 4px 0 0; padding:0 4px; background:none; border:0; border-radius:0; font:inherit; font-size:var(--sz-floor); color:var(--text-mid); cursor:pointer; white-space:nowrap; }
+.wz-name-offer:hover{ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+.wz-name-offer:focus-visible, .wz-names-undo:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-names-taken{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+.wz-names-undo{ min-height:var(--sz-press-min); margin:0; padding:0 6px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); border:0; border-radius:0; font:inherit; color:var(--text-hi); cursor:pointer; }
+.wz-sb-list li{ display:flex; align-items:center; }
+.wz-sb-list li .wz-sb-card{ flex:1; min-width:0; }
+.wz-sb-list li .wz-name-offer{ flex:none; }
+/* at a narrow menu the marks keep to the Sections column on a row with an offer, so the offer and its count stay under the pointer */
+@container wz-names (max-width:439.98px){
+  .wz-name-row[data-offer-row] .wz-name-marks{ grid-column:3 / 4; }
+  .wz-name-row[data-offer-row]:hover .wz-name-speeches, .wz-name-row[data-offer-row]:focus-within .wz-name-speeches{ visibility:visible; }
+}
 @container wz-names (min-width:440px){
   .wz-names-speeches-col, .wz-name-speeches{ padding-left:32px; }
 }
