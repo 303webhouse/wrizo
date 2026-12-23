@@ -192,19 +192,10 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
       if (!ends || !ends.collapsed) return false;
       e.preventDefault();
       const text = host.plainNow();
-      let r = k === 'Backspace' ? wordBackspaceAt(text, ends.focus) : wordDeleteAt(text, ends.focus);
+      const r = k === 'Backspace' ? wordBackspaceAt(text, ends.focus) : wordDeleteAt(text, ends.focus);
       if (!r) return true;
-      if (reorgFor(getTheme())) {
-        // right against a mark, a word's delete takes the mark alone; further off, a mark it would cut into goes whole (noteMarks.ts)
-        const mark = noteAt(text, ends.focus, k === 'Backspace');
-        if (mark) {
-          if (!mark.def) commit({ text: text.slice(0, mark.s) + text.slice(mark.e), caret: mark.s, structural: true }, 'atomic');
-          return true;
-        }
-        const end = r.caret + (text.length - r.text.length), w = wholeNotes(text, r.caret, end);
-        if (!w) return true;
-        if (w.s !== r.caret || w.e !== end) r = { text: text.slice(0, w.s) + text.slice(w.e), caret: w.s, structural: true };
-      }
+      // a note line's number stays, as with one Backspace (noteMarks.ts); elsewhere words end at spaces, so a word's delete takes a mark whole with its word
+      if (reorgFor(getTheme()) && noteAt(text, ends.focus, k === 'Backspace')?.def) return true;
       commit(r, 'atomic');
       return true;
     }
