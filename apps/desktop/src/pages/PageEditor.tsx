@@ -724,6 +724,7 @@ function PageEditorView({ id }: { id: string }) {
   useEffect(() => {
     const read = () => {
       const here = getJournalEntry(id);
+      if (!here?.text?.includes('[^')) return;   // no mark on this Page, nothing to count: this runs on every change in the store
       const doc = here ? partsOfDoc(here) : null;
       const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
       const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); return markersIn(r.body).filter((l) => noted.has(l)); });
