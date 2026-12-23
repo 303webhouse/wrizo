@@ -14,6 +14,7 @@ export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a
   const [at, setAt] = useState<{ left: number; top: number; w: number } | null>(null);
   useEffect(() => {
     const place = () => {
+      if (holding) { setAt((was) => (was ? null : was)); return; }
       const sel = document.getSelection();
       let next: { left: number; top: number; w: number } | null = null;
       if (sel && !sel.isCollapsed && sel.rangeCount) {
@@ -28,10 +29,20 @@ export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a
       }
       setAt((was) => (was?.left === next?.left && was?.top === next?.top && was?.w === next?.w ? was : next));
     };
-    document.addEventListener('selectionchange', place);
+    // IT COMES UP WHEN SHE LETS GO (Fable, 9:41 am: "while she is still dragging it comes up over the line above and gets under her pointer when she drags upward"): the pointer's release, or the last key coming up for a selection made with keys. While she drags or holds a key, a changing selection takes it down.
+    let holding = false;
+    const down = (e: Event) => { const el = e.target instanceof Element ? e.target : null; if (el && !el.closest('[data-marks-bar]')) { holding = true; setAt(null); } };
+    const up = () => { holding = false; requestAnimationFrame(place); };
+    const key = (e: KeyboardEvent) => { if (e.type === 'keydown') { holding = e.key === 'Shift' || (e.shiftKey && /^(Arrow|Home$|End$|Page)/.test(e.key)); if (holding) setAt(null); } else up(); };
+    const changed = () => { if (holding) setAt(null); else if (!document.getSelection() || document.getSelection()!.isCollapsed) place(); };
+    document.addEventListener('mousedown', down, true);
+    document.addEventListener('mouseup', up, true);
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('keyup', key, true);
+    document.addEventListener('selectionchange', changed);
     window.addEventListener('resize', place);
     document.addEventListener('scroll', place, true);
-    return () => { document.removeEventListener('selectionchange', place); window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true); };
+    return () => { document.removeEventListener('mousedown', down, true); document.removeEventListener('mouseup', up, true); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', key, true); document.removeEventListener('selectionchange', changed); window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true); };
   }, [entryId, onFormat]);
   if (!at || typeof document === 'undefined') return null;
   const paint = (c: 1 | 2 | 3) => askMarks(entryId, { op: 'paint', c });

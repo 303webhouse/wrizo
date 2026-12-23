@@ -40,6 +40,9 @@ export function splitSectionMarks(text: string, marks: readonly Stored[], cut: n
 }
 
 /** The lower Section's marks put onto the upper's. `joiner` is what the join wrote between the two bodies of words. */
+/** A mark the join gave a MADE id (`top~j`: it clashed with the upper Section's own `top`) goes home under the id it came with when the join is undone: the Section that comes back still holds its own `top`, and she would have two on one word. */
+export const unclash = (marks: readonly Stored[]): Stored[] => marks.map((m) => (/(~j)+$/.test(m.id) ? { ...m, id: m.id.replace(/(~j)+$/, '') } : m));
+
 export function joinSectionMarks(above: string, aboveMarks: readonly Stored[], belowMarks: readonly Stored[], joiner: string): Stored[] {
   if (belowMarks.length === 0) return [...aboveMarks];
   // a mark coming back to the Section it left (an Undo of a split) takes its own id again: the stamp it left here is dropped, not made into a clash

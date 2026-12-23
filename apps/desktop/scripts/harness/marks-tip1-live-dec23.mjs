@@ -55,7 +55,7 @@ try { await withHarness(async (app) => {
     if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
     await sleep(500);
   };
-  const select = (a, b) => ev(`(() => { const ed = document.querySelector('${ED}'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, pos = 0, sn, so, en, eo; while ((n = w.nextNode())) { const len = n.nodeValue.length; if (sn === undefined && ${a} <= pos + len) { sn = n; so = ${a} - pos; } if (${b} <= pos + len) { en = n; eo = ${b} - pos; break; } pos += len; } ed.focus({ preventScroll: true }); const r = document.createRange(); r.setStart(sn, so); r.setEnd(en, eo); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return String(s); })()`);
+  const select = (a, b) => ev(`(() => { const ed = document.querySelector('${ED}'); let pos = 0, sn, so, en, eo; for (const row of ed.querySelectorAll('.wz-row')) { const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let n, len = 0; const nodes = []; while ((n = w.nextNode())) { nodes.push([n, len]); len += n.nodeValue.length; } for (const [t, off] of nodes) { const s = pos + off, e = s + t.nodeValue.length; if (sn === undefined && ${a} >= s && ${a} <= e) { sn = t; so = ${a} - s; } if (en === undefined && ${b} >= s && ${b} <= e) { en = t; eo = ${b} - s; } } pos += len + 1; } ed.focus({ preventScroll: true }); const r = document.createRange(); r.setStart(sn, so); r.setEnd(en, eo); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return String(s); })()`);
   const words = (s) => { const i = TEXT.indexOf(s); return [i, i + s.length]; };
   const selectWords = (s) => { const [a, b] = words(s); return select(a, b); };
   const spans = () => ev(`[...document.querySelectorAll('${ED} .wz-mk')].map((s) => ({ c: s.className.replace('wz-mk ', ''), id: s.dataset.mk, t: s.textContent }))`);
@@ -83,7 +83,10 @@ try { await withHarness(async (app) => {
   ok('K1 a colour from the list over selected words: the words wear it, the list says MARKS 1 and shows them, and the entry holds the mark', enabled.every(Boolean) && s1.length === 1 && s1[0].c === 'wz-mk-1' && s1[0].t === 'gone out further' && /marks\s*1/i.test(await title()) && r1.length === 1 && /gone out further/.test(r1[0].t) && m1.length === 1 && m1[0].q === 'gone out further' && m1[0].c === 1, J({ enabled, s1, r1, m1: m1.map((m) => m.q) }));
 
   // K2: the small bar
+  await ev(`document.querySelector('${ED}').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); true`);   // her pointer goes down on the page and drags
   await selectWords('folded in his pocket');
+  const shown0 = await ev("!!document.querySelector('[data-marks-bar]')");   // not before she lets go
+  await ev("document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); true");   // her pointer is let go
   await sleep(400);
   const barUp = await ev("!!document.querySelector('[data-marks-bar]')");
   const barWhy = barUp ? null : await ev(`(() => { const s = getSelection(); const r = s.rangeCount ? s.getRangeAt(0) : null; const b = r ? r.getBoundingClientRect() : null; const a = r && (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement); return { rc: s.rangeCount, col: s.isCollapsed, str: String(s).slice(0, 40), w: b && b.width, host: !!(a && a.closest('.forward-only-editor')), bars: document.querySelectorAll('.wz-marksbar').length, active: document.activeElement && document.activeElement.className }; })()`);
@@ -92,7 +95,7 @@ try { await withHarness(async (app) => {
   await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').blur(); true");
   await sleep(400);
   const barGone = !(await ev("!!document.querySelector('[data-marks-bar]')"));
-  ok('K2 the small bar stands over selected words, its colour marks them, and it goes when the selection does', barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, s2, barWhy }));
+  ok('K2 the small bar comes up when she lets go (not while the selection is made), its colour marks the words, and it goes when the selection does', !shown0 && barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, s2, barWhy }));
 
   // K3: across two lines
   const [a3] = words('soft at the creases'), [, b3] = words('Below him');
@@ -170,6 +173,21 @@ try { await withHarness(async (app) => {
   await app.keyCombo('z'); await sleep(500); const u4 = await st();
   ok('K7 Ctrl Z four times goes back in the order it was made: the deleted words and their highlight come back, the typing goes, the colour goes back to Blue, the mark goes',
     !s4.text.includes('beta') && s4.live === '' && u1.text.includes('beta gamma') && u1.live === '2' && u1.text.includes('zz') && !u2.text.includes('zz') && u2.live === '2' && u3.live === '1' && u4.live === '' && u4.spans === '', J({ s4, u1, u2, u3, u4 }));
+
+  // K7b: the highlight whose words she deleted is NOT back after a reload (Fable, 9:41 am, item 2)
+  const ID6 = 'mk6-page';
+  await ev(`window.wrizoCreateJournalPage(${J({ id: ID6, text: 'Alpha beta gamma delta.', createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); true`);
+  await open(ID6);
+  const T6 = 'Alpha beta gamma delta.';
+  await select(T6.indexOf('beta'), T6.indexOf('beta') + 4); await sleep(300);
+  await press(colourBtn(1), 500);
+  await select(T6.indexOf('beta'), T6.indexOf('beta') + 4); await sleep(200);
+  await app.key('Backspace'); await sleep(900);
+  const gone6 = await liveMarks(ID6);
+  await open(ID6);
+  const back6 = await liveMarks(ID6);
+  const rows6 = await row();
+  ok('K7b a plain highlight whose words she deleted is written at her pause and is NOT back after a reload (no mark in the entry, no row in the list)', gone6.length === 0 && back6.length === 0 && rows6.length === 0 && (await spans()).length === 0, J({ gone6: gone6.length, back6: back6.length, rows6: rows6.length }));
 
   // K9: the cap
   const BIGTEXT = Array.from({ length: 450 }, (_, i) => `w${i}x`).join(' ');

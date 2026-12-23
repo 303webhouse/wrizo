@@ -3,7 +3,7 @@
 //   PAINT    a colour pressed over selected words: new words become a mark; the words of a mark (exactly its stretch) with ANOTHER colour recolour it; with the SAME colour a plain highlight comes off; a mark with her words on it is not taken off by a colour (`comment`: the box opens, tip 2).
 //   RECOLOUR the box's three colours, on one mark by id.   BIN  one mark by id (a delete stamp: the other device learns it).   The cap (200) stops a NEW mark, never a recolour or a bin.
 //   Edges: the stretch is trimmed of the space and line breaks at its ends (a highlight never starts or ends on a space); an empty or all-space selection makes nothing.
-import { atMarkCap, clearMark, locate, makeMark, NOTE_CAP, type Mark, type Placed, type Stored } from './marks';
+import { afterEdit, atMarkCap, clearMark, locate, makeMark, revive, NOTE_CAP, type Mark, type Placed, type Stored } from './marks';
 import { actOf, type MarkAct } from './markActs';
 
 export type MarkColour = 1 | 2 | 3;
@@ -72,6 +72,20 @@ export const isComment = (m: Stored): m is Mark => !m.gone && typeof (m as Mark)
 
 /** The most characters a Comment holds (the engine's cap, handed on so a screen need not read the engine). */
 export { NOTE_CAP };
+
+// ---- WORDS CHANGED BEHIND THE EDITOR (Find and Replace; Fable's 9:41 am, tip 1 item 3: "say what happens to it, with a check each") ---------------------------------------------------------------------------------------------------
+/** The marks after a Replace wrote its finds (one told edit each, last place first, so the places above stay true): each mark moves with its words, as it does for her typing; a plain highlight whose words the replace changed goes (a stamp), and is handed back as `cut` so the Replace's own Undo can bring it back; a Comment stays. */
+export function afterReplace(before: string, marks: readonly Stored[], edits: ReadonlyArray<{ start: number; removed: number; added: string }>, at: string): { marks: Stored[]; cut: Mark[] } {
+  let text = before, list: Stored[] = marks as Stored[], cut: Mark[] = [];
+  for (const e of edits) {
+    const next = text.slice(0, e.start) + e.added + text.slice(e.start + e.removed);
+    const r = afterEdit(text, next, list, locate(text, list), at, e);
+    list = r.marks; cut = [...cut, ...r.cut]; text = next;
+  }
+  return { marks: list, cut };
+}
+/** The Replace's Undo put the words back: the highlights it took come back with them (one that is live already is not added again). */
+export const reviveAfter = (text: string, marks: readonly Stored[], cut: readonly Mark[], at: string): Stored[] => revive(text, marks, cut, at).marks;
 
 /** Her words put on the mark `id` (a plain highlight becomes a Comment; empty words make it a plain highlight again). The key is ABSENT when there are none, as the engine writes it. Nothing when the words are what they were or the mark is not there. No act: the box records ONE act for a burst of typing (`noteAct`). */
 export function setNote(text: string, marks: readonly Stored[], id: string, note: string, at: string): Pressed {

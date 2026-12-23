@@ -57,7 +57,7 @@ async function checks(over = {}) {
   let X;
   try { X = await bundle("export * from './store/markOps'; export * from './store/markDraw'; export * from './store/markActs'; export { decorateLineForCard } from './store/draftDecoration'; export { locate, MARK_CAP } from './store/marks';", over); }
   catch (e) { return [['the real files load: ' + String(e.message).split('\n')[0].slice(0, 200), false]]; }
-  const { paint, recolour, bin, runOrder, trimmed, piecesOf, runsOf, paintRow, textOfHtml, applyMarkStep, stepFor, decorateLineForCard, locate, MARK_CAP } = X;
+  const { afterReplace, reviveAfter, paint, recolour, bin, runOrder, trimmed, piecesOf, runsOf, paintRow, textOfHtml, applyMarkStep, stepFor, decorateLineForCard, locate, MARK_CAP } = X;
 
   const TEXT = 'The quick brown fox jumps over the lazy dog.\nA second line with words to mark.';
   const at = (s) => { const i = TEXT.indexOf(s); return [i, i + s.length]; };
@@ -187,10 +187,38 @@ async function checks(over = {}) {
     ok('P1 200 marks on 2,500 lines (50,000 words): cut per line and every marked row painted in under 25 ms (measured below), nothing else touched', ms < 25 && sink > 0, { ms: +ms.toFixed(2) });
     if (!globalThis.__pLine) { globalThis.__pLine = true; console.log(`  [P] 200 marks on 50,000 words: ${ms.toFixed(2)} ms to cut and paint every marked row`); }
   }
+  // ---- R: Find and Replace writes words behind the editor (Fable's 9:41 am, tip 1 item 3)
+  {
+    const TXT = 'Odren stood at the slip. Odren looked at the boats. The tide went out.';
+    const at2 = (s, k = 0) => { let i = -1; for (let j = 0; j <= k; j += 1) i = TXT.indexOf(s, i + 1); return [i, i + s.length]; };
+    let marks = [], placed = {};
+    for (const [q, k, c, id] of [['boats', 0, 1, 'b'], ['tide went out', 0, 2, 't'], ['slip', 0, 3, 's']]) { const [a, z] = at2(q, k); const r = paint(TXT, marks, placed, a, z, c, id, T(1 + marks.length)); marks = r.marks; placed = r.placed; }
+    const hits = [0, 1].map((k) => { const [a] = at2('Odren', k); return { start: a, removed: 5, added: 'Oren' }; }).sort((x, y) => y.start - x.start);
+    const r1 = afterReplace(TXT, marks, hits, T(20));
+    const NEW = TXT.split('Odren').join('Oren');
+    const pl1 = locate(NEW, r1.marks);
+    ok('R1 a replace moves every mark with its words (two finds before them): each is where its own words are in the new text, none lost, none cut', r1.cut.length === 0 && ['b', 't', 's'].every((id) => { const m = r1.marks.find((x) => x.id === id); return m && !m.gone && pl1[id] && NEW.slice(pl1[id].start, pl1[id].end) === m.q; }), { cut: r1.cut.length, pl1 });
+    const hit2 = [{ start: at2('boats')[0], removed: 5, added: 'ships' }];
+    const r2 = afterReplace(TXT, marks, hit2, T(21));
+    const b2 = r2.marks.find((x) => x.id === 'b');
+    ok('R2 a replace that changes the words of a plain highlight takes it with them: a delete stamp (the others stand), handed back as `cut` for the replace\'s own Undo', b2?.gone === true && r2.cut.length === 1 && r2.cut[0].id === 'b' && r2.marks.filter((x) => !x.gone).length === 2, { b2, cut: r2.cut.length });
+    const said = marks.map((m) => (m.id === 'b' ? { ...m, note: 'her words' } : m));
+    const r3 = afterReplace(TXT, said, hit2, T(22));
+    const b3 = r3.marks.find((x) => x.id === 'b');
+    ok('R3 a Comment whose words a replace changed stays (live, with her words); only a plain highlight goes', b3 && !b3.gone && b3.note === 'her words' && r3.cut.length === 0, b3);
+    const NEW2 = TXT.replace('boats', 'ships');
+    const back = reviveAfter(TXT, r2.marks, r2.cut, T(23));
+    const bb = back.find((x) => x.id === 'b');
+    ok('R4 the replace\'s Undo (the old words back) brings the highlight back under its own id, once', bb && !bb.gone && back.filter((x) => x.id === 'b').length === 1 && locate(TXT, back).b && NEW2 !== TXT, bb);
+    ok('R5 a replace that touches no marked words changes no mark', J(afterReplace(TXT, marks, [{ start: at2('Odren', 0)[0], removed: 5, added: 'Oren' }], T(24)).marks.map((m) => [m.id, !!m.gone, m.c])) === J(marks.map((m) => [m.id, false, m.c])), null);
+  }
   return R;
 }
 
 const MUTANTS = [
+  ['a replace never moves the marks (the list comes back as it was)', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'text = next;') }, /^R1\b|^R2\b/],
+  ['a replace keeps a plain highlight whose words it changed', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'list = marks as Stored[]; text = next;') }, /^R2\b/],
+  ['the replace\'s Undo brings nothing back', { 'markOps.ts': mut('store/markOps.ts', 'revive(text, marks, cut, at).marks;', 'marks as Stored[];') }, /^R4\b/],
   ['the same colour recolours instead of taking the highlight off', { 'markOps.ts': mut('store/markOps.ts', "if (hit.c === c) {\n      if (typeof hit.note === 'string' && hit.note !== '') return { ...keep, refused: 'comment', id: hit.id };\n      return bin(text, marks, hit.id, at);\n    }", "if (hit.c === c) { return { ...keep, id: hit.id }; }") }, /^O2\b/],
   ['a colour over a comment takes it off', { 'markOps.ts': mut('store/markOps.ts', "if (typeof hit.note === 'string' && hit.note !== '') return { ...keep, refused: 'comment', id: hit.id };\n", '') }, /^O4\b/],
   ['the cap stops a recolour too', { 'markOps.ts': mut('store/markOps.ts', "const was = marks.find((m): m is Mark => m.id === id && isLive(m));\n  if (!was || was.c === c)", "if (atMarkCap(marks)) return { marks: marks as Stored[], placed: locate(text, marks), act: null, id };\n  const was = marks.find((m): m is Mark => m.id === id && isLive(m));\n  if (!was || was.c === c)") }, /^O9\b/],
