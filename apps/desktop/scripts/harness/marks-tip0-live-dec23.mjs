@@ -34,6 +34,7 @@ try { await withHarness(async (app) => {
   // there is no read seam for an entry: read what the app flushed to storage, change it here, write it back through wrizoPatchEntry (the app's own writer)
   const patchPs = async (id, fn) => { await ev('window.wrizoFlushNow()'); const row = await stored(id); const ps = fn({ ...((row && row.ps) || {}) }); await ev(`window.wrizoPatchEntry(${J(id)}, { pageSettings: ${J(ps)} })`); };
   const ids = (row) => ((row && row.ps && row.ps.marks) || []).map((m) => m.id).sort().join();
+  const liveIds = (row) => ((row && row.ps && row.ps.marks) || []).filter((m) => !m.gone).map((m) => m.id).sort().join();
   const has = (row) => !!(row && row.ps && 'marks' in row.ps);
 
   const drawer = await ev("(() => { const d = window.wrizoCreateDrawer ? window.wrizoCreateDrawer('Marks drawer') : null; return d && d.id ? d.id : null; })()");
@@ -52,7 +53,7 @@ try { await withHarness(async (app) => {
   const sp = await P(`p.splitPart(${J(a)}, ${cut})`);
   await reloadBack();
   const head = await stored(a), tail = sp.ok ? await stored(sp.tailId) : null;
-  ok('L1 a split gives each Section the marks its words kept: above `top`, the stamp and half of `across`; below `low` and the other half; the tail inherited nothing else', sp.ok && ids(head) === 'across,dead,top' && ids(tail) === 'across~2,low', J({ head: ids(head), tail: ids(tail) }));
+  ok('L1 a split gives each Section the marks its words kept: above `top`, the stamp, half of `across` and a stamp for `low` (it left: a list that merely lacks an id is brought back by the stored copy); below `low` and the other half; the tail inherited nothing else', sp.ok && liveIds(head) === 'across,top' && ids(head) === 'across,dead,low,top' && ids(tail) === 'across~2,low', J({ head: ids(head), tail: ids(tail) }));
   ok('L1 each reads from its own start: the tail\'s hint is the words below, the head\'s is untouched', !!tail && tail.ps.marks.find((m) => m.id === 'low').h === tail.text.indexOf('epsilon') && head.ps.marks.find((m) => m.id === 'top').h === head.text.indexOf('beta'), J({ low: tail && tail.ps.marks.find((m) => m.id === 'low'), top: head && head.ps.marks.find((m) => m.id === 'top') }));
 
   // L3 Undo of a split
@@ -62,7 +63,7 @@ try { await withHarness(async (app) => {
     const undone = await P(`p.undoSplit(${J(sp.token)})`);
     await reloadBack();
     const whole = await stored(a);
-    ok('L3 Undo of a split puts the marks back together, and a mark made below since the split is not lost', undone === true && whole.text === TEXT && ids(whole).split(',').includes('since') && ['top', 'low', 'dead'].every((x) => ids(whole).split(',').includes(x)), J({ undone, ids: ids(whole) }));
+    ok('L3 Undo of a split puts the marks back together, and a mark made below since the split is not lost', undone === true && whole.text === TEXT && ids(whole).split(',').includes('since') && ['top', 'low'].every((x) => liveIds(whole).split(',').includes(x)) && ids(whole).split(',').includes('dead') && !ids(whole).split(',').some((x) => x.endsWith('~j')), J({ undone, ids: ids(whole) }));
   }
 
   // L2 a join: a second Section with a clashing id
@@ -88,7 +89,7 @@ try { await withHarness(async (app) => {
     const uj = await P(`p.undoJoin(${J(jn.token)})`);
     await reloadBack();
     const up = await stored(upperId), low = await stored(b);
-    ok('L3 Undo of a join takes the marks apart where the words stand: the one made since the join goes below with its words, the upper keeps its own', uj === true && ids(low).split(',').includes('late') && ids(low).split(',').includes('bonly') && !ids(up).split(',').includes('late') && !ids(up).split(',').includes('bonly') && ids(up).split(',').includes('top'), J({ uj, up: ids(up), low: ids(low) }));
+    ok('L3 Undo of a join takes the marks apart where the words stand: the one made since the join goes below with its words, the upper keeps its own', uj === true && liveIds(low).split(',').includes('late') && liveIds(low).split(',').includes('bonly') && !liveIds(up).split(',').includes('late') && !liveIds(up).split(',').includes('bonly') && liveIds(up).split(',').includes('top'), J({ uj, up: liveIds(up), low: liveIds(low) }));
   }
 
   // L4 a writer that rebuilds its settings cannot drop a mark

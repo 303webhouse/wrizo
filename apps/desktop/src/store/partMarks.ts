@@ -29,15 +29,23 @@ export function marksPatch<S extends object>(ps: S | null | undefined, list: rea
 }
 
 /** The words cut at `cut`: the marks above and the marks below. `text` is the words as they stood before the cut. */
-export function splitSectionMarks(text: string, marks: readonly Stored[], cut: number): { left: Stored[]; right: Stored[] } {
+export function splitSectionMarks(text: string, marks: readonly Stored[], cut: number, at: string = new Date().toISOString()): { left: Stored[]; right: Stored[] } {
   if (marks.length === 0) return { left: [], right: [] };
-  return splitMarks(text, marks, locate(text, marks), cut);
+  const { left, right } = splitMarks(text, marks, locate(text, marks), cut);
+  // A MARK THAT LEFT THIS SECTION IS A DELETE HERE. Marks join by id (store/carryMarks.ts, and the save's own guard in persistence/journal.ts), so a list that merely LACKS an id is read as "never heard of it" and the stored copy brings it back (found on the
+  // hosted run, Dec 23: a split's `low` came back in the head). A stamp says it went, to this device's own guard and to the other device's older copy alike.
+  const have = new Set(left.map((m) => m.id));
+  const gone: Stored[] = marks.filter((m) => !m.gone && !have.has(m.id)).map((m) => ({ id: m.id, at, gone: true as const }));
+  return { left: gone.length ? [...left, ...gone] : left, right };
 }
 
 /** The lower Section's marks put onto the upper's. `joiner` is what the join wrote between the two bodies of words. */
 export function joinSectionMarks(above: string, aboveMarks: readonly Stored[], belowMarks: readonly Stored[], joiner: string): Stored[] {
   if (belowMarks.length === 0) return [...aboveMarks];
-  return joinMarks(above, aboveMarks, belowMarks, joiner);
+  // a mark coming back to the Section it left (an Undo of a split) takes its own id again: the stamp it left here is dropped, not made into a clash
+  const home = new Set(belowMarks.filter((m) => !m.gone).map((m) => m.id));
+  const keep = aboveMarks.filter((m) => !(m.gone && home.has(m.id)));
+  return joinMarks(above, keep, belowMarks, joiner);
 }
 
 /** What a join wrote between the words above and the words below: the stretch of `joined` that is neither. When the join changed the seam itself (a closing mark peeled) there is no such stretch and the answer is the empty string: the places are only hints, `locate` reads the words. */
