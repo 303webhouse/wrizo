@@ -101,7 +101,7 @@ export function useBoardBox({ areaRef, narrows }: {
     // #139: this Board is placed from the rail and the window, so those are watched too. The rail has no width at the first measure, and a wider window may leave
     // the stage's size alone (it has a ceiling) and still move the window's edge
     let frame = 0;
-    if (inward) {
+    if (inward || asWindow || asLanes) {   // Nomad's Board is placed from the window too: without this it stood off to one side and short of the foot in the new look (Fable, Dec 22, 9:19 pm)
       const rail = document.querySelector('.desk-frame-strip');
       if (rail) ro.observe(rail);
       // the app holds the old side rail's space until just after the first measure; giving it up moves the stage without resizing it
