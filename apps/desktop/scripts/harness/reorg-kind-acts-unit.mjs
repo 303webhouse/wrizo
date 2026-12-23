@@ -50,6 +50,8 @@ function makeStore() {
   return { S, api };
 }
 
+const realOf = (rel, req = () => ({})) => { const o = ts.transpileModule(lf(fs.readFileSync(new URL('../../src/' + rel, import.meta.url), 'utf8')), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const m = { exports: {} }; new Function('require', 'module', 'exports', o)(req, m, m.exports); return m.exports; };
+const PARTMARKS = realOf('store/partMarks.ts', (p) => { if (p === './marks') return realOf('store/marks.ts'); throw new Error('unstubbed import ' + p); });   // her marks (Marks tip 0): the real helpers, as markRuns is
 const MARKRUNS = (() => { const o = ts.transpileModule(lf(fs.readFileSync(new URL('../../src/store/markRuns.ts', import.meta.url), 'utf8')), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const m = { exports: {} }; new Function('module', 'exports', o)(m, m.exports); return m.exports; })();
 
 // ---- every module of the layer, transpiled and wired to each other; only the store is stubbed -----------------------------------------------------------
@@ -58,7 +60,7 @@ function loadAll(acts) {
   api.saveProject = (p) => { const row = clone(p); row.updatedAt = 'u' + (S.clock++); const i = S.projects.findIndex((x) => x.id === row.id); if (i >= 0) S.projects[i] = row; else S.projects.push(row); S.log.push({ op: 'project', id: row.id }); };   // the Doc's own record (docSettings.ts)
   const ext = {
     '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api,
-    '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } }, '../store/markRuns': MARKRUNS,
+    '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } }, '../store/markRuns': MARKRUNS, '../store/partMarks': PARTMARKS,
     '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) }, './flag': { REORG: false },
     '../store/scriptDoc': { createEmptyScriptDoc: () => ({ elements: [] }) }, '../store/scriptText': { serializeScriptDoc: () => '' },
   };

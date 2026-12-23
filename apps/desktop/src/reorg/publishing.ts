@@ -1,4 +1,5 @@
 import { namedKindOf } from '../store/boardKind';
+import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
@@ -24,7 +25,7 @@ import { stripLine } from '../store/markRuns';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
-import { prosePdf } from '../store/prosePdf';
+import { prosePdf, type PdfPage } from '../store/prosePdf';
 import { prosePdfFonts } from '../store/prosePdfFonts';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
@@ -106,15 +107,17 @@ export function readPublication(entryId: string): PubDoc | null {
     if (!e) return;
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.template;
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
-    const nb = reorgFor(getTheme()) && prose ? readNotes(e.text ?? '') : null;
+    // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
+    const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
+    const nb = reorgFor(getTheme()) && prose ? readNotes(out) : null;
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
-    const files = exportPageFiles(nb && nb.notes.length > 0 ? { ...e, text: writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) } : e);
+    const files = exportPageFiles(nb && nb.notes.length > 0 ? { ...e, text: writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) } : { ...e, text: out });
     const words = wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote
     parts.push({
       id: e.id, name: r.name, level: r.level, md: files.md, txt: files.txt, src: files.src, ...(notes.length > 0 ? { notes } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt),
-      view: prose ? decorateMarkdownForCard(e.text ?? '', null) : esc(files.txt),
+      view: prose ? decorateMarkdownForCard(printed, null) : esc(files.txt),
       empty: isEmptyPart(e, words),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
@@ -241,18 +244,18 @@ function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): st
 }
 
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
-export function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): boolean {
+export function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): boolean {
   const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach);
-  return !!bytes && triggerDownload(`${fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
+  return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
-export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
+export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
     if (!out) return 'failed';
     if ('missing' in out) return out;
-    return triggerDownload(`${fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
+    return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
   } catch {
     return 'failed';   // the face could not be read (offline before it was ever fetched): nothing is saved, and she is told the download failed
   }
@@ -267,9 +270,20 @@ export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly st
 }
 
 /** Hand the file to the browser's own download (the app's one mechanism). False when nothing was chosen or the download could not start. */
-export function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): boolean {
+export function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): boolean {
   const f = publicationFile(doc, format, ids, plan, attach);
-  return !!f && triggerDownload(f.filename, f.content, f.mime);
+  // a name she typed in the Export window goes before the ending the file already has
+  return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
+}
+
+/** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */
+export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
+  try {
+    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    return out && 'pages' in out ? out.pages : null;
+  } catch {
+    return null;
+  }
 }
 
 /** What the clipboard is given, for the Parts chosen: the plain words (Copy Text) or the words as the page draws them with the plain words beside (Copy as Formatted). Null: nothing chosen. */

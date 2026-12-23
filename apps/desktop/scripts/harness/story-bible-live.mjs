@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 5;
+const WANT = 6;
 
 const S1 = [['scene', 'INT. HARBOUR OFFICE - NIGHT'], ['action', 'Mara counts the hulls twice.'], ['character', 'MARA'], ['dialogue', 'Nine in.'], ['character', 'HARBOURMASTER'], ['dialogue', 'Then somebody was told wrong.'],
   ['scene', 'EXT. QUAY - DAWN'], ['character', 'JORY'], ['dialogue', 'Count again.'], ['character', 'MARA'], ['dialogue', 'I did.']];
@@ -28,7 +28,7 @@ const card = (id, text, x, y, extra) => ({ id, kind: 'text', x, y, w: 0.2, h: 0.
 const BOXES = [
   def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), def('house', 'House'), def('studio-place', 'Place'),
   card('mara', 'Mara\nCounts every hull twice.', 0.05, 0.05, { cardKind: 'person' }), card('maren', 'Maren Oake\nHarbourmaster of Varn.', 0.3, 0.05, { cardKind: 'person', fields: { alsocalled: 'Harbourmaster' } }),
-  card('jory', 'Jory Oake\nSails the salt barges.', 0.55, 0.05, { cardKind: 'person' }), card('quay', 'The Quay\nNine berths.', 0.05, 0.3, { cardKind: 'studio-place' }), card('oake', 'Oake', 0.3, 0.3, { cardKind: 'house' }),
+  card('jory', 'Jory Oake\nSails the salt barges.', 0.55, 0.05, { cardKind: 'person' }), card('ansel', 'Ansel Brask\nNot in this script.', 0.75, 0.05, { cardKind: 'person' }), card('quay', 'The Quay\nNine berths.', 0.05, 0.3, { cardKind: 'studio-place' }), card('oake', 'Oake', 0.3, 0.3, { cardKind: 'house' }),
 ];
 const ROWS = "(() => { const w = document.querySelector('[data-story-bible]'); if (!w) return null; const of = (s) => Array.from(w.querySelectorAll(s + ' [data-sb-row]')).map((li) => [li.dataset.sbRow, li.querySelector('.wz-sb-as')?.textContent || '', li.querySelector('.wz-sb-scenes')?.textContent || '']);"
   + " return { people: of('[data-sb-head=\"person\"]'), places: of('[data-sb-head=\"place\"]'), heads: Array.from(w.querySelectorAll('.wz-sb-head')).map((h) => h.textContent), more: of('[data-sb-fold=\"more\"]'), said: w.querySelector('[data-sb-said]')?.textContent || '', empty: Array.from(w.querySelectorAll('[data-sb-empty]')).map((p) => p.textContent) }; })()";
@@ -68,7 +68,9 @@ await withHarness(async (app) => {
   };
   const stored = (id) => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return e ? e.boxes.filter((b) => b.kind === 'text').map((b) => [b.text.split('\\n')[0], b.cardKind || '']) : null; })()`);
 
-  const WANT_PEOPLE = [['Mara', '', '4 Scenes'], ['Maren Oake', 'HARBOURMASTER', '1 Scene']];
+  // SUCCESSOR (Fable, Dec 23, 8:24 am: a cue that is one word of a Card's name is offered, "+ JORY", and the row comes up into the list). The former line, verbatim:
+  //>const WANT_PEOPLE = [['Mara', '', '4 Scenes'], ['Maren Oake', 'HARBOURMASTER', '1 Scene']];
+  const WANT_PEOPLE = [['Mara', '', '4 Scenes'], ['Maren Oake', 'HARBOURMASTER', '1 Scene'], ['Jory Oake', '', '']];
   let at;
   for (const [width, height] of [[2560, 1250], [1366, 768]]) {
     at = await open({ width, height });
@@ -80,9 +82,21 @@ await withHarness(async (app) => {
     const cards = await stored(at.board);
     const whole = await ev("Array.from(document.querySelectorAll('[data-story-bible] .wz-sb-name')).every((e) => e.scrollWidth <= e.clientWidth + 1)");
     ok(`L [${width}] "Story Bible" lists this script's Cards first with its counts, folds Houses and the rest, keeps the Notes tab's list under them, and saves nothing by looking`,
-      /story bible/i.test(tab) && got && J(got.people) === J(WANT_PEOPLE) && J(got.places) === J([['The Quay', '', '2 Scenes']]) && got.heads.some((h) => /^Houses 1/.test(h)) && got.more.length === 0 && J(folded.more) === J([['Jory Oake', '', '']]) && under && cards.length === 5 && whole,
+      /story bible/i.test(tab) && got && J(got.people) === J(WANT_PEOPLE) && J(got.places) === J([['The Quay', '', '2 Scenes']]) && got.heads.some((h) => /^Houses 1/.test(h)) && got.more.length === 0 && J(folded.more) === J([['Ansel Brask', '', '']]) && under && cards.length === 6 && whole,
       { tab, got, folded: folded && folded.more, under, n: cards && cards.length, theme: await ev("document.documentElement.getAttribute('data-theme')"), whole, missed });
   }
+
+  // O: the offer, its press and its Undo (at 1366, where `at` stands)
+  const jory = () => ev("(() => { const r = document.querySelector('[data-sb-head=\"person\"] [data-sb-row=\"Jory Oake\"]'); const o = r && r.querySelector('[data-offer]'); const s = document.querySelector('[data-names-taken]'); return { offer: o ? o.textContent : null, says: o ? o.title : null, scenes: r?.querySelector('.wz-sb-scenes')?.textContent ?? '', line: s ? s.textContent : null }; })()");
+  const alias = () => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.board)}); return e ? e.boxes.find((b) => b.id === 'jory')?.fields?.alsocalled ?? null : null; })()`);
+  const o0 = await jory(), c0 = await alias();
+  await press('[data-sb-row="Jory Oake"] [data-offer]', 1200);
+  const o1 = await jory(), c1 = await alias();
+  await press('[data-names-taken] [data-names-undo]', 1200);
+  const o2 = await jory(), c2 = await alias();
+  ok('O "+ JORY" beside Jory Oake; the press puts Jory on her Card and counts the scene; Undo puts the Card back',
+    o0.offer === '+ JORY' && o0.says === '“Jory” in 1 Scene. Count It Too' && o0.scenes === '' && c0 === null && o1.offer === null && o1.scenes === '1 Scene' && c1 === 'Jory' && /“Jory” is on Jory Oake's Card now\./.test(o1.line || '')
+      && o2.offer === '+ JORY' && o2.scenes === '' && c2 === null && o2.line === null, { o0, c0, o1, c1, o2, c2, missed });
 
   await press('[data-sb-head="person"] [data-sb-row="Mara"] .wz-sb-card', 1600);
   await until("!!document.querySelector('.board-popup-editor')", "Mara's Card");

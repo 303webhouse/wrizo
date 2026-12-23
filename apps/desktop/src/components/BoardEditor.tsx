@@ -1,4 +1,5 @@
 import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
+import { takeCard } from '../reorg/cardJump';
 import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
@@ -155,7 +156,7 @@ import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
 import { DiceDoor } from '../studio/dice/DiceDoor';
-import { useDiceHost } from './board/useDiceHost';
+import { useDiceHost, cardAside } from './board/useDiceHost';
 import { STUDIO_GATE } from '../store/studioGate';
 import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
@@ -1011,6 +1012,14 @@ export function BoardEditor({ id }: { id: string }) {
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
+  // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts)
+  useEffect(() => {
+    const wanted = takeCard(id);
+    if (!wanted) return;
+    const t = window.setTimeout(() => { const box = boxesRef.current.find((b) => b.id === wanted); if (box) openCard(box); }, 120);
+    return () => window.clearTimeout(t);
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   // Harness inspection seam (matches the wrizoNotebook/wrizoVocab convention).
   useEffect(() => {
     (window as unknown as { wrizoBoard?: unknown }).wrizoBoard = () => boxesRef.current;
@@ -1032,7 +1041,11 @@ export function BoardEditor({ id }: { id: string }) {
   }, [inkNow, !!initialEntry]);
 
   // STUDIO's dice (TUTOR-B): what the tray at the Board's foot may read of this Board and write into it. A hook, so it stands above the early return.
-  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } });
+  // the dice tray's being open, and the Card that opened at the side of it (useDiceHost.ts, cardAside)
+  const [diceOpen, setDiceOpen] = useState(false);
+  const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
+  const [rewrites, setRewrites] = useState(0);
+  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
   if (!initialEntry) return null;
 
@@ -1663,7 +1676,7 @@ export function BoardEditor({ id }: { id: string }) {
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
-      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
+      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 
@@ -1675,11 +1688,14 @@ export function BoardEditor({ id }: { id: string }) {
   // uses for Move/Copy/Pin) so it always centers regardless of scroll
   // position within a tall/wide board.
   const popupBox = popupBoxId ? boxes.find(b => b.id === popupBoxId) : null;
-  const beside = boardMode === 'chart' && chartAt ? chartAt : undefined;
+  // whether this Card opens at the side is settled as it opens, and it stays where it came up: shutting the tray does not move it
+  if (asideRef.current.id !== (popupBoxId ?? '')) asideRef.current = { id: popupBoxId ?? '', at: popupBoxId && diceOpen ? cardAside(wrapRef.current) : null };
+  const aside = asideRef.current.at;
+  const beside = boardMode === 'chart' && chartAt ? chartAt : aside ?? undefined;
   // the Card's own box: drawn over the canvas, and over the Table
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <BoardCardPopup
-      key={beside ? popupBox.id : undefined}
+      key={beside ? `${popupBox.id}:${aside ? rewrites : 0}` : undefined}
       beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
@@ -1721,7 +1737,7 @@ export function BoardEditor({ id }: { id: string }) {
   // anywhere — b3.mjs asserts this explicitly, not merely by omission.
   const boardBody = (
     <>
-      <div className={`board-canvas-blur-wrap${(popupBox || deckWizardOpen) ? ' board-canvas-blurred' : ''}`}>
+      <div className={`board-canvas-blur-wrap${((popupBox && !aside) || deckWizardOpen) ? ' board-canvas-blurred' : ''}`}>
         <div className="board-canvas-dim">
           {boardCanvas}
           <FluxBoardFrame />

@@ -74,7 +74,8 @@ await withHarness(async (app) => {
   await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page again', timeout: 20000 }).catch(() => {}); await sleep(900);
   const e2 = await app.evalJs(ENTRY('ir-apa')), shown = await app.evalJs("(document.querySelector('.forward-only-editor') || {}).innerText || ''"), b3 = await app.evalJs(BUTTONS);
   ok('R3 "Add 1" writes the ticked entry into the Section, and a Board "References" with its one card is linked to the Page; a reload keeps both',
-    v2.add === 'Add 1' && !!e1 && e1.text === 'Vale, M. (2020). *Dock rules*. Quay Press.' && e1.template === 'bibliography' && e1.boards.length === 1 && e1.boards[0].name === 'References' && e1.boards[0].cards.length === 1 && e1.boards[0].cards[0].startsWith('Dock rules\n')
+    v2.add === 'Add 1' && !!e1 && e1.text === 'Vale, M. (2020). *Dock rules*. Quay Press.' && e1.template === 'bibliography' && e1.boards.length === 1 && e1.boards[0].name === 'References' && e1.boards[0].cards.length === 1 && e1.boards[0].cards[0] === 'Dock rules'
+      // PARKED (Fable, Dec 23, 7:22 am: a filled Source Card's words are its title and nothing else). Was: e1.boards[0].cards[0].startsWith('Dock rules\n')
       && !!e2 && e2.text === e1.text && e2.boards.length === 1 && /Dock rules/.test(shown) && b3 === '', { add: v2.add, e1, e2text: e2 && e2.text, b3 });
 
   await open(app, 'ir-list');

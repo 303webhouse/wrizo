@@ -1,6 +1,8 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
 import { styleGuideOf } from './docSettings';
+import { citesIn } from '../store/citeMarks';
+import { citeNoteWords, sourceCards } from '../store/citePrinter';
 import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -35,6 +37,7 @@ import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
 import { adoptOpenScript, goOpenScript, wantJump } from './search/openScript';
 import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
+import { scenePages } from '../store/scriptWhole';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
 import { SLOT_WORD, slotLetter } from './colourSlots';
@@ -438,14 +441,22 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   };
 
   // THE FOOTNOTES FOLD (TRUST, Dec 22; menus-r2-09): every note of every Section, in the order their marks stand; one switch turns them all; a press goes to one. Nothing new is saved: labels in her words.
+  // where the guide is Chicago, each cite is a note too (Fable, Dec 23, 5:02 am, option C): its words stand here in order with hers, in full the first time and short after. They are not edited here
+  const sources = menus && parts.length && layoutStyleFor(styleGuideOf(parts[0].id) ?? 'none') === 'chicago' ? sourceCards() : null;
+  const cited = new Set<string>();
   const notes = !menus ? [] : parts.filter((p) => p.kind !== 'script').flatMap((p) => {
     const r = readNotes(getJournalEntry(p.id)?.text ?? '');
-    const order = markersIn(r.body);
-    const at = (label: string) => { const i = order.indexOf(label); return i < 0 ? order.length : i; };
     const face = pageTypeStyle(getJournalEntry(p.id)?.pageSettings?.face, undefined).fontFamily;   // her note reads in its Section's own face, as on the page
-    return [...r.notes].sort((a, b) => at(a.label) - at(b.label)).map((n) => ({ part: p.id, face, ...n }));
+    const at = (label: string) => { const m = new RegExp(String.raw`(?<!\\)\[\^${label}\]`).exec(r.body); return m ? m.index : r.body.length; };
+    const hers = r.notes.map((n) => ({ part: p.id, face, ...n, at: at(n.label), cite: false }));
+    const theirs = sources ? citesIn(r.body).map((c, k) => {
+      const later = cited.has(c.id);
+      cited.add(c.id);
+      return { part: p.id, face, label: `@${k}`, endnote: false, text: citeNoteWords(sources, c.id, c.page, later, t), at: c.start, cite: true };
+    }) : [];
+    return [...hers, ...theirs].sort((x, y) => x.at - y.at);
   });
-  const allFoot = notes.every((n) => !n.endnote), allEnd = notes.length > 0 && notes.every((n) => n.endnote);
+  const own = notes.filter((n) => !n.cite), allFoot = own.every((n) => !n.endnote), allEnd = own.length > 0 && own.every((n) => n.endnote);
   const switchTo = (to: NoteKind) => {
     save();   // her unsaved words reach the store first
     const texts = switchSections(parts.filter((p) => p.kind !== 'script').map((p) => p.id), to);
@@ -455,6 +466,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
 
   // SCRIPT batch 3, item 14: the scenes of each screenplay Section, under its row, in the Front menu's tab (the top rail's drop stays the plain list)
   const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sectionScenes(p.id)] as const) : []);
+  // the page each scene starts on, in the whole script (the PDF's pages)
+  const atPage = scenes.size ? scenePages(latest.id) : null;
+  const pageOf = (scene: string): string => { const n = atPage?.get(scene); return n ? fill(t('reorgScenePage'), { n }) : ''; };
   const scripts = parts.filter((p) => p.kind === 'script');
   const opened = scenes.size ? openedScenes() : null;
   const unfolded = (sectionId: string): boolean => folds.get(sectionId) ?? (sectionId === latest.id || !!opened?.has(sectionId));
@@ -653,7 +667,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               {(scenes.get(p.id)?.length ?? 0) > 0 && unfolded(p.id) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
                 return <SceneList sectionId={p.id} rows={scenes.get(p.id)!} label={fill(t('reorgScenesOf'), { name: shown })} untitled={t('reorgUntitled')} grip={t('reorgRowGrip')} canMove={menus}
-                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} onMove={sceneMove} />;
+                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} pageOf={pageOf} onMove={sceneMove} />;
               })()}
             </li>
           );
@@ -666,10 +680,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           </button>
           {notesOpen && (
             <>
-              <div className="wz-notes-switch mode-seg" role="group">
+              {own.length > 0 && <div className="wz-notes-switch mode-seg" role="group">
                 <button type="button" className={`reorg-parts-tool${allFoot ? ' on' : ''}`} data-notes-to="footnote" aria-pressed={allFoot} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('footnote')}>{t('reorgNotesFoot')}</button>
                 <button type="button" className={`reorg-parts-tool${allEnd ? ' on' : ''}`} data-notes-to="endnote" aria-pressed={allEnd} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('endnote')}>{t('reorgNotesEnd')}</button>
-              </div>
+              </div>}
               <ol className="wz-notes-list">
                 {notes.map((n, i) => (
                   <li key={`${n.part}:${n.label}`}>

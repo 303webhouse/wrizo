@@ -10,6 +10,7 @@
 //   PE5  a page with no board (pe-2 opened): the checkbox is there but disabled, and says there is nothing to include; nothing is added to a file
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-plan-export-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { outOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -65,7 +66,9 @@ async function open(app, id, w = 1366) {
 const sheet = async (app, on) => { await app.evalJs(on ? press('.reorg-top .desk-mode-tab[data-mode-key="publish"]') : press('[data-pub-back]')); await sleep(500); };
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
 const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(400); };
-const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(press('[data-pub-export="md"]')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
+// PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+// const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(press('[data-pub-export="md"]')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
+const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(outOf('md')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
 
 await withHarness(async (app) => {
   await seed(app);
@@ -114,9 +117,14 @@ await withHarness(async (app) => {
   // ORIGINAL, SUPERSEDED (kept verbatim):
   // ok('PE3 the tick is the view\'s own state: ticking and exporting store nothing (entries and projects byte-identical, no new key), and closing the sheet clears it',
   //   JSON.stringify(s0) === JSON.stringify(s1) && JSON.stringify(k0) === JSON.stringify(k1) && !!cleared && cleared.checked === false, { storeSame: JSON.stringify(s0) === JSON.stringify(s1), keysSame: JSON.stringify(k0) === JSON.stringify(k1), cleared });
+  // PARKED (SCRIPT, Dec 23; going out through the Export window also remembers the way out, export.last, as Nick asked), the old lines verbatim:
+  // ok('PE3 the tick is remembered per Doc: ticking stores exactly { export: { includePlan: true } } on the Doc\'s record and no entry changes (no new key); closing the sheet and opening it again finds it ticked; unticking leaves docSettings {} (never null)',
+  // JSON.stringify(dsAfterUntick) === '{}' && JSON.stringify(dsOn) === JSON.stringify({ export: { includePlan: true } }) && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
+  // && !!remembered && remembered.checked === true && JSON.stringify(dsEnd) === '{}' && !JSON.stringify(dsEnd).includes('null'), { dsAfterUntick, dsOn, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), remembered, dsEnd });
+  const noLast = (d) => { const c = JSON.parse(JSON.stringify(d || {})); if (c.export) { delete c.export.last; if (!Object.keys(c.export).length) delete c.export; } return c; };
   ok('PE3 the tick is remembered per Doc: ticking stores exactly { export: { includePlan: true } } on the Doc\'s record and no entry changes (no new key); closing the sheet and opening it again finds it ticked; unticking leaves docSettings {} (never null)',
-    JSON.stringify(dsAfterUntick) === '{}' && JSON.stringify(dsOn) === JSON.stringify({ export: { includePlan: true } }) && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
-    && !!remembered && remembered.checked === true && JSON.stringify(dsEnd) === '{}' && !JSON.stringify(dsEnd).includes('null'), { dsAfterUntick, dsOn, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), remembered, dsEnd });
+    JSON.stringify(noLast(dsAfterUntick)) === '{}' && JSON.stringify(noLast(dsOn)) === JSON.stringify({ export: { includePlan: true } }) && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
+    && !!remembered && remembered.checked === true && JSON.stringify(noLast(dsEnd)) === '{}' && !JSON.stringify(noLast(dsEnd)).includes('null'), { dsAfterUntick, dsOn, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), remembered, dsEnd });
 
   const geo = { w1366: mark === after && same };
   await open(app, 'pe-1', 1920);
