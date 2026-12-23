@@ -100,8 +100,8 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const plans = plansOn(theme);
   const navigate = useNavigate();
   const pageId = entry.id;
-  // a chapter made from a session (Session to Story): its rows are whole questions, so each name wraps; everywhere else a name is one line, as before
-  const asks = plans && !!storySourceOf(pageId);
+  // a chapter made from a session (Session to Story): its rows are whole questions, so each name wraps. A screenplay's Structure wraps its names too (a narrow tab cut them). Everywhere else a name is one line.
+  const asks = plans && (script || !!storySourceOf(pageId));
   const snap = useSyncExternalStore(subscribePlans, () => planSnapshot(pageId), () => planSnapshot(pageId));
   const sectionsSig = useSyncExternalStore(subscribePlans, () => (script ? JSON.stringify(actSections(pageId)) : ''), () => '');
   const [adding, setAdding] = useState('');
@@ -211,7 +211,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const fill = (preset: PlanPreset): void => {
     if (plans && !series && rows.length > 0) { setUndo(null); setSaid(null); setMeeting(preset); return; }
     const made = loadPlanPreset(pageId, preset, (k) => t(k));   // the one loader (planPresetLoad.ts): the Guide's Start uses it too
-    if (made) fold(made.leaders);
+    if (made && !script) fold(made.leaders);   // a script's acts stand open, their beats under them (the drawing)
   };
   const meet = (choice: Meeting): void => {
     const preset = meeting;
@@ -219,7 +219,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     if (!preset) return;
     const done = meetPreset(pageId, choice, preset, (k) => t(k), rows.map((r) => r.boxId));
     if (!done) return;
-    fold(done.leaders);
+    if (!script) fold(done.leaders);
     const line = t(choice === 'add' ? 'planMeetAdded' : choice === 'new' ? 'planMeetMade' : 'planMeetReplaced');
     setUndo({ line: line.replace('{n}', String(preset.rows.length)).replace('{preset}', () => t(preset.name)), run: done.undo });
   };
@@ -304,12 +304,13 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
         <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
+        {script && walk}
       </div>
       {script && (
         <div className="wz-plan-head" data-plan-head="" data-plan-board={planBoard?.id}>
           <span className="wz-plan-head-name" data-plan-board-name="">{planName || t('scriptStructure')}</span>
           {plans && planBoard && !series && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
-          {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
+          {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
         </div>
       )}
       {planBoard && !several && !script && (

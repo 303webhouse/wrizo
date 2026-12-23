@@ -90,7 +90,7 @@ await withHarness(async (app) => {
   const w = await tab();
   const beats = (w?.rows || []).filter((r) => !r.act);
   ok('SS4 the beats are numbered on through the acts, and her words stand under a beat', beats.length > 5 && J(beats.map((r) => r.num)) === J(beats.map((_, i) => String(i + 1))) && beats.some((r) => r.words === 'A ninth boat with no name.' && /Inciting/.test(r.name)) && (w?.rows || []).filter((r) => r.act).every((r) => r.num === ''), { beats: beats.map((r) => [r.num, r.name, r.words]).slice(0, 4) });
-  ok('SS5 no "no Section" mark, no count at the foot, and only an act offers to be opened', !!w && w.nosec === 0 && w.count === null && w.rows.filter((r) => r.act).every((r) => r.door === '→ Act') && w.rows.filter((r) => !r.act).every((r) => r.door === ''), w && { nosec: w.nosec, count: w.count, doors: w.rows.map((r) => [r.act, r.door]) });
+  ok('SS5 no "no Section" mark, no count at the foot, and only an act offers to be opened', !!w && w.rows.filter((r) => r.act).length === 3 && w.rows.filter((r) => !r.act).length > 5 && w.nosec === 0 && w.count === null && w.rows.filter((r) => r.act).every((r) => r.door === '→ Act') && w.rows.filter((r) => !r.act).every((r) => r.door === ''), w && { nosec: w.nosec, count: w.count, doors: w.rows.map((r) => [r.act, r.door]) });
   await ev(`window.wrizoPatchEntry(${J(ids[1])}, { script: ${J(docOf(ids[1], [...S2, ['scene', 'EXT. QUAY - NIGHT'], ['action', 'The ninth boat is gone.']]))} }); window.wrizoFlushNow(); null`);
   await sleep(1200);
   ok('SS6 the count follows the script', J(acts(await tab()).slice(0, 2)) === J([['Act One', '2 Scenes'], ['Act Two', '2 Scenes']]), acts(await tab()));
@@ -117,13 +117,17 @@ await withHarness(async (app) => {
     const data = await ev("document.documentElement.getAttribute('data-theme')");
     await planTab();
     await threeAct();
-    await ev("document.querySelector('[data-back-plan] [data-plan-row]')?.scrollIntoView({ block: 'start' }); null"); await sleep(300);
+    await ev("document.querySelector('[data-back-plan] [data-plan-row]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);
     const t2 = await tab();
-    const seen = await ev("[...document.querySelectorAll('[data-back-plan] [data-plan-scenes]')].slice(0, 2).every((s) => { const r = s.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + Math.min(r.width, 12) / 2, r.top + r.height / 2); return r.width > 0 && r.right <= innerWidth && s.scrollWidth <= s.clientWidth + 1 && (hit === s || s.contains(hit)); })");
+    const seen = await ev("[...document.querySelectorAll('[data-back-plan] [data-plan-scenes]')].every((s) => { s.scrollIntoView({ block: 'center' }); const r = s.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + Math.min(r.width, 12) / 2, r.top + r.height / 2); return r.width > 0 && r.right <= innerWidth && s.scrollWidth <= s.clientWidth + 1 && (hit === s || s.contains(hit)); })");
     await frame(`structure-${theme}-${width}`);
-    themed.push({ theme, width, data, acts: acts(t2), seen });
+    // no name is cut, act's or beat's, and the beats stand under their acts, open
+    const cut = await ev("[...document.querySelectorAll('[data-back-plan] [data-plan-row] [data-plan-name]')].filter((n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 2).map((n) => n.value)");
+    const open9 = (t2?.rows || []).filter((r) => !r.act).length;
+    const headCut = await ev("(() => { const n = document.querySelector('[data-back-plan] [data-plan-head] [data-plan-board-name]'); return !n || n.scrollWidth > n.clientWidth + 1; })()");
+    themed.push({ theme, width, data, acts: acts(t2), seen, cut, beats: open9, headCut });
   }
-  ok('SS9 Arbor, Flux, Nomad and 1366×768: every act\'s count stands on screen', themed.every((x) => x.data === x.theme && J(x.acts) === J([['Act One', '2 Scenes'], ['Act Two', '1 Scene'], ['Act Three', 'No Scenes Yet']]) && x.seen), themed);
+  ok('SS9 Arbor, Flux, Nomad and 1366×768: every act\'s count stands on screen', themed.every((x) => x.data === x.theme && J(x.acts) === J([['Act One', '2 Scenes'], ['Act Two', '1 Scene'], ['Act Three', 'No Scenes Yet']]) && x.seen && x.cut.length === 0 && x.beats > 5 && !x.headCut), themed);
 
   ok('SS0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-structure' });
