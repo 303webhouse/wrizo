@@ -516,7 +516,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const [hs, he] = hp ? run(here - 1) : [0, 0];
   const hcap = here <= 1 ? 0 : Math.min(MAX_PART_LEVEL, parts[here - 2].level + 1);
   return (
-    <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
+    <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
       {/* TWO DOORS (Fable, Dec 22; picture 09): Presets on the heading; Special Sections beside New Section. The box that stood above the heading is gone (./DocKindMenu.tsx) */}
       <div className="reorg-parts-headrow">
         {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} <span data-scenes-total="">{numbers.size}</span></div> : <div className="reorg-parts-head">{fill(t('reorgPartsHead'), { n: parts.length })}</div>}
@@ -614,7 +614,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-num">{p.n}</span>
                 <span className="reorg-parts-tag" data-part-tag data-colour={p.color ?? undefined} data-colour-hex={p.hex ?? undefined} aria-hidden="true">{p.color ? slotLetter(p.color) : ''}</span>
                 <span className="reorg-parts-name">{shown}</span>
-                <span className="reorg-parts-words">{scriptList ? (p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : '') : fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
+                <span className="reorg-parts-words" data-n={scriptList && p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={scriptList && p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{scriptList ? (p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : '') : fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
               )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
@@ -668,7 +668,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'}<span className="reorg-scene-fold-n"> {scenes.get(p.id)!.length}</span></span>
                 </button>
               )}
-              {(scenes.get(p.id)?.length ?? 0) > 0 && unfolded(p.id) && (() => {
+              {(scenes.get(p.id)?.length ?? 0) > 0 && (unfolded(p.id) || (scriptList && scripts.length === 1)) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
                 return <SceneList sectionId={p.id} rows={scenes.get(p.id)!} label={fill(t('reorgScenesOf'), { name: shown })} untitled={t('reorgUntitled')} grip={t('reorgRowGrip')} canMove={menus}
                   prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} pageOf={pageOf} numberOf={scriptList ? (id) => numbers.get(id) ?? 0 : undefined} here={scriptList ? sceneHere : null} onMove={sceneMove} />;

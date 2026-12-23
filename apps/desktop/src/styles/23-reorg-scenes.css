@@ -35,7 +35,8 @@
 .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-num{ display:none; }
 .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-name{ flex:0 1 auto; text-transform:uppercase; letter-spacing:.1em; font-size:var(--sz-floor); }
 .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-words{ margin:0 auto 0 10px; }
-.reorg-parts[data-one-act] .reorg-parts-list > li > .reorg-parts-row, .reorg-parts[data-one-act] .reorg-parts-list .reorg-scene-fold{ display:none; }
+/* one act: its row, its menu button and its fold go together (Fable, Dec 23); a Title Page's row stays */
+.reorg-parts[data-one-act] .reorg-parts-list > li[data-part-li]:not(:has([data-not-act])) :is(.reorg-parts-row, .reorg-parts-more, .reorg-scene-fold):not(#_){ display:none; }
 .reorg-parts[data-script-scenes] .reorg-scenes{ padding:0 0 6px; }
 .reorg-parts[data-script-scenes] .reorg-scenes > li{ min-height:var(--sz-menu-row-h); gap:8px; padding:0 4px; }
 .reorg-parts[data-script-scenes] .reorg-scene-num{ flex:none; width:3ch; color:var(--text-mid); font-size:var(--sz-menu-row-words); font-variant-numeric:tabular-nums; cursor:default; }
@@ -56,4 +57,14 @@
 /* a Title Page's row stands at the head and is no act: its name as written, no count. And a script with no heading yet says so */
 .reorg-parts[data-script-scenes] .reorg-parts-list [data-not-act] .reorg-parts-name{ text-transform:none; letter-spacing:normal; font-size:var(--sz-menu-row-words); }
 .reorg-parts[data-script-scenes] .reorg-scenes-none{ margin:0; padding:8px 4px; color:var(--text-mid); font-size:var(--sz-menu-row-words); }
-.reorg-parts[data-one-act] .reorg-parts-list > li > .reorg-parts-row[data-not-act]{ display:flex; }
+/* A NARROW MENU (Fable, Dec 23: Nomad at 1366 cut the act's name and the headings): the count gives way first, showing its number alone (its words stay for the pop-up and a screen reader), and a heading goes on to
+   a second line rather than being cut, its number and page on the first. Nomad wraps its headings at every size. */
+.reorg-parts[data-script-scenes]{ container:wz-scenes / inline-size; }
+:root[data-theme='nomad'] .reorg-parts[data-script-scenes] .reorg-scenes > li:not(#_){ align-items:baseline; }
+:root[data-theme='nomad'] .reorg-parts[data-script-scenes] .reorg-scene:not(#_){ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+@container wz-scenes (max-width:279.98px){
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-scenes > li:not(#_){ align-items:baseline; }
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-scene:not(#_){ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-words[data-n]:not(#_){ font-size:0; }
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-words[data-n]:not(#_)::after{ content:attr(data-n); font-size:var(--sz-floor); }
+}

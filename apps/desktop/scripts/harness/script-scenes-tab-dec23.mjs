@@ -135,7 +135,8 @@ await withHarness(async (app) => {
   await open({ secs: [S1] });
   await scenesTab();
   const one = await tab();
-  ok('ST7 a script of one Section has no act row', !!one && one.acts.length === 0 && one.head === 'Scenes 2' && one.rows.length === 2, one);
+  const lone = await ev("[...document.querySelectorAll('.wz-sliver .reorg-parts-list .reorg-parts-more, .wz-sliver .reorg-parts-list [data-scene-fold]')].filter((b) => b.getClientRects().length).length");
+  ok('ST7 a script of one Section has no act row, and none of its buttons is left behind', !!one && one.acts.length === 0 && one.head === 'Scenes 2' && one.rows.length === 2 && lone === 0, { one, lone });
 
   await open({ prose: true });
   await scenesTab();
@@ -143,7 +144,7 @@ await withHarness(async (app) => {
   ok('ST8 a prose Doc\'s list still reads "Sections (2)" with New Section', !!prose && /^Sections \(2\)$/.test(prose.head) && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
 
   const themed = [];
-  for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768]]) {
+  for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {
     await open({ theme, width, height });
     const data = await ev("document.documentElement.getAttribute('data-theme')");
     await scenesTab();
@@ -153,9 +154,11 @@ await withHarness(async (app) => {
     // no act's fold on its count, and Nomad's rows as large as its Names rows
     const clear = await ev("[...document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-li]')].every((li) => { const f = li.querySelector('[data-scene-fold]'); const w = li.querySelector('.reorg-parts-words'); if (!f || !w || !f.getClientRects().length) return true; const rg = document.createRange(); rg.selectNodeContents(w); const a = rg.getBoundingClientRect(), b = f.getBoundingClientRect(); return a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top || a.top >= b.bottom; })");
     const font = await ev("parseFloat(getComputedStyle(document.querySelector('.wz-sliver .reorg-scene')).fontSize)");
-    themed.push({ theme, width, data, head: t?.head, rows: t?.rows.length, seen, clear, font });
+    // no act name and no heading is cut, each page stands on its heading's first line, and a narrow menu's count is its number with the words kept
+    const fit = await ev("(() => { const s = document.querySelector('.wz-sliver [data-reorg-parts]'); const cut = (e) => e.scrollWidth > e.clientWidth + 1; const narrow = s.getBoundingClientRect().width < 280; const w = s.querySelector('.reorg-parts-words[data-n]'); return { names: [...s.querySelectorAll('.reorg-parts-list .reorg-parts-name')].filter(cut).length, headings: narrow || document.documentElement.getAttribute('data-theme') === 'nomad' ? [...s.querySelectorAll('.reorg-scene')].filter(cut).length : 0, level: [...s.querySelectorAll('.reorg-scenes > li')].every((li) => { const h = li.querySelector('.reorg-scene'); const r = h.getBoundingClientRect(), p = li.querySelector('[data-scene-page]').getBoundingClientRect(); const lh = parseFloat(getComputedStyle(h).lineHeight) || parseFloat(getComputedStyle(h).fontSize) * 1.3; const mid = p.top + p.height / 2; return r.height > lh * 1.5 ? mid < r.top + lh * 1.3 : Math.abs(mid - (r.top + r.height / 2)) <= 6; }), narrow, count: w ? [w.title, w.textContent, parseFloat(getComputedStyle(w).fontSize)] : null }; })()");
+    themed.push({ theme, width, data, head: t?.head, rows: t?.rows.length, seen, clear, font, fit });
   }
-  ok('ST9 Arbor, Flux, Nomad and 1366×768: every number, heading and page stands on screen', themed.every((t) => t.data === t.theme && t.head === 'Scenes 4' && t.rows === 4 && t.seen && t.clear && (t.theme !== 'nomad' || t.font >= 15)), themed);
+  ok('ST9 Arbor, Flux, Nomad and 1366×768: every number, heading and page stands on screen', themed.every((t) => t.data === t.theme && t.head === 'Scenes 4' && t.rows === 4 && t.seen && t.clear && (t.theme !== 'nomad' || t.width < 2000 || t.font >= 15) && t.fit.names === 0 && t.fit.headings === 0 && t.fit.level && t.fit.count && t.fit.count[0] === '2 Scenes' && t.fit.count[1] === '2 Scenes' && (t.fit.count[2] === 0) === t.fit.narrow), themed);
 
   ok('ST0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-scenes-tab' });
