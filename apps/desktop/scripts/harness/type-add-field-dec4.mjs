@@ -83,8 +83,12 @@ try { await withHarness(async (app) => {
       if (!f || !f.scope || !f.face) continue;
       await shot(`${id}-empty`);
       const sc = f.scope;
-      ok(`N1 ${at}: the field is the theme's`, f.input.style === 'solid' && f.input.edge === sc.edge && /rgba\(0, 0, 0, 0\)|transparent/.test(f.input.bg) && f.input.size === f.face.size && f.input.ink === f.face.ink && f.input.radius === sc.radius, J({ input: f.input, scope: sc, face: f.face }));
-      ok(`N2 ${at}: both buttons are the theme's`, f.buttons.every((b) => b.style === 'solid' && b.edge === sc.edge && /rgba\(0, 0, 0, 0\)|transparent/.test(b.bg) && b.size === sc.size && b.ink === sc.ink && b.family === sc.family && b.radius === sc.radius), J({ buttons: f.buttons, scope: sc }));
+      // SUPERSEDED (Fable, Dec 23: the drawn look is on every Text tab, a fill and no outline, and "Add a font" wears it). The two originals, verbatim:
+      // ok(`N1 ${at}: the field is the theme's`, f.input.style === 'solid' && f.input.edge === sc.edge && /rgba\(0, 0, 0, 0\)|transparent/.test(f.input.bg) && f.input.size === f.face.size && f.input.ink === f.face.ink && f.input.radius === sc.radius, J({ input: f.input, scope: sc, face: f.face }));
+      // ok(`N2 ${at}: both buttons are the theme's`, f.buttons.every((b) => b.style === 'solid' && b.edge === sc.edge && /rgba\(0, 0, 0, 0\)|transparent/.test(b.bg) && b.size === sc.size && b.ink === sc.ink && b.family === sc.family && b.radius === sc.radius), J({ buttons: f.buttons, scope: sc }));
+      const none = /rgba\(0, 0, 0, 0\)|transparent/;
+      ok(`N1 [successor] ${at}: the field is a filled box with no outline, the faces' size and ink`, none.test(f.input.edge) && !none.test(f.input.bg) && f.input.bg === sc.bg && f.input.size === f.face.size && f.input.ink === f.face.ink && f.input.radius === sc.radius, J({ input: f.input, scope: sc, face: f.face }));
+      ok(`N2 [successor] ${at}: both buttons are the theme's, as the scope's is`, f.buttons.every((b) => none.test(b.edge) && b.bg === sc.bg && b.size === sc.size && b.ink === sc.ink && b.family === sc.family && b.radius === sc.radius), J({ buttons: f.buttons, scope: sc }));
       ok(`N3 ${at}: the typed name, the hint and the buttons' words can be read`, f.input.read >= 4.5 && f.input.hint >= 3 && f.buttons.every((b) => b.read >= 4.5), J({ typed: f.input.read, hint: f.input.hint, buttons: f.buttons.map((b) => b.read) }));
       ok(`N4 ${at}: the field has its own row and nothing runs past the list`, f.buttons.every((b) => b.box[1] >= f.input.box[3] && b.box[0] >= f.list[0] && b.box[2] <= f.list[2]) && f.input.box[0] >= f.list[0] && f.input.box[2] <= f.list[2] && f.input.box[2] - f.input.box[0] >= f.list[2] - f.list[0] - 24 && f.listSpill <= 0, J({ input: f.input.box, buttons: f.buttons.map((b) => b.box), list: f.list, spill: f.listSpill }));
       const typed = await press("document.querySelector('.wz-sliver .wz-type-addinput')");

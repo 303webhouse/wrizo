@@ -29,27 +29,31 @@
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]{ --drawn-fill:#FFFEF6; --drawn-tint:color-mix(in srgb, #FF9800 16%, #FFFEF6); --drawn-chosen-ink:var(--text-hi); --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 70%, var(--drawn-ground)); }
 
 /* BUTTON */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon){
+/* "Add a font" too, its box below and its two buttons here: they stood outlined at 12 beside filled ones at 15 (Fable, Dec 23) */
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon, .wz-type-addgo, .wz-type-addlookup){
   background:var(--drawn-fill); border-color:transparent; box-shadow:none; outline-offset:1px; color:var(--drawn-ink);
   min-height:var(--drawn-h); font-size:var(--drawn-words);
 }
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon, .wz-type-addgo, .wz-type-addlookup):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
 /* CHOSEN */
 /* .reorg-parts-tool too: Footnotes and Endnotes under Sections are such a pair, and the one in force stood unmarked (Fable, Dec 23) */
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-icon, .reorg-parts-tool):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
   background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line);
 }
+:root[data-theme='nomad'] [data-drawn]:not(#_) .reorg-parts-tool:is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){ box-shadow:none; }   /* Nomad rules its own straight line under it (notes-fold-dec22 D6) */
+/* NOMAD'S CAPSULES keep round ends at this look's 44: they were rounded for 32 (nomad-n2-height H7; NOMAD's walk says it for every height) */
+:root[data-nomad][data-theme='nomad'] [data-drawn]:not(#_) :is(.reorg-v2-scope, .reorg-v2-icon):where(:not([data-typed] *)){ border-radius:999px !important; }
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]:not(#_) .wz-page-setup-chip:is([aria-checked='true'], [aria-pressed='true']){ box-shadow:none; }   /* by day Nomad's line is his hand stroke (nomad-v1.css), already under it */
 /* a button with words has room at its sides (Fable, 9:23 pm: "+ New Section" touched both ends) */
 :root [data-drawn]:not(#_) :is(.reorg-parts-tool, .reorg-dockind-btn){ padding-left:10px; padding-right:10px; }
 /* BOX */
-:root [data-drawn]:not(#_) :is(.reorg-v2-style-btn, .wz-type-face, .reorg-v2-fontbox, .wz-type-num, .wz-type-num-box, .wz-page-setup-text, .drawn-box){
+:root [data-drawn]:not(#_) :is(.reorg-v2-style-btn, .wz-type-face, .reorg-v2-fontbox, .wz-type-num, .wz-type-num-box, .wz-page-setup-text, .wz-type-addinput, .drawn-box){
   background:var(--drawn-fill); border-color:transparent; color:var(--drawn-ink); min-height:var(--drawn-h); font-size:var(--drawn-words);
 }
 :root [data-drawn]:not(#_) .reorg-v2-fontbox > .wz-type-face{ background:none; }
 :root [data-drawn]:not(#_) .wz-type-num-box .wz-type-num{ background:none; }
 /* NOTHING SHRINKS (the S4b floor): the Font box keeps its 14 where the size table is smaller, and Arbor's chip words their 13 */
-:root[data-theme='machina'] [data-drawn]:not(#_) .wz-type-face, :root[data-theme='plateau'] [data-drawn]:not(#_) .wz-type-face, :root[data-theme='flux'] [data-drawn]:not(#_) .wz-type-face{ font-size:max(14px, var(--drawn-words)); }
+:root[data-theme='machina'] [data-drawn]:not(#_) :is(.wz-type-face, .wz-type-addinput), :root[data-theme='plateau'] [data-drawn]:not(#_) :is(.wz-type-face, .wz-type-addinput), :root[data-theme='flux'] [data-drawn]:not(#_) :is(.wz-type-face, .wz-type-addinput){ font-size:max(14px, var(--drawn-words)); }
 :root[data-theme='plateau'] [data-drawn]:not(#_) .wz-page-setup-chip{ font-size:max(13px, var(--drawn-words)); }
 /* STEPPER: − and + bare beside the number's box */
 :root [data-drawn]:not(#_) :is(.wz-type-step, .drawn-step > .drawn-btn){ background:none; }
