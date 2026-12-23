@@ -41,7 +41,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
   // alone and still holds every stored character (the 1:1 count the caret restore depends on). `seg` writes plain text with its escapes.
   const escapes = readEscapes(text);
   const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>';
-  const notes = reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
+  const notes = false && reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
   const plainHtml = (s: string, escaped: boolean): string => (notes ? markSpans(escHtml(s), escaped) : escHtml(s));
   const seg = (a: number, b: number): string => {
     let out = '';

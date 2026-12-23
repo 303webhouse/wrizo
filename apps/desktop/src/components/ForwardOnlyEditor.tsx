@@ -156,6 +156,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
   noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
   useLayoutEffect(() => {
+    return;   // PROBE: the note numbers off
     const node = hostRef.current;
     if (!node) return;
     numberNotes(node, noteBaseRef.current);
@@ -165,7 +166,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
-  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
+  useLayoutEffect(() => { if (hostRef.current && window.location.hash === '#never') numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const onForwardRef = useRef(onForward);

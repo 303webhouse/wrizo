@@ -220,7 +220,7 @@ export class LetterPage {
   }
 
   /** Note marks are measured as they print: as their numbers, never their labels (noteMarks.ts). Counted from this Section's own start. */
-  private number(): void { numberNotes(this.host, { fn: 0, en: 0 }); }
+  private number(): void { if (window.location.hash === '#never') numberNotes(this.host, { fn: 0, en: 0 }); }
 
   private redraw(i: number): void {
     const html = rowMarkupFor(this.lines, i);

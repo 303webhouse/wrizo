@@ -729,6 +729,7 @@ function PageEditorView({ id }: { id: string }) {
       const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); return markersIn(r.body).filter((l) => noted.has(l)); });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
     };
+    if (window.location.hash !== '#never') return;   // PROBE
     read();
     return subscribe(read);
   }, [id]);
