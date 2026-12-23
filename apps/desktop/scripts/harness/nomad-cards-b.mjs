@@ -7,7 +7,9 @@
 //   B3  the pointer over a Card (a real mouse move): its corner brackets stand round its bounds (its ::before encloses the Card and carries eight more strokes); the other Cards stay at rest
 //   B4  a Card selected with a real click keeps its brackets after the pointer leaves it
 //   B5  the two Cards 1% apart read as two: each has its own line, the lines do not touch, and each Card's words start at its own left edge (left-aligned)
-//   B6  the open Card (a real double-click) keeps today's cream sheet (#FBF6EA)
+// PARKED, NOT DELETED (Fable, Dec 22, 5:32 pm: "The open Card is day cream at night. It wears the night's own colours, like every other window"):
+//>   B6  the open Card (a real double-click) keeps today's cream sheet (#FBF6EA)
+//   B6b the open Card (a real double-click), by night, wears the night's own window ground (#200D0E)
 //   B7  day: B1, B2 and B3 hold by day too
 // PICTURE 04 (Fable, Dec 17, 10:32 pm, item 3a: "your nomad/cards-b, brought to picture 04's five states (rest, pointer over, selected, dragged, two close together)"; the Wrizors' nomad-ui-04):
 //   B8  the pointer over a Card brightens its words from the muted tone to the ink
@@ -48,7 +50,7 @@ const BOXES = [
   { id: 'cb-e', kind: 'text', x: 0.36, y: 0.4, w: 0.22, h: 0.1, z: 5, text: 'A card with no tag, for comparison.' },
 ];
 const IDS = BOXES.map((b) => b.id);
-const STOCK = [251, 246, 234];
+const STOCK = [251, 246, 234], NIGHT = [32, 13, 14];   // --card-stock (B6, parked) and the night's --chrome-surface (nomad-v1.css)
 
 const lum = ([r, g, b]) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100; };
@@ -234,7 +236,9 @@ await withHarness(async (app) => {
 //>  ok('B5 two Cards 1% apart read as two: a line each, not touching, words from each Card\'s own left edge', apart && own, J({ b: b && { card: b.card, line: b.before.rect, text: b.text }, c: c && { card: c.card, line: c.before.rect, text: c.text } }));
   const kb = caretRect(b), kc = caretRect(c);
   ok('B5b two Cards 1% apart read as two: a caret each, not touching, the right one clear of the left Card, words from each Card\'s own left edge [N1b successor]', !!(kb && kc) && !meet(kb, kc) && kc[0] >= b.card[0] + b.card[2] - 0.5 && own, J({ b: b && { card: b.card, caret: kb, text: b.text }, c: c && { card: c.card, caret: kc, text: c.text } }));
-  ok('B6 the open Card keeps the cream sheet', opened && !!sheet && sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 2), J({ opened, sheet }));
+  // PARKED, NOT DELETED (Fable, Dec 22, 5:32 pm: "The open Card is day cream at night. It wears the night's own colours, like every other window"):
+//>  ok('B6 the open Card keeps the cream sheet', opened && !!sheet && sheet.every((v, i) => Math.abs(v - STOCK[i]) <= 2), J({ opened, sheet }));
+  ok('B6b the open Card wears the night\'s own window ground', opened && !!sheet && sheet.every((v, i) => Math.abs(v - NIGHT[i]) <= 2), J({ opened, sheet }));
   const d1 = restOk(day.rest), d2 = lineOk(day.rest);
   // PICTURE 04's states
   const same = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 2);

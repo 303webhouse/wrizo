@@ -1,0 +1,55 @@
+/* PLANS AND MY PRESETS IN NOMAD (Fable, Dec 22, 3:10 pm: "Plans in Nomad, square corners, no outline where a fill makes the edge"). The eight Plans sheets (40, 41, 42, 44, 45, 47, 47, 48) lay these screens out for every theme that
+   has Plans and take each theme's own words and grounds; what stands here is Nomad's own: a tone where the others draw a line, and her act in Nomad's orange, dark enough by day. Lines that DIVIDE (under a heading, between rows, beside a
+   column) stay. Every corner is square: nothing here or there sets a radius. Every rule is under Nomad; nomad/mount.tsx brings the sheet once. Read live by scripts/harness/plans-nomad-live.mjs. */
+:root[data-nomad][data-theme='nomad']{ --nomad-tone:color-mix(in srgb, var(--nomad-muted) 11%, transparent); --nomad-tone-over:color-mix(in srgb, var(--nomad-muted) 20%, transparent); --nomad-tone-act:color-mix(in srgb, var(--nomad-act) 16%, transparent); }
+
+/* ---------- the act colour: these screens ask for --brass and --choice, which by day are the night's orange (2:1 on the day ground) ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs, .wz-sap, .wz-mine, .wz-pe, .wz-newboard, .wz-kind-chip, .wz-kind-menu, .wz-plan-switch-btn, .wz-plan-switch-menu, .wz-room-sheet, .wz-story-box, .wz-an, .wz-an-card, .board-table, .guide-panel, .wz-plan-set-tag, [data-plan-row][data-an-found]){ --brass:var(--nomad-act); --choice:var(--nomad-act); --accent-rest:var(--nomad-act); }
+
+/* ---------- a window: its ground is its edge. One that stands on the open sky, with no scrim under it, has a soft shadow ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs, .wz-newboard, .wz-kind-menu, .wz-plan-switch-menu, .wz-room-sheet, .wz-story-box, .wz-an, .wz-pe-swatches, .guide-panel){ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-kind-menu, .wz-plan-switch-menu, .wz-story-box, .wz-pe-swatches){ box-shadow:0 18px 40px var(--nomad-lift-shadow, rgba(0, 0, 0, .4)); }
+
+/* ---------- a thing to press or to write in: a tone, a stronger one under the pointer ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-plan-empty-btn:not(.wz-plan-empty-first), .wz-sap-name, .wz-sap-kind, .wz-sap-make, .wz-mine-search, .wz-mine-card, .wz-mine-act, .wz-mine-new, .wz-mine-renaming, .wz-room-close, .wz-story-btn, .wz-story-from, .wz-newboard-name, .wz-newboard-tile, .wz-kind-chip,
+  .wz-plan-switch-btn, .wz-plan-switch-plus, .wz-plan-other-book, .wz-meet-choice, .wz-an-card, .wz-an-yours, .wz-an-field, .wz-an-count, .wz-an-go button, .wz-pe-kind, .wz-pe-chip, .wz-pe-row, .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add, .wz-plan-set-tag, .wz-plan-board, .wz-back-plan-part, .wz-back-plan-add .wz-back-plan-input, .wz-back-plan .wz-back-topart, .wz-pfs-make:disabled, .wz-an-solid:disabled, .wz-sap-item input, .wz-more-search){ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-plan-empty-btn:not(.wz-plan-empty-first), .wz-sap-make, .wz-mine-card, .wz-mine-act, .wz-mine-new, .wz-room-close, .wz-story-btn, .wz-story-from, .wz-newboard-tile, .wz-kind-chip, .wz-plan-switch-btn, .wz-plan-switch-plus, .wz-meet-choice, .wz-an-card, .wz-an-go button,
+  .wz-pe-square, .wz-pe-add, .wz-psap-make, .wz-ct-chip, .wz-ct-add, .wz-back-plan-part, .wz-back-plan .wz-back-topart, .wz-cascade-panel .wz-cascade-action-door):is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-newboard-name, .wz-an-field, .wz-mine-search, .wz-sap-name, .wz-pe-name, .wz-pe-text, .wz-pe-ask, .wz-mine-renaming):focus{ outline:2px solid var(--nomad-act); outline-offset:-2px; border-color:transparent; }
+/* what stands inside another tone is one step quieter, so the two do not add up to a third colour */
+:root[data-nomad][data-theme='nomad'] :is(.wz-room-card, .wz-mine-map, .wz-mine-asks, .wz-room-card-inside, .wz-meet-pic, .wz-mine-blocks i){ border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-mine-map, .wz-mine-asks, .wz-room-card-inside, .wz-meet-pic, .wz-mine-blocks i){ border-left-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-room-card:hover{ background-color:var(--nomad-tone-over); }
+/* the Table is one sheet: its ground against the sky, the lines between its rows */
+:root[data-nomad][data-theme='nomad'] .wz-ct-scroll{ border-color:transparent; }
+
+/* ---------- chosen: the orange tone and an orange line at its left, as a chosen row is in Nomad's menus ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-newboard-tile[aria-checked='true'], .wz-mine-card[aria-pressed='true'], .wz-meet-choice[aria-pressed='true'], .wz-pe-row[data-current]){ border-color:transparent; background-color:var(--nomad-tone-act); box-shadow:inset 3px 0 0 var(--nomad-act); }
+
+/* the Boards pop-out's New Board door */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action.wz-cascade-action-door{ border-color:transparent; background-color:var(--nomad-tone); color:var(--text-hi); }
+
+/* ---------- the rail's own New Page doors, with More and My Presets under them (26-new-doors.css gives a theme that names nothing a line in its word colour) ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-doors .wz-door, :root[data-nomad][data-theme='nomad'] [data-new-doors] :is(.wz-door, [data-new-kind]){ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-doors .wz-door:is(:hover, [aria-expanded='true']), :root[data-nomad][data-theme='nomad'] [data-new-doors] :is(.wz-door, [data-new-kind]):is(:hover, [aria-expanded='true']){ background-color:var(--nomad-tone-over); }
+
+/* ---------- THE GUIDE (New Project, New Page's Guide): it wore the intake's blue-black in both rooms. It names nothing but its colours (21-presets-guide.css, --g-*) ---------- */
+:root[data-nomad][data-theme='nomad'] .guide-panel{ --g-ground:var(--chrome-surface); --g-head:var(--chrome-surface); --g-card:var(--nomad-tone); --g-edge:transparent; --g-ink:var(--nomad-ink); --g-soft:var(--nomad-muted); --g-guide:var(--nomad-muted); --g-on-guide:var(--nomad-ground); --g-rule:var(--ink-border); }
+:root[data-nomad][data-theme='nomad'] .guide-panel :is(.guide-ans, .guide-or, button.wz-guide-mine){ border-color:transparent; background-color:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .guide-panel :is(.guide-ans, .guide-or, button.wz-guide-mine):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .guide-panel button:focus-visible{ outline:2px dashed var(--nomad-act); outline-offset:2px; }
+
+/* ---------- FOUR MENDS (Fable, Dec 22, 5:32 pm) ---------- */
+/* 1. a control that is off can be read: the others dim the whole button, and on Nomad's tone that left Make Page at 1 to 1 by night. Here only its words are fainter: about 3.6 to 1 in both rooms */
+:root[data-nomad][data-theme='nomad']{ --nomad-off:color-mix(in srgb, var(--nomad-muted) 62%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-off:color-mix(in srgb, var(--nomad-muted) 80%, transparent); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs-make, .wz-plan-empty-btn, .wz-story-from, .wz-an-solid, .wz-pe-add):disabled, :root[data-nomad][data-theme='nomad'] .wz-pe .wz-pfs-make:disabled{ opacity:1; border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-off); }
+/* 2. the open Card by night: the night's own window, not the day's cream (it stands on the body, outside the Board; nomad-v1.css gave it the day's ink for the cream, and by day that stays) */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-popup-backdrop{ --card-stock:var(--chrome-surface); --card-hairline:color-mix(in srgb, var(--nomad-muted) 20%, transparent); --ink-on-card:var(--nomad-ink); --ink-on-card-low:var(--nomad-muted); --ink-on-card-meta:var(--nomad-muted); --badge-on-card:var(--nomad-mark); }
+/* 3. the Project's window runs edge to edge: it measured its left from the rail, and Nomad's rail is folded into the corner sign. The sign, and the rail it opens, stand over the window */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-room{ left:0 !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds]:has(.wz-room) :is(.nomad-here, .wz-reorg-rail){ z-index:201; }
+/* the page's word count stands where the window's top edge falls, and its upper half showed above it (Fable, Dec 22, 6:25 pm) */
+:root[data-nomad][data-theme='nomad']:has(.wz-room) .desk-frame-instrument{ visibility:hidden; }
+/* 4. the Back menu's tabs are one height beside a Page: a glyph's tab has 34 at least (nomad-glyphs.css), and Notes, a word, had 26 */
+:root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tabs > .wz-drawer-tab{ height:34px; }

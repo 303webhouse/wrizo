@@ -1,40 +1,40 @@
 /* THE TABLE VIEW OF A BOARD (reorg/CardTable.tsx; PRESETS-B; mockup G22b). Drawn only under ?plans=1 in Machina. It scrolls inside itself, so nothing around the Board moves. */
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-table{ box-sizing:border-box; display:flex; flex-direction:column; gap:10px; width:100%; min-height:0; max-height:calc(100vh - 200px); font-family:var(--font-ui); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-chip, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-add{ box-sizing:border-box; height:28px; background:var(--ink-900); border:1px solid var(--ink-border-strong); border-radius:0; color:var(--text-hi); font:inherit; font-size:max(12px, var(--sz-btn-words)); cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-chip{ display:inline-flex; align-items:center; gap:8px; padding:0 8px 0 10px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-chip i{ font-style:normal; color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-add{ max-width:220px; padding:0 6px; color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-add option, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-add optgroup{ background:var(--ink-900); color:var(--text-hi); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-count{ margin-left:auto; font-size:max(12px, var(--sz-btn-words)); color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-scroll{ min-height:0; overflow:auto; border:1px solid var(--ink-border-strong); background:var(--ink-900); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct{ width:100%; border-collapse:collapse; font-size:max(13px, var(--sz-btn-words)); color:var(--text-hi); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th{ position:sticky; top:0; padding:0; background:var(--ink-900); border-bottom:1px solid var(--ink-border-strong); text-align:left; font-weight:400; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th button{ display:flex; align-items:center; gap:6px; width:100%; padding:8px 12px; background:none; border:0; color:var(--text-mid); font:inherit; font-size:max(10px, var(--sz-card-tag)); letter-spacing:.14em; text-transform:uppercase; cursor:pointer; text-align:left; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th button i{ font-style:normal; font-size:max(8px, var(--sz-card-tag)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th[aria-sort] button{ color:var(--text-hi); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct td{ padding:7px 12px; border-bottom:1px solid var(--ink-border); vertical-align:top; max-width:320px; overflow-wrap:anywhere; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct tbody tr{ cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct tbody tr:hover{ background:var(--ink-800, var(--ink-border)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-name, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-link{ padding:0; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-link{ text-decoration:underline; text-underline-offset:2px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-empty, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct [data-gone]{ color:var(--text-low); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-table button:focus-visible, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-add:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-1px; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-table .board-projection-empty{ padding:10px 12px; margin:0; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-table{ box-sizing:border-box; display:flex; flex-direction:column; gap:10px; width:100%; min-height:0; max-height:calc(100vh - 200px); font-family:var(--font-ui); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-chip, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-add{ box-sizing:border-box; height:28px; background:var(--ink-900); border:1px solid var(--ink-border-strong); border-radius:0; color:var(--text-hi); font:inherit; font-size:max(12px, var(--sz-btn-words)); cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-chip{ display:inline-flex; align-items:center; gap:8px; padding:0 8px 0 10px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-chip i{ font-style:normal; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-add{ max-width:220px; padding:0 6px; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-add option, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-add optgroup{ background:var(--ink-900); color:var(--text-hi); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-count{ margin-left:auto; font-size:max(12px, var(--sz-btn-words)); color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-scroll{ min-height:0; overflow:auto; border:1px solid var(--ink-border-strong); background:var(--ink-900); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct{ width:100%; border-collapse:collapse; font-size:max(13px, var(--sz-btn-words)); color:var(--text-hi); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th{ position:sticky; top:0; padding:0; background:var(--ink-900); border-bottom:1px solid var(--ink-border-strong); text-align:left; font-weight:400; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th button{ display:flex; align-items:center; gap:6px; width:100%; padding:8px 12px; background:none; border:0; color:var(--text-mid); font:inherit; font-size:max(10px, var(--sz-card-tag)); letter-spacing:.14em; text-transform:uppercase; cursor:pointer; text-align:left; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th button i{ font-style:normal; font-size:max(8px, var(--sz-card-tag)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th[aria-sort] button{ color:var(--text-hi); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct td{ padding:7px 12px; border-bottom:1px solid var(--ink-border); vertical-align:top; max-width:320px; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct tbody tr{ cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct tbody tr:hover{ background:var(--ink-800, var(--ink-border)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-name, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-link{ padding:0; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-link{ text-decoration:underline; text-underline-offset:2px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-empty, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct [data-gone]{ color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-table button:focus-visible, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-add:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-1px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-table .board-projection-empty{ padding:10px 12px; margin:0; }
 
 /* Arbor's own: the Table is written in Arbor's chrome face (Machina's is its mono) */
 /* THE SIZE TABLE (Fable, Dec 22, size-presets-brief-dec22.md; Nick's table of Dec 18): max(what it was, the table's name), so 1366 stays and 2560 grows. A window grows with its words, so its lines break where they did. */
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-chip, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-add{ height:max(28px, var(--sz-btn-h)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th button{ min-height:var(--sz-btn-h); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-chip, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-add{ height:max(28px, var(--sz-btn-h)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th button{ min-height:var(--sz-btn-h); }
 /* a row is 30 at 1366 and 40 at 2560, its name and its cells on one line in the middle */
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct td{ height:calc(30px + 10px * var(--wz-t)); padding-top:0; padding-bottom:0; vertical-align:middle; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-name{ display:flex; align-items:center; width:100%; min-height:calc(28px + 10px * var(--wz-t)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct-chip button{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct td{ height:calc(30px + 10px * var(--wz-t)); padding-top:0; padding-bottom:0; vertical-align:middle; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-name{ display:flex; align-items:center; width:100%; min-height:calc(28px + 10px * var(--wz-t)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct-chip button{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); }
 /* above 1366 nothing stretches (his table's rule): Name 420, every other column 220, from the left; the rest is ground */
 @media (min-width:1367px){
-  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .board-table{ width:max-content; max-width:100%; }
-  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct{ width:1px; table-layout:fixed; }
-  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th{ width:220px; }
-  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct th:first-child{ width:420px; }
-  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-ct td{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .board-table{ width:max-content; max-width:100%; }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct{ width:1px; table-layout:fixed; }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th{ width:220px; }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct th:first-child{ width:420px; }
+  :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-ct td{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
