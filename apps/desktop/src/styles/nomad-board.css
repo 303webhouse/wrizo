@@ -213,7 +213,7 @@
   font-family:var(--font-ui); font-weight:500; font-size:round(nearest, calc(12px + 1px * var(--wz-t, 0)), .5px); line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button::after{ content:''; position:absolute; left:0; right:0; top:-8px; bottom:-8px; }   /* the strip's whole height takes the press */
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button:hover{ color:var(--nomad-ink); border-color:var(--nomad-act); }
-:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button[aria-pressed='true']{ color:var(--nomad-act); border-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button[aria-pressed='true']{ color:var(--nomad-act-word); border-color:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button:focus-visible{ outline:none; border-color:var(--nomad-act); border-style:dashed; }
 :root[data-nomad][data-theme='nomad'] .board-canvas:is([data-turning='true'], [data-resizing='true']) .nomad-shape-strip{ visibility:hidden; }
 :root[data-nomad][data-theme='nomad'][data-chrome-receded='true'] :is(.nomad-shape-strip, .nomad-turn), :root[data-nomad][data-theme='nomad'] [data-chrome-receded='true'] :is(.nomad-shape-strip, .nomad-turn){ opacity:0; pointer-events:none; }

@@ -29,7 +29,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-foot{ justify-content:flex-start; gap:0; margin-top:6px; font-size:round(nearest, calc(11.5px + 1.5px * var(--wz-t, 0)), .5px); color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-when{ margin-left:0; flex:none; }
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-from + .wz-noteshome-when::before{ content:'\00B7'; margin:0 5px; }
-:root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-from:is(:hover, :focus-visible){ color:var(--nomad-act); outline:none; }
+:root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-from:is(:hover, :focus-visible){ color:var(--nomad-act-word); outline:none; }
 
 /* ---------- the head: a line of words ---------- */
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-tagview-head{ border-bottom-color:transparent; margin-bottom:calc(20px + 16px * var(--wz-t, 0)); }
@@ -38,7 +38,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-reach > button{ padding:5px 14px; border:1.5px solid transparent; border-radius:999px; background:none; color:var(--nomad-muted); font-size:round(nearest, calc(12.5px + 1.5px * var(--wz-t, 0)), .5px); }
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-reach > button:disabled{ opacity:1; color:color-mix(in srgb, var(--nomad-muted) 62%, transparent); }   /* off, and still read: 3 to 1 or better */
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-noteshome .wz-noteshome-reach > button:disabled{ color:color-mix(in srgb, var(--nomad-muted) 80%, transparent); }
-:root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-reach > button[aria-pressed='true']{ border-color:var(--nomad-act); color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-reach > button[aria-pressed='true']{ border-color:var(--nomad-act); color:var(--nomad-act-word); }
 :root[data-nomad][data-theme='nomad'] .wz-noteshome .wz-noteshome-reach > button:is(:hover, :focus-visible):not(:disabled){ border-color:var(--nomad-act); outline:none; }
 :root[data-nomad][data-theme='nomad'] :is(.wz-noteshome-doors, .wz-noteshome-views) button{ width:32px; height:32px; border:1.5px solid transparent; border-radius:50%; color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-noteshome-doors, .wz-noteshome-views) button:is(:hover, :focus-visible, [aria-pressed='true']){ border-color:var(--nomad-act); color:var(--nomad-act); outline:none; }
