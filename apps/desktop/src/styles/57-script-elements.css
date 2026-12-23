@@ -66,9 +66,9 @@
 .wz-sb-pic{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--sz-menu-row-h); height:var(--sz-menu-row-h); overflow:hidden; background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-mid); }
 .wz-sb-pic img{ width:100%; height:100%; object-fit:cover; }
 .wz-sb-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.wz-sb-line{ display:flex; align-items:baseline; gap:8px; min-width:0; }
-.wz-sb-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
-.wz-sb-as, .wz-sb-board{ flex:none; font-size:var(--sz-floor); color:var(--text-mid); }
+.wz-sb-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; min-width:0; }
+.wz-sb-name{ flex:0 1 auto; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.wz-sb-as, .wz-sb-board{ flex:0 1 auto; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sz-floor); color:var(--text-mid); }
 .wz-sb-words{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.4; color:var(--text-mid); }
 .wz-sb-scenes{ flex:none; color:var(--text-mid); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .wz-sb-form{ margin:0; padding:0 8px; }

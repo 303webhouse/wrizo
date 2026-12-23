@@ -1,6 +1,6 @@
 // STORY BIBLE, LIVE (PRESETS-B; Fable, Dec 22; place-card-brief-dec22.md section 4; picture menus-r2-03). Machina. Real presses. Seeded through the app's own seams.
 //   L [size]  at 2560 and 1366: a script's second Back tab, "Story Bible", lists her Cards of this script first with its scene counts, the name the script used beside a Card called otherwise, Houses and
-//             the rest of the Project in folds, and the Notes tab's own list under them; nothing is saved by looking
+//             the rest of the Project in folds, and the Notes tab's own list under them; no name is cut short; nothing is saved by looking
 //   P         a press on a row opens that Card on its Board
 //   A         + beside Locations makes a Card of her word on the Board that holds the kind, says where, and lists it with its count
 //   N         a script with no Board: the empty words say what makes one show; + beside Characters makes a Board named People, says so, and lists the Card
@@ -78,9 +78,10 @@ await withHarness(async (app) => {
     const folded = await ev(ROWS);
     const under = await ev("(() => { const w = document.querySelector('[data-story-bible]'); const next = w && w.nextElementSibling; return !!next && next.getBoundingClientRect().height > 40 && next.getBoundingClientRect().top >= w.getBoundingClientRect().bottom - 1; })()");
     const cards = await stored(at.board);
+    const whole = await ev("Array.from(document.querySelectorAll('[data-story-bible] .wz-sb-name')).every((e) => e.scrollWidth <= e.clientWidth + 1)");
     ok(`L [${width}] "Story Bible" lists this script's Cards first with its counts, folds Houses and the rest, keeps the Notes tab's list under them, and saves nothing by looking`,
-      /story bible/i.test(tab) && got && J(got.people) === J(WANT_PEOPLE) && J(got.places) === J([['The Quay', '', '2 Scenes']]) && got.heads.some((h) => /^Houses 1/.test(h)) && got.more.length === 0 && J(folded.more) === J([['Jory Oake', '', '']]) && under && cards.length === 5,
-      { tab, got, folded: folded && folded.more, under, n: cards && cards.length, theme: await ev("document.documentElement.getAttribute('data-theme')"), missed });
+      /story bible/i.test(tab) && got && J(got.people) === J(WANT_PEOPLE) && J(got.places) === J([['The Quay', '', '2 Scenes']]) && got.heads.some((h) => /^Houses 1/.test(h)) && got.more.length === 0 && J(folded.more) === J([['Jory Oake', '', '']]) && under && cards.length === 5 && whole,
+      { tab, got, folded: folded && folded.more, under, n: cards && cards.length, theme: await ev("document.documentElement.getAttribute('data-theme')"), whole, missed });
   }
 
   await press('[data-sb-head="person"] [data-sb-row="Mara"] .wz-sb-card', 1600);
