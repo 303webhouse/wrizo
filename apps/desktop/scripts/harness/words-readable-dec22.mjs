@@ -39,18 +39,19 @@ const WIDTHS = [[2560, 1250], [1366, 768]];
 // the census, run in the page: every visible word under its bar (and the ones it cannot judge), as lines the Node side folds
 const CENSUS = `(() => {
   const P = (s) => { const m = /rgba?\\(([^)]+)\\)/.exec(s); if (!m) { const k = /color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?\\)/.exec(s); return k ? [k[1] * 255, k[2] * 255, k[3] * 255, k[4] === undefined ? 1 : +k[4]] : null; } const v = m[1].split(/[ ,\\/]+/).map(Number); return [v[0], v[1], v[2], v[3] === undefined ? 1 : v[3]]; };
-  const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat([1]);
+  const COVERS = (a, r) => { const q = a.getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2; return x >= q.left - 1 && x <= q.right + 1 && y >= q.top - 1 && y <= q.bottom + 1; };   // a box paints behind a word only where the word stands in it (Arbor's rail names stand outside the diamonds they hang from; the point is near the word's start, as the clipped end of a long title lies outside its panel)
+    const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat([1]);
   const L = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const out = [], W = innerWidth, H = innerHeight, probes = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const n = walk.currentNode, t = n.nodeValue.trim(); if (!t || !/[A-Za-z0-9]/.test(t)) continue; const e = n.parentElement; if (!e) continue;
-    const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+    const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top + r.height / 2 > H || r.top + r.height / 2 < 0) continue;   // a word whose middle is outside the window is not read (it has no panel behind it to find)
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const cx = Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), cy = Math.min(H - 1, Math.max(0, r.top + r.height / 2)); const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
-    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
-    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { if (a !== e && !COVERS(a, r)) continue; const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
+    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.webkitTextFillColor) || P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
     const a = L(fg), b = L(bg), c = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); const px = parseFloat(cs.fontSize); const dis = !!e.closest('[disabled],[aria-disabled="true"]');
     const bar = (px >= ${LARGE_PX}) ? ${BAR_LARGE} : dis ? ${BAR_OFF} : ${BAR};
     if (c < bar) {
@@ -59,14 +60,15 @@ const CENSUS = `(() => {
     }
   }
   // a MARK with no words that is OFF (a disabled icon button) reads 3 to 1 as well (the brief: "for a control that is off, for a mark with no words")
-  for (const svg of document.querySelectorAll('button svg, [role="button"] svg')) {
-    const e = svg.closest('button,[role="button"]'); if (!e || !e.closest('[disabled],[aria-disabled="true"]')) continue;
-    const r = svg.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+  for (const svg of document.querySelectorAll('button svg, [role="button"] svg, .wz-reorg-box svg')) {
+    const e = svg.closest('.wz-reorg-box') || svg.closest('button,[role="button"]'); if (!e) continue;
+    if (!e.closest('[disabled],[aria-disabled="true"]') && !svg.closest('.wz-reorg-box')) continue;   // an icon that is off, or the icon in a rail box (the pins)
+    const r = svg.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top + r.height / 2 > H || r.top + r.height / 2 < 0) continue;   // a word whose middle is outside the window is not read (it has no panel behind it to find)
     const cs = getComputedStyle(svg); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = svg; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
-    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
-    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+    const stack = []; let img = false; for (let a = e; a; a = a.parentElement) { if (a !== e && !COVERS(a, r)) continue; const s = getComputedStyle(a); const b = P(s.backgroundColor); if (s.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
+    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg0 = (cs.stroke !== 'none' && P(cs.stroke)) || (cs.fill !== 'none' && P(cs.fill)) || P(cs.color); if (!fg0) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
     const a2 = L(fg), b2 = L(bg), c = (Math.max(a2, b2) + .05) / (Math.min(a2, b2) + .05);
     if (c < ${BAR_OFF}) out.push({ ratio: Math.round(c * 100) / 100, bar: ${BAR_OFF}, word: '(mark) ' + String(e.getAttribute('aria-label') || e.getAttribute('data-tip') || e.title || '').slice(0, 26), cls: 'mark ' + e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().split(/\\s+/).slice(0, 2).join('.') + ' (off)', px: 0, pic: img });
   }
@@ -93,7 +95,7 @@ for (const T of THEMES) {
     for (const room of T.rooms) {
       const tag = `${T.id} ${room} ${W}`;
       const found = new Map(), pics = new Map(), reached = [], missed = [];
-      let worn = null, probe = null;
+      let worn = null, probe = null, faces = null;
       try {
         await withHarness(async (app) => {
           const ev = (js) => app.evalJs(js);
@@ -116,8 +118,9 @@ for (const T of THEMES) {
 
           await app.emulateDpr(1, W, H);
           await app.goto('/');
-          const seeds = [['wrizo-first-run-complete', '1'], ['wrizo-intake', '0'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '5'], ['wrizo-theme', T.store], ...T.extra];
-          await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of ${J(seeds)}) localStorage.setItem(k, v); history.replaceState(null, '', '/${T.search}#/'); true`);
+          // her settings, not collections: each key written by name (the seeding law: nothing past the seams but a setting, and never through a variable key)
+          const nomadOn = T.id === 'nomad';
+          await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-intake', '0'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-theme', ${J(T.store)}); if (${J(nomadOn)}) { localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); } history.replaceState(null, '', '/${T.search}#/'); true`);
           await app.reload();
           await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoCreateBinder && !!window.wrizoThemePrefs && !document.querySelector('.wz-splash')", { label: 'the seams', timeout: 25000 });
           const ids = await ev(seedPages);
@@ -134,6 +137,7 @@ for (const T of THEMES) {
             await sleep(1800);
           };
           await goTo(`#/page/${ids[0]}`);
+          faces = await ev("(() => { const cs = getComputedStyle(document.documentElement); return { mono: cs.getPropertyValue('--font-mono').trim(), label: cs.getPropertyValue('--font-chromeLabel').trim() }; })()");
           worn = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: ${T.roomAttr ? `document.documentElement.getAttribute(${J(T.roomAttr)})` : 'null'}, page: document.documentElement.getAttribute('data-page'), pref: window.wrizoThemePrefs.get().page })`);
 
           // the census sees: a probe just under the bar is found, one just over is not
@@ -151,6 +155,13 @@ for (const T of THEMES) {
             const n = await ev(`[...document.querySelectorAll(${J(sel + ' [role=tab]')})].filter((e) => e.getBoundingClientRect().width > 0).length`);
             for (let i = 0; i < Math.min(n, 4); i += 1) if (await click(sel + ' [role=tab]', i, 700)) await take(`${side}-${i}`);
             if (!n) missed.push(`${side} menu tabs`);
+          }
+          // Arbor draws its menus in its own panels: where the two classes found no tab, read every visible drawer tab on the screen (either menu), once
+          if (missed.some((m) => /menu tabs$/.test(m))) {
+            const g = '.wz-drawer-tabs [role=tab]';
+            const n = await ev(`[...document.querySelectorAll(${J(g)})].filter((e) => e.getBoundingClientRect().width > 0).length`);
+            for (let i = 0; i < Math.min(n, 8); i += 1) if (await click(g, i, 700)) await take(`menus-${i}`);
+            if (n) { for (let k = missed.length - 1; k >= 0; k -= 1) if (/menu tabs$/.test(missed[k])) missed.splice(k, 1); }
           }
           // 4 the five modes
           const nm = await ev("[...document.querySelectorAll('.desk-mode-tab')].filter((e) => e.getBoundingClientRect().width > 0).length");
@@ -183,6 +194,7 @@ for (const T of THEMES) {
       for (const m of missed) console.log(`MISSED ${tag} ${m}`);
       const wantRoom = T.want ? T.want[room] : null;
       ok(`W0 [${tag}] the page wears ${T.id} in its ${room} room, with the page tone set by the setting`, !!worn && worn.theme === T.store && (!T.roomAttr || worn.room === wantRoom) && worn.pref === (room === 'night' ? 'dark' : 'light') && (T.id === 'arbor' && room === 'day' ? true : worn.page === (room === 'night' ? 'dark' : 'light')), worn);
+      ok(`F0 [${tag}] --font-mono is the theme's own label face (row 11: not ui-monospace, which Windows does not have)`, !!faces && faces.mono === faces.label && faces.mono !== '' && !/ui-monospace|courier/i.test(faces.mono), faces);
       ok(`P0 [${tag}] the census sees a probe under the bar and not one over it`, !!probe && probe.under === true && probe.over === false, probe);
       ok(`S0 [${tag}] the screens were reached (${reached.length} read: ${reached.join(', ').slice(0, 160)})`, reached.length >= 12 && (T.id === 'flux' ? ['page', 'board'] : ['page', 'board', 'more-menu', 'connect-list']).every((s) => reached.includes(s)) && !missed.some((m) => /did not open/.test(m)), { reached: reached.length, missed });
       ok(`C0 [${tag}] every visible word reads at the bar (${found.size} under it before exceptions; ${pics.size} over a picture, listed)`, lows.length === 0, lows.slice(0, 16).map((f) => `${f.ratio} "${f.word}" ${f.cls} @${f.screen}`));
