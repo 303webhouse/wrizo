@@ -226,7 +226,7 @@ const HMUT = [
   ['the words are not escaped', (t) => t.replace('out += escH(rest[i]);', () => 'out += rest[i];')],
   ['the lines of a paragraph are run together', (t) => t.replace('prev.html += `<br>\\n${html}`', () => 'prev.html += html')],
   ['a heading is read as a paragraph', (t) => t.replace("kind = 'h';", () => "kind = 'p';")],
-  ['a block indent is dropped', (t) => t.replace("block ? `margin-left:${block * 2}em` : ''", () => "''")],
+  ['a block indent is dropped', (t) => t.replace("block || inward ? `margin-left:${(block + inward) * 2}em` : ''", () => "''")],
 ];
 for (const [name, fn] of HMUT) {
   const after = hExists ? fn(hText) : hText;

@@ -23,6 +23,7 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from './clipboardFormat';
 import { getSelectionOffsets } from './caretOffset';
+import { afterEdits, healRuns } from './markRuns';
 import type { EditKind } from './textUndo';
 
 export interface HiddenMarkHost {
@@ -84,7 +85,12 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
   // text typed there lands after the run's closing mark instead of inside the run.
   let pending: { mark: string; at: number; exit?: boolean } | null = null;
 
-  const commit = (r: EditResult | { text: string; caret: number }, kind: EditKind) => { exit = null; host.commit(r, kind); };
+  // a number taken off a line in the middle of a list (Backspace or Delete in front of its words) must not start the rest again at 1: the next numbered line carries on, in the same step (N-1, Fable's 9:10 pm 4)
+  const commit = (r: EditResult | { text: string; caret: number }, kind: EditKind) => {
+    exit = null;
+    const h = healRuns(host.plainNow(), r.text);
+    host.commit(h.edits.length === 0 ? r : { ...r, text: h.text, caret: afterEdits(r.caret, h.edits) }, kind);
+  };
 
   const repairInput = (after: string): { text: string; caret: number } | null => {
     const before = beforeEdit;

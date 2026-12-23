@@ -33,6 +33,7 @@ export const FLUX_OVERRIDES = {
     inkDrawOnBoard: 'Draw on a Circuit',   // the Page's INK door, in Flux's word for a Board
     plainTrackerSwitch: 'Use Skin Progress Tracker',   // the plain Progress Tracker's switch: Flux's word for a theme is Skin (cascadeThemeTitle)
     linksKindCard: 'Node',   // the theme's own card word [deskLexicon §62]
+    scriptHerCard: 'Her Node',   // a script's Names: the mark that opens her Card (TUTOR-B)
     // Round 2: the card footer's own connecting phrase ("— grafted to: <label>"
     // Arbor, composed at BoardEditor.tsx's call site as "— {prefix}: {label}").
     // ITEM arbor-quiet-brass / Flux fix 5 — the Progress-style option reads

@@ -411,6 +411,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // C5 (Nick, Dec 2, 4:17 pm item 5): A CARD IS A CARD in every theme, and the two doors that said "port" say what they do. (Flux's "node" and Machina's "block" stay in their own tables, under this one.)
   graftPlaceThis: 'Place on a Card…',
   linksKindCard: 'Card',
+  scriptHerCard: 'Her Card',
   graftGroupCards: 'Cards',
   // Fable, Dec 3, 1:55 pm: a label that names a card is in Title Case. The row as it stood: graftPlanCardsOne: '1 card',
   graftPlanCardsOne: '1 Card',

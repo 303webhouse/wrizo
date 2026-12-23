@@ -21,7 +21,7 @@
 .wz-refs-paste{ font:inherit; color:inherit; background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 30%, transparent); border-radius:4px; padding:.5em .7em; resize:vertical; }
 .wz-refs-acts{ display:flex; gap:.6em; justify-content:flex-end; }
 .wz-refs-acts button{ font:inherit; color:inherit; background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:4px; padding:.35em .9em; cursor:pointer; }
-.wz-refs-acts button:disabled{ opacity:.45; cursor:default; }
+.wz-refs-acts button:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-refs-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.7em; }
 .wz-refs-list label{ display:flex; gap:.6em; align-items:flex-start; }
 .wz-refs-line{ overflow-wrap:anywhere; }

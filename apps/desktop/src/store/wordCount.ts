@@ -1,4 +1,4 @@
-import { withoutFontMarks } from './markRuns';
+import { withoutFontMarks, withoutListMarkers } from './markRuns';
 import { wordsOnly } from '../reorg/footnotes';
 
 // the ONE word counter: text is read through withoutFontMarks first (a span's inner space would count); the server counts the same way (polish10-wordcount.mjs holds them equal) [wordCount §1]
@@ -8,7 +8,7 @@ let lastText: string | null = null;
 let lastCount = 0;
 export function wordCount(text: string): number {
   if (text === lastText) return lastCount;
-  const t = wordsOnly(withoutFontMarks(text ?? '')).trim();
+  const t = withoutListMarkers(wordsOnly(withoutFontMarks(text ?? ''))).trim();   // and a list's marker (a bullet, a number, a letter) is not one of her words either [wordCount §2]
   const n = t ? t.split(/\s+/).length : 0;
   lastText = text;
   lastCount = n;

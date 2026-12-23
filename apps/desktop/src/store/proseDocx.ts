@@ -1,6 +1,7 @@
 import { zipStore } from './zipStore';
 import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
+import { KIND_LEVELS, type NumberKind } from './markRuns';
 import { proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
@@ -34,18 +35,26 @@ function run(s: Seg): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-function para(b: Block, line: number, sect = ''): string {
-  const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list ? 'ListParagraph' : '';
-  const left = b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
-  const first = b.tabs ? b.tabs * 720 : 0;
+function para(b: Block, line: number, sect = '', real: number | null = null): string {
+  const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
+  // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
+  const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
+  const first = b.tabs && !b.num && !b.bullet ? b.tabs * 720 : 0;   // a bullet's tabs are its level (below), not a first line's push
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
+  if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
   if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
-  if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
+  if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
+  else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
+  else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
+  const face = b.lines[0]?.[0];
+  // a real list's number is written by Word in the paragraph mark's face: her font and size go there (the mark's properties come after the justification and before a section's break, as the schema says)
+  if (b.num && real !== null && (face?.font || face?.points != null)) { const m = run({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>.*?<\/w:rPr>/); if (m) p.push(m[0]); }
   if (sect) p.push(sect);
-  const runs = b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
+  const label = b.num && real === null ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }) : '';
+  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 }
 
@@ -67,7 +76,57 @@ const noteStyles = (kind: 'footnote' | 'endnote'): string => {
 const styles = (): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${
   LEVELS.map(([n, sz, it]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/>${it ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`).join('')
 }<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0"/></w:pPr></w:style></w:styles>`;
-const numbering = (): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪'].map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${[1, 2, 3].map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}</w:numbering>`;
+// the three more bullets (N-2) are in the file only when a line uses one: a Page with none is written exactly as it always was
+// REAL WORD LISTS (Fable, Dec 23, 1:45 am: "real Word lists, half an inch a level"). A run of numbered lines is one Word list: one `w:num` for it (its own start, so a carry-on is the page's own count and a second list never runs on from the first), one abstract list for its kind with the
+// levels' own formats (1 a i, I A 1, 1 1.1 1.1.1, the closing dot or paren), each level half an inch (720) in. The page's count is the truth: the planner counts the run the way Word will, from its first line, and compares every label with the page's; a run Word would write
+// differently (a letter list past z, where Word repeats the letter; numerals past 3999; a list that starts or skips below its first level; a heading in it) keeps its counted labels as it did, so the file and the page can never disagree.
+export interface WordList { numId: number; kind: NumberKind; level: number; start: number }
+const WORD_KINDS: readonly NumberKind[] = ['decimal-dot', 'decimal-paren', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'outline'];
+const WORD_FMT: Readonly<Record<string, string>> = { decimal: 'decimal', 'lower-alpha': 'lowerLetter', 'upper-alpha': 'upperLetter', 'lower-roman': 'lowerRoman', 'upper-roman': 'upperRoman' };
+const WORD_LEVELS = 6, FIRST_LIST_ID = 7, KIND_BASE = 10;
+const wordNo = (n: number, style: string): string | null => {
+  if (style === 'lower-alpha' || style === 'upper-alpha') { const c = String.fromCharCode(97 + ((n - 1) % 26)).repeat(Math.floor((n - 1) / 26) + 1); return style === 'upper-alpha' ? c.toUpperCase() : c; }
+  if (style === 'lower-roman' || style === 'upper-roman') {
+    if (n >= 4000) return null;
+    let r = n, out = '';
+    for (const [v, t] of [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']] as const) while (r >= v) { out += t; r -= v; }
+    return style === 'upper-roman' ? out.toUpperCase() : out;
+  }
+  return String(n);
+};
+/** The label Word writes for a level of a kind, given the counters of the levels above it (null: Word cannot say it as the page does). */
+function wordLabel(kind: NumberKind, level: number, counters: readonly number[]): string | null {
+  if (kind === 'outline') return counters.slice(0, level + 1).join('.');
+  const styles = KIND_LEVELS[kind];
+  const no = wordNo(counters[level], styles[level % styles.length]);
+  return no === null ? null : no + (kind === 'decimal-paren' ? ')' : '.');
+}
+/** Which blocks are written as a real Word list: run id to its list. */
+export function wordLists(blocks: readonly Block[]): Map<number, WordList> {
+  const runs = new Map<number, Block[]>();
+  for (const b of blocks) if (b.num) { const r = runs.get(b.num.run); if (r) r.push(b); else runs.set(b.num.run, [b]); }
+  const out = new Map<number, WordList>();
+  for (const [run, items] of runs) {
+    const first = items[0].num!;
+    if (first.level !== 0) continue;
+    const counters: number[] = [];
+    let prev = -1, ok = true;
+    items.forEach((b, k) => {
+      if (!ok) return;
+      const n = b.num!;
+      if (n.kind !== first.kind || n.level >= WORD_LEVELS || n.level > prev + 1) { ok = false; return; }
+      counters.length = Math.min(counters.length, n.level + 1);
+      counters[n.level] = k === 0 ? first.n : (counters[n.level] ?? 0) + 1;
+      if (wordLabel(n.kind, n.level, counters) !== n.label) ok = false;
+      prev = n.level;
+    });
+    if (ok) out.set(run, { numId: FIRST_LIST_ID + out.size, kind: first.kind, level: 0, start: first.n });
+  }
+  return out;
+}
+const levelText = (kind: NumberKind, l: number): string => (kind === 'outline' ? Array.from({ length: l + 1 }, (_, k) => `%${k + 1}`).join('.') : `%${l + 1}${kind === 'decimal-paren' ? ')' : '.'}`);
+const listLevels = (kind: NumberKind): string => Array.from({ length: WORD_LEVELS }, (_, l) => { const styles = KIND_LEVELS[kind]; return `<w:lvl w:ilvl="${l}"><w:start w:val="1"/><w:numFmt w:val="${WORD_FMT[styles[l % styles.length]]}"/><w:lvlText w:val="${levelText(kind, l)}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${(l + 1) * 720}" w:hanging="540"/></w:pPr></w:lvl>`; }).join('');
+const numbering = (more: boolean, lists: readonly WordList[] = []): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪', '–', '→', '✓'].slice(0, more ? 6 : 3).map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${WORD_KINDS.filter((k) => lists.some((l) => l.kind === k)).map((k) => `<w:abstractNum w:abstractNumId="${KIND_BASE + WORD_KINDS.indexOf(k)}"><w:multiLevelType w:val="multilevel"/>${listLevels(k)}</w:abstractNum>`).join('')}${[1, 2, 3, 4, 5, 6].slice(0, more ? 6 : 3).map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}${lists.map((l) => `<w:num w:numId="${l.numId}"><w:abstractNumId w:val="${KIND_BASE + WORD_KINDS.indexOf(l.kind)}"/><w:lvlOverride w:ilvl="${l.level}"><w:startOverride w:val="${l.start}"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`;
 // ---- her page setup: margins (the screen's own 0.684 and 1.526 inch), the head and the foot
 const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
 /** The head or the foot of one setup: her line (centred, small), then the page number where she put it. A foot with only a centred number is the file's first foot, written as it always was. Null: nothing stands there. */
@@ -109,7 +168,8 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   // a setup's last paragraph carries the break to the next (Word's own section break, on a new page); the document's last setup ends the body
   const lastOf = (k: number): number => { let at = -1; doc.blocks.forEach((b, i) => { if ((b.sec ?? 0) === k) at = i; }); return at; };
   const breaks = new Map<number, string>(doc.pages.slice(0, -1).map((_, k) => [lastOf(k), sect(k, false)]));
-  const body = doc.blocks.map((b, i) => para(b, Math.round(doc.pages[b.sec ?? 0].lineSpacing * 240), breaks.get(i))).join('');
+  const lists = wordLists(doc.blocks);
+  const body = doc.blocks.map((b, i) => para(b, Math.round(doc.pages[b.sec ?? 0].lineSpacing * 240), breaks.get(i), b.num ? lists.get(b.num.run)?.numId ?? null : null)).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();
   const files: Array<[string, string]> = [
@@ -118,7 +178,7 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
     ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`])])],
     ['word/document.xml', document(body, sect(doc.pages.length - 1, true))],
     ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}</w:styles>`)],
-    ['word/numbering.xml', numbering()],
+    ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list)]),

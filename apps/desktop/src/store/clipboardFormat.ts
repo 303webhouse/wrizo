@@ -46,7 +46,7 @@ const signature = (v: Array<{ ch: string; style: string }>): string => v.map((x)
 
 /** One line's share of a copy: the selection [a, b) in that line's own positions. */
 function linePiece(line: string, a: number, b: number): { plain: string; fragment: string; fellBack: boolean } {
-  const leadLen = readLead(line).length;
+  const leadLen = readLead(line, { lists: true }).length;
   const keepLead = a === 0 && (b > leadLen || b === line.length);
   const rest = line.slice(leadLen);
   let ra = Math.max(a, leadLen) - leadLen;
@@ -89,8 +89,8 @@ function linePiece(line: string, a: number, b: number): { plain: string; fragmen
   }
   const fragment = leadText + body;
   // the line reads back as the same characters with the same styles, or it is written as literal text
-  const back = visibleOf(fragment.slice(readLead(fragment).length));
-  if (readLead(fragment).length === leadText.length && signature(back) === signature(chosen)) return { plain, fragment, fellBack: false };
+  const back = visibleOf(fragment.slice(readLead(fragment, { lists: true }).length));
+  if (readLead(fragment, { lists: true }).length === leadText.length && signature(back) === signature(chosen)) return { plain, fragment, fellBack: false };
   return { plain, fragment: leadText + escapeTyped(plain, leadText, leadText.length), fellBack: true };
 }
 
@@ -131,7 +131,7 @@ export function putOnClipboard(dt: DataTransfer, p: CopyPayload, hers = true): v
 // the paste half: the Voice Wall runs first; Wrizo's markup is used only when the envelope reads and the markup shows exactly the characters a literal paste would, otherwise the paste is literal [clipboardFormat §3]
 
 const lf = (t: string): string => t.replace(/\r\n?/g, '\n');   // a platform clipboard may carry text/plain with CRLF; the envelope does not
-const stripAll = (t: string): string => t.split('\n').map(stripLine).join('\n');
+const stripAll = (t: string): string => t.split('\n').map((l) => stripLine(l, { lists: true })).join('\n');
 
 /** The fragment a paste's Wrizo envelope carries, or null when it cannot be trusted: not JSON, not version 1, no text, a plain text that
  *  is not the text/plain pasted beside it (a stale envelope, or another app's text), or markup that does not read as its own plain text. */
@@ -155,15 +155,15 @@ function fitFragment(fragment: string, text: string, at: number): string {
   const prefix = text.slice(ls, at);
   const lines = fragment.split('\n');
   let first = lines[0];
-  if (readLead(prefix).length !== prefix.length) first = first.slice(readLead(first).length);
+  if (readLead(prefix, { lists: true }).length !== prefix.length) first = first.slice(readLead(first, { lists: true }).length);
   const le = text.indexOf('\n', at);
   const line = text.slice(ls, le < 0 ? text.length : le);
-  const lead = readLead(line).length;
+  const lead = readLead(line, { lists: true }).length;
   const p = at - ls - lead;
   if (p >= 0) {
     const kinds = new Set(readMarks(line.slice(lead)).filter((r) => p >= r.open + r.mark.length && p <= r.close).map((r) => r.kind));
     if (kinds.size) {
-      const fl = readLead(first).length;
+      const fl = readLead(first, { lists: true }).length;
       const rest = first.slice(fl);
       first = first.slice(0, fl) + removeMarkers(rest, readMarks(rest).filter((r) => kinds.has(r.kind)));
     }

@@ -54,7 +54,7 @@ export function DrawerTabs<T extends string>({ items, notes, value, onChange, la
   const hasNotes = !!notes && items.some(it => notes[it.id] != null);
   return (
     <div className="wz-drawer-tabbar">
-    <div className="wz-drawer-tabs" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+    <div className="wz-drawer-tabs" role="tablist" aria-label={label} data-long={items.some((i) => typeof i.label === 'string' && i.label.length > 10) ? '' : undefined} onKeyDown={onKeyDown}>
       {items.map(it => (
         <button
           key={it.id}

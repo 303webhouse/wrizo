@@ -2,6 +2,7 @@ import type { JournalEntry, Project } from '../types';
 import { firstLine } from './entryText';
 import { liveBoxes } from './boxTombstones';
 import { stripMarkdownConventions } from './draftFormat';
+import { listsForMarkdown, listsForPlain } from './listFile';
 import { serializeScriptDoc, plainScriptWords } from './scriptText';
 import { outlineBody } from './outlineText';
 import { bibliographyBody } from './bibliographyText';
@@ -136,6 +137,13 @@ ${INK_PLACEHOLDER} (drawn on the board itself)`);
 // than perfectly (S3's own words) — a Script page uses the existing
 // serializeScriptDoc; a Board uses the card-list rendering above.
 export function pageBodyFormatted(entry: JournalEntry): string {
+  const dialect = pageBodyDialect(entry);
+  // N-2: a numbered line is written with its counted number ("1. words"), and the three more bullets as the glyph she sees; the page's own dialect (pageBodyDialect) keeps its marker for the roads that read it (Publish's web page, Word, the PDF)
+  return entry.pageType === 'script' || entry.pageType === 'board' || entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography' ? dialect : listsForMarkdown(dialect);
+}
+
+/** The page's words as the page keeps them, markers and all: the source the web page, Word and the PDF are made from (they count the numbers themselves). */
+export function pageBodyDialect(entry: JournalEntry): string {
   if (entry.pageType === 'script') return entry.script ? serializeScriptDoc(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry);
   // PAGE TEMPLATES - an Outline writes its derived numbers (no leading tab: that is a code block in Markdown) and a Bibliography one
@@ -152,6 +160,12 @@ export function pageBodyPlain(entry: JournalEntry): string {
   if (entry.pageType === 'board') return boardBody(entry, true); // the .txt strips the cards' conventions and style spans to their words [pageExport §2]
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'plain');
   if (entry.pageSettings?.template === 'bibliography') return bibliographyBody(entry.text ?? '', 'plain');
+  return stripMarkdownConventions(listsForPlain(entry.text ?? ''));   // N-2: the counted number is written ("1. words"); nothing else of the marks is
+}
+
+/** The words with every mark and every number taken out: what is COUNTED (a number is not a word she wrote). Same as the .txt for a page with no list. */
+export function pageBodyBare(entry: JournalEntry): string {
+  if (entry.pageType === 'script' || entry.pageType === 'board' || entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') return pageBodyPlain(entry);
   return stripMarkdownConventions(entry.text ?? '');
 }
 
@@ -159,6 +173,10 @@ export interface PageExportFiles {
   base: string; // filename WITHOUT extension — callers append .md / .txt
   md: string;
   txt: string;
+  /** N-2: the page as it keeps itself, markers and all (the web page, Word and the PDF read this, and count the numbers themselves) */
+  src: string;
+  /** N-2: the words with no number written (what is counted) */
+  bare: string;
 }
 
 // SCRIPT #7 (finding 30): a screenplay's first line is a slugline or FADE IN, so its file is named for its Doc and its Part. With neither, its first line.
@@ -207,6 +225,8 @@ export function exportPageFiles(entry: JournalEntry): PageExportFiles {
     base,
     md: withInkNote(pageBodyFormatted(entry), entry),
     txt: withInkNote(pageBodyPlain(entry), entry),
+    src: withInkNote(pageBodyDialect(entry), entry),
+    bare: withInkNote(pageBodyBare(entry), entry),
   };
 }
 

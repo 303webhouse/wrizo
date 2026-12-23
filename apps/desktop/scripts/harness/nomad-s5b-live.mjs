@@ -9,6 +9,8 @@
 // Run: node scripts/harness/nomad-s5b-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
+process.env.WS_REORG = '1';   // the look she has: without it the harness opens the old one (Fable, Dec 22, 9:19 pm: every check of Nomad's)
+
 process.env.WS_FLOURISH = '1';   // the moving splash is a flourish; the driver pins flourishes off unless a file asks
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];

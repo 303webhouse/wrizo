@@ -35,7 +35,8 @@ export const TOOLS: readonly Tool[] = ['bold', 'italic', 'underline', 'strike', 
 /** Every action the formatter knows (store/draftFormat.ts FormatAction), as the tool it is: the check reads the union and fails on an action with no tool here. The symbols are a picker, not an action: they are in TOOLS and in no action. */
 export const TOOL_OF_ACTION: Readonly<Record<string, Tool>> = {
   bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strike', sup: 'superscript', sub: 'subscript', heading: 'heading', 'heading-up': 'headingSteps', 'heading-down': 'headingSteps', spacing: 'spacing',
-  para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', quote: 'quote', indent: 'indent', outdent: 'outdent',
+  para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', 'bullet-dash': 'bullets', 'bullet-arrow': 'bullets', 'bullet-tick': 'bullets',
+  number: 'numbers', 'number-paren': 'numbers', 'number-lower-alpha': 'numbers', 'number-upper-alpha': 'numbers', 'number-lower-roman': 'numbers', 'number-upper-roman': 'numbers', 'number-outline': 'numbers', 'list-start-up': 'numbers', 'list-start-down': 'numbers', 'list-carry': 'numbers', quote: 'quote', indent: 'indent', outdent: 'outdent',
   'block-indent': 'indent', 'block-outdent': 'outdent', 'align-left': 'align', 'align-center': 'align', 'align-right': 'align', footnote: 'footnote', endnote: 'endnote',
 };
 /** WHAT IS OUT FRONT AND WHAT IS IN MORE, TYPE BY TYPE (Fable's round 2, Dec 22, 4:21 pm, section 3: "out front, in this order"). Out front is a list of GROUPS, in order (a row of buttons breaks between groups, never inside one); More is a list; what a type HIDES is its rows (below); every tool of the type is in exactly one of the three. Paragraph (the box) and H1 H2 H3 are the one `heading` tool: its look is the type's (`headingLook`). A kept tool (one she has used on the Page) stands out front in a group of its own at the end. */
@@ -56,7 +57,8 @@ export interface TabWords { text: string; middle: string; parts: string; plan: s
 export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default", and the Back menu's tabs for a script; Fable's 8:26 pm: turn the words on
 /** THE WORDS THAT ARE BUILT (Fable, Dec 22, 8:26 pm): "A tab whose inside isn't built keeps what it holds, under the word of what it holds: a paper's middle tab says Ink until Figures stands, a story's says Ink until Names does." A word is shown only when the tab behind it holds what the word promises. Scenes and Structure are the same Sections and the same Plan under the script's own word, so they stand; the rest wait for the lane that builds their inside, and each lane flips ITS word here in its own tip: Names (TUTOR-B), Figures (INK, Marks and Figures), Elements (TUTOR-B; the word also waits for Nick: he has asked whether it is the trade's own), Style (POLISH), Story Bible (PRESETS-B), Sources (TRUST). */
 // STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
-export const WORDS_BUILT: ReadonlySet<string> = new Set(['Scenes', 'Structure', 'Style']);
+// STORY BIBLE IS BUILT (reorg/StoryBible.tsx; PRESETS-B, Dec 23): a script's second Back tab says it
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Scenes', 'Structure', 'Style', 'Story Bible']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,
