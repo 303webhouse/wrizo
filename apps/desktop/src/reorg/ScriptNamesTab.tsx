@@ -5,6 +5,8 @@
 import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ScriptRename } from './ScriptRename';
 import { keepRename, lastRename, undoRename, type Renamed } from './renameEverywhere';
+import { cardFor } from './renameCard';
+import { takeFirstName } from '../store/storyBibleStore';
 import { characterKey, locationKey } from '../store/scriptNames';
 import type { RenamePlace } from '../store/scriptRename';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -65,9 +67,18 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
   const undo = () => {
     if (!done) return;
+    done.card?.undo();   // one Undo puts everything back, her Card's line too (the drawing)
     const r = undoRename(done);
     keepRename(host.script(), null);
     setSaid(r.left ? fill(t('scriptRenameUndoLeft'), { n: r.left }) : t('scriptRenameUndone'));
+    count();
+  };
+  // the last line (menus-2 11): her Card is offered the new name, once
+  const offer = done && !done.card ? cardFor(host.cards(), done.from, done.to) : null;
+  const add = () => {
+    if (!done || !offer) return;
+    const undo = takeFirstName(offer.board, offer.card.id, done.to, t);
+    if (undo) keepRename(host.script(), { ...done, card: { name: offer.name, undo } });
     count();
   };
   // the row the rename just made, marked
@@ -118,6 +129,13 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
           <button type="button" data-rename-undo="" onClick={undo}>{t('scriptRenameUndo')}</button>
         </div>
       )}
+      {offer && done && (
+        <div className="wz-rn-done" data-rename-card="">
+          <p><span>{fill(t('scriptRenameCardAsk'), { name: done.to.toLocaleUpperCase(), card: offer.name })}</span></p>
+          <button type="button" data-rename-card-add="" onClick={add}>{t('scriptRenameCardAdd')}</button>
+        </div>
+      )}
+      {done?.card && <p className="wz-rn-said" data-rename-card-done="">{fill(t('scriptRenameCardDone'), { name: done.to.toLocaleUpperCase(), card: done.card.name })}</p>}
       {said && <p className="wz-rn-said" role="status" data-rename-said="">{said}</p>}
       {none ? <p className="wz-names-empty" data-names-empty="">{t('scriptNamesEmpty')}</p> : (<>
         {group('characters', t('scriptCharacters'), view.characters)}

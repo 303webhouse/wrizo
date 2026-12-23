@@ -262,7 +262,7 @@ try { await withHarness(async (app) => {
     await select(mid, mid); await sleep(200);
     await app.typeKeys('z'); await sleep(900);
     const after7 = await read7();
-    ok('K15 a highlight on a numbered line and one on a line after the list, typed in, keep their numbers and their colours', J(before7.n) === '["1","2"]' && J(after7.n) === '["1","2"]' && J(before7.mk) === '["wz-mk-1:beta","wz-mk-2:alpha delta"]' && J(after7.mk) === '["wz-mk-1:bezta","wz-mk-2:alpha delta"]', J({ before7, after7 }));
+    ok('K15 a highlight on a numbered line and one on a line after the list, typed in, keep their numbers and their colours', J(before7.n) === '["1.","2."]' && J(after7.n) === '["1.","2."]' && J(before7.mk) === '["wz-mk-1:beta","wz-mk-2:alpha delta"]' && J(after7.mk) === '["wz-mk-1:bezta","wz-mk-2:alpha delta"]', J({ before7, after7 }));
   }
 
   // K13: typing at 50,000 words

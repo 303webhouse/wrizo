@@ -2881,3 +2881,46 @@ citeMissing=(source missing)
 citeNoDetails=(details missing)
 # POLISH, Dec 23 (page numbers S2, the seam in Revise; Nick, Dec 19: in Draft the Page Settings fold says where her headers, footers and numbers show)
 reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise.
+# RENAME'S LAST LINE (SCRIPT, Dec 23)
+scriptRenameCardAsk=Put {name} on {card}'s Card too?
+scriptRenameCardAdd=Add
+scriptRenameCardDone={name} is on {card}'s Card too.
+# THE SCENES TAB (SCRIPT, Dec 23)
+scriptNewScene=New Scene
+scriptNewAct=New Act
+scriptNoScenes=No Scenes
+scriptNewTitle=Title Page
+# A SCRIPT'S STRUCTURE TAB (SCRIPT, Dec 23)
+scriptStructure=Structure
+scriptPlanEmptyHead=This doc has no Structure yet.
+scriptPlanEmptyLine=A Structure is what you mean to write. Scenes are what you have written.
+scriptPlanFromActs=From My Acts
+scriptPlanNoActs=This script has no acts yet.
+scriptPlanSecTitle=A Structure From My Acts
+scriptPlanSecLeft=YOUR {n} ACTS
+scriptPlanSecLeftOne=YOUR 1 ACT
+scriptPlanSecRight=THE NEW STRUCTURE · {n} ROWS
+scriptPlanSecRightOne=THE NEW STRUCTURE · 1 ROW
+scriptPlanSecNote=Each row opens its act. Rows with words are ticked already. Add the rows still to come after.
+scriptPlanSecFoot=For writing first and planning after. Acts are not changed.
+scriptPlanSecMake=Make Structure
+scriptPlanSecMade={n} rows added from your acts.
+scriptPlanSecMadeOne=1 row added from your acts.
+scriptPlanToAct=→ Act
+scriptPlanOpenAct=Open Act
+scriptPlanAdd=Type a row
+scriptPlanInclude=Include Structure in what goes out
+scriptPlanIncludeNone=Your Structure is empty: nothing to include.
+scriptPlanNew=New Structure
+scriptPlanNewName=Structure {n}
+scriptNoScenesYet=No Scenes Yet
+scriptPlanMeetTitle={preset} meets a Structure
+scriptPlanMeetAdd=Add to This Structure
+scriptPlanMeetNewLine=A second Structure beside this one. Switch between them at the top of the tab.
+scriptPlanMeetReplaceLine=Your {n} rows leave the Structure. Nothing is deleted, and Undo puts them back.
+scriptPlanMeetReplaceLineOne=Your 1 row leaves the Structure. Nothing is deleted, and Undo puts it back.
+scriptPlanMeetFoot=Nothing in your script or its acts changes, whichever you pick.
+scriptPlanMeetMade=A new Structure made from {preset}.
+scriptPlanMeetReplaced=Structure replaced with {preset}.
+eventKind=Event
+eventFieldWhen=When
