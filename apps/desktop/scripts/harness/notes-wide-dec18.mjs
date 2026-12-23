@@ -64,7 +64,9 @@ try {
         await app.waitFor("!!document.querySelector('[data-notes-home]')", { label: 'the home', timeout: 20000 }).catch(() => {});
         await sleep(1200);
         const home = await ev(`(() => { const g = ${GRID}; const cards = [...document.querySelectorAll('[data-notes-home] [data-note-card]')]; const top = cards[0]?.getBoundingClientRect().top; g.shown = cards.length; g.firstRow = cards.filter((c) => Math.abs(c.getBoundingClientRect().top - top) < 4).length; return g; })()`);
-        ok(wide
+        // (Nomad's own line, below: its Notes home is picture 08a's, four across at both sizes, from Dec 22; the tag's view stays with the others)
+        if (theme.id === 'nomad') ok(`[nomad, ${W}] the Notes home is four across, in a column that fills the window, and nothing runs off the page [08a successor]`, home.shown === 8 && home.tracks === 4 && home.firstRow === 4 && home.colW >= (wide ? 1900 : 1180) && home.fits, home);
+        else ok(wide
           ? `[${theme.name}, ${W}] the Notes home draws six Cards to a row, each 300-380 px, in a column that fills the window, and nothing runs off the page`
           : `[${theme.name}, ${W}] the Notes home is as it was at 1366: four Cards to a row, about 265 px each, in a column of 1180 px or less`,
           wide ? home.shown === 8 && home.tracks === 6 && home.firstRow === 6 && home.cardW >= 300 && home.cardW <= 380 && home.colW >= 1900 && home.fits

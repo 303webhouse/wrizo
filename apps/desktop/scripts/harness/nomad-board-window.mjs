@@ -14,7 +14,7 @@
 //   P4  a Board with no clear place keeps its handles, inside the window, and Ctrl+[ still opens the Front menu
 // PARKED, NOT DELETED (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window"):
 //>   P5  a Page is as it was: its points in its margins, no mark of a Board on the window; a Board's list keeps its column
-//   P5b a Page is as it was: its points in its margins, no mark of a Board on the window; every other view of a Board (Storyboard, Outline, the Walk, the Table where it is offered) runs from lane to lane of the window, 84 px a side,
+//   P5b a Page is as it was: its points in its margins, no mark of a Board on the window; every other view of a Board (Storyboard, Outline, the Walk, the Table where it is offered) runs from lane to lane of the window, 104 px a side (the rail's own 84 and a lane of 20),
 //       at both sizes; its two handles stand in the lanes, off its words, and each opens its menu inside the window
 //   P6  by day the path runs under the Cards: it is drawn with the land, behind the Board, and it is seen (a line of it is on the screen)
 //   P7  a Card with more words than its saved height opens at its words' height, from a cold start, at both sizes, and nothing is saved for it (POLISH, Dec 22, 7:38 pm: a whole line short)
@@ -160,14 +160,14 @@ await withHarness(async (app) => {
       for (const v of ['storyboard', 'outline', 'walk', 'table']) {
         if (!(await ev(`(() => { const b = document.querySelector('.show-as [data-board-mode-tab="${v}"]'); if (!b) return false; b.click(); return true; })()`))) continue;
         await sleep(1200); const at = await ev("(() => { const r = document.querySelector('.board-area').getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), mark: document.documentElement.hasAttribute('data-nomad-board'), canvas: !!document.querySelector('[data-board-window]') }; })()"), m = {};
-        for (const [side, i] of [['left', 0], ['right', 1]]) { const g = (await read()).grips[i]; if (!g) { m[side] = 'no handle'; continue; } await click({ x: (g.l + g.r) / 2, y: (g.t + g.b) / 2 }); await sleep(900); const o = (await read()).menus[i]; m[side] = { lane: side === 'left' ? g.l >= 0 && g.r <= at.l + 1 : g.l >= at.r - 1 && g.r <= size[0], menu: !!o && o.l >= -1 && o.r <= size[0] + 1 && o.w >= 200 }; await key('Escape', 'Escape', 27); await sleep(500); }
+        for (const [side, i] of [['left', 0], ['right', 1]]) { const g = (await read()).grips[i]; if (!g) { m[side] = 'no handle'; continue; } const hit = await ev(`(() => { const e = document.elementFromPoint(${(g.l + g.r) / 2}, ${(g.t + g.b) / 2}); return e ? (e.closest('.wz-sliver-grip, .wz-tutor-grip') ? 'the handle' : (e.className && e.className.baseVal === undefined ? String(e.className) : e.tagName).slice(0, 60)) : null; })()`); await click({ x: (g.l + g.r) / 2, y: (g.t + g.b) / 2 }); await sleep(900); const o = (await read()).menus[i]; m[side] = { hit, at: [Math.round(g.l), Math.round(g.t)], lane: side === 'left' ? g.l >= 0 && g.r <= at.l + 1 : g.l >= at.r - 1 && g.r <= size[0], menu: !!o && o.l >= -1 && o.r <= size[0] + 1 && o.w >= 200 }; await key('Escape', 'Escape', 27); await sleep(500); }
         views[`${v} ${size[0]}`] = { ...at, vw: size[0], ...m };
       }
     }
     //>const list = await ev("(() => { const a = document.querySelector('.board-area'); const r = a && a.getBoundingClientRect(); return { w: r && r.width, mark: document.documentElement.hasAttribute('data-nomad-board') }; })()");
     //>ok('P5 a Page keeps its points in its margins, and a Board\'s list keeps its column', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && tab && !list.mark && list.w <= 1101, { mark: p.mark, doors: p.doors, sheet, tab, list });
     const seen = Object.values(views);
-    ok('P5b a Page keeps its points in its margins, and every view of a Board takes the window', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && seen.length >= 4 && seen.every((v) => v.mark && !v.canvas && Math.abs(v.l - 84) <= 2 && Math.abs(v.vw - 84 - v.r) <= 2 && ['left', 'right'].every((side) => v[side].lane && v[side].menu)), { mark: p.mark, doors: p.doors.length, sheet, views });
+    ok('P5b a Page keeps its points in its margins, and every view of a Board takes the window', !p.mark && p.doors.length >= 2 && p.doors.every((d) => (d.side === 'left' ? d.x < sheet.l : d.x > sheet.r)) && seen.length >= 4 && seen.every((v) => v.mark && !v.canvas && Math.abs(v.l - 104) <= 2 && Math.abs(v.vw - 104 - v.r) <= 2 && ['left', 'right'].every((side) => v[side].hit === 'the handle' && v[side].lane && v[side].menu)), { mark: p.mark, doors: p.doors.length, sheet, views });
     await ev("(() => { const b = document.querySelector('.show-as [data-board-mode-tab=\"open\"]'); b && b.click(); return true; })()"); await sleep(600);
   }
   {
@@ -180,7 +180,7 @@ await withHarness(async (app) => {
     if (p) { await app.mouseMove(p.x, p.y); for (const n of [1, 2]) { await mouse('mousePressed', p, { clickCount: n }); await mouse('mouseReleased', p, { clickCount: n }); } await sleep(900); }
     await ev("document.querySelector('.board-popup-editor')?.focus(); null"); await key('ArrowRight', 'ArrowRight', 39);
     const o = await ev("(() => { const e = document.querySelector('.board-popup-editor'); if (!e) return null; const s = getComputedStyle(e); return { on: document.activeElement === e || e.contains(document.activeElement), ring: e.matches(':focus-visible'), line: s.outlineStyle, w: s.outlineWidth }; })()");
-    const word = await ev("[...document.querySelectorAll('[data-reorg-top-row] button')].map((b) => b.textContent.trim()).filter((q) => /^Connect/.test(q))");
+    const word = await ev("[...document.querySelectorAll('[data-top-connect]')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.textContent.trim())");
     ok('P8 no box round a Card\'s words while she types, and the top bar says Connect Page', !!o && o.on && o.ring && o.line === 'none' && word.length === 1 && word[0] === 'Connect Page', { o, word });
     await key('Escape', 'Escape', 27);
   }
