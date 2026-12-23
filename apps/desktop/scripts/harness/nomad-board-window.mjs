@@ -196,6 +196,8 @@ await withHarness(async (app) => {
         const read = (v) => { const a = lum(rgb(v)), b = lum(ground); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; }, s = getComputedStyle(e);
         return { words: read(s.color), first: read(getComputedStyle(e, '::first-line').color), box: s.outlineStyle, mark: getComputedStyle(k).color, ground }; })()`);
     }
+    // back to the canvas: a Board opens again in the view it was left in, and P6 reads the canvas
+    await ev("document.querySelector('.show-as [data-board-mode-tab=\"open\"]')?.click(); null"); await sleep(700);
     ok('P9 in the Walk her words read on the Card, with no box, and the mark is in her act colour', ROOMS.every((r) => got[r] && got[r].words >= 4.5 && got[r].first >= 4.5 && got[r].box === 'none') && got.dark.mark === 'rgb(255, 152, 0)' && got.light.mark === 'rgb(166, 83, 0)', got);
   }
   { await goto(ID, 'light', N); const t = await read(); ok('P6 by day the path is drawn with the land, under the Cards', t.under, { under: t.under }); }
