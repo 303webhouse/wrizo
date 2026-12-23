@@ -166,11 +166,19 @@ await withHarness(async (app) => {
   await app.evalJs(tickBy(K_NOTE)); await sleep(200); await app.evalJs(tickBy(K_BOARD)); await sleep(250); await flushed();
   const ex3 = await app.evalJs(EXP);
   const dump = JSON.stringify(ex3);
+  // PARKED (SCRIPT, Dec 23; going out through the Export window also remembers the way out, export.last, as Nick asked), the old lines verbatim:
+  // ok('AT5 the ticks are REMEMBERED per Doc: ticking stores exactly { export: { attach: [...] } } in the list\'s order on the Doc\'s record (assets untouched) and no entry changes (no new key); closing the sheet and opening it again finds them ticked; unticking the last leaves no attach key (never [] and never null)',
+  // JSON.stringify(ex1) === JSON.stringify({ export: { attach: [K_NOTE] }, assets: 3 }) && JSON.stringify(ex2) === JSON.stringify({ export: { attach: [K_NOTE, K_BOARD] }, assets: 3 })
+  // && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
+  // && Array.isArray(reopened) && reopened.map((r) => r.on).join(',') === 'true,true,false'
+  // && ex3.export === 'absent' && ex3.assets === 3 && !dump.includes('null') && !dump.includes('[]'),
+  // { ex1, ex2, ex3, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), reopened });
+  const noLast = (d) => { const c = JSON.parse(JSON.stringify(d || {})); if (c.export) { delete c.export.last; if (!Object.keys(c.export).length) delete c.export; } return c; };
   ok('AT5 the ticks are REMEMBERED per Doc: ticking stores exactly { export: { attach: [...] } } in the list\'s order on the Doc\'s record (assets untouched) and no entry changes (no new key); closing the sheet and opening it again finds them ticked; unticking the last leaves no attach key (never [] and never null)',
-    JSON.stringify(ex1) === JSON.stringify({ export: { attach: [K_NOTE] }, assets: 3 }) && JSON.stringify(ex2) === JSON.stringify({ export: { attach: [K_NOTE, K_BOARD] }, assets: 3 })
+    JSON.stringify(noLast(ex1)) === JSON.stringify({ export: { attach: [K_NOTE] }, assets: 3 }) && JSON.stringify(noLast(ex2)) === JSON.stringify({ export: { attach: [K_NOTE, K_BOARD] }, assets: 3 })
     && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
     && Array.isArray(reopened) && reopened.map((r) => r.on).join(',') === 'true,true,false'
-    && ex3.export === 'absent' && ex3.assets === 3 && !dump.includes('null') && !dump.includes('[]'),
+    && (ex3.export === 'absent' || noLast(ex3).export === undefined) && ex3.assets === 3 && !dump.includes('null') && !dump.includes('[]'),
     { ex1, ex2, ex3, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), reopened });
 
   const after = await app.evalJs(PAGE);

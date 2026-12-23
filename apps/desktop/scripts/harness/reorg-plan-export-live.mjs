@@ -117,9 +117,14 @@ await withHarness(async (app) => {
   // ORIGINAL, SUPERSEDED (kept verbatim):
   // ok('PE3 the tick is the view\'s own state: ticking and exporting store nothing (entries and projects byte-identical, no new key), and closing the sheet clears it',
   //   JSON.stringify(s0) === JSON.stringify(s1) && JSON.stringify(k0) === JSON.stringify(k1) && !!cleared && cleared.checked === false, { storeSame: JSON.stringify(s0) === JSON.stringify(s1), keysSame: JSON.stringify(k0) === JSON.stringify(k1), cleared });
+  // PARKED (SCRIPT, Dec 23; going out through the Export window also remembers the way out, export.last, as Nick asked), the old lines verbatim:
+  // ok('PE3 the tick is remembered per Doc: ticking stores exactly { export: { includePlan: true } } on the Doc\'s record and no entry changes (no new key); closing the sheet and opening it again finds it ticked; unticking leaves docSettings {} (never null)',
+  // JSON.stringify(dsAfterUntick) === '{}' && JSON.stringify(dsOn) === JSON.stringify({ export: { includePlan: true } }) && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
+  // && !!remembered && remembered.checked === true && JSON.stringify(dsEnd) === '{}' && !JSON.stringify(dsEnd).includes('null'), { dsAfterUntick, dsOn, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), remembered, dsEnd });
+  const noLast = (d) => { const c = JSON.parse(JSON.stringify(d || {})); if (c.export) { delete c.export.last; if (!Object.keys(c.export).length) delete c.export; } return c; };
   ok('PE3 the tick is remembered per Doc: ticking stores exactly { export: { includePlan: true } } on the Doc\'s record and no entry changes (no new key); closing the sheet and opening it again finds it ticked; unticking leaves docSettings {} (never null)',
-    JSON.stringify(dsAfterUntick) === '{}' && JSON.stringify(dsOn) === JSON.stringify({ export: { includePlan: true } }) && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
-    && !!remembered && remembered.checked === true && JSON.stringify(dsEnd) === '{}' && !JSON.stringify(dsEnd).includes('null'), { dsAfterUntick, dsOn, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), remembered, dsEnd });
+    JSON.stringify(noLast(dsAfterUntick)) === '{}' && JSON.stringify(noLast(dsOn)) === JSON.stringify({ export: { includePlan: true } }) && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
+    && !!remembered && remembered.checked === true && JSON.stringify(noLast(dsEnd)) === '{}' && !JSON.stringify(noLast(dsEnd)).includes('null'), { dsAfterUntick, dsOn, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), remembered, dsEnd });
 
   const geo = { w1366: mark === after && same };
   await open(app, 'pe-1', 1920);

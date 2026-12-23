@@ -131,6 +131,8 @@ await withHarness(async (app) => {
   ok('XW7 at 1366×768 the name, the button and the ways stand on screen', J(seen) === J([true, true, true, true, true]), seen);
 
   // ---- XW10, Fable's six (Dec 23) ----
+  // the chapter XW9 ticked out goes back in: Word's page count is said only while everything goes out
+  await press('[data-export-part]:not(:has(input:checked)) input', 900);
   const six = await ev(`(() => { const w = document.querySelector('[data-export-window]'); const lefts = [...w.querySelectorAll('.wz-export-how .wz-page-setup-label, .wz-export-how .wz-export-row > span:first-child')].map((e) => Math.round(e.getBoundingClientRect().left));
     return { ring: getComputedStyle(w).outlineStyle, drawn: !!w.querySelector('.wz-export-how[data-drawn]'), plan: w.querySelector('[data-export-plan] [role="switch"]')?.getAttribute('aria-checked') ?? null, lefts: [...new Set(lefts)], face: getComputedStyle(w.querySelector('[data-export-sheet="docx"]')).fontFamily, sum: w.querySelector('[data-export-sum]').textContent, sheet: { five: document.querySelectorAll('[data-reorg-pub] [data-pub-export]').length, label: !!document.querySelector('[data-pub-exportlabel]'), copies: document.querySelectorAll('[data-reorg-pub] [data-pub-copy]').length } }; })()`);
   await press('[data-export-way="pdf"] .wz-export-pick', 2000);
