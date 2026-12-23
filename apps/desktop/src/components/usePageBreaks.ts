@@ -225,9 +225,9 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
         const written = (x: RunPart) => x.units.length > 0;
         head = own.startsPage && parts.slice(0, at).some(written);
-        const next = parts.findIndex((x, i) => i > at && written(x));
+        const follows = parts.findIndex((x, i) => i > at && written(x));
         firstHere = !parts.slice(0, at).some(written);
-        lastHere = next < 0 || paged.parts[next]!.startsPage;
+        lastHere = follows < 0 || paged.parts[follows]!.startsPage;
         mySetup = mine.setup;
         aboveSetup = [...run.parts.slice(0, at)].reverse().find((p, i) => holds(p, texts[at - 1 - i]!))?.setup ?? null;
         const live = editor();
