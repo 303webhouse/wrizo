@@ -9,6 +9,7 @@
 //   N7  the bar's three acts are words, not glyphs, inside the window; the one under the pointer wears a capsule
 //   N8  This Project or Everything: the chosen one wears a capsule in her act colour (by day #A65300)
 //   once: S1 the list view wears the same; S2 opening the screen, choosing and letting go saves nothing; S3 Machina's notes keep their boxes
+//         S4 by day the path winds under the notes, drawn with the land (Fable, Dec 22, 7:19 pm: "Scenery only"): no point of light stands here, by day or night, no menu's side is marked, and the first-time pulses are not spent
 // Run: node scripts/harness/nomad-notes-home.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -17,7 +18,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]`}`); };
 const J = JSON.stringify;
 const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'];
-const EXPECTED = 8 * SIZES.length * ROOMS.length + 3;
+const EXPECTED = 8 * SIZES.length * ROOMS.length + 4;
 const NOTES = [
   ["Odren's coat: salt dried white on the shoulders. Use it when he meets them at the bell tower. #ch3 #odren", '2026-12-14T10:00:00.000Z', 'nn-ch1'], ['What if the Warden was a diver from Corrow, once? The one who did not come up. #idea #warden', '2026-12-13T10:00:00.000Z', 'nn-ch1'],
   ['Low tide at Seal Rock. The colour of the stone road. #corrow', '2026-12-12T10:00:00.000Z', null], ['"The sea does not give things back. It lends them." #line #hessa', '2026-12-11T10:00:00.000Z', null],
@@ -98,6 +99,11 @@ await withHarness(async (app) => {
   ok('S2 opening it, choosing a note and letting it go saves nothing', quiet.length === 4 && quiet.every((q) => q[1]), quiet);
   await open('nomad', 'dark', [1366, 768]); await ev("document.querySelector('[data-notes-view=\"list\"]')?.click(); null"); await sleep(500); const l = await read();
   ok('S1 the list view wears the same', l.notes.length >= 12 && l.notes.every((n) => n.boxed === 0 && !!n.caret) && Math.abs(l.notes[0].l - l.notes[1].l) <= 1 && l.notes[1].t > l.notes[0].b, l.notes.slice(0, 2));
+  const land = {};
+  await ev("localStorage.removeItem('wrizo-nomad-doors-named'); null");
+  for (const room of ROOMS) { await open('nomad', room, [1366, 768]); await sleep(2600); land[room] = await ev("(() => { const p = document.querySelector('#nomad-room .nomad-paths'), lines = p ? [...p.querySelectorAll('line')].filter((l) => { const r = l.getBoundingClientRect(); return r.height > 8 && r.top < innerHeight && r.left < innerWidth; }).length : 0; return { drawn: !!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().width >= innerWidth - 2, lines, doors: document.querySelectorAll('.nomad-door').length, sides: document.documentElement.getAttribute('data-nomad-doors'), named: localStorage.getItem('wrizo-nomad-doors-named') }; })()"); }
+  ok('S4 by day the path winds under the notes, and nothing stands on it', land.light?.drawn && land.light.lines >= 4 && !land.dark?.drawn && ROOMS.every((r) => land[r] && land[r].doors === 0 && !land[r].sides && land[r].named === null), land);
+  await ev("localStorage.setItem('wrizo-nomad-doors-named', '1'); null");
   const m = (await open('machina', 'dark', [1366, 768])) && (await read());
   ok("S3 Machina's notes keep their boxes and get no caret", !!m && m.notes.length >= 12 && m.notes.every((n) => n.boxed > 0 && !n.caret), m && m.notes.slice(0, 1));
 });
