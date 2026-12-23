@@ -35,6 +35,7 @@ import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
 import { adoptOpenScript, goOpenScript, wantJump } from './search/openScript';
 import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
+import { scenePages } from '../store/scriptWhole';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
 import { SLOT_WORD, slotLetter } from './colourSlots';
@@ -455,6 +456,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
 
   // SCRIPT batch 3, item 14: the scenes of each screenplay Section, under its row, in the Front menu's tab (the top rail's drop stays the plain list)
   const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sectionScenes(p.id)] as const) : []);
+  // the page each scene starts on, in the whole script (the PDF's pages)
+  const atPage = scenes.size ? scenePages(latest.id) : null;
+  const pageOf = (scene: string): string => { const n = atPage?.get(scene); return n ? fill(t('reorgScenePage'), { n }) : ''; };
   const scripts = parts.filter((p) => p.kind === 'script');
   const opened = scenes.size ? openedScenes() : null;
   const unfolded = (sectionId: string): boolean => folds.get(sectionId) ?? (sectionId === latest.id || !!opened?.has(sectionId));
@@ -653,7 +657,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               {(scenes.get(p.id)?.length ?? 0) > 0 && unfolded(p.id) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
                 return <SceneList sectionId={p.id} rows={scenes.get(p.id)!} label={fill(t('reorgScenesOf'), { name: shown })} untitled={t('reorgUntitled')} grip={t('reorgRowGrip')} canMove={menus}
-                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} onMove={sceneMove} />;
+                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} pageOf={pageOf} onMove={sceneMove} />;
               })()}
             </li>
           );

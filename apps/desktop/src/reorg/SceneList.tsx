@@ -25,10 +25,12 @@ export interface SceneListProps {
   prev: { id: string } | null;
   next: { id: string; first: string | null } | null;
   onGo: (sectionId: string, sceneId: string) => void;
+  /** the page a scene starts on, as words ("p. 4"); '' when it has none */
+  pageOf: (sceneId: string) => string;
   onMove: (from: string, scene: string, to: string, before: string | null, title: string) => void;
 }
 
-export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, onMove }: SceneListProps) {
+export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, pageOf, onMove }: SceneListProps) {
   const [drop, setDrop] = useState<{ id: string; after: boolean } | null>(null);
   const title = (r: SceneRow) => r.title || untitled;
 
@@ -82,6 +84,8 @@ export function SceneList({ sectionId, rows, label, untitled, grip, canMove, pre
             onDragStart={(e) => { e.stopPropagation(); if (!canMove) { e.preventDefault(); return; } e.dataTransfer.setData(SCENE_DRAG, JSON.stringify({ from: sectionId, scene: r.id, title: title(r) })); e.dataTransfer.effectAllowed = 'move'; }}
             onDragEnd={() => setDrop(null)}
             onClick={() => onGo(sectionId, r.id)} onKeyDown={key(r, i)}>{title(r)}</button>
+          {/* beside the name, not in it: the name stays the button's words */}
+          {pageOf(r.id) && <span className="reorg-scene-page" data-scene-page="" onClick={() => onGo(sectionId, r.id)}>{pageOf(r.id)}</span>}
         </li>
       ))}
     </ol>
