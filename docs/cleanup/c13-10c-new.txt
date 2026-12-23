@@ -2922,3 +2922,5 @@ scriptPlanMeetReplaceLineOne=Your 1 row leaves the Structure. Nothing is deleted
 scriptPlanMeetFoot=Nothing in your script or its acts changes, whichever you pick.
 scriptPlanMeetMade=A new Structure made from {preset}.
 scriptPlanMeetReplaced=Structure replaced with {preset}.
+eventKind=Event
+eventFieldWhen=When

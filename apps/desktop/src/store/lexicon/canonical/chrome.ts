@@ -2967,6 +2967,8 @@ export const CANONICAL_CHROME = {
   scriptRenameCardDone: "{name} is on {card}'s Card too.",
   scriptRenameUndone: "Put back.",
   scriptRenameUndoLeft: "Put back. {n} changed since, and left as they are.",
+  eventKind: "Event",
+  eventFieldWhen: "When",
   storyBibleScene: "1 Scene",
   storyBibleScenes: "{n} Scenes",
   storyBibleMore: "More in {project}",
