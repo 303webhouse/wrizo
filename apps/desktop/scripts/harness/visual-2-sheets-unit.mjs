@@ -28,7 +28,9 @@ const ok = (name, fn) => {
 };
 
 const Tomb = load(read('../../src/store/boxTombstones.ts'), new Proxy({}, { get: () => ({}) }));
-const S = load(read('../../src/store/inkSheet.ts') || 'export {};', { './boxTombstones': Tomb });
+// N3 (NOMAD, Dec 22): the foot of a turned Card is store/cardShape.ts's to say; loaded for real, in a theme that is not Nomad (nothing is turned here)
+const Turned = load(read('../../src/store/cardShape.ts') || 'export {};', { '../nomad/flag': { isNomad: () => false } });
+const S = load(read('../../src/store/inkSheet.ts') || 'export {};', { './boxTombstones': Tomb, './cardShape': Turned });
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 ok('U1 only an ink card with a known shape is a sheet', () => {

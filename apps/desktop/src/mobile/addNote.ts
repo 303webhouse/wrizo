@@ -8,6 +8,7 @@ import type { Box, JournalEntry, Stroke } from '../types';
 import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, saveJournalEntry } from '../store/persistence';
 import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes } from '../store/boxTombstones';
+import { lowestEdge } from '../store/cardShape';
 import type { NoteTarget } from './noteQueue';
 import { homeForPhoto } from './mobileBoard';
 import { addNote as keepNote } from '../store/notes';
@@ -67,7 +68,7 @@ export function addNote(note: NoteToAdd): AddResult {
   const all: Box[] = board.boxes ?? [];
   if (all.some((b) => b.id === note.id)) return 'already';
   const cards = liveBoxes(all).filter((b) => b.kind === 'text' || b.kind === 'ink' || b.kind === 'page-pin');
-  const lowest = cards.reduce((m, c) => Math.max(m, c.y + c.h), 0.05);
+  const lowest = cards.reduce((m, c) => Math.max(m, lowestEdge(c)), 0.05);
   const maxZ = all.reduce((m, b) => Math.max(m, b.z), 0);
   const card: Box = { id: note.id, kind: 'text', x: CARD_X, y: lowest + GAP, w: CARD_W, h: note.file ? photoCardH(note) : CARD_H, z: maxZ + 1, text: note.text, ...(note.file ? { file: note.file } : {}), updatedAt: new Date().toISOString() };
   saveJournalEntry({ ...board, boxes: all.concat([card]) });

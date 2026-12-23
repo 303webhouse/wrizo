@@ -136,7 +136,12 @@ const c2c = (text) => { const l = rules(text).filter((r) => /\.board-box/.test(r
   return l.length >= 1 && l.every((r) => !/mask/.test(r.body)) && sels.some((s) => /\[data-kind='text'\]/.test(s)) && sels.some((s) => /\[data-kind='page-pin'\]/.test(s)) && sels.every((s) => !/\[data-kind='ink'\]/.test(s) && /\[data-kind=/.test(s))
     && sels.filter((s) => /\[data-kind='text'\]/.test(s)).every((s) => /:not\(:has\(\.board-photo-card\)\)/.test(s)) && l.some((r) => /linear-gradient\(var\(--(choice|nomad-act)\), var\(--(choice|nomad-act)\)\) center \/ 2px \d+px/.test(r.body) && /border-radius:50%/.test(r.body) && /var\(--nomad-ring\)/.test(r.body)); };
 ok('C2c [N1b successor]: the caret and its circle on text and Page Cards only, never ink or a photo card, and no loop (no mask on a Card)', c2c(css));
-ok('C3 nothing changes a card\'s measured size', rules(css).length > 0 && c3(css));
+// PARKED, NOT DELETED (round 2, N3: a Card she gives a shape insets its words, so they lie inside the outline; Fable, Dec 22, 12:05 pm, "the shape on an inner face"), verbatim:
+//>ok('C3 nothing changes a card\'s measured size', rules(css).length > 0 && c3(css));
+// [successor] the same law on every Card with no shape; a rule that names a shape ([data-shape='circle'] and the rest, every selector of it) may set its face's padding and nothing else of its size
+const shaped = (r) => splitSel(r.sel).every((s) => /\.board-box\[data-shape='(square|circle|triangle|hexagon)'\](\[data-kind='text'\])? > \.board-text$/.test(s));
+const c3b = (text) => c3(rules(text).map((r) => `${r.sel}{${shaped(r) ? r.body.replace(/(^|;)\s*padding\s*:[^;]*/g, '$1') : r.body}}`).join('\n')) && rules(text).filter(shaped).length === 4;
+ok('C3b nothing changes a card\'s measured size, but the inset of a Card she gave a shape', rules(css).length > 0 && c3b(css));
 const found = rooms(v1, css);
 ok('C4 loops and threads reach 3:1 on the ground in both rooms', c4(found), J(found));
 ok('B1 the Board draws Nomad\'s thread only in Nomad, and today\'s lines are still drawn', b1(be));
@@ -156,7 +161,11 @@ const bad = (label, applied, green) => { if (!applied) muts.push(`${label}: not 
 // PARKED, NOT DELETED (round 2, N1b: C2c replaces C2):
 //>{ const x = css.replaceAll(":not(:has(.board-photo-card))", ''); bad('photo cards lined [option B successor]', x !== css, c2b(x)); }
 { const x = css.replaceAll(":not(:has(.board-photo-card))", ''); bad('photo cards given a caret [N1b successor]', x !== css, c2c(x)); }
-{ const x = css + `\n${SCOPE} .board-text{ padding:20px; }\n`; bad('a padded face', true, c3(x)); }
+// PARKED, NOT DELETED (N3: C3b replaces C3), verbatim:
+//>{ const x = css + `\n${SCOPE} .board-text{ padding:20px; }\n`; bad('a padded face', true, c3(x)); }
+{ const x = css + `\n${SCOPE} .board-text{ padding:20px; }\n`; bad('a padded face', true, c3b(x)); }
+{ const x = css.replace(/(\.board-box\[data-shape='circle'\]\[data-kind='text'\] > \.board-text\{)/, '$1 font-size:20px;'); bad('a shape that changes the size of her words', x !== css, c3b(x)); }
+{ const x = css + `\n${SCOPE} .board-box[data-shape='circle'] > .board-text, ${SCOPE} .board-box > .board-text{ padding:20px; }\n`; bad('a shape\'s inset that reaches a plain Card', true, c3b(x)); }
 { const x = css + `\n${SCOPE}{ --nomad-loop:var(--nomad-ground); }\n`; bad('an unseen loop', true, c4(rooms(v1, x))); }
 { const x = be.replace('isNomad()', 'true'); bad('every theme', x !== be, b1(x)); }
 ok('MUT every mutant turns its own line red', muts.length === 0, muts.join('; '));

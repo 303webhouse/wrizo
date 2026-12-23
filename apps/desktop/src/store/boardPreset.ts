@@ -4,9 +4,10 @@ import { boardStructure, type OutlineNode } from './boardStructure';
 import { kindsOn } from './cardKinds';
 import { splitOutlineText } from './outlineRow';
 import { PEOPLE_FIELD_IDS, PEOPLE_KIND_IDS } from './peopleKinds';
+import { keptShape } from './cardShape';
 
 // A BOARD'S SHAPE (PRESETS-B; Fable, Dec 10, 11:30 am: GO on the plan's nine lines). Pure: what a saved Board preset keeps of a Board, and the Board it makes.
-// KEPT: the kind of Board and the view it opens in, its canvas, lane names; each Card's place, size, colour, lane, order and level; the kinds of Card with their field names; the
+// KEPT: the kind of Board and the view it opens in, its canvas, lane names; each Card's place, size, colour, shape, turn, lane, order and level; the kinds of Card with their field names; the
 // question under a Card. NEVER HER WORDS: no Card text, field value, picture, drawing, placed Page, line between Cards or tag, and no id of anything of hers.
 // The two People kinds keep their fixed ids and their fields' (Fable, Dec 22: "they are the app's kinds, not hers"; store/peopleKinds.ts), so the family chart and the pickers still know them.
 // ONE EXCEPTION, hers to make: a Card's first line is kept where she ticks it (`ticked`), all unticked to start.
@@ -17,7 +18,7 @@ export interface ShapeField { name: string; type: 'text' | 'link'; to?: number |
 export interface ShapeKind { name: string; fields: ShapeField[]; app?: string }   // `app`: which of the app's kinds this is (person, house)
 /** `ask` is Box.prompt, `hint` Box.planHint; `lane`, `parent` and `kind` are positions in `lanes`, `cards` and `kinds`. */
 export interface ShapeCard {
-  x: number; y: number; w: number; h: number; colour?: string; ask?: string; hint?: string; lane?: number; seq?: number; parent?: number; kind?: number; hand?: true; title?: string;
+  x: number; y: number; w: number; h: number; colour?: string; ask?: string; hint?: string; lane?: number; seq?: number; parent?: number; kind?: number; hand?: true; title?: string; cardShape?: string; cardTurn?: number;
 }
 export interface BoardShape {
   boardKind?: Box['boardKind']; view?: Box['homeView']; canvas?: { w: number; h: number }; lanes: string[]; kinds: ShapeKind[]; cards: ShapeCard[];
@@ -83,7 +84,7 @@ export function shapeFromBoard(boxes: Box[], ticked: ReadonlySet<string>): Board
       x: card.x, y: card.y, w: card.w, h: card.h,
       ...(card.color ? { colour: card.color } : {}), ...(card.prompt ? { ask: card.prompt } : {}), ...(card.planHint ? { hint: card.planHint } : {}),
       ...(lane >= 0 ? { lane } : {}), ...(card.seq != null ? { seq: card.seq } : {}), ...(up >= 0 ? { parent: up } : {}), ...(kind >= 0 ? { kind } : {}),
-      ...(card.sizedByHand ? { hand: true as const } : {}), ...(title ? { title } : {}),
+      ...(card.sizedByHand ? { hand: true as const } : {}), ...keptShape(card), ...(title ? { title } : {}),
     };
   });
   return {
@@ -116,7 +117,7 @@ export function boardFromShape(shape: BoardShape, newId: () => string, now: stri
     ...(c.colour ? { color: c.colour } : {}), ...(c.ask ? { prompt: c.ask } : {}), ...(c.hint ? { planHint: c.hint } : {}),
     ...(c.lane !== undefined && lanes[c.lane] ? { laneId: lanes[c.lane].id } : {}), ...(seqd ? { seq: i + 1 } : {}),
     ...(c.parent !== undefined && cardIds[c.parent] ? { parentId: cardIds[c.parent] } : {}),
-    ...(c.kind !== undefined && kindIds[c.kind] ? { cardKind: kindIds[c.kind] } : {}), ...(c.hand ? { sizedByHand: true as const } : {}),
+    ...(c.kind !== undefined && kindIds[c.kind] ? { cardKind: kindIds[c.kind] } : {}), ...(c.hand ? { sizedByHand: true as const } : {}), ...keptShape(c),
   }));
   const meta: Box = {
     ...none(metaId, 'board-meta'),

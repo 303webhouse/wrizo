@@ -12,13 +12,16 @@ import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
 import { requestDelete } from '../../store/deleteGate';
 import {
-  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, NEW_CARD_W, groupMembers, naturalPx, notecardExcerpt,
+  BOARD_MAX_Y, MEASURE_TOLERANCE_PX, MIN_TEXT_H, MIN_TEXT_W, MOUSE_DRAG_THRESHOLD, NEW_CARD_H, NEW_CARD_W, groupMembers, naturalPx, notecardExcerpt, resizedAsDrawn,
 } from '../../components/board/geometry';
 import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
 import { OutlineProjection, StoryboardProjection } from '../../components/BoardProjection';
 import { useActionToast } from '../../components/ActionToast';
 import { dropLook, lookKept, type SplitLook } from './fullTrip';
+import { drawnShape, drawnTurn, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
+import { CardLines, cardLook } from '../../nomad/cardShapes';
+import { shapeWidthPx } from '../../components/board/shapeFit';
 
 // A BOARD IN THE SPLIT (reorg plan v2.1 §3b, ARBOR item 2; stage menus B2, Nick: "A Board in the split keeps its views, pans and zooms"; Fable, Nov 20
 // 11:45 pm: 2a look-only, 2b editing straight after on THIS surface; Nov 21 12:10 am, 2b's approach accepted). The cards are drawn here by the Board's own
@@ -59,7 +62,7 @@ type Gesture =
   | { kind: 'pan'; id: number; x0: number; y0: number; px: number; py: number; moved: boolean }
   | { kind: 'move'; id: number; x0: number; y0: number; ids: string[]; moved: boolean }
   | { kind: 'resize'; id: number; x0: number; y0: number; box: string; moved: boolean };
-type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; w: number; h: number } | null;
+type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; x: number; y: number; w: number; h: number } | null;
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
@@ -177,6 +180,12 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     const el = canvasRef.current?.querySelector<HTMLElement>(`[data-split-box="${CSS.escape(boxId)}"]`);
     const b = storedLive().find((x) => x.id === boxId);
     if (!el || !b) return;
+    const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape], face = el.querySelector<HTMLElement>(':scope > .board-text');
+    if (shape && aspect && face) {   // NOMAD N3: a shape grows both ways, until every word is inside it
+      const w = shapeWidthPx(face, shape, b.w * width, width) / width;
+      if ((w - b.w) * width > MEASURE_TOLERANCE_PX) write(storedLive().map((x) => (x.id === boxId ? { ...x, w, h: w * aspect } : x)));
+      return;
+    }
     const px = naturalPx(el);
     if (px > b.h * width + MEASURE_TOLERANCE_PX) write(storedLive().map((x) => (x.id === boxId ? { ...x, h: Math.min(px / width, BOARD_MAX_Y - x.y) } : x)));
   });
@@ -227,15 +236,16 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     const s = camRef.current.s;
     const all = storedLive().filter((b) => ids.includes(b.id));
     let dx = dxPx / (W * s), dy = dyPx / (W * s);
-    dx = clamp(dx, Math.max(...all.map((b) => -b.x)), Math.min(...all.map((b) => 1 - b.w - b.x)));
-    dy = clamp(dy, Math.max(...all.map((b) => -b.y)), Math.min(...all.map((b) => BOARD_MAX_Y - b.h - b.y)));
+    dx = clamp(dx, Math.max(...all.map((b) => -roomOf(b).x)), Math.min(...all.map((b) => { const r = roomOf(b); return 1 - r.w - r.x; })));
+    dy = clamp(dy, Math.max(...all.map((b) => -roomOf(b).y)), Math.min(...all.map((b) => BOARD_MAX_Y - lowestEdge(b))));
     return { dx, dy };
   };
   const resizeTo = (boxId: string, dxPx: number, dyPx: number) => {
     const s = camRef.current.s;
     const b = storedLive().find((x) => x.id === boxId);
     if (!b) return null;
-    return { w: clamp(b.w + dxPx / (W * s), MIN_TEXT_W, 1 - b.x), h: clamp(b.h + dyPx / (W * s), MIN_TEXT_H, BOARD_MAX_Y - b.y) };
+    if (drawnTurn(b) || drawnShape(b)) { const r = resizedAsDrawn(b, dxPx / (W * s), dyPx / (W * s), null); return { x: r.x, y: r.y, w: r.w, h: r.h }; }   // NOMAD N3: in its own axes, its far corner held
+    return { x: b.x, y: b.y, w: clamp(b.w + dxPx / (W * s), MIN_TEXT_W, 1 - b.x), h: clamp(b.h + dyPx / (W * s), MIN_TEXT_H, BOARD_MAX_Y - b.y) };
   };
 
   // a press on a card selects it and may become its move (or, on the corner handle, its resize); a press on the empty canvas may become a pan
@@ -291,8 +301,8 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     } else {
       const r = resizeTo(g.box, dxPx, dyPx);
       if (!r) return;
-      pushUndo({ before, ids: [g.box], did: ['w', 'h'] });
-      write(before.map((b) => (b.id === g.box ? { ...b, w: r.w, h: r.h } : b)));
+      pushUndo({ before, ids: [g.box], did: before.some((b) => b.id === g.box && drawnTurn(b)) ? ['x', 'y', 'w', 'h'] : ['w', 'h'] });   // a turned Card is moved as it grows
+      write(before.map((b) => (b.id === g.box ? { ...b, x: r.x, y: r.y, w: r.w, h: r.h } : b)));
     }
   };
 
@@ -401,13 +411,13 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     let x = b;
     if (pending && pending.id === b.id) x = withCardText(x, pending.text);
     if (ghost && ghost.kind === 'move' && ghost.ids.includes(b.id)) x = { ...x, x: b.x + ghost.dx, y: b.y + ghost.dy };
-    if (ghost && ghost.kind === 'resize' && ghost.box === b.id) x = { ...x, w: ghost.w, h: ghost.h };
+    if (ghost && ghost.kind === 'resize' && ghost.box === b.id) x = { ...x, x: ghost.x, y: ghost.y, w: ghost.w, h: ghost.h };
     return x;
   });
   // VISUAL 1a.3: the Board's own drawing is shown here too (read only), and the canvas reaches its lowest line
   const ownInk = cur.strokes ?? [];
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
-  const H = Math.max(W * 0.6, inkFoot, ...drawn.map((b) => (b.y + b.h) * W)) + 24;
+  const H = Math.max(W * 0.6, inkFoot, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
       const e = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
@@ -442,10 +452,11 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})` }}>
-              {drawn.map((box) => (
+              {drawn.map((box) => { const look = cardLook(box); return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind}
-                  data-selected={selected === box.id ? 'true' : undefined}
-                  style={{ position: 'absolute', left: box.x * W, top: box.y * W, width: box.w * W, height: box.h * W, zIndex: box.z }}>
+                  data-selected={selected === box.id ? 'true' : undefined} {...look.marks}
+                  style={{ position: 'absolute', left: box.x * W, top: box.y * W, width: box.w * W, height: box.h * W, zIndex: box.z, ...look.style }}>
+                  {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                     : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
@@ -453,7 +464,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
                         onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} onTag={openTag} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
-              ))}
+              ); })}
               {ownInk.length > 0 && <BoardOwnInk strokes={ownInk} width={W} height={H} />}
             </div>
           )}

@@ -2,6 +2,7 @@ import type { Box } from '../types';
 import { generateId, saveJournalEntry, createJournalPage, getJournalEntry, getOrCreatePlanBoard, addPageLink } from './persistence';
 import { BOARD_STACK_GAP, BOARD_TEXT_W, MAX_PORTED_TEXT_H, estimateTextBoxHeight } from './persistence/boards';
 import { liveBoxes } from './boxTombstones';
+import { lowestEdge } from './cardShape';
 
 // THE AI'S HISTORY (TUTOR-B; Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the three acts on the Tutor's talk that write to her record. Each is her press, and each goes through the seam that already
 // makes the thing; none adds a field. What is kept and what is held is store/tutorTalk.ts's rule.
@@ -28,7 +29,7 @@ export function saveTalkToPlan(pageId: string, text: string): boolean {
 /** The talk as one text card, stacked below the live cards already on a Board. */
 function talkCard(text: string, live: Box[]): Box {
   return {
-    id: generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
+    id: generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
     h: Math.min(estimateTextBoxHeight(text), MAX_PORTED_TEXT_H), z: live.reduce((m, b) => Math.max(m, b.z), 0) + 1, text,
     talk: true,   // the Tutor's words: a copy from this Card is not recorded as hers
   };
