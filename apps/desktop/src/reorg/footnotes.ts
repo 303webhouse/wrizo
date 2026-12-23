@@ -14,7 +14,7 @@ export const CITE_FORM = String.raw`\[@([\w-]+)(?:\|(pp?\. ?[^\]|"\n]+)(\|senten
 const isEndnoteLabel = (label: string): boolean => /^e\d+$/.test(label);
 
 /** The index of the first note line of the trailing note block, or lines.length when the text has none. */
-function noteStart(lines: string[]): number {
+export function noteStart(lines: string[]): number {
   let j = lines.length - 1;
   while (j >= 0 && (isBlank(lines[j]) || NOTE_LINE.test(lines[j]))) j -= 1;
   let start = j + 1;
@@ -97,6 +97,9 @@ export function markerAt(text: string, label: string): { start: number; end: num
   for (const m of readNotes(text).body.matchAll(MARKER_G)) if (m[1] === label) return { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
   return null;
 }
+
+/** One line without its markers (the counter's own line-by-line read, store/wordCount.ts). */
+export const stripMarkers = (line: string): string => line.replace(MARKER_G, '');
 
 /** What a goal counts: the words without the notes and without the markers. */
 export function wordsOnly(text: string): string {

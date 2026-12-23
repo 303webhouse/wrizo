@@ -22,6 +22,16 @@ export function styleRun(prev: StyledRun | null | undefined, text: string, key: 
 
 export const runElementHtml = (r: RunHtml): string => `<span class="fo-run${r.struck ? ' fo-struck' : ''}">${r.inner}</span>`;
 
+// THE WORD SHE IS ON STAYS IN ONE TEXT NODE (Dec 23): her caret stands after that node, so a letter added to it moves nothing and the caret is not placed again. Placing it was the dearest thing a key did on a long page (about 8 ms
+// at 50,000 words). A word with markup in it (an escaped mark, the guard that gives a new line its height) is written as a string, as before.
+export function writeWord(el: Element, html: string): void {
+  if (/[<&]/.test(html)) { el.innerHTML = html; return; }
+  const only = el.childNodes.length === 1 && el.firstChild?.nodeType === 3 ? (el.firstChild as Text) : null;
+  if (only) { if (only.data !== html) only.data = html; return; }
+  el.textContent = '';
+  el.appendChild(document.createTextNode(html));
+}
+
 const same = (a: RunHtml, b: RunHtml): boolean => a.struck === b.struck && a.inner === b.inner;
 
 export function planHost(prev: readonly RunHtml[] | null, next: readonly RunHtml[]): HostPlan {
