@@ -21,7 +21,9 @@ try {
   await withHarness(async (app) => {
     const js = (e) => app.evalJs(e);
     const until = async (expr, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* between screens */ } await sleep(100); } return false; };
-    const stored = async (id) => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); await sleep(150); return js(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).text ?? null)`); };
+    // the page saves her words a moment after a change: wait for the expected words (up to 6 s), or, where nothing should change, wait long enough that a change would show
+    const read = async (id) => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); return js(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).text ?? null)`); };
+    const stored = async (id, expect) => { if (expect === undefined) { await sleep(3000); return read(id); } for (let i = 0; i < 24; i += 1) { const v = await read(id); if (v === expect) return v; await sleep(250); } return read(id); };
     const caretTo = (n) => js(`(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let at = 0, t; while ((t = w.nextNode())) { if (at + t.data.length >= ${n}) { const r = document.createRange(); r.setStart(t, ${n} - at); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } at += t.data.length; } return false; })()`);
 
     await app.emulateDpr(1, 1366, 768);
@@ -46,7 +48,7 @@ try {
     ok('R1 a footnote\'s mark is drawn as its number, its characters kept and unseen', d.some((m) => m.chars === '[^1]' && !m.def && m.shows === '1' && m.hidden), d);
     ok('R2 an endnote\'s mark is drawn as i', d.some((m) => m.chars === '[^e1]' && !m.def && m.shows === 'i' && m.hidden), d);
     ok('R3 each note line begins with the same number in place of its mark', d.some((m) => m.def && m.chars.startsWith('[^1]') && m.shows === '1') && d.some((m) => m.def && m.chars.startsWith('[^e1]') && m.shows === 'i'), d);
-    ok('R4 the characters are still her words: the editor reads what is stored', (await js("document.querySelector('.forward-only-editor').innerText.replace(/\\u200b/g, '').replace(/\\n$/, '')")) === ONE && (await stored('fr-1')) === ONE, await js("document.querySelector('.forward-only-editor').innerText"));
+    ok('R4 the characters are still her words: the editor reads what is stored', (await js("document.querySelector('.forward-only-editor').innerText.replace(/\\u200b/g, '').replace(/\\n$/, '')")) === ONE && (await stored('fr-1', ONE)) === ONE, await js("document.querySelector('.forward-only-editor').innerText"));
     const heights = await js("(() => { const r = [...document.querySelectorAll('.forward-only-editor .wz-row, .forward-only-editor > div')].slice(0, 2).map((e) => Math.round(e.getBoundingClientRect().height)); return r; })()");
     ok('R5 a raised number does not make its line taller than a plain one', heights.length === 2 && Math.abs(heights[0] - heights[1]) <= 1, heights);
 
@@ -57,19 +59,23 @@ try {
     ok('R7 one Arrow Left steps back over it', (await js(AT)) === start, [await js(AT), start]);
     const pageBefore = await js(PAGE);
     await caretTo(end); await app.key('Backspace'); await sleep(300);
-    const gone = await stored('fr-1');
+    const gone = await stored('fr-1', ONE.replace('[^1] ', ' '));
     ok('R8 one Backspace takes the whole mark, and only it', gone === ONE.replace('[^1] ', ' '), gone);
     await app.keyCombo('z'); await sleep(400);
-    ok('R9 one Undo brings it back whole', (await stored('fr-1')) === ONE, await stored('fr-1'));
+    const back = await stored('fr-1', ONE);
+    ok('R9 one Undo brings it back whole', back === ONE && gone !== ONE, back);
     await caretTo(start); await app.key('Delete'); await sleep(300);
-    ok('R10 Delete from before it takes the whole mark', (await stored('fr-1')) === ONE.replace('[^1] ', ' '), await stored('fr-1'));
-    await app.keyCombo('z'); await sleep(400);
+    const del = await stored('fr-1', ONE.replace('[^1] ', ' '));
+    ok('R10 Delete from before it takes the whole mark', del === ONE.replace('[^1] ', ' '), del);
+    await app.keyCombo('z'); await stored('fr-1', ONE);
     await caretTo(end); await app.type('X'); await sleep(300);
-    ok('R11 typing just after it lands after the whole mark', (await stored('fr-1')) === ONE.replace('[^1]', '[^1]X'), await stored('fr-1'));
-    await app.keyCombo('z'); await sleep(400);
+    const typed = await stored('fr-1', ONE.replace('[^1]', '[^1]X'));
+    ok('R11 typing just after it lands after the whole mark', typed === ONE.replace('[^1]', '[^1]X'), typed);
+    await app.keyCombo('z'); await stored('fr-1', ONE);
     const noteAt = ONE.indexOf('Two skippers');
     await caretTo(noteAt); await app.key('Backspace'); await sleep(300);
-    ok('R12 Backspace at the start of a note\'s words leaves its number alone', (await stored('fr-1')) === ONE, await stored('fr-1'));
+    const kept = await stored('fr-1');
+    ok('R12 Backspace at the start of a note\'s words leaves its number alone', kept === ONE, kept);
     ok('R13 the page has not moved', (await js(PAGE)) === pageBefore, `${pageBefore} -> ${await js(PAGE)}`);
     const copied = await js(`(() => { const ed = document.querySelector('.forward-only-editor'); const r = document.createRange(); r.selectNodeContents(ed); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return s.toString().replace(/\\u200b/g, ''); })()`);
     ok('R14 a selection carries the real characters, as copy always has', copied.startsWith('The ledgers do.[^1] The working one'), copied.slice(0, 80));
