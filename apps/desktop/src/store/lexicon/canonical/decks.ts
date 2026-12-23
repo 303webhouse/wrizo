@@ -414,7 +414,7 @@ export const CANONICAL_DECKS = {
   sourceFieldYear: "Year",
   sourceFieldDate: "Month and Day",
   sourceFieldTitle: "Title",
-  sourceFieldContainer: "In (Journal, Site or Book)",
+  sourceFieldContainer: "Published In",
   sourceFieldDatabase: "Database",
   sourceFieldPublisher: "Publisher",
   sourceFieldVolume: "Volume (Issue)",
