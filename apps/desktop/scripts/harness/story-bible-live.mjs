@@ -91,11 +91,13 @@ await withHarness(async (app) => {
 
   at = await open({ width: 2560, height: 1250 });
   await press('[data-sb-add="place"]');
-  await app.type('Ferry Deck'); await app.key('Enter'); await sleep(900);
+  const held = () => ev("(() => { const a = document.activeElement; const i = document.querySelector('[data-story-bible] input'); return { on: a ? (a.className || a.tagName) : null, box: i ? i.value : null }; })()");
+  const boxed = [await held()];
+  await app.type('Ferry Deck'); boxed.push(await held()); await app.key('Enter'); await sleep(900);
   const after = await ev(ROWS);
   const made = (await stored(at.board)).filter(([name]) => name === 'Ferry Deck');
   ok('A + beside Locations makes a Card of her word on the Board that holds the kind, says where, and lists it with its count',
-    J(made) === J([['Ferry Deck', 'studio-place']]) && /Added to People\./.test(after.said) && after.places.some((r) => r[0] === 'Ferry Deck' && r[2] === '1 Scene'), { made, after: { said: after.said, places: after.places }, missed });
+    J(made) === J([['Ferry Deck', 'studio-place']]) && /Added to People\./.test(after.said) && after.places.some((r) => r[0] === 'Ferry Deck' && r[2] === '1 Scene'), { made, after: { said: after.said, places: after.places }, boxed, missed });
 
   at = await open({ width: 1366, height: 768, loose: true });
   const bare = await ev(ROWS);
