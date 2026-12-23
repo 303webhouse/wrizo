@@ -140,6 +140,8 @@
 .wz-back-plan[data-script] .wz-back-plan-row[data-act] :is(.wz-story-name, .wz-story-name > textarea):not(#_), .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-story-name:not(#_)::after{ font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; }
 .wz-back-plan[data-script] .wz-plan-scenes{ margin-right:auto; padding-left:6px; white-space:nowrap; font-size:var(--sz-btn-words); color:var(--text-mid); }
 .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-fold{ order:5; }
+/* the row's doors stop short of the act's fold: they lay over it, and it could not be pressed (SCRIPT, Dec 23; the same line stands in its nine points, L109) */
+:root:root .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-plan-doors{ right:26px; }
 .wz-back-plan[data-script] .wz-back-plan-row[data-beat] :is(.wz-story-name, .wz-story-name > textarea, .wz-back-plan-name):not(#_), .wz-back-plan[data-script] .wz-back-plan-row[data-beat] .wz-story-name:not(#_)::after{ font-weight:700; }
 .wz-back-plan[data-script] .wz-plan-words{ color:var(--text-mid); white-space:pre-line; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 /* a narrow tab: the act's name and its fold on the first line, its count beneath, so neither is cut */
