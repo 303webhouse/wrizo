@@ -338,8 +338,8 @@ export function removeMarkers(text: string, runs: MarkRun[], escapes: number[] =
 
 /** One line as plain reading text: its structure tokens gone, its emphasis markers gone, and ONLY those the reader accepts - so
  *  "2 * 3 * 4" exports exactly as it is shown. (Copy My Words uses this; the decorator paints from the same two readers.) */
-export function stripLine(line: string): string {
-  const rest = line.slice(readLead(line).length);
+export function stripLine(line: string, opts: { lists?: boolean } = {}): string {
+  const rest = line.slice(readLead(line, opts.lists ? { lists: true } : {}).length);
   // TYPED-LITERAL: the escapes' backslashes go too - the reader sees the typed character itself
   return removeMarkers(rest, readMarks(rest), readEscapes(rest));
 }

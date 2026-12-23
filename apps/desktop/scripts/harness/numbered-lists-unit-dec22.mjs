@@ -41,6 +41,8 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
   'store/markRuns.ts': 'N-0: the reader and the count (this file)',
+  'store/listKeys.ts': 'N-1: the keys (the typed "1. ", Enter, Tab and Shift Tab, Start At and Carry On): pure, and the one place the editor asks',
+  'store/lineRows.ts': 'N-1: a row\'s counted number is found from the lines above it (numberLabelAt) and set after every write (applyListNumbers)',
   'store/draftDecoration.ts': 'N-1: the editor draws the counted number (it needs the count per line where a bullet needs none)',
   'store/draftFormat.ts': 'N-1: the button, Tab and Enter (the marker is carried to the next line; Enter on an empty one ends the list; a bullet swaps its marker and keeps its level)',
   'store/hiddenMarks.ts': 'N-1: the caret never stops inside the marker (a lead token is hidden like a bullet\'s)',

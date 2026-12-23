@@ -1,5 +1,5 @@
 import { insertNote } from '../reorg/footnotes';
-import { closeMark, fontCloseMark, spanCloseMark, readLead, readMarks, runsOfMark, stripLine, withoutFontMarks, BLOCK_TOKEN } from './markRuns';
+import { closeMark, fontCloseMark, spanCloseMark, numberToken, parseNumberToken, readLead, readMarks, runsOfMark, stripLine, withoutFontMarks, BLOCK_TOKEN, type NumberKind } from './markRuns';
 
 // Draft's tools: pure string transforms on `entry.text` (markdown conventions, no rich-text state) given a selection's linear offsets; the caller owns the DOM [draftFormat §1]
 
@@ -11,7 +11,10 @@ import { closeMark, fontCloseMark, spanCloseMark, readLead, readMarks, runsOfMar
 export type FormatAction =
   | 'bold' | 'italic' | 'underline' | 'strike' | 'sup' | 'sub' | 'heading' | 'heading-up' | 'heading-down' | 'spacing'
   | 'para' | 'h1' | 'h2' | 'h3'
-  | 'bullet' | 'bullet-circle' | 'bullet-square' | 'quote' | 'indent' | 'outdent' | 'block-indent' | 'block-outdent'
+  | 'bullet' | 'bullet-circle' | 'bullet-square' | 'bullet-dash' | 'bullet-arrow' | 'bullet-tick'
+  // N-1 (picture 10): the six kinds of numbered list; the kind is the marker she keeps, the number is counted (store/markRuns.ts)
+  | 'number' | 'number-paren' | 'number-lower-alpha' | 'number-upper-alpha' | 'number-lower-roman' | 'number-upper-roman' | 'number-outline'
+  | 'quote' | 'indent' | 'outdent' | 'block-indent' | 'block-outdent'
   | 'align-left' | 'align-center' | 'align-right'
   // reorg, More ▸ Footnote / Endnote (reorg/footnotes.ts): a [^1] marker after the caret's words, an empty note line at the Part's end, the caret on it
   | 'footnote' | 'endnote';
@@ -97,7 +100,7 @@ function runsOf(line: string, mark: string): MarkRun[] {
 /** How many leading characters of `line` are structure, not prose: tabs, line directives and a heading mark. Read by the ONE
  *  reader (store/markRuns.ts readLead), which the decorator and Copy My Words use too. */
 function leadLength(line: string): number {
-  return readLead(line).length;
+  return readLead(line, { lists: true }).length;
 }
 
 interface Segment { a: number; b: number; ls: number; }
@@ -272,13 +275,13 @@ function toggleInline(text: string, start: number, end: number, mark: string): F
 // H is a toggle (adds `## `, or removes any level); + and - step toward h1 and h6, clamped; the token is read where the one lead reader puts it, never assumed at column 0 [draftFormat §4]
 function headingAt(text: string, at: number): { ls: number; le: number; tok: { start: number; end: number; level: number } | null } {
   const { start: ls, end: le } = lineBounds(text, at);
-  const t = readLead(text.slice(ls, le)).tokens.find(x => x.kind === 'heading');
+  const t = readLead(text.slice(ls, le), { lists: true }).tokens.find(x => x.kind === 'heading');
   return { ls, le, tok: t ? { start: ls + t.start, end: ls + t.end, level: t.text.length - 1 } : null };
 }
 function setHeading(text: string, at: number, level: number | null): FormatResult {
   const { ls, le, tok } = headingAt(text, at);
   const ins = level === null ? '' : '#'.repeat(level) + ' ';
-  const s = tok ? tok.start : ls + readLead(text.slice(ls, le), { headings: false }).length;
+  const s = tok ? tok.start : ls + readLead(text.slice(ls, le), { headings: false, lists: true }).length;
   const e = tok ? tok.end : s;
   const next = text.slice(0, s) + ins + text.slice(e);
   const delta = ins.length - (e - s);
@@ -291,7 +294,7 @@ function setHeading(text: string, at: number, level: number | null): FormatResul
 function headingEdit(text: string, at: number, level: number | null): { s: number; e: number; ins: string } {
   const { ls, le, tok } = headingAt(text, at);
   const ins = level === null ? '' : '#'.repeat(level) + ' ';
-  const s = tok ? tok.start : ls + readLead(text.slice(ls, le), { headings: false }).length;
+  const s = tok ? tok.start : ls + readLead(text.slice(ls, le), { headings: false, lists: true }).length;
   return { s, e: tok ? tok.end : s, ins };
 }
 function setHeadingLines(text: string, start: number, end: number, level: number | null): FormatResult {
@@ -308,7 +311,7 @@ function setHeadingLines(text: string, start: number, end: number, level: number
   for (let i = starts.length - 1; i >= 0; i--) {
     const { start: ls, end: le } = lineBounds(out, starts[i]);
     const line = out.slice(ls, le);
-    if (!line.slice(readLead(line, { headings: false }).length).trim()) continue;
+    if (!line.slice(readLead(line, { headings: false, lists: true }).length).trim()) continue;
     const ed = headingEdit(out, ls, level);
     if (out.slice(ed.s, ed.e) === ed.ins) continue;
     out = out.slice(0, ed.s) + ed.ins + out.slice(ed.e);
@@ -337,6 +340,9 @@ export const LINE_DIRECTIVE = {
   bullet: '- ',
   'bullet-circle': '-+ ',
   'bullet-square': '-= ',
+  'bullet-dash': '-_ ',
+  'bullet-arrow': '-} ',
+  'bullet-tick': '-% ',
   quote: '> ',
   indent: '\t',
   'align-center': '>< ',
@@ -351,7 +357,7 @@ export const LINE_DIRECTIVE = {
 // Alignment is exclusive: applying one drops the other, since a line cannot be both. Blank lines in a multi-line selection are
 // left blank; a caret on a lone blank line still acts on it, so the level can be set before typing.
 function leadTokens(line: string): { tokens: string[]; length: number } {
-  const lead = readLead(line, { headings: false });
+  const lead = readLead(line, { headings: false, lists: true });
   return { tokens: lead.tokens.map(t => t.text), length: lead.length };
 }
 
@@ -377,7 +383,7 @@ function toggleLines(text: string, start: number, end: number, token: string, ex
   const removing = lines.length > 0 && has.every(Boolean);
   return rewriteLeads(text, start, end, lines, (tokens) => {
     if (removing) return tokens.filter(t => t !== token);
-    const kept = tokens.filter(t => !exclusive.includes(t));
+    const kept = tokens.filter(t => !exclusive.includes(t) && !(exclusive === BULLET_PREFIXES && isNumberToken(t)));
     if (kept.includes(token)) return kept;
     let at = 0;
     while (at < kept.length && kept[at] === '\t') at++;
@@ -409,6 +415,32 @@ function rewriteLeads(text: string, start: number, end: number, lines: Array<{ l
     return x + shift;
   };
   return { text: out, start: map(start), end: map(end) };
+}
+
+/** N-1: the Numbers button. On a numbered line with no selection it acts on the whole list the caret is in (a kind belongs to a list, not to one line); otherwise on the lines the selection touches. Pressing the kind a list already has takes the numbers off; pressing another kind changes it, keeping where the list starts and whether it carries on. A bullet is replaced (one list, one mark). */
+function toggleNumbers(text: string, start: number, end: number, kind: NumberKind): FormatResult {
+  let lines = touchedLines(text, start, end);
+  const lineOfAt = (ls: number) => { const le = text.indexOf('\n', ls); return text.slice(ls, le < 0 ? text.length : le); };
+  const isNum = (ls: number) => leadTokens(lineOfAt(ls)).tokens.some(isNumberToken);
+  if (start === end && lines.length === 1 && isNum(lines[0].ls)) {
+    let a = lines[0].ls, z = lines[0].le;
+    while (a > 0 && isNum(text.lastIndexOf('\n', a - 2) + 1)) a = text.lastIndexOf('\n', a - 2) + 1;
+    for (;;) { const nx = z + 1; if (z >= text.length || !isNum(nx)) break; const e = text.indexOf('\n', nx); z = e < 0 ? text.length : e; }
+    lines = [];
+    for (let ls = a; ; ) { const e = text.indexOf('\n', ls); const le = e < 0 ? text.length : e; lines.push({ ls, le }); if (le >= z) break; ls = le + 1; }
+  }
+  const markOf = (tokens: string[]) => { const t = tokens.find(isNumberToken); return t ? parseNumberToken(t, 0)!.mark : null; };
+  const has = lines.map(l => { const m = markOf(leadTokens(text.slice(l.ls, l.le)).tokens); return !!m && m.kind === kind; });
+  const removing = lines.length > 0 && has.every(Boolean);
+  return rewriteLeads(text, start, end, lines, (tokens) => {
+    if (removing) return tokens.filter(t => !isNumberToken(t));
+    const old = markOf(tokens);
+    const token = numberToken(kind, { start: old?.start ?? null, carry: old?.carry ?? false });
+    const kept = tokens.filter(t => !isNumberToken(t) && !(BULLET_PREFIXES as readonly string[]).includes(t));
+    let at = 0;
+    while (at < kept.length && kept[at] === '\t') at++;
+    return [...kept.slice(0, at), token, ...kept.slice(at)];
+  });
 }
 
 // the arrow indents a whole paragraph, repeatably; levels are counted in tabs, stored nowhere [draftFormat §6]
@@ -449,7 +481,7 @@ function outdentParagraphs(text: string, selStart: number, selEnd: number): Form
   const removed = new Set<number>();
   const nextLines = lines.map((l, i) => {
     if (affected.has(i)) {
-      const tab = readLead(l, { headings: false }).tokens.find(t => t.kind === 'tab');
+      const tab = readLead(l, { headings: false, lists: true }).tokens.find(t => t.kind === 'tab');
       if (tab) { removed.add(i); return l.slice(0, tab.start) + l.slice(tab.end); }
     }
     return l;
@@ -509,7 +541,10 @@ function blockShift(text: string, selStart: number, selEnd: number, dir: 1 | -1)
 
 const ALIGN_PREFIXES = [LINE_DIRECTIVE['align-center'], LINE_DIRECTIVE['align-right']] as const;
 // One list, one mark. A second style replaces the first instead of stacking beside it.
-const BULLET_PREFIXES = [LINE_DIRECTIVE.bullet, LINE_DIRECTIVE['bullet-circle'], LINE_DIRECTIVE['bullet-square']] as const;
+const BULLET_PREFIXES = [LINE_DIRECTIVE.bullet, LINE_DIRECTIVE['bullet-circle'], LINE_DIRECTIVE['bullet-square'], LINE_DIRECTIVE['bullet-dash'], LINE_DIRECTIVE['bullet-arrow'], LINE_DIRECTIVE['bullet-tick']] as const;
+/** N-1: the numbered kinds by the action that makes them. One list, one mark: a bullet takes a number's place and a number a bullet's. */
+export const NUMBER_ACTION: Readonly<Record<string, NumberKind>> = { number: 'decimal-dot', 'number-paren': 'decimal-paren', 'number-lower-alpha': 'lower-alpha', 'number-upper-alpha': 'upper-alpha', 'number-lower-roman': 'lower-roman', 'number-upper-roman': 'upper-roman', 'number-outline': 'outline' };
+const isNumberToken = (t: string): boolean => { const m = t[0] === '#' ? parseNumberToken(t, 0) : null; return !!m && m.length === t.length; };
 
 // what the caret is inside, pure (text in, flags out) so it is testable without a browser [draftFormat §10]
 export function marksAt(text: string, caret: number): { bold: boolean; italic: boolean; underline: boolean; strike: boolean; sup: boolean; sub: boolean } {
@@ -518,7 +553,7 @@ export function marksAt(text: string, caret: number): { bold: boolean; italic: b
   let le = text.indexOf('\n', ls);
   if (le === -1) le = text.length;
   const line = text.slice(ls, le);
-  const lead = readLead(line).length;
+  const lead = readLead(line, { lists: true }).length;
   const at = caret - ls - lead;
   const out = { bold: false, italic: false, underline: false, strike: false, sup: false, sub: false };
   for (const r of readMarks(line.slice(lead))) {
@@ -555,6 +590,8 @@ export function applyFormat(text: string, selStart: number, selEnd: number, acti
   if (action === 'bullet') return toggleLines(text, start, end, LINE_DIRECTIVE.bullet, BULLET_PREFIXES);
   if (action === 'bullet-circle') return toggleLines(text, start, end, LINE_DIRECTIVE['bullet-circle'], BULLET_PREFIXES);
   if (action === 'bullet-square') return toggleLines(text, start, end, LINE_DIRECTIVE['bullet-square'], BULLET_PREFIXES);
+  if (action === 'bullet-dash' || action === 'bullet-arrow' || action === 'bullet-tick') return toggleLines(text, start, end, LINE_DIRECTIVE[action], BULLET_PREFIXES);
+  if (action in NUMBER_ACTION) return toggleNumbers(text, start, end, NUMBER_ACTION[action]);
   if (action === 'quote') return toggleLines(text, start, end, LINE_DIRECTIVE.quote);
   // paragraph-scoped and repeatable (see indentParagraphs) [draftFormat §13]
   if (action === 'indent') return indentParagraphs(text, start, end);
@@ -578,7 +615,7 @@ export function stripMarkdownConventions(text: string): string {
   // STEP 3: per line, through the ONE reader (store/markRuns.ts stripLine): structure tokens in any order, then only the emphasis
   // markers the page actually paints - so "2 * 3 * 4" exports as it shows, `~~strike~~` is stripped like the rest (the old
   // regex copy never stripped it), and a `>| ` block token goes with the other structure.
-  return text.split('\n').map(stripLine).join('\n');
+  return text.split('\n').map((l) => stripLine(l, { lists: true })).join('\n');
 }
 
 // a font on highlighted words, line by line: read each character's face, apply the pick, write one span per stretch of equal face (merge, split, never nest two font spans), and split at emphasis marks so they nest [draftFormat §14]
@@ -591,7 +628,7 @@ interface FontLine { lead: number; base: string; faces: (string | null)[]; style
 
 // a line's text with its font marks taken out (`base`), each base character's face, and raw -> base positions
 function readFontLine(line: string): FontLine {
-  const lead = readLead(line).length;
+  const lead = readLead(line, { lists: true }).length;
   const rest = line.slice(lead);
   const runs = readMarks(rest);
   const fonts = runs.filter(r => r.kind === 'font').sort((a, b) => a.open - b.open);

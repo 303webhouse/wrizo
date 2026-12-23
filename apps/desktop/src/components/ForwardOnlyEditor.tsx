@@ -6,8 +6,9 @@ import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
+import { enterInList, shiftList, startList } from '../store/listKeys';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
-import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
+import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
@@ -372,6 +373,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // undo reverts it as its own step, distinct from the keystroke
         // that triggered it.
         const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
+        const spaced = justTypedSpace;
         justTypedSpace = false;
         if (trigger) {
           applyingEmDash = true;
@@ -409,6 +411,17 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             redecorate(after.plain, afterCaret);
             return;
           }
+        }
+        // N-1 (numbered lists): "1." or "1)" and the space just typed, at the start of a line, becomes the list's marker. The typed characters close as their OWN step first and the marker records on top, so ONE Undo gives her "1. " back
+        // (the em dash's own order, above). Only here, in the Draft editor: Free Write is forward-only and never rewrites what she wrote, and a script is another editor.
+        const started = spaced ? startList(plain, caret) : null;
+        if (started) {
+          undoStack.record({ text: plain, caret }, 'boundary');
+          onChangeRef.current(started.text);
+          onForwardRef.current?.();
+          undoStack.record({ text: started.text, caret: started.start }, 'atomic');
+          redecorate(started.text, started.start);
+          return;
         }
         undoStack.record({ text: plain, caret }, kind);
         redecorate(plain, caret);
@@ -489,9 +502,30 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // isn't hijacked. keydown-level
       // preventDefault (not beforeinput) mirrors ScriptEditor.tsx's own
       // proven Enter-handling pattern elsewhere in this codebase.
+      // N-1: Enter makes the next item (or ends the list on an empty one), Tab and Shift+Tab move the numbered lines a level. A key that is not on a numbered line is not this one's and goes on to do what it did.
+      const onListKeyDraft = (e: KeyboardEvent): boolean => {
+        if (e.isComposing || composingDraft || applyingEmDash || e.ctrlKey || e.metaKey || e.altKey) return false;
+        const enter = e.key === 'Enter' && !e.shiftKey;
+        if (!enter && e.key !== 'Tab') return false;
+        const o = getSelectionOffsets(el);
+        if (!o) return false;
+        const text = plainNow();
+        const s0 = Math.min(o.start, text.length), e0 = Math.min(o.end, text.length);
+        const r = enter ? enterInList(text, s0, e0) : shiftList(text, s0, e0, e.shiftKey);
+        if (!r) return false;
+        e.preventDefault();
+        marks.reset();
+        undoStack.record({ text: r.text, caret: r.start }, enter ? 'boundary' : 'atomic');
+        onChangeRef.current(r.text);
+        onForwardRef.current?.();
+        redecorate(r.text, r.start);
+        if (r.end !== r.start) setSelectionOffsets(el, r.start, r.end);
+        return true;
+      };
       const onKeyDownDraft = (e: KeyboardEvent) => {
         // the lens's own keys (Tab, Shift+Tab, Enter) come first and once; a handled key is the lens's and nothing after it sees it (otherwise one Enter is done twice) [ForwardOnlyEditor §2]
         if (onLensKeyRef.current?.(e)) { e.stopImmediatePropagation(); return; }
+        if (onListKeyDraft(e)) { e.stopImmediatePropagation(); return; }
         // ITEM 211 — a raw newline inside a styled run would leave each line one unpaired, visible mark, so the text is computed
         // (store/hiddenMarks.ts enterAt): the run closes before the newline and opens again after it. Recorded as a 'boundary' step
         // (FX6 S1: Enter completes a line the way a typed space completes a word).

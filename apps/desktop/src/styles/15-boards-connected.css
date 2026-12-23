@@ -244,6 +244,12 @@
 .md-bullet-circle::before{ content:'\25E6'; }
 .md-bullet-square::before{ content:''; height:1em; vertical-align:middle; background:linear-gradient(currentColor, currentColor) center / 0.42em 0.42em no-repeat; }
 .md-bullet.md-revealed::before{ content:none; background:none; }
+/* N-1 (Fable's round 2, picture 10): three more bullets, and the numbered line. The NUMBER is never in her words: it is drawn from data-n, which the page sets from the count (store/markRuns.ts listNumbers); the stored marker (`#. `) is hidden like a bullet's. Hanging like a bullet, wider for what a number says (1.1.1. and iii. are wider than a dot). */
+.md-bullet-dash::before{ content:'\2013'; }
+.md-bullet-arrow::before{ content:'\2192'; }
+.md-bullet-tick::before{ content:'\2713'; }
+.md-number{ padding-left:2.4em; text-indent:-2.4em; }
+.md-number::before{ content:attr(data-n); display:inline-block; min-width:2.4em; box-sizing:border-box; padding-right:.5em; text-indent:0; white-space:nowrap; }
 
 /* AB2 S2 DoD — the typewriter's hold-band on the SCRIPT surface, container-
    mode (the sheet lives inside the bounded .desk-frame-scroll-cap — finding
