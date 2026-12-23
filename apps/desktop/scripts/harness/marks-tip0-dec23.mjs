@@ -86,7 +86,7 @@ async function checks(over = {}, srcOver = {}) {
   const ok = (name, pass, detail) => R.push([name, !!pass, detail]);
   let X;
   try { X = await loadAll(over); } catch (e) { return [['the real files load: ' + String(e.message).split('\n')[0].slice(0, 160), false]]; }
-  const { createTextUndoStack, applyMarkStep, actOf, stepFor, carryPageSettings, carryMarks, joinedMarks, withoutMarks, splitSectionMarks, joinSectionMarks, joinerOf, withMarks, marksPatch, marksOfSettings, mergeMarks } = X;
+  const { createTextUndoStack, applyMarkStep, actOf, stepFor, carryPageSettings, carryMarks, joinedMarks, withoutMarks, splitSectionMarks, joinSectionMarks, unclash, joinerOf, withMarks, marksPatch, marksOfSettings, mergeMarks } = X;
 
   // ---- U: the Undo step
   {
@@ -220,10 +220,14 @@ async function checks(over = {}, srcOver = {}) {
     ok('P1 a split gives each Section the marks its words kept; a mark across the cut becomes two; a delete stays above, and the one that left is a stamp here (a list that merely lacks an id is read as never heard of it)', L === 'across,dead,low,top' && Rt === 'across~2,low' && left.find((m) => m.id === 'low')?.gone === true && !left.find((m) => m.id === 'low')?.q, [L, Rt]);
     const head = text.slice(0, cut), tail = text.slice(cut);
     ok('P2 each side reads its own words from its own start (the tail\'s hint is not the whole page\'s)', right.find((m) => m.id === 'low')?.h === tail.indexOf('epsilon') && left.find((m) => m.id === 'top')?.h === head.indexOf('beta'), [right, left]);
-    const lowClash = [{ ...mk('top', 'beta'), at: T(3) }, { id: 'new', q: 'x', pre: '', post: '', c: 2, at: T(3), h: 0 }];
+    const lowClash = [{ ...mk('top', 'epsilon'), at: T(3) }, { id: 'new', q: 'x', pre: '', post: '', c: 2, at: T(3), h: 0 }];
     const joined = joinSectionMarks(head, left, [...right, ...lowClash], '');
     const jids = joined.map((m) => m.id);
     ok('P3 a join puts the lower marks onto the upper\'s; a clashing id is made, none is dropped', joined.length === left.length - 1 + right.length + 2 && new Set(jids).size === jids.length && jids.includes('top~j') && jids.includes('new'), jids);
+    // Fable's 9:31 am question: undo that join: the lower Section that comes back holds its own `top`; the made `top~j` must go home as `top`, or she has two on one word
+    const apartAgain = splitSectionMarks(head + tail, joined, cut);
+    const homeIds = unclash(apartAgain.right).map((m) => m.id);
+    ok('P14 Undo of a join: the clash id `top~j` goes home as `top` (the lower Section holds its own `top` already: not two marks on one word); the others keep their ids', homeIds.includes('top') && !homeIds.some((i) => /~j/.test(i)) && new Set(homeIds).size === homeIds.length && unclash([{ id: 'a~j~j', at: T(1), gone: true }])[0].id === 'a', homeIds);
     ok('P4 their hints move over the words above', joined.find((m) => m.id === 'low')?.h === head.length + tail.indexOf('epsilon'), joined.find((m) => m.id === 'low'));
     const big = Array.from({ length: 150 }, (_, i) => mark('p' + i, 'w', 1, T(1)));
     const bigger = joinSectionMarks('x', big, big.map((m) => ({ ...m, id: 'q' + m.id })), '\n');
@@ -289,6 +293,7 @@ const MUTANTS = [
   ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutMarks(dress as PageSettings);', 'return dress as PageSettings;') }, /^C5\b/],
   ['a split-off Part inherits the marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'kind, marks, ...rest }', 'kind, ...rest }') }, /^C6\b/],
   ['a split leaves no stamp for the marks that went', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right };') }, null, /^P1\b|^P3\b/],
+  ['an Undo of a join leaves `top~j` as it is (two marks on one word)', { 'partMarks.ts': mut('store/partMarks.ts', "export const unclash = (marks: readonly Stored[]): Stored[] => marks.map((m) => (/(~j)+$/.test(m.id) ? { ...m, id: m.id.replace(/(~j)+$/, '') } : m));", 'export const unclash = (marks: readonly Stored[]): Stored[] => [...marks];') }, null, /^P14\b/],
   ['a mark coming home is not made newer than its stamp', { 'partMarks.ts': mut('store/partMarks.ts', 'return st !== undefined && m.at <= st ? { ...m, at: new Date(Date.parse(st) + 1).toISOString() } : m;', 'return m;') }, null, /^P13\b/],
   ['a mark coming home meets its own stamp and is given a clash id', { 'partMarks.ts': mut('store/partMarks.ts', 'const keep = aboveMarks.filter((m) => !(m.gone && home.has(m.id)));', 'const keep = [...aboveMarks];') }, null, /^P12\b|^P3\b/],
   ['a split forgets to hand the tail its marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'const sm = splitSectionMarks(text, marksOfSettings(src.pageSettings), cutAt.at);', 'const sm = { left: [], right: [] };') }, /^C7\b/],
