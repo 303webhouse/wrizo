@@ -83,6 +83,7 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
+import { cardSizeVars } from '../store/boardCardSize';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
@@ -579,7 +580,7 @@ export function BoardEditor({ id }: { id: string }) {
   useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
   useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
 
-  useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId });
+  useBoardReflow({ pageWidthPx, theme, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId });
 
   const measureRef = (boxId: string, el: HTMLDivElement | null) => {
     if (el) measureEls.current.set(boxId, el);
@@ -1336,9 +1337,10 @@ export function BoardEditor({ id }: { id: string }) {
         <div
           ref={canvasRef}
           className="board-canvas"
+          data-card-sizes=""
           data-thread-armed={threadArmedFrom != null ? 'true' : 'false'}
           data-dragging={isDragging ? 'true' : 'false'}
-          style={{ position: 'relative', width: pageWidthPx, height: canvasHeightPx, background: 'var(--paper)' }}
+          style={{ position: 'relative', width: pageWidthPx, height: canvasHeightPx, background: 'var(--paper)', ...cardSizeVars(theme, pageWidthPx) }}
           // a survey row dropped on the canvas lands where dropped; only this board's own memberships are accepted, so a display act never becomes a card transfer [BoardEditor §49]
           onDragOver={(e) => { if (e.dataTransfer.types.includes(SURVEY_DRAG_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } }}
           onDrop={(e) => {

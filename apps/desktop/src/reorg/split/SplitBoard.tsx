@@ -20,6 +20,8 @@ import { OutlineProjection, StoryboardProjection } from '../../components/BoardP
 import { useActionToast } from '../../components/ActionToast';
 import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
+import { cardSizeVars } from '../../store/boardCardSize';
+import { useTheme } from '../../store/theme';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 
@@ -88,6 +90,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  const theme = useTheme();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
   const [ghost, setGhost] = useState<Ghost>(null);
@@ -450,8 +453,8 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
           {drawn.length === 0 && ownInk.length === 0 && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
-            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas=""
-              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})` }}>
+            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
+              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
               {drawn.map((box) => { const look = cardLook(box); return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind}
                   data-selected={selected === box.id ? 'true' : undefined} {...look.marks}

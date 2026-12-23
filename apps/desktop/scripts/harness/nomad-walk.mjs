@@ -9,6 +9,7 @@
 //   B4  the die at a Board's foot is a circle; the Walk's doors are capsules; the Storyboard's lanes and Cards have no drawn line
 //   B5  the strip of shapes under a chosen Card: no point of light stands on it
 //   B6  the open dice tray: no drawn line, Roll a capsule, its tools in circles, the one in hand ringed in the act colour (Fable, Dec 23, 3:16 am: "one theme, one button")
+//   B7  the Board stands still when Undo comes to the top row (Dec 23: it went down 8 px as she let go of the first Card she moved); Undo is a capsule
 //   L1  at 1366 a tab longer than its room takes the column over its point: taller than the rule's way gives it, between the top row and the corner signs, its x in sight; what fits its room stays by the rule
 // Verdict: `NOMAD-WALK VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
@@ -73,6 +74,11 @@ await withHarness(async (app) => {
     const c = await ev(`(() => { const e = document.querySelector('.board-canvas [data-box-id="wc"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + 60), y: Math.round(r.top + 14) }; })()`);
     if (c) { await app.mouseMove(c.x, c.y); await app.mouseDown(c.x, c.y); await app.mouseUp(c.x, c.y); await sleep(1300); }
     o.strip = await ev(`(() => { const s = wk.all('.nomad-shape-strip')[0]; if (!s) return null; const r = s.getBoundingClientRect(); return { on: wk.all('.nomad-door').filter((d) => { const b = d.getBoundingClientRect(); return b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom; }).length, doors: wk.all('.nomad-door').length }; })()`);
+    // her first change: a Card moved by the pointer
+    const top = () => ev("Math.round(document.querySelector('.board-canvas').getBoundingClientRect().top)"), undo = () => ev("(() => { const u = wk.all('.chrome-top .sprint-actions > button').find((b) => b.textContent.trim() === 'Undo'); return u ? { capsule: wk.capsule(u) && !wk.line(u), h: Math.round(u.getBoundingClientRect().height) } : null; })()");
+    o.still = { before: await top(), none: (await undo()) === null };
+    if (c) { await app.mouseMove(c.x, c.y); await app.mouseDown(c.x, c.y); for (let i = 1; i <= 6; i += 1) { await app.mouseMove(c.x + 5 * i, c.y + 8 * i); await sleep(30); } await app.mouseUp(c.x + 30, c.y + 48); await sleep(2600); }
+    o.still.after = await top(); o.still.undo = await undo();
     await ev('document.activeElement?.blur(); null');
     o.views = [];
     for (const v of ['storyboard', 'outline', 'walk', 'table', 'chart']) {
@@ -98,10 +104,11 @@ await withHarness(async (app) => {
   ok("B4 the die a circle, the Walk's doors capsules, the Storyboard with no drawn line", all((s) => s.die.round && !s.die.line && s.doors.n >= 2 && s.doors.capsules && s.story.lanes >= 2 && s.story.cards >= 3 && s.story.line === 0), say((s) => [s.die, s.doors, s.story]));
   ok('B5 no point of light on the strip of shapes', all((s) => s.strip.on === 0 && s.strip.doors > 0), say((s) => s.strip));
   ok('B6 the open dice tray: no drawn line, Roll a capsule, its tools in circles, the one in hand ringed in the act colour', all((s) => s.tray.go && s.tray.tools >= 2 && s.tray.round && s.tray.on === 1 && s.tray.act && !s.tray.line), say((s) => s.tray));
+  ok('B7 the Board stands still when Undo comes to the top row, and Undo is a capsule', all((s) => s.still.none && !!s.still.undo && s.still.undo.capsule && s.still.before === s.still.after), say((s) => s.still));
   ok('L1 at 1366 a long tab takes the column over its point, or stands beside it; it shows two thirds of its room or all it holds, and its x is in sight', all((s) => s.pressed && s.menu.x && s.menu.top >= s.menu.bar && s.menu.bottom <= s.menu.foot + 1 && (s.menu.want <= s.menu.h + 1 || s.menu.h >= 0.8 * (s.menu.foot - s.menu.bar))), say((s) => s.menu));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 11 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 12 ? 0 : 1);
 console.log(failed ? `NOMAD-WALK VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-WALK VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;

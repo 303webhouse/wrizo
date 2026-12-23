@@ -34,6 +34,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-kind-chip[data-kind='blank'] > svg{ display:none; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-connect{ padding:3px 12px; }
 :root[data-nomad][data-theme='nomad'] :is(.reorg-top .board-door, .board-pair){ padding:3px 12px; }
+/* "Undo" comes to the top row with her first change. It was a bare word 31 high, and the row grew for it: the whole Board went down 8 px as she let go of a Card. A capsule like its neighbours, and no taller */
+:root[data-nomad][data-theme='nomad'] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair){ padding:3px 12px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .chrome-top .sprint-actions > .btn-quiet:not(.board-pair):is(:hover, :focus-visible):not(:disabled){ background-color:var(--nomad-tone-over); }
 /* the row chosen in the kinds' menu, as in Nomad's other menus */
 :root[data-nomad][data-theme='nomad'] .wz-kind-item[aria-checked='true']{ border-color:transparent; background-color:var(--nomad-tone-act); box-shadow:inset 3px 0 0 var(--nomad-act); }
 /* a clear chip's letter is the ink: it was white, on nothing, by day */
