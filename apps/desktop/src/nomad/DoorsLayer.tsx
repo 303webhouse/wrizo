@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useDistractionFree, useFlourishChosen } from '../store/flourish';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { doorsFor, STILL_PER_SIDE, Y_MIN, Y_MAX, type Door } from './doors';
+import { paperOf, wordsOf } from './paper';
 import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
 import { openMenu, ringOf } from './keys';
@@ -111,7 +112,7 @@ const pageIdOf = (hash: string): string | null => {
 function measure(): Box | null {
   const board = measureBoard() ?? measureNotes();
   if (board) return board;
-  const page = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
+  const page = wordsOf();
   if (!page) return null;
   const r = page.getBoundingClientRect();
   if (!(r.width > 0)) return null;
@@ -131,7 +132,7 @@ function measure(): Box | null {
   const popRight = pop && !popLeft ? pop.left : window.innerWidth;
   // THE SHEET IS THE PAGE (item 3g, Dec 18; N1a's frames at 1366: a door stood on the sheet's edge, 12 px in, with the path under it): since the page became a sheet, .mode-page is the paper she sees,
   // wider than her words' column, so the margins end at whichever edge is outermost
-  const sheet = document.querySelector('.mode-page')?.getBoundingClientRect();
+  const sheet = paperOf()?.getBoundingClientRect();
   const edgeL = sheet && sheet.width > 0 ? Math.min(r.left, sheet.left) : r.left, edgeR = sheet && sheet.width > 0 ? Math.max(r.right, sheet.right) : r.right;
   // PARKED, NOT DELETED (N1a: the margins end at the sheet, not the words):
   //>  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
@@ -182,7 +183,7 @@ export function DoorsLayer() {
     function take(): void {
       const next = measure();
       setBox((was) => (same(was, next) ? was : next));
-      const now = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
+      const now = wordsOf();
       if (now !== page) { if (page) ro?.unobserve(page); page = now; if (page) ro?.observe(page); }
     }
     const onHash = () => { setHash(location.hash); window.setTimeout(take, 150); window.setTimeout(take, 700); };

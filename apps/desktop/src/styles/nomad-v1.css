@@ -261,6 +261,8 @@
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
 }
 :root[data-nomad][data-theme='nomad'] :focus-visible{ outline:1.5px solid var(--text-hi); outline-offset:2px; }
+/* the line of a screenplay she is writing: her words never wear a box; the caret and the line under it say where she is (Fable, Dec 22, 8:58 pm). nomad-script-page K3 */
+:root[data-nomad][data-theme='nomad'] .script-el-active:focus-visible{ outline:none; }
 
 /* ---------- THE THEMES PANEL: Nomad's Room row ---------- */
 :root[data-nomad][data-theme='nomad'] .nomad-theme-room{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
