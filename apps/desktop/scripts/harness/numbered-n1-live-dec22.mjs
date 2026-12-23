@@ -144,18 +144,19 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
         return { text: line.textContent.replace(/[\u200b]/g, '').slice(-12), left, em, top: Math.round(box.top * 10) / 10, height: Math.round(box.height * 10) / 10, lh: parseFloat(getComputedStyle(line).lineHeight) || null };
       });
     })()`);
-    const typeList = async (marker) => {
+    // a numbered list carries its marker on Enter; a bullet is typed on each line (Enter does not carry a bullet), and Tab takes the line its level
+    const typeList = async (marker, carries) => {
       await app.key('Enter'); await sleep(120); await app.key('Enter'); await sleep(120);
-      await app.typeKeys(marker + 'zero'); await sleep(150);
-      await app.key('Enter'); await sleep(120);
-      await app.key('Tab'); await sleep(150);
-      await app.typeKeys('one'); await sleep(150);
-      await app.key('Enter'); await sleep(120);
-      await app.key('Tab'); await sleep(150);
-      await app.typeKeys('two'); await sleep(250);
+      for (const [word, tabs] of [['zero', 0], ['one', 1], ['two', 2]]) {
+        if (word !== 'zero') { await app.key('Enter'); await sleep(120); }
+        if (!carries || word === 'zero') { await app.typeKeys(marker); await sleep(100); }
+        // an item made by Enter stands at the level of the one above it: one Tab takes it a level further; a typed bullet starts at the margin
+        for (let k = 0; k < (carries ? Math.min(tabs, 1) : tabs); k += 1) { await app.key('Tab'); await sleep(150); }
+        await app.typeKeys(word); await sleep(200);
+      }
     };
-    for (const [kind, marker, tail] of [['bullets', '- ', 'zero'], ['numbers', '1. ', 'zero']]) {
-      await typeList(marker);
+    for (const [kind, marker, carries] of [['bullets', '- ', false], ['numbers', '1. ', true]]) {
+      await typeList(marker, carries);
       const all = await levelsOf(app);
       const mine = all.slice(-3);
       const em = mine[0] ? mine[0].em : 16;
