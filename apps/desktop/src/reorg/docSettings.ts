@@ -21,13 +21,14 @@ const isExportFormat = (v: unknown): v is 'md' | 'txt' | 'html' => typeof v === 
 // she may choose are reorg/pageTypes.ts's CHOSEN (a script is not chosen: it is its structure); the three tabs are its CHOICES. This is the one writer: a preset, and Page Settings' two rows.
 export const CHOSEN_TYPES = ['blank', 'story', 'poem', 'paper', 'work', 'article'] as const;
 const MIDDLE_TABS = ['ink', 'names', 'figures'] as const;
-const TYPE_KEYS = ['menuType', 'middleTab'] as const;
-const isTypeValue = (k: (typeof TYPE_KEYS)[number], v: unknown): boolean => v === null || (k === 'menuType' ? CHOSEN_TYPES : MIDDLE_TABS as readonly string[]).includes(v as never);
+// and the eye's choice on a typed Text tab ("remembered beside the type, on that Page only", Fable, 9:19 pm)
+const TYPE_KEYS = ['menuType', 'middleTab', 'menuShown'] as const;
+const isTypeValue = (k: (typeof TYPE_KEYS)[number], v: unknown): boolean => v === null || (k === 'menuShown' ? v === true : (k === 'menuType' ? CHOSEN_TYPES : MIDDLE_TABS as readonly string[]).includes(v as never));
 
 /** What a write may carry. `null` (or 'none' for the style guide) clears the key; absent leaves it alone. */
 export interface DocSettingsPatch { /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null } | null; colourScheme?: ColourScheme }
 // the type and the swapped tab (above): a second declaration of the same interface, which TypeScript joins, so the line above stays whoever's it is
-export interface DocSettingsPatch { menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null }
+export interface DocSettingsPatch { menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null; menuShown?: true | null }
 
 /** The key an asset of the Doc is ticked under for export (item 5b): its entry's id, then "|", then the card's id when it is one card of a board ("page-1|", "board-1|c1"). */
 export const attachKey = (a: { entryId: string; boxId?: string }): string => a.entryId + '|' + (a.boxId ?? '');

@@ -32,3 +32,17 @@
 /* Page Settings' rows at the drawn size in Nomad too (they read 12.5 beside the held rows' 15.5) */
 :root[data-theme='nomad']:not(#_) [data-drawn] .wz-page-setup :is(.wz-page-setup-label, .wz-page-setup-value, .wz-cascade-switch),
 :root[data-theme='nomad']:not(#_) [data-drawn] .reorg-type-rows :is(.wz-page-setup-label, .reorg-type-select){ font-size:var(--drawn-words); }
+/* THE TYPED TEXT TAB (Fable, Dec 22, 9:19 pm; pictures 07, 11 to 14): a run of one family sits 2px apart and never breaks; families stand 12px apart, and a row breaks only between them. The eye's own
+   mark sits in the corner of each tool it brought back; the foot's eye is quiet until pressed, then the theme's chosen colour. */
+.reorg-typed{ display:flex; flex-direction:column; gap:4px; }
+.reorg-typed-flow{ display:flex; flex-wrap:wrap; align-items:center; column-gap:12px; row-gap:2px; }
+.reorg-typed-group{ display:inline-flex; align-items:center; gap:2px; }
+.reorg-typed-group .mode-tbtn{ min-width:var(--drawn-h, 28px); }
+.reorg-tool{ display:contents; }
+.reorg-typed-extra{ display:flex; flex-direction:column; gap:4px; }
+.reorg-eyed{ position:relative; display:inline-flex; gap:2px; }
+.reorg-typed-block > .reorg-eyed{ display:block; }
+.reorg-eyed-mark{ position:absolute; top:-3px; right:-3px; line-height:0; padding:1px; border-radius:50%; background:var(--drawn-ground, var(--ink-900)); color:var(--drawn-quiet, var(--text-mid)); pointer-events:none; }
+.reorg-eye-foot{ display:flex; justify-content:flex-end; }
+.reorg-eye{ display:inline-flex; align-items:center; gap:6px; min-height:var(--drawn-h, 28px); padding:0 4px; background:none; border:0; font-family:var(--font-ui); font-size:var(--drawn-words, 12px); color:var(--drawn-quiet, var(--text-mid)); cursor:pointer; }
+.reorg-eye[aria-pressed='true']{ color:var(--drawn-chosen-ink, var(--choice)); }

@@ -2691,3 +2691,7 @@ reorgTypeArticle=Article
 reorgMiddleTabLabel=Middle Tab
 reorgMiddleNames=Names
 reorgMiddleFigures=Figures
+# THE TYPED TEXT TAB (POLISH, Dec 22; reorg/TypedTextTab.tsx): a Poem's lines, and the eye at the foot
+reorgTextLines=Lines
+reorgEyeHidden={n} Hidden
+reorgEyeShown={n} Shown

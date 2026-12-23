@@ -47,6 +47,7 @@ import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
 import { StyleSection } from '../reorg/StyleSection';
+import { EyeFoot, TypedTools, useTypedMenus } from '../reorg/TypedTextTab';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
 import { flushNow, getJournalEntry } from '../store/persistence';
@@ -468,11 +469,30 @@ type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>
 /** The parts of a Front menu tab that wear one of Nick's glyphs (Nomad's parts row). */
 type NomadPart = 'font' | 'format' | 'kind' | 'presets';
 
-function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
+/** The Paragraph box: Paragraph and the three headings. */
+function ParaBox({ format, t }: { format: V2Format; t: (term: DeskTermId) => string }) {
   const [pick, setPick] = useState(false);
   const level = format.headingLevel ?? 0;
   const styles = [['para', 'reorgParaP', 0], ['h1', 'reorgParaH1', 1], ['h2', 'reorgParaH2', 2], ['h3', 'reorgParaH3', 3]] as const;
   const current = styles.find((x) => x[2] === level) ?? styles[0];
+  return (
+      <div className="reorg-v2-style">
+        <button type="button" className="reorg-v2-style-btn" data-v2-style="" aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((o) => !o)}>
+          <span>{level > 3 ? `H${level}` : t(current[1])}</span><span aria-hidden="true">▾</span>
+        </button>
+        {pick && (
+          <div className="reorg-v2-style-menu" role="menu">
+            {styles.map(([act, word, lv]) => (
+              <button key={act} type="button" role="menuitem" className="reorg-v2-style-item" data-para-pick={act} data-on={lv === level ? 'true' : 'false'} onClick={() => { format.onFormat(act); setPick(false); }}>{t(word)}</button>
+            ))}
+          </div>
+        )}
+      </div>
+  );
+}
+
+function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
+  const level = format.headingLevel ?? 0;
   const f = (a: FormatAction) => () => format.onFormat(a);
   // strike, super, sub, the quote and spacing: under More in one column, standing open where the menu is wide enough for two
   const more = (
@@ -486,18 +506,7 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
   );
   return (<>
     <div className="reorg-v2-lit" data-v2-lit="" role="group" onMouseDown={(e) => e.preventDefault()}>
-      <div className="reorg-v2-style">
-        <button type="button" className="reorg-v2-style-btn" data-v2-style="" aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((o) => !o)}>
-          <span>{level > 3 ? `H${level}` : t(current[1])}</span><span aria-hidden="true">▾</span>
-        </button>
-        {pick && (
-          <div className="reorg-v2-style-menu" role="menu">
-            {styles.map(([act, word, lv]) => (
-              <button key={act} type="button" role="menuitem" className="reorg-v2-style-item" data-para-pick={act} data-on={lv === level ? 'true' : 'false'} onClick={() => { format.onFormat(act); setPick(false); }}>{t(word)}</button>
-            ))}
-          </div>
-        )}
-      </div>
+      <ParaBox format={format} t={t} />
       <button type="button" className="mode-tbtn" data-on={format.boldOn ? 'true' : 'false'} aria-pressed={!!format.boldOn} title={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
       <button type="button" className="mode-tbtn" data-on={format.italicOn ? 'true' : 'false'} aria-pressed={!!format.italicOn} title={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
       <button type="button" className="mode-tbtn" data-on={format.underlineOn ? 'true' : 'false'} aria-pressed={!!format.underlineOn} title={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
@@ -653,6 +662,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   }, [v2, content.kind]);
   // NOMAD'S PARTS ROW (round 2, B; picture 04a; Fable, Dec 21, 7:32 am, N2 item 3): under the tabs, a second row of his glyphs, one for each part of the tab; the part pressed is the one shown
   const [nomadPart, setNomadPart] = useState<NomadPart>('font');
+  // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout; every other Page the tab below, unchanged
+  const typed = useTypedMenus(frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? frontEntry?.id : undefined);
   if (content.kind === 'empty') return null;
   // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
   // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
@@ -704,7 +715,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           the drawer's tenants. The control itself stays caption-free (his minimal-interface law); the section above it is
           headed "Typeface" like every other drawer zone. Absent, never greyed, wherever the host passes no `type` (a
           screenplay page). */}
-      {(content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && allowed('typeface') && (
+      {!typed && (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && allowed('typeface') && (
         <div className="wz-sliver-section wz-sliver-type"><div className="wz-sliver-h">{t('railTypeface')}</div><TypeControl {...content.type} scopeIcons={v2} /></div>
       )}
 
@@ -728,7 +739,12 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           (TypewriterToggle's own aria-label, WritingIncentives.tsx,
           unchanged) even though no visible text remains anywhere. */}
 
-      {content.kind === 'draft' && content.format && allowed('format') && (() => {
+      {typed && content.kind === 'draft' && content.format && frontEntry && (
+        <TypedTools entryId={frontEntry.id} typed={typed} format={content.format} mark={(kind) => <FormatMark kind={kind} />} bullet={<BulletControl onFormat={content.format.onFormat} t={t} />}
+          paraBox={<ParaBox format={content.format} t={t} />} font={content.type ? <TypeControl {...content.type} scopeIcons={v2} /> : null} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+      )}
+
+      {!typed && content.kind === 'draft' && content.format && allowed('format') && (() => {
         // H lights on a heading line and toggles it; + and - step between the six levels; they show only on a heading line [Sliver §21]
         const headingControls = (<>
           <button type="button" className="mode-tbtn" data-on={content.format.headingLevel ? 'true' : 'false'} aria-pressed={!!content.format.headingLevel} title={t('draftHeading')} onClick={() => content.format!.onFormat('heading')}>H</button>
@@ -908,6 +924,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           {/* CONNECTOR-A: the "Show grafts" toggle is RETIRED - a card's connection footers are simply on. */}
         </div>
       )}
+      {/* the eye stands at the foot of a typed tab, right */}
+      {typed && frontEntry && <EyeFoot entryId={frontEntry.id} typed={typed} />}
       {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
     </div>
   );
