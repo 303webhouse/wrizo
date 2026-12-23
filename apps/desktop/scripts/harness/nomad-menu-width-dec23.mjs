@@ -31,7 +31,8 @@ await withHarness(async (app) => {
     await goto(id); const a = await ev(RAIL); const x = await door(); await sleep(1300); shut.push({ id, rail: a, x, m: await ev(MENU) });
     await goto(id); await ev("document.querySelector('.nomad-here')?.click(); null"); await soft(RAIL, 3000); const b = await ev(RAIL); const y = await door(); await sleep(700); const m = await ev(MENU); stood.push({ id, rail: b, x: y, m });
     // the rail goes, and she turns to another tab and back
-    await app.mouseMove(900, 420); await soft(`!${RAIL}`, 6000); const gone = !(await ev(RAIL));
+    // the rail is a press on its corner sign, and another folds it: it does not fold for the pointer going (this line's first writing waited for that)
+    await ev("document.querySelector('.nomad-here')?.click(); null"); await soft(`!${RAIL}`, 6000); const gone = !(await ev(RAIL));
     for (const n of [1, 0]) { await ev(`(() => { const t = [...document.querySelectorAll('.wz-sliver-panel [role="tab"]')].filter((e) => e.getBoundingClientRect().width > 0)[${n}]; if (t) t.click(); return true; })()`); await sleep(700); }
     later.push({ id, gone, was: m, m: await ev(MENU) });
   }

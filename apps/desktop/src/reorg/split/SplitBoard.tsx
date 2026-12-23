@@ -52,6 +52,9 @@ const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 4;
 const ZOOM_STEP = 1.25;       // a button press or a key
 const WHEEL_RATE = 0.002;     // Ctrl+wheel: the scale changes by e^(-deltaY * rate)
+// THE LEAST WIDTH THIS BOARD IS LAID OUT AT (Fable, Dec 23, 10:42 am: "Beside a Page on a laptop, lay the Board out no narrower than 1000. It opens at full size on her first Cards; she pans and zooms as today; Fit shows the whole of it").
+// A laptop's side is about 417 wide, and a Card in it was 71: a word or two to a line. A Card keeps its place as a share of the width, so nothing saved changes. A side of 1000 or more is as it was.
+const LEAST_W = 1000;
 const TEXT_SAVE_MS = 600;     // the card editor's words reach the board this long after the last keystroke (and at once on close)
 const UNDO_MAX = 50;
 const DRAWN = new Set<Box['kind']>(['text', 'ink', 'page-pin']);
@@ -89,7 +92,9 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   const rootRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [side, setSide] = useState(0);              // how wide the view is
+  const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
+  const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
@@ -230,7 +235,20 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   useLayoutEffect(() => {
     const w = wrapRef.current;
     if (!w) return;
-    const measure = () => setWidth(w.clientWidth);
+    const measure = () => {
+      const s = w.clientWidth, wide = Math.max(s, LEAST_W);
+      if (s > 0 && !openedRef.current) {
+        openedRef.current = true;
+        if (wide > s) {   // it does not all show: it opens on her first Cards, the left-hand end of the top row
+          const cards = storedLive().filter((b) => DRAWN.has(b.kind)), top = cards.reduce<Box | null>((m, b) => (!m || b.y < m.y ? b : m), null);
+          if (top) {
+            const left = Math.min(...cards.filter((b) => b.y < top.y + top.h).map((b) => b.x));
+            setCam({ s: 1, x: -clamp(left * wide - 12, 0, wide - s), y: top.y * wide > w.clientHeight * 0.6 ? -(top.y * wide - 12) : 0 });
+          }
+        }
+      }
+      setSide(s);
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(w);
@@ -249,7 +267,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     if (!w) return;
     zoomAt(camRef.current.s * factor, w.clientWidth / 2, w.clientHeight / 2);
   };
-  const fit = () => setCam({ s: 1, x: 0, y: 0 });
+  const fit = () => setCam({ s: width > 0 ? clampScale(side / width) : 1, x: 0, y: 0 });   // the whole of its width; 1 where the side is as wide as the Board
 
   // the wheel is listened to on the canvas's own element, not passive, so a Ctrl+wheel zooms the canvas and never the window
   useEffect(() => {

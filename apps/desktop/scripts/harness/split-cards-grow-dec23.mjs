@@ -7,6 +7,7 @@
 //   G5  a grown Card made taller by its corner starts from the height she sees: 40 px down is 40 px taller, and that is what is saved
 //   G6  the canvas's paper reaches under the lowest grown Card
 //   G8  a Card grows into the room under it and no further: a long one with another close below stops 8 px over it, and its words fade at its foot (they ran over the Card below on a laptop, where a Card is 71 px wide here)
+//   G10 on a laptop the Board is laid out 1000 wide and opens at full size on her first Cards; Fit shows the whole of its width; at 2560 it is as wide as its side (Fable, Dec 23, 10:42 am)
 //   G9  in Nomad no point of light stands on what is beside the Page
 //   G7  in Nomad a circle too small for its words grows both ways on the screen until every word is inside it
 // Verdict: `SPLIT-CARDS-GROW VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
@@ -45,6 +46,8 @@ await withHarness(async (app) => {
     await sleep(300); await app.reload(); await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash') && !!window.wrizoSplit && typeof window.wrizoStoredBoxes === 'function'", 20000); await sleep(900);
     o.first = await stored(); o.there = await beside(); await sleep(1500); o.read = await ev(READ);
     o.points = await ev("(() => { const s = document.querySelector('.wz-split-asset'); if (!s) return null; const r = s.getBoundingClientRect(), d = [...document.querySelectorAll('.nomad-door')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0); return { all: d.length, on: d.filter((q) => q.left + q.width / 2 > r.left && q.left + q.width / 2 < r.right).length }; })()");
+    const VIEW = "(() => { const w = document.querySelector('[data-split-board-wrap]').getBoundingClientRect(), c = document.querySelector('[data-split-board-canvas]'), r = c.getBoundingClientRect(), g = document.querySelector('[data-split-box=\"g1\"]').getBoundingClientRect(); return { side: Math.round(w.width), W: c.offsetWidth, s: Math.round(1000 * r.width / c.offsetWidth) / 1000, first: g.left >= w.left - 1 && g.right <= w.right + 1 && g.top >= w.top - 1, whole: r.left >= w.left - 2 && r.right <= w.right + 2 }; })()";
+    o.open = await ev(VIEW); await ev("document.querySelector('[data-split-zoom=\"fit\"]').click(); null"); await sleep(400); o.fit = await ev(VIEW);
     await ev("window.wrizoSplit.close(); null"); await sleep(500); await beside(); await sleep(900); o.same = (await stored()) === o.first;
     // a grown Card dragged 60 right and 30 down; then its corner, 40 down
     const g = await ev("(() => { const r = document.querySelector('[data-split-box=\"g2\"]').getBoundingClientRect(); return { x: r.left + 24, y: r.top + 12 }; })()");
@@ -67,11 +70,12 @@ await withHarness(async (app) => {
   ok('G5 made taller by its corner, it starts from the height she sees', all((s) => !!s.size && Math.abs(s.size.shown - s.size.from - 40) <= 2 && Math.abs(s.size.saved - s.size.from - 40) <= 2 && s.size.changed.every((c) => /^g2\.[wh]$/.test(c))), say((s) => s.size));
   ok("G6 the paper reaches under the lowest Card", all((s) => s.read.paper >= s.read.foot), say((s) => [s.read.paper, s.read.foot]));
   ok('G8 a Card with another close below stops over it, and its words fade', all((s) => { const a = s.read.all.tall, b = s.read.all.under; return a.y + a.h <= b.y - 6 && a.y + a.h >= b.y - 10 && a.cut && a.hid > 2 && a.fade === '26px' && WORDS.every((id) => !s.read.all[id].cut); }), say((s) => [s.read.all.tall, s.read.all.under.y]));
+  ok('G10 on a laptop laid out 1000 wide, opened at full size on her first Cards, and Fit shows its whole width; at 2560 as wide as its side', all((s) => s.open.s === 1 && s.open.first && s.fit.whole && (s.tag.endsWith('1366') ? s.open.W === 1000 && s.open.side < 600 && s.fit.s < 0.6 : s.open.W >= s.open.side - 14 && s.open.W > 1100 && s.fit.s === 1)), say((s) => [s.open, s.fit]));
   ok('G9 in Nomad no point of light stands on the Board beside the Page', all((s) => !!s.points && s.points.on === 0, S.filter((s) => s.theme === 'nomad')), say((s) => s.points));
   ok('G7 in Nomad a circle grows both ways until its words are inside', all((s) => s.read.all.ring.shape === 'circle' && s.read.all.ring.hid <= 2 && s.read.all.ring.side <= 2 && Math.abs(s.read.all.ring.w - s.read.all.ring.h) <= 2 && s.read.all.ring.w > px(s, 'ring', 'w'), S.filter((s) => s.theme === 'nomad')), say((s) => s.read.all.ring));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 9 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 10 ? 0 : 1);
 console.log(failed ? `SPLIT-CARDS-GROW VERIFY: FAIL (${failed} of ${checks.length})` : `SPLIT-CARDS-GROW VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
