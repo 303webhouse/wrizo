@@ -57,8 +57,12 @@ export function StepHelp({ box, faceSelector = '.board-text', openOnce = false, 
     const face = host?.querySelector(faceSelector) as HTMLElement | null;
     if (!btn || !host || !face) return;
     const place = () => {
+      // a Card turned in Nomad is read straight and put back before anything is painted: the "?" is placed in the Card's own axes and turns with it
+      const turned = host.hasAttribute('data-turned');
+      if (turned) host.style.transform = 'none';
       const hostRect = host.getBoundingClientRect();
       const end = titleEnd(face, splitCard(box.text).title.length);
+      if (turned) host.style.transform = '';
       const size = 18;
       if (!end) { setAt({ left: 8, top: 6 }); return; }
       const left = Math.min(end.right - hostRect.left + 6, hostRect.width - size - 4);

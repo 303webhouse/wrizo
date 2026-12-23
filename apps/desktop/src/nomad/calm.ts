@@ -38,8 +38,8 @@ export function initCalm(): void {
   document.addEventListener('pointermove', (e) => {
     if (held || mode !== 'pointer' || e.pointerType !== 'mouse') return;
     const t = e.target as Element | null;
-    if (!document.querySelector('.mode-page')) { set(false); return; }
+    if (!document.querySelector('.mode-page, .script-sheet')) { set(false); return; }
     // off the page: not over her writing column, nor over any menu, rail or sign
-    set(!t?.closest?.('.forward-only-editor, .wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .desk-frame-strip, .desk-mode-strip, button:not(.nomad-kept-star), input, [role=dialog], [role=menu]'));
+    set(!t?.closest?.('.forward-only-editor, .script-sheet, .wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .desk-frame-strip, .desk-mode-strip, button:not(.nomad-kept-star), input, [role=dialog], [role=menu]'));
   }, { passive: true });
 }

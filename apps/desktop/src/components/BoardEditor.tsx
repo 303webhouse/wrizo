@@ -108,6 +108,10 @@ import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
+import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
+import { TurnHandle } from './board/CardTurnHandle';
+import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
+import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { TypeControl } from './TypeControl';
@@ -577,6 +581,8 @@ export function BoardEditor({ id }: { id: string }) {
       const next = prev.map(b => {
         if (b.id !== boxId || b.kind !== 'text') return b;
         const { sizedByHand: _s, ...rest } = b; void _s;
+        const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
+        if (shape && aspect) { const w = shapeWidthPx(el, shape, shapeLeastPx(shape), pageWidthPx) / pageWidthPx; return keptOnBoard({ ...rest, w, h: w * aspect }, BOARD_MAX_Y); }   // Nomad's shapes keep their proportions
         return { ...rest, h: Math.max(naturalPx(el), (b.deckStep ? CARD_H : MIN_TEXT_H) * pageWidthPx) / pageWidthPx };
       });
       return fitDealtRows(prev, next);
@@ -627,9 +633,34 @@ export function BoardEditor({ id }: { id: string }) {
     el.focus({ preventScroll: true });
   };
 
-  const snapshot = (ids: readonly string[], fields: NonNullable<LastAction>['fields'], tick?: NonNullable<LastAction>['tick']) => {
-    lastActionRef.current = { before: boxesRef.current, ids, fields, ...(tick ? { tick } : {}) };
+  const snapshot = (ids: readonly string[], fields: NonNullable<LastAction>['fields'], tick?: NonNullable<LastAction>['tick'], stamp?: true) => {
+    lastActionRef.current = { before: boxesRef.current, ids, fields, ...(tick ? { tick } : {}), ...(stamp ? { stamp } : {}) };
     setCanUndo(true);
+  };
+
+  // NOMAD N3 - THE SHAPE. A circle, a triangle and a hexagon are drawn as small as her words allow (a Card she sized by hand keeps at least her width); a square is the Card's own box. None gives back the size the Card had before
+  // its first shape in this visit, unless she has sized it since. One change of shape is one Undo.
+  const beforeShape = useRef(new Map<string, { w: number; h: number; hand: boolean; set: number }>());
+  const pickShape = (boxId: string, shape: CardShape | null) => {
+    const b = boxesRef.current.find(x => x.id === boxId), el = measureEls.current.get(boxId);
+    if (!b || !el || pageWidthPx <= 0) return;
+    const next = withCardShape(boxesRef.current, boxId, shape, new Date().toISOString());
+    if (next === boxesRef.current) return;
+    let was = beforeShape.current.get(boxId);
+    if (was && b.sizedByHand && (!was.hand || Math.abs(b.w - was.set) > 1e-6)) was = undefined;   // she sized the shape herself: that size is hers
+    const from = was ?? { w: b.w, h: b.h, hand: !!b.sizedByHand, set: b.w };
+    const aspect = shape && SHAPE_ASPECT[shape];
+    const w = shape && aspect ? shapeWidthPx(el, shape, from.hand ? from.w * pageWidthPx : shapeLeastPx(shape), pageWidthPx) / pageWidthPx : from.w;
+    if (shape) beforeShape.current.set(boxId, { ...from, set: w }); else beforeShape.current.delete(boxId);
+    snapshot([boxId], ['cardShape', 'x', 'y', 'w', 'h', 'sizedByHand'], undefined, true);
+    setBoxes(next.map(x => (x.id === boxId ? keptOnBoard({ ...x, w, h: aspect ? w * aspect : from.h }, BOARD_MAX_Y) : x)));
+  };
+  // a turn by the arrow keys, from the handle; by hand it is useBoardGestures' own
+  const turnCard = (boxId: string, deg: number) => {
+    const next = withCardTurn(boxesRef.current, boxId, deg, new Date().toISOString());
+    if (next === boxesRef.current) return;
+    snapshot([boxId], ['cardTurn', 'x', 'y'], undefined, true);
+    setBoxes(next.map(x => (x.id === boxId ? keptOnBoard(x, BOARD_MAX_Y - BOARD_BREATHING_ROOM) : x)));
   };
 
   // T6: a press on a tick box turns that line's mark over in her words, as one step Ctrl+Z undoes. Not fitted again: ticking is not writing.
@@ -657,6 +688,7 @@ export function BoardEditor({ id }: { id: string }) {
       if (la.fields === 'gone' || !la.ids.includes(box.id)) return box;
       const out = { ...box } as unknown as Record<string, unknown>;
       for (const f of la.fields) { if (was[f] === undefined) delete out[f]; else out[f] = was[f]; }
+      if (la.stamp) out.updatedAt = new Date().toISOString();
       return out as unknown as Box;
     };
     const next = [
@@ -678,6 +710,8 @@ export function BoardEditor({ id }: { id: string }) {
   const selectedIds = new Set(selectedGroup.length > 0 ? selectedGroup.map(b => b.id) : selectedBox ? [selectedBox.id] : []);
   deleteHeldRef.current = !!dimmed && [...selectedIds].some(i => dimmed.has(i));
   const canResize = !!selectedBox && !selectedBox.groupId;
+  // NOMAD N3: her own Cards turn, one at a time; not a group, a held picture or a system Board's derived Cards, and not while she is drawing
+  const canTurnNow = canResize && theme === 'nomad' && !isSystemBoard && !traced.includes(selectedBox!.id) && inkNow !== 'ink';
 
   const ungroup = () => {
     if (!selectedBox?.groupId) return;
@@ -1300,7 +1334,8 @@ export function BoardEditor({ id }: { id: string }) {
             const h = pin?.h ?? 0;
             const x = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), Math.max(1 - w, 0));
             const y = Math.min(Math.max((e.clientY - rect.top) / rect.width, 0), Math.max(rect.height / rect.width - h, 0));
-            setPinDisplayed(id, entryId, true, { x, y });
+            const at = pin ? keptOnBoard({ ...pin, x, y }, BOARD_MAX_Y) : { x, y };   // a turned one stands whole too
+            setPinDisplayed(id, entryId, true, { x: at.x, y: at.y });
           }}
           onDoubleClick={(e) => {
             // e.target is the canvas (it captured the pointer on the first press), so a fresh hit-test at the event's point finds the card that was double-clicked [BoardEditor §50]
@@ -1341,11 +1376,12 @@ export function BoardEditor({ id }: { id: string }) {
             {/* CONNECTOR-A: a line is drawn ONLY in connection mode - this card's own same-board links, corner circle to corner circle - or, for a moment, the one just made.
                 The canvas wrap clips them to the board. */}
             {(() => {
-              const anchor = (b: Box) => ({ x: (b.x + b.w) * pageWidthPx, y: (b.y + b.h) * pageWidthPx });
+              const anchor = (b: Box) => { const p = handlePoint(b); return { x: p.x * pageWidthPx, y: p.y * pageWidthPx }; };   // the Card's corner; in Nomad, a turned or shaped Card's own
               const out: JSX.Element[] = [];
               // NOMAD (board v2): its own wavering thread is drawn beside today's line, which styles/nomad-board.css leaves unseen; no other theme draws it (nomad/thread.tsx)
               const nomad = isNomad();
-              const rectOf = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
+              const rectOf = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx,
+                ...(drawnTurn(b) || drawnShape(b) ? { outline: turnedCorners(b).map(p => ({ x: p.x * pageWidthPx, y: p.y * pageWidthPx })) } : {}) });
               if (threadArmedFrom != null) {
                 const src = boxes.find(b => b.id === threadArmedFrom);
                 if (src) {
@@ -1413,6 +1449,7 @@ export function BoardEditor({ id }: { id: string }) {
           const handleSolid = (handleInMode && connectTarget != null && connections.some(c => (c.connA === box.id && c.connB === connectTarget) || (c.connB === box.id && c.connA === connectTarget)))
             || (handleInFlash && (connectFlash!.off ? hasAnyLink : true));
           const showLayerToggle = selected && box.id === selectedId && isOverlapping;
+          const look = cardLook(box);   // NOMAD N3: its shape and its turn; nothing at all on any other Card, or in any other theme
           return (
             <div
               key={box.id}
@@ -1421,6 +1458,7 @@ export function BoardEditor({ id }: { id: string }) {
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
+              {...look.marks}
               data-selected={selected ? 'true' : 'false'}
               data-grouped={box.groupId ? 'true' : 'false'}
               data-traced={traced.includes(box.id) ? 'true' : undefined}
@@ -1435,8 +1473,10 @@ export function BoardEditor({ id }: { id: string }) {
                 left: box.x * pageWidthPx, top: box.y * pageWidthPx,
                 width: box.w * pageWidthPx, height: box.h * pageWidthPx,
                 zIndex: box.z,
+                ...look.style,
               }}
             >
+              {look.shape && <CardLines shape={look.shape} w={box.w * pageWidthPx} h={box.h * pageWidthPx} />}
               {box.kind === 'ink' ? (
                 <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
               ) : box.kind === 'page-pin' ? (
@@ -1487,6 +1527,7 @@ export function BoardEditor({ id }: { id: string }) {
                   ))}
                 </div>
               )}
+              {selected && canTurnNow && box.id === selectedId && canTurn(box) && <TurnHandle card={box} pageWidthPx={pageWidthPx} turn={cardTurnOf(box)} label={t('cardTurn')} onTurn={(deg) => turnCard(box.id, deg)} />}
               {selected && canResize && box.id === selectedId && (
                 <div
                   className="board-handle"
@@ -1558,6 +1599,10 @@ export function BoardEditor({ id }: { id: string }) {
             </div>
           );
         })}
+        {selectedBox && canTurnNow && canShape(selectedBox) && !isDragging && threadArmedFrom == null && !popupBoxId && (
+          <ShapeStrip card={selectedBox} pageWidthPx={pageWidthPx} label={t('cardShape')}
+            words={{ none: t('cardShapeNone'), square: t('cardShapeSquare'), circle: t('cardShapeCircle'), triangle: t('cardShapeTriangle'), hexagon: t('cardShapeHexagon') }} onPick={(s) => pickShape(selectedBox.id, s)} />
+        )}
         {/* STUDIO (behind ?studio=1): NOT PLACED YET, a band under the Cards that wait; nothing at all without the switch or without such Cards */}
         {!isSystemBoard && <NotPlacedBand boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
         {!isSystemBoard && <NorthMark boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}

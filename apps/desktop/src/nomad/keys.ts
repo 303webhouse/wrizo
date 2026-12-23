@@ -1,4 +1,5 @@
 import { openDrawerNow } from '../store/menusDrawers';
+import { paperOf, paperSeen, wordsOf } from './paper';
 import { foldAll } from './folds';
 
 // THE WAYS IN BESIDE THE DOORS (Nomad sky spec §2; Fable's build brief S2): Ctrl+[ opens the Front menu and Ctrl+] the Back menu (Cmd on a Mac); a right-click on the bare ground opens the
@@ -56,8 +57,9 @@ export function floatBox(at: Point, margin: [number, number], band: [number, num
 }
 /** The page's band: its top and bottom (the window's, less an edge, where there is no page). */
 function bandOf(): [number, number] {
-  const p = document.querySelector('.mode-page')?.getBoundingClientRect();
-  return p && p.height > 0 ? [Math.max(0, p.top), Math.min(window.innerHeight, p.bottom)] : [FLOAT_EDGE, window.innerHeight - FLOAT_EDGE];
+  if (rootHas('data-nomad-board')) return standRoom();   // a Board is the window: between the top bar and the corner signs
+  const p = paperSeen();
+  return p ? [Math.max(0, p.top), Math.min(window.innerHeight, p.bottom)] : [FLOAT_EDGE, window.innerHeight - FLOAT_EDGE];
 }
 // NOTHING OF THE LAND OVER A MENU (Fable, Dec 21, 7:32 am, N2 item 2: "A menu is always above the land, the paths and the points of light"). The page's stage is a layer of its own, under the
 // doors' layer, so the doors' layer has each open floating menu's box cut out of it: --nomad-land-cut, a polygon with a hole for each (nomad-v1.css reads it). Its box is read from the layout (left,
@@ -130,8 +132,13 @@ function watchLand(): void {
   look();
 }
 function marginOf(side: Side, to: 'sheet' | 'words' = 'sheet'): [number, number] | null {
+  // ON A BOARD THERE IS NO PAGE TO KEEP CLEAR OF (Fable, Dec 22, 3:56 pm: the Board is the window): a menu lies over it, as in the other themes, anywhere between the rail and the window's edge
+  if (rootHas('data-nomad-board')) {
+    const r = document.querySelector('.wz-reorg-rail'), strip = r && getComputedStyle(r).visibility !== 'hidden' ? document.querySelector('.desk-frame-strip')?.getBoundingClientRect() : undefined;
+    return [(strip && strip.width > 0 ? strip.right : 0) + FLOAT_EDGE, window.innerWidth - FLOAT_EDGE];
+  }
   // PARKED, NOT DELETED (item 1): const words = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
-  const words = to === 'sheet' ? document.querySelector('.mode-page') : (document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page'));
+  const words = to === 'sheet' ? paperOf() : wordsOf();
   if (!words) return null;
   const r = words.getBoundingClientRect();
   if (!(r.width > 0)) return null;
@@ -257,7 +264,8 @@ function gripAt(side: Side): Point | null {
 }
 function startAt(side: Side, at?: Point): Point | null {
   if (rootHas('data-nomad-laid-out')) return null;
-  return at ?? (rootHas('data-nomad-on-page') ? gripAt(side) : highestDoor(side));
+  // a Board so full that a side has no point clear of its Cards keeps that side's handle, and the menu opens from it
+  return at ?? (rootHas('data-nomad-on-page') ? gripAt(side) : highestDoor(side) ?? (rootHas('data-nomad-board') ? gripAt(side) : null));
 }
 /** A press on a handle opens the app's own drawer by itself: in Nomad, say first where it opens (from the handle under "Menus on the Page" alone; beside the page otherwise, never where a door last left it). */
 function onGrip(e: MouseEvent): void {
@@ -265,7 +273,7 @@ function onGrip(e: MouseEvent): void {
   const g = (e.target as Element | null)?.closest?.('.wz-sliver-grip, .wz-tutor-grip');
   if (!g || g.getAttribute('aria-expanded') === 'true') return;
   const side: Side = g.classList.contains('wz-sliver-grip') ? 'left' : 'right';
-  setFloat(side, rootHas('data-nomad-on-page') && !rootHas('data-nomad-laid-out') ? gripAt(side) : null);
+  setFloat(side, (rootHas('data-nomad-on-page') || rootHas('data-nomad-board')) && !rootHas('data-nomad-laid-out') ? gripAt(side) : null);
 }
 
 /** Open the Front (left) or the Back (right) menu, floating from `at` (her point; a key's is the side's highest door). False when this surface has no such menu. */
@@ -282,7 +290,7 @@ export function sideOfClick(x: number, pageLeft: number, pageRight: number): Sid
 }
 
 // what is NOT ground: the page, the rails and menus, a row or card (POLISH's app-wide right-click menu is theirs), a field, a button, a link. A kept star (S4d) is part of the sky, so it is ground.
-const NOT_GROUND = '.mode-page, .desk-frame-strip, .wz-sliver, .wz-tutor-panel, .wz-cascade-panel, .wz-reorg-rail, .nomad-door, input, textarea, select, button:not(.nomad-kept-star), a, [contenteditable], [role=menu], [role=dialog], [role=row], .wz-row, .board-card, .board-canvas-wrap';
+const NOT_GROUND = '.mode-page, .script-sheet, .desk-frame-strip, .wz-sliver, .wz-tutor-panel, .wz-cascade-panel, .wz-reorg-rail, .nomad-door, input, textarea, select, button:not(.nomad-kept-star), a, [contenteditable], [role=menu], [role=dialog], [role=row], .wz-row, .board-card, .board-canvas-wrap';
 /** The click landed on bare ground: nothing the app already answers a right-click on is under it. */
 export function isGround(target: { closest: (sel: string) => unknown } | null): boolean {
   return !!target && typeof target.closest === 'function' && !target.closest(NOT_GROUND);
@@ -304,7 +312,7 @@ function onContext(e: MouseEvent): void {
   if (document.documentElement.getAttribute('data-theme') !== 'nomad') return;
   const t = e.target as Element | null;
   if (!isGround(t)) return;
-  const page = document.querySelector('.mode-page');
+  const page = paperOf();
   if (!page) return;
   const r = page.getBoundingClientRect();
   const side = sideOfClick(e.clientX, r.left, r.right);
