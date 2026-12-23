@@ -96,7 +96,10 @@ await withHarness(async (app) => {
     await soft("!document.querySelector('.wz-splash')", 15000);
     await ev(`document.documentElement.setAttribute('data-room', ${J(room === 'day' ? 'light' : 'dark')}); null`);
     await sleep(900);
+    return refs;
   };
+  // what was seeded and what stands stored, for a red's sake
+  const seeded = () => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(BOARD)}); const b = (e && e.boxes) || []; return { ph1: b.find((x) => x.id === 'ph1')?.file || null, jory: b.find((x) => x.id === 'jory')?.fields?.portrait || null }; })()`);
 
   // what the open Card shows, measured
   const FACE = () => ev(`(async () => {
@@ -125,9 +128,10 @@ await withHarness(async (app) => {
   for (const size of [[2560, 1250], [1366, 768]]) {
     for (const room of ['night', 'day']) {
       const tag = `${size[0]} ${room}`;
-      await boot(size, room);
+      const refs = await boot(size, room);
       await openCard('jory');
       const f = await FACE();
+      if (f && !f.drawn) console.log('  seeded', J({ refs, stored: await seeded(), pictures: await ev("[...document.querySelectorAll('.board-canvas [data-box-id] img')].length") }));
       ok(`F [${tag}] a Person: portrait at the left, the kind small above her name, her name large; under them the fields, each value on a fill, a link with its chain, no Portrait row`,
         faceGood(f, size) && !!f.name && f.name[0] > f.name[1] * 1.3 && J(f.rows) === J(['parent', 'partner', 'house', 'born', 'bio']) && f.marks[0] === 'link' && f.marks[2] === 'house', f);
       await closeCard();

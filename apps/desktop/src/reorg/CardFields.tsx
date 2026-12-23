@@ -88,8 +88,9 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: 
                 onFocus={() => setNamingLost(row.id)} onDone={() => setNamingLost(null)} /></dt>
             : <dt>{row.name}</dt>}
           <dd>
-            {face && row.type === 'link' && !(row.value && typeof row.value === 'object') && <CardMark mark={markOf(row, boxes)} />}
-            <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} />
+            {face && row.type === 'link' && !(row.value && typeof row.value === 'object')
+              ? <span className="wz-cf-empty"><CardMark mark={markOf(row, boxes)} /><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} /></span>
+              : <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} />}
           </dd>
         </div>
       ))}
@@ -177,8 +178,10 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
       <span className="wz-cf-linked">
         {mark && (crest ? <span data-cf-mark="house"><Thumb file={crest} label="" /></span> : <CardMark mark={mark} />)}
         {picture && !target.gone && <Thumb file={picture} label={target.name} />}
-        <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>
-        {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
+        <span className="wz-cf-line">
+          <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>
+          {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
+        </span>
         <button type="button" className="wz-cf-icon" aria-label={t('cardFieldClear').replace('{name}', () => name)} title={t('cardFieldClear').replace('{name}', () => name)}
           onClick={() => apply((prev) => withCardValue(prev, card.id, row.id, null))}>×</button>
       </span>
