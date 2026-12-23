@@ -8,6 +8,9 @@
 :root[data-theme='flux'] .wz-pb-marks{ color:#7EB4C4; }
 :root[data-theme='machina'] .wz-pb-marks{ color:#5E666E; }
 :root[data-theme='machina'][data-page='dark'] .wz-pb-marks{ color:#9AA1A8; }
+/* THE LEFT MARK'S ROOM (Fable, Dec 23, 10:44 am): it stands 20 page units outside her words, and the scroller starts at their edge (since the page became a sheet), so it was clipped every time.
+   The scroller takes 24 on its left and gives them back from its place: not a letter moves. [page-breaks §3] */
+.desk-frame-stage--prose .mode-scroll{ margin-left:-24px; padding-left:24px; }
 
 /* THE COUNT: one reading in every theme (section 3). Arbor after the word count; Flux the same place; Machina right of the Run's count after a
    1 px hairline 12 px tall with 16 px either side, or alone, centred under the page. [page-breaks §2] */
