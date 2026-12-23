@@ -33,7 +33,9 @@ try {
     saveJournalEntry: (e) => { S.rows[S.rows.findIndex((x) => x.id === e.id)] = clone(e); S.log.push(`entry:${e.id}`); },
     getUserPageDefaults: () => ({ ...FALLBACK, margins: 'narrow' }),
   };
-  const D = run(read('../../src/reorg/docSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
+  // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
+  // const D = run(read('../../src/reorg/docSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
+  const D = run(read('../../src/reorg/docSettings.ts'), { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
   const doc = () => S.projects[0].docSettings, loose = () => S.rows[1].pageSettings;
   const w1 = D.setDocSetting('p1', { menuType: 'paper' }), w2 = D.setDocSetting('p1', { middleTab: 'figures' });
   S.log.length = 0; const again = D.setDocSetting('p1', { menuType: 'paper' });

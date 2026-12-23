@@ -51,7 +51,9 @@ const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name]
   await load('defaults', () => { const whole = run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }); PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store, './wholePageSettings': whole }, anything); });
   await load('memory', () => {
     const names = run(read('../../src/store/pageExport.ts'), {}, anything);
-    const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => S.userDefault ?? null }, '../store/wholePageSettings': run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }), './flag': { REORG: false }, '../store/pageExport': names };
+    // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
+    // const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => S.userDefault ?? null }, '../store/wholePageSettings': run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }), './flag': { REORG: false }, '../store/pageExport': names };
+    const mods = { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': { getUserPageDefaults: () => S.userDefault ?? null }, '../store/wholePageSettings': run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }), './flag': { REORG: false }, '../store/pageExport': names };
     D = run(read('../../src/reorg/docSettings.ts'), mods);
     X = run(read('../../src/reorg/exportMemory.ts'), { ...mods, './docSettings': D });
   });
