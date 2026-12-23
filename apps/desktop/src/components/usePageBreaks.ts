@@ -6,16 +6,48 @@
 //   a pause   - (400 ms) the copy takes the whole text (only the changed rows are rebuilt and measured), the list is published, and the marks and
 //               the count move together (spec §4);
 //   open      - the copy's rows are measured in idle slices of 50 rows (about 7 ms each at 50k), after first paint; a resize or the zoom only redraws
-//               the marks (the copy reads no window).
+//               the marks (the copy reads no window). A Doc's closed Sections are laid ONE to a slice (Fable, Dec 22: 40 laid at once held a pause).
 // The sound keeps #63's rules: it rings only for a turn the writing made (a key within 1.5 s) and once per page per sitting [usePageBreaks §1]
+// PAGE NUMBERS S1 (Dec 22): the count is the WORD file's (store/pageGeometry.ts). The copy is set in the face, size and line the file will have, never the screen's; the page holds what her margin, head
+// and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
-import { pageAt, setPageBreaks, clearPageBreaks, getPageBreaks } from '../store/pageBreaks';
-import { LetterPage, chainKey, cleanCaret, cleanText, docSections, liveChain, pagesOfText } from '../store/pageMeasure';
+import { pageAt, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
+import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { PARA_GAP_PT, WORD_FACE, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { sameSetup, type PageSetup } from '../store/proseDoc';
+import { ensureFaceLoaded } from '../store/fontRoster';
+import { subscribePageDress } from '../store/pageDress';
 import { clearMarks, drawMarks } from '../store/pageMarks';
 import { rowsFor, lineOf } from '../store/lineRows';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
+
+// ---- what the file lays around one Section's lines ----
+interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number }
+const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
+/** Whether the file takes this Section at all: words, or a name of its own. */
+const holds = (p: DocPart, text: string): boolean => text.trim() !== '' || p.name !== '';
+function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
+  let any = { head: false, foot: false };
+  parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
+  let prev: PageSetup | null = null;
+  return parts.map((p, i) => {
+    const newPage = prev !== null && !sameSetup(prev, p.setup);
+    const flowGap = prev !== null && !newPage;
+    let lead = 0;
+    if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
+    if (p.name) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    if (holds(p, texts[i]!)) prev = p.setup;
+    return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing) };
+  });
+}
+function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame): LineUnit[] {
+  // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
+  const out = paragraphUnits(laid.lines, laid.units, PARA_GAP_PT * PT_PX).map((u) => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing) }));
+  if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
+  return out;
+}
 
 // Free Write's last clean line, read backward from the page's end (struck runs and the end guard are not her text)
 function lastCleanLine(ed: HTMLElement): string | null {
@@ -43,21 +75,13 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let pauseT = 0, sliceT = 0, selT = 0, marksT = 0, raf = 0, afterT = 0;
     let breaks: number[] = [];
     let before = 0, total = 1, head = false;
+    let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
+    const faces = new Set<string>();   // faces whose files are in
     let lastPage = 0;
     let dead = false;
 
     const editor = () => scroll.querySelector('.forward-only-editor') as HTMLElement | null;
     const ring = (p: number) => { if (p !== lastPage) { const up = p > lastPage; lastPage = p; if (up) onTurn(p, Date.now() - lastKeyAt <= 1500); } };
-
-    // the Doc's other sections, counted in copies of this page's chain (cached by text): pages before this one, and the Doc's total
-    const sections = (chain: NonNullable<ReturnType<typeof liveChain>>, key: string, mine: number) => {
-      const parts = id ? docSections(id) : [];
-      const at = parts.findIndex((p) => p.id === id);
-      if (at < 0 || parts.length < 2) { before = 0; total = mine; head = false; return; }
-      let b = 0, t = 0;
-      parts.forEach((p, i) => { if (i === at) return; const n = pagesOfText(chain, key, p.text || ''); t += n; if (i < at) b += n; });
-      before = b; total = t + mine; head = at > 0;
-    };
 
     const publish = (ed: HTMLElement) => {
       const caret = cleanCaret(ed);
@@ -68,7 +92,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       drawMarks(ed, head ? [0, ...breaks] : breaks);
     };
 
-    // the whole text into the copy; idle slices measure what changed; then the walk, the Doc's sections, the list and the marks
+    // the whole text into the copy; idle slices measure what changed; then the Doc's Sections as the file takes them, the walk, the list and the marks
     const settle = () => {
       if (dead) return;
       const ed = editor();
@@ -76,23 +100,59 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const chain = liveChain(ed);
       if (!chain) return;
       const key = chainKey(chain);
-      if (!page || page.key !== key) { page?.destroy(); page = new LetterPage(chain, key); }
-      page.setLines(cleanText(ed).split('\n'));
-      const pump = () => {
+      const run = id ? docRun(id) : { title: null, parts: [] };
+      const at = run.parts.findIndex((p) => p.id === id);
+      const mine = run.parts[at];
+      if (!mine) return;
+      // the faces' files first: a line laid before its file arrives is laid in the fallback
+      const wanted = [...new Set([WORD_FACE, ...run.parts.map((p) => p.face)])].filter((f) => !faces.has(f));
+      if (wanted.length) {
+        void Promise.all(wanted.map((f) => ensureFaceLoaded(f).then(() => document.fonts.load(`16px ${familyOf(f)}`)).catch(() => undefined)))
+          .then(() => { wanted.forEach((f) => faces.add(f)); if (!dead) settle(); });
+        return;
+      }
+      const texts = run.parts.map((p, i) => (i === at ? cleanText(ed) : p.text));
+      const frames = framesOf(run.title, run.parts, texts);
+      const dress = dressOf(mine.setup, mine.face, mine.points);
+      if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
+      page.setLines(texts[at]!.split('\n'));
+      // the closed Sections the file takes: the ones still kept are read at once, a missing one is laid in a slice of its own (never in the task that laid the open page)
+      const closed = new Map<number, Laid>();
+      let next = 0;
+      const pump = (slice: boolean) => {
         sliceT = 0;
         if (dead || !page) return;
-        if (!page.measureSome(SLICE_ROWS)) { sliceT = window.setTimeout(pump, 0); return; }
-        const br = page.breaks();
-        if (!br) return;
-        breaks = br;
-        sections(chain, key, br.length + 1);
+        const later = () => { sliceT = window.setTimeout(() => pump(true), 0); };
+        if (!page.measureSome(SLICE_ROWS)) { later(); return; }
+        const laid = page.laid();
+        if (!laid) return;
+        for (; next < run.parts.length; next += 1) {
+          const p = run.parts[next]!;
+          if (next === at || !holds(p, texts[next]!)) continue;
+          const dressOfIt = dressOf(p.setup, p.face, p.points);
+          let got = laidKept(key, dressOfIt, texts[next]!);
+          if (!got) {
+            if (!slice) { later(); return; }
+            got = layText(chain, key, dressOfIt, texts[next]!, Math.max(LAID_KEPT, run.parts.length));
+            closed.set(next, got); next += 1; later(); return;
+          }
+          closed.set(next, got);
+        }
+        const parts: RunPart[] = run.parts.map((p, i) => {
+          const f = frames[i]!;
+          const its = i === at ? laid : closed.get(i);
+          return { units: its ? framed(its, f) : [], H: f.H, newPage: f.newPage };
+        });
+        const paged = paginate(parts);
+        const own = paged.parts[at]!;
+        breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
+        head = own.startsPage && parts.slice(0, at).some((x) => x.units.length > 0);
         const live = editor();
         if (live) publish(live);
       };
       clearTimeout(sliceT);
-      pump();
+      pump(false);
     };
-
     // per key, once the key's frame is drawn: the caret's row takes the key in the copy and the walk decides the sound (when the copy already holds
     // this many lines)
     const onKeyFrame = () => {
@@ -113,8 +173,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         i = page.lineCount - 1; line = last; caret = page.offsetOfLine(i) + last.length;
       }
       if (!page.remeasure(i, line)) return;
-      const br = page.breaks();
-      if (br) ring(before + pageAt(br, caret));
+      const laid = page.laid();
+      if (laid && openFrame.H) ring(before + pageAt(walkRun(framed(laid, openFrame), openFrame.H, used0).breaks, caret));
     };
 
     // a frame callback runs before its frame is drawn; the task it queues runs after
@@ -147,7 +207,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const ed = editor();
         if (!ed) return;
         const chain = liveChain(ed);
-        if (chain && page && page.key !== chainKey(chain)) { settle(); return; }
+        if (chain && page && page.chain !== chainKey(chain)) { settle(); return; }
         drawMarks(ed, head ? [0, ...breaks] : breaks);
       }, 120);
     };
@@ -162,6 +222,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     mo.observe(scroll, { childList: true, subtree: true, characterData: true });
     const ro = new ResizeObserver(onResize);
     ro.observe(scroll);
+    // a head, a foot or a number moves no line on screen, so no observer above sees it: the Page's dress says when its settings change
+    const unsubscribe = subscribePageDress(onChange);
     // the chain's own attributes (the zoom, the dress on the page, the face and size on the editor), never the attributes inside the text
     const col = scroll.closest('.mode-pagecol');
     // (the Typewriter writes its variables on the scroller's and the column's style per key: those are not the chain changing)
@@ -182,6 +244,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     const firstRaf = requestAnimationFrame(() => { first = window.setTimeout(settle, 0); });
     return () => {
       dead = true;
+      unsubscribe();
       mo.disconnect(); ro.disconnect(); attrs.disconnect();
       scroll.removeEventListener('keydown', onKey, true);
       scroll.removeEventListener('scroll', onScroll);
