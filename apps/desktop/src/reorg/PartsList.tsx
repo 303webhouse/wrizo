@@ -23,6 +23,7 @@ import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
 import { markersIn, readNotes, switchNotes, type NoteKind } from './footnotes';
+import { pageTypeStyle } from '../store/fontRoster';
 import { wantNote } from './noteJump';
 import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
@@ -446,7 +447,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const r = readNotes(getJournalEntry(p.id)?.text ?? '');
     const order = markersIn(r.body);
     const at = (label: string) => { const i = order.indexOf(label); return i < 0 ? order.length : i; };
-    return [...r.notes].sort((a, b) => at(a.label) - at(b.label)).map((n) => ({ part: p.id, ...n }));
+    const face = pageTypeStyle(getJournalEntry(p.id)?.pageSettings?.face, undefined).fontFamily;   // her note reads in its Section's own face, as on the page
+    return [...r.notes].sort((a, b) => at(a.label) - at(b.label)).map((n) => ({ part: p.id, face, ...n }));
   });
   const allFoot = notes.every((n) => !n.endnote), allEnd = notes.length > 0 && notes.every((n) => n.endnote);
   const switchTo = (to: NoteKind) => {
@@ -667,21 +669,21 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
         })}
       </ol>
       {notes.length > 0 && (
-        <div className="reorg-parts-structure wz-notes" data-notes="">
-          <button type="button" className="reorg-parts-structure-btn" data-notes-fold="" aria-expanded={notesOpen ? 'true' : 'false'} onClick={() => setNotesOpen((o) => !o)}>
-            <span>{t(allEnd ? 'reorgNotesEnd' : 'reorgNotesFoot')} <span className="wz-notes-count">{notes.length}</span></span><span className="reorg-parts-structure-fold" aria-hidden="true">{notesOpen ? '▾' : '▸'}</span>
+        <div className="wz-notes" data-notes="">
+          <button type="button" className="wz-notes-fold" data-notes-fold="" aria-expanded={notesOpen ? 'true' : 'false'} onClick={() => setNotesOpen((o) => !o)}>
+            <span className="reorg-parts-head">{t(allEnd ? 'reorgNotesEnd' : 'reorgNotesFoot')} <span className="wz-notes-count">{notes.length}</span></span><span className="reorg-parts-structure-fold" aria-hidden="true">{notesOpen ? '▾' : '▸'}</span>
           </button>
           {notesOpen && (
             <>
-              <div className="wz-notes-switch" role="group">
-                <button type="button" className="reorg-parts-tool" data-notes-to="footnote" aria-pressed={allFoot} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('footnote')}>{t('reorgNotesFoot')}</button>
-                <button type="button" className="reorg-parts-tool" data-notes-to="endnote" aria-pressed={allEnd} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('endnote')}>{t('reorgNotesEnd')}</button>
+              <div className="wz-notes-switch mode-seg" role="group">
+                <button type="button" className={`reorg-parts-tool${allFoot ? ' on' : ''}`} data-notes-to="footnote" aria-pressed={allFoot} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('footnote')}>{t('reorgNotesFoot')}</button>
+                <button type="button" className={`reorg-parts-tool${allEnd ? ' on' : ''}`} data-notes-to="endnote" aria-pressed={allEnd} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('endnote')}>{t('reorgNotesEnd')}</button>
               </div>
               <ol className="wz-notes-list">
                 {notes.map((n, i) => (
                   <li key={`${n.part}:${n.label}`}>
                     <button type="button" className="reorg-parts-tool wz-note-row" data-note-row={i} onMouseDown={(e) => e.preventDefault()} onClick={() => goNote(n.part, n.label)}>
-                      <span className="wz-note-num">{i + 1}</span><span className="wz-note-words">{n.text.trim() || t('reorgNotesEmpty')}</span>
+                      <span className="wz-note-num">{i + 1}</span><span className="wz-note-words" style={{ fontFamily: n.face ?? 'var(--font-prose)' }}>{n.text.trim() || t('reorgNotesEmpty')}</span>
                     </button>
                   </li>
                 ))}
