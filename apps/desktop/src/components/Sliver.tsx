@@ -687,7 +687,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // the parts this tab draws that wear one of his glyphs, in the tab's own order (the same tests as the sections below); Nomad only, and only where there are two or more
   // (it asks the table through can(), and its words sit at the file's foot, so the source reads that find each section's own gate and heading by their first appearance still find the section's: drawers-p1 D2e, I5, M)
   const can = allowed;
-  const partsHere: NomadPart[] = theme !== 'nomad' ? [] : ([
+  // a typed Page's Text tab is not split (Fable, Dec 22, 11:02 pm): its glyphs would stand over one tab that shows everything
+  const partsHere: NomadPart[] = theme !== 'nomad' || typed ? [] : ([
     ['font', (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && !!content.type && can('typeface')],
     ['format', content.kind === 'draft' && !!content.format && can('format')],
     ['kind', content.kind === 'draft' && !!content.pageKind && !!content.onPickKind && can('pageKind')],

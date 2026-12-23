@@ -55,7 +55,8 @@ export const LAYOUT: Readonly<Record<PageType, Layout>> = {
 export interface TabWords { text: string; middle: string; parts: string; plan: string; gathered: string; feedback: string }
 export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default", and the Back menu's tabs for a script; Fable's 8:26 pm: turn the words on
 /** THE WORDS THAT ARE BUILT (Fable, Dec 22, 8:26 pm): "A tab whose inside isn't built keeps what it holds, under the word of what it holds: a paper's middle tab says Ink until Figures stands, a story's says Ink until Names does." A word is shown only when the tab behind it holds what the word promises. Scenes and Structure are the same Sections and the same Plan under the script's own word, so they stand; the rest wait for the lane that builds their inside, and each lane flips ITS word here in its own tip: Names (TUTOR-B), Figures (INK, Marks and Figures), Elements (TUTOR-B; the word also waits for Nick: he has asked whether it is the trade's own), Style (POLISH), Story Bible (PRESETS-B), Sources (TRUST). */
-export const WORDS_BUILT: ReadonlySet<string> = new Set(['Scenes', 'Structure']);
+// STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Scenes', 'Structure', 'Style']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,

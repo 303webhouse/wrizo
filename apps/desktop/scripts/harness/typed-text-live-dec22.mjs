@@ -8,6 +8,7 @@
 //   G   a row never breaks inside a family of buttons
 //   C   (Fable, 10:13 pm) at both sizes: one column; the face box and the size on one line; the folds one row each, evenly (36 at 2560, 28 at 1366); the eye in the foot bar across from Find;
 //       no Page Kind row; the row of four last
+//   N   (Fable, 11:02 pm) Nomad, from a point of light and laid out: no splitter over a typed tab; the face box (not NOMAD's open list) and the size on one line
 // NOT DRAWN YET: Numbers (the formatter has no numbered list until INK's N-1), so the eyes count one fewer than the drawings on a Story and a Poem.
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/typed-text-live-dec22.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -37,6 +38,12 @@ const LAYOUT = `(() => { const body = document.querySelector('.wz-sliver-panel .
   return { segs, column: body.getAttribute('data-v2'), line: box && size ? Math.round(Math.abs((box.top + box.height / 2) - (size.top + size.height / 2))) : null, pitch: folds.slice(1).map((t, i) => Math.round(t - folds[i])),
     eyeInBody: !!body.querySelector('[data-eye]'), foot: eye && find ? { dy: Math.round(Math.abs((r(eye).top + r(eye).height / 2) - (r(find).top + r(find).height / 2))), right: r(eye).left > r(find).right } : null,
     kind: !!body.querySelector('.wz-sliver-page-kind'), lastIsFour: !!last && !!last.querySelector('.reorg-v2-icons') }; })()`;
+// NOMAD's two ways in: its doors (the points of light), and the menu laid out
+const DOORS = `[...document.querySelectorAll('.nomad-door')].map((d) => { const b = d.getBoundingClientRect(); return { side: d.getAttribute('data-side'), x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; }).filter((d) => d.x > 0)`;
+const NOMAD = `(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body'); if (!body) return null; const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }; const box = body.querySelector('.reorg-typed .reorg-v2-fontbox'), size = body.querySelector('.reorg-typed .wz-type-size');
+  return { from: document.documentElement.hasAttribute('data-nomad-front-at') ? 'point' : document.documentElement.hasAttribute('data-nomad-laid-out') ? 'laid' : 'menu', typed: body.hasAttribute('data-typed'), parts: vis(document.querySelector('.wz-sliver-panel .nomad-parts')),
+    face: vis(body.querySelector('.reorg-typed .wz-type-face')), list: vis(body.querySelector('.reorg-typed .wz-type-list-inline')), line: box && size && vis(box) && vis(size) ? Math.round(Math.abs(mid(box) - mid(size))) : null }; })()`;
 const SIG = `(() => [...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body :is(.wz-sliver-h, button, input, select)')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect();
   return [e.tagName, (e.getAttribute('data-format-glyph') || e.getAttribute('data-text-fold') || e.getAttribute('title') || e.textContent || e.type || '').trim().slice(0, 24), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(' '); }))()`;
 
@@ -115,6 +122,21 @@ try {
       ok(`C1 [${W}] one column: every block the same left and width; the face box and the size on one line`, !!l && l.column === 'narrow' && l.segs.length === 2 && l.segs[0][0] === l.segs[1][0] && l.segs[0][1] === l.segs[1][1] && l.line !== null && l.line <= 4, l);
       ok(`C2 [${W}] the folds stand one row each, evenly (${row})`, !!l && l.pitch.length === 3 && l.pitch.every((p) => Math.abs(p - row) <= 1), l && l.pitch);
       ok(`C3 [${W}] the eye is in the foot bar, right of Find on its row, and not in the part that scrolls; no Page Kind row; the row of four last`, !!l && !l.eyeInBody && !!l.foot && l.foot.dy <= 6 && l.foot.right && !l.kind && l.lastIsFour, l);
+    }
+    await app.emulateDpr(1, 2560, 1250);
+    for (const how of ['point', 'laid']) {
+      await app.goto('/');
+      await ev("localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1'); history.replaceState(null, '', '/?reorg=1&plans=1&notes=1&nomad=1#/page/tt-paper'); null");
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'Nomad page', timeout: 25000 }).catch(() => {});
+      await sleep(3000);
+      if (how === 'point') {
+        const door = (await ev(DOORS)).filter((d) => d.side === 'left').sort((a, z) => a.y - z.y)[0];
+        if (door) { await app.mouseMove(door.x, door.y); await app.mouseDown(door.x, door.y); await sleep(60); await app.mouseUp(door.x, door.y); await sleep(1600); }
+      } else if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      await click('#wz-sliver-tab-text', 900);
+      const n = await ev(NOMAD);
+      ok(`N [nomad, ${how}] no splitter over a typed tab; the face box stands, not the open list, on one line with the size`, !!n && n.typed && !n.parts && n.face && !n.list && n.line !== null && n.line <= 4, n);
     }
   });
 } catch (e) {
