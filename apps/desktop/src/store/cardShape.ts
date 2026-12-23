@@ -95,6 +95,20 @@ export function outerBox(b: Box): Area {
   const x = Math.min(...xs), y = Math.min(...ys);
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
+/** What can be seen of the Board, in px down the Board. */
+export interface BoardView { top: number; bottom: number }
+/** The turning handle's place on the Card's own upright: px from the Card's middle toward its head (past the foot is less than nothing). Above the head; or past the foot, where above is off the Board or off
+ *  the window; or, on a Card taller than what is seen, over the Card at the seen end, clear of the strip of shapes at the window's foot. */
+export const TURN_OUT = 45;
+export function turnPlace(b: Box, pageWidthPx: number, view: BoardView | null): number {
+  const a = (drawnTurn(b) * Math.PI) / 180, half = (b.h * pageWidthPx) / 2, cx = (b.x + b.w / 2) * pageWidthPx, cy = (b.y + b.h / 2) * pageWidthPx;
+  const holds = (t: number, top: number, foot: number) => { const x = cx + Math.sin(a) * t, y = cy - Math.cos(a) * t; return x >= 0 && x <= pageWidthPx && y >= 0 && (!view || (y >= view.top + top && y <= view.bottom - foot)); };
+  const past = half + TURN_OUT, edge = past + 8;
+  if (holds(edge, 0, 0)) return past;
+  if (holds(-edge, 0, 0) || !view) return -past;
+  for (let t = past; t > -past; t -= 4) if (Math.abs(t) >= 32 && holds(t, 16, 90)) return t;
+  return -past;
+}
 /** The room it needs: as drawn, and as the other themes draw it, so what is kept clear here is clear there too. */
 export function roomOf(b: Box): Area {
   const o = outerBox(b);

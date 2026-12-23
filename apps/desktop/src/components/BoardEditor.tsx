@@ -110,7 +110,7 @@ import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { TurnHandle } from './board/CardTurnHandle';
-import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, outerBox, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
+import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
@@ -712,15 +712,6 @@ export function BoardEditor({ id }: { id: string }) {
   const canResize = !!selectedBox && !selectedBox.groupId;
   // NOMAD N3: her own Cards turn, one at a time; not a group, a held picture or a system Board's derived Cards, and not while she is drawing
   const canTurnNow = canResize && theme === 'nomad' && !isSystemBoard && !traced.includes(selectedBox!.id) && inkNow !== 'ink';
-  // the handle stands above the top edge, or below the foot where above would be off the Board; a turn under way keeps the side it began on
-  const turnSide = useRef<{ id: string; below: boolean } | null>(null);
-  const turnBelow = (b: Box): boolean => {
-    if (canvasRef.current?.dataset.turning === 'true' && turnSide.current?.id === b.id) return turnSide.current.below;
-    const a = (drawnTurn(b) * Math.PI) / 180, up = (b.h * pageWidthPx) / 2 + 53, cx = (b.x + b.w / 2) * pageWidthPx, cy = (b.y + b.h / 2) * pageWidthPx;
-    const x = cx + Math.sin(a) * up, y = cy - Math.cos(a) * up;
-    turnSide.current = { id: b.id, below: y < 0 || x < 0 || x > pageWidthPx };
-    return turnSide.current.below;
-  };
 
   const ungroup = () => {
     if (!selectedBox?.groupId) return;
@@ -1526,7 +1517,7 @@ export function BoardEditor({ id }: { id: string }) {
                   ))}
                 </div>
               )}
-              {selected && canTurnNow && box.id === selectedId && canTurn(box) && <TurnHandle turn={cardTurnOf(box)} below={turnBelow(box)} label={t('cardTurn')} onTurn={(deg) => turnCard(box.id, deg)} />}
+              {selected && canTurnNow && box.id === selectedId && canTurn(box) && <TurnHandle card={box} pageWidthPx={pageWidthPx} turn={cardTurnOf(box)} label={t('cardTurn')} onTurn={(deg) => turnCard(box.id, deg)} />}
               {selected && canResize && box.id === selectedId && (
                 <div
                   className="board-handle"
@@ -1599,7 +1590,7 @@ export function BoardEditor({ id }: { id: string }) {
           );
         })}
         {selectedBox && canTurnNow && canShape(selectedBox) && !isDragging && threadArmedFrom == null && !popupBoxId && (
-          <ShapeStrip view={wrapRef.current ? { top: wrapRef.current.scrollTop, bottom: wrapRef.current.scrollTop + wrapRef.current.clientHeight } : null} shape={drawnShape(selectedBox)} under={outerBox(selectedBox)} pageWidthPx={pageWidthPx} label={t('cardShape')} clear={Math.cos(((drawnTurn(selectedBox) + (turnBelow(selectedBox) ? 180 : 0)) * Math.PI) / 180) < 0}
+          <ShapeStrip card={selectedBox} pageWidthPx={pageWidthPx} label={t('cardShape')}
             words={{ none: t('cardShapeNone'), square: t('cardShapeSquare'), circle: t('cardShapeCircle'), triangle: t('cardShapeTriangle'), hexagon: t('cardShapeHexagon') }} onPick={(s) => pickShape(selectedBox.id, s)} />
         )}
         {/* STUDIO (behind ?studio=1): NOT PLACED YET, a band under the Cards that wait; nothing at all without the switch or without such Cards */}

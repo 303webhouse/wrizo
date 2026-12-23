@@ -178,6 +178,7 @@
 :root[data-nomad][data-theme='nomad'] .nomad-turn::after{ content:''; position:absolute; left:15.4px; top:23px; width:1.2px; height:26px; background:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .nomad-turn[data-below]{ top:auto; bottom:-61px; }
 :root[data-nomad][data-theme='nomad'] .nomad-turn[data-below]::after{ top:-17px; }
+:root[data-nomad][data-theme='nomad'] .nomad-turn[data-over]::after{ display:none; }   /* over a Card taller than the window it is a ring alone */
 :root[data-nomad][data-theme='nomad'] .nomad-turn:is(:hover, :active)::before{ background:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .nomad-turn:focus-visible::before{ outline:1.3px dashed var(--nomad-act); outline-offset:4px; }
 :root[data-nomad][data-theme='nomad'] .board-canvas[data-turning='true'], :root[data-nomad][data-theme='nomad'] .board-canvas[data-turning='true'] *{ cursor:grabbing !important; }
