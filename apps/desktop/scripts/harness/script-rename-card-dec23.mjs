@@ -69,11 +69,16 @@ await withHarness(async (app) => {
   const l1 = await line();
   await frame('rename-card-ask-machina-2560');
   ok('RC1 after the rename the tab asks, naming her Card; nothing is on the Card yet', l1.renamed && l1.ask === "Put JONAH on Jory Oake's Card too?" && l1.add && (await card(a.board)) === '', { l1, card: await card(a.board) });
+  await ev("window.__errs = []; window.addEventListener('error', (e) => window.__errs.push(String(e.message))); window.__ce = console.error; console.error = (...a) => { window.__errs.push(a.map(String).join(' ').slice(0, 300)); window.__ce(...a); }; null");
+  await ev("window.__hits = []; for (const t of ['mousedown', 'mouseup', 'click']) document.addEventListener(t, (e) => window.__hits.push(t + ':' + (e.target.outerHTML || '').slice(0, 60)), true); null");
   await press('[data-rename-card-add]', 1500);
+  console.log('DIAG ' + JSON.stringify({ hits: await ev('window.__hits'), jsClick: await ev("(() => { const b = document.querySelector('[data-rename-card-add]'); if (!b) return 'gone'; b.click(); return 'clicked'; })()") }));
+  await sleep(1200);
+  console.log('DIAG2 ' + JSON.stringify({ line: await line(), card: await card(a.board), errs: await ev('window.__errs') }));
   const l2 = await line();
   const c2 = await card(a.board);
   await frame('rename-card-added-machina-2560');
-  ok('RC2 Add writes the new name in the Card\'s Also Called, and the line says so', c2 === 'Jonah' && l2.ask === null && l2.done === "JONAH is on Jory Oake's Card too.", { l2, c2 });
+  ok('RC2 Add writes the new name in the Card\'s Also Called, and the line says so', c2 === 'Jonah' && l2.ask === null && l2.done === "JONAH is on Jory Oake's Card too.", { l2, c2, errors: await ev('window.__errs') });
   await press('[data-rename-undo]', 1500);
   const back = await ev(`JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(a.id)}).script.scenes[0].body.map((e) => e.text)`);
   const c3 = await card(a.board);
