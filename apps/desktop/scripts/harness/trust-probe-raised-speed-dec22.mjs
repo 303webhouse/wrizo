@@ -25,30 +25,38 @@ try {
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoFlushNow === 'function'", { label: 'the seams', timeout: 30000 });
-    const VARIANTS = {
-      asBuilt: '',
-      noNumber: '.md-fn-n::before{content:none!important}',
-      noTop: '.md-fn-n{vertical-align:baseline!important}',
-      noBlock: '.md-fn-ch{display:inline!important;font-size:0!important}',
-      letter: '.md-fn-ch{display:inline!important;width:auto!important;letter-spacing:-.33em}.md-fn-n::before{letter-spacing:normal}',
-      absolute: '.md-fn-ch{display:inline!important;width:auto!important;position:absolute}',
-      noWrapRule: '.md-fn{white-space:inherit!important}',
-      asPlain: '.md-fn-n::before{content:none!important}.md-fn-ch{display:inline!important;width:auto!important;-webkit-text-fill-color:currentColor!important}.md-fn-n{font-size:inherit!important;vertical-align:baseline!important}.md-fn .md-mark-hidden{font-size:inherit!important;opacity:1!important}.md-fn{white-space:inherit!important}',
-    };
-    await js(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'sp', text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })}); localStorage.setItem('wrizo-mode-page-sp', 'journal'); window.wrizoFlushNow(); null`);
-    await js("location.hash = '#/page/sp'; null");
-    await app.waitFor("!!document.querySelector('.forward-only-editor') && document.querySelector('.forward-only-editor').textContent.length > 100000", { label: 'the long page', timeout: 90000 });
-    await sleep(4000);
-    await js(INSTRUMENT);
-    await js("(() => { const s = document.createElement('style'); s.id = 'probe'; document.head.appendChild(s); return null; })()");
-    for (let pass = 1; pass <= 2; pass += 1) for (const [name, css] of Object.entries(VARIANTS)) {
-      await js(`document.getElementById('probe').textContent = ${JSON.stringify(css)}; ${LIVE}.focus(); null`);
-      await sleep(900);
-      const t = []; for (let i = 0; i < 40; i += 1) { await app.typeKeys('abcdefghij'[i % 10]); const dt = await js(AFTER); if (i >= 8) t.push(dt); }
-      const boxed = await js(`(() => { const m = ${LIVE}.querySelector('.md-fn:not(.md-fn-def)'); return m ? +m.getBoundingClientRect().width.toFixed(1) : -1; })()`);
-      console.log(`M50S pass=${pass} ${name} markWidth=${boxed} median ${q(t, 0.5).toFixed(1)} ms p95 ${q(t, 0.95).toFixed(1)} ms`); ran += 1;
+    const VARIANTS = { drawn: '', today: ".md-fn-n::before{content:none!important}.md-fn-ch{display:inline!important;width:auto!important;-webkit-text-fill-color:currentColor!important}.md-fn-n{font-size:inherit!important;vertical-align:baseline!important}.md-fn .md-mark-hidden{font-size:inherit!important;opacity:1!important}" };
+    for (const mode of ['drafting', 'journal']) {
+      const id = 'sp-' + mode;
+      await js(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })}); null`);
+      await js(`localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow(); location.hash = '#/page/${id}'; null`);
+      await app.waitFor("!!document.querySelector('.forward-only-editor') && document.querySelector('.forward-only-editor').textContent.length > 100000", { label: 'the long page', timeout: 90000 });
+      await sleep(4000);
+      await js(INSTRUMENT);
+      await js("(() => { let s = document.getElementById('probe'); if (!s) { s = document.createElement('style'); s.id = 'probe'; document.head.appendChild(s); } s.textContent = ''; return null; })()");
+      for (let pass = 1; pass <= 3; pass += 1) for (const [name, css] of Object.entries(VARIANTS)) {
+        await js(`document.getElementById('probe').textContent = ${JSON.stringify(css)}; null`);
+        if (mode === 'drafting') await js(`(() => { const ed = ${LIVE}; ed.focus(); const row = ed.querySelectorAll('.wz-row')[20 * ${every} - 1]; const t = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); row.scrollIntoView({ block: 'center' }); return null; })()`);
+        else await js(`${LIVE}.focus(); null`);
+        await sleep(900);
+        const t = []; for (let i = 0; i < 60; i += 1) { await app.typeKeys('abcdefghij'[i % 10]); const dt = await js(AFTER); if (i >= 8) t.push(dt); }
+        console.log(`M50S mode=${mode} pass=${pass} ${name} median ${q(t, 0.5).toFixed(1)} ms p95 ${q(t, 0.95).toFixed(1)} ms`); ran += 1;
+      }
+      await js("location.hash = '#/'; null"); await sleep(1500);
+    }
+    // Nomad: where does a line end fall beside a mark, with the number drawn and with today's plain characters?
+    const MIX = Array.from({ length: 300 }, (_, i) => ['a', 'bb', 'ccc', 'dddd', 'eeeee', 'ffffff', 'ggggggg'][i % 7] + (i % 3 ? '' : '.') + '[^1]' + (i % 4 === 1 ? ',' : i % 4 === 2 ? 'x' : '')).join(' ') + '\n\n[^1]: A note.';
+    await js("localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad-tour-seen', '1'); null");
+    await js(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'brk', text: MIX, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })}); localStorage.setItem('wrizo-mode-page-brk', 'drafting'); window.wrizoFlushNow(); null`);
+    for (const [name, css] of Object.entries(VARIANTS)) {
+      await js("location.hash = '#/page/brk'; null"); await app.reload();
+      await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 });
+      await js(`(() => { const s = document.createElement('style'); s.id = 'probe'; s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); return null; })()`);
+      await sleep(1500);
+      const r = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); const R = document.createRange(); const box = (n, i) => { R.setStart(n, i); R.setEnd(n, i + 1); return R.getBoundingClientRect(); }; const out = []; for (const m of ed.querySelectorAll('.md-fn:not(.md-fn-def)')) { const inside = texts.filter((x) => m.contains(x)); let p = texts.indexOf(inside[0]) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const a = box(texts[p], texts[p].data.length - 1); const own = m.querySelector('.md-fn-n').getBoundingClientRect(); if (Math.abs(a.top - own.top) > a.height * 0.9) out.push(JSON.stringify(texts[p].data.slice(-9)) + ' | ' + JSON.stringify((texts[texts.indexOf(inside[inside.length - 1]) + 1] || { data: '' }).data.slice(0, 5))); } const s = getComputedStyle(ed.querySelector('.wz-row') || ed); return { n: out.length, at: out.slice(0, 4), face: s.fontFamily.slice(0, 40), wrap: [s.whiteSpace, s.textWrap || '', s.overflowWrap, s.wordBreak, s.hyphens].join('/') }; })()`);
+      console.log(`M50B nomad ${name} ${JSON.stringify(r)}`); ran += 1;
     }
   });
 } catch (e) { console.log('M50 stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e))); }
-console.log(`\nTRUST-PROBE-RAISED-SPEED VERIFY: ${ran === 16 ? 'PASS (16 readings)' : `FAIL - ${ran}/16 readings`}`);
-process.exit(ran === 16 ? 0 : 1);
+console.log(`\nTRUST-PROBE-RAISED-SPEED VERIFY: ${ran === 14 ? 'PASS (14 readings)' : `FAIL - ${ran}/14 readings`}`);
+process.exit(ran === 14 ? 0 : 1);
