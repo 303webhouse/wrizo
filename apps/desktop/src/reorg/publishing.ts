@@ -1,5 +1,5 @@
 import { namedKindOf } from '../store/boardKind';
-import { citesOut } from '../store/citePrinter';
+import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
@@ -107,7 +107,8 @@ export function readPublication(entryId: string): PubDoc | null {
     if (!e) return;
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.template;
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
-    const out = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '';   // a cite leaves as it prints; in Chicago as a note among hers (store/citePrinter.ts)
+    // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
+    const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
     const nb = reorgFor(getTheme()) && prose ? readNotes(out) : null;
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
     const files = exportPageFiles(nb && nb.notes.length > 0 ? { ...e, text: writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) } : { ...e, text: out });
@@ -116,7 +117,7 @@ export function readPublication(entryId: string): PubDoc | null {
       id: e.id, name: r.name, level: r.level, md: files.md, txt: files.txt, src: files.src, ...(notes.length > 0 ? { notes } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt),
-      view: prose ? decorateMarkdownForCard(e.text ?? '', null) : esc(files.txt),
+      view: prose ? decorateMarkdownForCard(printed, null) : esc(files.txt),
       empty: isEmptyPart(e, words),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),

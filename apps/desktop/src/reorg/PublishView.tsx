@@ -1,6 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { numberNotes } from '../store/noteMarks';
-import { printCites } from '../store/citeMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
@@ -42,7 +41,6 @@ function PublishViewImpl({ entryId, onClose }: Props) {
     ref.current?.querySelectorAll<HTMLElement>('[data-pub-part]').forEach((part) => {
       const words = part.querySelector<HTMLElement>('.reorg-pub-words');
       if (!words) return;
-      printCites(words);
       const next = numberNotes(words, base);
       if (part.dataset.pubIn === 'true') base = next;
     });

@@ -143,25 +143,29 @@ export function pageBodyFormatted(entry: JournalEntry): string {
   return entry.pageType === 'script' || entry.pageType === 'board' || entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography' ? dialect : listsForMarkdown(dialect);
 }
 
+// A CITE LEAVES AS IT PRINTS (Cite step 5; store/citePrinter.ts): the file's words are read with each cite already turned. The count's words (pageBodyBare) are not: a cite is not counted
+const asItLeaves = (entry: JournalEntry): JournalEntry => (entry.pageType === 'script' || entry.pageType === 'board' || !entry.text?.includes('[@') ? entry : { ...entry, text: citesOut(entry.text, entry.id) });
 /** The page's words as the page keeps them, markers and all: the source the web page, Word and the PDF are made from (they count the numbers themselves). */
-export function pageBodyDialect(entry: JournalEntry): string {
+export function pageBodyDialect(source: JournalEntry): string {
+  const entry = asItLeaves(source);
   if (entry.pageType === 'script') return entry.script ? serializeScriptDoc(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry);
   // PAGE TEMPLATES - an Outline writes its derived numbers (no leading tab: that is a code block in Markdown) and a Bibliography one
   // entry per paragraph. A Title Page needs no branch: it is the page dialect, kept in .md and stripped in .txt like any page.
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');
   if (entry.pageSettings?.template === 'bibliography') return bibliographyBody(entry.text ?? '', 'formatted');
-  return citesOut(entry.text ?? '', entry.id);
+  return entry.text ?? '';
 }
 
 // "Copy My Words"'s own payload, reused: the same text, conventions
 // stripped back to honest plain reading text.
-export function pageBodyPlain(entry: JournalEntry): string {
+export function pageBodyPlain(source: JournalEntry): string {
+  const entry = asItLeaves(source);
   if (entry.pageType === 'script') return entry.script ? plainScriptWords(entry.script) : (entry.text ?? '');
   if (entry.pageType === 'board') return boardBody(entry, true); // the .txt strips the cards' conventions and style spans to their words [pageExport §2]
   if (entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'plain');
   if (entry.pageSettings?.template === 'bibliography') return bibliographyBody(entry.text ?? '', 'plain');
-  return stripMarkdownConventions(listsForPlain(citesOut(entry.text ?? '', entry.id)));   // N-2: the counted number is written ("1. words"); nothing else of the marks is
+  return stripMarkdownConventions(listsForPlain(entry.text ?? ''));   // N-2: the counted number is written ("1. words"); nothing else of the marks is
 }
 
 /** The words with every mark and every number taken out: what is COUNTED (a number is not a word she wrote). Same as the .txt for a page with no list. */

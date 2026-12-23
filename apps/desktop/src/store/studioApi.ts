@@ -7,7 +7,8 @@ import { stripCites } from './citeMarks';
 /** a Page as the AI reads it: the words, with style-span marks and the typed-literal escapes taken out, the same reading api.ts gives the Tutor at its wire call */
 export function studioPlain(text: string): string {
   const orphans = (t: string) => t.replace(/\]\{\.(?:font|size)-[^}\n]{0,80}\}/g, '').replace(/(^|[^\\])\[/g, '$1');
-  return unescapeTyped(orphans(withoutFontMarks(stripCites(text))));
+  text = stripCites(text);   // a cite's code is not her words (store/citeMarks.ts)
+  return unescapeTyped(orphans(withoutFontMarks(text)));
 }
 
 export interface StudioSentPage { id: string; title: string; text: string }

@@ -34,6 +34,9 @@ export function citesOut(text: string, pageId: string): string {
   return citesAsNotes(text, (c) => { const later = seen.has(c.id); seen.add(c.id); return citeNoteWords(cards, c.id, c.page, later, deskTerm); });
 }
 
+/** Whether this Page's guide makes a cite a note (Chicago). */
+export const citesAreNotes = (pageId: string): boolean => layoutStyleFor(styleGuideOf(pageId) ?? 'none') === 'chicago';
+
 export interface SourceCard { box: Box; boardId: string }
 /** Every Source Card by its id, with the Board it is on. Sources are the whole Project's, so every Board's are read. */
 export function sourceCards(): Map<string, SourceCard> {
