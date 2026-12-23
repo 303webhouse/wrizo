@@ -79,7 +79,7 @@ await withHarness(async (app) => {
     await ev(`(() => { window.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(rows.map((r) => r[1]).join('\n\n'))}, pageType: 'script', origin: 'journal', source: 'page', createdAt: new Date().toISOString() }); window.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, rows))} }); window.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${id}'); null`);
     await app.reload();
-    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}`);
+    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140)"));
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
     await sleep(1500);
   };

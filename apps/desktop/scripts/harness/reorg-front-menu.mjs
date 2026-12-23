@@ -235,6 +235,7 @@ await withHarness(async (app) => {
 //   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
   // SCRIPT, Dec 22 (Fable, 12:05 pm: "no Page Settings and no Section Settings on a script"): read on the screenplay itself, for F3's successor below
+  onSections.script.eight = await app.evalJs("document.querySelectorAll('.wz-sliver [data-script-element]').length");
   onSections.script.noSetup = await app.evalJs("!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"], .wz-sliver [data-text-fold=\"sectionsetup\"], .wz-sliver .wz-page-setup')");
   // SUPERSEDED (SPRINT HAS NO MENUS (Nick, Nov 20, 1:13 and 1:20 pm; Fable 5:05 pm: behind the reorg's switch, Machina): with the switch on, a Free Write page draws no Front menu at all, so no TEXT, INK or PARTS tab and no pen: the Free Write page has no TEXT tab to compare). The original, verbatim:
   // ok('F3 [Draft Part, Free Write page, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Page setup at its foot',
@@ -280,9 +281,13 @@ await withHarness(async (app) => {
   // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: no Page Settings on a script, in every theme). F3 [successor 8] asked the screenplay for the fold too. As it stood, verbatim:
   // ok('F3 [successor 8]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page Setup as a fold after Font and Format; Find stands at the foot of the menu',
   //   !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(withSetup(tagsWord(offSections[s]))) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
-  ok('F3 [successor 9]: TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
-    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
-      && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  // PARKED (TUTOR-B; the ruled Elements tab, Fable, Dec 22, 7:26 pm and round 2 section 3: "the eight elements, then Tags. No More"), the old line verbatim:
+  //   ok('F3 [successor 9]: TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
+  //   !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
+  //   && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  ok('F3 [successor 10]: a Draft Section\'s TEXT holds exactly the switch-off sections with Page Settings as a fold after Font and Format; a screenplay\'s holds its eight kinds of line and Tags, and no Page Settings; Find stands at the foot of the menu',
+    !!offActions && Array.isArray(offSections.draft) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
+      && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);

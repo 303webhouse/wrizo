@@ -130,6 +130,7 @@ await withHarness(async (app) => {
   await seed(app);
   const cases = [
     ['machina-empty', 'machina', 'b116-empty', '.script-el'],
+    ['machina-standard', 'machina', 'b116-prose', '.forward-only-editor'],
     ['arbor-empty', 'plateau', 'b116-empty', '.script-el'],
     ['arbor-words', 'plateau', 'b116-words', '.script-el'],
     ['arbor-standard', 'plateau', 'b116-prose', '.forward-only-editor'],
@@ -149,12 +150,15 @@ await withHarness(async (app) => {
     fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   }
   ok('B0 the fixture: all four pages opened, each with drawer tabs', cases.every(([n]) => !!got[n] && got[n].tabs.length > 0), Object.fromEntries(cases.map(([n]) => [n, got[n] ? got[n].tabs : null])));
-  ok("B1 the control: Machina's drawer shows Blank, Outline, Title Page and Bibliography on an empty screenplay", hasAll(got['machina-empty']), got['machina-empty']);
+  // PARKED (TUTOR-B; the ruled Elements tab, Fable, Dec 22, 7:26 pm and round 2 section 3: "the eight elements, then Tags. No More"), the old line verbatim:
+  //   ok("B1 the control: Machina's drawer shows Blank, Outline, Title Page and Bibliography on an empty screenplay", hasAll(got['machina-empty']), got['machina-empty']);
+  ok("B1-C [successor] the control: on an ordinary Page Machina's drawer shows Blank, Outline, Title Page and Bibliography (the walk can see a template door)", hasAll(got['machina-standard']), got['machina-standard']);
   // ---- PARKED - SUPERSEDED (Fable, Nov 23, 7:28 pm: "leave the template doors out on a screenplay until Convert exists. There they'd be the one-click kind change Nick's 1A retired."). B2 and B3 asked for those doors; the ruling is that they stay out. The originals, verbatim:
   // ok('B2 Arbor, an empty screenplay: Blank, Outline, Title Page and Bibliography can each be reached', hasAll(got['arbor-empty']), got['arbor-empty']);
   // ok('B3 Arbor, a screenplay with words: Blank, Outline, Title Page and Bibliography can each be reached', hasAll(got['arbor-words']), got['arbor-words']);
   const SCRIPT_PRESETS = ['Feature', 'TV Half-Hour', 'TV Hour', 'Short Film'];
   const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  ok("B1-E [successor]: Machina, an empty screenplay: no template door anywhere in the drawer, as Arbor since Nov 23, and the kind menu at the head of Scenes offers the four screenplay presets", ruled(got['machina-empty']), got['machina-empty']);
   ok("B2-B [successor]: Arbor, an empty screenplay: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-empty']), got['arbor-empty']);
   ok("B3-B [successor]: Arbor, a screenplay with words: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-words']), got['arbor-words']);
   {
