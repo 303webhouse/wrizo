@@ -72,7 +72,9 @@ try {
           ok(`[${at}] the row words follow the table`, near(m.style, wide ? Math.max(12, arbor ? V(W, 12, 16, 0.5) : V(W, 12, 15, 0.5)) : 12), m.style);
           if (theme.id === 'machina') {
             ok(`[${at}] the preset rows' words follow the table`, near(m.word, wide ? Math.max(13, V(W, 12, 15, 0.5)) : 13), m.word);
-            ok(`[${at}] the Page kind chips follow the table`, near(m.chip, wide ? Math.max(11, labelTok) : 11), m.chip);
+            // SUPERSEDED (S4b; Fable, Dec 22, 5:32 pm: "the three margin words take the button's"). This line's selector reads Page Setup's first chip, a margin word, not a Page Kind chip. The original, verbatim:
+            // ok(`[${at}] the Page kind chips follow the table`, near(m.chip, wide ? Math.max(11, labelTok) : 11), m.chip);
+            ok(`[${at}] the margin words (Page Setup's first chip) take the button's row`, near(m.chip, wide ? Math.max(11, V(W, 12, 15, 0.5)) : 12), m.chip);
           }
           ok(`[${at}] the fold arrows follow the table`, near(m.mark, wide ? Math.max(10, V(W, 11, 14, 0.5)) : 10), m.mark);
           ok(`[${at}] a fold's row is at least the table's row height${wide ? ` (${V(W, 28, 36, 1)})` : ''}`, wide ? m.foldH >= V(W, 28, 36, 1) - 0.5 : m.foldH < 28, m.foldH);
