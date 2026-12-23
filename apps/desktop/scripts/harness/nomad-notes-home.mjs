@@ -13,6 +13,8 @@
 // Run: node scripts/harness/nomad-notes-home.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
+process.env.WS_REORG = '1';   // the look she has: without it the harness opens the old one (Fable, Dec 22, 9:10 pm)
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]`}`); };
