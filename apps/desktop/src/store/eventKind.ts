@@ -22,30 +22,43 @@ export const eventKindOn = (boxes: Box[], word: string): CardKindDef | null => {
   const kinds = kindsOn(boxes);
   return kinds.find((k) => k.id === EVENT_KIND_ID) ?? kinds.find((k) => nameKey(k.name) === nameKey(word)) ?? null;
 };
+/** Every kind here whose Cards are events: the preset's, and any she called Event. */
+export const eventKindIds = (boxes: Box[], word: string): Set<string> => new Set([EVENT_KIND_ID, ...kindsOn(boxes).filter((k) => nameKey(k.name) === nameKey(word)).map((k) => k.id)]);
+// ONE READER FOR WHEN (Fable, Dec 23, 11:30 am): the field by its id, then by her name for it
 const whenField = (boxes: Box[], kindId: string, word: string): string | null => {
   const fields = fieldsOfKind(boxes, kindId);
   return (fields.find((f) => f.id === WHEN_ID) ?? fields.find((f) => nameKey(f.name) === nameKey(word)))?.id ?? null;
 };
+const withWhen = (boxes: Box[], kindId: string, word: string, now: string): Box[] => (whenField(boxes, kindId, word) ? boxes : withField(boxes, kindId, { id: WHEN_ID, name: word, type: 'text' }, now));
+
+/** The When a Card holds, as typed; nothing where it is empty. `boxes` is its Board. */
+export function whenOf(boxes: Box[], card: Box, words: { event: string; when: string }): string | undefined {
+  const field = card.cardKind && eventKindIds(boxes, words.event).has(card.cardKind) ? whenField(boxes, card.cardKind, words.when) : null;
+  const v = card.fields?.[field ?? WHEN_ID];
+  return typeof v === 'string' && v.trim() ? v : undefined;
+}
 
 /** The Board with the Event kind and its When. A kind she already has is left as it is and only When is added where it lacks it (one she removed stays removed). No Card is made. */
 export function withEventKind(boxes: Box[], say: (k: DeskTermId) => string, now: string): Box[] {
   const have = eventKindOn(boxes, say('eventKind'));
-  if (!have) return withKindDef(boxes, eventKindDef(say('eventKind'), say('eventFieldWhen')), now);
-  return whenField(boxes, have.id, say('eventFieldWhen')) ? boxes : withField(boxes, have.id, { id: WHEN_ID, name: say('eventFieldWhen'), type: 'text' }, now);
+  return have ? withWhen(boxes, have.id, say('eventFieldWhen'), now) : withKindDef(boxes, eventKindDef(say('eventKind'), say('eventFieldWhen')), now);
 }
 
 /** Her When on this Card, as typed. */
 export function setWhen(boxes: Box[], cardId: string, when: string, say: (k: DeskTermId) => string, now: string): Box[] {
   const card = liveBoxes(boxes).find((b) => b.id === cardId && b.kind === 'text');
   if (!card) return boxes;
-  const kind = eventKindOn(boxes, say('eventKind'));
-  if (card.cardKind && card.cardKind !== kind?.id) return boxes;
+  if (card.cardKind && !eventKindIds(boxes, say('eventKind')).has(card.cardKind)) return boxes;
   if (!card.cardKind && !when.trim()) return boxes;   // nothing to say: it stays a plain Card
-  const out = withEventKind(boxes, say, now);
-  const id = eventKindOn(out, say('eventKind'))?.id as string;
+  const made = card.cardKind ? boxes : withEventKind(boxes, say, now);
+  const id = card.cardKind ?? (eventKindOn(made, say('eventKind'))?.id as string);
+  const out = withWhen(made, id, say('eventFieldWhen'), now);
   const field = whenField(out, id, say('eventFieldWhen'));
   return field ? withCardValue(card.cardKind ? out : withCardKind(out, cardId, id), cardId, field, when) : boxes;
 }
+
+/** A press on a When that several neighbours share: every event under that line gets it, in one go (one write, one Undo). */
+export const setWhenOfLine = (boxes: Box[], cardIds: readonly string[], when: string, say: (k: DeskTermId) => string, now: string): Box[] => cardIds.reduce((out, id) => setWhen(out, id, when, say, now), boxes);
 
 const orderOf = (boxes: Box[]): string[] => walkOrder(boxes).map((b) => b.id);
 const putAfter = (order: string[], id: string, after: string | null): string[] => {
@@ -73,9 +86,3 @@ export function withEventMoved(boxes: Box[], cardId: string, after: string | nul
   const laned = near && near.id !== cardId ? withLane(boxes, cardId, near.laneId) : boxes;
   return withSeqOrder(laned, putAfter(orderOf(boxes), cardId, after));
 }
-
-/** The When a Card holds, as typed; nothing where it is empty. */
-export const whenOf = (card: Box): string | undefined => {
-  const v = card.fields?.[WHEN_ID];
-  return typeof v === 'string' && v.trim() ? v : undefined;
-};

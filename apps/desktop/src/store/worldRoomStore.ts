@@ -20,7 +20,7 @@ export function worldBoardsOf(projectId: string, untitled: string): WorldBoard[]
 }
 
 /** Her Project's Boards and which stands where. `words` are the app's own, in her language: the word for a Timeline and for a Board with no name. */
-export function worldOf(projectId: string, words: { timeline: string; untitled: string }): { boards: WorldBoard[]; room: WorldBoards } {
+export function worldOf(projectId: string, words: { timeline: string; untitled: string; event?: string }): { boards: WorldBoard[]; room: WorldBoards } {
   const boards = worldBoardsOf(projectId, words.untitled);
-  return { boards, room: worldBoards(boards, words.timeline) };
+  return { boards, room: worldBoards(boards, words.timeline, words.event) };
 }

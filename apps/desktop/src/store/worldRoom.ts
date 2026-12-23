@@ -2,7 +2,7 @@ import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { namedKindOf, withNamedKind } from './boardKind';
 import { kindsOn } from './cardKinds';
-import { whenOf, withEventKind, EVENT_KIND_ID } from './eventKind';
+import { eventKindIds, whenOf, withEventKind } from './eventKind';
 import { nameKey } from './cardNames';
 import { tagKey, tagsIn } from './cardTags';
 import { firstPlainLine, plainLines } from './entryText';
@@ -31,7 +31,7 @@ const personIds = (boxes: Box[]): Set<string> => new Set(['person', ...kindsOn(b
 const houseIds = (boxes: Box[]): Set<string> => new Set(['house', ...kindsOn(boxes).filter((k) => nameKey(k.name) === 'house').map((k) => k.id)]);
 const textCards = (boxes: Box[]): Box[] => boxes.filter((b) => b.kind === 'text');
 
-function whatIs(board: WorldBoard, timelineWord: string): Is {
+function whatIs(board: WorldBoard, timelineWord: string, eventWord: string): Is {
   const boxes = liveBoxes(board.boxes);
   const kinds = kindsOn(boxes);
   const cards = textCards(boxes);
@@ -43,15 +43,15 @@ function whatIs(board: WorldBoard, timelineWord: string): Is {
     people: kinds.some((k) => persons.has(k.id)) || cards.some((c) => !!c.cardKind && persons.has(c.cardKind)),
     places: kinds.some((k) => k.id === place) || cards.some((c) => c.cardKind === place),
     map: named === 'map',
-    timeline: fromDeck('timeline') || kinds.some((k) => k.id === EVENT_KIND_ID) || nameKey(board.name) === nameKey(timelineWord),
+    timeline: fromDeck('timeline') || kinds.some((k) => eventKindIds(boxes, eventWord).has(k.id)) || nameKey(board.name) === nameKey(timelineWord),
     storyboard: named === 'storyboard',
     world: named === 'world' || fromDeck('worldbuilding'),
   };
 }
 
 /** Which Board stands where. `timelineWord` is the app's word for a Timeline, in her language. */
-export function worldBoards(boards: readonly WorldBoard[], timelineWord: string): WorldBoards {
-  const is = new Map(boards.map((b) => [b.id, whatIs(b, timelineWord)]));
+export function worldBoards(boards: readonly WorldBoard[], timelineWord: string, eventWord = 'Event'): WorldBoards {
+  const is = new Map(boards.map((b) => [b.id, whatIs(b, timelineWord, eventWord)]));
   const of = (test: (x: Is) => boolean): string[] => boards.filter((b) => test(is.get(b.id) as Is)).map((b) => b.id);
   const maps = of((x) => x.map);
   const timelines = of((x) => x.timeline && !x.map);
@@ -123,25 +123,26 @@ export function peopleRows(board: WorldBoard, boards: readonly WorldBoard[]): Pe
   });
 }
 
-/** The Timeline panel: every Card of words on the standing Board, in the one order Storyboard and Outline keep. Never sorted. */
-export function timelineRows(board: WorldBoard, boards: readonly WorldBoard[]): EventRow[] {
+/** The Timeline panel: every Card of words on the standing Board, in the one order Storyboard and Outline keep. Never sorted. `words` are her language's for the Event kind and its When. */
+export function timelineRows(board: WorldBoard, boards: readonly WorldBoard[], words = { event: 'Event', when: 'When' }): EventRow[] {
   const at = cardsById(boards.some((b) => b.id === board.id) ? boards : [...boards, board]);
-  return walkOrder(liveBoxes(board.boxes)).map((card) => {
+  const boxes = liveBoxes(board.boxes);
+  return walkOrder(boxes).map((card) => {
     const row = rowOf(card, at);
-    const when = whenOf(card);
+    const when = whenOf(boxes, card, words);
     if (when) row.when = when;
     if (card.deckStep && card.prompt && cardIsEmpty(card)) row.asks = card.prompt;
     return row;
   });
 }
 
-/** The Timeline's lines: neighbours with one When share a line, and those with none share theirs. In the Board's order; nothing is moved to meet its like. */
+/** The Timeline's lines: neighbours with one When share a line; "No When Yet" is never shared, so a press on it says whose it is. In the Board's order; nothing is moved to meet its like. */
 export function byWhen(rows: readonly EventRow[]): { when: string | null; rows: EventRow[] }[] {
   const lines: { when: string | null; rows: EventRow[] }[] = [];
   for (const row of rows) {
     const when = row.when?.trim() || null;
     const last = lines[lines.length - 1];
-    if (last && last.when === when) last.rows.push(row); else lines.push({ when, rows: [row] });
+    if (last && when !== null && last.when === when) last.rows.push(row); else lines.push({ when, rows: [row] });
   }
   return lines;
 }
