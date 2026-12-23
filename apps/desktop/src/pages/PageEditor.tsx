@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
+import { subscribe, flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
 import { INTAKE_GATE } from '../store/intakeGate';
@@ -51,7 +51,9 @@ import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
-import { markerAt } from '../reorg/footnotes';
+import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
+import { noteBase, type NoteBase } from '../store/noteMarks';
+import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
@@ -712,6 +714,19 @@ function PageEditorView({ id }: { id: string }) {
     flushNow();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinFrom]);
+  // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
+  const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
+  useEffect(() => {
+    const read = () => {
+      const here = getJournalEntry(id);
+      const doc = here ? partsOfDoc(here) : null;
+      const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
+      const next = noteBase(texts, (t) => markersIn(readNotes(t).body));
+      setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
+    };
+    read();
+    return subscribe(read);
+  }, [id]);
   // "press one and the page goes to it" (the Footnotes fold, reorg/noteJump.ts): the mark is brought into view and lit for a moment; in Draft and Revise her caret stands just after it (never selecting it, so typing cannot replace it)
   const showNoteRef = useRef<(label: string) => void>(() => {});
   showNoteRef.current = (label: string) => {
@@ -1044,6 +1059,7 @@ function PageEditorView({ id }: { id: string }) {
       <ForwardOnlyEditor
         key={`${id}-${mode}-${remount}`}
         ref={editorRef}
+        noteBase={notesBefore}
         insertMarkerRef={insertMarkerRef}
         initialText={modeSeed}
         mode={mode}

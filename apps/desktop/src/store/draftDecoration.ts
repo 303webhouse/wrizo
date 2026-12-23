@@ -15,6 +15,7 @@ import { ensureFaceLoaded, faceForSlug, faceStack } from './fontRoster';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
 import { isNoteLine } from '../reorg/footnotes';
+import { defSpan, markSpans } from './noteMarks';
 
 function escHtml(s: string): string {
   return s.replace(/[&<>]/g, c => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'));
@@ -40,15 +41,17 @@ function decorateInlineForCard(text: string, caret: number | null): string {
   // alone and still holds every stored character (the 1:1 count the caret restore depends on). `seg` writes plain text with its escapes.
   const escapes = readEscapes(text);
   const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>';
+  const notes = reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
+  const plainHtml = (s: string, escaped: boolean): string => (notes ? markSpans(escHtml(s), escaped) : escHtml(s));
   const seg = (a: number, b: number): string => {
     let out = '';
     let from = a;
     for (const x of escapes) {
       if (x < a || x >= b) continue;
-      out += escHtml(text.slice(from, x)) + ESC;
+      out += plainHtml(text.slice(from, x), escapes.includes(from - 1)) + ESC;
       from = x + 1;
     }
-    return out + escHtml(text.slice(from, b));
+    return out + plainHtml(text.slice(from, b), escapes.includes(from - 1));
   };
   const cls: Record<MarkKind, string> = { bold: 'md-bold', italic: 'md-italic', underline: 'md-underline', strike: 'md-strike', sup: 'md-sup', sub: 'md-sub' };
   const emit = (lo: number, hi: number, within: MarkRun[]): string => {
@@ -154,7 +157,10 @@ export function decorateLineForCard(rawLine: string, caret: number | null): stri
     : inline;
   const html = open + head + body + close;
   // REORG FOOTNOTES (Nick, Nov 21): a note line ("[^1]: the note") is set apart (.md-note: smaller, quieter). The page draws rows, one line at a time, so this is a property of the LINE; a wrapper only, so the 1:1 character count the caret restore depends on holds
-  return reorgFor(getTheme()) && isNoteLine(rawLine) ? `<span class="md-note">${html}</span>` : html;   // the switch-over: note lines are drawn only where the reorg is on for her theme
+  if (!(reorgFor(getTheme()) && isNoteLine(rawLine))) return html;   // the switch-over: note lines are drawn only where the reorg is on for her theme
+  // the note's own line begins with its number in place of "[^1]:" (the lead is one mark; the words after it are drawn as any words)
+  const def = /^\[\^([\w-]+)\]:/.exec(rawLine);
+  return `<span class="md-note">${def ? defSpan(def[1], def[0]) + decorateInlineForCard(rawLine.slice(def[0].length), at === null ? null : at - def[0].length) : html}</span>`;
 }
 
 // what decorateLineForCard reads besides the line itself: a caller that keeps a line's html keys it with this (components/freeWriteHost.ts styleRun)

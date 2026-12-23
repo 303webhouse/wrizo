@@ -7,6 +7,7 @@ import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
+import { numberNotes, type NoteBase } from '../store/noteMarks';
 import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
@@ -112,6 +113,8 @@ interface Props {
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
   lens?: 'outline' | 'bibliography' | null;
   onLensKey?: (e: KeyboardEvent) => boolean;
+  // how many notes stand in the Sections before this page's, so its drawn numbers run on (store/noteMarks.ts); absent = none
+  noteBase?: NoteBase;
   // THE INTAKE'S GATE (piece E; pages/Intake.tsx): forward-only mode only. `take` says how much of what is arriving may land; once `shut` is true nothing lands, nothing strikes and nothing composes;
   // `noPaste` makes paste and drop do nothing, her own copied words too. A host without it is unchanged.
   gate?: ForwardGate;
@@ -123,7 +126,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
+  { noteBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -146,6 +149,18 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  // THE NOTES' NUMBERS (store/noteMarks.ts): filled in after every draw (a row redrawn or the whole page), before the screen paints; a page with no marks costs one look
+  const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
+  noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
+  useLayoutEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    numberNotes(node, noteBaseRef.current);
+    const seen = new MutationObserver(() => numberNotes(node, noteBaseRef.current));
+    seen.observe(node, { childList: true, subtree: true });
+    return () => seen.disconnect();
+  }, []);
+  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const onForwardRef = useRef(onForward);
