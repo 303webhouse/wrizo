@@ -2863,3 +2863,7 @@ storyBibleOffer=“{word}” in {n} Scenes. Count Them Too
 storyBibleOfferOne=“{word}” in 1 Scene. Count It Too
 storyNamesTaken=“{word}” is on {name}'s Card now.
 storyNamesUndo=Undo
+# RENAME'S LAST LINE (SCRIPT, Dec 23)
+scriptRenameCardAsk=Put {name} on {card}'s Card too?
+scriptRenameCardAdd=Add
+scriptRenameCardDone={name} is on {card}'s Card too.
