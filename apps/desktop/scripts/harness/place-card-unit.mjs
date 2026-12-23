@@ -6,6 +6,7 @@
 //   PL4  a kind she made herself and called Place counts as hers: only what is missing is added, a field of hers by the same name is not doubled, and there is no second kind
 //   PL5  a field she removed is not put back
 //   PL6  Also Called is the Person's first field; a Board that had the kind gets it the next time People and Houses is pressed, and only then; a House has none; removed, it stays removed
+//   PL8  Find Places uses a kind she made and called Place, by cardNames' rule for the same name: its Cards wear hers, From and Where join it, no second kind, and waiting and placed Cards are still seen (Fable, Dec 22, 10:13 pm)
 //   PL7  a saved Board preset keeps these ids; a House's Seat lists a Place made here, and the Place's Picture is a picture field
 // Run:  node apps/desktop/scripts/harness/place-card-unit.mjs
 import { createRequire } from 'node:module';
@@ -21,9 +22,9 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 7;
+const WANT = 8;
 const res = await build({
-  stdin: { contents: "export * from './store/peopleKinds'; export { withPlaceKind } from './store/studioFind'; export { picturesOn, placesOn, isPictureField } from './store/peoplePickers'; export { kindsOn, withKind, withField, withoutField, renameField } from './store/cardKinds';", resolveDir: SRC, loader: 'ts' },
+  stdin: { contents: "export * from './store/peopleKinds'; export { withPlaceKind, planCards, waitingCards, holdsPlaced } from './store/studioFind'; export { picturesOn, placesOn, isPictureField } from './store/peoplePickers'; export { kindsOn, withKind, withField, withoutField, renameField } from './store/cardKinds';", resolveDir: SRC, loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
 });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
@@ -87,6 +88,17 @@ run('PL7: a saved preset keeps these ids; a Seat lists this Place; its Picture i
   const b = [card('v', 'Varn', { cardKind: 'studio-place' }), ...m.withPlaces([], say, T)];
   const ids = ['alsocalled', 'picture', 'size', 'condition', 'terrain', 'weather', 'history'].every((f) => m.PEOPLE_FIELD_IDS.has(f)) && m.PEOPLE_KIND_IDS.has('studio-place');
   return [ids && J(m.placesOn(b, '').map((x) => x.id)) === J(['v']) && m.isPictureField('picture'), J({ ids, seat: m.placesOn(b, '').map((x) => x.id) })];
+});
+
+run('PL8: Find Places uses the kind she called Place: its Cards wear it, From and Where join it, no second kind', () => {
+  const hers = m.withField(m.withKind([], { id: 'k-hers', name: 'The Place' }, T), 'k-hers', { id: 'f-mood', name: 'Mood', type: 'text' }, T);
+  const added = m.withPlaceKind(hers, T);
+  const board = [...hers.filter((x) => !added.some((y) => y.id === x.id)), ...added];
+  let n = 0;
+  const got = m.planCards({ rows: [{ name: 'Varn', sentence: 'Varn is old.', pageId: 'p1' }], held: board, relations: [], now: T, newId: () => `n${(n += 1)}`, titleOf: (i) => i });
+  const after = [...board, ...got.cards];
+  return [places(board).length === 1 && places(board)[0].id === 'k-hers' && J(fields(board, 'k-hers')) === J([['f-mood', 'Mood'], ['studio-from', 'From'], ['studio-where', 'Where']]) && got.cards.length === 1 && got.cards[0].cardKind === 'k-hers'
+    && (m.waitingCards(after).length + (m.holdsPlaced(after) ? 1 : 0)) === 1, J({ kinds: places(board).map((k) => k.id), card: got.cards[0]?.cardKind, fields: fields(board, 'k-hers') })];
 });
 
 const passed = checks.filter((c) => c.pass).length;
