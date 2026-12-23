@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { wantCard } from '../cardJump';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -74,6 +75,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
     const to = getJournalEntry(h.entryId);
     if (!to) return;
     if (partIds.has(h.entryId)) { navigate(routeForEntry(to)); return; }
+    if (h.boxId) wantCard(h.entryId, h.boxId);   // the Board opens the Card she pressed (reorg/cardJump.ts)
     navigate(routeForEntry(to), { state: { fromBoardId: entry.id, fromBoardTitle: firstLine(entry.text ?? '').trim() || t('reorgUntitled') } });
   };
   const step = (dir: 1 | -1) => {

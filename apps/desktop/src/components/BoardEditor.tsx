@@ -1,4 +1,5 @@
 import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
+import { takeCard } from '../reorg/cardJump';
 import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
@@ -1009,6 +1010,14 @@ export function BoardEditor({ id }: { id: string }) {
   useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
+
+  // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts)
+  useEffect(() => {
+    const wanted = takeCard(id);
+    if (!wanted) return;
+    const t = window.setTimeout(() => { const box = boxesRef.current.find((b) => b.id === wanted); if (box) openCard(box); }, 120);
+    return () => window.clearTimeout(t);
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Harness inspection seam (matches the wrizoNotebook/wrizoVocab convention).
   useEffect(() => {
