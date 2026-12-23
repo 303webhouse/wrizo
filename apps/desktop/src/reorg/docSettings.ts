@@ -3,6 +3,7 @@ import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from '../store/persistence';
 import { getUserPageDefaults } from '../store/pageDefaults';
 import { REORG } from './flag';
+import { typeOf as typeFromFacts } from './pageTypes';
 
 // A DOC'S OWN SETTINGS (Fable, Nov 20; Nick ruled: "build the Doc-wide settings column"). A setting that belongs to the whole Doc (its style guide, how it goes out) lives in the Doc's OWN record, the projects
 // row's `docSettings` (one nullable jsonb column, the `tutor` recipe: types/records.ts, server migrate.ts and sync.ts), and never in whichever Part happens to be first.
@@ -56,6 +57,15 @@ export function styleGuideOf(entryId: string): StyleGuide | null {
   const set = madeDocOf(e);
   if (set && isStyleGuide(set.docSettings?.styleGuide)) return set.docSettings.styleGuide;
   return isStyleGuide(e.pageSettings?.styleGuide) ? e.pageSettings.styleGuide : null;
+}
+
+/** The type of a Page, as its menus are chosen (reorg/pageTypes.ts typeOf, the table's own rule): a Page whose structure is a script is a script (a real screenplay keeps no type), a Board has none; otherwise the one kept in its Doc's `docSettings.menuType`, else the page's own `pageSettings.menuType`; null for a Page that has none, which keeps today's menus. Written by Page Settings and by a preset (their tips); read here, once. */
+export function menuTypeOf(entryId: string): string | null {
+  const e = getJournalEntry(entryId);
+  if (!e) return null;
+  const set = madeDocOf(e);
+  const own = (set?.docSettings as { menuType?: unknown } | undefined)?.menuType ?? (e.pageSettings as { menuType?: unknown } | undefined)?.menuType;
+  return typeFromFacts({ pageType: e.pageType, menuType: typeof own === 'string' && own ? own : null });
 }
 
 const isClear = (v: unknown): boolean => v === null || v === 'none';

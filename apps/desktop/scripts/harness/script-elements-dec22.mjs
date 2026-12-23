@@ -10,6 +10,7 @@
 //   E8  in a script with nothing in it yet, a press works
 //   E9  on a Mac the keys read with the command sign
 //   E11 Tags under the list are hers to add to and take from, on the script's own Page
+//   E12 in Nomad the rows are 44 high and the words 15.5 at 2560, 13 at 1366 (Fable, Dec 22, 8:58 pm)
 //   E10 the names and the keys read 4.5 to 1 or better, every theme by day and by night, at 2560 and at 1366
 // RED on the tree without the build. Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/script-elements-dec22.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -44,7 +45,7 @@ const MEASURE = `window.__ratio = (el) => {
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
-  const unreached = [];
+  const unreached = []; const shut = [];   // looks whose script page never opened: said, not skipped
   const mouse = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); };
   const press = async (sel, wait = 350) => {
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
@@ -62,7 +63,7 @@ await withHarness(async (app) => {
   const draws = () => ev("Number(document.querySelector('[data-script-elements]')?.getAttribute('data-draws') || 0)");
   const ctrl = async (key, code, vk) => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, modifiers: 2 }); await sleep(300); };
   const sheet = () => ev("(() => { const r = document.querySelector('.script-sheet')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()");
-  const tabs = () => ev("[...document.querySelectorAll('.wz-sliver [role=\"tab\"]')].map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim())");
+  const tabs = () => ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-sliver-tab-\"]')].map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim())");
   const openMenu = async () => {
     if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 900);
     if (await ev("document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-text', 500);
@@ -78,7 +79,7 @@ await withHarness(async (app) => {
     await ev(`(() => { window.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(rows.map((r) => r[1]).join('\n\n'))}, pageType: 'script', origin: 'journal', source: 'page', createdAt: new Date().toISOString() }); window.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, rows))} }); window.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${id}'); null`);
     await app.reload();
-    await until("!!document.querySelector('.script-sheet .script-el') && !document.querySelector('.wz-splash')", 'the script page');
+    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}`);
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
     await sleep(1500);
   };
@@ -88,7 +89,7 @@ await withHarness(async (app) => {
 
   // ---- E1, E2 and E10: every theme, day and night, both widths ----
   const LOOKS = [['machina', 'light', 'light'], ['machina', 'dark', 'dark'], ['plateau', 'light', 'light'], ['plateau', 'dark', 'dark'], ['flux', null, 'light'], ['flux', null, 'dark'], ['nomad', 'light', 'light'], ['nomad', 'dark', 'dark']];
-  const words = []; const lists = []; const low = [];
+  const words = []; const lists = []; const low = []; const nomad = [];
   for (const [theme, room, page] of LOOKS) {
     for (const [width, height] of [[2560, 1250], [1366, 768]]) {
       const tag = `${theme} ${room ?? '-'} ${page} ${width}`;
@@ -100,6 +101,10 @@ await withHarness(async (app) => {
       const v = await ev(LOOK);
       const want = ROWS.map(([id, name], i) => [id, name, `Ctrl ${i + 1}`, 'option']);
       if (!(v.list === 1 && v.label === 'Elements' && J(v.rows) === J(want) && (await lit()) === 'action' && v.tags === 1 && v.setup === 0 && v.kinds === 0 && v.presets === 0 && v.note === 0)) lists.push(`${tag}: ${J({ ...v, rows: v.rows.length, lit: await lit() })}`);
+      if (theme === 'nomad') {
+        const size = await ev("(() => { const r = document.querySelector('[data-script-element]'); if (!r) return null; return [Math.round(r.getBoundingClientRect().height), getComputedStyle(r.firstElementChild).fontSize]; })()");
+        if (J(size) !== J([44, width === 2560 ? '15.5px' : '13px'])) nomad.push(`${tag}: ${J(size)}`);
+      }
       await ev(MEASURE);
       const reads = await ev("(() => [...document.querySelectorAll('[data-script-element] > *')].map((e) => [e.textContent, window.__ratio(e)]))()");
       const bad = reads.filter(([, r]) => !(r >= 4.5));
@@ -109,6 +114,7 @@ await withHarness(async (app) => {
   ok('E1 a script\'s Front tabs read Elements and Scenes, in every theme by day and night, at 2560 and 1366', words.length === 0, words);
   ok('E2 Elements is one list of eight, names and keys, the line she is on chosen, Tags under it, and nothing of Page Settings, kinds, presets or the old line', lists.length === 0, lists.slice(0, 4));
   ok('E10 the names and the keys read 4.5 to 1 or better, every theme by day and by night, at both widths', low.length === 0, low.slice(0, 6));
+  ok('E12 in Nomad the rows are 44 high and the words 15.5 at 2560, 13 at 1366', nomad.length === 0, nomad);
 
   // ---- E3, E4, E7 ----
   await open();
@@ -162,7 +168,7 @@ await withHarness(async (app) => {
   // ---- E11 ----
   await open();
   await openMenu();
-  if (!(await ev("!!document.querySelector('.wz-sliver [data-actions-area=\"tags\"] input')"))) await press('.wz-sliver .reorg-v2-tags [data-text-fold] > button, .wz-sliver .reorg-v2-tags button', 600);
+  await press('.wz-sliver [data-text-fold="tags"]', 600);   // the fold is shut until she opens it, as the drawing has it
   await press('.wz-sliver [data-actions-area="tags"] input', 300);
   await app.cdp('Input.insertText', { text: 'harbour' }); await app.key('Enter'); await sleep(900);
   const shown = await ev("[...document.querySelectorAll('.wz-sliver [data-actions-area=\"tags\"] [data-tag]')].map((e) => e.dataset.tag)");
@@ -184,7 +190,7 @@ await withHarness(async (app) => {
   await app.cdp('Network.setUserAgentOverride', { userAgent: ua, platform: 'Win32' });
   ok('E9 on a Mac the keys read with the command sign', J(mac) === J([1, 2, 3, 4, 5, 6, 7, 8].map((k) => `⌘ ${k}`)), mac);
 
-  ok('E0 every control pressed was reached by a real pointer', unreached.length === 0, unreached.slice(0, 6));
+  ok('E0 every page opened and every control pressed was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 6), shut });
 }, { label: 'script-elements' });
 
 let fails = 0;
