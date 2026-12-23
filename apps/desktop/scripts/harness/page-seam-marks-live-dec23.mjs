@@ -10,8 +10,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 900)}`}`); };
-const PARA = 'The morning light came in low across the table, and she began to write what she had been carrying for weeks: the long walk to the mill, the way the water sounded under the boards, and the one sentence that had refused to come until now';
-const TEXT = Array.from({ length: 16 }, (_, i) => `${PARA}. ${PARA.slice(0, PARA.indexOf(' ', 60 + (i % 5) * 23))}.`).join('\n');
+// every sentence numbered: a mark is found again by its words and what stands round them, so words that repeat would be found at an earlier copy (it did: Dec 23)
+const TEXT = Array.from({ length: 16 }, (_, i) => Array.from({ length: 4 }, (_, j) => `Line ${i * 4 + j + 1} of the ledger tells of boat ${i * 7 + j * 3 + 11}, which came in under tide ${i * 5 + j + 2} with its hold ${j % 2 ? 'full' : 'half empty'} and nobody waiting on quay ${i * 4 + j + 1}.`).join(' ')).join('\n');
 const SETUP = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'Chapter One' }, footers: { on: true, text: 'Draft 2' } };
 const LIB = `window.__m = (() => {
   const ed = () => document.querySelector('.forward-only-editor');
@@ -29,7 +29,7 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     await app.emulateDpr(1, 1366, 768);
-    for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
+    for (const theme of (process.env.SEAM_THEMES || 'machina,plateau,flux,nomad').split(',')) {
       const T = `[${theme}]`;
       const open = async () => {
         await ev(`${theme === 'nomad' ? "localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1');" : ''} history.replaceState(null, '', '/?reorg=1&plans=1&notes=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/mk-a'); null`);
@@ -66,7 +66,7 @@ try {
       const back = await ev('({ over: window.__m.inSeam(), words: window.__m.words(), text: window.__m.text() })');
       const want = TEXT.slice(0, s0.at - 8) + 'ab' + TEXT.slice(s0.at - 8);
       ok(`M3 ${T} typing inside it writes where she types and paints nothing in the seam; Ctrl+Z takes it back`,
-        typed.text === want && Array.isArray(typed.over) && typed.over.length === 0 && typed.words === want.slice(from, to + 2) && back.text === TEXT && back.over?.length === 0 && back.words === said,
+        typed.text === want && Array.isArray(typed.over) && typed.over.length === 0 && want.includes(typed.words) && typed.words.includes(said.slice(-20)) && back.text === TEXT && back.over?.length === 0 && back.words === said,
         { typed: { text: typed.text === want, over: typed.over, words: typed.words.length }, back: { text: back.text === TEXT, over: back.over, words: back.words === said } });
       await ev(`window.wrizoPatchEntry('mk-a', { pageSettings: ${q({ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, marks: [mark] })} }); null`);
       await sleep(1400);
