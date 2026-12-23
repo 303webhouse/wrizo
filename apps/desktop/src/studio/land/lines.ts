@@ -26,7 +26,7 @@ const bordered = (p: Point): boolean => p[0] === 0 || p[0] === 1 || p[1] === 0 |
  * The grid does not show (Fable, Dec 23): every line is pulled by one gentle, smooth sway before it is drawn, the same pull for a shore, a stream and a ridge, so they still meet where they met. It is slight enough that it
  * can fold nothing over, so no two lines can be made to cross by it; on the sheet's edge it runs only along the edge.
  */
-const swayed = (px: number, py: number): Point => {
+export const swayed = (px: number, py: number): Point => {
   const x = px + (noise(41, px * 0.45, py * 0.45) - 0.5) * 0.8 * Math.max(0, Math.min(1, Math.min(px, W - 1 - px) / 2));
   const y = py + (noise(43, px * 0.45, py * 0.45) - 0.5) * 0.8 * Math.max(0, Math.min(1, Math.min(py, H - 1 - py) / 2));
   return place(x, y);
