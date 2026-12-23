@@ -12,6 +12,8 @@ const lineStart = (text: string, p: number): number => (p <= 0 ? 0 : text.lastIn
 const lineEnd = (text: string, p: number): number => { const e = text.indexOf('\n', p); return e < 0 ? text.length : e; };
 const L = { lists: true } as const;
 const numbered = (line: string): boolean => line.includes('#') && readLead(line, L).tokens.some((t) => t.kind === 'number');
+/** a list line of either kind: a numbered line or a bullet (Tab and Shift Tab take a bullet a level too: Fable's 10:34 pm, "bullets and numbers alike") */
+const listed = (line: string): boolean => (line.includes('#') || line.includes('-')) && readLead(line, L).tokens.some((t) => t.kind === 'number' || t.kind.startsWith('bullet'));
 
 /** "1." or "1)" and then the space she has just typed, at the start of a line (after its tabs and nothing else): the stretch to turn into the marker. `text` has the space in it and `caret` is after it. */
 export function findListTrigger(text: string, caret: number): { start: number; end: number; token: string } | null {
@@ -83,7 +85,7 @@ export function shiftList(text: string, s: number, e: number, outward: boolean):
     ls = le + 1;
   }
   if (lines.length > 1 && lines[lines.length - 1].ls === b && b > a) lines.pop();
-  const mine = lines.filter((l) => numbered(text.slice(l.ls, l.le)));
+  const mine = lines.filter((l) => listed(text.slice(l.ls, l.le)));
   if (mine.length === 0) return null;
   const edits: Array<{ at: number; del: number; ins: string }> = [];
   for (const l of mine) {

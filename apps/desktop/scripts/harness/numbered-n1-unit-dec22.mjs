@@ -71,7 +71,7 @@ function checks(T) {
   ok('K5: Tab puts a tab before the marker; the caret stays on its character', J(sh('#. on|e')) === J({ t: '\t#. one', s: 6, e: 6 }) && J(sh('#. |one')) === J({ t: '\t#. one', s: 4, e: 4 }), [sh('#. on|e'), sh('#. |one')]);
   ok('K5: Shift Tab takes one out; at the first level it does nothing but still belongs to the list (the key is hers)', J(sh('\t\t#. on|e', true)) === J({ t: '\t#. one', s: 6, e: 6 }) && J(sh('#. on|e', true)) === J({ t: '#. one', s: 5, e: 5 }), [sh('\t\t#. on|e', true), sh('#. on|e', true)]);
   ok('K5: the levels stop at five (the picture\'s sets go round: a deeper list is not a new look)', sh('\t\t\t\t\t#. a|')?.t === '\t\t\t\t\t#. a', sh('\t\t\t\t\t#. a|'));
-  ok('K5: a plain line or a bullet is not this key\'s (null)', sh('plain|') === null && sh('- one|') === null && sh('') === null);
+  ok('K5: a plain line is not this key\'s (null); a bullet goes a level in and out like a numbered line (Fable, Dec 22, 10:34 pm: bullets and numbers alike), whatever its kind, caret on its character', sh('plain|') === null && sh('') === null && J(sh('- on|e')) === J({ t: '\t- one', s: 5, e: 5 }) && J(sh('\t-_ on|e', true)) === J({ t: '-_ one', s: 5, e: 5 }) && ['-+ a|', '-= a|', '-} a|', '-% a|', '#) a|'].every((m) => sh(m)?.t.startsWith('\t')), [sh('- on|e'), sh('\t-_ on|e', true)]);
   const many = '#. a\nplain\n#. b\n#. c';
   const r5 = T.shiftList(many, 2, many.length - 1, false);
   ok('K5: a selection moves each numbered line it touches and none that is not', r5 && r5.text === '\t#. a\nplain\n\t#. b\n\t#. c', r5);
@@ -186,7 +186,7 @@ const MUTANTS = [
   ['a heal is put in front of the first line too', swap('markRuns.ts', "if (i === 0 || j >= a.length || !numberedLine(a[i - 1])", "if (j >= a.length || (i > 0 && !numberedLine(a[i - 1]))"), /^H1/],
   ['Enter with a selection is taken by the list', swap('listKeys.ts', "if (s !== e) return null;", ""), /^K4/],
   ['Tab goes past the fifth level', swap('listKeys.ts', "else if (level < MAX_LEVEL)", "else if (true)"), /^K5/],
-  ['Tab moves a plain line too', swap('listKeys.ts', "const mine = lines.filter((l) => numbered(text.slice(l.ls, l.le)));", "const mine = lines;"), /^K5/],
+  ['Tab moves a plain line too', swap('listKeys.ts', "const mine = lines.filter((l) => listed(text.slice(l.ls, l.le)));", "const mine = lines;"), /^K5/],
   ['Shift Tab at the first level hands the key back', swap('listKeys.ts', "if (edits.length === 0) return { text, start: s, end: e };", "if (edits.length === 0) return null;"), /^K5/],
   ['Start At rewrites the line the caret is on, not the first', swap('listKeys.ts', "while (ls > 0) {", "while (false) {"), /^K6/],
   ['pressing a kind again does not take it off', swap('draftFormat.ts', "const removing = lines.length > 0 && has.every(Boolean);\n  return rewriteLeads(text, start, end, lines, (tokens) => {\n    if (removing) return tokens.filter(t => !isNumberToken(t));", "const removing = false;\n  return rewriteLeads(text, start, end, lines, (tokens) => {\n    if (removing) return tokens.filter(t => !isNumberToken(t));"), /^A1/],

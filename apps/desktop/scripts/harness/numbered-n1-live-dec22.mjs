@@ -139,7 +139,8 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
         const t = words.find((n) => n.nodeType === 3 && n.textContent.trim());
         let left = null;
         if (t) { const r2 = document.createRange(); r2.setStart(t, 0); r2.setEnd(t, 1); left = Math.round((r2.getBoundingClientRect().left - base) * 10) / 10; }
-        const em = parseFloat(getComputedStyle(line).fontSize);
+        const zoom = box.width / (line.offsetWidth || box.width);   // the page is drawn scaled: a rect is in screen pixels, a font size in the page's own
+        const em = parseFloat(getComputedStyle(line).fontSize) * zoom;
         return { text: line.textContent.replace(/[\u200b]/g, '').slice(-12), left, em, top: Math.round(box.top * 10) / 10, height: Math.round(box.height * 10) / 10, lh: parseFloat(getComputedStyle(line).lineHeight) || null };
       });
     })()`);
