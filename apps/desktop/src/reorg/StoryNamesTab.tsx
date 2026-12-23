@@ -11,6 +11,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { bibleBoards } from '../store/storyBibleStore';
 import { nextMention, storyNames, type StoryNames, type StoryPlace, type StoryRow } from '../store/storyNames';
 import { readNotes } from './footnotes';
+import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { startBoardTrip } from './split/fullTrip';
 
@@ -64,6 +65,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
     if (!to) return;
     const before = sections.find((s) => s.id === place.section)?.text.slice(0, place.end) ?? '';
     flushNow();
+    movingToSection(to.id);   // her own move between Sections: the menu stays open on Names (./menuCarry.ts)
     navigate(routeForEntry(to));
     landWhenShown(place, before);
   };
