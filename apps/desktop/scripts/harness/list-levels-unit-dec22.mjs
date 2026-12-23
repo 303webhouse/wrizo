@@ -5,7 +5,7 @@
 //   V1  a list line with tabs in front wears md-in and its level (--lv = the number of tabs), for every bullet kind and the numbered line; the markup keeps the tabs where they were
 //   V2  a line with no tab, a plain line with a tab (a first-line indent), a quote, a heading and an alignment are written exactly as before (no class, no style)
 //   V3  the level is the tabs right before THIS wrapper (a bullet after a quote is its own); the stored text and the character count are unchanged
-//   V4  the stylesheet gives md-in the width that is left (100% less the level in steps of 2em) and the tab span that stands before it the 2em step
+//   V4  the stylesheet gives md-in the width that is left (100% less the level in steps of 2em) and the tab span that stands before it (class md-tab-in, written by the decoration: no look at the neighbour) the 2em step
 // Run: node scripts/harness/list-levels-unit-dec22.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,16 +44,16 @@ function checks(T, sheet = css) {
     for (const lv of [1, 2, 3]) {
       const h = line('\t'.repeat(lv) + mark + 'tarred');
       if (!(h.includes(`class="md-line ${cls === 'md-bullet' ? 'md-bullet' : 'md-bullet ' + cls} md-in" style="--lv:${lv}"`) || (h.includes(cls) && h.includes(' md-in"') && h.includes(`style="--lv:${lv}"`)))) bad.push([mark, lv, h]);
-      if (!h.startsWith(`<span class="md-mark">${'\t'.repeat(lv)}</span><span class="md-line`)) bad.push(['tabs first', mark, lv, h]);
+      if (!h.startsWith(`<span class="md-mark md-tab-in">${'\t'.repeat(lv)}</span><span class="md-line`)) bad.push(['tabs first', mark, lv, h]);
     }
   }
   const nl = line('\t\t#. tarred', '1.');
   ok('V1: every bullet kind, one to three levels in, is a box that knows its level (md-in, --lv = its tabs), and the tabs stand in front of it as they did', bad.length === 0, bad.slice(0, 3));
-  ok('V1: the numbered line too (and it keeps its counted number)', /class="md-line md-number md-in" data-n="1\." style="--lv:2"/.test(nl) && nl.startsWith('<span class="md-mark">\t\t</span>'), nl);
+  ok('V1: the numbered line too (and it keeps its counted number)', /class="md-line md-number md-in" data-n="1\." style="--lv:2"/.test(nl) && nl.startsWith('<span class="md-mark md-tab-in">\t\t</span>'), nl);
 
   // V2
   const flat = [['- one', 'md-in'], ['#. one', 'md-in'], ['\tplain first-line indent', 'md-in'], ['\t> quoted', 'md-in'], ['\t>< centre', 'md-in'], ['\t# Heading', 'md-in'], ['plain', 'md-in']];
-  ok('V2: a line with no tab, a plain line with a tab, a quote, an alignment and a heading carry no md-in and no style (written as before)', flat.every(([t]) => !/md-in|style=|--lv/.test(line(t, t.startsWith('#.') ? '1.' : null))), flat.map(([t]) => [t, line(t)]).filter(([, h]) => /md-in|style=/.test(h)));
+  ok('V2: a line with no tab, a plain line with a tab, a quote, an alignment and a heading carry no md-in and no style (written as before)', flat.every(([t]) => !/md-in|md-tab-in|style=|--lv/.test(line(t, t.startsWith('#.') ? '1.' : null))), flat.map(([t]) => [t, line(t)]).filter(([, h]) => /md-in|md-tab-in|style=/.test(h)));
 
   // V3
   const stack = line('\t> - tarred');
@@ -67,7 +67,7 @@ function checks(T, sheet = css) {
 
   // V4
   ok('V4: the stylesheet gives a box one level in the width that is left after its tabs (100% less --lv steps of 2em, and a pixel of room)', /\.md-line\.md-in\s*\{\s*width:\s*calc\(100% - var\(--lv, 0\) \* 2em - 1px\);?\s*\}/.test(sheet), sheet.match(/\.md-line\.md-in[^}]*\}/)?.[0]);
-  ok('V4: the tab span that stands before such a box takes the 2em step itself (the box and the tab agree wherever the page is drawn)', /\.md-mark:has\(\+ \.md-line\.md-in\)\s*\{\s*tab-size:\s*2em;?\s*\}/.test(sheet), sheet.match(/\.md-mark:has[^}]*\}/)?.[0]);
+  ok('V4: the tab span that stands before such a box takes the 2em step itself (the box and the tab agree wherever the page is drawn)', /\.md-tab-in\s*\{\s*tab-size:\s*2em;?\s*\}/.test(sheet) && !/:has\(/.test(sheet.match(/\.md-line\.md-in[^}]*\}/)?.[0] ?? '') && !/\.md-mark:has\(\+ \.md-line/.test(sheet), sheet.match(/\.md-tab-in[^}]*\}/)?.[0]);
   return out;
 }
 
@@ -78,6 +78,8 @@ const MUTANTS = [
   ['the level is not written', swap("${inner ? ` style=\"--lv:${levels}\"` : ''}", "''"), /^V1/],
   ['a list line gets no md-in class', swap("${inner ? ' md-in' : ''}", "''"), /^V1/],
   ['a plain line with a tab gets the box too', swap("const inner = levels > 0 && LIST_KINDS.has(t.kind);", "const inner = levels > 0;"), /^V2/],
+  ['the tab span before a list line wears no class', swap("${beforeList ? ' md-tab-in' : ''}", "''"), /^V1/],
+  ['every tab run wears the class (a plain line\'s indent too)', swap("  flushTabs();\n  const at = caret", "  flushTabs(true);\n  const at = caret"), /^V2|^V1/],
   ['the tabs are not counted', swap("levels += tabRun.length;", "levels += 0;"), /^V1/],
   ['the level is not reset after a wrapper', swap("      head = '';\n      levels = 0;", "      head = '';"), /^V3/],
 ];
@@ -91,7 +93,7 @@ for (const [what, mutate, want] of MUTANTS) {
   results.push({ name: `MUTANT turns ${want.source.slice(1)} red: ${what}`, pass: hit, detail: hit ? '' : `red=${red.length}` });
 }
 // the stylesheet's own mutants: the rule taken out, and the rule with the wrong width
-for (const [what, bad] of [['the width rule is gone', css.replace(/\.md-line\.md-in\s*\{[^}]*\}/, '')], ['the width ignores the level', css.replace('var(--lv, 0) * 2em', '0em')], ['the tab step is gone', css.replace(/\.md-mark:has\(\+ \.md-line\.md-in\)\s*\{[^}]*\}\n?/, '')]]) {
+for (const [what, bad] of [['the width rule is gone', css.replace(/\.md-line\.md-in\s*\{[^}]*\}/, '')], ['the width ignores the level', css.replace('var(--lv, 0) * 2em', '0em')], ['the tab step is gone', css.replace(/\.md-tab-in\s*\{[^}]*\}\n?/, '')], ['the neighbour look is back', css.replace('.md-tab-in{ tab-size:2em; }', '.md-mark:has(+ .md-line.md-in){ tab-size:2em; }')]]) {
   const red = checks(T0, bad).filter(([, pass]) => !pass).map(([name]) => name);
   results.push({ name: `MUTANT turns V4 red (the sheet): ${what}`, pass: red.some((x) => /^V4/.test(x)) && bad !== css, detail: `red=${red.length}` });
 }

@@ -127,7 +127,8 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   let heading: { text: string; start: number; end: number } | null = null;
   let tabRun = '';                   // consecutive tabs are ONE mark span, as they always were (item83f's E3 counts spans)
   let levels = 0;                    // the tabs standing right before the next line wrapper: a list line's own level (Fable, Dec 22, 10:34 pm: the tab took a line to itself, the item stood at the margin)
-  const flushTabs = () => { if (tabRun) { head += `<span class="md-mark">${escHtml(tabRun)}</span>`; levels += tabRun.length; tabRun = ''; } };
+  // the tabs standing before a list line's wrapper take the 2em step themselves (class md-tab-in), so the stylesheet needs no look at the neighbour on every key (Fable, Dec 23, 1:09 am)
+  const flushTabs = (beforeList = false) => { if (tabRun) { head += `<span class="md-mark${beforeList ? ' md-tab-in' : ''}">${escHtml(tabRun)}</span>`; levels += tabRun.length; tabRun = ''; } };
   for (const t of lead.tokens) {
     if (t.kind === 'tab') {
       // The indent mark never collapses (see decorateMarkdownForCard's own note): a tab IS the layout.
@@ -136,7 +137,7 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
       flushTabs();
       heading = { text: t.text, start: t.start, end: t.end };
     } else {
-      flushTabs();
+      flushTabs(LIST_KINDS.has(t.kind));
       // A bullet's stored token (`- `, `-+ `, `-= `) is not something to edit by
       // hand. Showing it when the caret touches the mark puts `-=` on the page.
       // The glyph stays. Pressing the same style again removes the list.
