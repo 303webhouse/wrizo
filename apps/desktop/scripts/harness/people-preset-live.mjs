@@ -49,7 +49,9 @@ await withHarness(async (app) => {
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'pp-board', text: 'People of Corrow', createdAt: AT, source: 'page', origin: 'loose', pageType: 'board', boxes: BOXES })}); window.wrizoCreateJournalPage(${J({ id: 'pg-1', text: 'A page', createdAt: AT, source: 'page', origin: 'loose' })}); window.wrizoFlushNow && window.wrizoFlushNow(); null`);
     await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
     await app.reload();
-    await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip')", 20000);
+    // PARKED (PRESETS-B, Dec 22: the same: a Nomad Board may stand with its points and no handle). The former line, verbatim:
+    //>await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip')", 20000);
+    await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip, .nomad-door[data-side=\"left\"]')", 20000);
     await soft("!document.querySelector('.wz-splash')", 15000);
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room === 'day' ? 'light' : 'dark')}); null`);
     await sleep(800);
@@ -57,7 +59,9 @@ await withHarness(async (app) => {
   };
   const toolsOpen = () => ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'");
   const openPresets = async () => {
-    if (!(await toolsOpen())) await press('.wz-sliver-grip', 700);
+    // PARKED (PRESETS-B, Dec 22: Nomad's wide Board has no handle; the menu opens from its left point). The handle where there is one, the point where there is not. The former line, verbatim:
+    //>if (!(await toolsOpen())) await press('.wz-sliver-grip', 700);
+    if (!(await toolsOpen()) && !(await press('.wz-sliver-grip', 700))) await press(".nomad-door[data-side='left']", 900);
     const before = await toolsOpen();
     const found = await ev("(() => { document.querySelectorAll('[data-pp-door]').forEach((e) => e.removeAttribute('data-pp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-pp-door', ''); return !!b; })()");
     const pressed = found && await press('[data-pp-door]', 900);
