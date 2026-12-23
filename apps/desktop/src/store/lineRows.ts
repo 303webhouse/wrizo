@@ -2,7 +2,7 @@
 import { decorateLineForCard, EOF_GUARD, HAS_NUMBER, readEditorPlainText } from './draftDecoration';
 import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
-import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
+import { moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
 
 export interface Rows {
@@ -105,7 +105,6 @@ function markupOf(row: HTMLElement): string {
   if (!row.getElementsByClassName(SEAM).length) return row.innerHTML;
   const c = row.cloneNode(true) as HTMLElement;
   for (const e of Array.from(c.getElementsByClassName(SEAM))) e.remove();
-  joinCuts(c);
   return c.innerHTML;
 }
 
