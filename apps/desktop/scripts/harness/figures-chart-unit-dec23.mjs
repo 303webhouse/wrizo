@@ -68,8 +68,18 @@ const WHO = [['Harbour board', 180], ['Town', 95], ['Insurers', 60], ['Berth fee
 const DEPTH = [3.4, 3.6, 3.1, 2.9, 3.3, 2.6, 2.4, 2.1, 1.2].map((value, i) => ({ label: `Berth ${i + 1}`, value }));
 const COST = [['Replace the rings on the north quay', 140], ['Rings and capstones, both quays', 360], ['Extend the east quay by forty metres', 910]].map(([label, value]) => ({ label, value }));
 const slices = (k) => Array.from({ length: k }, (_, i) => ({ label: `Part ${i + 1}`, value: 10 + i }));
-const LIGHT = ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'];
-const DARK = ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF', '#EB6263'];
+// PARKED (Fable, Dec 23, 3:49 pm: the Wrizors' own eight take the place of the starting set):
+// const LIGHT = ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'];
+// const DARK = ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF', '#EB6263'];
+// SUCCESSOR: Ink Blue, Clay, Pine, Ochre, Plum, Sea, Madder, Heather
+const LIGHT = ['#274D95', '#D27B38', '#2C784B', '#BE8619', '#965580', '#229E97', '#A83C38', '#8D83CB'];
+const DARK = ['#3D73C9', '#DD7F33', '#46A27C', '#C69424', '#AA6894', '#39B2A9', '#AE3F3D', '#A191D7'];
+// a colour's lightness to the eye (OKLab L)
+const okL = (hex) => { const lin = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16)));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s; };
+const even = (cols) => { const L = cols.map(okL), d = L.slice(1).map((v, i) => v - L[i]); return d.every((x) => x > 0.04) && Math.max(...d) - Math.min(...d) < 0.012; };
+const spread = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
 const size = { width: 560, height: 300, fontSize: 13 };
 
 async function run(label, drawSrc, capsSrc) {
@@ -108,12 +118,24 @@ async function run(label, drawSrc, capsSrc) {
   const fills = (d) => [...tags(d.svg, 'rect'), ...tags(d.svg, 'circle'), ...tags(d.svg, 'path')].filter((e) => e['data-mark'] !== undefined).map((e) => (e.fill && e.fill !== 'none' ? e.fill : e.stroke));
   ok('C1 bars, a line and dots are the first colour alone', ['bars', 'line', 'dots'].every((k) => { const f = fills(draw(k, k === 'dots' ? DEPTH : MONTHS)); return f.length > 0 && f.every((c) => c === LIGHT[0]); }), ['bars', 'line', 'dots'].map((k) => fills(draw(k, MONTHS)).slice(0, 3)));
   ok('C2 a pie takes the eight in order', J(fills(draw('pie', slices(8)))) === J(LIGHT), fills(draw('pie', slices(8))));
-  ok('C3 a pie of seven takes violet sixth and green seventh', J(fills(draw('pie', slices(7)))) === J([...LIGHT.slice(0, 5), LIGHT[6], LIGHT[5]]), fills(draw('pie', slices(7))));
+  // PARKED (Fable, Dec 23, 3:49 pm: "no more swapping of the sixth and seventh"):
+  // ok('C3 a pie of seven takes violet sixth and green seventh', J(fills(draw('pie', slices(7)))) === J([...LIGHT.slice(0, 5), LIGHT[6], LIGHT[5]]), fills(draw('pie', slices(7))));
+  ok('C3 a pie of any size from two to eight takes them in order', [2, 3, 4, 5, 6, 7, 8].every((k) => J(fills(draw('pie', slices(k)))) === J(LIGHT.slice(0, k))), fills(draw('pie', slices(7))));
+  // her own pick (Nick, Dec 23, 4:08 pm): one of the eight, ink, or a colour of her own, saved with the chart
+  const pick = (kind, rowsIn, colours, more = {}) => M.drawChart({ kind, rows: rowsIn, colours }, { ...size, ...more });
+  const sea = fills(pick('pie', slices(8), LIGHT[5])), inked = fills(pick('pie', slices(5), 'ink')), own = fills(pick('pie', WHO, '#7A2E8E'));
+  ok('C6 one colour makes a pie of steps of it, dark to light, even to the eye', sea.length === 8 && even(sea) && own.length === 4 && even(own) && sea.every((c) => spread(c) > 30), { sea, own });
+  ok('C7 ink does the same in greys', inked.length === 5 && even(inked) && inked.every((c) => spread(c) <= 4), inked);
+  ok('C8 on bars, a line and dots it is simply the colour, as she picked it', ['bars', 'line', 'dots'].every((k) => fills(pick(k, DEPTH, '#7A2E8E')).every((c) => c === '#7A2E8E') && fills(pick(k, DEPTH, LIGHT[3])).every((c) => c === LIGHT[3])) && fills(pick('bars', DEPTH, 'ink')).every((c) => c === M.CHART_INKS.light.ink), [fills(pick('bars', DEPTH, '#7A2E8E'))[0], fills(pick('bars', DEPTH, 'ink'))[0]]);
+  const faint = pick('bars', DEPTH, '#FDFDF8'), ring = tags(faint.svg, 'rect').filter((r) => r['data-mark'] !== undefined);
+  ok('C9 a colour that can\'t be seen on the page keeps an edge, and is not changed', ring.length === 9 && ring.every((r) => r.fill === '#FDFDF8' && r.stroke && r.stroke !== 'none') && tags(pick('bars', DEPTH, LIGHT[0]).svg, 'rect').every((r) => !r.stroke), ring[0]);
+  ok('C10 what is not a colour is the full set', J(fills(pick('pie', WHO, 'red"/><x'))) === J(LIGHT.slice(0, 4)) && J(fills(pick('pie', WHO, 'set'))) === J(LIGHT.slice(0, 4)) && !wellFormed(pick('pie', WHO, '"><script>').svg));
   ok('C4 a dark page takes the dark set; print and Word always the first', J(fills(draw('pie', slices(8), { target: 'dark' }))) === J(DARK) && J(fills(draw('pie', slices(8), { target: 'print' }))) === J(LIGHT) && J(fills(draw('pie', slices(8), { target: 'word' }))) === J(LIGHT));
   ok('C5 her words are never in a chart\'s colour', KINDS.every(([k, r]) => ['light', 'dark', 'print'].every((target) => texts(draw(k, r, { target, xName: 'x', yName: 'y' }).svg).every((t) => ![...LIGHT, ...DARK].includes(t.fill)))));
   // P
   ok('P1 nine slices, a number below zero or nothing but zero: no pie, and why', J([M.pieRefusal(slices(9)), M.pieRefusal([{ label: 'a', value: 3 }, { label: 'b', value: -1 }]), M.pieRefusal([{ label: 'a', value: 0 }]), M.pieRefusal(slices(8))]) === J(['many', 'negative', 'zero', null]), [M.pieRefusal(slices(9)), M.pieRefusal(slices(8))]);
   const nine = draw('pie', slices(9));
+  ok('P7 more than eight says so in her words', draw('pie', slices(12)).say === 'Eight slices at most. You have 12.' && nine.say === 'Eight slices at most. You have 9.' && !draw('pie', slices(8)).say, [draw('pie', slices(12)).say]);
   ok('P2 a refused pie says why and draws the same rows as bars', nine.refused === 'many' && tags(nine.svg, 'rect').filter((r) => r['data-mark'] !== undefined).length === 9, nine.refused);
   const pct = (d) => texts(d.svg).filter((t) => t['data-slice'] !== undefined).map((t) => t.words);
   ok('P3 the four of sheet 17 read 50, 26, 17 and 7', J(pct(draw('pie', WHO))) === J(['Harbour board 50%', 'Town 26%', 'Insurers 17%', 'Berth fees 7%']), pct(draw('pie', WHO)));
@@ -177,7 +199,7 @@ for (const [name, pass, detail] of [['U2 the two files read no page and write no
 }
 // the mutants: each takes one rule out, and the check says so
 if (!fails.length) {
-  const muts = [['the zero goes', 'chart', /\/\*ZERO\*\//], ['the swap for seven goes', 'chart', /\/\*SEVEN\*\//], ['the pie takes nine', 'chart', /\/\*NINE\*\//], ['her words go in raw', 'chart', /\/\*ESC\*\//], ['the labels are not parted', 'chart', /\/\*PART\*\//], ['the percents are rounded one by one', 'chart', /\/\*SUM\*\//], ['a full stop is always added', 'caps', /\/\*STOP\*\//]];
+  const muts = [['the zero goes', 'chart', /\/\*ZERO\*\//], ['the steps are not even', 'chart', /\/\*STEPS\*\//], ['the pie takes nine', 'chart', /\/\*NINE\*\//], ['her words go in raw', 'chart', /\/\*ESC\*\//], ['the labels are not parted', 'chart', /\/\*PART\*\//], ['the percents are rounded one by one', 'chart', /\/\*SUM\*\//], ['a full stop is always added', 'caps', /\/\*STOP\*\//]];
   for (const [what, file, mark] of muts) {
     const src = file === 'chart' ? drawReal : capsReal;
     const line = src.split('\n').find((l) => mark.test(l));

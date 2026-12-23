@@ -2,29 +2,64 @@
 // nothing and nothing reads it yet. The drawings it follows are the Wrizors' third set (sheets 16 and 17), in colour (Nick's F1). Her words are only ever text; her numbers are never changed. [chartDraw §1]
 //   ZERO    a chart is measured from zero; a number below it hangs below the zero line
 //   LABELS  the highest and the lowest carry their number (all do when there are six or fewer); names too long for their bar lay the bars on their side, each numbered
-//   COLOUR  bars, a line and dots are the first colour; a pie takes the eight in order, never shuffled and never round again; her words are in the page's own ink
+//   COLOUR  bars, a line and dots are the first colour; a pie takes the eight in order, never shuffled and never round again; her words are in the page's own ink. Or her own pick (Nick, Dec 23,
+//           4:08 pm), saved with the chart: one of the eight, ink, or a colour of her own, which a pie wears in even steps from dark to light
 //   PIE     more than eight slices, a number below zero, or nothing but zero: no pie (the drawing is bars, and `refused` says why)
 //   ROOM    where the labels need more height than was asked, the drawing is taller (`height` says how tall); no label stands on another
 // the engine's four kinds (store/figures.ts), written here too so this file reads nothing of it; its check holds the two lists together
 export type ChartKind = 'bars' | 'line' | 'pie' | 'dots';
 
 export interface ChartRow { label: string; value: number; text?: string }
-export interface ChartData { kind: ChartKind; rows: readonly ChartRow[]; xName?: string; yName?: string }
+/** Her pick: 'set' (or nothing) for the eight, 'ink', or a colour as #RRGGBB (one of the eight, or her own). */
+export interface ChartData { kind: ChartKind; rows: readonly ChartRow[]; xName?: string; yName?: string; colours?: string }
 export type ChartTarget = 'light' | 'dark' | 'print' | 'word';
 export interface ChartInks { ink: string; soft: string; grid: string; axis: string; paper: string }
 export interface ChartSize { width: number; height: number; fontSize: number; target?: ChartTarget; inks?: ChartInks; xName?: string; yName?: string }
 export type PieRefusal = 'many' | 'negative' | 'zero';
-export interface Drawing { svg: string; width: number; height: number; alt: string; ok: boolean; refused: PieRefusal | null }
+export interface Drawing { svg: string; width: number; height: number; alt: string; ok: boolean; refused: PieRefusal | null; say?: string }
 
-/** The eight, in the order a pie takes them (the brief's, run for a colour-blind reader and for white paper; the Wrizors' own drop in here). */
-export const CHART_COLOURS: readonly string[] = ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'];
-export const CHART_COLOURS_DARK: readonly string[] = ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF', '#EB6263'];
+/** The Wrizors' eight, in the order a pie takes them: Ink Blue, Clay, Pine, Ochre, Plum, Sea, Madder, Heather. What leaves the app wears the light row. */
+export const CHART_COLOURS: readonly string[] = ['#274D95', '#D27B38', '#2C784B', '#BE8619', '#965580', '#229E97', '#A83C38', '#8D83CB'];
+export const CHART_COLOURS_DARK: readonly string[] = ['#3D73C9', '#DD7F33', '#46A27C', '#C69424', '#AA6894', '#39B2A9', '#AE3F3D', '#A191D7'];
 
-/** A pie's colours for `count` slices. A pie closes on itself, so its last slice stands beside its first: of three to eight only seven fails (violet beside blue), and takes violet sixth, green seventh. */
+/** A pie's colours for `count` slices: the eight in order (every size from two to eight was run with its last slice beside its first). */
 export function pieColours(count: number, dark = false): string[] {
   const base = dark ? CHART_COLOURS_DARK : CHART_COLOURS;
-  const order = count === 7 ? [0, 1, 2, 3, 4, 6, 5] : [...base.keys()].slice(0, count); /*SEVEN*/ /* mut: const order = [...base.keys()].slice(0, count); */
-  return order.map((i) => base[i]!);
+  return Array.from({ length: count }, (_, i) => base[i % base.length]!);   // a pie is never more than eight (pieRefusal)
+}
+
+// ---- colour to the eye (OKLab), for the steps of one colour and for whether a colour can be seen on its paper ---------------------
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const linear = (hex: string): [number, number, number] => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }) as [number, number, number];
+function labOf(hex: string): [number, number, number] {
+  const [r, g, b] = linear(hex);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+// a lightness, a chroma and a hue as a colour; where the screen has none that vivid, the chroma gives way and the lightness holds
+function colourAt(L: number, chroma: number, hue: number): string {
+  for (let C = chroma, tries = 0; ; C *= 0.9, tries++) {
+    const a = C * Math.cos(hue), b = C * Math.sin(hue);
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    if (tries < 60 && rgb.some((v) => v < -0.001 || v > 1.001)) continue;
+    return '#' + rgb.map((v) => { const c = Math.min(1, Math.max(0, v)); return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  }
+}
+
+/** `count` steps of one colour, from dark to light, even to the eye ('ink' for greys). One slice alone is the colour itself. */
+export function stepsOf(colour: string, count: number, dark = false): string[] {
+  if (count <= 1) return [HEX.test(colour) ? colour : colourAt(dark ? 0.8 : 0.36, 0, 0)];
+  const [, a, b] = HEX.test(colour) ? labOf(colour) : [0, 0, 0];
+  const lo = dark ? 0.5 : 0.36, hi = dark ? 0.9 : 0.8;
+  return Array.from({ length: count }, (_, i) => colourAt(lo + ((hi - lo) * i) / (count - 1), Math.hypot(a, b), Math.atan2(b, a))); /*STEPS*/ /* mut: return Array.from({ length: count }, (_, i) => colourAt(lo + ((hi - lo) * i * i) / ((count - 1) * (count - 1)), Math.hypot(a, b), Math.atan2(b, a))); */
+}
+
+// whether a mark in this colour would be lost on its paper
+function faint(colour: string, paper: string): boolean {
+  const lum = (hex: string) => { const [r, g, b] = linear(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const x = lum(colour), y = lum(paper);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) < 1.5;
 }
 
 export const CHART_INKS: Record<ChartTarget, ChartInks> = {
@@ -110,7 +145,9 @@ function text(pen: Pen, x: number, y: number, words: string, o: TextOpts = {}): 
 }
 const hline = (x0: number, x1: number, y: number, colour: string, w = 1) => `<path d="M${f(x0)} ${f(y)}H${f(x1)}" stroke="${colour}" stroke-width="${w}"/>`;
 const vline = (x: number, y0: number, y1: number, colour: string, w = 1) => `<path d="M${f(x)} ${f(y0)}V${f(y1)}" stroke="${colour}" stroke-width="${w}"/>`;
-const bar = (x: number, y: number, w: number, h: number, colour: string) => `<rect data-mark="" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${colour}"/>`;
+// a colour that would be lost on its paper keeps an edge: her colour is never changed for her
+const edged = (pen: Pen, colour: string) => (HEX.test(colour) && faint(colour, pen.inks.paper) ? ` stroke="${pen.inks.soft}" stroke-width="1"` : '');
+const bar = (pen: Pen, x: number, y: number, w: number, h: number, colour: string) => `<rect data-mark="" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${colour}"${edged(pen, colour)}/>`;
 const turned = (pen: Pen, x: number, y: number, words: string) => `<g transform="translate(${f(x)} ${f(y)}) rotate(-90)">${text(pen, 0, 0, words, { anchor: 'middle', weight: 600, data: 'data-turned=""' })}</g>`;
 
 // which rows carry their number: all of six or fewer, else the first highest and the first lowest
@@ -146,7 +183,7 @@ function upright(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: s
   const s = pw / rows.length, bw = Math.min(s * 0.56, fs * 1.75), lab = named(rows);
   rows.forEach((r, i) => {
     const c0 = L + s * (i + 0.5);
-    o += bar(c0 - bw / 2, y(Math.max(r.value, 0)), bw, Math.abs(y(r.value) - y(0)), c) + text(pen, c0, h - fs * (xName ? 1.95 : 0.45), r.label, { anchor: 'middle', soft: true });
+    o += bar(pen, c0 - bw / 2, y(Math.max(r.value, 0)), bw, Math.abs(y(r.value) - y(0)), c) + text(pen, c0, h - fs * (xName ? 1.95 : 0.45), r.label, { anchor: 'middle', soft: true });
     if (lab.has(i)) o += text(pen, c0, r.value < 0 ? y(r.value) + fs * 1.1 : y(r.value) - fs * 0.42, formatValue(r.value, r.text), { anchor: 'middle', weight: 600, halo: true, data: 'data-value=""' });
   });
   o += hline(L, w, y(0), pen.inks.axis, 1.2);
@@ -171,7 +208,7 @@ function sideways(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: 
   rows.forEach((r, i) => {
     const y = hd + s * (i + 0.5), b = Math.min(s * 0.56, fs * 1.35), n = names[i]!;
     n.forEach((line, k) => { o += text(pen, L - fs * 0.8, y + fs * 0.34 + (k - (n.length - 1) / 2) * fs * 1.2, line, { anchor: 'end' }); });
-    o += bar(Math.min(X(0), X(r.value)), y - b / 2, Math.abs(X(r.value) - X(0)), b, c);
+    o += bar(pen, Math.min(X(0), X(r.value)), y - b / 2, Math.abs(X(r.value) - X(0)), b, c);
     o += text(pen, r.value < 0 ? X(r.value) - fs * 0.4 : X(r.value) + fs * 0.5, y + fs * 0.34, formatValue(r.value, r.text), { anchor: r.value < 0 ? 'end' : 'start', weight: 600, data: 'data-value=""' });
   });
   const end = hd + s * rows.length;
@@ -194,7 +231,9 @@ function path(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: stri
   const s = pw / rows.length;
   const P = rows.map((r, i) => [L + s * (i + 0.5), y(r.value)] as const);
   o += hline(L, w, y(0), pen.inks.axis, 1.2);
-  o += `<path data-mark="" d="M${P.map(([a, b]) => `${f(a)} ${f(b)}`).join('L')}" fill="none" stroke="${c}" stroke-width="${f(Math.max(1.6, fs * 0.14))}" stroke-linejoin="round"/>`;
+  const trace = `M${P.map(([a, b]) => `${f(a)} ${f(b)}`).join('L')}`, wide = Math.max(1.6, fs * 0.14);
+  if (edged(pen, c)) o += `<path d="${trace}" fill="none" stroke="${pen.inks.soft}" stroke-width="${f(wide + 2)}" stroke-linejoin="round"/>`;
+  o += `<path data-mark="" d="${trace}" fill="none" stroke="${c}" stroke-width="${f(wide)}" stroke-linejoin="round"/>`;
   // the names under the line: every one where they fit, else every k-th
   const every = Math.max(1, Math.ceil((Math.max(...rows.map((r) => textWidth(r.label, fs))) + fs * 0.6) / s));
   const lab = named(rows), low = Math.min(...rows.map((r) => r.value));
@@ -207,7 +246,7 @@ function path(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: stri
     if (lab.has(i)) {
       const words = formatValue(r.value, r.text), half = (textWidth(words, fs) * 1.08) / 2;
       const below = rows.length > 6 && r.value === low && b + fs * 2 < y(Math.max(lo, 0));
-      o += `<circle cx="${f(a)}" cy="${f(b)}" r="${f(fs * 0.42)}" fill="${pen.inks.paper}"/><circle data-mark="" cx="${f(a)}" cy="${f(b)}" r="${f(fs * 0.29)}" fill="${c}"/>`;
+      o += `<circle cx="${f(a)}" cy="${f(b)}" r="${f(fs * 0.42)}" fill="${pen.inks.paper}"/><circle data-mark="" cx="${f(a)}" cy="${f(b)}" r="${f(fs * 0.29)}" fill="${c}"${edged(pen, c)}/>`;
       o += text(pen, Math.min(Math.max(a, L + half), w - half), below ? b + fs * 1.5 : b - fs * 0.65, words, { anchor: 'middle', weight: 600, halo: true, data: 'data-value=""' });
     }
   });
@@ -237,7 +276,7 @@ function dotted(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: st
   rows.forEach((r, i) => {
     const y = s * (i + 0.5), n = names[i]!;
     n.forEach((line, k) => { o += text(pen, L - fs * 0.9, y + fs * 0.34 + (k - (n.length - 1) / 2) * fs * 1.2, line, { anchor: 'end' }); });
-    o += `<circle cx="${f(X(r.value))}" cy="${f(y)}" r="${f(fs * 0.5)}" fill="${pen.inks.paper}"/><circle data-mark="" cx="${f(X(r.value))}" cy="${f(y)}" r="${f(fs * 0.36)}" fill="${c}"/>`;
+    o += `<circle cx="${f(X(r.value))}" cy="${f(y)}" r="${f(fs * 0.5)}" fill="${pen.inks.paper}"/><circle data-mark="" cx="${f(X(r.value))}" cy="${f(y)}" r="${f(fs * 0.36)}" fill="${c}"${edged(pen, c)}/>`;
     if (lab.has(i)) o += text(pen, X(r.value) + fs * 0.85, y + fs * 0.34, formatValue(r.value, r.text), { weight: 600, halo: true, data: 'data-value=""' });
   });
   if (yName) o += text(pen, L + pw / 2, ph + fs * 2.95, yName, { anchor: 'middle', weight: 600 });
@@ -296,10 +335,11 @@ function round(pen: Pen,rows: readonly ChartRow[], w: number, h: number, colours
   const stroke = f(Math.max(1.4, fs * 0.16));
   for (const s of [...slices].sort((a, b) => a.i - b.i)) {
     const colour = colours[s.i]!;
-    if (rows.length === 1) o += `<circle data-mark="" cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="${colour}" stroke="${edge}" stroke-width="${stroke}"/>`;
+    const rim = faint(colour, pen.inks.paper) ? pen.inks.soft : edge;
+    if (rows.length === 1) o += `<circle data-mark="" cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="${colour}" stroke="${rim}" stroke-width="${stroke}"/>`;
     else {
       const [x1, y1] = at(s.from * 2 * Math.PI, R), [x2, y2] = at(s.to * 2 * Math.PI, R);
-      o += `<path data-mark="" d="M${f(cx)} ${f(cy)}L${f(x1)} ${f(y1)}A${f(R)} ${f(R)} 0 ${s.to - s.from > 0.5 ? 1 : 0} 1 ${f(x2)} ${f(y2)}Z" fill="${colour}" stroke="${edge}" stroke-width="${stroke}" stroke-linejoin="round"/>`;
+      o += `<path data-mark="" d="M${f(cx)} ${f(cy)}L${f(x1)} ${f(y1)}A${f(R)} ${f(R)} 0 ${s.to - s.from > 0.5 ? 1 : 0} 1 ${f(x2)} ${f(y2)}Z" fill="${colour}" stroke="${rim}" stroke-width="${stroke}" stroke-linejoin="round"/>`;
     }
   }
   for (const s of [...slices].sort((a, b) => a.i - b.i)) {
@@ -332,13 +372,18 @@ export function drawChart(data: ChartData, size: ChartSize): Drawing {
   const rows = data.rows.filter((r) => Number.isFinite(r.value)).map((r) => ({ label: clean(r.label), value: r.value, text: r.text }));
   const refused = data.kind === 'pie' && rows.length ? pieRefusal(rows) : null;
   const kind: ChartKind = refused ? 'bars' : data.kind;
-  const colour = (dark ? CHART_COLOURS_DARK : CHART_COLOURS)[0]!;
+  // her pick: the eight; one of the eight (worn in this page's row); ink; or a colour of her own, as she picked it
+  const pick = data.colours === 'ink' ? 'ink' : HEX.test(data.colours ?? '') ? data.colours! : null;
+  const row = dark ? CHART_COLOURS_DARK : CHART_COLOURS;
+  const nth = pick ? Math.max(CHART_COLOURS.indexOf(pick.toUpperCase()), CHART_COLOURS_DARK.indexOf(pick.toUpperCase())) : -1;
+  const one = nth >= 0 ? row[nth]! : pick;
+  const colour = one === null ? row[0]! : one === 'ink' ? inks.ink : one;
   const pen: Pen = { inks, fs };
   let frame: Frame = { body: '', height: size.height };
   if (rows.length) {
     if (kind === 'pie') {
       const shown = rows.filter((r) => r.value > 0);
-      frame = round(pen, shown, w, size.height, pieColours(shown.length, dark), target === 'print' || target === 'word' ? '#FFFFFF' : inks.paper);
+      frame = round(pen, shown, w, size.height, one === null ? pieColours(shown.length, dark) : stepsOf(one, shown.length, dark), target === 'print' || target === 'word' ? '#FFFFFF' : inks.paper);
     } else frame = (kind === 'line' ? path : kind === 'dots' ? dotted : upright)(pen, rows, w, size.height, colour, xName, yName);
   }
   const shares = kind === 'pie' ? percents(rows.map((r) => Math.max(0, r.value))) : null;
@@ -346,5 +391,6 @@ export function drawChart(data: ChartData, size: ChartSize): Drawing {
   const alt = `${KIND_WORD[kind]}${names}. ${rows.map((r, i) => `${r.label} ${String(r.text ?? r.value).replace(/^-/, MINUS)}${shares ? ` (${shares[i]}%)` : ''}`).join('; ')}`;
   const height = Math.ceil(frame.height);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(w)}" height="${height}" viewBox="0 0 ${f(w)} ${height}" role="img" aria-label="${esc(alt)}">${frame.body}</svg>`;
-  return { svg, width: w, height, alt, ok: rows.length > 0, refused };
+  const say = refused === 'many' ? `Eight slices at most. You have ${rows.filter((r) => r.value > 0).length}.` : undefined;
+  return { svg, width: w, height, alt, ok: rows.length > 0, refused, say };
 }

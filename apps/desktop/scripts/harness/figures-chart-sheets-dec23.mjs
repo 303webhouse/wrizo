@@ -70,6 +70,15 @@ function hard() {
     return `<div style="position:absolute;left:${44 + (i % 3) * 832}px;top:${96 + Math.floor(i / 3) * 556}px;width:808px;height:532px;background:#FFFFFF;color:#1B1E21;overflow:hidden"><div style="position:absolute;left:34px;top:24px;font:600 15px 'IBM Plex Mono',monospace">${name}</div><div style="position:absolute;left:34px;top:64px">${d.svg}</div></div>`;
   }).join(''));
 }
+// her pick (Nick, Dec 23, 4:08 pm): the same pie in the eight, in one of them, in Sea, in ink and in a colour of her own; then eight slices of one colour, and a colour the page would lose
+function picks() {
+  const eight = rows(Array.from({ length: 8 }, (_, i) => [`Part ${i + 1}`, 14 - i]));
+  const cases = [['The eight', 'set', WHO], ['One of the eight: Ink Blue', '#274D95', WHO], ['One of the eight: Sea', '#229E97', WHO], ['Ink', 'ink', WHO], ['Her own colour, eight slices', '#7A2E8E', eight], ['Ink, eight slices', 'ink', eight]];
+  return sheet(head('Her pick of colours') + cases.map(([name, colours, data], i) => {
+    const d = drawChart({ kind: 'pie', rows: data, colours }, { width: 740, height: 380, fontSize: 16 });
+    return `<div style="position:absolute;left:${44 + (i % 3) * 832}px;top:${96 + Math.floor(i / 3) * 556}px;width:808px;height:532px;background:#FFFFFF;color:#1B1E21;overflow:hidden"><div style="position:absolute;left:34px;top:24px;font:600 15px 'IBM Plex Mono',monospace">${name}</div><div style="position:absolute;left:34px;top:64px">${d.svg}</div></div>`;
+  }).join(''));
+}
 // with the page's own fonts: every label inside its drawing, none on another (turned names stand alone in their column)
 const measured = `(() => { const out = []; let n = 0; let i = 0; for (const svg of document.querySelectorAll('#sheets svg')) { i++; const v = svg.viewBox.baseVal; const boxes = [...svg.querySelectorAll('text')].filter((t) => !t.hasAttribute('data-turned')).map((t) => { const b = t.getBBox(); n++; return { x0: b.x, x1: b.x + b.width, y0: b.y + b.height * 0.18, y1: b.y + b.height * 0.82, w: t.textContent }; });
   for (let a = 0; a < boxes.length; a++) { const p = boxes[a]; if (p.x0 < -2 || p.x1 > v.width + 2 || p.y0 < -2 || p.y1 > v.height + 2) out.push({ svg: i, out: p.w }); for (let c = a + 1; c < boxes.length; c++) { const q = boxes[c]; if (p.x0 < q.x1 - 1 && q.x0 < p.x1 - 1 && p.y0 < q.y1 - 1 && q.y0 < p.y1 - 1) out.push({ svg: i, clash: [p.w, q.w] }); } } }
@@ -94,6 +103,7 @@ await withHarness(async (app) => {
   await show('sheet-17-four-kinds', four('The four kinds, in colour on white paper', 'print', '#FFFFFF', '#1B1E21'));
   await show('sheet-17-dark', four('The four kinds on a dark page', 'dark', '#161A1D', '#E6E9EC'));
   await show('sheet-hard-cases', hard());
+  await show('sheet-her-pick', picks());
 });
 
 const failed = checks.filter((c) => !c.pass);
