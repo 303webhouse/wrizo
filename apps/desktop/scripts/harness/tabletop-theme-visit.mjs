@@ -119,7 +119,9 @@ await withHarness(async (app) => {
     const story = await storyOn(app, session.id);
     // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor, so its Session Notes Page has Session to Story as in Machina). The former line, verbatim:
     //>ok(`AWAY ${name}: the Session Notes Page opens as a plain Page, with no Session to Story`, !story);
-    ok(`AWAY ${name}: the Session Notes Page opens ${id === 'plateau' ? 'with Session to Story, as in Machina (Arbor has Plans from Dec 17)' : 'as a plain Page, with no Session to Story'}`, id === 'plateau' ? story : !story);
+    // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+    //>ok(`AWAY ${name}: the Session Notes Page opens ${id === 'plateau' ? 'with Session to Story, as in Machina (Arbor has Plans from Dec 17)' : 'as a plain Page, with no Session to Story'}`, id === 'plateau' ? story : !story);
+    ok(`AWAY ${name}: the Session Notes Page opens ${id === 'plateau' || id === 'flux' ? 'with Session to Story, as in Machina (Arbor has Plans from Dec 17, Flux from Dec 22)' : 'as a plain Page, with no Session to Story'}`, id === 'plateau' || id === 'flux' ? story : !story);
     const d = differs(before.out, (await rowsNow(app)).out);
     ok(`KEPT ${name}: the visit rewrote nothing: the Drawer, the four sets, the Sections and the Boards are as they were, and no row was added`, d.length === 0, d);
   }

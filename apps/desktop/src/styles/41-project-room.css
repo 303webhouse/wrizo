@@ -1,38 +1,38 @@
 /* THE PROJECT ROOM (build step 3's last slice; Dec 9; mockup C11; behind ?plans=1, Machina). A sheet beside the rail, under the top bar: reorg/room/ProjectRoom.tsx draws it and measures its place. Every rule is
    under Machina and under a class or mark only the switch draws, so with the switch off none of it matches anything. */
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room{ position:fixed; right:0; bottom:0; z-index:200; box-sizing:border-box; overflow:auto; padding:22px 16px 22px 20px; background:var(--desk-ground); color:var(--text-hi); outline:none; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-sheet{ box-sizing:border-box; min-height:100%; max-width:calc(1480px + 500px * var(--wz-t)); margin:0 auto; padding:22px 26px 18px; border:1px solid var(--ink-border); background:var(--ink-900); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room{ position:fixed; right:0; bottom:0; z-index:200; box-sizing:border-box; overflow:auto; padding:22px 16px 22px 20px; background:var(--desk-ground); color:var(--text-hi); outline:none; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-sheet{ box-sizing:border-box; min-height:100%; max-width:calc(1480px + 500px * var(--wz-t)); margin:0 auto; padding:22px 26px 18px; border:1px solid var(--ink-border); background:var(--ink-900); }
 
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-head{ display:flex; align-items:center; gap:14px; padding-bottom:16px; border-bottom:1px solid var(--ink-border); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-head .wz-reorg-box{ width:44px; height:44px; font-size:max(13px, var(--sz-btn-words)); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-title{ flex:1 1 auto; min-width:0; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-name{ margin:0; font-family:var(--font-ui); font-size:20px; font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-line{ margin:3px 0 0; font-family:var(--font-chromeLabel); font-size:max(12px, var(--sz-btn-words)); color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-close{ flex:none; width:max(32px, var(--sz-btn-h)); height:max(32px, var(--sz-btn-h)); display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:18px; line-height:1; cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-close:hover{ border-color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-head{ display:flex; align-items:center; gap:14px; padding-bottom:16px; border-bottom:1px solid var(--ink-border); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-head .wz-reorg-box{ width:44px; height:44px; font-size:max(13px, var(--sz-btn-words)); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-title{ flex:1 1 auto; min-width:0; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-name{ margin:0; font-family:var(--font-ui); font-size:20px; font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-line{ margin:3px 0 0; font-family:var(--font-chromeLabel); font-size:max(12px, var(--sz-btn-words)); color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-close{ flex:none; width:max(32px, var(--sz-btn-h)); height:max(32px, var(--sz-btn-h)); display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:18px; line-height:1; cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-close:hover{ border-color:var(--text-mid); }
 
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-group-head{ margin:16px 0 10px; font-family:var(--font-chromeLabel); font-size:max(11px, var(--sz-card-tag)); font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(calc(196px + 144px * var(--wz-t)), 1fr)); align-items:stretch; gap:12px; margin:0; padding:0; list-style:none; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-cards > li{ display:flex; min-width:0; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card{ box-sizing:border-box; display:flex; flex-direction:column; align-items:stretch; gap:7px; width:100%; min-height:128px; padding:13px 14px; text-align:left; background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border); border-left:3px solid var(--ink-border-strong); cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card:hover{ border-top-color:var(--text-mid); border-right-color:var(--text-mid); border-bottom-color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card:focus-visible, :is([data-theme='machina'], [data-theme='plateau']) .wz-room-close:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-top{ display:flex; align-items:center; gap:8px; min-width:0; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-top svg{ flex:none; color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-name{ min-width:0; font-family:var(--font-ui); font-size:max(13.5px, var(--sz-card-title)); font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-meta{ display:flex; justify-content:space-between; gap:8px; font-family:var(--font-chromeLabel); font-size:max(10px, var(--sz-card-tag)); letter-spacing:.08em; text-transform:uppercase; color:var(--text-low); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-line{ font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); line-height:1.4; color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-inside{ display:flex; flex-direction:column; gap:2px; margin-top:auto; padding:7px 8px; background:var(--ink-900); border:1px solid var(--ink-border); font-family:var(--font-ui); font-size:max(11px, var(--sz-card-tag)); line-height:1.45; color:var(--text-low); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-item{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-card-words{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-group-head{ margin:16px 0 10px; font-family:var(--font-chromeLabel); font-size:max(11px, var(--sz-card-tag)); font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(calc(196px + 144px * var(--wz-t)), 1fr)); align-items:stretch; gap:12px; margin:0; padding:0; list-style:none; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-cards > li{ display:flex; min-width:0; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card{ box-sizing:border-box; display:flex; flex-direction:column; align-items:stretch; gap:7px; width:100%; min-height:128px; padding:13px 14px; text-align:left; background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border); border-left:3px solid var(--ink-border-strong); cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card:hover{ border-top-color:var(--text-mid); border-right-color:var(--text-mid); border-bottom-color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card:focus-visible, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-close:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-top{ display:flex; align-items:center; gap:8px; min-width:0; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-top svg{ flex:none; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-name{ min-width:0; font-family:var(--font-ui); font-size:max(13.5px, var(--sz-card-title)); font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-meta{ display:flex; justify-content:space-between; gap:8px; font-family:var(--font-chromeLabel); font-size:max(10px, var(--sz-card-tag)); letter-spacing:.08em; text-transform:uppercase; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-line{ font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); line-height:1.4; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-inside{ display:flex; flex-direction:column; gap:2px; margin-top:auto; padding:7px 8px; background:var(--ink-900); border:1px solid var(--ink-border); font-family:var(--font-ui); font-size:max(11px, var(--sz-card-tag)); line-height:1.45; color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-item{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-card-words{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; }
 
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--ink-border); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-tip{ display:flex; align-items:center; gap:14px; margin:0; font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); line-height:1.4; color:var(--text-mid); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-tip svg{ flex:none; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-tip strong{ font-weight:600; color:var(--text-hi); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-room-note{ margin:0 0 0 auto; text-align:right; font-family:var(--font-chromeLabel); font-size:max(11px, var(--sz-card-tag)); color:var(--text-low); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--ink-border); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-tip{ display:flex; align-items:center; gap:14px; margin:0; font-family:var(--font-ui); font-size:max(12px, var(--sz-btn-words)); line-height:1.4; color:var(--text-mid); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-tip svg{ flex:none; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-tip strong{ font-weight:600; color:var(--text-hi); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-room-note{ margin:0 0 0 auto; text-align:right; font-family:var(--font-chromeLabel); font-size:max(11px, var(--sz-card-tag)); color:var(--text-low); }
 
 /* the door on a Project's row, beside its pin (an icon; its name comes out on hover and on focus) */
-:is([data-theme='machina'], [data-theme='plateau']) .wz-reorg-row-room{ flex:none; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text-mid); cursor:pointer; }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-reorg-row-room:hover{ color:var(--text-hi); }
-:is([data-theme='machina'], [data-theme='plateau']) .wz-reorg-row-room:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-2px; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-reorg-row-room{ flex:none; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text-mid); cursor:pointer; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-reorg-row-room:hover{ color:var(--text-hi); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-reorg-row-room:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-2px; }

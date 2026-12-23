@@ -207,7 +207,9 @@ await withHarness(async (app) => {
   }
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the Analyze My Project card now; Flux and Nomad wait for theirs). The former line, verbatim:
   //>ok('M1: switch ON in Arbor, Flux and Nomad - Feedback is there and has no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && !o.card), J(others));
-  ok('M1 [successor]: switch ON: Arbor has the Analyze My Project card (Dec 17); Flux and Nomad have Feedback and no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && o.card === (theme === 'plateau')), J(others));
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+  //>ok('M1 [successor]: switch ON: Arbor has the Analyze My Project card (Dec 17); Flux and Nomad have Feedback and no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && o.card === (theme === 'plateau')), J(others));
+  ok('M1 [flux successor]: switch ON: Arbor (Dec 17) and Flux (Dec 22) have the Analyze My Project card; Nomad has Feedback and no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && o.card === (theme === 'plateau' || theme === 'flux')), J(others));
 
   ok('P: every press was made by a pointer on a control that could be seen', unreached.length === 0, J(unreached));
 });
