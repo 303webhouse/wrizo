@@ -1,0 +1,65 @@
+import type { JournalEntry } from '../types';
+import { liveBoxes } from './boxTombstones';
+import { namedKindOf } from './boardKind';
+import { boardName } from './entryText';
+import { graftsOf } from './grafts';
+import { addPageLink, createBoardPage, flushNow, generateId, getBinderPages, getJournalEntry, getPlanBoardId, getProject, getSystemKind, isAutoSet, saveBoardBoxes } from './persistence';
+import type { DeskTermId } from './lexicon/terms';
+import { scriptSections } from './scriptWhole';
+import { boardFor, withNewCard, type BibleBoard } from './storyBible';
+import { holdsPlaced } from './studioFind';
+import { birth, mintUnbornId, readDescriptor, unbornHref } from './unbornPage';
+
+// STORY BIBLE'S BOARDS (PRESETS-B; Fable, Dec 22; place-card-brief-dec22.md section 4). What the list reads and where + writes. "This script" is the Names tab's: a Project's script is its Sections
+// together, and a set the app made is not one script. Its Boards are its own first (each Section's Plan Board and any Board linked to it), then its Project's; a script in no Project has only its own.
+
+const projectOf = (scriptId: string) => {
+  const id = getJournalEntry(scriptId)?.projectId;
+  const project = id ? getProject(id) : null;
+  return project && !isAutoSet(project) ? project : null;
+};
+
+const isHerBoard = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && e.pageType === 'board' && !e.deletedAt && !getSystemKind(e);
+
+function scriptBoards(scriptId: string): JournalEntry[] {
+  const project = projectOf(scriptId);
+  const sections = project ? scriptSections(project.id).map((e) => e.id) : [];
+  if (!sections.includes(scriptId)) sections.push(scriptId);
+  const own = sections.flatMap((id) => {
+    const linked = graftsOf({ entryId: id });
+    const plan = getPlanBoardId(id);
+    return [...(plan ? [plan] : []), ...linked.Boards.map((r) => r.entryId), ...linked.Cards.map((r) => r.entryId)];
+  }).map((id) => getJournalEntry(id));
+  const out = new Map<string, JournalEntry>();
+  for (const e of [...own, ...(project ? getBinderPages(project.id) : [])]) if (isHerBoard(e) && !out.has(e.id)) out.set(e.id, e);
+  return [...out.values()];
+}
+
+export const bibleBoards = (scriptId: string, untitled: string): BibleBoard[] => scriptBoards(scriptId).map((e) => ({ id: e.id, name: boardName(e.text, untitled), boxes: liveBoxes(e.boxes) }));
+
+/** + : her word as a new Card, on the first Board that holds its kind, or on a new People or Places Board beside the script. `made` says the Board is new, so the screen can say where it went. */
+export function addBibleCard(scriptId: string, kind: 'person' | 'place', name: string, say: (k: DeskTermId) => string): { board: string; boardName: string; card: string; made: boolean } | null {
+  const text = name.trim();
+  if (!text) return null;
+  let id = boardFor(kind, bibleBoards(scriptId, ''));
+  const made = !id;
+  if (!id) {
+    const title = say(kind === 'person' ? 'guideProjBoardTtPeople' : 'placesPresetName');
+    const project = projectOf(scriptId);
+    if (project) id = createBoardPage(project.id, title).id;
+    else {
+      flushNow();
+      const born = birth(mintUnbornId(), readDescriptor(unbornHref({ origin: 'loose', binderId: null, kind: 'board' }).split('?')[1] ?? ''), { text: title, boxes: [] });
+      addPageLink(scriptId, { bEntryId: born.id });   // linked, so it is one of this script's own Boards
+      id = born.id;
+    }
+  }
+  const entry = getJournalEntry(id);
+  if (!entry) return null;
+  const boxes = liveBoxes(entry.boxes);
+  const card = generateId();
+  const waits = kind === 'place' && (namedKindOf(entry) === 'map' || holdsPlaced(boxes));
+  saveBoardBoxes(id, withNewCard(boxes, { kind, name: text, say, now: new Date().toISOString(), id: card, waits }));
+  flushNow();
+  return { board: id, boardName: boardName(entry.text, text), card, made };
+}
