@@ -48,6 +48,10 @@
 .wz-export-sheet line{ stroke:#161616; stroke-width:.7; }
 .wz-export-word{ box-sizing:border-box; overflow:hidden; padding:8% 10%; background:#fbfbf8; color:#1a1a1a; font-size:9px; line-height:1.6; }
 .wz-export-word p{ margin:0 0 .7em; }
+/* the file's own title and Section names, not the window's headings; a plain file in the typewriter face, its lines wrapped */
+.wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
+.wz-export .wz-export-word h1{ font-size:1.7em; }
+.wz-export-plain{ margin:0; font-family:'Courier Prime', ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 .wz-export-pager{ display:flex; align-items:center; gap:14px; color:var(--text-mid); }
 .wz-export-before, .wz-export-said{ margin:0; min-height:18px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-mid); text-align:center; }
 .wz-export-said{ text-transform:none; letter-spacing:normal; }

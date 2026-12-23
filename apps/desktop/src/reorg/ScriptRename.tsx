@@ -13,11 +13,11 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 const AFTER_MS = 2000;
 const NOTHING = '⁣';   // an invisible stand-in for the new name, so the places are listed before she types one
 
-/** Each element's scene number through the whole script (0 before the first heading), by "section element". */
+/** Each element's scene number through the whole script (0 before the first heading), by "section element"; a blank heading is not yet a scene, as the top bar counts them. */
 function sceneNumbers(sections: readonly { id: string; elements: readonly ScriptEl[] }[]): Map<string, number> {
   const out = new Map<string, number>();
   let n = 0;
-  for (const s of sections) for (const el of s.elements) { if (el.t === 'scene') n += 1; out.set(`${s.id} ${el.id}`, n); }
+  for (const s of sections) for (const el of s.elements) { if (el.t === 'scene' && el.text.trim()) n += 1; out.set(`${s.id} ${el.id}`, n); }
   return out;
 }
 
