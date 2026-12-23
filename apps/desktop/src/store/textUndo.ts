@@ -84,12 +84,18 @@
 // scripts/harness/fx6.mjs's own S1 section presses Ctrl/Cmd+Z inside a
 // forward-locked Free Write surface and asserts nothing changes.
 
+import { stepFor, type MarkAct, type MarkStep } from './markActs';
+
 export type EditKind = 'char' | 'boundary' | 'delete' | 'atomic';
 
 export interface TextSnapshot {
   text: string;
   caret: number | null;
+  /** MARKS TIP 0: set only on what `undo()` / `redo()` hand back, and only when the step they walked over was one mark act: put THAT mark to this state (store/markActs.ts). The text is the same as before the step. */
+  mark?: MarkStep;
 }
+/** What the stack holds inside: a state, and the mark act (if any) that led to it. Never leaves this file (`peek` and the steps hand back a TextSnapshot). */
+type Held = TextSnapshot & { act?: MarkAct };
 
 // A genuine pause always opens a fresh undo step, regardless of kind.
 const COALESCE_IDLE_MS = 600;
@@ -100,6 +106,9 @@ const MAX_DEPTH = 500;
 const REBASE_KEEP = 60;
 
 export interface TextUndoStack {
+  /** MARKS TIP 0: record that she made, recoloured, noted or binned ONE mark. The text is the one the stack stands at; the step is atomic (it closes the one before it and the next edit opens a new one), so Ctrl Z takes it back first, in the order it was made among her words.
+   * `undo()` / `redo()` then hand back the same text with `mark` set: undo by the mark's id, never the whole list. */
+  recordMark(act: MarkAct): void;
   /** Record that the editor now reads `next`, having just made an edit of
    * `kind`. Coalesces into the currently-open step when `kind` matches the
    * step in progress and neither a boundary/atomic edit nor an idle gap
@@ -138,9 +147,9 @@ function caretInChange(from: string, to: TextSnapshot): number | null {
 }
 
 export function createTextUndoStack(initial: TextSnapshot): TextUndoStack {
-  let current: TextSnapshot = initial;
-  const past: TextSnapshot[] = [];
-  const future: TextSnapshot[] = [];
+  let current: Held = initial;
+  const past: Held[] = [];
+  const future: Held[] = [];
   // The very first edit always opens a fresh step (nothing to coalesce
   // into yet).
   let pendingBoundary = true;
@@ -175,35 +184,47 @@ export function createTextUndoStack(initial: TextSnapshot): TextUndoStack {
       // open (continue coalescing) until something closes them.
       pendingBoundary = kind === 'boundary' || kind === 'atomic';
     },
+    recordMark(act) {
+      past.push(current);
+      if (past.length > MAX_DEPTH) past.shift();
+      current = { text: current.text, caret: current.caret, act };
+      future.length = 0;
+      lastEditAt = Date.now();
+      lastKind = 'atomic';
+      pendingBoundary = true;
+    },
     undo() {
       if (past.length === 0) return null;
       future.push(current);
-      const was = current.text;
-      current = past.pop()!;
-      current = { text: current.text, caret: caretInChange(was, current) };
+      const was = current;
+      const prev = past.pop()!;
+      // a step over ONE mark act leaves the words where they are (the caret too); a step over words finds its caret in the change, as it always did
+      const caret = was.act && was.text === prev.text ? prev.caret : caretInChange(was.text, prev);
+      current = { text: prev.text, caret, ...(prev.act ? { act: prev.act } : {}) };
       pendingBoundary = true;
       lastKind = null;
-      return current;
+      return was.act ? { text: current.text, caret, mark: stepFor(was.act, 'undo') } : { text: current.text, caret };
     },
     redo() {
       if (future.length === 0) return null;
       past.push(current);
-      const was = current.text;
-      current = future.pop()!;
-      current = { text: current.text, caret: caretInChange(was, current) };
+      const was = current;
+      const next = future.pop()!;
+      const caret = next.act && next.text === was.text ? was.caret : caretInChange(was.text, next);
+      current = { text: next.text, caret, ...(next.act ? { act: next.act } : {}) };
       pendingBoundary = true;
       lastKind = null;
-      return current;
+      return next.act ? { text: current.text, caret, mark: stepFor(next.act, 'redo') } : { text: current.text, caret };
     },
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
     peek: () => current,
     rebase(map) {
       if (past.length > REBASE_KEEP) past.splice(0, past.length - REBASE_KEEP);
-      const through = (x: TextSnapshot): TextSnapshot => ({ text: map(x.text), caret: null });
+      const through = (x: Held): Held => ({ text: map(x.text), caret: null, ...(x.act ? { act: x.act } : {}) });   // a mark act is by id and stands through another window's words
       for (let i = 0; i < past.length; i += 1) past[i] = through(past[i]);
       for (let i = 0; i < future.length; i += 1) future[i] = through(future[i]);
-      current = { text: map(current.text), caret: current.caret };
+      current = { text: map(current.text), caret: current.caret, ...(current.act ? { act: current.act } : {}) };
       pendingBoundary = true;
       lastKind = null;
     },

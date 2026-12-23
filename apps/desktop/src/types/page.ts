@@ -1,5 +1,6 @@
 // The sheet's dimension: what a page IS as paper, as opposed to its face+size, which is its VOICE. One shape serves both the per-page value and the per-user default, because "set as my default" is a copy of the open page's settings; two shapes would drift. Below it, the page's declared kind and the style guide, as PLACEHOLDERS: they render and persist per page, and nothing downstream is wired yet; what isn't built doesn't render. NOT named `PageKind`: `DeskFrame.pageKind` already means which SURFACE renders ('prose' | 'screenplay' | 'board'); this is what the writer DECLARES the page to be. Zero schema: both keys ride `journal_entries.page_settings` jsonb as optional, absent-never-null members of PageSettings, so an untouched page is byte-identical and reads `undefined` -> the defaults here. No column, no migration, no backfill. [index §1]
 import type { KeptSky } from '../store/keptSky';
+import type { Stored } from '../store/marks';
 export type PageKindSetting = 'normal' | 'screenplay' | 'research';
 export type StyleGuide = 'mla' | 'apa' | 'chicago' | 'ap';
 
@@ -110,6 +111,8 @@ export interface PageSettings {
   ownGone?: Record<string, string>;
   // THE EXPORT WINDOW'S MEMORY ON A LOOSE PAGE (Nick, Dec 21; reorg/exportMemory.ts; a made Doc keeps the same two in docSettings.export): her last way out and a file name she typed. Absent until she chooses. Never dress.
   export?: { last?: string; name?: string };
+  // HER MARKS (Marks tip 0, Dec 23; store/marks.ts, joined across devices by store/carryMarks.ts): her highlights and the remarks on them, kept BESIDE the words, by id. Absent until she makes one. A fact about THESE words, never dress: pageDefaults strips it, a split Part does not inherit it.
+  marks?: Stored[];
 }
 
 export type PageTemplate = 'outline' | 'title' | 'bibliography';
