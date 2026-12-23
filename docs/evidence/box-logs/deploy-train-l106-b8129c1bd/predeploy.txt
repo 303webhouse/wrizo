@@ -1,0 +1,5 @@
+﻿predeploy 2026-12-23 15:32:02Z
+train-l106-1 b8129c1bd8c10eac0d390113191832568d26b9bc
+main f675e543f43df9cb7993677573f9064d4066f188
+pair on ca9aeeeba: default 51329010205, parked 51345558934, the same six red, all mended; on b8129c1bd: 13 files green both legs 51364056697, browserless 51364062204; speed table 8 runs within L105's spread
+bundle index-DdLMx8dz.js equals the hosted runs'; live smoke 6/6 before the deploy; server diff: wordCount.ts only; package and lockfile diff none
