@@ -183,7 +183,7 @@ await withHarness(async (app) => {
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1800)}`);
 const parkedLeg = process.env.HARNESS_PARKED === '1';
 if (parkedLeg) for (const c of parked) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}`);
-const EXPECTED = 7;
+const EXPECTED = 8;   // was 7: B1 parked for B1-C, and B1-E added (TUTOR-B, the Elements tab)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nBUG116-SCRIPT-TEMPLATES VERIFY: PASS (${checks.length} checks)`

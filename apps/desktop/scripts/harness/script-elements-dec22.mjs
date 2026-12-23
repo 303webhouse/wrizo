@@ -68,18 +68,25 @@ await withHarness(async (app) => {
     if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 900);
     if (await ev("document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-text', 500);
   };
+  // A LOOK STARTS ON A DOCUMENT OF ITS OWN, AND IS SEEDED ONLY ONCE THAT DOCUMENT HAS SIGNED IN. goto() only sleeps, so a reload() after it could take goto's late load for its own and seed a document about to be replaced.
+  // Every boot leaves a line (its address, the Pages storage held, whether it had signed in), printed with a page that did not open.
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { const log = JSON.parse(sessionStorage.getItem('wz-boots') || '[]'); log.push([location.search + location.hash, JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').map((e) => e.id).join(' '), !!localStorage.getItem('wz.owner')]); sessionStorage.setItem('wz-boots', JSON.stringify(log.slice(-5))); } catch {}" });
+  const fresh = async () => {
+    await ev('window.__was = 1; null');
+    await app.reload();
+    return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
+  };
   let n = 0;
   const open = async ({ theme = 'machina', room = null, page = 'dark', mode = 'drafting', rows = LINES, width = 2560, height = 1250 } = {}) => {
     const id = `se-${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
-    await app.goto('/');
+    await ev("location.hash = '#/'; null"); await sleep(400);   // off the last Page first, so its flush does not write over the cleared storage
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page, fade: 'on' }))}); localStorage.setItem('wrizo-theme', ${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad', '1');" : ''} localStorage.setItem('wrizo-mode-page-${id}', ${J(mode)}); null`);
-    await app.reload();
-    await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
+    await fresh();
     await ev(`(() => { window.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(rows.map((r) => r[1]).join('\n\n'))}, pageType: 'script', origin: 'journal', source: 'page', createdAt: new Date().toISOString() }); window.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, rows))} }); window.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${id}'); null`);
-    await app.reload();
-    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140)"));
+    await fresh();
+    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140) + ' | boots ' + sessionStorage.getItem('wz-boots')"));
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
     await sleep(1500);
   };
@@ -194,6 +201,6 @@ await withHarness(async (app) => {
 }, { label: 'script-elements' });
 
 let fails = 0;
-for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
+for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 2600)}]`}`); }
 console.log(fails === 0 ? `\nSCRIPT-ELEMENTS VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-ELEMENTS VERIFY: FAIL - ${fails}/${checks.length} failed`);
 process.exit(fails === 0 ? 0 : 1);
