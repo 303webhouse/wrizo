@@ -69,7 +69,7 @@ await withHarness(async (app) => {
     const page = document.querySelector('.mode-page'); const sc = page.querySelector('.mode-scroll'); const R = document.createRange();
     const put = (out, what, q) => out.push(what + ' ' + [q.left, q.top, q.width, q.height].map((v) => v.toFixed(2)).join(','));
     const read = () => { const out = [];
-      for (const el of page.querySelectorAll('*')) if (el !== sc) put(out, el.tagName + '.' + String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 40), el.getBoundingClientRect());
+      for (const el of page.querySelectorAll('*')) if (el !== sc && !el.closest('.flux3-compile')) put(out, el.tagName + '.' + String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 40), el.getBoundingClientRect());
       const w = document.createTreeWalker(page.querySelector(${J(ED)}), NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { R.selectNodeContents(n); for (const q of R.getClientRects()) put(out, 'line', q); }
       const s = getSelection(); if (s.rangeCount) for (const q of s.getRangeAt(0).getClientRects()) put(out, 'selection', q);
@@ -89,7 +89,7 @@ await withHarness(async (app) => {
   const press = async () => {
     const at = await ev(`(() => { const ed = document.querySelector(${J(ED)}); const sc = ed.closest('.mode-scroll'); const s = sc.getBoundingClientRect(); const e = ed.getBoundingClientRect(); const k = e.width / (ed.offsetWidth || e.width);
       getSelection().removeAllRanges(); const y = s.top + s.height * 0.5;
-      for (let dy = 0; dy < 200; dy += 7) { const r = document.caretRangeFromPoint(e.left + 2, y + dy); if (!r || r.startContainer.nodeType !== 3 || !ed.contains(r.startContainer)) continue; const q = r.getBoundingClientRect(); if (q.height < 8) continue;
+      for (let dy = 0; dy < 200; dy += 7) { const r = document.caretRangeFromPoint(e.left + 2, y + dy); if (!r || r.startContainer.nodeType !== 3 || !ed.contains(r.startContainer) || r.startOffset >= r.startContainer.data.length) continue; const ch = document.createRange(); ch.setStart(r.startContainer, r.startOffset); ch.setEnd(r.startContainer, r.startOffset + 1); const q = ch.getBoundingClientRect(); if (q.height < 8) continue;
         const row = r.startContainer.parentElement.closest('.wz-row'); if (!row) return null; const rows = [...ed.querySelectorAll('.wz-row')];
         const pre = document.createRange(); pre.selectNodeContents(row); pre.setEnd(r.startContainer, r.startOffset);
         window.__line = { row: rows.indexOf(row), off: pre.toString().length }; return { x: Math.round(e.left - 8 * k), y: Math.round(q.top + q.height / 2) }; }
