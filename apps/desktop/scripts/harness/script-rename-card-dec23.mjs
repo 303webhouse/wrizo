@@ -4,6 +4,7 @@
 //   RC3  the rename's one Undo puts the script back and takes Jonah off the Card
 //   RC4  with no Card of that name nothing is asked
 //   RC5  a Card that already holds the new name is not asked about
+//   RC6  a Card the writer would refuse (its kind has no definition on its Board) is not asked about
 //   RC0  every page opened and every control was reached by a real pointer
 // Run: node scripts/harness/script-rename-card-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['RC1', 'RC2', 'RC3', 'RC4', 'RC5', 'RC0'];
+const NAMES = ['RC1', 'RC2', 'RC3', 'RC4', 'RC5', 'RC6', 'RC0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -38,7 +39,7 @@ await withHarness(async (app) => {
   };
   let n = 0;
   /** `cardText` null: no Card; `also`: what the Card already holds */
-  const open = async (cardText, also = '') => {
+  const open = async (cardText, also = '', defined = true) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     const id = `rc-${tag}`, board = `rcb-${tag}`;
     await app.emulateDpr(1, 2560, 1250);
@@ -47,7 +48,7 @@ await withHarness(async (app) => {
     await fresh();
     await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Ninth Boat ${tag}');
       W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(ROWS.map((r) => r[1]).join('\n\n'))}, pageType: 'script', projectId: p.id, origin: 'project', source: 'page', orderIndex: 0 }); W.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id))} });
-      ${cardText === null ? '' : `W.wrizoCreateJournalPage({ id: ${J(board)}, text: 'People', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', boxes: [{ id: 'rc-card', kind: 'text', text: ${J(cardText)}, x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, cardKind: 'person', ${also ? `fields: { alsocalled: ${J(also)} }, ` : ''}updatedAt: '2026-04-02T00:00:00.000Z' }] });`}
+      ${cardText === null ? '' : `W.wrizoCreateJournalPage({ id: ${J(board)}, text: 'People', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', boxes: [${defined ? `{ id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: '2026-04-02T00:00:00.000Z', cardKindDef: { id: 'person', name: 'Person', fields: [] } }, ` : ''}{ id: 'rc-card', kind: 'text', text: ${J(cardText)}, x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, cardKind: 'person', ${also ? `fields: { alsocalled: ${J(also)} }, ` : ''}updatedAt: '2026-04-02T00:00:00.000Z' }] });`}
       W.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
     await fresh();
@@ -69,16 +70,11 @@ await withHarness(async (app) => {
   const l1 = await line();
   await frame('rename-card-ask-machina-2560');
   ok('RC1 after the rename the tab asks, naming her Card; nothing is on the Card yet', l1.renamed && l1.ask === "Put JONAH on Jory Oake's Card too?" && l1.add && (await card(a.board)) === '', { l1, card: await card(a.board) });
-  await ev("window.__errs = []; window.addEventListener('error', (e) => window.__errs.push(String(e.message))); window.__ce = console.error; console.error = (...a) => { window.__errs.push(a.map(String).join(' ').slice(0, 300)); window.__ce(...a); }; null");
-  await ev("window.__hits = []; for (const t of ['mousedown', 'mouseup', 'click']) document.addEventListener(t, (e) => window.__hits.push(t + ':' + (e.target.outerHTML || '').slice(0, 60)), true); null");
   await press('[data-rename-card-add]', 1500);
-  console.log('DIAG ' + JSON.stringify({ hits: await ev('window.__hits'), jsClick: await ev("(() => { const b = document.querySelector('[data-rename-card-add]'); if (!b) return 'gone'; b.click(); return 'clicked'; })()") }));
-  await sleep(1200);
-  console.log('DIAG2 ' + JSON.stringify({ line: await line(), card: await card(a.board), errs: await ev('window.__errs') }));
   const l2 = await line();
   const c2 = await card(a.board);
   await frame('rename-card-added-machina-2560');
-  ok('RC2 Add writes the new name in the Card\'s Also Called, and the line says so', c2 === 'Jonah' && l2.ask === null && l2.done === "JONAH is on Jory Oake's Card too.", { l2, c2, errors: await ev('window.__errs') });
+  ok('RC2 Add writes the new name in the Card\'s Also Called, and the line says so', c2 === 'Jonah' && l2.ask === null && l2.done === "JONAH is on Jory Oake's Card too.", { l2, c2 });
   await press('[data-rename-undo]', 1500);
   const back = await ev(`JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(a.id)}).script.scenes[0].body.map((e) => e.text)`);
   const c3 = await card(a.board);
@@ -94,6 +90,12 @@ await withHarness(async (app) => {
   await rename('Jonah');
   const l5 = await line();
   ok('RC5 a Card that already holds the new name is not asked about', l5.renamed && l5.ask === null && !l5.add, l5);
+
+  // a person's Card whose Board holds no definition of the kind: the writer would refuse, so nothing is asked (never a button that does nothing)
+  await open('Jory Oake\nSails the salt barges.', '', false);
+  await rename('Jonah');
+  const l6 = await line();
+  ok('RC6 a Card the writer would refuse is not asked about', l6.renamed && l6.ask === null && !l6.add, l6);
 
   ok('RC0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-rename-card' });
