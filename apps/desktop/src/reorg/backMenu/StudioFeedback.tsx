@@ -11,7 +11,7 @@ import { getTutorDisclosureSeen } from '../../store/tutorDisclosure';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
 import {
-  STUDIO_FIELD_ID, STUDIO_FIELD_NAME, STUDIO_KIND_ID, STUDIO_KIND_NAME, STUDIO_WHERE_ID, STUDIO_WHERE_NAME, cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
+  placeKindId, STUDIO_FIELD_ID, STUDIO_FIELD_NAME, STUDIO_KIND_ID, STUDIO_KIND_NAME, STUDIO_WHERE_ID, STUDIO_WHERE_NAME, cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
   CARD_W, type Drawn, type StudioRelation, type StudioRow,
 } from '../../store/studioFind';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
@@ -130,7 +130,7 @@ function drawnNow(boxes: ReadonlyArray<import('../../types').Box>, aTitle: strin
 
 /** THE PAGE CHIP (STUDIO's frame 5; mend 3): the title of the Page a Place Card came from, for the Card's face. Read from the Page now, so a rename follows; nothing is saved. null for any other Card, and for one whose Page is gone or in the Trash. */
 export function placeChip(boardId: string, boxes: import('../../types').Box[], box: import('../../types').Box): string | null {
-  if (!STUDIO_GATE || box.cardKind !== STUDIO_KIND_ID) return null;
+  if (!STUDIO_GATE || (box.cardKind !== STUDIO_KIND_ID && box.cardKind !== placeKindId(boxes))) return null;
   const from = box.fields?.[STUDIO_FIELD_ID];
   if (!from || typeof from !== 'object') return null;
   const target = linkTarget(boxes, from, boardId);
