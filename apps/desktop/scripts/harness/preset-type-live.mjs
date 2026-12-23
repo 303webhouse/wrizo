@@ -14,13 +14,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
+process.env.WS_REORG = '1';   // the new look, as she has it
+process.env.WS_PLACE = '1';
 const WANT = 7;
 const AT = '2026-04-01T00:00:00.000Z';
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
-  const press = async (sel, wait = 700) => { const hit = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
+  // a trusted press on a control shown to be reached first; a miss says which control and what stood there
+  const press = async (sel, wait = 700) => {
+    const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return { why: 'absent' }; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no size' }; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : { why: 'covered by ' + (hit && (hit.className.baseVal ?? hit.className)) }; })()`);
+    if (at.why) { console.log(`  no press on ${sel}: ${at.why}  [${await ev("JSON.stringify({ hash: location.hash, rail: !!document.querySelector('[data-reorg-rail]'), doors: document.querySelectorAll('[data-new-doors] [data-door]').length, sliver: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null })")}]`); await sleep(wait); return false; }
+    await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);
+    return true;
+  };
   const boot = async (hash = '#/page/pg-a') => {
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','machina'); null");
