@@ -27,7 +27,7 @@
 
 /* ---------- 2. a Board's top row ---------- */
 /* the chosen view stands in a circle (picture 04a's chosen glyph) */
-:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 4px * var(--wz-t, 0)); height:calc(28px + 4px * var(--wz-t, 0)); padding:0; border:1.5px solid transparent; border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 4px * var(--wz-t, 0)); height:calc(28px + 4px * var(--wz-t, 0)); margin-block:calc(-2px - 2px * var(--wz-t, 0)); padding:0; border:1.5px solid transparent; border-radius:50%; }   /* the margins: the bar stays 40 high */
 :root[data-nomad][data-theme='nomad'] .show-as .show-as-btn[aria-pressed='true']{ border-color:var(--nomad-act); }
 /* "Blank" is a word: its sign, a dotted square, went */
 :root[data-nomad][data-theme='nomad'] .wz-kind-chip{ height:auto; padding:2px 12px; }
@@ -53,7 +53,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-dice-mark:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
 
 /* ---------- 5. the rail's pop-outs: the ground is the edge (the thick line down the left broke wherever a chosen row stood on it) ---------- */
-:root[data-nomad][data-theme='nomad'] .wz-cascade-panel{ --wz-rail-edge:transparent; border-color:transparent; }
+/* 49-rail-menu-options.css sets both lines for every theme with four :root's, so the right-hand one is answered with as many */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel{ --wz-rail-edge:transparent; }
+:root:root:root:root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category]{ border-right-color:transparent; }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-notes-search input){ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action:is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category='settings'] .wz-cascade-action{ border-radius:999px; padding:6px 14px; text-decoration:none; }
@@ -96,3 +98,6 @@
 /* its glyph has the dashed circle already (nomad-v1.css); the row drew two loose lines across the window's edge */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item:focus-visible{ outline:none; }
 :root[data-nomad][data-theme='nomad'] [role='menu'] [role='menuitem']:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:-3px; border-color:transparent; }
+
+/* ---------- 11. the Front menu's word buttons: the drawn look (58-drawn-look.css) made them 44 high, and nomad-v1.css rounds them for 32. A capsule's end is a half circle at any height ---------- */
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-v2-scope:where(:not([data-typed] *)), .wz-front-find, .reorg-v2-icon:where(:not([data-typed] *))){ border-radius:999px !important; }

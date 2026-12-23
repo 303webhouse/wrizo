@@ -345,7 +345,7 @@ async function dress(app) {
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { window.wrizoCreateJournalPage({ id: 'dd-b', text: 'Salt road', pageType: 'board', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 'dd-varn', kind: 'text', text: 'Varn', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1 }] }); window.wrizoFlushNow(); return null; })()`);
-  const reads = []; const edged = []; const round = [];
+  const reads = []; const edged = []; const round = [], marks = [];
   for (const [theme, room, page] of LOOKS) {
     const tag = `${theme} ${room ?? '-'} page ${page}`;
     await ev(`localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page, fade: 'on' }))}); location.hash = '#/page/dd-b'; null`);
@@ -374,14 +374,17 @@ async function dress(app) {
     const waiting = await ev("(() => { const host = document.querySelector('.board-canvas'); if (!host) return null; const b = document.createElement('div'); b.className = 'wz-studio-band'; b.innerHTML = '<span class=\"wz-studio-band-label\">Not Placed Yet</span>'; host.appendChild(b); const r = window.__ratio(b.firstChild, " + J(ground) + ", '.board-canvas'); b.remove(); return r; })()");
     for (const [what, r] of [['the tray tag', trayTag], ['Asked', asked], ['Not Placed Yet', waiting]]) reads.push({ look: tag, what, ...(r ?? { ratio: 0 }), worn });
     for (const [what, d] of [['a name', name], ['a line', line]]) if (!d || d.edge > 0 || /rgba\(0, 0, 0, 0\)|transparent/.test(d.fill)) edged.push({ look: tag, what, ...(d ?? {}) });
-    if (theme === 'nomad') round.push(...(await ev(`[...document.querySelectorAll('.wz-dice-mark, .wz-dice-tray, .wz-dice-tray *')].filter((e) => e instanceof HTMLElement && getComputedStyle(e).borderTopLeftRadius !== '0px').map((e) => e.className || e.tagName).slice(0, 8)`)).map((c) => tag + ': ' + c));
+    // the mark left this list: it is a circle in Nomad (Fable, Dec 23, 12:44 am, 3: "The die at the foot of a Board is a lined square: a circle, as his glyphs have"; read below). It was: '.wz-dice-mark, .wz-dice-tray, .wz-dice-tray *'
+    if (theme === 'nomad') marks.push(await ev("(() => { const e = document.querySelector('.wz-dice-mark'), r = e && e.getBoundingClientRect(); return !!e && Math.abs(r.width - r.height) <= 1 && getComputedStyle(e).borderTopLeftRadius === '50%'; })()"));
+    if (theme === 'nomad') round.push(...(await ev(`[...document.querySelectorAll('.wz-dice-tray, .wz-dice-tray *')].filter((e) => e instanceof HTMLElement && getComputedStyle(e).borderTopLeftRadius !== '0px').map((e) => e.className || e.tagName).slice(0, 8)`)).map((c) => tag + ': ' + c));
   }
   const rooms = reads.every((r) => r.worn.theme === r.look.split(' ')[0]);
   const low = reads.filter((r) => !(r.ratio >= 4.5)).map((r) => `${r.look} · ${r.what} ${r.ratio} (${r.fg} on ${r.bg})`);
   console.log('READS ' + reads.map((r) => `${r.look}|${r.what}|${r.ratio}`).join(' ; '));
   ok('D24 the helping green reads 4.5 to 1 or better: every theme, day and night, the tray\'s tag, the Asked tag and Not Placed Yet', rooms && reads.length === LOOKS.length * 3 && low.length === 0, low);
   ok('D21 what was rolled stands on a quiet fill with no edge and no dashes, in every theme, day and night', edged.length === 0, edged);
-  ok('D22 in Nomad the mark, the tray and everything in it have square corners', round.length === 0, round);
+  // PARKED, NOT DELETED: ok('D22 in Nomad the mark, the tray and everything in it have square corners', round.length === 0, round);
+  ok('D22 in Nomad the mark is a circle, and the tray and everything in it have square corners', round.length === 0 && marks.length > 0 && marks.every(Boolean), { round, marks });
 }
 
 for (const part of ['load', 'wide', 'press', 'noai', 'person', 'undo', 'dress']) {
