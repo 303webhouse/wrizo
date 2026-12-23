@@ -38,3 +38,16 @@
 :root[data-nomad][data-theme='nomad'] .guide-panel :is(.guide-ans, .guide-or, button.wz-guide-mine){ border-color:transparent; background-color:var(--nomad-tone); }
 :root[data-nomad][data-theme='nomad'] .guide-panel :is(.guide-ans, .guide-or, button.wz-guide-mine):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); box-shadow:none; }
 :root[data-nomad][data-theme='nomad'] .guide-panel button:focus-visible{ outline:2px dashed var(--nomad-act); outline-offset:2px; }
+
+/* ---------- FOUR MENDS (Fable, Dec 22, 5:32 pm) ---------- */
+/* 1. a control that is off can be read: the others dim the whole button, and on Nomad's tone that left Make Page at 1 to 1 by night. Here only its words are fainter: about 3.6 to 1 in both rooms */
+:root[data-nomad][data-theme='nomad']{ --nomad-off:color-mix(in srgb, var(--nomad-muted) 62%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-off:color-mix(in srgb, var(--nomad-muted) 80%, transparent); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-pfs-make, .wz-plan-empty-btn, .wz-story-from, .wz-an-solid, .wz-pe-add):disabled, :root[data-nomad][data-theme='nomad'] .wz-pe .wz-pfs-make:disabled{ opacity:1; border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-off); }
+/* 2. the open Card by night: the night's own window, not the day's cream (it stands on the body, outside the Board; nomad-v1.css gave it the day's ink for the cream, and by day that stays) */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-popup-backdrop{ --card-stock:var(--chrome-surface); --card-hairline:color-mix(in srgb, var(--nomad-muted) 20%, transparent); --ink-on-card:var(--nomad-ink); --ink-on-card-low:var(--nomad-muted); --ink-on-card-meta:var(--nomad-muted); --badge-on-card:var(--nomad-mark); }
+/* 3. the Project's window runs edge to edge: it measured its left from the rail, and Nomad's rail is folded into the corner sign. The sign, and the rail it opens, stand over the window */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-room{ left:0 !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds]:has(.wz-room) :is(.nomad-here, .wz-reorg-rail){ z-index:201; }
+/* 4. the Back menu's tabs are one height beside a Page: a glyph's tab has 34 at least (nomad-glyphs.css), and Notes, a word, had 26 */
+:root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tabs > .wz-drawer-tab{ height:34px; }
