@@ -110,6 +110,28 @@ export function setSeams(el: HTMLElement, list: Seam[], rows: ReadonlyArray<HTML
   placeSeams(el, rows, starts);
 }
 
+/** BACKSPACE AND DELETE BESIDE A SEAM: the browser would take the span itself (it holds no text, so her letter would stay and the seam come straight back). The caret steps to the seam's other side first, the
+ *  same place in her words, and the key then does what it always did. */
+export function stepOffSeam(ed: HTMLElement, forward: boolean): void {
+  const sel = window.getSelection();
+  if (!sel || !sel.isCollapsed || !sel.anchorNode || !ed.contains(sel.anchorNode)) return;
+  const node = sel.anchorNode, off = sel.anchorOffset;
+  const isSeam = (n: Node | null): n is Element => n instanceof Element && n.classList.contains(SEAM);
+  // the node that stands right beside the caret on the side the key works on
+  let beside: Node | null = null;
+  if (node.nodeType === Node.TEXT_NODE && (forward ? off < (node as Text).length : off > 0)) return;
+  if (node.nodeType === Node.ELEMENT_NODE) beside = node.childNodes[forward ? off : off - 1] ?? null;
+  for (let at: Node | null = node; !beside && at && at !== ed; at = at.parentNode) beside = forward ? at.nextSibling : at.previousSibling;
+  while (beside && !isSeam(beside) && beside.nodeType === Node.ELEMENT_NODE) beside = forward ? beside.firstChild : beside.lastChild;
+  if (!isSeam(beside)) return;
+  let other: Node | null = forward ? beside.nextSibling : beside.previousSibling;
+  while (other && other.nodeType === Node.ELEMENT_NODE) other = forward ? other.firstChild : other.lastChild;
+  if (other && other.nodeType === Node.TEXT_NODE) { const k = forward ? 0 : (other as Text).length; sel.collapse(other, k); return; }
+  const parent = beside.parentNode!;
+  const i = Array.prototype.indexOf.call(parent.childNodes, beside);
+  sel.collapse(parent, forward ? i + 1 : i);
+}
+
 /** The offset in `row`'s own text where the screen line holding its character `col` starts. */
 export function screenLineStart(row: HTMLElement, col: number): number {
   const nodes: { t: Text; base: number }[] = [];

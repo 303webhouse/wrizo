@@ -11,6 +11,8 @@
 //   K2  Ctrl+Z takes it back across the break
 //   K3  a selection across a seam is her words and nothing else
 //   K4  Down goes from the line above a seam to the line under it, and Up comes back
+//   K5  Backspace after a seam takes the letter before it, Delete before one the letter after it
+//   K6  Left and Right step one letter across it
 //   D1  Draft has no seam, and the Page Settings fold says where the edges show
 //   N1  a Page with no number, header or footer has no seam
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -39,11 +41,15 @@ const LIB = `window.__s = (() => {
   const marks = () => seams().map((s) => { const m = document.querySelector('.wz-pb-pair[data-at="' + s.brk + '"] i'); if (!m) return null; const r = m.getBoundingClientRect(); return Math.round(r.top + r.height / 2 - (s.top + s.bottom) / 2); });
   const caret = () => { const sel = getSelection(); if (!sel.anchorNode || !ed().contains(sel.anchorNode)) return null; const r = document.createRange(); r.setStart(ed(), 0); r.setEnd(sel.anchorNode, sel.anchorOffset); return r.toString().length; };
   const put = (o) => { ed().focus(); const [n, k] = point(o); getSelection().setBaseAndExtent(n, k, n, k); return caret(); };
+  // the two sides of a seam at offset o: after it (the start of the new page's line) and before it (the end of the line above)
+  const side = (o, after) => { ed().focus(); const s = [...ed().querySelectorAll('.wz-seam')].find((x) => offsetBefore(x) === o); if (!s) return null; const all = nodes(); const rel = (n) => s.compareDocumentPosition(n);
+    const n = after ? all.find((x) => rel(x) & Node.DOCUMENT_POSITION_FOLLOWING && x.data.length) : [...all].reverse().find((x) => rel(x) & Node.DOCUMENT_POSITION_PRECEDING && x.data.length);
+    if (!n) return null; const k = after ? 0 : n.data.length; getSelection().setBaseAndExtent(n, k, n, k); return caret(); };
   const select = (a, z) => { ed().focus(); const [n, k] = point(a), [m, j] = point(z); getSelection().setBaseAndExtent(n, k, m, j); return getSelection().toString(); };
   const saved = (id) => { window.wrizoFlushNow(); for (const key of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(key)); if (Array.isArray(v)) { const row = v.find((x) => x && x.id === id); if (row && typeof row.text === 'string') return row.text; } } catch {} } return null; };
   const page = () => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; };
   const inch = () => document.querySelector('.mode-page').getBoundingClientRect().width / 8.5;
-  return { ed, text, seams, lines, marks, caret, put, select, saved, page, inch, box };
+  return { ed, text, seams, lines, marks, caret, put, side, select, saved, page, inch, box };
 })(); null`;
 
 try {
@@ -118,6 +124,28 @@ try {
       await sleep(900);
       const u = await ev('({ saved: window.__s.saved("pn-a"), seams: window.__s.seams().length })');
       ok(`K2 ${T} Ctrl+Z takes it back across the break`, undone === TEXT && u.saved === TEXT && u.seams === n, { text: undone === TEXT, saved: u.saved === TEXT, seams: u.seams, n });
+      // K5
+      const back1 = await ev(`window.__s.side(${o}, true)`);
+      await app.key('Backspace'); await sleep(900);
+      const b1 = await ev('window.__s.text()');
+      await app.keyCombo('z'); await sleep(900);
+      const u1 = await ev('window.__s.text()');
+      const at1 = await ev(`window.__s.side(${o}, false)`);
+      await app.key('Delete'); await sleep(900);
+      const d1 = await ev('window.__s.text()');
+      await app.keyCombo('z'); await sleep(900);
+      const u2 = await ev('window.__s.text()');
+      ok(`K5 ${T} Backspace after a seam takes the letter before it, Delete before one the letter after it, and Ctrl+Z gives each back`,
+        back1 === o && b1 === TEXT.slice(0, o - 1) + TEXT.slice(o) && u1 === TEXT && at1 === o && d1 === TEXT.slice(0, o) + TEXT.slice(o + 1) && u2 === TEXT,
+        { back1, backspace: b1 === TEXT.slice(0, o - 1) + TEXT.slice(o), len: b1.length, want: TEXT.length - 1, u1: u1 === TEXT, at1, del: d1 === TEXT.slice(0, o) + TEXT.slice(o + 1), u2: u2 === TEXT });
+      // K6
+      await ev(`window.__s.side(${o}, true)`);
+      await app.key('ArrowLeft'); await sleep(200);
+      const left = await ev('window.__s.caret()');
+      await ev(`window.__s.side(${o}, false)`);
+      await app.key('ArrowRight'); await sleep(200);
+      const right = await ev('window.__s.caret()');
+      ok(`K6 ${T} Left and Right step one letter across a seam`, left === o - 1 && right === o + 1, { o, left, right });
       // D1
       await up(theme, 'pn-a', 'drafting');
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);

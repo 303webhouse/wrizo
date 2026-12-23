@@ -21,7 +21,7 @@ import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
 import { clearMarks, drawMarks } from '../store/pageMarks';
 import { rowsFor, lineOf, rowsOffsetOf, caretPastSeam } from '../store/lineRows';
-import { screenLineStart, seamsOf, seamsStand, setSeams, type Seam } from '../store/seams';
+import { screenLineStart, seamsOf, seamsStand, setSeams, stepOffSeam, type Seam } from '../store/seams';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -252,7 +252,12 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       pauseT = window.setTimeout(settle, PAUSE_MS);
       if (!raf && Date.now() - lastKeyAt < 200) raf = requestAnimationFrame(afterFrame);
     };
-    const onKey = () => { lastKeyAt = Date.now(); };
+    const onKey = (e: Event) => {
+      lastKeyAt = Date.now();
+      // on the way down, before the editor's own handlers: a delete key beside a seam works on her words, not on the seam
+      const k = (e as KeyboardEvent).key, ed = k === 'Backspace' || k === 'Delete' ? editor() : null;
+      if (ed && seamsOf(ed).length) stepOffSeam(ed, k === 'Delete');
+    };
     // a caret move alone changes only the count's page: arithmetic on the list, no layout
     const onSel = () => {
       clearTimeout(selT);
