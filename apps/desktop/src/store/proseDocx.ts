@@ -38,13 +38,14 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
   // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
   const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
-  const first = b.tabs && !b.num ? b.tabs * 720 : 0;
+  const first = b.tabs && !b.num && !b.bullet ? b.tabs * 720 : 0;   // a bullet's tabs are its level (below), not a first line's push
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
   if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
+  else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
   else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
   const face = b.lines[0]?.[0];

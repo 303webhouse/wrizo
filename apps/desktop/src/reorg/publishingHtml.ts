@@ -61,7 +61,10 @@ export function markdownToHtml(text: string): string {
       else if (t.kind === 'number' && mine && kind !== 'h') { kind = 'ol'; }
     }
     if (kind === 'ol') tabs = 0;   // a numbered line's tabs are its level, drawn by the item's own indent
-    const style = [align ? `text-align:${align}` : '', block ? `margin-left:${block * 2}em` : '', tabs ? `text-indent:${tabs * 2}em` : '', marker ? `list-style-type:${marker}` : ''].filter(Boolean).join(';');
+    // a bullet's tabs are its level too (two ems a level, as a numbered item's): the item stands in, its mark with it, and the first line is not pushed in past its own mark
+    const inward = kind === 'li' ? tabs : 0;
+    if (kind === 'li') tabs = 0;
+    const style = [align ? `text-align:${align}` : '', block || inward ? `margin-left:${(block + inward) * 2}em` : '', tabs ? `text-indent:${tabs * 2}em` : '', marker ? `list-style-type:${marker}` : ''].filter(Boolean).join(';');
     const key = `${kind}|${quote ? 'q' : ''}|${style}|${kind === 'h' ? level : ''}`;
     const prev = blocks[blocks.length - 1];
     const html = inlineHtml(rest);
