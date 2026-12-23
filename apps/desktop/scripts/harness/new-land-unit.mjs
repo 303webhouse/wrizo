@@ -17,6 +17,8 @@
 //   N12  no shore holds as straight as a ruler for four cells, save a rare stretch
 //   N13  the wrinkle is there on flat ground, and larger where the land is steep
 //   N14  a river's mouth stays on its shore, and no stream crosses a shore
+// Fable's second answer (Dec 23, 1:51 pm): calmer ground, from the roll
+//   N15  about half of the dry land is low (under the second contour a map draws), and the ranges are as steep as they were
 // Run (from apps/desktop): node scripts/harness/new-land-unit.mjs
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -302,6 +304,24 @@ ok(rich >= total * 0.85, 'N3b and there is something to see: at least 85 lands i
   ok(mouth < 0.4 && crossed === 0, 'N14 every mouth is on its shore, and no stream crosses one', `worst mouth ${mouth.toFixed(2)} cells, ${crossed} crossings`);
   const ruler = { coasts: [{ points: Array.from({ length: 30 }, (_, k) => [(10 + k) / (W - 1), 20 / (H - 1)]), edge: new Array(30).fill(false) }], rivers: [{ end: 'sea', points: [[20 / (W - 1), 22 / (H - 1)]] }] };
   ok(ruledShore(ruler)[0] > 0 && mouths(ruler) > 1.5, 'M12 a ruled shore and a mouth gone astray are caught');
+}
+
+// ---- N15: calm ground (Dec 23, 1:51 pm) ----
+{
+  // the slope that nineteen heights in twenty of the dry land stay under, the middle of 200 lands, as it was before the ground was calmed: the ranges keep nine tenths of it at least
+  const WAS = { coast: 21.8, island: 24.5, islands: 41.2, inlandSea: 25.3, headland: 22.3 };
+  const low = [], steep = []; const mid = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+  for (const shape of SHAPES) {
+    const under = [], slope = [];
+    for (let seed = 1; seed <= 200; seed++) {
+      const z = L.roll(shape, seed).z, g = []; let dry = 0, down = 0;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const c = y * W + x; if (z[c] < SEA) continue; dry++; if (z[c] < SEA + 27) down++; g.push(Math.hypot(z[c + 1] - z[c - 1], z[c + W] - z[c - W]) / 2); }
+      under.push(down / dry); slope.push(g.sort((a, b) => a - b)[Math.floor(g.length * 0.95)]);
+    }
+    low.push([shape, mid(under)]); steep.push([shape, mid(slope)]);
+  }
+  ok(low.every(([, v]) => v > 0.37 && v < 0.7), 'N15a about half of the dry land is under the second contour, in every shape', low.map(([s, v]) => `${s} ${v.toFixed(2)}`).join(', '));
+  ok(steep.every(([s, v]) => v >= WAS[s] * 0.9), 'N15b and the ranges are as steep as they were', steep.map(([s, v]) => `${s} ${v.toFixed(1)}`).join(', '));
 }
 
 // ---- N5 ----
