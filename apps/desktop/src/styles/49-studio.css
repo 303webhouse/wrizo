@@ -8,7 +8,7 @@
 .wz-studio-btn{ min-height:30px; padding:4px 12px; font:inherit; font-size:12.5px; color:var(--text-hi, inherit); background:transparent; border:1px solid var(--ink-border-strong, currentColor); border-radius:2px; cursor:pointer; }
 .wz-studio-btn:hover:not(:disabled){ border-color:var(--brass, currentColor); }
 .wz-studio-btn:focus-visible, .wz-studio-link:focus-visible, .wz-studio-back:focus-visible{ outline:2px solid var(--brass, currentColor); outline-offset:1px; }
-.wz-studio-btn:disabled{ opacity:.5; cursor:default; }
+.wz-studio-btn:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-studio-go{ border-color:var(--brass, currentColor); }
 .wz-studio-link{ padding:0; background:none; border:0; font:inherit; color:var(--brass, inherit); text-decoration:underline; cursor:pointer; }
 .wz-studio-added{ margin:8px 0 0; color:var(--text-mid, inherit); }

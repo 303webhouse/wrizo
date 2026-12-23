@@ -338,7 +338,7 @@
   transition:background .25s, color .25s, border-color .25s; margin-top:.3rem; }
 /* ITEM arbor-quiet-brass — no solid fill, even on hover: a brighter outline and text instead. */
 .wz-btn:hover{ background:none; color:#ffab33; border-color:#ffab33; }
-.wz-btn:disabled{ opacity:.5; cursor:default; }
+.wz-btn:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-btn:focus-visible, .wz-field:focus-visible{ outline:1px solid var(--wz-orange); outline-offset:3px; }
 
 @media (max-width:540px){ .wz-mark{ width:60px; } }
@@ -362,7 +362,7 @@
 }
 .wz-arrival-doors{ display:flex; flex-direction:column; align-items:center; gap:.6rem; margin-top:.8rem;
   transition:opacity .38s ease; }
-.wz-arrival-write:disabled, .wz-arrival-open:disabled{ opacity:.35; cursor:default; }
+.wz-arrival-write:disabled, .wz-arrival-open:disabled{ opacity:var(--off-word); cursor:default; }
 .wz-arrival-open{ background:none; border:none; font-size:.95rem; }
 .wz-arrival-signin{ background:none; border:none; font-size:.95rem; }
 /* THE DOORS' PRESS AREA ON A NARROW WINDOW (Fable, Dec 6, 4:55 am; POLISH): under 600 px the plain row's second door (20 px of text) is pressable across 44 px or more. The pad is clear and moves nothing; it starts 4 px above the word (the gap to the first door is 9.6 px) and hangs down. */

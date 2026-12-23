@@ -223,7 +223,7 @@
 /* the sheet owns a top margin (--ts-top), so the first row is never cut by the page's edge or a scroll; the fields are placed from it and the centred block stays at 40% of the sheet [boards-connected §9] */
 .wz-title-sheet{ --ts-top:1.6em; position:relative; width:100%; min-height:560px; font:inherit; color:inherit; }
 .wz-title-sheet input, .wz-title-sheet textarea{ font:inherit; color:inherit; background:transparent; border:0; outline:none; padding:0; margin:0; resize:none; caret-color:var(--brass); width:100%; }
-.wz-title-sheet input::placeholder, .wz-title-sheet textarea::placeholder{ color:color-mix(in srgb, currentColor 40%, transparent); }
+.wz-title-sheet input::placeholder, .wz-title-sheet textarea::placeholder{ color:var(--text-mid); opacity:1; }
 .wz-ts-contact{ position:absolute; top:var(--ts-top); left:0; width:28ch !important; max-width:50%; white-space:pre-wrap; line-height:1.5; }
 .wz-ts-words{ position:absolute; top:var(--ts-top); right:0; width:40% !important; text-align:right; }
 .wz-ts-mid{ position:absolute; top:40%; left:0; right:0; text-align:center; }

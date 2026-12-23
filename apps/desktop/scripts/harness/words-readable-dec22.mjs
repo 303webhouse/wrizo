@@ -177,6 +177,17 @@ for (const T of THEMES) {
             for (let i = 0; i < Math.min(n, 8); i += 1) if (await click(g, i, 700)) await take(`menus-${i}`);
             if (n) { for (let k = missed.length - 1; k >= 0; k -= 1) if (/menu tabs$/.test(missed[k])) missed.splice(k, 1); }
           }
+          // 3b the font list, open, with the chosen face in it (row 14: the chosen face is read in the text colour, marked by a fill and a bar). Opened from whichever tab of the Front menu holds the face button.
+          {
+            let seen = false;
+            const nt = await ev("[...document.querySelectorAll('.wz-sliver-panel [role=tab], .wz-drawer-tabs [role=tab]')].filter((e) => e.getBoundingClientRect().width > 0).length");
+            for (let i = 0; i < Math.min(nt, 8) && !seen; i += 1) {
+              await ev(`(() => { const t = [...document.querySelectorAll('.wz-sliver-panel [role=tab], .wz-drawer-tabs [role=tab]')].filter((e) => e.getBoundingClientRect().width > 0)[${i}]; if (t) t.click(); return true; })()`); await sleep(700);
+              const has = await ev("(() => { const b = document.querySelector('.wz-type-face'); if (!b || b.getBoundingClientRect().width < 2) return false; if (b.getAttribute('aria-expanded') !== 'true') b.click(); return true; })()");
+              if (has) { await sleep(600); seen = await ev("!!document.querySelector(\".wz-type-row[data-current='true']\")"); if (seen) await take('font-list'); }
+            }
+            if (!seen) missed.push('the font list (no chosen face open)');
+          }
           // 4 the five modes
           const nm = await ev("[...document.querySelectorAll('.desk-mode-tab')].filter((e) => e.getBoundingClientRect().width > 0).length");
           for (let i = 0; i < nm; i += 1) { await click('.desk-mode-tab', i, 1300); await take(`mode-${i}`); }

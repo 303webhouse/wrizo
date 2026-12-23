@@ -9,7 +9,7 @@
 [data-theme='machina'] .wz-plan-empty-btn{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:8px; height:30px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:12px; cursor:pointer; }
 [data-theme='machina'] .wz-plan-empty-btn:hover:not(:disabled), [data-theme='machina'] .wz-plan-empty-btn:focus-visible{ border-color:var(--text-mid); outline:none; }
 [data-theme='machina'] .wz-plan-empty-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
-[data-theme='machina'] .wz-plan-empty-btn:disabled{ opacity:.35; cursor:default; }
+[data-theme='machina'] .wz-plan-empty-btn:disabled{ opacity:var(--off-word); cursor:default; }
 [data-theme='machina'] .wz-plan-empty-first{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
 
 /* S2 - the row she types: a "+" before the field */
@@ -56,7 +56,7 @@
 [data-theme='machina'] .wz-pfs-btn:hover:not(:disabled){ border-color:var(--ink-border-strong); }
 [data-theme='machina'] .wz-pfs-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 [data-theme='machina'] .wz-pfs-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
-[data-theme='machina'] .wz-pfs-make:disabled{ opacity:.35; cursor:default; }
+[data-theme='machina'] .wz-pfs-make:disabled{ opacity:var(--off-word); cursor:default; }
 /* SAVE AS PRESET (PRESETS-B, My Presets P1; mockup A2): three columns in the From My Sections box */
 [data-theme='machina'] .wz-sap{ width:min(960px, calc(100vw - 48px)); }
 [data-theme='machina'] .wz-sap-body{ gap:24px; min-height:340px; }

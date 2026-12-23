@@ -19,7 +19,7 @@
 [data-theme='machina'] .wz-an-level{ flex:none; display:flex; align-items:center; gap:10px; width:100%; min-height:34px; padding:4px 14px; text-align:left; font-size:13px; background:none; border:0; border-left:3px solid transparent; color:var(--text-mid); }
 [data-theme='machina'] .wz-an-level:hover:not(:disabled){ color:var(--text-hi); }
 [data-theme='machina'] .wz-an-level[aria-current='step']{ background:var(--chrome-surface); border-left-color:var(--brass); color:var(--text-hi); font-weight:600; }
-[data-theme='machina'] .wz-an-level:disabled{ color:var(--text-low); opacity:.6; }
+[data-theme='machina'] .wz-an-level:disabled{ color:var(--text-low); opacity:var(--off-word); }
 [data-theme='machina'] .wz-an-mark{ flex:none; width:14px; text-align:center; font-size:11px; color:var(--text-low); }
 [data-theme='machina'] .wz-an-level[aria-current='step'] .wz-an-mark{ color:var(--brass); }
 [data-theme='machina'] .wz-an-locked{ margin:10px 0 0; padding:10px 14px 0; border-top:1px solid var(--ink-border-strong); font-size:11px; line-height:1.45; color:var(--text-low); }
@@ -49,7 +49,7 @@
 [data-theme='machina'] .wz-an-field{ flex:1 1 auto; min-width:0; box-sizing:border-box; height:30px; padding:0 10px; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:12.5px; }
 [data-theme='machina'] .wz-an-field:focus{ outline:none; border-color:var(--brass); }
 [data-theme='machina'] .wz-an-solid{ flex:none; height:30px; padding:0 14px; background:var(--text-hi); color:var(--desk-ground); border:1px solid var(--text-hi); font-size:12.5px; font-weight:600; }
-[data-theme='machina'] .wz-an-solid:disabled{ opacity:.35; }
+[data-theme='machina'] .wz-an-solid:disabled{ opacity:var(--off-word); }
 
 [data-theme='machina'] .wz-an-go{ display:flex; align-items:center; gap:8px; min-width:0; }
 [data-theme='machina'] .wz-an-go .wz-an-over{ flex:none; margin:0; }

@@ -43,7 +43,7 @@
 [data-theme='machina'] .wz-pe-swatches{ position:absolute; left:20px; top:-5px; z-index:2; display:flex; gap:8px; padding:6px 8px; background:var(--desk-ground); border:1px solid var(--text-hi); }
 [data-theme='machina'] .wz-pe-adds{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 18px; }
 [data-theme='machina'] .wz-pe-add{ display:flex; align-items:center; gap:8px; border-color:var(--ink-border-strong); }
-[data-theme='machina'] .wz-pe-add:disabled{ opacity:.35; cursor:default; }
+[data-theme='machina'] .wz-pe-add:disabled{ opacity:var(--off-word); cursor:default; }
 [data-theme='machina'] .wz-pe-part{ min-height:32px; border-bottom:1px solid var(--ink-border-strong); padding-left:8px; }
 [data-theme='machina'] .wz-pe-chips{ display:flex; flex-wrap:wrap; gap:6px; }
 

@@ -880,7 +880,7 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:focus-visible{ outline:none; }
 /* a press area of 24 px or more where the drawing is small (a phone): around the door, so the drawing and its place are unchanged */
 :root[data-arbor2][data-theme='plateau'] .arbor2-door::after{ content:''; position:absolute; left:50%; top:50%; width:max(100%, 24px); height:max(100%, 24px); translate:-50% -50%; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door:disabled{ cursor:default; opacity:.5; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door:disabled{ cursor:default; opacity:var(--off-word); }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door{ pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door:disabled{ opacity:1; }
 /* PIECE B (Dec 5): the box and the word are drawn here, in the button's colour, until Nick writes "Start Writing" and "Resume Writing" by hand: Alegreya Sans, on two lines where one will not go.
@@ -918,7 +918,7 @@
   color:#B9AA8C; font-family:'Alegreya Sans', var(--font-ui); font-size:13.5px; line-height:16px; transition:color .16s ease; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door-create span{ text-decoration:underline dashed; text-decoration-thickness:1px; text-underline-offset:3px; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door-create:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-create:disabled{ cursor:default; opacity:.5; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-create:disabled{ cursor:default; opacity:var(--off-word); }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door-create{ pointer-events:none; cursor:default; opacity:1; }
 
 /* the Room "?" on the Themes row (after the choices), its note under the row */

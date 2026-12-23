@@ -20,7 +20,7 @@
 [data-theme='machina'] .wz-story-plan{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0 0 8px; }
 [data-theme='machina'] .wz-story-from{ padding:3px 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
 [data-theme='machina'] .wz-story-from:hover{ color:var(--text-hi); border-color:var(--text-mid); }
-[data-theme='machina'] .wz-story-from:disabled{ opacity:.5; cursor:default; }
+[data-theme='machina'] .wz-story-from:disabled{ opacity:var(--off-word); cursor:default; }
 [data-theme='machina'] .wz-story-plan .wz-story-undo{ align-self:stretch; }
 
 /* the five questions are read whole (C13): on a chapter made from a session each name wraps. The hidden copy (::after) sets the field's height, in the same type and padding. No "no Section" tag here: the foot line says it. */

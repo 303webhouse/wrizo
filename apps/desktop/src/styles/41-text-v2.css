@@ -33,7 +33,7 @@
 .reorg-v2-scope{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }
 .reorg-v2-scope:hover, .reorg-v2-scope:focus-visible{ color:var(--text-hi); }
 .reorg-v2-scope[data-on='true']{ color:var(--text-hi); border-color:var(--accent-rest); }
-.reorg-v2-scope[aria-disabled='true']{ opacity:.75; cursor:default; }   /* WORDS row 9: Selection with nothing selected is a mark that is off, and reads 3 to 1 (it was .4: 1.85 to 2.34) */
+.reorg-v2-scope[aria-disabled='true']{ opacity:var(--off-mark); cursor:default; }   /* WORDS row 9: Selection with nothing selected is a mark that is off, and reads 3 to 1 (it was .4: 1.85 to 2.34) */
 
 /* Font and Format side by side where the menu is wide enough (Sliver.tsx measures it) */
 .wz-sliver-body[data-v2='wide']{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; align-content:start; align-items:start; }
