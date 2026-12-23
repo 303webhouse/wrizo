@@ -1739,6 +1739,7 @@ export const CANONICAL_CHROME = {
   tutorTabTutor: 'Tutor',
   drawerLinks: 'Grafts',
   drawerRightTabsLabel: 'Tutor and grafts',
+  drawerBoardTabsLabel: 'Notes and Feedback',   // a Board's row, read aloud, as it reads (Fable, Dec 22); no theme says it otherwise
   tutorDockClose: 'Close, keep dock',
   tutorLensConsistency: 'Consistency',
   tutorLensStructure: 'Structure',

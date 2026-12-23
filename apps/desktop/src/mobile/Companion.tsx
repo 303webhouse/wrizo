@@ -385,7 +385,7 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
   const part = doc?.parts.find((p) => p.id === route.part) ?? doc?.parts.find((p) => p.id === route.id) ?? doc?.parts[0];
   useEffect(() => { strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [part?.id]);
   if (!doc || !part) return <><Head t={t} title={words.untitled} /><div className="mc-body"><Nothing t={t} /></div></>;
-  const views: Array<[View, DeskTermId]> = [['read', 'mobileRead'], ['plan', 'reorgBackPlan'], ['assets', 'drawerLinks']];   // the Plan and Assets tabs say the desk's own words (Flux: Spine, Inputs)
+  const views: Array<[View, DeskTermId]> = [['read', 'mobileRead'], ['plan', 'reorgBackPlan'], ['assets', 'drawerPlaceNotes']];   // the Plan and Assets tabs say the desk's own words (Flux: Spine, Inputs)
   const colours = partColours(route.id);
   const n = doc.parts.findIndex((p) => p.id === part.id) + 1;
   return (
