@@ -53,3 +53,7 @@
 :root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-parts-row{ padding-right:40px; }
 /* Nomad holds the menus' row size at 12 for its old menus: the tab is as large as its Names rows (Fable, Dec 23) */
 :root[data-theme='nomad'] .reorg-parts[data-script-scenes] :is(.reorg-scene, .reorg-scene-num, .reorg-parts-name):not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+/* a Title Page's row stands at the head and is no act: its name as written, no count. And a script with no heading yet says so */
+.reorg-parts[data-script-scenes] .reorg-parts-list [data-not-act] .reorg-parts-name{ text-transform:none; letter-spacing:normal; font-size:var(--sz-menu-row-words); }
+.reorg-parts[data-script-scenes] .reorg-scenes-none{ margin:0; padding:8px 4px; color:var(--text-mid); font-size:var(--sz-menu-row-words); }
+.reorg-parts[data-one-act] .reorg-parts-list > li > .reorg-parts-row[data-not-act]{ display:flex; }

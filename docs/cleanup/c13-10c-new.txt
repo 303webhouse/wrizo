@@ -2857,3 +2857,5 @@ exportWords={w} Words
 # THE SCENES TAB (SCRIPT, Dec 23)
 scriptNewScene=New Scene
 scriptNewAct=New Act
+scriptNoScenes=No Scenes
+scriptNewTitle=Title Page

@@ -36,6 +36,7 @@ import { adoptOpenScript, goOpenScript, wantJump } from './search/openScript';
 import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
 import { scenePages } from '../store/scriptWhole';
+import { addSpecialPart } from './docKindActs';
 import { useSceneHere } from '../store/scriptHere';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
@@ -467,7 +468,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const scriptList = !!stage && latest.pageType === 'script';
   const numbers = new Map<string, number>();
   for (const p of parts) for (const r of scenes.get(p.id) ?? []) numbers.set(r.id, numbers.size + 1);
-  const scenesWords = (n: number) => fill(t(n === 1 ? 'storyBibleScene' : 'storyBibleScenes'), { n });
+  const scenesWords = (n: number) => (n ? fill(t(n === 1 ? 'storyBibleScene' : 'storyBibleScenes'), { n }) : t('scriptNoScenes'));
+  // her Title Page's door at the tab's foot, only while the script has none (Fable, Dec 23): the same act Special Sections does
+  const hasTitle = scriptList && parts.some((p) => getJournalEntry(p.id)?.pageSettings?.template === 'title');
+  const addTitle = () => { save(); addSpecialPart(latest.id, 'title'); flushNow(); };
   const scripts = parts.filter((p) => p.kind === 'script');
   const opened = scenes.size ? openedScenes() : null;
   const unfolded = (sectionId: string): boolean => folds.get(sectionId) ?? (sectionId === latest.id || !!opened?.has(sectionId));
@@ -573,6 +577,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           <button type="button" className="reorg-parts-undo" data-trash-undo="" onClick={putBack}>{t('reorgPartPutBack')}</button>
         </div>
       )}
+      {scriptList && numbers.size === 0 && parts.length === 1 && <p className="reorg-scenes-none" data-scenes-none="">{t('scriptNoScenes')}</p>}
       <ol className="reorg-parts-list" data-parts-drag={canDrag ? '' : undefined}>
         {parts.map((p, i) => {
           const on = p.n === here;
@@ -597,7 +602,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   <span className="reorg-parts-words">{fill(t('reorgWordsMany'), { n: 0 })}</span>
                 </div>
               ) : (
-              <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} aria-current={on ? 'true' : undefined}
+              <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} data-not-act={scriptList && p.kind !== 'script' ? '' : undefined} aria-current={on ? 'true' : undefined}
                 data-here-bar={on && scheme === 'default' && !p.hex && (!p.color || isPartColor(p.color)) ? 'brass' : undefined} data-tint={on && p.hex ? 'hex' : on && p.color ? p.color : undefined}
                 style={p.hex ? (customVars(p.hex) as CSSProperties) : undefined}
                 onDoubleClick={(e) => { const tile = (e.target as Element).closest?.('.reorg-parts-tag'); if (tile) { e.preventDefault(); openPicker(p.id, tile); } }}
@@ -609,7 +614,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-num">{p.n}</span>
                 <span className="reorg-parts-tag" data-part-tag data-colour={p.color ?? undefined} data-colour-hex={p.hex ?? undefined} aria-hidden="true">{p.color ? slotLetter(p.color) : ''}</span>
                 <span className="reorg-parts-name">{shown}</span>
-                <span className="reorg-parts-words">{scriptList && p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
+                <span className="reorg-parts-words">{scriptList ? (p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : '') : fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
               )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
@@ -676,6 +681,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
         <div className="reorg-scenes-foot" data-scenes-foot="">
           {host?.newScene && <button type="button" className="reorg-parts-tool" data-scene-new="" onMouseDown={(e) => e.preventDefault()} onClick={() => host.newScene?.()}><span aria-hidden="true">+</span> {t('scriptNewScene')}</button>}
           {canNew && <button type="button" className="reorg-parts-tool" data-parts-new onClick={fresh}><span aria-hidden="true">+</span> {t('scriptNewAct')}</button>}
+          {!hasTitle && <button type="button" className="reorg-parts-tool" data-scenes-title="" onClick={addTitle}><span aria-hidden="true">+</span> {t('scriptNewTitle')}</button>}
         </div>
       )}
       {notes.length > 0 && (

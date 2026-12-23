@@ -227,6 +227,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   exportPrev: { a: 'Previous Page', f: 'Previous Page', m: 'Previous Page' },
   exportNext: { a: 'Next Page', f: 'Next Page', m: 'Next Page' },
   exportPagesWords: { a: '{p} Pages · {w} Words', f: '{p} Pages · {w} Words', m: '{p} Pages · {w} Words' },
+  // the Scenes tab's Title Page door (SCRIPT, Dec 23)
+  scriptNewTitle: { a: 'Title Page', f: 'Title Page', m: 'Title Page' },
   reorgTopPartOf: { a: 'Section {n} of {m}', f: 'Sec {n}/{m}', m: 'Section {n} of {m}' },   // Flux's crumb is the short one (Nick, Dec 2: wrizors-dec2 notes A4)
   reorgTopPlaceNoDoc: 'Board · no page yet',
   reorgTopPlaceOne: 'Board · {name}',

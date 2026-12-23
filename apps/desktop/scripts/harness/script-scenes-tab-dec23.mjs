@@ -6,6 +6,7 @@
 //   ST5  New Scene opens a blank heading at the Section's end with her caret in it, and it counts once it has words
 //   ST6  New Act starts a new Section
 //   ST7  a script of one Section has no act row
+//   ST10 "+ Title Page" adds it at the head, as no act; ST11 the empty cases read "No Scenes"; ST12 New Scene keeps the menu where it is
 //   ST8  a prose Doc's list still reads "Sections (2)" with New Section
 //   ST9  Arbor, Flux, Nomad and 1366×768: every number, heading and page stands on screen
 //   ST0  every page opened and every control was reached by a real pointer
@@ -18,7 +19,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['ST1', 'ST2', 'ST3', 'ST4', 'ST5', 'ST6', 'ST7', 'ST8', 'ST9', 'ST0'];
+const NAMES = ['ST1', 'ST2', 'ST3', 'ST4', 'ST5', 'ST6', 'ST10', 'ST11', 'ST12', 'ST7', 'ST8', 'ST9', 'ST0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -107,6 +108,29 @@ await withHarness(async (app) => {
   const acts = await ev("document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]').length");
   const made = await ev("({ hash: location.hash.slice(0, 80), naming: !!document.querySelector('.wz-sliver [data-new-section]'), open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), tab: document.querySelector('.wz-sliver [role=tab][aria-selected=true]')?.id || null })");
   ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act']) && moved && acts === 3, { foot: t1?.foot, moved, acts, made, under });
+
+  // ---- ST10 to ST12, Fable's additions (Dec 23): the Title Page door, the empty cases, New Scene keeping the menu where it is ----
+  await open();
+  await onLine(1);
+  await scenesTab();
+  const door1 = await ev("!!document.querySelector('.wz-sliver [data-scenes-title]')");
+  await press('.wz-sliver [data-scenes-title]', 1500);
+  const titled = await ev("(() => { const rows = [...document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]')]; const r = rows[0]; return { n: rows.length, name: r?.querySelector('.reorg-parts-name')?.textContent.trim(), words: r?.querySelector('.reorg-parts-words')?.textContent.trim(), notAct: r?.hasAttribute('data-not-act'), door: !!document.querySelector('.wz-sliver [data-scenes-title]'), head: document.querySelector('.wz-sliver .reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim() }; })()");
+  await frame('scenes-tab-title-machina-2560');
+  ok('ST10 "+ Title Page" adds it at the head of the list as no act, and the door goes', door1 && titled.n === 3 && titled.name === 'Title Page' && titled.words === '' && titled.notAct && !titled.door && titled.head === 'Scenes 4', { door1, titled });
+  await open({ secs: [[['action', 'No heading here yet.']]] });
+  await scenesTab();
+  const none1 = await ev("document.querySelector('.wz-sliver [data-scenes-none]')?.textContent || null");
+  await open({ secs: [S1, [['action', 'An act with no scene.']]] });
+  await scenesTab();
+  const none2 = (await tab())?.acts;
+  ok('ST11 one act and no heading says "No Scenes"; an act with no scenes counts "No Scenes"', none1 === 'No Scenes' && J(none2) === J([['Act One', '2 Scenes'], ['Act Two', 'No Scenes']]), { none1, none2 });
+  await onLine(1);
+  await scenesTab();
+  const before12 = await ev("(() => { const e = document.querySelector('.wz-sliver [data-reorg-parts]'); let s = e; while (s && s.scrollHeight <= s.clientHeight + 1) s = s.parentElement; return { top: s ? s.scrollTop : 0, hash: location.hash }; })()");
+  await press('.wz-sliver [data-scene-new]', 900);
+  const after12 = await ev("(() => { const e = document.querySelector('.wz-sliver [data-reorg-parts]'); let s = e; while (s && s.scrollHeight <= s.clientHeight + 1) s = s.parentElement; return { top: s ? s.scrollTop : 0, hash: location.hash, open: document.querySelector('.wz-sliver').getAttribute('data-open') }; })()");
+  ok('ST12 New Scene opens in the act her page is on, and the menu does not jump', after12.hash === before12.hash && after12.top === before12.top && after12.open === 'true', { before12, after12 });
 
   await open({ secs: [S1] });
   await scenesTab();
