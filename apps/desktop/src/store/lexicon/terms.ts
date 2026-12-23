@@ -1213,7 +1213,7 @@ export type DeskTermId =
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
-  | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
+  | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
