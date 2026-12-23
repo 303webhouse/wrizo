@@ -479,8 +479,11 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const hcap = here <= 1 ? 0 : Math.min(MAX_PART_LEVEL, parts[here - 2].level + 1);
   return (
     <section ref={listRef} className="reorg-parts" data-reorg-parts aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
-      {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} />}
-      <div className="reorg-parts-head">{fill(t('reorgPartsHead'), { n: parts.length })}</div>
+      {/* TWO DOORS (Fable, Dec 22; picture 09): Presets on the heading; Special Sections beside New Section. The box that stood above the heading is gone (./DocKindMenu.tsx) */}
+      <div className="reorg-parts-headrow">
+        <div className="reorg-parts-head">{fill(t('reorgPartsHead'), { n: parts.length })}</div>
+        {menus && <DocKindMenu door="presets" entry={latest} docId={docId} host={docMenu} beforeWrite={save} />}
+      </div>
       {tools && (
         <div className="reorg-parts-tools" data-parts-tools>
           {canNew && (
@@ -488,8 +491,11 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               <span aria-hidden="true">+</span> {t('reorgPartsNew')}
             </button>
           )}
+          {menus && <DocKindMenu door="special" entry={latest} docId={docId} host={docMenu} beforeWrite={save} />}
         </div>
       )}
+      {/* Revise has no New Section: Special Sections stands on a row of its own */}
+      {menus && !tools && <div className="reorg-parts-tools"><DocKindMenu door="special" entry={latest} docId={docId} host={docMenu} beforeWrite={save} /></div>}
       {menus && hp && !mineNow && (
         <div className="reorg-parts-structure" data-parts-structure="">
           <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}

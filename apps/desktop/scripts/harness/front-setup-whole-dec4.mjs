@@ -110,7 +110,9 @@ try { await withHarness(async (app) => {
       const s = await ev(MEASURE_SCRIPT);
       await shot(`${theme}-${w}-${kind}`);
       ok(`S0-B [successor] [${tag}]: the Front menu's TEXT tab offers a screenplay no Page Settings and no Section Settings`, s.open && s.textOn && s.folds === 0 && s.zones === 0, J(s));
-      if (theme === 'machina' && w > 1366) ok(`S3 [${tag}]: no Form's name is cut short`, s.names > 0 && s.cut.length === 0, J({ names: s.names, cut: s.cut, panel: s.panel }));
+      // SUPERSEDED (Fable, Dec 22, 8:26 pm: the old Forms (Presets) list left the foot of Text for every Page; its names are on the Sections heading's Presets list). As it stood:
+      // if (theme === 'machina' && w > 1366) ok(`S3 [${tag}]: no Form's name is cut short`, s.names > 0 && s.cut.length === 0, J({ names: s.names, cut: s.cut, panel: s.panel }));
+      if (theme === 'machina' && w > 1366) ok(`S3-B [${tag}]: the Text tab holds no Form (the list moved to Sections' Presets)`, s.names === 0, J({ names: s.names, panel: s.panel }));
       ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!s.col && Math.abs(shut.col[2] - s.col[2]) <= 1 && Math.abs(shut.col[1] - s.col[1]) <= 1 && !!s.panel && s.panel[2] <= s.col[0] + 1 && !!s.rail && s.panel[0] >= s.rail[2], J({ shut: shut.col, open: s.col, panel: s.panel, rail: s.rail }));
       if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-B`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
       continue;
@@ -133,8 +135,10 @@ try { await withHarness(async (app) => {
     const saved = await margins(id);
     ok(`S2 [${tag}]: Wide is pressed with a real pointer, and the Page saves it`, pressed && saved === 'wide', J({ pressed, saved, panel: m.panel }));
     await press(chip('Normal'), 'Normal');
-    if (theme === 'machina' && (w > 1366 || kind === 'prose')) ok(`S3 [${tag}]: no Form's name is cut short`, m.names > 0 && m.cut.length === 0, J({ names: m.names, cut: m.cut, panel: m.panel }));
-    else if (theme === 'machina') console.log(`  NOTE [${tag}]: Forms names cut ${J(m.cut)} in a menu ${J(m.panel)}`);
+    // SUPERSEDED (Fable, Dec 22, 8:26 pm: the old Forms (Presets) list left the foot of Text for every Page; its names are on the Sections heading's Presets list). As it stood:
+    // if (theme === 'machina' && (w > 1366 || kind === 'prose')) ok(`S3 [${tag}]: no Form's name is cut short`, m.names > 0 && m.cut.length === 0, J({ names: m.names, cut: m.cut, panel: m.panel }));
+    // else if (theme === 'machina') console.log(`  NOTE [${tag}]: Forms names cut ${J(m.cut)} in a menu ${J(m.panel)}`);
+    if (theme === 'machina' && (w > 1366 || kind === 'prose')) ok(`S3-B [${tag}]: the Text tab holds no Form (the list moved to Sections' Presets)`, m.names === 0, J({ names: m.names, panel: m.panel }));
     // ---- PARKED - SUPERSEDED (Fable, Dec 4 5:52 am: a screenplay's page now gives the menu its room, as a prose Page does; script-front-yield-dec4.mjs). The original, verbatim:
     // if (kind === 'screenplay') ok(`S4 [${tag}]: the page stays where it was, and the menu lies over neither it nor the rail`, !!shut.col && J(shut.col) === J(m.col) && m.panel[2] <= m.col[0] + 1 && !!m.rail && m.panel[0] >= m.rail[2], J({ shut: shut.col, open: m.col, panel: m.panel, rail: m.rail }));
     if (kind === 'screenplay') ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!m.col && Math.abs(shut.col[2] - m.col[2]) <= 1 && Math.abs(shut.col[1] - m.col[1]) <= 1 && m.panel[2] <= m.col[0] + 1 && !!m.rail && m.panel[0] >= m.rail[2], J({ shut: shut.col, open: m.col, panel: m.panel, rail: m.rail }));

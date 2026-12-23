@@ -89,6 +89,8 @@ async function walk(app) {
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]').click(); null");
     await sleep(300);
     items = (await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))")) || [];
+    // (the Presets button opens its list at once: read it here)
+    folds.presets = (await app.evalJs(SEEN)).fold;
     note(`${t}/menu`, await app.evalJs(SEEN));
     for (const it of items) {
       await app.evalJs(`document.querySelector('[data-doc-menu] [data-doc-menu-item="${it}"]')?.click(); null`);
@@ -109,17 +111,28 @@ const hasAll = (w) => !!w && OTHERS.every((k) => w.reach.includes(k));
 const LAYOUT = `(() => {
   const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
   const hit = (e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); }; return { left: Math.round(r.left), right: Math.round(r.right), leftEdge: at(r.left + 6), centre: at(r.left + r.width / 2), rightEdge: at(r.right - 6) }; };
-  const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], [data-doc-menu] [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
+  // SUPERSEDED (Dec 22): the second door is Special Sections, outside the list. As it stood: const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], [data-doc-menu] [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
+  const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], .wz-sliver [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
   return { w: innerWidth, rail: box('.desk-frame-strip'), panel: box('.wz-sliver-panel'), page: box('.mode-page'), controls: controls.map((e) => ({ what: e.getAttribute('data-doc-menu-item') || (e.hasAttribute('data-doc-kind') ? 'kind' : e.id.replace('wz-sliver-tab-', 'tab-')), ...hit(e) })) };
 })()`;
+const ROWS = `(() => [...document.querySelectorAll('[data-doc-menu] button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+  return { what: 'row:' + (e.textContent || '').trim().slice(0, 20), left: Math.round(r.left), right: Math.round(r.right), leftEdge: at(r.left + 6), centre: at(r.left + r.width / 2), rightEdge: at(r.right - 6) }; }))()`;
 async function layouts(app) {
   const rows = [];
   for (const w of [1366, 1920]) {
     await app.emulateDpr(1, w, w === 1366 ? 768 : 1080);
     await sleep(700);
     await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
-    if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
-    rows.push(await app.evalJs(LAYOUT));
+    // SUPERSEDED (POLISH, Dec 23; Special Sections is a button of its own under the list's head, so Presets' open list lies over it, as an open list does): the doors and tabs are pressed with every list shut, the
+    // Presets list's own buttons with it open. As it stood, verbatim:
+    // if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
+    // rows.push(await app.evalJs(LAYOUT));
+    if (await app.evalJs("!!document.querySelector('[data-doc-menu]')")) { await app.evalJs("document.querySelector('.wz-sliver .reorg-dockind-btn[aria-expanded=\"true\"]')?.click(); null"); await sleep(280); }
+    const row = await app.evalJs(LAYOUT);
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(320);
+    row.controls.push(...(await app.evalJs(ROWS)));
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(220);
+    rows.push(row);
   }
   await app.emulateDpr(1, 1366, 768);
   await sleep(500);
@@ -149,16 +162,23 @@ await withHarness(async (app) => {
     fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
   }
   ok('B0 the fixture: all four pages opened, each with drawer tabs', cases.every(([n]) => !!got[n] && got[n].tabs.length > 0), Object.fromEntries(cases.map(([n]) => [n, got[n] ? got[n].tabs : null])));
-  ok("B1 the control: Machina's drawer shows Blank, Outline, Title Page and Bibliography on an empty screenplay", hasAll(got['machina-empty']), got['machina-empty']);
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // ok("B1 the control: Machina's drawer shows Blank, Outline, Title Page and Bibliography on an empty screenplay", hasAll(got['machina-empty']), got['machina-empty']);
+  // (B1's successor is below, with the ruled test)
   // ---- PARKED - SUPERSEDED (Fable, Nov 23, 7:28 pm: "leave the template doors out on a screenplay until Convert exists. There they'd be the one-click kind change Nick's 1A retired."). B2 and B3 asked for those doors; the ruling is that they stay out. The originals, verbatim:
   // ok('B2 Arbor, an empty screenplay: Blank, Outline, Title Page and Bibliography can each be reached', hasAll(got['arbor-empty']), got['arbor-empty']);
   // ok('B3 Arbor, a screenplay with words: Blank, Outline, Title Page and Bibliography can each be reached', hasAll(got['arbor-words']), got['arbor-words']);
   const SCRIPT_PRESETS = ['Feature', 'TV Half-Hour', 'TV Hour', 'Short Film'];
-  const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  const ruled = (w) => !!w && w.kind === 'Presets' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  ok("B1-B [successor]: Machina, an empty screenplay: no template door in the drawer, as in Arbor, and Presets offers the four screenplay presets", ruled(got['machina-empty']), got['machina-empty']);
   ok("B2-B [successor]: Arbor, an empty screenplay: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-empty']), got['arbor-empty']);
   ok("B3-B [successor]: Arbor, a screenplay with words: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-words']), got['arbor-words']);
   {
-    const base = { kind: 'Screenplay', reach: [], items: ['setup', 'presets'], folds: { presets: SCRIPT_PRESETS } };
+    // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+    // const base = { kind: 'Screenplay', reach: [], items: ['setup', 'presets'], folds: { presets: SCRIPT_PRESETS } };
+    const base = { kind: 'Presets', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
     ok('MUT-B2-B a template door on a screenplay goes RED, and so does a kind menu that lost its presets', ruled(base) && !ruled({ ...base, reach: ['outline'] }) && !ruled({ ...base, folds: { presets: [] } }), '');
   }
   parked.push({ name: 'PARKED (was "B2 Arbor, an empty screenplay: ... can each be reached") - ruled out until Convert exists; live successor: B2-B', pass: ruled(got['arbor-empty']), detail: '' });
@@ -169,7 +189,7 @@ await withHarness(async (app) => {
   // ok("B4 Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, and its tabs, kind menu and the menu's rows can be pressed from edge to edge", clear(got['arbor-empty']) && clear(got['arbor-words']), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
   const clearB = (layout) => !!layout && layout.length === 2 && layout.every((r) => !!r.rail && !!r.panel && r.panel[0] >= r.rail[1] && r.controls.length >= 4
     && r.controls.every((c) => c.centre && c.left >= r.rail[1] && (c.what.startsWith('tab-') || (c.leftEdge && c.rightEdge && c.right <= r.panel[1] + 1))));
-  ok("B4-B [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, every control starts past it, each tab can be pressed at its centre, and the kind menu and its rows from edge to edge inside the drawer", clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
+  ok("B4-B [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, every control starts past it, each tab can be pressed at its centre, and the kind menu and its rows from edge to edge inside the drawer", clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout) && [...got['arbor-empty'].layout, ...got['arbor-words'].layout].every((r) => r.controls.some((c) => c.what.startsWith('row:'))), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
   // the mutant is the live bundle's own reading at 1366 (run 45307844012): the drawer from x=11, the kind menu's centre under the rail
   const under = { rail: [0, 84], panel: [11, 275], controls: [{ what: 'kind', left: 26, right: 107, leftEdge: false, centre: false, rightEdge: true }, { what: 'setup', left: 27, right: 260, leftEdge: false, centre: true, rightEdge: true }, { what: 'presets', left: 27, right: 260, leftEdge: false, centre: true, rightEdge: true }, { what: 'tab-text', left: 25, right: 121, leftEdge: false, centre: false, rightEdge: false }] };
   ok('MUT-B4-B the drawer under the rail, as the live bundle drew it, goes RED', !clearB([under, under]), '');

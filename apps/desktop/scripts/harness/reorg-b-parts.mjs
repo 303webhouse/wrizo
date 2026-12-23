@@ -112,8 +112,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Parts (4)"',
   //   ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Parts (4)' && k1.kindAbove, { ids, k1 });
-  ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Sections (4)"',
-    ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)' && k1.kindAbove, { ids, k1 });
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
+  // ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Sections (4)"',
+  // ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)' && k1.kindAbove, { ids, k1 });
+  ok('K1 BUILD: "Sections (4)" heads the tab with a Presets button on it, a closed toggle; no box',
+    ids.links && !!k1 && /^Presets\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
 
   await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-kind]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
   const items = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu]'); return m ? [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => [b.getAttribute('data-doc-menu-item'), ${txt('b')}, b.getAttribute('aria-expanded')]) : null; })()`);
@@ -135,16 +138,28 @@ await withHarness(async (app) => {
   //   !!items && items.length === 4 && want.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
   //     && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
   const want2 = [['style', 'Style Guide'], ['special', 'Special Sections'], ['presets', 'Presets']];
-  ok('K2 [successor 2] pressed, it lists Style Guide, Special Sections, Presets, each folded (no Page Setup: that is the Text tab\'s fold); Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
-    !!items && items.length === 3 && want2.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
-      && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
+  // ok('K2 [successor 2] pressed, it lists Style Guide, Special Sections, Presets, each folded (no Page Setup: that is the Text tab\'s fold); Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
+  // !!items && items.length === 3 && want2.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
+  // && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
+  const doors = await app.evalJs(`(() => { const l = ${L}; const s = l?.querySelector('[data-doc-menu-item="special"]'); return { special: s ? [(s.textContent || '').trim(), s.getAttribute('aria-expanded')] : null }; })()`);
+  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
+  const list = await app.evalJs("(() => { const m = document.querySelector('[data-doc-menu]'); return m ? { presets: !!m.querySelector('[data-doc-sub=presets]'), style: !!m.querySelector('[data-doc-menu-item=style]'), picks: m.querySelectorAll('[data-preset-pick]').length } : null; })()");
+  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
+  ok('K2 two doors: Presets opens its list at once, Special Sections stands closed beside New Section, no Style Guide entry; Escape closes and gives the focus back',
+    !!doors.special && doors.special[0].startsWith('Special Sections') && doors.special[1] === 'false' && !!list && list.presets && !list.style && list.picks > 40 && !esc.menu && esc.focusBack, { doors, list, esc });
 
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__bpMark = 1; return null; })()");
   const k3a = await app.evalJs(`${ALL}`);
-  await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
-  await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="style"]')); await sleep(250);
-  await app.evalJs(click('[data-doc-menu] [data-style-pick="apa"]'));
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
+  // await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
+  // await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="style"]')); await sleep(250);
+  // await app.evalJs(click('[data-doc-menu] [data-style-pick="apa"]'));
+  await app.evalJs("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(400);
+  await app.evalJs(click('[data-text-fold="pagesetup"]')); await sleep(300);
+  await app.evalJs("(() => { const s = document.querySelector('[data-style-guide-row]'); if (!s) return false; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'apa'); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+  await sleep(300); await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(400);
   await settle(app);
   const k3b = await app.evalJs(`${ALL}`);
   const docRec = await app.evalJs(`(JSON.parse(localStorage.getItem('writer-studio-projects') || '[]')).find((p) => p.id === ${q(ids.novel)}) || null`);
@@ -169,12 +184,16 @@ await withHarness(async (app) => {
   // L104 (Fable, Dec 22): line spacing shows on her page now, so K3's APA (2.0) has made her words taller; K4 compares the page with what it was just before its own picks
   const r0k4 = await app.evalJs(PAGE);
   const t4a = await app.evalJs(TEXTS);
-  await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
-  await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
+  // await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
+  // await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
+  await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
   const specials = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => [b.getAttribute('data-special-pick'), (b.textContent || '').trim()])");
   await app.evalJs(click('[data-doc-menu] [data-special-pick="title"]')); await settle(app);
-  await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
-  await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
+  // await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
+  // await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
+  await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
   await app.evalJs(click('[data-doc-menu] [data-special-pick="sources"]')); await settle(app);   // the sources Part is one pick now, named by the style guide (APA: References)
   const order = await app.evalJs(ORDER(ids.novel));
   const t4b = await app.evalJs(TEXTS);
@@ -303,15 +322,19 @@ await withHarness(async (app) => {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
   const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
   const mach = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'overrides', 'machina.ts'), 'utf8');
-  const used = ['reorg/PartsList.tsx', 'reorg/DocKindMenu.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  // SUPERSEDED (POLISH, Dec 23; the two doors, Fable Dec 22 8:26 and 9:10: the button that named the kind is gone, and Style Guide and Page Settings stand in their own files). As it stood, verbatim:
+  // const used = ['reorg/PartsList.tsx', 'reorg/DocKindMenu.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  const used = ['reorg/PartsList.tsx', 'reorg/DocKindMenu.tsx', 'reorg/StyleGuideRow.tsx', 'reorg/StyleSection.tsx', 'reorg/PageSetupFolds.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
   // ORIGINAL, SUPERSEDED Nov 21 (the kind menu's Special Parts are drawn from reorg/docKinds.ts, six of them, the sources Part wearing the style guide's word: the menu no longer draws the two words the old list did, so those two keys are
   // declared but not drawn there). The original, verbatim:
   // const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
   //   'reorgSpecialTitle', 'reorgSpecialBibliography', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
   // const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
   // ok('W1 every new word is a lexicon key (terms.ts, the canonical table, used in the source); the headings read in Title Case', missing.length === 0 && title.length === 0, { missing, title });
-  const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
-    'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
+  // SUPERSEDED (same reason: the three kind words are drawn nowhere now; the seven below are). As it stood, verbatim:
+  // const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
+  // 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
+  const need = ['reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
   const gone = (src) => need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !src.includes(`'${k}'`));
   const missing = gone(used);
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:

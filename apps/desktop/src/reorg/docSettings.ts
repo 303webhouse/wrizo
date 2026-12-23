@@ -2,6 +2,7 @@ import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '.
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from '../store/persistence';
 import { REORG } from './flag';
+import { typeOf as typeFromFacts } from './pageTypes';
 
 // A DOC'S OWN SETTINGS (Fable, Nov 20; Nick ruled: "build the Doc-wide settings column"). A setting that belongs to the whole Doc (its style guide, how it goes out) lives in the Doc's OWN record, the projects
 // row's `docSettings` (one nullable jsonb column, the `tutor` recipe: types/records.ts, server migrate.ts and sync.ts), and never in whichever Part happens to be first.
@@ -21,11 +22,12 @@ const isExportFormat = (v: unknown): v is 'md' | 'txt' | 'html' => typeof v === 
 // she may choose are reorg/pageTypes.ts's CHOSEN (a script is not chosen: it is its structure); the three tabs are its CHOICES. This is the one writer: a preset, and Page Settings' two rows.
 export const CHOSEN_TYPES = ['blank', 'story', 'poem', 'paper', 'work', 'article'] as const;
 const MIDDLE_TABS = ['ink', 'names', 'figures'] as const;
-const TYPE_KEYS = ['menuType', 'middleTab'] as const;
-const isTypeValue = (k: (typeof TYPE_KEYS)[number], v: unknown): boolean => v === null || (k === 'menuType' ? CHOSEN_TYPES : MIDDLE_TABS as readonly string[]).includes(v as never);
+// and the eye's choice on a typed Text tab ("remembered beside the type, on that Page only", Fable, 9:19 pm)
+const TYPE_KEYS = ['menuType', 'middleTab', 'menuShown'] as const;
+const isTypeValue = (k: (typeof TYPE_KEYS)[number], v: unknown): boolean => v === null || (k === 'menuShown' ? v === true : (k === 'menuType' ? CHOSEN_TYPES : MIDDLE_TABS as readonly string[]).includes(v as never));
 
 /** What a write may carry. `null` (or 'none' for the style guide) clears the key; absent leaves it alone. */
-export interface DocSettingsPatch { menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null; /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null } | null; colourScheme?: ColourScheme }
+export interface DocSettingsPatch { menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null; menuShown?: true | null; /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null } | null; colourScheme?: ColourScheme }
 
 /** The key an asset of the Doc is ticked under for export (item 5b): its entry's id, then "|", then the card's id when it is one card of a board ("page-1|", "board-1|c1"). */
 export const attachKey = (a: { entryId: string; boxId?: string }): string => a.entryId + '|' + (a.boxId ?? '');
@@ -64,13 +66,13 @@ export function styleGuideOf(entryId: string): StyleGuide | null {
   return isStyleGuide(e.pageSettings?.styleGuide) ? e.pageSettings.styleGuide : null;
 }
 
-/** The type of a Page, as its menus are chosen (reorg/pageTypes.ts): kept in its Doc's `docSettings.menuType`, else the page's own `pageSettings.menuType`; null for a Page that has none, which keeps today's menus. Written by Page Settings and by a preset (their tips); read here, once. */
+/** The type of a Page, as its menus are chosen (reorg/pageTypes.ts typeOf, the table's own rule): a Page whose structure is a script is a script (a real screenplay keeps no type), a Board has none; otherwise the one kept in its Doc's `docSettings.menuType`, else the page's own `pageSettings.menuType`; null for a Page that has none, which keeps today's menus. Written by Page Settings and by a preset (their tips); read here, once. */
 export function menuTypeOf(entryId: string): string | null {
   const e = getJournalEntry(entryId);
   if (!e) return null;
   const set = madeDocOf(e);
   const own = (set?.docSettings as { menuType?: unknown } | undefined)?.menuType ?? (e.pageSettings as { menuType?: unknown } | undefined)?.menuType;
-  return typeof own === 'string' && own ? own : null;
+  return typeFromFacts({ pageType: e.pageType, menuType: typeof own === 'string' && own ? own : null });
 }
 
 const isClear = (v: unknown): boolean => v === null || v === 'none';

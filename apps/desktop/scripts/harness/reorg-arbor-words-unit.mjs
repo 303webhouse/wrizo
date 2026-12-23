@@ -91,7 +91,9 @@ const PASS6 = {
   reorgPartJoinNo: 'Not merged.',
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
   // reorgDocStyleGuide: 'Style guide', reorgDocPageSetup: 'Page setup', reorgDocSpecialParts: 'Special sections', reorgSpecialTitle: 'Title page', reorgPresetGroupWeb: 'Web and journalism',
-  reorgDocStyleGuide: 'Style guide', reorgDocPageSetup: 'Page settings', reorgDocSpecialParts: 'Special sections', reorgSpecialTitle: 'Title page', reorgPresetGroupWeb: 'Web and journalism',
+  // SUPERSEDED (POLISH, Dec 23; Fable, 12:00 am: "It is Style Guide everywhere."). As it stood, verbatim:
+  // reorgDocStyleGuide: 'Style guide', reorgDocPageSetup: 'Page settings', reorgDocSpecialParts: 'Special sections', reorgSpecialTitle: 'Title page', reorgPresetGroupWeb: 'Web and journalism',
+  reorgDocStyleGuide: 'Style Guide', reorgDocPageSetup: 'Page settings', reorgDocSpecialParts: 'Special sections', reorgSpecialTitle: 'Title page', reorgPresetGroupWeb: 'Web and journalism',
 };
 // SUPERSEDED (Nov 21): const UNSET = ['reorgSwatchPale', 'reorgSwatchGrey', 'reorgSwatchBlue', 'reorgSwatchBrass', 'reorgSwatchOrange', 'reorgLensLabel'];
 const ANSWERS = { reorgSwatchPale: 'Olive', reorgSwatchGrey: 'Sea', reorgSwatchBlue: 'Cold blue', reorgSwatchBrass: 'Madder', reorgSwatchOrange: 'Honey', reorgOwnColour: 'Custom…', reorgLensLabel: 'Tutor lenses', reorgLensAskPlaceholder: 'Ask about this Page…' };
