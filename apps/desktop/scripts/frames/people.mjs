@@ -42,7 +42,8 @@ export async function seed(app, ctx, boards) {
   const refs = await app.evalJs(`(async () => { const out = []; for (const p of [await __portrait('#c5cbd3'), await __portrait('#d8d2c4'), await __shield('wave'), await __shield('bar')]) { const a = await wrizoFiles.addFile(p, out.length + '.png'); out.push(a.ref || a.why); } return out; })()`);
   const made = boards(refs);
   await app.evalJs(`(() => { for (const [id, text, boxes] of ${J(made)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes }); window.wrizoFlushNow(); return true; })()`);
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${made[0][0]}'); null`);
+  // each theme as she wears it today: no switch turned off
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&plans=1${ctx.theme === 'nomad' ? '&nomad=1' : ''}${ctx.theme === 'machina' ? '&arbor2=0&flux3=0' : ''}#/page/${made[0][0]}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.board-canvas [data-box-id]')", { label: 'the Board', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});

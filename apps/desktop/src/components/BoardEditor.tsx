@@ -268,8 +268,8 @@ export function BoardEditor({ id }: { id: string }) {
   const planRowHint = (b: Box): string => (b.planHint && !partOfRow(id, b.id, docOfPage(id))?.written ? b.planHint : '');
   // THE TABLE (G22b; ?plans=1, Machina): one more view of a Board of her own that has a kind of Card, never on a narrow screen
   const tableHere = plansOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
-  // THE PEOPLE CHART (Part C; Machina first): one more view where a Board holds the Person kind, read from the Board, never saved
-  const chartHere = tableHere && theme === 'machina' && kindsOn(boxes).some((k) => k.id === 'person' || k.name.trim().toLowerCase() === 'person');
+  // THE PEOPLE CHART (Part C): one more view where a Board holds the Person kind, read from the Board, never saved; in every theme that has Plans (Fable, Dec 22, 7:32 pm: "the chart in the other three themes")
+  const chartHere = tableHere && kindsOn(boxes).some((k) => k.id === 'person' || k.name.trim().toLowerCase() === 'person');
   const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : [])];
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
   const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
