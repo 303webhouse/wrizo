@@ -102,13 +102,15 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
         <span className="reorg-pub-break" aria-hidden="true" />
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
-        {onExport && <button type="button" className="reorg-pub-btn" data-pub-window onClick={onExport}>{t('exportTitle')}</button>}
-        <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
-        <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => go('md')}>{t('reorgPubMd')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => go('txt')}>{t('reorgPubTxt')}</button>
-        <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => go('html')}>{t('reorgPubHtml')}</button>
+        {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; the other themes keep the row until the window is drawn for them */}
+        {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window onClick={onExport}>{t('exportTitle')}</button> : (<>
+          <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
+          <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => go('md')}>{t('reorgPubMd')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => go('txt')}>{t('reorgPubTxt')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => go('html')}>{t('reorgPubHtml')}</button>
+        </>)}
       </div>
     </div>
   );

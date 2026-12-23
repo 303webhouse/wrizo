@@ -10,6 +10,7 @@
 //   PE5  a page with no board (pe-2 opened): the checkbox is there but disabled, and says there is nothing to include; nothing is added to a file
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-plan-export-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { outOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -65,7 +66,9 @@ async function open(app, id, w = 1366) {
 const sheet = async (app, on) => { await app.evalJs(on ? press('.reorg-top .desk-mode-tab[data-mode-key="publish"]') : press('[data-pub-back]')); await sleep(500); };
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
 const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(400); };
-const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(press('[data-pub-export="md"]')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
+// PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+// const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(press('[data-pub-export="md"]')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
+const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(outOf('md')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
 
 await withHarness(async (app) => {
   await seed(app);

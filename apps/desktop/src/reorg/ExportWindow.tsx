@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, getJournalEntry } from '../store/persistence';
 import { PageSetupZone } from '../components/cascade/PagePanel';
+import { AppSwitch } from '../components/settings/Seg';
+import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { ExportAttach } from './ExportAttach';
 import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, downloadWord, downloadProsePdf, downloadPublication } from './publishing';
 import { attachedOf, includePlanOf, setDocSetting } from './docSettings';
@@ -45,6 +47,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const doc = useMemo(() => readPublication(entryId), [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
   const off = usePickOff(entryId);
   const plan = useIncludePlan(entryId);
+  const breaks = useSyncExternalStore(subscribePageBreaks, getPageBreaks);   // the count at the page's foot, which is the Word file's
   const attached = useAttached(entryId);
   const [way, setWay] = useState<Way>(() => { const last = exportMemoryOf(entryId).last; return isWay(last) ? last : 'docx'; });
   const [name, setName] = useState(() => exportMemoryOf(entryId).name ?? '');
@@ -85,6 +88,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const words = chosen.reduce((n, p) => n + p.words, 0);
   const own = doc.name.trim();
   const picked = WAYS.find((w) => w.id === way)!;
+  // the head's page count: the PDF's own pages; for Word the count at the page's foot, said only while everything goes out and nothing is added
+  const count = way === 'pdf' ? pages?.length ?? 0 : way === 'docx' && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
 
   const run = async (w: Way) => {
     if (before.blocked) return;
@@ -119,7 +124,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M6.5 3.5L3 7l3.5 3.5M3 7h6.5a3.5 3.5 0 0 1 0 7" /></svg>
           </button>
           <span className="wz-export-title">{t('exportTitle')}</span><span aria-hidden="true">·</span><b data-export-doc="">{own || t('reorgUntitled')}</b>
-          <span className="wz-export-sum" data-export-sum="">{fill(t(way === 'pdf' && pages ? 'exportPagesWords' : 'exportWords'), { p: pages?.length ?? 0, w: words.toLocaleString('en-US') })}</span>
+          <span className="wz-export-sum" data-export-sum="">{fill(t(count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })}</span>
           <span className="wz-export-keys">{t('exportKeys')}</span>
           <button type="button" className="wz-export-icon" data-export-close="" aria-label={t('exportClose')} title={t('exportClose')} onClick={onClose}>×</button>
         </header>
@@ -140,7 +145,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
               ))}
             </div>
           </section>
-          <section className="wz-export-how">
+          <section className="wz-export-how" data-drawn="">
             {many && (
               <>
                 <h3>{t('exportWhat')} <span data-export-count="">{fill(t('exportSectionsOf'), { n: chosen.length, m: doc.parts.length })}</span></h3>
@@ -151,10 +156,12 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                 </ul>
               </>
             )}
-            <label className="wz-export-row" data-export-plan="">
-              <span>{t('exportPlan')}</span>
-              <input type="checkbox" className="wz-export-switch" checked={plan} onChange={(e) => { setIncludePlan(entryId, e.target.checked); setDocSetting(entryId, { export: { includePlan: e.target.checked } }); }} />
-            </label>
+            {/* the same switch, in the same row, as Page Numbers below (Fable, Dec 23) */}
+            <div className="wz-export-setup" data-export-plan="">
+              <div className="wz-page-setup"><div className="wz-page-setup-row">
+                <AppSwitch name="includePlan" label={t('exportPlan')} labelClass="wz-page-setup-label" on={plan} onPick={(on) => { setIncludePlan(entryId, on); setDocSetting(entryId, { export: { includePlan: on } }); }} />
+              </div></div>
+            </div>
             <div className="wz-export-row">
               <span>{t('exportSources')}</span>
               <span className="wz-export-attached">{fill(t('exportAttached'), { n: attached.size })}</span>
@@ -170,7 +177,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             <div className="wz-export-preview" data-export-preview="">
               {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
               {way === 'docx' && first && (
-                <div className="wz-export-sheet wz-export-word" data-export-sheet="docx" style={first.face ? { fontFamily: `'${first.face}', serif` } : undefined}>
+                <div className="wz-export-sheet wz-export-word" data-export-sheet="docx" style={{ fontFamily: first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}>
                   {first.name && <b>{first.name}</b>}
                   <div dangerouslySetInnerHTML={{ __html: first.html }} />
                 </div>

@@ -27,6 +27,8 @@
 .wz-export-name{ font-size:16px; font-weight:700; }
 .wz-export-name i{ font-style:normal; font-weight:400; font-size:13px; color:var(--text-mid); }
 .wz-export-card.is-on .wz-export-name{ color:var(--brass); }
+/* by day the orange on pale reads at about 2 to 1: the name stays in the ink and the edge says which (Fable, Dec 23) */
+:root[data-theme='machina'][data-machina2-room='light'] .wz-export-card.is-on .wz-export-name{ color:var(--text-hi); }
 .wz-export-for{ color:var(--text-mid); }
 .wz-export-num{ position:absolute; top:18px; right:58px; color:var(--text-mid); font-size:12px; }
 .wz-export-quick{ position:absolute; top:10px; right:10px; }
@@ -36,7 +38,8 @@
 .wz-export-row{ display:flex; align-items:center; gap:12px; min-height:40px; }
 .wz-export-row > span:first-child{ margin-right:auto; }
 .wz-export-attached{ color:var(--text-mid); }
-.wz-export-switch{ width:18px; height:18px; }
+/* the switches and Page Settings' rows start at the edge the rows above start at (the panel's own inset is the menu's, not the window's) */
+.wz-export-setup .wz-page-setup{ padding:0; }
 .wz-export-btn{ height:30px; padding:0 14px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; cursor:pointer; }
 .wz-export-see{ display:flex; flex-direction:column; align-items:center; gap:14px; }
 .wz-export-preview{ flex:1 1 0; min-height:0; width:100%; display:flex; justify-content:center; }

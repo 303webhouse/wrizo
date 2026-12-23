@@ -2873,7 +2873,7 @@ export const CANONICAL_CHROME = {
   exportTickAll: "Tick Every Part",
   exportName: "Name",
   exportGoDocx: "Export Word File",
-  exportGoPdf: "Export PDF File",
+  exportGoPdf: "Export PDF",
   exportGoHtml: "Export Web Page",
   exportGoMd: "Export Markdown File",
   exportGoTxt: "Export Text File",

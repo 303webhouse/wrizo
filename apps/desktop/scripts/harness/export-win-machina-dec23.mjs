@@ -18,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['XW1', 'XW2', 'XW3', 'XW4', 'XW5', 'XW6', 'XW9', 'XW7', 'XW8', 'XW0'];
+const NAMES = ['XW1', 'XW2', 'XW3', 'XW4', 'XW5', 'XW6', 'XW9', 'XW7', 'XW10', 'XW8', 'XW0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -61,7 +61,7 @@ await withHarness(async (app) => {
     await spy();
     return ids;
   };
-  const sheet = async () => { if (!(await ev("!!document.querySelector('[data-reorg-pub]')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", 'the Publish sheet', 10000); };
+  const sheet = async () => { if (!(await ev("!!document.querySelector('[data-reorg-pub]')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]'); return until("!!document.querySelector('[data-reorg-pub] [data-pub-window]')", 'the Publish sheet', 10000); };
   const openWindow = async () => { await sheet(); await press('[data-pub-window]', 900); };
   const row = (id) => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return e ? { settings: e.pageSettings || null } : null; })()`);
   const title = () => ev("JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').map((p) => p.title + '|' + JSON.stringify(p.docSettings?.export || null)).join(';')");
@@ -130,9 +130,21 @@ await withHarness(async (app) => {
   await frame('export-word-machina-1366');
   ok('XW7 at 1366×768 the name, the button and the ways stand on screen', J(seen) === J([true, true, true, true, true]), seen);
 
+  // ---- XW10, Fable's six (Dec 23) ----
+  const six = await ev(`(() => { const w = document.querySelector('[data-export-window]'); const lefts = [...w.querySelectorAll('.wz-export-how .wz-page-setup-label, .wz-export-how .wz-export-row > span:first-child')].map((e) => Math.round(e.getBoundingClientRect().left));
+    return { ring: getComputedStyle(w).outlineStyle, drawn: !!w.querySelector('.wz-export-how[data-drawn]'), plan: w.querySelector('[data-export-plan] [role="switch"]')?.getAttribute('aria-checked') ?? null, lefts: [...new Set(lefts)], face: getComputedStyle(w.querySelector('[data-export-sheet="docx"]')).fontFamily, sum: w.querySelector('[data-export-sum]').textContent, sheet: { five: document.querySelectorAll('[data-reorg-pub] [data-pub-export]').length, label: !!document.querySelector('[data-pub-exportlabel]'), copies: document.querySelectorAll('[data-reorg-pub] [data-pub-copy]').length } }; })()`);
+  await press('[data-export-way="pdf"] .wz-export-pick', 2000);
+  const pdfWords = (await win())?.go;
+  await ev("document.documentElement.setAttribute('data-machina2-room', 'light'); null"); await sleep(400);
+  const inks = await ev("[...document.querySelectorAll('.wz-export-name')].slice(0, 3).map((e) => getComputedStyle(e).color)");
+  await frame('export-pdf-machina-day-1366');
+  ok('XW10 no ring; the one look; Include Plan is the app\'s switch and the rows start at one edge; the Word page in Times New Roman with its page count; "Export PDF"; by day the chosen name in the ink; the sheet keeps only Export and the two Copies',
+    six.ring === 'none' && six.drawn && six.plan === 'false' && six.lefts.length === 1 && /Times New Roman/.test(six.face) && /^\d+ Pages · /.test(six.sum) && pdfWords === 'Export PDF' && inks[0] === inks[1] && inks[1] === inks[2] && six.sheet.five === 0 && !six.sheet.label && six.sheet.copies === 2, { six, pdfWords, inks });
+
   await open({ theme: 'flux' });
-  await sheet();
-  ok('XW8 in Flux the Publish sheet has no Export button yet', (await ev("!!document.querySelector('[data-reorg-pub]') && !document.querySelector('[data-pub-window]')")) === true);
+  await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);
+  const flux = await ev("({ sheet: !!document.querySelector('[data-reorg-pub]'), door: !!document.querySelector('[data-pub-window]'), five: document.querySelectorAll('[data-reorg-pub] [data-pub-export]').length })");
+  ok('XW8 in Flux the Publish sheet has its five buttons and no Export button yet', flux.sheet && !flux.door && flux.five === 5, flux);
 
   ok('XW0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'export-win-machina' });
