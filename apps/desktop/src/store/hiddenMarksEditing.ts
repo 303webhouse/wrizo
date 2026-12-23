@@ -192,8 +192,19 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
       if (!ends || !ends.collapsed) return false;
       e.preventDefault();
       const text = host.plainNow();
-      const r = k === 'Backspace' ? wordBackspaceAt(text, ends.focus) : wordDeleteAt(text, ends.focus);
+      let r = k === 'Backspace' ? wordBackspaceAt(text, ends.focus) : wordDeleteAt(text, ends.focus);
       if (!r) return true;
+      if (reorgFor(getTheme())) {
+        // right against a mark, a word's delete takes the mark alone; further off, a mark it would cut into goes whole (noteMarks.ts)
+        const mark = noteAt(text, ends.focus, k === 'Backspace');
+        if (mark) {
+          if (!mark.def) commit({ text: text.slice(0, mark.s) + text.slice(mark.e), caret: mark.s, structural: true }, 'atomic');
+          return true;
+        }
+        const end = r.caret + (text.length - r.text.length), w = wholeNotes(text, r.caret, end);
+        if (!w) return true;
+        if (w.s !== r.caret || w.e !== end) r = { text: text.slice(0, w.s) + text.slice(w.e), caret: w.s, structural: true };
+      }
       commit(r, 'atomic');
       return true;
     }
@@ -277,8 +288,10 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const t = Math.min(Math.max(ends.anchor, ends.focus), text.length);
     if (s === t) return;
     e.preventDefault();
-    putOnClipboard(e.clipboardData, copyPayload(text, s, t), !el.closest('[data-talk-card]'));
-    if (e.type === 'cut') { beforeEdit = null; commit(replaceRange(text, s, t, ''), 'atomic'); }
+    // a note's mark is one thing to Copy and Cut: a selection ending inside one takes it whole; a cut that only nibbles a note line's lead cuts nothing
+    const whole = reorgFor(getTheme()) ? wholeNotes(text, s, t) : { s, e: t };
+    putOnClipboard(e.clipboardData, copyPayload(text, whole?.s ?? s, whole?.e ?? t), !el.closest('[data-talk-card]'));
+    if (e.type === 'cut' && whole) { beforeEdit = null; commit(replaceRange(text, whole.s, whole.e, ''), 'atomic'); }
   };
   el.addEventListener('copy', onCopyOrCut);
   el.addEventListener('cut', onCopyOrCut);

@@ -4,6 +4,8 @@
 import { isNoteLine } from '../reorg/footnotes';
 
 export const isEndLabel = (label: string): boolean => /^e\d+$/.test(label);
+/** How long the mark is that her words end with, or 0: Free Write's Backspace takes it whole. */
+export const tipMark = (text: string): number => /(?<!\\)\[\^[\w-]+\]$/.exec(text)?.[0].length ?? 0;
 const roman = (n: number): string => {
   let out = '', left = n;
   for (const [v, r] of [[50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']] as const) while (left >= v) { out += r; left -= v; }
