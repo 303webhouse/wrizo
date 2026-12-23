@@ -13,6 +13,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
+import { underlineOnSheet } from '../reorg/ScriptRename';
 import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
@@ -197,6 +198,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const namesRef = useRef<NamesHost>(null as unknown as NamesHost);
   const namesHost = useMemo<NamesHost>(() => ({
     sections: () => namesRef.current.sections(), here: () => namesRef.current.here(), go: (place) => namesRef.current.go(place), cards: () => namesRef.current.cards(), openCard: (board, card) => namesRef.current.openCard(board, card),
+    script: () => namesRef.current.script(), underline: (places) => namesRef.current.underline(places),
   }), []);
   // her tags are read from the stored Page at each draw, and adding one draws nothing by itself: this does
   const [, setTagsShown] = useState(0);
@@ -959,6 +961,9 @@ export function ScriptEditor({ id }: { id: string }) {
       navigate(`/page/${place.section}`);
     },
     cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')) : []),
+    script: () => (oneScript ? project!.id : id),
+    // Rename Everywhere's places on this Section, underlined on its sheet (reorg/ScriptRename.tsx): the words are not touched
+    underline: (places) => underlineOnSheet(places.filter((p) => p.section === id).flatMap((p) => { const index = docIndexById.get(p.id); return index === undefined ? [] : [{ index, start: p.edit.start, end: p.edit.start + p.edit.removed }]; })),
     // her Card, on its Board: the Board's own Back brings her here again (the trip keeps her line and scroll; nothing opens beside her)
     openCard: (board, card) => {
       const entry = getJournalEntry(board);
