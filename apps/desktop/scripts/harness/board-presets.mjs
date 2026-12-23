@@ -138,8 +138,13 @@ await withHarness(async (app) => {
       rows.push(...await heights());
       words += ' ' + await read();
     }
-    const bad = all.filter((c) => !cardGood(c));
-    ok(`D3 [${tag}] every card: a name, a sentence, and what it makes in words`, dressed && all.length >= 24 && bad.length === 0, { count: all.length, bad: bad.slice(0, 4) });
+    // PARKED (PRESETS-B, Dec 22, People and Houses): Machina's Story door holds one card that makes no Card, People and Houses, saying what it adds instead. The former line, verbatim:
+    //>const bad = all.filter((c) => !cardGood(c));
+    const peopleGood = (c) => !c.id && !c.visual && c.name === 'People and Houses' && c.map > 0 && /^[A-Z].*\.$/.test(c.line) && c.makes === 'Adds two kinds of Card';
+    const bad = all.filter((c) => !cardGood(c) && !peopleGood(c));
+    // PARKED (PRESETS-B, Dec 22, People and Houses): the same, and the one card is there in Machina alone. The former line, verbatim:
+    //>ok(`D3 [${tag}] every card: a name, a sentence, and what it makes in words`, dressed && all.length >= 24 && bad.length === 0, { count: all.length, bad: bad.slice(0, 4) });
+    ok(`D3 [people successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses once in Machina and nowhere else`, dressed && all.length >= 24 && bad.length === 0 && all.filter(peopleGood).length === (theme === 'machina' ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
 
     const deckNoted = noted.filter((m) => !m.visual).map((m) => m.id);
     const faint = noted.filter((m) => !(m.ratio >= 3 && m.onCard));
