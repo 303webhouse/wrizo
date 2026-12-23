@@ -95,3 +95,17 @@
   :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-reorg-pin-toggle][aria-pressed='true']{ position:absolute; bottom:4px; right:96px; }
   :root[data-theme] .wz-reorg-unfiled-row:not(#_):is(:hover, :focus-within) > :is([data-row-more], [data-unfiled-file], [data-unfiled-trash], [data-reorg-pin-toggle]){ opacity:1; pointer-events:auto; }
 }
+
+/* SETTINGS IS ONE COLUMN OF ROWS, ONE SHAPE (Fable, Dec 23, the walk, row 9; it wore four). Her choices are switches at the right. Every door (Full Screen, Download
+   Everything, the Privacy Notice, the Terms, Sign Out, Delete My Account) is one full-width fill with its words at the left, small print under it where there is some;
+   Delete My Account stands last and alone. The two folds are rows of the same shape. */
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option]), .wz-fullscreen-toggle, .wz-reorg-session-fold){
+  display:flex; align-items:center; justify-content:flex-start; gap:8px; box-sizing:border-box; width:100%; min-height:var(--drawn-h); height:auto; margin:0; padding:4px 10px;
+  background:var(--drawn-fill); border:0; border-radius:0; box-shadow:none; color:var(--drawn-ink); font:inherit; font-size:var(--drawn-words); text-align:left; text-decoration:none; text-transform:none; letter-spacing:normal; cursor:pointer;
+}
+:root[data-theme='plateau'] .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action, .wz-fullscreen-toggle, .wz-reorg-session-fold){ border-radius:3px; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option]), .wz-fullscreen-toggle, .wz-reorg-session-fold):is(:hover, :focus-visible){ filter:brightness(1.08); }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action, .wz-fullscreen-toggle, .wz-reorg-session-fold):disabled{ opacity:var(--off-word); cursor:default; filter:none; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-download, .wz-cascade-legal){ flex-direction:column; align-items:stretch; gap:4px; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-cascade-row:has(> .wz-fullscreen-toggle){ display:block; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-delete{ display:block; margin-top:18px; }
