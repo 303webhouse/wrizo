@@ -1,21 +1,23 @@
 // TRUST, Dec 22 (Fable, 5:32 pm: "Build 6 now"; the drawing: menus-r2-09, the Footnotes fold at the foot of Sections): footnotes to endnotes and back, EVERY Section in one act, with one Undo, and
 // "press one and the page goes to it". Nothing new is saved: the labels already in her words are renamed. Draft and Revise only (where the list has its row menus). The page does not move.
 // Run (from apps/desktop): node scripts/harness/notes-fold-dec22.mjs   (a box turn, or GitHub Actions)
-import { withHarness } from '../runtime-verify.mjs';
+// the product's own defaults (the first run of this file pinned the old Arbor, `?arbor2=0`, and found no fold there)
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
 
-process.env.WS_PLACE = '1';
-const EXPECTED = 14;
+const EXPECTED = 19;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' | ' + checks[checks.length - 1].detail.slice(0, 300))); }; // eslint-disable-line no-console
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const ONE = 'The harbour keeps two calendars.[^1] The working one runs from the first landing.\n\n[^1]: Two skippers gave the same date without being asked.';
-const TWO = 'Three books survive.[^1] Two agree.[^2]\n\n[^1]: The 1841 book was rebound.\n[^2]: Tonnage is in the old measure.';
+const TWO = 'Three books survive.[^1] Two agree.[^2]\n\n[^1]: The 1841 book was rebound.\n[^2]: Tonnage is in the old measure, and the old measure was changed twice in the years the book covers, so both figures are given.';
 const toEnd = (t) => t.replace(/\[\^(\d+)\]/g, '[^e$1]');
 const PAGE = "(() => ['.mode-pagecol', '.forward-only-editor'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v)).join(','); }).join(' | '))()";
 // what stands just before the caret, and whether it is one point
 const CARET = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.rangeCount || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return { collapsed: s.isCollapsed, before: r.toString().slice(-24) }; })()";
 
+try {
 await withHarness(async (app) => {
   const js = (e) => app.evalJs(e);
   const until = async (expr, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* between screens */ } await sleep(120); } return false; };
@@ -40,7 +42,7 @@ await withHarness(async (app) => {
   const openSections = async (id, theme = 'machina') => {
     await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
     await js(`window.wrizoTheme.set(${J(theme)}); null`);
-    await js(`history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/${id}'); null`);
+    await js(`location.hash = '#/page/${id}'; null`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 });
     await sleep(900);
@@ -66,7 +68,7 @@ await withHarness(async (app) => {
   const after = await storedBoth(toEnd(ONE), toEnd(TWO));
   ok('F4 one press turns every Section\'s footnotes into endnotes', after[0] === toEnd(ONE) && after[1] === toEnd(TWO), after);
   ok('F5 the open page shows its new marker, and the page has not moved', (await js("document.querySelector('.forward-only-editor').textContent.includes('[^e1]')")) && (await js(PAGE)) === before, `${before} -> ${await js(PAGE)}`);
-  ok('F6 the fold says Endnotes now, with Endnotes pressed and an Undo', (await js(`/Endnotes/.test(${FOLD}.textContent)`)) && (await pressed()) === 'footnote:false endnote:true' && (await js("!!document.querySelector('.wz-sliver [data-parts-undo]')")), await pressed());
+  ok('F6 the fold says Endnotes now, with Endnotes pressed and an Undo', (await js(`/Endnotes/i.test(${FOLD}?.textContent ?? '')`)) && (await pressed()) === 'footnote:false endnote:true' && (await js("!!document.querySelector('.wz-sliver [data-parts-undo]')")), await pressed());
   await press('.wz-sliver [data-parts-undo]'); await sleep(700);
   const undone = await storedBoth(ONE, TWO);
   ok('F7 one Undo puts both Sections back to the letter', undone[0] === ONE && undone[1] === TWO, undone);
@@ -84,6 +86,23 @@ await withHarness(async (app) => {
   ok('F10 pressing a note in another Section opens that Section', await js("location.hash.includes('ns-2')"), await js('location.hash'));
   ok('F11 and her caret stands just after that note\'s mark', !!there && there.collapsed && there.before.endsWith('agree.[^2]'), there);
 
+  // ---- the dress, as drawing 09 (Fable, 6:45 pm), measured at 2560 x 1250 and 1366 x 768 ----
+  const DRESS = `(() => { const f = document.querySelector('.wz-sliver [data-notes]'); if (!f) return null; const px = (e, p) => parseFloat(getComputedStyle(e)[p]); const head = f.querySelector('[data-notes-fold] .reorg-parts-head'); const b = [...f.querySelectorAll('[data-notes-to]')]; const rows = [...f.querySelectorAll('[data-note-row]')]; const words = rows.map((r) => r.querySelector('.wz-note-words'));
+    return { head: head && px(head, 'fontSize'), caps: head && getComputedStyle(head).textTransform + ' ' + getComputedStyle(head).fontVariantCaps, btnH: b.map((x) => Math.round(x.getBoundingClientRect().height)), btnTop: b.map((x) => Math.round(x.getBoundingClientRect().top)), btnFont: b.map((x) => px(x, 'fontSize')), fill: b.map((x) => getComputedStyle(x).backgroundColor),
+      pitch: rows.length > 1 ? Math.round(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) : null, font: words[0] && px(words[0], 'fontSize'), face: words[0] && getComputedStyle(words[0]).fontFamily, long: words[2] && { cut: words[2].scrollWidth > words[2].clientWidth + 1, h: Math.round(words[2].getBoundingClientRect().height), overflow: getComputedStyle(words[2]).textOverflow } }; })()`;
+  for (const [w, h] of [[2560, 1250], [1366, 768]]) {
+    await app.emulateDpr(1, w, h);
+    await openSections('ns-1');
+    const d = await js(DRESS);
+    if (w === 2560) {
+      ok('D1 the head is one of the menu\'s labels: capitals, 13, the count beside it', !!d && d.head === 13 && /uppercase|small-caps/.test(d.caps), d);
+      ok('D2 the switch is two filled buttons side by side, 36 high, words 15', !!d && d.btnH.every((x) => x >= 35 && x <= 37) && d.btnTop[0] === d.btnTop[1] && d.btnFont.every((x) => x === 15) && d.fill.every((c) => c !== 'rgba(0, 0, 0, 0)') && d.fill[0] !== d.fill[1], d);
+      ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && /Garamond/i.test(d.face) && d.pitch >= 28 && d.pitch <= 34, d);
+      ok('D4 a long note is one line, cut with an ellipsis', !!d && d.long?.cut && d.long.overflow === 'ellipsis' && d.long.h <= 24, d && d.long);
+    } else ok('D5 at 1366 the rows are about 24 apart', !!d && d.pitch >= 22 && d.pitch <= 27, d);
+  }
+  await app.emulateDpr(1, 1920, 1080);
+
   await openSections('ns-plain');
   ok('F12 a Page with no notes has no fold at all', (await js(`!${FOLD}`)) && (await js("!!document.querySelector('.wz-sliver .reorg-parts-list')")), await js(`${FOLD}?.textContent ?? 'none'`));
   for (const theme of ['plateau', 'flux']) {
@@ -91,6 +110,9 @@ await withHarness(async (app) => {
     ok(`F13 in ${theme === 'plateau' ? 'Arbor' : 'Flux'} the fold stands and can be read`, await js(`(() => { const f = ${FOLD}; const r = f && f.getBoundingClientRect(); return !!r && r.width > 100 && r.height >= 20 && document.querySelectorAll('.wz-sliver [data-note-row]').length === 3; })()`), await js(`${FOLD}?.textContent ?? 'no fold'`));
   }
 });
+} catch (e) {
+  ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));
+}
 
 const failed = checks.filter((c) => !c.pass).length;
 const short = checks.length < EXPECTED;
