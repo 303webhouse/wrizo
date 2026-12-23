@@ -46,7 +46,7 @@ const CENSUS = `(() => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const n = walk.currentNode, t = n.nodeValue.trim(); if (!t || !/[A-Za-z0-9]/.test(t)) continue; const e = n.parentElement; if (!e) continue;
-    const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+    const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top + r.height / 2 > H || r.top + r.height / 2 < 0) continue;   // a word whose middle is outside the window is not read (it has no panel behind it to find)
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const cx = Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), cy = Math.min(H - 1, Math.max(0, r.top + r.height / 2)); const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
@@ -77,7 +77,7 @@ const CENSUS = `(() => {
   for (const svg of document.querySelectorAll('button svg, [role="button"] svg, .wz-reorg-box svg')) {
     const e = svg.closest('.wz-reorg-box') || svg.closest('button,[role="button"]'); if (!e) continue;
     if (!e.closest('[disabled],[aria-disabled="true"]') && !svg.closest('.wz-reorg-box')) continue;   // an icon that is off, or the icon in a rail box (the pins)
-    const r = svg.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+    const r = svg.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top + r.height / 2 > H || r.top + r.height / 2 < 0) continue;   // a word whose middle is outside the window is not read (it has no panel behind it to find)
     const cs = getComputedStyle(svg); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;
     let op = 1; for (let a = svg; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
