@@ -22,7 +22,9 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 const THEMES = [
   // `guide`: each theme's own word for the heading (Arbor and Flux say "Style guide", as the Wrizors ruled for them)
-  { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style guide' }, { id: 'flux', name: 'flux', guide: 'Style guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
+  // SUPERSEDED (POLISH, Dec 23; Fable, 12:00 am: "It is Style Guide everywhere."). As it stood, verbatim:
+  // { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style guide' }, { id: 'flux', name: 'flux', guide: 'Style guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
+  { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style Guide' }, { id: 'flux', name: 'flux', guide: 'Style Guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
 ];
 const WORDS = 'The harbour keeps two calendars. The official one runs from January.';
 const STORE = "(() => JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))()";
@@ -35,6 +37,9 @@ const READ = `(() => { const s = document.querySelector('.wz-sliver-panel [data-
   return { first: !type || !!(s.compareDocumentPosition(type) & Node.DOCUMENT_POSITION_FOLLOWING), head: s.querySelector('.wz-sliver-h')?.textContent,
     guides: [...s.querySelectorAll('[data-style-guide]')].map((b) => [b.textContent, b.getAttribute('aria-checked') === 'true']),
     line: s.querySelector('[data-style-setby-words]')?.textContent || null, lock: vis(s.querySelector('[data-style-setby] svg')), change: vis(s.querySelector('[data-style-change]')), back: s.querySelector('[data-style-back]')?.textContent || null, rows }; })()`;
+// every word of Page Settings' rows with its size: [word, px, the Style Guide row, the "Apply to All Sections" line] (Fable, Dec 23, 12:00 am: two of them were smaller in Nomad)
+const SIZES = `(() => { const b = document.querySelector('[data-text-fold-body="pagesetup"]'); if (!b) return null;
+  return [...b.querySelectorAll('.wz-page-setup-label, .wz-page-setup-apply')].filter((e) => e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 22), parseFloat(getComputedStyle(e).fontSize), !!e.closest('.reorg-guide-row'), e.classList.contains('wz-page-setup-apply')]); })()`;
 // one Page Settings fold's zone: which rows it draws, and which are greyed
 const ZONE = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup'); if (!z) return null;
   const margins = z.querySelector('.wz-page-setup-seg [role=radio]'), range = z.querySelector('input[type=range]'), num = z.querySelector('[data-switch=pageNumbers]');
@@ -107,6 +112,7 @@ try {
 
       await click('[data-text-fold="pagesetup"]', 800);
       const page = await ev(ZONE('pagesetup'));
+      const paperSizes = await ev(SIZES);
       ok(`S6 ${T} Page Settings does not repeat the three rows; the rest stay`, !!page && !page.margins && !page.spacing && !page.numbers && page.headers && page.footers && page.apply && page.def, page);
       // SUPERSEDED (Fable, Dec 22, 8:58 pm; picture menus-2-12: Section Settings has its own "Set by APA" line and Change). As it stood:
       // await click('[data-text-fold="sectionsetup"]', 800);
@@ -142,6 +148,8 @@ try {
       const none = await ev(READ);
       await click('[data-text-fold="pagesetup"]', 800);
       const bz = await ev(ZONE('pagesetup'));
+      const blankSizes = await ev(SIZES);
+      ok(`N1 ${T} Page Settings' words are one size: the Style Guide row and "Apply to All Sections" as the rows round them`, !!paperSizes && !!blankSizes && blankSizes.some((r) => r[2]) && paperSizes.some((r) => r[3]) && new Set([...paperSizes, ...blankSizes].map((r) => r[1])).size === 1, { paperSizes, blankSizes });
       ok(`S8 ${T} an Article has the Style Guide; a Page with no type has none, and keeps all its Page Settings rows`, !!art && art.head === theme.guide && none === null && !!bz && bz.margins && bz.spacing && bz.numbers && bz.headers, { art: art && art.head, none, bz });
 
       const size = { machina: 15, arbor: 16, flux: 15, nomad: 15.5 }[theme.name], pitch = theme.name === 'nomad' ? 44 : 36;
