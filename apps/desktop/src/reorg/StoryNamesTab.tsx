@@ -49,9 +49,8 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
 
   const go = (row: StoryRow) => {
     const editor = document.querySelector<HTMLElement>('.forward-only-editor');
-    const live = editor ? editorPlainText(editor) : null;
     // looked for again in the words as they stand, so the place is the one on the screen
-    const sections = storySections(entryId).map((s) => (s.id === entryId && live !== null ? { id: s.id, text: readNotes(live).body } : s));
+    const sections = storySections(entryId);
     const view = storyNames(boards(sections), sections);
     const fresh = [...view.characters, ...view.locations].find((r) => r.board === row.board && r.card === row.card);
     if (!fresh) return;
@@ -120,11 +119,13 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
 });
 
 // The helpers stand at the foot (function declarations are hoisted): the hooks-order scanner on a Windows checkout reads a `return` above a component as an early return.
-/** The story's Sections as her Page has them, each with its words (the footnotes' own lines are not its words here). */
+/** The story's Sections as her Page has them, each with its words (the footnotes' own lines are not its words here). The open Section's words are the screen's: the Page saves them on its own clock, and a count on the same two seconds could read the words from before. */
 function storySections(entryId: string): { id: string; text: string }[] {
   const entry = getJournalEntry(entryId);
   if (!entry) return [];
-  return partsOfDoc(entry).parts.filter((p) => p.kind === 'text').map((p) => ({ id: p.id, text: readNotes(getJournalEntry(p.id)?.text ?? '').body }));
+  const editor = document.querySelector<HTMLElement>('.forward-only-editor');
+  const shown = editor ? editorPlainText(editor) : '';
+  return partsOfDoc(entry).parts.filter((p) => p.kind === 'text').map((p) => ({ id: p.id, text: readNotes((p.id === entryId && shown) || (getJournalEntry(p.id)?.text ?? '')).body }));
 }
 
 /** The words at a place, on the screen: her caret just after them (never selecting, so typing can't replace them), brought into view and lit in Search's own mark for a moment (the Footnotes fold's way). */
