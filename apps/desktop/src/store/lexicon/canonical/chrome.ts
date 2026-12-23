@@ -2860,6 +2860,11 @@ export const CANONICAL_CHROME = {
   scriptScenesCol: "Scenes",
   scriptSpeechesCol: "Speeches",
   scriptNextPlace: "Next Place",
+  // the Scenes tab's foot (SCRIPT, Dec 23; menus-r2 02)
+  scriptNewScene: "New Scene",
+  scriptNewAct: "New Act",
+  scriptNoScenes: "No Scenes",
+  scriptNewTitle: "Title Page",
   scriptHerCard: "Her Card",
   scriptNamesEmpty: "No names yet. Characters and locations list themselves here as you write them.",
   storyNamesSectionsCol: "Sections",

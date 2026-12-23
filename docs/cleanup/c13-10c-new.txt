@@ -2885,3 +2885,8 @@ reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise
 scriptRenameCardAsk=Put {name} on {card}'s Card too?
 scriptRenameCardAdd=Add
 scriptRenameCardDone={name} is on {card}'s Card too.
+# THE SCENES TAB (SCRIPT, Dec 23)
+scriptNewScene=New Scene
+scriptNewAct=New Act
+scriptNoScenes=No Scenes
+scriptNewTitle=Title Page
