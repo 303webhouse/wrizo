@@ -1,7 +1,9 @@
 // TRUST: A 50,000-WORD PAGE WITH 40 NOTES, KEY BY KEY (Fable, Dec 22, 6:45 pm: the raised numbers' box turn; on a runner tonight, as CHAT 1 runs no PC leg). A MEASUREMENT: run it on the build before and after, and compare.
 // Draft: letters typed at the start of a paragraph that ends in a note mark, and of one that does not. Free Write: letters at the tip. Each key read from keydown to the frame after it.
 // Run: on Actions (harness.yml, files=trust-measure-raised-50k-dec22.mjs). Not a box turn locally.
-import { withHarness } from '../runtime-verify.mjs';
+// the app as a writer has it: the harness's older defaults turn the reorganised screens off, and then no mark is drawn
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const VOCAB = ['the', 'writer', 'kept', 'going', 'past', 'midnight', 'and', 'a', 'quiet', 'river', 'ran', 'under', 'window', 'of', 'room', 'where', 'she', 'had', 'left', 'her', 'coat'];
 const lines = []; { let w = 0, i = 7; while (w < 50000) { const len = 40 + (i % 90), line = []; for (let k = 0; k < len && w < 50000; k += 1) { line.push(VOCAB[(i * 7 + k * 3) % VOCAB.length]); w += 1; } lines.push(line.join(' ') + '.'); i += 13; } }
