@@ -273,7 +273,14 @@ await withHarness(async (app) => {
     await press('None');
     return [Object.values(got).every(([w, want]) => Math.abs(w - want) <= 3), got];
   });
-  await tried('S22 the strip of a Card at the window\'s foot is on the screen', async () => { await pick('cs-h'); const s = await ev(STRIP); await clear(); return [!!s && s.t >= 0 && s.t + s.h <= VIEW[1] && s.l >= 0 && s.l + s.w <= VIEW[0], s]; });
+  await tried('S22 the strip of a Card at the window\'s foot is on the screen', async () => {
+    const shows = (s) => !!s && s.t >= 0 && s.t + s.h <= VIEW[1] && s.l >= 0 && s.l + s.w <= VIEW[0];
+    // a small Card low on the Board, grown past the foot by the shape she picks: the next shape must still be there to press (S20)
+    await pick('cs-i'); await press('Circle'); const grown = await ev(STRIP); await press('None'); await clear();
+    // a Card grown by long words: its middle can be under the window, so it is pressed on the part that shows
+    const c = await canvas(), m = middle(c, await now('cs-h')); await click({ x: m.x, y: Math.min(m.y, VIEW[1] - 40) }); const low = await ev(STRIP); await clear();
+    return [shows(grown) && shows(low), { grown: grown && [grown.t, grown.h], low: low && [low.t, low.h], middle: m }];
+  });
   await tried('S21 while a joined Card is turned nothing is selected', async () => {
     const t = await pick('cs-e'); const h = await ev(HANDLE); if (!h) return [false, 'no handle'];
     const mid = on(t.c, t.b, [0.5, 0.5]), foot = await ev("document.querySelector('.board-canvas [data-box-id=\"cs-e\"] > .board-card-footer')?.textContent || ''"), got = [];
