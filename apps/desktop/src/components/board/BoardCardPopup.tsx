@@ -25,8 +25,10 @@ import { escapeTyped } from '../../store/hiddenMarks';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face,
 }: {
+  // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
+  face?: ReactNode;
   // BESIDE THE PEOPLE CHART (reorg/PeopleChartView.tsx): the Card stands at the chart's right, nothing dims and the chart stays pressable. Esc closes it as ever; Tab is not held inside it. Absent, the pop-up.
   beside?: { top: number; right: number; width: number };
   tagCard?: TagCardRef;   // T2: a text Card of her own, where "#" offers her tags (TagPicker.tsx); absent for a Sheet, a lettering box or a ported Card
@@ -516,7 +518,7 @@ export function BoardCardPopup({
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px` } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
-        className={panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}
+        className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}`}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal={beside ? undefined : true}
@@ -572,6 +574,7 @@ export function BoardCardPopup({
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
         </div>
+        {face}
         {facts}
         <div
           ref={elRef}

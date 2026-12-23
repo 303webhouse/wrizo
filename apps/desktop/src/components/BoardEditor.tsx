@@ -120,7 +120,7 @@ import { registerFlush } from '../store/flushRegistry';
 import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_W, NEW_CARD_H, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
-import { CardFacts, CardKindPanel } from '../reorg/CardFields';
+import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -1610,7 +1610,8 @@ export function BoardEditor({ id }: { id: string }) {
       beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && !placeFacts(id, boxes, popupBox, setBoxes) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
-        facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
+        face: faceKind(boxes, popupBox) ? <CardFace key={popupBox.id} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
+        facts: <CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}

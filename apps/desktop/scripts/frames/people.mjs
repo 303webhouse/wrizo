@@ -3,6 +3,7 @@
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=2560,1366 -f tones=dark,light \
 //      -f screens_file=apps/desktop/scripts/frames/people.mjs -f screens=pick-portrait,picked,seat-places,seat-set
 // and the People chart (world-a 02 to 04): -f screens=people-family,people-houses,people-loop
+// and the face of a Person or a House: -f screens=face-chart,face-house,face-grid,face-none
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 export const AT = '2026-04-01T00:00:00.000Z';
@@ -89,7 +90,25 @@ const chartBoards = (loop) => (refs) => {
 };
 const chart = async (app, ctx, mode, loop) => { await seed(app, ctx, chartBoards(loop)); await press(app, '.show-as-btn[data-view="chart"]', 1200); await press(app, `[data-chart-mode="${mode}"]`, 1200); await settle(app); };
 
+// the face (world-a 02 and 03): her words and a tag, a Page as her Bio, a place as the Seat
+const faceBoards = (refs) => {
+  const [[id, title, boxes]] = chartBoards(false)(refs);
+  const set = (cardId, change) => boxes.map((b) => (b.id === cardId ? { ...b, ...change, fields: { ...b.fields, ...(change.fields || {}) } } : b));
+  let out = set('jory', { text: 'Jory Oake\nMaren\u2019s brother. Sails the salt barges and is never where he said. #varn', fields: { bio: { e: 'fr-bio' } } });
+  const after = out.map((b) => (b.id === 'oake' ? { ...b, fields: { ...b.fields, seat: to('varn'), history: { e: 'fr-history' } } } : b));
+  const person = { ...PERSON, cardKindDef: { ...PERSON.cardKindDef, fields: [...PERSON.cardKindDef.fields, link('bio', 'Bio', 'page')] } };
+  const house = { ...HOUSE, cardKindDef: { ...HOUSE.cardKindDef, fields: [...HOUSE.cardKindDef.fields, link('history', 'History', 'page')] } };
+  return [[id, title, [...after.filter((b) => b.id !== PERSON.id && b.id !== HOUSE.id), card('varn', 'Varn', 0.4, 0.8, { cardKind: 'pl' }), person, house, def('pl', 'Place', [])]]];
+};
+const pages = async (app) => app.evalJs(`(() => { for (const [id, words] of [['fr-bio', ${J('He was born the flood year and has not forgiven the water for it. '.repeat(20))}], ['fr-history', ${J('The Oakes have kept the harbour since before the flood. '.repeat(30))}]]) window.wrizoCreateJournalPage({ id, text: words, createdAt: ${J(AT)}, source: 'page', origin: 'loose' }); window.wrizoFlushNow(); return true; })()`);
+const faced = async (app, ctx) => { await seed(app, ctx, faceBoards); await pages(app); };
+const inChart = async (app, mode, sel) => { await press(app, '.show-as-btn[data-view="chart"]', 1200); await press(app, `[data-chart-mode="${mode}"]`, 1200); await press(app, sel, 1300); await settle(app); };
+
 export default {
+  'face-chart': async (app, ctx) => { await faced(app, ctx); await inChart(app, 'family', '[data-chart-row] [data-chart-card="jory"]'); },
+  'face-house': async (app, ctx) => { await faced(app, ctx); await inChart(app, 'houses', '[data-chart-house="oake"] .wz-pc-house-head'); },
+  'face-grid': async (app, ctx) => { await faced(app, ctx); await openCard(app, 'jory'); await settle(app); },
+  'face-none': async (app, ctx) => { await faced(app, ctx); await openCard(app, 'hull'); await settle(app); },
   'people-family': async (app, ctx) => { await chart(app, ctx, 'family', false); },
   'people-houses': async (app, ctx) => { await chart(app, ctx, 'houses', false); },
   'people-loop': async (app, ctx) => { await chart(app, ctx, 'family', true); await press(app, '[data-chart-row] [data-chart-card="jory"]', 1200); await settle(app); },
