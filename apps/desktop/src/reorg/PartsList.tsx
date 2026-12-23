@@ -22,6 +22,10 @@ import { routeForEntry } from '../store/routeForEntry';
 import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
+import { markersIn, readNotes, type NoteKind } from './footnotes';
+import { putNotesBack, switchSections, type NoteTexts } from './noteActs';
+import { pageTypeStyle } from '../store/fontRoster';
+import { wantNote } from './noteJump';
 import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
 import {
   ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, putBackParts, restoreOrder, runOf, setPartColor, setPartLevel, trashFacts, trashToken, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
@@ -95,7 +99,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   // follows the store (a rename in the top rail, a pull, a tool's write), never her keystrokes: the signature changes only with what the list draws
   useSyncExternalStore(subscribe, () => {
     const latest = getJournalEntry(entry.id) ?? entry;
-    return partsOfDoc(latest).parts.map((p) => `${p.id}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sectionScenes(p.id)) : ''}`).join('\u0001');
+    return partsOfDoc(latest).parts.map((p) => `${p.id}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sectionScenes(p.id)) : ''}:${stage === 'build' || stage === 'edit' ? JSON.stringify(readNotes(getJournalEntry(p.id)?.text ?? '').notes) : ''}`).join('\u0001');
   });
   const [structOpen, setStructOpen] = useState(false);
   const latest = getJournalEntry(entry.id) ?? entry;
@@ -108,7 +112,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const scheme = useDocScheme(entry.id);
   const openPicker = (id: string, el: Element) => { const r = el.getBoundingClientRect(); setOpenMenu(null); setPicker({ id, at: { left: Math.round(r.left), top: Math.round(r.bottom + 4) } }); };
   const [said, setSaid] = useState<string | null>(null);
-  const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | { kind: 'scene'; token: SceneMove } | null>(null);
+  const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | { kind: 'scene'; token: SceneMove } | { kind: 'notes'; texts: NoteTexts } | null>(null);
+  const [notesOpen, setNotesOpen] = useState(true);
   const listRef = useRef<HTMLElement>(null);
 
   const menus = stage === 'build' || stage === 'edit';
@@ -426,11 +431,27 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const back = () => {
     if (!undo) return;
     save();
-    const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : undo.kind === 'scene' ? undoSceneMove(undo.token) : !!docId && restoreOrder(docId, undo.shape);
+    const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : undo.kind === 'scene' ? undoSceneMove(undo.token) : undo.kind === 'notes' ? putNotesBack(undo.texts) : !!docId && restoreOrder(docId, undo.shape);
     flushNow();
     if (done && (undo.kind === 'split' || undo.kind === 'join')) adoptOpenScript(undo.kind === 'split' ? undo.token.sourceId : undo.token.keepId);
     say(t(done ? 'reorgPartsUndone' : 'reorgPartsUndoNo'));
   };
+
+  // THE FOOTNOTES FOLD (TRUST, Dec 22; menus-r2-09): every note of every Section, in the order their marks stand; one switch turns them all; a press goes to one. Nothing new is saved: labels in her words.
+  const notes = !menus ? [] : parts.filter((p) => p.kind !== 'script').flatMap((p) => {
+    const r = readNotes(getJournalEntry(p.id)?.text ?? '');
+    const order = markersIn(r.body);
+    const at = (label: string) => { const i = order.indexOf(label); return i < 0 ? order.length : i; };
+    const face = pageTypeStyle(getJournalEntry(p.id)?.pageSettings?.face, undefined).fontFamily;   // her note reads in its Section's own face, as on the page
+    return [...r.notes].sort((a, b) => at(a.label) - at(b.label)).map((n) => ({ part: p.id, face, ...n }));
+  });
+  const allFoot = notes.every((n) => !n.endnote), allEnd = notes.length > 0 && notes.every((n) => n.endnote);
+  const switchTo = (to: NoteKind) => {
+    save();   // her unsaved words reach the store first
+    const texts = switchSections(parts.filter((p) => p.kind !== 'script').map((p) => p.id), to);
+    if (texts.length) say(t(to === 'endnote' ? 'reorgNotesNowEnd' : 'reorgNotesNowFoot'), { kind: 'notes', texts });
+  };
+  const goNote = (part: string, label: string) => { wantNote(part, label); open(part); };   // open() is a no-op for the Section she is in
 
   // SCRIPT batch 3, item 14: the scenes of each screenplay Section, under its row, in the Front menu's tab (the top rail's drop stays the plain list)
   const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sectionScenes(p.id)] as const) : []);
@@ -632,6 +653,30 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           );
         })}
       </ol>
+      {notes.length > 0 && (
+        <div className="wz-notes" data-notes="">
+          <button type="button" className="wz-notes-fold" data-notes-fold="" aria-expanded={notesOpen ? 'true' : 'false'} onClick={() => setNotesOpen((o) => !o)}>
+            <span className="reorg-parts-head">{t(allEnd ? 'reorgNotesEnd' : 'reorgNotesFoot')} <span className="wz-notes-count">{notes.length}</span></span><span className="reorg-parts-structure-fold" aria-hidden="true">{notesOpen ? '▾' : '▸'}</span>
+          </button>
+          {notesOpen && (
+            <>
+              <div className="wz-notes-switch mode-seg" role="group">
+                <button type="button" className={`reorg-parts-tool${allFoot ? ' on' : ''}`} data-notes-to="footnote" aria-pressed={allFoot} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('footnote')}>{t('reorgNotesFoot')}</button>
+                <button type="button" className={`reorg-parts-tool${allEnd ? ' on' : ''}`} data-notes-to="endnote" aria-pressed={allEnd} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('endnote')}>{t('reorgNotesEnd')}</button>
+              </div>
+              <ol className="wz-notes-list">
+                {notes.map((n, i) => (
+                  <li key={`${n.part}:${n.label}`}>
+                    <button type="button" className="reorg-parts-tool wz-note-row" data-note-row={i} onMouseDown={(e) => e.preventDefault()} onClick={() => goNote(n.part, n.label)}>
+                      <span className="wz-note-num">{i + 1}</span><span className="wz-note-words" style={{ fontFamily: n.face ?? 'var(--font-prose)' }}>{n.text.trim() || t('reorgNotesEmpty')}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </div>
+      )}
       {picker && (() => { const pp = parts.find((x) => x.id === picker.id); if (!pp) return null;
         return <ColourPicker key={pp.id} partId={pp.id} partName={pp.name || fill(t('reorgPartN'), { n: pp.n })} current={pp.hex ?? pp.color} at={picker.at} onClose={() => setPicker(null)} />; })()}
       <div className="reorg-parts-live" role="status">
