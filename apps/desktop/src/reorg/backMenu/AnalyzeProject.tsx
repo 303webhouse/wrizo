@@ -8,6 +8,7 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { plansOn } from '../../store/plansGate';
 import { openInText } from '../pageStage';
 import { LEVELS, structureFacts, structureQuestions, type LevelId } from './analyzeFacts';
+import { sizeAt } from '../../store/sizeAt';
 
 // ANALYZE MY PROJECT (build step 5, the first slice; Fable, Dec 10, 7:31 am; drawings F18 and F19). A card at the top of Feedback and, on a press, a wide drawer beside the Back menu, over the page: nothing
 // under it moves. NO AI is called. With AI on, "Ask" lays her question in Feedback's composer, unsent; with No AI on, "Copy My Question" copies it. NOTHING IS SAVED: where she was, her ticks and her typed
@@ -26,6 +27,8 @@ export function useAnalyzeKept(page: string): [AnalyzeKept, (next: AnalyzeKept) 
   return [kept.page === page ? kept : fresh(page), setKept];
 }
 
+// the app's own padlock (Forward Lock's drawing, DrawerActions.tsx), never the emoji
+const Padlock = () => <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>;
 const List = () => (
   <svg className="wz-an-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
     <path d="M1 3l1.2 1.2L4.4 2M6.5 3.2H13M1 7.5l1.2 1.2 2.2-2.2M6.5 7.7H13M6.5 12H13M1.5 12h2" />
@@ -108,7 +111,7 @@ export function AnalyzeProject({ t, entryId, noAi, late, inDraft, menuOpen, kept
       if (!menu) return;
       // a window with no room beside the menu: the drawer takes the window, and its × gives the menu back
       if (menu.left < 520) { setPlace({ top: 8, right: 8, width: window.innerWidth - 16, height: window.innerHeight - 16 }); return; }
-      setPlace({ top: Math.round(menu.top), right: Math.round(window.innerWidth - menu.left), width: Math.round(Math.min(694, menu.left - 92)), height: Math.round(menu.height) });
+      setPlace({ top: Math.round(menu.top), right: Math.round(window.innerWidth - menu.left), width: Math.round(Math.min(sizeAt(window.innerWidth, 694, 870), menu.left - 92)), height: Math.round(menu.height) });
     };
     measure();
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
@@ -171,7 +174,7 @@ export function AnalyzeProject({ t, entryId, noAi, late, inDraft, menuOpen, kept
               const walked = kept.walked.has(l.id) && !here && !locked;
               return (
                 <button key={l.id} type="button" className="wz-an-level" data-an-level={l.id} disabled={locked} aria-current={here ? 'step' : undefined} data-an-walked={walked ? '' : undefined} onClick={() => go(l.id)}>
-                  <span className="wz-an-mark" aria-hidden="true">{locked ? '🔒︎' : here ? '■' : walked ? '✓' : i + 1}</span>
+                  <span className="wz-an-mark" aria-hidden="true">{locked ? <Padlock /> : here ? '■' : walked ? '✓' : i + 1}</span>
                   <span data-an-name="">{t(l.name)}</span>
                 </button>
               );

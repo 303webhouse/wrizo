@@ -2615,3 +2615,21 @@ deleteDialogConfirmTrash=Trash
 deleteDialogConfirmRemove=Remove
 # A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
 scriptLayoutNote=A script's layout follows its format. Nothing to set here.
+# PEOPLE AND HOUSES (PRESETS-B, Dec 22): the row in a Board's Presets, its two kinds and their fields (decks/people.ts, store/peopleKinds.ts), and the Worldbuilding Project's People Board line
+peoplePresetName=People and Houses
+peoplePresetLine=A Person Card and a House Card, linked into a family.
+peoplePresetMakes=Adds two kinds of Card
+peoplePresetDone=Person and House are ready: open a Card and choose its Kind.
+peoplePresetHeld=This Board already has Person and House.
+peopleKindPerson=Person
+peopleKindHouse=House
+peopleFieldParent=Parent
+peopleFieldOtherParent=Other Parent
+peopleFieldPartner=Partner
+peopleFieldBorn=Born
+peopleFieldPortrait=Portrait
+peopleFieldBio=Bio
+peopleFieldCrest=Crest
+peopleFieldHistory=History
+peopleFieldSeat=Seat
+guideProjRoomWbPeople=Your people and their Houses, linked into a family

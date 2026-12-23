@@ -996,7 +996,7 @@ export type DeskTermId =
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
   | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
   | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
-  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
+  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomWbPeople' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
   | 'guideProjRoomArtLine' | 'guideProjRoomArtStatement' | 'guideProjRoomArtList' | 'guideProjRoomArtPieces' | 'guideProjRoomArtSketches' | 'guideProjRoomInvLine' | 'guideProjRoomInvPage' | 'guideProjRoomInvSources'
   | 'guideProjRoomInvTimeline' | 'guideProjRoomInvFacts' | 'guideProjRoomWorkLine' | 'guideProjRoomWorkBrief' | 'guideProjRoomWorkStatus' | 'guideProjRoomWorkMinutes' | 'guideProjRoomWorkStake' | 'guideProjRoomResLine'
   | 'guideProjRoomResNotes' | 'guideProjRoomResClippings' | 'guideProjRoomTheLine' | 'guideProjRoomThePage' | 'guideProjRoomTheBoard' | 'guideProjRoomClsLine' | 'guideProjRoomClsAssignment' | 'guideProjRoomClsNotes'
@@ -1182,6 +1182,8 @@ export type DeskTermId =
   | 'mobilePart'
   // PRESETS-B: a Board's four Visual presets (decks/visual.ts)
   | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
+  // PEOPLE AND HOUSES (decks/people.ts, store/peopleKinds.ts): the row in a Board's Presets, its two kinds and their fields
+  | 'peoplePresetName' | 'peoplePresetLine' | 'peoplePresetMakes' | 'peoplePresetDone' | 'peoplePresetHeld' | 'peopleKindPerson' | 'peopleKindHouse' | 'peopleFieldParent' | 'peopleFieldOtherParent' | 'peopleFieldPartner' | 'peopleFieldBorn' | 'peopleFieldPortrait' | 'peopleFieldBio' | 'peopleFieldCrest' | 'peopleFieldHistory' | 'peopleFieldSeat'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
