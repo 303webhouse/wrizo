@@ -4,7 +4,7 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
-const EXPECTED = 26;
+const EXPECTED = 28;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' | ' + checks[checks.length - 1].detail.slice(0, 300))); }; // eslint-disable-line no-console
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -134,6 +134,12 @@ try {
     const composed = await stored('fr-1', imeTo);
     ok('R26 a tablet keyboard composing just after a mark lands after the whole mark', composed === imeTo, composed);
     await app.keyCombo('z'); await stored('fr-1', ONE);
+    await caretTo(mark + 4);
+    for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, modifiers: 2 });
+    await sleep(3000);
+    const word = await read('fr-1');
+    ok('R27 deleting a word back from a mark leaves no half of it', word !== ONE && !/\[\^(?![\w-]+\])/.test(word) && word.split('[').length === word.split(']').length, word);
+    await app.keyCombo('z'); await stored('fr-1', ONE);
     await open('fr-3');
     const wraps = await js(`(() => { const ed = ${LIVE}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), texts = []; let t; while ((t = w.nextNode())) texts.push(t); let bad = 0; const lines = new Set(); const marks = [...ed.querySelectorAll('.md-fn:not(.md-fn-def)')]; for (const m of marks) { let p = texts.indexOf(m.querySelector('.md-mark-hidden').firstChild) - 1; while (p >= 0 && !texts[p].data.length) p -= 1; const prev = texts[p], r = document.createRange(); r.setStart(prev, prev.data.length - 1); r.setEnd(prev, prev.data.length); const a = r.getBoundingClientRect(), b = m.querySelector('.md-fn-n').getBoundingClientRect(); lines.add(Math.round(a.top)); if (Math.abs(a.top - b.top) > a.height * 0.9) bad += 1; } return { marks: marks.length, lines: lines.size, bad }; })()`);
     ok('R21 a raised number stays with the word before it: it never starts a line', wraps.marks === 300 && wraps.lines > 8 && wraps.bad === 0, wraps);
@@ -142,6 +148,12 @@ try {
     await open('fr-2');
     const d3 = await js(DRAWN);
     ok('R16 Free Write draws it the same', d3.some((m) => m.chars === '[^1]' && m.shows === '2' && m.hidden), d3);
+    await js("document.querySelector('.forward-only-editor').focus(); null");
+    await app.type(' end.[^9]'); await sleep(3000);
+    const typed9 = await read('fr-2');
+    await app.key('Backspace'); await sleep(3000);
+    const after9 = await read('fr-2');
+    ok('R28 in Free Write one Backspace after a mark takes the whole mark', typed9.endsWith(' end.[^9]') && after9.endsWith(' end.'), [typed9.slice(-20), after9.slice(-20)]);
   });
 } catch (e) {
   ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));
