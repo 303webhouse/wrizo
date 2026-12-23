@@ -193,9 +193,10 @@ for (const T of THEMES) {
           for (let i = 0; i < nm; i += 1) { await click('.desk-mode-tab', i, 1300); await take(`mode-${i}`); }
           if (nm < 4) missed.push(`modes (${nm} seen)`);
           // 5 the rail's pop-outs
-          const nr = await ev("[...document.querySelectorAll('.wz-strip-item')].filter((e) => e.getBoundingClientRect().width > 0).length");
+          const cats = await ev("[...document.querySelectorAll('[data-category]')].filter((e) => e.getBoundingClientRect().width > 0 && e.classList.contains('wz-strip-item')).map((e) => e.getAttribute('data-category'))");
+          const nr = Array.isArray(cats) ? cats.length : 0;
           for (let i = 0; i < nr; i += 1) {
-            if (await click('.wz-strip-item', i, 1000)) { await take(`rail-${i}`); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); }
+            if (await click(`.wz-strip-item[data-category=${cats[i]}]`, 0, 1000)) { await take(`rail-${i}`); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); }
             // a rail item that is a door leaves the Page: come back to it before the next one
             if (!String(await ev('location.hash')).includes(ids[0])) await goTo(`#/page/${ids[0]}`);
           }
