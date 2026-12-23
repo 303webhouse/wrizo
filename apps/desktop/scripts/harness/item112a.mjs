@@ -296,7 +296,8 @@ await withHarness(async (app) => {
     // the parked lens will pass its flag decorator into is live on this surface.
     await app.evalJs("document.querySelector('.forward-only-editor')?.focus()");
     await app.typeKeys(' **bold** done');
-    await sleep(350);
+    // (Fable, Dec 22: the measuring copy takes her words at her pause, 400 ms after the last key, and no longer on each key; MUT-S0-B below counts the copy's escapes, so this waits for the pause. It was 350)
+    await sleep(900);
     const md = await app.evalJs("(() => ({ bold: document.querySelectorAll('.md-bold').length, marks: document.querySelectorAll('.md-mark').length }))()");
     // ARCHIVED PARK (#13 step 14): archive/item112a.mjs.parked.md record 1
     const mdLit = await app.evalJs("(() => ({ bold: document.querySelectorAll('.forward-only-editor .md-bold').length, escapes: document.querySelectorAll('.forward-only-editor .md-escape.md-mark-hidden').length }))()");
