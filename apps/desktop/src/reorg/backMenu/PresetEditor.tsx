@@ -57,7 +57,7 @@ function shapeOf(d: Draft, from: MyPreset | null): PresetShape {
     const at = r.sectionKey ? d.parts.findIndex((p) => p.key === r.sectionKey) : -1;
     rows.push({ name, level, ...(ask ? { ask } : {}), ...(r.colour ? { colour: r.colour } : {}), ...(at >= 0 ? { section: at } : {}) });
   }
-  return { sections, ...(from?.setup ? { setup: from.setup } : {}), ...(from?.style ? { style: from.style } : {}), rows };
+  return { sections, ...(from?.setup ? { setup: from.setup } : {}), ...(from?.style ? { style: from.style } : {}), ...(from?.type ? { type: from.type } : {}), rows };
 }
 
 const Glyph = ({ d }: { d: string }) => <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1"><path d={d} /></svg>;
