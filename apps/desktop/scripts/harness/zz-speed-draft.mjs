@@ -3,6 +3,9 @@
 // inside the calls the Free Write editor makes after every render: Selection.removeAllRanges + addRange (the caret re-anchor, ForwardOnlyEditor), and every innerHTML write (the rebuild of the committed words), with how many bytes it wrote.
 // Run: on Actions (harness.yml, files=space-enter-cost.mjs); the box decides whether a writer feels it (a quiet window).
 import { withHarness } from '../runtime-verify.mjs';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const KEEP = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'speed'); fs.mkdirSync(KEEP, { recursive: true });
+const say = console.log.bind(console); console.log = (...a) => { say(...a); try { fs.appendFileSync(path.join(KEEP, path.basename(process.argv[1]) + '.txt'), a.join(' ') + '\n'); } catch { /* */ } };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const VOCAB = ['the', 'writer', 'kept', 'going', 'past', 'midnight', 'and', 'a', 'quiet', 'river', 'ran', 'under', 'window', 'of', 'room', 'where', 'she', 'had', 'left', 'her', 'coat'];
