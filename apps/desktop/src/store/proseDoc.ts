@@ -1,4 +1,4 @@
-import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun } from './markRuns';
+import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun, type NumberKind } from './markRuns';
 import { chosenParts, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
 import { faceForSlug } from './fontRoster';
 
@@ -42,7 +42,7 @@ export interface Block {
   /** 1 round, 2 hollow, 3 square, 4 dash, 5 arrow, 6 tick */
   bullet?: 1 | 2 | 3 | 4 | 5 | 6;
   /** N-2: a numbered line: the number the page counts for it ("1.", "b)", "iii.", "1.2.3.") and the level it sits at (tabs before its marker). Drawn as written, so a file and the page can never disagree. */
-  num?: { label: string; level: number };
+  num?: { label: string; level: number; /** which kind of list, the count the page made for this line, and which run of numbered lines it is in (one list is one run): Word's own list is written from these and checked against the label */ kind: NumberKind; n: number; run: number };
   /** a Plan row: set tight, as a list is */
   list?: boolean;
   align?: 'center' | 'right';
@@ -109,12 +109,14 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>): Blo
   let gap = true;
   const all = text.split('\n');
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once
+  let run = 0;   // the run of numbered lines a line is in (a line that is not numbered ends it)
   for (let at = 0; at < all.length; at++) {
     const line = all[at];
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
     const mine = counted[at] ?? null;
+    if (mine && !(at > 0 && counted[at - 1])) run += 1;
     let tabs = 0, indent = 0, level = 0, bullet: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0, quote = false, align: 'center' | 'right' | undefined;
     for (const t of lead.tokens) {
       if (t.kind === 'tab') tabs += t.text.length;
@@ -127,7 +129,7 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>): Blo
       else bullet = t.kind === 'bullet-circle' ? 2 : t.kind === 'bullet-square' ? 3 : t.kind === 'bullet-dash' ? 4 : t.kind === 'bullet-arrow' ? 5 : t.kind === 'bullet-tick' ? 6 : 1;
     }
     if (mine) tabs = 0;   // a numbered line's tabs are its LEVEL, drawn by the number's own indent
-    const block: Block = { ...(level ? { heading: level } : {}), ...(quote ? { quote } : {}), ...(bullet && !level && !mine ? { bullet } : {}), ...(mine && !level ? { num: { label: mine.label, level: mine.level } } : {}), ...(align ? { align } : {}), ...(indent ? { block: indent } : {}), ...(tabs ? { tabs } : {}), lines: [] };
+    const block: Block = { ...(level ? { heading: level } : {}), ...(quote ? { quote } : {}), ...(bullet && !level && !mine ? { bullet } : {}), ...(mine && !level ? { num: { label: mine.label, level: mine.level, kind: mine.kind, n: mine.n, run } } : {}), ...(align ? { align } : {}), ...(indent ? { block: indent } : {}), ...(tabs ? { tabs } : {}), lines: [] };
     const key = JSON.stringify(block);
     const prev = blocks[blocks.length - 1];
     const alone = (b: Block) => !b.heading && !b.bullet && !b.num;

@@ -99,11 +99,11 @@ function checks(T) {
   } catch (e) { ok('D1: Word builds', false, String(e && e.message)); return out; }
   const doc = files ? files['word/document.xml'] : '';
   const ps = doc ? paras(doc) : [];
-  ok('D1: Word writes each numbered line as its counted label, a tab and the words, hung at its level', ps.length >= 3 && ps[0].text === '1.\tSalt' && ps[1].text === '2.\tBread' && ps[2].text === 'a.\tRope' && /w:left="720" w:hanging="540"/.test(ps[0].ind) && /w:left="1440" w:hanging="540"/.test(ps[2].ind) && ps[0].numId === null, ps.slice(0, 3));
+  ok('D1: Word writes each numbered line as an item of Word\'s own list (the words only; Word writes the number), hung at its level, half an inch a level (word-lists-unit-dec23 reads the count)', ps.length >= 3 && ps[0].text === 'Salt' && ps[1].text === 'Bread' && ps[2].text === 'Rope' && /w:left="720" w:hanging="540"/.test(ps[0].ind) && /w:left="1440" w:hanging="540"/.test(ps[2].ind) && ps[0].numId === '7' && ps[1].numId === '7' && ps[2].numId === '7', ps.slice(0, 3));
   ok('D1: the line under it is a plain paragraph again, and a more-bullet is a list item of Word\'s own', ps.length >= 5 && ps[3].text === 'plain' && ps[3].numId === null && ps[4].numId === '4', ps.slice(3));
   const numberingOf = (d) => (d ? unzip(d)['word/numbering.xml'] : '');
-  ok('D1: the three more bullets are in Word\'s numbering part only when a line uses one; a file with no new bullet is written exactly as it was (three)', (numberingOf(docx).match(/<w:abstractNum /g) || []).length === 6 && (numberingOf(T.proseDocx(null, [part('- a\n- b')], null)).match(/<w:abstractNum /g) || []).length === 3 && (numberingOf(T.proseDocx(null, [part('#. a\n#. b')], null)).match(/<w:abstractNum /g) || []).length === 3);
-  ok('D2: the document model carries the label and the level (the PDF draws from it), and a more-bullet is its own kind', blocks && J(blocks.slice(0, 3).map((b) => b.num)) === J([{ label: '1.', level: 0 }, { label: '2.', level: 0 }, { label: 'a.', level: 1 }]) && blocks.some((b) => b.bullet === 4), J(blocks && blocks.map((b) => [b.num ?? null, b.bullet ?? null])));
+  ok('D1: the three more bullets are in Word\'s numbering part only when a line uses one; a file with no new bullet is written exactly as it was (three)', (numberingOf(docx).match(/<w:abstractNum /g) || []).length === 7 && (numberingOf(T.proseDocx(null, [part('- a\n- b')], null)).match(/<w:abstractNum /g) || []).length === 3 && (numberingOf(T.proseDocx(null, [part('#. a\n#. b')], null)).match(/<w:abstractNum /g) || []).length === 4);
+  ok('D2: the document model carries the label and the level (the PDF draws from it), and a more-bullet is its own kind', blocks && J(blocks.slice(0, 3).map((b) => b.num)) === J([{ label: '1.', level: 0, kind: 'decimal-dot', n: 1, run: 1 }, { label: '2.', level: 0, kind: 'decimal-dot', n: 2, run: 1 }, { label: 'a.', level: 1, kind: 'decimal-dot', n: 1, run: 1 }]) && blocks.some((b) => b.bullet === 4), J(blocks && blocks.map((b) => [b.num ?? null, b.bullet ?? null])));
   const pdf = readSrc('store/prosePdf.ts');
   ok('D2: the PDF draws the label right-aligned in the gutter of the line\'s level (and a ">" and a "+" for the arrow and tick its face has no glyph for)', /b\.num \? \{ mark: \{ text: b\.num\.label, x: left - 7\.2 - b\.num\.label\.length \* CHAR_PT \} \}/.test(pdf) && /\(b\.num \? 36 \* \(b\.num\.level \+ 1\) : 0\)/.test(pdf) && /const BULLETS = \['•', 'o', '-', '\\u2013', '>', '\+'\]/.test(pdf));
 
@@ -141,9 +141,9 @@ const MUTANTS = [
   ['the more bullets are left as tokens in the .md', swap('listFile.ts', "if (!/-[_}%] /.test(text)) return text;", "return text;"), /^F2/],
   ['the web page builds no ordered list', swap('publishingHtml.ts', "else if (t.kind === 'number' && mine && kind !== 'h') { kind = 'ol'; }", ""), /^W1/],
   ['the web page counts without the page\'s count (a browser\'s own number)', swap('publishingHtml.ts', "label: mine.label, depth: mine.level", "label: '1.', depth: mine.level"), /^W1/],
-  ['Word drops the label', swap('proseDocx.ts', "const label = b.num ? run(", "const label = false ? run("), /^D1/],
+  ['Word writes the counted label as well as its own list', swap('proseDocx.ts', "const label = b.num && real === null ? run(", "const label = b.num ? run("), /^D1/],
   ['Word writes the new bullets always (a file with none changes)', swap('proseDocx.ts', ".slice(0, more ? 6 : 3).map((c, i) =>", ".slice(0, 6).map((c, i) =>"), /^D1/],
-  ['the document model forgets the level', swap('proseDoc.ts', "num: { label: mine.label, level: mine.level }", "num: { label: mine.label, level: 0 }"), /^D2|^D1/],
+  ['the document model forgets the level', swap('proseDoc.ts', "num: { label: mine.label, level: mine.level, kind:", "num: { label: mine.label, level: 0, kind:"), /^D2|^D1/],
   ['the document model drops the number of a line', swap('proseDoc.ts', "...(mine && !level ? { num:", "...(false && !level ? { num:"), /^D/],
   ['the AI is sent the marker', swap('forEgress.ts', "const w = writeNumbersMapped(whole, '\\t');", "const w = { text: whole, at: (p: number) => p };"), /^E1/],
   ['the AI\'s stretch is counted from its own first line', swap('listFile.ts', "if (oldLead[i] && within < oldLead[i]) return newStart[i] + (end ? newLead[i] : 0);", "if (oldLead[i] && within < oldLead[i]) return newStart[i] + newLead[i];"), /^E1/],
@@ -171,7 +171,7 @@ for (const [what, file, from, to] of STATIC) {
   const asks = file === 'store/pageExport.ts' ? /listsForMarkdown\(dialect\)/ : /wordCount\(files\.bare\)/;
   results.push({ name: `MUTANT turns R red: ${what}`, pass: hit && asks.test(lfSrc) && !asks.test(seen), detail: hit ? '' : 'did not land' });
 }
-for (const r of results) console.log(`${r.pass ? 'ok  ' : 'FAIL'} ${r.name}${r.pass ? '' : '  ' + J(r.detail).slice(0, 500)}`);
+for (const r of results) console.log(`${r.pass ? 'ok  ' : 'FAIL'} ${r.name}${r.pass ? '' : '  ' + String(J(r.detail)).slice(0, 500)}`);
 const pass = results.every((r) => r.pass);
 console.log(pass ? `\nNUMBERED-N2-UNIT-DEC22 VERIFY: PASS (${results.length} checks)` : `\nNUMBERED-N2-UNIT-DEC22 VERIFY: FAIL - ${results.filter((r) => !r.pass).length}/${results.length}`);
 process.exit(pass ? 0 : 1);

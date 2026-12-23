@@ -41,7 +41,7 @@ try {
   const zip = run(read('../../src/store/zipStore.ts'), {});
   const T = run(read('../../src/reorg/publishingText.ts'), {});
   M = run(read('../../src/store/proseDoc.ts'), { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
-  D = run(read('../../src/store/proseDocx.ts'), { './zipStore': zip, './proseDoc': M });
+  D = run(read('../../src/store/proseDocx.ts'), { './zipStore': zip, './proseDoc': M, './markRuns': { KIND_LEVELS: { 'decimal-dot': ['decimal', 'lower-alpha', 'lower-roman'], 'decimal-paren': ['decimal', 'lower-alpha', 'lower-roman'], 'lower-alpha': ['lower-alpha', 'lower-roman', 'decimal'], 'upper-alpha': ['upper-alpha', 'decimal', 'lower-alpha'], 'lower-roman': ['lower-roman', 'lower-alpha', 'decimal'], 'upper-roman': ['upper-roman', 'upper-alpha', 'decimal'], outline: ['decimal'] } } });
 } catch (e) {
   for (const n of NAMES) ok(`${n}: the module loads`, false, String((e && e.message) || e));
   done();

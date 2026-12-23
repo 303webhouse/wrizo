@@ -45,7 +45,7 @@ try {
   T = run(read('../../src/reorg/publishingText.ts'), {});
   // the walk lives in store/proseDoc.ts since the PDF (the same words, the same order); proseDocx writes it as Word. Every check below is unchanged.
   const model = run(read('../../src/store/proseDoc.ts'), { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s === 'ebgaramond' ? 'EB Garamond' : s }) } });
-  D = run(read('../../src/store/proseDocx.ts'), { './zipStore': zip, './proseDoc': model });
+  D = run(read('../../src/store/proseDocx.ts'), { './zipStore': zip, './proseDoc': model, './markRuns': { KIND_LEVELS: { 'decimal-dot': ['decimal', 'lower-alpha', 'lower-roman'], 'decimal-paren': ['decimal', 'lower-alpha', 'lower-roman'], 'lower-alpha': ['lower-alpha', 'lower-roman', 'decimal'], 'upper-alpha': ['upper-alpha', 'decimal', 'lower-alpha'], 'lower-roman': ['lower-roman', 'lower-alpha', 'decimal'], 'upper-roman': ['upper-roman', 'upper-alpha', 'decimal'], outline: ['decimal'] } } });
 } catch (e) {
   for (const n of NAMES) ok(`${n}: the module loads`, false, String((e && e.message) || e));
   done();
