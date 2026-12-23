@@ -53,8 +53,12 @@ if (PARKED) {
       const items = () => ev(`(() => { const m = document.querySelector('.wz-ctx'); return m ? { named: m.getAttribute('aria-label') || '', words: [...m.querySelectorAll('.wz-ctx-item')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()) } : null; })()`);
       const closeMenu = async () => { await ev("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250); };
 
-      // the Shelf's row
+      // the Shelf's row. The runner's browser has no pointer to speak of, (hover: hover) is false there: what a finger sees is read first, then the pointer's own rules
+      // are lifted out of their media query and judged as a mouse would meet them.
       await rail('reorg-unfiled');
+      o.finger = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; return { pointer: matchMedia('(hover: hover)').matches, seen: [...li.querySelectorAll('[data-row-more], [data-unfiled-file], [data-unfiled-trash]')].filter((b) => +getComputedStyle(b).opacity > .9).length }; })()`);
+      o.lifted = await ev(`(() => { let n = 0, css = ''; for (const sheet of document.styleSheets) { let rules; try { rules = sheet.cssRules; } catch { continue; } for (const r of rules) if (r.media && /hover:\\s*hover/.test(r.media.mediaText) && /wz-reorg-unfiled-row/.test(r.cssText)) { css += [...r.cssRules].map((x) => x.cssText).join('\\n'); n += 1; } } const el = document.createElement('style'); el.textContent = css; document.head.append(el); return n; })()`);
+      await sleep(200);
       o.row = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; const t = li.querySelector('.wz-reorg-list-title'), m = li.querySelector('.wz-reorg-row-meta'), r = li.getBoundingClientRect(), tr = t.getBoundingClientRect(), lh = parseFloat(getComputedStyle(t).lineHeight) || parseFloat(getComputedStyle(t).fontSize) * 1.3, mh = parseFloat(getComputedStyle(m).lineHeight) || parseFloat(getComputedStyle(m).fontSize) * 1.3;
         const boxes = [...li.querySelectorAll('[data-row-more], [data-unfiled-file], [data-unfiled-trash]')];
         return { share: Math.round(100 * tr.width / r.width), titleLines: Math.round(tr.height / lh), dateLines: Math.round(m.getBoundingClientRect().height / mh), boxes: boxes.length, atRest: boxes.filter((b) => +getComputedStyle(b).opacity > .05).length }; })()`);
@@ -91,7 +95,7 @@ if (PARKED) {
     ok('R0 the screens under test: the theme asked for, in all six passes', all((s) => s.theme === s.tag.split(' ')[0]), say((s) => s.theme));
     ok("R1 a row's menu says the act alone, on the Shelf and among the Pages, and is named by the row", all((s) => alone(s.shelfMenu, ['Open', 'Pin', 'Add to a Project…', 'Trash']) && alone(s.pagesMenu, ['Open', 'Pin', 'Move…', 'Copy To…', 'Trash'])), say((s) => [s.shelfMenu, s.pagesMenu]));
     ok('R2 the Shelf: the title has the row, two lines at most, and the date keeps one', all((s) => s.row.share >= 80 && s.row.titleLines <= 2 && s.row.titleLines >= 1 && s.row.dateLines === 1), say((s) => s.row));
-    ok("R3 the row's boxes rest unseen, wake under the pointer and on keyboard focus, and can be pressed", all((s) => s.row.boxes === 3 && s.row.atRest === 0 && s.hover.awake === 3 && s.hover.pressable === 3 && s.focus > .9), say((s) => [s.row, s.hover, s.focus]));
+    ok("R3 with a pointer the row's boxes rest unseen, wake under it and on keyboard focus, and can be pressed; a finger finds all three as before; the rule sits in (hover: hover)", all((s) => s.lifted >= 1 && (s.finger.pointer || s.finger.seen === 3) && s.row.boxes === 3 && s.row.atRest === 0 && s.hover.awake === 3 && s.hover.pressable === 3 && s.focus > .9), say((s) => [s.lifted, s.finger, s.row, s.hover, s.focus]));
     ok('R4 the seven pop-outs: no button or field with a line round it', all((s) => Object.values(s.lined).length === 7 && Object.values(s.lined).every((v) => Array.isArray(v) && v.length === 0)), say((s) => s.lined));
     ok('R5 the field she is in shows its line under it, and the choice in force keeps a mark', all((s) => /inset/.test(s.field || '') && (s.tag.startsWith('machina') ? /inset/.test(s.chosen || '') : true)), say((s) => [s.field, s.chosen]));
   });
