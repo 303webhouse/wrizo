@@ -1,11 +1,11 @@
 // nomad-notes-home.mjs - NOMAD: THE NOTES HOME AS PICTURE 08a (N3b; Fable, Dec 22, 3:56 pm: "then N3b (Notes as 08a)"; Nick, Dec 18, note E: "the option for the cards/notes, etc. to have no borders, in which case just the
 // small orange caret works"). Read off the screen, night and day, at 2560 x 1250 and 1366 x 768, on her own Notes Board of twelve notes:
 //   N1  a note is her words on the land: no line, no fill, no shadow, on it or inside it
-//   N2  a small orange caret starts each note, left of its first line, and touches no other note
+//   N2  a small orange caret starts each note, left of its first line; its circle touches neither her first letter nor another note
 //   N3  under the pointer the circle comes round the caret and her words brighten; pressed, the circle stays lit, with a tick at the note's top right; pressed again, both go
 //   N4  the note's Page and its time stand together under her words, at the left
 //   N5  four notes across, none past the window, her words 13.5 px at 1366 and 15.5 at 2560 or more
-//   N6  every word on the screen reads 4.5 or better on the ground behind it, at the brightest dusk the horizon takes
+//   N6  every word on the screen reads 4.5 or better on the ground behind it, at the brightest dusk the horizon takes; a control that is off, 3 or better, its own faintness counted (Fable, Dec 22, 8:11 pm)
 //   N7  the bar's three acts are words, not glyphs, inside the window; the one under the pointer wears a capsule
 //   N8  This Project or Everything: the chosen one wears a capsule in her act colour (by day #A65300)
 //   once: S1 the list view wears the same; S2 opening the screen, choosing and letting go saves nothing; S3 Machina's notes keep their boxes
@@ -59,12 +59,12 @@ await withHarness(async (app) => {
   const read = () => ev(READ);
   // each word against the real pixels behind it: her words are hidden, the ground is photographed, and the worst pixel in each word's own box is taken (nomad-board-window.mjs W3)
   const worst = async () => {
-    const list = await ev(`(() => { const out = []; for (const e of document.querySelectorAll('.wz-noteshome .wz-tagview-head, [data-note-card]')) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest(':disabled')) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 4 && r.bottom < innerHeight && r.top > 0) out.push({ word: n.data.trim().slice(0, 14), color: getComputedStyle(n.parentElement).color, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }); } } return out; })()`);
+    const list = await ev(`(() => { const out = []; for (const e of document.querySelectorAll('.wz-noteshome .wz-tagview-head, [data-note-card]')) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.data.trim()) continue; const off = !!n.parentElement.closest(':disabled'); let dim = 1; for (let p = n.parentElement; p; p = p.parentElement) dim *= +getComputedStyle(p).opacity; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 4 && r.bottom < innerHeight && r.top > 0) out.push({ off, dim, word: n.data.trim().slice(0, 14), color: getComputedStyle(n.parentElement).color, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }); } } return out; })()`);
     await ev("(() => { const s = document.createElement('style'); s.id = 'zz-hide'; s.textContent = '.wz-noteshome, .wz-noteshome *{ color:transparent !important; -webkit-text-fill-color:transparent !important; } .wz-noteshome [data-note-card]::before, .wz-noteshome [data-note-card]::after, .nomad-door{ visibility:hidden !important; }'; document.head.appendChild(s); return true; })()");
     await sleep(350); const png = await app.cdp('Page.captureScreenshot', { format: 'png' }); await ev("document.getElementById('zz-hide').remove(); null");
     return ev(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${png.data}'; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
       const lum = (r, gg, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b); };
-      return ${J(list)}.map((q) => { const m = q.color.match(/[\\d.]+/g).map(Number), k0 = q.color.startsWith('color(') ? 255 : 1, ink = lum(m[0] * k0, m[1] * k0, m[2] * k0), d = g.getImageData(q.x, q.y, Math.max(1, q.w), Math.max(1, q.h)).data; let low = 99; for (let k = 0; k < d.length; k += 4) { const b = lum(d[k], d[k + 1], d[k + 2]), r = (Math.max(ink, b) + 0.05) / (Math.min(ink, b) + 0.05); if (r < low) low = r; } return { word: q.word, y: q.y, low: Math.round(low * 100) / 100 }; }); })()`);
+      return ${J(list)}.map((q) => { const m = q.color.match(/[\\d.]+/g).map(Number), k0 = q.color.startsWith('color(') ? 255 : 1, al = (m[3] === undefined ? 1 : m[3]) * q.dim, on = (v, b) => v * k0 * al + b * (1 - al), d = g.getImageData(q.x, q.y, Math.max(1, q.w), Math.max(1, q.h)).data; let low = 99; for (let k = 0; k < d.length; k += 4) { const b = lum(d[k], d[k + 1], d[k + 2]), ink = lum(on(m[0], d[k]), on(m[1], d[k + 1]), on(m[2], d[k + 2])), r = (Math.max(ink, b) + 0.05) / (Math.min(ink, b) + 0.05); if (r < low) low = r; } return { off: q.off, word: q.word, y: q.y, low: Math.round(low * 100) / 100 }; }); })()`);
   };
 
   await app.goto('/');
@@ -81,7 +81,7 @@ await withHarness(async (app) => {
     if (!there || rest.length < 12) { for (const n of ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8']) ok(`${n}${tag}`, false, { there, notes: rest.length }); continue; }
     ok(`N1 a note is her words on the land, with no box${tag}`, rest.every((n) => n.boxed === 0), rest.slice(0, 2));
     const carets = rest.map((n) => n.caret), clear = carets.every((c, i) => !!c && rest.every((n, k) => k === i || c.l > n.r || c.l + c.w < n.l || c.t > n.b || c.t + c.h < n.t));
-    ok(`N2 a small orange caret starts each note, clear of every other${tag}`, carets.every((c, i) => !!c && c.paint.includes(s.act) && c.l + c.w / 2 < rest[i].firstL && c.t < rest[i].firstB && c.t + c.h > rest[i].firstT && !c.lit) && clear, { act: s.act, first: carets[0], n: rest[0] });
+    ok(`N2 a small orange caret starts each note, clear of every other${tag}`, carets.every((c, i) => !!c && c.paint.includes(s.act) && c.l + c.w <= rest[i].firstL && c.t < rest[i].firstB && c.t + c.h > rest[i].firstT && !c.lit) && clear, { act: s.act, first: carets[0], n: rest[0] });
     const at = { x: rest[0].l + 60, y: rest[0].firstT + 6 };
     await app.mouseMove(at.x, at.y); await sleep(450); const over = (await read()).notes[0]; await press(at); await app.mouseMove(size[0] / 2, 4); await sleep(400); const heldAll = await read(), held = heldAll.notes[0];
     // the bar stands while a note is chosen
@@ -92,7 +92,7 @@ await withHarness(async (app) => {
     const row = rest.filter((n) => Math.abs(n.t - rest[0].t) <= 2);
     ok(`N5 four across, inside the window, at her size${tag}`, row.length === 4 && rest.every((n) => n.l >= 0 && n.r <= s.vw) && rest.every((n) => n.size >= (size[0] === 2560 ? 15.5 : 13.5)), { across: row.length, l: row[0].l, r: row[row.length - 1].r, size: rest[0].size });
     if (room === 'dark') await ev("document.getElementById('nomad-room').style.setProperty('--nomad-horizon', '#B8472F'); null");
-    const w = await worst(), low = w.filter((q) => q.low < 4.5);
+    const w = await worst(), low = w.filter((q) => q.low < (q.off ? 3 : 4.5));
     ok(`N6 every word reads 4.5 or better on the ground behind it${tag}`, w.length >= 30 && low.length === 0, { read: w.length, lowest: w.slice().sort((x, y) => x.low - y.low).slice(0, 6) });
     ok(`N7 the bar's acts are words, inside the window, a capsule under the pointer${tag}`, !!acts && acts.length === 3 && acts.every((a) => a.word === a.name && !a.glyph && a.r - a.l > 30) && heldAll.bar.l >= 0 && heldAll.bar.r <= s.vw && heldAll.bar.b <= s.vh && !acts[0].lit && barOver.acts?.[0].lit && barOver.acts[0].round, { bar: heldAll.bar, acts, over: barOver.acts?.[0] });
     ok(`N8 the chosen reach wears a capsule in her act colour${tag}`, s.reach.length === 2 && s.reach.filter((r) => r.on).length === 1 && s.reach.every((r) => (r.on ? r.lit && r.line === s.act && r.round : !r.lit)), s.reach);

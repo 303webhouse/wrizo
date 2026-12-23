@@ -19,6 +19,8 @@
 //   P6  by day the path runs under the Cards: it is drawn with the land, behind the Board, and it is seen (a line of it is on the screen)
 //   P7  a Card with more words than its saved height opens at its words' height, from a cold start, at both sizes, and nothing is saved for it (POLISH, Dec 22, 7:38 pm: a whole line short)
 //   P8  no box round a Card's words while she types in them; the top bar on a Board says Connect Page
+//   P9  in the Walk a Card's words read 4.5 or better on the Card, night and day, with no box round them, and the mark of the Card she is at wears her act colour (by night her words were pale on cream, near 1 to 1: the frames of
+//       Dec 22, run 51236095566)
 // Run: node scripts/harness/nomad-board-window.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -27,7 +29,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]`}`); };
 const J = JSON.stringify;
 const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'];
-const EXPECTED = 6 * SIZES.length * ROOMS.length + 8;
+const EXPECTED = 6 * SIZES.length * ROOMS.length + 9;
 const LONG = 'The harbour was full of boats and nobody would say why the lanterns burned all night along the quay, or who had written the note about the salt on the coats.';
 const ID = 'bw-board', FULL = 'bw-full', SHORT = 'bw-short', PAGE = 'bw-page', AT = '2026-12-02T00:00:00.000Z';
 const c = (id, x, y, w, text, extra = {}) => ({ id, kind: 'text', x, y, w, h: 0.05, z: 1, text, sizedByHand: true, ...extra });
@@ -181,6 +183,18 @@ await withHarness(async (app) => {
     const word = await ev("[...document.querySelectorAll('[data-reorg-top-row] button')].map((b) => b.textContent.trim()).filter((q) => /^Connect/.test(q))");
     ok('P8 no box round a Card\'s words while she types, and the top bar says Connect Page', !!o && o.on && o.ring && o.line === 'none' && word.length === 1 && word[0] === 'Connect Page', { o, word });
     await key('Escape', 'Escape', 27);
+  }
+  {
+    const got = {};
+    for (const room of ROOMS) {
+      await goto(ID, room, N); await ev("document.querySelector('.show-as [data-board-mode-tab=\"walk\"]')?.click(); null"); await sleep(1300);
+      got[room] = await ev(`(() => { const e = document.querySelector('.walk-card .board-popup-editor'), k = document.querySelector('.walk-mark[data-state="current"]'); if (!e || !k) return null; e.focus();
+        const rgb = (v) => (v.match(/[\\d.]+/g) || []).map(Number), lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        let ground = null; for (let p = e; p && !ground; p = p.parentElement) { const c = rgb(getComputedStyle(p).backgroundColor); if (c.length === 3 || c[3] > 0.98) ground = c; }
+        const read = (v) => { const a = lum(rgb(v)), b = lum(ground); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; }, s = getComputedStyle(e);
+        return { words: read(s.color), first: read(getComputedStyle(e, '::first-line').color), box: s.outlineStyle, mark: getComputedStyle(k).color, ground }; })()`);
+    }
+    ok('P9 in the Walk her words read on the Card, with no box, and the mark is in her act colour', ROOMS.every((r) => got[r] && got[r].words >= 4.5 && got[r].first >= 4.5 && got[r].box === 'none') && got.dark.mark === 'rgb(255, 152, 0)' && got.light.mark === 'rgb(166, 83, 0)', got);
   }
   { await goto(ID, 'light', N); const t = await read(); ok('P6 by day the path is drawn with the land, under the Cards', t.under, { under: t.under }); }
 });
