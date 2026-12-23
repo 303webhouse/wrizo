@@ -197,6 +197,14 @@ async function checks(T, W) {
   ok('P12: today only the words whose inside is built are shown: a script says Scenes and Structure and nothing else; every other tab keeps what it holds under its own word (a paper\'s middle tab says Ink until Figures stands, a story\'s until Names does)', J(shown('script')) === J([null, null, 'Scenes', 'Structure', null, null]) && ['story', 'paper', 'work', 'article', 'blank', 'poem'].every((t) => shown(t).every((w) => w === null)), SEVEN.map((t) => [t, shown(t)]));
   ok('P12: with every inside built the words are the table\'s own, by type (the lanes flip their word in their own tip)', J(shown('script', ALL)) === J(['Elements', 'Names', 'Scenes', 'Structure', 'Story Bible', null]) && J(shown('paper', ALL)) === J(['Style', 'Figures', null, null, 'Sources', null]) && J(shown('article', ALL)) === J(['Style', 'Figures', null, null, null, null]) && J(shown('story', ALL)) === J([null, 'Names', null, null, null, null]) && J(shown('work', ALL)) === J([null, 'Figures', null, null, null, null]) && J(shown('blank', ALL)) === J(shown('poem', ALL)) && shown('poem', ALL).every((w) => w === null), SEVEN.map((t) => [t, shown(t, ALL)]));
   ok('P12: a Page with no type, or one the table does not know, changes nothing (null for every place), and no word it returns is the standard one', [null, undefined, '', 'novel', 'Script'].every((t) => shown(t, ALL).every((w) => w === null)) && SEVEN.every((t) => place.every((pl, k) => shown(t, ALL)[k] === null || shown(t, ALL)[k] !== T.TAB_WORDS.blank[pl])), [null, undefined, '', 'novel'].map((t) => shown(t, ALL)));
+  // P13 (Fable, Dec 22, 8:58 pm): A SCRIPT MUST KNOW IT IS A SCRIPT. The reader of a Page's type (docSettings.menuTypeOf) is the table's own rule: a Page whose structure is a script is a script whatever its Doc keeps (a real screenplay stores no type), a Board has none.
+  const kinds = (pageType, menuType) => (typeof T.typeOf === 'function' ? T.typeOf({ pageType, menuType }) : 'no function');
+  ok('P13: a Page whose structure is a script is a script, whether its Doc keeps no type, another type or a stale one; its tabs read Scenes and Structure', kinds('script', null) === 'script' && kinds('script', 'paper') === 'script' && kinds('script', 'story') === 'script' && kinds('script', undefined) === 'script' && J(shown(kinds('script', null))) === J([null, null, 'Scenes', 'Structure', null, null]), [kinds('script', null), kinds('script', 'paper')]);
+  ok('P13: a Board has no type, whatever it keeps; an ordinary Page has the one she chose and a Page that chose none has none', kinds('board', 'paper') === null && kinds('board', null) === null && kinds('page', 'paper') === 'paper' && kinds(null, 'story') === 'story' && kinds('page', null) === null && kinds(null, null) === null && kinds('page', 'novel') === null, [kinds('board', 'paper'), kinds('page', null)]);
+  const readerSrc = lf(fs.readFileSync(path.join(SRC, 'reorg', 'docSettings.ts'), 'utf8'));
+  const readerAt = readerSrc.indexOf('export function menuTypeOf');
+  const readerBody = readerAt < 0 ? '' : readerSrc.slice(readerAt, readerSrc.indexOf('\n}\n', readerAt));
+  ok('P13: menuTypeOf is the table\'s own rule and no other: it reads the Page\'s structure and the stored type and hands both to typeOf (nothing of its own decides)', /typeFromFacts\(\{ pageType: e\.pageType,/.test(readerBody) && /from '\.\/pageTypes'/.test(readerSrc), readerBody.slice(0, 300));
 
   // P10 (S1): the swapped middle tab. In: the tab she picked (facts.middleTab). Out: that tab in the middle, and nothing else changed.
   const chosen = (t, tab, over = {}) => typed(t, { middleTab: tab, ...over });
@@ -273,6 +281,8 @@ MUTANTS.push(
 
 MUTANTS.push(
   ['the swap is ignored', swap('const picked = chosenTab(facts, type);', 'const picked = null as MiddleChoice | null;'), /^P10/],
+  ['a script is typed only by what her Doc keeps', swap("if (facts.pageType === 'script') return 'script';", "if (facts.pageType === 'script' && !facts.menuType) return 'script';"), /^P13/],
+  ['a Board takes the type her Doc keeps', swap("if (facts.pageType === 'board') return null;\n  if (facts.pageType === 'script')", "if (facts.pageType === 'script')"), /^P(4|13)/],
   ['a tab that is not built is given anyway', swap('const swapped = picked !== null && built.has(keyOf(picked));', 'const swapped = picked !== null;'), /^P10/],
   ['a script reads the swap', swap("if (type && type !== 'script' && CHOSEN.includes(type) && CHOICES", "if (type && CHOICES"), /^P10/],
   ['ink on the Page no longer outranks the swap', swap("if (swapped && keepInk && picked !== 'ink') {", 'if (false) {'), /^P10/],
@@ -285,7 +295,7 @@ for (const [name, pass, detail] of real) { total += 1; if (!pass) failed += 1; c
 for (const [what, mutate, expect] of MUTANTS) {
   total += 1;
   let red = false, landed = true;
-  try { const Tm = await loadTable(mutate); if (Tm.error) landed = false; else red = (await checks(Tm, W)).some(([name, pass]) => !pass && expect.test(name)); } catch { landed = false; }
+  try { const Tm = await loadTable(mutate); if (Tm.error) landed = false; else red = (await checks(Tm, W)).some(([name, pass]) => !pass && expect.test(name)); } catch (e) { landed = false; if (process.env.DBG) console.log(String(e).slice(0, 300)); }
   if (!(red && landed)) failed += 1;
   console.log(`${red && landed ? 'PASS' : 'FAIL'}  mutant lands and turns its check red: ${what}`);
 }

@@ -147,7 +147,8 @@ export interface PageMenus {
 const todayMiddle = (type: PageType | null): MiddleTab => (type === 'script' ? 'none' : 'ink');
 const shown = (tab: TabKey): MiddleTab => (tab === 'names-script' || tab === 'names-story' ? 'names' : tab);
 
-function typeOf(facts: PageFacts): PageType | null {
+/** The type a Page IS, by the table's own rule: a Page whose structure is a script is a script whatever its Doc keeps (a real screenplay stores no type), a Board has none, and any other has the one she chose. Exported: the one reader of it (docSettings.menuTypeOf) and the unit. */
+export function typeOf(facts: PageFacts): PageType | null {
   if (facts.pageType === 'board') return null;
   if (facts.pageType === 'script') return 'script';
   return CHOSEN.includes(facts.menuType as PageType) ? (facts.menuType as PageType) : null;
