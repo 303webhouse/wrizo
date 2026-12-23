@@ -80,3 +80,6 @@
 :root [data-drawn]:not(#_) :is(.wz-marks-eye, .wz-marks-colour){ background:var(--drawn-fill); color:var(--drawn-ink); }
 :root [data-drawn]:not(#_) .wz-marks-eye[aria-pressed='false']{ color:var(--drawn-quiet); }
 :root [data-drawn]:not(#_) .wz-marks-colour:disabled{ opacity:.55; }
+:root [data-drawn]:not(#_):not(#_) :is(.wz-marks-eye, .wz-marks-colour){ background:var(--drawn-fill); color:var(--drawn-ink); box-shadow:none; min-height:0; height:calc(28px + 8px * var(--wz-t, 0)); }
+:root [data-drawn]:not(#_):not(#_) .wz-marks-eye{ width:calc(28px + 8px * var(--wz-t, 0)); }
+:root [data-drawn]:not(#_):not(#_) .wz-marks-eye[aria-pressed='false']{ color:var(--drawn-quiet); }

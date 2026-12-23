@@ -87,7 +87,7 @@ try { await withHarness(async (app) => {
   {
     const rect = await ev(`(() => { const ed = document.querySelector('${ED}'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.nodeValue.indexOf('The mud took'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 12); const q = r.getClientRects(); const a = q[0], z = q[q.length - 1]; return { x0: a.left + 1, y0: a.top + a.height / 2, x1: z.right - 1, y1: z.top + z.height / 2 }; } } return null; })()`);
     await app.mouseMove(rect.x0, rect.y0); await app.mouseDown(rect.x0, rect.y0);
-    for (let k = 1; k <= 6; k += 1) { await app.mouseMove(rect.x0 + ((rect.x1 - rect.x0) * k) / 6, rect.y0 + ((rect.y1 - rect.y0) * k) / 6); await sleep(60); }
+    for (let k = 1; k <= 6; k += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x0 + ((rect.x1 - rect.x0) * k) / 6, y: rect.y0 + ((rect.y1 - rect.y0) * k) / 6, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(60); }
     await sleep(250);
     const during = await ev("!!document.querySelector('[data-marks-bar]')");
     const heldWords = await ev('String(getSelection())');
