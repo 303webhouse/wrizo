@@ -53,6 +53,32 @@ function make(s: Seam): HTMLElement {
   return e;
 }
 
+// A HIGHLIGHT IS A SPAN THAT PAINTS (store/markDraw.ts, `.wz-mk`): a seam inside one made it paint its ground and line across the whole page, over her footer (Fable, Dec 23, 10:49). So the span is cut
+// there, the same class and id on both halves with the seam between, and joined again whenever the seam comes off. The second half says it is one, so no other two spans are ever joined.
+const CUT = 'data-seam-cut';
+/** Her selection within `root` as places in its text, to be set again after spans are cut or joined round it. */
+function holdSelection(root: Node): () => void {
+  const sel = window.getSelection();
+  if (!sel || !sel.anchorNode || !sel.focusNode || !root.contains(sel.anchorNode) || !root.contains(sel.focusNode)) return () => { /* she is not here */ };
+  const at = (n: Node, o: number): number => { const r = document.createRange(); r.setStart(root, 0); r.setEnd(n, o); return r.toString().length; };
+  const a = at(sel.anchorNode, sel.anchorOffset), f = at(sel.focusNode, sel.focusOffset);
+  const point = (p: number): [Node, number] => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let acc = 0, last: Text | null = null;
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n as Text; if (p <= acc + t.data.length) return [t, p - acc]; acc += t.data.length; last = t; }
+    return last ? [last, last.data.length] : [root, 0];
+  };
+  return () => { const x = point(a), y = point(f); sel.setBaseAndExtent(x[0], x[1], y[0], y[1]); };
+}
+/** Join the halves again (their seam already gone). */
+export function joinCuts(root: ParentNode): void {
+  for (const b of Array.from(root.querySelectorAll(`[${CUT}]`))) {
+    const a = b.previousSibling;
+    if (a instanceof Element) { while (b.firstChild) a.appendChild(b.firstChild); b.remove(); }
+    else b.removeAttribute(CUT);
+  }
+}
+
 /** Put one seam into `row` before its character `col` (the row's own text, the end guard not counted). */
 function insertAt(row: HTMLElement, col: number, seam: HTMLElement): void {
   const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
@@ -66,6 +92,19 @@ function insertAt(row: HTMLElement, col: number, seam: HTMLElement): void {
       let at: Node = hidden && row.contains(hidden) ? hidden : t;
       let off = hidden ? 0 : col - acc;
       while (off === 0 && at.parentNode && at.parentNode !== row && !at.previousSibling) at = at.parentNode;
+      const mark = (at instanceof Element ? at.parentElement : at.parentElement)?.closest('.wz-mk');
+      if (mark && row.contains(mark)) {
+        const back = holdSelection(row);
+        const tail = document.createRange();
+        if (off === 0) tail.setStartBefore(at); else tail.setStart(at, off);
+        tail.setEndAfter(mark.lastChild!);
+        const second = mark.cloneNode(false) as Element;
+        second.setAttribute(CUT, '');
+        second.appendChild(tail.extractContents());
+        mark.after(seam, second);
+        back();
+        return;
+      }
       const r = document.createRange();
       if (off === 0) r.setStartBefore(at); else r.setStart(at, off);
       r.collapse(true);
@@ -92,7 +131,7 @@ export function placeSeams(el: HTMLElement, rows: ReadonlyArray<HTMLElement | nu
       const have = row.getElementsByClassName(SEAM);
       const whole = have.length === j - k && Array.from(have).every((e, n) => e.getAttribute('data-sig') === sigOf(list[k + n]!));
       if (!whole) {
-        while (have.length) have[0]!.remove();
+        liftSeams(row);
         for (let n = j - 1; n >= k; n--) insertAt(row, list[n]!.at - starts[i]!, make(list[n]!));   // the last first, so each earlier offset still counts the same text
       }
     }
@@ -108,8 +147,17 @@ export function renumberSeams(el: HTMLElement, brks: readonly number[]): void {
   for (let i = 0; i < list.length && i < brks.length; i++) { list[i]!.brk = brks[i]!; drawn[i]?.setAttribute('data-brk', String(brks[i])); }
 }
 
+/** Take a row's seams off, and join what they had cut. */
+function liftSeams(row: HTMLElement): void {
+  const seams = row.getElementsByClassName(SEAM);
+  if (!seams.length) return;
+  const back = row.querySelector(`[${CUT}]`) ? holdSelection(row) : null;
+  while (seams.length) seams[0]!.remove();
+  if (back) { joinCuts(row); back(); }
+}
 /** Take every seam off the page (a new list follows, or none). */
 export function stripSeams(el: HTMLElement): void {
+  for (const row of Array.from(el.getElementsByClassName(SEAM), (e) => e.closest('.wz-row'))) if (row) liftSeams(row as HTMLElement);
   for (const e of Array.from(el.getElementsByClassName(SEAM))) e.remove();
 }
 export function setSeams(el: HTMLElement, list: Seam[], rows: ReadonlyArray<HTMLElement | null>, starts: readonly number[]): void {
