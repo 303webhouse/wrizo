@@ -51,7 +51,7 @@ try { await withHarness(async (app) => {
     const parent = new Map(); for (const n of p.nodes) for (const c of n.children || []) parent.set(c, n.id);
     const label = (n) => { const f = n.callFrame; return `${f.functionName || '(anon)'}:${f.lineNumber + 1}:${f.columnNumber + 1}`; };
     const chains = new Map();
-    p.samples.forEach((id, i) => { const n = byId.get(id); const chain = []; let cur = id; for (let d = 0; d < 7 && cur; d += 1) { const nn = byId.get(cur); chain.push(label(nn)); cur = parent.get(cur); } const key = chain.join(' < '); chains.set(key, (chains.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000); });
+    p.samples.forEach((id, i) => { const n = byId.get(id); const chain = []; let cur = id; for (let d = 0; d < 14 && cur && chain.length < 6; d += 1) { const nn = byId.get(cur); const lab = label(nn); if (chain[chain.length - 1] !== lab) chain.push(lab); cur = parent.get(cur); } const key = chain.join(' < '); chains.set(key, (chains.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000); });
     const busy = [...self.entries()].filter(([k]) => !/^\((idle|program|root)\)/.test(k)).reduce((x, [, v]) => x + v, 0);
     return { wall, self, busy, chains };
   };

@@ -123,6 +123,8 @@ try { await withHarness(async (app) => {
   await selectWords('folded in his pocket'); await sleep(300);
   await wake();
   await selectWords('folded in his pocket'); await sleep(300);
+  const probe5 = await ev(`(() => { const e = document.querySelector('[data-marks] [data-mark-colour="1"]'); if (!e) return null; const chain = []; for (let n = e; n; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.opacity !== '1' || cs.visibility !== 'visible') chain.push(String(n.className || n.tagName).slice(0, 40) + ':' + cs.opacity + ':' + cs.visibility); } const p = document.querySelector('.wz-tutor-panel'); return { chain, open: p && p.getAttribute('data-open'), dis: e.disabled, ae: document.activeElement && String(document.activeElement.className || document.activeElement.tagName).slice(0, 40) }; })()`);
+  console.log('  [Q5] before the colour press: ' + J(probe5));
   await press('[data-marks] [data-mark-colour="1"]', 600);
   const still = await liveMarks(ID);
   const openedAgain = (await boxRect()) !== null;
