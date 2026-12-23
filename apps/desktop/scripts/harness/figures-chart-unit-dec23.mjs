@@ -92,6 +92,10 @@ async function run(label, drawSrc, capsSrc) {
   const below = draw('bars', [{ label: 'a', value: 8 }, { label: 'b', value: -4 }]);
   const br = tags(below.svg, 'rect').filter((r) => r['data-mark'] !== undefined);
   ok('Z3 a number below zero hangs below the zero line, at its own share', br.length === 2 && Math.abs(Number(br[0].y) + Number(br[0].height) - Number(br[1].y)) < 0.3 && Math.abs(Number(br[0].height) - 2 * Number(br[1].height)) < 0.5, br);
+  // a number below zero wears a true minus (Fable, Dec 23, 1:28 pm), in the labels, on the scale and in the description
+  const deep = draw('bars', Array.from({ length: 9 }, (_, i) => ({ label: `p${i}`, value: (i - 4) * 10, text: String((i - 4) * 10) })));
+  const said = [...texts(deep.svg).map((t) => t.words), deep.alt, texts(below.svg).map((t) => t.words).join(' '), below.alt, draw('line', [{ label: 'a', value: -3.5, text: '-3.5' }, { label: 'b', value: 2 }]).alt];
+  ok('Z4 a number below zero is written with a true minus, never a hyphen', said.every((s) => !/(^|[\s(])-\d/.test(s)) && said.some((s) => s.includes('−40')) && below.alt.includes('−4') && said.at(-1).includes('−3.5'), said.filter((s) => /-\d|−/.test(s)).slice(0, 6));
   // L
   const nums = (d) => texts(d.svg).filter((t) => t['data-value'] !== undefined).map((t) => t.words);
   ok('L1 with twelve, the highest and the lowest carry their number', J(nums(bars).sort()) === J(['142', '38']), nums(bars));

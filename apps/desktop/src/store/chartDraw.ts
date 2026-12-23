@@ -50,13 +50,16 @@ const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); /*ESC*/ /* mut: const esc = (s: string): string => s; */
 const f = (v: number): string => (Math.round(v * 100) / 100).toString();
 
+// a number below zero wears a true minus, never a hyphen
+const MINUS = '−';
+
 /** A number set off in thousands, with the decimals she typed (or the ones it has). */
 export function formatValue(value: number, text?: string): string {
   const typed = text && /^-?\d+(\.\d+)?$/.test(text) ? (text.split('.')[1]?.length ?? 0) : null;
   const places = Math.min(6, typed ?? (Number.isInteger(value) ? 0 : Math.max(1, (String(value).split('.')[1]?.length ?? 2))));
   const [whole, part] = Math.abs(value).toFixed(places).split('.');
   const set = whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return (value < 0 ? '-' : '') + set + (part ? '.' + part : '');
+  return (value < 0 ? MINUS : '') + set + (part ? '.' + part : '');
 }
 
 /** Why these rows make no pie, or null. */
@@ -340,7 +343,7 @@ export function drawChart(data: ChartData, size: ChartSize): Drawing {
   }
   const shares = kind === 'pie' ? percents(rows.map((r) => Math.max(0, r.value))) : null;
   const names = yName || xName ? `: ${yName || 'numbers'} by ${xName || 'name'}` : '';
-  const alt = `${KIND_WORD[kind]}${names}. ${rows.map((r, i) => `${r.label} ${r.text ?? r.value}${shares ? ` (${shares[i]}%)` : ''}`).join('; ')}`;
+  const alt = `${KIND_WORD[kind]}${names}. ${rows.map((r, i) => `${r.label} ${String(r.text ?? r.value).replace(/^-/, MINUS)}${shares ? ` (${shares[i]}%)` : ''}`).join('; ')}`;
   const height = Math.ceil(frame.height);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(w)}" height="${height}" viewBox="0 0 ${f(w)} ${height}" role="img" aria-label="${esc(alt)}">${frame.body}</svg>`;
   return { svg, width: w, height, alt, ok: rows.length > 0, refused };
