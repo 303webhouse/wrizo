@@ -57,7 +57,7 @@ await withHarness(async (app) => {
       ${secs.map((r, k) => `W.wrizoCreateJournalPage({ id: ${J(ids[k])}, text: ${J(r.map((x) => x[1]).join('\n\n'))}, pageType: 'script', projectId: p ? p.id : null, origin: ${loose ? "'loose'" : "'project'"}, source: 'page', orderIndex: ${k}, createdAt: '2026-04-01T00:00:0${k}.000Z' }); W.wrizoPatchEntry(${J(ids[k])}, { script: ${J(docOf(ids[k], r))} });`).join(' ')}
       ${loose ? '' : `W.wrizoCreateJournalPage({ id: 'sb-${tag}-b', text: 'People', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(BOXES)} });`}
       W.wrizoFlushNow(); return null; })()`);
-    await ev(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${ids[0]}'); null`);
+    await ev(`window.wrizoTheme.set('machina'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${ids[0]}'); null`);
     await fresh();
     await until("!!document.querySelector('.script-sheet .script-el') && !document.querySelector('.wz-splash')", 'the script page', 60000);
     await sleep(1200);
@@ -80,7 +80,7 @@ await withHarness(async (app) => {
     const cards = await stored(at.board);
     ok(`L [${width}] "Story Bible" lists this script's Cards first with its counts, folds Houses and the rest, keeps the Notes tab's list under them, and saves nothing by looking`,
       /story bible/i.test(tab) && got && J(got.people) === J(WANT_PEOPLE) && J(got.places) === J([['The Quay', '', '2 Scenes']]) && got.heads.some((h) => /^Houses 1/.test(h)) && got.more.length === 0 && J(folded.more) === J([['Jory Oake', '', '']]) && under && cards.length === 5,
-      { tab, got, folded: folded && folded.more, under, n: cards && cards.length, missed });
+      { tab, got, folded: folded && folded.more, under, n: cards && cards.length, theme: await ev("document.documentElement.getAttribute('data-theme')"), missed });
   }
 
   await press('[data-sb-head="person"] [data-sb-row="Mara"] .wz-sb-card', 1600);

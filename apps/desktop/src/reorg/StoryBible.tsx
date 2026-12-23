@@ -19,11 +19,6 @@ const holdFocus = (e: MouseEvent) => e.preventDefault();
 // the paste wall stands in the name's box as it does in a Card's words: only her own ink goes in
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 
-function Face({ row }: { row: BibleRow }) {
-  const url = useFileUrl(row.picture);
-  return <span className="wz-sb-pic" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : (row.name.replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</span>;
-}
-
 export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId: string; open: boolean }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
@@ -117,3 +112,9 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
     </div>
   );
 });
+
+// at the foot: the hooks scanner reads a file's functions from the top, and nothing with a hook may stand below this return
+function Face({ row }: { row: BibleRow }) {
+  const url = useFileUrl(row.picture);
+  return <span className="wz-sb-pic" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : (row.name.replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</span>;
+}
