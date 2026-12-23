@@ -41,8 +41,69 @@ const wound = (px: number, py: number, width: number, part: number): Point => {
 /** how far from a toward b a level falls, kept off both ends: a shore is never drawn so close to a point that its neck there has no width */
 const between = (level: number, a: number, b: number): number => Math.max(0.22, Math.min(0.78, (level - a) / (b - a)));
 
+/** how steep the ground is at each height, 0 (flat) to 1 */
+function steepnessOf(z: Uint8Array): Float32Array {
+  const g = new Float32Array(N);
+  for (let c = 0; c < N; c += 1) { const x = c % W, y = (c - x) / W, dx = z[y * W + Math.min(W - 1, x + 1)] - z[y * W + Math.max(0, x - 1)], dy = z[Math.min(H - 1, y + 1) * W + x] - z[Math.max(0, y - 1) * W + x]; g[c] = Math.max(0, Math.min(1, (Math.sqrt(dx * dx + dy * dy) / 2 - 2) / 10)); }
+  return g;
+}
+/** a value kept one to a height, read between them; `px`, `py` in cells */
+const among = (v: Float32Array, px: number, py: number): number => {
+  const x = Math.max(0, Math.min(W - 2, Math.floor(px))), y = Math.max(0, Math.min(H - 2, Math.floor(py))), fx = Math.max(0, Math.min(1, px - x)), fy = Math.max(0, Math.min(1, py - y)), i = y * W + x;
+  return (v[i] * (1 - fx) + v[i + 1] * fx) * (1 - fy) + (v[i + W] * (1 - fx) + v[i + W + 1] * fx) * fy;
+};
+/**
+ * The shore's own wrinkle (Fable, Dec 23, 1:48 pm): a second, finer sway, made from the place and the lie of the ground, never from a look, so every theme draws the same shore; larger where the land is steep. It moves the
+ * sheet itself, so what stood on a shore stands on it still: a shore takes all of it, a stream takes it where it runs by water. `ease` holds it back round any place where it would fold one line over another.
+ */
+type Wrinkle = (p: Point, much?: number) => Point;
+const wrinkleOf = (steep: Float32Array, ease: Float32Array): Wrinkle => (p, much = 1) => {
+  const px = p[0] * (W - 1), py = p[1] * (H - 1), a = (0.6 + 0.45 * among(steep, px, py)) * much * among(ease, px, py);
+  if (!a) return p;
+  let dx = a * (noise(71, px * 0.6, py * 0.6) - 0.5 + 0.34 * (noise(73, px * 1.4, py * 1.4) - 0.5)), dy = a * (noise(79, px * 0.6, py * 0.6) - 0.5 + 0.34 * (noise(83, px * 1.4, py * 1.4) - 0.5));
+  // never more than two fifths of a height's width (7 px on a sheet 1600 wide)
+  const far = Math.sqrt(dx * dx + dy * dy);
+  if (far > 0.4) { dx *= 0.4 / far; dy *= 0.4 / far; }
+  // on the sheet's edge it runs only along the edge
+  return place(px + dx * Math.max(0, Math.min(1, Math.min(px, W - 1 - px) / 1.5)), py + dy * Math.max(0, Math.min(1, Math.min(py, H - 1 - py) / 1.5)));
+};
+/** a ring with a point at least every third of a cell, each moved by the wrinkle */
+function shored(ring: Point[], wrinkle: Wrinkle): Ring {
+  const out: Point[] = [];
+  ring.forEach((p, n) => {
+    const q = ring[(n + 1) % ring.length], dx = (q[0] - p[0]) * (W - 1), dy = (q[1] - p[1]) * (H - 1), parts = onEdge(p, q) ? 1 : Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 0.3));
+    for (let k = 0; k < parts; k += 1) {
+      const moved = wrinkle(k ? [p[0] + ((q[0] - p[0]) * k) / parts, p[1] + ((q[1] - p[1]) * k) / parts] : p), last = out[out.length - 1];
+      if (!last || last[0] !== moved[0] || last[1] !== moved[1]) out.push(moved);
+    }
+  });
+  return { points: out, edge: out.map((p, n) => onEdge(p, out[(n + 1) % out.length])) };
+}
+/** the heights (nearest) where one line crosses another. A stream may cross a lake's shore, going in or out, and its coast right at a mouth */
+function folds(coasts: Ring[], lakes: Ring[], rivers: River[]): number[] {
+  const turn = (a: Point, b: Point, c: Point) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const mouths = rivers.filter((r) => r.end === 'sea').map((r) => r.points[r.points.length - 1]);
+  const atMouth = (p: Point) => mouths.some((m) => Math.abs(p[0] - m[0]) * (W - 1) < 1 && Math.abs(p[1] - m[1]) * (H - 1) < 1);
+  const bins = new Map<number, { a: Point; b: Point; what: 'coast' | 'lake' | 'stream' }[]>(), found = new Set<number>();
+  const put = (a: Point, b: Point, what: 'coast' | 'lake' | 'stream') => {
+    for (let x = Math.floor(Math.min(a[0], b[0]) * 60); x <= Math.floor(Math.max(a[0], b[0]) * 60); x += 1) for (let y = Math.floor(Math.min(a[1], b[1]) * 38); y <= Math.floor(Math.max(a[1], b[1]) * 38); y += 1) {
+      const at = x * 100 + y, here = bins.get(at) ?? [];
+      for (const s of here) {
+        if (turn(a, b, s.a) * turn(a, b, s.b) >= 0 || turn(s.a, s.b, a) * turn(s.a, s.b, b) >= 0) continue;
+        if (what === 'stream' && (s.what === 'lake' || (s.what === 'coast' && atMouth(a)))) continue;
+        found.add(Math.round(a[1] * (H - 1)) * W + Math.round(a[0] * (W - 1)));
+      }
+      here.push({ a, b, what }); bins.set(at, here);
+    }
+  };
+  // shores first, then streams: each pair is asked once, the later line of the two against the earlier
+  for (const [rings, what] of [[coasts, 'coast'], [lakes, 'lake']] as const) for (const ring of rings) ring.points.forEach((p, i) => { if (!ring.edge[i]) put(p, ring.points[(i + 1) % ring.points.length], what); });
+  for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i += 1) put(r.points[i], r.points[i + 1], 'stream');
+  return [...found];
+}
+
 /** the closed rings around everything at or above a level: a walk round each square of four heights, with a ring of low ground set round the sheet so every line closes */
-function rings(values: ArrayLike<number>, level: number): Ring[] {
+function rings(values: ArrayLike<number>, level: number): Point[][] {
   const PW = W + 2, PH = H + 2;
   const val = (i: number, j: number): number => (i > 0 && j > 0 && i <= W && j <= H ? values[(j - 1) * W + i - 1] : 0);
   // a crossing is named by the grid edge it lies on: 2k for the edge running right from point k, 2k+1 for the one running down
@@ -59,7 +120,7 @@ function rings(values: ArrayLike<number>, level: number): Ring[] {
     const joined = found.length === 4 && (val(i, j) + val(i + 1, j) + val(i + 1, j + 1) + val(i, j + 1)) / 4 >= level;
     found.forEach(([edge, leaves], n) => { if (leaves) next[edge] = found[(n + (found.length === 4 && !joined ? found.length - 1 : 1)) % found.length][0]; });
   }
-  const out: Ring[] = [], used = new Uint8Array(next.length);
+  const out: Point[][] = [], used = new Uint8Array(next.length);
   for (let start = 0; start < next.length; start += 1) {
     if (next[start] < 0 || used[start]) continue;
     const pts: Point[] = [];
@@ -82,7 +143,7 @@ function rings(values: ArrayLike<number>, level: number): Ring[] {
       });
       soft = to;
     }
-    out.push({ points: soft, edge: soft.map((p, n) => onEdge(p, soft[(n + 1) % soft.length])) });
+    out.push(soft);
   }
   return out;
 }
@@ -140,7 +201,7 @@ function lakesOf(z: Uint8Array, level: Int16Array): number[][] {
   return found.sort((a, b) => b.length - a.length || a[0] - b[0]).slice(0, 3);
 }
 /** a lake's shore, read from how deep the water stands, so it bends as the ground does */
-function shoreOf(z: Uint8Array, level: Int16Array, cells: number[]): Ring[] {
+function shoreOf(z: Uint8Array, level: Int16Array, cells: number[]): Point[][] {
   const mine = new Set(cells), depth = new Int16Array(N);
   for (let c = 0; c < N; c += 1) depth[c] = mine.has(c) ? 100 + level[c] - z[c] : 0;
   for (const c of cells) for (const n of around(c, true)) if (!mine.has(n)) depth[n] = Math.max(60, 99 - Math.max(0, z[n] - level[c]) * 2);
@@ -306,5 +367,24 @@ export function linesOf(land: Land): Lines {
   const taken = new Set<number>();
   for (const r of rivers) for (const c of r.cells) taken.add(c);
   for (let c = 0; c < N; c += 1) if (lake[c]) taken.add(c);
-  return { coasts: rings(z, SEA - 0.5), lakes: hollows.flatMap((cells) => shoreOf(z, level, cells)), rivers, ...highGround(z, taken) };
+  // the shores are wrinkled, and the streams with them where they run by water (a height beside the sea or a lake, and so at every shore); where that would fold a line over another it is held back there, and at the last everywhere
+  const coast = rings(z, SEA - 0.5), shores = hollows.flatMap((cells) => shoreOf(z, level, cells));
+  const steep = steepnessOf(z), watery = new Float32Array(N), ease = new Float32Array(N).fill(1);
+  for (let c = 0; c < N; c += 1) if (z[c] < SEA || lake[c]) { watery[c] = 1; for (const n of around(c, true)) watery[n] = 1; }
+  // a neck one height wide, of land or of water, keeps nearly still: a wrinkle there would leave a thread
+  const wet = (c: number) => z[c] < SEA;
+  for (let c = 0; c < N; c += 1) {
+    const x = c % W, y = (c - x) / W;
+    if (x < 1 || y < 1 || x > W - 2 || y > H - 2 || ![1, W, W + 1, W - 1].some((d) => wet(c - d) === wet(c + d) && wet(c + d) !== wet(c))) continue;
+    ease[c] = 0.2;
+  }
+  for (let go = 0; ; go += 1) {
+    if (go === 5) ease.fill(0);
+    const wrinkle = wrinkleOf(steep, ease);
+    const coasts = coast.map((r) => shored(r, wrinkle)), lakes = shores.map((r) => shored(r, wrinkle));
+    const moved = rivers.map((r) => ({ ...r, points: r.points.map((p) => wrinkle(p, among(watery, p[0] * (W - 1), p[1] * (H - 1)))) }));
+    const bad = go === 5 ? [] : folds(coasts, lakes, moved);
+    if (bad.length) { for (const c of bad) for (const n of [c, ...around(c, true)]) ease[n] *= 0.4; continue; }
+    return { coasts, lakes, rivers: moved, ...highGround(z, taken) };
+  }
 }

@@ -292,9 +292,13 @@ ok(rich >= total * 0.85, 'N3b and there is something to see: at least 85 lands i
   }
   // a disk of land with the same outline twice over: one a low flat, one a steep cone
   const disk = (steep) => { const z = new Uint8Array(N); for (let i = 0; i < N; i++) { const d = Math.hypot((i % W) - 48, Math.floor(i / W) - 30); z[i] = d < 20 ? (steep ? Math.min(250, 101 + Math.round((20 - d) * 14)) : 102) : steep ? Math.max(1, 99 - Math.round((d - 20) * 14)) : 98; } return { shape: 'island', side: 'west', z }; };
-  const flat = rough(linesOf(disk(false))), steep = rough(linesOf(disk(true)));
+  // the same lines with the wrinkle put out, to measure what it moves
+  const plain = (() => { const out = ts.transpileModule(src('lines.ts').replace('const px = p[0] * (W - 1), py = p[1] * (H - 1), a = (', 'const px = p[0] * (W - 1), py = p[1] * (H - 1), a = 0 * ('), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const m = { exports: {} }; new Function('require', 'module', 'exports', out)((p) => load(p.slice(2)), m, m.exports); return m.exports.linesOf; })();
+  const moved = (land) => { const still = shores(plain(land)); let sum = 0, n = 0, most = 0; for (const s of shores(linesOf(land))) for (const p of s) { let best = 1e9; for (const t of still) for (let i = 1; i < t.length; i += 1) { const a = t[i - 1], b = t[i], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy)); } sum += best; n += 1; most = Math.max(most, best); } return { mean: sum / n, most }; };
+  const flat = moved(disk(false)), steep = moved(disk(true));
   ok(ruled / all < 0.008, 'N12 the shore holds straight as a ruler for four cells in under eight windows of a thousand (100 seeds of each shape)', `${((ruled / all) * 100).toFixed(2)}%`);
-  ok(flat > 0.05 && steep > flat * 1.2, 'N13 a flat shore is wrinkled, and a steep one more', `flat ${flat.toFixed(3)} steep ${steep.toFixed(3)} cells`);
+  // a cell is 17 px on a sheet 1600 wide: a px or two on the flat, more where it is steep, and nowhere over seven
+  ok(flat.mean > 0.06 && steep.mean > flat.mean * 1.25 && steep.most < 0.45, 'N13 a flat shore is wrinkled, and a steep one more', `flat ${flat.mean.toFixed(3)} (most ${flat.most.toFixed(2)}) steep ${steep.mean.toFixed(3)} (most ${steep.most.toFixed(2)}) cells`);
   ok(mouth < 0.4 && crossed === 0, 'N14 every mouth is on its shore, and no stream crosses one', `worst mouth ${mouth.toFixed(2)} cells, ${crossed} crossings`);
   const ruler = { coasts: [{ points: Array.from({ length: 30 }, (_, k) => [(10 + k) / (W - 1), 20 / (H - 1)]), edge: new Array(30).fill(false) }], rivers: [{ end: 'sea', points: [[20 / (W - 1), 22 / (H - 1)]] }] };
   ok(ruledShore(ruler)[0] > 0 && mouths(ruler) > 1.5, 'M12 a ruled shore and a mouth gone astray are caught');
