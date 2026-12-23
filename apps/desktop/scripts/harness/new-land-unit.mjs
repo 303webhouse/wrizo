@@ -13,6 +13,10 @@
 //   N9   water follows the frame: a river that reaches the sheet's edge leaves it; none runs along it
 //   N10  no threads: no slit or spit of land or water thinner than about a hundredth of the sheet
 //   N11  the grid does not show: no small stream runs dead straight along it
+// Fable's note on the first drawings (Dec 23, 1:48 pm): the shore has a finer wrinkle of its own
+//   N12  no shore holds as straight as a ruler for four cells, save a rare stretch
+//   N13  the wrinkle is there on flat ground, and larger where the land is steep
+//   N14  a river's mouth stays on its shore, and no stream crosses a shore
 // Run (from apps/desktop): node scripts/harness/new-land-unit.mjs
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -267,6 +271,33 @@ ok(rich >= total * 0.85, 'N3b and there is something to see: at least 85 lands i
   const along = { rivers: [{ points: [[0.0, 0.2], [0.005, 0.5], [0.01, 0.8]], widths: [1, 1, 1] }] };
   const slit = { coasts: [{ points: [[0.2, 0.2], ...Array.from({ length: 12 }, (_, k) => [0.2 + 0.02 * (k + 1), 0.2]), ...Array.from({ length: 12 }, (_, k) => [0.46 - 0.02 * (k + 1), 0.204])], edge: new Array(25).fill(false) }] };
   ok(alongFrame(along) > 0.08 && thinnest(slit) < 0.007 && ruled({ rivers: [{ points: straight, widths: straight.map(() => 1) }] }) > 4, 'M9 a river laid along the frame, a slit, and a ruled stream are each caught');
+}
+
+// ---- N12, N13, N14: the shore (Dec 23, 1:48 pm) ----
+{
+  const cell = (p) => [p[0] * (W - 1), p[1] * (H - 1)];
+  const resample = (pts, step) => { const out = [pts[0]]; let carry = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); let t = step - carry; while (t <= d) { out.push([a[0] + (dx * t) / d, a[1] + (dy * t) / d]); t += step; } carry = d - (t - step); } return out; };
+  const shores = (lines) => lines.coasts.flatMap((r) => { const n = r.points.length, start = Math.max(0, r.edge.indexOf(true)); const runs = []; let run = []; for (let k = 0; k <= n; k++) { const i = (start + k) % n; run.push(cell(r.points[i])); if (r.edge[i]) { if (run.length > 1) runs.push(run); run = []; } } if (run.length > 1) runs.push(run); return runs.map((x) => resample(x, 0.2)); });
+  const off = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; return Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / d; };
+  /** how many windows of `cells` length hold straight as a ruler, and of how many */
+  const ruledShore = (lines, cells = 4, within = 0.1) => { let ruled = 0, all = 0; const n = Math.round(cells / 0.2); for (const s of shores(lines)) for (let i = 0; i + n < s.length; i += 5) { all++; let worst = 0; for (let k = i + 1; k < i + n; k++) worst = Math.max(worst, off(s[k], s[i], s[i + n])); if (worst < within) ruled++; } return [ruled, all]; };
+  /** how far the shore strays from itself smoothed over a cell and a half, in cells */
+  const rough = (lines) => { let sum = 0, n = 0; const r = 4; for (const s of shores(lines)) for (let i = r; i + r < s.length; i++) { let x = 0, y = 0; for (let k = -r; k <= r; k++) { x += s[i + k][0]; y += s[i + k][1]; } sum += Math.hypot(s[i][0] - x / (2 * r + 1), s[i][1] - y / (2 * r + 1)); n++; } return n ? sum / n : 0; };
+  const mouths = (lines) => { let worst = 0; const segs = lines.coasts.flatMap((r) => r.points.map((p, i) => [cell(p), cell(r.points[(i + 1) % r.points.length])])); for (const r of lines.rivers) if (r.end === 'sea') { const p = cell(r.points[r.points.length - 1]); let best = 1e9; for (const [a, b] of segs) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)); } worst = Math.max(worst, best); } return worst; };
+  const crossesShore = (lines) => { const segs = lines.coasts.flatMap((r) => r.points.map((p, i) => [p, r.points[(i + 1) % r.points.length], r.edge[i]]).filter((s) => !s[2])); let n = 0; for (const r of lines.rivers) { const end = r.points[r.points.length - 1], atMouth = (p) => r.end === 'sea' && Math.hypot((p[0] - end[0]) * (W - 1), (p[1] - end[1]) * (H - 1)) < 0.6; for (let i = 0; i + 1 < r.points.length; i++) if (!atMouth(r.points[i])) for (const [a, b] of segs) if (cross(r.points[i], r.points[i + 1], a, b)) n++; } return n; };
+  let ruled = 0, all = 0, mouth = 0, crossed = 0;
+  for (const shape of SHAPES) for (let seed = 1; seed <= 100; seed++) {
+    const lines = linesOf(L.roll(shape, seed)), [a, b] = ruledShore(lines);
+    ruled += a; all += b; mouth = Math.max(mouth, mouths(lines)); if (seed <= 20) crossed += crossesShore(lines);
+  }
+  // a disk of land with the same outline twice over: one a low flat, one a steep cone
+  const disk = (steep) => { const z = new Uint8Array(N); for (let i = 0; i < N; i++) { const d = Math.hypot((i % W) - 48, Math.floor(i / W) - 30); z[i] = d < 20 ? (steep ? Math.min(250, 101 + Math.round((20 - d) * 14)) : 102) : steep ? Math.max(1, 99 - Math.round((d - 20) * 14)) : 98; } return { shape: 'island', side: 'west', z }; };
+  const flat = rough(linesOf(disk(false))), steep = rough(linesOf(disk(true)));
+  ok(ruled / all < 0.008, 'N12 the shore holds straight as a ruler for four cells in under eight windows of a thousand (100 seeds of each shape)', `${((ruled / all) * 100).toFixed(2)}%`);
+  ok(flat > 0.05 && steep > flat * 1.2, 'N13 a flat shore is wrinkled, and a steep one more', `flat ${flat.toFixed(3)} steep ${steep.toFixed(3)} cells`);
+  ok(mouth < 0.4 && crossed === 0, 'N14 every mouth is on its shore, and no stream crosses one', `worst mouth ${mouth.toFixed(2)} cells, ${crossed} crossings`);
+  const ruler = { coasts: [{ points: Array.from({ length: 30 }, (_, k) => [(10 + k) / (W - 1), 20 / (H - 1)]), edge: new Array(30).fill(false) }], rivers: [{ end: 'sea', points: [[20 / (W - 1), 22 / (H - 1)]] }] };
+  ok(ruledShore(ruler)[0] > 0 && mouths(ruler) > 1.5, 'M12 a ruled shore and a mouth gone astray are caught');
 }
 
 // ---- N5 ----
