@@ -22,7 +22,8 @@ import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
 import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
-import { useIconTip, ViewIcon } from '../../components/ShowAs';
+import { ViewIcon } from '../../components/ShowAs';
+import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 

@@ -11,7 +11,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
 import { SplitBoard } from './SplitBoard';
-import { useIconTip } from '../../components/ShowAs';
+import { useIconTip } from '../../components/iconTip';
 
 // THE SPLIT SCREEN (the reorg, phase 4.2, behind ?reorg=1 in Machina). An asset opens on the RIGHT at half the room right of the rail, with a grip between the
 // two sides. THE PAGE MOVES - Nick's one exception to "the page never moves" (Nov 10) - and only by a shift: its size and its top never change, it sits in the
