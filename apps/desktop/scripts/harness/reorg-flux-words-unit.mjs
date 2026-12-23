@@ -91,6 +91,7 @@ const EXACT = {
   reorgPubLabel: 'Uplink \u00b7 the whole doc, read-only, as it will go out',
   reorgSplitFull: 'Full Screen',
   tutorBibleTitle: 'The canon',
+  tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your canon. A counsel that reads more names it on its button, and sends only that, only when pressed.",
   tutorBibleEmpty: 'No canon yet.',
   tutorBibleAddPlaceholder: 'Add a fact\u2026',
   tutorFreeWritePrompt: 'Writing prompt',
@@ -105,7 +106,8 @@ const SAMPLES = {
 // SUPERSEDED (Nov 21): const UNSET = ['reorgLensLabel', 'reorgDocPageSetup', 'reorgSplitNoTypewriter', 'reorgKindResearch', 'reorgTypewriter', 'reorgProgressBars'];
 const KEPT = ['reorgLensLabel', 'reorgKindResearch'];
 // the OPERATOR tab's own words (the Wrizors' pass 2): the only keys outside reorg* that the table sets, each named here
-const OPERATOR_WORDS = ['tutorBibleTitle', 'tutorBibleEmpty', 'tutorBibleAddPlaceholder', 'tutorFreeWritePrompt'];
+// SUPERSEDED (Dec 23, Fable 8:53 am: Flux's notice says "and your canon"): const OPERATOR_WORDS = ['tutorBibleTitle', 'tutorBibleEmpty', 'tutorBibleAddPlaceholder', 'tutorFreeWritePrompt'];
+const OPERATOR_WORDS = ['tutorBibleTitle', 'tutorBibleEmpty', 'tutorBibleAddPlaceholder', 'tutorFreeWritePrompt', 'tutorDisclosureBodyV4'];
 // SUPERSEDED (Nov 23, the Wrizors' rail pass 1 NIT 4, ruled by Fable, Nov 22 10:50 pm: "tell the two meter switches apart": the Doc default reads "Show the meter" beside the Session's "Use the skin's meter"). The original, verbatim:
 // const ANSWERS = { reorgDocPageSetup: 'Frame', reorgTypewriter: 'Wire In', reorgSplitNoTypewriter: 'Wire In is off in a split: unplug first.', reorgProgressBars: 'Meter', reorgLensAskPlaceholder: 'Query this doc…' };
 // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
