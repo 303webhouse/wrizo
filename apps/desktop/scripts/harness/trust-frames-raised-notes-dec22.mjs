@@ -34,7 +34,7 @@ try {
           localStorage.setItem('wrizo-mode-page-fr-1', 'drafting'); localStorage.setItem('wrizo-mode-page-fr-2', 'drafting'); window.wrizoFlushNow(); return null; })()`);
         const open = async (id) => { await app.reload(); await ev(`location.hash = '#/page/${id}'; true`); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'page', timeout: 25000 }).catch(() => {}); await room(theme, read); await sleep(1200); await app.mouseMove(w - 80, h - 60); };
         await open('fr-1');
-        const n = await ev("document.querySelectorAll('.forward-only-editor .md-fn').length");
+        const n = await ev("[...document.querySelectorAll('.forward-only-editor .md-fn')].filter((m) => !m.closest('.wz-letter-measure')).length");
         await shot(`marks-${tag}.png`);
         ok(`[${tag}] the marks and note lines are drawn`, n === 6, n);
         await open('fr-2');
