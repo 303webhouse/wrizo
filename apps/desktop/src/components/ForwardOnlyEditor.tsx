@@ -163,7 +163,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     numberNotes(node, noteBaseRef.current);
     // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
     const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.classList.contains('md-cite') || n.querySelector('.md-fn, .md-cite') !== null);
-    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current); } });
+    // a page with no mark and no cite on it does no work here (a live list answers that without walking what changed)
+    const marks = node.getElementsByClassName('md-fn'), cites = node.getElementsByClassName('md-cite');
+    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current); } });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
