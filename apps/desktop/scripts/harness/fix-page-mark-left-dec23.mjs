@@ -80,20 +80,26 @@ await withHarness(async (app) => {
     const diff = []; for (let i = 0; i < Math.max(on.length, off.length); i++) if (on[i] !== off[i]) diff.push([on[i], off[i]]);
     return { n: on.length, diff: diff.slice(0, 4), count: diff.length, typewriter: sc.getAttribute('data-typewriter'), selected: getSelection().toString().length, moved: offLeft - sc.getBoundingClientRect().left };
   })()`);
-  const select = () => ev(`(() => { const ed = document.querySelector(${J(ED)}); const sc = ed.closest('.mode-scroll'); const s = sc.getBoundingClientRect(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const R = document.createRange();
-    while ((n = w.nextNode())) { if (n.data.length < 40) continue; R.selectNodeContents(n); const q = R.getClientRects()[0]; if (q && q.top > s.top + 40 && q.bottom < s.bottom - 40) { getSelection().setBaseAndExtent(n, 5, n, 30); return true; } }
+  // a stretch of her words in view, taken at a point (Free Write holds them in one long run, Draft in rows)
+  const select = () => ev(`(() => { const ed = document.querySelector(${J(ED)}); const sc = ed.closest('.mode-scroll'); const s = sc.getBoundingClientRect(), e = ed.getBoundingClientRect();
+    for (let y = s.top + s.height * 0.45; y < s.bottom - 20; y += 9) { const r = document.caretRangeFromPoint(e.left + e.width * 0.2, y); if (!r || !ed.contains(r.startContainer) || r.startContainer.nodeType !== 3 || r.startContainer.data.length < r.startOffset + 12) continue;
+      getSelection().setBaseAndExtent(r.startContainer, r.startOffset, r.startContainer, r.startOffset + 12); return true; }
     return false; })()`);
-  // a press in the left margin, beside a line in view; the caret's own line afterwards
+  // a press in the left margin, beside a line in view. The line is named by its first letter (its row and offset), and both are read after the press, in the same scroll.
   const press = async () => {
     const at = await ev(`(() => { const ed = document.querySelector(${J(ED)}); const sc = ed.closest('.mode-scroll'); const s = sc.getBoundingClientRect(); const e = ed.getBoundingClientRect(); const k = e.width / (ed.offsetWidth || e.width);
-      const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; const R = document.createRange(); const lines = [];
-      while ((n = w.nextNode())) { if (!n.data.trim()) continue; R.selectNodeContents(n); for (const q of R.getClientRects()) if (q.height > 4 && q.top > s.top + 80 && q.bottom < s.bottom - 80) lines.push({ t: q.top, h: q.height }); }
-      lines.sort((a, b) => a.t - b.t); const l = lines[Math.floor(lines.length / 2)]; if (!l) return null;
-      getSelection().removeAllRanges(); return { x: Math.round(e.left - 8 * k), y: Math.round(l.t + l.h / 2), top: l.t, h: l.h }; })()`);
+      getSelection().removeAllRanges(); const y = s.top + s.height * 0.5;
+      for (let dy = 0; dy < 200; dy += 7) { const r = document.caretRangeFromPoint(e.left + 2, y + dy); if (!r || r.startContainer.nodeType !== 3 || !ed.contains(r.startContainer)) continue; const q = r.getBoundingClientRect(); if (q.height < 8) continue;
+        const row = r.startContainer.parentElement.closest('.wz-row'); if (!row) return null; const rows = [...ed.querySelectorAll('.wz-row')];
+        const pre = document.createRange(); pre.selectNodeContents(row); pre.setEnd(r.startContainer, r.startOffset);
+        window.__line = { row: rows.indexOf(row), off: pre.toString().length }; return { x: Math.round(e.left - 8 * k), y: Math.round(q.top + q.height / 2) }; }
+      return null; })()`);
     if (!at) return null;
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y);
-    await sleep(500);
-    const got = await ev(`(() => { const s = getSelection(); if (!s.rangeCount) return null; const r = s.getRangeAt(0).getBoundingClientRect(); return { top: r.top, h: r.height }; })()`);
+    await sleep(600);
+    const got = await ev(`(() => { const s = getSelection(); if (!s.rangeCount || !window.__line) return null; const ed = document.querySelector(${J(ED)}); const row = ed.querySelectorAll('.wz-row')[window.__line.row]; const n = s.anchorNode;
+      const inRow = row && n && row.contains(n); const pre = document.createRange(); if (inRow) { pre.selectNodeContents(row); pre.setEnd(n, s.anchorOffset); }
+      return { inRow: !!inRow, off: inRow ? pre.toString().length : -1, want: window.__line.off }; })()`);
     return { at, got };
   };
 
@@ -117,7 +123,7 @@ await withHarness(async (app) => {
       const n = await same();
       ok(`N1 ${tag} ${mode}: nothing on the page moves with the mend (${n.n} boxes, typewriter ${n.typewriter})`, n.count === 0 && n.n > 40 && n.selected > 0, n);
       const p = await press();
-      ok(`N2 ${tag} ${mode}: a press in the left margin takes the caret to that line`, mode === 'Free Write' ? true : !!(p && p.got && Math.abs((p.got.top + p.got.h / 2) - (p.at.top + p.at.h / 2)) < p.at.h * 0.75), p);
+      if (mode !== 'Free Write') ok(`N2 ${tag} ${mode}: a press in the left margin takes the caret to that line`, !!(p && p.got && p.got.inRow && Math.abs(p.got.off - p.got.want) <= 1), p);
     }
   }
 });
