@@ -6,13 +6,13 @@ import { sectionsFor } from '../store/drawerSet';
 // surface show, as arbor2/drawerTabs.ts does for Arbor. Nothing is added to a tab but two things the reorg moves in: Page setup (from the
 // rail's Pages pop-out, which the reorg's rail no longer has) at the foot of TEXT, and the Parts list on its own tab. No section is lost: TEXT
 // is drawerSet's text sections, INK its ink sections. The tab she is on is in-session React state; nothing is stored.
-export type FrontTab = 'text' | 'ink' | 'parts' | 'names';   // names: a script's (TUTOR-B; a story's comes later)
+export type FrontTab = 'text' | 'ink' | 'parts' | 'names';   // names: a script's (TUTOR-B) and a story's (PRESETS-B), in Ink's place
 
 /** The Front menu's tabs on a writing surface: TEXT, then INK only where the host passes an instrument (Free Write, as today), then PARTS.
  *  A Board keeps today's drawer (no tabs): its menus are the stage table's second part, not built. */
-export function frontTabsFor(kind: DrawerKind, hasInstrument: boolean, script = false): FrontTab[] {
+export function frontTabsFor(kind: DrawerKind, hasInstrument: boolean, names = false): FrontTab[] {
   if (kind === 'board' || kind === 'empty') return [];
-  if (script) return ['text', 'names', 'parts'];
+  if (names) return ['text', 'names', 'parts'];
   return hasInstrument ? ['text', 'ink', 'parts'] : ['text', 'parts'];
 }
 
