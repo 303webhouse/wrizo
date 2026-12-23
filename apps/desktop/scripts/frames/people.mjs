@@ -58,7 +58,7 @@ export const openCard = async (app, id) => {
   const at = await app.evalJs(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
   if (at) { await app.doubleClick(at.x, at.y); await sleep(1100); } else console.log(`  absent card: ${id}`);
 };
-export const settle = async (app) => { await app.evalJs('document.activeElement?.blur(); null'); await app.mouseMove(3, 300); await sleep(900); };
+export const settle = async (app) => { await app.evalJs('document.activeElement?.blur(); null'); await app.mouseMove(683, 760); await sleep(900); };   // over nothing that answers a pointer
 const choose = async (app, sel, label) => { await app.evalJs(`(() => { const s = document.querySelector(${J(sel)}); if (!s) return false; const o = [...s.options].find((x) => x.textContent === ${J(label)}); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`); await sleep(900); };
 
 const card = (id, text, x, y, extra = {}) => ({ id, kind: 'text', x, y, w: 0.18, h: 0.16, z: 1, text, updatedAt: AT, ...extra });

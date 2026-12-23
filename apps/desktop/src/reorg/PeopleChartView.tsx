@@ -43,7 +43,7 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
   const size = { box: sizeAt(winW, 196, 300), mate: sizeAt(winW, 28, 176), gap: sizeAt(winW, 44, 200) };
   const cardW = sizeAt(winW, 322, 540);
   const vars = { '--pc-box': `${size.box}px`, '--pc-box-h': `${sizeAt(winW, 60, 94)}px`, '--pc-face': `${sizeAt(winW, 50, 84)}px`, '--pc-mate': `${size.mate}px`, '--pc-row-gap': `${sizeAt(winW, 90, 200)}px`,
-    '--pc-card': `${cardW}px`, '--pc-column': `${sizeAt(winW, 300, 572)}px`, '--pc-column-gap': `${sizeAt(winW, 24, 40)}px`, '--pc-member-face': `${sizeAt(winW, 42, 54)}px`, '--pc-crest': `${sizeAt(winW, 56, 72)}px`, '--pc-arrow': `${sizeAt(winW, 34, 52)}px` } as CSSProperties;
+    '--pc-card': `${cardW}px`, '--pc-column': `${sizeAt(winW, 300, 572)}px`, '--pc-column-gap': `${sizeAt(winW, 24, 40)}px`, '--pc-member-face': `${sizeAt(winW, 42, 54)}px`, '--pc-crest': `${sizeAt(winW, 56, 72)}px`, '--pc-arrow': `${sizeAt(winW, 34, 52)}px` } as Record<string, string>;
 
   // the Board's list as saved, deleted Cards in place, so a gap can say "In the Trash" rather than "Gone" (the editor holds the live Cards alone)
   const stored = getJournalEntry(boardId)?.boxes ?? [];
@@ -60,9 +60,13 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const isOpen = !!open && winW >= BESIDE_FROM;
+  const [keep, setKeep] = useState(0);   // how much of the chart's right the open Card takes
   const press = (id: string) => {
     if (winW < BESIDE_FROM || !root.current || !scroller.current) { onOpen(id); return; }
-    onOpen(id, { top: Math.round(scroller.current.getBoundingClientRect().top), right: Math.max(8, Math.round(winW - root.current.getBoundingClientRect().right)), width: cardW });
+    // the Card stands a little past the chart's own edge, so a drawn family still fits beside it at 1366
+    const edge = root.current.getBoundingClientRect().right, right = Math.max(8, Math.round(winW - edge) - 16);
+    setKeep(Math.max(0, Math.round(edge - (winW - right - cardW)) + 12));
+    onOpen(id, { top: Math.round(scroller.current.getBoundingClientRect().top), right, width: cardW });
   };
   const openMark = (id: string) => (open === id ? { 'data-open-card': '' } : {});
 
@@ -149,7 +153,7 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
   );
 
   return (
-    <div className="wz-pc" ref={root} style={vars} data-people-chart={mode} data-card-beside={isOpen ? '' : undefined}>
+    <div className="wz-pc" ref={root} style={{ ...vars, '--pc-keep': `${keep}px` } as CSSProperties} data-people-chart={mode} data-card-beside={isOpen ? '' : undefined}>
       <div className="wz-pc-modes" role="group" aria-label={t('viewLineage')}>
         {(['family', 'houses'] as const).map((m) => <button key={m} type="button" className="wz-pc-mode" data-chart-mode={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(m === 'family' ? 'chartFamily' : 'chartHouses')}</button>)}
       </div>

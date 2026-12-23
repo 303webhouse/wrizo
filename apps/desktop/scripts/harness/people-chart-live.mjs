@@ -184,13 +184,15 @@ await withHarness(async (app) => {
         await press('[data-chart-mode="family"]', 900);
         await press('[data-chart-row] [data-chart-card="jory"]', 1100);
         const three = await side();
+        // the drawn family fits beside the Card: its own right-hand box is wholly in view (without the gap child of this check's world, which the drawings have not)
+        const fits = await ev(`(() => { const s = document.querySelector('[data-people-chart] .wz-pc-scroll').getBoundingClientRect(); return Math.round(s.right - document.querySelector('[data-chart-row] .wz-pc-seat[data-chart-card="jory"]').getBoundingClientRect().right); })()`);
         const marked = await ev("!!document.querySelector('[data-chart-card=\"jory\"][data-open-card]')");
         await press('.board-popup-done', 900);
         const stands = await ev("!!document.querySelector('[data-people-chart=\"family\"] [data-chart-card=\"jory\"]') && !document.querySelector('.board-popup')");
         const at = (v, words) => !!v && v.beside && v.dim === 'rgba(0, 0, 0, 0)' && v.gap >= 0 && v.inside && v.text.includes(words);
         ok(`O [${size[0]}]: a press opens the Card at the chart's right, clear of it and dimming nothing; another press moves it; × leaves the chart standing`,
-          at(one, 'Harbour-keepers') && at(two, 'Dob') && !two.text.includes('Harbour-keepers') && at(three, 'Jory Oake') && marked && stands,
-          { one: one && { ...one, text: one.text.slice(0, 60) }, two: two && { ...two, text: two.text.slice(0, 60) }, three: three && { ...three, text: three.text.slice(0, 60) }, marked, stands });
+          at(one, 'Harbour-keepers') && at(two, 'Dob') && !two.text.includes('Harbour-keepers') && at(three, 'Jory Oake') && marked && stands && fits >= 0,
+          { one: one && { ...one, text: one.text.slice(0, 60) }, two: two && { ...two, text: two.text.slice(0, 60) }, three: three && { ...three, text: three.text.slice(0, 60) }, marked, stands, fits });
       }
 
       if (!first) continue;
