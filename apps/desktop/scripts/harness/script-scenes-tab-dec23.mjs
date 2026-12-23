@@ -100,7 +100,8 @@ await withHarness(async (app) => {
   ok('ST5 New Scene opens a heading at the Section\'s end with her caret in it, and it counts once it has words', !!caret && caret.i === 4 && caret.text === '' && caret.focused && !!t3 && t3.head === 'Scenes 5' && t3.rows.some((r) => r[0] === '3' && r[1] === 'INT. LONG ROOM - NIGHT'), { caret, head: t3?.head, rows: t3?.rows });
   await press('.wz-sliver [data-scenes-foot] [data-parts-new]', 1500);
   const acts = await ev("document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]').length");
-  ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act']) && acts === 3, { foot: t1?.foot, acts });
+  const made = await ev("({ hash: location.hash.slice(0, 80), naming: !!document.querySelector('.wz-sliver [data-new-section]'), open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), tab: document.querySelector('.wz-sliver [role=tab][aria-selected=true]')?.id || null })");
+  ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act']) && acts === 3 && made.naming, { foot: t1?.foot, acts, made });
 
   await open({ secs: [S1] });
   await scenesTab();
