@@ -1,5 +1,8 @@
 /* STYLE ON A PAPER AND AN ARTICLE (Fable, Dec 22; pictures 07, 08 and 15). Buttons, the chosen one and the held ones are the drawn look's (58-drawn-look.css: the tab wears data-drawn). Here only the rows:
    every word the row's own size, rows 36 apart at 2560 (the sheet's --drawn-h, less a 2px sliver between buttons), a held row's words in the quiet colour (read, never faded), the lock line and the dot. */
+/* Page Settings' two rows at its head (picture 16), then a hairline */
+.reorg-type-rows{ display:flex; flex-direction:column; gap:2px; padding-bottom:6px; margin-bottom:2px; border-bottom:1px solid var(--ink-border); }
+.reorg-type-select{ border:1px solid transparent; background:var(--ink-800); color:var(--text-hi); font-family:var(--font-ui); font-size:var(--drawn-words, 12px); min-height:var(--drawn-h, 28px); padding:0 8px; }
 .reorg-guide{ display:flex; flex-direction:column; gap:2px; }
 .reorg-style-guides{ flex-wrap:wrap; }
 .reorg-style-guides .wz-page-setup-chip{ flex:1 1 auto; }

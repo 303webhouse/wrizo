@@ -16,6 +16,10 @@ export function typeOfPage(entryId: string): PageType | null {
   const kept = (docSettingsOf(entryId) as { menuType?: unknown }).menuType ?? (e.pageSettings as unknown as { menuType?: unknown } | undefined)?.menuType;
   return menusFor({ pageType: e.pageType, menuType: typeof kept === 'string' ? kept : null }).type;
 }
+/** The Page's type, followed live: a change of type redraws what reads it. */
+export function usePageType(entryId: string | undefined): PageType | null {
+  return useSyncExternalStore(listen, () => (entryId ? typeOfPage(entryId) : null));
+}
 /** The two types whose Text tab leads with the Style Guide. */
 export const hasStyleTab = (type: PageType | null): boolean => type === 'paper' || type === 'article';
 

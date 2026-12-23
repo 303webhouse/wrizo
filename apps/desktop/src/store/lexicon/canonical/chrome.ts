@@ -2001,6 +2001,17 @@ export const CANONICAL_CHROME = {
   styleGuideApa: 'APA',
   styleGuideChicago: 'Chicago',
   styleGuideAp: 'AP',
+  // PAGE SETTINGS' TWO ROWS (round 2 section 7): the type of a Page and its middle tab
+  reorgTypeLabel: 'Type',
+  reorgTypeBlank: 'Blank',
+  reorgTypeStory: 'Story',
+  reorgTypePoem: 'Poem',
+  reorgTypePaper: 'Paper',
+  reorgTypeWork: 'Work',
+  reorgTypeArticle: 'Article',
+  reorgMiddleTabLabel: 'Middle Tab',
+  reorgMiddleNames: 'Names',
+  reorgMiddleFigures: 'Figures',
   // STYLE ON A PAPER AND AN ARTICLE (round 2 section 6): the three places a page number stands, and the guide's hold on the rows
   styleNumbersOff: 'Off',
   styleNumbersFoot: 'Foot',

@@ -2680,3 +2680,14 @@ diceWant=Want
 diceTime=Time
 diceLight=Light
 diceWays=Ways Out
+# PAGE SETTINGS' TWO ROWS (POLISH, Dec 22; reorg/PageTypeRows.tsx): the type of a Page and its middle tab
+reorgTypeLabel=Type
+reorgTypeBlank=Blank
+reorgTypeStory=Story
+reorgTypePoem=Poem
+reorgTypePaper=Paper
+reorgTypeWork=Work
+reorgTypeArticle=Article
+reorgMiddleTabLabel=Middle Tab
+reorgMiddleNames=Names
+reorgMiddleFigures=Figures
