@@ -70,10 +70,18 @@ export function markTextChanged(id: string, next: string): void {
 
 // the list and the numbers wait for her pause: one timer per Page, pushed back by every key (only a clock reset runs in the key)
 const pauses = new Map<string, ReturnType<typeof setTimeout>>();
+/** What her words did to her marks (a plain highlight whose words went is a stamp; a mark's hint moved) is written at her pause, never in a key. Nothing is written when nothing changed. */
+export function markFlush(id: string): void {
+  const s = slots.get(id);
+  if (!s || s.marks === s.saved || s.marks.length === 0 && s.saved.length === 0) return;
+  const list = withHints(s.marks, s.placed);
+  if (JSON.stringify(list) === JSON.stringify(s.saved)) { s.saved = s.marks; return; }
+  save(id, s);
+}
 function pauseSoon(id: string): void {
   const t = pauses.get(id);
   if (t) clearTimeout(t);
-  pauses.set(id, setTimeout(() => { pauses.delete(id); markRelocate(id); emit(id, 'pause'); }, 350));
+  pauses.set(id, setTimeout(() => { pauses.delete(id); markFlush(id); emit(id, 'pause'); }, 350));
 }
 
 /** A paste or an Undo put words back: the highlights her last cut took come back with them, once. */

@@ -21,6 +21,8 @@
 
 /* THE LIST at the head of Feedback (reorg/backMenu/MarksList.tsx): MARKS n, an eye at its right, the colours, then the rows */
 .wz-marks{ margin:0 0 14px; }
+/* the Back menu's own corner button (the dock) stands at the top right of the panel: the list starts below it, as the Analyze card does (47-analyze.css), so the eye is never under it */
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-tutor-dock-btn ~ .wz-marks{ margin-top:26px; }
 .wz-marks-head{ display:flex; align-items:center; justify-content:space-between; min-height:calc(28px + 8px * var(--wz-t, 0)); }
 .wz-marks-title{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
 .wz-marks-eye{ position:static; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); padding:0; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); cursor:pointer; }

@@ -50,6 +50,7 @@ try { await withHarness(async (app) => {
     await wait('!!window.wrizoThemePrefs', 15000);
     await ev("window.wrizoThemePrefs.set({ page: 'light' }); true");
     await sleep(900);
+    if (mode !== 'drafting') return;   // Free Write has no Back menu
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
     if ((await ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-tutor-tab-\"]')].map((e) => e.id.replace('wz-tutor-tab-', ''))")).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
     await sleep(500);
@@ -85,12 +86,13 @@ try { await withHarness(async (app) => {
   await selectWords('folded in his pocket');
   await sleep(400);
   const barUp = await ev("!!document.querySelector('[data-marks-bar]')");
+  const barWhy = barUp ? null : await ev(`(() => { const s = getSelection(); const r = s.rangeCount ? s.getRangeAt(0) : null; const b = r ? r.getBoundingClientRect() : null; const a = r && (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement); return { rc: s.rangeCount, col: s.isCollapsed, str: String(s).slice(0, 40), w: b && b.width, host: !!(a && a.closest('.forward-only-editor')), bars: document.querySelectorAll('.wz-marksbar').length, active: document.activeElement && document.activeElement.className }; })()`);
   await press(barBtn(2), 500);
   const s2 = await spans();
   await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').blur(); true");
   await sleep(400);
   const barGone = !(await ev("!!document.querySelector('[data-marks-bar]')"));
-  ok('K2 the small bar stands over selected words, its colour marks them, and it goes when the selection does', barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, s2 }));
+  ok('K2 the small bar stands over selected words, its colour marks them, and it goes when the selection does', barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, s2, barWhy }));
 
   // K3: across two lines
   const [a3] = words('soft at the creases'), [, b3] = words('Below him');
@@ -156,7 +158,7 @@ try { await withHarness(async (app) => {
   await sel2('beta gamma'); await sleep(300);
   await press(colourBtn(2), 400);                      // 2. recolour (Rose)
   await ev(`(() => { const ed = document.querySelector('${ED}'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); return true; })()`);
-  await app.typeKeys(' zz'); await sleep(300);          // 3. type
+  await app.typeKeys('zz'); await sleep(300);           // 3. type (one Undo step: a word)
   const i2 = T2.indexOf('beta gamma');
   await select(i2, i2 + 'beta gamma'.length); await sleep(200);
   await app.key('Backspace'); await sleep(500);        // 4. delete the marked words
