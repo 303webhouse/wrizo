@@ -209,8 +209,11 @@ await withHarness(async (app) => {
       const bare = (await marks()).map((m) => m[0]);
       await open(BOARD, null, 'plateau');
       const arbor = (await marks()).map((m) => m[0]);
-      ok('V: "Lineage" is offered on the People Board only: not on a Board whose kinds have no Person, not on one with no kinds, not in Arbor yet',
-        canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Lineage') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && !arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
+      // PARKED (PRESETS-B, Dec 22: the chart is in every theme that has Plans now; Fable, 7:32 pm). The former lines, verbatim:
+      //>ok('V: "Lineage" is offered on the People Board only: not on a Board whose kinds have no Person, not on one with no kinds, not in Arbor yet',
+      //>canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Lineage') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && !arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
+      ok('V [successor]: "Lineage" is offered on the People Board only: not on a Board whose kinds have no Person, not on one with no kinds, and in Arbor too',
+        canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Lineage') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
     }
   }
 });
