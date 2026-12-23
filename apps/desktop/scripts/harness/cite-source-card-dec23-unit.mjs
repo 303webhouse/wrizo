@@ -22,7 +22,8 @@ const BIB = `@book{marsh2020, author = {Marsh, Ada Jane}, title = {The {Ferry} L
 const RIS = 'TY  - JOUR\nAU  - Marsh, Ada\nAU  - Cole, Ben\nTI  - A short crossing\nT2  - Harbour Studies\nPY  - 2018///\nVL  - 7\nIS  - 1\nSP  - 3\nEP  - 19\nDO  - 10.1000/hs.7\nER  - \n';
 try {
   const refs = load('store/references.ts');
-  const tombs = load('store/boxTombstones.ts');
+  // the Card helpers reach the tombstones, which carry a Card's ink colours: those pieces are loaded too, and none of them is what is under test
+  const tombs = load('store/boxTombstones.ts', { './carrySwatches': load('store/carrySwatches.ts', { './inkSwatches': load('store/inkSwatches.ts') }) });
   const kinds = load('store/cardKinds.ts', { './boxTombstones': tombs });
   const S = load('store/sourceKind.ts', { './cardKinds': kinds, './references': refs });
   const all = [...refs.parseBibtex(BIB), ...refs.parseRis(RIS)];
