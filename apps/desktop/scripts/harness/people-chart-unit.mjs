@@ -12,6 +12,7 @@
 //   H11 reading writes nothing, and reads the same twice
 //   H13 everyone with no House is listed for "No House Yet"; a House itself never is (the chart's Houses view; Nick's defaults, Dec 22)
 //   H14 a House's people stand by the number in Born, and as the Cards are where it has none
+//   H15 along a row: each child stands centred under their parents' line, parents over their children, nobody overlaps, a row shifts only to make room (Fable, Dec 22, 5:32 pm)
 //   H12 500 people in under 50 ms (the middle of seven runs)
 //
 // Run:  node apps/desktop/scripts/harness/people-chart-unit.mjs
@@ -29,7 +30,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 14;
+const WANT = 15;
 
 if (!fs.existsSync(path.join(SRC, 'store', 'peopleChart.ts'))) {
   console.log('FAIL  src/store/peopleChart.ts does not exist yet\n\nPEOPLE-CHART-UNIT VERIFY: FAIL - 1/1 failed');
@@ -205,6 +206,21 @@ run('H14: a House\'s people stand by the number in Born; where it has none, as t
   const born = { a: 'Ledger 391', b: 'the flood year', c: '358', d: undefined, e: 'Ledger 361' };
   const got = m.byBorn(['a', 'b', 'c', 'd', 'e'], (id) => born[id]);
   return [J(got) === J(['c', 'e', 'a', 'b', 'd']), J(got)];
+});
+
+run('H15: children centred under their parents\u2019 line, parents over their children, no overlap, a row shifts only to make room', () => {
+  const c = chart([P('ansel'), P('hesper', { partner: 'tam' }), P('tam'), P('dob', { parent: 'ansel', partner: 'sela' }), P('sela', { parent: 'hesper', parent2: 'tam' }),
+    P('maren', { parent: 'hesper', parent2: 'tam' }), P('jory', { parent: 'hesper', parent2: 'tam' }), P('pip', { parent: 'dob', parent2: 'sela' }),
+    P('lone', { partner: 'mate' }), P('mate'), P('kid', { parent: 'lone' })]);
+  const size = { box: 300, mate: 176, gap: 200 };
+  const at = m.placeRows(c.rows, c.lines, size);
+  const mid = (k) => at.x.get(k) + size.box / 2;
+  const mean = (...ks) => ks.reduce((n, k) => n + mid(k), 0) / ks.length;
+  const off = { pip: Math.abs(mid('pip') - mean('dob', 'sela')), oake: Math.abs(mean('hesper', 'tam') - mean('sela', 'maren', 'jory')), ansel: Math.abs(mid('ansel') - mid('dob')), kid: Math.abs(mid('kid') - mid('lone')) };
+  const clear = c.rows.every((row) => { const spans = row.map((g) => [Math.min(...g.map((q) => at.x.get(q.key))), Math.max(...g.map((q) => at.x.get(q.key))) + size.box]); return spans.every((s2, i) => !i || s2[0] >= spans[i - 1][1] + size.gap - 0.5); });
+  const lefts = [...at.x.values()];
+  const good = off.pip <= 1 && off.oake <= 1 && off.ansel <= 1 && off.kid <= 1 && clear && Math.abs(Math.min(...lefts)) < 0.5 && Math.abs(at.width - (Math.max(...lefts) + size.box)) < 0.5 && at.width <= 3600;
+  return [good, J({ off, clear, width: at.width, x: [...at.x] })];
 });
 
 const passed = checks.filter((c) => c.pass).length;
