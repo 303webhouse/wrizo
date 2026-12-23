@@ -39,7 +39,7 @@ await withHarness(async (app) => {
   const read = () => ev(READ), notes = () => ev("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').flatMap((e) => e.boxes || []).filter((b) => /^zz note/.test(b.text || '')).length; })()");
 
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete', '1'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '4'], ['wrizo-nomad', '1'], ['wrizo-theme', 'nomad'], ['wrizo-nomad-doors-named', '1'], ['wrizo-notes-journal-told', '1']]) localStorage.setItem(k, v); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-notes-journal-told', '1'); null");
   await app.reload(); await up();
   await ev(`for (const [id, text] of [['nb-1', ${J(`${FIRST}\n\nHer father had told her the crown was down there.`)}], ['nb-long', ${J(LONG)}]]) window.wrizoCreateJournalPage({ id, text, createdAt: ${J(AT)}, origin: 'loose', source: 'page' });
     window.wrizoCreateJournalPage({ id: 'nb-board', text: 'The Crossing', pageType: 'board', boxes: [{ id: 'nb-a', kind: 'text', x: 0.1, y: 0.1, w: 0.2, h: 0.08, z: 1, text: 'A Card.' }], createdAt: ${J(AT)}, origin: null, source: null }); window.wrizoFlushNow(); null`);

@@ -5,7 +5,8 @@
 //   K2  a press on a point opens its menu there, the Front from the left and the Back from the right, inside the window and off the paper where the margin has the room; Esc folds it
 //   K3  the line she is writing wears no box while she types, and what she types lands
 //   once: K4 the script scrolled to its last sheet: the points stay where they are; K5 Ctrl+[ and a right-click on the ground open the Front menu; K6 a Page of prose has its points as before; K7 Machina's script keeps its two handles
-//         K8 with the menus laid out, no ring runs through the word Notes in the Back menu: a chosen word wears a capsule (Fable, Dec 22, 8:58 pm); K9 a script's scroll bar is unseen at rest and shows while she scrolls, as a Page's
+//         K8 with the menus laid out, no ring runs through the word Notes in the Back menu: a chosen word wears a capsule (Fable, Dec 22, 8:58 pm); K10 any tab that is a word is a capsule, never ringed, in the small menu and laid out (Fable, Dec 22, 10:13 pm: "NAMES in the Front menu has the ring through its letters ... so will FIGURES"): read on a tab Nomad has no glyph for;
+//         K9 a script's scroll bar is unseen at rest and shows while she scrolls, as a Page's
 // Run: node scripts/harness/nomad-script-page.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -14,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]`}`); };
 const J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
-const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 3 * SIZES.length * ROOMS.length + 6;
+const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 3 * SIZES.length * ROOMS.length + 7;
 const SCENE = (i) => ({ id: `s${i}`, heading: { id: `s${i}`, t: 'scene', text: `INT. HARBOUR OFFICE ${i} - NIGHT` }, body: [{ id: `a${i}`, t: 'action', text: 'Rain on the skylight. MARA counts the hulls twice, and the second count comes to one more than the first.' }, { id: `c${i}`, t: 'character', text: 'MARA' }, { id: `d${i}`, t: 'dialogue', text: 'Nobody rang it.' }] });
 
 await withHarness(async (app) => {
@@ -37,7 +38,7 @@ await withHarness(async (app) => {
   const read = () => ev(READ), inside = (o, s) => !!o && o.l >= -1 && o.r <= s.vw + 1 && o.t >= -1 && o.b <= s.vh + 1 && o.w >= 200;
 
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete', '1'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '4'], ['wrizo-nomad', '1'], ['wrizo-theme', 'nomad'], ['wrizo-nomad-doors-named', '1']]) localStorage.setItem(k, v); history.replaceState(null, '', '/#/'); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad-doors-named', '1'); history.replaceState(null, '', '/#/'); null");
   await app.reload(); await up();
   await ev(`window.wrizoCreateJournalPage({ id: 'sp-1', text: '', createdAt: ${J(AT)}, origin: 'loose', source: 'page', pageType: 'script', script: ${J({ v: 1, scenes: Array.from({ length: 26 }, (_, i) => SCENE(i + 1)) })} });
     window.wrizoCreateJournalPage({ id: 'sp-page', text: 'The harbour was quiet when she arrived.', createdAt: ${J(AT)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
@@ -78,6 +79,11 @@ await withHarness(async (app) => {
   const w = await ev("(() => { const e = document.querySelector('.wz-tutor-panel[data-open=\"true\"] #wz-tutor-tab-links'); if (!e) return null; const a = getComputedStyle(e, '::after'), s = getComputedStyle(e); return { on: e.getAttribute('aria-selected'), ring: a.content !== 'none' && a.display !== 'none' && parseFloat(a.width) > 8, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1, line: s.borderTopColor }; })()");
   ok('K8 laid out, the word Notes wears a capsule and no ring runs through it', !!w && w.on === 'true' && !w.ring && w.round && w.line === 'rgb(166, 83, 0)', w);
   await ev("document.documentElement.removeAttribute('data-nomad-laid-out'); null");
+  // the Names tab is TUTOR-B's and may not be in this tree: the middle tab is given its id, so it is what a new word tab will be to the sheets
+  const worn = () => ev("(() => { const e = document.querySelector('.wz-sliver-panel[data-open=\"true\"] #wz-sliver-tab-names'); if (!e) return null; const a = getComputedStyle(e, '::after'), s = getComputedStyle(e), r = e.getBoundingClientRect(); return { ring: a.content !== 'none' && a.display !== 'none' && parseFloat(a.width) > 8, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1, w: Math.round(r.width), fits: e.scrollWidth <= e.clientWidth + 1, size: parseFloat(s.fontSize) }; })()"), RENAME = "(() => { const e = document.querySelector('#wz-sliver-tab-ink, #wz-sliver-tab-parts'); if (!e) return false; e.id = 'wz-sliver-tab-names'; e.textContent = 'Names'; return true; })()";
+  await open('sp-1', 'dark', N); await key('[', 'BracketLeft', 219, 2); await sleep(500); const named = await ev(RENAME); await sleep(300); const small = await worn(); await key('Escape', 'Escape', 27);
+  await open('sp-1', 'dark', N); await ev("document.documentElement.setAttribute('data-nomad-laid-out', ''); null"); await key('[', 'BracketLeft', 219, 2); await sleep(500); await ev(RENAME); await sleep(300); const laid = await worn(); await ev("document.documentElement.removeAttribute('data-nomad-laid-out'); null");
+  ok('K10 a tab that is a word is a capsule and never ringed, small and laid out', named && [small, laid].every((x) => !!x && !x.ring && x.round && x.w > 50 && x.fits && x.size >= 12), { named, small, laid });
   await open('sp-1', 'dark', N, 'machina'); const m = await read();
   ok("K7 Machina's script keeps its two handles and has no points", m.sheets >= 3 && m.doors.length === 0 && m.grips.every(Boolean), { sheets: m.sheets, doors: m.doors.length, grips: m.grips });
 });

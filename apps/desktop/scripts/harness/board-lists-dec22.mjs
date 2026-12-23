@@ -27,7 +27,7 @@ await withHarness(async (app) => {
   };
   for (const [theme, name] of THEMES) {
     await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of [['wrizo-first-run-complete', '1'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '4'], ['wrizo-nomad', '1'], ['wrizo-nomad-doors-named', '1'], ['wrizo-theme', '${theme}']]) localStorage.setItem(k, v); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-theme', '${theme}'); null`);
     await app.reload(); await soft("typeof window.wrizoCreateJournalPage === 'function'", 20000);
     await ev(`for (const [id, boxes] of [['bl-3', ${J(board(3))}], ['bl-10', ${J(board(10))}]]) window.wrizoCreateJournalPage({ id, text: 'The Crossing', pageType: 'board', boxes, createdAt: ${J(AT)}, origin: null, source: null }); window.wrizoFlushNow(); null`);
     const before = await saved('bl-3');
