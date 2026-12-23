@@ -73,10 +73,8 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
     setDel('busy');
     void deleteMyAccount().then((r) => { if (r !== 'ok') setDel('failed'); });
   };
-  return (
-    <div className="wz-cascade-panel-body">
-      {/* IN GROUPS, A LITTLE AIR BETWEEN, NO HEADINGS (Fable, Dec 23, 1:57 pm: switch, door, door, switch made her read them all to find one): how it looks and sounds; what she
-          lets happen; the two folds; the doors about her writing and her account; the two legal pages; Sign Out; Delete My Account, alone. */}
+  const shadeRow = (
+    <>
       {/* the Shade row (the store calls it the cast) exists only under Machina: the stored value is kept across themes but means nothing outside it [CascadePanels §17]. One choice, one set of words with Themes' Customize (Fable, Dec 4). */}
       {theme === 'machina' && (
         <div className="wz-cascade-row wz-cascade-cast" role="group" aria-label={t('themesShade')} ref={casts}>
@@ -89,6 +87,10 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <InkTip root={casts} />
         </div>
       )}
+    </>
+  );
+  const soundRow = (
+    <>
       {/* #63: the page's turn is a sound, never an animation; this is its switch, remembered per theme on this device (store/pageTurnSound.ts) */}
       {more ? (
         <div className="wz-cascade-row wz-cascade-turnsound">
@@ -104,24 +106,67 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           ))}
         </div>
       )}
+    </>
+  );
+  const fullRow = (
+    <>
+      <div className="wz-cascade-row"><FullscreenToggle /></div>
+    </>
+  );
+  const syncRow = (
+    <>
+      <div className="wz-cascade-row"><SyncIndicator /></div>
+    </>
+  );
+  const downloadRow = (
+    <>
+      <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsDownloadAll')}>
+        <button type="button" className="wz-cascade-action" data-download-everything onClick={runDownload} disabled={download === 'busy'}>{t('settingsDownloadAll')}</button>
+        <span role="status" aria-live="polite" className="wz-cascade-download-note">
+          {download === 'busy' ? t('settingsDownloadBusy') : download === 'done' ? t('settingsDownloadDone') : download === 'failed' ? t('settingsDownloadFailed') : t('settingsDownloadAllNote')}
+        </span>
+      </div>
+    </>
+  );
+  const legalRow = (
+    <>
+      {/* TRUST T4: the privacy notice and the terms. Both open in a NEW tab, so the writing in front of her is never replaced (PAGE IS PRIMARY: a departure needs a stateful return, and a new tab leaves the page as it is). */}
+      <div className="wz-cascade-row wz-cascade-legal">
+        <a className="wz-cascade-action" href="#/privacy" target="_blank" rel="noopener">{t('settingsPrivacy')}</a>
+        <a className="wz-cascade-action" href="#/terms" target="_blank" rel="noopener">{t('settingsTerms')}</a>
+      </div>
+    </>
+  );
+  const fadeRow = (
+    <>
       {/* TRUST (Nick, Dec 18, 11:03 am: "we need an option in all the themes for a User to turn off the menu fade. Some may find that distracting/annoying"): the one switch, the same place in every theme. Off, the bars stay up while she types */}
       <button type="button" className="wz-cascade-switch" role="switch" data-fade-menus aria-checked={fadeMenus ? 'true' : 'false'} onClick={() => setThemePrefs({ fade: fadeMenus ? 'off' : 'on' })}>
         <span>{t('settingsFadeMenus')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
-      {more?.names}
-      <span className="wz-settings-gap" aria-hidden="true" />
+    </>
+  );
+  const askRow = (
+    <>
       {/* BOARD CONTEXT MENU: the one setting for every delete - ticking "Don't ask me again" in the dialog turns it off; this turns it back on (per device) */}
       <button type="button" className="wz-cascade-switch" role="switch" aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
         <span>{t('settingsAskBeforeDelete')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
+    </>
+  );
+  const noAiRows = (
+    <>
       {/* TUTOR-B D6 (PANEL; Nick, Dec 1, 2:10 pm): "No AI", saved with the account (store/noAi.ts). On, no word of hers goes to any AI and every AI door is gone, not greyed */}
       <button type="button" className="wz-cascade-switch" role="switch" data-no-ai aria-checked={noAi ? 'true' : 'false'} onClick={() => setNoAi(!noAi)}>
         <span>{t('settingsNoAi')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
       <div className="wz-cascade-row"><span className="wz-cascade-download-note">{t('settingsNoAiNote')}</span></div>
+    </>
+  );
+  const shareRows = (
+    <>
       {/* TRUST Q5: only for an invited Alpha writer: the doors she opens, on or off (store/alphaRecord.ts). Off deletes what is held, at once. Everyone else sees nothing here */}
       {alpha.invited && (
         <>
@@ -132,6 +177,10 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : t('settingsShareDoorsNote')}</span></div>
         </>
       )}
+    </>
+  );
+  const totalsRows = (
+    <>
       {/* TRUST S7a Q12: shown only once the server says the switch is there (store/totalsOut.ts): a Settings row, it moves no page and covers none */}
       {totalsOut.available && (
         <>
@@ -142,17 +191,10 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{outFailed ? t('alphaCardFailed') : t('settingsTotalsOutNote')}</span></div>
         </>
       )}
-      <span className="wz-settings-gap" aria-hidden="true" />
-      {more?.folds}
-      <span className="wz-settings-gap" aria-hidden="true" />
-      <div className="wz-cascade-row"><FullscreenToggle /></div>
-      <div className="wz-cascade-row"><SyncIndicator /></div>
-      <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsDownloadAll')}>
-        <button type="button" className="wz-cascade-action" data-download-everything onClick={runDownload} disabled={download === 'busy'}>{t('settingsDownloadAll')}</button>
-        <span role="status" aria-live="polite" className="wz-cascade-download-note">
-          {download === 'busy' ? t('settingsDownloadBusy') : download === 'done' ? t('settingsDownloadDone') : download === 'failed' ? t('settingsDownloadFailed') : t('settingsDownloadAllNote')}
-        </span>
-      </div>
+    </>
+  );
+  const supportRows = (
+    <>
       {/* TRUST S7d Q15: "Send this to Wrizo", only once the server says it is there (store/supportCopy.ts): a Settings row with a button, it moves no page and covers none, and nothing is sent until she presses it */}
       {supportCopy.available && (
         <>
@@ -162,6 +204,10 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{copyResult === 'sent' ? t('supportCopySent') : copyResult === 'limit' ? t('supportCopyLimit') : copyResult === 'too_big' ? t('supportCopyTooBig') : copyResult === 'failed' ? t('supportCopyFailed') : t('settingsSendCopyNote')}</span></div>
         </>
       )}
+    </>
+  );
+  const staffRow = (
+    <>
       {/* TRUST S7c Q14: what staff did on her account, only once the server says the list is there (store/staffActions.ts): a Settings row, it moves no page and covers none */}
       {staffList.available && (
         <div className="wz-cascade-row" data-staff-actions role="group" aria-label={t('settingsStaffList')}>
@@ -171,14 +217,15 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
             : <ul className="wz-cascade-download-note">{staffList.items.map((x, i) => <li key={i}>{staffDay(x.day)} · {staffWhatWord(x.what, t)} · {x.why}</li>)}</ul>}
         </div>
       )}
+    </>
+  );
+  const presetsNote = (
+    <>
       <PresetsHeldNote className="wz-cascade-download-note" />
-      <span className="wz-settings-gap" aria-hidden="true" />
-      {/* TRUST T4: the privacy notice and the terms. Both open in a NEW tab, so the writing in front of her is never replaced (PAGE IS PRIMARY: a departure needs a stateful return, and a new tab leaves the page as it is). */}
-      <div className="wz-cascade-row wz-cascade-legal">
-        <a className="wz-cascade-action" href="#/privacy" target="_blank" rel="noopener">{t('settingsPrivacy')}</a>
-        <a className="wz-cascade-action" href="#/terms" target="_blank" rel="noopener">{t('settingsTerms')}</a>
-      </div>
-      <span className="wz-settings-gap" aria-hidden="true" />
+    </>
+  );
+  const signOutRow = (
+    <>
       {authed && (
         <button
           type="button"
@@ -189,7 +236,10 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           {signingOut ? t('logoutSigningOut') : t('cascadeSettingsSignOut')}
         </button>
       )}
-      <span className="wz-settings-gap" aria-hidden="true" />
+    </>
+  );
+  const deleteRow = (
+    <>
       {authed && (
         <div className="wz-cascade-row wz-cascade-delete" data-delete-account>
           {del === 'closed' ? (
@@ -209,6 +259,28 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
             </div>
           )}
         </div>
+      )}
+    </>
+  );
+  const air = <span className="wz-settings-gap" aria-hidden="true" />;
+  // IN GROUPS, A LITTLE AIR BETWEEN, NO HEADINGS (Fable, Dec 23, 1:57 pm: switch, door, door, switch made her read them all to find one), where the new rail stands: how it looks
+  // and sounds; what she lets happen; the two folds; the doors about her writing and her account; the two legal pages; Sign Out; Delete My Account, alone. The old look keeps its order.
+  return (
+    <div className="wz-cascade-panel-body">
+      {more ? (
+        <>
+          {shadeRow}{soundRow}{fadeRow}{more.names}{air}
+          {askRow}{noAiRows}{shareRows}{totalsRows}{air}
+          {more.folds}{air}
+          {fullRow}{syncRow}{downloadRow}{supportRows}{staffRow}{presetsNote}{air}
+          {legalRow}{air}
+          {signOutRow}{air}
+          {deleteRow}
+        </>
+      ) : (
+        <>
+          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
+        </>
       )}
     </div>
   );
