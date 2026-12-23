@@ -112,12 +112,14 @@ try {
       const typed = 'very ';
       const stood = [];
       for (const ch of typed) { await app.typeKeys(ch); stood.push(await ev('window.__s.seams().length')); }
+      const want = TEXT.slice(0, o - 1) + typed + TEXT.slice(o - 1);
+      // (the Page saves on its own pause: wait for the save itself, not for a time)
+      await app.waitFor(`window.__s.saved("pn-a") === ${q(want)}`, { label: 'her words saved', timeout: 8000 }).catch(() => {});
       await sleep(1100);
       const after = await ev('({ text: window.__s.text(), saved: window.__s.saved("pn-a"), seams: window.__s.seams().length, lines: window.__s.lines(), caret: window.__s.caret() })');
-      const want = TEXT.slice(0, o - 1) + typed + TEXT.slice(o - 1);
       ok(`K1 ${T} typing across a break writes where she types; after every key every seam stands, and after the pause each is at a line's start`,
         after.text === want && after.saved === want && after.caret === o - 1 + typed.length && stood.every((k) => k >= n) && after.seams >= n && after.lines.every((l) => l.above !== null && l.above >= -3 && l.below >= -3 && Math.abs(l.indent) <= 4),
-        { text: after.text === want, saved: after.saved === want, caret: after.caret, want: o - 1 + typed.length, stood, seams: after.seams, lines: after.lines });
+        { text: after.text === want, saved: after.saved === want, savedLen: after.saved?.length, wantLen: want.length, caret: after.caret, want: o - 1 + typed.length, stood, seams: after.seams, lines: after.lines });
       // K2
       let undone = after.text;
       for (let i = 0; i < 12 && undone !== TEXT; i += 1) { await app.keyCombo('z'); await sleep(300); undone = await ev('window.__s.text()'); }

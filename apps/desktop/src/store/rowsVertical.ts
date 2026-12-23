@@ -124,7 +124,9 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     if (g.reset) { g.reset = false; if (box) { g.x = box.left; g.owned = true; } }
     // A CUT COLUMN (#62 across rows): a shorter line earlier in the run left the caret short of its column, and the browser, crossing into another row from there, takes up that shorter x. This file takes that step too
     const cut = !!box && !empty && g.x - box.left > 2;
-    if (g.owned) {
+    // beside a page's seam the browser's Down and Up jump past the whole paragraph (and more): those steps are this file's, line by line, the seam being no line
+    const seamed = [R.rows[w.at - 1], w.row, R.rows[w.at + 1]].some((r) => !!r && r.getElementsByClassName(SEAM).length > 0);
+    if (g.owned || seamed) {
       // THE RUN IS OURS from the first step this file took in it: the browser's own goal column is now the caret's drawn column (a glyph's width from the writer's), so every further Up and Down of the run goes line by line at the run's column,
       // through the row's own lines and into the next row (its first line going down, its last going up); at the page's first or last line the browser has the key
       const dir = e.key === 'ArrowUp' ? -1 : 1;

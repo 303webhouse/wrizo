@@ -38,3 +38,5 @@
 .forward-only-editor :is(.wz-seam-foot, .wz-seam-head)::before{ content:attr(data-a); display:block; }
 .forward-only-editor :is(.wz-seam-foot, .wz-seam-head)::after{ content:attr(data-b); display:block; }
 .forward-only-editor :is(.wz-seam-foot, .wz-seam-head)[data-right]::after{ text-align:right; }
+/* the line in Draft's Page Settings that says where the edges show: the menu's own size (a note's 10 is under the floor) */
+:root [data-drawn]:not(#_) .wz-page-setup-note[data-seam-hint]{ font-size:var(--drawn-words); line-height:1.4; }
