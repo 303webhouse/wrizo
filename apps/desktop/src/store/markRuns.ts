@@ -195,8 +195,8 @@ export function runsOfMark(line: string, mark: string): Array<{ open: number; cl
 // (`>< ` centre, `>> ` right, `>| ` BLOCK indent - one per level, `> ` quote, `- ` bullet) in any order, and last of all a heading
 // mark (`# `, `## `), after which the rest of the line is text. This used to be spelled four times (the formatter's two copies,
 // the decorator's, and Copy My Words' regex chain); it is read here, with POSITIONS, and every consumer takes it from here.
-export type LeadKind = 'tab' | 'align-center' | 'align-right' | 'block' | 'quote' | 'bullet' | 'bullet-circle' | 'bullet-square' | 'heading';
-export interface LeadToken { kind: LeadKind; text: string; start: number; end: number }
+export type LeadKind = 'tab' | 'align-center' | 'align-right' | 'block' | 'quote' | 'bullet' | 'bullet-circle' | 'bullet-square' | 'bullet-dash' | 'bullet-arrow' | 'bullet-tick' | 'number' | 'heading';
+export interface LeadToken { kind: LeadKind; text: string; start: number; end: number; /** a `number` token's own words: its kind, where it starts, whether it carries on */ list?: NumberMark }
 
 /** The block-indent token. `>| ` at the start of a line is the whole-paragraph indent: one token per level, the paragraph's lines all
  *  carry it, wrapped lines follow. Chosen because ordinary prose never starts a line with `>|` and a space - a quoted `>` is `> `,
@@ -214,12 +214,52 @@ const DIRECTIVES: ReadonlyArray<{ kind: LeadKind; text: string }> = [
   { kind: 'bullet', text: '- ' },
 ];
 
-export function readLead(line: string, opts: { headings?: boolean } = {}): { tokens: LeadToken[]; length: number } {
+/** NUMBERED LISTS (N-0; docs/plans/numbered-lists-dec22.md; Fable's 4:21 pm: "the marker names its own kind"). A numbered line leads with a MARKER, not a number, and the marker says which KIND of list it is (picture 10 of round 2: six kinds, three sets of levels, Start At, Carry On From Above):
+ *    `#. ` 1.   `#) ` 1)   `#a. ` a.   `#A. ` A.   `#i. ` i.   `#I. ` I.   `#.. ` 1 / 1.1 / 1.1.1     then, if there is one, `=5` (start at 5) or `+` (carry on from the list above): `#a.=5 `, `#I.+ `
+ *  EVERY line of a list carries its list's kind and start, and the FIRST line of the run is the one that is read, so deleting the first item changes nothing and two devices can never show "a. b. 3.". The NUMBER is never saved (listNumbers counts it); the kind and the start are.
+ *  `#. ` is not a heading (`# `: the dot decides it). Read ONLY where a road asks (`lists: true`): until a road is moved to read it (N-1 the editor, N-2 the files), these are plain words there, as they are in an older tab.
+ *  THREE MORE BULLETS the same way, by tokens nobody types (not "--", which is dialogue to some writers): `-_ ` dash, `-} ` arrow, `-% ` tick; read where a road asks, as the numbers are. */
+export const NUMBER_TOKEN = '#. ';
+export type NumberKind = 'decimal-dot' | 'decimal-paren' | 'lower-alpha' | 'upper-alpha' | 'lower-roman' | 'upper-roman' | 'outline';
+export interface NumberMark { kind: NumberKind; start: number | null; carry: boolean }
+/** The marker's own letters, in the order they are tried (`..` before `.`). */
+const KIND_CODES: ReadonlyArray<readonly [string, NumberKind]> = [['..', 'outline'], ['a.', 'lower-alpha'], ['A.', 'upper-alpha'], ['i.', 'lower-roman'], ['I.', 'upper-roman'], ['.', 'decimal-dot'], [')', 'decimal-paren']];
+/** The marker for a kind, as it is written into her words (`start` and `carry` only when there is one; a carry wins over a start). */
+export function numberToken(kind: NumberKind, opts: { start?: number | null; carry?: boolean } = {}): string {
+  const code = KIND_CODES.find(([, k]) => k === kind)?.[0] ?? '.';
+  const mod = opts.carry ? '+' : opts.start != null && opts.start !== 1 ? `=${Math.max(1, Math.floor(opts.start))}` : '';
+  return `#${code}${mod} `;
+}
+/** Read a marker at the front of `text`: its length and what it says, or null (a heading, `#.x`, `1. ` and the rest are words). */
+export function parseNumberToken(text: string, at = 0): { length: number; mark: NumberMark } | null {
+  if (text[at] !== '#') return null;
+  for (const [code, kind] of KIND_CODES) {
+    if (!text.startsWith(code, at + 1)) continue;
+    let k = at + 1 + code.length;
+    let start: number | null = null, carry = false;
+    const m = /^=(\d{1,6})/.exec(text.slice(k));
+    if (m) { start = Math.max(1, parseInt(m[1], 10)); k += m[0].length; } else if (text[k] === '+') { carry = true; k += 1; }
+    if (text[k] !== ' ') continue;
+    return { length: k + 1 - at, mark: { kind, start, carry } };
+  }
+  return null;
+}
+/** The three bullets a Page may draw beyond the round, the hollow and the square. */
+const MORE_BULLETS: ReadonlyArray<{ kind: LeadKind; text: string }> = [{ kind: 'bullet-dash', text: '-_ ' }, { kind: 'bullet-arrow', text: '-} ' }, { kind: 'bullet-tick', text: '-% ' }];
+
+export function readLead(line: string, opts: { headings?: boolean; numbers?: boolean; lists?: boolean } = {}): { tokens: LeadToken[]; length: number } {
+  const lists = opts.lists === true || opts.numbers === true;
   const headings = opts.headings !== false;
   const tokens: LeadToken[] = [];
   let i = 0;
   for (;;) {
     if (line[i] === '\t') { tokens.push({ kind: 'tab', text: '\t', start: i, end: i + 1 }); i++; continue; }
+    if (lists) {
+      const nm = line[i] === '#' ? parseNumberToken(line, i) : null;
+      if (nm) { tokens.push({ kind: 'number', text: line.slice(i, i + nm.length), start: i, end: i + nm.length, list: nm.mark }); i += nm.length; continue; }
+      const mb = MORE_BULLETS.find((x) => line.startsWith(x.text, i));
+      if (mb) { tokens.push({ kind: mb.kind, text: mb.text, start: i, end: i + mb.text.length }); i += mb.text.length; continue; }
+    }
     const d = DIRECTIVES.find(x => line.startsWith(x.text, i));
     if (d) { tokens.push({ kind: d.kind, text: d.text, start: i, end: i + d.text.length }); i += d.text.length; continue; }
     if (headings) {
@@ -231,6 +271,56 @@ export function readLead(line: string, opts: { headings?: boolean } = {}): { tok
     break;
   }
   return { tokens, length: i };
+}
+
+// ---- THE COUNT OF A NUMBERED LIST (N-0) --------------------------------------------------------------------------------
+// ONE pure function counts every numbered line, and the editor, Word, PDF, the web page, a plain-text export and the AI all call it, so they cannot disagree. Nothing is written: the number is worked out from the words each time it is wanted.
+export type NumberStyle = 'decimal' | 'lower-alpha' | 'lower-roman' | 'upper-alpha' | 'upper-roman';
+/** Each kind's levels (picture 10): 1. a. i. · I. A. 1. · 1 / 1.1 / 1.1.1; the others go round from their own first level. Mine to better: Fable's round 2 gave three sets, not six. */
+export const KIND_LEVELS: Readonly<Record<NumberKind, readonly NumberStyle[]>> = {
+  'decimal-dot': ['decimal', 'lower-alpha', 'lower-roman'], 'decimal-paren': ['decimal', 'lower-alpha', 'lower-roman'],
+  'lower-alpha': ['lower-alpha', 'lower-roman', 'decimal'], 'upper-alpha': ['upper-alpha', 'decimal', 'lower-alpha'],
+  'lower-roman': ['lower-roman', 'lower-alpha', 'decimal'], 'upper-roman': ['upper-roman', 'upper-alpha', 'decimal'], outline: ['decimal'],
+};
+export interface ListNumber { n: number; level: number; label: string; kind: NumberKind }
+
+const alpha = (n: number): string => { let s = ''; for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) s = String.fromCharCode(97 + ((k - 1) % 26)) + s; return s; };
+const ROMAN: ReadonlyArray<readonly [number, string]> = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']];
+const roman = (n: number): string => { let s = ''; let r = n; for (const [v, t] of ROMAN) while (r >= v) { s += t; r -= v; } return s; };
+/** The label a counted number is written as: `3.`, `c.`, `iii.`, or `3)` (upper-case for the upper styles). A number past what a letter or a numeral can say (4000 and over for numerals) falls back to its figures. */
+export function numberLabel(n: number, style: NumberStyle = 'decimal', close: '.' | ')' = '.'): string {
+  if (style === 'lower-alpha') return alpha(n) + close;
+  if (style === 'upper-alpha') return alpha(n).toUpperCase() + close;
+  if (style === 'lower-roman' && n < 4000) return roman(n) + close;
+  if (style === 'upper-roman' && n < 4000) return roman(n).toUpperCase() + close;
+  return String(n) + close;
+}
+
+/** The count of every line of a text, one entry per line: null for a line that is not numbered. A run of consecutive numbered lines is one list, and its FIRST line says which kind, where it starts and whether it carries on from the list above; a blank line or any plain line ends the run and the next numbered line begins another. A deeper line (more tabs before its marker) counts apart under the line above it, and begins at 1 each time its parent moves on. */
+export function listNumbers(lines: readonly string[]): (ListNumber | null)[] {
+  const out: (ListNumber | null)[] = [];
+  let counters: number[] = [];
+  let list: NumberMark | null = null;
+  let lastEnd = 0;                       // where the list above ended (its first level's last count), for a carry-on
+  for (const line of lines) {
+    const lead = readLead(line, { lists: true });
+    const at = lead.tokens.findIndex((t) => t.kind === 'number');
+    if (at < 0) { if (list) lastEnd = counters[0] ?? lastEnd; counters = []; list = null; out.push(null); continue; }
+    const level = lead.tokens.slice(0, at).filter((t) => t.kind === 'tab').length;
+    const mine = lead.tokens[at].list as NumberMark;
+    const first = list === null;
+    if (first) list = mine;              // the first line of the run is the one that is read
+    const kind = (list as NumberMark).kind;
+    counters.length = Math.min(counters.length, level + 1);
+    if (first) counters[level] = ((list as NumberMark).carry ? lastEnd : (((list as NumberMark).start ?? 1) - 1)) + 1;
+    else counters[level] = (counters[level] ?? 0) + 1;
+    const n = counters[level];
+    const close = kind === 'decimal-paren' ? ')' : '.';
+    const styles = KIND_LEVELS[kind];
+    const label = kind === 'outline' ? Array.from({ length: level + 1 }, (_, k) => counters[k] ?? 1).join('.') : numberLabel(n, styles[level % styles.length], close);
+    out.push({ n, level, label, kind });
+  }
+  return out;
 }
 
 /** `text` with the markers of `runs` taken out (positions from readMarks on that same text): what the page SHOWS, as plain text. */
