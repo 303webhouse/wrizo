@@ -4,6 +4,7 @@
 //      -f screens_file=apps/desktop/scripts/frames/people.mjs -f screens=pick-portrait,picked,seat-places,seat-set
 // and the People chart (world-a 02 to 04): -f screens=people-family,people-houses,people-loop
 // and the face of a Person or a House: -f screens=face-chart,face-house,face-grid,face-none
+// and of a Place: -f screens=face-place
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 export const AT = '2026-04-01T00:00:00.000Z';
@@ -105,7 +106,15 @@ const pages = async (app) => app.evalJs(`(() => { for (const [id, words] of [['f
 const faced = async (app, ctx) => { await seed(app, ctx, faceBoards); await pages(app); };
 const inChart = async (app, mode, sel) => { await press(app, '.show-as-btn[data-view="chart"]', 1200); await press(app, `[data-chart-mode="${mode}"]`, 1200); await press(app, sel, 1300); await settle(app); };
 
+// a Place (place-card-brief-dec22.md): the kind "Places" makes, its picture, its words and a History
+const text = (id, name) => ({ id, name, type: 'text' });
+const PLACE = def('studio-place', 'Place', [text('alsocalled', 'Also Called'), link('picture', 'Picture'), text('size', 'Size'), text('condition', 'Condition'), text('terrain', 'Terrain'), text('weather', 'Weather'), link('history', 'History', 'page')]);
+const placeBoards = (refs) => [['fr-place', 'Places', [card('ph1', 'The harbour', 0.04, 0.08, { file: refs[0] }),
+  card('varn', 'Varn\nPort town. Every kitchen keeps a tide table.', 0.3, 0.08, { cardKind: 'studio-place', fields: { alsocalled: 'The Harbour, Old Varn', size: 'town', condition: 'old', terrain: 'river delta', picture: { e: 'fr-place', b: 'ph1' }, history: { e: 'fr-history' } } }),
+  META, PLACE]]];
+
 export default {
+  'face-place': async (app, ctx) => { await seed(app, ctx, placeBoards); await pages(app); await openCard(app, 'varn'); await settle(app); },
   'face-chart': async (app, ctx) => { await faced(app, ctx); await inChart(app, 'family', '[data-chart-row] [data-chart-card="jory"]'); },
   'face-house': async (app, ctx) => { await faced(app, ctx); await inChart(app, 'houses', '[data-chart-house="oake"] .wz-pc-house-head'); },
   'face-grid': async (app, ctx) => { await faced(app, ctx); await openCard(app, 'jory'); await settle(app); },
