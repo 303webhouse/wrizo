@@ -39,7 +39,7 @@ const WIDTHS = [[2560, 1250], [1366, 768]];
 // the census, run in the page: every visible word under its bar (and the ones it cannot judge), as lines the Node side folds
 const CENSUS = `(() => {
   const P = (s) => { const m = /rgba?\\(([^)]+)\\)/.exec(s); if (!m) { const k = /color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?\\)/.exec(s); return k ? [k[1] * 255, k[2] * 255, k[3] * 255, k[4] === undefined ? 1 : +k[4]] : null; } const v = m[1].split(/[ ,\\/]+/).map(Number); return [v[0], v[1], v[2], v[3] === undefined ? 1 : v[3]]; };
-  const COVERS = (a, r) => { const q = a.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return x >= q.left - 1 && x <= q.right + 1 && y >= q.top - 1 && y <= q.bottom + 1; };   // a box paints behind a word only where the word stands in it (Arbor's rail names stand outside the diamonds they hang from)
+  const COVERS = (a, r) => { const q = a.getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2; return x >= q.left - 1 && x <= q.right + 1 && y >= q.top - 1 && y <= q.bottom + 1; };   // a box paints behind a word only where the word stands in it (Arbor's rail names stand outside the diamonds they hang from; the point is near the word's start, as the clipped end of a long title lies outside its panel)
     const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat([1]);
   const L = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const out = [], W = innerWidth, H = innerHeight, probes = [];
