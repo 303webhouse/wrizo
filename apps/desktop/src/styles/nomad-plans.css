@@ -49,5 +49,7 @@
 /* 3. the Project's window runs edge to edge: it measured its left from the rail, and Nomad's rail is folded into the corner sign. The sign, and the rail it opens, stand over the window */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-room{ left:0 !important; }
 :root[data-nomad][data-theme='nomad'][data-nomad-folds]:has(.wz-room) :is(.nomad-here, .wz-reorg-rail){ z-index:201; }
+/* the page's word count stands where the window's top edge falls, and its upper half showed above it (Fable, Dec 22, 6:25 pm) */
+:root[data-nomad][data-theme='nomad']:has(.wz-room) .desk-frame-instrument{ visibility:hidden; }
 /* 4. the Back menu's tabs are one height beside a Page: a glyph's tab has 34 at least (nomad-glyphs.css), and Notes, a word, had 26 */
 :root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tabs > .wz-drawer-tab{ height:34px; }
