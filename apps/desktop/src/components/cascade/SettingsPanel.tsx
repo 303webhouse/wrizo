@@ -94,7 +94,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       {/* #63: the page's turn is a sound, never an animation; this is its switch, remembered per theme on this device (store/pageTurnSound.ts) */}
       {more ? (
         <div className="wz-cascade-row wz-cascade-turnsound">
-          <AppSwitch name="turnSound" label="Page-turn sound" on={turnSound === 'on'} onPick={(on) => setTurnSound(theme, on ? 'on' : 'off')} />
+          <AppSwitch name="turnSound" label="Page-Turn Sound" on={turnSound === 'on'} onPick={(on) => setTurnSound(theme, on ? 'on' : 'off')} />
         </div>
       ) : (
         <div className="wz-cascade-row wz-cascade-turnsound" role="group" aria-label="Page-turn sound">

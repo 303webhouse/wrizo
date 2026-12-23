@@ -44,7 +44,7 @@ export function RowMenu({ entry, name, open, file, acts }: { entry: JournalEntry
     ...(kind === 'board' ? colourItems() : []),
     ...actItems(),
     null,
-    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: t('pageActTrashAsk').replace('{name}', name) } : undefined) },
+    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: t('pageActTrashAsk').replace('{name}', name.trim()) } : undefined) },
   ];
   return <MoreMenu id={entry.id} name={name} items={items} />;
 }
