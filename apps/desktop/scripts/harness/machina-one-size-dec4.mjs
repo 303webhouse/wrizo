@@ -195,7 +195,10 @@ const differ = (a, b) => {
   return { matched: both.length, regions, off };
 };
 const sOk = (a, b) => { const r = differ(a, b); return r.matched >= 40 && ['rail', 'bar', 'front', 'back', 'split'].every((g) => r.regions.includes(g)) && r.off.length === 0; };
-const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
+// SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18): "Section n of m" is 13 px at 2560 and 11 at 1366, on the size table's curve, no longer 11 at every width. The line as it stood, verbatim:
+//> const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
+const placeSize = (w) => Math.round(2 * (11 + 2 * Math.min(1, Math.max(0, (w - 1366) / 1194)))) / 2;
+const placeOk = (s, w) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && Math.abs(s.place - placeSize(w)) <= 0.3 && s.place <= s.partName + 0.05;
 const frontOk = (s, desk) => !!s && !!s.front && !!s.back && near(s.front.w, Math.min(s.back.w, desk + 12), 3);
 
 const zl = SIZES.reduce((n, [w]) => n + ((read[w] && read[w].zoomless) || 0), 0);
@@ -230,7 +233,9 @@ for (const [w] of SIZES) {
   }
   const shapes = R ? Object.values(R.shape) : [];
   ok(`A-${w} nothing publishes a chrome scale above 1`, shapes.length >= 7 && shapes.every((s) => s.k === 1 && s.attr !== 'on'), shapes.map((s) => [s.attr, s.k]));
-  ok(`N-${w} "Section n of m" (${sh('page')?.place} px) is no larger than its 11 px label size or the Section's name (${sh('page')?.partName} px); mode names ${sh('page')?.mode} px`, placeOk(sh('page')), sh('page') && { place: sh('page').place, mode: sh('page').mode, partName: sh('page').partName });
+  // SUPERSEDED (VISUAL-B, Dec 23; row 18): as above. The line as it stood, verbatim:
+  //> ok(`N-${w} "Section n of m" (${sh('page')?.place} px) is no larger than its 11 px label size or the Section's name (${sh('page')?.partName} px); mode names ${sh('page')?.mode} px`, placeOk(sh('page')), sh('page') && { place: sh('page').place, mode: sh('page').mode, partName: sh('page').partName });
+  ok(`N-${w} "Section n of m" (${sh('page')?.place} px) is its size for this width (${placeSize(w)} px) and no larger than the Section's name (${sh('page')?.partName} px); mode names ${sh('page')?.mode} px`, placeOk(sh('page'), w), sh('page') && { place: sh('page').place, mode: sh('page').mode, partName: sh('page').partName });
   ok(`D-${w} "Boards" (${sh('page')?.door2} px) is the mode names' size (${sh('page')?.mode} px), and the active mode's line is orange (${sh('page')?.line?.color})`,
     !!sh('page') && near(sh('page').door2, sh('page').mode, 0.05) && sh('page').line?.color === 'rgb(255, 152, 0)', sh('page') && { door: sh('page').door2, mode: sh('page').mode, line: sh('page').line });
   const scrolls = R ? Object.entries(R.shape).filter(([, s]) => !(s.sh <= s.vh + 0.5 && s.sw <= s.vw + 0.5)).map(([k, s]) => ({ k, sh: s.sh, vh: s.vh, sw: s.sw, vw: s.vw })) : ['nothing'];

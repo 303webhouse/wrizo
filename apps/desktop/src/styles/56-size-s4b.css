@@ -71,3 +71,11 @@
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot{ font-size:calc(11px + (15px / var(--wz-k, 1) - 11px) * var(--wz-t)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot .reorg-part-foot-end{ font-size:1em; }   /* "end of Section n": the type scale gave it 11 px of its own, painted 19.6; it paints with its foot */
 }
+
+/* THE SMALL MARKS THE WALK FOUND (Fable, Dec 23, 1:11 pm, row 18): "Section n of m", the run count, the page count, a Board's place line, "Connect Page" and every "?" are
+   13 px at 2560 and 11 at 1366, on the size table's own curve. They leave the named exceptions above (size-s4b-dec22). */
+@media (min-width:1366px){
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']):not(#_) :is(.reorg-top-part-count, .reorg-top-dot, .machina-run-count, .wz-pagecount, .reorg-top-place, .reorg-top-connect:not(.is-icon), .wz-drawer-note-btn, button.wz-help, .machina2-room-help, .arbor2-room-help, .wz-tc-info){
+    font-size:round(nearest, calc(11px + 2px * var(--wz-t)), .5px) !important;
+  }
+}

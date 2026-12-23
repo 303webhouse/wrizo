@@ -19,8 +19,13 @@ const rows = [];
 // PARKED (CHAT 1 at L104's cut, Fable's line of Dec 22, 7:16 pm: "Full Screen" has the class wz-fullscreen-toggle since L103, so its two named exceptions allow it). The two lines as they stood:
 //> /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/,
 //> /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button( \||$)/];
-const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
-  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
+// SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18): the run count, the page count, "Section n of m" with its dot and every "?" are on the size curve now (13 at 2560, 11 at 1366) and are no longer excepted.
+// The list as it stood, verbatim:
+//> const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
+//>   /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
+//>   /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button(\.wz-fullscreen-toggle)?( \||$)/];
+const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|mode-pmetric/, /reorg-top-(sep|part(?!-count))/,
+  /wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
   /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button(\.wz-fullscreen-toggle)?( \||$)/];
 const extra = [];
 const fable = [];
