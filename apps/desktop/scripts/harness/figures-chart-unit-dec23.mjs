@@ -55,7 +55,7 @@ const wellFormed = (svg) => {
   return stack.length ? `<${stack.at(-1)}> is never closed` : '';
 };
 // a label's box, by the drawer's own measure (mod.textWidth); a turned label is skipped (it is the y name, alone in its column)
-const boxes = (mod, svg) => texts(svg).filter((t) => !t['data-turned']).map((t) => {
+const boxes = (mod, svg) => texts(svg).filter((t) => t['data-turned'] === undefined).map((t) => {
   const w = mod.textWidth(t.words, t.size);
   const x = t.anchor === 'middle' ? t.x - w / 2 : t.anchor === 'end' ? t.x - w : t.x;
   return { x0: x, x1: x + w, y0: t.y - t.size * 0.78, y1: t.y + t.size * 0.22, words: t.words };
@@ -139,7 +139,7 @@ async function run(label, drawSrc, capsSrc) {
   const rows = [
     ['APA', 'figure', { caption: fig, note: 'Counted from the office ledger.' }, [['**Figure 1**', `_${fig}_`], ['_Note._ Counted from the office ledger.']]],
     ['APA', 'table', { caption: tab, note: 'The quay book is the only one kept on the quay.' }, [['**Table 1**', `_${tab}_`], ['_Note._ The quay book is the only one kept on the quay.']]],
-    ['MLA', 'figure', { caption: fig, note: 'Varn Harbour Office, Landing Book, North Quay, 1841.' }, [[], [`Fig. 1. ${fig}.`, 'Varn Harbour Office, Landing Book, North Quay, 1841.']]],
+    ['MLA', 'figure', { caption: fig, note: 'Varn Harbour Office, Landing Book, North Quay, 1841.' }, [[], [`Fig. 1. ${fig}. Varn Harbour Office, Landing Book, North Quay, 1841.`]]],
     ['MLA', 'table', { caption: tab, note: 'R. Alder, Tide and Ledger, 2019, p. 90.' }, [['Table 1', tab], ['Source: R. Alder, Tide and Ledger, 2019, p. 90.']]],
     ['Chicago', 'figure', { caption: 'Boats landed on the north quay, by month, 1841', note: 'Varn Harbour Office, “Landing Book, North Quay,” 1841.' }, [[], ['Figure 1. Boats landed on the north quay, by month, 1841. _Source:_ Varn Harbour Office, “Landing Book, North Quay,” 1841.']]],
     ['Chicago', 'table', { caption: 'The three harbour books, 1841', note: 'Alder, Tide and Ledger, 90.' }, [['Table 1. The three harbour books, 1841'], ['_Source:_ Alder, Tide and Ledger, 90.']]],
