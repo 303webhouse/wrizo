@@ -198,6 +198,7 @@ export function DoorsLayer() {
     let page: Element | null = null;
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => take()) : null;
     function take(): void {
+      if (document.querySelector('[data-board-window] .board-canvas[data-dragging="true"]')) return;   // never during a drag (Fable, Dec 23, 2:40 pm): the points and the path wait for her to let go
       const next = measure();
       setBox((was) => (same(was, next) ? was : next));
       const now = wordsOf();

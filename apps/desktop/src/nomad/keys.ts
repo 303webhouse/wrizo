@@ -293,8 +293,10 @@ function sideAt(side: Side): Point | null {
 /** Search opens the Back menu by itself (the top row's sign, Ctrl+F, the menus' own field): it narrowed her Page, where every other menu here floats beside it. */
 subscribeSearch(() => {
   const root = document.documentElement;
-  if (!searchIsOpen() || root.getAttribute('data-theme') !== 'nomad' || rootHas('data-nomad-laid-out') || rootHas(FLOAT_ATTR.right)) return;
-  setFloat('right', sideAt('right'));
+  if (!searchIsOpen() || root.getAttribute('data-theme') !== 'nomad' || rootHas('data-nomad-laid-out')) return;
+  // a menu that floats already stays where it is; one that was shut opens at the side, not where a point last left it
+  if (rootHas(FLOAT_ATTR.right) && document.querySelector(PANEL_OF.right)?.getAttribute('data-open') === 'true') return;
+  setFloat('right', rootHas('data-nomad-on-page') ? gripAt('right') : sideAt('right'));
 });
 function startAt(side: Side, at?: Point): Point | null {
   if (rootHas('data-nomad-laid-out')) return null;
