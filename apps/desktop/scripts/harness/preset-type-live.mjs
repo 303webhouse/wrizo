@@ -3,7 +3,8 @@
 //   L1  a new Page from the Story door's Short Story is a story
 //   L2  one from the Paper door's Class Essay is a paper
 //   L3  a preset whose type is Blank (Personal Essay, from the Story door) leaves none
-//   L4  Use Preset on a Page she has gives it that preset's type (Memo: work), and a Blank one takes it off again
+//   L4  Use Preset on a Page with words of hers and no type gives it that preset's type (Memo: work); after that neither a Blank one nor another kind's changes it (Fable, 8:58 pm: a preset never takes a type away)
+//   L7  an empty Page that has a type takes a new preset's type, and a Blank one leaves it
 //   L5  her own preset, saved from a work Page, gives a new Page work
 //   L6  a blank new Page has none, and nothing else gained one
 // Run:  node apps/desktop/scripts/harness/preset-type-live.mjs   (on the runner; a box turn on this machine)
@@ -13,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 6;
+const WANT = 7;
 const AT = '2026-04-01T00:00:00.000Z';
 
 await withHarness(async (app) => {
@@ -74,7 +75,18 @@ await withHarness(async (app) => {
   const t4 = await typeNow('pg-a');
   const u2 = await usePreset('personal-essay');
   const t5 = await typeNow('pg-a');
-  ok('L4: Use Preset on a Page she has gives it that preset’s type, and a Blank one takes it off again', had.type === null && u1 && t4.type === 'work' && u2 && t5.type === null, { had, u1, t4, u2, t5 });
+  const u3 = await usePreset('class-essay');
+  const t5b = await typeNow('pg-a');
+  ok('L4: Use Preset on a Page with words of hers and no type gives it that preset’s type; after that neither a Blank one nor another kind’s changes it', had.type === null && u1 && t4.type === 'work' && u2 && t5.type === 'work' && u3 && t5b.type === 'work', { had, u1, t4, u2, t5, u3, t5b });
+
+  await boot();
+  await fromDoor('story', 'short-story');
+  const fresh = await typeNow();
+  const e1 = await usePreset('class-essay');
+  const e2t = await typeNow(fresh.id);
+  const e2 = await usePreset('personal-essay');
+  const e3t = await typeNow(fresh.id);
+  ok('L7: an empty Page that has a type takes a new preset’s type, and a Blank one leaves it', fresh.type === 'story' && e1 && e2t.type === 'paper' && e2 && e3t.type === 'paper', { fresh, e1, e2t, e2, e3t });
 
   await boot();
   await usePreset('memo');
