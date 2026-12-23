@@ -23,6 +23,9 @@ export const frontKindHead = (theme: string | null | undefined): boolean => them
 // VISUAL 1a.3: the last line also gives BUILD and EDIT their INK tab (the ink zone alone), a Front-menu tab only: the classic drawer's table gives Draft and Revise no ink
 export function frontSectionAllowed(kind: DrawerKind, tab: FrontTab, section: DrawerSection, retirePresets = false): boolean {
   if (tab === 'parts') return false;
-  if (retirePresets && (section === 'templates' || section === 'pageKind')) return false;
+  // THE OLD PRESETS LIST GOES FOR EVERY PAGE (Fable, Dec 22, 8:26 pm; picture 09: Presets is a button on the Sections heading, in every theme). The kind row still retires only where it did. As it stood:
+  // if (retirePresets && (section === 'templates' || section === 'pageKind')) return false;
+  if (section === 'templates') return false;
+  if (retirePresets && section === 'pageKind') return false;
   return sectionsFor(kind, tab).includes(section) || (tab === 'ink' && section === 'ink' && (kind === 'draft' || kind === 'revise'));
 }

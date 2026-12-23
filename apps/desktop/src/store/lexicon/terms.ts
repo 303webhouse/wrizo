@@ -148,7 +148,7 @@ export type DeskTermId =
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
   // TRASH A SECTION (FIX, Dec 21): the ask, the line after, the one refusal, Put It Back
   | 'reorgPartTrashAsk' | 'reorgPartTrashAskNested' | 'reorgPartTrashed' | 'reorgPartTrashedNested' | 'reorgPartTrashOnly' | 'reorgPartPutBack' | 'reorgPartPutBackDone' | 'reorgPartPutBackNo'
-  | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
+  | 'reorgNotesFoot' | 'reorgNotesEnd' | 'reorgNotesEmpty' | 'reorgNotesNowFoot' | 'reorgNotesNowEnd' | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
   | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubPdf' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
   // THE REORG'S BACK MENU (src/reorg/backMenu/, behind ?reorg=1 in Machina): new words only; the tab row reads PLAN, ASSETS (drawerLinks), FEEDBACK (tutorTabTutor)
   | 'reorgBackPlan' | 'reorgBackTabsLabel'
@@ -227,7 +227,8 @@ export type DeskTermId =
   | 'myPresetNew' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
-  | 'cardKind' | 'cardKindNone' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
+  | 'viewLineage' | 'chartFamily' | 'chartHouses' | 'chartNoParent' | 'chartNoHouse' | 'chartLoop' | 'chartLoopSelf' | 'chartLoopTwo' | 'chartLoopMore' | 'chartPeopleOne' | 'chartPeople' | 'chartGapTrash' | 'chartGapGone' | 'chartGapElsewhere'
+  | 'cardKind' | 'cardKindNone' | 'cardFieldPicture' | 'cardFieldPlace' | 'cardFieldOtherBoard' | 'cardFieldNoPictures' | 'cardFieldNoPlaces' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
   | 'reorgDragNest' | 'reorgDragMerge' | 'reorgDragNestNo' | 'reorgDragMoved' | 'reorgDragNested'
   | 'reorgDragMergeAsk' | 'reorgDragMergeGo' | 'reorgDragMergeCancel' | 'reorgDragMerged'
@@ -276,7 +277,7 @@ export type DeskTermId =
   // flat lexicon lookup; only the surrounding labels/disclosures live here.
   | 'tutorOpen' | 'tutorClose' | 'tutorTitle'
   // PHASE 1 (S3) - the right drawer's tab row. 'drawerLinks' is the per-theme word that replaces "Connections" (Arbor: Grafts, Flux: Links).
-  | 'tutorTabTutor' | 'drawerLinks' | 'drawerRightTabsLabel'
+  | 'tutorTabTutor' | 'drawerLinks' | 'drawerRightTabsLabel' | 'drawerBoardTabsLabel'
   | 'tutorDockClose'
   | 'tutorLensConsistency' | 'tutorLensStructure' | 'tutorLensFragments'
   | 'tutorLensConsistencyEmpty' | 'tutorLensFragmentsEmpty' | 'tutorLensFragmentsNote'
@@ -392,6 +393,9 @@ export type DeskTermId =
   | 'structureStyleGuideLabel'
   | 'kindNormal' | 'kindScreenplay' | 'kindResearch'
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
+  | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
+  | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
+  | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
   // ITEM 83 M6 (R13.ii) — the board's Place-page list. The heading is a VERB
   // PHRASE by S13's precedent: a bare noun list in a drawer reproduces the
   // GO-versus-PUT confusion the Places redesign exists to close.
@@ -700,7 +704,7 @@ export type DeskTermId =
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'
   // one plain sentence per themed word, behind its own "?" (store/help.ts, HelpButton) [deskLexicon §19]
-  | 'helpGrafts' | 'helpTemplates' | 'helpFreeWrite' | 'helpPublish'
+  | 'helpGrafts' | 'helpGathered' | 'helpTemplates' | 'helpFreeWrite' | 'helpPublish'
   | 'tutorConversationRetry' | 'pageHomeLoose' | 'pageHomeJournal' | 'pageHomeProject' | 'pageHomeAlso'
   // E1 S2 — Publish's copy path, working and legible. A brief confirmation
   // (the existing ActionToast quiet-line pattern) after a genuine copy
@@ -997,7 +1001,7 @@ export type DeskTermId =
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
   | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
   | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
-  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomWbPeople' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
+  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomWbPeople' | 'guideProjRoomWbPlaces' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
   | 'guideProjRoomArtLine' | 'guideProjRoomArtStatement' | 'guideProjRoomArtList' | 'guideProjRoomArtPieces' | 'guideProjRoomArtSketches' | 'guideProjRoomInvLine' | 'guideProjRoomInvPage' | 'guideProjRoomInvSources'
   | 'guideProjRoomInvTimeline' | 'guideProjRoomInvFacts' | 'guideProjRoomWorkLine' | 'guideProjRoomWorkBrief' | 'guideProjRoomWorkStatus' | 'guideProjRoomWorkMinutes' | 'guideProjRoomWorkStake' | 'guideProjRoomResLine'
   | 'guideProjRoomResNotes' | 'guideProjRoomResClippings' | 'guideProjRoomTheLine' | 'guideProjRoomThePage' | 'guideProjRoomTheBoard' | 'guideProjRoomClsLine' | 'guideProjRoomClsAssignment' | 'guideProjRoomClsNotes'
@@ -1184,10 +1188,11 @@ export type DeskTermId =
   // PRESETS-B: a Board's four Visual presets (decks/visual.ts)
   | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
   // PEOPLE AND HOUSES (decks/people.ts, store/peopleKinds.ts): the row in a Board's Presets, its two kinds and their fields
+  | 'peopleFieldAlsoCalled' | 'placeKind' | 'placeFieldSize' | 'placeFieldCondition' | 'placeFieldTerrain' | 'placeFieldWeather' | 'placesPresetName' | 'placesPresetLine' | 'placesPresetMakes' | 'placesPresetDone' | 'placesPresetHeld'
   | 'peoplePresetName' | 'peoplePresetLine' | 'peoplePresetMakes' | 'peoplePresetDone' | 'peoplePresetHeld' | 'peopleKindPerson' | 'peopleKindHouse' | 'peopleFieldParent' | 'peopleFieldOtherParent' | 'peopleFieldPartner' | 'peopleFieldBorn' | 'peopleFieldPortrait' | 'peopleFieldBio' | 'peopleFieldCrest' | 'peopleFieldHistory' | 'peopleFieldSeat'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
-  | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceAge' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays'
+  | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

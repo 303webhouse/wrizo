@@ -158,3 +158,16 @@ pageSetupExportNote@none=Margins and line spacing show on the page as you set th
 pageSetupExportNote@plateau=Margins and line spacing show on the page as you set them.
 pageSetupExportNote@flux=Margins and line spacing show on the page as you set them.
 pageSetupExportNote@machina=Margins and line spacing show on the page as you set them.
+# POLISH, Dec 22 (Fable, 8:10 pm: "Line Spacing" and "Page Numbers", with capitals, everywhere the app says them): the two Page Setup rows and the paragraph-spacing button's name. They read 'Line spacing' and 'Page numbers'.
+draftSpacing@none=Line Spacing
+draftSpacing@plateau=Line Spacing
+draftSpacing@flux=Line Spacing
+draftSpacing@machina=Line Spacing
+pageSetupLineSpacing@none=Line Spacing
+pageSetupLineSpacing@plateau=Line Spacing
+pageSetupLineSpacing@flux=Line Spacing
+pageSetupLineSpacing@machina=Line Spacing
+pageSetupNumbers@none=Page Numbers
+pageSetupNumbers@plateau=Page Numbers
+pageSetupNumbers@flux=Page Numbers
+pageSetupNumbers@machina=Page Numbers

@@ -11,7 +11,7 @@ import { FluxStackTab } from '../flux3/FluxStack';
 // icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it. Flux's Stack too.
 
 const WORD: Record<BoardView, DeskTermId> = {
-  open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable',
+  open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable', chart: 'viewLineage',
 };
 
 const PATH: Record<BoardView, string> = {
@@ -22,6 +22,8 @@ const PATH: Record<BoardView, string> = {
   flip: 'M9 4.5C7.5 3.5 5 3.5 3 4v10c2-.5 4.5-.5 6 .5 1.5-1 4-1 6-.5V4c-2-.5-4.5-.5-6 .5zM9 4.5V14.5',
   thumbnails: 'M3 3h3.5v5H3zM7.3 3h3.5v5H7.3zM11.6 3H15v5h-3.4zM3 10h3.5v5H3zM7.3 10h3.5v5H7.3zM11.6 10H15v5h-3.4z',
   table: 'M3 3h12v12H3zM3 7h12M3 11h12M8 7v8',
+  // three circles joined (the Wrizors' Lineage mark; Nick's defaults, Dec 22)
+  chart: 'M9 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM4 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM14 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM8 5.7L5 12.3M10 5.7l3 6.6M6 14h6',
 };
 
 function ViewIcon({ view }: { view: BoardView }) {
@@ -30,7 +32,7 @@ function ViewIcon({ view }: { view: BoardView }) {
   );
 }
 
-export function ShowAs({ kind, deck, narrow, table, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
+export function ShowAs({ kind, deck, narrow, table, chart, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -41,7 +43,7 @@ export function ShowAs({ kind, deck, narrow, table, current, onPick }: { kind: B
     setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) });
   };
   const hideTip = () => setTip(null);
-  const views: BoardView[] = table ? [...viewsFor(kind, narrow, deck), 'table'] : viewsFor(kind, narrow, deck);
+  const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : [])];
   if (views.length < 2) return null;
   return (
     <div className="show-as" role="group" aria-label={t('showAsLabel')}>

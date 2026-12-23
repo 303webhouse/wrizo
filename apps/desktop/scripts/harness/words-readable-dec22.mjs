@@ -46,6 +46,7 @@ const CENSUS = `(() => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const n = walk.currentNode, t = n.nodeValue.trim(); if (!t || !/[A-Za-z0-9]/.test(t)) continue; const e = n.parentElement; if (!e) continue;
+    if (e.closest('[data-save-word="fading"]')) continue;   // "Saved" on its way out: it fades by design (ChromeControls.tsx, TRUST's T1), and a census taken in that second read it half gone. "Saving" and "Saved" themselves are read
     const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right < 0 || r.bottom < 0 || r.left > W || r.top + r.height / 2 > H || r.top + r.height / 2 < 0) continue;   // a word whose middle is outside the window is not read (it has no panel behind it to find)
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const cx = Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), cy = Math.min(H - 1, Math.max(0, r.top + r.height / 2)); const top = document.elementFromPoint(cx, cy); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue;

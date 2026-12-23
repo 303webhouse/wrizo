@@ -33,7 +33,9 @@ function load(src) {
     getUserPageDefaults: () => null,
   };
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
-  const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/pageDefaults': api, './flag': { REORG: false } };
+  // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
+  // const mods = { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/pageDefaults': api, './flag': { REORG: false } };
+  const mods = { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': api, '../store/pageDefaults': api, './flag': { REORG: false } };
   const module = { exports: {} };
   new Function('require', 'exports', 'module', 'window', out)((p) => { if (!(p in mods)) throw new Error('unstubbed import ' + p); return mods[p]; }, module.exports, module, undefined);
   S.projects.push({ id: 'doc1', title: 'The Doc', type: 'creative', storyPlanId: null, createdAt: 'x', updatedAt: 'x' });

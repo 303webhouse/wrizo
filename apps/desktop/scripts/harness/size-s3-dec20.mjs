@@ -75,8 +75,11 @@ try {
         const at = `[${theme.name}, ${W}]`;
         if (theme.id === 'nomad') {
           if (W === 2560) {
-            ok(`${at} Nomad's Cards are as they were (words 13, gap 14): the column is NOMAD's`, home.words === 13 && home.gap === 14, home);
-            ok(`${at} Nomad's Notes home keeps its 11.5 px "from" line`, home.from === 11.5, home);
+            // PARKED, NOT DELETED (NOMAD, Dec 22, N3b: Nomad's Notes home is picture 08a's now, four notes across and its own sizes; Fable, Dec 22, 7:19 pm: "right". nomad-notes-home reads it whole). The former, verbatim:
+            //>ok(`${at} Nomad's Cards are as they were (words 13, gap 14): the column is NOMAD's`, home.words === 13 && home.gap === 14, home);
+            //>ok(`${at} Nomad's Notes home keeps its 11.5 px "from" line`, home.from === 11.5, home);
+            ok(`${at} Nomad's Notes home has its own sizes [08a successor]: words 16, its "from" line 13`, home.words === 16 && home.from === 13, home);
+            ok(`${at} Nomad's Notes home is four across and fits [08a successor]`, home.tracks === 4 && home.fits, home);
           }
           continue;
         }

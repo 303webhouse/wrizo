@@ -3,7 +3,7 @@
 //   night (a dark page), at 2560 x 1250 and 1366 x 768:
 //     PLAN, BOARD, MINE, ANALYZE, TABLE, FIELDS as in Arbor
 //   ROWS a Plan row's "no Section", tick or buttons stand on the name's line, at its right, in Flux and Arbor at both sizes, as in Machina (Fable, Dec 22, 3:57 pm)
-//   once: ROOM · STORY · OFF ?plans=0: none of it · OTHERS Nomad, asked for Plans: still none
+//   once: ROOM · STORY · OFF ?plans=0: none of it · OTHERS Nomad (Dec 22: it has Plans now): the three doors on an empty Plan, and My Presets
 //   once, on a light page: LIGHT the New Board door's words and an open Card's fields can be read (4.5 or better)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-flux-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -95,7 +95,9 @@ await withHarness(async (app) => {
     const table = await look(app, '.board-table'), ui2 = await uiFace(app);
     ok(`TABLE a Board with kinds of Card has the Table view, in the app's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
     const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
-    const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
+    // PARKED (PRESETS-B, Dec 22, the face: a Person's Card draws its kind above her name, so the first row is no field). A field's row is what is read. The former line, verbatim:
+    //>const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
+    const facts = await look(app, '.wz-cf-row[data-card-field]'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
     ok(`FIELDS a row of it opens the Card with its fields in a second column${tag}`, !!rowOpen.pressed && !!facts && facts.display === 'grid' && !!panel && !!popup && popup.display === 'grid', { rowOpen, facts, panel, popup });
   }
 
@@ -139,15 +141,21 @@ await withHarness(async (app) => {
   await docs(app);
   const offMine = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
   ok('OFF ?plans=0 in Flux: no three doors on an empty Plan, no My Presets', worn === 'flux|dark' && offHead === null && !offMine, { worn, offHead, offMine });
+  const tap = async (what, wait = 1000) => { await app.evalJs(`(() => { const e = ${what}; if (e) e.click(); return !!e; })()`); await sleep(wait); };
   for (const [id, name] of [['nomad', 'Nomad']]) {
     // ?plans=1 takes the ?plans=0 above back, and is what a device that asked for Plans says
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
-    await back(app, 'plan');
+    // PARKED, NOT DELETED (as above: a press on a folded control reaches nothing, and what is asked now is that they are there), verbatim:
+    //>await back(app, 'plan');
+    await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
     const h = await planHead(app);
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
-    await docs(app);
+    //>await docs(app);
+    await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
     const m = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
-    ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn.startsWith(`${id}|`) && h === null && !m, { worn, h, m });
+    // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
+    //>ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn.startsWith(`${id}|`) && h === null && !m, { worn, h, m });
+    ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn.startsWith(`${id}|`) && !!h && m, { worn, h, m });
   }
 
   // ---------------------------------------------------------------- a light page keeps its words readable

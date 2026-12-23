@@ -39,7 +39,8 @@ const WINDOWS = {
   'board-presets': { sel: '.deck-wizard-dialog--presets', width: { 2560: [1050, 1050], 1366: [840, 840] } },
 };
 // today 12 to 13.5 px: 15 or more at 2560
-const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value, .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
+// a Card with a face (a Person, a House, a Place) wears its Kind as the label over her name, drawn at a label's 13 (the Wrizors' People Board; Fable, Dec 23): the floor above holds it, the row words' 15 does not
+const WORDS = '.wz-newboard-name, .wz-newboard-btn, .wz-story-line, .wz-story-note, .wz-story-make, .wz-story-cancel, .wz-room-line, .wz-room-card-line, .wz-room-tip, .wz-an-level span[data-an-name], .wz-an-questions li, .wz-an-field, .wz-an-solid, .wz-ct td, .wz-ct-count, .wz-ct-chip, .wz-pe-text, .wz-pe-ask, .wz-cf-value:not(.board-popup--face [data-card-kind]), .wz-cf-link, .wz-cf-note, .wz-cf-add, .wz-bp-line, .wz-bp-search, .wz-bp-mine';
 // names of Cards and kinds, and window titles: 18
 const NAMES = '.wz-newboard-title, .wz-newboard-tile-name, .wz-story-title, .wz-room-card-name, .wz-an-title, .wz-pe-name, .wz-bp-name, .wz-door-word, .deck-wizard-eyebrow';
 

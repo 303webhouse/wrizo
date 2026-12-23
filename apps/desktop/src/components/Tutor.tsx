@@ -1,4 +1,6 @@
 import { liveBoxes } from '../store/boxTombstones';
+import { menuTypeOf } from '../reorg/docSettings';
+import { tabWordFor } from '../reorg/pageTypes';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
@@ -976,25 +978,34 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   };
 
   // the right drawer's tab row: TUTOR | the theme's links word (from the lexicon); its "?" is the shared HelpButton [Tutor §33]
+  // A BOARD'S ROW SAYS WHAT A PAGE'S SAYS (Fable, Dec 22: "Since Dec 9 that tab is Notes"): Notes, then Feedback. A Board with the new Back menu only; otherwise the row is as it was.
+  const boardBack = pageKind === 'board' && reorgFor(tutorTheme) && themeHas('back', tutorTheme);
+  const linksWord = boardBack ? t('drawerPlaceNotes') : t('drawerLinks');
+  // the row's read-aloud name and the Notes tab's "?" say what the new row says (Fable, Dec 22); a Page's Back has the same Notes, so its "?" says the same
+  const rowName = boardBack ? t('drawerBoardTabsLabel') : t('drawerRightTabsLabel');
+  const notesHelp = back || boardBack
+    ? <HelpButton helpKey="helpGathered" subjectLabel={t('drawerPlaceNotes')} />
+    : <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} />;
+  const notesFirst = <T extends { id: string }>(items: T[]): T[] => (boardBack ? [...items].sort((a, b) => Number(b.id === RIGHT_TABS[1]) - Number(a.id === RIGHT_TABS[1])) : items);
   const arborRightTabs: DrawerTabsConfig<RightTab | 'board'> | undefined = arbor2 ? {
-    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks'), mark: phoneMark }, { id: 'board', label: t('railBoard') }].filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])) as DrawerTabsConfig<RightTab | 'board'>['items'],
+    items: notesFirst([{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: linksWord, mark: phoneMark }, { id: 'board', label: t('railBoard') }]).filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0]) && !(boardBack && tab.id === 'board')) as DrawerTabsConfig<RightTab | 'board'>['items'],   // the new Back has no third tab (Fable, Dec 22): what it listed is in Notes
     // ARBOR v2 MOCKUP r18 (the Wrizors, Nov 4: a stray "?" stood in the room beside the GRAFTS folder tab): the Grafts "?" is drawn on the Grafts
     // pane's own first row instead (ConnectionsDrawerPanel's `help`), inside the drawer
     value: rightTab === 'links' && arborBoard ? 'board' : (rightTab === 'plan' || rightTab === 'export' ? (noTutorTab ? RIGHT_TABS[1] : RIGHT_TABS[0]) : rightTab),
     onChange: (v: RightTab | 'board') => { setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
-    label: t('drawerRightTabsLabel'),
+    label: rowName,
   } : undefined;
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
-    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
+    items: [{ id: 'plan' as const, label: tabWordFor(menuTypeOf(entry.id), 'plan') ?? t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: tabWordFor(menuTypeOf(entry.id), 'gathered') ?? t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
     onChange: setRightTab,
     label: t('reorgBackTabsLabel'),
   } : {
-    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks'), mark: phoneMark }].filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])),
-    notes: { links: <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> },
+    items: notesFirst([{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: linksWord, mark: phoneMark }]).filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])),
+    notes: { links: notesHelp },
     value: rightTab,
     onChange: setRightTab,
-    label: t('drawerRightTabsLabel'),
+    label: rowName,
   };
 
   const analyzeCard = analyzeHere ? (
@@ -1332,8 +1343,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
           {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}
-          {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
-            help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> : undefined} />}
+          {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back && !boardBack ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
+            help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? notesHelp : undefined} />}
           </SideDrawer>
           )}
         </div>

@@ -209,7 +209,8 @@ function ConnectList({ board, served, onClose }: { board: JournalEntry; served: 
 function NoteDoor() {
   const { t } = useDeskLexicon();
   return (
-    <button type="button" className="reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}>
+    // the press leaves the focus on her page: the box keeps her place, opens by it in Nomad, and gives it back after Keep in every theme (Fable, Dec 22, 10:34 pm)
+    <button type="button" className="reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onMouseDown={(e) => e.preventDefault()} onClick={openNewNote}>
       <NoteGlyph size={15} />
     </button>
   );

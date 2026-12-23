@@ -47,13 +47,17 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: 'np-b', text: 'Chapters', createdAt: '2026-04-01T00:00:01.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', text: 'Alpha', x: 0.02, y: 0.05, w: 0.22, h: 0.12, z: 0 }] });
     W.wrizoFlushNow(); })(); null`);
 
+  // what opens the Front menu here: the handle where one is drawn, else Nomad's point of light (its points look again within two seconds)
+  const opener = async () => { for (let i = 0; i < 24; i += 1) { const s = await ev("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : document.querySelector('.nomad-door[data-side=left]') ? '.nomad-door[data-side=left]' : ''"); if (s) return s; await new Promise((r) => setTimeout(r, 250)); } return '.wz-sliver-grip'; };
   for (const [theme, name] of [['plateau', 'Arbor'], ['machina', 'Machina'], ['flux', 'Flux'], ['nomad', 'Nomad']]) {
     for (const [w, h] of [[1366, 768], [2560, 1440]]) {
       const at = `[${name} ${w}]`;
       await app.emulateDpr(1, w, h);
       if (!(await openAt(theme, 'np-b', '.board-canvas'))) { ok(`N ${at}: the Board opens wearing its theme`, false); continue; }
       const before = await ev(SAVED);
-      if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
+      // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
+      //>if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
+      if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press(await opener());
       await sleep(600);
       const first = await ev(FRONT);
       const seen = [];
@@ -72,7 +76,9 @@ await withHarness(async (app) => {
     }
     await app.emulateDpr(1, 1366, 768);
     if (!(await openAt(theme, 'np-p', '.forward-only-editor, .sprint-nav'))) { ok(`K [${name}]: the Page opens wearing its theme`, false); continue; }
-    if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
+    // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
+    //>if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
+    if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press(await opener());
     await sleep(600);
     const dots = await ev("!!document.querySelector('.wz-sliver-panel .wz-sliver-instruments-btn')");
     // Nomad folds its rail away on a Page: a press on the cairn opens it

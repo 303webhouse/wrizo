@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import type { Box } from '../types';
-import { CARD_SHAPES, drawnShape, drawnTurn, SHAPE_HANDLE, SHAPE_STARS, type Area, type CardShape } from '../store/cardShape';
+import { useBoardView } from '../components/board/CardTurnHandle';
+import { CARD_SHAPES, drawnShape, drawnTurn, outerBox, SHAPE_HANDLE, SHAPE_STARS, TURN_OUT, turnPlace, type CardShape } from '../store/cardShape';
 
 // NOMAD N3: A CARD AS A SHAPE, AND TURNED (Nick, Dec 18, note E: "make cards into various shapes: squares, circles, triangles, etc., and be able to rotate them as they see fit. The look of these shapes should parallel the
 // constellation look of the progress flourish"; the Wrizors' picture 06; Fable, Dec 22, 12:05 pm: "`rotate` on `.board-box`, the shape on an inner face. The box takes no press, the face and the handles do").
@@ -42,13 +43,21 @@ export function CardLines({ shape, w, h }: { shape: CardShape; w: number; h: num
 }
 
 /** The strip under the selected Card: None and the four shapes, in words. It stands upright, whatever the Card's turn. */
-export function ShapeStrip({ shape, under, pageWidthPx, clear, label, words, onPick }: {
-  shape: CardShape | null; under: Area; pageWidthPx: number; clear: boolean; label: string; words: Record<CardShape | 'none', string>; onPick: (s: CardShape | null) => void;
+// The strip stands inside the window for as long as any of its Card is seen: under the Card; where that would fall past the window's foot, above it, clear of its turning handle; with no room there either, at the
+// window's foot over the Card. The Board scrolling is a reason to look again (useBoardView)
+const STRIP_H = 42, STRIP_REACH = 64 + STRIP_H, STRIP_ABOVE = 66 + STRIP_H;
+export function ShapeStrip({ card, pageWidthPx, label, words, onPick }: {
+  card: Box; pageWidthPx: number; label: string; words: Record<CardShape | 'none', string>; onPick: (s: CardShape | null) => void;
 }) {
+  const ref = useRef<HTMLDivElement | null>(null), view = useBoardView(ref), shape = drawnShape(card), under = outerBox(card);
   const half = Math.min(205, pageWidthPx / 2);   // its own half width, so it stays on the Board
   const left = Math.min(Math.max((under.x + under.w / 2) * pageWidthPx, half), pageWidthPx - half);
+  const foot = (under.y + under.h) * pageWidthPx, head = under.y * pageWidthPx, turn = turnPlace(card, pageWidthPx, view);
+  const clear = Math.abs(turn) >= (card.h * pageWidthPx) / 2 + TURN_OUT - 0.5 && Math.cos((drawnTurn(card) * Math.PI) / 180) * turn < 0;   // the handle is under the Card: the strip stands past it
+  const falls = !!view && foot > view.top && head < view.bottom && foot + (clear ? 20 : 0) + STRIP_REACH > view.bottom - 8;
+  const top = !falls ? foot : head - STRIP_ABOVE >= view!.top + 4 ? head - STRIP_ABOVE : view!.bottom - STRIP_H - 16;
   return (
-    <div className="nomad-shape-strip" role="group" aria-label={label} data-clear={clear ? 'true' : undefined} style={{ left, top: (under.y + under.h) * pageWidthPx }} onDoubleClick={(e) => e.stopPropagation()}>
+    <div ref={ref} className="nomad-shape-strip" role="group" aria-label={label} data-clear={clear ? 'true' : undefined} data-placed={falls ? 'true' : undefined} style={{ left, top }} onDoubleClick={(e) => e.stopPropagation()}>
       {[null, ...CARD_SHAPES].map((s) => (
         <button key={s ?? 'none'} type="button" data-shape-pick={s ?? 'none'} aria-pressed={shape === s ? 'true' : 'false'} onClick={() => onPick(s)}>{words[s ?? 'none']}</button>
       ))}

@@ -39,6 +39,8 @@ import { wordCount } from '../store/wordCount';
 import type { JournalEntry } from '../types';
 import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
+import { menuTypeOf } from '../reorg/docSettings';
+import { tabWordFor } from '../reorg/pageTypes';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
@@ -46,9 +48,11 @@ import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
+import { StyleSection } from '../reorg/StyleSection';
+import { EyeFoot, TypedTools, useTypedMenus, type TypedMenus } from '../reorg/TypedTextTab';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
-import { getJournalEntry } from '../store/persistence';
+import { flushNow, getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 import { FrontBar } from '../reorg/FrontBar';
 import { InkTip } from './ink/InkTip';
@@ -376,11 +380,16 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     : frontInstrument?.value === 'ink' ? 'ink'
     : frontList.includes(frontPick) && frontPick !== 'ink' ? frontPick : 'text';
   useLayoutEffect(() => { noteFrontMenu(open, frontTab ?? ''); }, [open, frontTab]);
+  // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout, and its eye stands in the foot bar (10:13 pm)
+  const typed = useTypedMenus(reorgFront && frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? front?.entry?.id : undefined, open);
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
+  // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
+  const frontType = front?.entry ? menuTypeOf(front.entry.id) : null;
+  const frontWord = (id: FrontTab): string => tabWordFor(frontType, id === 'text' ? 'text' : id === 'ink' ? 'middle' : 'parts') ?? t(FRONT_WORD[id]);
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab
     ? {
-        items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: t(FRONT_WORD[id]), disabled: true, title: t('reorgPubFrozen') } : { id, label: t(FRONT_WORD[id]) })),
+        items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: frontWord(id), disabled: true, title: t('reorgPubFrozen') } : { id, label: frontWord(id) })),
         value: frontTab,
         onChange: (v: FrontTab) => {
           if (front?.publishing && v !== 'parts') return;
@@ -436,6 +445,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
+          tail={typed && front?.entry ? <EyeFoot entryId={front.entry.id} typed={typed} /> : null}
           // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes). The foot's icon, as it stood, verbatim:
           // setup={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise') ? <>
           //   {!frontKindHead(sliverTheme) && <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} />}
@@ -451,7 +461,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           onPopoutHold={setPopoutHold}
         />
         </>)}>
-        <SliverToolsBody content={content} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} />
+        <SliverToolsBody content={content} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} />
         </SideDrawer>
       </div>
       {reorgFront && <FrontBar />}
@@ -467,11 +477,30 @@ type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>
 /** The parts of a Front menu tab that wear one of Nick's glyphs (Nomad's parts row). */
 type NomadPart = 'font' | 'format' | 'kind' | 'presets';
 
-function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
+/** The Paragraph box: Paragraph and the three headings. */
+function ParaBox({ format, t }: { format: V2Format; t: (term: DeskTermId) => string }) {
   const [pick, setPick] = useState(false);
   const level = format.headingLevel ?? 0;
   const styles = [['para', 'reorgParaP', 0], ['h1', 'reorgParaH1', 1], ['h2', 'reorgParaH2', 2], ['h3', 'reorgParaH3', 3]] as const;
   const current = styles.find((x) => x[2] === level) ?? styles[0];
+  return (
+      <div className="reorg-v2-style">
+        <button type="button" className="reorg-v2-style-btn" data-v2-style="" aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((o) => !o)}>
+          <span>{level > 3 ? `H${level}` : t(current[1])}</span><span aria-hidden="true">▾</span>
+        </button>
+        {pick && (
+          <div className="reorg-v2-style-menu" role="menu">
+            {styles.map(([act, word, lv]) => (
+              <button key={act} type="button" role="menuitem" className="reorg-v2-style-item" data-para-pick={act} data-on={lv === level ? 'true' : 'false'} onClick={() => { format.onFormat(act); setPick(false); }}>{t(word)}</button>
+            ))}
+          </div>
+        )}
+      </div>
+  );
+}
+
+function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTermId) => string; wide: boolean }) {
+  const level = format.headingLevel ?? 0;
   const f = (a: FormatAction) => () => format.onFormat(a);
   // strike, super, sub, the quote and spacing: under More in one column, standing open where the menu is wide enough for two
   const more = (
@@ -485,18 +514,7 @@ function TextV2Format({ format, t, wide }: { format: V2Format; t: (term: DeskTer
   );
   return (<>
     <div className="reorg-v2-lit" data-v2-lit="" role="group" onMouseDown={(e) => e.preventDefault()}>
-      <div className="reorg-v2-style">
-        <button type="button" className="reorg-v2-style-btn" data-v2-style="" aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((o) => !o)}>
-          <span>{level > 3 ? `H${level}` : t(current[1])}</span><span aria-hidden="true">▾</span>
-        </button>
-        {pick && (
-          <div className="reorg-v2-style-menu" role="menu">
-            {styles.map(([act, word, lv]) => (
-              <button key={act} type="button" role="menuitem" className="reorg-v2-style-item" data-para-pick={act} data-on={lv === level ? 'true' : 'false'} onClick={() => { format.onFormat(act); setPick(false); }}>{t(word)}</button>
-            ))}
-          </div>
-        )}
-      </div>
+      <ParaBox format={format} t={t} />
       <button type="button" className="mode-tbtn" data-on={format.boldOn ? 'true' : 'false'} aria-pressed={!!format.boldOn} title={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
       <button type="button" className="mode-tbtn" data-on={format.italicOn ? 'true' : 'false'} aria-pressed={!!format.italicOn} title={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
       <button type="button" className="mode-tbtn" data-on={format.underlineOn ? 'true' : 'false'} aria-pressed={!!format.underlineOn} title={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
@@ -631,7 +649,7 @@ const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   bibliography: 'helpTemplateBibliography',
 };
 
-function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, frontPublishing }: { content: SliverContent; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean }) {
+function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed }: { content: SliverContent; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
@@ -669,7 +687,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // the parts this tab draws that wear one of his glyphs, in the tab's own order (the same tests as the sections below); Nomad only, and only where there are two or more
   // (it asks the table through can(), and its words sit at the file's foot, so the source reads that find each section's own gate and heading by their first appearance still find the section's: drawers-p1 D2e, I5, M)
   const can = allowed;
-  const partsHere: NomadPart[] = theme !== 'nomad' ? [] : ([
+  // a typed Page's Text tab is not split (Fable, Dec 22, 11:02 pm): its glyphs would stand over one tab that shows everything
+  const partsHere: NomadPart[] = theme !== 'nomad' || typed ? [] : ([
     ['font', (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && !!content.type && can('typeface')],
     ['format', content.kind === 'draft' && !!content.format && can('format')],
     ['kind', content.kind === 'draft' && !!content.pageKind && !!content.onPickKind && can('pageKind')],
@@ -678,10 +697,12 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   const partShown: NomadPart | undefined = partsHere.length > 1 ? (partsHere.includes(nomadPart) ? nomadPart : partsHere[0]) : undefined;
   const partWord = NOMAD_PART_WORD;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
-  if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
+  if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body" data-drawn="">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown}>
+    // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a
+    // text node at the body's head, in every drawer, the classic one too (reorg-front-menu's goldens)
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (
@@ -694,11 +715,16 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
 
+      {/* A PAPER AND AN ARTICLE lead the Text tab with the Style Guide (Fable, Dec 22; reorg/StyleSection.tsx draws nothing on any other Page) */}
+      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
+        <StyleSection entryId={frontEntry.id} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+      )}
+
       {/* ITEM 207 - THE TYPE CONTROL, one component in three mountings (Free Write: small; Draft and Revise: full). It leads
           the drawer's tenants. The control itself stays caption-free (his minimal-interface law); the section above it is
           headed "Typeface" like every other drawer zone. Absent, never greyed, wherever the host passes no `type` (a
           screenplay page). */}
-      {(content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && allowed('typeface') && (
+      {(content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && content.type && !typed && allowed('typeface') && (
         <div className="wz-sliver-section wz-sliver-type"><div className="wz-sliver-h">{t('railTypeface')}</div><TypeControl {...content.type} scopeIcons={v2} /></div>
       )}
 
@@ -722,7 +748,12 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           (TypewriterToggle's own aria-label, WritingIncentives.tsx,
           unchanged) even though no visible text remains anywhere. */}
 
-      {content.kind === 'draft' && content.format && allowed('format') && (() => {
+      {typed && content.kind === 'draft' && content.format && frontEntry && (
+        <TypedTools entryId={frontEntry.id} typed={typed} format={content.format} mark={(kind) => <FormatMark kind={kind} />} bullet={<BulletControl onFormat={content.format.onFormat} t={t} />}
+          paraBox={<ParaBox format={content.format} t={t} />} font={content.type ? <TypeControl {...content.type} scopeIcons={v2} /> : null} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+      )}
+
+      {!typed && content.kind === 'draft' && content.format && allowed('format') && (() => {
         // H lights on a heading line and toggles it; + and - step between the six levels; they show only on a heading line [Sliver §21]
         const headingControls = (<>
           <button type="button" className="mode-tbtn" data-on={content.format.headingLevel ? 'true' : 'false'} aria-pressed={!!content.format.headingLevel} title={t('draftHeading')} onClick={() => content.format!.onFormat('heading')}>H</button>
@@ -779,10 +810,11 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {/* PAGE SETUP and SECTION SETUP (Nick, Dec 18, 11:03 am; Fable's order of 12:10 pm): two folds on the Text tab, after the formatting folds, the same place in all four themes. They are tools beside the page and never move it [PAGE IS PRIMARY]. */}
       {/* SCRIPT (Fable, Dec 22): no Page Settings and no Section Settings on a script. ScriptEditor, scriptPdf and scriptExport read none of it: a press lit a button and moved no line. */}
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
-        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} /></div>
+        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
       )}
       {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
-      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && frontKindHead(theme) && (
+      {/* THE SAME IN EVERY THEME since the old Presets list left the Text tab (Fable, Dec 22, 8:26 pm): Machina's and Nomad's script tab would stand empty too. As it stood: ...&& frontKindHead(theme) && ( */}
+      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && (
         <div className="wz-sliver-section reorg-v2-script-note"><p data-script-layout-note="">{t('scriptLayoutNote')}</p></div>
       )}
 
@@ -817,7 +849,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           converting the page itself is not offered here. The style guides
           disclose beneath Research only, and MLA reads as the default without
           writing anything until the writer picks. */}
-      {content.kind === 'draft' && content.pageKind && content.onPickKind && allowed('pageKind') && (
+      {/* on a typed Page the type has taken the Page Kind row's place (Fable, 10:13 pm) */}
+      {!typed && content.kind === 'draft' && content.pageKind && content.onPickKind && allowed('pageKind') && (
         <div className="wz-sliver-section wz-sliver-page-kind">
           <div className="wz-sliver-h" id="wz-page-kind-label">{t('railPageKind')}</div>
           <div className="wz-page-setup-seg" role="radiogroup" aria-labelledby="wz-page-kind-label">
@@ -985,7 +1018,7 @@ function countPeriods(text: string): number {
   return n;
 }
 
-function SliverInstrumentRow({ lead, setup, hasMilestones, target, typewriterAvailable = true, session = true, pageId, pageEmpty, goalText, onPopoutHold }: { lead?: ReactNode; setup?: ReactNode; hasMilestones?: boolean; target: WritingGoal | null; typewriterAvailable?: boolean; session?: boolean; pageId?: string; pageEmpty?: boolean; goalText: string; onPopoutHold: (hold: boolean) => void }) {
+function SliverInstrumentRow({ lead, tail, setup, hasMilestones, target, typewriterAvailable = true, session = true, pageId, pageEmpty, goalText, onPopoutHold }: { lead?: ReactNode; /** at the foot's right end */ tail?: ReactNode; setup?: ReactNode; hasMilestones?: boolean; target: WritingGoal | null; typewriterAvailable?: boolean; session?: boolean; pageId?: string; pageEmpty?: boolean; goalText: string; onPopoutHold: (hold: boolean) => void }) {
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
   const theme = useTheme();
@@ -1044,6 +1077,7 @@ function SliverInstrumentRow({ lead, setup, hasMilestones, target, typewriterAva
         </button>
       </div>
       )}
+      {tail}
       {/* PHASE 1 (S4) - TYPEWRITER MODE and PROGRESS TRACKING, icon-only, right beside the "...". They flip the very values the two rows they replaced
           flipped (typewriter through setTypewriterExplicit, so the session's "the writer chose" flag still arms; instrumentsOn), so nothing stored changes.
           ON is a brass icon with no fill, OFF is quiet; the state is aria-pressed, the name never changes. Their own class, NOT the row's: the row stays

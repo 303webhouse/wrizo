@@ -10,9 +10,6 @@ export const MAX_FIELDS = 12;
 export const MAX_VALUE = 500;
 const MAX_NAME = 60;
 
-// PEOPLE AND HOUSES (store/peopleKinds.ts): a picture and a place cannot be picked yet, so these three are not drawn until they can (Fable: the two pickers wait for Nick's answer). One a Card already holds is shown
-const fieldWaits = (id: string): boolean => id === 'portrait' || id === 'crest' || id === 'seat';
-const drawn = (f: CardFieldDef): boolean => !f.hidden && !fieldWaits(f.id);
 const clean = (name: string): string => name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
 const entryId = (kindId: string): string => `kind-${kindId}`;
 const isDef = (b: Box): boolean => b.kind === 'connection' && !!b.cardKindDef && !b.connA && !b.connB;
@@ -32,7 +29,7 @@ export function kindsOn(boxes: Box[]): CardKindDef[] {
 
 /** A kind's fields that are shown (a removed one is kept, hidden). */
 export function fieldsOfKind(boxes: Box[], kindId: string): CardFieldDef[] {
-  return (defEntry(boxes, kindId)?.cardKindDef.fields ?? []).filter(drawn);
+  return (defEntry(boxes, kindId)?.cardKindDef.fields ?? []).filter((f) => !f.hidden);
 }
 
 function addDef(boxes: Box[], def: CardKindDef, now: string): Box[] {
@@ -62,7 +59,7 @@ export function withField(boxes: Box[], kindId: string, field: CardFieldDef, now
   const name = clean(field.name);
   if (!name) return boxes;
   return changeDef(boxes, kindId, (d) => {
-    if (d.fields.some((f) => f.id === field.id) || d.fields.filter(drawn).length >= MAX_FIELDS) return null;
+    if (d.fields.some((f) => f.id === field.id) || d.fields.filter((f) => !f.hidden).length >= MAX_FIELDS) return null;
     return { ...d, fields: [...d.fields, { ...field, name }] };
   }, now);
 }
@@ -87,14 +84,13 @@ export function withoutField(boxes: Box[], kindId: string, fieldId: string, now:
 /** Move a shown field to this place among the shown ones. */
 export function moveField(boxes: Box[], kindId: string, fieldId: string, to: number, now: string): Box[] {
   return changeDef(boxes, kindId, (d) => {
-    const shown = d.fields.filter(drawn);
+    const shown = d.fields.filter((f) => !f.hidden);
     const from = shown.findIndex((f) => f.id === fieldId);
     const at = Math.max(0, Math.min(to, shown.length - 1));
     if (from < 0 || from === at) return null;
     const order = [...shown];
     order.splice(at, 0, ...order.splice(from, 1));
-    let next = 0;   // a field that is not drawn yet keeps its place among them
-    return { ...d, fields: [...d.fields.filter((f) => !f.hidden).map((f) => (drawn(f) ? order[next++] : f)), ...d.fields.filter((f) => f.hidden)] };
+    return { ...d, fields: [...order, ...d.fields.filter((f) => f.hidden)] };
   }, now);
 }
 
@@ -126,7 +122,7 @@ export interface CardFieldRow { id: string; name: string | null; type: 'text' | 
 export function rowsOfCard(boxes: Box[], card: Box): CardFieldRow[] {
   const def = card.cardKind ? defEntry(boxes, card.cardKind)?.cardKindDef : undefined;
   const known = new Set((def?.fields ?? []).map((f) => f.id));
-  const rows: CardFieldRow[] = (def?.fields ?? []).filter((f) => !f.hidden && (!fieldWaits(f.id) || !!card.fields?.[f.id])).map((f) => ({ id: f.id, name: f.name, type: f.type, to: f.to ?? null, value: card.fields?.[f.id] ?? null }));
+  const rows: CardFieldRow[] = (def?.fields ?? []).filter((f) => !f.hidden).map((f) => ({ id: f.id, name: f.name, type: f.type, to: f.to ?? null, value: card.fields?.[f.id] ?? null }));
   for (const [id, value] of Object.entries(card.fields ?? {})) {
     if (!known.has(id) && card.cardKind) rows.push({ id, name: null, type: typeof value === 'string' ? 'text' : 'link', to: null, value });
   }

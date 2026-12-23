@@ -4,7 +4,7 @@
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react';
 import { generateId, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
 import { withCardText } from '../../store/textMarks';
-import { rowsOfCard, withCardValue } from '../../store/cardKinds';
+import { kindsOn, rowsOfCard, withCardValue } from '../../store/cardKinds';
 import { sheetOf } from '../../store/inkSheet';
 import { addPlacement } from '../../store/walk';
 import type { BoardView } from '../../store/boardKind';
@@ -36,10 +36,13 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
   // the one selected Card she writes on herself: not a group, a Sheet, a picture, a ported Page's Card or a saved talk
   const chosen = boxes.find((b) => b.id === selectedId);
   const own = chosen && chosen.kind === 'text' && !chosen.sourceEntryId && !chosen.file && !chosen.talk && !sheetOf(chosen) && groupMembers(boxes, chosen.groupId).length <= 1 ? chosen : null;
+  // on a Person Card, Role, Manner and Want are only to read (Fable, Dec 22, 8:18 pm): a press writes nothing, even into a field of that name she added herself. PRESETS-B's kind has the fixed id `person`
+  // (store/peopleKinds.ts); a kind of her own called Person counts as hers in the same way
+  const person = !!own?.cardKind && (own.cardKind === 'person' || kindsOn(boxes).some((k) => k.id === own.cardKind && k.name.trim().toLowerCase() === 'person'));
   const card: DiceCard | null = own ? {
     id: own.id,
     empty: !(own.text ?? '').trim(),
-    fields: fieldsOn && own.cardKind ? rowsOfCard(boxes, own).filter((r) => r.type === 'text' && !!r.name).map((r) => ({ id: r.id, name: r.name as string, empty: !r.value })) : [],
+    fields: fieldsOn && own.cardKind ? rowsOfCard(boxes, own).filter((r) => r.type === 'text' && !!r.name && !(person && /^(role|manner|want)$/i.test(r.name.trim()))).map((r) => ({ id: r.id, name: r.name as string, empty: !r.value })) : [],
   } : null;
 
   /** a free place in what she can see above the tray, else under everything */

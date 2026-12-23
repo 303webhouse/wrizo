@@ -74,6 +74,28 @@ export function writeMarkers(body: string, labels: readonly string[], mark: (lab
   return body.replace(MARKER_G, (m, l: string) => (have.has(l) ? mark(l) : m));
 }
 
+/** The switch (TRUST, Dec 22; Fable: footnotes to endnotes and back): every note of the other kind in this Section takes a free label of kind `to`. Only labels change, on the markers and the note lines alike. */
+export function switchNotes(text: string, to: NoteKind): string {
+  const { body, notes } = readNotes(text);
+  const used = new Set<string>(markersIn(body).concat(notes.map((n) => n.label)));
+  const prefix = to === 'endnote' ? 'e' : '';
+  const rename = new Map<string, string>();
+  let n = 1;
+  for (const note of notes) {
+    if (note.endnote === (to === 'endnote') || rename.has(note.label)) continue;
+    while (used.has(prefix + n)) n += 1;
+    rename.set(note.label, prefix + n);
+    used.add(prefix + n);
+  }
+  return rename.size === 0 ? text : text.replace(MARKER_G, (m, l: string) => (rename.has(l) ? `[^${rename.get(l)}]` : m));
+}
+
+/** Where the marker of `label` stands in the words (not in its note line): its start and end, or null when the words have none. */
+export function markerAt(text: string, label: string): { start: number; end: number } | null {
+  for (const m of readNotes(text).body.matchAll(MARKER_G)) if (m[1] === label) return { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
+  return null;
+}
+
 /** What a goal counts: the words without the notes and without the markers. */
 export function wordsOnly(text: string): string {
   const { body } = readNotes(text);

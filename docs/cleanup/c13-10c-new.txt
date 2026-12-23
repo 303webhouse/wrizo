@@ -519,7 +519,8 @@ reorgPresetGroupBusiness=Business
 reorgPresetGroupWeb=Web and Journalism
 reorgPresetGroupCreative=Creative
 reorgPresetGroupScreenplay=Screenplay
-reorgPartsStructure=Structure
+# was reorgPartsStructure=Structure (FIX, Dec 22: the fold of Split, Move, Merge and Nest is Arrange; "Structure" is a script's tab)
+reorgPartsStructure=Arrange
 reorgPartAssetsOne={n} asset
 reorgPartAssetsMany={n} assets
 # THE TEAM B RESTYLE, slice 3 (ARBOR, Nov 20): the Assets tab's head and each Part's fold
@@ -2615,6 +2616,15 @@ deleteDialogConfirmTrash=Trash
 deleteDialogConfirmRemove=Remove
 # A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
 scriptLayoutNote=A script's layout follows its format. Nothing to set here.
+# STYLE ON A PAPER AND AN ARTICLE (POLISH, Dec 22; reorg/StyleSection.tsx): where a page number stands, and the guide's hold on the rows
+styleNumbersOff=Off
+styleNumbersFoot=Foot
+styleNumbersHead=Head
+reorgStyleSetBy=Set by {guide}
+reorgStyleSetByChanged=Set by {guide}, {n} Changed
+reorgStyleChange=Change
+reorgStyleBackTo=Back to {guide}
+reorgStyleSays={guide} Says {value}
 # PEOPLE AND HOUSES (PRESETS-B, Dec 22): the row in a Board's Presets, its two kinds and their fields (decks/people.ts, store/peopleKinds.ts), and the Worldbuilding Project's People Board line
 peoplePresetName=People and Houses
 peoplePresetLine=A Person Card and a House Card, linked into a family.
@@ -2662,7 +2672,7 @@ diceTwo=Add at least two names.
 diceVowel=The Name Forge reads names with vowels, in Latin letters for now.
 diceFew={n} names from these sounds. Add another name for more.
 diceSize=Size
-diceAge=Age
+diceCondition=Condition
 diceTerrain=Terrain
 diceWeather=Weather
 diceRole=Role
@@ -2671,3 +2681,60 @@ diceWant=Want
 diceTime=Time
 diceLight=Light
 diceWays=Ways Out
+# THE TWO PICKERS OF PEOPLE AND HOUSES (PRESETS-B, B2, Dec 22): pictures and places (reorg/CardFields.tsx)
+cardFieldPicture=Picture
+cardFieldPlace=Place
+cardFieldOtherBoard=On Another Board…
+cardFieldNoPictures=No Pictures on This Board Yet
+cardFieldNoPlaces=No Places Yet
+# THE PEOPLE CHART (PRESETS-B, Part C, Dec 22): the Lineage view of a People Board (reorg/PeopleChartView.tsx)
+viewLineage=Lineage
+chartFamily=Family
+chartHouses=Houses
+chartNoParent=No Parent Yet
+chartNoHouse=No House Yet
+chartLoop=Loop
+chartLoopSelf=Names Itself As Parent
+chartLoopTwo=Each Names The Other As Parent
+chartLoopMore=Each Names The Next As Parent
+chartPeopleOne={n} Person
+chartPeople={n} People
+chartGapTrash=In the Trash
+chartGapGone=Gone
+chartGapElsewhere=On Another Board
+# THE PLACE CARD AND ALSO CALLED (PRESETS-B, Dec 22; place-card-brief-dec22.md): the kind, its fields, its row in a Board's Presets, its Board in a Worldbuilding Project
+peopleFieldAlsoCalled=Also Called
+placeKind=Place
+placeFieldSize=Size
+placeFieldCondition=Condition
+placeFieldTerrain=Terrain
+placeFieldWeather=Weather
+placesPresetName=Places
+placesPresetLine=A Place Card: its other names, its picture, its land and weather, and its history.
+placesPresetMakes=Adds a kind of Card
+placesPresetDone=Place is ready: open a Card and choose its Kind.
+placesPresetHeld=This Board already has Place.
+guideProjRoomWbPlaces=Your places, each with its history
+# PAGE SETTINGS' TWO ROWS (POLISH, Dec 22; reorg/PageTypeRows.tsx): the type of a Page and its middle tab
+reorgTypeLabel=Type
+reorgTypeBlank=Blank
+reorgTypeStory=Story
+reorgTypePoem=Poem
+reorgTypePaper=Paper
+reorgTypeWork=Work
+reorgTypeArticle=Article
+reorgMiddleTabLabel=Middle Tab
+reorgMiddleNames=Names
+reorgMiddleFigures=Figures
+reorgNotesFoot=Footnotes
+reorgNotesEnd=Endnotes
+reorgNotesEmpty=Nothing written yet
+reorgNotesNowFoot=Now footnotes.
+reorgNotesNowEnd=Now endnotes.
+# FIX, Dec 22: a Board's row read aloud, and what the Notes tab's "?" says
+drawerBoardTabsLabel=Notes and Feedback
+helpGathered=What you have gathered: notes, sources, and the Pages and Boards joined to this one.
+# THE TYPED TEXT TAB (POLISH, Dec 22; reorg/TypedTextTab.tsx): a Poem's lines, and the eye at the foot
+reorgTextLines=Lines
+reorgEyeHidden={n} Hidden
+reorgEyeShown={n} Shown

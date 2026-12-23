@@ -23,14 +23,18 @@
 //   S19 a Card dragged by its words selects none of them, and its stars stand over its lifted face, whole
 //   S20 a Card with few words takes picture 06's own size when she picks a shape: a circle 184 wide at 1366 and 284 at 2560, a triangle 265 and 408, a hexagon 206 and 322, a straight line between (3 px either way)
 //   S21 while a joined Card is turned nothing is selected: not its words, not its "linked to" line, not another Card's (Fable, Dec 22, 2:04 pm: "nothing is selected mid-turn")
+//   S22 the strip of a Card that stands at the window's foot is on the screen all the same: above the Card, or over its foot
+//   S23 wherever the Board is scrolled, while any of the selected Card is seen its strip and its turning handle are inside the window: a Card taller than what is left of the window, upright and upside down (Fable, Dec 22, 6:29 pm)
 // Run: node scripts/harness/nomad-card-shapes.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
+
+process.env.WS_REORG = '1';   // the look she has: without it the harness opens the old one (Fable, Dec 22, 9:19 pm: every check of Nomad's)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = JSON.stringify;
-const EXPECTED = 23;
+const EXPECTED = 25;
 const ID = 'cs-board', R = Math.sqrt(3) / 2, VIEW = [1600, 1100];
 const LONG = 'The Warden was a diver, once, and the rope he used is still on the hook by the guild door, where nobody has ever asked about it, and nobody will until the third bell has rung over the water and the ferry has come in.';
 const BOXES = [
@@ -271,6 +275,28 @@ await withHarness(async (app) => {
     for (const [word, lo, hi] of [['Circle', 184, 284], ['Triangle', 265, 408], ['Hexagon', 206, 322]]) { await press(word); const s = await look('cs-i'); got[word] = [s.w, Math.round(lo + (hi - lo) * t)]; }
     await press('None');
     return [Object.values(got).every(([w, want]) => Math.abs(w - want) <= 3), got];
+  });
+  await tried('S22 the strip of a Card at the window\'s foot is on the screen', async () => {
+    const shows = (s) => !!s && s.t >= 0 && s.t + s.h <= VIEW[1] && s.l >= 0 && s.l + s.w <= VIEW[0];
+    // a small Card low on the Board, grown past the foot by the shape she picks: the next shape must still be there to press (S20)
+    await pick('cs-i'); await press('Circle'); const grown = await ev(STRIP); await press('None'); await clear();
+    // a Card grown by long words: its middle can be under the window, so it is pressed on the part that shows
+    const c = await canvas(), m = middle(c, await now('cs-h')); await click({ x: m.x, y: Math.min(m.y, VIEW[1] - 40) }); const low = await ev(STRIP); await clear();
+    return [shows(grown) && shows(low), { grown: grown && [grown.t, grown.h], low: low && [low.t, low.h], middle: m }];
+  });
+  await tried('S23 the strip and the turning handle stay inside the window as the Board scrolls', async () => {
+    const c = await canvas(), m = middle(c, await now('cs-h')); await click({ x: m.x, y: Math.min(m.y, VIEW[1] - 40) });
+    const READ23 = "(() => { const w = document.querySelector('.board-canvas-wrap'), e = document.querySelector('.board-canvas [data-box-id=\"cs-h\"]'), s = document.querySelector('.nomad-shape-strip'), h = document.querySelector('.nomad-turn'); if (!w || !e || !s || !h) return null; const W = w.getBoundingClientRect(), top = Math.max(0, W.top), foot = Math.min(innerHeight, W.top + w.clientHeight), R = (x) => { const r = x.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }, q = h.getBoundingClientRect(), mid = Math.round(q.top + q.height / 2); return { at: w.scrollTop, top: Math.round(top), foot: Math.round(foot), card: R(e), strip: R(s), ring: [mid - 7, mid + 7], hit: !!document.elementFromPoint(q.left + q.width / 2, mid)?.closest('.nomad-turn') }; })()";
+    const got = [], most = await ev("(() => { const w = document.querySelector('.board-canvas-wrap'); return w.scrollHeight - w.clientHeight; })()");
+    for (const side of ['upright', 'upside down']) {
+      if (side !== 'upright') { await ev("document.querySelector('.nomad-turn')?.focus({ preventScroll: true }); null"); for (let i = 0; i < 12; i++) await key('ArrowRight', 'ArrowRight', 39, 8); }
+      for (const part of [0, 0.33, 0.66, 1]) { await ev(`document.querySelector('.board-canvas-wrap').scrollTop = ${Math.round(most * part)}; null`); await sleep(220); got.push({ side, ...(await ev(READ23)) }); }
+      await ev("document.querySelector('.board-canvas-wrap').scrollTop = 0; null"); await sleep(200);
+    }
+    await ev("document.querySelector('.nomad-turn')?.focus({ preventScroll: true }); null"); for (let i = 0; i < 12; i++) await key('ArrowRight', 'ArrowRight', 39, 8);
+    await clear();
+    const seen = got.filter((g) => g.card && g.card[1] > g.top + 40 && g.card[0] < g.foot - 40), inside = (g, r) => r[0] >= g.top - 1 && r[1] <= g.foot + 1;
+    return [most > 60 && got.every((g) => g.card) && seen.length >= 4 && seen.every((g) => inside(g, g.strip) && inside(g, g.ring) && g.hit), { most, bad: seen.filter((g) => !(inside(g, g.strip) && inside(g, g.ring) && g.hit)), seen: seen.length }];
   });
   await tried('S21 while a joined Card is turned nothing is selected', async () => {
     const t = await pick('cs-e'); const h = await ev(HANDLE); if (!h) return [false, 'no handle'];

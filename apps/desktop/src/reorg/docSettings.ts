@@ -2,6 +2,7 @@ import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '.
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from '../store/persistence';
 import { REORG } from './flag';
+import { typeOf as typeFromFacts } from './pageTypes';
 
 // A DOC'S OWN SETTINGS (Fable, Nov 20; Nick ruled: "build the Doc-wide settings column"). A setting that belongs to the whole Doc (its style guide, how it goes out) lives in the Doc's OWN record, the projects
 // row's `docSettings` (one nullable jsonb column, the `tutor` recipe: types/records.ts, server migrate.ts and sync.ts), and never in whichever Part happens to be first.
@@ -17,8 +18,16 @@ export const isStyleGuide = (v: unknown): v is StyleGuide => typeof v === 'strin
 const EXPORT_FORMATS = ['md', 'txt', 'html'] as const;
 const isExportFormat = (v: unknown): v is 'md' | 'txt' | 'html' => typeof v === 'string' && (EXPORT_FORMATS as readonly string[]).includes(v);
 
+// THE PAGE'S TYPE, AND THE MIDDLE TAB SHE SWAPPED TO (Fable, Dec 22: "kept where INK says: docSettings.menuType; on a Page with no Doc record, its own pageSettings"). Absent = no type: today's menus. The six
+// she may choose are reorg/pageTypes.ts's CHOSEN (a script is not chosen: it is its structure); the three tabs are its CHOICES. This is the one writer: a preset, and Page Settings' two rows.
+export const CHOSEN_TYPES = ['blank', 'story', 'poem', 'paper', 'work', 'article'] as const;
+const MIDDLE_TABS = ['ink', 'names', 'figures'] as const;
+// and the eye's choice on a typed Text tab ("remembered beside the type, on that Page only", Fable, 9:19 pm)
+const TYPE_KEYS = ['menuType', 'middleTab', 'menuShown'] as const;
+const isTypeValue = (k: (typeof TYPE_KEYS)[number], v: unknown): boolean => v === null || (k === 'menuShown' ? v === true : (k === 'menuType' ? CHOSEN_TYPES : MIDDLE_TABS as readonly string[]).includes(v as never));
+
 /** What a write may carry. `null` (or 'none' for the style guide) clears the key; absent leaves it alone. */
-export interface DocSettingsPatch { /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null } | null; colourScheme?: ColourScheme }
+export interface DocSettingsPatch { menuType?: (typeof CHOSEN_TYPES)[number] | null; middleTab?: (typeof MIDDLE_TABS)[number] | null; menuShown?: true | null; /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null } | null; colourScheme?: ColourScheme }
 
 /** The key an asset of the Doc is ticked under for export (item 5b): its entry's id, then "|", then the card's id when it is one card of a board ("page-1|", "board-1|c1"). */
 export const attachKey = (a: { entryId: string; boxId?: string }): string => a.entryId + '|' + (a.boxId ?? '');
@@ -57,6 +66,15 @@ export function styleGuideOf(entryId: string): StyleGuide | null {
   return isStyleGuide(e.pageSettings?.styleGuide) ? e.pageSettings.styleGuide : null;
 }
 
+/** The type of a Page, as its menus are chosen (reorg/pageTypes.ts typeOf, the table's own rule): a Page whose structure is a script is a script (a real screenplay keeps no type), a Board has none; otherwise the one kept in its Doc's `docSettings.menuType`, else the page's own `pageSettings.menuType`; null for a Page that has none, which keeps today's menus. Written by Page Settings and by a preset (their tips); read here, once. */
+export function menuTypeOf(entryId: string): string | null {
+  const e = getJournalEntry(entryId);
+  if (!e) return null;
+  const set = madeDocOf(e);
+  const own = (set?.docSettings as { menuType?: unknown } | undefined)?.menuType ?? (e.pageSettings as { menuType?: unknown } | undefined)?.menuType;
+  return typeFromFacts({ pageType: e.pageType, menuType: typeof own === 'string' && own ? own : null });
+}
+
 const isClear = (v: unknown): boolean => v === null || v === 'none';
 const isWalkPlace = (v: unknown): v is { stepId: string } => !!v && typeof (v as { stepId?: unknown }).stepId === 'string' && !!(v as { stepId: string }).stepId;
 
@@ -65,6 +83,16 @@ function writeLooseWalk(e: JournalEntry, place: { stepId: string } | null): bool
   if (cur === (place?.stepId ?? null)) return false;
   const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as Record<string, unknown>;   // what the Page shows, never her saved Default
   if (place) base.walk = { stepId: place.stepId }; else delete base.walk;
+  saveJournalEntry({ ...e, pageSettings: base as unknown as JournalEntry['pageSettings'] });
+  return true;
+}
+
+function writeLooseType(e: JournalEntry, patch: DocSettingsPatch): boolean {
+  // the record made whole from the app's floor, never from her saved Default: writing a type must not dress the page
+  const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as Record<string, unknown>;
+  const before = JSON.stringify(base);
+  for (const k of TYPE_KEYS) if (k in patch) { if (patch[k]) base[k] = patch[k]; else delete base[k]; }
+  if (JSON.stringify(base) === before) return false;
   saveJournalEntry({ ...e, pageSettings: base as unknown as JournalEntry['pageSettings'] });
   return true;
 }
@@ -93,11 +121,14 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   if ('export' in patch && patch.export && [patch.export.last, patch.export.name].some((v) => v !== undefined && v !== null && !(typeof v === 'string' && v.trim()))) return false;
   if ('colourScheme' in patch && !isColourScheme(patch.colourScheme)) return false;
   if ('walk' in patch && patch.walk !== null && !isWalkPlace(patch.walk)) return false;
+  if (TYPE_KEYS.some((k) => k in patch && !isTypeValue(k, patch[k]))) return false;
   const set = madeDocOf(e);
   if (!set) {
     // a loose page is its own Doc: its style guide is the key a page already has; it has no export setting and no scheme of its own
     if (patch.export !== undefined && patch.export !== null) return false;
     if ('colourScheme' in patch) return false;
+    // and its type and swapped tab, the same way
+    if (TYPE_KEYS.some((k) => k in patch)) return writeLooseType(e, patch);
     // a loose page keeps its walk place in its own pageSettings, as its style guide is kept
     if ('walk' in patch) return writeLooseWalk(e, patch.walk ?? null);
     if (!('styleGuide' in patch)) return false;
@@ -126,6 +157,7 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   }
   if ('colourScheme' in patch && isColourScheme(patch.colourScheme)) next.colourScheme = patch.colourScheme;
   if ('walk' in patch) { if (patch.walk) next.walk = { stepId: patch.walk.stepId }; else delete next.walk; }
+  for (const k of TYPE_KEYS) if (k in patch) { if (patch[k]) next[k] = patch[k]; else delete next[k]; }
   if (JSON.stringify(next) === JSON.stringify(cur)) return false;
   const row = { ...set } as Project & Record<string, unknown>;
   // the last key removed leaves {} on the record, never absence and never null: the server keeps what it has for a push that carries none (an older device), so a clear must say so

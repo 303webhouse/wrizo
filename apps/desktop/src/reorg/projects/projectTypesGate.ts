@@ -8,4 +8,5 @@ import { TABLETOP } from './projectTabletop';
 if (PLANS_GATE) addProjectTypes([TABLETOP]);
 // PEOPLE AND HOUSES (Fable, Dec 22, "go on B1"): a new Worldbuilding Project gets a People Board, born with the two kinds of Card. New Projects only; where Card fields are
 if (PLANS_GATE) addProjectBoard('worldbuilding', { name: 'guideProjBoardTtPeople', kinds: 'people' }, 'guideProjRoomWbPeople');
+if (PLANS_GATE) addProjectBoard('worldbuilding', { name: 'guideProjBoardTtPlaces', kinds: 'places' }, 'guideProjRoomWbPlaces');
 setExtraTypesHere(() => plansOn(getTheme()));   // offered where Plans is on: the switch is not itself a theme

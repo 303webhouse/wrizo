@@ -240,8 +240,10 @@ await withHarness(async (app) => {
     if (await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-kind]')")) break;
     await app.evalJs(`document.getElementById('wz-sliver-tab-${t}')?.click(); null`); await sleep(400);
   }
-  await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(300);
-  await app.evalJs("document.querySelector('[data-doc-menu] [data-doc-menu-item=\"special\"]')?.click(); null"); await sleep(300);
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Special Sections is a button beside New Section). As it stood:
+  // await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(300);
+  // await app.evalJs("document.querySelector('[data-doc-menu] [data-doc-menu-item=\"special\"]')?.click(); null"); await sleep(300);
+  await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(400);
   const specials = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => [b.getAttribute('data-special-pick'), (b.textContent || '').trim()])");
   ok('M1: a screenplay\'s kind menu lists Title Page, and only it, under Special Parts', same(specials, [['title', 'Title Page']]), { specials });
   await app.evalJs("document.querySelector('[data-doc-menu] [data-special-pick=\"title\"]')?.click(); null"); await sleep(700);

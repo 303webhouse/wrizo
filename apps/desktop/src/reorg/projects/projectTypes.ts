@@ -13,7 +13,7 @@ export interface ProjectPage {
   /** the appendix's Section names, for a piece that is not a Pages preset yet */
   sections?: readonly string[];
 }
-export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards; kinds?: 'people' }
+export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards; kinds?: 'people' | 'places' }
 /** The Plan cards: they hang from `page` (the bible's Page where there is one). `board`: the arriving Board that IS that Page's Plan Board; `structure`: a Plan loaded onto it. */
 export interface ProjectPlan { page: number; board?: number; structure?: string }
 export interface ProjectType {
@@ -169,12 +169,12 @@ export function addProjectTypes(list: readonly ProjectType[]): void {
 }
 
 /** A Board a type gains in the same places (projectTypesGate.ts), with its line in the Project room. The table above keeps its own three. */
-const MORE = new Map<string, { board: ProjectBoard; line: GuideTermId }>();
-export function addProjectBoard(typeId: string, board: ProjectBoard, line: GuideTermId): void { MORE.set(typeId, { board, line }); }
+const MORE = new Map<string, { board: ProjectBoard; line: GuideTermId }[]>();
+export function addProjectBoard(typeId: string, board: ProjectBoard, line: GuideTermId): void { MORE.set(typeId, [...(MORE.get(typeId) ?? []).filter((m) => m.board.name !== board.name), { board, line }]); }
 const withMore = (type: ProjectType | undefined): ProjectType | undefined => {
   const more = type ? MORE.get(type.id) : undefined;
   if (!type || !more || !extraHere()) return type;
-  return { ...type, boards: [...type.boards, more.board], ...(type.room ? { room: { ...type.room, boards: [...type.room.boards, more.line] } } : {}) };
+  return { ...type, boards: [...type.boards, ...more.map((m) => m.board)], ...(type.room ? { room: { ...type.room, boards: [...type.room.boards, ...more.map((m) => m.line)] } } : {}) };
 };
 
 export const projectType = (id: string | null | undefined): ProjectType | undefined => withMore(PROJECT_TYPES.find((t) => t.id === id) ?? (extraHere() ? EXTRA.find((t) => t.id === id) : undefined));

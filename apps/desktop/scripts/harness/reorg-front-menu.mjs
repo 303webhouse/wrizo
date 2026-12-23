@@ -170,7 +170,10 @@ await withHarness(async (app) => {
     const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
     // SCRIPT, Dec 22: Page Kind lost its Screenplay chip (it saved a label and changed nothing). The golden is kept; a Draft Part's drawer is compared with it less that one chip, which the golden must have held.
     const chip = /<button type="button" role="radio" class="wz-page-setup-chip" data-page-kind="screenplay" aria-checked="false">[^<]*<\/button>/g;
-    const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
+    // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood: const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
+    const wantThen = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
+    const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
+    const wantNow = capped(wantThen);
     // SUPERSEDED for [flux.freewrite] only (#147: Wire In has no Front menu): O1 and O2 compared its drawer with the golden; the golden is kept and every other surface is still compared. The originals are the two ok() lines below, which ran for it too.
     if (theme === 'flux' && s === 'freewrite') {
       for (const reorg of [false, true]) {
@@ -280,9 +283,15 @@ await withHarness(async (app) => {
   // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: no Page Settings on a script, in every theme). F3 [successor 8] asked the screenplay for the fold too. As it stood, verbatim:
   // ok('F3 [successor 8]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page Setup as a fold after Font and Format; Find stands at the foot of the menu',
   //   !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(withSetup(tagsWord(offSections[s]))) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
-  ok('F3 [successor 9]: TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
-    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
-      && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the old Presets list left the foot of Text for every Page, and a script's tab says its one line in every theme). As it stood:
+  // ok('F3 [successor 9]: TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
+  // !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
+  // && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  const lessPresets = (list) => (Array.isArray(list) ? list.filter((w) => !/^(Presets|Forms)/.test(w)) : list);
+  const lessNote = (list) => (Array.isArray(list) ? list.filter((w) => !/reorg-v2-script-note/.test(w)) : list);
+  ok('F3 [successor 10]: TEXT holds the switch-off sections in order but the old Presets list ("Docs Kind" headed "Page Kind", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
+    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+    && JSON.stringify(lessNote(onSections.script.sec)) === JSON.stringify(lessPresets(tagsWord(offSections.script))) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);

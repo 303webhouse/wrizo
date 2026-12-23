@@ -206,7 +206,9 @@ ok('ONE the sheet is part of index.css once (its body stands once in the joined 
   // PARKED (S4b's own successor, verbatim):
   // ok('QUIET only the size slices (53-size-s2b.css, 54-size-s3.css, 55-size-s4.css, 56-size-s4b.css) read a --sz-* token', readers.every((p) => /5[3456]-size-s[234]b?\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
   // SUCCESSOR of both (Fable, Dec 22, 7:16 pm: it names 56-size-s4b and 56-studio-dice too):
-  ok('QUIET only the size slices (S4b too) and the ten named sheets read a --sz-* token', readers.every((p) => /(5[3456]-size-s[234]b?|38-board-presets|40-plan-basics|41-project-room|42-session-story|44-board-kinds|45-card-fields|47-analyze|47-preset-editor|48-card-table|56-studio-dice)\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
+  // SUCCESSOR (PRESETS-B, Dec 22; Fable, 10:29 pm): the People chart's sheet reads the size table too. The former line, verbatim:
+  //>ok('QUIET only the size slices (S4b too) and the ten named sheets read a --sz-* token', readers.every((p) => /(5[3456]-size-s[234]b?|38-board-presets|40-plan-basics|41-project-room|42-session-story|44-board-kinds|45-card-fields|47-analyze|47-preset-editor|48-card-table|56-studio-dice)\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
+  ok('QUIET only the size slices (S4b too) and the eleven named sheets read a --sz-* token', readers.every((p) => /(5[3456]-size-s[234]b?|38-board-presets|40-plan-basics|41-project-room|42-session-story|44-board-kinds|45-card-fields|47-analyze|47-preset-editor|48-card-table|56-studio-dice|56-people-chart)\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
   const switches = all.filter((p) => /sizeT\.ts$|sizeAt\.ts$/.test(p)).filter((p) => /URLSearchParams|[?&][a-z]+=1/.test(lf(fs.readFileSync(p, 'utf8'))));
   ok('ONE no new ?name=1 switch', switches.length === 0);
 }

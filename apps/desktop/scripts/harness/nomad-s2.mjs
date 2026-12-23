@@ -140,8 +140,8 @@ function parseRules(text) {
 const keysSrc = read('nomad/keys.ts');
 ok('K0 premise: nomad/keys.ts exists', keysSrc !== null);
 if (keysSrc !== null) {
-  // the module's one import (the drawer registry) is stubbed: this file's pure functions are what is read here
-  const stubbed = (s) => s.replace(/^import .*menusDrawers.*$/m, 'const openDrawerNow = () => false;').replace(/^import .*folds.*$/m, 'const foldAll = () => false;');
+  // the module's imports (the drawer registry, the folds, where the paper is) are stubbed: this file's pure functions are what is read here
+  const stubbed = (s) => s.replace(/^import .*menusDrawers.*$/m, 'const openDrawerNow = () => false;').replace(/^import .*folds.*$/m, 'const foldAll = () => false;').replace(/^import .*\.\/paper'.*$/m, 'const paperOf = () => null, paperSeen = () => null, wordsOf = () => null;');
   const k = await load(stubbed(keysSrc));
   const ev = (key, o = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...o });
   ok('K1 Ctrl+[ is the Front menu and Ctrl+] the Back menu; Cmd does the same on a Mac', k.menuForKey(ev('[', { ctrlKey: true })) === 'left' && k.menuForKey(ev(']', { ctrlKey: true })) === 'right' && k.menuForKey(ev('[', { metaKey: true })) === 'left' && k.menuForKey(ev(']', { metaKey: true })) === 'right');
