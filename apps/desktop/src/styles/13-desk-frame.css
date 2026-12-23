@@ -1001,7 +1001,8 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-type-addinput:focus-visible, .wz-type-addgo:focus-visible, .wz-type-addlookup:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 /* the "Default (<face>)" row stays on ONE line in the narrow drawer: an ellipsis, the full name in its title (hover) and aria-label (focus) */
 .wz-type-row[data-default='true']{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.wz-type-row[data-current='true']{ color:var(--accent-rest); }
+/* WORDS row 14 (Fable, Dec 22): the chosen face was orange on near-white (1.97:1 in Machina by day). Its words take the text colour like every row's; what is chosen shows by a fill and a bar on the row's own edge (Nomad draws its own mark, below its sheet) */
+.wz-type-row[data-current='true']{ color:var(--text-hi); background:var(--ink-800, rgba(0,0,0,.06)); box-shadow:inset 3px 0 0 var(--accent-rest); }
 /* the scoped Typeface section: two scopes over the roster as a list; brass marks the scope in force and its current face (none for a mixed highlight); a dead Selection is dimmed and inert; choosing is the preview, no Apply; nothing moves the page [desk-frame §44] */
 /* a scope label is never cut: each button is as wide as its label and grows to share the row; when the two cannot sit side by side, the second wraps under the first. No ellipsis [desk-frame §45] */
 .wz-type-scopes{ flex:1 0 100%; display:flex; flex-wrap:wrap; gap:6px; }
@@ -1012,7 +1013,7 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-type-scope[aria-disabled='true']{ opacity:.4; cursor:default; }
 .wz-type-scope[aria-disabled='true']:hover{ color:var(--text-mid); }
 .wz-type[data-scoped='true'] .wz-type-list-inline{ border:none; padding:0; }
-.wz-type[data-scoped='true'] .wz-type-row[data-current='true']{ color:var(--choice); }
+.wz-type[data-scoped='true'] .wz-type-row[data-current='true']{ color:var(--text-hi); box-shadow:inset 3px 0 0 var(--choice); }
 .wz-type-size{ display:flex; align-items:center; gap:2px; }
 .wz-type-step[aria-disabled='true']{ opacity:.35; cursor:default; }
 .wz-type-num{ width:3.2em; text-align:center; padding:3px 2px; background:none; color:var(--text-hi);
