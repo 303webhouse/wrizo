@@ -4,6 +4,7 @@
 //     F [size room]  a Person opened from the grid: the portrait at the left, the kind small above her name, her name large, her words; under them the fields, each value on a fill, a link with its chain,
 //                    no Portrait row
 //   once:
+//     N1  one face in the Card, from a cold start (two children under one React key left a dead second face behind the live one; Fable, 7:48 pm)
 //     I   no portrait shows her initial; a press on it opens the Board's pictures; picking one shows and saves it; × takes it back
 //     H   a House: the crest at the left, no Crest row, Seat with its pin
 //     B   a Page link shows a page mark and its words
@@ -23,7 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1400)}]` : ''}`); };
-const WANT = 15;
+const WANT = 16;
 
 const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
@@ -148,6 +149,13 @@ await withHarness(async (app) => {
       }
       if (!once) continue;
       once = false;
+
+      await boot(size, room);
+      await openCard('jory');
+      await sleep(900);
+      const count = await ev("({ faces: document.querySelectorAll('.board-popup [data-card-face]').length, facts: document.querySelectorAll('.board-popup [data-card-facts]').length })");
+      ok('N1: one face in the Card, from a cold start', count.faces === 1 && count.facts === 1, count);
+      await closeCard();
 
       await openCard('hesper');
       const none = await FACE();
