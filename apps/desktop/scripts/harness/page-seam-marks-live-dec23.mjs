@@ -52,12 +52,14 @@ try {
       const s0 = await ev('window.__m.seam()');
       if (!s0) { ok(`M1 ${T} nothing of the highlight stands in the seam`, false, 'no seam'); continue; }
       const from = s0.at - 40, to = s0.at + 40, said = TEXT.slice(from, to);
+      // a highlight may run across two paragraphs (in Nomad the edge falls near one): its pieces' words carry no line break
+      const flat = (v) => v.split('\n').join(''), marked = flat(said);
       const mark = { id: 'mk1', q: said, pre: TEXT.slice(from - 24, from), post: TEXT.slice(to, to + 24), c: 1, at: '2026-04-02T00:00:00.000Z' };
       await ev(`window.wrizoPatchEntry('mk-a', { pageSettings: ${q({ ...SETUP, marks: [mark] })} }); window.wrizoFlushNow(); null`);
       await open();
       const got = await ev('({ over: window.__m.inSeam(), words: window.__m.words(), pieces: window.__m.marked().length, text: window.__m.text(), at: window.__m.seam()?.at })');
       ok(`M1 ${T} nothing of the highlight stands in the seam`, Array.isArray(got.over) && got.over.length === 0 && got.pieces >= 2, { over: got.over, pieces: got.pieces });
-      ok(`M2 ${T} it is all still marked, on both sides of the break`, got.words === said && got.text === TEXT && got.at === s0.at, { words: got.words === said, text: got.text === TEXT, at: got.at, was: s0.at, marked: got.words.slice(0, 120) });
+      ok(`M2 ${T} it is all still marked, on both sides of the break`, got.words === marked && got.text === TEXT && got.at === s0.at, { words: got.words === marked, text: got.text === TEXT, at: got.at, was: s0.at, marked: got.words.slice(0, 120) });
       await ev(`window.__m.put(${s0.at - 8}); null`);
       await app.typeKeys('ab'); await sleep(1100);
       const typed = await ev('({ over: window.__m.inSeam(), words: window.__m.words(), text: window.__m.text() })');
@@ -66,12 +68,12 @@ try {
       const back = await ev('({ over: window.__m.inSeam(), words: window.__m.words(), text: window.__m.text() })');
       const want = TEXT.slice(0, s0.at - 8) + 'ab' + TEXT.slice(s0.at - 8);
       ok(`M3 ${T} typing inside it writes where she types and paints nothing in the seam; Ctrl+Z takes it back`,
-        typed.text === want && Array.isArray(typed.over) && typed.over.length === 0 && want.includes(typed.words) && typed.words.includes(said.slice(-20)) && back.text === TEXT && back.over?.length === 0 && back.words === said,
-        { typed: { text: typed.text === want, over: typed.over, words: typed.words.length }, back: { text: back.text === TEXT, over: back.over, words: back.words === said } });
+        typed.text === want && Array.isArray(typed.over) && typed.over.length === 0 && flat(want).includes(typed.words) && typed.words.includes(marked.slice(-20)) && back.text === TEXT && back.over?.length === 0 && back.words === marked,
+        { typed: { text: typed.text === want, over: typed.over, words: typed.words.length }, back: { text: back.text === TEXT, over: back.over, words: back.words === marked } });
       await ev(`window.wrizoPatchEntry('mk-a', { pageSettings: ${q({ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, marks: [mark] })} }); null`);
       await sleep(1400);
       const off = await ev('(() => ({ seams: window.__m.ed().querySelectorAll(".wz-seam").length, perRow: [...window.__m.ed().querySelectorAll(".wz-row")].map((r) => r.querySelectorAll(".wz-mk").length).filter(Boolean), cut: window.__m.ed().querySelectorAll("[data-seam-cut]").length, words: window.__m.words() }))()');
-      ok(`M4 ${T} with the seam gone the highlight is one span again in each of its rows`, off.seams === 0 && off.cut === 0 && off.perRow.every((n) => n === 1) && off.words === said, off);
+      ok(`M4 ${T} with the seam gone the highlight is one span again in each of its rows`, off.seams === 0 && off.cut === 0 && off.perRow.every((n) => n === 1) && off.words === marked, off);
     }
   });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); fails += 1; }
