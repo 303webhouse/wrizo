@@ -115,6 +115,12 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
     nums = await drawn(app);
     ok(`${tag} L9: Enter on an empty item ends the list: the empty line has no marker and the count stays three`, nums.length === 3 && after[after.length - 1] === '' && after.slice(0, 3).every((l) => l.startsWith('#. ')), J(after));
 
+    // 4b. a year is a sentence, not a list (Fable's 9:10 pm 3): only one or two digits start one
+    await app.typeKeys('1918. The war ended');
+    await sleep(250);
+    const yr = marks(await shownText(app)).split('\n');
+    ok(`${tag} L11: "1918. " at the start of a line stays words (no list starts)`, yr[yr.length - 1] === '1918. The war ended' && (await drawn(app)).length === 3, J(yr.slice(-2)));
+
     // 5. PAGE IS PRIMARY: the page did not move or resize
     const end = await pageRect(app);
     ok(`${tag} L10: the page's rect is the same after the list (the editor's left, top and width and the frame's left, top and width; the height is the text's own)`,
