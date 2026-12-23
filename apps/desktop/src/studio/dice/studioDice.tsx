@@ -81,7 +81,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
         {tool === 'names' ? (<>
           <label className="wz-dice-sounds">
             <span className="wz-dice-over">{t('diceSounds')}</span>
-            <input data-dice-samples="" type="text" value={sounds} spellCheck={false} autoComplete="off" maxLength={240}
+            <input data-dice-samples="" type="text" value={sounds} autoComplete="off" maxLength={240}
               onChange={(e) => setSounds(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />
           </label>
           <div className="wz-dice-names">

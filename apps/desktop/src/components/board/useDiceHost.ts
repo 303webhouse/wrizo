@@ -17,7 +17,7 @@ import type { Box } from '../../types';
 
 const NAMED_W = 0.2;   // a name's Card is a small one, the width Studio's place Cards have
 
-export function useDiceHost({ id, t, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, boardMode, fieldsOn, putAway }: {
+export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway }: {
   id: string;
   t: (term: DeskTermId) => string;
   boxes: Box[];
