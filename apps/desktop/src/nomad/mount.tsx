@@ -29,8 +29,11 @@ import { mountScrollReveal } from '../arbor2/scrollReveal';
 // REDUCED MOTION: the horizon changes only when she opens a Page (#/page/<id>). DISTRACTION FREE: it holds still (painted once, then not touched). Nothing is saved.
 const root = document.documentElement;
 const mark = () => { if (isNomad()) root.setAttribute('data-nomad', 'true'); else root.removeAttribute('data-nomad'); };
+// Nomad's type is on: what measured itself before it may measure again (components/board/useBoardReflow.ts)
+const dressed = () => { if (isNomad()) document.dispatchEvent(new Event('wz-nomad-dressed')); };
 mark();
-subscribeTheme(mark);
+subscribeTheme(() => { mark(); dressed(); });
+dressed();
 
 const host = document.createElement('div');
 host.id = 'nomad-room';
