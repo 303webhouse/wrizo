@@ -790,7 +790,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
         <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
       )}
       {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
-      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && frontKindHead(theme) && (
+      {/* THE SAME IN EVERY THEME since the old Presets list left the Text tab (Fable, Dec 22, 8:26 pm): Machina's and Nomad's script tab would stand empty too. As it stood: ...&& frontKindHead(theme) && ( */}
+      {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && (
         <div className="wz-sliver-section reorg-v2-script-note"><p data-script-layout-note="">{t('scriptLayoutNote')}</p></div>
       )}
 
