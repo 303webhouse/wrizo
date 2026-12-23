@@ -13,6 +13,7 @@
 //   K10 another device's marks arriving while she has words selected do not touch her selection; they are drawn when she puts the selection down
 //   K11 Free Write shows none: no spans, no list, no bar; the marks are still in the entry; Draft shows them again
 //   K12 nothing leaks into the words: the editor's text is the entry's text byte for byte with marks and without
+//   K14 the eye clear of the panel's corner button; the colours as a chip, no word, no outline
 //   K13 typing at 50,000 words with 200 marks costs the same as with none (per key, measured below)
 // Run: harness.yml files=marks-tip1-live-dec23.mjs (Actions or the box).
 import { withHarness } from '../runtime-verify.mjs';
@@ -82,20 +83,39 @@ try { await withHarness(async (app) => {
   const s1 = await spans(), m1 = await liveMarks(ID), r1 = await row();
   ok('K1 a colour from the list over selected words: the words wear it, the list says MARKS 1 and shows them, and the entry holds the mark', enabled.every(Boolean) && s1.length === 1 && s1[0].c === 'wz-mk-1' && s1[0].t === 'gone out further' && /marks\s*1/i.test(await title()) && r1.length === 1 && /gone out further/.test(r1[0].t) && m1.length === 1 && m1[0].q === 'gone out further' && m1[0].c === 1, J({ enabled, s1, r1, m1: m1.map((m) => m.q) }));
 
+  // K2a: a REAL drag (Fable, 9:49 am: "K2 needs a real drag, down, move, up"): the bar is not up while the pointer is down, it is up when the pointer is let go, and it goes when she clicks away
+  {
+    const rect = await ev(`(() => { const ed = document.querySelector('${ED}'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.nodeValue.indexOf('The mud took'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 12); const q = r.getClientRects(); const a = q[0], z = q[q.length - 1]; return { x0: a.left + 1, y0: a.top + a.height / 2, x1: z.right - 1, y1: z.top + z.height / 2 }; } } return null; })()`);
+    await app.mouseMove(rect.x0, rect.y0); await app.mouseDown(rect.x0, rect.y0);
+    for (let k = 1; k <= 6; k += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x0 + ((rect.x1 - rect.x0) * k) / 6, y: rect.y0 + ((rect.y1 - rect.y0) * k) / 6, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(60); }
+    await sleep(250);
+    const during = await ev("!!document.querySelector('[data-marks-bar]')");
+    const heldWords = await ev('String(getSelection())');
+    const dragWhy = await ev(`(() => { const e = document.elementFromPoint(${rect.x0 + 40}, ${rect.y0}); const s = getSelection(); return { at: e && (e.className || e.tagName), rc: s.rangeCount, col: s.isCollapsed, anchor: s.anchorNode && s.anchorNode.nodeName, active: document.activeElement && document.activeElement.className, vh: innerHeight, sy: scrollY }; })()`);
+    await app.mouseUp(rect.x1, rect.y1); await sleep(400);
+    const after = await ev("!!document.querySelector('[data-marks-bar]')");
+    await app.mouseMove(rect.x0, rect.y0 - 60); await app.mouseDown(rect.x0, rect.y0 - 60); await app.mouseUp(rect.x0, rect.y0 - 60); await sleep(400);
+    const away = !(await ev("!!document.querySelector('[data-marks-bar]')"));
+    ok('K2a a real drag: the small bar is NOT up while the pointer is down on the selection, it comes up when the pointer is let go, and it goes when she clicks away', !during && /mud/.test(heldWords) && after && away, J({ during, heldWords, after, away, rect, dragWhy }));
+  }
+
   // K2: the small bar
-  await ev(`document.querySelector('${ED}').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); true`);   // her pointer goes down on the page and drags
+  await ev(`document.querySelector('${ED}').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); true`);   // her pointer goes down on the page and drags
   await selectWords('folded in his pocket');
   const shown0 = await ev("!!document.querySelector('[data-marks-bar]')");   // not before she lets go
-  await ev("document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); true");   // her pointer is let go
+  await ev("document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); true");   // her pointer is let go
   await sleep(400);
   const barUp = await ev("!!document.querySelector('[data-marks-bar]')");
   const barWhy = barUp ? null : await ev(`(() => { const s = getSelection(); const r = s.rangeCount ? s.getRangeAt(0) : null; const b = r ? r.getBoundingClientRect() : null; const a = r && (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement); return { rc: s.rangeCount, col: s.isCollapsed, str: String(s).slice(0, 40), w: b && b.width, host: !!(a && a.closest('.forward-only-editor')), bars: document.querySelectorAll('.wz-marksbar').length, active: document.activeElement && document.activeElement.className }; })()`);
   await press(barBtn(2), 500);
   const s2 = await spans();
-  await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').blur(); true");
+  await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.querySelector('" + ED + "').blur(); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); true");   // she clicks away: the selection goes and her pointer comes up (the hosted browser does not deliver selectionchange for a programmatic selection, so the check does not lean on it)
   await sleep(400);
+  const gone1 = !(await ev("!!document.querySelector('[data-marks-bar]')"));
+  await sleep(1200);
   const barGone = !(await ev("!!document.querySelector('[data-marks-bar]')"));
-  ok('K2 the small bar comes up when she lets go (not while the selection is made), its colour marks the words, and it goes when the selection does', !shown0 && barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, s2, barWhy }));
+  const goneWhy = barGone ? null : await ev("(() => { const s = getSelection(); return { rc: s.rangeCount, str: String(s), col: s.isCollapsed, active: document.activeElement && document.activeElement.className }; })()");
+  ok('K2 the small bar comes up when she lets go (not while the selection is made), its colour marks the words, and it goes when the selection does', !shown0 && barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, gone1, goneWhy, s2, barWhy }));
 
   // K3: across two lines
   const [a3] = words('soft at the creases'), [, b3] = words('Below him');
@@ -221,6 +241,11 @@ try { await withHarness(async (app) => {
   await open(ID);
   const backInDraft = (await spans()).length;
   ok('K11 Free Write shows none (no spans, no list, no bar), the marks are still in the entry, and Draft shows them again', fw.spans === 0 && !fw.list && !fw.bar && keptInFW >= 3 && backInDraft >= 3, J({ fw, keptInFW, backInDraft }));
+
+  // K14: the list as drawn (Fable, 9:49 am, items 4 and 7): the eye does not stand under the panel's own corner button, and the three colours carry a chip and no word
+  await open(ID);
+  const look = await ev(`(() => { const eye = document.querySelector('[data-marks-eye]'), dock = document.querySelector('.wz-tutor-dock-btn'); const a = eye && eye.getBoundingClientRect(), b = dock && dock.getBoundingClientRect(); const over = !!(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top); const btns = [...document.querySelectorAll('[data-marks] .wz-marks-colours [data-mark-colour]')].map((x) => ({ t: x.textContent.trim(), chip: !!x.querySelector('.wz-marks-chip'), bw: getComputedStyle(x).borderTopWidth })); return { over, dock: !!b, btns }; })()`);
+  ok('K14 the eye does not stand under the panel\'s corner button, and the three colours are a chip "Aa" with no word and no outline (the name is in the tip)', look && !look.over && look.btns.length === 3 && look.btns.every((b) => b.t === 'Aa' && b.chip && b.bw === '0px'), J(look));
 
   // K13: typing at 50,000 words
   const VOCAB = ['river', 'stone', 'winter', 'harbour', 'lantern', 'orchard', 'ferry', 'salt', 'ember', 'quiet', 'thread', 'meadow', 'copper', 'window', 'garden'];

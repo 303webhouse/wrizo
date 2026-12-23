@@ -2017,6 +2017,7 @@ export const CANONICAL_CHROME = {
   marksRose: "Rose",
   marksStone: "Stone",
   marksComment: "Comment",
+  marksChip: "Aa",
   marksShow: "Show marks",
   marksHide: "Hide marks",
   marksBin: "Bin",

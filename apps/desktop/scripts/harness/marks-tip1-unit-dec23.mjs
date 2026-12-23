@@ -57,7 +57,7 @@ async function checks(over = {}) {
   let X;
   try { X = await bundle("export * from './store/markOps'; export * from './store/markDraw'; export * from './store/markActs'; export { decorateLineForCard } from './store/draftDecoration'; export { locate, MARK_CAP } from './store/marks';", over); }
   catch (e) { return [['the real files load: ' + String(e.message).split('\n')[0].slice(0, 200), false]]; }
-  const { afterReplace, reviveAfter, paint, recolour, bin, runOrder, trimmed, piecesOf, runsOf, paintRow, textOfHtml, applyMarkStep, stepFor, decorateLineForCard, locate, MARK_CAP } = X;
+  const { afterReplace, restoreAfterReplace, paint, recolour, bin, runOrder, trimmed, piecesOf, runsOf, paintRow, textOfHtml, applyMarkStep, stepFor, decorateLineForCard, locate, MARK_CAP } = X;
 
   const TEXT = 'The quick brown fox jumps over the lazy dog.\nA second line with words to mark.';
   const at = (s) => { const i = TEXT.indexOf(s); return [i, i + s.length]; };
@@ -207,9 +207,9 @@ async function checks(over = {}) {
     const b3 = r3.marks.find((x) => x.id === 'b');
     ok('R3 a Comment whose words a replace changed stays (live, with her words); only a plain highlight goes', b3 && !b3.gone && b3.note === 'her words' && r3.cut.length === 0, b3);
     const NEW2 = TXT.replace('boats', 'ships');
-    const back = reviveAfter(TXT, r2.marks, r2.cut, T(23));
+    const back = restoreAfterReplace(marks, r2.marks, T(23));
     const bb = back.find((x) => x.id === 'b');
-    ok('R4 the replace\'s Undo (the old words back) brings the highlight back under its own id, once', bb && !bb.gone && back.filter((x) => x.id === 'b').length === 1 && locate(TXT, back).b && NEW2 !== TXT, bb);
+    ok('R4 the replace\'s Undo (the old words back) puts her marks back as they were, the highlight under its own id once, and a mark she made since stands', bb && !bb.gone && back.filter((x) => x.id === 'b').length === 1 && locate(TXT, back).b && NEW2 !== TXT && restoreAfterReplace(marks, [...r2.marks, { id: 'later', q: 'dawn', pre: '', post: '', c: 1, at: T(30), h: 0 }], T(24)).some((x) => x.id === 'later'), bb);
     ok('R5 a replace that touches no marked words changes no mark', J(afterReplace(TXT, marks, [{ start: at2('Odren', 0)[0], removed: 5, added: 'Oren' }], T(24)).marks.map((m) => [m.id, !!m.gone, m.c])) === J(marks.map((m) => [m.id, false, m.c])), null);
   }
   return R;
@@ -218,7 +218,7 @@ async function checks(over = {}) {
 const MUTANTS = [
   ['a replace never moves the marks (the list comes back as it was)', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'text = next;') }, /^R1\b|^R2\b/],
   ['a replace keeps a plain highlight whose words it changed', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'list = marks as Stored[]; text = next;') }, /^R2\b/],
-  ['the replace\'s Undo brings nothing back', { 'markOps.ts': mut('store/markOps.ts', 'revive(text, marks, cut, at).marks;', 'marks as Stored[];') }, /^R4\b/],
+  ['the replace\'s Undo brings nothing back', { 'markOps.ts': mut('store/markOps.ts', 'return [...kept, ...put];', 'return [...kept];') }, /^R4\b/],
   ['the same colour recolours instead of taking the highlight off', { 'markOps.ts': mut('store/markOps.ts', "if (hit.c === c) {\n      if (typeof hit.note === 'string' && hit.note !== '') return { ...keep, refused: 'comment', id: hit.id };\n      return bin(text, marks, hit.id, at);\n    }", "if (hit.c === c) { return { ...keep, id: hit.id }; }") }, /^O2\b/],
   ['a colour over a comment takes it off', { 'markOps.ts': mut('store/markOps.ts', "if (typeof hit.note === 'string' && hit.note !== '') return { ...keep, refused: 'comment', id: hit.id };\n", '') }, /^O4\b/],
   ['the cap stops a recolour too', { 'markOps.ts': mut('store/markOps.ts', "const was = marks.find((m): m is Mark => m.id === id && isLive(m));\n  if (!was || was.c === c)", "if (atMarkCap(marks)) return { marks: marks as Stored[], placed: locate(text, marks), act: null, id };\n  const was = marks.find((m): m is Mark => m.id === id && isLive(m));\n  if (!was || was.c === c)") }, /^O9\b/],

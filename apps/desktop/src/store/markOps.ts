@@ -3,7 +3,7 @@
 //   PAINT    a colour pressed over selected words: new words become a mark; the words of a mark (exactly its stretch) with ANOTHER colour recolour it; with the SAME colour a plain highlight comes off; a mark with her words on it is not taken off by a colour (`comment`: the box opens, tip 2).
 //   RECOLOUR the box's three colours, on one mark by id.   BIN  one mark by id (a delete stamp: the other device learns it).   The cap (200) stops a NEW mark, never a recolour or a bin.
 //   Edges: the stretch is trimmed of the space and line breaks at its ends (a highlight never starts or ends on a space); an empty or all-space selection makes nothing.
-import { afterEdit, atMarkCap, clearMark, locate, makeMark, revive, NOTE_CAP, type Mark, type Placed, type Stored } from './marks';
+import { afterEdit, atMarkCap, clearMark, locate, makeMark, NOTE_CAP, type Mark, type Placed, type Stored } from './marks';
 import { actOf, type MarkAct } from './markActs';
 
 export type MarkColour = 1 | 2 | 3;
@@ -84,8 +84,14 @@ export function afterReplace(before: string, marks: readonly Stored[], edits: Re
   }
   return { marks: list, cut };
 }
-/** The Replace's Undo put the words back: the highlights it took come back with them (one that is live already is not added again). */
-export const reviveAfter = (text: string, marks: readonly Stored[], cut: readonly Mark[], at: string): Stored[] => revive(text, marks, cut, at).marks;
+/** The Replace's Undo put the words back: every mark the Replace changed or took goes back as it was before (under its own id, newer than the stamp it left, so the merge does not put it out again); a mark the Replace did not touch, and any she made since, stand. */
+export function restoreAfterReplace(before: readonly Stored[], now: readonly Stored[], at: string): Stored[] {
+  const same = (a: Stored, b: Stored) => JSON.stringify(a) === JSON.stringify(b);
+  const live = (before as Stored[]).filter((m) => !m.gone);
+  const kept = (now as Stored[]).filter((m) => !live.some((b) => b.id === m.id));
+  const put = live.map((b) => { const n = (now as Stored[]).find((m) => m.id === b.id); return n && same(n, b) ? n : { ...b, at }; });
+  return [...kept, ...put];
+}
 
 /** Her words put on the mark `id` (a plain highlight becomes a Comment; empty words make it a plain highlight again). The key is ABSENT when there are none, as the engine writes it. Nothing when the words are what they were or the mark is not there. No act: the box records ONE act for a burst of typing (`noteAct`). */
 export function setNote(text: string, marks: readonly Stored[], id: string, note: string, at: string): Pressed {

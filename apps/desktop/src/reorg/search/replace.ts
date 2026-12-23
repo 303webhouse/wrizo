@@ -6,7 +6,7 @@ import { findAll, type Hit } from './searchFind';
 import { adoptOpenScript, flushOpenScript } from './openScript';
 import { replaceInScript, sameScriptLines } from './replaceScript';
 import { marksOfSettings, marksPatch } from '../../store/partMarks';   // her marks (Marks tip 1): a replace moves them with their words, as her typing does
-import { afterReplace, reviveAfter } from '../../store/markOps';
+import { afterReplace, restoreAfterReplace } from '../../store/markOps';
 
 // FIND AND REPLACE INSIDE THE CURRENT DOC (reorg plan draft 2, section 3 item 4; the prototype's replaceHits). Only the words of the Doc she is in
 // are ever replaced (the menu passes this Doc's finds and nothing else); across a Project is a later bet. Each press is one step to undo. A find
@@ -17,7 +17,7 @@ import { afterReplace, reviveAfter } from '../../store/markOps';
 // A SCREENPLAY (SCRIPT #1): its words are its script lines, so those are what a replace and its Undo write (replaceScript.ts); the derived text follows
 // them in the same save, and an open script page saves its typing first and takes the new lines afterwards (openScript.ts).
 
-export interface ReplaceStep { before: Record<string, string>; after: Record<string, string>; scripts: Record<string, { before: ScriptDoc; after: ScriptDoc }>; /** the plain highlights a replace took with the words it changed (for its Undo) */ cut?: Record<string, ReturnType<typeof afterReplace>['cut']> }
+export interface ReplaceStep { before: Record<string, string>; after: Record<string, string>; scripts: Record<string, { before: ScriptDoc; after: ScriptDoc }>; /** her marks before a replace moved or took them (for its Undo) */ held?: Record<string, ReturnType<typeof marksOfSettings>> }
 export interface ReplaceSaid { key: DeskTermId; vals: Record<string, string | number> }
 
 const steps: ReplaceStep[] = [];
@@ -78,7 +78,7 @@ export function replaceHits(hits: Hit[], q: string, put: string): ReplaceSaid | 
     const held = marksOfSettings(e.pageSettings);
     const moved = held.length ? afterReplace(was, held, told, new Date().toISOString()) : null;   // her marks go with their words; a plain highlight whose words changed goes, a Comment stays
     patchJournalEntry(id, text, moved ? marksPatch(e.pageSettings, moved.marks) : {});
-    if (moved && moved.cut.length) (step.cut ??= {})[id] = moved.cut;
+    if (moved) (step.held ??= {})[id] = held;
     step.before[id] = was;
     step.after[id] = text;
   }
@@ -105,8 +105,8 @@ export function undoReplace(): ReplaceSaid | null {
     const script = step.scripts[id];
     if (script) { saveScriptDoc(id, script.before); adoptOpenScript(id); }
     else {
-      const cut = step.cut?.[id], now = getJournalEntry(id);
-      patchJournalEntry(id, step.before[id], cut && now ? marksPatch(now.pageSettings, reviveAfter(step.before[id], marksOfSettings(now.pageSettings), cut, new Date().toISOString())) : {});   // the highlights the replace took come back with their words
+      const held = step.held?.[id], now = getJournalEntry(id);
+      patchJournalEntry(id, step.before[id], held && now ? marksPatch(now.pageSettings, restoreAfterReplace(held, marksOfSettings(now.pageSettings), new Date().toISOString())) : {});   // her marks go back as they were, with their words
     }
   }
   flushNow();
