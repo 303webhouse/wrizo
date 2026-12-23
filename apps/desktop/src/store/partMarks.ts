@@ -45,7 +45,13 @@ export function joinSectionMarks(above: string, aboveMarks: readonly Stored[], b
   // a mark coming back to the Section it left (an Undo of a split) takes its own id again: the stamp it left here is dropped, not made into a clash
   const home = new Set(belowMarks.filter((m) => !m.gone).map((m) => m.id));
   const keep = aboveMarks.filter((m) => !(m.gone && home.has(m.id)));
-  return joinMarks(above, keep, belowMarks, joiner);
+  // and it comes back NEWER than the stamp it replaces: the stored copy still holds that stamp, and the newer of two copies of one id wins (mergeMarks), so a mark older than its own stamp would be put out again
+  const stamps = new Map(aboveMarks.filter((m) => m.gone).map((m) => [m.id, m.at]));
+  const back = belowMarks.map((m) => {
+    const st = !m.gone ? stamps.get(m.id) : undefined;
+    return st !== undefined && m.at <= st ? { ...m, at: new Date(Date.parse(st) + 1).toISOString() } : m;
+  });
+  return joinMarks(above, keep, back, joiner);
 }
 
 /** What a join wrote between the words above and the words below: the stretch of `joined` that is neither. When the join changed the seam itself (a closing mark peeled) there is no such stretch and the answer is the empty string: the places are only hints, `locate` reads the words. */
