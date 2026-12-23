@@ -16,9 +16,12 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 const rows = [];
 // the named exceptions (56-size-s4b.css says why each stays): the rail's own words and boxes; the page-foot readouts; the top bar's "Section n of m"; glyphs that are icons; the format bar's caret; one
 // generic "Full Screen" on the Notes home
+// PARKED (CHAT 1 at L104's cut, Fable's line of Dec 22, 7:16 pm: "Full Screen" has the class wz-fullscreen-toggle since L103, so its two named exceptions allow it). The two lines as they stood:
+//> /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/,
+//> /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button( \||$)/];
 const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
-  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/,
-  /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button( \||$)/];
+  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
+  /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button(\.wz-fullscreen-toggle)?( \||$)/];
 const extra = [];
 const fable = [];
 // Fable's read of the first frames (Dec 22, 5:32 pm): names take the row's size and no row's second line is larger than its name; Arbor's plain small words take 11 -> 13, not its small-capitals label row;
