@@ -521,4 +521,4 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 .wz-note-words{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* Nomad's chosen mark, one only: its sand filter wobbled the line and its dark edge showed as a second mark (Fable, 7:19 pm) */
 :root:root:root:root[data-nomad][data-theme='nomad'] .wz-notes-switch.mode-seg button.on::after{ filter:none; }
-::highlight(wz-note-jump){ background:color-mix(in srgb, var(--choice) 38%, transparent); }
+/* the note she pressed is lit on the page in Search's own mark (pages/PageEditor.tsx showNote): a ::highlight() name of its own made the first key redraw 17 elements more (keyflip-live) */
