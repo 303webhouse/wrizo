@@ -5,6 +5,7 @@
 //   K2  a press on a point opens its menu there, the Front from the left and the Back from the right, inside the window and off the paper where the margin has the room; Esc folds it
 //   K3  the line she is writing wears no box while she types, and what she types lands
 //   once: K4 the script scrolled to its last sheet: the points stay where they are; K5 Ctrl+[ and a right-click on the ground open the Front menu; K6 a Page of prose has its points as before; K7 Machina's script keeps its two handles
+//         K8 with the menus laid out, no ring runs through the word Notes in the Back menu: a chosen word wears a capsule (Fable, Dec 22, 8:58 pm); K9 a script's scroll bar is unseen at rest and shows while she scrolls, as a Page's
 // Run: node scripts/harness/nomad-script-page.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -13,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1100)}]`}`); };
 const J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
-const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 3 * SIZES.length * ROOMS.length + 4;
+const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'], EXPECTED = 3 * SIZES.length * ROOMS.length + 6;
 const SCENE = (i) => ({ id: `s${i}`, heading: { id: `s${i}`, t: 'scene', text: `INT. HARBOUR OFFICE ${i} - NIGHT` }, body: [{ id: `a${i}`, t: 'action', text: 'Rain on the skylight. MARA counts the hulls twice, and the second count comes to one more than the first.' }, { id: `c${i}`, t: 'character', text: 'MARA' }, { id: `d${i}`, t: 'dialogue', text: 'Nobody rang it.' }] });
 
 await withHarness(async (app) => {
@@ -68,6 +69,15 @@ await withHarness(async (app) => {
   ok('K5 Ctrl+[ and a right-click on the ground open the Front menu', k && c, { key: k, ground: c });
   await open('sp-page', 'dark', N); const p = await read();
   ok('K6 a Page of prose has its points as before', p.sheets === 0 && ['left', 'right'].every((x) => p.doors.some((d) => d.side === x)) && p.doors.every((d) => (d.side === 'left' ? d.x < p.paper.l : d.x > p.paper.r)) && p.grips.every((g) => !g), { doors: p.doors.length, grips: p.grips });
+  await open('sp-1', 'light', N); await sleep(1200);
+  const bar = () => ev("(() => { const c = document.querySelector('.desk-frame-stage--screenplay .desk-frame-scroll-cap'); if (!c) return null; return { thumb: getComputedStyle(c).getPropertyValue('--wz-sb-thumb').trim(), on: c.getAttribute('data-arbor2-sb') }; })()"), still = await bar();
+  await app.mouseMove(1280, 600); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 1280, y: 600, deltaX: 0, deltaY: 240, pointerType: 'mouse' }); await sleep(250); const moving = await bar(); await sleep(1800); const after = await bar();
+  ok('K9 the scroll bar is unseen at rest and shows while she scrolls', !!still && still.thumb === 'transparent' && !still.on && moving.on === 'on' && moving.thumb !== 'transparent' && after.thumb === 'transparent', { still, moving, after });
+  await ev("document.documentElement.setAttribute('data-nomad-laid-out', ''); null"); await key(']', 'BracketRight', 221, 2); await sleep(500);
+  await ev("document.querySelector('#wz-tutor-tab-links')?.click(); null"); await sleep(500);
+  const w = await ev("(() => { const e = document.querySelector('.wz-tutor-panel[data-open=\"true\"] #wz-tutor-tab-links'); if (!e) return null; const a = getComputedStyle(e, '::after'), s = getComputedStyle(e); return { on: e.getAttribute('aria-selected'), ring: a.content !== 'none' && a.display !== 'none' && parseFloat(a.width) > 8, round: parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2 - 1, line: s.borderTopColor }; })()");
+  ok('K8 laid out, the word Notes wears a capsule and no ring runs through it', !!w && w.on === 'true' && !w.ring && w.round && w.line === 'rgb(166, 83, 0)', w);
+  await ev("document.documentElement.removeAttribute('data-nomad-laid-out'); null");
   await open('sp-1', 'dark', N, 'machina'); const m = await read();
   ok("K7 Machina's script keeps its two handles and has no points", m.sheets >= 3 && m.doors.length === 0 && m.grips.every(Boolean), { sheets: m.sheets, doors: m.doors.length, grips: m.grips });
 });
