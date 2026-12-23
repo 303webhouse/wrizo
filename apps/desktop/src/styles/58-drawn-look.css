@@ -124,5 +124,5 @@
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-settings-more{ margin:0; gap:4px; }
 /* in groups, a little air between them; a fold's mark stands at the right end of its row in every theme (Fable, 1:57 pm) */
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-settings-gap{ display:block; flex:none; height:12px; }
-:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-reorg-session-fold{ justify-content:space-between; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-reorg-session-fold:not(#_){ justify-content:space-between; }
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-delete{ margin-top:0; }
