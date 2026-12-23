@@ -61,6 +61,8 @@ export function ModeNotice() {
   const place = useCallback(() => {
     const el = box.current;
     if (!el) return;
+    // WORDS row 10: Arbor's corner signature stands bottom-right (bottom 1.1rem, 39 px tall, z above this line); below 1536 px the lower-right line stands above it
+    const lift = theme === 'plateau' && window.innerWidth < 1536 ? 64 : 8;
     const meters = [...document.querySelectorAll<HTMLElement>(METER)].map((m) => m.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1);
     const page = document.querySelector<HTMLElement>('.desk-frame-stage .mode-page')?.getBoundingClientRect();
     el.style.maxWidth = '';
@@ -73,16 +75,16 @@ export function ModeNotice() {
         return;
       }
     }
-    Object.assign(el.style, { top: 'auto', left: 'auto', right: '8px', bottom: '8px' });
+    Object.assign(el.style, { top: 'auto', left: 'auto', right: '8px', bottom: `${lift}px` });
     // the lower right must be clear of the page: where the page reaches down there, the line wraps into the room beside it
     const meterRight = meters.length ? Math.max(...meters.map((r) => r.right)) : 0;
-    const edge = Math.max(page && page.bottom > window.innerHeight - 8 - h ? page.right : 0, meterRight);
+    const edge = Math.max(page && page.bottom > window.innerHeight - lift - h ? page.right : 0, meterRight);
     if (edge) {
       const room = window.innerWidth - edge - 16;
       if (room < w) el.style.maxWidth = `${Math.max(120, Math.floor(room))}px`;
       ({ width: w, height: h } = el.getBoundingClientRect());
     }
-  }, []);
+  }, [theme]);
   useLayoutEffect(() => {
     if (!kind) return undefined;
     place();

@@ -31,7 +31,9 @@ const load = async (src) => import(await toUrl(src.replace("from './pageScale'",
 const src = fs.readFileSync(SRC, 'utf8').replace(/\r\n?/g, '\n');   // the mutants match LF, whatever the checkout's line ends
 const judge = (M) => {
   const out = {};
-  out.u1 = Math.abs(M.PAGE_TEXT_H - 678.3513) < 0.01;
+  // SUPERSEDED (page numbers S1; Fable, Dec 20: the file is the truth and the screen comes to it - her margin on all four sides, the file's inch on normal). The original, verbatim:
+  // out.u1 = Math.abs(M.PAGE_TEXT_H - 678.3513) < 0.01;
+  out.u1 = Math.abs(M.PAGE_TEXT_H - 656.4706) < 0.01;
   // rows of a 27.2 px pitch: 10 rows of 2 lines (544 px) then a row of 3 lines: 1.5 more lines fit -> the break is that row's 2nd line start
   const pitch = 27.2;
   const units = [];
@@ -61,7 +63,8 @@ const judge = (M) => {
 };
 
 const real = judge(await load(src));
-ok('U1 PAGE_TEXT_H = 11in less 2 x .85in at 620/8.5 px', real.u1);
+// SUPERSEDED (S1), verbatim: ok('U1 PAGE_TEXT_H = 11in less 2 x .85in at 620/8.5 px', real.u1);
+ok('U1 [successor] PAGE_TEXT_H = 11in less the file\'s inch at the top and the bottom, at 620/8.5 px', real.u1);
 ok('U2 rows that fit stay on page 1 (no break)', real.u2, real.u2detail);
 ok('U2b 30 one-line rows break at the 25th line (24 x 27.2 = 652.8 fits, 680 does not)', real.u2b, real.u2bdetail);
 ok('U3 a row longer than a page breaks at its own line starts', real.u3, real.u3detail);
@@ -77,8 +80,9 @@ const mut = (name, from, to, key) => async () => {
   ok(`${name}: landed`, landed);
   ok(`${name}: caught (${key} red)`, r && !r[key]);
 };
-await mut('MUT1 the walk takes the window height (900 px)', 'export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] {\n  const br: number[] = [];',
-  'export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] {\n  H = 900;\n  const br: number[] = [];', 'u2b')();
+// (S1: the walk is walkRun now, walkLines a call of it; the same mutant, on the walk. The original named `export function walkLines(...): number[] {\n  const br: number[] = [];`)
+await mut('MUT1 the walk takes the window height (900 px)', 'export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {\n  const br: number[] = [];',
+  'export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {\n  H = 900;\n  const br: number[] = [];', 'u2b')();
 await mut('MUT2 pageAt counts breaks strictly before', 'if (breaks[m] <= offset) lo = m + 1;', 'if (breaks[m] < offset) lo = m + 1;', 'u5')();
 
 const passed = results.filter((r) => r.pass).length;

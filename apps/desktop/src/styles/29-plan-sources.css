@@ -8,7 +8,7 @@
 .wz-plan-top{ display:flex; justify-content:flex-end; gap:4px; }
 .wz-plan-icon{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:28px; height:28px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }
 .wz-plan-icon:hover:not(:disabled), .wz-plan-icon:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
-.wz-plan-icon:disabled{ opacity:.45; cursor:default; }
+.wz-plan-icon:disabled{ opacity:.75; cursor:default; }   /* WORDS row 9: a mark that is off reads 3 to 1 on every ground (it was .45: 1.7 to 2.4) */
 .wz-plan-board{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; column-gap:8px; padding:8px 10px; border:1px solid var(--ink-border-strong); }
 .wz-plan-flag{ display:inline-flex; color:var(--accent-rest); }
 .wz-plan-board-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-ui); font-size:15px; font-weight:600; color:var(--text-hi); }

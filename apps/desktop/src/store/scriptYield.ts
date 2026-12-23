@@ -40,7 +40,9 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
       const cap = col?.parentElement;
       if (!col || !cap) return;
       const zoomed = col.dataset.zoom === 'true';
-      const open = toolsOpen && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
+      // NOMAD N2's rule, as for a prose Page (DeskFrame): his Front menu floating from the point she pressed takes no room
+      const floats = document.documentElement.getAttribute('data-theme') === 'nomad' && document.documentElement.hasAttribute('data-nomad-front-at');
+      const open = toolsOpen && !floats && !zoomed && !!reorgFor(document.documentElement.getAttribute('data-theme'));
       const gave = stage.hasAttribute('data-yield');
       // as a prose page: a menu that closes because she typed does not resize the page under her keys, and the page comes back only once the menu has gone
       if (open || zoomed) held.current = false;
@@ -56,12 +58,15 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const s = stage.getBoundingClientRect(), c = col.getBoundingClientRect();
         const left = c.left - given.current, width = c.right - left;   // the page as it stands with no menu
         const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
-        const rail = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
         const small = onePanelAt(window.innerWidth);
+        // above 1600 the menu runs out to the rail, past the stage's edge, as a prose Page's does (DeskFrame's railRight; Fable, Dec 22, 2:04 pm: from the stage's edge it opened at 288 where a Page's opens at 540)
+        const rail = strip && strip.width > 0 ? (small ? Math.max(strip.right, s.left) : strip.right) : s.left;
         const k = chromeK();
         const back = Math.max(320 * k, Math.min(0.34 * window.innerWidth, 460 * k));
         const beyond = s.right - c.right;
-        const want = small ? 320 * k : Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + back) - 16 : back);
+        // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
+        const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
+        const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + back) - 16 : back);
         if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + 16 - left), Math.floor(width * (1 - YIELD_FLOOR))));
         room = Math.floor(Math.min(want, left + give - rail - 16));
         half = s.left + s.width / 2 - (left + give);

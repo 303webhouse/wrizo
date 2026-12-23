@@ -49,7 +49,8 @@ export function BeforeExport({ entry, onShowPlan }: { entry: JournalEntry; onSho
           {fill(n.count === 1 ? t('reorgBxEmptyOne') : t('reorgBxEmptyMany'), { n: n.count })}
         </button>
       )))}
-      {r.attached > 0 && <p className="reorg-bx-attached" data-bx-attached={r.attached}>{fill(r.attached === 1 ? t('reorgBxAttachedOne') : t('reorgBxAttachedMany'), { n: r.attached })}</p>}
+      {/* SOURCES GOING OUT is a line she can press, as the others are (Fable, Dec 21): it opens the Sources, where each is ticked */}
+      {r.attached > 0 && <button type="button" className="reorg-bx-note" data-bx-attached={r.attached} onClick={() => window.dispatchEvent(new Event('wz-show-sources'))}>{fill(r.attached === 1 ? t('reorgBxAttachedOne') : t('reorgBxAttachedMany'), { n: r.attached })}</button>}
       {clear && <p className="reorg-bx-clear" data-bx-clear>{t('reorgBxClear')}</p>}
     </section>
   );

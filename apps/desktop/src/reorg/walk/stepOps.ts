@@ -4,6 +4,7 @@ import { splitOutlineText } from '../../store/outlineRow';
 import { toggleCardMark, withCardText, type MarkKey } from '../../store/textMarks';
 import { addPlanRow, siblingsOf, stamped } from '../backMenu/planOps';
 import { liveBoxes } from '../../store/boxTombstones';
+import { lowestEdge } from '../../store/cardShape';
 import { isScene } from './stepModel';
 
 // THE WALK'S WRITES, PURE (over a board's boxes). Each returns the SAME array when there is nothing to write, and stamps `updatedAt` on every card it changes so the newer act wins a sync merge.
@@ -55,7 +56,7 @@ export function addStepAfter(boxes: Box[], afterId: string, title: string, newId
   if (!after || !sib) return boxes;
   const id = newId();
   const card: Box = {
-    id, kind: 'text', x: after.x, y: after.y + after.h + 0.02, w: 0.3, h: 0.12, z: boxes.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: title, updatedAt: now(),
+    id, kind: 'text', x: after.x, y: lowestEdge(after) + 0.02, w: 0.3, h: 0.12, z: boxes.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: title, updatedAt: now(),
     ...(after.parentId ? { parentId: after.parentId } : {}),
     ...(after.laneId ? { laneId: after.laneId } : {}),
     // a step added after a scene is a scene too (else its step would turn into a heading)
@@ -80,7 +81,7 @@ export function addScenesUnder(boxes: Box[], stepId: string, n: number, o: { tit
   const z = boxes.reduce((m, b) => Math.max(m, b.z), 0);
   const count = Math.min(SCENES_MAX, Math.max(1, Math.floor(n)));
   const made: Box[] = Array.from({ length: count }, (_, i) => ({
-    id: o.newId(), kind: 'text' as const, x: parent.x + 0.03 * (i + 1), y: parent.y + parent.h + 0.02 * (i + 1), w: parent.w, h: parent.h, z: z + 1 + i,
+    id: o.newId(), kind: 'text' as const, x: parent.x + 0.03 * (i + 1), y: lowestEdge(parent) + 0.02 * (i + 1), w: parent.w, h: parent.h, z: z + 1 + i,
     text: `${o.title} ${start + i + 1}\n`, prompt: o.question, parentId: stepId, ...(parent.laneId ? { laneId: parent.laneId } : {}), seq: seq + i, updatedAt: now(),
   }));
   return boxes.concat(made);
