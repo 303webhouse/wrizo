@@ -76,7 +76,7 @@ export function RailBox({ id, name, size = 'rail', pin }: { id: string | null; n
   }
   return (
     <span className={`wz-reorg-box wz-reorg-box--${size}`} aria-hidden="true" data-first-pin={first ? '' : undefined} style={{ background: colour, color: ink, ...arborInk, ...fluxEdge, ...first?.edge }}>
-      {show === 'icon' ? <PinGlyph icon={iconOf({ kind, first: !!pin?.first }, { icon: look.icon })} size={size === 'row' ? 14 : 18} /> : look.letters !== undefined ? look.letters : lettersOf(name)}
+      {show === 'icon' ? <PinGlyph icon={iconOf({ kind, first: !!pin?.first }, { icon: look.icon })} size={size === 'row' ? 14 : 18} ink={ink} /> : look.letters !== undefined ? look.letters : lettersOf(name)}
     </span>
   );
 }

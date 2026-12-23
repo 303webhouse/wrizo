@@ -64,7 +64,9 @@ async function boot(code, db) {
 }
 
 const ALPHA = ['alpha_invited_at', 'alpha_consent_at', 'alpha_asked_at'];
-const LINE = /^\[migrate\] (applied 001_init\.sql|added (table [a-z0-9_]+|column [a-z0-9_]+\.[a-z0-9_]+|index [a-z0-9_]+)|done: (nothing new|\d+ added)|done \(what was added could not be listed\))$/;
+// PARKED (CHAT 1, Dec 22: the old-rows clean-up (TRUST 37491d5ad, read by Fable) says its count at every start, before the last line). As it stood: const LINE = /^\[migrate\] (applied 001_init\.sql|added (table [a-z0-9_]+|column [a-z0-9_]+\.[a-z0-9_]+|index [a-z0-9_]+)|done: (nothing new|\d+ added)|done \(what was added could not be listed\))$/;
+const LINE = /^\[migrate\] (applied 001_init\.sql|added (table [a-z0-9_]+|column [a-z0-9_]+\.[a-z0-9_]+|index [a-z0-9_]+)|done: (nothing new|\d+ added)|done \(what was added could not be listed\)|settings cleared on Docs deleted for good: \d+)$/;
+const CLEARED = '[migrate] settings cleared on Docs deleted for good: 0';   // the old-rows clean-up's count line: it comes before the migrations' own last line
 const added = (lines) => lines.filter((l) => l.startsWith('[migrate] added '));
 
 const mg3 = async (code) => {
@@ -74,7 +76,8 @@ const mg3 = async (code) => {
   db.tables.delete('alpha_events');
   db.indexes.delete('alpha_events_user_day');
   const r = await boot(code, db);
-  const want = ['[migrate] added column users.alpha_asked_at', '[migrate] added column users.alpha_consent_at', '[migrate] added column users.alpha_invited_at', '[migrate] added table alpha_events', '[migrate] done: 4 added'];
+  // PARKED (CHAT 1, Dec 22: the old-rows clean-up (TRUST 37491d5ad, read by Fable) says its count at every start, before the last line). As it stood: const want = ['[migrate] added column users.alpha_asked_at', '[migrate] added column users.alpha_consent_at', '[migrate] added column users.alpha_invited_at', '[migrate] added table alpha_events', '[migrate] done: 4 added'];
+  const want = ['[migrate] added column users.alpha_asked_at', '[migrate] added column users.alpha_consent_at', '[migrate] added column users.alpha_invited_at', '[migrate] added table alpha_events', '[migrate] done: 4 added', CLEARED];
   return { pass: !r.threw && J([...r.lines].sort()) === J([...want].sort()) && r.lines[r.lines.length - 1] === '[migrate] done: 4 added', detail: J({ threw: r.threw, lines: r.lines.slice(0, 8) }) };
 };
 const mg5 = async (code) => {
@@ -97,7 +100,8 @@ const unnamed = made.filter((t) => !first.lines.includes(`[migrate] added table 
 const twice = added(first.lines).filter((l) => l.startsWith('[migrate] added column ') || (l.startsWith('[migrate] added index ') && made.includes(db.indexes.get(l.split(' ').pop()))));
 ok('MG1 an empty database: a line for each table made, none again for its columns or indexes, then how many', !first.threw && made.length >= 9 && unnamed.length === 0 && twice.length === 0 && first.lines[first.lines.length - 1] === `[migrate] done: ${added(first.lines).length} added`, { threw: first.threw, tables: made.length, unnamed, twice: twice.slice(0, 3), last: first.lines[first.lines.length - 1] || null });
 const second = await boot(source, db); every.push(...second.lines);
-ok('MG2 booted again: one line, that there is nothing new', !second.threw && J(second.lines) === J(['[migrate] done: nothing new']), { threw: second.threw, lines: second.lines.slice(0, 4) });
+// PARKED (CHAT 1, Dec 22: the old-rows clean-up (TRUST 37491d5ad, read by Fable) says its count at every start, before the last line). As it stood: ok('MG2 booted again: one line, that there is nothing new', !second.threw && J(second.lines) === J(['[migrate] done: nothing new']), { threw: second.threw, lines: second.lines.slice(0, 4) });
+ok('MG2 booted again: one line, that there is nothing new', !second.threw && J(second.lines) === J([CLEARED, '[migrate] done: nothing new']), { threw: second.threw, lines: second.lines.slice(0, 4) });
 const r3 = await mg3(source);
 ok('MG3 a database from before the Alpha record: its three marks and its table, one line each', r3.pass, r3.detail);
 const odd = every.filter((l) => !LINE.test(l));

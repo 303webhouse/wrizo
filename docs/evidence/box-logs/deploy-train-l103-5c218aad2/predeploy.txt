@@ -1,0 +1,6 @@
+﻿predeploy 2026-12-23 02:01:11Z
+train-l103-1 5c218aad2d5d5e584c22f9198a0800509ec381c8
+main 15359f3c2304adc13736f8b4a10ebb0f40095afc
+pair: default on 66b5a0bc6 1018/1024 (51188977047), the six red files mended and green on both legs (51201327915 on 68ccf4bed, 51206542528 on 5c218aad2); parked 1025/1025 on 5c218aad2 (51206555029); browserless 51206538051 green; Fable read the mends (Dec 22, 5:32 pm)
+bundle index-C3Cjy8CK.js equals the parked leg's; live smoke 6/6 before the deploy
+server: sync.ts one line (Delete for Good), migrate.ts five (old rows, on Nick's typed word); box turn L103 vs L102 level

@@ -25,7 +25,7 @@
 /* A SCREENPLAY'S PAGE GIVES THE FRONT MENU ITS ROOM, as a prose Page does (Fable, Dec 4 5:52 am; store/scriptYield.ts, which sets data-yield only while the menu is open
    and never in Free Write). The column narrows from the menu's side, its right edge held; the menu is the room from the rail to the page. scripts/harness/script-front-yield-dec4.mjs. */
 .desk-frame-stage--screenplay[data-yield~='l'] > .desk-frame-scroll-cap{ margin-left:var(--wz-script-give, 0px); }
-.desk-frame-stage--screenplay[data-yield~='l'] > .desk-frame-scroll-cap .mode-pagecol{ width:calc(8.5in - var(--wz-script-give, 0px)); }
+.desk-frame-stage--screenplay[data-yield~='l'] > .desk-frame-scroll-cap .mode-pagecol{ width:calc(var(--wz-script-w, 8.5in) - var(--wz-script-give, 0px)); }
 .desk-frame-stage--screenplay[data-yield~='l'] .desk-frame-sliver-anchor--screenplay{ --sliver-paper-half:var(--wz-script-half-l); }
 .desk-frame-stage--screenplay[data-yield~='l'] .wz-sliver .wz-sliver-panel{ left:auto; right:16px; width:var(--wz-front-yield); max-width:none; }
 :root[data-wz2-drawer-edge][data-theme] .desk-frame-stage--screenplay[data-yield~='l'] .wz-sliver .wz-sliver-panel{ right:0; }

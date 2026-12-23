@@ -95,6 +95,8 @@ import { usePlace } from '../store/usePlace';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
+import { PEOPLE_PRESET } from '../decks/people';
+import { withPeopleKinds } from '../store/peopleKinds';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
 import type { InkPen } from './InkStratum';
@@ -148,6 +150,9 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
+import { DiceDoor } from '../studio/dice/DiceDoor';
+import { useDiceHost } from './board/useDiceHost';
+import { STUDIO_GATE } from '../store/studioGate';
 import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
@@ -875,7 +880,7 @@ export function BoardEditor({ id }: { id: string }) {
   // onAddExistingPage already carry).
   // NOMAD: one layer at a time (Nick, Dec 17, 8:22 pm: the Presets "confuse the User since the first step of options remains on the screen"): the Front menu that held this row closes through
   // its own path as the Presets open (nomad-presets-one.mjs). The other themes keep today's behaviour; PRESETS-B owns theirs.
-  const onAddFromDeck = () => { if (theme === 'nomad') closeDrawer('tools'); setDeckWizardOpen(true); };
+  const onAddFromDeck = () => { closeDrawer('tools'); setDeckWizardOpen(true); };   // the Board's menu closes under Presets, in every theme (Fable, Dec 22)
 
   // BG1 S1 — "New Lane," STORYBOARD's own door. The lane-append mechanism
   // already existed (BoardProjection.tsx's own `addLane`) but was unreachable
@@ -916,6 +921,16 @@ export function BoardEditor({ id }: { id: string }) {
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
+    if (deck.id === PEOPLE_PRESET.id) {
+      // People and Houses adds two kinds of Card and no Card, so nothing on the Board shows it: the line after says what happened (a Board that has both is left as it was)
+      const next = withPeopleKinds(boxesRef.current, deskTerm, new Date().toISOString());
+      const added = next !== boxesRef.current;
+      showDealt();
+      landingRef.current = null;
+      if (added) { boxesRef.current = next; setBoxes(next); }
+      actionToast.show(t(added ? 'peoplePresetDone' : 'peoplePresetHeld'));
+      return;
+    }
     const result = materializeDeck(deck, answers, boxesRef.current);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     showDealt();
@@ -994,6 +1009,9 @@ export function BoardEditor({ id }: { id: string }) {
     read();
     return () => ro.disconnect();
   }, [inkNow, !!initialEntry]);
+
+  // STUDIO's dice (TUTOR-B): what the tray at the Board's foot may read of this Board and write into it. A hook, so it stands above the early return.
+  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } });
 
   if (!initialEntry) return null;
 
@@ -1622,6 +1640,8 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
+      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 
@@ -1717,10 +1737,12 @@ export function BoardEditor({ id }: { id: string }) {
   );
   // A BOARD'S PRESETS WINDOW, and the two boxes its buttons open (Save as Preset, My Presets), stand beside whatever view is showing (they were part of the Open view's body above, so "From a Preset" did
   // nothing on a Storyboard or an Outline). All three are portals: they take no room
+  // People and Houses follows Card fields' own gate, and only a Board of hers takes it (decks/people.ts)
+  const people = plansOn(theme) && !isSystemBoard ? PEOPLE_PRESET : undefined;
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
@@ -1728,7 +1750,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

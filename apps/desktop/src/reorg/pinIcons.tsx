@@ -3,8 +3,8 @@ import type { PinIcon } from './railSaved';
 
 // A PIN'S ICONS (the Wrizors' round 5): quill, map, page, book, board, leaf, flag, bulb - and the pin itself, for the pin button on a list's row. One stroke weight; decorative (the button names itself).
 
-const svg = (children: ReactNode, size: number, filled = false) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+const svg = (children: ReactNode, size: number, filled = false, ink = 'currentColor') => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill={filled ? ink : 'none'} stroke={ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 
 const SHAPES: Record<PinIcon, ReactNode> = {
@@ -19,8 +19,9 @@ const SHAPES: Record<PinIcon, ReactNode> = {
   bulb: <><path d="M9 15a5.5 5.5 0 1 1 6 0v2H9z" /><path d="M10 20h4" /></>,
 };
 
-export function PinGlyph({ icon, size = 18 }: { icon: PinIcon; size?: number }) {
-  return <span className="wz-pin-glyph" data-pin-icon={icon}>{svg(SHAPES[icon], size)}</span>;
+/** `ink`: the glyph's own stroke, for a box that knows its ink (WORDS row 7: Arbor's night dim letters every dimmed hook's `color` in --text-hi, which turned a cream leaf on a pale pin). */
+export function PinGlyph({ icon, size = 18, ink }: { icon: PinIcon; size?: number; ink?: string }) {
+  return <span className="wz-pin-glyph" data-pin-icon={icon}>{svg(SHAPES[icon], size, false, ink)}</span>;
 }
 
 export function PinMark({ filled }: { filled: boolean }) {

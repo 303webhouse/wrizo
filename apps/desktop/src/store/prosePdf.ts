@@ -150,7 +150,10 @@ function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
   return pages;
 }
 
-export type ProsePdf = { bytes: Uint8Array<ArrayBuffer> } | { missing: string[] };
+/** One laid page as the file holds it: its runs (each with its own left, baseline and size, in points from the foot of a 612 x 792 sheet) and its rules. */
+export type PdfPage = { runs: PdfRun[]; rules: PdfRule[] };
+/** The file, and the pages it was written from (the Export window draws the first of them and counts them: Fable, Dec 21); or the letters the face lacks. */
+export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { missing: string[] };
 
 /** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). */
 export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null): ProsePdf | null {
@@ -159,5 +162,5 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
   const pages = paginate(layout.blocks, layout.pages);
   const missing = missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
-  return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules)) };
+  return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules)), pages: pages.map(({ runs, rules }) => ({ runs, rules })) };
 }

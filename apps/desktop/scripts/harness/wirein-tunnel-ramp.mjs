@@ -98,8 +98,12 @@ try { await withHarness(async (app) => {
   await sleep(4600);
   await ev("document.querySelector('.forward-only-editor').focus({ preventScroll: true }); true");
   const now = () => ev('performance.now()');
-  const GAPS = [450, 600, 350, 900, 500, 400, 700, 450];   // steady writing, about 4 keys a second
-  const write = async (ms) => { const end = Date.now() + ms; let i = 0; while (Date.now() < end) { for (const ch of 'words') { await app.typeKeys(ch); await sleep(150); } await app.typeKeys(' '); await sleep(GAPS[i % GAPS.length]); i += 1; } };
+  // SUPERSEDED (Nick, Dec 21, 3:33 pm; W1, Dec 22: the top is earned by HOLDING 5.5 keys a second of writing, breaths counted out, and then the speed climbs on; wirein-tunnel-climb.mjs holds that climb). Letters 150 ms
+  // apart are such a pace, so this hand now writes evenly, about 4 keys a second and under the climb, where every law below stands as it was. As it stood, verbatim:
+  // const GAPS = [450, 600, 350, 900, 500, 400, 700, 450];   // steady writing, about 4 keys a second
+  // const write = async (ms) => { const end = Date.now() + ms; let i = 0; while (Date.now() < end) { for (const ch of 'words') { await app.typeKeys(ch); await sleep(150); } await app.typeKeys(' '); await sleep(GAPS[i % GAPS.length]); i += 1; } };
+  const GAPS = [300, 420, 240, 560, 340, 270, 480, 300];
+  const write = async (ms) => { const end = Date.now() + ms; let i = 0; while (Date.now() < end) { for (const ch of 'words') { await app.typeKeys(ch); await sleep(205); } await app.typeKeys(' '); await sleep(GAPS[i % GAPS.length]); i += 1; } };
   const read = () => ev('({ rates: window.__p142.rates.slice(), keys: window.__p142.keys.slice(), motion: window.__p142.motion.slice(), snaps: window.__p142.snaps.slice() })');
   const burst = async (ms) => {
     const t0 = await now();

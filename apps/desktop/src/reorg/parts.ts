@@ -33,7 +33,6 @@ import { getJournalEntryIncludingDeleted, restoreEntry } from '../store/persiste
 import { ensureSet, reorderSections } from '../store/place';
 import { firstPlainLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-10f: no private copy)
-import { getUserPageDefaults } from '../store/pageDefaults';
 import { readMarks, closeMark } from '../store/markRuns';
 import { liveBoxes } from '../store/boxTombstones';
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
@@ -247,7 +246,8 @@ export function putBackParts(token: TrashToken): boolean {
   return true;
 }
 
-const baseSettings = (e: JournalEntry): PageSettings => ({ ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) });
+// what the Page shows: its own keys over the plain ones, never her saved Default (Fable, Dec 22: writing a Section's name or colour must not change how an old Page looks)
+const baseSettings = (e: JournalEntry): PageSettings => ({ ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings });
 
 /** Write one Part's pageSettings keys. A value of `undefined` REMOVES the key (absent, never null). Writes nothing when nothing changes. Never touches the text. */
 function patchKeys(partId: string, patch: Partial<Record<'name' | 'level' | 'color' | 'lengthLimit' | 'template', unknown>>): boolean {

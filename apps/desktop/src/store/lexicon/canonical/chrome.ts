@@ -1627,6 +1627,8 @@ export const CANONICAL_CHROME = {
   deleteDialogPurgeTitle: 'Delete for good?',
   deleteDialogCancel: 'Cancel',
   deleteDialogConfirm: 'Delete',
+  deleteDialogConfirmTrash: 'Trash',
+  deleteDialogConfirmRemove: 'Remove',
   deleteDialogDontAsk: "Don't ask me again",
   // DELETE FOR GOOD (docs/plans/delete-for-good.md): Trash's Empty Trash, its question, the quiet line when a page open here was deleted
   // for good on another device (Q3), and the in-app typed confirmation that opens the account-wide paths (change 1)
@@ -1916,6 +1918,8 @@ export const CANONICAL_CHROME = {
   // discovered: numbers/headers/footers are sheet furniture for printed and
   // exported output; the screen page stays one continuous sheet.
   pageSetupExportNote: 'Margins and line spacing show on the page as you set them.',
+  // SCRIPT (Dec 22): a script's Text tab where a theme draws nothing else on it (Arbor, Flux): it carries no Page Settings, so it says why
+  scriptLayoutNote: "A script's layout follows its format. Nothing to set here.",
   // ITEM 83 M4 (R1) — Free Write's STYLING zone. Underline joins Bold and
   // Italic by founder word, overruling Chamber 1's "nothing else".
   stylingHeading: 'Styling',
@@ -2332,6 +2336,7 @@ export const CANONICAL_CHROME = {
   guideProjRoomWbBible: "The world's facts, one Section each",
   guideProjRoomWbWorld: "Rules, history, places and peoples, a Card each",
   guideProjRoomWbTimeline: "What happened, in order",
+  guideProjRoomWbPeople: "Your people and their Houses, linked into a family",
   guideProjRoomBsLine: "for several books in one world",
   guideProjRoomBsBookOne: "The first book, chapter by chapter",
   guideProjRoomBsArc: "The long question, then one turn a book",
@@ -2723,4 +2728,35 @@ export const CANONICAL_CHROME = {
   cardTableCountOne: "{n} of 1 Card",
   cardTableSorted: "sorted by {field}",
   cardTableNone: "No Cards match.",
+  // STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): the mark at a Board's foot and its tray. PROPOSED, the Wrizors dress them.
+  diceDice: "Dice",
+  diceRoll: "Roll",
+  diceRoom: "Room",
+  diceNames: "Names",
+  dicePlace: "Place",
+  dicePerson: "Person",
+  diceAgain: "Roll Again",
+  diceSounds: "Sounds You Like",
+  diceRolled: "Rolled",
+  diceLock: "Lock",
+  diceUnlock: "Unlock",
+  diceClose: "Close",
+  diceUndo: "Undo",
+  diceNameAdded: "Name Added",
+  diceFilled: "Filled In",
+  diceFill: "Fill In {field}",
+  diceAdd: "Add {name}",
+  diceTwo: "Add at least two names.",
+  diceVowel: "The Name Forge reads names with vowels, in Latin letters for now.",
+  diceFew: "{n} names from these sounds. Add another name for more.",
+  diceSize: "Size",
+  diceAge: "Age",
+  diceTerrain: "Terrain",
+  diceWeather: "Weather",
+  diceRole: "Role",
+  diceManner: "Manner",
+  diceWant: "Want",
+  diceTime: "Time",
+  diceLight: "Light",
+  diceWays: "Ways Out",
 } satisfies Partial<Record<DeskTermId, string>>;

@@ -2,7 +2,15 @@
 //   A1  before noon with a fresh session, t = 0; the session alone reaches a third at 90 min and never more
 //   A2  the clock alone: 15:00 = 1/3, 18:00 and later = 2/3; both together cap at 1
 //   A3  the ground mix: t=0 is the whitewash #EFE6D2, t=1 the late #E3D4B6, and t=.5 sits between
-import { afternoonT, mixHex } from '../../src/arbor2/sun.ts';
+// sun.ts now imports './flag' (no extension), which Node's type stripping cannot resolve: the module is bundled by esbuild (as the other browserless checks do), not loaded raw.
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const esbuild = createRequire(createRequire(path.join(desktop, 'package.json')).resolve('vite'))('esbuild');
+const built = await esbuild.build({ stdin: { contents: "export * from './src/arbor2/sun.ts';", resolveDir: desktop, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false });
+const sun = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
+const { afternoonT, mixHex } = sun;
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });

@@ -1,7 +1,6 @@
 import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from '../store/persistence';
-import { getUserPageDefaults } from '../store/pageDefaults';
 import { REORG } from './flag';
 
 // A DOC'S OWN SETTINGS (Fable, Nov 20; Nick ruled: "build the Doc-wide settings column"). A setting that belongs to the whole Doc (its style guide, how it goes out) lives in the Doc's OWN record, the projects
@@ -19,7 +18,7 @@ const EXPORT_FORMATS = ['md', 'txt', 'html'] as const;
 const isExportFormat = (v: unknown): v is 'md' | 'txt' | 'html' => typeof v === 'string' && (EXPORT_FORMATS as readonly string[]).includes(v);
 
 /** What a write may carry. `null` (or 'none' for the style guide) clears the key; absent leaves it alone. */
-export interface DocSettingsPatch { /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null } | null; colourScheme?: ColourScheme }
+export interface DocSettingsPatch { /** her place in the Guide's walk; null takes the key off */ walk?: { stepId: string } | null; styleGuide?: StyleGuide | 'none' | null; export?: { format?: 'md' | 'txt' | 'html'; includePlan?: boolean | null; attach?: string[] | null; /** the Export window's memory (reorg/exportMemory.ts checks the values); null takes the key off */ last?: string | null; name?: string | null } | null; colourScheme?: ColourScheme }
 
 /** The key an asset of the Doc is ticked under for export (item 5b): its entry's id, then "|", then the card's id when it is one card of a board ("page-1|", "board-1|c1"). */
 export const attachKey = (a: { entryId: string; boxId?: string }): string => a.entryId + '|' + (a.boxId ?? '');
@@ -64,7 +63,7 @@ const isWalkPlace = (v: unknown): v is { stepId: string } => !!v && typeof (v as
 function writeLooseWalk(e: JournalEntry, place: { stepId: string } | null): boolean {
   const cur = e.pageSettings?.walk?.stepId ?? null;
   if (cur === (place?.stepId ?? null)) return false;
-  const base = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) } as Record<string, unknown>;
+  const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as Record<string, unknown>;   // what the Page shows, never her saved Default
   if (place) base.walk = { stepId: place.stepId }; else delete base.walk;
   saveJournalEntry({ ...e, pageSettings: base as unknown as JournalEntry['pageSettings'] });
   return true;
@@ -90,6 +89,8 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
   if ('export' in patch && patch.export && patch.export.includePlan !== undefined && patch.export.includePlan !== null && patch.export.includePlan !== true) return false;
   // the assets she attaches (item 5b, Fable, Nov 21: remembered per Doc, beside the format and the Plan tick): a list of the keys she ticked; null or an empty list takes the key off; anything else is refused
   if ('export' in patch && patch.export && patch.export.attach !== undefined && patch.export.attach !== null && !isAttachList(patch.export.attach)) return false;
+  // the Export window's two (Nick, Dec 21): a way out and a typed file name are words with something in them, or null
+  if ('export' in patch && patch.export && [patch.export.last, patch.export.name].some((v) => v !== undefined && v !== null && !(typeof v === 'string' && v.trim()))) return false;
   if ('colourScheme' in patch && !isColourScheme(patch.colourScheme)) return false;
   if ('walk' in patch && patch.walk !== null && !isWalkPlace(patch.walk)) return false;
   const set = madeDocOf(e);
@@ -103,7 +104,7 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
     const cur = e.pageSettings?.styleGuide;
     const next = isClear(patch.styleGuide) ? undefined : (patch.styleGuide as StyleGuide);
     if (cur === next || (cur === undefined && next === undefined)) return false;
-    const base = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) } as Record<string, unknown>;
+    const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as Record<string, unknown>;   // what the Page shows, never her saved Default
     if (next === undefined) delete base.styleGuide; else base.styleGuide = next;
     saveJournalEntry({ ...e, pageSettings: base as unknown as JournalEntry['pageSettings'] });
     return true;
@@ -118,6 +119,8 @@ export function setDocSetting(entryId: string, patch: DocSettingsPatch): boolean
       if (merged.includePlan === null) delete merged.includePlan;
       if (merged.attach === null || (Array.isArray(merged.attach) && merged.attach.length === 0)) delete merged.attach;
       else if (Array.isArray(merged.attach)) merged.attach = [...new Set(merged.attach as string[])];
+      if (merged.last === null) delete merged.last;
+      if (merged.name === null) delete merged.name;
       if (Object.keys(merged).length === 0) delete next.export; else next.export = merged;
     }
   }

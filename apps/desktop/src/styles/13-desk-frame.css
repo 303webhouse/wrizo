@@ -200,10 +200,14 @@
    own one-number derivation reads (`100cqw / 51` — see `.script-sheet`);
    `max-width:100%` is what hands the sheet a smaller number to scale by when
    the stage genuinely has less room than a page needs. */
+/* ONE PAGE SIZE, A SCRIPT'S TOO (Fable, Dec 22; Nick, Dec 18, 12:07 pm): the column is as wide as an ordinary Page is painted. --wz-script-w is DeskFrame's, by the prose page's own law (store/pageScale.ts);
+   8.5in stands until it is written. Was: width:8.5in, and a sheet never more than 1rem of type (816 px). The sheet is 51em wide, so its type is its width over 51 and no line moves. */
+.desk-frame-stage--screenplay{ --wz-script-w:8.5in; }
 .desk-frame-stage--screenplay .mode-pagecol{
-  width:8.5in; max-width:100%; min-width:0;
+  width:var(--wz-script-w); max-width:100%; min-width:0;
   container-type:inline-size;
 }
+.desk-frame-stage--screenplay .script-sheet{ font-size:calc(100cqw / 51); }
 
 /* FX3 S1 — the fill-down chain's remaining links, both surfaces (S7's
    standing "mirror the wiring" convention — prose and screenplay share one
@@ -423,7 +427,7 @@
 .desk-frame-sliver-anchor--prose{ /* intentionally empty — see comment above */ }
 /* the screenplay anchors ride the page itself: half of 8.5in scaled by the column's own token, floored at the stage's half (the min(50%, ...) idiom --board uses) so a clamped page cannot push the anchor off the stage [desk-frame §18] */
 .desk-frame-sliver-anchor--screenplay{
-  --sliver-paper-half: min(50%, 4.25in);
+  --sliver-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2));
 }
 /* FX4 S3 — the board anchoring defect, diagnosed live (not guessed): AB4 S5's
    own comment claimed board needed no divergence here because "BoardEditor's
@@ -580,7 +584,7 @@
    that rule for the full SC-V1 derivation): the screenplay page is 8.5in
    wide, so the Tutor's grip rides half of that, not prose's half-measure. */
 .desk-frame-tutor-anchor--screenplay{
-  --tutor-paper-half: min(50%, 4.25in);
+  --tutor-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2));
 }
 /* TU2 S4 — the board variant, the exact mirror of `.desk-frame-sliver-
    anchor--board` (see that rule's own FX4 S3 comment for the full defect
@@ -615,7 +619,7 @@
    screenplay half-measure (mirroring the grip anchor's own --screenplay override above) —
    otherwise the new open-panel margin-clamp would mis-measure the screenplay margin and let
    the panel overrun. */
-.desk-frame-tutor-panel-anchor--screenplay{ --tutor-panel-paper-half: min(50%, 4.25in); }
+.desk-frame-tutor-panel-anchor--screenplay{ --tutor-panel-paper-half: min(50%, calc(var(--wz-script-w, 8.5in) / 2)); }
 /* TU2 S4 — the board variant's other half: this anchor governs the DOCKED
    panel's own margin clamp (`--tutor-panel-margin`, consumed by
    `.wz-tutor-panel[data-open='true'][data-docked='true']` below), not the

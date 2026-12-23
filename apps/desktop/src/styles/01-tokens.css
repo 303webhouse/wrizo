@@ -178,7 +178,8 @@
   --font-display: var(--font-chromeLabel);
   --font-prose:   var(--font-proseSerif);
   --font-ui:      var(--font-chromeLabel);
-  --font-mono:    ui-monospace, 'Courier New', monospace;
+  /* WORDS row 11 (Fable, Dec 22): Windows has no ui-monospace, so this was Courier New on Nick's PC wherever it was read (the Board's zoom, the goal's timer, the Back menu's tags, the deck's numbers). It is the theme's own label face (Machina's is a mono already). */
+  --font-mono:    var(--font-chromeLabel);
   /* S1 — Courier Prime, scoped to the script surface only (a ratified
      exception to the type tokens — the industry's own token, not a UI font).
      --font-mono above is UNTOUCHED; nothing else reads --font-script. */

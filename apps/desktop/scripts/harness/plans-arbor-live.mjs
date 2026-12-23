@@ -148,6 +148,10 @@ await withHarness(async (app) => {
     // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
     //>ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn === `${id}|-` && h === null && !m, { worn, h, m });
     ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn === `${id}|-` && !!h && m, { worn, h, m });
+    // PARKED (PRESETS-B, Dec 22: Flux has Plans now, so it has the three doors' head and My Presets; Nomad's half is as it was). The former line, verbatim:
+    //>ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn === `${id}|-` && h === null && !m, { worn, h, m });
+    const has = id === 'flux';
+    ok(`OTHERS ${name} [successor], even asked for: ${has ? 'Plans stands, the empty Plan says it has none yet and My Presets is there' : 'no three doors on an empty Plan, no My Presets'}`, worn === `${id}|-` && (has ? h === 'This Page has no Plan yet.' && m : h === null && !m), { worn, h, m });
   }
   return checks;
 });
