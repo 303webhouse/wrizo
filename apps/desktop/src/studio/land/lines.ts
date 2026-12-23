@@ -58,7 +58,7 @@ const among = (v: Float32Array, px: number, py: number): number => {
  */
 type Wrinkle = (p: Point, much?: number) => Point;
 const wrinkleOf = (steep: Float32Array, ease: Float32Array): Wrinkle => (p, much = 1) => {
-  const px = p[0] * (W - 1), py = p[1] * (H - 1), a = (0.6 + 0.45 * among(steep, px, py)) * much * among(ease, px, py);
+  const px = p[0] * (W - 1), py = p[1] * (H - 1), a = (0.72 + 0.38 * among(steep, px, py)) * much * among(ease, px, py);
   if (!a) return p;
   let dx = a * (noise(71, px * 0.6, py * 0.6) - 0.5 + 0.34 * (noise(73, px * 1.4, py * 1.4) - 0.5)), dy = a * (noise(79, px * 0.6, py * 0.6) - 0.5 + 0.34 * (noise(83, px * 1.4, py * 1.4) - 0.5));
   // never more than two fifths of a height's width (7 px on a sheet 1600 wide)
@@ -376,7 +376,7 @@ export function linesOf(land: Land): Lines {
   for (let c = 0; c < N; c += 1) {
     const x = c % W, y = (c - x) / W;
     if (x < 1 || y < 1 || x > W - 2 || y > H - 2 || ![1, W, W + 1, W - 1].some((d) => wet(c - d) === wet(c + d) && wet(c + d) !== wet(c))) continue;
-    ease[c] = 0.2;
+    ease[c] = 0;
   }
   for (let go = 0; ; go += 1) {
     if (go === 5) ease.fill(0);
