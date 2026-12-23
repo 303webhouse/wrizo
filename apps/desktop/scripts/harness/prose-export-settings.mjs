@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
+import { outOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 process.env.WS_REORG = '1';
@@ -73,13 +74,17 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
     await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]');
-    await app.waitFor("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", { label: 'the Publish view', timeout: 8000 }).catch(() => {});
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // await app.waitFor("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", { label: 'the Publish view', timeout: 8000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('[data-reorg-pub] [data-pub-export], [data-reorg-pub] [data-pub-window]')", { label: 'the Publish view', timeout: 8000 }).catch(() => {});
     await sleep(400);
   };
   const download = async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prose-export-settings-'));
     await app.enableDownloads(dir);
-    const pressed = await press('[data-reorg-pub] [data-pub-export="docx"]');
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // const pressed = await press('[data-reorg-pub] [data-pub-export="docx"]');
+    const pressed = await app.evalJs(outOf('docx'));
     let file = null;
     const deadline = Date.now() + 7000;
     while (pressed && !file && Date.now() < deadline) {

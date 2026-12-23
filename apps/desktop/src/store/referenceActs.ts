@@ -17,7 +17,7 @@ const COLS = 3;
 export function addReferenceBoard(pageId: string, cards: readonly { text: string; ref: Reference | null }[], name: string, say: (k: DeskTermId) => string): string | null {
   const page = getJournalEntry(pageId);
   if (!page || !cards.length) return null;
-  const made: Box[] = cards.map((c, i) => ({ id: generateId(), kind: 'text', x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: colWidth(COLS), h: CARD_H, z: i + 1, text: c.text }));
+  const made: Box[] = cards.map((c, i) => ({ id: generateId(), kind: 'text', x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: colWidth(COLS), h: CARD_H, z: i + 1, text: c.ref ? c.text.split('\n')[0] : c.text }));   // filled boxes say the rest: the words are the title (Fable, Dec 23, 7:22 am)
   // each is a Source Card: what the file gave goes in its boxes; a line she pasted has none, and nothing is guessed into them (store/sourceKind.ts)
   let boxes = withSourceKind(made, say, new Date().toISOString());
   cards.forEach((c, i) => {

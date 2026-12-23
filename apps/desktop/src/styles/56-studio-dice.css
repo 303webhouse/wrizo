@@ -59,3 +59,5 @@
 /* Nomad: square corners on the mark, the tray and everything in it (Fable, Dec 22, 12:52 pm) */
 :root[data-theme='nomad'] .wz-dice-mark, :root[data-theme='nomad'] .wz-dice-tray, :root[data-theme='nomad'] .wz-dice-tray *{ border-radius:0 !important; }
 :root[data-theme='nomad'] .wz-dice-mark rect, :root[data-theme='nomad'] .wz-dice-tray rect{ rx:0; }
+/* a Card opened while the tray is up stands at the Board's right and ends above the tray (Fable, Dec 22, 8:58 pm) */
+.board-popup-backdrop.board-popup-backdrop.wz-pc-beside.wz-card-aside{ bottom:var(--pc-bottom); padding-bottom:0; }

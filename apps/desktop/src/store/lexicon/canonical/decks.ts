@@ -407,6 +407,8 @@ export const CANONICAL_DECKS = {
   peoplePresetMakes: "Adds two kinds of Card",
   peoplePresetDone: "Person and House are ready: open a Card and choose its Kind.",
   peoplePresetHeld: "This Board already has Person and House.",
+  citeMissing: "(source missing)",
+  citeNoDetails: "(details missing)",
   sourceKind: "Source",
   sourceFieldType: "Type",
   sourceFieldAuthors: "Authors (Last, First)",

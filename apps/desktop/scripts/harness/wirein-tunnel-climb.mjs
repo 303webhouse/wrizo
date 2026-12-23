@@ -2,13 +2,15 @@
 // it is"; Fable Dec 22, 7:05 and 9:25 am: THE TOP IS EARNED BY HOLDING, not by being faster than people type). A QUICKISH PACE HELD CLIMBS TO A TOP OF 8; A BREATH OF 2 S DROPS NOTHING; UNDER THE PACE IT IS AS BEFORE.
 // Today (the numbers of `wirein-tunnel-ramp` and `-pace`, which stay): rate = 5 x keys a second / 12, so the top of 5 needs 12 keys a second and comes about 4 s after she starts (1 s wait, then 90% in about 3 s).
 // New: the same up to rate 3.0. From there, while her WRITING pace (keys a second over the time she is writing, a breath counted out) is 5.5 or more (about 66 words a minute), the target is 8.0 whatever the pace and
-// the speed climbs 0.4 a second toward it. A breath of up to 2 s drops nothing. Under 5.5 it is the old slope (5 rate to 12 keys a second).
+// the speed climbs 0.4 a second toward it. A breath of up to 1.4 s drops nothing (2 s until Dec 23). Under 5.5 it is the old slope (5 rate to 12 keys a second).
 // Flux, Wire In, 1366 x 768. She writes on a clock (a key every 1/pace second, however long the harness takes to send it); the corridor's speed is read from the animations' playbackRate calls (as `wirein-tunnel-ramp`).
 //   C1  6 keys a second, held 30 s: the quickish rate (2.8) comes as it did, within 6 s of her first key
 //   C2  above rate 3 it climbs no faster than 0.6 a second over any second (the cap is 0.4; a tick's rounding is allowed for)
 //   C3  6 keys a second, held, reaches 8.0 between 14 and 19 s after her first key (Fable's line)
 //   C4  9.3 keys a second (about 112 words a minute, the pace Fable measured on): it reaches 8.0 between 14 and 19 s too: the top is the same whatever the pace, only the holding earns it
-//   C5  a breath of 1.8 s at 9 s into the run (6 keys a second) drops nothing: the speed a moment after it is not under the speed before it by more than 0.1, and 8.0 still comes by 19 s plus the breath
+//   C5  [successor, Fable, Dec 23, 8:15 am: "The buffer is 1.4 s, not 2.2 ... In a held climb too"] a breath of 1.2 s at 9 s into the run (6 keys a second) drops nothing: the speed a moment after it is not under the speed before
+//       it by more than 0.1, and 8.0 still comes by 19 s plus the breath; one of 1.8 s, a little too long, costs at most 1.2 of speed (it stops falling at her first key back) and 8.0 comes within 5 s more.
+//       PARKED, as it stood: "a breath of 1.8 s at 9 s into the run (6 keys a second) drops nothing"
 //   C6  4.5 keys a second (under 5.5), 25 s: as before: never over 2.3 (the old slope gives 1.9), however long it is held
 //   C7  the key handler only stamps the time (read from the source: the K line of `wirein-tunnel-ramp` unchanged)
 //   MUT the judges go RED on today's shape (to 5.0 in 4 s), on the first build of W1 (settled at 4.5 at 9.3 keys a second), on a speed that falls in a breath, and pass a held climb to 8
@@ -37,6 +39,8 @@ const C2 = (s) => fastestClimb(s) <= 0.6;
 const topOf = (s) => s.reduce((m, [, r]) => Math.max(m, r), 0);
 const topAt = (s, lo, hi) => { const t = firstAt(s, 7.95); return t != null && t >= lo && t <= hi; };
 const C3 = (s) => topAt(s, 14000, 19000);
+const lowIn = (s, a, b) => s.reduce((m, [t, r]) => (t >= a && t <= b ? Math.min(m, r) : m), 99);
+const C5b = (s, breathAt, breathMs) => { const before = at(s, breathAt), t = firstAt(s, 7.95); return before - lowIn(s, breathAt, breathAt + breathMs + 4000) <= 1.2 && t != null && t <= 24000 + breathMs; };
 const C5 = (s, breathAt, breathMs) => { const before = at(s, breathAt), after = at(s, breathAt + breathMs + 600); const t = firstAt(s, 7.95); return after >= before - 0.1 && t != null && t <= 19000 + breathMs; };
 const C6 = (s) => topOf(s) <= 2.3;
 
@@ -89,7 +93,8 @@ try { await withHarness(async (app) => {
   };
   await write('six', 6, 30000);
   await write('nine', 9.3, 26000);
-  await write('breath', 6, 30000, 9000, 1800);
+  await write('breath', 6, 30000, 9000, 1200);
+  await write('longer', 6, 30000, 9000, 1800);   // C5's second half
   await write('under', 4.5, 25000);
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); }
 
@@ -98,7 +103,7 @@ ok(`C1 6 keys a second held: the quickish rate comes as before (2.8 at ${firstAt
 ok(`C2 above rate 3 it climbs at most 0.6 a second (fastest ${r2(fastestClimb(R('six')))} at 6 keys, ${r2(fastestClimb(R('nine')))} at 9.3)`, C2(R('six')) && C2(R('nine')), '');
 ok(`C3 6 keys a second (${r2(runs.six && runs.six.kps)} measured), held, reaches 8.0 between 14 and 19 s (at ${firstAt(R('six'), 7.95)} ms)`, C3(R('six')), '');
 ok(`C4 9.3 keys a second (${r2(runs.nine && runs.nine.kps)} measured) reaches 8.0 between 14 and 19 s too (at ${firstAt(R('nine'), 7.95)} ms)`, C3(R('nine')), '');
-ok(`C5 a breath of 1.8 s at 9 s drops nothing (${r2(at(R('breath'), 9000))} before, ${r2(at(R('breath'), 9000 + 1800 + 600))} after) and 8.0 comes by 20.8 s (at ${firstAt(R('breath'), 7.95)} ms)`, C5(R('breath'), 9000, 1800), '');
+ok(`C5 a breath of 1.2 s at 9 s drops nothing (${r2(at(R('breath'), 9000))} before, ${r2(at(R('breath'), 9000 + 1200 + 600))} after) and 8.0 comes by 20.2 s (at ${firstAt(R('breath'), 7.95)} ms); one of 1.8 s costs ${r2(at(R('longer'), 9000) - lowIn(R('longer'), 9000, 14800))} at most (1.2 or less) and 8.0 comes by 25.8 s (at ${firstAt(R('longer'), 7.95)} ms)`, C5(R('breath'), 9000, 1200) && C5b(R('longer'), 9000, 1800), '');
 ok(`C6 4.5 keys a second, held 25 s: as before, never over 2.3 (top ${r2(topOf(R('under')))})`, !!runs.under && C6(R('under')), '');
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'flux3', 'FluxCorridor.tsx'), 'utf8').replace(/\r\n/g, '\n');

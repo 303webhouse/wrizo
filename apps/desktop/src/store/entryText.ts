@@ -3,6 +3,7 @@
 // this codebase), so "extraction" is just line/whitespace work. Shared so J2 can
 // reuse firstLine() for routed-scene/project titles. No dependency.
 import { stripLine } from './markRuns';
+import { stripCites } from './citeMarks';
 
 // titles and excerpts are plain text: every derivation reads a line through the one reader (markRuns stripLine); a line that is only markup is skipped [entryText §1]
 export function plainLines(text: string): string[] {
@@ -24,7 +25,7 @@ export function firstPlainLine(text: string): string | undefined {
 
 // the opening non-empty line: entries have no titles, so this derives a label [entryText §2]
 export function firstLine(text: string): string {
-  return firstPlainLine(text) || 'Untitled';
+  return firstPlainLine(stripCites(text)) || 'Untitled';
 }
 
 // ITEM 133 — THE BOARD'S NAME, derived in ONE place.

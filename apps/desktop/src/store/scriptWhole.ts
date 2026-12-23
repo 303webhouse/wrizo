@@ -28,19 +28,36 @@ export interface ScriptRest {
 }
 const ALONE: ScriptRest = { before: 0, after: 0, earlier: [], later: [], key: '' };
 
-// one Section's sheets and names, kept until it is saved again: the count wraps and paginates the whole Section
-const kept = new Map<string, { at: string; sheets: number; names: ScriptEl[] }>();
-function read(e: JournalEntry): { sheets: number; names: ScriptEl[] } {
+// one Section's sheets, names and scene pages, kept until it is saved again: the count wraps and paginates the whole Section
+type Read = { at: string; sheets: number; names: ScriptEl[]; scenes: [string, number][] };
+const kept = new Map<string, Read>();
+function read(e: JournalEntry): Read {
   const was = kept.get(e.id);
   if (was && was.at === e.updatedAt) return was;
   const elements = scriptElements(e);
-  const now = {
+  const pages = hasScriptWords(e) ? paginate(lineLedger(elements)) : [];
+  const now: Read = {
     at: e.updatedAt,
-    sheets: hasScriptWords(e) ? Math.max(1, paginate(lineLedger(elements)).length) : 0,
+    sheets: hasScriptWords(e) ? Math.max(1, pages.length) : 0,
     names: elements.filter((el) => el.t === 'scene' || el.t === 'character'),
+    scenes: pages.flatMap((p) => p.placed.filter((x) => x.entry.t === 'scene').map((x): [string, number] => [x.entry.id, p.index])),
   };
   kept.set(e.id, now);
   return now;
+}
+
+/** The page of the whole script each scene heading stands on, by the heading's id: the PDF's own pages (the Scenes tab prints them). */
+export function scenePages(entryId: string): Map<string, number> {
+  const row = (storedRowToken(entryId).row ?? getJournalEntry(entryId)) as JournalEntry | null;
+  const project = row?.projectId ? getProject(row.projectId) : null;
+  const out = new Map<string, number>();
+  let before = 0;
+  for (const e of project && !isAutoSet(project) ? scriptSections(project.id) : row ? [row] : []) {
+    const s = read(e);
+    for (const [id, page] of s.scenes) if (!out.has(id)) out.set(id, before + page + 1);
+    before += s.sheets;
+  }
+  return out;
 }
 
 export function restOfScript(entryId: string): ScriptRest {

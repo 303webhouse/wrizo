@@ -30,7 +30,7 @@ export function BoardCardPopup({
   // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
   face?: ReactNode;
   // BESIDE THE PEOPLE CHART (reorg/PeopleChartView.tsx): the Card stands at the chart's right, nothing dims and the chart stays pressable. Esc closes it as ever; Tab is not held inside it. Absent, the pop-up.
-  beside?: { top: number; right: number; width: number };
+  beside?: { top: number; right: number; width: number; bottom?: number };
   tagCard?: TagCardRef;   // T2: a text Card of her own, where "#" offers her tags (TagPicker.tsx); absent for a Sheet, a lettering box or a ported Card
   // KINDS AND FIELDS (reorg/CardFields.tsx; ?plans=1, Machina): the Card's facts above its words, the kind's field list beside them, the Board's name after "Card". Absent, the box is as it was.
   facts?: ReactNode;
@@ -514,8 +514,8 @@ export function BoardCardPopup({
     </>);
   }
   return createPortal(
-    <div className={beside ? 'board-popup-backdrop wz-pc-beside' : 'board-popup-backdrop'} role="presentation" onClick={onClose}
-      style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px` } as CSSProperties) : undefined}>
+    <div className={beside ? (beside.bottom !== undefined ? 'board-popup-backdrop wz-pc-beside wz-card-aside' : 'board-popup-backdrop wz-pc-beside') : 'board-popup-backdrop'} role="presentation" onClick={onClose}
+      style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
       <div
         ref={dialogRef}
         className={`${panel || beside ? 'board-popup board-popup--fields' : 'board-popup'}${face ? ` board-popup--face${panel ? ' board-popup--panel' : ''}` : ''}`}

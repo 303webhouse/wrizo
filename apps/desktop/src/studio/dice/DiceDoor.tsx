@@ -1,6 +1,6 @@
 // STUDIO'S DICE: THE DOOR (TUTOR-B; Fable, Dec 22, 12:05 pm, on Nick's yes of 11:18 am). One small dice mark at the foot of a Board, laid over the canvas as the zoom bar is: it takes no room and nothing moves.
 // It opens the tray (studioDice.tsx), whose file is fetched on the first press and not before. Shut at every visit; nothing is remembered. No AI is called, so "No AI" leaves it alone.
-import { lazy, Suspense, useState, type SyntheticEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type SyntheticEvent } from 'react';
 import type { DiceHost } from './host';
 import { DieMark } from './dieMarks';
 
@@ -10,8 +10,9 @@ const Tray = lazy(() => import('./studioDice').catch(() => ({ default: (): null 
 // presses on the mark and the tray are theirs alone: no Card is made under them, none is dropped, and the Board's selection stands
 const keep = (e: SyntheticEvent) => e.stopPropagation();
 
-export function DiceDoor({ host, zTop }: { host: DiceHost; zTop: number }) {
+export function DiceDoor({ host, zTop, onOpen }: { host: DiceHost; zTop: number; onOpen?: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => { onOpen?.(open); return () => onOpen?.(false); }, [open, onOpen]);   // the Board opens a Card at the side while the tray is up
   const [opened, setOpened] = useState(false);   // once fetched the tray stays with this Board, so a shut tray loses nothing she rolled
   return (
     <div className="wz-dice" onPointerDown={keep} onMouseDown={keep} onClick={keep} onDoubleClick={keep} onContextMenu={keep}>

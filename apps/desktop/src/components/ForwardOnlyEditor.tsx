@@ -9,6 +9,7 @@ import { applyFormat, formatShortcutAction, type FormatAction } from '../store/d
 import { enterInList, shiftList, startList } from '../store/listKeys';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
@@ -16,14 +17,16 @@ import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
-import { compositionDraft, planHost, runElementHtml, styleRun, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
+import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from '../store/clipboardFormat';
 import { readEscapes } from '../store/markRuns';
 import { attachHiddenMarkEditing } from '../store/hiddenMarksEditing';
-import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, writeRows } from '../store/lineRows';
+import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, setRowPaint, writeRows } from '../store/lineRows';
+import { attachMarkControl } from './markControl';
+import { markLoad, markPieces } from '../store/markState';
 
 // CW2 — the reusable forward-only writing surface. Keyboard-only input on the
 // DM1 Run model: typing appends, backspace walks a short runway and then locks;
@@ -121,6 +124,8 @@ interface Props {
   // THE INTAKE'S GATE (piece E; pages/Intake.tsx): forward-only mode only. `take` says how much of what is arriving may land; once `shut` is true nothing lands, nothing strikes and nothing composes;
   // `noPaste` makes paste and drop do nothing, her own copied words too. A host without it is unchanged.
   gate?: ForwardGate;
+  /** HER MARKS (Marks tip 1): the Page's id when its highlights are drawn here (Draft and Revise); absent in Free Write, which shows none */
+  marksId?: string;
 }
 export interface ForwardGate {
   take: (before: string, data: string) => string;
@@ -129,7 +134,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
+  { noteBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -158,10 +163,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   useLayoutEffect(() => {
     const node = hostRef.current;
     if (!node) return;
+    printCites(node);
     numberNotes(node, noteBaseRef.current);
     // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
-    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.querySelector('.md-fn') !== null);
-    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) numberNotes(node, noteBaseRef.current); });
+    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.classList.contains('md-cite') || n.querySelector('.md-fn, .md-cite') !== null);
+    // a page with no mark and no cite on it does no work here (a live list answers that without walking what changed)
+    const marks = node.getElementsByClassName('md-fn'), cites = node.getElementsByClassName('md-cite');
+    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current); } });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
@@ -342,6 +350,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // #82: a mount that follows words arriving from another window takes the history PageEditor carried across (rebased through them) instead of starting an empty one
       const undoStack = takeCarriedUndoStack(initialText) ?? createTextUndoStack({ text: initialText, caret: initialText.length });
       registerUndoStack(el, undoStack);
+      const mk = marksId ? attachMarkControl(el, marksId, undoStack) : null;
       // Classified at beforeinput (before the DOM mutates — the SAME
       // discipline `justTypedSpace` above already uses), consumed by the
       // very next onInput call it precedes.
@@ -371,6 +380,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         commit: (r, kind) => {
           undoStack.record({ text: r.text, caret: r.caret }, kind);
           onChangeRef.current(r.text);
+          mk?.afterInput();   // a paste of her own markup brings back the highlights her last cut took
           onForwardRef.current?.();
           redecorate(r.text, r.caret);
         },
@@ -388,6 +398,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         }
         if (repaired) redecorate(plain, caret);
         onChangeRef.current(plain);
+        mk?.afterInput();
         onForwardRef.current?.();
         if (composingDraft) return; // FX6 S1 — composed text records as ONE atomic step, at compositionend below
         // FX5 S7 — the em dash (Word convention): "--word " -> "—word ",
@@ -470,6 +481,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (!snap) return;
         marks.reset();
         onChangeRef.current(snap.text);
+        mk?.afterStep(snap);
         redecorate(snap.text, snap.caret);
       };
       // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U: only where the host supplied a formatter, and always owning the keystroke
@@ -497,6 +509,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         // (store/textUndo.ts's own classifyEditKind — shared with
         // BoardEditor.tsx's BoardCardPopup so the two surfaces can't drift).
         pendingKind = classifyEditKind(it, e.data ?? null);
+        mk?.noteInput(it);
         // ITEM 211 — copy and paste stay exactly as they were (rule 5), and IME composition stays native: neither is rebuilt.
         marks.beforeInput(e);
         if (it === 'insertFromPaste' || it === 'insertFromDrop') {
@@ -575,7 +588,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       };
       const blockPaste = (e: Event) => {
         // IN-APP-COPY-FORMAT: own ink passes the wall; Wrizo's own markup is then pasted when its envelope can be trusted
-        if (shadowAllows(extractIncomingText(e))) { if (e.type === 'paste') marks.paste(e as ClipboardEvent); return; }
+        if (shadowAllows(extractIncomingText(e))) { if (e.type === 'paste') { mk?.noteInput('insertFromPaste'); marks.paste(e as ClipboardEvent); } return; }
         e.preventDefault(); notePasteBlocked();
       };
       // REVEAL-ON-CLICK — the page surface had NO caret-move reveal at all:
@@ -625,6 +638,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         el.removeEventListener('compositionend', onCompEndDraft);
         el.removeEventListener('paste', blockPaste);
         el.removeEventListener('drop', blockPaste);
+        mk?.detach();
         unregisterUndoStack(el);
       };
     }
@@ -784,6 +798,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     if (freeEdit) {
       const el = hostRef.current;
       if (el) {
+        if (marksId) { markLoad(marksId, initialText); setRowPaint(el, (start, len) => markPieces(marksId, start, len)); }
         mountRows(el, initialText, initialText.length);
         if (initialText.endsWith('\n')) placeCaret(el, initialText.length);
         else { setPlainOffset(el, initialText.length, { preventScroll: true }); openCaret(el); }   // the page opens on a whole line: the browser's own caret scroll cut the first line of a page that only just overflows (store/caretInView.ts)
@@ -791,7 +806,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     }
     emit();
     const mounted = hostRef.current;
-    return () => { if (mounted) detachRows(mounted); };
+    return () => { if (mounted) { setRowPaint(mounted, null); detachRows(mounted); } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -839,9 +854,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     // Collapse to the end of the host (the live insertion point). The only
     // non-flow children (placeholder, nudge) are absolutely positioned and
     // rendered BEFORE the runs, so the last in-flow node is always the editable
-    // word — keeping this a valid caret/insertion point.
+    // word — keeping this a valid caret/insertion point. The caret stands INSIDE the word span, after its text node (writeWord), so a letter moves nothing:
+    // when it is already there it is not placed again, and those who listen for it are told, as placing it told them (the drawn caret, the way back, the page breaks).
+    const word = el.lastElementChild && el.lastElementChild.classList.contains('fo-word') ? el.lastElementChild : null;
+    const tip = word ?? el;
+    if (sel.isCollapsed && sel.anchorNode === tip && sel.anchorOffset === tip.childNodes.length) { setTimeout(() => document.dispatchEvent(new Event('selectionchange')), 0); return; }
     const range = document.createRange();
-    range.selectNodeContents(el);
+    range.selectNodeContents(tip);
     range.collapse(false);
     sel.removeAllRanges();
     sel.addRange(range);
@@ -993,7 +1012,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const el = host && host.lastElementChild && host.lastElementChild.classList.contains('fo-word') ? host.lastElementChild : null;
     if (!el) { wordWritten.current = { el: null, html: '' }; return; }
     if (wordWritten.current.el === el && wordWritten.current.html === wordHtml) return;
-    el.innerHTML = wordHtml;
+    writeWord(el, wordHtml);
     wordWritten.current = { el, html: wordHtml };
   });
 
