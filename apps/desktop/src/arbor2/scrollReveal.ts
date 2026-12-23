@@ -8,9 +8,8 @@
 const HOLD_MS = 1000;
 const PAGE = '.mode-scroll';
 
-/** `also`: another scroller that answers the same way (Nomad's screenplay, whose sheets scroll in the frame's own box). */
-export function mountScrollReveal(also?: string): void {
-  const SCROLLER = also ? `${PAGE}, ${also}` : PAGE;
+/** The page's scroller; called again with another one, that answers the same way (Nomad's screenplay, whose sheets scroll in the frame's own box). */
+export function mountScrollReveal(SCROLLER: string = PAGE): void {
   const timers = new WeakMap<Element, number>();
   const set = (el: HTMLElement, on: boolean) => {
     if ((el.getAttribute('data-arbor2-sb') === 'on') === on) return;

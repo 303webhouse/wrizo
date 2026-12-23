@@ -50,7 +50,8 @@ document.body.appendChild(skyHost);
 ReactDOM.createRoot(skyHost).render(<SkyLayer />);   // the calm patch is not mounted: the page is a sheet (item 3g)
 initCalm();
 // S3c: the page's scrollbar shows only while she scrolls, hovers on it or drags it (Nick's Nov 4 rule; the app's one reveal, which stands still while she writes). styles/nomad-v1.css paints it.
-mountScrollReveal('.desk-frame-stage--screenplay .desk-frame-scroll-cap');
+mountScrollReveal();
+mountScrollReveal('.desk-frame-stage--screenplay .desk-frame-scroll-cap');   // and a screenplay's: its sheets scroll in the frame's own box
 
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
 function paintHorizon(): void {
