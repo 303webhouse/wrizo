@@ -64,8 +64,10 @@ await withHarness(async (app) => {
   const ctrl = async (key, code, vk) => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, modifiers: 2 }); await sleep(300); };
   const sheet = () => ev("(() => { const r = document.querySelector('.script-sheet')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()");
   const tabs = () => ev("[...document.querySelectorAll('[role=\"tab\"][id^=\"wz-sliver-tab-\"]')].map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim())");
+  // NOMAD'S SCRIPT PAGE HAS NO EDGE HANDLES (NOMAD's script-page; Fable, Dec 22, 10:34 pm): its menus open from the points of light, as nomad-script-page opens them. Whichever door the page shows is the one pressed.
+  const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const openMenu = async () => {
-    if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 900);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
     if (await ev("document.querySelector('#wz-sliver-tab-text')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-text', 500);
   };
   // A LOOK STARTS ON A DOCUMENT OF ITS OWN, AND IS SEEDED ONLY ONCE THAT DOCUMENT HAS SIGNED IN. goto() only sleeps, so a reload() after it could take goto's late load for its own and seed a document about to be replaced.
@@ -86,7 +88,7 @@ await withHarness(async (app) => {
     await ev(`(() => { window.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(rows.map((r) => r[1]).join('\n\n'))}, pageType: 'script', origin: 'journal', source: 'page', createdAt: new Date().toISOString() }); window.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, rows))} }); window.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${id}'); null`);
     await fresh();
-    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140) + ' | boots ' + sessionStorage.getItem('wz-boots')"));
+    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip, .nomad-door') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${room ?? '-'} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140) + ' | boots ' + sessionStorage.getItem('wz-boots')"));
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
     await sleep(1500);
   };
