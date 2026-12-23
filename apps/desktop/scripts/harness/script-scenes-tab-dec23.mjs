@@ -126,9 +126,12 @@ await withHarness(async (app) => {
     const t = await tab();
     const seen = await ev("[...document.querySelectorAll('.wz-sliver [data-scene-num], .wz-sliver [data-scene-page], .wz-sliver .reorg-scene')].every((e) => { const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + Math.min(b.width, 12) / 2, b.top + b.height / 2); return b.width > 0 && b.right <= innerWidth && b.bottom <= innerHeight && (hit === e || e.contains(hit)); })");
     await frame(`scenes-tab-${theme}-${width}`);
-    themed.push({ theme, width, data, head: t?.head, rows: t?.rows.length, seen });
+    // no act's fold on its count, and Nomad's rows as large as its Names rows
+    const clear = await ev("[...document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-li]')].every((li) => { const f = li.querySelector('[data-scene-fold]'); const w = li.querySelector('.reorg-parts-words'); if (!f || !w || !f.getClientRects().length) return true; const rg = document.createRange(); rg.selectNodeContents(w); const a = rg.getBoundingClientRect(), b = f.getBoundingClientRect(); return a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top || a.top >= b.bottom; })");
+    const font = await ev("parseFloat(getComputedStyle(document.querySelector('.wz-sliver .reorg-scene')).fontSize)");
+    themed.push({ theme, width, data, head: t?.head, rows: t?.rows.length, seen, clear, font });
   }
-  ok('ST9 Arbor, Flux, Nomad and 1366×768: every number, heading and page stands on screen', themed.every((t) => t.data === t.theme && t.head === 'Scenes 4' && t.rows === 4 && t.seen), themed);
+  ok('ST9 Arbor, Flux, Nomad and 1366×768: every number, heading and page stands on screen', themed.every((t) => t.data === t.theme && t.head === 'Scenes 4' && t.rows === 4 && t.seen && t.clear && (t.theme !== 'nomad' || t.font >= 15)), themed);
 
   ok('ST0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-scenes-tab' });
