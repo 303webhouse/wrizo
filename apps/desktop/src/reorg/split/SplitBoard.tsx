@@ -239,11 +239,11 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
       const s = w.clientWidth, wide = Math.max(s, LEAST_W);
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
-        if (wide > s) {   // it does not all show: it opens on her first Cards, the left-hand end of the top row
+        if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
           const cards = storedLive().filter((b) => DRAWN.has(b.kind)), top = cards.reduce<Box | null>((m, b) => (!m || b.y < m.y ? b : m), null);
           if (top) {
-            const left = Math.min(...cards.filter((b) => b.y < top.y + top.h).map((b) => b.x));
-            setCam({ s: 1, x: -clamp(left * wide - 12, 0, wide - s), y: top.y * wide > w.clientHeight * 0.6 ? -(top.y * wide - 12) : 0 });
+            const first = cards.filter((b) => b.y < top.y + top.h).reduce((m, b) => (b.x < m.x ? b : m), top);
+            setCam({ s: 1, x: (first.x + first.w) * wide > s ? -clamp(first.x * wide - 12, 0, wide - s) : 0, y: top.y * wide > w.clientHeight * 0.6 ? -(top.y * wide - 12) : 0 });
           }
         }
       }

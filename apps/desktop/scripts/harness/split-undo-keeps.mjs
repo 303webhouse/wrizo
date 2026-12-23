@@ -114,6 +114,8 @@ try {
 
     // ---- RESIZE, then a Page placed
     const r0 = await one('c4');
+    // the Card's corner stands past the edge of a side 759 wide (Dec 23, 2026: a Board beside a Page is laid out no narrower than 1000 (Fable, 10:42 am), so at 1920 its side, 759 wide, shows it at .759 when Fit is pressed): the whole Board is brought into view first
+    await ev("document.querySelector('[data-split-zoom=\"fit\"]')?.click(); null"); await settle();
     const picked = await press(el('c4'));
     const sized = await drag(`${B}?.querySelector('[data-split-resize]')`, 40, 20);
     const r1 = await one('c4');

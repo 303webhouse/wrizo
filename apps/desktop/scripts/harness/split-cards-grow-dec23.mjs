@@ -55,6 +55,9 @@ await withHarness(async (app) => {
     const was = JSON.parse(o.first), moved = JSON.parse(await stored());
     const diff = (a, b) => b.flatMap((q) => { const p = a.find((z) => z.id === q.id) ?? {}; return ['x', 'y', 'w', 'h', 'text'].filter((k) => p[k] !== q[k]).map((k) => `${q.id}.${k}`); });
     o.drag = diff(was, moved);
+    // on a laptop's side her Card's corner may stand past the edge: it is moved back into view by the whole view (Fit would change the scale)
+    if (w === 1366) { const e = await ev("(() => { const r = document.querySelector('[data-split-board-wrap]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 14 }; })()"); await app.mouseMove(e.x, e.y); await app.mouseDown(e.x, e.y); for (let i = 1; i <= 6; i += 1) { await app.mouseMove(e.x - 30 * i, e.y); await sleep(20); } await app.mouseUp(e.x - 180, e.y); await sleep(300);
+      const again = await ev("(() => { const r = document.querySelector('[data-split-box=\"g2\"]').getBoundingClientRect(); return { x: r.left + 24, y: r.top + 12 }; })()"); await app.mouseMove(again.x, again.y); await app.mouseDown(again.x, again.y); await app.mouseUp(again.x, again.y); await sleep(400); }
     const k = await ev("(() => { const b = document.querySelector('[data-split-box=\"g2\"]'), n = b.querySelector('[data-split-resize]'); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: b.offsetHeight }; })()");
     if (k) { await app.mouseMove(k.x, k.y); await app.mouseDown(k.x, k.y); for (let i = 1; i <= 5; i += 1) { await app.mouseMove(k.x, k.y + 8 * i); await sleep(25); } await app.mouseUp(k.x, k.y + 40); await sleep(500); }
     const sized = JSON.parse(await stored()), wide = o.read ? o.read.W : 1;
