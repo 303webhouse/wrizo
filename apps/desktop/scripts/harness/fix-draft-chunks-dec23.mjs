@@ -83,6 +83,7 @@ await withHarness(async (app) => {
     const int = (n) => Math.floor(r() * n);
     const word = () => WORDS[int(WORDS.length)];
     const states = [], copies = [], inner = [];
+    const chunks = await ev(`document.querySelectorAll('${ED} .wz-chunk').length`);
     let state = await ev('window.__wzState()');
     const lineStart = (t, p) => t.lastIndexOf('\n', p - 1) + 1;
     const lineEnd = (t, p) => { const e = t.indexOf('\n', p); return e < 0 ? t.length : e; };
@@ -137,7 +138,9 @@ await withHarness(async (app) => {
       else if (roll < 96) {
         const times = r() < 0.6 ? 1 : r() < 0.5 ? 2 : 3;
         what = `press x${times}`;
-        const at = await ev(`(() => { const rows = [...document.querySelectorAll('${ED} .wz-row')].filter((x) => { const q = x.getBoundingClientRect(); return q.top > 80 && q.bottom < innerHeight - 60; }); if (!rows.length) return null; const q = rows[Math.floor(${r()} * rows.length)].getBoundingClientRect(); return { x: Math.round(q.left + 2 + ${r()} * Math.min(q.width - 4, 500)), y: Math.round(q.top + Math.min(q.height - 2, 10)) }; })()`);
+        // the row is named by its place in her words and brought to the middle first, so the press never hangs on where the last step left the scroll
+        const which = r(), across = r();
+        const at = await ev(`new Promise((res) => { const rows = [...document.querySelectorAll('${ED} .wz-row')]; const row = rows[Math.floor(${which} * rows.length)]; if (!row) return res(null); row.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(() => { const q = row.getBoundingClientRect(); res({ x: Math.round(q.left + 2 + ${across} * Math.min(q.width - 4, 500)), y: Math.round(q.top + Math.min(q.height - 2, 10)) }); })); })`);
         if (at) for (let c = 1; c <= times; c++) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: c }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: c }); }
       } else { what = 'caret moved'; await put(somewhere()); }
       state = await ev('window.__wzState()');
@@ -153,10 +156,9 @@ await withHarness(async (app) => {
         state = await ev('window.__wzState()');
       }
     }
-    await sleep(600);
+    await sleep(3500);   // her last words are saved at her pause
     await ev('window.wrizoFlushNow(); null');
     const saved = await ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${id}') || {}).text`);
-    const chunks = await ev(`document.querySelectorAll('${ED} .wz-chunk').length`);
     const mism = await ev('(window.__wzRowsMismatches || []).slice(0, 3)');
     state = await ev('window.__wzState()');
     return { states, copies, inner, saved, chunks, mism, edges, pause, text: state.text };
@@ -174,7 +176,7 @@ await withHarness(async (app) => {
     ok(`A2 seed ${seed}: ${flat.copies.length} copies are the same, plain and with styles`, flat.copies.length > 0 && c < 0 && flat.copies.some((x) => x !== 'null'), c < 0 ? '' : { at: c, flat: flat.copies[c]?.slice(0, 200), chunked: chunked.copies[c]?.slice(0, 200) });
     const n = first(flat.inner, chunked.inner);
     ok(`A3 seed ${seed}: the browser reads her text back the same (innerText)`, n < 0, n < 0 ? '' : { at: n });
-    ok(`A4 seed ${seed}: the chunked page holds chunks (${chunked.chunks}), and the rows' shadow check finds nothing`, chunked.chunks > 3 && flat.chunks === 0 && !chunked.mism.length && !flat.mism.length, { chunks: chunked.chunks, mism: chunked.mism });
+    ok(`A4 seed ${seed}: the chunked page opens in chunks (${chunked.chunks}), and the rows' shadow check finds nothing`, chunked.chunks > 3 && flat.chunks === 0 && !chunked.mism.length && !flat.mism.length, { chunks: chunked.chunks, mism: chunked.mism });
     const e = first(flat.edges, chunked.edges);
     ok(`H seed ${seed}: ${flat.edges.length} readings across a chunk's edge are today's`, e < 0, e < 0 ? '' : { at: short(flat.edges[e])[0], flat: short(flat.edges[e])[1], chunked: short(chunked.edges[e])[1] });
     ok(`I seed ${seed}: no key evened a chunk (${chunked.pause.before} rows before her pause, ${chunked.pause.after} after), and the pause moved nothing of hers`, chunked.pause.before >= 20 && chunked.pause.after <= 6 && chunked.pause.same, chunked.pause);
