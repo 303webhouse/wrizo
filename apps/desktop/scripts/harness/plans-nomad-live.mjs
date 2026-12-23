@@ -4,15 +4,18 @@
 //     EDGE    nothing wears a line all round it that can be seen (a line on one side divides, and may stay; a line in the thing's own fill colour is not seen): a tone makes the edge
 //     SQUARE  no corner is rounded
 //     WORDS   every word reads at 4.5 or better on what is behind it (a control that is off is not counted)
+//     OFF     a control that is off can still be read: 3 or better, its own faintness counted (Fable, Dec 22, 5:32 pm: Make Page was 1 to 1 at night, From My Sections 2.7)
 //     ORANGE  her act is Nomad's own orange: by day nothing is the night's #FF9800
 //   RAIL  the rail's New Page doors, More and My Presets: the same four
+//   EDGE TO EDGE  the Project's window runs from the window's left edge to its right, and the corner sign can still be pressed over it
+//   TABS  the Back menu's tabs, beside a Page, are one height
 //   OFF   ?plans=0: no three doors on an empty Plan, no My Presets
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-nomad-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_PLACE = '1';
 const SIZES = [[2560, 1250], [1366, 768]], ROOMS = ['dark', 'light'];
-const WANT = 9 * SIZES.length * ROOMS.length + 3 * ROOMS.length + 1;
+const WANT = 9 * SIZES.length * ROOMS.length + 5 * ROOMS.length + 1;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1300)}]`}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -60,21 +63,22 @@ const READ = (roots) => `(() => {
   const name = (e) => (e.className && e.className.baseVal === undefined ? String(e.className).split(' ')[0] : e.tagName) + (e.textContent ? ':' + e.textContent.trim().slice(0, 14) : '');
   const seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > 0; };
   const all = [...document.querySelectorAll(${q(roots)})].filter(seen).flatMap((r) => [r, ...r.querySelectorAll('*')]).filter((e) => e.namespaceURI.endsWith('xhtml') && seen(e) && !e.closest('[aria-hidden="true"], .reorg-part-swatch'));
-  const act = 'rgb(255, 152, 0)', out = { n: all.length, edge: [], round: [], low: [], pale: [] };
+  const act = 'rgb(255, 152, 0)', out = { n: all.length, edge: [], round: [], low: [], off: [], pale: [] };
   for (const e of all) { const s = getComputedStyle(e), fill = rgb(s.backgroundColor)[3] > 0.02;
     const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((d) => parseFloat(s['border' + d + 'Width']) >= 0.5 && s['border' + d + 'Style'] !== 'none' && rgb(s['border' + d + 'Color'])[3] > 0.03);
     const own = rgb(s.backgroundColor), shows = (c) => !(fill && own[3] > 0.95 && [0, 1, 2].every((i) => Math.abs(c[i] - own[i]) < 3));
     if (sides.length === 4 && sides.every((d) => shows(rgb(s['border' + d + 'Color'])))) out.edge.push(name(e));
     if (['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some((c) => parseFloat(s['border' + c + 'Radius']) > 0)) out.round.push(name(e));
     if ([s.color, s.backgroundColor, ...sides.map((d) => s['border' + d + 'Color'])].some((v) => v === act) || s.boxShadow.includes(act)) out.pale.push(name(e));
-    if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !e.closest(':disabled, [aria-disabled="true"]')) { const b = behind(e), ink = over(rgb(s.color), b), x = lum(ink), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (r < 4.5) out.low.push(name(e) + ' ' + r.toFixed(2)); } }
+    if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !e.closest(':disabled, [aria-disabled="true"]')) { const b = behind(e), ink = over(rgb(s.color), b), x = lum(ink), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (r < 4.5) out.low.push(name(e) + ' ' + r.toFixed(2)); }
+    if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && e.closest(':disabled, [aria-disabled="true"]')) { let dim = 1; for (let p = e; p; p = p.parentElement) dim *= +getComputedStyle(p).opacity; const b = behind(e), c = rgb(s.color), ink = over([c[0], c[1], c[2], c[3] * dim], b), x = lum(ink), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); if (r < 3) out.off.push(name(e) + ' ' + r.toFixed(2)); } }
   return out;
 })()`;
 // WANT lines come from here: one for each screen, room and size, holding the four measures
 const judge = async (app, label, worn, room, roots, steps, least = 4) => {
   await app.evalJs('document.activeElement && document.activeElement.blur(); null'); await app.mouseMove(6, 6); await sleep(350);
   const r = await app.evalJs(READ(roots));
-  const day = room === 'light', bad = { edge: r.edge.slice(0, 8), round: r.round.slice(0, 6), low: r.low.slice(0, 8), pale: day ? r.pale.slice(0, 6) : [] };
+  const day = room === 'light', bad = { edge: r.edge.slice(0, 8), round: r.round.slice(0, 6), low: r.low.slice(0, 8), off: r.off.slice(0, 6), pale: day ? r.pale.slice(0, 6) : [] };
   ok(label, worn === `nomad|${room}` && r.n >= least && Object.values(bad).every((l) => l.length === 0), { worn, n: r.n, ...bad, steps });
 };
 
@@ -130,11 +134,15 @@ await withHarness(async (app) => {
     const made = await app.evalJs("(() => { const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); return !!set; })()");
     const s = [await ask(app, '[data-reorg-rail] [data-category=reorg-projects]', 1000), await ask(app, '[data-new=project]', 1000), await ask(app, '[data-guide] [data-guide-more]', 700), await ask(app, '[data-guide] [data-guide-option=game]', 900), await ask(app, '[data-guide] [data-guide-start]', 3000)];
     await judge(app, `ROOM Game, then Start, opens the Project room${tag}`, worn, room, '.wz-room-sheet', { s, made }, 20);
+    const wide = await app.evalJs("(() => { const e = document.querySelector('.wz-room'), g = document.querySelector('.nomad-here'); if (!e) return null; const r = e.getBoundingClientRect(), q = g && g.getBoundingClientRect(), at = q && document.elementFromPoint(q.left + 16, q.top + q.height / 2); return { l: r.left, r: r.right, vw: innerWidth, sign: !!(at && at.closest('.nomad-here')) }; })()");
+    ok(`EDGE TO EDGE the Project's window, the corner sign still over it${tag}`, !!wide && Math.abs(wide.l) <= 1 && Math.abs(wide.r - wide.vw) <= 1 && wide.sign, wide);
     // the Plan of the Game's own Bible: rows, their Section doors, the Plan's name, Presets and the row she types
     const bible = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Campaign Bible'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
     worn = bible ? await open(app, bible, room) : null;
     const planTab = bible ? await back(app, 'plan') : 'no Campaign Bible Page';
     await judge(app, `ROWS a Plan with rows in it${tag}`, worn, room, '.wz-back-plan', { bible, planTab }, 20);
+    const tabs = await app.evalJs("[...document.querySelectorAll('.wz-tutor-panel[data-open=\"true\"] .wz-drawer-tab')].map((e) => [e.id.replace('wz-tutor-tab-', ''), Math.round(e.getBoundingClientRect().height * 10) / 10]).filter((q) => q[1] > 0)");
+    ok(`TABS the Back menu's tabs are one height${tag}`, tabs.length >= 3 && tabs.every((q) => Math.abs(q[1] - tabs[0][1]) <= 0.5), tabs);
     const session = await app.evalJs("(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const set = g('writer-studio-projects').find((p) => p.title === 'Session Notes'); const e = set && g('writer-studio-journal-entries').find((x) => x.projectId === set.id && x.pageType !== 'board'); return e ? e.id : null; })()");
     worn = session ? await open(app, session, room) : null;
     const opened = session ? await ask(app, `[data-story-open=${q(session)}]`, 1000) : 'no Session Notes Page';
