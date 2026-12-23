@@ -91,16 +91,27 @@ await withHarness(async (app) => {
       const tag = `${size[0]} ${room}`;
       const refs = await boot(size, room);
       const opened = await openCard('ser');
-      const offer = await ev("(() => { const b = document.querySelector('.board-popup [data-card-picture-pick]'); return b ? b.textContent.trim() : null; })()");
-      await press('.board-popup [data-card-picture-pick]');
-      const grid = await ev("(async () => { const list = [...document.querySelectorAll('.board-popup [data-picture]')]; await Promise.all(list.map((b) => b.querySelector('img')?.decode().catch(() => {}))); return list.map((b) => ({ id: b.dataset.picture, drawn: (b.querySelector('img')?.naturalWidth || 0) > 0, side: Math.round(b.getBoundingClientRect().width), label: b.getAttribute('aria-label') })); })()");
-      await press('.board-popup [data-picture="ph1"]');
-      const shown = await ev("(() => { const r = document.querySelector('.board-popup [data-card-field=\"portrait\"]'); return r ? { thumb: !!r.querySelector('img.wz-cf-thumb'), name: (r.querySelector('[data-card-link]')?.textContent || '').trim() } : null; })()");
+      // PARKED (PRESETS-B, Dec 22, the face: Portrait and Crest are no longer rows; a press on the face opens the pictures). The former lines, verbatim:
+      //>const offer = await ev("(() => { const b = document.querySelector('.board-popup [data-card-picture-pick]'); return b ? b.textContent.trim() : null; })()");
+      //>await press('.board-popup [data-card-picture-pick]');
+      //>const grid = await ev("(async () => { const list = [...document.querySelectorAll('.board-popup [data-picture]')]; await Promise.all(list.map((b) => b.querySelector('img')?.decode().catch(() => {}))); return list.map((b) => ({ id: b.dataset.picture, drawn: (b.querySelector('img')?.naturalWidth || 0) > 0, side: Math.round(b.getBoundingClientRect().width), label: b.getAttribute('aria-label') })); })()");
+      //>await press('.board-popup [data-picture="ph1"]');
+      //>const shown = await ev("(() => { const r = document.querySelector('.board-popup [data-card-field=\"portrait\"]'); return r ? { thumb: !!r.querySelector('img.wz-cf-thumb'), name: (r.querySelector('[data-card-link]')?.textContent || '').trim() } : null; })()");
+      //>await closeCard();
+      //>const fields = await saved('pk-people', 'ser');
+      //>ok(`P [${tag}] Portrait offers "Choose…", the grid holds this Board's two pictures, drawn; picking one saves a link to it and shows its square`,
+      //>refs.every((r) => String(r).startsWith('file:')) && opened && offer === 'Choose…' && grid.length === 2 && grid.every((g) => g.drawn && g.side >= (size[0] >= 2560 ? 80 : 64)) && grid[0].label === 'Hesper at the harbour' && grid[1].label === 'Picture 2'
+      //>&& !!shown && shown.thumb && shown.name === 'Hesper at the harbour' && J(fields?.portrait) === J({ e: 'pk-people', b: 'ph1' }), { refs, offer, grid, shown, fields });
+      const offer = await ev("(() => { const b = document.querySelector('.board-popup [data-card-face] button.wz-cf-face-open'); return b ? b.getAttribute('aria-label') : null; })()");
+      await press('.board-popup [data-card-face] button.wz-cf-face-open');
+      const grid = await ev("(async () => { const list = [...document.querySelectorAll('.board-popup [data-card-face] [data-picture]')]; await Promise.all(list.map((b) => b.querySelector('img')?.decode().catch(() => {}))); return list.map((b) => ({ id: b.dataset.picture, drawn: (b.querySelector('img')?.naturalWidth || 0) > 0, side: Math.round(b.getBoundingClientRect().width), label: b.getAttribute('aria-label') })); })()");
+      await press('.board-popup [data-card-face] [data-picture="ph1"]', 900);
+      const shown = await ev("(async () => { const i = document.querySelector('.board-popup [data-card-face] button.wz-cf-face-open img'); if (!i) return null; await i.decode().catch(() => {}); return { drawn: i.naturalWidth > 0 }; })()");
       await closeCard();
       const fields = await saved('pk-people', 'ser');
-      ok(`P [${tag}] Portrait offers "Choose…", the grid holds this Board's two pictures, drawn; picking one saves a link to it and shows its square`,
-        refs.every((r) => String(r).startsWith('file:')) && opened && offer === 'Choose…' && grid.length === 2 && grid.every((g) => g.drawn && g.side >= (size[0] >= 2560 ? 80 : 64)) && grid[0].label === 'Hesper at the harbour' && grid[1].label === 'Picture 2'
-        && !!shown && shown.thumb && shown.name === 'Hesper at the harbour' && J(fields?.portrait) === J({ e: 'pk-people', b: 'ph1' }), { refs, offer, grid, shown, fields });
+      ok(`P [${tag}] [successor] the face offers "Portrait", its grid holds this Board's two pictures, drawn; picking one saves a link to it and the face shows it`,
+        refs.every((r) => String(r).startsWith('file:')) && opened && offer === 'Portrait' && grid.length === 2 && grid.every((g) => g.drawn && g.side >= (size[0] >= 2560 ? 80 : 64)) && grid[0].label === 'Hesper at the harbour' && grid[1].label === 'Picture 2'
+        && !!shown && shown.drawn && J(fields?.portrait) === J({ e: 'pk-people', b: 'ph1' }), { refs, offer, grid, shown, fields });
       if (!first) continue;
       first = false;
 
@@ -118,19 +129,35 @@ await withHarness(async (app) => {
       ok('F: the Fields panel calls the picture fields "link · Picture" and the place "link · Place"', J(types) === J([['Crest', 'link · Picture'], ['Seat', 'link · Place']]), types);
 
       await openCard('ser');
-      await press('.board-popup [data-card-field="portrait"] .wz-cf-icon');
+      // PARKED (PRESETS-B, Dec 22, the face: Portrait and Crest are no longer rows; a press on the face opens the pictures). The former lines, verbatim:
+      //>await press('.board-popup [data-card-field="portrait"] .wz-cf-icon');
+      //>await closeCard();
+      //>const cleared = await saved('pk-people', 'ser');
+      //>ok('X: × clears a picture', !cleared?.portrait, cleared);
+      await press('.board-popup [data-card-face] button.wz-cf-face-open');
+      await press('.board-popup [data-card-face] [data-face-clear]', 900);
       await closeCard();
       const cleared = await saved('pk-people', 'ser');
-      ok('X: × clears a picture', !cleared?.portrait, cleared);
+      ok('X [successor]: "Clear" under the pictures takes it back', !cleared?.portrait, cleared);
 
       await open('pk-bare', room);
       await openCard('lone');
-      const none1 = await ev("(document.querySelector('.board-popup [data-card-field=\"portrait\"] [data-card-none]')?.textContent || '').trim()");
+      // PARKED (PRESETS-B, Dec 22, the face: Portrait and Crest are no longer rows; a press on the face opens the pictures). The former lines, verbatim:
+      //>const none1 = await ev("(document.querySelector('.board-popup [data-card-field=\"portrait\"] [data-card-none]')?.textContent || '').trim()");
+      //>await closeCard();
+      //>await openCard('reed');
+      //>const none2 = await ev("['crest', 'seat'].map((f) => (document.querySelector('.board-popup [data-card-field=\"' + f + '\"] [data-card-none]')?.textContent || '').trim())");
+      //>await closeCard();
+      //>ok('N: a Board with neither says "No Pictures on This Board Yet" and "No Places Yet"', none1 === 'No Pictures on This Board Yet' && J(none2) === J(['No Pictures on This Board Yet', 'No Places Yet']), { none1, none2 });
+      await press('.board-popup [data-card-face] button.wz-cf-face-open');
+      const none1 = await ev("(document.querySelector('.board-popup [data-card-face] [data-card-none]')?.textContent || '').trim()");
       await closeCard();
       await openCard('reed');
-      const none2 = await ev("['crest', 'seat'].map((f) => (document.querySelector('.board-popup [data-card-field=\"' + f + '\"] [data-card-none]')?.textContent || '').trim())");
+      await press('.board-popup [data-card-face] button.wz-cf-face-open');
+      const crest = await ev("(document.querySelector('.board-popup [data-card-face] [data-card-none]')?.textContent || '').trim()");
+      const none2 = [crest, await ev("(document.querySelector('.board-popup [data-card-field=\"seat\"] [data-card-none]')?.textContent || '').trim()")];
       await closeCard();
-      ok('N: a Board with neither says "No Pictures on This Board Yet" and "No Places Yet"', none1 === 'No Pictures on This Board Yet' && J(none2) === J(['No Pictures on This Board Yet', 'No Places Yet']), { none1, none2 });
+      ok('N [successor]: a Board with neither says "No Pictures on This Board Yet" under the face, and "No Places Yet"', none1 === 'No Pictures on This Board Yet' && J(none2) === J(['No Pictures on This Board Yet', 'No Places Yet']), { none1, none2 });
     }
   }
 });
