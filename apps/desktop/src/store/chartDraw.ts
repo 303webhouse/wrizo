@@ -35,6 +35,9 @@ export const CHART_INKS: Record<ChartTarget, ChartInks> = {
 
 const FONT = "'Source Sans 3 Variable','Source Sans 3','Source Sans Pro',sans-serif";
 
+// how much the real face may run over the estimate
+const SPARE = 1.08;
+
 /** A word's width at size `fs`, near enough to lay labels out with no page to measure on. */
 export function textWidth(s: string, fs: number): number {
   let w = 0;
@@ -74,9 +77,10 @@ function nice(m: number): [number, number] {
 
 // her name in at most `max` lines no wider than `width`; a word longer than the line, and whatever will not fit, ends in an ellipsis
 function wrap(name: string, width: number, fs: number, max: number): string[] {
+  const wide = (s: string) => textWidth(s, fs) * SPARE;
   const cut = (s: string): string => {
     let t = s;
-    while (t.length > 1 && textWidth(t + '…', fs) > width) t = t.slice(0, -1);
+    while (t.length > 1 && wide(t + '…') > width) t = t.slice(0, -1);
     return t.trimEnd() + '…';
   };
   const lines: string[] = [];
@@ -84,10 +88,10 @@ function wrap(name: string, width: number, fs: number, max: number): string[] {
   const words = name.split(' ');
   for (let i = 0; i < words.length; i++) {
     const next = line ? `${line} ${words[i]}` : words[i]!;
-    if (textWidth(next, fs) <= width) { line = next; continue; }
+    if (wide(next) <= width) { line = next; continue; }
     if (line) { lines.push(line); line = ''; }
     if (lines.length === max) { lines[max - 1] = cut(`${lines[max - 1]} ${words.slice(i).join(' ')}`); return lines; }
-    line = textWidth(words[i]!, fs) <= width ? words[i]! : cut(words[i]!);
+    line = wide(words[i]!) <= width ? words[i]! : cut(words[i]!);
   }
   if (line) lines.push(line);
   if (lines.length > max) { lines.length = max; lines[max - 1] = cut(`${lines[max - 1]} ${line}`); }
@@ -297,8 +301,9 @@ function round(pen: Pen,rows: readonly ChartRow[], w: number, h: number, colours
   for (const s of [...slices].sort((a, b) => a.i - b.i)) {
     const side = s.right ? 1 : -1;
     const [u1, v1] = at(s.mid, R * 1.015);
-    const [u2] = at(s.mid, R * 1.1);
-    const bend = cx + side * Math.max(Math.abs(u2 - cx), R * 0.5), end = cx + side * (R * 1.12 + fs * 0.9);
+    const [u2] = at(s.mid, R * 1.12);
+    const clear = Math.sqrt(Math.max(0, (R * 1.12) ** 2 - (s.y - cy) ** 2));
+    const bend = cx + side * Math.max(Math.abs(u2 - cx), clear), end = bend + side * fs * 0.9;
     o += `<path d="M${f(u1)} ${f(v1)}L${f(bend)} ${f(s.y)}H${f(end)}" fill="none" stroke="${pen.inks.axis}" stroke-width="1"/>`;
     const x = end + side * fs * 0.35, anchor = s.right ? 'start' : 'end';
     const all = s.beside ? s.lines : [...s.lines, ''];
