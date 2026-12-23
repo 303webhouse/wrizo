@@ -1,4 +1,6 @@
-import type { JournalEntry, Project } from '../types';
+import type { Box, JournalEntry, Project } from '../types';
+import { cardText } from './references';
+import { SOURCE_KIND_ID, referenceOf } from './sourceKind';
 import { firstLine } from './entryText';
 import { liveBoxes } from './boxTombstones';
 import { stripMarkdownConventions } from './draftFormat';
@@ -83,6 +85,15 @@ function withInkNote(body: string, entry: JournalEntry): string {
 // points at rather than duplicating that page's content here (the
 // referenced page gets its own full entry elsewhere in a multi-page export,
 // or can be downloaded directly on its own).
+// A SOURCE CARD'S DETAILS GO OUT WITH ITS WORDS: its words are its title once its boxes are filled, and a file that carried only the words would lose her authors and year
+function withSourceDetails(box: Box): string {
+  const text = box.text ?? '';
+  if (box.cardKind !== SOURCE_KIND_ID || !box.fields) return text;
+  const details = cardText(referenceOf(box.fields));
+  if (!details || text.trim() === details) return text;
+  return !text.includes('\n') && details.split('\n')[0] === text.trim() ? details : `${text}\n\n${details}`;
+}
+
 function boardBody(entry: JournalEntry, plainCards = false): string {
   // S4 (E1.1) — the whitelist INVERTED. This loop used to filter the boxes
   // down to a text/ink/page-pin whitelist and SILENTLY DROP everything else,
@@ -111,7 +122,8 @@ function boardBody(entry: JournalEntry, plainCards = false): string {
     if (box.kind === 'connection' || box.kind === 'board-meta') continue; // not cards — skipped by name (lane titles ride the header above)
     if (box.kind === 'text') {
       const title = firstLine(box.text ?? '');
-      parts.push(`## ${title}\n\n${plainCards ? stripMarkdownConventions(box.text ?? '') : (box.text ?? '')}`);   // the .txt reads the words [pageExport §1]
+      const words = withSourceDetails(box);
+      parts.push(`## ${title}\n\n${plainCards ? stripMarkdownConventions(words) : words}`);   // the .txt reads the words [pageExport §1]
     } else if (box.kind === 'ink') {
       parts.push(`## Ink card\n\n${INK_PLACEHOLDER}`);
     } else if (box.kind === 'page-pin') {
