@@ -17,6 +17,7 @@
 //   D21  no dashes and no edge on what was rolled: a name and a rolled line stand on a quiet fill (Fable, Dec 22, 12:52 pm)
 //   D22  in Nomad the mark, the tray and everything in it have square corners
 //   D23  the Board's own Undo, up from an earlier move, is put away by a dice press: it must not take back the move for the name (Fable, 1:52 pm)
+//   D26  by day, in Machina and Arbor, the tray stands on the dark bar (the top bar's own ground) and its words and its green read 4.5 to 1 or better on it (the Wrizors' world-a-05; Fable, Dec 22, 8:58 pm)
 //   D24  the helping green reads, 4.5 to 1 or better, in every theme by day and by night, wherever Studio writes with it: the tray's tag, the Tutor's "Asked" tag, the Board's "Not Placed Yet" 
 // RED on the tree without the build. Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-dice-screen.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -345,7 +346,7 @@ async function dress(app) {
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
   await ev(`(() => { window.wrizoCreateJournalPage({ id: 'dd-b', text: 'Salt road', pageType: 'board', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 'dd-varn', kind: 'text', text: 'Varn', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1 }] }); window.wrizoFlushNow(); return null; })()`);
-  const reads = []; const edged = []; const round = [];
+  const reads = []; const edged = []; const round = []; const bar = [];
   for (const [theme, room, page] of LOOKS) {
     const tag = `${theme} ${room ?? '-'} page ${page}`;
     await ev(`localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page, fade: 'on' }))}); location.hash = '#/page/dd-b'; null`);
@@ -366,6 +367,11 @@ async function dress(app) {
     const name = await ev("(() => { const e = document.querySelector('[data-dice-name]'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor, read: window.__ratio(e) }; })()");
     const trayTag = await ev("window.__ratio(document.querySelector('[data-dice-rolled]'))");
     await press('[data-dice-tool="roll"]'); await press('[data-dice-go]', 500);
+    if (room === 'light' && (theme === 'machina' || theme === 'plateau')) {
+      const day = await ev(`(() => { const top = document.querySelector('.chrome-top.sprint-nav') || document.querySelector('.desk-rail'); const tray = document.querySelector('[data-dice-tray]'); const words = [...tray.querySelectorAll('.wz-dice-label, .wz-dice-word, .wz-dice-tag, [data-dice-set], [data-dice-go] span, [data-dice-tool]')];
+        return { bar: top ? getComputedStyle(top).backgroundColor : null, tray: getComputedStyle(tray).backgroundColor, low: words.map((e) => [e.getAttribute('data-dice-tool') || e.className || e.tagName, window.__ratio(e)?.ratio]).filter(([, r]) => !(r >= 4.5)).slice(0, 6), words: words.length }; })()`);
+      if (!(day.bar && day.tray === day.bar && day.words > 8 && day.low.length === 0)) bar.push({ look: tag, ...day });
+    }
     // PARKED (the Wrizors' drawing, world-a-01, settled by Fable Dec 22, 4:21 pm: the fill is on the rolled word, its label stands outside), the old line verbatim:
     //   const line = await ev("(() => { const e = document.querySelector('[data-dice-line]'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor }; })()");
     const line = await ev("(() => { const e = document.querySelector('[data-dice-line] .wz-dice-word'); if (!e) return null; const c = getComputedStyle(e); return { edge: c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), fill: c.backgroundColor }; })()");
@@ -382,6 +388,7 @@ async function dress(app) {
   ok('D24 the helping green reads 4.5 to 1 or better: every theme, day and night, the tray\'s tag, the Asked tag and Not Placed Yet', rooms && reads.length === LOOKS.length * 3 && low.length === 0, low);
   ok('D21 what was rolled stands on a quiet fill with no edge and no dashes, in every theme, day and night', edged.length === 0, edged);
   ok('D22 in Nomad the mark, the tray and everything in it have square corners', round.length === 0, round);
+  ok('D26 by day in Machina and Arbor the tray stands on the dark bar, and its words and its green read 4.5 to 1 or better on it', bar.length === 0, bar);
 }
 
 for (const part of ['load', 'wide', 'press', 'noai', 'person', 'undo', 'dress']) {
