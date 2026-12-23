@@ -1,0 +1,166 @@
+// DRAFT'S LONG PAGES, LINES HELD IN CHUNKS (FIX; Nick's "yes, build it", Dec 23; Fable's bar, 10:04 am: the same words letter for letter, what she copies equal, an input method at both edges of a row, the
+// arrows and Home and End and select all taking what they take today). THE REAL APP, signed out. The same long run of made-up edits is made twice on the same Page: once as Draft is today, and once with
+// its lines held in chunks of four (the hook `window.__wzChunk`, so that almost every edit meets a chunk's edge). After every step both must read the same words and the same caret.
+//
+//   A1  every step of three seeds reads the same words and stands the caret at the same place, with chunks and without
+//   A2  what she copies is the same, plain and with styles, at every copy
+//   A3  what the browser reads back as her text (innerText) is the same
+//   A4  the chunked page really is chunked, and the shadow check of the rows (window.__wzVerifyRows) finds nothing
+//   A5  what is saved is what she sees
+// Each run also prints a hash of the whole run of states, so the same file run on the tree WITHOUT the change (where the hook means nothing) says what today's Draft did, letter for letter.
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/fix-draft-chunks-dec23.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+process.env.WS_REORG = '1';
+process.env.WS_ANON = '1';
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${JSON.stringify(detail).slice(0, 600)}]`}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = JSON.stringify;
+const ED = '.forward-only-editor';
+const SEEDS = [11, 23, 47];
+const STEPS = Number(process.env.WZ_STEPS || 1700);
+
+const rand = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const WORDS = ['the', 'harbour', 'kept', 'its', 'own', 'books', 'and', 'nobody', 'asked', 'why', 'quay', 'ledger', 'boats', 'morning', 'é', 'naïve', 'tide'];
+const startText = (seed) => {
+  const r = rand(seed * 7919);
+  const line = () => Array.from({ length: 1 + Math.floor(r() * 22) }, () => WORDS[Math.floor(r() * WORDS.length)]).join(' ') + '.';
+  const out = [];
+  for (let i = 0; i < 48; i++) out.push(i % 7 === 3 ? '' : i % 11 === 5 ? `- ${line()}` : i % 13 === 6 ? `## ${line()}` : i % 9 === 4 ? `**${line()}** and ${line()}` : line());
+  return out.join('\n');
+};
+
+// in the page: the words (the editor's own text, the guard taken out), the selection as offsets into them, and a DOM point for an offset
+const IN_PAGE = `(() => {
+  const ED = () => document.querySelector('${ED}');
+  const walk = (ed) => document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.md-eof-guard, .wz-seam') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  window.__wzText = () => { const w = walk(ED()); let n, s = ''; while ((n = w.nextNode())) s += n.data; return s; };
+  window.__wzOffset = (node, off) => { const ed = ED(); if (!node || !ed.contains(node)) return -1; const at = document.createRange(); at.setStart(node, off); at.collapse(true); const w = walk(ed); let n, sum = 0;
+    while ((n = w.nextNode())) { if (n === node) return sum + off; if (at.comparePoint(n, 0) >= 0) return sum; sum += n.data.length; } return sum; };
+  // the point for offset p: in line L at column c, inside that line's own row (an empty row holds the caret itself)
+  window.__wzPoint = (p) => { const ed = ED(); const text = window.__wzText(); const before = text.slice(0, p); const line = before.split('\\n').length - 1; const col = p - (before.lastIndexOf('\\n') + 1);
+    const row = ed.querySelectorAll('.wz-row')[line]; if (!row) return { node: ed, off: ed.childNodes.length };
+    const w = walk(row); let n, acc = 0; while ((n = w.nextNode())) { if (col <= acc + n.data.length) return { node: n, off: col - acc }; acc += n.data.length; } return { node: row, off: row.childNodes.length }; };
+  window.__wzSelect = (a, b) => { const ed = ED(); ed.focus({ preventScroll: true }); const x = window.__wzPoint(a), y = window.__wzPoint(b === undefined ? a : b); getSelection().setBaseAndExtent(x.node, x.off, y.node, y.off); return true; };
+  window.__wzState = () => { const s = getSelection(); return { text: window.__wzText(), a: window.__wzOffset(s.anchorNode, s.anchorOffset), f: window.__wzOffset(s.focusNode, s.focusOffset) }; };
+  if (!window.__wzCopyOn) { window.__wzCopyOn = 1; const take = (e) => { window.__wzCopied = [e.clipboardData.getData('text/plain'), e.clipboardData.getData('text/html')]; }; document.addEventListener('copy', take); document.addEventListener('cut', take); }
+  return true; })()`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'draft-chunks');
+  fs.mkdirSync(dir, { recursive: true });
+  await app.emulateDpr(1, 1366, 768);
+  let seq = 0;
+  const open = async (seed, chunk) => {
+    const id = `fdc-${seed}-${seq += 1}`;
+    await app.goto('/');
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-intake','0'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); null");
+    await app.reload();
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 25000 });
+    await ev(`window.wrizoCreateJournalPage(${J({ id, text: startText(seed), createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.__wzChunk = ${J(chunk)}; location.hash = '#/page/${id}'; null`);
+    await app.waitFor(`!!document.querySelector('${ED} .wz-row') && !document.querySelector('.wz-splash')`, { label: 'the page in Draft', timeout: 30000 });
+    await sleep(900);
+    await ev(IN_PAGE);
+    return id;
+  };
+  const key = async (k, mods = 0, vk, commands) => {
+    const p = { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: mods, ...(commands ? { commands } : {}) };
+    await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...p });
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p });
+  };
+
+  const run = async (seed, chunk) => {
+    const id = await open(seed, chunk);
+    const r = rand(seed);
+    const int = (n) => Math.floor(r() * n);
+    const word = () => WORDS[int(WORDS.length)];
+    const states = [], copies = [], inner = [];
+    let state = await ev('window.__wzState()');
+    const lineStart = (t, p) => t.lastIndexOf('\n', p - 1) + 1;
+    const lineEnd = (t, p) => { const e = t.indexOf('\n', p); return e < 0 ? t.length : e; };
+    const somewhere = () => int(state.text.length + 1);
+    const put = (a, b) => ev(`window.__wzSelect(${a}, ${b === undefined ? a : b})`);
+    const range = () => { const a = somewhere(); const b = Math.min(state.text.length, a + 1 + int(r() < 0.2 ? 600 : 90)); return r() < 0.3 ? [b, a] : [a, b]; };
+    await put(somewhere());
+    for (let i = 0; i < STEPS; i++) {
+      const roll = r() * 100;
+      let what;
+      // a page that has grown or shrunk too far is pulled back, so the run stays among rows and chunk edges
+      if (state.text.length > 9000) { what = 'trim'; await put(int(1000), int(1000) + 4000); await key('Backspace', 0, 8); }
+      else if (state.text.length < 1200) { what = 'grow'; await put(somewhere()); await app.cdp('Input.insertText', { text: startText(seed + i).slice(0, 2200) }); }
+      else if (roll < 22) { what = 'letter'; await app.typeKeys(WORDS[int(10)][0]); }
+      else if (roll < 30) { what = 'space'; await app.typeKeys(' '); }
+      else if (roll < 37) { what = 'enter'; await app.typeKeys('\n'); }
+      else if (roll < 45) { what = 'back'; await key('Backspace', 0, 8); }
+      else if (roll < 49) { what = 'delete'; await key('Delete', 0, 46); }
+      else if (roll < 55) { what = 'back at a row start'; await put(lineStart(state.text, somewhere())); await key('Backspace', 0, 8); }
+      else if (roll < 60) { what = 'delete at a row end'; await put(lineEnd(state.text, somewhere())); await key('Delete', 0, 46); }
+      else if (roll < 63) { what = 'select over rows, type'; const [a, b] = range(); await put(a, b); await app.typeKeys(word()[0]); }
+      else if (roll < 66) { what = 'select over rows, back'; const [a, b] = range(); await put(a, b); await key('Backspace', 0, 8); }
+      else if (roll < 68) { what = 'select over rows, enter'; const [a, b] = range(); await put(a, b); await app.typeKeys('\n'); }
+      else if (roll < 71) { what = 'many lines at once'; await app.cdp('Input.insertText', { text: `${word()}\n${word()} ${word()}\n\n${word()}` }); }
+      else if (roll < 73) { what = 'paste many lines'; await ev(`(() => { const dt = new DataTransfer(); dt.setData('text/plain', ${J(`${word()}\n${word()}\n${word()}`)}); document.querySelector('${ED}').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`); }
+      else if (roll < 75) { what = 'cut'; const [a, b] = range(); await put(a, b); await key('x', 2, 88, ['cut']); }
+      else if (roll < 79) { what = 'undo'; await key('z', 2, 90); }
+      else if (roll < 81) { what = 'redo'; await key('y', 2, 89); }
+      else if (roll < 88) { const k = [['ArrowLeft', 37], ['ArrowUp', 38], ['ArrowRight', 39], ['ArrowDown', 40], ['Home', 36], ['End', 35]][int(6)]; const shift = r() < 0.3 ? 8 : 0; what = `${shift ? 'shift ' : ''}${k[0]}`; await key(k[0], shift, k[1]); }
+      else if (roll < 88.5) { what = 'select all, then an arrow'; await key('a', 2, 65, ['selectAll']); states.push(J(await ev('window.__wzState()'))); await key(r() < 0.5 ? 'ArrowLeft' : 'ArrowRight', 0, r() < 0.5 ? 37 : 39); }
+      else if (roll < 92) { what = 'an input method at a row edge'; const p = somewhere(); await put(r() < 0.5 ? lineStart(state.text, p) : lineEnd(state.text, p)); await app.ime(r() < 0.5 ? 'é' : 'ñañ'); }
+      else if (roll < 96) {
+        const times = r() < 0.6 ? 1 : r() < 0.5 ? 2 : 3;
+        what = `press x${times}`;
+        const at = await ev(`(() => { const rows = [...document.querySelectorAll('${ED} .wz-row')].filter((x) => { const q = x.getBoundingClientRect(); return q.top > 80 && q.bottom < innerHeight - 60; }); if (!rows.length) return null; const q = rows[Math.floor(${r()} * rows.length)].getBoundingClientRect(); return { x: Math.round(q.left + 2 + ${r()} * Math.min(q.width - 4, 500)), y: Math.round(q.top + Math.min(q.height - 2, 10)) }; })()`);
+        if (at) for (let c = 1; c <= times; c++) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: c }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: c }); }
+      } else { what = 'caret moved'; await put(somewhere()); }
+      state = await ev('window.__wzState()');
+      states.push(`${what}\u0001${state.a},${state.f}\u0001${state.text}`);
+      if (i % 40 === 39) {
+        const [a, b] = range();
+        await put(a, b);
+        await ev('window.__wzCopied = null');
+        await key('c', 2, 67, ['copy']);
+        copies.push(J(await ev('window.__wzCopied')));
+        inner.push(await ev(`document.querySelector('${ED}').innerText.replace(/\\u200B/g, '')`));
+        await put(somewhere());
+        state = await ev('window.__wzState()');
+      }
+    }
+    await sleep(600);
+    await ev('window.wrizoFlushNow(); null');
+    const saved = await ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${id}') || {}).text`);
+    const chunks = await ev(`document.querySelectorAll('${ED} .wz-chunk').length`);
+    const mism = await ev('(window.__wzRowsMismatches || []).slice(0, 3)');
+    state = await ev('window.__wzState()');
+    return { states, copies, inner, saved, chunks, mism, text: state.text };
+  };
+
+  const all = [];
+  for (const seed of SEEDS) {
+    const flat = await run(seed, null);
+    const chunked = await run(seed, { at: 8, size: 4 });
+    const first = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) return i; return -1; };
+    const i = first(flat.states, chunked.states);
+    const short = (s) => (s ?? '').split('\u0001').map((x) => x.slice(0, 200));
+    ok(`A1 seed ${seed}: ${flat.states.length} steps read the same words and the same caret, with chunks and without`, i < 0, i < 0 ? '' : { step: i, flat: short(flat.states[i]), chunked: short(chunked.states[i]) });
+    const c = first(flat.copies, chunked.copies);
+    ok(`A2 seed ${seed}: ${flat.copies.length} copies are the same, plain and with styles`, flat.copies.length > 0 && c < 0 && flat.copies.some((x) => x !== 'null'), c < 0 ? '' : { at: c, flat: flat.copies[c]?.slice(0, 200), chunked: chunked.copies[c]?.slice(0, 200) });
+    const n = first(flat.inner, chunked.inner);
+    ok(`A3 seed ${seed}: the browser reads her text back the same (innerText)`, n < 0, n < 0 ? '' : { at: n });
+    ok(`A4 seed ${seed}: the chunked page holds chunks (${chunked.chunks}), and the rows' shadow check finds nothing`, chunked.chunks > 3 && flat.chunks === 0 && !chunked.mism.length && !flat.mism.length, { chunks: chunked.chunks, mism: chunked.mism });
+    ok(`A5 seed ${seed}: what is saved is what she sees`, chunked.saved === chunked.text && flat.saved === flat.text, { saved: chunked.saved?.length, seen: chunked.text.length });
+    const hash = (x) => crypto.createHash('sha1').update(x.states.join('\u0002') + x.copies.join('\u0002') + x.inner.join('\u0002')).digest('hex').slice(0, 16);
+    all.push(`seed ${seed}: without ${hash(flat)}, with ${hash(chunked)}`);
+    console.log('HASH ' + all.at(-1));
+  }
+  fs.writeFileSync(path.join(dir, 'hashes.txt'), all.join('\n') + '\n');
+});
+
+const failed = checks.filter((c) => !c.pass);
+console.log(`\nFIX-DRAFT-CHUNKS VERIFY: ${failed.length ? `FAIL — ${failed.length}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
+if (failed.length) process.exitCode = 1;
