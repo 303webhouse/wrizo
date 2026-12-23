@@ -104,7 +104,9 @@ const STATE = `(() => {
   // SUPERSEDED (Nov 22, train I2: the reorg's Arbor sheets are part of the global stylesheet by design and key their rules on the room and tab attributes, [data-arbor2-room] and [data-arbor2-off], so the old proxy 'any rule mentions arbor2-' reads them as the mockup). The original, verbatim:
   // for (const ss of document.styleSheets) { try { for (const rule of ss.cssRules) { if (String(rule.cssText).includes('arbor2-')) { arborRule = true; break; } } } catch {} if (arborRule) break; }
   // SUCCESSOR: a rule of the MOCKUP's own (arbor-v2.css): one that names a class only the mockup draws (its bar, pergola, doors, sun, vines, logo, moss, page shadow, front); the reorg sheets name none of these (the self-check below holds that)
-  const MOCK = /arbor2-(bar|pergola|door|pagesh|vine|sun|front|logo|moss|brown)/;
+  // SUPERSEDED (Fable, Dec 23: the dice tray by day borrows the bar's own colours, var(--arbor2-bar); a token is not the mockup's class). The original, verbatim:
+  // const MOCK = /arbor2-(bar|pergola|door|pagesh|vine|sun|front|logo|moss|brown)/;
+  const MOCK = /\\.arbor2-(bar|pergola|door|pagesh|vine|sun|front|logo|moss|brown)/;
   for (const ss of document.styleSheets) { try { for (const rule of ss.cssRules) { if (MOCK.test(String(rule.cssText))) { arborRule = true; break; } } } catch {} if (arborRule) break; }
   const mockSelf = MOCK.test('.arbor2-bar{x:y}') && MOCK.test('.arbor2-pergola{x:y}') && !MOCK.test(":root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .reorg-parts-row{x:y}") && !MOCK.test(":root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2 #wz-tutor-tab-plan{x:y}");
   const f = document.querySelector('.wz-rhizome-field'), seg = f && f.querySelector('.wz-rhizome-seg');

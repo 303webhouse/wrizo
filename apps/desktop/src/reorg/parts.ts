@@ -113,9 +113,10 @@ export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').tri
 // SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words
 export const firstSlug = (e: JournalEntry): string => cleanName(e.script?.scenes.find(s => s.heading?.t === 'scene' && s.heading.text.trim())?.heading.text ?? '').toUpperCase();
 export const standIn = (e: JournalEntry): string => (e.pageType === 'script' ? firstSlug(e) : firstWords(e.text ?? ''));
-// a screenplay Part's words are counted once per save: the list is read again while she types, and a script's text is long
+// A PART'S WORDS ARE COUNTED ONCE PER SAVE: the list is read again on every key she types (the Back menu's). It was so for a screenplay alone; a prose Part's count went through the one counter each time, over the words as last
+// saved, and threw away the answer that counter had just kept for the words on the page: five counts of the whole page a key, 9 ms of it at 50,000 words (Fable, Dec 23)
 const counted = new Map<string, { text: string; words: number }>();
-export function scriptWordCount(id: string, text: string): number {
+export function partWordCount(id: string, text: string): number {
   const was = counted.get(id);
   if (was && was.text === text) return was.words;
   const words = wordCount(text);
@@ -175,7 +176,7 @@ function toPart(e: JournalEntry, docId: string, index: number, level: PartLevel)
     template: (e.pageSettings?.template as PageTemplate | undefined) ?? null,
     lengthLimit: k.lengthLimit && typeof k.lengthLimit.max === 'number' && (k.lengthLimit.unit === 'words' || k.lengthLimit.unit === 'characters') ? { unit: k.lengthLimit.unit, max: k.lengthLimit.max } : null,
     kind: isScript ? 'script' : 'text',
-    words: isScript ? scriptWordCount(e.id, text) : wordCount(text), chars: text.length,
+    words: partWordCount(e.id, text), chars: text.length,
     carries: carriesMore(e),
   };
 }
