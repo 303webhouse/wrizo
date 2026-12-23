@@ -168,8 +168,11 @@ await withHarness(async (app) => {
   const z2 = await app.evalJs(READ);
   await app.evalJs(press('[data-split-zoom="fit"]')); await sleep(300);
   const z3 = await app.evalJs(READ);
-  ok('Z1 Ctrl+wheel zooms in about the pointer (the canvas point under it stays put); Zoom Out zooms out; Fit brings the scale to 1 and the pan home, every card at its V1 place',
-    anchored && !!z2 && z2.scale < z1.scale && !!z3 && z3.scale === 1 && z3.pan === '0,0' && placed(z3) && JSON.stringify(z3.cards.map((c) => [c.id, Math.round(c.l), Math.round(c.t)])) === JSON.stringify(v1.cards.map((c) => [c.id, Math.round(c.l), Math.round(c.t)])),
+  // PARKED, NOT DELETED (Dec 23, 2026: a Board beside a Page is laid out no narrower than 1000 (Fable, 10:42 am), so at 1920 its side, 759 wide, shows it at .759 when Fit is pressed); every Card stands at its own share of the canvas, as in V1. It was:
+  //> ok('Z1 ...; Fit brings the scale to 1 and the pan home, every card at its V1 place', anchored && ... z3.scale === 1 && z3.pan === '0,0' && placed(z3) && the cards' own px === V1's
+  const whole = await app.evalJs("(() => { const s = document.querySelector('[data-split-board-wrap]').clientWidth; return Math.round(1000 * Math.min(1, s / Math.max(s, 1000))) / 1000; })()");
+  ok('Z1 Ctrl+wheel zooms in about the pointer (the canvas point under it stays put); Zoom Out zooms out; Fit shows the whole width and brings the pan home, every card at its own place',
+    anchored && !!z2 && z2.scale < z1.scale && !!z3 && Math.abs(z3.scale - whole) <= 0.002 && z3.pan === '0,0' && placed(z3),
     { s: [z0 && z0.scale, z1 && z1.scale, z2 && z2.scale, z3 && z3.scale], anchored, pan: z3 && z3.pan });
 
   // double-clicks, inside the N1 window: on a card and on the empty canvas
