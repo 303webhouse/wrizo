@@ -6,7 +6,7 @@ import { getUserPageDefaults } from '../store/pageDefaults';
 import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
-import { setDocSetting, styleGuideOf } from './docSettings';
+import { setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
 import {
   PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, quickPreset, specialName, specialOf, specialTemplate,
   type DocStyle, type PageSetupPatch, type Preset, type SpecialKind,
@@ -116,6 +116,7 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script' || e.pageSettings?.kind === 'screenplay';
   if ((preset.kind === 'screenplay') !== isScreenplay) return { ok: false, reason: 'wrong-kind' };
   const style = styleOf(entryId);
+  const hadWords = partsOfDoc(doc.docId).some(p => p.words > 0);   // read before the preset adds its own: it adds none
   const plan = planPreset(preset, style, partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));
   const setup = preset.kind === 'standard' ? pageSetupFor(style) : null;
   const tplOf = (name: string) => { const s = specialOf({ id: '', name, template: null }); return s ? specialTemplate(s) : null; };
@@ -139,7 +140,9 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   // Session Notes: the one preset that says what the Doc IS, so the action at its Sections' head can know it (a new value of the Doc's kind; Nick, Dec 9)
   const set = preset.docKind ? getProject(doc.docId) : null;
   if (set && preset.docKind) saveProject({ ...set, kind: preset.docKind });
-  // a preset of the app's gives the Page its type (Fable, Dec 22, 8:10 pm; INK's table): her menus follow the door she used. A Blank one leaves none; a script needs none; her typed list changes nothing
-  if (PRESET_TYPE[preset.id] !== undefined) setDocSetting(entryId, { menuType: typeOfPreset(preset.id) });
+  // a preset of the app's gives the Page its type (Fable, Dec 22, 8:10 pm; INK's table): her menus follow the door she used. A preset never takes a type away (8:58 pm): it gives one to an empty Page, or to a Page
+  // that has none; on a Page with words of hers and a type it adds its Sections and leaves the type alone (Page Settings' Type row changes it). Blank and script give none; her typed list is not in the table
+  const type = typeOfPreset(preset.id);
+  if (type && (!hadWords || !menuTypeOf(entryId))) setDocSetting(entryId, { menuType: type });
   return { ok: true, made, reused: plan.reuse };
 }
