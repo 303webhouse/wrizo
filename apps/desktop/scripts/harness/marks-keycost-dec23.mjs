@@ -36,7 +36,7 @@ try { await withHarness(async (app) => {
   };
   const profile = async () => {
     await ev(`(() => { const ed = document.querySelector('${ED}'); ed.focus({ preventScroll: true }); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); return true; })()`);
-    await app.typeKeys('aaaaa'); await sleep(500);
+    await app.typeKeys('aaaaa'); await sleep(3500);   // the autosave of the warm-up keys (2 s after the last) is over before the profile starts
     await app.cdp('Profiler.enable', {});
     await app.cdp('Profiler.setSamplingInterval', { interval: 100 });
     await app.cdp('Profiler.start', {});
@@ -47,7 +47,8 @@ try { await withHarness(async (app) => {
     const self = new Map();
     const byId = new Map(p.nodes.map((n) => [n.id, n]));
     p.samples.forEach((id, i) => { const n = byId.get(id); const f = n.callFrame; const key = `${f.functionName || '(anon)'} ${String(f.url).split('/').slice(-2).join('/')}:${f.lineNumber + 1}`; self.set(key, (self.get(key) || 0) + (p.timeDeltas[i] || 0) / 1000); });
-    return { wall, self };
+    const busy = [...self.entries()].filter(([k]) => !/^\((idle|program|root)\)/.test(k)).reduce((x, [, v]) => x + v, 0);
+    return { wall, self, busy };
   };
   await open();
   const none = await profile();
@@ -57,6 +58,7 @@ try { await withHarness(async (app) => {
   const rows = [...new Set([...none.self.keys(), ...withMarks.self.keys()])].map((k) => ({ k, none: (none.self.get(k) || 0) / 60, marks: (withMarks.self.get(k) || 0) / 60 })).map((r) => ({ ...r, d: r.marks - r.none }));
   rows.sort((a, b) => b.d - a.d);
   console.log(`  [KEYCOST] 60 keys: wall none ${none.wall} ms, with 200 marks ${withMarks.wall} ms (per key ${(none.wall / 60).toFixed(1)} vs ${(withMarks.wall / 60).toFixed(1)})`);
+  console.log(`  [KEYCOST] the page's own JavaScript, all functions, per key: none ${(none.busy / 60).toFixed(2)} ms, with 200 marks ${(withMarks.busy / 60).toFixed(2)} ms`);
   console.log('  [KEYCOST] self ms per key, the functions whose own time grew most (marks minus none):');
   for (const r of rows.slice(0, 14)) console.log(`  [KEYCOST]   ${r.d >= 0 ? '+' : ''}${r.d.toFixed(2)}  (${r.none.toFixed(2)} -> ${r.marks.toFixed(2)})  ${r.k}`);
   ok('KEYCOST the profile ran on both pages and named what grew', rows.length > 5 && none.self.size > 5 && withMarks.self.size > 5, J({ rows: rows.length }));

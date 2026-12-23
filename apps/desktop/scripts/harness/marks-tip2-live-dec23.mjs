@@ -63,6 +63,12 @@ try { await withHarness(async (app) => {
 
   await open(ID);
   const geo0 = await geometry();
+  const panelNow = () => ev("(() => { const p = document.querySelector('.wz-tutor-panel'); const d = document.documentElement; return { open: p && p.getAttribute('data-open'), writing: d.getAttribute('data-writing'), ae: document.activeElement && (document.activeElement.className || document.activeElement.tagName) }; })()");
+  const panel0 = await panelNow();
+  await wake();   // CONTROL: the same real mouse moves with no mark on the page; the page must be where it is after them whatever the marks do
+  const geoCtl = await geometry();
+  const panelCtl = await panelNow();
+  console.log(`  [Q3] control (no mark), before ${J(geo0.rect)} ${J(panel0)}; after real mouse moves ${J(geoCtl.rect)} ${J(panelCtl)}`);
   const [a1] = [TEXT.indexOf('folded in his pocket')];
 
   // Q1: the Comment button
@@ -94,7 +100,7 @@ try { await withHarness(async (app) => {
   const geoShut = await geometry();
   await press('[data-marks-eye]', 500);
   console.log(`  [Q3] editor rect: no mark ${J(geo0.rect)}; Comment, box open ${J(geoOn.rect)}; chrome dissolved ${J(geoDim.rect)}; chrome woken ${J(geoWoke.rect)}; eye shut ${J(geoShut.rect)}`);
-  ok('Q3 the page stands still: the editor\'s rect and every row\'s first word are the same with no mark, with the Comment (its number and box open) and with the eye shut', J(geo0) === J(geoOn) && J(geoOn) === J(geoShut), J({ a: geo0.rect, b: geoOn.rect, dim: geoDim.rect, woke: geoWoke.rect, c: geoShut.rect }));
+  ok('Q3 the page stands still: the editor\'s rect and every row\'s first word are the same with no mark, with the Comment (its number and box open) and with the eye shut', J(geoOn) === J(geoCtl) && J(geoDim) === J(geoCtl) && J(geoWoke) === J(geoCtl) && J(geoShut) === J(geoCtl), J({ a: geo0.rect, ctl: geoCtl.rect, b: geoOn.rect, dim: geoDim.rect, woke: geoWoke.rect, c: geoShut.rect, panelCtl, panelWoke: await panelNow() }));
 
   // Q4: Esc, caret back, one Undo step for the words
   await ev("document.querySelector('[data-mark-words]')?.focus(); true");
@@ -120,7 +126,7 @@ try { await withHarness(async (app) => {
   await press('[data-marks] [data-mark-colour="1"]', 600);
   const still = await liveMarks(ID);
   const openedAgain = (await boxRect()) !== null;
-  ok('Q5 a number in the margin opens its box; the same colour over a Comment\'s own words opens the box and does NOT take the Comment off', nBefore.length === 1 && opened && openedAgain && still.length === 1 && still[0].note === 'Keep this, do not explain it.', J({ n: nBefore.length, opened, openedAgain, still: still.map((m) => m.note) }));
+  ok('Q5 a number in the margin opens its box; the same colour over a Comment\'s own words opens the box and does NOT take the Comment off', nBefore.length === 1 && opened && openedAgain && still.length === 1 && still[0].note === 'Keep this, do not explain it.', J({ un: unreached.slice(-2), sel: await ev('String(getSelection())'), n: nBefore.length, opened, openedAgain, still: still.map((m) => m.note) }));
   await ev("document.querySelector('[data-mark-box-close]')?.click(); true"); await sleep(400);
 
   // Q6: words deleted
@@ -156,7 +162,7 @@ try { await withHarness(async (app) => {
     const cw = c.querySelector('.wz-marks-comment-words'), cq = c.querySelector('.wz-marks-said .wz-marks-words'), hw = h.querySelector('.wz-marks-words'), n = c.querySelector('.wz-marks-num'), sw = h.querySelector('.wz-marks-swatch'), go = c.querySelector('.wz-marks-go');
     const r = (el) => el.getBoundingClientRect(), f = (el) => getComputedStyle(el);
     return { cwLeft: r(cw).left, hwLeft: r(hw).left, numW: r(n).width, swW: r(sw).width, numMid: r(n).top + r(n).height / 2, cwMid: r(cw).top + r(cw).height / 2,
-      face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: r(c) };
+      face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: { left: r(c).left, top: r(c).top } };
   })()`);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 650, buttons: 0 }); await sleep(500);
   const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
