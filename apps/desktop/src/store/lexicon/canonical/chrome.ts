@@ -2007,6 +2007,10 @@ export const CANONICAL_CHROME = {
   styleGuideApa: 'APA',
   styleGuideChicago: 'Chicago',
   styleGuideAp: 'AP',
+  // THE TYPED TEXT TAB (round 2 section 3): a Poem's lines, and the eye at the foot
+  reorgTextLines: 'Lines',
+  reorgEyeHidden: '{n} Hidden',
+  reorgEyeShown: '{n} Shown',
   // PAGE SETTINGS' TWO ROWS (round 2 section 7): the type of a Page and its middle tab
   reorgTypeLabel: 'Type',
   reorgTypeBlank: 'Blank',

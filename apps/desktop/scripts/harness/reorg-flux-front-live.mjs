@@ -172,8 +172,12 @@ await withHarness(async (app) => {
   // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes; the head menu no longer holds Frame). As it stood, verbatim:
   // ok('FF3 [successor] SECTIONS\' head menu holds Style guide, Frame, Special sections and Presets, in node dress, and Frame opens the page setup',
   //   !!menu && ['Style guide', 'Frame', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
-  ok('FF3 [successor 2] SECTIONS\' head menu holds Style guide, Special sections and Presets, in node dress, and no Frame row: the page setup is the Text tab\'s fold',
-    !!menu && ['Style guide', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup });
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the kind box is gone; Presets is a button on the Sections heading that opens its list at once, Special Sections a button beside New Section, the Style Guide is in Page Settings). As it stood:
+  // ok('FF3 [successor 2] SECTIONS\' head menu holds Style guide, Special sections and Presets, in node dress, and no Frame row: the page setup is the Text tab\'s fold',
+  // !!menu && ['Style guide', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup });
+  const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: (document.querySelector('[data-doc-menu-item=special]')?.textContent || '').replace(/[▸▾]/g, '').trim() }))()");
+  ok('FF3 [successor 3] SECTIONS: the Presets list opens in node dress with no Frame row, and Special Sections stands beside New Track: the page setup is the Text tab\'s fold',
+    !!menu && doors.list && doors.special === 'Special Sections' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
   const inMenu = await app.evalJs(PAGE);
   await app.evalJs(press('[data-doc-kind]')); await sleep(300);
   await tab(app, 'text');

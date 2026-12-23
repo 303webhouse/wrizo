@@ -1,4 +1,6 @@
 import { liveBoxes } from '../store/boxTombstones';
+import { menuTypeOf } from '../reorg/docSettings';
+import { tabWordFor } from '../reorg/pageTypes';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
@@ -994,7 +996,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     label: rowName,
   } : undefined;
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
-    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
+    items: [{ id: 'plan' as const, label: tabWordFor(menuTypeOf(entry.id), 'plan') ?? t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: tabWordFor(menuTypeOf(entry.id), 'gathered') ?? t('drawerPlaceNotes'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
     onChange: setRightTab,
     label: t('reorgBackTabsLabel'),

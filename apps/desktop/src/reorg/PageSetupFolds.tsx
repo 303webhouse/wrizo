@@ -6,8 +6,11 @@ import { PageSetupZone } from '../components/cascade/PagePanel';
 import { TextFold } from './TextFolds';
 import { DrawerNote } from '../components/DrawerNote';
 import { hasSections } from './pageSetupScope';
+import { partsOfDoc } from './parts';
 import { HELD_KEYS, useStyleHold } from './styleHold';
 import { PageTypeRows } from './PageTypeRows';
+import { StyleGuideRow } from './StyleGuideRow';
+import { HeldRows } from './HeldRows';
 import { flushNow } from '../store/persistence';
 
 const STYLE_ROWS = new Set(HELD_KEYS);
@@ -21,7 +24,7 @@ export function PageSetupFolds({ entryId, fallback, flush = flushNow }: { entryI
   const [, bump] = useReducer((n: number) => n + 1, 0);
   const entry = getJournalEntry(entryId) ?? fallback;
   // a Paper and an Article: Margins, Line Spacing and Page Numbers live with the Style Guide above (round 2 section 6, "one home each"), and Section Settings' three are greyed while the guide holds them
-  const { styled, locked } = useStyleHold(entryId);
+  const { styled } = useStyleHold(entryId);
   // "Apply to All Sections": not remembered. Unticked each time the fold opens (and shut), so a tick never outlives the moment she meant it.
   const [all, setAll] = useState(false);
   return (
@@ -30,11 +33,16 @@ export function PageSetupFolds({ entryId, fallback, flush = flushNow }: { entryI
       <TextFold k="pagesetup" on label={t('reorgDocPageSetup')} onToggle={() => setAll(false)} aside={<DrawerNote label="About export and print">{t('pageSetupExportNote')}</DrawerNote>}>
         {/* TYPE and MIDDLE TAB at its head (round 2 section 7; picture 16), then a hairline, then today's rows */}
         <PageTypeRows entryId={entryId} flush={flush} />
+        {/* the Style Guide, where no Style tab holds it (picture 16) */}
+        {!styled && <StyleGuideRow entryId={entryId} flush={flush} />}
         <PageSetupZone entry={entry} switches scope="page" onWrote={bump} applyAll={all} onApplyAll={setAll} noteUp hideKeys={styled ? STYLE_ROWS : undefined} />
       </TextFold>
       {hasSections(entryId) && (
-        <TextFold k="sectionsetup" on label={t('reorgDocSectionSetup')}>
-          <PageSetupZone entry={entry} switches scope="section" onWrote={bump} lockKeys={locked} />
+        // Section Settings says which Section (Fable, Dec 22, 9:19 pm; the drawing's "Section Settings Results")
+        <TextFold k="sectionsetup" on label={t('reorgDocSectionSetup')} after={entry.projectId ? partsOfDoc(entry.projectId).find((p) => p.id === entryId)?.name : undefined}>
+          {/* a Paper's and an Article's Section Settings: the three rows with their own "Set by" line and Change (picture menus-2-12), then its headers and footers */}
+          {styled && <HeldRows entryId={entryId} scope="section" flush={flush} />}
+          <PageSetupZone entry={entry} switches scope="section" onWrote={bump} hideKeys={styled ? STYLE_ROWS : undefined} />
         </TextFold>
       )}
     </div>

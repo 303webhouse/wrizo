@@ -2,6 +2,7 @@
  *
  * HOW TO WEAR IT: put `data-drawn` on the tab's body (or any box inside a menu). Everything in it takes:
  *   BUTTON    .mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn      one step above the ground at rest
+ *             (and the Sections tab's own: .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon)
  *   CHOSEN    the same with data-on / aria-checked / aria-pressed 'true', or .on                                     tinted, its line under it
  *   BOX       .reorg-v2-style-btn, .wz-type-face, .reorg-v2-fontbox, .wz-type-num, .wz-type-num-box, .wz-page-setup-text, .drawn-box
  *   STEPPER   the type control's − 12 + (and .drawn-step > .drawn-btn, .drawn-box, .drawn-btn)                       − and + bare, the number a box
@@ -28,28 +29,33 @@
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]{ --drawn-fill:#FFFEF6; --drawn-tint:color-mix(in srgb, #FF9800 16%, #FFFEF6); --drawn-chosen-ink:var(--text-hi); --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 70%, var(--drawn-ground)); }
 
 /* BUTTON */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn){
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon){
   background:var(--drawn-fill); border-color:transparent; box-shadow:none; outline-offset:1px; color:var(--drawn-ink);
   min-height:var(--drawn-h); font-size:var(--drawn-words);
 }
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
 /* CHOSEN */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-icon):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
   background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line);
 }
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]:not(#_) .wz-page-setup-chip:is([aria-checked='true'], [aria-pressed='true']){ box-shadow:none; }   /* by day Nomad's line is his hand stroke (nomad-v1.css), already under it */
+/* a button with words has room at its sides (Fable, 9:23 pm: "+ New Section" touched both ends) */
+:root [data-drawn]:not(#_) :is(.reorg-parts-tool, .reorg-dockind-btn){ padding-left:10px; padding-right:10px; }
 /* BOX */
 :root [data-drawn]:not(#_) :is(.reorg-v2-style-btn, .wz-type-face, .reorg-v2-fontbox, .wz-type-num, .wz-type-num-box, .wz-page-setup-text, .drawn-box){
   background:var(--drawn-fill); border-color:transparent; color:var(--drawn-ink); min-height:var(--drawn-h); font-size:var(--drawn-words);
 }
 :root [data-drawn]:not(#_) .reorg-v2-fontbox > .wz-type-face{ background:none; }
 :root [data-drawn]:not(#_) .wz-type-num-box .wz-type-num{ background:none; }
+/* NOTHING SHRINKS (the S4b floor): the Font box keeps its 14 where the size table is smaller, and Arbor's chip words their 13 */
+:root[data-theme='machina'] [data-drawn]:not(#_) .wz-type-face, :root[data-theme='plateau'] [data-drawn]:not(#_) .wz-type-face, :root[data-theme='flux'] [data-drawn]:not(#_) .wz-type-face{ font-size:max(14px, var(--drawn-words)); }
+:root[data-theme='plateau'] [data-drawn]:not(#_) .wz-page-setup-chip{ font-size:max(13px, var(--drawn-words)); }
 /* STEPPER: − and + bare beside the number's box */
 :root [data-drawn]:not(#_) :is(.wz-type-step, .drawn-step > .drawn-btn){ background:none; }
 /* a row of buttons sits 2px apart */
 :root [data-drawn]:not(#_) :is(.wz-page-setup-seg, .wz-sliver-format){ gap:2px; }
 /* OFF: the fill stays only where it is chosen */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-style-btn):is(:disabled, [aria-disabled='true']){
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-style-btn, .reorg-parts-tool):is(:disabled, [aria-disabled='true']){
   background:none; color:var(--drawn-quiet); opacity:1; filter:none; cursor:default;
 }
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .drawn-btn):is(:disabled, [aria-disabled='true']):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){

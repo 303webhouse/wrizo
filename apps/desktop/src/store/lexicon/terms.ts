@@ -393,6 +393,7 @@ export type DeskTermId =
   | 'structureStyleGuideLabel'
   | 'kindNormal' | 'kindScreenplay' | 'kindResearch'
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
+  | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
   // ITEM 83 M6 (R13.ii) — the board's Place-page list. The heading is a VERB

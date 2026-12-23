@@ -79,13 +79,19 @@ const menuItems = async (app) => {
   return (await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))")) || [];
 };
 const openFold = async (app) => {
-  const items = await menuItems(app);
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // const items = await menuItems(app);
+  await menuItems(app);   // opens Sections and its Presets list
   // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
   // if (!items.includes('templates')) return null;
-  if (!items.includes('presets')) return null;
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // if (!items.includes('presets')) return null;
+  if (!(await app.evalJs("!!document.querySelector('[data-doc-menu] [data-doc-sub=presets]')"))) return null;
   // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
   // if (!(await app.evalJs("!!document.querySelector('[data-doc-sub=\"templates\"]')"))) await press(app, '[data-doc-menu] [data-doc-menu-item="templates"]');
-  if (!(await app.evalJs("!!document.querySelector('[data-doc-sub=\"templates\"]')"))) await press(app, '[data-doc-menu] [data-doc-menu-item="presets"]');
+  // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+  // if (!(await app.evalJs("!!document.querySelector('[data-doc-sub=\"templates\"]')"))) await press(app, '[data-doc-menu] [data-doc-menu-item="presets"]');
+  // (the list is open already)
   return app.evalJs(`[...document.querySelectorAll('[data-doc-sub="templates"] [data-template]')].map((b) => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { key: b.getAttribute('data-template'), word: (b.textContent || '').trim(), pressed: b.getAttribute('aria-pressed'), hit: !!t && (t === b || b.contains(t)) }; })`);
 };
 const RECTS = `(() => Object.fromEntries([['column', '.mode-pagecol'], ['paper', '.mode-page'], ['editor', '.forward-only-editor']].map(([k, s]) => { const e = document.querySelector(s); if (!e) return [k, null]; const r = e.getBoundingClientRect(); return [k, [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10)]; })))()`;
@@ -101,7 +107,10 @@ await withHarness(async (app) => {
     await sleep(400);
     const rows = await textRows(app);
     const items = await menuItems(app);
-    ok("P1 the control: Machina keeps its five rows on TEXT and its kind menu has no Templates fold", [...WANT, 'screenplay'].every((k) => rows.includes(k)) && items.length > 0 && !items.includes('templates'), { rows, items });
+    // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+    // ok("P1 the control: Machina keeps its five rows on TEXT and its kind menu has no Templates fold", [...WANT, 'screenplay'].every((k) => rows.includes(k)) && items.length > 0 && !items.includes('templates'), { rows, items });
+    const shapes = await openFold(app);
+    ok("P1 the control: Machina's TEXT holds no template row; her page shapes are in the Presets list (Blank, Outline, Title Page, Bibliography; no Screenplay)", rows.length === 0 && !!shapes && JSON.stringify(shapes.map((r) => r.key)) === JSON.stringify(WANT), { rows, shapes });
   });
 
   await guard('P2', async () => {
@@ -144,7 +153,10 @@ await withHarness(async (app) => {
     opened.script = await open(app, 'plateau', 'b116p-script', '.script-el');
     const items = await menuItems(app);
     await app.emulateDpr(1, 1366, 768);
-    ok('P5 Arbor, a screenplay: the kind menu has no Templates fold (Fable, until Convert exists)', items.length > 0 && !items.includes('templates'), { items });
+    // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
+    // ok('P5 Arbor, a screenplay: the kind menu has no Templates fold (Fable, until Convert exists)', items.length > 0 && !items.includes('templates'), { items });
+    const fold = await app.evalJs("({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), shapes: document.querySelectorAll('[data-doc-menu] [data-template]').length })");
+    ok('P5 Arbor, a screenplay: its Presets list holds no page shapes (Fable, until Convert exists)', fold.list && fold.shapes === 0, { items, fold });
   });
 
   ok('P0 the fixture: every page opened with its drawer', ['machina', 'prose', 'empty', 'words2', 'script'].every((k) => opened[k] === true), opened);

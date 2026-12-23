@@ -53,7 +53,10 @@ export const LAYOUT: Readonly<Record<PageType, Layout>> = {
 
 /** THE SIX PLACES AND THE WORD EACH TYPE GIVES THEM (round 2, section 2). The places never move and keep their jobs; only the word changes. T1 to T4 are WITH NICK: build with these as keys, and turn them on with his answer (`TAB_WORDS_RULED`). A tab whose new inside is not built keeps what it holds today under the new word. */
 export interface TabWords { text: string; middle: string; parts: string; plan: string; gathered: string; feedback: string }
-export const TAB_WORDS_RULED = false;
+export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default", and the Back menu's tabs for a script; Fable's 8:26 pm: turn the words on
+/** THE WORDS THAT ARE BUILT (Fable, Dec 22, 8:26 pm): "A tab whose inside isn't built keeps what it holds, under the word of what it holds: a paper's middle tab says Ink until Figures stands, a story's says Ink until Names does." A word is shown only when the tab behind it holds what the word promises. Scenes and Structure are the same Sections and the same Plan under the script's own word, so they stand; the rest wait for the lane that builds their inside, and each lane flips ITS word here in its own tip: Names (TUTOR-B), Figures (INK, Marks and Figures), Elements (TUTOR-B; the word also waits for Nick: he has asked whether it is the trade's own), Style (POLISH), Story Bible (PRESETS-B), Sources (TRUST). */
+// STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Scenes', 'Structure', 'Style']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,
@@ -145,7 +148,8 @@ export interface PageMenus {
 const todayMiddle = (type: PageType | null): MiddleTab => (type === 'script' ? 'none' : 'ink');
 const shown = (tab: TabKey): MiddleTab => (tab === 'names-script' || tab === 'names-story' ? 'names' : tab);
 
-function typeOf(facts: PageFacts): PageType | null {
+/** The type a Page IS, by the table's own rule: a Page whose structure is a script is a script whatever its Doc keeps (a real screenplay stores no type), a Board has none, and any other has the one she chose. Exported: the one reader of it (docSettings.menuTypeOf) and the unit. */
+export function typeOf(facts: PageFacts): PageType | null {
   if (facts.pageType === 'board') return null;
   if (facts.pageType === 'script') return 'script';
   return CHOSEN.includes(facts.menuType as PageType) ? (facts.menuType as PageType) : null;
@@ -222,4 +226,11 @@ export function menusFor(facts: PageFacts, built: ReadonlySet<TabKey> = BUILT_TO
   else if (swapsInk && keepInk) { middle = 'ink'; kept = true; }
   else middle = built.has(target) ? shown(target) : todayMiddle(type);
   return { type, middle, hiddenTools, front, more, hiddenQuestions: [...rule.questions], planShelf: rule.shelf, keptTools, keptInk: kept, eye: { text: hiddenTools.length, feedback: rule.questions.length }, tools: [...front, ...more, ...hiddenTools], swapped: swapped && middle === picked, frontGroups, headingLook: layout.headingLook, words: TAB_WORDS[type] };
+}
+
+/** THE ONE FUNCTION a tab asks for its word (every host, and every line that NAMES a tab): the type's word for the place when the words are ruled, the word's inside is built and it is not the standard word; null otherwise, and the host keeps its own word (its theme's, its language's). A Page with no type changes nothing. */
+export function tabWordFor(type: string | null | undefined, place: keyof TabWords, built: ReadonlySet<string> = WORDS_BUILT): string | null {
+  if (!TAB_WORDS_RULED || !type || !(type in TAB_WORDS)) return null;
+  const word = TAB_WORDS[type as PageType][place];
+  return word === STD_WORDS[place] || !built.has(word) ? null : word;
 }

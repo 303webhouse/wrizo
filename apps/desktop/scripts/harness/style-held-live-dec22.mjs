@@ -4,7 +4,8 @@
 //   S3  Change wakes them: no dot, no count
 //   S4  Narrow: the row gets a dot and "APA Says Normal", the line reads "Set by APA, 1 Changed", with Back to APA; every Section is Narrow
 //   S5  Back to APA: Normal again on every Section; the rows are held again
-//   S6  Page Settings does not repeat the three rows (Headers, Footers, Apply to All and Make Default stay); Section Settings' three are greyed while held and wake with Change
+//   S6  Page Settings does not repeat the three rows (Headers, Footers, Apply to All and Make Default stay); Section Settings draws them with its own "Set by APA" line and Change (picture menus-2-12): held, woken by
+//       its own press alone; a row changed there writes that Section alone, and Back to APA puts it right
 //   S7  AP: Page Numbers stays awake; Margins and Line Spacing are held, the spacing reads 1.0
 //   S8  an Article (a loose Page) has the Style Guide too; a Page with no type has none, and its Page Settings keeps all its rows
 //   S9  her words are untouched and the editor is the same node before and after
@@ -21,7 +22,9 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 const THEMES = [
   // `guide`: each theme's own word for the heading (Arbor and Flux say "Style guide", as the Wrizors ruled for them)
-  { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style guide' }, { id: 'flux', name: 'flux', guide: 'Style guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
+  // SUPERSEDED (POLISH, Dec 23; Fable, 12:00 am: "It is Style Guide everywhere."). As it stood, verbatim:
+  // { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style guide' }, { id: 'flux', name: 'flux', guide: 'Style guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
+  { id: 'machina', name: 'machina', guide: 'Style Guide' }, { id: 'plateau', name: 'arbor', guide: 'Style Guide' }, { id: 'flux', name: 'flux', guide: 'Style Guide' }, { id: 'nomad', name: 'nomad', guide: 'Style Guide' },
 ];
 const WORDS = 'The harbour keeps two calendars. The official one runs from January.';
 const STORE = "(() => JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))()";
@@ -34,6 +37,9 @@ const READ = `(() => { const s = document.querySelector('.wz-sliver-panel [data-
   return { first: !type || !!(s.compareDocumentPosition(type) & Node.DOCUMENT_POSITION_FOLLOWING), head: s.querySelector('.wz-sliver-h')?.textContent,
     guides: [...s.querySelectorAll('[data-style-guide]')].map((b) => [b.textContent, b.getAttribute('aria-checked') === 'true']),
     line: s.querySelector('[data-style-setby-words]')?.textContent || null, lock: vis(s.querySelector('[data-style-setby] svg')), change: vis(s.querySelector('[data-style-change]')), back: s.querySelector('[data-style-back]')?.textContent || null, rows }; })()`;
+// every word of Page Settings' rows with its size: [word, px, the Style Guide row, the "Apply to All Sections" line] (Fable, Dec 23, 12:00 am: two of them were smaller in Nomad)
+const SIZES = `(() => { const b = document.querySelector('[data-text-fold-body="pagesetup"]'); if (!b) return null;
+  return [...b.querySelectorAll('.wz-page-setup-label, .wz-page-setup-apply')].filter((e) => e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 22), parseFloat(getComputedStyle(e).fontSize), !!e.closest('.reorg-guide-row'), e.classList.contains('wz-page-setup-apply')]); })()`;
 // one Page Settings fold's zone: which rows it draws, and which are greyed
 const ZONE = (fold) => `(() => { const z = document.querySelector('[data-text-fold-body=${q(fold)}] .wz-page-setup'); if (!z) return null;
   const margins = z.querySelector('.wz-page-setup-seg [role=radio]'), range = z.querySelector('input[type=range]'), num = z.querySelector('[data-switch=pageNumbers]');
@@ -106,12 +112,27 @@ try {
 
       await click('[data-text-fold="pagesetup"]', 800);
       const page = await ev(ZONE('pagesetup'));
+      const paperSizes = await ev(SIZES);
       ok(`S6 ${T} Page Settings does not repeat the three rows; the rest stay`, !!page && !page.margins && !page.spacing && !page.numbers && page.headers && page.footers && page.apply && page.def, page);
+      // SUPERSEDED (Fable, Dec 22, 8:58 pm; picture menus-2-12: Section Settings has its own "Set by APA" line and Change). As it stood:
+      // await click('[data-text-fold="sectionsetup"]', 800);
+      // const held = await ev(ZONE('sectionsetup'));
+      // await click('[data-style-change]', 800);
+      // const woke = await ev(ZONE('sectionsetup'));
+      // ok(`S6 ${T} Section Settings' three are greyed while held and wake with Change`, !!held && held.margins && held.spacing && held.numbers && held.off.every(Boolean) && !!woke && woke.off.every((o) => !o), { held, woke });
       await click('[data-text-fold="sectionsetup"]', 800);
-      const held = await ev(ZONE('sectionsetup'));
-      await click('[data-style-change]', 800);
-      const woke = await ev(ZONE('sectionsetup'));
-      ok(`S6 ${T} Section Settings' three are greyed while held and wake with Change`, !!held && held.margins && held.spacing && held.numbers && held.off.every(Boolean) && !!woke && woke.off.every((o) => !o), { held, woke });
+      const SEC = `(() => { const s = document.querySelector('[data-text-fold-body="sectionsetup"] [data-held="section"]'); if (!s) return null; return { line: s.querySelector('[data-style-setby-words]')?.textContent || null, change: !!s.querySelector('[data-style-change]'), back: s.querySelector('[data-style-back]')?.textContent || null,
+        rows: [...s.querySelectorAll('[data-style-row]')].map((r) => [r.getAttribute('data-style-row'), r.getAttribute('data-locked') === 'true']) }; })()`;
+      const sheld = await ev(SEC);
+      await click('[data-text-fold-body="sectionsetup"] [data-style-change]', 800);
+      const swoke = await ev(SEC); const above = await ev(READ);
+      ok(`S6 ${T} Section Settings has its own "Set by APA" and Change: three rows held, woken by its own press alone`, !!sheld && sheld.line === 'Set by APA' && sheld.change && sheld.rows.length === 3 && sheld.rows.every(([, l]) => l)
+        && !!swoke && swoke.rows.every(([, l]) => !l) && !!above && Object.values(above.rows).every((r) => r.locked), { sheld, swoke, above: above && above.rows });
+      await ev(`[...document.querySelectorAll('[data-text-fold-body="sectionsetup"] [data-style-row=margins] [role=radio]')].find((b) => b.textContent === 'Wide')?.click(); null`); await sleep(900);
+      const sch = await ev(SEC); const own = await ev(SETUPS(['st-1', 'st-2']));
+      await click('[data-text-fold-body="sectionsetup"] [data-style-back]', 900);
+      const restored = await ev(SETUPS(['st-1', 'st-2']));
+      ok(`S6 ${T} a row changed in Section Settings writes that Section alone; Back to APA puts it right`, !!sch && sch.line === 'Set by APA, 1 Changed' && sch.back === 'Back to APA' && own[0].margins === 'wide' && own[1].margins === 'normal' && restored.every((s) => s.margins === 'normal'), { sch, own: own.map((s) => s.margins), restored: restored.map((s) => s.margins) });
 
       await click('[data-style-guide="ap"]', 900);
       v = await ev(READ);
@@ -127,6 +148,8 @@ try {
       const none = await ev(READ);
       await click('[data-text-fold="pagesetup"]', 800);
       const bz = await ev(ZONE('pagesetup'));
+      const blankSizes = await ev(SIZES);
+      ok(`N1 ${T} Page Settings' words are one size: the Style Guide row and "Apply to All Sections" as the rows round them`, !!paperSizes && !!blankSizes && blankSizes.some((r) => r[2]) && paperSizes.some((r) => r[3]) && new Set([...paperSizes, ...blankSizes].map((r) => r[1])).size === 1, { paperSizes, blankSizes });
       ok(`S8 ${T} an Article has the Style Guide; a Page with no type has none, and keeps all its Page Settings rows`, !!art && art.head === theme.guide && none === null && !!bz && bz.margins && bz.spacing && bz.numbers && bz.headers, { art: art && art.head, none, bz });
 
       const size = { machina: 15, arbor: 16, flux: 15, nomad: 15.5 }[theme.name], pitch = theme.name === 'nomad' ? 44 : 36;
@@ -142,7 +165,10 @@ try {
       await app.emulateDpr(1, 1366, 768);
       const menuItems = async (pageId) => { await up(theme, pageId); await click('#wz-sliver-tab-parts', 900); await click('[data-doc-kind]', 700); return ev("[...document.querySelectorAll('[data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))"); };
       const onPaper = await menuItems('st-1'), onBlank = await menuItems('st-blank');
-      ok(`L3 ${T} the Style Guide is gone from Sections' head menu on a Paper, and stays on a Page with no type`, onPaper.length > 0 && !onPaper.includes('style') && onBlank.includes('style'), { onPaper, onBlank });
+      // SUPERSEDED (Fable, Dec 22: the box at Sections' head is gone; a Page with no Style tab chooses its guide in Page Settings). As it stood: ok(`L3 ${T} the Style Guide is gone from Sections' head menu on a Paper, and stays on a Page with no type`, onPaper.length > 0 && !onPaper.includes('style') && onBlank.includes('style'), { onPaper, onBlank });
+      await up(theme, 'st-blank'); await click('[data-text-fold="pagesetup"]', 800);
+      const rowOnBlank = await ev("(() => { const s = document.querySelector('[data-text-fold-body=pagesetup] [data-style-guide-row]'); return s ? [...s.options].map((o) => o.textContent) : null; })()");
+      ok(`L3 ${T} one home: no Style Guide at Sections' head on a Paper or a Page with no type; the latter chooses it in Page Settings`, !onPaper.includes('style') && !onBlank.includes('style') && JSON.stringify(rowOnBlank) === JSON.stringify(['None', 'MLA', 'APA', 'Chicago', 'AP']), { onPaper, onBlank, rowOnBlank });
     }
   });
 } catch (e) {

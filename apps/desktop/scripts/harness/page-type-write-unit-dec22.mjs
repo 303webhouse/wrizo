@@ -5,6 +5,7 @@
 //   T3  null takes the key off: absent, never null; a Doc's record stays {} rather than vanish
 //   T4  a type that is not one of the six, or a tab that is not one of the three, is refused and writes nothing
 //   T5  "Make Default" never carries a type or a swapped tab into her new Pages
+//   T6  the eye's choice is kept the same way: true or gone, nothing else, and never in her Default
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -32,7 +33,9 @@ try {
     saveJournalEntry: (e) => { S.rows[S.rows.findIndex((x) => x.id === e.id)] = clone(e); S.log.push(`entry:${e.id}`); },
     getUserPageDefaults: () => ({ ...FALLBACK, margins: 'narrow' }),
   };
-  const D = run(read('../../src/reorg/docSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
+  // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:
+  // const D = run(read('../../src/reorg/docSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
+  const D = run(read('../../src/reorg/docSettings.ts'), { './pageTypes': { typeOf: () => null }, '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/persistence': store, '../store/pageDefaults': store, './flag': { REORG: false } });
   const doc = () => S.projects[0].docSettings, loose = () => S.rows[1].pageSettings;
   const w1 = D.setDocSetting('p1', { menuType: 'paper' }), w2 = D.setDocSetting('p1', { middleTab: 'figures' });
   S.log.length = 0; const again = D.setDocSetting('p1', { menuType: 'paper' });
@@ -47,6 +50,11 @@ try {
   const P = read('../../src/store/pageDefaults.ts');
   const dress = run(`${P.match(/function dressOnly[\s\S]*?\n}\n/)[0]}\nexport const f = dressOnly;`, {}).f({ ...FALLBACK, menuType: 'paper', middleTab: 'figures', margins: 'narrow' });
   ok('T5 Make Default carries neither a type nor a tab', !('menuType' in dress) && !('middleTab' in dress) && dress.margins === 'narrow', dress);
+  const s1 = D.setDocSetting('p1', { menuShown: true }), s2 = D.setDocSetting('loose', { menuShown: true });
+  const kept = doc().menuShown === true && loose().menuShown === true;
+  D.setDocSetting('p1', { menuShown: null }); D.setDocSetting('loose', { menuShown: null });
+  const eyed = run(`${P.match(/function dressOnly[\s\S]*?\n}\n/)[0]}\nexport const f = dressOnly;`, {}).f({ ...FALLBACK, menuShown: true });
+  ok('T6 the eye is kept true or gone, beside the type, and never in her Default', s1 === true && s2 === true && kept && !('menuShown' in doc()) && !('menuShown' in loose()) && D.setDocSetting('p1', { menuShown: false }) === false && !('menuShown' in eyed), { s1, s2, kept, doc: doc(), loose: loose(), eyed });
 } catch (e) {
   count += 1; fails += 1; console.log('HARNESS ERROR: ' + String(e && e.stack || e).slice(0, 800));
 }

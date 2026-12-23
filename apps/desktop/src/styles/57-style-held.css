@@ -3,17 +3,60 @@
 /* Page Settings' two rows at its head (picture 16), then a hairline */
 .reorg-type-rows{ display:flex; flex-direction:column; gap:2px; padding-bottom:6px; margin-bottom:2px; border-bottom:1px solid var(--ink-border); }
 .reorg-type-select{ border:1px solid transparent; background:var(--ink-800); color:var(--text-hi); font-family:var(--font-ui); font-size:var(--drawn-words, 12px); min-height:var(--drawn-h, 28px); padding:0 8px; }
-.reorg-guide{ display:flex; flex-direction:column; gap:0; }
+/* The Sections heading with its Presets button, and Special Sections beside New Section (picture 09): each door's list opens across the row it stands on */
+.reorg-parts-headrow{ position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.reorg-parts-tools{ position:relative; }
+:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind{ position:static; margin:0; }
+:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind-sub{ margin-left:0; border-left:0; padding:0 0 4px 12px; }
+.reorg-guide, .reorg-held{ display:flex; flex-direction:column; gap:0; }
 .reorg-style-guides{ flex-wrap:wrap; }
 .reorg-style-guides .wz-page-setup-chip{ flex:1 1 auto; }
 /* `:not(#_)`: the size sheet's row floor (53-size-s2b.css) outranks a plain rule; with a gap on top of it the rows stood 38 apart, and Nomad's 44 was lost to 36 (Fable, Dec 22, 8:58 pm) */
-:root [data-drawn]:not(#_) .reorg-guide .wz-page-setup-row{ min-height:var(--drawn-h); row-gap:2px; margin:0; }
-:root [data-drawn]:not(#_) .reorg-guide .wz-page-setup-chip{ min-height:calc(var(--drawn-h) - 2px); }
-:root [data-drawn]:not(#_) .reorg-guide :is(.wz-sliver-h){ margin-bottom:2px; }
-:root [data-drawn]:not(#_) .reorg-guide :is(.wz-page-setup-label, .wz-page-setup-value, .reorg-style-setby, .reorg-style-says){ font-size:var(--drawn-words); color:var(--drawn-ink); }
+:root [data-drawn]:not(#_) :is(.reorg-guide, .reorg-held) .wz-page-setup-row{ min-height:var(--drawn-h); row-gap:2px; margin:0; }
+:root [data-drawn]:not(#_) :is(.reorg-guide, .reorg-held) .wz-page-setup-chip{ min-height:calc(var(--drawn-h) - 2px); }
+:root [data-drawn]:not(#_) :is(.reorg-guide, .reorg-held) :is(.wz-sliver-h){ margin-bottom:2px; }
+:root [data-drawn]:not(#_) :is(.reorg-guide, .reorg-held, .reorg-typed-spacing) :is(.wz-page-setup-label, .wz-page-setup-value, .reorg-style-setby, .reorg-style-says){ font-size:var(--drawn-words); color:var(--drawn-ink); }
 .reorg-style-setby{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:var(--drawn-h, 30px); }
 .reorg-style-setby > span{ flex:1 1 auto; }
 :root [data-drawn]:not(#_) .reorg-style-row[data-locked='true'] :is(.wz-page-setup-label, .wz-page-setup-value){ color:var(--drawn-quiet); }
 .reorg-style-row[data-locked='true'] .wz-page-setup-range{ filter:grayscale(1); cursor:default; }
 .reorg-style-dot{ display:inline-block; width:7px; height:7px; margin-left:7px; border-radius:50%; background:var(--drawn-line, var(--choice)); vertical-align:middle; }
-:root [data-drawn]:not(#_) .reorg-guide .reorg-style-says{ color:var(--drawn-quiet); }
+:root [data-drawn]:not(#_) :is(.reorg-guide, .reorg-held) .reorg-style-says{ color:var(--drawn-quiet); }
+/* THE TWO DOORS' LISTS (Fable, Dec 22, 9:10 pm): their rows the menu's own size and 36 apart (Nomad 15.5 and 44; the list scrolls inside itself), one hairline above Arrange, and in Nomad the open list one
+   step lighter than the menu it opens over. The list wears data-drawn for the drawn sheet's two sizes. */
+:root[data-theme]:not(#_) .reorg-dockind-menu :is(.reorg-dockind-sub > button, .reorg-dockind-group > button, .reorg-dockind-prow > button:first-child){ min-height:var(--drawn-h); padding-top:0; padding-bottom:0; font-size:var(--drawn-words); }
+:root[data-theme]:not(#_) .reorg-parts-tools + .reorg-parts-structure > .reorg-parts-structure-btn{ border-top:0; }
+:root[data-theme='nomad']:not(#_) .reorg-dockind-menu{ background:var(--drawn-fill); }
+/* Section Settings says which Section: its name after the word, quieter, one line (Fable, Dec 22, 9:19 pm) */
+.reorg-text-fold-after{ flex:1 1 auto; min-width:0; margin-left:8px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-mid); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); text-transform:none; letter-spacing:0; }   /* at the row's size: 12 at 2560 was under the floor */
+/* Page Settings' rows at the drawn size in Nomad too (they read 12.5 beside the held rows' 15.5) */
+/* its Style Guide row and "Apply to All Sections" with them (Fable, Dec 23, 12:00 am) */
+:root[data-theme='nomad']:not(#_) [data-drawn] .wz-page-setup :is(.wz-page-setup-label, .wz-page-setup-value, .wz-page-setup-apply, .wz-cascade-switch),
+:root[data-theme='nomad']:not(#_) [data-drawn] :is(.reorg-type-rows, .reorg-guide-row) :is(.wz-page-setup-label, .reorg-type-select){ font-size:var(--drawn-words); }
+/* THE TYPED TEXT TAB (Fable, Dec 22, 9:19 pm; pictures 07, 11 to 14): a run of one family sits 2px apart and never breaks; families stand 12px apart, and a row breaks only between them. The eye's own
+   mark sits in the corner of each tool it brought back; the foot's eye is quiet until pressed, then the theme's chosen colour. */
+.reorg-typed{ display:flex; flex-direction:column; gap:4px; }
+.reorg-typed-flow{ display:flex; flex-wrap:wrap; align-items:center; column-gap:12px; row-gap:2px; }
+.reorg-typed-group{ display:inline-flex; align-items:center; gap:2px; }
+.reorg-typed-group .mode-tbtn{ min-width:var(--drawn-h, 28px); }
+.reorg-tool{ display:contents; }
+.reorg-typed-extra{ display:flex; flex-direction:column; gap:4px; }
+.reorg-eyed{ position:relative; display:inline-flex; gap:2px; }
+.reorg-typed-block > .reorg-eyed{ display:block; }
+.reorg-eyed-mark{ position:absolute; top:-3px; right:-3px; line-height:0; padding:1px; border-radius:50%; background:var(--drawn-ground, var(--ink-900)); color:var(--drawn-quiet, var(--text-mid)); pointer-events:none; }
+.reorg-foot-tail{ margin-left:auto; display:inline-flex; }
+.reorg-eye{ display:inline-flex; align-items:center; gap:6px; min-height:var(--drawn-h, 28px); padding:0 4px; background:none; border:0; font-family:var(--font-ui); font-size:var(--drawn-words, 12px); color:var(--drawn-quiet, var(--text-mid)); cursor:pointer; }
+.reorg-eye[aria-pressed='true']{ color:var(--drawn-chosen-ink, var(--choice)); }
+/* ON A TYPED PAGE (Fable, Dec 22, 10:13 pm): Font on one line (the face box with its two marks inside, then - 12 +) and the folds one row each, evenly: 36 at 2560, 28 at 1366 */
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type{ flex-wrap:nowrap; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type > .reorg-v2-fontbox{ flex:1 1 0; min-width:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type > .wz-type-size{ flex:0 0 auto; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .wz-type-size :is(.wz-type-num-box, .wz-type-size > .wz-type-num){ flex:0 0 auto; width:calc(var(--drawn-h) * 1.8); }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] > :is(.reorg-typed-more, .reorg-v2-setup-section, .reorg-v2-tags){ margin-top:0; margin-bottom:0; padding-top:0; padding-bottom:0; border-top:0; border-bottom:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed]{ row-gap:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] > :is(.reorg-typed, .reorg-guide){ margin-bottom:10px; }   /* the Style Guide's rows too: "Format" sat tight under Page Numbers */
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] :is(.reorg-text-fold, .reorg-v2-setup){ margin:0; gap:0; }
+:root[data-theme]:not(#_) .wz-sliver-body[data-typed] .reorg-text-fold-btn{ box-sizing:border-box; min-height:var(--drawn-h); height:var(--drawn-h); padding-top:0; padding-bottom:0; }
+/* NOMAD: a typed tab has no folds, so its Font heading is a word as Format's and Lines' are, laid out too (nomad-glyphs.css drew his glyph for the fold and took the word away) */
+:root[data-nomad][data-theme='nomad']:not(#_):not(#_) .wz-sliver-body[data-typed] > .wz-sliver-type > .wz-sliver-h{ font-size:round(nearest, calc(11px + 1.5px * var(--wz-t, 0)), .5px) !important; letter-spacing:2px; }
+:root[data-nomad][data-theme='nomad']:not(#_):not(#_) .wz-sliver-body[data-typed] > .wz-sliver-type > .wz-sliver-h::before{ content:none; display:none; }
