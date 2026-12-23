@@ -165,11 +165,12 @@ try { await withHarness(async (app) => {
       face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: { left: r(c).left, top: r(c).top } };
   })()`);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 650, buttons: 0 }); await sleep(500);
+  const canHover = await ev("matchMedia('(hover:hover)').matches");
   const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
   if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 20, y: q10.row.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 40, y: q10.row.top + 12, buttons: 0 }); await sleep(500); }
   const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
-  ok('Q10 (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at her first line; her words are in the reading face, the Comment 2 over and the marked words quiet at the row\'s size; the x is off until the pointer is on the row',
-    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cwMid) < 4 && q10.face === q10.qface && q10.face !== q10.uiface && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && Number(binOff) === 0 && Number(binOn) === 1, J({ q10, binOff, binOn }));
+  ok('Q10 (points 1 to 5) one column: a highlight\'s words and a Comment\'s start on one edge, the swatch and the number are one width; the number stands at her first line; her words are in the reading face, the Comment 2 over and the marked words quiet at the row\'s size; the x is off until the pointer is on the row where the machine can hover, and always there where it cannot',
+    !!q10 && Math.abs(q10.cwLeft - q10.hwLeft) < 0.75 && Math.abs(q10.numW - q10.swW) < 0.5 && Math.abs(q10.numMid - q10.cwMid) < 4 && q10.face === q10.qface && q10.face !== q10.uiface && Math.abs(q10.cSize - q10.qSize - 2) < 0.1 && Math.abs(q10.qSize - q10.hSize) < 0.1 && (canHover ? Number(binOff) === 0 && Number(binOn) === 1 : Number(binOff) === 1 && Number(binOn) === 1), J({ canHover, q10, binOff, binOn }));
   await selectWords('folded in his pocket'); await sleep(200);
   const nowNum = await numbers();
   if (nowNum.length) await press(`[data-mark-number="${nowNum[0].id}"]`, 700);

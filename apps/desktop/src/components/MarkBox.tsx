@@ -59,7 +59,7 @@ export function MarkBox({ entryId }: { entryId: string }) {
   }, [row, at]);
   if (!row || typeof document === 'undefined') return null;
   return createPortal(
-    <div ref={ref} className="wz-markbox" data-drawn="" data-mark-box={row.id} role="dialog" aria-label={t('marksComment')} style={at ? { left: at.left, top: at.top } : { left: -9999, top: 0 }}
+    <div ref={ref} className="wz-markbox wz-tutor-zone" data-drawn="" data-mark-box={row.id} role="dialog" aria-label={t('marksComment')} style={at ? { left: at.left, top: at.top } : { left: -9999, top: 0 }}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); askMarks(entryId, { op: 'unbox' }); } }}>
       <div className="wz-markbox-bar">
         {([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => (

@@ -114,6 +114,7 @@ async function checks(over = {}) {
     }
     ok('S2 on every paper the number is told from it: its rim (the colour\'s own line) or its ground is 3:1 or better against the paper', rims.every((r) => r.rim >= 3 || r.ground >= 3), rims.filter((r) => !(r.rim >= 3 || r.ground >= 3)));
     ok('S3 the brief\'s sizes: the margin number 17 | 24, the box 262 | 400 wide, the bar\'s buttons 28 | 36 (a laptop value and the --wz-t step to the 2560 one)', /\.wz-marknum\{[^}]*width:calc\(17px \+ 7px \* var\(--wz-t/.test(css) && /\.wz-markbox\{[^}]*width:calc\(262px \+ 138px \* var\(--wz-t/.test(css) && /\.wz-marksbar button\{[^}]*width:calc\(28px \+ 8px \* var\(--wz-t/.test(css), null);
+    ok('S8 the box is the Back menu\'s own zone (wz-tutor-zone, as the graft picker is): a key typed in it is not "the writer resumed writing", so the menu does not vanish and the page does not move under her words', /className="wz-markbox wz-tutor-zone"/.test(over['MarkBox.tsx'] ?? rd('components/MarkBox.tsx')) && /closest\?\.\('\.wz-tutor-zone'\)\) return;/.test(rd('components/Tutor.tsx')), {});
     ok('S4 the numbers\' layer takes no room and the box stands over the page: both position:fixed, never in the flow', /\.wz-marknums\{[^}]*position:fixed/.test(css) && /\.wz-marknum\{[^}]*position:fixed/.test(css) && /\.wz-markbox\{[^}]*position:fixed/.test(css), null);
     // Fable's seven points of Dec 23, 12:53 pm (L109), read from the sheet
     const rule = (sel) => { const m = css.match(new RegExp('(?:^|\\n)' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}')); return m ? m[1] : ''; };
@@ -138,6 +139,7 @@ const MUTANTS = [
   ['a swatch is narrower than a number', { '59-marks.css': mut('styles/59-marks.css', '.wz-marks-swatch{ flex:none; display:inline-block; width:calc(17px + 7px * var(--wz-t, 0));', '.wz-marks-swatch{ flex:none; display:inline-block; width:calc(14px + 4px * var(--wz-t, 0));') }, /^S5\b/],
   ['her Comment is in the menu\'s own face', { '59-marks.css': mut('styles/59-marks.css', '.wz-marks-comment-words{ color:var(--text-hi); font-family:var(--font-proseSerif);', '.wz-marks-comment-words{ color:var(--text-hi); font-family:var(--font-ui);') }, /^S6\b/],
   ['the box has its line back', { '59-marks.css': mut('styles/59-marks.css', 'border:0; box-shadow:0 8px 26px', 'border:1px solid var(--ink-border-strong); box-shadow:0 8px 26px') }, /^S7\b/],
+  ['the box is outside the Back menu\'s zone', { 'MarkBox.tsx': mut('components/MarkBox.tsx', 'className="wz-markbox wz-tutor-zone"', 'className="wz-markbox"') }, /^S8\b/],
   ['the box is 300 wide', { '59-marks.css': mut('styles/59-marks.css', 'width:calc(262px + 138px * var(--wz-t, 0))', 'width:calc(300px + 100px * var(--wz-t, 0))') }, /^S3\b/],
 ];
 
