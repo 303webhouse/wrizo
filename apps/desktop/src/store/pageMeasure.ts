@@ -140,6 +140,8 @@ export class LetterPage {
   readonly key: string;
   /** The live chain's key alone (the dress aside): a resize asks whether the chain changed. */
   readonly chain: string;
+  /** The letters that always fill a line of it: as many as are an em wide, and a fifth fewer. */
+  readonly least: number;
   private root: HTMLElement;
   private host: HTMLElement;
   private rows: HTMLElement[] = [];
@@ -149,6 +151,7 @@ export class LetterPage {
   constructor(chain: Level[], key: string, dress: Dress) {
     this.chain = key;
     this.key = `${key}|${dressKey(dress)}`;
+    this.least = Math.max(1, Math.floor(dress.widthPx / (dress.sizePx * 1.2)));
     let root: HTMLElement | null = null, cur: HTMLElement | null = null;
     for (const [i, c] of [...TOP, ...chain].entries()) {
       const el = document.createElement(c.tag);
@@ -244,6 +247,8 @@ export class LetterPage {
   }
 
   get lineCount(): number { return this.lines.length; }
+  /** Line `i` as the copy holds it. */
+  lineAt(i: number): string { return this.lines[i] ?? ''; }
   /** The clean offset where line `i` starts. */
   offsetOfLine(i: number): number { let p = 0; for (let k = 0; k < i && k < this.lines.length; k++) p += this.lines[k].length + 1; return p; }
   complete(): boolean { return this.units.every(Boolean); }

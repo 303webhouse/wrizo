@@ -35,6 +35,8 @@ await withHarness(async (app) => {
   const fileFails = (f, want, fails, label) => { if (!f || !f.url) { fails.push(`${label}: no sound file was played`); return; } if (!f.url.includes(want)) fails.push(`${label}: the file played is ${f.url}, want ${want}`); if (!f.ok || f.bytes < 5000 || !/audio|wav|octet/i.test(f.type)) fails.push(`${label}: the file did not load as audio (${JSON.stringify({ ok: f.ok, type: f.type, bytes: f.bytes })})`); };
   const open = async (text) => { await d.surface('.forward-only-editor', false); await d.openPage(text, 'drafting', { typewriter: 'off' }); await d.place(text.length); await sleep(500); await hook(); };
   const shiftEnters = async (n) => { for (let i = 0; i < n; i++) { await d.key('Enter', { shift: true }); await sleep(70); } await sleep(900); };
+  // a line of words: Shift+Enter, then two letters (three characters to take back)
+  const shiftLines = async (n) => { for (let i = 0; i < n; i++) { await d.key('Enter', { shift: true }); await app.typeKeys('on'); await sleep(70); } await sleep(900); };
   const backspaces = async (n) => { for (let i = 0; i < n; i++) { await d.key('Backspace'); await sleep(70); } await sleep(900); };
   const stored = () => ev(`localStorage.getItem(${JSON.stringify(KEY)})`);
   const check = (name, fails) => { if (fails.length) bad++; console.log(`${fails.length ? 'FAIL' : 'PASS'}  ${name} [${TAG}]${fails.length ? ': ' + fails.join(' || ') : ''}`); };
@@ -97,7 +99,8 @@ await withHarness(async (app) => {
     if (!(perPage > 6)) throw new Error(`no page break measured on a ${LONG}-line page (perPage ${perPage})`);
     await open(lines(perPage - 2));
     const before = await rings();
-    await shiftEnters(4);
+    // SUPERSEDED (POLISH, Dec 22; page numbers S1: the screen's page is the Word file's, and the file drops a blank line, so blank lines at the end turn no page. The turn is written in words). As it stood: await shiftEnters(4);
+    await shiftLines(4);
     const got = (await rings()) - before;
     const want = DEFAULT_ON ? 1 : 0;
     if (got !== want) f1b.push(`the page turned and the default (${DEFAULT_ON ? 'on' : 'off'}) rang ${got} time(s), want ${want}`);
@@ -110,11 +113,13 @@ await withHarness(async (app) => {
   try {
     if (!(perPage > 6)) throw new Error('S1-B measured no Letter page');
     const a = await rings();
-    await backspaces(4); await shiftEnters(4);
+    // SUPERSEDED (POLISH, Dec 22; page numbers S1: the screen's page is the Word file's, and the file drops a blank line, so blank lines at the end turn no page. The turn is written in words). As it stood: await backspaces(4); await shiftEnters(4);
+    await backspaces(12); await shiftLines(4);
     const again = (await rings()) - a;
     if (again !== 0) f2b.push(`going back over the line and writing past it again rang ${again} time(s), want 0`);
     const b = await rings();
-    await shiftEnters(perPage + 2);   // from line perPage + 2 to 2 x perPage + 4: page 3, not page 4
+    // SUPERSEDED (POLISH, Dec 22; page numbers S1: the screen's page is the Word file's, and the file drops a blank line, so blank lines at the end turn no page. The turn is written in words). As it stood: await shiftEnters(perPage + 2);   // from line perPage + 2 to 2 x perPage + 4: page 3, not page 4
+    await shiftLines(perPage + 2);   // from line perPage + 2 to 2 x perPage + 4: page 3, not page 4
     const next = (await rings()) - b;
     const want = DEFAULT_ON ? 1 : 0;
     if (next !== want) f2b.push(`a page further on rang ${next} time(s), want ${want}`);
@@ -128,7 +133,8 @@ await withHarness(async (app) => {
     if (!(perPage > 6)) throw new Error('S1-B measured no Letter page');
     await open(lines(perPage - 8));
     const b = await rings();
-    await shiftEnters(4);
+    // SUPERSEDED (POLISH, Dec 22; page numbers S1: the screen's page is the Word file's, and the file drops a blank line, so blank lines at the end turn no page. The turn is written in words). As it stood: await shiftEnters(4);
+    await shiftLines(4);
     const short = (await rings()) - b;
     if (short !== 0) fm.push(`writing to line ${perPage - 4} of a ${perPage}-line page rang ${short} time(s), want 0`);
   } catch (e) { fm.push('harness: ' + String((e && e.message) || e).slice(0, 200)); }
@@ -186,7 +192,8 @@ await withHarness(async (app) => {
     for (const t of ['plateau', 'flux', 'machina']) { if (t === cfg.theme) continue; const g = await ev(`window.wrizoTurnSound ? window.wrizoTurnSound.get(${JSON.stringify(t)}) : null`); const dw = t === 'machina' ? 'off' : 'on'; if (g !== dw) f4b.push(`${t} reads ${g}, its default is ${dw}`); }
     await open(lines(perPage - 2));
     const b = await rings();
-    await shiftEnters(4);
+    // SUPERSEDED (POLISH, Dec 22; page numbers S1: the screen's page is the Word file's, and the file drops a blank line, so blank lines at the end turn no page. The turn is written in words). As it stood: await shiftEnters(4);
+    await shiftLines(4);
     const got = (await rings()) - b;
     const wantRings = DEFAULT_ON ? 0 : 1;
     if (got !== wantRings) f4b.push(`after pressing ${other} the turn rang ${got} time(s), want ${wantRings}`);

@@ -83,7 +83,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .deck-wizard-close{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); font-size:max(11px, var(--sz-card-tag)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-search{ box-sizing:border-box; min-height:var(--sz-btn-h); font-size:max(13px, var(--sz-btn-words)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door{ width:calc(122px + 30px * var(--wz-t)); height:calc(124px + 24px * var(--wz-t)); }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door-word{ font-size:max(14px, var(--sz-card-title)); line-height:1.2; }
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door-word{ font-size:max(14px, var(--sz-card-title)); line-height:1.2; }   /* over S4b's door names (56-size-s4b.css) */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-door-hint{ max-width:calc(112px + 28px * var(--wz-t)); font-size:max(11px, var(--sz-card-tag)); line-height:1.2; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-mine{ box-sizing:border-box; height:max(28px, var(--sz-btn-h)); font-size:max(12px, var(--sz-btn-words)); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-more-count, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .deck-wizard-dialog--presets .wz-bp-kicker{ font-size:max(11px, var(--sz-card-tag)); }

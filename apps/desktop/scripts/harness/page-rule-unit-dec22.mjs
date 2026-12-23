@@ -8,6 +8,7 @@
 //   R8  never one line of a paragraph alone at a page's foot or head (Word's widow and orphan control)
 //   R9  a page's last line may hang what the spacing adds below it
 //   R10 the laid Sections kept are the newest `cap`, a key read again made newest
+//   R11 "no key here can turn the page" is never wrong: 4,000 made-up texts, her caret anywhere, against every growth her new letters could make; and it is the answer for most of a page (a key lays the copy only near a foot)
 //   R7  Sections that print alike flow on, one that differs starts a new page, an empty one takes none; pages are counted straight on
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -72,6 +73,42 @@ try {
   ]);
   ok('R7 alike flow on, a different one starts a page, an empty one takes none, counted straight on',
     out.total === 3 && out.parts[0].before === 0 && out.parts[1].before === 0 && out.parts[1].breaks.join() === '10' && !out.parts[1].startsPage && out.parts[1].used0 === 30 && out.parts[3].before === 2 && out.parts[3].startsPage, out);
+  // R11: a letter-grid stands for the copy (40 letters a line); what `wouldTurn` clears for `lines` of new letters and two in hand is written out in full, and her caret must not have gone over
+  // (it can come BACK: a paragraph of three lines never splits, so its fourth line may bring its first two back to the page before. That turn makes no sound, and the pause counts it)
+  let seed = 7;
+  const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const L = 40;
+  const row = (k) => 'x'.repeat((k - 1) * L + int(1, L));
+  const pageUnits = (text, pitch, spacing, lead) => {
+    let base = 0;
+    const laid = text.map((t) => { const k = Math.max(1, Math.ceil(t.length / L)); const v = { h: k * pitch, n: k, starts: Array.from({ length: k }, (_, i) => i * L), base }; base += t.length + 1; return v; });
+    const o = B.paragraphUnits(text, laid, 13.3).map((x) => ({ ...x, hang: (x.h / x.n) * (1 - 1 / spacing) }));
+    if (o.length && lead) o[0] = { ...o[0], lead };
+    return o;
+  };
+  const trial = (hand) => {
+    const r = { asked: 0, cleared: 0, wrong: 0 };
+    seed = 7;
+    for (let t = 0; t < 4000; t += 1) {
+      const spacing = pick([1, 1.15, 1.6, 2]), pitch = 18 * spacing, H = pick([864, 700, 912]), used0 = pick([0, 0, 120, 640]), lead = pick([0, 0, 60]);
+      const text = Array.from({ length: int(3, 90) }, () => { const x = rnd(); return x < 0.22 ? '' : x < 0.3 ? `- ${row(int(1, 2))}` : x < 0.34 ? `# ${row(1)}` : row(int(1, pick([1, 3, 9, 60]))); });
+      const i = int(0, text.length - 1), col = int(1, Math.max(1, text[i].length)), lines = pick([1, 1, 2, 4]);
+      if (!text[i].trim()) continue;
+      const at = text.slice(0, i).reduce((m, x) => m + x.length + 1, 0) + col;
+      const pageOf = (tx, c) => B.pageAt(B.walkRun(pageUnits(tx, pitch, spacing, lead), H, used0).breaks, c);
+      r.asked += 1;
+      if (B.wouldTurn(pageUnits(text, pitch, spacing, lead), at, lines + hand, H, used0)) continue;
+      r.cleared += 1;
+      const was = pageOf(text, at);
+      for (let g = 1; g <= lines + 1; g += 1) { const more = text.slice(); more[i] = text[i].slice(0, col) + 'y'.repeat(g * L) + text[i].slice(col); if (pageOf(more, at + g * L) > was) { r.wrong += 1; break; } }
+    }
+    return r;
+  };
+  const held = trial(2), bare11 = trial(0);
+  ok('R11 where the walk says no key can turn her page, none does; and that is most of a page', held.wrong === 0 && held.cleared / held.asked > 0.85, held);
+  ok('R11 mutant: with nothing kept in hand it is wrong somewhere', bare11.wrong > 0, bare11);
+
   const kept = new Map();
   ['a', 'b', 'c'].forEach((k) => B.keepLast(kept, k, k, 3));
   B.keepLast(kept, 'a', 'A', 3);

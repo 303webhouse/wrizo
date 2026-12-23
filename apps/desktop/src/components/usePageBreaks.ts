@@ -7,11 +7,13 @@
 //               the count move together (spec §4);
 //   open      - the copy's rows are measured in idle slices of 50 rows (about 7 ms each at 50k), after first paint; a resize or the zoom only redraws
 //               the marks (the copy reads no window). A Doc's closed Sections are laid ONE to a slice (Fable, Dec 22: 40 laid at once held a pause).
+//               A KEY LAYS THE COPY ONLY WHERE IT COULD TURN THE PAGE (Fable, Dec 22: that one row's layout was 6 to 11 ms of every key at 50,000 words). The walk says whether the lines her new letters
+//               could fill would put her caret on another page; where they would not, nothing is laid and the pause takes the words.
 // The sound keeps #63's rules: it rings only for a turn the writing made (a key within 1.5 s) and once per page per sitting [usePageBreaks §1]
 // PAGE NUMBERS S1 (Dec 22): the count is the WORD file's (store/pageGeometry.ts). The copy is set in the face, size and line the file will have, never the screen's; the page holds what her margin, head
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
-import { pageAt, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
+import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
 import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { sameSetup, type PageSetup } from '../store/proseDoc';
@@ -77,6 +79,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let before = 0, total = 1, head = false;
     let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
     const faces = new Set<string>();   // faces whose files are in
+    let clear = { at: -1, lines: 0 };   // where in the copy she writes, as the walk last cleared it, and for how many lines of new letters (none once the copy changes)
     let lastPage = 0;
     let dead = false;
 
@@ -115,6 +118,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const frames = framesOf(run.title, run.parts, texts);
       const dress = dressOf(mine.setup, mine.face, mine.points);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
+      clear.at = -1;
       page.setLines(texts[at]!.split('\n'));
       // the closed Sections the file takes: the ones still kept are read at once, a missing one is laid in a slice of its own (never in the task that laid the open page)
       const closed = new Map<number, Laid>();
@@ -160,21 +164,29 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const ed = editor();
       if (!ed || !page || !page.complete()) return;
       const text = rowsFor(ed);
-      let i: number, line: string, caret: number | null;
+      let i: number, line: string, caret: number | null, col: number;   // col: the caret within its row
       if (text && !text.stale) {
         caret = cleanCaret(ed);
         if (caret === null || text.lines.length !== page.lineCount) return;
-        i = lineOf(text, caret); line = text.lines[i];
+        i = lineOf(text, caret); line = text.lines[i]; col = caret - text.starts[i];
       } else {
         // Free Write writes forward at its end: its last line is the caret's, read backward from the end (never the whole page per key); a new
         // line (Enter) waits for the pause, which also reads the exact caret
         const last = lastCleanLine(ed);
         if (last === null) return;
-        i = page.lineCount - 1; line = last; caret = page.offsetOfLine(i) + last.length;
+        i = page.lineCount - 1; line = last; caret = page.offsetOfLine(i) + last.length; col = last.length;
       }
+      if (!openFrame.H) return;
+      const was = page.lineAt(i), gained = Math.max(0, line.length - was.length), lines = Math.ceil(Math.max(1, gained) / page.least);
+      const at = page.offsetOfLine(i) + Math.max(0, col - gained);   // where her new letters began, in the copy's own count
+      if (clear.at === at && lines <= clear.lines) return;
+      // (two more in hand: a word that wraps, and a line broken in its middle; a blank row's first letter is always laid, it may take a paragraph's gap)
+      const now = was.trim() ? page.laid() : null;
+      if (now && !wouldTurn(framed(now, openFrame), at, lines + 2, openFrame.H, used0)) { clear = { at, lines }; return; }
+      clear.at = -1;
       if (!page.remeasure(i, line)) return;
       const laid = page.laid();
-      if (laid && openFrame.H) ring(before + pageAt(walkRun(framed(laid, openFrame), openFrame.H, used0).breaks, caret));
+      if (laid) ring(before + pageAt(walkRun(framed(laid, openFrame), openFrame.H, used0).breaks, caret));
     };
 
     // a frame callback runs before its frame is drawn; the task it queues runs after

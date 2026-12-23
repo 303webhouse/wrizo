@@ -172,8 +172,9 @@ await withHarness(async (app) => {
         JSON.stringify(sliverShape));
     }
 
+    // SUPERSEDED (Fable, Dec 22: the Board's menu closes under Presets in every theme, so the card is where it stands with the menu closed: the first reading above, before the menu was opened). As it stood, verbatim:
     // the baseline is the card with the drawers as they stand when the wizard is pressed: the Tools drawer was opened above (the board narrows beside a drawer - polish #10 item 1), and that is the drawer's doing, not the wizard's
-    preBoxBefore = await app.evalJs(`document.querySelector('[data-box-id="b3-preexisting"]').getBoundingClientRect().toJSON()`);
+    // preBoxBefore = await app.evalJs(`document.querySelector('[data-box-id="b3-preexisting"]').getBoundingClientRect().toJSON()`);
     console.log('B3 STATE before the wizard @' + width + ': ' + JSON.stringify(await app.evalJs(`(() => { const st = document.querySelector('.desk-frame-stage'); return { vars: st ? ['--board-l','--board-r','--board-strip'].map((k) => st.style.getPropertyValue(k)) : null, tools: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open'), tutor: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), area: (() => { const a = document.querySelector('.board-area'); return a ? [a.style.marginLeft, a.style.width] : null; })(), card: document.querySelector('[data-box-id="b3-preexisting"]')?.getBoundingClientRect().left }; })()`)));
     await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
     await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: `deck wizard open @${width}px` });
