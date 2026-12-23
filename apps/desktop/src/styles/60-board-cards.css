@@ -1,7 +1,7 @@
 /* WHAT IS ON A BOARD'S CARDS, BY THE BOARD'S OWN WIDTH (Fable, Dec 23, 8:15 am; store/boardCardSize.ts gives the numbers, as custom properties on the canvas). Wide Board: the size tables' Boards rows. Narrow one: as it was.
    A canvas that gives none (a preset's plate, a drawing of a Board) keeps 08-home.css's own. A face or a size she chose for a Card still counts (--card-type-k), and a shaped Card in Nomad keeps its shape's room (nomad-board.css). */
 .board-canvas[data-card-sizes] .board-box > .board-text{ font-size:calc(var(--bc-words) * var(--card-type-k, 1)); line-height:var(--bc-lead); }
-.board-canvas[data-card-sizes] .board-box > .board-text:not(.board-photo-card){ padding:var(--bc-pad-y) var(--bc-pad-x); }
+.board-canvas[data-card-sizes] .board-box > .board-text:not(.board-photo-card){ padding:var(--bc-pad-y) var(--bc-pad-x) var(--bc-pad-foot); }
 .board-canvas[data-card-sizes] .board-box > .board-text .wz-tag{ font-size:min(1em, calc(var(--bc-tag) * var(--card-type-k, 1))); }
 .board-canvas[data-card-sizes] .board-box > .board-text .board-pin-title{ font-size:var(--bc-title); }
 .board-canvas[data-card-sizes] .board-box > .board-text .board-pin-badge{ font-size:var(--bc-label); }
