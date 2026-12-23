@@ -52,9 +52,10 @@ import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
-import { noteBase, type NoteBase } from '../store/noteMarks';
-import { printCites, setCitePrinter } from '../store/citeMarks';
-import { citePrinterFor } from '../store/citePrinter';
+import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
+import { citesIn, printCites, setCitePrinter } from '../store/citeMarks';
+import { citePrinterFor, sourceCards } from '../store/citePrinter';
+import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
@@ -719,17 +720,33 @@ function PageEditorView({ id }: { id: string }) {
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
   // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
+  const baseRef = useRef(notesBefore);
+  baseRef.current = notesBefore;
   useEffect(() => {
-    const print = () => { setCitePrinter(citePrinterFor(id, dt)); if (editorRef.current) printCites(editorRef.current); };
+    const print = () => { setCitePrinter(citePrinterFor(id, dt)); const ed = editorRef.current; if (ed) { printCites(ed); numberNotes(ed, baseRef.current); } };
     print();
     return subscribe(() => { if (editorRef.current?.querySelector('.md-cite')) print(); });
+  }, [id]);
+  // a press on a cite opens its Source Card beside the page, by the dock a linked Card already opens in (no departure; the page stays)
+  useEffect(() => {
+    const press = (e: MouseEvent) => {
+      const cite = (e.target as Element | null)?.closest?.('.forward-only-editor .md-cite');
+      if (!cite || cite.closest('.wz-letter-measure') || !window.getSelection()?.isCollapsed) return;
+      const source = sourceCards().get(cite.getAttribute('data-cite') ?? '');
+      if (!source) return;
+      setLinkDock(id, { entryId: source.boardId, boxId: source.box.id });
+      document.dispatchEvent(new Event('wz-link-dock-open'));
+    };
+    document.addEventListener('click', press);
+    return () => document.removeEventListener('click', press);
   }, [id]);
   useEffect(() => {
     const read = () => {
       const here = getJournalEntry(id);
       const doc = here ? partsOfDoc(here) : null;
       const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
-      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); return markersIn(r.body).filter((l) => noted.has(l)); });
+      const chicago = layoutStyleFor(styleGuideOf(id) ?? 'none') === 'chicago';
+      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); const hers = markersIn(r.body).filter((l) => noted.has(l)); return chicago ? [...hers, ...citesIn(r.body).map((_, i) => `cite:${i}`)] : hers; });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
     };
     read();
@@ -739,7 +756,9 @@ function PageEditorView({ id }: { id: string }) {
   const showNoteRef = useRef<(label: string) => void>(() => {});
   showNoteRef.current = (label: string) => {
     const ed = editorRef.current;
-    const at = markerAt(textRef.current, label);
+    // the list names a cite '@' and its place among this Section's cites (reorg/PartsList.tsx)
+    const cite = label.startsWith('@') ? citesIn(textRef.current)[Number(label.slice(1))] : undefined;
+    const at = label.startsWith('@') ? (cite ? { start: cite.start, end: cite.end } : null) : markerAt(textRef.current, label);
     if (!ed || !ed.isConnected || !at) return;
     if (mode !== 'journal') { ed.focus({ preventScroll: true }); setCaretOffset(ed, at.end, { preventScroll: true }); }
     const range = rangeFromPlainOffsets(ed, at.start, at.end);
