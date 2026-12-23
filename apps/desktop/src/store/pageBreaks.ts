@@ -83,6 +83,19 @@ export function paragraphUnits(lines: readonly string[], units: readonly LineUni
   return out;
 }
 
+/** Would a caret at clean offset `at` stand on another page with `more` lines written there, under its own? The walk itself answers, so each of its rules holds. Arithmetic, no layout. */
+export function wouldTurn(units: LineUnit[], at: number, more: number, H: number, used0 = 0): boolean {
+  let k = -1;
+  while (k + 1 < units.length && units[k + 1]!.base <= at) k += 1;
+  const u = units[k];
+  if (!u) return true;
+  const own = u.starts.filter((s) => u.base + s <= at).length;   // its lines down to the caret's
+  const starts = [...u.starts.slice(0, own), ...Array<number>(more).fill(at - u.base), ...u.starts.slice(own)];
+  const grown = units.slice();
+  grown[k] = { ...u, starts, n: u.n + more, h: (u.h / u.n) * (u.n + more) };
+  return pageAt(walkRun(grown, H, used0).breaks, at) !== pageAt(walkRun(units, H, used0).breaks, at);
+}
+
 /** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */
 export interface RunPart { units: LineUnit[]; H: number; newPage: boolean }
 export interface PartPages {
