@@ -40,7 +40,7 @@ export function MarksList({ t, entryId, onGo }: { t: (k: DeskTermId) => string; 
   const others = useMemo(() => otherSections(entryId), [entryId, snap]);   // eslint-disable-line react-hooks/exhaustive-deps
   const selected = useSyncExternalStore(listen(entryId), () => markSelected(entryId));
   return (
-    <div className="wz-marks" data-marks="" data-marks-count={snap.count}>
+    <div className="wz-marks" data-marks="" data-drawn="" data-marks-count={snap.count}>
       <div className="wz-marks-head">
         <span className="wz-marks-title" data-marks-title="">{t('marksHead')} {snap.count}</span>
         <button type="button" className="wz-marks-eye drawn-btn" data-marks-eye="" aria-pressed={snap.show} aria-label={t(snap.show ? 'marksHide' : 'marksShow')} title={t(snap.show ? 'marksHide' : 'marksShow')}

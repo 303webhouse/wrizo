@@ -91,11 +91,12 @@ try { await withHarness(async (app) => {
     await sleep(250);
     const during = await ev("!!document.querySelector('[data-marks-bar]')");
     const heldWords = await ev('String(getSelection())');
+    const dragWhy = await ev(`(() => { const e = document.elementFromPoint(${rect.x0 + 40}, ${rect.y0}); const s = getSelection(); return { at: e && (e.className || e.tagName), rc: s.rangeCount, col: s.isCollapsed, anchor: s.anchorNode && s.anchorNode.nodeName, active: document.activeElement && document.activeElement.className, vh: innerHeight, sy: scrollY }; })()`);
     await app.mouseUp(rect.x1, rect.y1); await sleep(400);
     const after = await ev("!!document.querySelector('[data-marks-bar]')");
     await app.mouseMove(rect.x0, rect.y0 - 60); await app.mouseDown(rect.x0, rect.y0 - 60); await app.mouseUp(rect.x0, rect.y0 - 60); await sleep(400);
     const away = !(await ev("!!document.querySelector('[data-marks-bar]')"));
-    ok('K2a a real drag: the small bar is NOT up while the pointer is down on the selection, it comes up when the pointer is let go, and it goes when she clicks away', !during && /mud/.test(heldWords) && after && away, J({ during, heldWords, after, away }));
+    ok('K2a a real drag: the small bar is NOT up while the pointer is down on the selection, it comes up when the pointer is let go, and it goes when she clicks away', !during && /mud/.test(heldWords) && after && away, J({ during, heldWords, after, away, rect, dragWhy }));
   }
 
   // K2: the small bar
