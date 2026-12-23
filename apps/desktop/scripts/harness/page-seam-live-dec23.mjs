@@ -13,6 +13,7 @@
 //   K4  Down goes from the line above a seam to the line under it, and Up comes back
 //   K5  Backspace after a seam takes the letter before it, Delete before one the letter after it
 //   K6  Left and Right step one letter across it
+//   K7  typing in a paragraph that holds no break leaves the same seams standing, renumbered, their marks still at their middles (a pause then measures nothing)
 //   D1  Draft has no seam, and the Page Settings fold says where the edges show
 //   N1  a Page with no number, header or footer has no seam
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -150,6 +151,14 @@ try {
       await app.key('ArrowRight'); await sleep(200);
       const right = await ev('window.__s.caret()');
       ok(`K6 ${T} Left and Right step one letter across a seam`, left === o - 1 && right === o + 1, { o, left, right });
+      // K7
+      const before7 = await ev('(() => { window.__keep = [...document.querySelectorAll(".forward-only-editor .wz-seam")]; return window.__s.seams().map((x) => x.brk); })()');
+      await ev('window.__s.put(10); null');
+      await app.typeKeys('abc '); await sleep(1100);
+      const k7 = await ev('({ same: [...document.querySelectorAll(".forward-only-editor .wz-seam")].every((e, i) => e === window.__keep[i]), brk: window.__s.seams().map((x) => x.brk), marks: window.__s.marks() })');
+      for (let i = 0; i < 6 && (await ev('window.__s.text()')) !== TEXT; i += 1) { await app.keyCombo('z'); await sleep(300); }
+      await sleep(900);
+      ok(`K7 ${T} typing where no break is leaves the same seams standing, renumbered, their marks still at their middles`, k7.same && k7.brk.length === before7.length && k7.brk.every((v, i) => v === before7[i] + 4) && k7.marks.every((d) => d !== null && Math.abs(d) <= 3), { before7, k7 });
       // D1
       await up(theme, 'pn-a', 'drafting');
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
