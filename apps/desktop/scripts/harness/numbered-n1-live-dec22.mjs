@@ -12,6 +12,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 
 const EDITOR = '.forward-only-editor';
+// the page's own editor: the hidden copy that measures the page (.wz-letter-measure) holds a second one, and a read of the first match can land in it (Fable, 11:02 pm)
+const ED = `([...document.querySelectorAll('${EDITOR}')].find((e) => !e.closest('.wz-letter-measure')))`;
 const freshDesk = async (app, width, height) => {
   await app.goto('/');
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
@@ -32,7 +34,7 @@ const freshProsePage = async (app, width, height) => {
 const toDraft = async (app) => {
   await app.click('Draft');
   await sleep(250);
-  await app.evalJs(`document.querySelector('${EDITOR}').focus()`);
+  await app.evalJs(`${ED}.focus()`);
 };
 
 // the saved text of the open page, through the app's own flush
@@ -45,16 +47,16 @@ const savedText = async (app) => {
   return row ? row.text : null;
 })()`);
 };
-const shownText = (app) => app.evalJs(`document.querySelector('${EDITOR}').textContent`);
+const shownText = (app) => app.evalJs(`${ED}.textContent`);
 // the page's rect: the frame and the editor's own left, top and width (the height is the text's)
 const pageRect = (app) => app.evalJs(`(() => {
   const r = (el) => { const b = el.getBoundingClientRect(); return { left: Math.round(b.left * 10) / 10, top: Math.round(b.top * 10) / 10, width: Math.round(b.width * 10) / 10 }; };
-  const e = document.querySelector('${EDITOR}');
+  const e = ${ED};
   const frame = e.closest('.desk-frame') || e.parentElement;
   return { editor: r(e), frame: { ...r(frame), height: Math.round(frame.getBoundingClientRect().height * 10) / 10 } };
 })()`);
 // what the page DRAWS as each numbered line's number: the data-n and the pseudo-element's own content
-const drawn = (app) => app.evalJs(`(() => [...document.querySelector('${EDITOR}').querySelectorAll('.md-number')].map((el) => ({
+const drawn = (app) => app.evalJs(`(() => [...${ED}.querySelectorAll('.md-number')].map((el) => ({
   n: el.getAttribute('data-n'),
   content: getComputedStyle(el, '::before').content,
   shown: !!(el.offsetParent) && el.getBoundingClientRect().height > 0,
@@ -95,7 +97,7 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
     const lines = marks(await shownText(app)).split('\n');
     ok(`${tag} L4: Enter makes the next item with the same marker (three items)`, lines.length >= 3 && lines.slice(0, 3).every((l) => l.startsWith('#. ')), J(lines));
     let nums = await drawn(app);
-    ok(`${tag} L5: the page DRAWS 1. 2. 3. from the count (data-n and the drawn content), each on a visible line`, nums.length === 3 && nums.map((x) => x.n).join(',') === '1.,2.,3.' && nums.every((x) => x.content === `"${x.n}"` && x.shown), J({ nums, html: String(await app.evalJs(`document.querySelector('${EDITOR}').innerHTML`)).slice(0, 1600) }));
+    ok(`${tag} L5: the page DRAWS 1. 2. 3. from the count (data-n and the drawn content), each on a visible line`, nums.length === 3 && nums.map((x) => x.n).join(',') === '1.,2.,3.' && nums.every((x) => x.content === `"${x.n}"` && x.shown), J({ nums, html: String(await app.evalJs(`${ED}.innerHTML`)).slice(0, 1600) }));
     const saved = marks(await savedText(app));
     ok(`${tag} L6: the number is in no saved text: the page keeps "#. first", "#. second", "#. third" and no counted number`, /^#\. first\n#\. second\n#\. third$/.test(saved) && !/(^|\n)\d+\./.test(saved), J({ saved, editors: await app.evalJs(`[...document.querySelectorAll('${EDITOR}')].map((e) => ({ rows: e.querySelectorAll('.md-number').length, w: Math.round(e.getBoundingClientRect().width), t: e.textContent.slice(0, 40) }))`), row: await app.evalJs(`(() => { const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return { hash: location.hash, n: rows.length, ids: rows.map((e) => e.id).slice(0, 5), keys: rows[0] ? Object.keys(rows[0]).slice(0, 30) : null }; })()`) }));
 
@@ -124,6 +126,47 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
     const yr = marks(await shownText(app)).split('\n');
     ok(`${tag} L11: "1918. " at the start of a line stays words (no list starts)`, yr[yr.length - 1] === '1918. The war ended' && (await drawn(app)).length === 3, J(yr.slice(-2)));
 
+    // 4c. THE LEVELS (Fable, Dec 22, 10:34 pm): an inner item stands one step in for each level, on its own line (no empty line above it), bullets and numbers alike
+    const levelsOf = (app) => app.evalJs(`(() => {
+      const ed = ${ED};
+      const rows = [...ed.querySelectorAll('.wz-row')].filter((r) => r.querySelector('.md-line'));
+      const base = ed.getBoundingClientRect().left;
+      return rows.map((r) => {
+        const line = r.querySelector('.md-line');
+        const box = line.getBoundingClientRect();
+        const rg = document.createRange(); rg.selectNodeContents(line);
+        const words = [...line.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains('md-mark')));
+        const t = words.find((n) => n.nodeType === 3 && n.textContent.trim());
+        let left = null;
+        if (t) { const r2 = document.createRange(); r2.setStart(t, 0); r2.setEnd(t, 1); left = Math.round((r2.getBoundingClientRect().left - base) * 10) / 10; }
+        const em = parseFloat(getComputedStyle(line).fontSize);
+        return { text: line.textContent.replace(/[\u200b]/g, '').slice(-12), left, em, top: Math.round(box.top * 10) / 10, height: Math.round(box.height * 10) / 10, lh: parseFloat(getComputedStyle(line).lineHeight) || null };
+      });
+    })()`);
+    const typeList = async (marker) => {
+      await app.key('Enter'); await sleep(120); await app.key('Enter'); await sleep(120);
+      await app.typeKeys(marker + 'zero'); await sleep(150);
+      await app.key('Enter'); await sleep(120);
+      await app.key('Tab'); await sleep(150);
+      await app.typeKeys('one'); await sleep(150);
+      await app.key('Enter'); await sleep(120);
+      await app.key('Tab'); await sleep(150);
+      await app.typeKeys('two'); await sleep(250);
+    };
+    for (const [kind, marker, tail] of [['bullets', '- ', 'zero'], ['numbers', '1. ', 'zero']]) {
+      await typeList(marker);
+      const all = await levelsOf(app);
+      const mine = all.slice(-3);
+      const em = mine[0] ? mine[0].em : 16;
+      const lefts = mine.map((x) => x.left);
+      const stepsOk = mine.length === 3 && lefts.every((x) => x !== null) && Math.abs((lefts[1] - lefts[0]) - 2 * em) < 3 && Math.abs((lefts[2] - lefts[1]) - 2 * em) < 3;
+      ok(`${tag} L12 (${kind}): three levels, each item stands one step (2 em) further in than the one above it`, stepsOk, J({ lefts, em }));
+      const lineH = mine.map((x) => x.height);
+      const tops = mine.map((x) => x.top);
+      const oneLine = mine.length === 3 && lineH.every((h) => Math.abs(h - lineH[0]) < 2) && Math.abs((tops[1] - tops[0]) - lineH[0]) < 3 && Math.abs((tops[2] - tops[1]) - lineH[0]) < 3;
+      ok(`${tag} L13 (${kind}): each item is one line of height and sits one line under the one above (no empty line above an inner item)`, oneLine, J({ tops, lineH }));
+    }
+
     // 5. PAGE IS PRIMARY: the page did not move or resize
     const end = await pageRect(app);
     ok(`${tag} L10: the page's rect is the same after the list (the editor's left, top and width and the frame's left, top and width; the height is the text's own)`,
@@ -134,7 +177,7 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
 // Free Write is forward-only: a typed "1. " is only characters there, and no list starts
 await withHarness(async (app) => {
   await freshProsePage(app, 1366, 768);
-  await app.evalJs(`document.querySelector('${EDITOR}').focus()`);
+  await app.evalJs(`${ED}.focus()`);
   await app.typeKeys('1. no list');
   await sleep(250);
   const t = marks(await shownText(app));

@@ -108,6 +108,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
 // writer can still reach and delete it. Prefixes may stack (`> - `, `>< ` over a heading) and may follow leading tabs.
 /** A page may hold a numbered line only if some line leads with a marker (`#` + a kind's letters): the cheap look before the count. */
 export const HAS_NUMBER = /(?:^|\n)[\t>|< ]*#(?:\.\.|[aAiI]\.|\.|\))/;
+const LIST_KINDS = new Set(['bullet', 'bullet-circle', 'bullet-square', 'bullet-dash', 'bullet-arrow', 'bullet-tick', 'number']);
 const LINE_CLASS: Record<string, string> = {
   'align-center': 'md-align-center', 'align-right': 'md-align-right', block: 'md-block', quote: 'md-quote',
   bullet: 'md-bullet', 'bullet-circle': 'md-bullet md-bullet-circle', 'bullet-square': 'md-bullet md-bullet-square',
@@ -125,7 +126,8 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
   let head = '';                     // what is emitted so far INSIDE the innermost open wrapper
   let heading: { text: string; start: number; end: number } | null = null;
   let tabRun = '';                   // consecutive tabs are ONE mark span, as they always were (item83f's E3 counts spans)
-  const flushTabs = () => { if (tabRun) { head += `<span class="md-mark">${escHtml(tabRun)}</span>`; tabRun = ''; } };
+  let levels = 0;                    // the tabs standing right before the next line wrapper: a list line's own level (Fable, Dec 22, 10:34 pm: the tab took a line to itself, the item stood at the margin)
+  const flushTabs = () => { if (tabRun) { head += `<span class="md-mark">${escHtml(tabRun)}</span>`; levels += tabRun.length; tabRun = ''; } };
   for (const t of lead.tokens) {
     if (t.kind === 'tab') {
       // The indent mark never collapses (see decorateMarkdownForCard's own note): a tab IS the layout.
@@ -141,8 +143,11 @@ export function decorateLineForCard(rawLine: string, caret: number | null, label
       const isBullet = t.kind !== 'align-center' && t.kind !== 'align-right' && t.kind !== 'block' && t.kind !== 'quote';   // a list's stored token (a bullet's, a number's) is never shown, whatever the caret does
       const reveal = !isBullet && caret !== null && caret >= t.start && caret <= t.end;
       const markCls = reveal ? 'md-mark' : 'md-mark md-mark-hidden';
-      open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}><span class="${markCls}">${escHtml(t.text)}</span>`;
+      // a list line one level in is a box of the width that is left after its tabs (store/draftDecoration.ts LIST_KINDS): the tab and the box share one line, wrapped lines return under the words
+      const inner = levels > 0 && LIST_KINDS.has(t.kind);
+      open += head + `<span class="md-line ${LINE_CLASS[t.kind]}${reveal ? ' md-revealed' : ''}${inner ? ' md-in' : ''}"${t.kind === 'number' && label ? ` data-n="${escHtml(label)}"` : ''}${inner ? ` style="--lv:${levels}"` : ''}><span class="${markCls}">${escHtml(t.text)}</span>`;
       head = '';
+      levels = 0;
       close = '</span>' + close;
     }
   }

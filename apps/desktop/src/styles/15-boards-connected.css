@@ -248,6 +248,9 @@
 .md-bullet-dash::before{ content:'\2013'; }
 .md-bullet-arrow::before{ content:'\2192'; }
 .md-bullet-tick::before{ content:'\2713'; }
+/* a list line one level in (draftDecoration.ts: class md-in, --lv = its tabs). The tabs are real characters standing in front of the box, each one step (2em, the tab-size) wide, so the box takes the width that is left: it shares the tab's line instead of falling under it, and a wrapped line returns under the item's own words. The 1px is the room that keeps a fractional layout from wrapping the box [Fable, Dec 22, 10:34 pm]. */
+.md-mark:has(+ .md-line.md-in){ tab-size:2em; }
+.md-line.md-in{ width:calc(100% - var(--lv, 0) * 2em - 1px); }
 .md-number{ padding-left:2.4em; text-indent:-2.4em; }
 .md-number::before{ content:attr(data-n); display:inline-block; min-width:2.4em; box-sizing:border-box; padding-right:.5em; text-indent:0; white-space:nowrap; }
 
