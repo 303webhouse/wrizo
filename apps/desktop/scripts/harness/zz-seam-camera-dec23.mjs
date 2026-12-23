@@ -55,6 +55,15 @@ try {
       const r = pick.querySelector('i').getBoundingClientRect(); sc.scrollTop += r.top - window.innerHeight * 0.45;
       return { at, ats, scroller: sc.className, midParagraph: text[at - 1] !== '\\n', y: Math.round(pick.querySelector('i').getBoundingClientRect().top) }; })()`);
     console.log('CHOSEN', JSON.stringify(chosen));
+    // step the scroll until the break stands at the window's middle (the scroller eases, so read after it rests)
+    for (let n = 0; n < 8; n += 1) {
+      const at = await ev(`(() => { const sc = document.querySelector('.mode-scroll'); const m = [...document.querySelectorAll('.wz-pb-pair')].find((e) => Number(e.getAttribute('data-at')) === ${chosen.at});
+        if (!sc || !m) return null; const y = m.querySelector('i').getBoundingClientRect().top; const off = y - window.innerHeight * 0.45; if (Math.abs(off) > 30) sc.scrollTo({ top: sc.scrollTop + off, behavior: 'instant' });
+        return { y: Math.round(y), top: Math.round(sc.scrollTop), h: sc.scrollHeight, ch: sc.clientHeight }; })()`);
+      console.log('SCROLL', JSON.stringify(at));
+      if (!at || Math.abs(at.y - 562) <= 30) break;
+      await sleep(600);
+    }
     await sleep(1100);
     const placed = await ev(`(() => {
       const ed = document.querySelector('.forward-only-editor'); const page = document.querySelector('.mode-page'); const pairs = [...document.querySelectorAll('.wz-pb-pair')];
