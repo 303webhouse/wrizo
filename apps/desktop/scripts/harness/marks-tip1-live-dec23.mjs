@@ -92,7 +92,7 @@ try { await withHarness(async (app) => {
   const barWhy = barUp ? null : await ev(`(() => { const s = getSelection(); const r = s.rangeCount ? s.getRangeAt(0) : null; const b = r ? r.getBoundingClientRect() : null; const a = r && (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement); return { rc: s.rangeCount, col: s.isCollapsed, str: String(s).slice(0, 40), w: b && b.width, host: !!(a && a.closest('.forward-only-editor')), bars: document.querySelectorAll('.wz-marksbar').length, active: document.activeElement && document.activeElement.className }; })()`);
   await press(barBtn(2), 500);
   const s2 = await spans();
-  await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').blur(); true");
+  await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').blur(); document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); true");   // she clicks away: the selection goes and her pointer comes up (the hosted browser does not deliver selectionchange for a programmatic selection, so the check does not lean on it)
   await sleep(400);
   const gone1 = !(await ev("!!document.querySelector('[data-marks-bar]')"));
   await sleep(1200);
