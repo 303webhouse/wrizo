@@ -73,7 +73,9 @@ await withHarness(async (app) => {
   const g2 = await app.evalJs(GUIDE);
   // PARKED (PRESETS-B, Dec 22, People and Houses): where Plans is on, Worldbuilding makes a People Board too. The former line, verbatim:
   //>ok('G2 resting on Worldbuilding shows "It Makes": World Bible, Worldbuilding, Character Study, Timeline', !!g2 && g2.makes.join('|') === 'World Bible|Worldbuilding|Character Study|Timeline', g2 && g2.makes);
-  ok('G2 [people successor] resting on Worldbuilding shows "It Makes": World Bible, Worldbuilding, Character Study, Timeline, People', !!g2 && g2.makes.join('|') === 'World Bible|Worldbuilding|Character Study|Timeline|People', g2 && g2.makes);
+  // PARKED (PRESETS-B, Dec 22: a Places Board stands beside People). The former line, verbatim:
+  //>ok('G2 [people successor] resting on Worldbuilding shows "It Makes": World Bible, Worldbuilding, Character Study, Timeline, People', !!g2 && g2.makes.join('|') === 'World Bible|Worldbuilding|Character Study|Timeline|People', g2 && g2.makes);
+  ok('G2 [Places successor] resting on Worldbuilding shows "It Makes": World Bible, Worldbuilding, Character Study, Timeline, People, Places', !!g2 && g2.makes.join('|') === 'World Bible|Worldbuilding|Character Study|Timeline|People|Places', g2 && g2.makes);
 
   await answer(app, 'serial'); await answer(app, 'web');
   const card = await app.evalJs("(() => { const c = document.querySelector('[data-guide] .guide-card'); return c ? { pick: c.dataset.guidePick, name: (c.querySelector('.guide-card-name') || {}).textContent, makes: [...c.querySelectorAll('[data-makes]')].map((e) => e.textContent) } : null; })()");

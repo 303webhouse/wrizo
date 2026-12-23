@@ -47,7 +47,10 @@ const tomb = load(lf(fs.readFileSync(new URL('boxTombstones.ts', SRC), 'utf8')),
 const KINDS = load(lf(fs.readFileSync(new URL('cardKinds.ts', SRC), 'utf8')), {}, { './boxTombstones': tomb });
 const findSrc = lf(fs.readFileSync(new URL('studioFind.ts', SRC), 'utf8'));
 const gateSrc = lf(fs.readFileSync(new URL('studioGate.ts', SRC), 'utf8'));
-const F = load(findSrc, {}, { './cardKinds': KINDS });
+// PARKED (PRESETS-B, Dec 22: Find Places asks the one rule for the same name, store/cardNames.ts, which her own kind called Place goes by; Fable, 10:13 pm). The former line, verbatim:
+//>const F = load(findSrc, {}, { './cardKinds': KINDS });
+const NAMES = load(lf(fs.readFileSync(new URL('cardNames.ts', SRC), 'utf8')), {}, { './cardKinds': KINDS, './boxTombstones': tomb, './entryText': {} });
+const F = load(findSrc, {}, { './cardKinds': KINDS, './cardNames': NAMES });
 const { SEED } = await import(pathToFileURL(new URL('../../../server/scripts/tutor-eval/studio.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')).href);
 
 // ---- the world ----
@@ -295,7 +298,9 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
 // ---- mutants ----
 const mutantRed = (name, from, to, probe) => {
   if (!findSrc.includes(from)) { ok(false, name, `mutation point not found: ${from.slice(0, 60)}`); return; }
-  let M; try { M = load(findSrc.replace(from, to), {}, { './cardKinds': KINDS }); } catch (e) { ok(false, name, String(e.message).slice(0, 120)); return; }
+  // PARKED (PRESETS-B, Dec 22: the same). The former line, verbatim:
+  //>let M; try { M = load(findSrc.replace(from, to), {}, { './cardKinds': KINDS }); } catch (e) { ok(false, name, String(e.message).slice(0, 120)); return; }
+  let M; try { M = load(findSrc.replace(from, to), {}, { './cardKinds': KINDS, './cardNames': NAMES }); } catch (e) { ok(false, name, String(e.message).slice(0, 120)); return; }
   let red = false; try { red = probe(M) === true; } catch { red = true; }
   ok(red, `${name} (LANDED)`);
 };

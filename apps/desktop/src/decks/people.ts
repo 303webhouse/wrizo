@@ -11,6 +11,13 @@ export interface KindsRow extends DeckDefinition {
   map: CardMapShape;   // drawn: two joined above, one below
 }
 
+// PLACES (place-card-brief-dec22.md): one kind, Find Places' own, with its fields; no Card (store/peopleKinds.ts withPlaces)
+export const PLACES_PRESET: KindsRow = {
+  id: 'places', room: 'speculative', nameTerm: 'placesPresetName', lineTerm: 'placesPresetLine', makesTerm: 'placesPresetMakes',
+  questions: [], deal: () => [],
+  map: { boxes: [[12, 8, 40, 30]], threads: [], lines: [[[16, 34], [28, 24], [36, 30], [48, 18]]] },
+};
+
 export const PEOPLE_PRESET: KindsRow = {
   id: 'people-and-houses', room: 'speculative', nameTerm: 'peoplePresetName', lineTerm: 'peoplePresetLine', makesTerm: 'peoplePresetMakes',
   questions: [], deal: () => [],

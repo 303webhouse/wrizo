@@ -2671,3 +2671,37 @@ diceWant=Want
 diceTime=Time
 diceLight=Light
 diceWays=Ways Out
+# THE TWO PICKERS OF PEOPLE AND HOUSES (PRESETS-B, B2, Dec 22): pictures and places (reorg/CardFields.tsx)
+cardFieldPicture=Picture
+cardFieldPlace=Place
+cardFieldOtherBoard=On Another Board…
+cardFieldNoPictures=No Pictures on This Board Yet
+cardFieldNoPlaces=No Places Yet
+# THE PEOPLE CHART (PRESETS-B, Part C, Dec 22): the Lineage view of a People Board (reorg/PeopleChartView.tsx)
+viewLineage=Lineage
+chartFamily=Family
+chartHouses=Houses
+chartNoParent=No Parent Yet
+chartNoHouse=No House Yet
+chartLoop=Loop
+chartLoopSelf=Names Itself As Parent
+chartLoopTwo=Each Names The Other As Parent
+chartLoopMore=Each Names The Next As Parent
+chartPeopleOne={n} Person
+chartPeople={n} People
+chartGapTrash=In the Trash
+chartGapGone=Gone
+chartGapElsewhere=On Another Board
+# THE PLACE CARD AND ALSO CALLED (PRESETS-B, Dec 22; place-card-brief-dec22.md): the kind, its fields, its row in a Board's Presets, its Board in a Worldbuilding Project
+peopleFieldAlsoCalled=Also Called
+placeKind=Place
+placeFieldSize=Size
+placeFieldCondition=Condition
+placeFieldTerrain=Terrain
+placeFieldWeather=Weather
+placesPresetName=Places
+placesPresetLine=A Place Card: its other names, its picture, its land and weather, and its history.
+placesPresetMakes=Adds a kind of Card
+placesPresetDone=Place is ready: open a Card and choose its Kind.
+placesPresetHeld=This Board already has Place.
+guideProjRoomWbPlaces=Your places, each with its history

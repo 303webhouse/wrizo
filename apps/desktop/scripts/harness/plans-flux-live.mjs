@@ -95,7 +95,9 @@ await withHarness(async (app) => {
     const table = await look(app, '.board-table'), ui2 = await uiFace(app);
     ok(`TABLE a Board with kinds of Card has the Table view, in the app's face${tag}`, worn === here && !!view.pressed && !!table && table.display === 'flex' && table.face === ui2, { worn, view, table, ui: ui2 });
     const rowOpen = await press(app, '[data-table-row="odren"] .wz-ct-name', 1300);
-    const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
+    // PARKED (PRESETS-B, Dec 22, the face: a Person's Card draws its kind above her name, so the first row is no field). A field's row is what is read. The former line, verbatim:
+    //>const facts = await look(app, '.wz-cf-row'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
+    const facts = await look(app, '.wz-cf-row[data-card-field]'), panel = await look(app, '.wz-cf-panel'), popup = await look(app, '.board-popup--fields');
     ok(`FIELDS a row of it opens the Card with its fields in a second column${tag}`, !!rowOpen.pressed && !!facts && facts.display === 'grid' && !!panel && !!popup && popup.display === 'grid', { rowOpen, facts, panel, popup });
   }
 
