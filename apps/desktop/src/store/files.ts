@@ -91,11 +91,14 @@ export const sendWaitingFiles = files.sendWaiting;
 export const waitingFilesNow = files.waitingNow;
 export const waitingFiles = files.waiting;
 export const waitingFileCount = async (): Promise<number> => { await files.refresh(); return files.waitingNow(); };
-export const dropWaitingFiles = async (user: string | null | undefined): Promise<void> => { if (user) await files.dropWaiting(user); };
+// SIGN-OUT NEVER WAITS ON THE DEVICE'S FILE STORE WITHOUT A LIMIT (TRUST, Dec 22; the `mobile-shell` trace): a store that never answered left her on "Signing out…", still signed in. False: no answer in time.
+const answers = (work: Promise<unknown>): Promise<boolean> => new Promise((resolve) => { const t = setTimeout(() => resolve(false), LOGOUT_PUSH_CAP_MS); void work.catch(() => {}).then(() => { clearTimeout(t); resolve(true); }); });
+let storeSilent = false;   // the last sign-out's read got no answer: nothing is asked to be deleted from it (what waits there stays hers, on this device, and goes when she next signs in here)
+export const dropWaitingFiles = async (user: string | null | undefined): Promise<void> => { if (user && !storeSilent) await answers(files.dropWaiting(user)); };
 
 /** Before a sign-out: one try at sending what waits, capped as the last push of her words is; what is still waiting is unsaved. */
 export async function waitingFilesAfterSending(): Promise<number> {
-  await files.refresh();
+  storeSilent = !(await answers(files.refresh()));   // no answer: go by what it last said
   if (files.waitingNow() === 0) return 0;
   await Promise.race([files.sendWaiting(), new Promise<void>((resolve) => setTimeout(resolve, LOGOUT_PUSH_CAP_MS))]);
   return files.waitingNow();

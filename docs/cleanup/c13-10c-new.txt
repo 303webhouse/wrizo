@@ -2611,3 +2611,7 @@ themesMenusOnPageHint=the menus open from the page's edges; the stars and glints
 themesMenusLaidOut=Menus Laid Out as in Arbor and Machina
 themesMenusLaidOutHint=each menu stands beside the page, its folds in the same places, top to bottom
 typeSizeWord=Size
+deleteDialogConfirmTrash=Trash
+deleteDialogConfirmRemove=Remove
+# A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
+scriptLayoutNote=A script's layout follows its format. Nothing to set here.

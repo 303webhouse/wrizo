@@ -483,4 +483,9 @@ async function applyMigrations(): Promise<void> {
      set themes_opened = coalesce(themes_opened, '{}'::jsonb) || '{"flux": true}'::jsonb
      where exists (select 1 from first)
        and (coalesce(words_written, 0) >= 1000 or prefs -> 'deskTheme' ->> 'id' = 'flux')`);
+
+  // TRUST (Dec 22; Fable's yes; ships on Nick's word): a Doc deleted for good before `writeShell` cleared them kept its own settings. Cleared here, on those rows only; no time moves, so nothing is sent to a device. Says a count, nothing else.
+  const old = await pool.query(`update projects set doc_settings = null where purged_at is not null and doc_settings is not null`);
+  // eslint-disable-next-line no-console
+  console.log(`[migrate] settings cleared on Docs deleted for good: ${old.rowCount ?? 0}`);
 }

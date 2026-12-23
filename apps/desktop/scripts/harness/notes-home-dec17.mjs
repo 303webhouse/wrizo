@@ -183,7 +183,8 @@ await withHarness(async (app) => {
     await js(app, `document.querySelector('[data-notes-home] [data-note-card="n-mid"]')?.focus(); null`);
     await key(app, 'Delete', 'Delete', 46); await sleep(500);
     if (await there(app, '.wz-delete-confirm, [data-delete-confirm]')) { await click(app, '.wz-delete-confirm [data-confirm], [data-delete-confirm] [data-confirm]'); await sleep(500); }
-    await js(app, `(() => { const b = [...document.querySelectorAll('[role=dialog] button, [role=alertdialog] button')].find((x) => (x.textContent || '').trim() === 'Delete'); if (b) b.click(); })()`);
+    // PARKED (CHAT 1, Dec 22: a press that sends to the Trash says "Trash" - Fable's ticket, INK ff86d8b27). As it stood: await js(app, `(() => { const b = [...document.querySelectorAll('[role=dialog] button, [role=alertdialog] button')].find((x) => (x.textContent || '').trim() === 'Delete'); if (b) b.click(); })()`);
+    await js(app, `(() => { const b = [...document.querySelectorAll('[role=dialog] button, [role=alertdialog] button')].find((x) => (x.textContent || '').trim() === 'Trash'); if (b) b.click(); })()`);
     await sleep(700);
     const gone = !(await shown(app)).includes('n-mid');
     const undid = await click(app, '[data-notes-home] [data-view-undo]'); await sleep(900);

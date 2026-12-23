@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const checks = [];
 const J = (v) => JSON.stringify(v);
+const CLEARED = '[migrate] settings cleared on Docs deleted for good: 0';   // the old-rows clean-up's count line: it comes before the migrations' own last line
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const report = () => {
   const pass = checks.length > 0 && checks.every((c) => c.pass);
@@ -52,11 +53,13 @@ async function main() {
     ok('DB1: an empty database gives a line for each table, and how many were added',
       tables.length >= 9 && tables.every((t) => first.includes(`[migrate] added table ${t}`)) && count >= tables.length && first[first.length - 1] === `[migrate] done: ${count} added`, { tables: tables.length, count, lines: first.slice(0, 12) });
     const second = await boot();
-    ok('DB2: booted again, one line: nothing new', J(second) === J(['[migrate] done: nothing new']), second.slice(0, 6));
+    // PARKED (CHAT 1, Dec 22: the old-rows clean-up (TRUST 37491d5ad, read by Fable) says its count at every start, before the last line). As it stood: ok('DB2: booted again, one line: nothing new', J(second) === J(['[migrate] done: nothing new']), second.slice(0, 6));
+    ok('DB2: booted again, one line: nothing new', J(second) === J([CLEARED, '[migrate] done: nothing new']), second.slice(0, 6));
     await q('drop table alpha_events');
     await q('alter table users drop column alpha_invited_at, drop column alpha_consent_at, drop column alpha_asked_at');
     const third = await boot();
-    const want = ['[migrate] added column users.alpha_asked_at', '[migrate] added column users.alpha_consent_at', '[migrate] added column users.alpha_invited_at', '[migrate] added table alpha_events', '[migrate] done: 4 added'];
+    // PARKED (CHAT 1, Dec 22: the old-rows clean-up (TRUST 37491d5ad, read by Fable) says its count at every start, before the last line). As it stood: const want = ['[migrate] added column users.alpha_asked_at', '[migrate] added column users.alpha_consent_at', '[migrate] added column users.alpha_invited_at', '[migrate] added table alpha_events', '[migrate] done: 4 added'];
+    const want = ['[migrate] added column users.alpha_asked_at', '[migrate] added column users.alpha_consent_at', '[migrate] added column users.alpha_invited_at', '[migrate] added table alpha_events', '[migrate] done: 4 added', CLEARED];
     ok('DB3: the Alpha record taken away comes back as exactly its four lines', J([...third].sort()) === J([...want].sort()) && third[third.length - 1] === '[migrate] done: 4 added', third.slice(0, 8));
   } finally {
     await pool.end();
