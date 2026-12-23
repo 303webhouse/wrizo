@@ -6,7 +6,7 @@ import { afterEdit, locate, mergeMarks, revive, withHints, type Mark, type Place
 import { applyMarkStep, type MarkAct, type MarkStep } from './markActs';
 import { bin as binOp, isComment, noteAct, numbers, paint as paintOp, recolour as recolourOp, runOrder, setNote, type MarkColour, type Pressed } from './markOps';
 import { marksOfSettings, marksPatch } from './partMarks';
-import { getJournalEntry, saveJournalEntry } from './persistence';
+import { getJournalEntry, peekJournalEntry, saveJournalEntry } from './persistence';
 import type { Piece } from './markDraw';
 
 export type MarkCause = 'text' | 'pause' | 'press' | 'undo' | 'eye' | 'remote' | 'load' | 'sel' | 'note' | 'box' | 'lit';
@@ -31,7 +31,7 @@ export function markSubscribe(id: string, fn: (cause: MarkCause) => void): () =>
 
 /** The page's slot, read from the entry's saved marks the first time (and again when `text` is given and another writer has changed the saved list). */
 export function markLoad(id: string, text: string): Slot {
-  const entry = getJournalEntry(id);
+  const entry = peekJournalEntry(id);
   const stored = entry ? marksOfSettings(entry.pageSettings) : [];
   let s = slots.get(id);
   if (!s) {
@@ -46,7 +46,7 @@ export function markLoad(id: string, text: string): Slot {
 /** A mark list another device (or window) wrote into the entry arrives: joined with ours by id, then placed in the words. True when it changed anything here. Never runs in a key; the caller waits for her pause. */
 export function markRefresh(id: string, text: string): boolean {
   const s = markLoad(id, text);
-  const entry = getJournalEntry(id);
+  const entry = peekJournalEntry(id);
   const stored = entry ? marksOfSettings(entry.pageSettings) : [];
   if (stored === s.saved || JSON.stringify(stored) === JSON.stringify(s.saved)) { if (s.text !== text) { s.text = text; s.placed = s.marks.length ? locate(text, s.marks) : {}; } return false; }
   const joined = mergeMarks(s.marks, stored, text);
