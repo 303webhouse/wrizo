@@ -5,7 +5,8 @@
 //   T1  from 0.6 s after her last key the speed never goes up: no setting is over the one standing at 0.6 s
 //   T2  no step down over 0.6 between two settings after her last key, the last one to rest included
 //   T3  it only ever falls from her last key on, but for the climb's own first 0.6 s (no false stop, no lurch: no setting is over the one before it)
-//   T4  from the top the fall is longer: at least 4.5 s from its first drop to rest, and at rest within 10 s of her last key
+//   T4  [successor, Fable, Dec 23, 8:15 am: "At rest within 6 s of her last key from the top, and within 5 from the climb"; the flatter middle, a buffer of 1.4 s] from the top the fall is longer: at least 3.2 s from its
+//       first drop to rest, and at rest within 6.3 s of her last key (a late tick allowed for); from the climb within 5.3 s. PARKED, as it stood: "at least 4.5 s from its first drop to rest, and at rest within 10 s of her last key"
 //   T5  it rests on a slot (the video's picture, within 8 ms of its 1.1 s step) without a jump (the last correction under 40 ms)
 //   K   nothing on the key path: the key handler only stamps the time (read from the source)
 //   MUT the judges go RED on a climb that goes on after the stop, on a 1.2 step, on a lurch and on a 3 s fall from 8, and pass a stop that holds and then falls in small steps
@@ -35,7 +36,9 @@ const fall = (s, last) => { const top = at(s, last + HOLD); const drop = s.find(
 const T1 = (s, last) => riseAfter(s, last) <= 0.01;
 const T2 = (s, last) => biggestDrop(s, last) <= 0.6;
 const T3 = (s, last) => biggestLurch(s, last) <= 0.02;
-const T4 = (s, last) => { const f = fall(s, last); return f.ramp != null && f.ramp >= 4500 && f.rest <= 10000; };
+// PARKED (its successor under it): const T4 = (s, last) => { const f = fall(s, last); return f.ramp != null && f.ramp >= 4500 && f.rest <= 10000; };
+const T4 = (s, last) => { const f = fall(s, last); return f.ramp != null && f.ramp >= 3200 && f.rest <= 6300; };
+const T4b = (s, last) => { const f = fall(s, last); return f.rest != null && f.rest <= 5300; };
 
 const INSTRUMENT = `(() => { if (window.__st) return; const I = window.__st = { rates: [], keys: [], motion: [], snaps: [] };
   const inCor = (a) => { const tg = a.effect && a.effect.target; return !!(tg && tg.closest && tg.closest('[data-flux3-corridor]')); };
@@ -99,7 +102,7 @@ ok(`T1 from 0.6 s after her last key the speed never goes up (in the climb: ${r2
   c.s.length > 0 && t.s.length > 0 && at(c.s, c.last) > 3.5 && at(c.s, c.last) < 7.5 && T1(c.s, c.last) && T1(t.s, t.last), '');
 ok(`T2 no step down over 0.6 (biggest ${r2(biggestDrop(c.s, c.last))} stopped in the climb, ${r2(biggestDrop(t.s, t.last))} stopped at ${r2(at(t.s, t.last))})`, c.s.length > 0 && at(t.s, t.last) >= 7.9 && T2(c.s, c.last) && T2(t.s, t.last), '');
 ok(`T3 it only ever falls after 0.6 s: no false stop and no lurch (biggest rise ${r2(biggestLurch(c.s, c.last))} and ${r2(biggestLurch(t.s, t.last))})`, c.s.length > 0 && t.s.length > 0 && T3(c.s, c.last) && T3(t.s, t.last), '');
-ok(`T4 from the top the fall is longer: ${r2(fall(t.s, t.last).ramp == null ? null : fall(t.s, t.last).ramp / 1000)} s from first drop to rest (4.5 or more), at rest ${r2(fall(t.s, t.last).rest == null ? null : fall(t.s, t.last).rest / 1000)} s after her last key (10 at most)`, T4(t.s, t.last), '');
+ok(`T4 from the top the fall is longer: ${r2(fall(t.s, t.last).ramp == null ? null : fall(t.s, t.last).ramp / 1000)} s from first drop to rest (3.2 or more), at rest ${r2(fall(t.s, t.last).rest == null ? null : fall(t.s, t.last).rest / 1000)} s after her last key (6.3 at most); from the climb at rest ${r2(fall(c.s, c.last).rest == null ? null : fall(c.s, c.last).rest / 1000)} s after it (5.3 at most)`, T4(t.s, t.last) && T4b(c.s, c.last), '');
 ok(`T5 at rest on a slot (${r2(c.off)} and ${r2(t.off)} ms off), without a jump (largest correction ${r2(c.jump)} and ${r2(t.jump)} ms)`, c.off != null && t.off != null && c.off <= 8 && t.off <= 8 && c.jump <= 40 && t.jump <= 40, '');
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'flux3', 'FluxCorridor.tsx'), 'utf8').replace(/\r\n/g, '\n');
@@ -112,10 +115,11 @@ const climbsOn = line(L, [[-250, 3.1], [0, 3.1], [250, 3.2], [500, 3.3], [750, 3
 const bigStep = line(L, [[-250, 8], [0, 8], [2000, 8], [2250, 7.6], [2500, 6.4], [3000, 3], [3500, 0]]);
 const lurch = line(L, [[-250, 5], [0, 5], [1000, 5], [2250, 4.5], [2500, 4], [2750, 4.4], [3000, 3], [3500, 0]]);
 const short3 = line(L, [[0, 8], [2000, 8], ...[...Array(12)].map((_, i) => [2250 + i * 250, Math.max(0, 8 - (i + 1) * 0.55)]), [5250, 0]]);
-const good = line(L, [[-250, 8], [0, 8], [2000, 8], ...[...Array(21)].map((_, i) => [2250 + i * 250, Math.max(0, 8 - 8 * (((i + 1) / 21) ** 2) * (3 - 2 * ((i + 1) / 21)))]), [7750, 0]]);
-ok('MUT the judges go RED on a climb after the stop, on a 1.2 step, on a lurch and on a 3 s fall from 8; they pass a hold and a gentle 5 s fall',
-  !T1(climbsOn, L) && !T2(bigStep, L) && !T3(lurch, L) && !T4(short3, L) && T1(good, L) && T2(good, L) && T3(good, L) && T4(good, L),
-  J({ climbsOn: T1(climbsOn, L), bigStep: T2(bigStep, L), lurch: T3(lurch, L), short3: T4(short3, L), good: [T1(good, L), T2(good, L), T3(good, L), T4(good, L)], goodDrop: r2(biggestDrop(good, L)), goodFall: fall(good, L) }));
+const good = line(L, [[-250, 8], [0, 8], [2000, 8], ...[...Array(21)].map((_, i) => [2250 + i * 250, Math.max(0, 8 - 8 * (((i + 1) / 21) ** 2) * (3 - 2 * ((i + 1) / 21)))]), [7750, 0]]);   // the stop of Dec 23, 8:10 am: gentle, and too long now
+const quick = line(L, [[-250, 8], [0, 8], [1400, 8], [1650, 7.8], [1900, 7.3], ...[...Array(12)].map((_, i) => [2150 + i * 250, 7.3 - (i + 1) * 0.57]), [5150, 0.3], [5550, 0]]);
+ok('MUT the judges go RED on a climb after the stop, on a 1.2 step, on a lurch, on a 3 s fall from 8 and on a stop that takes 7.7 s; they pass a hold and an even fall at rest in 5.6 s',
+  !T1(climbsOn, L) && !T2(bigStep, L) && !T3(lurch, L) && !T4(short3, L) && T1(good, L) && T2(good, L) && T3(good, L) && !T4(good, L) && T1(quick, L) && T2(quick, L) && T3(quick, L) && T4(quick, L),
+  J({ climbsOn: T1(climbsOn, L), bigStep: T2(bigStep, L), lurch: T3(lurch, L), short3: T4(short3, L), good: [T1(good, L), T2(good, L), T3(good, L), T4(good, L)], goodDrop: r2(biggestDrop(good, L)), goodFall: fall(good, L), quick: [T1(quick, L), T2(quick, L), T3(quick, L), T4(quick, L)], quickDrop: r2(biggestDrop(quick, L)), quickFall: fall(quick, L) }));
 
 const bad = checks.filter((x) => !x.pass).length;
 if (process.env.HARNESS_PARKED === '1') console.log('\nWIREIN-TUNNEL-STOP PARKED: PASS (0 records) - a new file; it parks nothing of its own');
