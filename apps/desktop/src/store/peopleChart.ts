@@ -294,9 +294,13 @@ export function placeRows(rows: readonly Seat[][][], lines: readonly ChartLine[]
   }));
   // over the children: for each set of parents this set belongs to, its line over the middle of their children
   const overChildren = (row: Held[]): void => place(row, row.map((g) => {
-    const families = new Map<string, string[]>();
-    for (const k of g.keys) for (const child of kids.get(k) ?? []) { const id = [...(parents.get(child) as string[])].sort().join(' '); const list = families.get(id) ?? []; if (!list.includes(child)) families.set(id, [...list, child]); }
-    const shifts = [...families].map(([id, children]) => (middle(children) as number) - (middle(id.split(' ')) as number));
+    const families = new Map<string, { of: string[]; children: string[] }>();
+    for (const k of g.keys) for (const child of kids.get(k) ?? []) {
+      const of = [...(parents.get(child) as string[])].sort(), id = JSON.stringify(of), family = families.get(id) ?? { of, children: [] };
+      if (!family.children.includes(child)) family.children.push(child);
+      families.set(id, family);
+    }
+    const shifts = [...families.values()].map((f) => (middle(f.children) as number) - (middle(f.of) as number));
     return shifts.length ? g.x + mean(shifts) : null;
   }));
   for (let pass = 0; pass < 8; pass += 1) {
