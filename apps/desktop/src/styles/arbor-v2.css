@@ -813,18 +813,21 @@
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-tutor-anchor:has(.wz-tutor-grip:is([data-open='true'], [data-docked='true'])) .arbor2-c2--right{ left:var(--arbor2-drawer-r, 0px); opacity:1; visibility:visible;
   transition:left var(--drawer-dur) var(--drawer-ease), opacity var(--drawer-dur) ease, visibility 0s; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tabs{ flex-direction:column; align-items:flex-start; }
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab{ writing-mode:vertical-rl; width:25px; height:98px; clip-path:path('M0 0 L20.6 8.4 Q25 10 25 14 L25 84 Q25 88 20.6 89.6 L0 98 Z'); }
+/* THE BACK TABS GROW WITH THEIR WORDS (Fable, Dec 22: at 2560 a 98 px tab held a 94 px word and its slanted ends cut the F and the K). 98 and 106 px at 1366, as before; 122 and 130 at 2560 (SUPERSEDED the same night, Fable 8:58: a script's STORY BIBLE is 112 long at 2560, so 108 and 116 at 1366, 142 and 150 at 2560), sliding between
+   with the size tables' --wz-t; the ends as points across the width, so they stand at any height. The two lines as they stood: .wz-drawer-tab{ writing-mode:vertical-rl; width:25px; height:98px; clip-path:path('M0 0 L20.6 8.4 Q25 10 25 14 L25 84 Q25 88 20.6 89.6 L0 98 Z'); }
+   and .wz-drawer-tab[data-on='true']{ width:36px; height:106px; margin:0; clip-path:path('M0 0 L31.6 8.4 Q36 10 36 14 L36 92 Q36 96 31.6 97.6 L0 106 Z'); } */
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab{ writing-mode:vertical-rl; width:25px; height:calc(108px + 34px * var(--wz-t, 0)); clip-path:polygon(0 0, 82.4% 8.4px, 95.6% 10.6px, 100% 14px, 100% calc(100% - 14px), 95.6% calc(100% - 10.6px), 82.4% calc(100% - 8.4px), 0 100%); }
 /* #129: the same for the Back menu's tabs down its right edge: 106 px slots (the 98 px tab with 4 px above and below, the active 106 px tab filling
    it), 2 px apart; the active tab stands ON the panel's edge, not 3 px into it. (Was: margin-top -10px; active margin -4px 0 -4px -3px, after a tab
    -14px, as the first tab margin-bottom -8px.) */
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab{ margin:4px 0; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab + .wz-drawer-tab{ margin-top:6px; }
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab[data-on='true']{ width:36px; height:106px; margin:0; clip-path:path('M0 0 L31.6 8.4 Q36 10 36 14 L36 92 Q36 96 31.6 97.6 L0 106 Z'); }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab[data-on='true']{ width:36px; height:calc(116px + 34px * var(--wz-t, 0)); margin:0; clip-path:polygon(0 0, 87.8% 8.4px, 96.9% 10.6px, 100% 14px, 100% calc(100% - 14px), 96.9% calc(100% - 10.6px), 87.8% calc(100% - 8.4px), 0 100%); }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab + .wz-drawer-tab[data-on='true']{ margin-top:2px; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tab:first-child[data-on='true']{ margin:0; }
 /* the "?" beside a cloth (the Grafts note) stands just outside its tab, on the tab's row */
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tabnotes{ position:absolute; left:34px; top:0; width:16px; height:auto; display:flex; flex-direction:column; gap:0; }
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tabnote-cell{ height:98px; margin:-10px 0 0; padding:0; display:flex; align-items:center; justify-content:center; }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tabnote-cell{ height:calc(108px + 34px * var(--wz-t, 0)); margin:-10px 0 0; padding:0; display:flex; align-items:center; justify-content:center; }
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--right .wz-drawer-tabnote-cell:first-child{ margin-top:0; }
 /* r19 - THE DRAWER'S BORDER IS ITS CHOSEN TAB'S COLOUR (§18.3): 3 px on the top, the outer side and the bottom, the page side flush; the chosen
    tab reaches 3 px into it, so tab and border are one piece of cloth (GRAFTS chosen = a blue border, BOARD = madder). */
