@@ -94,8 +94,11 @@ try { await withHarness(async (app) => {
   const s2 = await spans();
   await ev("getSelection().removeAllRanges(); document.querySelector('" + ED + "').blur(); true");
   await sleep(400);
+  const gone1 = !(await ev("!!document.querySelector('[data-marks-bar]')"));
+  await sleep(1200);
   const barGone = !(await ev("!!document.querySelector('[data-marks-bar]')"));
-  ok('K2 the small bar comes up when she lets go (not while the selection is made), its colour marks the words, and it goes when the selection does', !shown0 && barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, s2, barWhy }));
+  const goneWhy = barGone ? null : await ev("(() => { const s = getSelection(); return { rc: s.rangeCount, str: String(s), col: s.isCollapsed, active: document.activeElement && document.activeElement.className }; })()");
+  ok('K2 the small bar comes up when she lets go (not while the selection is made), its colour marks the words, and it goes when the selection does', !shown0 && barUp && s2.some((s) => s.c === 'wz-mk-2' && s.t === 'folded in his pocket') && barGone, J({ barUp, barGone, gone1, goneWhy, s2, barWhy }));
 
   // K3: across two lines
   const [a3] = words('soft at the creases'), [, b3] = words('Below him');

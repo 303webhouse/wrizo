@@ -15,9 +15,9 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const q = (s) => JSON.stringify(s);
 const T = (k) => `2026-12-23T10:00:${String(k).padStart(2, '0')}.000Z`;
-const TEXT = 'The tolls rose at dawn. Tolls again, and a toll booth stood empty. Nothing else changed.';
-const mark = (id, words, c, k, note) => { const i = TEXT.indexOf(words); return { id, q: words, pre: TEXT.slice(Math.max(0, i - 24), i), post: TEXT.slice(i + words.length, i + words.length + 24), c, at: T(k), h: i, ...(note ? { note } : {}) }; };
-const MARKS = [mark('keep', 'Nothing else changed', 1, 1), mark('plain', 'Tolls again', 2, 2), mark('said', 'toll booth stood empty', 3, 3, 'her words on it')];
+const TEXT = 'The toll rose at dawn. Toll again, and a toll booth stood empty. Nothing else changed.';
+const mark = (id, words, c, k, note, at = 0) => { const i = TEXT.indexOf(words, at); return { id, q: words, pre: TEXT.slice(Math.max(0, i - 24), i), post: TEXT.slice(i + words.length, i + words.length + 24), c, at: T(k), h: i, ...(note ? { note } : {}) }; };
+const MARKS = [mark('keep', 'Nothing else changed', 1, 1), mark('plain', 'Toll', 2, 2, null, 20), mark('said', 'toll', 3, 3, 'her words on it', 30)];
 const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`;
 const setInput = (sel, v) => `(() => { const i = document.querySelector(${q(sel)}); if (!i) return false; i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${q(v)}); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
 
@@ -52,11 +52,11 @@ try { await withHarness(async (app) => {
   await ev(click('[data-search-menu] [data-replace-all]')); await sleep(2500);
   const st = await stored();
   const live = st.marks.filter((m) => !m.gone);
-  const NEW = 'The fees rose at dawn. Fees again, and a fee booth stood empty. Nothing else changed.';
+  const NEW = 'The fee rose at dawn. Fee again, and a fee booth stood empty. Nothing else changed.';
   const keep = live.find((m) => m.id === 'keep'), plain = st.marks.find((m) => m.id === 'plain'), said = live.find((m) => m.id === 'said');
   const shown = await spans();
   ok('F1 a highlight on words the replace did not touch stays and is drawn on its own words in the new text', st.text === NEW && !!keep && shown.includes('Nothing else changed'), { text: st.text.slice(0, 60), shown });
-  ok('F2 a PLAIN highlight whose words the replace changed goes with them (a stamp in the entry; not left as a row whose words are gone)', !!plain && plain.gone === true && !live.some((m) => m.id === 'plain') && !shown.some((s) => /Tolls|Fees/.test(s)), { plain, shown });
+  ok('F2 a PLAIN highlight whose words the replace changed goes with them (a stamp in the entry; not left as a row whose words are gone)', !!plain && plain.gone === true && !live.some((m) => m.id === 'plain') && shown.length === 1, { plain, shown });
   await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700);
   const rows = await ev("[...document.querySelectorAll('[data-mark-row]')].map((r) => ({ id: r.dataset.markRow, t: r.textContent, n: r.querySelector('[data-mark-n]')?.dataset.markN ?? null, gone: r.dataset.gone === 'true' }))");
   ok('F3 a COMMENT whose words the replace changed stays, with her words kept', !!said && said.note === 'her words on it', { said });
@@ -65,7 +65,7 @@ try { await withHarness(async (app) => {
   const st2 = await stored();
   const live2 = st2.marks.filter((m) => !m.gone);
   const shown2 = await spans();
-  ok('F4 the replace\'s own Undo brings the plain highlight back under its own id, once, and the words are the first words', st2.text === TEXT && live2.filter((m) => m.id === 'plain').length === 1 && shown2.some((s) => s === 'Tolls again'), { text: st2.text.slice(0, 40), live: live2.map((m) => m.id), shown2 });
+  ok('F4 the replace\'s own Undo brings the plain highlight back under its own id, once, and the words are the first words', st2.text === TEXT && live2.filter((m) => m.id === 'plain').length === 1 && shown2.includes('Toll') && shown2.includes('toll') && live2.some((m) => m.id === 'said' && m.note === 'her words on it'), { text: st2.text.slice(0, 40), live: live2.map((m) => m.id), shown2 });
   void before;
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
