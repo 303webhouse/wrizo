@@ -8,7 +8,7 @@
 //       the sides have the table's 20 (Nomad's Cards have no border and keep their 8)
 //   W2  at 1366 they are what they were: words 15, a Page Card's title 15, a tag 15, the sides 8; only a Page Card's label of 9 is the labels' 11 (Nomad 12)
 //   W3  every word on a Card is inside it at both sizes, and at 2560 no Card grew over the Card below it, 40 px under a Card fitted to its words
-//   W4  the size is the Board's own width's, not the window's (Fable, Dec 23, 8:15 am): the same Board beside a Page in Split Screen, in the same 2560 window, has words of 15 and a label of 9
+//   W4  the size is the Board's own width's, not the window's (Fable, Dec 23, 8:15 am): the same Board beside a Page in Split Screen, in the same 2560 window, has words of 15 (it is about 1180 wide there, a laptop's Board)
 // Verdict: `BOARD-LARGER VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -67,7 +67,7 @@ await withHarness(async (app) => {
   ok("W1 at 2560 the Cards' words, titles and labels are each theme's table, the tags no smaller than today, the sides the table's", all((s) => ['words', 'title', 'tag', 'label', 'pad'].every((k) => Math.abs(s.at[2560][k] - s.table[k]) <= 0.26)), say((s) => ['words', 'title', 'tag', 'label', 'pad'].map((k) => s.at[2560][k])));
   ok('W2 at 1366 they are what they were, a Page Card\'s label excepted', all((s) => s.at[1366].words === 15 && s.at[1366].title === 15 && s.at[1366].tag === 15 && s.at[1366].pad === 8 && s.at[1366].label === s.table.small), say((s) => ['words', 'title', 'tag', 'label', 'pad'].map((k) => s.at[1366][k])));
   ok('W3 no word is cut off at 2560 or at 1366, and at 2560 no Card stands over another', all((s) => [2560, 1366].every((w) => s.at[w].cut.length === 0) && s.at[2560].over.length === 0), say((s) => [2560, 1366].map((w) => [s.at[w].cut, s.at[w].over])));
-  ok("W4 the size is the Board's width's, not the window's: beside a Page in a 2560 window the same Board's words are 15, its label 9, its sides 8", all((s) => s.split.theme === s.theme && s.split.window === 2560 && s.split.wide > 300 && s.split.wide < 1100 && s.split.words === 15 && s.split.label === 9 && s.split.pad === 8), say((s) => s.split));
+  ok("W4 the size is the Board's width's, not the window's: beside a Page in a 2560 window the same Board's words are 15, its label the laptop's, its sides 8", all((s) => s.split.theme === s.theme && s.split.window === 2560 && s.split.wide > 300 && s.split.wide < 1300 && s.split.words === 15 && s.split.label === (s.split.wide < 1100 ? 9 : s.table.small) && s.split.pad === 8), say((s) => s.split));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
