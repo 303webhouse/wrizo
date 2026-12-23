@@ -6,6 +6,7 @@ import { PageSetupZone } from '../components/cascade/PagePanel';
 import { TextFold } from './TextFolds';
 import { DrawerNote } from '../components/DrawerNote';
 import { hasSections } from './pageSetupScope';
+import { partsOfDoc } from './parts';
 import { HELD_KEYS, useStyleHold } from './styleHold';
 import { PageTypeRows } from './PageTypeRows';
 import { StyleGuideRow } from './StyleGuideRow';
@@ -37,7 +38,8 @@ export function PageSetupFolds({ entryId, fallback, flush = flushNow }: { entryI
         <PageSetupZone entry={entry} switches scope="page" onWrote={bump} applyAll={all} onApplyAll={setAll} noteUp hideKeys={styled ? STYLE_ROWS : undefined} />
       </TextFold>
       {hasSections(entryId) && (
-        <TextFold k="sectionsetup" on label={t('reorgDocSectionSetup')}>
+        // Section Settings says which Section (Fable, Dec 22, 9:19 pm; the drawing's "Section Settings Results")
+        <TextFold k="sectionsetup" on label={t('reorgDocSectionSetup')} after={entry.projectId ? partsOfDoc(entry.projectId).find((p) => p.id === entryId)?.name : undefined}>
           {/* a Paper's and an Article's Section Settings: the three rows with their own "Set by" line and Change (picture menus-2-12), then its headers and footers */}
           {styled && <HeldRows entryId={entryId} scope="section" flush={flush} />}
           <PageSetupZone entry={entry} switches scope="section" onWrote={bump} hideKeys={styled ? STYLE_ROWS : undefined} />
