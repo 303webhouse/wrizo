@@ -3,6 +3,8 @@
 //
 //   B1  Board, each theme (Machina, Flux, Arbor, Nomad): the first two tabs read Notes, Feedback, in that order; no tab reads Sources; the "?" on the row speaks of Notes
 //   B2  the Notes tab is still the links pane: pressing each tab chooses it
+//   B3  two tabs and no third (Fable, Dec 22, 7:48 pm: Arbor's Board tab "Board" is what is left of an older drawing; what it lists joins Notes, as in the other three themes)
+//   B4  the row is read aloud as "Notes and Feedback", and its "?" says what Notes holds (Fable, Dec 22: two of the odd lines go now); the same words beside a Page's Notes in Flux and Arbor
 //   P1  a Page's Back is as it was: Plan, Notes, Feedback
 // Run: node scripts/harness/fix-board-notes-dec22.mjs   (from apps/desktop; Actions, or a box turn: it drives a browser)
 import { withHarness } from '../runtime-verify.mjs';
@@ -19,7 +21,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const READ = `(() => {
   const tabs = [...document.querySelectorAll('.wz-drawer-tab[id^="wz-tutor-tab-"]')].filter((t) => t.getBoundingClientRect().width > 0);
   const help = document.querySelector('.wz-tutor-panel .wz-drawer-tabnotes .wz-help');
+  const inPane = document.querySelector('.wz-tutor-panel .wz-links-pane .wz-help');
   return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'),
+    rowName: document.querySelector('.wz-tutor-panel .wz-drawer-tabs[role="tablist"]')?.getAttribute('aria-label') ?? null,
+    paneHelp: inPane ? inPane.getAttribute('aria-label') : null,
+    boards: [...document.querySelectorAll('.wz-tutor-panel .wz-links-pane [data-graft-group="Boards"] .wz-links-label')].map((e) => (e.textContent || '').trim()),
     ids: tabs.map((t) => t.id.replace('wz-tutor-tab-', '')), words: tabs.map((t) => (t.textContent || '').trim()), chosen: tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.id.replace('wz-tutor-tab-', '') ?? null,
     help: help ? (help.getAttribute('aria-label') || help.getAttribute('data-tip') || '') : null };
 })()`;
@@ -40,12 +46,29 @@ await withHarness(async (app) => {
     await app.evalJs(`(() => { const W = window;
       W.wrizoCreateJournalPage({ id: 'bn-b', text: 'Plot board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', text: 'Alpha', x: 0.02, y: 0.05, w: 0.22, h: 0.12, z: 0 }] });
       W.wrizoCreateJournalPage({ id: 'bn-p', text: 'A page of words.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' });
+      W.wrizoCreateJournalPage({ id: 'bn-b2', text: 'Second board', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'd1', kind: 'text', text: 'Beta', x: 0.02, y: 0.05, w: 0.22, h: 0.12, z: 0 }] });
+      W.wrizoPinPageToBoard('bn-b', 'bn-b2');   // the first Board is on a second one: what the old Board tab listed
       W.wrizoFlushNow(); return null; })()`);
     await app.evalJs(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${id}'); null`);
     await app.reload();
-    await app.waitFor("!!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", { label: `${theme} ${id}`, timeout: 20000 });
+    await app.waitFor("!!document.querySelector('.wz-tutor-grip, .wz-tutor-panel, .board-canvas') && !document.querySelector('.wz-splash')", { label: `${theme} ${id}`, timeout: 20000 });
     await sleep(1500);
-    if (await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) { await press('.wz-tutor-grip'); await sleep(800); await app.mouseMove(2, 2); await sleep(300); }
+    const shut = () => app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'");
+    if (await shut()) { await press('.wz-tutor-grip'); await sleep(800); await app.mouseMove(2, 2); await sleep(300); }
+    // Nomad's wide Board opens its Back from the land, not from a handle: Ctrl ] opens it (Fable, Dec 22)
+    if (await shut()) { const p = { key: ']', code: 'BracketRight', windowsVirtualKeyCode: 221, nativeVirtualKeyCode: 221, modifiers: 2 }; await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...p }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); await sleep(900); }
+  };
+
+  const NOTES_SAYS = 'What you have gathered: notes, sources, and the Pages and Boards joined to this one.';
+  // the "?" of the Notes tab, wherever the theme draws it (beside the tabs, or in the pane), pressed; its note read
+  const readNote = async () => {
+    const sel = await app.evalJs("['.wz-tutor-panel .wz-drawer-tabnotes .wz-help', '.wz-tutor-panel .wz-links-pane .wz-help'].find((s) => [...document.querySelectorAll(s)].some((e) => e.getBoundingClientRect().width > 0)) ?? null");
+    if (!sel) return { label: null, text: '' };
+    const label = await app.evalJs(`document.querySelector(${JSON.stringify(sel)}).getAttribute('aria-label')`);
+    await press(sel);
+    const text = await app.evalJs("(document.querySelector('.wz-help-pop')?.textContent || '').trim()");
+    await press(sel);
+    return { label, text };
   };
 
   for (const theme of ['machina', 'flux', 'plateau', 'nomad']) {
@@ -60,11 +83,22 @@ await withHarness(async (app) => {
       await press('#wz-tutor-tab-links'); const a = await app.evalJs(READ);
       await press('#wz-tutor-tab-tutor'); const b = await app.evalJs(READ);
       ok(`B2 ${theme}: pressing Notes chooses the links pane, pressing Feedback the Tutor's`, a.chosen === 'links' && b.chosen === 'tutor', { a: a.chosen, b: b.chosen });
+      ok(`B3 ${theme}: two tabs and no third`, r.ids.join() === 'links,tutor', r);
+      ok(`B3 ${theme}: a Board this one is on is listed in Notes`, a.boards.includes('Second board'), a);
+      ok(`B4 ${theme}: the row is read aloud as "Notes and Feedback"`, r.rowName === 'Notes and Feedback', r);
+      await press('#wz-tutor-tab-links');
+      const note = await readNote();
+      ok(`B4 ${theme}: its "?" says what Notes holds`, note.label === 'What is Notes?' && note.text.includes(NOTES_SAYS), note);
     } catch (e) { ok(`B1 ${theme}: the scenario ran`, false, String(e && e.message || e).slice(0, 300)); }
     try {
       await open(theme, 'bn-p');
       const r = await app.evalJs(READ);
       ok(`P1 ${theme}: a Page's Back still reads Plan, Notes, Feedback`, r.words.slice(0, 3).join(',') === 'Plan,Notes,Feedback', r);
+      if (theme === 'flux' || theme === 'plateau') {   // the two that draw a "?" in a Page's Notes
+        await press('#wz-tutor-tab-links');
+        const note = await readNote();
+        ok(`P2 ${theme}: the "?" in a Page's Notes says the same`, note.label === 'What is Notes?' && note.text.includes(NOTES_SAYS), note);
+      }
     } catch (e) { ok(`P1 ${theme}: the scenario ran`, false, String(e && e.message || e).slice(0, 300)); }
   }
 });
