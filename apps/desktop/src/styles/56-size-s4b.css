@@ -20,13 +20,14 @@
   :root:root:root[data-theme='plateau'] :is(.wz-page-setup-row .wz-page-setup-chip, .wz-page-setup-seg--wrap[aria-label] .wz-page-setup-chip){ font-size:max(13px, var(--sz-btn-words)); }
 
   /* the font list and "Add a font": they rise together, to the Font box's words above them (S4's type-add-field pin: the box keeps the rows' size) */
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-type-row, .wz-type-addinput){ font-size:max(14px, var(--sz-btn-words)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-type-row, .wz-type-addinput, .wz-type-add){ font-size:max(14px, var(--sz-btn-words)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-type-num-unit{ font-size:max(11px, var(--s4b-label)); }
 
   /* the Front menu's Sections list, its style button and the Text tab's "More" (each keeps what it was at 1366 where that was at or over 11) */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-parts-head{ font-size:max(10px, var(--s4b-label)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-parts-num, .reorg-parts-words){ font-size:max(11px, var(--s4b-label)); }
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-sliver-h.reorg-text-fold-word{ font-size:max(11px, var(--sz-menu-label)); }   /* two classes: Flux's type scale names it the same way (40-type-scale) */
+  /* ARBOR'S fold words take their headings' size from S2b (from 1367) and the theme below that: a rule of our own from 1366 made them 13 beside headings of 12 (L104's front-menu-dec3 M2). */
+  :root:root:root:is([data-theme='machina'], [data-theme='flux']) .wz-sliver-h.reorg-text-fold-word{ font-size:max(11px, var(--sz-menu-label)); }   /* two classes: Flux's type scale names it the same way (40-type-scale) */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.reorg-parts-tool, .reorg-parts-structure-btn){ font-size:max(12px, var(--sz-menu-row-words)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-dockind-btn{ font-size:max(12px, var(--sz-btn-words)); }
 
@@ -47,7 +48,9 @@
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-reorg-head-count, .wz-reorg-group-head, .wz-door-hint, .wz-door-channel, .wz-door-tag, .wz-sections-sort, .wz-reorg-row-meta, .wz-reorg-recent-sort > button,
     .wz-reorg-box-settings-title, .wz-reorg-box-settings-for, .wz-notes-search-hint){ font-size:max(11px, var(--s4b-label)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-notes-tags-count, .wz-notes-here-count){ font-size:max(11.5px, var(--s4b-label)); }
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cascade-panel-title{ font-size:max(12px, var(--sz-menu-label)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='flux']) .wz-cascade-panel-title{ font-size:max(12px, var(--sz-menu-label)); }
+  /* Arbor's label step stands above its row words; a pop-out's title is never larger than its rows (popout-word-size-dec4: Settings and Themes read 15 beside 14 at 1920) */
+  :root:root:root[data-theme='plateau'] .wz-cascade-panel-title{ font-size:max(12px, min(var(--sz-menu-label), var(--sz-menu-row-words))); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-cascade-panel-body .wz-page-setup-note{ font-size:max(10px, var(--sz-menu-row-words)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-save-project{ font-size:max(10px, var(--s4b-label)); }
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-cascade-empty, .wz-reorg-empty, .wz-cascade-link, .wz-place-page-title){ font-size:max(12px, var(--sz-menu-row-words)); }
