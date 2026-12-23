@@ -112,7 +112,7 @@
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-cascade-row:has(> .wz-fullscreen-toggle){ display:block; }
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-delete{ display:block; margin-top:18px; }
 /* Fable's five, 1:39 pm: a field's hint is the quiet ink of the fill it stands in (Arbor's cream hint stood on its new cream field); "Order" and the "#" in Search Notes are not outlines either */
-:root .wz-cascade-panel[data-drawn]:not(#_) input::placeholder{ color:var(--drawn-quiet); opacity:1; }
+:root[data-theme='plateau'] .wz-cascade-panel[data-drawn]:not(#_) input::placeholder{ color:var(--drawn-quiet); opacity:1; }
 :root .wz-cascade-panel[data-drawn]:not(#_) .wz-sections-sort{ background:var(--drawn-fill); border-color:transparent; color:var(--drawn-ink); }
 :root .wz-cascade-panel[data-drawn]:not(#_) .wz-notes-search-hint{ border-color:transparent; color:var(--drawn-quiet); }
 /* and a setting's own name stands in full ink, the small print under it quiet, in every theme (Fable, 1:39 pm: Nomad and Flux had it the other way round) */
@@ -125,3 +125,5 @@
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-settings-gap{ display:block; flex:none; height:12px; }
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-reorg-session-fold:not(#_){ justify-content:space-between; }
 :root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-delete{ margin-top:0; }
+/* Nomad's doors are capsules, everywhere it has one ("one theme, one button"; nomad-walk W4) */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option]), .wz-fullscreen-toggle, .wz-reorg-session-fold):not(#_){ border-radius:999px; padding-left:18px; padding-right:18px; }
