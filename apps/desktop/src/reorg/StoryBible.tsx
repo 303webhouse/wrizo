@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { memo, useCallback, useEffect, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getJournalEntry } from '../store/persistence';
@@ -52,8 +52,7 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
     startBoardTrip(entryId, row.board, openScriptPlace(entryId), false);
     navigate(routeForEntry(board), { state: { openCardId: row.card } });
   };
-  const add = (e: FormEvent) => {
-    e.preventDefault();
+  const add = () => {
     const made = adding ? addBibleCard(entryId, adding, draft, t) : null;
     if (!made) return;
     setSaid(t(made.made ? 'storyBibleAddedNew' : 'storyBibleAdded').replace('{board}', () => made.boardName));
@@ -61,7 +60,11 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
     setDraft('');
     count();
   };
-  const boxKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setAdding(null); setDraft(''); } };
+  // Enter adds (not while an input method is still composing her word); Escape puts the box away without shutting the menu
+  const boxKey = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); }
+    if (e.key === 'Escape') { e.stopPropagation(); setAdding(null); setDraft(''); }
+  };
 
   const list = (rows: BibleRow[]) => (
     <ul className="wz-sb-list">
@@ -86,9 +89,9 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
         <button type="button" className="wz-sb-add" data-sb-add={kind} aria-label={addWord} title={addWord} onMouseDown={holdFocus} onClick={() => { setSaid(''); setDraft(''); setAdding(adding === kind ? null : kind); }}>+</button>
       </div>
       {adding === kind && (
-        <form className="wz-sb-form" onSubmit={add}>
+        <div className="wz-sb-form">
           <input className="wz-sb-input" autoFocus aria-label={addWord} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />
-        </form>
+        </div>
       )}
       {rows.length > 0 ? list(rows) : rest.length === 0 && <p className="wz-sb-empty" data-sb-empty="">{none}</p>}
     </section>

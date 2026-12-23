@@ -43,7 +43,7 @@ await withHarness(async (app) => {
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait);
     return true;
   };
-  const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000); };
+  const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme && !!localStorage.getItem('wz.owner')", { label: 'a new document, signed in', timeout: 45000 }); };
   let n = 0;
   const open = async ({ width, height, loose = false }) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
