@@ -10,7 +10,7 @@
 //   P6  Story's Presets show: every one inside the panel at 2560 x 1250 (no scrolling), and at 1366 x 768 any the panel cuts off is reached by the panel's own scroll; the page never scrolls
 //   P7  "‹ Board Menu" (a real click) goes back one step: the panel closes and the Board's menu stands open again
 //   P8  the foot says how many Presets the open kind holds and that Esc closes ("8 Presets · Esc closes"), and Esc (a real key) does close it
-//   P9  round 2's dress (picture 07): the open kind wears a capsule in her act colour, the Preset under the pointer is ringed in it, and no point of light shows over the dimmed Board
+//   P9  round 2's dress (picture 07): the open kind wears a capsule in her act colour, the Preset under the pointer is ringed in it, and no point of light shows over the dimmed Board; the list of what it makes, beside it, has a ground of its own (it had none, and its words lay on the Presets behind it: seen in the app, Dec 22)
 // Verdict: `NOMAD-PRESETS-ONE VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -92,7 +92,7 @@ await withHarness(async (app) => {
     await sleep(500);
     const card = await ev("(() => { const c = document.querySelectorAll('.deck-wizard-dialog--presets .wz-bp-card')[1]; if (!c) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.left + 30), y: Math.round(r.top + 30) }; })()");
     if (card) await app.mouseMove(card.x, card.y); await sleep(400);
-    const dress = await ev("(() => { const o = document.querySelector('.deck-wizard-dialog--presets .wz-door[aria-expanded=\"true\"]'), c = document.querySelectorAll('.deck-wizard-dialog--presets .wz-bp-card')[1]; if (!o || !c) return null; const s = getComputedStyle(o), k = getComputedStyle(c); return { line: s.borderTopColor, w: parseFloat(s.borderTopWidth), round: parseFloat(s.borderTopLeftRadius) >= o.offsetHeight / 2 - 1, stroke: s.backgroundImage, ring: [k.outlineStyle, k.outlineColor], points: [...document.querySelectorAll('.nomad-door')].filter((d) => getComputedStyle(d).visibility !== 'hidden').length }; })()");
+    const dress = await ev("(() => { const o = document.querySelector('.deck-wizard-dialog--presets .wz-door[aria-expanded=\"true\"]'), c = document.querySelectorAll('.deck-wizard-dialog--presets .wz-bp-card')[1]; if (!o || !c) return null; const s = getComputedStyle(o), k = getComputedStyle(c); const p = document.querySelector('.wz-bp-plate'), g = p && getComputedStyle(p).backgroundColor.match(/[\\d.]+/g).map(Number), r = o.getBoundingClientRect(), b = o.closest('.wz-doors, .deck-wizard-body').getBoundingClientRect(); return { plate: p ? (g.length > 3 ? g[3] : 1) : null, whole: r.left >= b.left - 0.5, line: s.borderTopColor, w: parseFloat(s.borderTopWidth), round: parseFloat(s.borderTopLeftRadius) >= o.offsetHeight / 2 - 1, stroke: s.backgroundImage, ring: [k.outlineStyle, k.outlineColor], points: [...document.querySelectorAll('.nomad-door')].filter((d) => getComputedStyle(d).visibility !== 'hidden').length }; })()");
     await key('Escape', 'Escape', 27);
     await sleep(800);
     const escaped = await ev("!document.querySelector('.deck-wizard-dialog--presets')");
@@ -117,7 +117,7 @@ await withHarness(async (app) => {
   ok('P7 "‹ Board Menu" (a real click) goes back one step: the panel closes and the Board\'s menu stands open', all((s) => s.back && s.backAt && !s.backed.dialog && s.backed.rows.length >= 4), brief((s) => ({ back: s.back, backed: s.backed })));
   ok('P8 the foot counts the open kind\'s Presets and says Esc closes; Esc does close it', all((s) => !!s.foot && new RegExp(`\\b${s.cards}\\b`).test(s.foot) && /esc/i.test(s.foot) && s.reopened && s.escaped), brief((s) => ({ foot: s.foot, cards: s.cards, reopened: s.reopened, escaped: s.escaped })));
   const act = (s) => (s.room === 'dark' ? 'rgb(255, 152, 0)' : 'rgb(166, 83, 0)');
-  ok('P9 the open kind in a capsule, the Preset under the pointer ringed, no point of light over the dimmed Board', all((s) => !!s.dress && s.dress.line === act(s) && s.dress.w > 0 && s.dress.round && s.dress.stroke === 'none' && s.dress.ring[0] === 'solid' && s.dress.ring[1] === act(s) && s.dress.points === 0), brief((s) => ({ dress: s.dress })));
+  ok('P9 the open kind in a capsule, the Preset under the pointer ringed, no point of light over the dimmed Board', all((s) => !!s.dress && s.dress.line === act(s) && s.dress.w > 0 && s.dress.round && s.dress.stroke === 'none' && s.dress.ring[0] === 'solid' && s.dress.ring[1] === act(s) && s.dress.points === 0 && s.dress.plate === 1 && s.dress.whole), brief((s) => ({ dress: s.dress })));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);

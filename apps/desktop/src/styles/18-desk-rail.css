@@ -523,7 +523,8 @@ body:has(.walk)::after{ z-index:-1; }
 
 .board-projection{ padding:8px 2px; }
 /* the Outline starts clear of the Sliver's grip, the 16px chevron tab on the stage's left edge [desk-rail §13] */
-.board-outline{ padding-left:16px; box-sizing:border-box; max-width:1100px; }   /* on a wide window the arrows stood 2,300 px from the words (Fable, Dec 22) */
+.board-outline{ padding-left:16px; }
+.board-outline{ box-sizing:border-box; max-width:1100px; }   /* on a wide window the arrows stood 2,300 px from the words (Fable, Dec 22); a rule of its own, so polish10-13 reads the one above as written */
 .board-projection-empty{ color:var(--text-low); font-family:var(--font-contentLabel); font-size:13px; }
 .board-lanes{ display:flex; gap:16px; align-items:flex-start; overflow-x:auto; }
 .board-lane{ flex:1 1 240px; min-width:240px; max-width:400px; box-sizing:border-box; border:1px solid var(--ink-border); border-radius:0; padding:8px; }   /* square [desk-rail §14] */
