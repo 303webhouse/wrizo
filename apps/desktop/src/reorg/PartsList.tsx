@@ -16,13 +16,14 @@ import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, isAutoSet, isUnborn, removePageLink, saveJournalEntry, softDeleteEntry, subscribe } from '../store/persistence';
+import { flushNow, getJournalEntry, isAutoSet, isUnborn, removePageLink, softDeleteEntry, subscribe } from '../store/persistence';
 import { useUnborn } from '../components/UnbornSurface';
 import { routeForEntry } from '../store/routeForEntry';
 import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
-import { markersIn, readNotes, switchNotes, type NoteKind } from './footnotes';
+import { markersIn, readNotes, type NoteKind } from './footnotes';
+import { putNotesBack, switchSections, type NoteTexts } from './noteActs';
 import { pageTypeStyle } from '../store/fontRoster';
 import { wantNote } from './noteJump';
 import { movingToSection, NEW_SECTION, takeSectionName, wantSectionName } from './menuCarry';
@@ -111,7 +112,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const scheme = useDocScheme(entry.id);
   const openPicker = (id: string, el: Element) => { const r = el.getBoundingClientRect(); setOpenMenu(null); setPicker({ id, at: { left: Math.round(r.left), top: Math.round(r.bottom + 4) } }); };
   const [said, setSaid] = useState<string | null>(null);
-  const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | { kind: 'scene'; token: SceneMove } | { kind: 'notes'; texts: Array<{ id: string; before: string; after: string }> } | null>(null);
+  const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | { kind: 'scene'; token: SceneMove } | { kind: 'notes'; texts: NoteTexts } | null>(null);
   const [notesOpen, setNotesOpen] = useState(true);
   const listRef = useRef<HTMLElement>(null);
 
@@ -427,16 +428,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     say(t(ok ? 'reorgPartPutBackDone' : 'reorgPartPutBackNo'));
   };
   const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); setOpenMenu(null); };
-  // the Footnotes switch's Undo: each Section goes back only if it still reads as the switch left it
-  const undoNotes = (texts: Array<{ id: string; before: string; after: string }>): boolean => {
-    if (texts.some((x) => (getJournalEntry(x.id)?.text ?? '') !== x.after)) return false;
-    for (const x of texts) { const e = getJournalEntry(x.id); if (e) saveJournalEntry({ ...e, text: x.before }); }
-    return true;
-  };
   const back = () => {
     if (!undo) return;
     save();
-    const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : undo.kind === 'scene' ? undoSceneMove(undo.token) : undo.kind === 'notes' ? undoNotes(undo.texts) : !!docId && restoreOrder(docId, undo.shape);
+    const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : undo.kind === 'scene' ? undoSceneMove(undo.token) : undo.kind === 'notes' ? putNotesBack(undo.texts) : !!docId && restoreOrder(docId, undo.shape);
     flushNow();
     if (done && (undo.kind === 'split' || undo.kind === 'join')) adoptOpenScript(undo.kind === 'split' ? undo.token.sourceId : undo.token.keepId);
     say(t(done ? 'reorgPartsUndone' : 'reorgPartsUndoNo'));
@@ -452,19 +447,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   });
   const allFoot = notes.every((n) => !n.endnote), allEnd = notes.length > 0 && notes.every((n) => n.endnote);
   const switchTo = (to: NoteKind) => {
-    save();   // her unsaved words reach the store first; the open Section takes the new words the way it takes another window's
-    const texts: Array<{ id: string; before: string; after: string }> = [];
-    for (const p of parts) {
-      const e = p.kind === 'script' ? null : getJournalEntry(p.id);
-      if (!e) continue;
-      const before = e.text ?? '', after = switchNotes(before, to);
-      if (after === before) continue;
-      saveJournalEntry({ ...e, text: after });
-      texts.push({ id: p.id, before, after });
-    }
-    if (texts.length === 0) return;
-    flushNow();
-    say(t(to === 'endnote' ? 'reorgNotesNowEnd' : 'reorgNotesNowFoot'), { kind: 'notes', texts });
+    save();   // her unsaved words reach the store first
+    const texts = switchSections(parts.filter((p) => p.kind !== 'script').map((p) => p.id), to);
+    if (texts.length) say(t(to === 'endnote' ? 'reorgNotesNowEnd' : 'reorgNotesNowFoot'), { kind: 'notes', texts });
   };
   const goNote = (part: string, label: string) => { wantNote(part, label); open(part); };   // open() is a no-op for the Section she is in
 
