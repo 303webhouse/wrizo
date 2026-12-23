@@ -3,7 +3,8 @@ import { MoreMenu } from '../panels/MoreMenu';
 import type { ContextMenuItem } from '../../store/contextMenu';
 import { useNavigate } from 'react-router-dom';
 import type { Box, JournalEntry } from '../../types';
-import { useDeskLexicon } from '../../store/deskLexicon';
+import { useScriptT } from './scriptPlanWords';
+import { actCounts, actSections } from './scriptActs';
 import { flushNow, generateId, getJournalEntry, getPagePlanIds, getPlanBoardId, isUnborn, saveBoardBoxes } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -25,7 +26,7 @@ import { PresetMeets } from './PresetMeets';
 import { addPlanRow, indentPlanRow, movePlanRow, outdentPlanRow, placePlanRow, planRows, planShape, renamePlanRow, titleOfText, withPlanShape } from './planOps';
 import { useRowDrag } from '../useRowDrag';
 import { usePublishing, useIncludePlan, setIncludePlan } from '../publishPick';
-import { setDocSetting } from '../docSettings';
+import { menuTypeOf, setDocSetting } from '../docSettings';
 import { openWalk } from '../walk/walkDoor';
 import { walkSteps } from '../walk/stepModel';
 import { splitOutlineText } from '../../store/outlineRow';
@@ -91,7 +92,9 @@ export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id &
 
 function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   planRenders += 1;
-  const { t } = useDeskLexicon();
+  // A SCREENPLAY'S TAB IS ITS STRUCTURE (Fable, Dec 23; the Wrizors' menus-r2 02): its own words, acts that say their scenes, numbered beats with her words under them
+  const script = menuTypeOf(entry.id) === 'script';
+  const t = useScriptT(script);
   // THE PLAN'S BASICS are Machina's alone (Fable, Dec 7: "Arbor and Flux draw this tab too"): the switch and the theme, so Arbor and Flux read the Plan as it was
   const theme = useTheme();
   const plans = plansOn(theme);
@@ -100,6 +103,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   // a chapter made from a session (Session to Story): its rows are whole questions, so each name wraps; everywhere else a name is one line, as before
   const asks = plans && !!storySourceOf(pageId);
   const snap = useSyncExternalStore(subscribePlans, () => planSnapshot(pageId), () => planSnapshot(pageId));
+  const sectionsSig = useSyncExternalStore(subscribePlans, () => (script ? JSON.stringify(actSections(pageId)) : ''), () => '');
   const [adding, setAdding] = useState('');
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const [undo, setUndo] = useState<{ line: string; run: () => void } | null>(null);
@@ -255,6 +259,10 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const books = series ? rowBooks(snap.cards, rows) : null;
   const project = series ? projectOf(snap.boardId ?? '') : null;
   const marked = (id: string): boolean => !!snap.cards.find((c) => c.id === id)?.planBook;
+  const isAct = (r: { depth: number; underIds: string[] }): boolean => script && r.depth === 0 && r.underIds.length > 1;
+  const counts = script ? actCounts(rows.filter(isAct).map((r) => ({ id: r.boxId, title: r.title, linked: partOfRow(snap.boardId, r.boxId, docNow)?.id ?? null })), JSON.parse(sectionsSig || '[]')) : null;
+  const beats = new Map(script ? rows.filter((r) => !isAct(r)).map((r, i) => [r.boxId, i + 1]) : []);   // the beats are numbered on through the acts
+  const scenesWords = (n: number): string => (n ? t(n === 1 ? 'storyBibleScene' : 'storyBibleScenes').replace('{n}', String(n)) : t('scriptNoScenesYet'));
   const otherBook = (id: string): boolean => !!books && !!docNow && !!books.get(id) && books.get(id) !== docNow;
   const bookItems = (boxId: string): ContextMenuItem[] => (project ? [
     null,
@@ -292,12 +300,19 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   };
 
   return (
-    <div className="wz-back-plan" data-back-plan="" data-plan-basics={plans ? '' : undefined}>
+    <div className="wz-back-plan" data-back-plan="" data-plan-basics={plans ? '' : undefined} data-script={script ? '' : undefined}>
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
         <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
       </div>
-      {planBoard && !several && (
+      {script && (
+        <div className="wz-plan-head" data-plan-head="" data-plan-board={planBoard?.id}>
+          <span className="wz-plan-head-name" data-plan-board-name="">{planName || t('scriptStructure')}</span>
+          {plans && planBoard && !series && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
+          {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
+        </div>
+      )}
+      {planBoard && !several && !script && (
         <div className="wz-plan-board" data-plan-board={planBoard.id}>
           <span className="wz-plan-flag" data-plan-flag=""><PlanIcon name="flag" /></span>
           <span className="wz-plan-board-name" data-plan-board-name="">{planName || t('graftPlanBoard')}</span>
@@ -342,9 +357,9 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       ) : (
         <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')} data-asks={asks ? '' : undefined}>
           {shownRows.filter((r) => !(away && setIds.includes(r.boxId))).map((r) => (
-            <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
+            <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-act={isAct(r) ? '' : undefined} data-beat={script && !isAct(r) ? '' : undefined} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
               <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
-              <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{r.number}</span>
+              <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{script ? beats.get(r.boxId) ?? '' : r.number}</span>
               {r.underIds.length > 1 && (
                 <button type="button" className="wz-back-plan-btn wz-back-plan-fold" data-plan-fold={folded.has(r.boxId) ? 'closed' : 'open'} aria-expanded={!folded.has(r.boxId)}
                   aria-label={`${folded.has(r.boxId) ? t('reorgPlanUnfold') : t('reorgPlanFold')}: ${r.number}`} onClick={() => toggleFold(r.boxId)}>{folded.has(r.boxId) ? '▸' : '▾'}</button>
@@ -371,14 +386,15 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                   }}
                   onBlur={(e) => { const v = e.target.value; if (snap.boardId) writeBoxes(renamePlanRow(boxesNow(), r.boxId, v)); }} />
               )}
+              {isAct(r) && <span className="wz-plan-scenes" data-plan-scenes="">{scenesWords(counts?.get(r.boxId) ?? 0)}</span>}
               {(() => {
                 const pinned = r.isPin || r.isInk;
                 const other = otherBook(r.boxId);
                 const part = pinned || other ? null : partOfRow(snap.boardId, r.boxId, docNow);
-                const tick = part && part.written ? (
+                const tick = !script && part && part.written ? (
                   <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'✓'}</span>
                 ) : null;
-                const door = pinned || other ? null : (
+                const door = pinned || other || (script && !isAct(r)) ? null : (
                         <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-part={part ? 'open' : 'new'} aria-label={`${part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}: ${r.number}`} onClick={() => toPart(r)}>
                           {part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}
                         </button>
@@ -393,7 +409,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
               <MoreMenu id={r.boxId} name={r.number} row="li" items={() => {
                 const part = r.isPin || r.isInk ? null : partOfRow(snap.boardId, r.boxId, docNow);
                 return [
-                  ...(r.isPin || r.isInk || other ? [] : [{ label: part ? t('reorgPlanOpenPart') : t('reorgPlanToPart'), onSelect: () => toPart(r) } as ContextMenuItem, null]),
+                  ...(r.isPin || r.isInk || other || (script && !isAct(r)) ? [] : [{ label: part ? t('reorgPlanOpenPart') : t('reorgPlanToPart'), onSelect: () => toPart(r) } as ContextMenuItem, null]),
                   { label: t('reorgPlanRemove'), onSelect: () => remove(r.boxId, r.title) },
                   ...bookItems(r.boxId),
                 ];
@@ -404,19 +420,21 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                 // (the Section door, the remove, the three dots) lie OVER the row's right end on hover or focus (40-plan-basics.css); a pointer-less screen draws them in the row always, as before
                 return (
                   <>
-                    <span className="wz-plan-edge">{tick}{!part && !pinned && (!books || (books.get(r.boxId) === docNow && !marked(r.boxId))) && <span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>}{other && marked(r.boxId) && <span className="wz-plan-other-book" data-plan-other-book="">{t('planOtherBook')}</span>}</span>
+                    <span className="wz-plan-edge">{tick}{!script && !part && !pinned && (!books || (books.get(r.boxId) === docNow && !marked(r.boxId))) && <span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>}{other && marked(r.boxId) && <span className="wz-plan-other-book" data-plan-other-book="">{t('planOtherBook')}</span>}</span>
                     <span className="wz-plan-doors">{door}{acts}{more}</span>
                   </>
                 );
               })()}
               {isSkipped(r.boxId) && <span className="wz-back-plan-skipped" data-plan-skipped="">{t('guideWalkStateSkipped')}</span>}
-              {r.hint && !r.underIds.some((id) => partOfRow(snap.boardId, id, docNow)?.written) && <span className="wz-back-plan-hint" data-plan-hint="">{r.hint}</span>}
+              {/* her own words under a beat (the drawing); the preset's grey prompt stands there until she has some */}
+              {script && r.body.trim() ? <span className="wz-back-plan-hint wz-plan-words" data-plan-words="">{r.body.trim()}</span>
+                : r.hint && !r.underIds.some((id) => partOfRow(snap.boardId, id, docNow)?.written) && <span className="wz-back-plan-hint" data-plan-hint="">{r.hint}</span>}
             </li>
           ))}
         </ol>
       )}
       {series && <div className="wz-plan-count" data-plan-count="">{t('planSeriesFoot').replace('{project}', project?.name ?? '')}</div>}
-      {plans && !series && rows.length > 0 && (() => {
+      {plans && !series && !script && rows.length > 0 && (() => {
         const have = rows.filter((r) => !r.isPin && !r.isInk && !!partOfRow(snap.boardId, r.boxId, docNow)).length;
         const count = (rows.length === 1 ? t('planFootCountOne') : t('planFootCount')).replace('{n}', String(have)).replace('{total}', String(rows.length));
         return <div className="wz-plan-count" data-plan-count="">{several ? t('planFootShowing').replace('{count}', count) : count}</div>;
@@ -435,7 +453,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
+      {!series && !script && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
       <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
         {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
         <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}
@@ -443,7 +461,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           onChange={(e) => setAdding(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
       </div>
-      {meeting && <PresetMeets preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
+      {meeting && <PresetMeets script={script} preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
       {plans && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
       {plans && mineOpen && (
         <PresetPicker title="reorgPlanPresets" action="myPresetFill" builtInDoors={planDoors(t, (preset) => { setMineOpen(false); fill(preset); })} onClose={() => setMineOpen(false)} onUse={(preset) => {

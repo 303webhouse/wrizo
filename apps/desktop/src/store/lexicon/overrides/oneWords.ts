@@ -485,6 +485,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   authDoorOpen: 'Open',
   authSignIn: { a: 'Sign in', m: 'Sign in' },
   // THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina): the words with Page and Section in them, the one set's
+  // a script's Structure (SCRIPT, Dec 23)
+  scriptPlanEmptyHead: 'This Page has no Structure yet.',
   planEmptyHead: 'This Page has no Plan yet.',
   planEmptyLine: 'A Plan is what you mean to write. Sections are what you have written.',
   planEmptySections: 'From My Sections',

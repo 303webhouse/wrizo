@@ -123,3 +123,18 @@
 /* the other pickers beside My Presets: a Board preset's map stands in the card's frame; a door with no picture keeps the pictures' column */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-mine-map .wz-bp-map{ align-self:center; width:auto; height:100%; max-width:100%; min-height:0; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-mine-noglyph{ flex:none; width:14px; }
+
+/* A SCRIPT'S STRUCTURE (Fable, Dec 23; the Wrizors' menus-r2 02 and 02b): the Structure's name with Presets at its right; an act is a fold that says its scenes; a beat is a number, its name and her words under it;
+   the add row at the foot. Only a screenplay's tab: a prose Page's Plan is untouched. */
+.wz-back-plan[data-script] .wz-plan-head{ display:flex; align-items:center; gap:8px; min-height:var(--sz-btn-h); }
+.wz-back-plan[data-script] .wz-plan-head-name{ margin-right:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-back-plan[data-script] .wz-plan-head{ flex-wrap:wrap; }
+/* the Presets button stands in the head; its list and Compare open on a line of their own under it, in the flow as before */
+.wz-back-plan[data-script] .wz-plan-head .wz-back-plan-presets{ display:contents; }
+.wz-back-plan[data-script] .wz-plan-head :is(.wz-back-plan-preset-list, .wz-back-plan-presets > div){ flex:1 0 100%; order:9; min-width:0; }
+.wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-num{ display:none; }
+.wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-name:not(#_){ flex:0 1 auto; width:auto; max-width:60%; field-sizing:content; font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; }
+.wz-back-plan[data-script] .wz-plan-scenes{ margin-right:auto; padding-left:6px; white-space:nowrap; font-size:var(--sz-btn-words); color:var(--text-mid); }
+.wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-fold{ order:5; }
+.wz-back-plan[data-script] .wz-back-plan-row[data-beat] .wz-back-plan-name:not(#_){ font-weight:700; }
+.wz-back-plan[data-script] .wz-plan-words{ color:var(--text-mid); white-space:pre-line; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
