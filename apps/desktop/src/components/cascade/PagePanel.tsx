@@ -52,13 +52,13 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 // nothing is capped) and scopes it to where the writer is.
 
 // page setup: the paper is the preview (margins and spacing write custom properties on the live sheet, no Apply); numbers, headers and footers are stored for print and export and do not paint on screen [CascadePanels §5]
-export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll, noteUp, hideKeys, lockKeys }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
+export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrote, applyAll, onApplyAll, noteUp, hideKeys }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean;
   /** 'entry' is the zone as it was (the one entry it is handed); 'page' (Page Setup) reads the Page's value and writes the touched key to every Section; 'section' (Section Setup) reads and writes only this Section, and offers "back to the Page's" on a row that differs [reorg/pageSetupScope.ts] */
   scope?: 'entry' | 'page' | 'section'; onWrote?: () => void;
   /** Page Setup on a Page of more than one Section: the "Apply to All Sections" box (ticked: the touched key goes to every Section and clears every Section's own; unticked: a Section holding the key as its own keeps it). The fold owns the tick and unticks it each time it opens. */
   applyAll?: boolean; onApplyAll?: (on: boolean) => void; /** the "?" note is drawn elsewhere (the fold's heading line), so this zone draws no title row of its own */ noteUp?: boolean;
-  /** a Paper or an Article: rows whose one home is the Style Guide above (Page Settings leaves them out), and rows the guide holds (Section Settings greys them) */
-  hideKeys?: ReadonlySet<SetupKey>; lockKeys?: ReadonlySet<SetupKey> }) {
+  /** a Paper or an Article: the rows drawn by the style guide's own component instead (reorg/HeldRows.tsx) */
+  hideKeys?: ReadonlySet<SetupKey> }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
   const leadId = scope === 'entry' ? 'wz-page-leading' : `wz-page-leading-${scope}`;   // two zones can stand in one menu: one id each
@@ -132,7 +132,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         <div className="wz-page-setup-seg" role="radiogroup" aria-label={t('pageSetupMargins')}>
           {(['normal', 'narrow', 'wide'] as const).map(m => (
             <button key={m} type="button" role="radio" aria-checked={current.margins === m}
-              className="wz-page-setup-chip" disabled={lockKeys?.has('margins')} onClick={() => patch({ margins: m })}>
+              className="wz-page-setup-chip" onClick={() => patch({ margins: m })}>
               {t(m === 'normal' ? 'pageSetupMarginsNormal' : m === 'narrow' ? 'pageSetupMarginsNarrow' : 'pageSetupMarginsWide')}
             </button>
           ))}
@@ -143,7 +143,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
       {!hideKeys?.has('lineSpacing') && (<div className="wz-page-setup-row">
         <label className="wz-page-setup-label" htmlFor={leadId}>{t('pageSetupLineSpacing')}</label>
         <input id={leadId} className="wz-page-setup-range" type="range"
-          min="1.2" max="2.2" step="0.1" value={current.lineSpacing} disabled={lockKeys?.has('lineSpacing')}
+          min="1.2" max="2.2" step="0.1" value={current.lineSpacing}
           onChange={e => patch({ lineSpacing: Number(e.target.value) }, true)} onPointerUp={letGo} onKeyUp={letGo} onBlur={letGo} />
         <span className="wz-page-setup-value">{current.lineSpacing.toFixed(1)}</span>
         {back('lineSpacing')}
@@ -151,9 +151,9 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
 
       {!hideKeys?.has('pageNumbers') && (<>
       <div className="wz-page-setup-row">
-        {switches ? <AppSwitch name="pageNumbers" disabled={lockKeys?.has('pageNumbers')} label={t('pageSetupNumbers')} labelClass="wz-page-setup-label" on={current.pageNumbers.on} onPick={(on) => patch({ pageNumbers: { ...current.pageNumbers, on } })} /> : <>
+        {switches ? <AppSwitch name="pageNumbers" label={t('pageSetupNumbers')} labelClass="wz-page-setup-label" on={current.pageNumbers.on} onPick={(on) => patch({ pageNumbers: { ...current.pageNumbers, on } })} /> : <>
         <span className="wz-page-setup-label">{t('pageSetupNumbers')}</span>
-        <button type="button" className="wz-page-setup-chip" aria-pressed={current.pageNumbers.on} disabled={lockKeys?.has('pageNumbers')}
+        <button type="button" className="wz-page-setup-chip" aria-pressed={current.pageNumbers.on}
           onClick={() => patch({ pageNumbers: { ...current.pageNumbers, on: !current.pageNumbers.on } })}>
           {t(current.pageNumbers.on ? 'pageSetupOn' : 'pageSetupOff')}
         </button>
@@ -164,7 +164,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('pageSetupNumbers')}>
           {(['bottom-center', 'bottom-right', 'top-right'] as const).map(p => (
             <button key={p} type="button" role="radio" aria-checked={current.pageNumbers.placement === p}
-              className="wz-page-setup-chip" disabled={lockKeys?.has('pageNumbers')} onClick={() => patch({ pageNumbers: { ...current.pageNumbers, placement: p } })}>
+              className="wz-page-setup-chip" onClick={() => patch({ pageNumbers: { ...current.pageNumbers, placement: p } })}>
               {t(p === 'bottom-center' ? 'pageSetupNumbersPlacementBottomCenter'
                 : p === 'bottom-right' ? 'pageSetupNumbersPlacementBottomRight'
                 : 'pageSetupNumbersPlacementTopRight')}

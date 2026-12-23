@@ -4,7 +4,8 @@
 //   S3  Change wakes them: no dot, no count
 //   S4  Narrow: the row gets a dot and "APA Says Normal", the line reads "Set by APA, 1 Changed", with Back to APA; every Section is Narrow
 //   S5  Back to APA: Normal again on every Section; the rows are held again
-//   S6  Page Settings does not repeat the three rows (Headers, Footers, Apply to All and Make Default stay); Section Settings' three are greyed while held and wake with Change
+//   S6  Page Settings does not repeat the three rows (Headers, Footers, Apply to All and Make Default stay); Section Settings draws them with its own "Set by APA" line and Change (picture menus-2-12): held, woken by
+//       its own press alone; a row changed there writes that Section alone, and Back to APA puts it right
 //   S7  AP: Page Numbers stays awake; Margins and Line Spacing are held, the spacing reads 1.0
 //   S8  an Article (a loose Page) has the Style Guide too; a Page with no type has none, and its Page Settings keeps all its rows
 //   S9  her words are untouched and the editor is the same node before and after
@@ -107,11 +108,25 @@ try {
       await click('[data-text-fold="pagesetup"]', 800);
       const page = await ev(ZONE('pagesetup'));
       ok(`S6 ${T} Page Settings does not repeat the three rows; the rest stay`, !!page && !page.margins && !page.spacing && !page.numbers && page.headers && page.footers && page.apply && page.def, page);
+      // SUPERSEDED (Fable, Dec 22, 8:58 pm; picture menus-2-12: Section Settings has its own "Set by APA" line and Change). As it stood:
+      // await click('[data-text-fold="sectionsetup"]', 800);
+      // const held = await ev(ZONE('sectionsetup'));
+      // await click('[data-style-change]', 800);
+      // const woke = await ev(ZONE('sectionsetup'));
+      // ok(`S6 ${T} Section Settings' three are greyed while held and wake with Change`, !!held && held.margins && held.spacing && held.numbers && held.off.every(Boolean) && !!woke && woke.off.every((o) => !o), { held, woke });
       await click('[data-text-fold="sectionsetup"]', 800);
-      const held = await ev(ZONE('sectionsetup'));
-      await click('[data-style-change]', 800);
-      const woke = await ev(ZONE('sectionsetup'));
-      ok(`S6 ${T} Section Settings' three are greyed while held and wake with Change`, !!held && held.margins && held.spacing && held.numbers && held.off.every(Boolean) && !!woke && woke.off.every((o) => !o), { held, woke });
+      const SEC = `(() => { const s = document.querySelector('[data-text-fold-body="sectionsetup"] [data-held="section"]'); if (!s) return null; return { line: s.querySelector('[data-style-setby-words]')?.textContent || null, change: !!s.querySelector('[data-style-change]'), back: s.querySelector('[data-style-back]')?.textContent || null,
+        rows: [...s.querySelectorAll('[data-style-row]')].map((r) => [r.getAttribute('data-style-row'), r.getAttribute('data-locked') === 'true']) }; })()`;
+      const sheld = await ev(SEC);
+      await click('[data-text-fold-body="sectionsetup"] [data-style-change]', 800);
+      const swoke = await ev(SEC); const above = await ev(READ);
+      ok(`S6 ${T} Section Settings has its own "Set by APA" and Change: three rows held, woken by its own press alone`, !!sheld && sheld.line === 'Set by APA' && sheld.change && sheld.rows.length === 3 && sheld.rows.every(([, l]) => l)
+        && !!swoke && swoke.rows.every(([, l]) => !l) && !!above && Object.values(above.rows).every((r) => r.locked), { sheld, swoke, above: above && above.rows });
+      await ev(`[...document.querySelectorAll('[data-text-fold-body="sectionsetup"] [data-style-row=margins] [role=radio]')].find((b) => b.textContent === 'Wide')?.click(); null`); await sleep(900);
+      const sch = await ev(SEC); const own = await ev(SETUPS(['st-1', 'st-2']));
+      await click('[data-text-fold-body="sectionsetup"] [data-style-back]', 900);
+      const restored = await ev(SETUPS(['st-1', 'st-2']));
+      ok(`S6 ${T} a row changed in Section Settings writes that Section alone; Back to APA puts it right`, !!sch && sch.line === 'Set by APA, 1 Changed' && sch.back === 'Back to APA' && own[0].margins === 'wide' && own[1].margins === 'normal' && restored.every((s) => s.margins === 'normal'), { sch, own: own.map((s) => s.margins), restored: restored.map((s) => s.margins) });
 
       await click('[data-style-guide="ap"]', 900);
       v = await ev(READ);
