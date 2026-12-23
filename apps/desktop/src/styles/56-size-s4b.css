@@ -15,9 +15,9 @@
   /* Page Setup: the smallest words in the menu beside 15 px neighbours; lifted to their rows' own */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-page-setup-label, .wz-page-setup-value, .wz-page-setup-apply){ font-size:max(12px, var(--sz-menu-row-words)); }
 
-  /* the margin words (Normal, Narrow, Wide, the numbers' places) take the button's */
-  :root:root:root:is([data-theme='machina'], [data-theme='flux']) .wz-page-setup-chip{ font-size:max(11px, var(--sz-btn-words)); }
-  :root:root:root[data-theme='plateau'] .wz-page-setup-chip{ font-size:max(13px, var(--sz-btn-words)); }
+  /* the margin words (Normal, Narrow, Wide, the numbers' places) take the button's. Page Setup's only: the Page Kind chips and the research guide's share the class, and S2b's row is theirs */
+  :root:root:root:is([data-theme='machina'], [data-theme='flux']) :is(.wz-page-setup-row .wz-page-setup-chip, .wz-page-setup-seg--wrap[aria-label] .wz-page-setup-chip){ font-size:max(11px, var(--sz-btn-words)); }
+  :root:root:root[data-theme='plateau'] :is(.wz-page-setup-row .wz-page-setup-chip, .wz-page-setup-seg--wrap[aria-label] .wz-page-setup-chip){ font-size:max(13px, var(--sz-btn-words)); }
 
   /* the font list and "Add a font": they rise together, to the Font box's words above them (S4's type-add-field pin: the box keeps the rows' size) */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-type-row, .wz-type-addinput){ font-size:max(14px, var(--sz-btn-words)); }
