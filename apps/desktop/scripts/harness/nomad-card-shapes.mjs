@@ -23,6 +23,7 @@
 //   S19 a Card dragged by its words selects none of them, and its stars stand over its lifted face, whole
 //   S20 a Card with few words takes picture 06's own size when she picks a shape: a circle 184 wide at 1366 and 284 at 2560, a triangle 265 and 408, a hexagon 206 and 322, a straight line between (3 px either way)
 //   S21 while a joined Card is turned nothing is selected: not its words, not its "linked to" line, not another Card's (Fable, Dec 22, 2:04 pm: "nothing is selected mid-turn")
+//   S22 the strip of a Card that stands at the window's foot is on the screen all the same: above the Card, or over its foot
 // Run: node scripts/harness/nomad-card-shapes.mjs   (from apps/desktop, dist-web built; the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -30,7 +31,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = JSON.stringify;
-const EXPECTED = 23;
+const EXPECTED = 24;
 const ID = 'cs-board', R = Math.sqrt(3) / 2, VIEW = [1600, 1100];
 const LONG = 'The Warden was a diver, once, and the rope he used is still on the hook by the guild door, where nobody has ever asked about it, and nobody will until the third bell has rung over the water and the ferry has come in.';
 const BOXES = [
@@ -272,6 +273,7 @@ await withHarness(async (app) => {
     await press('None');
     return [Object.values(got).every(([w, want]) => Math.abs(w - want) <= 3), got];
   });
+  await tried('S22 the strip of a Card at the window\'s foot is on the screen', async () => { await pick('cs-h'); const s = await ev(STRIP); await clear(); return [!!s && s.t >= 0 && s.t + s.h <= VIEW[1] && s.l >= 0 && s.l + s.w <= VIEW[0], s]; });
   await tried('S21 while a joined Card is turned nothing is selected', async () => {
     const t = await pick('cs-e'); const h = await ev(HANDLE); if (!h) return [false, 'no handle'];
     const mid = on(t.c, t.b, [0.5, 0.5]), foot = await ev("document.querySelector('.board-canvas [data-box-id=\"cs-e\"] > .board-card-footer')?.textContent || ''"), got = [];

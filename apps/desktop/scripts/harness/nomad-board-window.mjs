@@ -5,8 +5,8 @@
 //   W3  every word on a Card reads at 4.5 or better on the ground that is really behind it (the screen's own pixels, her words hidden), at the top, on the horizon, on the darkest band and at the foot, at rest and with a tag; at
 //       the worst colour the night's horizon ever takes (dusk, 7 pm)
 //   W4  points of light stand on both sides, clear of every Card by 20 px or more, and of the corner sign
-//   W5  a point on the left opens the Front menu at that point, one on the right the Back menu: inside the window, its edge at the point's ring, and its × clear of everything else at its head
-//   W6  neither edge handle shows
+//   W5  a point on the left opens the Front menu at that point, one on the right the Back menu: inside the window, its edge at the point's ring, and its × clear of everything else at its head, the Back's "?" on the ×'s own line (2 px)
+//   W6  neither edge handle shows; and the chosen view in the top bar wears her act colour, #A65300 by day (Fable, Dec 22, 5:32 pm)
 //   once, at 2560 by night:
 //   P1  a Card dropped on a point puts it out, and another lights clear of every Card
 //   P2  the Board scrolled: the points still stand clear
@@ -64,9 +64,10 @@ await withHarness(async (app) => {
     out.sign = document.querySelector('.nomad-here') ? R(document.querySelector('.nomad-here')) : null;
     out.menus = ['.wz-sliver-panel', '.wz-tutor-panel'].map((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getAttribute('data-open') === 'true' && vis(x)); return e ? R(e) : null; });
     const path = document.querySelector('#nomad-room .nomad-paths'), pr = path && path.getBoundingClientRect();
+    const view = document.querySelector('.show-as .show-as-btn[aria-pressed="true"]'); out.view = view ? [getComputedStyle(view).borderTopColor, getComputedStyle(view).color] : null;
     out.under = !!path && !document.querySelector('.nomad-doors .nomad-paths') && getComputedStyle(path).display !== 'none' && pr.width >= innerWidth - 2 && [...path.querySelectorAll('line')].some((l) => { const r = l.getBoundingClientRect(); return r.height > 8 && r.top < innerHeight; });
     const x = [...document.querySelectorAll('.nomad-menu-close')].find((e) => e.getBoundingClientRect().width > 0 && e.closest('[data-open="true"]'));
-    if (x) { const a = x.getBoundingClientRect(); out.crowds = [...x.closest('[data-open="true"]').querySelectorAll('button, [role="tab"], a')].filter((e) => e !== x && vis(e)).filter((e) => { const b = e.getBoundingClientRect(); return a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; }).map((e) => e.className || e.tagName); }
+    if (x) { const a = x.getBoundingClientRect(); const h = [...x.closest('[data-open="true"]').querySelectorAll('.wz-drawer-tabnotes .wz-help')].find(vis); out.level = h ? Math.round(Math.abs((h.getBoundingClientRect().top + h.getBoundingClientRect().bottom) / 2 - (a.top + a.bottom) / 2) * 10) / 10 : 0; out.crowds = [...x.closest('[data-open="true"]').querySelectorAll('.wz-drawer-tabbar button, .wz-drawer-tabbar [role="tab"]')].filter((e) => e !== x && vis(e)).filter((e) => { const b = e.getBoundingClientRect(); return a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; }).map((e) => e.className || e.tagName); }
     return out;
   })()`;
   const read = () => ev(READ);
@@ -109,11 +110,12 @@ await withHarness(async (app) => {
     for (const [side, i] of [['left', 0], ['right', 1]]) {
       const d = s.doors.find((x) => x.side === side); if (!d) { menus[side] = 'no point'; continue; }
       await click(d); await sleep(900); const seen = await read(), o = seen.menus[i];
-      menus[side] = o ? { box: [o.l, o.t, o.r, o.b].map(Math.round), inside: o.l >= -1 && o.r <= s.vw + 1 && o.t >= -1 && o.b <= s.vh + 1, touch: Math.round(gapTo(d, o)), wide: Math.round(o.w), crowds: seen.crowds ?? ['no ×'] } : 'shut';
+      menus[side] = o ? { box: [o.l, o.t, o.r, o.b].map(Math.round), inside: o.l >= -1 && o.r <= s.vw + 1 && o.t >= -1 && o.b <= s.vh + 1, touch: Math.round(gapTo(d, o)), wide: Math.round(o.w), crowds: seen.crowds ?? ['no ×'], level: seen.level } : 'shut';
       await key('Escape', 'Escape', 27); await sleep(500);
     }
-    ok(`W5 a point opens its menu where it stands: the Front from the left, the Back from the right${tag}`, ['left', 'right'].every((x) => menus[x] && menus[x].inside && menus[x].touch <= 26 && menus[x].wide >= 200 && menus[x].crowds.length === 0), menus);
-    ok(`W6 neither edge handle shows${tag}`, s.grips.every((g) => g === null), s.grips);
+    ok(`W5 a point opens its menu where it stands: the Front from the left, the Back from the right${tag}`, ['left', 'right'].every((x) => menus[x] && menus[x].inside && menus[x].touch <= 26 && menus[x].wide >= 200 && menus[x].crowds.length === 0 && menus[x].level <= 2), menus);
+    const act = room === 'dark' ? 'rgb(255, 152, 0)' : 'rgb(166, 83, 0)';
+    ok(`W6 neither edge handle shows, and the chosen view wears her act colour${tag}`, s.grips.every((g) => g === null) && !!s.view && s.view.every((v) => v === act), { grips: s.grips, view: s.view });
   }
 
   const N = [2560, 1250];
