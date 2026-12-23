@@ -84,12 +84,12 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
             <input data-dice-samples="" type="text" value={sounds} spellCheck={false} autoComplete="off" maxLength={240}
               onChange={(e) => setSounds(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }} />
           </label>
-          {rolled && <span className="wz-dice-tag" data-dice-rolled="">{t('diceRolled')}</span>}
           <div className="wz-dice-names">
             {names.map((n) => (
               <button key={n} type="button" className="wz-dice-name" data-dice-name="" title={t('diceAdd').replace('{name}', n)} onMouseDown={holdFocus} onClick={() => pressName(n)}>{n}</button>
             ))}
           </div>
+          {rolled && <span className="wz-dice-tag" data-dice-rolled="">{t('diceRolled')}</span>}
           {line && <p className="wz-dice-note" data-dice-note="">{line === 'two' ? t('diceTwo') : line === 'vowel' ? t('diceVowel') : t('diceFew').replace('{n}', String(names.length))}</p>}
         </>) : (<>
           {tool === 'roll' && (
@@ -99,7 +99,6 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
               ))}
             </div>
           )}
-          {rolled && <span className="wz-dice-tag" data-dice-rolled="">{t('diceRolled')}</span>}
           <div className="wz-dice-lines">
             {result && TABLES[set].map((l) => {
               const shut = locks.has(`${set}:${l.id}`);
@@ -118,6 +117,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
               );
             })}
           </div>
+          {rolled && <span className="wz-dice-tag" data-dice-rolled="">{t('diceRolled')}</span>}
         </>)}
       </div>
 

@@ -34,13 +34,13 @@
 .wz-dice-who button{ min-height:var(--sz-press-min); padding:2px 10px; background:none; border:1px solid var(--ink-border-strong); }
 .wz-dice-who button + button{ border-left-width:0; }
 .wz-dice-who button[aria-pressed='true']{ color:var(--text-hi); box-shadow:inset 0 -2px 0 var(--accent-green); }
-.wz-dice-lines{ flex:1 1 320px; min-width:0; display:flex; flex-wrap:wrap; gap:8px 10px; }
-.wz-dice-line{ display:flex; align-items:center; gap:8px; padding:2px 4px 2px 10px; background:var(--dice-fill); border-radius:2px; }
+.wz-dice-lines{ flex:0 1 auto; min-width:0; display:flex; flex-wrap:wrap; gap:8px 22px; }
+.wz-dice-line{ display:flex; align-items:center; gap:8px; }
 .wz-dice-label{ font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); }
-/* a rolled word is grey whether or not it can be pressed; the one she can press is underlined */
-.wz-dice-word{ min-height:var(--sz-press-min); display:inline-flex; align-items:center; color:var(--text-mid); }
-button.wz-dice-word{ padding:0 2px; background:none; border:0; border-bottom:1px solid var(--accent-green); }
-button.wz-dice-word:hover{ color:var(--text-hi); }
+/* a rolled word is grey on a quiet fill, its label outside it (the Wrizors' drawing); the one she can press is underlined in the helping green and lightens under the pointer */
+.wz-dice-tray .wz-dice-word{ min-height:var(--sz-press-min); display:inline-flex; align-items:center; padding:2px 10px; background:var(--dice-fill); border:0; border-radius:2px; color:var(--text-mid); }
+.wz-dice-tray button.wz-dice-word{ text-decoration:underline; text-decoration-color:var(--accent-green); text-decoration-thickness:2px; text-underline-offset:4px; }
+.wz-dice-tray button.wz-dice-word:hover{ color:var(--text-hi); background:var(--dice-fill-lit); }
 .wz-dice-lock{ display:flex; align-items:center; justify-content:center; width:var(--sz-press-min); height:var(--sz-press-min); padding:0; background:none; border:0; color:var(--text-low) !important; }
 .wz-dice-lock[aria-pressed='true']{ color:var(--text-hi) !important; }
 .wz-dice-end{ flex:none; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:6px; padding:8px 10px; }
