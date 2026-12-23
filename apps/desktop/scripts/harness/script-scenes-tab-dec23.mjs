@@ -107,7 +107,7 @@ await withHarness(async (app) => {
   await scenesTab();   // on a screenplay the new Section opens with the menu shut, as New Section always has here: opened again, it lists the three
   const acts = await ev("document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]').length");
   const made = await ev("({ hash: location.hash.slice(0, 80), naming: !!document.querySelector('.wz-sliver [data-new-section]'), open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), tab: document.querySelector('.wz-sliver [role=tab][aria-selected=true]')?.id || null })");
-  ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act']) && moved && acts === 3, { foot: t1?.foot, moved, acts, made, under });
+  ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act', '+ Title Page']) && moved && acts === 3, { foot: t1?.foot, moved, acts, made, under });
 
   // ---- ST10 to ST12, Fable's additions (Dec 23): the Title Page door, the empty cases, New Scene keeping the menu where it is ----
   await open();
