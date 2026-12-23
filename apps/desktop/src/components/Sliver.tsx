@@ -141,7 +141,7 @@ export type SliverContent =
       actions?: PageActions;
       // A SCRIPT (TUTOR-B; Fable, Dec 22, 7:26 pm): only ScriptEditor passes this. The first Front tab is then Elements, the eight kinds of line, and the tabs say a script's words (reorg/pageTypes.ts).
       // `onPick` is one unchanging function (the list is memoised on it): a press is the key.
-      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void };
+      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void; tags: PageActions['tags'] };
       structure: StructureKind;
       onSwitchStructure: (next: StructureKind) => void;
       // ITEM 122 — the Draft rail gains an active state it never had. Optional,
@@ -703,7 +703,11 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {/* the ink zone is real ink (the stratum's tips and colours), not text colour; absent in TEXT, never greyed [Sliver §19] */}
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
 
-      {elementsTab && content.kind === 'draft' && content.script && <ScriptElements current={content.script.current} onPick={content.script.onPick} />}
+      {elementsTab && content.kind === 'draft' && content.script && (<>
+        <ScriptElements current={content.script.current} onPick={content.script.onPick} />
+        {/* Tags fold under the eight, and no other act of a Page's (the Wrizors' picture menus-r2-01: "No More") */}
+        <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>
+      </>)}
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
 

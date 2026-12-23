@@ -188,6 +188,8 @@ export function ScriptEditor({ id }: { id: string }) {
   // the Elements list's press: one unchanging function for the list, which reads this render's acts
   const pickElementRef = useRef<(type: ScriptElType) => void>(() => {});
   const pickElement = useCallback((type: ScriptElType) => pickElementRef.current(type), []);
+  // her tags are read from the stored Page at each draw, and adding one draws nothing by itself: this does
+  const [, setTagsShown] = useState(0);
   // SC2 S5 — where the writer's caret ACTUALLY is, as against `caretHint`, which
   // is where the last ACTIVATION put it. Keyed by element id + seedNonce so it
   // can only ever be spent on a remount of the very same edit session; a genuine
@@ -934,7 +936,11 @@ export function ScriptEditor({ id }: { id: string }) {
     pageEmpty: !initialEntry?.script || isScriptEmpty(initialEntry.script),
     structure: 'screenplay',
     onSwitchStructure,
-    script: { current: activeEl?.t ?? null, onPick: pickElement },
+    script: {
+      current: activeEl?.t ?? null,
+      onPick: pickElement,
+      tags: { list: initialEntry.tags ?? [], onAdd: (tag) => { addTag(tag); setTagsShown((n) => n + 1); }, onRemove: (tag) => { removeTag(tag); setTagsShown((n) => n + 1); } },
+    },
     // Screenplay is the current choice here (pressing it changes nothing); another template converts an EMPTY screenplay in place, and opens a new page from one with words [ScriptEditor §12]
     templates: TEMPLATE_ORDER.map((key) => ({
       key,

@@ -9,6 +9,7 @@
 //   E7  no press moves the page
 //   E8  in a script with nothing in it yet, a press works
 //   E9  on a Mac the keys read with the command sign
+//   E11 Tags under the list are hers to add to and take from, on the script's own Page
 //   E10 the names and the keys read 4.5 to 1 or better, every theme by day and by night, at 2560 and at 1366
 // RED on the tree without the build. Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/script-elements-dec22.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -157,6 +158,16 @@ await withHarness(async (app) => {
   const pressed = await press('[data-script-element="transition"]');
   const fw1 = await line();
   ok('E5 in Free Write a press does what the key does there: her open line takes the kind', pressed && !!fw0 && fw1?.type === 'transition' && (await lit()) === 'transition', { fw0, fw1 });
+
+  // ---- E11 ----
+  await open();
+  await openMenu();
+  if (!(await ev("!!document.querySelector('.wz-sliver [data-actions-area=\"tags\"] input')"))) await press('.wz-sliver .reorg-v2-tags [data-text-fold] > button, .wz-sliver .reorg-v2-tags button', 600);
+  await press('.wz-sliver [data-actions-area="tags"] input', 300);
+  await app.cdp('Input.insertText', { text: 'harbour' }); await app.key('Enter'); await sleep(900);
+  const shown = await ev("[...document.querySelectorAll('.wz-sliver [data-actions-area=\"tags\"] [data-tag]')].map((e) => e.dataset.tag)");
+  const kept = await ev("(window.wrizoFlushNow(), JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.pageType === 'script')?.tags ?? [])");
+  ok('E11 a tag added under the list shows there and is kept on the script\'s Page', J(shown) === J(['harbour']) && J(kept) === J(['harbour']), { shown, kept });
 
   // ---- E8 ----
   await open({ rows: [['scene', '']] });
