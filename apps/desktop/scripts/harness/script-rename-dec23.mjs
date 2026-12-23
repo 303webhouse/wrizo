@@ -10,7 +10,8 @@
 //   RN8  one Undo puts every place back, byte for byte
 //   RN9  a location renames in its headings, and goes back
 //   RN10 with a long list at 1366×768, Rename and Cancel stand on screen and can be pressed
-//   RN11 Arbor, Flux and Nomad the same
+//   RN12 scene numbers in one column, ticks 18 px, a long line two lines at most with the name in view (Fable, Dec 23)
+//   RN11 Arbor, Flux and Nomad the same; in Nomad no ring on the field, and the foot's words above the menu's fade
 //   RN0  every page opened and every control was reached by a real pointer
 // Frames go to WS_FRAMES when it is set. Run: node scripts/harness/script-rename-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN4b', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN11', 'RN0'];
+const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN4b', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN12', 'RN11', 'RN0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 // on Actions they go beside the results, so the run keeps them
@@ -35,6 +36,9 @@ const AFTER = [["INT. JONAH'S BOAT - DAY", 'Jonah counts the hulls twice.', 'JON
 const LONG = [['scene', 'INT. HARBOUR OFFICE - NIGHT'], ...Array.from({ length: 14 }, (_, i) => [['character', 'JORY'], ['dialogue', `Jory counts hull number ${i + 1} for the harbour.`]]).flat()];
 // the flat text as the app writes it (store/scriptText.ts): one line break between a cue and its speech, a blank line elsewhere. Seeded so, a write and its Undo can be compared byte for byte.
 const textOf = (rows) => rows.reduce((out, [t, x], i) => out + (i === 0 ? '' : ['character', 'paren', 'dialogue'].includes(rows[i - 1][0]) && ['paren', 'dialogue'].includes(t) ? '\n' : '\n\n') + (['scene', 'character', 'transition'].includes(t) ? x.toUpperCase() : x), '');
+// twelve scenes (so the numbers reach two figures) and one long paragraph with the name far into it
+const MANY = [...Array.from({ length: 11 }, (_, i) => [['scene', `INT. ROOM ${i + 1} - DAY`], ['action', 'Jory waits.']]).flat(), ['scene', 'EXT. QUAY - NIGHT'],
+  ['action', 'The harbour lights go out one by one along the whole length of the mole, and the gulls settle on the bollards, and nobody at all is left to count the boats except Jory, who counts them twice and then a third time because the number will not come right however the tally is kept on the glass.']];
 const docOf = (id, rows) => {
   const scenes = [];
   rows.forEach(([t, text], i) => { const el = { id: `${id}-${i}`, t, text }; if (t === 'scene' || !scenes.length) scenes.push({ id: el.id, heading: el, body: [] }); else scenes[scenes.length - 1].body.push(el); });
@@ -165,6 +169,18 @@ await withHarness(async (app) => {
   ok('RN10 with a long list at 1366×768, Rename and Cancel stand on screen and can be pressed', !!p4 && p4.rows.length === 28 && g1 === true && c1 === true && !!long1 && long1.lines.filter((l) => /jory/i.test(l)).length === 0, { rows: p4 && p4.rows.length, g1, c1 });
   await frame('renamed-machina-1366');
 
+  // ---- RN12, the list's look (Fable, Dec 23) ----
+  const look = () => ev(`(() => { const rows = [...document.querySelectorAll('[data-rename-place]')]; if (!rows.length) return null; const lines = rows.map((r) => r.querySelector('.wz-rn-line')); const last = lines[lines.length - 1]; const word = last.querySelector('b, u, s'); const box = last.getBoundingClientRect(); const w = word && word.getBoundingClientRect(); const tick = rows[0].querySelector('input').getBoundingClientRect();
+    return { rows: rows.length, lefts: [...new Set(lines.map((l) => Math.round(l.getBoundingClientRect().left)))], scenes: [rows[0].querySelector('.wz-rn-scene').textContent, rows[rows.length - 1].querySelector('.wz-rn-scene').textContent], tall: Math.max(...lines.map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)))), starts: last.textContent.slice(0, 1), inView: !!w && w.top >= box.top - 1 && w.bottom <= box.bottom + 1, tick: [Math.round(tick.width), Math.round(tick.height)] }; })()`);
+  await open({ secs: [MANY] });
+  await namesTab();
+  await openRename('JORY');
+  const k1 = await look();
+  await type('Jonah');
+  const k2 = await look();
+  await frame('rename-long-machina-2560');
+  ok('RN12 the scene numbers in one column to "SC 12", ticks 18 px square, a long line two lines at most with the name in view', !!k1 && !!k2 && [k1, k2].every((k) => k.rows === 12 && k.lefts.length === 1 && J(k.scenes) === J(['SC 1', 'SC 12']) && k.tall <= 2 && k.starts === '…' && k.inView && J(k.tick) === J([18, 18])), { k1, k2 });
+
   // ---- RN11, the other three themes ----
   const themed = [];
   for (const theme of ['plateau', 'flux', 'nomad']) {
@@ -176,6 +192,7 @@ await withHarness(async (app) => {
     await type('Jonah');
     const p = await panel();
     const go = await onScreen('[data-rename-go]');
+    const field = theme === 'nomad' ? await ev("(() => { const f = document.querySelector('[data-rename-new]'); f.focus(); const note = document.querySelector('.wz-rn-note').getBoundingClientRect(); const foot = document.querySelector('.wz-rn-foot').getBoundingClientRect(); return { ring: getComputedStyle(f).outlineStyle, under: Math.round(foot.bottom - note.bottom) }; })()") : null;
     await frame(`rename-${theme}-2560`);
     await press('[data-rename-go]', 1200);
     const done = (await said()).done;
@@ -183,9 +200,9 @@ await withHarness(async (app) => {
     await frame(`renamed-${theme}-2560`);
     await press('[data-rename-undo]', 1200);
     const restored = J(await all(t)) === J(was);
-    themed.push({ theme, data, count: p && p.count, go, done: done && done[1], changed, restored });
+    themed.push({ theme, data, count: p && p.count, go, done: done && done[1], changed, restored, field });
   }
-  ok('RN11 Arbor, Flux and Nomad the same', themed.every((t) => t.data === t.theme && t.count === '7 Places · 7 Ticked' && t.go === true && t.done === '7 places in this script.' && t.changed && t.restored), themed);
+  ok('RN11 Arbor, Flux and Nomad the same', themed.every((t) => t.data === t.theme && t.count === '7 Places · 7 Ticked' && t.go === true && t.done === '7 places in this script.' && t.changed && t.restored && (t.theme !== 'nomad' || (t.field.ring === 'none' && t.field.under >= 26))), themed);
 
   ok('RN0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-rename' });

@@ -41,16 +41,20 @@ export function underlineOnSheet(spans: readonly { index: number; start: number;
   if (ranges.length) registry.set('wz-rename', new Highlight(...ranges)); else registry.delete('wz-rename');
 }
 
+const LEAD = 28;   // characters kept before a name that stands far into its line
 /** One listed line: the old word struck, the new one underlined; an unticked place reads as her line stands. */
 function Line({ place, on, typed }: { place: RenamePlace; on: boolean; typed: boolean }) {
   const { start, removed, added } = place.edit;
-  if (!on) return <>{place.line}</>;
   const rest = start + removed;
+  // TWO LINES AT MOST, WITH THE NAME IN VIEW (Fable, Dec 23): a name far into its line is shown from a whole word a little before it, behind "…"; the two-line cut at the end is the stylesheet's
+  const from = start > LEAD + 8 ? place.line.lastIndexOf(' ', start - LEAD) + 1 : 0;
+  const head = (from > 0 ? '…' : '') + place.line.slice(from, start);
+  if (!on) return <>{head}{place.line.slice(start)}</>;
   // before she types a name nothing is struck: the word that would change is only marked
-  if (!typed) return <>{place.line.slice(0, start)}<b>{place.line.slice(start, rest)}</b>{place.line.slice(rest)}</>;
+  if (!typed) return <>{head}<b>{place.line.slice(start, rest)}</b>{place.line.slice(rest)}</>;
   return (
     <>
-      {place.line.slice(0, start)}
+      {head}
       <s className="wz-rn-was">{place.line.slice(start, rest)}</s> <u className="wz-rn-now">{added}</u>
       {place.after ? <>{place.line.slice(rest, place.after.start)}<u className="wz-rn-now">{place.after.added}</u>{place.line.slice(place.after.start)}</> : place.line.slice(rest)}
     </>
