@@ -296,12 +296,71 @@ export function roll(shape: Shape, seed: number, side?: Side): Land {
   for (let again = 1; again < 10 && !holds(shape, way, land.z); again += 1) land = cast(shape, (seed + again * 7919) | 0, way, again >= 4);
   return land;
 }
+/**
+ * Mountains (Fable, Dec 23, 3:37 pm): two or three long ranges to a land, their hills gathered to them, high enough for a river to come out of. Each starts at ground well inland, away from the others, runs the way the
+ * land runs longest there, bending as it goes, and stops short of the sea. Only dry ground is raised, so what is land and what is water stays as it was drawn.
+ */
+function ranges(raw: Float64Array, share: number, seed: number): void {
+  const N = W * H, level = Float64Array.from(raw).sort()[Math.floor((1 - share) * (N - 1))];
+  // how far each point lies from water, in heights: two sweeps, straight steps and cornerwise ones
+  const far = new Float64Array(N);
+  for (let c = 0; c < N; c += 1) far[c] = raw[c] > level ? 999 : 0;
+  const near = (c: number, x: number, y: number, dx: number, dy: number) => { if (x + dx >= 0 && x + dx < W && y + dy >= 0 && y + dy < H) far[c] = Math.min(far[c], far[c + dy * W + dx] + (dx && dy ? 1.414 : 1)); };
+  for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) { const c = y * W + x; near(c, x, y, -1, 0); near(c, x, y, 0, -1); near(c, x, y, -1, -1); near(c, x, y, 1, -1); }
+  for (let y = H - 1; y >= 0; y -= 1) for (let x = W - 1; x >= 0; x -= 1) { const c = y * W + x; near(c, x, y, 1, 0); near(c, x, y, 0, 1); near(c, x, y, 1, 1); near(c, x, y, -1, 1); }
+  const roll = dice(seed ^ 0x5a17), want = roll() < 0.5 ? 2 : 3;
+  const deep: [number, number][] = [];
+  for (let c = 0; c < N; c += 1) { const x = c % W, y = (c - x) / W; if (far[c] >= 3 && x > 6 && x < W - 7 && y > 5 && y < H - 6) deep.push([Math.min(far[c], 12) + noise(seed + 7, x / 9, y / 9) * 14, c]); }
+  deep.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  const hearts: [number, number][] = [];
+  for (const [, c] of deep) { if (hearts.length >= want) break; const x = c % W, y = (c - x) / W; if (hearts.every(([a, b]) => long(a - x, b - y) > 26)) hearts.push([x, y]); }
+  // a range may run right to the shore, and stands there as a cliff
+  const dry = (x: number, y: number) => x >= 0 && y >= 0 && x <= W - 1 && y <= H - 1 && far[Math.round(y) * W + Math.round(x)] >= 1;
+  const WAYS: [number, number][] = [[1, 0], [0.92, 0.38], [0.71, 0.71], [0.38, 0.92], [0, 1], [-0.38, 0.92], [-0.71, 0.71], [-0.92, 0.38]];
+  const spines = hearts.map(([hx, hy], k) => {
+    let best: [number, number] = WAYS[0], most = -1;
+    for (const [dx, dy] of WAYS) { let a = 0, b = 0; while (a < 12 && dry(hx + dx * 2 * (a + 1), hy + dy * 2 * (a + 1))) a += 1; while (b < 12 && dry(hx - dx * 2 * (b + 1), hy - dy * 2 * (b + 1))) b += 1; const score = a + b + roll(0, 5); if (score > most) { most = score; best = [dx, dy]; } }
+    const reach = Math.round(roll(8, 12));
+    const walk = (sign: number): [number, number][] => {
+      const out: [number, number][] = [];
+      let x = hx, y = hy, dx = best[0] * sign, dy = best[1] * sign;
+      for (let i = 0; i < reach; i += 1) {
+        const turn = (noise(seed + 31 + k, x / 7, y / 7) - 0.5) * 0.9 * sign, ex = dx - dy * turn, ey = dy + dx * turn, d = long(ex, ey);
+        dx = ex / d; dy = ey / d;
+        if (!dry(x + dx * 2, y + dy * 2)) break;
+        x += dx * 2; y += dy * 2; out.push([x, y]);
+      }
+      return out;
+    };
+    // as broad as there is room for: a range on a small island is a narrow, steep one
+    return { wide: Math.max(4.2, Math.min(8.3, far[hy * W + hx] * 0.85)), line: [...walk(-1).reverse(), [hx, hy] as [number, number], ...walk(1)] };
+  });
+  const spur = field(seed + 53, 3), peaks = field(seed + 67, 3), folds = field(seed + 79, 3);
+  for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+    const c = y * W + x;
+    if (raw[c] <= level) continue;
+    // the foot of a range is ragged: its spurs and side valleys
+    const ragged = 1 + (spur(x / 5, y / 5) - 0.5) * 1.5;
+    let height = 0;
+    for (const { wide, line } of spines) for (let i = 0; i + 1 < line.length; i += 1) {
+      const [d, t] = toSegment(x, y, line[i], line[i + 1]), p = unit(1 - (d * ragged) / wide);
+      if (p <= 0) continue;
+      // lower toward the two ends
+      const along = i + t, ends = Math.min(1, 0.65 + Math.min(along, line.length - 1 - along) / 4);
+      height = Math.max(height, p * p * (3 - 2 * p) * ends);
+    }
+    if (height <= 0) continue;
+    const crease = 1 - Math.abs(2 * folds(x / 6, y / 6) - 1);
+    raw[c] += height * (0.9 + 2.3 * peaks(x / 7, y / 7)) + height * crease * crease * 1.2;
+  }
+}
+
 function cast(shape: Shape, seed: number, way: Side, plain = false): Land {
   const first = dice(seed ^ 0x999);
   const plan = planOf(shape, way, seed, plain);
   const raw = new Float64Array(W * H);
   let drawn = 0;
-  const pullX = field(seed + 11, 4), pullY = field(seed + 23, 4), broken = field(seed + 37, 4), shore = field(seed + 91, 2), folds = field(seed + 53, 4);
+  const pullX = field(seed + 11, 4), pullY = field(seed + 23, 4), broken = field(seed + 37, 4), shore = field(seed + 91, 2);
   for (let j = 0; j < H; j += 1) for (let i = 0; i < W; i += 1) {
     const u = (i / (W - 1)) * WIDE, v = j / (H - 1);
     // the sheet is pulled about before the shape is read from it, so a coast has bays and points rather than a compass's curve
@@ -309,15 +368,13 @@ function cast(shape: Shape, seed: number, way: Side, plain = false): Land {
     const wants = plan.mask(uu, vv);
     // the shape, broken up by noise at two sizes: the finer one only crinkles the shore
     if (wants > 0) drawn += 1;
-    let h = wants + (broken(u * 5.2, v * 5.2) - 0.5) * plan.rough + (shore(u * 13, v * 13) - 0.5) * 0.3 + plan.edge(u, v);
-    // mountains: creases in a second noise, only on ground already well inland
-    const crease = 1 - Math.abs(2 * folds(u * 3.3, v * 3.3) - 1);
-    h += crease * crease * crease * crease * 1.3 * unit(wants * 1.6);
-    raw[j * W + i] = h;
+    raw[j * W + i] = wants + (broken(u * 5.2, v * 5.2) - 0.5) * plan.rough + (shore(u * 13, v * 13) - 0.5) * 0.3 + plan.edge(u, v);
   }
   const [lo, hi] = plan.share;
   // a shape with no share of its own (a drowned ridge) keeps the size it was drawn at, so the water between its islands stays
-  const z = toBytes(raw, hi ? first(lo, hi) : Math.max(0.1, drawn / raw.length));
+  const share = hi ? first(lo, hi) : Math.max(0.1, drawn / raw.length);
+  ranges(raw, share, seed);
+  const z = toBytes(raw, share);
   unthread(z);
   clean(z);
   spill(z);
@@ -358,7 +415,7 @@ export function rollAgain(land: Land, locked: readonly Circle[], seed: number): 
     const k = j * W + i;
     let away = 1e9;
     // two cells are held past the circle, so a coast drawn just inside it has nothing new to lean on
-    for (const c of locked) away = Math.min(away, long(i * cell - c.x, (j / (H - 1) - c.y) / WIDE) - c.r - 2 * cell);
+    for (const c of locked) away = Math.min(away, long(i * cell - c.x, (j / (H - 1) - c.y) / WIDE) - c.r - 3 * cell);
     if (away <= 0) { fixed[k] = 1; target[k] = land.z[k]; continue; }
     const t = smooth(unit(((away / cell) * (0.55 + 0.9 * noise(seed + 97, i / 6, j / 6))) / 11));
     target[k] = Math.round(land.z[k] * (1 - t) + fresh.z[k] * t);
