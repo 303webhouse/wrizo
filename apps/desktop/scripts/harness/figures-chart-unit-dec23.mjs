@@ -133,6 +133,9 @@ async function run(label, drawSrc, capsSrc) {
     const c = clashes(b), out = b.filter((q) => q.x0 < -0.5 || q.x1 > w + 0.5 || q.y0 < -0.5 || q.y1 > h + 0.5);
     ok(`R1 ${what}: no label on another, none outside`, c.length === 0 && out.length === 0 && b.length > 0, { clash: c.slice(0, 3), out: out.slice(0, 2), w, h });
   }
+  // a name that fits stands on one line: nothing is broken that had the room
+  const whole = (d, rowsIn) => rowsIn.every((r) => texts(d.svg).some((t) => t.words.trim().startsWith(r.label)));
+  ok('R2 a name that has the room is never broken (dots, bars on their side, a pie)', whole(draw('dots', DEPTH), DEPTH) && whole(draw('bars', COST, { width: 900 }), COST) && whole(draw('pie', WHO), WHO) && whole(draw('dots', DEPTH, { width: 1060 }), DEPTH), texts(draw('dots', DEPTH).svg).map((t) => t.words).slice(0, 6));
   // K: the captions of sheet 16
   const say = (g, kind, o) => { const c = C.captionLines(g, { kind, number: 1, ...o }); return [c.above, c.below].map((side) => side.map((line) => line.map((s) => (s.b ? `**${s.t}**` : s.i ? `_${s.t}_` : s.t)).join(''))); };
   const fig = 'Boats Landed on the North Quay, by Month, 1841', tab = 'The Three Harbour Books, 1841';

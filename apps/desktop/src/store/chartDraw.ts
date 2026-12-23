@@ -154,7 +154,7 @@ function upright(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: s
 // long names stand to the left of their bars, and every bar carries its number, so no scale is needed
 function sideways(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: string, xName: string, yName: string): Frame {
   const fs = pen.fs;
-  const room = Math.min(Math.max(...rows.map((r) => textWidth(r.label, fs))), w * 0.45);
+  const room = Math.min(Math.max(...rows.map((r) => textWidth(r.label, fs))) * SPARE, w * 0.45);
   const names = rows.map((r) => wrap(r.label, room, fs, 2));
   const tall = names.some((n) => n.length > 1);
   const hd = yName ? fs * 1.7 : 0, foot = xName ? fs * 1.9 : 2;
@@ -215,7 +215,7 @@ function path(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: stri
 function dotted(pen: Pen, rows: readonly ChartRow[], w: number, h: number, c: string, _xName: string, yName: string): Frame {
   const fs = pen.fs;
   const { lo, hi, step } = scaleOf(rows);
-  const room = Math.min(Math.max(...rows.map((r) => textWidth(r.label, fs))), w * 0.45);
+  const room = Math.min(Math.max(...rows.map((r) => textWidth(r.label, fs))) * SPARE, w * 0.45);
   const names = rows.map((r) => wrap(r.label, room, fs, 2));
   const tall = names.some((n) => n.length > 1);
   const L = room + fs * 1.3, B = fs * (yName ? 3.3 : 1.8);
@@ -264,7 +264,7 @@ function round(pen: Pen,rows: readonly ChartRow[], w: number, h: number, colours
   const fs = pen.fs, row = fs * 1.25;
   const total = rows.reduce((s, r) => s + r.value, 0);
   const pct = percents(rows.map((r) => r.value)).map((p, i) => (p === 0 && rows[i]!.value > 0 ? '<1%' : `${p}%`));
-  const want = Math.max(...rows.map((r, i) => textWidth(`${r.label} ${pct[i]}`, fs) * 1.04));
+  const want = Math.max(...rows.map((r, i) => textWidth(`${r.label} ${pct[i]}`, fs) * SPARE));
   const R = Math.min(h / 2 - fs * 1.7, w * 0.28, Math.max((w / 2 - fs * 1.6 - Math.min(want, w * 0.32)) / 1.12, fs * 3));
   const room = Math.max(fs * 3, w / 2 - R * 1.12 - fs * 1.6);
   const cx = w / 2;
