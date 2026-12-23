@@ -100,13 +100,14 @@ try {
       // K3 before anything is typed
       const picked = await ev(`window.__s.select(${o - 30}, ${o + 30})`);
       ok(`K3 ${T} a selection across a seam is her words and nothing else`, picked === TEXT.slice(o - 30, o + 30), { picked });
-      // K4: from the line above, Down crosses; Up comes back
-      await ev(`window.__s.put(${o - 25}); null`);
-      await app.key('ArrowDown'); await sleep(250);
-      const down = await ev(`(() => { const c = window.__s.caret(); const s = window.__s.seams().find((x) => x.at === ${o}); const b = window.__s.box(c); return { caret: c, under: !!b && !!s && b.top >= s.bottom - 4 }; })()`);
-      await app.key('ArrowUp'); await sleep(250);
-      const back = await ev('window.__s.caret()');
-      ok(`K4 ${T} Down goes from the line above a seam to the line under it, and Up comes back`, down.caret !== null && down.caret > o && down.under && back !== null && back < o, { o, down, back });
+      // K4: from the line above, Down crosses; Up comes back. Twice: with the break in the window (where she reads), and with it out of the window
+      const DOWN = `(() => { const c = window.__s.caret(); const s = window.__s.seams().find((x) => x.at === ${o}); const b = window.__s.box(c); return { caret: c, under: !!b && !!s && b.top >= s.bottom - 4 }; })()`;
+      const cross = async () => { await ev(`window.__s.put(${o - 25}); null`); await app.key('ArrowDown'); await sleep(250); const down = await ev(DOWN); await app.key('ArrowUp'); await sleep(250); return { down, back: await ev('window.__s.caret()') }; };
+      const crossed = (r) => r.down.caret !== null && r.down.caret > o && r.down.caret < o + 120 && r.down.under && r.back !== null && r.back < o && r.back > o - 120;
+      const away = await cross();
+      await ev(`(() => { window.__s.put(${o - 25}); const n = getSelection().anchorNode.parentElement; n.closest('.wz-row').querySelector('.wz-seam').scrollIntoView({ block: 'center' }); return true; })()`); await sleep(500);
+      const seen = await cross();
+      ok(`K4 ${T} Down goes from the line above a seam to the line under it, and Up comes back, in the window and out of it`, crossed(seen) && crossed(away), { o, seen, away });
       // K1: type just before the break, key by key; after every key the seams all stand
       await ev(`window.__s.put(${o - 1}); null`);
       const typed = 'very ';
@@ -123,6 +124,7 @@ try {
       // K2
       let undone = after.text;
       for (let i = 0; i < 12 && undone !== TEXT; i += 1) { await app.keyCombo('z'); await sleep(300); undone = await ev('window.__s.text()'); }
+      await app.waitFor(`window.__s.saved("pn-a") === ${q(TEXT)}`, { label: 'her words saved', timeout: 8000 }).catch(() => {});
       await sleep(900);
       const u = await ev('({ saved: window.__s.saved("pn-a"), seams: window.__s.seams().length })');
       ok(`K2 ${T} Ctrl+Z takes it back across the break`, undone === TEXT && u.saved === TEXT && u.seams === n, { text: undone === TEXT, saved: u.saved === TEXT, seams: u.seams, n });

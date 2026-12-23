@@ -92,6 +92,24 @@ const pointToCaret = (x: number, y: number): { node: Node; offset: number } | nu
   return null;
 };
 
+/** The caret position on `row`'s line at height `mid` nearest column `x`, read from the letters' own boxes: it answers where the point lookup cannot (a line outside the window). */
+function letterNear(row: HTMLElement, x: number, mid: number): { node: Node; offset: number } | null {
+  const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+  const r = document.createRange();
+  let best: { node: Node; offset: number } | null = null, far = Infinity;
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n as Text;
+    for (let i = 0; i < t.data.length; i++) {
+      r.setStart(t, i); r.setEnd(t, i + 1);
+      const q = [...r.getClientRects()].find((z) => z.height > 0 && z.width > 0);
+      if (!q || Math.abs(q.top + q.height / 2 - mid) > q.height * 0.5) continue;
+      if (Math.abs(q.left - x) < far) { far = Math.abs(q.left - x); best = { node: t, offset: i }; }
+      if (Math.abs(q.right - x) < far) { far = Math.abs(q.right - x); best = { node: t, offset: i + 1 }; }
+    }
+  }
+  return best;
+}
+
 /** Handles the key and returns true when it did (the caller has nothing more to do); false leaves it to the browser. */
 export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
   try {
@@ -146,7 +164,8 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
         else line = dir < 0 ? ol[ol.length - 1] : ol[0];
       }
       if (line) {
-        const p = pointToCaret(Math.max(g.x, line.left + 1.5), line.mid);
+        let p = pointToCaret(Math.max(g.x, line.left + 1.5), line.mid);
+        if ((!p || !row.contains(p.node)) && seamed) p = letterNear(row, Math.max(g.x, line.left), line.mid);
         if (!p || !row.contains(p.node)) return false;
         target = p;
       }
