@@ -44,7 +44,7 @@ try {
     ok('S4 opened, the Card shows its twelve named boxes with what the file gave', face.length === 12 && face.some(([n, v]) => n === 'Title' && v === 'Dock rules') && face.some(([n, v]) => n === 'Publisher' && v === 'Quay Press') && face.every(([n]) => n.trim().length > 0), face);
     await open('sc-bib', "!!document.querySelector('.forward-only-editor')");
     const again = await js(ENTRY('sc-bib'));
-    ok('S5 a reload keeps the boxes', !!again && !!book && q((again.cards.find((c) => c.id === book.id) || {}).fields) === q(book.fields), again && again.cards);
+    ok('S5 a reload keeps the boxes', !!again && !!book && !!book.fields && q((again.cards.find((c) => c.id === book.id) || {}).fields) === q(book.fields), again && again.cards);
     ok('S6 every control pressed was seen and reached by a real pointer', unreachable.length === 0, unreachable);
   });
 } catch (e) { ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)); }
