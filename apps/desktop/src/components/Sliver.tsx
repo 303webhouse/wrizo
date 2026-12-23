@@ -696,7 +696,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a
     // text node at the body's head, in every drawer, the classic one too (reorg-front-menu's goldens)
-        <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (
