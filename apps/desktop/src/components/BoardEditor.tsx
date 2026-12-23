@@ -1845,7 +1845,7 @@ export function BoardEditor({ id }: { id: string }) {
 
   // Board-side explicit pairing ("Start Pages"): the same door as "Pages ->" on an unpaired board. Until Nov 30 it saved an empty page at once; now nothing is saved until her first word, and that word saves
   // the page paired with this board (store/unbornPage.ts birth). The 1:1 guard lives in pairBoardWithPage.
-  const pairWithNewPage = () => travelToPage();
+  // PARKED, NOT DELETED (Dec 23: the views' own door says Start Pages now): const pairWithNewPage = () => travelToPage();
   // the mode bar renders on every board, its tabs only on a non-system board (role=tablist only when they are present); nestChain is this board's crumb [BoardEditor §55]
   const nestChain = boardNestChain(id);
 
@@ -1855,6 +1855,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? <DeckGaps order={deckMain} kindledIds={deckKindled} fromIndex={boardMode === 'walk' ? deckMain.findIndex(b => b.id === (deckSteps.find(s => s.id === walkCurId)?.parentId ?? walkCurId)) : -1} deckName={title} flux={theme === 'flux'} onJump={jumpToGap} />
     : null;
 
+  const startsPages = !isSystemBoard && !pairedPageId;
   const boardModeBar = (
     <div
       className="board-mode-strip"
@@ -1866,9 +1867,11 @@ export function BoardEditor({ id }: { id: string }) {
         type="button"
         className="board-door"
         data-board-door="page"
+        data-start={startsPages ? '' : undefined}
         onClick={travelToPage}
       >
-        {t('boardPageDoor')} <span aria-hidden="true">→</span>
+        {/* one door (Fable, Dec 23, 2:40 pm): on a Board with no Page "Pages →" and "Start Pages" did the same thing, side by side */}
+        {startsPages ? t('boardPairWithPage') : <>{t('boardPageDoor')} <span aria-hidden="true">→</span></>}
       </button>
     </div>
   );
@@ -2089,7 +2092,7 @@ export function BoardEditor({ id }: { id: string }) {
           <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 0 }}>
             {madeBack && <BackBox words={t('myPresetBackTo').replace('{name}', () => madeBack.name)} name={madeBack.name} here={id} hereName={boardName(initialEntry?.text ?? '', 'Untitled')} to={madeBack.id}
               leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
-            {!isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button>}
+            {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
             {canUndo && <button type="button" className="btn-quiet" onClick={undo}>Undo</button>}
             {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
           </div>
@@ -2178,7 +2181,7 @@ export function BoardEditor({ id }: { id: string }) {
         </div>
         {boardModeBar}
         <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {!isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button>}
+          {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
           {canUndo && <button type="button" className="btn-quiet" onClick={undo}>Undo</button>}
           {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
         </div>
