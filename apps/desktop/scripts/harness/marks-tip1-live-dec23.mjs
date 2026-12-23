@@ -72,14 +72,14 @@ try { await withHarness(async (app) => {
   await open(ID);
   // K0
   const t0 = await title();
-  const disabled0 = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button')].map((b) => b.disabled)");
+  const disabled0 = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => b.disabled)");
   ok('K0 the list is at the head of Feedback: MARKS 0, three colours (all off with nothing selected), the empty line', /marks\s*0/i.test(t0) && disabled0.length === 3 && disabled0.every(Boolean) && (await ev("!!document.querySelector('[data-marks-none]')")), J({ t0, disabled0 }));
   const geo0 = await geometry();
 
   // K1: a colour from the list over selected words
   await selectWords('gone out further');
   await sleep(300);
-  const enabled = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button')].map((b) => !b.disabled)");
+  const enabled = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => !b.disabled)");
   await press(colourBtn(1), 500);
   const s1 = await spans(), m1 = await liveMarks(ID), r1 = await row();
   ok('K1 a colour from the list over selected words: the words wear it, the list says MARKS 1 and shows them, and the entry holds the mark', enabled.every(Boolean) && s1.length === 1 && s1[0].c === 'wz-mk-1' && s1[0].t === 'gone out further' && /marks\s*1/i.test(await title()) && r1.length === 1 && /gone out further/.test(r1[0].t) && m1.length === 1 && m1[0].q === 'gone out further' && m1[0].c === 1, J({ enabled, s1, r1, m1: m1.map((m) => m.q) }));
@@ -216,7 +216,7 @@ try { await withHarness(async (app) => {
   await ev(`window.wrizoCreateJournalPage(${J({ id: 'mk3-cap', text: BIGTEXT, createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoPatchEntry('mk3-cap', { pageSettings: { marks: ${J(capMarks)} } }); window.wrizoFlushNow(); true`);
   await open('mk3-cap');
   await select(BIGTEXT.indexOf('w300x'), BIGTEXT.indexOf('w300x') + 5); await sleep(300);
-  const capDisabled = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button')].map((b) => b.disabled)");
+  const capDisabled = await ev("[...document.querySelectorAll('[data-marks] .wz-marks-colours button[data-mark-colour]')].map((b) => b.disabled)");
   ok('K9 at the cap (200) the colours are off and the list says so', capDisabled.length === 3 && capDisabled.every(Boolean) && (await ev("!!document.querySelector('[data-marks-cap]')")) && /marks\s*200/i.test(await title()), J({ capDisabled, t: await title() }));
 
   // K10: arriving marks, with a selection held

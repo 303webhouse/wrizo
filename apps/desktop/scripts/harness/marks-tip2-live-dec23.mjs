@@ -57,6 +57,8 @@ try { await withHarness(async (app) => {
   const boxRect = () => ev("(() => { const b = document.querySelector('[data-mark-box]'); if (!b) return null; const r = b.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width }; })()");
   const wordsRect = (s) => ev(`(() => { const ed = document.querySelector('${ED}'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.nodeValue.indexOf(${J(s)}); if (i >= 0) { const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + ${s.length}); const q = g.getBoundingClientRect(); return { top: q.top, bottom: q.bottom, left: q.left, right: q.right }; } } return null; })()`);
   const numbers = () => ev("[...document.querySelectorAll('[data-mark-number]')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.markNumber, t: b.textContent, left: r.left, top: r.top, right: r.right }; })");
+  // chrome dissolves while she writes (in the box too) and wakes on a real move of the mouse (useChromeDissolve: 12 px inside 400 ms); the presser's 1 px approach is not one
+  const wake = async () => { for (const [x, y] of [[640, 300], [700, 320], [760, 340], [820, 360]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0 }); await sleep(40); } await sleep(1000); };
   const typeInBox = async (s) => { await ev("document.querySelector('[data-mark-words]')?.focus(); true"); await app.typeKeys(s); await sleep(500); };
 
   await open(ID);
@@ -85,10 +87,14 @@ try { await withHarness(async (app) => {
 
   // Q3: the page stands still
   const geoOn = await geometry();
+  const geoDim = await (async () => { await sleep(3500); return geometry(); })();   // the chrome has dissolved by now (written in the box)
+  await wake();
+  const geoWoke = await geometry();
   await press('[data-marks-eye]', 500);
   const geoShut = await geometry();
   await press('[data-marks-eye]', 500);
-  ok('Q3 the page stands still: the editor\'s rect and every row\'s first word are the same with no mark, with the Comment (its number and box open) and with the eye shut', J(geo0) === J(geoOn) && J(geoOn) === J(geoShut), J({ a: geo0.rect, b: geoOn.rect, c: geoShut.rect }));
+  console.log(`  [Q3] editor rect: no mark ${J(geo0.rect)}; Comment, box open ${J(geoOn.rect)}; chrome dissolved ${J(geoDim.rect)}; chrome woken ${J(geoWoke.rect)}; eye shut ${J(geoShut.rect)}`);
+  ok('Q3 the page stands still: the editor\'s rect and every row\'s first word are the same with no mark, with the Comment (its number and box open) and with the eye shut', J(geo0) === J(geoOn) && J(geoOn) === J(geoShut), J({ a: geo0.rect, b: geoOn.rect, dim: geoDim.rect, woke: geoWoke.rect, c: geoShut.rect }));
 
   // Q4: Esc, caret back, one Undo step for the words
   await ev("document.querySelector('[data-mark-words]')?.focus(); true");
@@ -108,6 +114,8 @@ try { await withHarness(async (app) => {
   if (nBefore.length) await press(`[data-mark-number="${nBefore[0].id}"]`, 600);
   const opened = (await boxRect()) !== null;
   await app.key('Escape'); await sleep(400);
+  await selectWords('folded in his pocket'); await sleep(300);
+  await wake();
   await selectWords('folded in his pocket'); await sleep(300);
   await press('[data-marks] [data-mark-colour="1"]', 600);
   const still = await liveMarks(ID);
@@ -142,7 +150,7 @@ try { await withHarness(async (app) => {
   // Q8: more Comments on a line than the margin holds
   const ID8 = 'mk5-page';
   const LINE = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen.';
-  const many = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'].map((q, i) => ({ id: 'q' + i, q, pre: i ? 'x ' : '', post: ' ', c: 1 + (i % 3), note: 'word ' + q, at: `2026-12-23T10:00:${String(10 + i)}.000Z`, h: LINE.indexOf(q + ' ') }));
+  const many = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'].map((q, i) => ({ id: 'q' + i, q, pre: LINE.slice(Math.max(0, LINE.indexOf(q + ' ') - 24), LINE.indexOf(q + ' ')), post: LINE.slice(LINE.indexOf(q + ' ') + q.length, LINE.indexOf(q + ' ') + q.length + 24), c: 1 + (i % 3), note: 'word ' + q, at: `2026-12-23T10:00:${String(10 + i)}.000Z`, h: LINE.indexOf(q + ' ') }));
   await ev(`window.wrizoCreateJournalPage(${J({ id: ID8, text: LINE, createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoPatchEntry(${J(ID8)}, { pageSettings: { marks: ${J(many)} } }); window.wrizoFlushNow(); true`);
   await open(ID8);
   await sleep(700);
