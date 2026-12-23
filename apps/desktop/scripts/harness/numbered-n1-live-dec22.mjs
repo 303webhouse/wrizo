@@ -155,8 +155,8 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
         await app.typeKeys(word); await sleep(200);
       }
     };
-    for (const [kind, marker, carries] of [['bullets', '- ', false], ['numbers', '1. ', true]]) {
-      await typeList(marker, carries);
+    const checkLevels = async (kind, typed) => {
+      if (typed) await typeList('1. ', true);
       const all = await levelsOf(app);
       const mine = all.slice(-3);
       const em = mine[0] ? mine[0].em : 16;
@@ -167,12 +167,23 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
       const tops = mine.map((x) => x.top);
       const oneLine = mine.length === 3 && lineH.every((h) => Math.abs(h - lineH[0]) < 2) && Math.abs((tops[1] - tops[0]) - lineH[0]) < 3 && Math.abs((tops[2] - tops[1]) - lineH[0]) < 3;
       ok(`${tag} L13 (${kind}): each item is one line of height and sits one line under the one above (no empty line above an inner item)`, oneLine, J({ tops, lineH }));
-    }
+    };
+    await checkLevels('numbers', true);
 
     // 5. PAGE IS PRIMARY: the page did not move or resize
     const end = await pageRect(app);
     ok(`${tag} L10: the page's rect is the same after the list (the editor's left, top and width and the frame's left, top and width; the height is the text's own)`,
       J(before.editor) === J(end.editor) && end.frame.left === before.frame.left && end.frame.top === before.frame.top && end.frame.width === before.frame.width, J({ before, end }));
+
+    // 6. THE BULLETS' LEVELS: a bullet is made by the button (a typed "- " is kept as the characters she typed), so the list is seeded through the app's own seam and the page opened again
+    const pageId = await app.evalJs(PAGE_ID);
+    await app.evalJs(`window.wrizoPatchEntry(${J(pageId)}, { text: '- zero\\n\\t- one\\n\\t\\t- two' }); window.wrizoFlushNow(); null`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page again', timeout: 20000 });
+    await sleep(500);
+    await toDraft(app);
+    await sleep(400);
+    await checkLevels('bullets', false);
   });
 }
 
