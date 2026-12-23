@@ -1,11 +1,11 @@
 // NEW LAND: WHAT A THEME DRAWS (TUTOR-B; the brief's linesOf). Lines only, no colour and no look, in places 0..1 across and 0..1 down. All of it is worked out from the heights in land.ts, so it is never kept, and two
 // devices holding the same heights draw the same lines. Coasts and lakes are closed rings; a segment marked `edge` runs along the sheet's own edge and is for filling, not for drawing. Rivers run from source to mouth with a
 // width at each point (1, 2, 3). Ridges run along high ground. The app names nothing.
-import { W, H, SEA, chance, type Land } from './land';
+import { W, H, SEA, chance, noise, type Land } from './land';
 
 export type Point = [number, number];
 export interface Ring { points: Point[]; edge: boolean[] }
-export interface River { points: Point[]; widths: number[]; cells: number[]; end: 'sea' | 'lake' | 'river' }
+export interface River { points: Point[]; widths: number[]; cells: number[]; end: 'sea' | 'lake' | 'river' | 'edge' }
 export interface Ridge { points: Point[]; cells: number[] }
 export interface Peak { x: number; y: number; cell: number }
 export interface Lines { coasts: Ring[]; lakes: Ring[]; rivers: River[]; ridges: Ridge[]; peaks: Peak[] }
@@ -21,6 +21,25 @@ const around = (i: number, eight: boolean): number[] => {
 };
 const onEdge = (a: Point, b: Point): boolean => (a[0] === 0 && b[0] === 0) || (a[0] === 1 && b[0] === 1) || (a[1] === 0 && b[1] === 0) || (a[1] === 1 && b[1] === 1);
 const bordered = (p: Point): boolean => p[0] === 0 || p[0] === 1 || p[1] === 0 || p[1] === 1;
+
+/**
+ * The grid does not show (Fable, Dec 23): every line is pulled by one gentle, smooth sway before it is drawn, the same pull for a shore, a stream and a ridge, so they still meet where they met. It is slight enough that it
+ * can fold nothing over, so no two lines can be made to cross by it; on the sheet's edge it runs only along the edge.
+ */
+const swayed = (px: number, py: number): Point => {
+  const x = px + (noise(41, px * 0.45, py * 0.45) - 0.5) * 0.8 * Math.max(0, Math.min(1, Math.min(px, W - 1 - px) / 2));
+  const y = py + (noise(43, px * 0.45, py * 0.45) - 0.5) * 0.8 * Math.max(0, Math.min(1, Math.min(py, H - 1 - py) / 2));
+  return place(x, y);
+};
+
+/** and streams meander a little more, by a finer sway of their own: more where the water is small */
+const wound = (px: number, py: number, width: number, part: number): Point => {
+  const much = part * [0, 0.55, 0.4, 0.26][width], edge = (v: number, last: number) => Math.max(0, Math.min(1, Math.min(v, last - v) / 2));
+  return swayed(px + (noise(61, px * 0.6, py * 0.6) - 0.5) * much * edge(px, W - 1), py + (noise(67, px * 0.6, py * 0.6) - 0.5) * much * edge(py, H - 1));
+};
+
+/** how far from a toward b a level falls, kept off both ends: a shore is never drawn so close to a point that its neck there has no width */
+const between = (level: number, a: number, b: number): number => Math.max(0.22, Math.min(0.78, (level - a) / (b - a)));
 
 /** the closed rings around everything at or above a level: a walk round each square of four heights, with a ring of low ground set round the sheet so every line closes */
 function rings(values: ArrayLike<number>, level: number): Ring[] {
@@ -47,24 +66,30 @@ function rings(values: ArrayLike<number>, level: number): Ring[] {
     for (let e = start; !used[e]; e = next[e]) {
       used[e] = 1;
       const k = e >> 1, i = k % PW, j = (k - i) / PW, down = e & 1;
-      const a = val(i, j), b = down ? val(i, j + 1) : val(i + 1, j), t = (level - a) / (b - a);
-      const p = place(down ? i - 1 : i - 1 + t, down ? j - 1 + t : j - 1), last = pts[pts.length - 1];
+      const a = val(i, j), b = down ? val(i, j + 1) : val(i + 1, j), t = between(level, a, b);
+      const p = swayed(Math.max(0, Math.min(W - 1, down ? i - 1 : i - 1 + t)), Math.max(0, Math.min(H - 1, down ? j - 1 + t : j - 1))), last = pts[pts.length - 1];
       if (!last || last[0] !== p[0] || last[1] !== p[1]) pts.push(p);
     }
     while (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
     if (pts.length < 3) continue;
     // each corner is cut a quarter of the way to its neighbours; a point on the sheet's edge stays where it is
-    const soft: Point[] = [];
-    pts.forEach((p, n) => {
-      if (bordered(p)) { soft.push(p); return; }
-      for (const q of [pts[(n + pts.length - 1) % pts.length], pts[(n + 1) % pts.length]]) soft.push([round(p[0] + (q[0] - p[0]) / 4), round(p[1] + (q[1] - p[1]) / 4)]);
-    });
+    let soft: Point[] = pts;
+    for (let pass = 0; pass < 2; pass += 1) {
+      const from = soft, to: Point[] = [];
+      from.forEach((p, n) => {
+        if (bordered(p)) { to.push(p); return; }
+        for (const q of [from[(n + from.length - 1) % from.length], from[(n + 1) % from.length]]) to.push([round(p[0] + (q[0] - p[0]) / 4), round(p[1] + (q[1] - p[1]) / 4)]);
+      });
+      soft = to;
+    }
     out.push({ points: soft, edge: soft.map((p, n) => onEdge(p, soft[(n + 1) % soft.length])) });
   }
   return out;
 }
 
 /** water runs off every piece of land: cells are taken lowest first from the shore, and each remembers which way it drains and how high its water must stand to get there */
+/** `to` of a cell on the sheet's edge: its water leaves the sheet */
+const OFF = -2;
 function drain(z: Uint8Array): { to: Int32Array; level: Int16Array; taken: Int32Array; flow: Float64Array } {
   const to = new Int32Array(N).fill(-1), level = new Int16Array(N), order = new Int32Array(N).fill(-1), taken: number[] = [];
   const heap: number[] = [], rank = new Float64Array(N);
@@ -82,11 +107,12 @@ function drain(z: Uint8Array): { to: Int32Array; level: Int16Array; taken: Int32
     return top;
   };
   // the last step into water is straight, never cornerwise, so a mouth sits on the coast line
-  for (let c = 0; c < N; c += 1) if (z[c] >= SEA) { const wet = around(c, false).find((n) => z[n] < SEA); if (wet !== undefined) push(c, z[c], wet); }
+  // and the sheet's edge drains like the sea (Fable, Dec 23): a stream that reaches it leaves the sheet, and none runs along it
+  for (let c = 0; c < N; c += 1) if (z[c] >= SEA) { const wet = around(c, false).find((n) => z[n] < SEA), x = c % W; if (wet !== undefined) push(c, z[c], wet); else if (x === 0 || x === W - 1 || c < W || c >= N - W) push(c, z[c], OFF); }
   while (heap.length) {
     const c = pop();
     order[c] = taken.length; taken.push(c);
-    for (const n of around(c, true)) if (z[n] >= SEA && to[n] < 0) push(n, Math.max(z[n], level[c]), c);
+    for (const n of around(c, true)) if (z[n] >= SEA && to[n] === -1) push(n, Math.max(z[n], level[c]), c);
   }
   // two streams must not cross cornerwise inside one square: the later of the two turns into the earlier one's lower cell, which is beside it and no higher
   for (let j = 0; j < H - 1; j += 1) for (let i = 0; i < W - 1; i += 1) {
@@ -96,7 +122,7 @@ function drain(z: Uint8Array): { to: Int32Array; level: Int16Array; taken: Int32
     if (order[one[1]] < order[two[1]]) to[two[0]] = one[1]; else to[one[0]] = two[1];
   }
   const flow = new Float64Array(N);
-  for (let k = taken.length - 1; k >= 0; k -= 1) { const c = taken[k]; flow[c] += 1; if (z[to[c]] >= SEA) flow[to[c]] += flow[c]; }
+  for (let k = taken.length - 1; k >= 0; k -= 1) { const c = taken[k]; flow[c] += 1; if (to[c] >= 0 && z[to[c]] >= SEA) flow[to[c]] += flow[c]; }
   return { to, level, taken: Int32Array.from(taken), flow };
 }
 
@@ -121,30 +147,43 @@ function shoreOf(z: Uint8Array, level: Int16Array, cells: number[]): Ring[] {
   return rings(depth, 100);
 }
 
-const jittered = (c: number): [number, number] => [(c % W) + (chance(4111, c, 1) - 0.5) * 0.34, (c - (c % W)) / W + (chance(4111, c, 2) - 0.5) * 0.34];
+const jittered = (c: number): [number, number] => [(c % W) + (chance(4111, c, 1) - 0.5) * 0.4, (c - (c % W)) / W + (chance(4111, c, 2) - 0.5) * 0.4];
 
-function riversOf(z: Uint8Array, lake: Uint8Array, to: Int32Array, flow: Float64Array): River[] {
+/** do any two stretches cross? */
+function crossed(rivers: River[]): boolean {
+  const turn = (a: Point, b: Point, c: Point) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const grid = new Map<number, [Point, Point][]>();
+  for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i += 1) {
+    const a = r.points[i], b = r.points[i + 1];
+    for (let x = Math.floor(Math.min(a[0], b[0]) * 30); x <= Math.floor(Math.max(a[0], b[0]) * 30); x += 1) for (let y = Math.floor(Math.min(a[1], b[1]) * 30); y <= Math.floor(Math.max(a[1], b[1]) * 30); y += 1) {
+      const at = x * 1000 + y, here = grid.get(at) ?? [];
+      for (const [c, d] of here) if (turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0) return true;
+      here.push([a, b]); grid.set(at, here);
+    }
+  }
+  return false;
+}
+
+function riversOf(z: Uint8Array, lake: Uint8Array, to: Int32Array, flow: Float64Array, winding: number): River[] {
   const wet = (c: number) => z[c] < SEA;
   // how much water makes a river, by the size of the land, so a small island has its streams and a wide one is not scribbled over
   let dry = 0; for (let c = 0; c < N; c += 1) if (!wet(c)) dry += 1;
   const STREAM = Math.max(11, Math.min(64, Math.round(dry / 74)));
   const river = (c: number) => !wet(c) && flow[c] >= STREAM;
   const feeders: number[][] = Array.from({ length: N }, () => []);
-  for (let c = 0; c < N; c += 1) if (river(c) && !wet(to[c])) feeders[to[c]].push(c);
+  for (let c = 0; c < N; c += 1) if (river(c) && to[c] >= 0 && !wet(to[c])) feeders[to[c]].push(c);
   for (const f of feeders) f.sort((a, b) => flow[b] - flow[a] || a - b);
-  // where each cell is drawn: a little off its centre, and eased toward its one neighbour up and down the stream so a straight run is not a ruler's line
+  // where each cell is drawn: off its centre by a little of its own, so a run of cells on the slant is not a ruler's line
   const at: [number, number][] = new Array(N);
   // in a lake a cell is drawn at its very middle: the streams in and the stream out meet at one point, inside the lake's ring
   const seat = (c: number): [number, number] => (lake[c] ? [c % W, (c - (c % W)) / W] : jittered(c));
   for (let c = 0; c < N; c += 1) if (river(c)) {
-    const [x, y] = seat(c), up = feeders[c], down = to[c];
-    if (up.length === 1 && !wet(down) && !lake[c]) { const [ux, uy] = seat(up[0]), [dx, dy] = seat(down); at[c] = [(ux + 2 * x + dx) / 4, (uy + 2 * y + dy) / 4]; } else at[c] = [x, y];
+    at[c] = seat(c);
   }
   const width = (c: number) => (flow[c] < STREAM * 3 ? 1 : flow[c] < STREAM * 8 ? 2 : 3);
-  const out: River[] = [];
-  const spot = (c: number): Point => place(at[c][0], at[c][1]);
+  const out: River[] = [], held = new Set<number>();   // held: the cells other streams join at
   /** the stream that ends with `first`, walked upstream along its largest feeder; the others are streams of their own that join it */
-  const walk = (first: number, mouth: { point: Point; cell: number } | null, end: River['end']) => {
+  const walk = (first: number, mouth: { at: [number, number]; cell: number } | null, end: River['end']) => {
     const cells = [first];
     let c = first;
     const joins: [number, number][] = [];
@@ -155,20 +194,50 @@ function riversOf(z: Uint8Array, lake: Uint8Array, to: Int32Array, flow: Float64
       cells.push(main); c = main;
     }
     cells.reverse();
-    const r: River = { points: cells.map(spot), widths: cells.map(width), cells, end };
-    if (mouth) { r.points.push(mouth.point); r.cells.push(mouth.cell); r.widths.push(r.widths[r.widths.length - 1]); }
+    const widths = cells.map(width);
+    const path = cells.map((k): [number, number] => at[k]);
+    if (mouth) { path.push(mouth.at); cells.push(mouth.cell); widths.push(widths[widths.length - 1]); }
+    // a point half way along each stretch gives the sway below something to bend
+    const r: River = { points: [], widths: [], cells: [], end };
+    // where a stream joins another, its last point is wound as that stream's own point there, so the two still meet
+    const wind = (n: number) => ((end !== 'river' && n === path.length - 1) ? 0 : end === 'river' && n === path.length - 1 ? width(cells[n]) : widths[n]);   // a mouth stays on its shore
+    path.forEach(([x, y], n) => {
+      r.points.push(wound(x, y, wind(n), winding)); r.widths.push(widths[n]); r.cells.push(cells[n]);
+      if (n === path.length - 1) return;
+      r.points.push(wound((x + path[n + 1][0]) / 2, (y + path[n + 1][1]) / 2, widths[n], winding)); r.widths.push(widths[n]); r.cells.push(cells[n]);
+    });
     const before = out.length;
-    for (const [feeder, joint] of joins) walk(feeder, { point: spot(joint), cell: joint }, 'river');
+    for (const [feeder, joint] of joins) walk(feeder, { at: at[joint], cell: joint }, 'river');
+    for (const [, joint] of joins) held.add(joint);
     // a twig of two or three cells that nothing runs into is not worth a line
-    if (r.points.length >= 4 || out.length > before) out.push(r);
+    if (path.length >= (end === 'edge' ? 8 : 4) || out.length > before) out.push(r);
   };
   for (let c = 0; c < N; c += 1) {
     if (!river(c) || lake[c]) continue;
-    const down = to[c];
-    if (wet(down)) {
-      const t = (SEA - 0.5 - z[down]) / (z[c] - z[down]), x = c % W, y = (c - x) / W, dx = down % W, dy = (down - dx) / W;
-      walk(c, { point: place(dx + (x - dx) * t, dy + (y - dy) * t), cell: down }, 'sea');
-    } else if (lake[down]) walk(c, { point: spot(down), cell: down }, 'lake');
+    const down = to[c], x = c % W, y = (c - x) / W;
+    if (down === OFF) walk(c, { at: [x === 0 ? 0 : x === W - 1 ? W - 1 : at[c][0], y === 0 ? 0 : y === H - 1 ? H - 1 : at[c][1]], cell: c }, 'edge');
+    else if (wet(down)) {
+      const dx = down % W, dy = (down - dx) / W, t = between(SEA - 0.5, z[down], z[c]);
+      walk(c, { at: [dx + (x - dx) * t, dy + (y - dy) * t], cell: down }, 'sea');
+    } else if (lake[down]) walk(c, { at: at[down], cell: down }, 'lake');
+  }
+  return out.map((r) => smoothed(r, held));
+}
+
+/** corners taken off a stream, twice over; its ends and the points others join it at stay where they are */
+function smoothed(r: River, held: ReadonlySet<number>): River {
+  const last = r.points.length - 1;
+  // every second point is a cell's own: those are the ones a joining stream ends on
+  const fixed = new Set<Point>(r.points.filter((_, i) => i === 0 || i === last || (i % 2 === 0 && held.has(r.cells[i]))));
+  let out = r;
+  for (let pass = 0; pass < 2; pass += 1) {
+    const from = out, to: River = { points: [], widths: [], cells: [], end: r.end };
+    const put = (p: Point, w: number, c: number) => { to.points.push(p); to.widths.push(w); to.cells.push(c); };
+    from.points.forEach((p, i) => {
+      if (fixed.has(p) || i === 0 || i === from.points.length - 1) { put(p, from.widths[i], from.cells[i]); return; }
+      for (const q of [from.points[i - 1], from.points[i + 1]]) put([round(p[0] + (q[0] - p[0]) / 4), round(p[1] + (q[1] - p[1]) / 4)], from.widths[i], from.cells[i]);
+    });
+    out = to;
   }
   return out;
 }
@@ -220,7 +289,7 @@ function highGround(z: Uint8Array, taken: ReadonlySet<number>): { ridges: Ridge[
     if (cells.length < 4) continue;
     for (const c of cells) { used.add(c); ridged.add(c); }
     const at = cells.map(jittered);
-    ridges.push({ points: at.map(([x, y], n) => (n > 0 && n < at.length - 1 ? place((at[n - 1][0] + 2 * x + at[n + 1][0]) / 4, (at[n - 1][1] + 2 * y + at[n + 1][1]) / 4) : place(x, y))), cells });
+    ridges.push({ points: at.map(([x, y], n) => (n > 0 && n < at.length - 1 ? swayed((at[n - 1][0] + 2 * x + at[n + 1][0]) / 4, (at[n - 1][1] + 2 * y + at[n + 1][1]) / 4) : swayed(x, y))), cells });
   }
   return { ridges, peaks: peaks.map((c) => ({ x: place(c % W, 0)[0], y: place(0, (c - (c % W)) / W)[1], cell: c })) };
 }
@@ -231,7 +300,9 @@ export function linesOf(land: Land): Lines {
   const hollows = lakesOf(z, level);
   const lake = new Uint8Array(N);
   for (const cells of hollows) for (const c of cells) lake[c] = 1;
-  const rivers = riversOf(z, lake, to, flow);
+  // streams are wound as far as they can be: a land on which that would cross two of them winds them less, and at the last not at all, which never does
+  let rivers: River[] = [];
+  for (const part of [1, 0.6, 0.3, 0]) { rivers = riversOf(z, lake, to, flow, part); if (!crossed(rivers)) break; }
   const taken = new Set<number>();
   for (const r of rivers) for (const c of r.cells) taken.add(c);
   for (let c = 0; c < N; c += 1) if (lake[c]) taken.add(c);

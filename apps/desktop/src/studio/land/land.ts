@@ -23,7 +23,7 @@ export const chance = (seed: number, x: number, y: number): number => stir((stir
 const dice = (seed: number) => { let n = 0; return (lo = 0, hi = 1): number => lo + (hi - lo) * chance(seed >>> 0, (n += 1), 0x5eed); };
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 const unit = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
-const noise = (s: number, x: number, y: number): number => {
+export const noise = (s: number, x: number, y: number): number => {
   const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi);
   const a = chance(s, xi, yi), b = chance(s, xi + 1, yi), c = chance(s, xi, yi + 1), d = chance(s, xi + 1, yi + 1);
   return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
@@ -67,7 +67,7 @@ const rim = (u: number, v: number): number => { const k = unit(1 - Math.min(u, W
 /** rough: how much the fine noise may cut into the shape. warp: how far the sheet is pulled about before the shape is read */
 interface Plan { share: [number, number]; rough: number; warp: number; mask: (u: number, v: number) => number; edge: (u: number, v: number) => number }
 
-function planOf(shape: Shape, side: Side, seed: number): Plan {
+function planOf(shape: Shape, side: Side, seed: number, plain = false): Plan {
   const roll = dice(seed ^ 0x1a2b3c);
   if (shape === 'coast') {
     // the shore runs at a slant, with one deep bay bitten out of it and one point pushed out
@@ -80,7 +80,7 @@ function planOf(shape: Shape, side: Side, seed: number): Plan {
         const shore = Math.min(0.75, (d - line - tilt * (s - 0.5)) * 2.3 + (fbm(seed + 71, s * 2.7, 0.5, 3) - 0.5) * 1.5);
         return Math.min(Math.max(shore, (1 - long(u - tip[0], v - tip[1]) / tipR) * 1.1), (long(u - bayAt[0], v - bayAt[1]) / bayR - 1) * 1.3 + 0.1);
       },
-      edge: (u, v) => { const [d] = from(side, u, v); return -1.8 * unit(1 - d / 0.14) + 0.35 * unit(1 - (1 - d) / 0.14); },
+      edge: (u, v) => { const [d] = from(side, u, v); return -1.8 * unit(1 - d / 0.14) + 0.12 * unit(1 - (1 - d) / 0.14); },
     };
   }
   if (shape === 'island') {
@@ -103,11 +103,30 @@ function planOf(shape: Shape, side: Side, seed: number): Plan {
     };
   }
   if (shape === 'islands') {
-    const want = 4 + Math.floor(roll(0, 4)), made: [number, number, number, number][] = [];
+    // one roll in three is a drowned ridge (Fable, Dec 23): a broken arc, large in the middle and small at its ends
+    if (roll() < 0.22 && !plain) {
+      const ax = roll(0.16, 0.26), ay = roll(0.2, 0.8), cx = roll(1.34, 1.44), cy = roll(0.2, 0.8), bx = roll(0.6, 1), by = ay < 0.5 ? roll(0.62, 1.05) : roll(-0.05, 0.38), count = 5 + Math.floor(roll(0, 2));
+      const beads = Array.from({ length: count }, (_, k): [[number, number], [number, number], number] => {
+        const t = (k + 0.5) / count + roll(-0.045, 0.045), q = 1 - t, big = (1 - 0.55 * Math.abs(2 * t - 1)) * roll(0.7, 1.25);
+        const x = q * q * ax + 2 * q * t * bx + t * t * cx, y = q * q * ay + 2 * q * t * by + t * t * cy;
+        const tx = q * (bx - ax) + t * (cx - bx), ty = q * (by - ay) + t * (cy - by), n = long(tx, ty) || 1, reach = roll(0.04, 0.085) * big;
+        return [[x - (tx / n) * reach, y - (ty / n) * reach], [x + (tx / n) * reach, y + (ty / n) * reach], 0.085 * big];
+      });
+      return {
+        share: [0, 0], rough: 0.65, warp: 0.46,
+        mask: (u, v) => {
+          let best = -1.2, next = -1.2;
+          for (const [p, q, w] of beads) { const m = (1 - toSegment(u, v, p, q)[0] / w) * 0.95; if (m > best) { next = best; best = m; } else if (m > next) next = m; }
+          return best - 2 * Math.max(0, next + 0.5);
+        },
+        edge: (u, v) => -2 * rim(u, v),
+      };
+    }
+    const want = 4 + Math.floor(roll(0, 4)), made: [number, number, number, number, number][] = [];
     for (let tries = 0; made.length < want && tries < 300; tries += 1) {
       const r = made.length === 0 ? roll(0.18, 0.23) : roll(0.08, 0.17);
-      const x = roll(0.18 + r * 0.5, WIDE - 0.18 - r * 0.5), y = roll(0.14 + r * 0.4, 0.86 - r * 0.4), lean = roll(-0.8, 0.8);
-      if (made.every(([ox, oy, or]) => long(x - ox, y - oy) > (r + or) * 1.26)) made.push([x, y, r, lean]);
+      const x = roll(0.18 + r * 0.5, WIDE - 0.18 - r * 0.5), y = roll(0.14 + r * 0.4, 0.86 - r * 0.4), lean = roll(-1.3, 1.3);
+      if (made.every(([ox, oy, or]) => long(x - ox, y - oy) > (r + or) * 1.26)) made.push([x, y, r, lean, roll(0.5, 1.05)]);
     }
     // and a few rocks and islets lying off them
     const islets = Array.from({ length: 3 + Math.floor(roll(0, 4)) }, (): [number, number, number] => {
@@ -119,7 +138,7 @@ function planOf(shape: Shape, side: Side, seed: number): Plan {
       // where two islands would grow into each other, the ground is cut down: a strait stays between them
       mask: (u, v) => {
         let best = -1.2, next = -1.2;
-        for (const [x, y, r, lean] of made) { const m = (1 - oval(u, v, x, y, r * 1.08, r * 0.74, lean)) * 0.95; if (m > best) { next = best; best = m; } else if (m > next) next = m; }
+        for (const [x, y, r, lean, thin] of made) { const m = (1 - oval(u, v, x, y, r * (1.6 - 0.55 * thin), r * thin, lean)) * 0.95; if (m > best) { next = best; best = m; } else if (m > next) next = m; }
         let m = best - 1.8 * Math.max(0, next + 0.55);
         for (const [x, y, r] of islets) m = Math.max(m, (1 - long(u - x, v - y) / r) * 0.9);
         return m;
@@ -144,7 +163,7 @@ function planOf(shape: Shape, side: Side, seed: number): Plan {
         if (isle) m = Math.max(m, (1 - long(u - isle[0], v - isle[1]) / isle[2]) * 1.3);
         return Math.min(0.75, m);
       },
-      edge: (u, v) => 0.95 * rim(u, v),
+      edge: (u, v) => 0.55 * rim(u, v),
     };
   }
   const s0 = roll(0.36, 0.64), s1 = s0 + roll(-0.2, 0.2), sm = (s0 + s1) / 2 + roll(-0.13, 0.13);
@@ -156,7 +175,7 @@ function planOf(shape: Shape, side: Side, seed: number): Plan {
       const [d1, t1] = toSegment(u, v, p0, pm), [d2, t2] = toSegment(u, v, pm, p1);
       return Math.max(Math.min(0.75, (0.24 - d) * 3.2 + (fbm(seed + 71, s * 3.1, 0.5, 3) - 0.5) * 1.1), (1 - d1 / (0.17 - 0.07 * t1)) * 0.9, (1 - d2 / (0.1 + 0.02 * t2)) * 0.9, (1 - long(u - p1[0], v - p1[1]) / 0.16) * 1.1);
     },
-    edge: (u, v) => { const [d, s] = from(side, u, v); return 0.8 * unit(1 - d / 0.1) - 1.8 * unit(1 - (1 - d) / 0.14) - 1.4 * unit(1 - Math.min(s, 1 - s) / 0.12) * unit((d - 0.3) / 0.1); },
+    edge: (u, v) => { const [d, s] = from(side, u, v); return 0.35 * unit(1 - d / 0.1) - 1.8 * unit(1 - (1 - d) / 0.14) - 1.4 * unit(1 - Math.min(s, 1 - s) / 0.12) * unit((d - 0.3) / 0.1); },
   };
 }
 
@@ -171,7 +190,7 @@ function toBytes(raw: Float64Array, share: number): Uint8Array {
 }
 /** specks go: an island of a few cells sinks, a puddle of a few fills. Land first. A speck with a held cell in it is left as it is. Neither change makes any step between neighbours larger. */
 function clean(z: Uint8Array, held?: Uint8Array): void {
-  for (const [dry, smallest, eight, to] of [[true, 9, true, SEA - 3], [false, 7, false, SEA + 1]] as const) {
+  for (const [dry, smallest, eight, to] of [[true, 12, true, SEA - 3], [false, 10, false, SEA + 1]] as const) {
     const seen = new Uint8Array(z.length);
     for (let start = 0; start < z.length; start += 1) {
       if (seen[start] || (z[start] >= SEA) !== dry) continue;
@@ -209,7 +228,7 @@ function holds(shape: Shape, side: Side, z: Uint8Array): boolean {
   // an island, or several, stands clear of the frame
   if ((shape === 'island' || shape === 'islands') && z.some((h, i) => h >= SEA && (i % W === 0 || i % W === W - 1 || i < W || i >= W * H - W))) return false;
   if (shape === 'island') return main[0].length >= 0.72 * dry;
-  if (shape === 'islands') return main.filter((c) => c.length >= 40).length >= 3 && main[0].length <= 0.66 * dry;
+  if (shape === 'islands') return main.filter((c) => c.length >= 21).length >= 3 && main[0].length <= 0.68 * dry;
   if (shape === 'inlandSea') { const inner = bodies(z, false).find((c) => c.every((i) => i % W > 0 && i % W < W - 1 && i >= W && i < W * H - W)); return !!inner && inner.length >= 0.72 * (W * H - dry); }
   if (shape === 'headland') {
     let far = 0, band = 0, inBand = 0;
@@ -220,19 +239,48 @@ function holds(shape: Shape, side: Side, z: Uint8Array): boolean {
   return true;
 }
 
+/** no threads (Fable, Dec 23): land or water a single cell wide, a spit, a slit or a cornerwise chain, is cut or closed. A cell stays only if it is one of a square of four of its own kind. Held cells are left. */
+function unthread(z: Uint8Array, held?: Uint8Array): void {
+  const dryAt = (x: number, y: number): boolean => z[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))] >= SEA;
+  for (let pass = 0, moved = true; moved && pass < 6; pass += 1) {
+    moved = false;
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+      const k = y * W + x, dry = z[k] >= SEA;
+      if (held && held[k]) continue;
+      const squared = [-1, 1].some((sx) => [-1, 1].some((sy) => dryAt(x + sx, y) === dry && dryAt(x, y + sy) === dry && dryAt(x + sx, y + sy) === dry));
+      if (!squared) { z[k] = dry ? SEA - 3 : SEA + 1; moved = true; }
+    }
+    // two shores touching at a corner are a neck with no width: the water cell there is filled
+    for (let y = 0; y < H - 1; y += 1) for (let x = 0; x < W - 1; x += 1) {
+      const k = y * W + x, a = z[k] >= SEA, b = z[k + 1] >= SEA, c = z[k + W] >= SEA, d = z[k + W + 1] >= SEA;
+      if (a !== d || b !== c || a === b) continue;
+      const wet = a ? [k + 1, k + W] : [k, k + W + 1], free = wet.find((n) => !held || !held[n]);
+      if (free !== undefined) { z[free] = SEA + 1; moved = true; }
+    }
+  }
+}
+/** the sheet's edge slopes down and out, so water that comes near it leaves and does not run beside it */
+function spill(z: Uint8Array): void {
+  for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+    const d = Math.min(x, W - 1 - x, y, H - 1 - y), k = y * W + x;
+    if (d < 5 && z[k] >= SEA) z[k] = SEA + 1 + Math.round(Math.max(0, z[k] - SEA - 1) * [0.45, 0.62, 0.76, 0.87, 0.95][d]);
+  }
+}
+
 /** a new land of a shape. The same seed (and side) gives the same land. */
 export function roll(shape: Shape, seed: number, side?: Side): Land {
   const first = dice(seed ^ 0x777);
   const way = side ?? SIDES[Math.floor(first(0, 4))];
   // a roll that is not its shape is thrown again from a seed made of hers, so it still comes out the same everywhere
   let land = cast(shape, seed, way);
-  for (let again = 1; again < 8 && !holds(shape, way, land.z); again += 1) land = cast(shape, (seed + again * 7919) | 0, way);
+  for (let again = 1; again < 10 && !holds(shape, way, land.z); again += 1) land = cast(shape, (seed + again * 7919) | 0, way, again >= 4);
   return land;
 }
-function cast(shape: Shape, seed: number, way: Side): Land {
+function cast(shape: Shape, seed: number, way: Side, plain = false): Land {
   const first = dice(seed ^ 0x999);
-  const plan = planOf(shape, way, seed);
+  const plan = planOf(shape, way, seed, plain);
   const raw = new Float64Array(W * H);
+  let drawn = 0;
   const pullX = field(seed + 11, 4), pullY = field(seed + 23, 4), broken = field(seed + 37, 4), shore = field(seed + 91, 2), folds = field(seed + 53, 4);
   for (let j = 0; j < H; j += 1) for (let i = 0; i < W; i += 1) {
     const u = (i / (W - 1)) * WIDE, v = j / (H - 1);
@@ -240,6 +288,7 @@ function cast(shape: Shape, seed: number, way: Side): Land {
     const uu = u + (pullX(u * 2.6, v * 2.6) - 0.5) * plan.warp, vv = v + (pullY(u * 2.6, v * 2.6) - 0.5) * plan.warp;
     const wants = plan.mask(uu, vv);
     // the shape, broken up by noise at two sizes: the finer one only crinkles the shore
+    if (wants > 0) drawn += 1;
     let h = wants + (broken(u * 5.2, v * 5.2) - 0.5) * plan.rough + (shore(u * 13, v * 13) - 0.5) * 0.3 + plan.edge(u, v);
     // mountains: creases in a second noise, only on ground already well inland
     const crease = 1 - Math.abs(2 * folds(u * 3.3, v * 3.3) - 1);
@@ -247,8 +296,11 @@ function cast(shape: Shape, seed: number, way: Side): Land {
     raw[j * W + i] = h;
   }
   const [lo, hi] = plan.share;
-  const z = toBytes(raw, first(lo, hi));
+  // a shape with no share of its own (a drowned ridge) keeps the size it was drawn at, so the water between its islands stays
+  const z = toBytes(raw, hi ? first(lo, hi) : Math.max(0.1, drawn / raw.length));
+  unthread(z);
   clean(z);
+  spill(z);
   return { shape, side: way, z };
 }
 
@@ -299,6 +351,7 @@ export function rollAgain(land: Land, locked: readonly Circle[], seed: number): 
   spread(top, fixed, step, 1); spread(bottom, fixed, step, -1);
   const z = new Uint8Array(W * H);
   for (let k = 0; k < W * H; k += 1) z[k] = fixed[k] ? land.z[k] : Math.max(bottom[k], Math.min(top[k], mixed[k]));
+  unthread(z, fixed);
   clean(z, fixed);
   return { shape: land.shape, side: land.side, z };
 }
