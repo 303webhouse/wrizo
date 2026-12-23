@@ -196,7 +196,9 @@ ok('ONE the sheet is part of index.css once (its body stands once in the joined 
   // PARKED (Dec 20, S4 is the third reader; the S3 line, verbatim):
   // ok('QUIET only the size slices (53-size-s2b.css, 54-size-s3.css) read a --sz-* token', readers.every((p) => /5[34]-size-s[23]b?\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
   // SUCCESSOR: the readers are named, one per slice: S2b's, S3's and S4's sheets. A reader anywhere else still fails until it is named.
-  ok('QUIET only the size slices (53-size-s2b.css, 54-size-s3.css, 55-size-s4.css) read a --sz-* token', readers.every((p) => /5[345]-size-s[234]b?\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
+  // SUCCESSOR (S4b, Dec 22): the floor's sheet is named. The line before, verbatim:
+  // ok('QUIET only the size slices (53-size-s2b.css, 54-size-s3.css, 55-size-s4.css) read a --sz-* token', readers.every((p) => /5[345]-size-s[234]b?\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
+  ok('QUIET only the size slices (53-size-s2b.css, 54-size-s3.css, 55-size-s4.css, 56-size-s4b.css) read a --sz-* token', readers.every((p) => /5[3456]-size-s[234]b?\.css$/.test(p)), readers.map((p) => path.relative(SRC, p)).join(', '));
   const switches = all.filter((p) => /sizeT\.ts$|sizeAt\.ts$/.test(p)).filter((p) => /URLSearchParams|[?&][a-z]+=1/.test(lf(fs.readFileSync(p, 'utf8'))));
   ok('ONE no new ?name=1 switch', switches.length === 0);
 }
