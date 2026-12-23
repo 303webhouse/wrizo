@@ -46,9 +46,11 @@ import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
+import { StyleSection } from '../reorg/StyleSection';
+import { hasStyleTab, usePageType } from '../reorg/styleHold';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
-import { getJournalEntry } from '../store/persistence';
+import { flushNow, getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 import { FrontBar } from '../reorg/FrontBar';
 import { InkTip } from './ink/InkTip';
@@ -652,6 +654,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   }, [v2, content.kind]);
   // NOMAD'S PARTS ROW (round 2, B; picture 04a; Fable, Dec 21, 7:32 am, N2 item 3): under the tabs, a second row of his glyphs, one for each part of the tab; the part pressed is the one shown
   const [nomadPart, setNomadPart] = useState<NomadPart>('font');
+  const pageType = usePageType(frontEntry?.id);
   if (content.kind === 'empty') return null;
   // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
   // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
@@ -681,7 +684,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
 
   return (
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown}>
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide ? 'wide' : 'narrow') : undefined} data-nomad-part={partShown} data-drawn={v2 && hasStyleTab(pageType) ? '' : undefined}>
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (
@@ -693,6 +696,11 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
+
+      {/* A PAPER AND AN ARTICLE lead the Text tab with the Style Guide (Fable, Dec 22; reorg/StyleSection.tsx draws nothing on any other Page) */}
+      {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
+        <StyleSection entryId={frontEntry.id} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+      )}
 
       {/* ITEM 207 - THE TYPE CONTROL, one component in three mountings (Free Write: small; Draft and Revise: full). It leads
           the drawer's tenants. The control itself stays caption-free (his minimal-interface law); the section above it is
@@ -779,7 +787,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {/* PAGE SETUP and SECTION SETUP (Nick, Dec 18, 11:03 am; Fable's order of 12:10 pm): two folds on the Text tab, after the formatting folds, the same place in all four themes. They are tools beside the page and never move it [PAGE IS PRIMARY]. */}
       {/* SCRIPT (Fable, Dec 22): no Page Settings and no Section Settings on a script. ScriptEditor, scriptPdf and scriptExport read none of it: a press lit a button and moved no line. */}
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
-        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} /></div>
+        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
       )}
       {/* Arbor and Flux keep a script's ready-made starts off this tab (frontTabs.ts), so without Page Settings it would stand empty (nobody opens a tab onto nothing): one line says why */}
       {v2 && frontEntry && content.kind === 'draft' && content.structure === 'screenplay' && frontKindHead(theme) && (

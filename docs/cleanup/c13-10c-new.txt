@@ -2615,6 +2615,15 @@ deleteDialogConfirmTrash=Trash
 deleteDialogConfirmRemove=Remove
 # A SCRIPT'S TEXT TAB (SCRIPT, Dec 22; components/Sliver.tsx): the one line where a theme's tab held only Page Settings, which a script reads none of
 scriptLayoutNote=A script's layout follows its format. Nothing to set here.
+# STYLE ON A PAPER AND AN ARTICLE (POLISH, Dec 22; reorg/StyleSection.tsx): where a page number stands, and the guide's hold on the rows
+styleNumbersOff=Off
+styleNumbersFoot=Foot
+styleNumbersHead=Head
+reorgStyleSetBy=Set by {guide}
+reorgStyleSetByChanged=Set by {guide}, {n} Changed
+reorgStyleChange=Change
+reorgStyleBackTo=Back to {guide}
+reorgStyleSays={guide} Says {value}
 # PEOPLE AND HOUSES (PRESETS-B, Dec 22): the row in a Board's Presets, its two kinds and their fields (decks/people.ts, store/peopleKinds.ts), and the Worldbuilding Project's People Board line
 peoplePresetName=People and Houses
 peoplePresetLine=A Person Card and a House Card, linked into a family.
@@ -2705,3 +2714,14 @@ placesPresetMakes=Adds a kind of Card
 placesPresetDone=Place is ready: open a Card and choose its Kind.
 placesPresetHeld=This Board already has Place.
 guideProjRoomWbPlaces=Your places, each with its history
+# PAGE SETTINGS' TWO ROWS (POLISH, Dec 22; reorg/PageTypeRows.tsx): the type of a Page and its middle tab
+reorgTypeLabel=Type
+reorgTypeBlank=Blank
+reorgTypeStory=Story
+reorgTypePoem=Poem
+reorgTypePaper=Paper
+reorgTypeWork=Work
+reorgTypeArticle=Article
+reorgMiddleTabLabel=Middle Tab
+reorgMiddleNames=Names
+reorgMiddleFigures=Figures

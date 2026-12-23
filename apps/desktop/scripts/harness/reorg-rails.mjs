@@ -302,7 +302,10 @@ await withHarness(async (app) => {
     const setupOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-cascade-panel-body wz-page-setup">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, m.index + 6), s.slice(0, a) + s.slice(m.index + 6)]; } return ['', s]; };
     const lift = (k, html) => (on && k === 'page' ? setupOf(html)[1] : html);
     const keepsSetup = (k) => on && k === 'page' && setupOf(liveOf(k))[0] !== '';
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k))))));
+    // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood:
+    // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k))))));
+    const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);

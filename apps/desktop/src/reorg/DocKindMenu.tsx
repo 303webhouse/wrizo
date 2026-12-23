@@ -8,6 +8,7 @@ import { PRESETS, QUICK_MAX, STYLES, parseQuickNames, presetHere, specialName, t
 import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
 import { styleGuideOf } from './docSettings';
+import { hasStyleTab, typeOfPage } from './styleHold';
 import { PageSetupZone } from '../components/cascade/PagePanel';
 import { frontKindHead } from './frontTabs';
 import { useTheme } from '../store/theme';
@@ -62,7 +63,8 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
 
   // SCRIPT #16 (Fable, Nov 30): a screenplay has Special Parts for one thing, its Title Page, which leads the script's PDF
   const items: Item[] = [
-    ...(!screenplay ? ['style' as const] : []),
+    // ONE HOME (Fable, Dec 22, 8:10 pm): a Paper's and an Article's Style Guide heads the Text tab (./StyleSection.tsx), so it is not offered here a second time. As it stood: ...(!screenplay ? ['style' as const] : []),
+    ...(!screenplay && !hasStyleTab(typeOfPage(entry.id)) ? ['style' as const] : []),
     // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes):
     // 'setup',
     'special',
