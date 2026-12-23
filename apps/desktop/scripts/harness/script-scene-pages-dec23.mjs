@@ -96,7 +96,7 @@ await withHarness(async (app) => {
   const sheetFirst = await ev("document.querySelector('.script-page-number')?.textContent || null");
   ok('SP2 they are the sheet\'s own page numbers: Act Two\'s first sheet prints "3."', sheetFirst === '3.', sheetFirst);
   await scenesTab();
-  await press('.reorg-scenes > li:nth-child(2) [data-scene-page]', 1200);
+  await press(`[data-scene-list="${world.ids[1]}"] > li:nth-child(2) [data-scene-page]`, 1200);
   const landed = await ev("(() => { const e = document.querySelector('.script-el-active'); return e ? e.textContent : null; })()");
   const names = (await rows()).map((r) => r[0]);
   ok('SP3 the name is still the whole button, and a press on the page number goes to the scene', landed === 'EXT. QUAY - NIGHT' && names.every((t) => /^(INT|EXT)\./.test(t) && !/p\. /.test(t)), { landed, names });
@@ -126,7 +126,7 @@ await withHarness(async (app) => {
     await frame(`topbar-${theme}-${width}`);
     await scenesTab();
     const r = await rows();
-    const seen = await ev("[...document.querySelectorAll('[data-scene-page]')].every((e) => { const b = e.getBoundingClientRect(); const s = e.closest('.wz-sliver').getBoundingClientRect(); return b.width > 0 && b.right <= s.right + 1 && b.left >= s.left - 1 && e.scrollWidth <= e.clientWidth + 1; })");
+    const seen = await ev("[...document.querySelectorAll('[data-scene-page]')].every((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right <= innerWidth && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === e && e.scrollWidth <= e.clientWidth + 1; })");
     await frame(`scenes-${theme}-${width}`);
     themed.push({ theme, width, data, c, pages: r.map((x) => x[1]), seen });
     void w;
