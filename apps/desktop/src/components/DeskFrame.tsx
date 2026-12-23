@@ -343,6 +343,36 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     document.addEventListener('wz-rail-popout', apply);   // #142
     return () => { window.clearTimeout(fading); ro.disconnect(); window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply); document.removeEventListener('wz-rail-popout', apply); document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true); };
   }, [pageKind, hands.tools, hands.tutor]);
+  // ONE PAGE SIZE, A SCRIPT'S TOO (Fable, Dec 22; Nick, Dec 18, 12:07 pm). A screenplay's sheet is as wide as an ordinary Page at every window width: the same law (pageScaleFor) gives both. A prose Page is PAINTED
+  // at that scale; a sheet takes it as a width, and its type is its width over 51 (13-desk-frame.css), so no line and no page break moves. Its yield to an open menu stays its own (store/scriptYield.ts, below,
+  // which is why this stands above it). Both menus take the width they take beside a prose Page, by the rule in the effect above.
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (pageKind !== 'screenplay' || !stage) return;
+    const root = document.documentElement;
+    const apply = () => {
+      const s = stage.getBoundingClientRect();
+      const winW = window.innerWidth;
+      // a window scrollbar is not a narrower window: if something above the frame ever makes the window scroll, her sheet keeps its width (a page never resizes while she types)
+      const w = Math.round(PAGE_W_BASE * pageScaleFor(s.width + Math.max(0, winW - root.clientWidth), s.height, 0, winW));
+      stage.style.setProperty('--wz-script-w', `${w}px`);
+      const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
+      // NOMAD N2's rule, as for a prose Page: a menu floating from the point she pressed stands over the sky and takes no room (and publishes no shared width)
+      const floats = (a: string): boolean => root.getAttribute('data-theme') === 'nomad' && root.hasAttribute(a);
+      if (!((hands.tools && !floats('data-nomad-front-at')) || (hands.tutor && !floats('data-nomad-back-at'))) || !col) return;
+      const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
+      const cr = col.getBoundingClientRect(), centre = cr.left + cr.width / 2;
+      const roomL = centre - w / 2 - (strip && strip.width > 0 ? strip.right : s.left) - 16, roomR = Math.max(s.right, root.clientWidth) - (centre + w / 2) - 16;
+      const common = reorgFor(root.getAttribute('data-theme')) && !onePanelAt(winW) ? Math.max(MENU_MIN, Math.round(Math.min(menuWidthFor(winW), roomL, roomR))) : 0;
+      if (common && root.style.getPropertyValue('--wz-menu-common') !== `${common}px`) { root.style.setProperty('--wz-menu-common', `${common}px`); window.dispatchEvent(new Event('wz-menu-common')); }
+      else if (!common && root.style.getPropertyValue('--wz-menu-common')) { root.style.removeProperty('--wz-menu-common'); window.dispatchEvent(new Event('wz-menu-common')); }
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(stage);
+    window.addEventListener('resize', apply);
+    return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
+  }, [pageKind, hands.tools, hands.tutor]);
   useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools);   // a screenplay's page gives the Front menu its room (store/scriptYield.ts)
 
   return (

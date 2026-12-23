@@ -226,6 +226,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
+  // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
+  useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
@@ -492,7 +494,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       const openW = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) ? (published > 0 ? published : menuWidthFor(window.innerWidth)) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
       const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
       // S2a: above 1600 with the redesign on, the room beside the page runs to the window's edge, not only to the stage's (the stage stops at 1720 wide)
-      const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && pageKind === 'prose';
+      const wideMenus = reorgFor(document.documentElement.getAttribute('data-theme')) && !onePanelAt(window.innerWidth) && (pageKind === 'prose' || pageKind === 'screenplay');   // a script's sheet is an ordinary Page's width now (Fable, Dec 22), so its menus stand as a prose Page's do
       const stageMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;   // to the stage's edge: where the panel's own container ends, so its offset is read from here
       const geoMargin = wideMenus ? Math.max(stageMargin, document.documentElement.clientWidth + over - paper.getBoundingClientRect().right) : stageMargin;
       // a drawer narrows to fit beside the page down to DRAWER_MIN before it overlays; where it fits, tab and panel are anchored to the page's right edge, so the tab never moves [Tutor §22]
@@ -823,7 +825,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (ask.sendsSelection) {
       // The chip is `disabled` without a stretch; this is the belt to that brace.
       if (!hasStretch) return;
-      const capped = capSelection(stretch);
+      const capped = capSelection(stretch, pageText);
       setArmedSelection(capped.text);       // FROZEN — see the state's own note
       setSelectionTruncated(capped.truncated);
       setSelectionSentWords(capped.wordsSent);

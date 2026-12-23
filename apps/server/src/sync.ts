@@ -213,7 +213,7 @@ async function writeShell(table: string, userId: string, r: any): Promise<void> 
        values ($1,$2,$3,$4,coalesce($5::timestamptz, now()),now(),$6,$7)
        on conflict (id) do update set
          title = $3, sprint_text = null, story_plan_id = null, drawer_id = null, kind = null, last_activity_at = null,
-         last_activity_type = null, last_active_page_id = null, tutor = null,
+         last_activity_type = null, last_active_page_id = null, tutor = null, doc_settings = null,
          deleted_at = coalesce(projects.deleted_at, excluded.deleted_at), purged_at = coalesce(projects.purged_at, now()),
          updated_at = greatest(projects.updated_at, excluded.updated_at), synced_at = now()
        where projects.user_id = excluded.user_id`,

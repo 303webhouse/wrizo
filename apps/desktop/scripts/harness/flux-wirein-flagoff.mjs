@@ -62,8 +62,11 @@ const MUTANTS = {
   // [SUPERSEDED, #124 (Nov 25): FluxNudge's own constants (PLACE_MS, HALF, GAP) now stand between the wait and isTyping in the bundle, so these matched 0. Plain number constants are allowed between. The originals, verbatim:
   //   idleSoon: [/=4e3(?=,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
   //   idleLate: [/=4e3(?=,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=6e3', 'js'],  ]
-  idleSoon: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
-  idleLate: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=6e3', 'js'],
+  // [SUPERSEDED, W3 (Dec 22: FluxNudge's wait is 9 s, was 4): both anchors matched 0, so neither mutant landed; and "made 6 s" would now be SOONER, not later. The originals, verbatim:
+  //   idleSoon: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
+  //   idleLate: [/=4e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=6e3', 'js'],  ]
+  idleSoon: [/=9e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=2e3', 'js'],
+  idleLate: [/=9e3(?=(?:,[\w$]+=\d+)*,[\w$]+=[\w$]+=>[\w$]+\.key\.length===1)/g, '=14e3', 'js'],
   idleOff: [/[\w$]+\(\)\.idle==="off"/g, '!0', 'js'],
 };
 const countOf = (re, text) => { re.lastIndex = 0; let n = 0; while (re.exec(text)) n += 1; re.lastIndex = 0; return n; };
@@ -167,7 +170,9 @@ try { await withHarness(async (app) => {
       await open({ id: pidMain, tone: 'dark' });
       const read = () => ev("(() => { const n = document.querySelector('.flux3-nudge'); if (!n) return null; const c = getComputedStyle(n); const r = n.getBoundingClientRect(); const k = document.querySelector('.flux-block-caret'); const kb = k ? k.getBoundingClientRect() : null; return { text: n.textContent, disp: c.display, pos: c.position, op: +c.opacity, w: Math.round(r.width), below: kb ? r.top > kb.bottom : null }; })()");
       const early = await read();
-      let n = null; for (let i = 0; i < 110 && !(n && n.op >= 0.99); i += 1) { await sleep(150); n = await read(); }
+      // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+      //> let n = null; for (let i = 0; i < 110 && !(n && n.op >= 0.99); i += 1) { await sleep(150); n = await read(); }
+      let n = null; for (let i = 0; i < 160 && !(n && n.op >= 0.99); i += 1) { await sleep(150); n = await read(); }
       await snap('wirein-flagoff-idle');
       const pass = early === null && !!n && /^KEEP THE SIGNAL/i.test(String(n.text).trim()) && n.disp !== 'none' && n.pos === 'fixed' && n.op >= 0.99 && n.w > 100 && n.below === true;
       return { pass, detail: JSON.stringify({ early, n }) };
@@ -176,12 +181,19 @@ try { await withHarness(async (app) => {
     async idlePin() {
       await open({ id: pidMain, tone: 'dark' });
       await ev("(() => { const P = window.__pin = { key: null, shown: null }; document.addEventListener('keydown', () => { if (P.shown === null) P.key = performance.now(); }, { capture: true }); new MutationObserver(() => { if (P.key !== null && P.shown === null && document.querySelector('.flux3-nudge')) P.shown = performance.now(); }).observe(document.body, { childList: true, subtree: true }); })()");
+      // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+      //> await sleep(4300);   // the entry line (3 s + 0.6 s fade) has gone, the first line has not come
+      //> await app.typeKeys('x');
+      //> await sleep(3300);
       await sleep(4300);   // the entry line (3 s + 0.6 s fade) has gone, the first line has not come
       await app.typeKeys('x');
-      await sleep(3300);
+      await sleep(8300);
       const mid = await ev("({ el: Math.round(performance.now() - window.__pin.key), has: !!document.querySelector('.flux3-nudge') })");
-      let d = null; for (let i = 0; i < 70 && d === null; i += 1) { await sleep(100); d = await ev('window.__pin.shown === null ? null : Math.round(window.__pin.shown - window.__pin.key)'); }
-      const pass = mid.has === false && mid.el < 3900 && d !== null && d >= 3900 && d <= 4900;
+      // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+      //> let d = null; for (let i = 0; i < 70 && d === null; i += 1) { await sleep(100); d = await ev('window.__pin.shown === null ? null : Math.round(window.__pin.shown - window.__pin.key)'); }
+      //> const pass = mid.has === false && mid.el < 3900 && d !== null && d >= 3900 && d <= 4900;
+      let d = null; for (let i = 0; i < 140 && d === null; i += 1) { await sleep(100); d = await ev('window.__pin.shown === null ? null : Math.round(window.__pin.shown - window.__pin.key)'); }
+      const pass = mid.has === false && mid.el < 8900 && d !== null && d >= 8900 && d <= 9900;
       return { pass, detail: JSON.stringify({ mid, shownAfterKey: d }) };
     },
   };
@@ -191,8 +203,12 @@ try { await withHarness(async (app) => {
   { const r = await probes.styled(); ok('W3 STYLED the Corridor is drawn by its own stylesheet: data-wirein on the root, the Corridor fixed to the window over the ground #020C10, the burst edge a fixed 2 px line', r.pass, r.detail); }
   { const r = await probes.toggles(); ok('W4 TOGGLES the paper Typewriter\'s toggles are not offered in Flux: a probe of the rule and every real one rendered compute display none', r.pass, r.detail); }
   { const r = await probes.chrome(); ok('W5 CHROME no rail, strip or corkboard while wired in (computed opacity 0, no pointer)', r.pass, r.detail); }
-  { const r = await probes.idlePin(); ok('W12b IDLE-PIN the wait is 4.0 s after her LAST KEY: a key once the entry line has gone, the line is absent 3.3 s later and shown 3.9-4.9 s after that key', r.pass, r.detail); }
-  { const r = await probes.idle(); ok('W12 IDLE left alone the idle line shows after 4 s of rest: none at first, then KEEP THE SIGNAL · ANY WORD WILL DO below her writing line, drawn (not display none, fixed, opaque once its fade is done)', r.pass, r.detail); }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> { const r = await probes.idlePin(); ok('W12b IDLE-PIN the wait is 4.0 s after her LAST KEY: a key once the entry line has gone, the line is absent 3.3 s later and shown 3.9-4.9 s after that key', r.pass, r.detail); }
+  { const r = await probes.idlePin(); ok('W12b IDLE-PIN the wait is 9.0 s after her LAST KEY: a key once the entry line has gone, the line is absent 8.3 s later and shown 8.9-9.9 s after that key', r.pass, r.detail); }
+  // SUPERSEDED (W3, Nick Dec 21, Fable 3:35 pm: the note waits 9 s, not 4, and stands at the window's foot). The original, verbatim:
+  //> { const r = await probes.idle(); ok('W12 IDLE left alone the idle line shows after 4 s of rest: none at first, then KEEP THE SIGNAL · ANY WORD WILL DO below her writing line, drawn (not display none, fixed, opaque once its fade is done)', r.pass, r.detail); }
+  { const r = await probes.idle(); ok('W12 IDLE left alone the idle line shows after 9 s of rest: none at first, then KEEP THE SIGNAL · ANY WORD WILL DO at the window\'s foot, below her writing line, drawn (not display none, fixed, opaque once its fade is done)', r.pass, r.detail); }
 
   // W6 / W7: leave with Esc, from a LIGHT page
   {
@@ -279,7 +295,7 @@ try { await withHarness(async (app) => {
   await mutantRun('idleHidden', probes.idle, 'the idle line hidden by its own rule -> W12');
   await mutantRun('idleOff', probes.idle, 'the idle line\'s switch read as off -> W12');
   await mutantRun('idleSoon', probes.idlePin, 'the wait made 2 s -> W12b');
-  await mutantRun('idleLate', probes.idlePin, 'the wait made 6 s -> W12b');
+  await mutantRun('idleLate', probes.idlePin, 'the wait made 14 s -> W12b');
   mutant = null;
 }); } catch (e) { failedRun = true; console.error('HARNESS ERROR', e && e.stack ? e.stack : e); }
 

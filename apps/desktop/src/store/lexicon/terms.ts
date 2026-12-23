@@ -113,6 +113,7 @@ export type DeskTermId =
   | 'boardLayerBringFront' | 'boardLayerSendBack'
   // the Fit-to-text icon on a hand-sized card: its tooltip and accessible name, per theme [deskLexicon §4]
   | 'boardFitToText'
+  | 'cardTurn' | 'cardShape' | 'cardShapeNone' | 'cardShapeSquare' | 'cardShapeCircle' | 'cardShapeTriangle' | 'cardShapeHexagon'
   // FX5 S5 — the olive pin (the connection grab, replacing the dead
   // handle-double-click gesture whole) + the footer line/toggle threads
   // render as.
@@ -242,7 +243,7 @@ export type DeskTermId =
   | 'flux3JackedExit' | 'flux3JackedNudge' | 'flux3JackedLeave' | 'flux3JackedLeaveHint'
   | 'writeLeave'
   // the right-click menus, the "Send to Trash?" dialog, the Settings row and the toasts [deskLexicon §5]
-  | 'ctxDelete' | 'ctxDeleteBoard' | 'ctxUngroup' | 'deleteDialogTitle' | 'deleteDialogPurgeTitle' | 'deleteDialogCancel' | 'deleteDialogConfirm' | 'deleteDialogDontAsk'
+  | 'ctxDelete' | 'ctxDeleteBoard' | 'ctxUngroup' | 'deleteDialogTitle' | 'deleteDialogPurgeTitle' | 'deleteDialogCancel' | 'deleteDialogConfirm' | 'deleteDialogConfirmTrash' | 'deleteDialogConfirmRemove' | 'deleteDialogDontAsk'
   | 'ctxEmptyTrash' | 'emptyTrashQuestionOne' | 'emptyTrashQuestionMany' | 'purgedElsewhere' | 'destructiveTypeToGo' | 'destructiveGo'
   // #76: the quiet line while the same page is open in another window (placeholder words until the Wrizors word it), and the line that says both versions were kept after a merge
   | 'samePageElsewhere' | 'samePageKeptBoth'
@@ -361,7 +362,7 @@ export type DeskTermId =
   | 'pageSetupNumbersPlacementBottomRight' | 'pageSetupNumbersPlacementTopRight'
   | 'pageSetupHeaders' | 'pageSetupFooters' | 'pageSetupHeaderText'
   | 'pageSetupFooterText' | 'pageSetupSaveDefaults' | 'pageSetupSavedDefaults'
-  | 'pageSetupOn' | 'pageSetupOff' | 'pageSetupExportNote'
+  | 'pageSetupOn' | 'pageSetupOff' | 'pageSetupExportNote' | 'scriptLayoutNote'
   // ITEM 83 M4 — STYLING (R1), the Typewriter menu (R3, names per F1's
   // default), and the three-instrument foot (R5/R12).
   | 'stylingHeading' | 'stylingOpen' | 'stylingClose' | 'stylingBold' | 'stylingItalic' | 'stylingUnderline'
@@ -996,7 +997,7 @@ export type DeskTermId =
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
   | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
   | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
-  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
+  | 'guideProjRoomWbLine' | 'guideProjRoomWbBible' | 'guideProjRoomWbWorld' | 'guideProjRoomWbTimeline' | 'guideProjRoomWbPeople' | 'guideProjRoomBsLine' | 'guideProjRoomBsBookOne' | 'guideProjRoomBsArc' | 'guideProjRoomBsCast'
   | 'guideProjRoomArtLine' | 'guideProjRoomArtStatement' | 'guideProjRoomArtList' | 'guideProjRoomArtPieces' | 'guideProjRoomArtSketches' | 'guideProjRoomInvLine' | 'guideProjRoomInvPage' | 'guideProjRoomInvSources'
   | 'guideProjRoomInvTimeline' | 'guideProjRoomInvFacts' | 'guideProjRoomWorkLine' | 'guideProjRoomWorkBrief' | 'guideProjRoomWorkStatus' | 'guideProjRoomWorkMinutes' | 'guideProjRoomWorkStake' | 'guideProjRoomResLine'
   | 'guideProjRoomResNotes' | 'guideProjRoomResClippings' | 'guideProjRoomTheLine' | 'guideProjRoomThePage' | 'guideProjRoomTheBoard' | 'guideProjRoomClsLine' | 'guideProjRoomClsAssignment' | 'guideProjRoomClsNotes'
@@ -1182,7 +1183,11 @@ export type DeskTermId =
   | 'mobilePart'
   // PRESETS-B: a Board's four Visual presets (decks/visual.ts)
   | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
+  // PEOPLE AND HOUSES (decks/people.ts, store/peopleKinds.ts): the row in a Board's Presets, its two kinds and their fields
+  | 'peoplePresetName' | 'peoplePresetLine' | 'peoplePresetMakes' | 'peoplePresetDone' | 'peoplePresetHeld' | 'peopleKindPerson' | 'peopleKindHouse' | 'peopleFieldParent' | 'peopleFieldOtherParent' | 'peopleFieldPartner' | 'peopleFieldBorn' | 'peopleFieldPortrait' | 'peopleFieldBio' | 'peopleFieldCrest' | 'peopleFieldHistory' | 'peopleFieldSeat'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
+  // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
+  | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceAge' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

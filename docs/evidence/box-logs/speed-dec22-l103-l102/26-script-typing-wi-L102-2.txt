@@ -1,0 +1,6 @@
+SCRIPT-TYPING-WI: pages 120, lines 1900, Draft keys landed 120/120, Wire In 120/120
+SCRIPT-TYPING-WI: Draft WORK ms median 14.0 p95 25.6 max 26.5; PAINT median 17.6 p95 32.3
+SCRIPT-TYPING-WI: Wire In WORK ms median 17.1 p95 24.6 max 47.9; PAINT median 24.5 p95 31.9
+SCRIPT-TYPING-WI: Wire In minus Draft, median WORK: 3.1 ms (limit 5)
+
+SCRIPT-TYPING-WI VERIFY: PASS (the measure was taken, Wire In is within 5 ms of Draft)

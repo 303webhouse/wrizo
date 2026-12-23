@@ -243,8 +243,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   // Kept verbatim; `if (false)` keeps it out of the verdict.
   if (false) ok('(F1b) the dirty decision comes BEFORE the logout call, the flag, the sync stop and the wipe',
     attemptAt > 0 && attemptAt < apiAt && attemptAt < markAt && attemptAt < stopAt && attemptAt < resetAt, JSON.stringify({ attemptAt, apiAt, markAt, stopAt, resetAt }));
-  ok('(F3b) the decision counts any dirty record (the real countDirtyRecords) and a blocked attempt is shown',
+  // SUPERSEDED (TRUST, Dec 22: the last push waits for a sync already under way) - by (F3c) below. Parked, not deleted; the line as it stood, verbatim:
+  if (false) ok('(F3b) the decision counts any dirty record (the real countDirtyRecords) and a blocked attempt is shown',
     /attemptSignOut\(\(\) => syncOnce\(\), countDirtyRecords\)/.test(body) && /attempt\.kind === 'blocked'/.test(body), '');
+  ok('(F3c) the decision counts any dirty record (the real countDirtyRecords), after the sign-out\'s own push, and a blocked attempt is shown',
+    /attemptSignOut\(\(\) => syncForSignOut\(\), countDirtyRecords\)/.test(body) && /attempt\.kind === 'blocked'/.test(body), '');
   ok('(F6b) the flag is set after that decision, so only a completed sign-out sets it', attemptAt > 0 && markAt > attemptAt, '');
   ok('(F7) the blocked sheet is an overlay beside the routes, never inside <Routes>',
     app.indexOf('<LogoutBlockedSheet />') > 0 && !(app.indexOf('<LogoutBlockedSheet />') > app.indexOf('<Routes>') && app.indexOf('<LogoutBlockedSheet />') < app.indexOf('</Routes>')), '');
@@ -426,8 +429,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   ok('(H15) a second click while one is under way is ignored', /if \(getSigningOut\(\)\) return;/.test(hbody), '');
   ok('(H16) the state is released in a finally, so a blocked sign-out (or a thrown error) gives the button back',
     /\} finally \{\s*setSigningOut\(false\);\s*\}/.test(hbody), '');
-  ok('(H17) the push is capped through attemptSignOut with the real count, not a bare await of syncOnce',
+  // SUPERSEDED (TRUST, Dec 22) - by (H17b) below. Parked, not deleted; the line as it stood, verbatim:
+  if (false) ok('(H17) the push is capped through attemptSignOut with the real count, not a bare await of syncOnce',
     /await attemptSignOut\(\(\) => syncOnce\(\), countDirtyRecords\)/.test(hbody) && !/await syncOnce\(\)/.test(hbody), '');
+  ok('(H17b) the push is capped through attemptSignOut with the real count, not a bare await of either push',
+    /await attemptSignOut\(\(\) => syncForSignOut\(\), countDirtyRecords\)/.test(hbody) && !/await syncForSignOut\(\)/.test(hbody) && !/await syncOnce\(\)/.test(hbody), '');
   ok('(H18) the header buttons read "Signing out…" and are disabled while it runs (both layouts)',
     (app.match(/disabled=\{signingOut\}/g) || []).length === 2 && (app.match(/Signing out\\u2026/g) || []).length === 2, '');
   const casc = read('components/CascadePanels.tsx');

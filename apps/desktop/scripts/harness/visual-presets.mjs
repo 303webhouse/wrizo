@@ -30,10 +30,12 @@ function load(src, stubs = {}) {
 const Swatches = load(read('../../src/store/inkSwatches.ts'));
 const Carry = load(read('../../src/store/carrySwatches.ts'), { './inkSwatches': Swatches });
 const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches': Carry });
-const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb });
+// N3 (NOMAD, Dec 22): the foot of a turned Card is store/cardShape.ts's to say; loaded for real, in a theme that is not Nomad (nothing is turned here)
+const Turned = load(read('../../src/store/cardShape.ts'), { '../nomad/flag': { isNomad: () => false } });
+const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb, './cardShape': Turned });
 const Ink = load(read('../../src/store/ink.ts'));
 const Shape = load(read('../../src/store/inkShape.ts'), { './ink': Ink });
-const P = load(read('../../src/store/visualPresets.ts') || 'export {};', { './inkSheet': Sheet, './inkShape': Shape, './boxTombstones': Tomb });
+const P = load(read('../../src/store/visualPresets.ts') || 'export {};', { './inkSheet': Sheet, './inkShape': Shape, './boxTombstones': Tomb, './cardShape': Turned });
 
 const ASK = 'What does the camera see?';
 const THUMB = 'What is the one thing this page must show?';

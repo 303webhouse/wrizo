@@ -233,6 +233,7 @@ function maybeBackfillJournal(pull: unknown): void {
 
 let running = false;
 let inFlight = false;
+let underWay: Promise<void> = Promise.resolve();   // settles when the run holding `inFlight` ends
 // SYNC GENERATION — bumped by stopSync() (every sign-out, and App's unmount). A sync that was already waiting on the
 // network when that happened (a stalled push the sign-out gave up on, say) must not, when its answer finally arrives,
 // write the PREVIOUS session's records, cursor or status into a device that has since been wiped, or into the next
@@ -331,10 +332,20 @@ export async function syncOnce(fullPull = false): Promise<void> {
   await runSync(fullPull);
 }
 
+// SIGN-OUT'S LAST PUSH (TRUST, Dec 22). `syncOnce` skips when a run is under way, so the sign-out counted unsent records at once and refused her for words a moment from saved. This waits for that run and makes one more.
+// The caller caps it (logoutGuard attemptSignOut): a run that never answers still ends at the sheet. A sign-out that went ahead meanwhile (a new generation) sends nothing.
+export async function syncForSignOut(): Promise<void> {
+  const gen = generation;
+  while (inFlight && gen === generation) await underWay;
+  if (gen === generation) await runSync(false);
+}
+
 async function runSync(fullPull: boolean): Promise<SyncRun> {
   if (isStaleClient()) return 'stale';
   if (inFlight) return 'skipped';
   inFlight = true;
+  let ended!: () => void;
+  underWay = new Promise<void>((resolve) => { ended = resolve; });
   const gen = generation;
   // Throws STALE if a sign-out happened while this run was waiting; the catch below turns that into a silent return.
   const live = (): void => { if (gen !== generation) throw STALE; };
@@ -456,6 +467,7 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
   } finally {
     // Only the CURRENT generation owns the flag. stopSync() already released it, and a newer run may hold it now.
     if (gen === generation) inFlight = false;
+    ended();
   }
 }
 

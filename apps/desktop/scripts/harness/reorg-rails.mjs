@@ -285,7 +285,11 @@ await withHarness(async (app) => {
     const castOf = (h) => String(h).replace(/(<button [^>]*data-cast-option="(?:cool|neutral)")([^>]*)>((?:(?!<\/button>).)*)<\/button>/g, (m, head, rest, body) => head + '>' + ((/aria-label="([^"]*)"/.exec(rest) || [])[1] ?? body) + '</button>');
     // The reference was captured under the former words (Fable, Dec 4, 10:41 pm: one choice, one name - the clock is "Automatic" in Arbor too, and Settings' row is "Shade", its two "Cool" and "Warm"): the reference ALONE is read with the new ones, so today's "Cast" or "Neutral" would differ.
     const shaded = (h) => String(h).replace(/aria-label="Cast"/g, 'aria-label="Shade"').replace(/<span>Cast<\/span>/g, '<span>Shade</span>').replace(/(data-cast-option="neutral"[^>]*>)Neutral</g, '$1Warm<');
-    const named = (k, h) => (k === 'theme' ? tonesOf(h) : k === 'settings' ? castOf(h) : h);
+    // PARKED (CHAT 1, Dec 22: INK's WORDS rows 1 to 4, read by Fable: Settings' full-screen button takes the class wz-fullscreen-toggle and its colour from the sheet, not from its inline style). The line as it stood, verbatim:
+    //> const named = (k, h) => (k === 'theme' ? tonesOf(h) : k === 'settings' ? castOf(h) : h);
+    // SUCCESSOR: that one button is read without the class and without the inline colour, on both sides; every other byte of it and of the pop-out is held as before.
+    const toggled = (h) => String(h).replace(/<button [^>]*aria-label="(?:Enter|Exit) full screen"[^>]*>/g, (tag) => tag.replace(' class="wz-fullscreen-toggle"', '').replace(' color: var(--color-text-muted);', ''));
+    const named = (k, h) => (k === 'theme' ? tonesOf(h) : k === 'settings' ? toggled(castOf(h)) : h);
     // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
     //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
     // SUCCESSOR: the Boards tab's Presets block is lifted out of both, and each must hold one (boards-tab-presets reads what stands there now); everything else is held byte for byte

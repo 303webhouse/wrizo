@@ -197,7 +197,9 @@ await withHarness(async (app) => {
 
   await open(ids.one, { theme: 'plateau' });
   const arbor = await app.evalJs(SHOWN);
-  ok('M1: Arbor draws the first Plan, with no switcher', J(arbor.rows) === J(['Own row']) && !arbor.switcher, J(arbor));
+  // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor draws the Project's Plan with its switcher, as Machina does). The former line, verbatim:
+  //>ok('M1: Arbor draws the first Plan, with no switcher', J(arbor.rows) === J(['Own row']) && !arbor.switcher, J(arbor));
+  ok('M1 [successor]: Arbor draws the series Plan with its switcher, as Machina does (Dec 17)', arbor.rows.includes('Book One') && arbor.rows.includes('Threads') && /Series Plan/.test(arbor.switcher || ''), J(arbor));
 
   // ---------------------------------------------------------------- KIND
   await load('ss-series');

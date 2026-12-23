@@ -119,6 +119,10 @@ export class SyncHttpError extends Error {
   constructor(public readonly status: number) { super(`sync failed: ${status}`); }
 }
 
+// THE SYNC REQUEST'S OWN LIMIT (TRUST, Dec 22; Fable, 3:10 pm): a request on a dead connection (a laptop waking) held every later sync until the browser gave it up. 30 seconds, plus one for every 30 KB it sends.
+const SYNC_LIMIT_MS = 30_000;
+const syncLimitMs = (bytes: number): number => SYNC_LIMIT_MS + Math.floor(bytes / (30 * 1024)) * 1000;
+
 export async function apiSync(payload: {
   lastSyncAt: string | null;
   // A CHUNK carries only some collections; the server reads each with Array.isArray, so absent is empty.
@@ -126,9 +130,27 @@ export async function apiSync(payload: {
   // `false` = a push-only request (a non-final chunk): the server runs the upserts and skips the six pulls.
   pull?: false;
 }): Promise<SyncResponse> {
-  const res = await postJson('/api/sync', payload);
-  if (!res.ok) throw new SyncHttpError(res.status);
-  return (await res.json()) as SyncResponse;
+  const body = JSON.stringify(payload);
+  const stop = new AbortController();
+  let timer = setTimeout(() => stop.abort(), syncLimitMs(new Blob([body]).size));
+  try {
+    const res = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body, signal: stop.signal });
+    if (!res.ok) throw new SyncHttpError(res.status);
+    // THE ANSWER can be far larger than what was sent (a first pull): once it has started it is let go only for silence, never for its size.
+    const reader = res.body?.getReader();
+    if (!reader) return (await res.json()) as SyncResponse;
+    const parts: BlobPart[] = [];
+    for (;;) {
+      clearTimeout(timer);
+      timer = setTimeout(() => stop.abort(), SYNC_LIMIT_MS);
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value as BlobPart);
+    }
+    return JSON.parse(await new Blob(parts).text()) as SyncResponse;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // TU1 S5 — the Tutor's one writer-initiated call. Fires only on an

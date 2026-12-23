@@ -47,16 +47,33 @@ function lib() {
     if (lt.length <= 1) return { h, n: 1, starts: [0] }; const starts = [0];
     for (let k = 1; k < lt.length; k++) { let c = 0, d = T.total; while (c < d) { const m = (c + d) >> 1; const q = rectAt(T, m); if (q && q.top >= lt[k] - 3) d = m; else c = m + 1; } starts.push(c); }
     return { h, n: lt.length, starts }; };
-  L.walk = (units, H) => { const br = []; let used = 0, i = 0, j = 0; while (i < units.length) { const u = units[i]; const p = u.h / u.n; const rem = (u.n - j) * p;
-    if (used + rem <= H + 1e-6) { used += rem; i++; j = 0; continue; } let k = Math.floor((H - used) / p + 1e-6); if (k <= 0 && used === 0) k = 1; const line = j + k;
+  L.walk = (units, H) => { const br = []; let used = 0, i = 0, j = 0; while (i < units.length) { const u = units[i]; const p = u.h / u.n; const gap = j === 0 && used > 0 ? (u.before || 0) : 0; const rem = gap + (u.n - j) * p;
+    const over = u.hang || 0; if (used + rem - over <= H + 1e-6) { used += rem; i++; j = 0; continue; } let k = Math.floor((H - used - gap + over) / p + 1e-6); const left = u.n - j; if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; } if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor((H + over) / p + 1e-6))) : 0; const line = j + k;
     if (line >= u.n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; } br.push(u.base + u.starts[line]); used = 0; j = line; } return br; };
-  // the live Draft page's own walk (framed only: the live page IS the letter page there)
-  L.liveWalk = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const page = ed.closest('.mode-page'); const ps = getComputedStyle(page);
-    // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - the page's .85in margins stand inside its scroller, so they go by with the words; the top one is measured there and the bottom one is its twin). As it stood, verbatim:
-    //   const H = 11 * li - (parseFloat(ps.paddingTop) || 0) - (parseFloat(ps.paddingBottom) || 0);
-    const li = parseFloat(ps.getPropertyValue('--wz-letter-in')) || (620 / 8.5); const margins = page.closest('.mode-pagecol[data-sheet]') ? 2 * (parseFloat(getComputedStyle(ed.closest('.mode-scroll')).paddingTop) || 0) : (parseFloat(ps.paddingTop) || 0) + (parseFloat(ps.paddingBottom) || 0); const H = 11 * li - margins;
-    const rows = [...ed.children].filter((r) => r.classList.contains('wz-row')); let base = 0; const us = rows.map((r) => { const u = L.rowUnit(r); u.base = base; base += r.textContent.length + 1; return u; });
-    return { H, breaks: L.walk(us, H), rows: rows.length }; };
+  // SUPERSEDED (page numbers S1; Fable, Dec 20: the file is the truth and the screen comes to it). The check's own walk read the LIVE page's rows and its own height (9.3 in, her screen face at 1.7). The count is
+  // the Word file's now, so the check's own walk lays the rows in the file's dress itself (Times New Roman when no face was chosen, her size or 12 pt, her spacing x its single line 1.15, her margin on all
+  // four sides, 12 pt after a paragraph) on a copy of the live editor. The original, verbatim:
+  //   // the live Draft page's own walk (framed only: the live page IS the letter page there)
+  //   L.liveWalk = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const page = ed.closest('.mode-page'); const ps = getComputedStyle(page);
+  //   // MOVED ON PURPOSE (Nick, Dec 16: the running sheet - the page's .85in margins stand inside its scroller, so they go by with the words; the top one is measured there and the bottom one is its twin). As it stood, verbatim:
+  //   //   const H = 11 * li - (parseFloat(ps.paddingTop) || 0) - (parseFloat(ps.paddingBottom) || 0);
+  //   const li = parseFloat(ps.getPropertyValue('--wz-letter-in')) || (620 / 8.5); const margins = page.closest('.mode-pagecol[data-sheet]') ? 2 * (parseFloat(getComputedStyle(ed.closest('.mode-scroll')).paddingTop) || 0) : (parseFloat(ps.paddingTop) || 0) + (parseFloat(ps.paddingBottom) || 0); const H = 11 * li - margins;
+  //   const rows = [...ed.children].filter((r) => r.classList.contains('wz-row')); let base = 0; const us = rows.map((r) => { const u = L.rowUnit(r); u.base = base; base += r.textContent.length + 1; return u; });
+  //   return { H, breaks: L.walk(us, H), rows: rows.length }; };
+  L.liveWalk = (dress = { margins: 'normal', lineSpacing: 1.6, points: 12 }) => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const page = ed.closest('.mode-page');
+    const li = 620 / 8.5, pt = li / 72; const inch = { normal: 1, narrow: 49.25 / 72, wide: 109.85 / 72 }[dress.margins];
+    const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-20000px;top:0;visibility:hidden';
+    const copy = ed.cloneNode(true); copy.removeAttribute('contenteditable');
+    const wide = ((8.5 - 2 * inch) * li * 8) + 'px';   // laid 8 times larger, heights read back divided: at 11 px a browser rounds each letter's width
+    Object.assign(copy.style, { width: wide, minWidth: wide, maxWidth: wide, minHeight: '0px', height: 'auto', flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Tinos, Times, serif', fontSize: (dress.points * pt * 8) + 'px', lineHeight: String(dress.lineSpacing * 1.15), fontKerning: 'none', fontVariantLigatures: 'none' });
+    box.appendChild(copy); page.appendChild(box);
+    const rows = [...copy.children].filter((r) => r.classList.contains('wz-row')); let base = 0, seen = false, blank = false;
+    const us = []; let cur = null;   // the file's paragraphs: plain lines that follow one another are one, a list or heading line its own
+    for (const r of rows) { const t = r.textContent.split(ZW).join(''); const u = L.rowUnit(r); u.h /= 8; u.base = base; base += r.textContent.length + 1; if (!t.trim()) { blank = true; cur = null; continue; }
+      const own = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(t); if (cur && !cur.own && !own) { cur.h += u.h; cur.n += u.n; for (const s of u.starts) cur.starts.push(u.base - cur.base + s); continue; }
+      cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false; }
+    for (const u of us) u.hang = (u.h / u.n) * (1 - 1 / Math.max(1, dress.lineSpacing));   // a page's last line needs only its letters to fit
+    const H = (792 - 2 * 72 * inch) * pt; const breaks = L.walk(us, H); box.remove(); return { H, breaks, rows: rows.length }; };
   L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
     if (rows.length) return rows.map((r) => r.textContent).join(NL);
     let s = ''; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (!(n.parentElement && n.parentElement.closest('.fo-struck'))) s += n.data; return s.split(ZW).join(''); };
@@ -194,7 +211,9 @@ await withHarness(async (app) => {
   }
   const proj = await app.evalJs("(() => { const p = window.wrizoCreateProject('Two Parts'); return p && p.id; })()");
   await seed('pbh-doc-a', pageOf(3000, 5), { projectId: proj, orderIndex: 0 });
-  await seed('pbh-doc-b', pageOf(1500, 9), { projectId: proj, orderIndex: 1 });
+  // (page numbers S1: Sections that print alike FLOW ON, as the file sets them; C4 reads a Section that opens a page, so the second is set apart by its spacing. The line before, verbatim:
+  //   await seed('pbh-doc-b', pageOf(1500, 9), { projectId: proj, orderIndex: 1 });  — page-rule-dec22 L5 reads the flowing case)
+  await seed('pbh-doc-b', pageOf(1500, 9), { projectId: proj, orderIndex: 1, pageSettings: { margins: 'normal', lineSpacing: 2, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } } });
   say('seeded', { proj });
 
   // ---- C1 + P at 1366 Draft (5k and 20k) ----
@@ -215,7 +234,11 @@ await withHarness(async (app) => {
     // mutants: one break dropped; and today's height rule (the window's sheet height)
     mutant(`C1 ${words}: a break dropped`, judgeSnips(prod.slice(1), ref));
     const old = await app.evalJs(`(() => { const ed = document.querySelector('${ED}'); const sc = ed.closest('.mode-scroll'); return Math.floor(ed.scrollHeight / (sc.clientHeight || 1)) + 1; })()`);
-    mutant(`C1 ${words}: today's height rule (${old} pages against ${ref.length + 1})`, old === ref.length + 1);
+    // PARKED for 5,000 words (S1: the count is the file's now and at 5,000 words it happens to be the sheet-height rule's own 11, so the mutant cannot tell them apart); its successor is the 20,000-word
+    // line below, which is this line run on the longer page (44 pages against 42). The original, verbatim:
+    // mutant(`C1 ${words}: today's height rule (${old} pages against ${ref.length + 1})`, old === ref.length + 1);
+    if (words === 20000) mutant(`C1 ${words}: today's height rule (${old} pages against ${ref.length + 1})`, old === ref.length + 1);
+    else console.log(`INFO C1 ${words}: today's height rule ${old} pages, the file's rule ${ref.length + 1}`);
     const M = await marks(0);
     const P = judgePair(M, r.st.total, r.st.sectionHead, { stem: 14, arm: 8, stroke: 2, tip: 12, whole: true });
     ok(`P ${words} words at 1366: pairs = pages - 1, both sides on one line, stem 14 / arm 8 / stroke 2 / tip 12, whole px`, P.pass, P.why);
@@ -408,7 +431,7 @@ await withHarness(async (app) => {
       const o = await open(`pbh-5k-${k}`, 'drafting');
       if (!o.up) { ok(`C5 ${k}: opened`, false); continue; }
       const r = await read();
-      const live = await app.evalJs('window.__pbh.liveWalk()');
+      const live = await app.evalJs(`window.__pbh.liveWalk(${JSON.stringify({ margins: k === 'ls2' ? 'normal' : k, lineSpacing: k === 'ls2' ? 2 : 1.6, points: 12 })})`);
       const prod = await app.evalJs(`window.__pbh.snips(${JSON.stringify(r.st.breaks)})`);
       const ref = await app.evalJs(`window.__pbh.snips(${JSON.stringify(live.breaks)})`);
       // the dress must move the count wherever it moves the live page's lines (the row's own line height, or the column's width)
@@ -427,6 +450,9 @@ await withHarness(async (app) => {
       // successor: the dress mutant on a dress the live page DOES wear - the narrow page given the normal page's list must go red; line spacing printed
       if (k === 'narrow') mutant('C5: the margins ignored (the normal page\'s list on the narrow page)', judgeSnips(await app.evalJs(`window.__pbh.snips(${JSON.stringify(LIST['pbh-5k'] || [])})`), ref));
       if (k === 'ls2') console.log(`INFO C5 ls2: the Page setup's line spacing reaches the live page: ${moved} (row line height ${lh.lh} at 2.0 vs ${NORMAL_GEO.lh} at 1.6)`);
+      // successor (Dec 22, D5: her spacing x 1.0625 reaches the live page now): the parked mutant stands again, as written above, and the reach is a check
+      if (k === 'ls2') ok('C5 ls2: the Page setup\'s line spacing reaches the live page', moved, { at2: lh.lh, at16: NORMAL_GEO.lh });
+      if (k === 'ls2') mutant('C5: line spacing ignored (the normal page\'s list)', judgeSnips(await app.evalJs(`window.__pbh.snips(${JSON.stringify(LIST['pbh-5k'] || [])})`), ref) && (!moved || normal !== r.st.total));
     }
   }
 

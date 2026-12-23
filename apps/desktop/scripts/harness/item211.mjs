@@ -304,8 +304,11 @@ await withHarness(async (app) => {
         kinds: [...r.querySelectorAll('[data-page-kind]')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')),
         convert: [...document.querySelectorAll('.wz-sliver .wz-cascade-action')].filter(b => /^Convert to/.test(b.textContent || '')).length }; })()`);
   // ARCHIVED PARK (#13 step 14): archive/item211.mjs.parked.md record 7
-    ok('R2 [word-diet successor]: Draft\'s drawer has a "Pages Kind" row directly below the Templates - Normal (chosen), Screenplay, Research - and no Convert row',
-      !!row && row.heading === 'Pages Kind' && row.afterTemplates && row.kinds.join(',') === 'Normal*,Screenplay,Research' && row.convert === 0, JSON.stringify(row));
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
+    // ok('R2 [word-diet successor]: Draft\'s drawer has a "Pages Kind" row directly below the Templates - Normal (chosen), Screenplay, Research - and no Convert row',
+    //   !!row && row.heading === 'Pages Kind' && row.afterTemplates && row.kinds.join(',') === 'Normal*,Screenplay,Research' && row.convert === 0, JSON.stringify(row));
+    ok('R2 [the false Screenplay successor]: Draft\'s drawer has a "Pages Kind" row directly below the Templates - Normal (chosen), Research - and no Convert row',
+      !!row && row.heading === 'Pages Kind' && row.afterTemplates && row.kinds.join(',') === 'Normal*,Research' && row.convert === 0, JSON.stringify(row));
     const rect = () => app.evalJs(`(() => { const r = document.querySelector('${ED}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); })()`);
     const r0 = await rect();
     await app.evalJs("document.querySelector('.wz-sliver-page-kind [data-page-kind=\"research\"]').click()"); await sleep(500);

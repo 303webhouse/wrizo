@@ -168,6 +168,9 @@ await withHarness(async (app) => {
   for (const theme of THEMES) for (const [s, id] of Object.entries(SURFACES)) {
     const want = golden && golden.surfaces[theme] && golden.surfaces[theme][s];
     const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
+    // SCRIPT, Dec 22: Page Kind lost its Screenplay chip (it saved a label and changed nothing). The golden is kept; a Draft Part's drawer is compared with it less that one chip, which the golden must have held.
+    const chip = /<button type="button" role="radio" class="wz-page-setup-chip" data-page-kind="screenplay" aria-checked="false">[^<]*<\/button>/g;
+    const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
     // SUPERSEDED for [flux.freewrite] only (#147: Wire In has no Front menu): O1 and O2 compared its drawer with the golden; the golden is kept and every other surface is still compared. The originals are the two ok() lines below, which ran for it too.
     if (theme === 'flux' && s === 'freewrite') {
       for (const reorg of [false, true]) {
@@ -185,14 +188,18 @@ await withHarness(async (app) => {
     // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
     // ok(`O1 [${theme}.${s}]: switch OFF - the drawer is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
     if (s === 'board') ok(`O1 [Dec 4 successor] [${theme}.${s}]: switch OFF - the Board's drawer is the successor golden's DOM exactly, less the goal foot and the instruments row`, !!less && h === less, h === less ? '' : `got ${String(h).slice(-300)}`);
-    else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
+    // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
+    // else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
+    else ok(`O1 [the false Screenplay successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle and, on a Draft Part, the Screenplay chip)`, !!wantNow && h === wantNow, h === wantNow ? '' : `got ${String(h).slice(0, 300)}`);
     if (theme !== 'machina') {
       await open(app, theme, true, id); await openDrawer(app);
       const hOn = await app.evalJs(DRAWER());
       // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
       // ok(`O2 [${theme}.${s}]: switch ON - still main's DOM exactly (the Front menu is Machina's alone)`, !!want && hOn === want, hOn === want ? '' : `got ${String(hOn).slice(0, 300)}`);
       if (s === 'board') ok(`O2 [Dec 4 successor] [${theme}.${s}]: switch ON - still that Board drawer exactly (the Front menu is Machina's alone)`, !!less && hOn === less, hOn === less ? '' : `got ${String(hOn).slice(-300)}`);
-      else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
+      // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes"). As it stood, verbatim:
+      // else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
+      else ok(`O2 [the false Screenplay successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly, a Draft Part's less the Screenplay chip (the Front menu is Machina's alone)`, !!wantNow && hOn === wantNow, hOn === wantNow ? '' : `got ${String(hOn).slice(0, 300)}`);
     }
   }
 
@@ -227,6 +234,8 @@ await withHarness(async (app) => {
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. ) As it stood, verbatim:
 //   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
+  // SCRIPT, Dec 22 (Fable, 12:05 pm: "no Page Settings and no Section Settings on a script"): read on the screenplay itself, for F3's successor below
+  onSections.script.noSetup = await app.evalJs("!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"], .wz-sliver [data-text-fold=\"sectionsetup\"], .wz-sliver .wz-page-setup')");
   // SUPERSEDED (SPRINT HAS NO MENUS (Nick, Nov 20, 1:13 and 1:20 pm; Fable 5:05 pm: behind the reorg's switch, Machina): with the switch on, a Free Write page draws no Front menu at all, so no TEXT, INK or PARTS tab and no pen: the Free Write page has no TEXT tab to compare). The original, verbatim:
   // ok('F3 [Draft Part, Free Write page, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Page setup at its foot',
   //   ['draft', 'freewrite', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(offSections[s]) && onSections[s].setup), { offSections, onSections });
@@ -268,8 +277,12 @@ await withHarness(async (app) => {
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
   // const withSetup = (list) => { const k = list.findIndex((h) => h !== 'Font' && h !== 'Format'); return k < 0 ? [...list, 'Page Setup'] : [...list.slice(0, k), 'Page Setup', ...list.slice(k)]; };
   const withSetup = (list) => { const k = list.findIndex((h) => h !== 'Font' && h !== 'Format'); return k < 0 ? [...list, 'Page Settings'] : [...list.slice(0, k), 'Page Settings', ...list.slice(k)]; };
-  ok('F3 [successor 8]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page Setup as a fold after Font and Format; Find stands at the foot of the menu',
-    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(withSetup(tagsWord(offSections[s]))) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: no Page Settings on a script, in every theme). F3 [successor 8] asked the screenplay for the fold too. As it stood, verbatim:
+  // ok('F3 [successor 8]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"), with Page Setup as a fold after Font and Format; Find stands at the foot of the menu',
+  //   !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(withSetup(tagsWord(offSections[s]))) && onSections[s].setup) && footFind === true, { offSections, onSections, offActions, footFind });
+  ok('F3 [successor 9]: TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Page Kind", "Forms" headed "Presets", Actions headed "Tags"): a Draft Section with Page Settings as a fold after Font and Format, a screenplay with none; Find stands at the foot of the menu',
+    !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
+      && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);

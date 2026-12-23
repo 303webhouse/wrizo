@@ -1,7 +1,6 @@
 import type { PageSettings } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, saveJournalEntry, saveProject } from '../store/persistence';
-import { getUserPageDefaults } from '../store/pageDefaults';
 import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
@@ -22,7 +21,7 @@ function patchSetup(entryId: string, setup: PageSetupPatch): boolean {
   const want = setup as unknown as Record<string, unknown>;
   const changes = Object.keys(want).filter(k => JSON.stringify(cur[k]) !== JSON.stringify(want[k]));
   if (!changes.length) return false;
-  const base = { ...(e.pageSettings ?? getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK) } as unknown as Record<string, unknown>;
+  const base = { ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings } as unknown as Record<string, unknown>;   // what the Page shows, never her saved Default
   for (const k of changes) base[k] = JSON.parse(JSON.stringify(want[k]));
   saveJournalEntry({ ...e, pageSettings: base as unknown as PageSettings });
   return true;
@@ -97,7 +96,7 @@ export function applyQuickPreset(entryId: string, text: string): PresetResult {
   if (!names.length) return { ok: true, made: [], reused: null };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
-  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script' || e.pageSettings?.kind === 'screenplay';
+  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   return applyPresetOf(entryId, quickPreset(names, isScreenplay ? 'screenplay' : 'standard'));
 }
 
@@ -106,7 +105,7 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   if (!e) return { ok: false, reason: 'unknown' };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
-  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script' || e.pageSettings?.kind === 'screenplay';
+  const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   if ((preset.kind === 'screenplay') !== isScreenplay) return { ok: false, reason: 'wrong-kind' };
   const style = styleOf(entryId);
   const plan = planPreset(preset, style, partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));

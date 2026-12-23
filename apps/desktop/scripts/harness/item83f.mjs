@@ -534,8 +534,13 @@ await withHarness(async (app) => {
   e4TemplatesSeen = e4Prose.templates;
   e4RowsSeen = e4Prose.rows;
   // ARCHIVED PARK (#13 step 14): archive/item83f.mjs.parked.md record 8
-  ok('E4 [page-templates-r2 successor]: prose Draft carries a "Pages Kind" row directly below the Templates - Normal, Screenplay, Research in that order, Normal preselected, none greyed, one labelled radiogroup - and still no Structure zone; the Templates hold their FIVE picker rows',
-    !!pk0 && pk0.heading === 'Pages Kind' && pk0.afterTemplates && JSON.stringify(pk0.labels) === JSON.stringify(['Normal', 'Screenplay', 'Research'])
+  // PARKED - SUPERSEDED (SCRIPT, Dec 22; Fable, 12:05 pm: "the chip goes": Screenplay under Page Kind saved a label and changed nothing). As it stood, verbatim:
+  // ok('E4 [page-templates-r2 successor]: prose Draft carries a "Pages Kind" row directly below the Templates - Normal, Screenplay, Research in that order, Normal preselected, none greyed, one labelled radiogroup - and still no Structure zone; the Templates hold their FIVE picker rows',
+  //   !!pk0 && pk0.heading === 'Pages Kind' && pk0.afterTemplates && JSON.stringify(pk0.labels) === JSON.stringify(['Normal', 'Screenplay', 'Research'])
+  //     && JSON.stringify(pk0.checked) === JSON.stringify(['normal']) && pk0.anyDisabled === false && pk0.group === 'wz-page-kind-label'
+  //     && e4Prose.structureZone === false && e4Prose.rows === 5 && e4Prose.templates === 0, JSON.stringify({ pk0, e4Prose }));
+  ok('E4 [the false Screenplay successor]: prose Draft carries a "Pages Kind" row directly below the Templates - Normal, Research in that order, Normal preselected, none greyed, one labelled radiogroup - and still no Structure zone; the Templates hold their FIVE picker rows',
+    !!pk0 && pk0.heading === 'Pages Kind' && pk0.afterTemplates && JSON.stringify(pk0.labels) === JSON.stringify(['Normal', 'Research'])
       && JSON.stringify(pk0.checked) === JSON.stringify(['normal']) && pk0.anyDisabled === false && pk0.group === 'wz-page-kind-label'
       && e4Prose.structureZone === false && e4Prose.rows === 5 && e4Prose.templates === 0, JSON.stringify({ pk0, e4Prose }));
   ok('E4 [Fable\'s review successor]: the style guides are absent before Research, and the drawer offers no Convert row',

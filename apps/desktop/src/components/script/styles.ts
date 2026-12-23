@@ -32,7 +32,9 @@ function buildElementStyle(t: ScriptElType): React.CSSProperties {
   const rightAlign = RIGHT_ALIGN_TYPES.has(t);
   const space = SPACE_BEFORE[t];
   return {
-    maxWidth: `${WIDTH_CH[t]}ch`,
+    // HALF A PIXEL OF ROOM (SCRIPT, Dec 22): the sheet is any width now, and the browser rounds `ch` down by up to 1/64 px. A full line with a hyphen the face lacks (U+2010, U+2011: drawn by another font,
+    // 0.008 px wider) then wrapped early, where the page count keeps it. Half a pixel holds it and can never admit another character (the smallest is over 7 px). script-hyphen-wrap.mjs.
+    maxWidth: `calc(${WIDTH_CH[t]}ch + 0.5px)`,
     marginLeft: rightAlign ? 'auto' : `${INDENT_CH[t]}ch`,
     marginRight: rightAlign ? 0 : undefined,
     marginTop: space > 0 ? `calc(var(--script-line) * ${space})` : 0,

@@ -350,7 +350,8 @@ await withHarness(async (app) => {
   const cv0 = await canvasRect(app);
   await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(350);
   const d1 = await dialog(app); const cv1 = await canvasRect(app);
-  ok('K5: Delete opens "Send to Trash?" with Cancel / Delete and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Delete']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
+  // OLD (parked; Fable, Dec 22: a press that sends to the Trash says Trash): ok('K5: Delete opens "Send to Trash?" with Cancel / Delete and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Delete']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
+  ok('K5: Delete opens "Send to Trash?" with Cancel / Trash and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Trash']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
   ok('K5: the dialog moves nothing behind it (the canvas rect is identical)', JSON.stringify(cv0) === JSON.stringify(cv1), '');
   await dlgClick(app, 'cancel'); await sleep(250);
   ok('K5: Cancel closes it and keeps the card', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
@@ -420,7 +421,9 @@ await withHarness(async (app) => {
   else {
     await rightClick(app, ep.x, ep.y);
     const me = await menuItems(app);
-    ok('K10: a right-click on empty board offers New Card and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Delete board']), JSON.stringify(me));
+    // PARKED (PRESETS-B, Dec 22, Arbor's dress: Plans is on in Arbor, so its empty-Board menu holds Save as Preset as Machina's does). The former line, verbatim:
+    //>ok('K10: a right-click on empty board offers New Card and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Delete board']), JSON.stringify(me));
+    ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', 'Delete board']), JSON.stringify(me));
     const before = (await liveIds(app)).length;
     await pick(app, 'New Card'); await sleep(450);
     const nc = (await app.evalJs('window.wrizoBoard()')).find((b) => b.kind === 'text' && !b.text && b.id !== undefined);
@@ -576,8 +579,10 @@ await withHarness(async (app) => {
       const cv = await R(app, '.forward-only-editor');
       await clickDelete();
       const d17 = await dialog(app); const cv2 = await R(app, '.forward-only-editor');
-      ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Delete, "Don\'t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
-        !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Delete']) && d17.dontAsk === "Don't ask me again" && d17.focused === 'Cancel'
+  // OLD (parked; Fable, Dec 22: a press that sends to the Trash says Trash): ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Delete, "Don\'t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
+  //   !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Delete']) && d17.dontAsk === "Don't ask me again" && d17.focused === 'Cancel'
+      ok('K17: the Actions Delete asks through the ONE standard dialog - "Send to Trash?", Cancel / Trash, "Don\'t ask me again", focus on Cancel - and there is NO second, in-page confirm; the page is not deleted yet and nothing behind the dialog moved',
+        !!d17 && d17.title === 'Send to Trash?' && JSON.stringify(d17.buttons) === JSON.stringify(['Cancel', 'Trash']) && d17.dontAsk === "Don't ask me again" && d17.focused === 'Cancel'
         && !(await app.evalJs("!!document.querySelector('.wz-actions-confirm')")) && !(await rowOf()).deletedAt && JSON.stringify(cv) === JSON.stringify(cv2), JSON.stringify({ d17, deletedAt: (await rowOf()).deletedAt }));
       await dlgClick(app, 'cancel'); await sleep(300);
       ok('K17: Cancel keeps the page - still stored live, still open', (await dialog(app)) === null && !(await rowOf()).deletedAt && (await app.evalJs('location.hash')).endsWith(`/page/${DRAFT}`), String(await app.evalJs('location.hash')));
@@ -618,7 +623,9 @@ await withHarness(async (app) => {
     for (let y = r.top + 280; y < Math.min(r.bottom, innerHeight - 120); y += 25) for (let x = r.left + 40; x < r.right - 60; x += 25) if (document.elementFromPoint(x, y) === c) return { x: Math.round(x), y: Math.round(y) };
     return null; })()`);
   if (!fx) ok('K15 fixture: an empty point on the Flux board', false, 'none');
-  else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
+  //>else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept

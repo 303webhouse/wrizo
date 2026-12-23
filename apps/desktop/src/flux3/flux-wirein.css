@@ -122,7 +122,7 @@
 /* JACKED IN'S QUIET WORDS AND WAY OUT (src/flux3/FluxJackedHints.tsx, FluxNudge.tsx): the exit line (first 3 s), the 4 s nudge, the circled X. The quiet label colour on the ground (4.5:1 and better);
    the X is chrome, not her act: never brass; hover and focus in Flux's choice colour; reduced motion is a cut */
 :root[data-wirein][data-theme='flux'] .flux3-exit-line,
-:root[data-wirein][data-theme='flux'] .flux3-nudge{ position:fixed; z-index:70; pointer-events:none; font:700 11px/1 var(--f3-chrome-font, 'Chakra Petch', sans-serif); letter-spacing:.3em; text-transform:uppercase;
+:root[data-wirein][data-theme='flux'] .flux3-nudge{ position:fixed; z-index:70; pointer-events:none; font:700 round(nearest, calc(11px + (15px - 11px) * var(--wz-t, 0)), .5px)/1 var(--f3-chrome-font, 'Chakra Petch', sans-serif); letter-spacing:.3em; text-transform:uppercase;
   color:var(--f3-room-quiet, #7FA8A0); white-space:nowrap; }
 :root[data-wirein][data-theme='flux'] .flux3-exit-line{ left:0; right:0; bottom:32px; text-align:center; opacity:1; transition:opacity .6s ease-out; }
 :root[data-wirein][data-theme='flux'] .flux3-exit-line[data-phase='fading']{ opacity:0; }

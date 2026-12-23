@@ -38,7 +38,7 @@ const rightClick = async (app, x, y) => {
 };
 const menu = (app) => app.evalJs("(() => { const m = document.querySelector('.wz-ctx'); if (!m) return null; return [...m.children].map((c) => (c.classList.contains('wz-ctx-sep') ? '---' : { label: c.textContent.trim(), disabled: c.disabled === true || c.getAttribute('aria-disabled') === 'true' })); })()");
 const pick = (app, label) => press(app, `[...document.querySelectorAll('.wz-ctx-item')].find((x) => x.textContent.trim().startsWith(${JSON.stringify(label)}))`, `the "${label}" menu item`);
-const dialog = (app) => app.evalJs("(() => { const d = document.querySelector('.wz-delete-dialog'); return d ? { title: (d.querySelector('.wz-delete-title') || {}).textContent || null } : null; })()");
+const dialog = (app) => app.evalJs("(() => { const d = document.querySelector('.wz-delete-dialog'); return d ? { title: (d.querySelector('.wz-delete-title') || {}).textContent || null, go: ((d.querySelector('.wz-delete-go') || {}).textContent || '').trim() } : null; })()");
 const trashCardFor = (app, entryId) => app.evalJs(`((window.wrizoBoard && window.wrizoBoard()) || []).find((b) => b.kind === 'page-pin' && b.entryId === ${JSON.stringify(entryId)})?.id || null`);
 
 await withHarness(async (app) => {
@@ -103,6 +103,7 @@ await withHarness(async (app) => {
     await sleep(300);
     const d4 = await dialog(app);
     ok('H4: it always asks, in the purge words: "Delete for good?"', !!d4 && /for good/i.test(d4.title || ''), JSON.stringify(d4));
+    ok('H4w: what is gone for good says Delete on its press (a press that sends to the Trash says Trash; Fable, Dec 22)', !!d4 && d4.go === 'Delete', JSON.stringify(d4));
     await press(app, "document.querySelector('.wz-delete-go')", 'the dialog\'s Delete');
     await sleep(700);
     const gone = !(await trashCardFor(app, 'dfg-t1'));
@@ -130,6 +131,7 @@ await withHarness(async (app) => {
     await sleep(300);
     const d5 = await dialog(app);
     ok('H5: it names the count and asks: "Delete 3 items for good?"', !!d5 && /\b3\b/.test(d5.title || '') && /for good/i.test(d5.title || ''), JSON.stringify(d5));
+    ok('H5w: Empty Trash says Delete on its press', !!d5 && d5.go === 'Delete', JSON.stringify(d5));
     await press(app, "document.querySelector('.wz-delete-go')", 'the dialog\'s Delete');
     await sleep(900);
     const left = await app.evalJs("((window.wrizoBoard && window.wrizoBoard()) || []).filter((b) => b.kind === 'page-pin').length");

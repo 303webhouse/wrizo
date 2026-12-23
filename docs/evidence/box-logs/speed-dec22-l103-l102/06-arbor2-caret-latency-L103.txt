@@ -1,0 +1,1 @@
+ARBOR2-CARET-LATENCY RETIRED: PASS (0 checks run) - the drawn caret is scrapped (Nick, Nov 14); successor arbor-native-caret.mjs
