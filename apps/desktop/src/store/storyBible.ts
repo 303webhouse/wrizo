@@ -3,8 +3,10 @@ import { liveBoxes } from './boxTombstones';
 import { kindsOn, rowsOfCard } from './cardKinds';
 import { namedCards, nameKey } from './cardNames';
 import { plainLines } from './entryText';
+import type { DeskTermId } from './lexicon/terms';
+import { withPeopleKinds, withPlaces } from './peopleKinds';
 import { isPictureField } from './peoplePickers';
-import { STUDIO_KIND_ID } from './studioFind';
+import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITING, STUDIO_WHERE_ID, withPlaceKind } from './studioFind';
 
 // STORY BIBLE, THE LIST (PRESETS-B; Fable, Dec 22; place-card-brief-dec22.md section 4). Pure. Her own Person, Place and House Cards, read where they lie and never copied, with this script's scene counts.
 // The names come from the script as store/scriptNames.ts gives them; "the same name" is store/cardNames.ts's one rule. Nothing is kept or written.
@@ -70,4 +72,32 @@ export function storyBible(boards: readonly BibleBoard[], script: { characters: 
   const [characters, otherCharacters] = split(rows.person, sceneMap(script.characters));
   const [locations, otherLocations] = split(rows.place, sceneMap(script.locations));
   return { characters, otherCharacters, locations, otherLocations, houses: rows.house.map((h) => h.row) };
+}
+
+// + : A CARD IN HER OWN WORDS, from the list itself. It goes on the first Board that already holds its kind (the caller puts this script's own Boards first); with none the caller makes one. A place is never
+// put on a map for her: on a Board that is a map it waits under Not Placed Yet.
+export function boardFor(kind: 'person' | 'place', boards: readonly BibleBoard[]): string | null {
+  for (const board of boards) {
+    const boxes = liveBoxes(board.boxes);
+    const names = new Map(kindsOn(boxes).map((k) => [k.id, nameKey(k.name)]));
+    if ([...names].some(([id, name]) => kindOfCard(id, name) === kind) || boxes.some((b) => b.kind === 'text' && kindOfCard(b.cardKind, names.get(b.cardKind ?? '') ?? '') === kind)) return board.id;
+  }
+  return null;
+}
+
+/** The Board's boxes with the new Card: her name and nothing else, below what stands there. The kind and its fields are added where they are missing, by the same roads as the Board's own Presets. */
+export function withNewCard(boxes: Box[], o: { kind: 'person' | 'place'; name: string; say: (k: DeskTermId) => string; now: string; id: string; waits: boolean }): Box[] {
+  let out = o.kind === 'person' ? withPeopleKinds(boxes, o.say, o.now) : withPlaces(boxes, o.say, o.now);
+  if (o.waits && o.kind === 'place') {
+    const added = withPlaceKind(out, o.now);   // From and Where, which Not Placed Yet reads
+    out = out.filter((b) => !added.some((a) => a.id === b.id)).concat(added);
+  }
+  const person = kindsOn(out).find((k) => k.id === 'person') ?? kindsOn(out).find((k) => nameKey(k.name) === 'person');
+  const stands = liveBoxes(out).filter((b) => b.kind === 'text' || b.kind === 'page-pin' || b.kind === 'ink');
+  const card: Box = {
+    id: o.id, kind: 'text', x: 0.05, y: stands.length ? Math.max(...stands.map((b) => b.y + b.h)) + CARD_GAP : 0.05, w: CARD_W, h: cardHeight(o.name),
+    z: out.reduce((z, b) => Math.max(z, b.z), 0) + 1, text: o.name, cardKind: o.kind === 'person' ? (person?.id ?? 'person') : placeKindId(out), updatedAt: o.now,
+  };
+  if (o.waits && o.kind === 'place') card.fields = { [STUDIO_WHERE_ID]: STUDIO_WAITING };
+  return out.concat(card);
 }
