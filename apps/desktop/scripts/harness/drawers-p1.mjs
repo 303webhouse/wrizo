@@ -505,9 +505,15 @@ function partM(tutor = tutorSrc, tabs = tabsSrc, note = noteSrc, c = css) {
     // successor (INK, Nov 22, train I2): with the Back menu on, Arbor's only= filter is not given (the pane is the reorg's own): `only={arbor2 && !back ? ... : undefined}`
     // SUPERSEDED (Dec 16, CHAT 1 for TUTOR-B's Studio `966d56c04`, cleared by Fable 4:14 am: the Tutor's body keeps its place inside `rightTab === 'tutor'` and takes one more class while a Studio step is open, so its className is an expression). The original, verbatim:
     // bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className="wz-tutor-body">/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
-    bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
+    // SUPERSEDED (FIX, Dec 22: on a Board with the new Back the pane is not filtered, its third tab is gone). The original, verbatim:
+    //bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
+    bodyOnTutorTabC: /\{rightTab === 'tutor' && \(\n\s*<div className=\{studioStep \? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'\}>/.test(tutor) && /\{rightTab === 'links' && <ConnectionsDrawerPanel(?: \/>\}| only=\{arbor2 \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back \? \(arborBoard \? 'board' : 'grafts'\) : undefined\}| only=\{arbor2 && !back && !boardBack \? \(arborBoard \? 'board' : 'grafts'\) : undefined\})/.test(tutor) && (tutor.match(/<ConnectionsDrawerPanel\b/g) || []).length === 1,
     noteOnlyWhenWords: /notes: linksNote \? \{ links: <DrawerNote label=\{t\('drawerLinksNoteLabel'\)\}>\{linksNote\}<\/DrawerNote> \} : undefined/.test(tutor),
-    tabWords: /label: t\('tutorTabTutor'\)/.test(tutor) && /label: t\('drawerLinks'\)/.test(tutor) && /label: t\('drawerRightTabsLabel'\)/.test(tutor),
+    // SUPERSEDED (FIX, Dec 22: a Board's row says Notes, so the links tab's word is one name, `linksWord`; it is still the lexicon's on either side). Original, verbatim:
+    //   tabWords: /label: t\('tutorTabTutor'\)/.test(tutor) && /label: t\('drawerLinks'\)/.test(tutor) && /label: t\('drawerRightTabsLabel'\)/.test(tutor),
+    // SUPERSEDED (FIX, Dec 22, later: a Board's row is read aloud by its own name, `rowName`). The original, verbatim:
+    //   tabWords: /label: t\('tutorTabTutor'\)/.test(tutor) && /const linksWord = boardBack \? t\('drawerPlaceNotes'\) : t\('drawerLinks'\);/.test(tutor) && /label: linksWord/.test(tutor) && /label: t\('drawerRightTabsLabel'\)/.test(tutor),
+    tabWords: /label: t\('tutorTabTutor'\)/.test(tutor) && /const linksWord = boardBack \? t\('drawerPlaceNotes'\) : t\('drawerLinks'\);/.test(tutor) && /label: linksWord/.test(tutor) && /const rowName = boardBack \? t\('drawerBoardTabsLabel'\) : t\('drawerRightTabsLabel'\);/.test(tutor) && /label: rowName/.test(tutor),
     escCloses: /e\.key === 'Escape' && open\) \{ e\.stopPropagation\(\); setOpen\(false\); \}/.test(note),
     outsideCloses: /addEventListener\('pointerdown', onDown, true\)/.test(note) && /!wrap\.current\?\.contains\(e\.target as Node\)\) setOpen\(false\)/.test(note),
     blurCloses: /onBlur=\{e => \{ if \(open && !wrap\.current\?\.contains\(e\.relatedTarget/.test(note),
@@ -558,7 +564,11 @@ function partM(tutor = tutorSrc, tabs = tabsSrc, note = noteSrc, c = css) {
   ok('(K5c [Back-menu successor]) the Tutor opens on the TUTOR tab; its body renders ONLY there and the links pane (one, with or without Arbor\'s only=) only on the other; the tab words are lexicon terms', m.defaultTutor && m.bodyOnTutorTabC && m.tabWords, JSON.stringify(m));
 
   // ARCHIVED PARK (#13 step 14): archive/drawers-p1.mjs.parked.md record 11
-  const notesAlwaysRender = /notes: \{ links: <HelpButton helpKey="helpGrafts" subjectLabel=\{t\('drawerLinks'\)\} \/> \}/.test(tutorSrc);
+  // SUPERSEDED (FIX, Dec 22: the "?" speaks of the tab's own word, `linksWord`). Original, verbatim:
+  //   const notesAlwaysRender = /notes: \{ links: <HelpButton helpKey="helpGrafts" subjectLabel=\{t\('drawerLinks'\)\} \/> \}/.test(tutorSrc);
+  // SUPERSEDED (FIX, Dec 22, later: the "?" is one element, `notesHelp`, the new words with the new Back and the old ones otherwise). The original, verbatim:
+  //   const notesAlwaysRender = /notes: \{ links: <HelpButton helpKey="helpGrafts" subjectLabel=\{linksWord\} \/> \}/.test(tutorSrc);
+  const notesAlwaysRender = /notes: \{ links: notesHelp \}/.test(tutorSrc) && /<HelpButton helpKey="helpGathered" subjectLabel=\{t\('drawerPlaceNotes'\)\} \/>/.test(tutorSrc) && /<HelpButton helpKey="helpGrafts" subjectLabel=\{t\('drawerLinks'\)\} \/>/.test(tutorSrc);
   ok('(K6 [help-buttons successor]) the "?" renders unconditionally now - helpGrafts always has words in both themes, so there is no longer a theme that gets none',
     notesAlwaysRender, String(notesAlwaysRender));
 
@@ -737,8 +747,14 @@ await mutant('the Tutor body shows on both tabs', async () => partM(mutate(tutor
 // Successor: the opposite direction - prove the "?" going away would be
 // caught (the K6 successor's own regex must go red if the notes config is lost).
 await mutant('the "?" is dropped from the tab entirely [help-buttons successor]', async () => {
-  const mutated = mutate(tutorSrc, "notes: { links: <HelpButton helpKey=\"helpGrafts\" subjectLabel={t('drawerLinks')} /> }", 'notes: undefined');
-  return { rendersNow: /notes: \{ links: <HelpButton helpKey="helpGrafts" subjectLabel=\{t\('drawerLinks'\)\} \/> \}/.test(mutated) };
+  // SUPERSEDED anchor (FIX, Dec 22), verbatim:
+  //   const mutated = mutate(tutorSrc, "notes: { links: <HelpButton helpKey=\"helpGrafts\" subjectLabel={t('drawerLinks')} /> }", 'notes: undefined');
+  //   return { rendersNow: /notes: \{ links: <HelpButton helpKey="helpGrafts" subjectLabel=\{t\('drawerLinks'\)\} \/> \}/.test(mutated) };
+  // SUPERSEDED anchor (FIX, Dec 22, later), verbatim:
+  //   const mutated = mutate(tutorSrc, "notes: { links: <HelpButton helpKey=\"helpGrafts\" subjectLabel={linksWord} /> }", 'notes: undefined');
+  //   return { rendersNow: /notes: \{ links: <HelpButton helpKey="helpGrafts" subjectLabel=\{linksWord\} \/> \}/.test(mutated) };
+  const mutated = mutate(tutorSrc, "notes: { links: notesHelp }", 'notes: undefined');
+  return { rendersNow: /notes: \{ links: notesHelp \}/.test(mutated) };
 }, (r) => r.rendersNow === false);
 await mutant('Escape no longer closes the note', async () => partM(tutorSrc, tabsSrc, mutate(noteSrc, "if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); }", "")), (m) => m.escCloses === false);
 await mutant('a press outside no longer closes the note', async () => partM(tutorSrc, tabsSrc, mutate(noteSrc, "document.addEventListener('pointerdown', onDown, true);", "")), (m) => m.outsideCloses === false);

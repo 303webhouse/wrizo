@@ -222,6 +222,10 @@ await withHarness(async (app) => {
   ok('S1 [icons successor] BUILD: "Structure" is closed by default; open, it holds Split, Move Up, Move Down, Nest, Unnest, Merge (by name) for the Part she is on; "New Part" stays outside; the page holds still',
     !!s0 && s0.expanded === 'false' && !!s1 && s1.expanded === 'true' && JSON.stringify(s1names) === JSON.stringify(wantActs) && !s1.newInside && s1.newOutside && r2 === r1, { s0, s1, s1names, r1, r2 });
 
+  // Fable, Dec 22 (the menus by type, round 2): the live fold called Structure becomes "Arrange", on every type ("Structure" is a script's own tab)
+  const foldWord = await app.evalJs("(document.querySelector('.wz-sliver [data-parts-structure-toggle] span')?.textContent || '').trim()");
+  ok('S1b the fold of Split, Move, Merge and Nest reads "Arrange"', foldWord === 'Arrange', { foldWord });
+
   const m0 = await app.evalJs(TEXTS);
   await app.evalJs(click('.wz-sliver [data-parts-structure] [data-structure-act="down"]')); await settle(app);
   const order2 = await app.evalJs(ORDER(ids.novel));
@@ -316,7 +320,9 @@ await withHarness(async (app) => {
   const missing = gone(used);
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
   // const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Setup\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
-  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
+  // SUPERSEDED (FIX, Dec 22; the fold is "Arrange"). As it stood, verbatim:
+  //  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
+  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Arrange\''].filter((s) => !canon.includes(s) && !mach.includes(s));
   ok('W1 [successor] every word the menu and the list draw is a lexicon key (terms.ts, the canonical table, used in the source); the headings read in Title Case', missing.length === 0 && title.length === 0, { missing, title });
   // the successor's mutant: the Doc menu stops drawing one of its words (its key taken out of the source it reads); the check must go red, and the cut must have LANDED
   const mutated = used.split("'reorgDocPresets'").join("'x'");
@@ -324,7 +330,7 @@ await withHarness(async (app) => {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 17;   // 13 + R4 (Nov 20); - T1 (parked, Nov 21) + T1-B + MUT-T1-B; + MUT-R2 (R2 parked, colour B's brass bar, Nov 21); + T1 (the stricter successor, INK's, Nov 22: SPRINT draws no Front menu at all); both successors pass and both stay (T1-B is the weaker reading)
+const EXPECTED = 18;   // was 17; + S1b (FIX, Dec 22: the fold reads Arrange). The 17: 13 + R4 (Nov 20); - T1 (parked, Nov 21) + T1-B + MUT-T1-B; + MUT-R2 (R2 parked, colour B's brass bar, Nov 21); + T1 (the stricter successor, INK's, Nov 22: SPRINT draws no Front menu at all); both successors pass and both stay (T1-B is the weaker reading)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-B-PARTS VERIFY: PASS (${checks.length} checks)`
