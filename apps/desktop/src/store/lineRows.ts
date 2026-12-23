@@ -29,8 +29,13 @@ export interface Rows {
   /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
   /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
   numberedRows: HTMLElement[];
-  /** A LONG page's rows stand in chunks of about this many (0: a short page, its rows the editor's own children). Set at mount. */
+  /** A LONG page's rows stand in chunks of about this many (0: a short page, its rows the editor's own children). Set at mount, or at a pause once the page has grown long. */
   chunk: number;
+  /** when a page is chunked (how many rows), and how big a chunk is */
+  rule: { at: number; size: number };
+  /** the pause's timer for evening the chunks out (null: none waiting), and whether an input method is composing */
+  tidy: number | null;
+  composing: boolean;
 }
 
 // LONG PAGES [lineRows §3] (FIX, Dec 23; Nick: "yes, build it"). Every row in one block meant every key lay out the whole page's line of boxes: at 50,000 words the browser spent 15 ms a key, 4 with
@@ -67,15 +72,62 @@ function rowBefore(el: HTMLElement, n: Node): HTMLElement | null {
 }
 // the separator before (after) a row, which for a chunk's first (last) row stands outside the chunk
 const sepBeside = (row: HTMLElement, side: 'previousSibling' | 'nextSibling'): Node | null => row[side] ?? (isChunk(row.parentNode) ? row.parentNode[side] : null);
+// AT HER PAUSE, NEVER IN A KEY (Fable's (i)): an edit leaves its new rows in the chunk it met, however big that makes it; 0.7 s after her last write the chunks are made and evened out, and the
+// caret is put back where it was. A composition or a selection she is holding waits for the next pause.
+const PAUSE = 700;
+const chunksOf = (el: HTMLElement): HTMLElement[] => Array.from(el.children).filter(isChunk) as HTMLElement[];
+function uneven(R: Rows): boolean {
+  if (!R.chunk) return R.lines.length > R.rule.at;
+  const all = chunksOf(R.el);
+  return all.some((c) => c.childElementCount > R.chunk * 1.5 || (all.length > 1 && c.childElementCount < R.chunk / 2));
+}
+function tidyLater(R: Rows): void {
+  if (R.tidy !== null) window.clearTimeout(R.tidy);
+  R.tidy = window.setTimeout(() => tidyRows(R), PAUSE);
+}
+// a short page that has grown long: its rows are wrapped where they stand
+function wrapRows(R: Rows): void {
+  const { el } = R;
+  const rows = rowsIn(el);
+  const parts = Math.ceil(rows.length / R.chunk), per = Math.ceil(rows.length / parts);
+  for (let p = 0; p < parts; p++) {
+    const fresh = document.createElement('span');
+    fresh.className = 'wz-chunk';
+    el.insertBefore(fresh, rows[p * per]!);
+    const last = rows[Math.min(rows.length, (p + 1) * per) - 1]!;
+    for (let n: Node | null = rows[p * per]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); if (n === last) break; n = after; }
+  }
+}
+function tidyRows(R: Rows): void {
+  R.tidy = null;
+  const { el } = R;
+  if (ROWS.get(el) !== R || !el.isConnected) return;
+  const sel = window.getSelection();
+  const node = sel && sel.rangeCount ? sel.anchorNode : null;
+  const inside = !!node && el.contains(node);
+  if (R.composing || R.stale || (inside && !sel!.isCollapsed)) { tidyLater(R); return; }
+  if (!uneven(R)) return;
+  const off = inside ? sel!.anchorOffset : 0;
+  const at = inside ? rowsOffsetOf(R, node!, off) : null;
+  if (!R.chunk) { R.chunk = R.rule.size; wrapRows(R); }
+  else for (const c of chunksOf(el)) balance(R, c);
+  // the caret back at the very point it held, where that point still stands
+  if (at !== null) {
+    if (node!.isConnected && el.contains(node!) && off <= (node!.nodeType === 3 ? (node as Text).length : node!.childNodes.length)) sel!.collapse(node!, off);
+    else placeRowsCaret(R, Math.min(at, R.text.length));
+  }
+  verifyRows(R);
+}
+
 const chunkHtml = (rows: string[], size: number): string => {
   const parts = Math.max(1, Math.ceil(rows.length / size)), per = Math.ceil(rows.length / parts);
   return Array.from({ length: parts }, (_, p) => `<span class="wz-chunk">${rows.slice(p * per, (p + 1) * per).join('\n')}</span>`).join('\n');
 };
-// keep a chunk near its size after an edit, by MOVING its rows (never remaking them: a row keeps its marks and its page seam): a small one joins its neighbour, a large one is parted
+// keep a chunk near its size, by MOVING its rows (never remaking them: a row keeps its marks and its page seam): a small one joins its neighbour, a large one is parted. Only ever at her pause (tidy)
 function balance(R: Rows, chunk: HTMLElement): void {
   const { el, chunk: size } = R;
   if (chunk.parentNode !== el) return;
-  const rowCount = (c: HTMLElement) => c.querySelectorAll(':scope > .wz-row').length;
+  const rowCount = (c: HTMLElement) => c.childElementCount;   // a chunk's elements are its rows; the separators are text
   const beside = (c: HTMLElement, side: 'previousSibling' | 'nextSibling'): HTMLElement | null => { let n = c[side]; while (n && !isChunk(n)) n = n[side]; return n as HTMLElement | null; };
   if (rowCount(chunk) < size / 2) {
     const after = beside(chunk, 'nextSibling'), before = after ? null : beside(chunk, 'previousSibling');
@@ -185,11 +237,20 @@ function markupOf(row: HTMLElement): string {
   return c.innerHTML;
 }
 
+// an input method at work: its own text node must not be moved under it
+const HEARD = new WeakSet<HTMLElement>();
+function hearComposition(el: HTMLElement): void {
+  if (HEARD.has(el)) return;
+  HEARD.add(el);
+  el.addEventListener('compositionstart', () => { const R = ROWS.get(el); if (R) R.composing = true; });
+  el.addEventListener('compositionend', () => { const R = ROWS.get(el); if (R) R.composing = false; });
+}
+
 /** Render the whole page as rows (mount, and the recovery path). The caret is placed by the caller. */
 export function mountRows(el: HTMLElement, text: string, caret: number | null): Rows {
   const lines = text.split('\n');
   const rule = window.__wzChunk ?? { at: CHUNK_AT, size: CHUNK };
-  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [], chunk: lines.length > rule.at ? rule.size : 0 };
+  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [], chunk: lines.length > rule.at ? rule.size : 0, rule, tidy: null, composing: false };
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
   const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null, R));
@@ -198,6 +259,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   R.rows.forEach((row, i) => written.set(row!, bodies[i]!));
   R.revealLine = at;
   ROWS.set(el, R);
+  hearComposition(el);
   applyOutlineLens(R);
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
@@ -250,7 +312,7 @@ export function applyListNumbers(R: Rows): void {
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */
 export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) applyOutlineLens(R); }
 
-export function detachRows(el: HTMLElement): void { ROWS.delete(el); }
+export function detachRows(el: HTMLElement): void { const R = ROWS.get(el); if (R && R.tidy !== null) window.clearTimeout(R.tidy); ROWS.delete(el); }
 
 // Replace OLD lines [a, b] (inclusive) with `mid`, in the model and the DOM. Everything strictly between row a-1 and row b+1 is
 // removed and rebuilt (the separators on both sides included), so whatever a native edit left there - a character typed into a
@@ -283,8 +345,6 @@ function replaceRegion(R: Rows, a: number, b: number, mid: string[], caret: numb
   if (R.chunk && !whole) {
     const first = prev?.parentNode as HTMLElement | undefined, last = next?.parentNode as HTMLElement | undefined;
     if (first && first !== last && isChunk(last)) el.insertBefore(document.createTextNode('\n'), last);
-    if (last && last !== first) balance(R, last);
-    if (first) balance(R, first);
   }
 }
 
@@ -353,6 +413,8 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   if (caret !== null && !keptAsIs) placeRowsCaret(R, caret);
+  // any write puts a waiting evening-out off to her next pause; one that leaves a page or a chunk uneven asks for one
+  if (R.tidy !== null || uneven(R)) tidyLater(R);
   verifyRows(R);
   return true;
 }

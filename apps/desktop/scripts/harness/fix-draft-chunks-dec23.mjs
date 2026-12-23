@@ -7,6 +7,8 @@
 //   A3  what the browser reads back as her text (innerText) is the same
 //   A4  the chunked page really is chunked, and the shadow check of the rows (window.__wzVerifyRows) finds nothing
 //   A5  what is saved is what she sees
+//   H   (Fable's (h), 2:19 pm) across a chunk's edge: Backspace at its first letter, Delete at its last, a cut across two chunks, a paste over the join, and an Undo of each
+//   I   (Fable's (i)) no key makes or evens a chunk: it happens at her pause, and the caret stays where it was
 // Each run also prints a hash of the whole run of states, so the same file run on the tree WITHOUT the change (where the hook means nothing) says what today's Draft did, letter for letter.
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/fix-draft-chunks-dec23.mjs
 import fs from 'node:fs';
@@ -87,10 +89,30 @@ await withHarness(async (app) => {
     const somewhere = () => int(state.text.length + 1);
     const put = (a, b) => ev(`window.__wzSelect(${a}, ${b === undefined ? a : b})`);
     const range = () => { const a = somewhere(); const b = Math.min(state.text.length, a + 1 + int(r() < 0.2 ? 600 : 90)); return r() < 0.3 ? [b, a] : [a, b]; };
+    // (h), first, while the chunks are as the page opened: 48 lines in fours, so a chunk begins at lines 0, 4, 8, ...
+    const lineAt = (l) => state.text.split('\n').slice(0, l).reduce((s, x) => s + x.length + 1, 0);
+    const see = async (name) => { state = await ev('window.__wzState()'); edges.push(`${name}\u0001${state.a},${state.f}\u0001${state.text}`); await sleep(900); state = await ev('window.__wzState()'); edges.push(`${name}, after her pause\u0001${state.a},${state.f}\u0001${state.text}`); };
+    const undo = async (name) => { await key('z', 2, 90); await see(`${name}, undone`); };
+    const edges = [];
+    await put(lineAt(8)); await key('Backspace', 0, 8); await see('Backspace at a chunk\'s first letter'); await undo('Backspace');
+    await put(lineAt(12) - 1); await key('Delete', 0, 46); await see('Delete at a chunk\'s last'); await undo('Delete');
+    await put(lineAt(14) + 3, lineAt(17) + 2); await key('x', 2, 88, ['cut']); await see('a cut across two chunks'); await undo('cut');
+    await put(lineAt(19) + 2, lineAt(21) + 1); await ev(`(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'one\\ntwo\\n\\nthree'); document.querySelector('${ED}').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`); await see('a paste over the join'); await undo('paste');
+    await put(lineAt(23) + 2, lineAt(25) + 1); await app.cdp('Input.insertText', { text: 'four\nfive\n\nsix' }); await see('many lines typed over the join'); await undo('typed lines');
+    // (i): twenty Enters in one place, then the pause
+    await put(lineAt(30) + 1);
+    const biggest = () => ev(`Math.max(0, ...[...document.querySelectorAll('${ED} .wz-chunk')].map((c) => c.childElementCount))`);
+    for (let n = 0; n < 20; n++) await app.typeKeys('\n');
+    const before = await biggest(), held = await ev('window.__wzState()');
+    await sleep(1400);
+    const after = await biggest(), still = await ev('window.__wzState()');
+    const pause = { before, after, same: held.a === still.a && held.f === still.f && held.text === still.text };
+    state = still; states.push(`twenty Enters\u0001${state.a},${state.f}\u0001${state.text}`);
     await put(somewhere());
     for (let i = 0; i < STEPS; i++) {
       const roll = r() * 100;
       let what;
+      if (r() < 0.012) await sleep(900);   // her pause: the chunks are evened here, and the run goes on over them
       // a page that has grown or shrunk too far is pulled back, so the run stays among rows and chunk edges
       if (state.text.length > 9000) { what = 'trim'; await put(int(1000), int(1000) + 4000); await key('Backspace', 0, 8); }
       else if (state.text.length < 1200) { what = 'grow'; await put(somewhere()); await app.cdp('Input.insertText', { text: startText(seed + i).slice(0, 2200) }); }
@@ -137,7 +159,7 @@ await withHarness(async (app) => {
     const chunks = await ev(`document.querySelectorAll('${ED} .wz-chunk').length`);
     const mism = await ev('(window.__wzRowsMismatches || []).slice(0, 3)');
     state = await ev('window.__wzState()');
-    return { states, copies, inner, saved, chunks, mism, text: state.text };
+    return { states, copies, inner, saved, chunks, mism, edges, pause, text: state.text };
   };
 
   const all = [];
@@ -153,8 +175,11 @@ await withHarness(async (app) => {
     const n = first(flat.inner, chunked.inner);
     ok(`A3 seed ${seed}: the browser reads her text back the same (innerText)`, n < 0, n < 0 ? '' : { at: n });
     ok(`A4 seed ${seed}: the chunked page holds chunks (${chunked.chunks}), and the rows' shadow check finds nothing`, chunked.chunks > 3 && flat.chunks === 0 && !chunked.mism.length && !flat.mism.length, { chunks: chunked.chunks, mism: chunked.mism });
+    const e = first(flat.edges, chunked.edges);
+    ok(`H seed ${seed}: ${flat.edges.length} readings across a chunk's edge are today's`, e < 0, e < 0 ? '' : { at: short(flat.edges[e])[0], flat: short(flat.edges[e])[1], chunked: short(chunked.edges[e])[1] });
+    ok(`I seed ${seed}: no key evened a chunk (${chunked.pause.before} rows before her pause, ${chunked.pause.after} after), and the pause moved nothing of hers`, chunked.pause.before >= 20 && chunked.pause.after <= 6 && chunked.pause.same, chunked.pause);
     ok(`A5 seed ${seed}: what is saved is what she sees`, chunked.saved === chunked.text && flat.saved === flat.text, { saved: chunked.saved?.length, seen: chunked.text.length });
-    const hash = (x) => crypto.createHash('sha1').update(x.states.join('\u0002') + x.copies.join('\u0002') + x.inner.join('\u0002')).digest('hex').slice(0, 16);
+    const hash = (x) => crypto.createHash('sha1').update(x.states.join('\u0002') + x.edges.join('\u0002') + x.copies.join('\u0002') + x.inner.join('\u0002')).digest('hex').slice(0, 16);
     all.push(`seed ${seed}: without ${hash(flat)}, with ${hash(chunked)}`);
     console.log('HASH ' + all.at(-1));
   }
