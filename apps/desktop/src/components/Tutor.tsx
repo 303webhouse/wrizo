@@ -823,7 +823,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (ask.sendsSelection) {
       // The chip is `disabled` without a stretch; this is the belt to that brace.
       if (!hasStretch) return;
-      const capped = capSelection(stretch);
+      const capped = capSelection(stretch, pageText);
       setArmedSelection(capped.text);       // FROZEN — see the state's own note
       setSelectionTruncated(capped.truncated);
       setSelectionSentWords(capped.wordsSent);

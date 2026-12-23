@@ -1,4 +1,5 @@
 import type { Fact } from '../../types';
+import { forEgress } from '../../store/forEgress';
 
 // TU2 S2 — the listener's delta assembly. No real tokenizer is available
 // client-side, so the cap is a disclosed, documented character-based
@@ -46,7 +47,8 @@ interface TutorDelta {
 // `delta: null` — the caller sends no delta field at all and renders no
 // "nothing new" UI, true silence per the brief's own words.
 export function assembleTutorDelta(pageText: string, lastRead: { at: string; chars: number } | undefined): TutorDelta {
-  const newText = lastRead ? pageText.slice(lastRead.chars) : pageText;
+  // the cursor counts the Page's own characters, so the door is given the WHOLE words and the range the cursor names: a table she added rows to is one label counted from the whole Page, never raw rows (store/forEgress.ts)
+  const newText = forEgress(pageText, { start: lastRead ? lastRead.chars : 0, end: pageText.length });
   if (newText.length === 0) return { delta: null, truncated: false };
   const truncated = newText.length > DELTA_CHAR_CAP;
   const kept = truncated ? newText.slice(newText.length - DELTA_CHAR_CAP) : newText; // tail bias: keep the most recent writing
@@ -58,7 +60,9 @@ export function assembleTutorDelta(pageText: string, lastRead: { at: string; cha
 // time and never again: what travels is frozen the moment the writer pressed the
 // button that names it, which is also why this takes the stretch as an argument
 // rather than reading any live selection of its own.
-export function capSelection(stretch: string): { text: string; truncated: boolean; wordsSent: number } {
+export function capSelection(rawStretch: string, whole?: string): { text: string; truncated: boolean; wordsSent: number } {
+  const at = whole === undefined ? -1 : whole.indexOf(rawStretch);
+  const stretch = at >= 0 && whole !== undefined ? forEgress(whole, { start: at, end: at + rawStretch.length }) : forEgress(rawStretch);
   if (stretch.length <= SELECTION_CHAR_CAP) return { text: stretch, truncated: false, wordsSent: 0 };
   const kept = stretch.slice(0, SELECTION_CHAR_CAP);
   // the count is of the slice actually sent, never the whole stretch [Tutor §6]
