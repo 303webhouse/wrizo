@@ -48,7 +48,7 @@ async function measure(name) {
       await js(`location.hash = '#/page/${id}'; null`);
       await app.waitFor(`!!document.querySelector('.forward-only-editor') && document.querySelector('.forward-only-editor').textContent.length > ${words * 3}`, { label: 'the page', timeout: 90000 });
       await sleep(3000);
-      await js("window.__t0 = 0; document.addEventListener('keydown', () => { window.__t0 = performance.now(); }, true); const ed = document.querySelector('.forward-only-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); null");
+      await js("(() => { window.__t0 = 0; if (!window.__ab) { window.__ab = true; document.addEventListener('keydown', () => { window.__t0 = performance.now(); }, true); } const ed = document.querySelector('.forward-only-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); return null; })()");
       await sleep(500);
       const got = { letter: [], space: [], enter: [] };
       const one = async (kind, ch, keep) => { await app.typeKeys(ch); const dt = await js(AFTER); if (keep) got[kind].push(dt); };
