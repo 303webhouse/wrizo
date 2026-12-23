@@ -5,7 +5,7 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
-const EXPECTED = 19;
+const EXPECTED = 20;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' | ' + checks[checks.length - 1].detail.slice(0, 300))); }; // eslint-disable-line no-console
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -103,6 +103,10 @@ await withHarness(async (app) => {
     } else ok('D5 at 1366 the rows are about 24 apart', !!d && d.pitch >= 22 && d.pitch <= 27, d);
   }
   await app.emulateDpr(1, 1920, 1080);
+  // Nomad (Fable, 7:19 pm: "the chosen button has two marks, its line and a short dash under it. One of them goes"): its own sand underline wobbled, so its dark edge showed as a second mark
+  await openSections('ns-1', 'nomad');
+  const one = await js(`(() => { const b = document.querySelector('.wz-sliver [data-notes-to="footnote"]'); if (!b) return null; const a = getComputedStyle(b, '::after'), c = getComputedStyle(b); return { filter: a.filter, content: a.content, shadow: c.boxShadow, under: c.textDecorationLine }; })()`);
+  ok('D6 in Nomad the chosen button has one mark: a straight line, no wobble, no underline', !!one && one.filter === 'none' && one.content !== 'none' && one.shadow === 'none' && one.under === 'none', one);
 
   await openSections('ns-plain');
   ok('F12 a Page with no notes has no fold at all', (await js(`!${FOLD}`)) && (await js("!!document.querySelector('.wz-sliver .reorg-parts-list')")), await js(`${FOLD}?.textContent ?? 'none'`));
