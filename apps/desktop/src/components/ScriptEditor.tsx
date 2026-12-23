@@ -11,6 +11,7 @@ import { restOfScript, scriptElements, scriptSections } from '../store/scriptWho
 import { namedCards } from '../store/cardNames';
 import { routeForEntry } from '../store/routeForEntry';
 import { startBoardTrip } from '../reorg/split/fullTrip';
+import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
 import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
@@ -953,6 +954,7 @@ export function ScriptEditor({ id }: { id: string }) {
     go: (place) => {
       if (place.section === id) { goOpenScript(id, place.element); return; }
       wantJump(place.section, place.element);
+      movingToSection(place.section);   // the menu stays open on Names over there, as the scene list's own jump keeps it (reorg/menuCarry.ts)
       flushNow();
       navigate(`/page/${place.section}`);
     },

@@ -82,7 +82,7 @@ await withHarness(async (app) => {
       W.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/${ids[0]}'); null`);
     await app.reload();
-    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${width}`);
+    if (!(await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", 'the script page', 60000))) shut.push(`${theme} ${width}: ` + await ev("location.href.replace(location.origin, '') + ' | splash ' + !!document.querySelector('.wz-splash') + ' | grip ' + !!document.querySelector('.wz-sliver-grip') + ' | line ' + !!document.querySelector('.script-sheet .script-el') + ' | ' + (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 140)"));
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`);
     await sleep(1500);
     return { ids, board: `sn-${tag}-b` };
