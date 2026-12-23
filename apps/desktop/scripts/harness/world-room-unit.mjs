@@ -93,8 +93,8 @@ run('W5: one tag, the Cards of all three that carry it', () => {
 run('W6: what her first mark would make; reading makes none', () => {
   const say = (k) => k;
   const made = ['people', 'map', 'timeline'].map((s) => { const f = m.firstMark(s); return [f.preset, f.nameTerm, f.boxes(say, T, () => 'id-1')]; });
-  const w = (boxes) => m.worldBoards([{ id: 'new', name: 'guideProjBoardTimeline', boxes }], 'guideProjBoardTimeline');
-  return [J(made.map((x) => x.slice(0, 2))) === J([['people-and-houses', 'guideProjBoardTtPeople'], ['map', 'boardKindMap'], ['timeline', 'guideProjBoardTimeline']]) && w(made[0][2]).people.board === 'new' && w(made[1][2]).map.board === 'new' && made[2][2].length === 0 && w(made[2][2]).timeline.board === 'new', J(made.map((x) => x.slice(0, 2)))];
+  const w = (f) => m.worldBoards([{ id: 'new', name: f[1], boxes: f[2] }], 'guideProjBoardTimeline');   // each new Board under its own name
+  return [J(made.map((x) => x.slice(0, 2))) === J([['people-and-houses', 'guideProjBoardTtPeople'], ['map', 'boardKindMap'], ['timeline', 'guideProjBoardTimeline']]) && w(made[0]).people.board === 'new' && w(made[1]).map.board === 'new' && made[2][2].length === 0 && w(made[2]).timeline.board === 'new', J(made.map((x) => x.slice(0, 2)))];
 });
 
 const drawer = m.createDrawer('The Salt Road');
