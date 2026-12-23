@@ -505,3 +505,12 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 :root[data-theme] .reorg-top-names .reorg-top-name{ min-width:5.4em; }
 /* with the Section's title gone the count stands whole and the Doc's name is what gives */
 :root[data-theme] .reorg-top-names:is([data-fit='1'], [data-fit='2']) .reorg-top-part{ flex:none; overflow:visible; }
+
+/* THE FOOTNOTES FOLD (TRUST, Dec 22): layout only. Its button, its switch and its rows take each theme's own Sections dress (the classes beside these); the chosen kind is marked under its word, never by colouring it. */
+.wz-notes-switch{ display:flex; gap:14px; padding:4px 0 6px; }
+.wz-notes-switch [aria-pressed='true']{ box-shadow:inset 0 -2px 0 var(--choice); }
+.wz-notes-list{ list-style:none; margin:0; padding:0; }
+.wz-notes-list .wz-note-row{ display:flex; align-items:baseline; gap:8px; width:100%; padding:3px 0; text-align:left; text-decoration:none; }
+.wz-note-num{ flex:0 0 1.6em; }
+.wz-note-words{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+::highlight(wz-note-jump){ background:color-mix(in srgb, var(--choice) 38%, transparent); }

@@ -50,6 +50,8 @@ import { specialOf } from '../reorg/docKinds';
 import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
+import { onWantNote, takeNote } from '../reorg/noteJump';
+import { markerAt } from '../reorg/footnotes';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
@@ -710,6 +712,25 @@ function PageEditorView({ id }: { id: string }) {
     flushNow();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinFrom]);
+  // "press one and the page goes to it" (the Footnotes fold, reorg/noteJump.ts): the mark is brought into view and lit for a moment; in Draft and Revise her caret stands just after it (never selecting it, so typing cannot replace it)
+  const showNoteRef = useRef<(label: string) => void>(() => {});
+  showNoteRef.current = (label: string) => {
+    const ed = editorRef.current;
+    const at = markerAt(textRef.current, label);
+    if (!ed || !ed.isConnected || !at) return;
+    if (mode !== 'journal') { ed.focus({ preventScroll: true }); setCaretOffset(ed, at.end, { preventScroll: true }); }
+    const range = rangeFromPlainOffsets(ed, at.start, at.end);
+    if (!range) return;
+    range.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
+    const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight;
+    if (lit && Lit) { lit.set('wz-note-jump', new Lit(range)); window.setTimeout(() => lit.delete('wz-note-jump'), 2200); }
+  };
+  useEffect(() => {
+    // two frames: after the editor's own mount has landed the caret
+    const go = () => { const label = takeNote(id); if (label !== null) requestAnimationFrame(() => requestAnimationFrame(() => showNoteRef.current(label))); };
+    go();
+    return onWantNote(go);
+  }, [id]);
   // a passive effect on purpose: the editor's own mount (a child's passive effect) lands the caret at the end and focuses, and this runs after it
   useEffect(() => {
     if (remount === 0) return;
