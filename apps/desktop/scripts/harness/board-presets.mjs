@@ -144,7 +144,9 @@ await withHarness(async (app) => {
     const bad = all.filter((c) => !cardGood(c) && !peopleGood(c));
     // PARKED (PRESETS-B, Dec 22, People and Houses): the same, and the one card is there in Machina alone. The former line, verbatim:
     //>ok(`D3 [${tag}] every card: a name, a sentence, and what it makes in words`, dressed && all.length >= 24 && bad.length === 0, { count: all.length, bad: bad.slice(0, 4) });
-    ok(`D3 [people successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses once in Machina and nowhere else`, dressed && all.length >= 24 && bad.length === 0 && all.filter(peopleGood).length === (theme === 'machina' ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
+    // PARKED (PRESETS-B, Dec 22: Flux and Arbor have Plans now, so People and Houses stands in their panels too; this holds once Plans' dresses and B1 are on one tree). The former line, verbatim:
+    //>ok(`D3 [people successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses once in Machina and nowhere else`, dressed && all.length >= 24 && bad.length === 0 && all.filter(peopleGood).length === (theme === 'machina' ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
+    ok(`D3 [Plans successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses once where Plans is (Machina, Arbor, Flux)`, dressed && all.length >= 24 && bad.length === 0 && all.filter(peopleGood).length === (['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
 
     const deckNoted = noted.filter((m) => !m.visual).map((m) => m.id);
     const faint = noted.filter((m) => !(m.ratio >= 3 && m.onCard));
