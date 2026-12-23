@@ -22,6 +22,7 @@ import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
 import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
+import { useIconTip, ViewIcon } from '../../components/ShowAs';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 
@@ -96,6 +97,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
+  const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
   const [ghost, setGhost] = useState<Ghost>(null);
@@ -492,9 +494,10 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   return (
     <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
       <div className="wz-split-board-bar">
-        <div className="wz-split-board-views" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
+        {/* the Board's own icons, in its order, dressed as they are over the Board (Fable, Dec 23, 1:11 pm); they were words in boxes */}
+        <div className="wz-split-board-views show-as" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
           {offered.map((v) => (
-            <button key={v} type="button" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} onClick={() => setView(v)}>{t(VIEW_WORD[v])}</button>
+            <button key={v} type="button" className="show-as-btn" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} {...tip.names(t(VIEW_WORD[v]))} onClick={() => { tip.hide(); setView(v); }}><ViewIcon view={v} /></button>
           ))}
         </div>
         {view === 'open' && (
@@ -544,6 +547,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
           onClose={() => popupRef.current.onClosePopup(popupBox.id)} />
       )}
       {toast.node}
+      {tip.node}
     </div>
   );
 }
