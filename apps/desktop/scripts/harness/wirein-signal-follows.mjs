@@ -11,9 +11,11 @@
 //   S3  no signal row changes faster than 0.0025 in scale or 0.005 in opacity a millisecond (a frame: 0.04 and 0.08; the old rows ease up the page; none jumps)
 //   S4  the signal for a new line starts at the page text's own size (scale 0.96 or more) and eases to its row's size: it grows out of the text it replaced
 //   S5  reduced motion (a second, shorter run): the rows are placed at once (no transition of transform or opacity on a row), and they still draw
-//   S6  cost: the frame a new line goes up in is not a long frame: at most 40 ms from the frame before it (the signal's own building is in that frame, after the layout and before the paint)
+//   S6  cost: the frame a new line goes up in is not a long frame: at most 40 ms from the frame before it, or twice this run's own median frame, whichever is larger (the signal's own building is in that
+//       frame, after the layout and before the paint). (Was: at most 40 ms. A runner whose ordinary frame is 27.6 ms reads that as the build's fault; Fable, Dec 22, 3:31 pm.)
 //   S7  a REFUSED flash budget (Fable, Dec 22, 9:25 am): the budget is refused once, at a new line, while she keeps writing: that line's signal still comes within 700 ms (the retry is not pushed back
-//       by her keys) and still eases (it starts at the text's size, not at its row's)
+//       by her keys) and still eases (it starts at the text's size, not at its row's). She writes until that line has its signal, or 3 s have passed since it went up, with a ceiling of 240 s: the run stops
+//       by LINES, not by the clock (was: 60 s, in which a slow runner never reached line 7; Fable, Dec 22, 3:31 pm). A refusal never armed stays a red.
 //   MUT the judges go RED on the trace's own shape (a line with no signal for 3 s; a row that steps 0.075 in a frame) and pass a followed, eased run; a row that moves 5 px between frames is still the same line
 // Run: node scripts/harness/wirein-signal-follows.mjs (from apps/desktop; Actions or the box).
 process.env.WS_ARBOR2 = 'default';
@@ -87,7 +89,7 @@ const synth = ({ followAt, startScale, steps, wobble = 0 }) => {
 const SEED = 'The tunnel waits for her.';
 const TEXT = 'the river ran under the window of the room where she had left her coat and the morning came in slow across the table while she kept on writing ';
 
-// one run: `mode` full (105 s, breaths, one paragraph), reduced (40 s, reduced motion) or refused (60 s, no breath, the budget refused once at a new line)
+// one run: `mode` full (105 s, breaths, one paragraph), reduced (40 s, reduced motion) or refused (no breath; the budget refused once at a new line; ends when that line has its signal or 3 s have gone, 240 s at most)
 const run = async (w, h, mode) => {
   let out = null;
   await withHarness(async (app) => {
@@ -110,7 +112,7 @@ const run = async (w, h, mode) => {
     await ev("document.querySelector('.forward-only-editor').focus({ preventScroll: true }); true");
     let ti = 0;
     const t0 = Date.now();
-    const runEnd = t0 + (mode === 'reduced' ? 40000 : mode === 'refused' ? 60000 : 105000);
+    const runEnd = t0 + (mode === 'reduced' ? 40000 : mode === 'refused' ? 240000 : 105000);   // the refused run's 240 s is a ceiling only: it stops by lines, below
     let nextBreath = t0 + 25000;
     let paragraph = mode === 'full';
     let armedAt = null;
@@ -122,6 +124,12 @@ const run = async (w, h, mode) => {
       await sleep(110);
       n += 1;
       if (mode === 'refused' && armedAt == null && n % 8 === 0 && (await lines()) >= 7) { await ev('window.__wzRefuseCompile = 1; true'); armedAt = await ev('performance.now()'); }
+      // the refused line is the first that goes up after arming: once it has its signal, or has stood 3 s without one, the run has what it came for
+      else if (mode === 'refused' && armedAt != null && n % 8 === 0) {
+        const since = await ev(`(() => { const F = window.__sf.frames; const i = F.findIndex((f) => f[0] >= ${armedAt}); return i < 0 ? [] : F.slice(Math.max(0, i - 1)); })()`);
+        const at = lineEvents(since, 5)[0];
+        if (at != null && (followMs(since, at, 3000) != null || since[since.length - 1][0] - since[at][0] > 3000)) break;
+      }
       if (mode === 'full' && Date.now() > nextBreath) { await sleep(900); nextBreath = Date.now() + 25000; }
     }
     await sleep(1500);
@@ -145,7 +153,8 @@ const judgeAll = (tag, F) => {
   const sc = judgeStart(F);
   ok(`S4 ${tag}: a new line's signal starts at the text's own size (0.96 or more) and eases to its row`, sc.pass, J({ firstScales: sc.sc }));
   const evMs = eventFrameMs(F), allMs = F.slice(1).map((x, i) => x[0] - F[i][0]);
-  ok(`S6 ${tag}: the frame a new line goes up in is not a long one (at most 40 ms; the median frame is ${r1(median(allMs))} ms)`, evMs.length >= 3 && Math.max(...evMs) <= 40, J({ eventFrameMs: evMs.map((m) => Math.round(m * 10) / 10), medianFrameMs: r1(median(allMs)) }));
+  const limit = Math.max(40, 2 * (median(allMs) ?? 0));   // was: 40 flat
+  ok(`S6 ${tag}: the frame a new line goes up in is not a long one (at most ${r1(limit)} ms, 40 or twice the median; the median frame is ${r1(median(allMs))} ms)`, evMs.length >= 3 && Math.max(...evMs) <= limit, J({ eventFrameMs: evMs.map((m) => Math.round(m * 10) / 10), medianFrameMs: r1(median(allMs)) }));
 };
 
 try {
