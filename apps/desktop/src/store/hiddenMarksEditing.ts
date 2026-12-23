@@ -18,6 +18,9 @@
 import { backspaceAt, closersAt, deleteAt, enterAt, escapeTyped, nativeRange, reabsorb, replaceRange, snapCaret, snapCaretAfterClick, stepLeft, stepRight, wordBackspaceAt, wordDeleteAt, type EditResult } from './hiddenMarks';
 import { extendSelection, placeCaret, selectionEnds } from './hiddenMarksDom';
 import { revealCaret } from './caretInView';
+import { noteAt, offNote, stepNote, wholeNotes } from './noteMarks';
+import { reorgFor } from '../reorg/flag';
+import { getTheme } from './theme';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from './clipboardFormat';
 import { getSelectionOffsets } from './caretOffset';
 import type { EditKind } from './textUndo';
@@ -120,6 +123,12 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const ins = after.slice(P, after.length - S);
     let span = nativeRange(T, P, T.length - S);
     if (span.s === span.e && ins === '') return null;
+    // a note's mark is one thing to an edit too (a phone's Backspace comes this way, with no key): cut into, it goes whole; a note line's lead is left standing
+    if (reorgFor(getTheme())) {
+      const w = wholeNotes(T, span.s, span.e);
+      if (!w) return { text: T, caret: span.e };
+      span = w;
+    }
     // a typed insertion lands where the caret SETTLES, so whether the async settle ran before the key never changes the text [hiddenMarksEditing §2]
     let settledMove = false;
     if (before.start === before.end && span.s === span.e && P === before.start) {
@@ -185,6 +194,8 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
       const text = host.plainNow();
       const r = k === 'Backspace' ? wordBackspaceAt(text, ends.focus) : wordDeleteAt(text, ends.focus);
       if (!r) return true;
+      // a note line's number stays, as with one Backspace (noteMarks.ts); elsewhere words end at spaces, so a word's delete takes a mark whole with its word
+      if (reorgFor(getTheme()) && noteAt(text, ends.focus, k === 'Backspace')?.def) return true;
       commit(r, 'atomic');
       return true;
     }
@@ -196,7 +207,8 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
       e.preventDefault();
       exit = null;
-      const step = k === 'ArrowLeft' ? stepLeft : stepRight;
+      const plain = k === 'ArrowLeft' ? stepLeft : stepRight;
+      const step = (t: string, p: number) => (reorgFor(getTheme()) ? stepNote(t, p, k === 'ArrowRight', plain) : plain(t, p));
       if (e.shiftKey) { extendSelection(el, step(text, ends.focus)); return true; }
       if (!ends.collapsed) {
         const edge = k === 'ArrowLeft' ? Math.min(ends.anchor, ends.focus) : Math.max(ends.anchor, ends.focus);
@@ -210,6 +222,11 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     }
     if (!ends.collapsed) return false;
     e.preventDefault();
+    const mark = reorgFor(getTheme()) ? noteAt(text, ends.focus, k === 'Backspace') : null;
+    if (mark) {
+      if (!mark.def) commit({ text: text.slice(0, mark.s) + text.slice(mark.e), caret: mark.s, structural: true }, 'atomic');   // one press, the whole mark; one Undo brings it back
+      return true;
+    }
     const r = k === 'Backspace' ? backspaceAt(text, ends.focus) : deleteAt(text, ends.focus);
     if (!r) return true;
     commit(r, r.structural ? 'atomic' : 'delete');
@@ -221,7 +238,8 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const ends = known !== undefined ? known : selectionEnds(el);   // #66: selectionChange reads the selection once and hands it on
     if (!ends || !ends.collapsed) return;
     const text = host.plainNow();
-    const at = fromClick ? snapCaretAfterClick(text, ends.focus) : ends.focus === clickPlaced ? clickPlaced : snapCaret(text, ends.focus);
+    let at = fromClick ? snapCaretAfterClick(text, ends.focus) : ends.focus === clickPlaced ? clickPlaced : snapCaret(text, ends.focus);
+    if (reorgFor(getTheme())) at = offNote(text, at);   // a click or a drag never leaves the caret inside a note's mark
     clickPlaced = fromClick ? at : at === clickPlaced ? clickPlaced : -1;
     if (exit && at !== exit.wsEnd) exit = null;
     // one placement per offset: if the browser canonicalises the point we chose, the next selectionchange must not retry it
@@ -261,8 +279,10 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const t = Math.min(Math.max(ends.anchor, ends.focus), text.length);
     if (s === t) return;
     e.preventDefault();
-    putOnClipboard(e.clipboardData, copyPayload(text, s, t), !el.closest('[data-talk-card]'));
-    if (e.type === 'cut') { beforeEdit = null; commit(replaceRange(text, s, t, ''), 'atomic'); }
+    // a note's mark is one thing to Copy and Cut: a selection ending inside one takes it whole; a cut that only nibbles a note line's lead cuts nothing
+    const whole = reorgFor(getTheme()) ? wholeNotes(text, s, t) : { s, e: t };
+    putOnClipboard(e.clipboardData, copyPayload(text, whole?.s ?? s, whole?.e ?? t), !el.closest('[data-talk-card]'));
+    if (e.type === 'cut' && whole) { beforeEdit = null; commit(replaceRange(text, whole.s, whole.e, ''), 'atomic'); }
   };
   el.addEventListener('copy', onCopyOrCut);
   el.addEventListener('cut', onCopyOrCut);

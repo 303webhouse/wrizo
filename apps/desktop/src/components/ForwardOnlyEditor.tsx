@@ -7,6 +7,9 @@ import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
+import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { reorgFor } from '../reorg/flag';
+import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
@@ -112,6 +115,8 @@ interface Props {
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
   lens?: 'outline' | 'bibliography' | null;
   onLensKey?: (e: KeyboardEvent) => boolean;
+  // how many notes stand in the Sections before this page's, so its drawn numbers run on (store/noteMarks.ts); absent = none
+  noteBase?: NoteBase;
   // THE INTAKE'S GATE (piece E; pages/Intake.tsx): forward-only mode only. `take` says how much of what is arriving may land; once `shut` is true nothing lands, nothing strikes and nothing composes;
   // `noPaste` makes paste and drop do nothing, her own copied words too. A host without it is unchanged.
   gate?: ForwardGate;
@@ -123,7 +128,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
+  { noteBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -146,6 +151,20 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  // THE NOTES' NUMBERS (store/noteMarks.ts): filled in after every draw (a row redrawn or the whole page), before the screen paints; a page with no marks costs one look
+  const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
+  noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
+  useLayoutEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    numberNotes(node, noteBaseRef.current);
+    // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
+    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.querySelector('.md-fn') !== null);
+    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) numberNotes(node, noteBaseRef.current); });
+    seen.observe(node, { childList: true, subtree: true });
+    return () => seen.disconnect();
+  }, []);
+  useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const onForwardRef = useRef(onForward);
@@ -250,13 +269,15 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       contentRef.current = append(contentRef.current, wordRef.current);
       wordRef.current = '';
     }
+    // a note's mark at the tip is one thing: one press takes it whole (store/noteMarks.ts)
+    const mark = reorgFor(getTheme()) ? tipMark(derivedText(contentRef.current)) : 0;
     if (forwardLockRef.current === false) {
-      contentRef.current = eraseTail(contentRef.current, 1);
+      contentRef.current = eraseTail(contentRef.current, mark || 1);
       changed();
       return;
     }
     bsRef.current += 1;
-    const r = strikeStep(contentRef.current, bsRef.current);
+    const r = strikeStep(contentRef.current, bsRef.current, mark);
     if (r.changed) {
       contentRef.current = r.content;
       noopRef.current = 0;
