@@ -2795,3 +2795,5 @@ sourceFieldPublisher=Publisher
 sourceFieldVolume=Volume (Issue)
 sourceFieldPages=Pages
 sourceFieldLink=DOI or Address
+# POLISH, Dec 23 (page numbers S2, the seam in Revise; Nick, Dec 19: in Draft the Page Settings fold says where her headers, footers and numbers show)
+reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise.
