@@ -361,6 +361,7 @@ nomad-board-window.mjs 240
 nomad-card-fields-unit.mjs 6
 nomad-card-shapes.mjs 130
 nomad-n2-rings.mjs 90
+nomad-note-box.mjs 150
 nomad-notes-home.mjs 200
 nomad-script-page.mjs 150
 nomad-room-live.mjs 13
