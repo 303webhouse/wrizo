@@ -43,17 +43,19 @@ export function enterInList(text: string, s: number, e: number): ListEdit | null
   const ls = lineStart(text, s), le = lineEnd(text, s);
   const line = text.slice(ls, le);
   const lead = readLead(line, L);
-  const at = lead.tokens.findIndex((t) => t.kind === 'number');
+  // a bullet is a list line too (Fable, Dec 23, 1:45 am): Enter carries it as it carries a number, and Enter on an empty one ends the list. A bullet has no start and no carry, so its next marker is its own.
+  const at = lead.tokens.findIndex((t) => t.kind === 'number' || t.kind.startsWith('bullet'));
   if (at < 0) return null;
   const tok = lead.tokens[at];
+  const isNum = tok.kind === 'number';
+  const markOf = (t: { text: string }): string => (isNum ? numberToken((tok.list as NumberMark).kind) : t.text);
   const col = s - ls;
   const rest = line.slice(lead.length);
   if (col < lead.length) return null;   // inside the marker's own tabs or the lead: enter's own rule
   if (col === lead.length && rest !== '') {
     // IN FRONT OF AN ITEM'S WORDS (Fable's 9:10 pm 2): an empty item opens ABOVE it and the caret stays in front of her words. The first line of a list is the one that carries its start and its carry, so a new first line takes them and the old one is plain.
-    const first = ls === 0 || !numbered(text.slice(lineStart(text, ls - 1), ls - 1));
-    const mark0 = tok.list as NumberMark;
-    const plain = lead.tokens.map((t, k) => (k === at ? numberToken(mark0.kind) : t.text)).join('');
+    const first = isNum && (ls === 0 || !numbered(text.slice(lineStart(text, ls - 1), ls - 1)));
+    const plain = lead.tokens.map((t, k) => (k === at ? markOf(t) : t.text)).join('');
     const above = first ? lead.tokens.map((t) => t.text).join('') : plain;
     const moved = first ? plain : lead.tokens.map((t) => t.text).join('');
     const out = text.slice(0, ls) + above + '\n' + moved + rest + text.slice(le);
@@ -63,13 +65,13 @@ export function enterInList(text: string, s: number, e: number): ListEdit | null
   if (col === lead.length && rest === '') {
     // an empty item: the list ends here. The tabs and the marker go; whatever else the line leads with (a quote) stays.
     const keep = lead.tokens.filter((t, k) => k !== at && t.kind !== 'tab').map((t) => t.text).join('');
-    const out = healRuns(text, text.slice(0, ls) + keep + text.slice(le)).text;   // the lines below keep their count (Fable's 9:10 pm 4)
+    const cut = text.slice(0, ls) + keep + text.slice(le);
+    const out = isNum ? healRuns(text, cut).text : cut;   // the lines below keep their count (Fable's 9:10 pm 4); a bullet has none to keep
     return { text: out, start: ls + keep.length, end: ls + keep.length };
   }
   const r = enterAt(text, s, e);
   const nl = r.text.lastIndexOf('\n', r.caret - 1) + 1;
-  const mark = tok.list as NumberMark;
-  const next = lead.tokens.map((t, k) => (k === at ? numberToken(mark.kind) : t.text)).join('');
+  const next = lead.tokens.map((t, k) => (k === at ? markOf(t) : t.text)).join('');
   const out = r.text.slice(0, nl) + next + r.text.slice(nl);
   return { text: out, start: r.caret + next.length, end: r.caret + next.length };
 }

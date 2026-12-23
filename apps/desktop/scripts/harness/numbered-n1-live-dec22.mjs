@@ -184,6 +184,17 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
     await toDraft(app);
     await sleep(400);
     await checkLevels('bullets', false);
+    // 7. ENTER CARRIES A BULLET (Fable, Dec 23, 1:45 am): the next line is a bullet at the same level, and Enter on an empty one ends the list
+    await app.evalJs(`(() => { const ed = ${ED}; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); return null; })()`);
+    await app.key('Enter'); await sleep(150);
+    await app.typeKeys('three'); await sleep(250);
+    const bulletRows = () => app.evalJs(`${ED}.querySelectorAll('.md-bullet').length`);
+    let tail = marks(await shownText(app)).split('\n');
+    ok(`${tag} L14: Enter at the end of a bullet makes the next bullet at the same level (a fourth bullet, standing two levels in)`, tail[tail.length - 1] === '\t\t- three' && (await bulletRows()) === 4, J({ tail: tail.slice(-3), n: await bulletRows() }));
+    await app.key('Enter'); await sleep(150);
+    await app.key('Enter'); await sleep(250);
+    tail = marks(await shownText(app)).split('\n');
+    ok(`${tag} L15: Enter on an empty bullet ends the list: the empty line has no marker and no new bullet stands`, tail[tail.length - 1] === '' && (await bulletRows()) === 4, J({ tail: tail.slice(-3), n: await bulletRows() }));
   });
 }
 

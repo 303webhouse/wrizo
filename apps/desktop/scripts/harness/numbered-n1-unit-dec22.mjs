@@ -3,6 +3,7 @@
 //   K1  "1." or "1)" and a space, at the start of a line, becomes the marker (and the caret stands after it); anywhere else, with no space, with a letter or with other leads in front, it stays words; a list that begins at 5 says so; under a numbered line it does not
 //   K2  ONE Undo gives her typed characters back: the editor records what she typed as its own step, then the marker on top (the em dash's order); Free Write never rewrites her words (the trigger lives in the Draft branch only)
 //   K3  Enter on a numbered line with words makes the next item (same level, same kind, never a start or a carry), and splits a bold run as it always did
+//   K9  Enter carries a bullet (every kind and level) and Enter on an empty bullet ends the list (Fable, Dec 23, 1:45 am)
 //   K4  Enter on an empty item ends the list (the tabs and the marker go); Enter with a selection, on a plain line, or in front of her words is not this key's
 //   K5  Tab goes in a level (up to five), Shift Tab comes out; on a selection it moves each numbered line; a plain line is not touched; the caret stays on its character
 //   K6  Start At and Carry On From Above rewrite the FIRST line of the list the caret is in (and only it)
@@ -62,9 +63,13 @@ function checks(T) {
   ok('K3: a bold run the caret is in closes before the break and opens after it (the marker stays out of it)', ent('#. **bo|ld**')?.t === '#. **bo**\n#. **ld**', ENT('#. **bo|ld**'));
   ok('K4: Enter on an empty item ends the list: the marker and the tabs go, nothing else', ent('#. |')?.t === '' && ent('\t#. |')?.t === '' && ent('a\n#. |')?.t === 'a\n' && ent('#. one\n#. |\n#. three')?.t === '#. one\n\n#.+ three', [ENT('#. |'), ENT('#. one\n#. |\n#. three')]);
   ok('K4: and what else the line leads with stays (a quote)', ent('> #. |')?.t === '> ', ENT('> #. |'));
-  const notMine = ['plain|', '|#. one', '- one|', '# Head|'];
+  const notMine = ['plain|', '|#. one', '|- one', '# Head|'];
   ok('K4: on a plain line, a bullet, a heading, or in the tabs ahead of the marker, Enter is not this key\'s (null: it does what it did)', notMine.every((m) => ent(m) === null), notMine.filter((m) => ent(m) !== null));
   ok('K4: with a selection it is not this key\'s either', T.enterInList('#. abc', 4, 6) === null);
+  // K9 (Fable, Dec 23, 1:45 am): ENTER CARRIES A BULLET as it carries a number, and Enter on an empty bullet ends the list
+  ok('K9: Enter at the end of a bullet with words makes the next bullet, same kind and level, caret after its marker (every kind)', ['- ', '-+ ', '-= ', '-_ ', '-} ', '-% '].every((m) => { const r = ent(m + 'one|'); return r?.t === m + 'one\n' + m && r.s === (m + 'one\n' + m).length; }) && ent('\t\t-_ one|')?.t === '\t\t-_ one\n\t\t-_ ', ENT('- one|'));
+  ok('K9: Enter on an empty bullet ends the list (tabs and marker go; a quote stays); it is not made into another bullet', ent('- |')?.t === '' && ent('\t-+ |')?.t === '' && ent('> - |')?.t === '> ' && ent('- one\n- |\n- three')?.t === '- one\n\n- three', [ENT('- |'), ENT('> - |')]);
+  ok('K9: in front of a bullet\'s words an empty bullet opens above, the caret stays before her words', ent('- |one')?.t === '- \n- one' && ent('- |one')?.s === 5, ENT('- |one'));
 
   // K5
   const sh = (marked, back, sel) => { const [t, c] = caretAt(marked); const r = T.shiftList(t, c, sel === undefined ? c : sel, back); return r ? { t: r.text, s: r.start, e: r.end } : null; };
@@ -175,7 +180,7 @@ const MUTANTS = [
   ['the trigger fires without the space', swap('listKeys.ts', "(\\d{1,2})([.)]) $/", "(\\d{1,2})([.)]) ?$/"), /^K1/],
   ['the trigger fires after a word', swap('listKeys.ts', "/^(\\t*)(\\d{1,2})", "/^(\\t*|.*? )(\\d{1,2})"), /^K1/],
   ['a list that begins at 5 does not say so', swap('listKeys.ts', "numbered(prev) || n === 1 ? null : n", "null"), /^K1/],
-  ['Enter carries the start into the next item', swap('listKeys.ts', "numberToken(mark.kind) : t.text", "numberToken(mark.kind, { start: mark.start }) : t.text"), /^K3/],
+  ['Enter carries the start into the next item', swap('listKeys.ts', "(isNum ? numberToken((tok.list as NumberMark).kind) : t.text)", "(isNum ? numberToken((tok.list as NumberMark).kind, { start: (tok.list as NumberMark).start }) : t.text)"), /^K3/],
   ['Enter on an empty item makes another item', swap('listKeys.ts', "if (col === lead.length && rest === '') {", "if (false) {"), /^K4/],
   ['Enter in front of her words is taken by the list', swap('listKeys.ts', "if (col < lead.length) return null;   // inside", "   // inside"), /^K7/],
   ['Enter in front of her words opens nothing above (the line is only moved down)', swap('listKeys.ts', "if (col === lead.length && rest !== '') {", "if (false) {"), /^K7/],
@@ -184,6 +189,7 @@ const MUTANTS = [
   ['a number taken out of the middle is not healed (the library)', swap('markRuns.ts', "if (!lost.some(Boolean)) return { text: after, edits: [] };", "return { text: after, edits: [] };"), /^H1/],
   ['the button does not heal', swap('draftFormat.ts', "const h = healRuns(text, r.text);", "const h = { edits: [], text: r.text };"), /^H1/],
   ['a heal is put in front of the first line too', swap('markRuns.ts', "if (i === 0 || j >= a.length || !numberedLine(a[i - 1])", "if (j >= a.length || (i > 0 && !numberedLine(a[i - 1]))"), /^H1/],
+  ['Enter does not carry a bullet', swap('listKeys.ts', "t.kind === 'number' || t.kind.startsWith('bullet'));\n  if (at < 0) return null;\n  const tok = lead.tokens[at];\n  const isNum", "t.kind === 'number');\n  if (at < 0) return null;\n  const tok = lead.tokens[at];\n  const isNum"), /^K9/],
   ['Enter with a selection is taken by the list', swap('listKeys.ts', "if (s !== e) return null;", ""), /^K4/],
   ['Tab goes past the fifth level', swap('listKeys.ts', "else if (level < MAX_LEVEL)", "else if (true)"), /^K5/],
   ['Tab moves a plain line too', swap('listKeys.ts', "const mine = lines.filter((l) => listed(text.slice(l.ls, l.le)));", "const mine = lines;"), /^K5/],
