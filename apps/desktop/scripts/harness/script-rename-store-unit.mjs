@@ -1,5 +1,5 @@
 // SCRIPT, RENAME EVERYWHERE'S WRITING (Fable, Dec 23: "One Undo puts every place back, on two devices too"). The real reorg/renameEverywhere.ts over an in-memory store, with the real engine, scene grouping,
-// diffEdit and the two-device script merge (store/scriptMerge.ts).
+// and the two-device script merge (store/scriptMerge.ts).
 //   W1  every Section she has is written, only the ticked places; an open page saves its typing first and takes the new lines after
 //   W2  one Undo puts every place back, every Section byte for byte
 //   W3  a line she changed since keeps her change and gets its old name back; a name she has since written over is left, and counted
@@ -43,14 +43,13 @@ try {
   const textMerge = load('../../src/store/textMerge.ts', {});
   M = load('../../src/store/scriptMerge.ts', { './textMerge': textMerge, './scriptDoc': D, './scriptText': T, './scriptMetrics': metrics });
   E = load('../../src/store/scriptRename.ts', { './scriptMetrics': metrics });
-  const marks = load('../../src/store/marks.ts', {});
   const store = {
     flushNow: () => S.log.push('flushNow'),
     getJournalEntry: (id) => (S.rows[id] ? clone(S.rows[id]) : null),
     saveScriptDoc: (id, doc) => { S.log.push('save ' + id); S.rows[id] = { ...S.rows[id], script: clone(doc), text: T.serializeScriptDoc(doc) }; },
   };
   const open = { flushOpenScript: (id) => S.log.push('flush ' + id), adoptOpenScript: (id) => S.log.push('adopt ' + id) };
-  R = load('../../src/reorg/renameEverywhere.ts', { '../store/persistence': store, '../store/scriptDoc': D, '../store/marks': marks, '../store/scriptRename': E, './search/openScript': open });
+  R = load('../../src/reorg/renameEverywhere.ts', { '../store/persistence': store, '../store/scriptDoc': D, '../store/scriptRename': E, './search/openScript': open });
 } catch (e) {
   for (const n of NAMES) ok(n, false, 'the module is not there: ' + String((e && e.message) || e).slice(0, 200));
   done();

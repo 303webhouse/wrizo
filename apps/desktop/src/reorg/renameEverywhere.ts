@@ -4,7 +4,6 @@
 // that no longer does is left and counted. The undo is a plain write like any other, so another device takes it as it takes any change (store/scriptMerge.ts). Held for this sitting only: nothing new is saved.
 import { flushNow, getJournalEntry, saveScriptDoc } from '../store/persistence';
 import { flattenScenes } from '../store/scriptDoc';
-import { diffEdit } from '../store/marks';
 import { applyRename, type RenamePlace } from '../store/scriptRename';
 import { adoptOpenScript, flushOpenScript } from './search/openScript';
 import type { ScriptDoc, ScriptEl } from '../types';
@@ -68,18 +67,32 @@ export function renameEverywhere(places: readonly RenamePlace[], from: string, t
   return { from, to, places: n, left: Math.max(0, listed - n), lines };
 }
 
+/** A line's words, spaces and marks, each on its own, with where it starts. */
+const bits = (text: string): { w: string; at: number }[] => Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+|\s+|[^]/gu), (m) => ({ w: m[0], at: m.index }));
+
+/** Where each stretch of the line the rename made stands in the line as it is now: the words both lines share, in order (the longest such run), say what each one became. -1 where she changed it since. */
+function placesNow(after: string, current: string, spans: readonly Span[]): number[] {
+  const a = bits(after), b = bits(current);
+  const longest = Array.from({ length: a.length + 1 }, () => new Int32Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) longest[i][j] = a[i].w === b[j].w ? longest[i + 1][j + 1] + 1 : Math.max(longest[i + 1][j], longest[i][j + 1]);
+  const kept = new Map<number, number>();   // where a shared word starts in the renamed line → in the line now
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i].w === b[j].w) { kept.set(a[i].at, b[j].at); i += 1; j += 1; } else if (longest[i + 1][j] >= longest[i][j + 1]) i += 1; else j += 1;
+  }
+  return spans.map((s) => {
+    const own = a.filter((t) => t.at >= s.at && t.at < s.at + s.now.length);
+    const first = own.length ? kept.get(own[0].at) : undefined;
+    return first !== undefined && own.every((t) => kept.get(t.at) === first + (t.at - own[0].at)) && current.slice(first, first + s.now.length) === s.now ? first : -1;
+  });
+}
+
 /** A line as it is now, with the rename's stretches put back where the new words still stand. */
 function putBack(line: Line, current: string): { text: string; back: number; left: number } {
   if (current === line.after) return { text: line.before, back: line.spans.length, left: 0 };
-  const e = diffEdit(line.after, current);
-  const end = e.start + e.removed;
-  let text = current, back = 0, left = 0;
-  // from the last stretch to the first, so an earlier one's place still stands
-  for (const s of [...line.spans].sort((a, b) => b.at - a.at)) {
-    const at = s.at + s.now.length <= e.start ? s.at : s.at >= end ? s.at + e.added.length - e.removed : -1;
-    if (at >= 0 && text.slice(at, at + s.now.length) === s.now) { text = text.slice(0, at) + s.was + text.slice(at + s.now.length); back += 1; } else left += 1;
-  }
-  return { text, back, left };
+  const at = placesNow(line.after, current, line.spans);
+  const found = line.spans.map((s, i) => ({ ...s, at: at[i] })).filter((s) => s.at >= 0).sort((x, y) => y.at - x.at);   // from the last to the first, so an earlier one's place still stands
+  const text = found.reduce((t, s) => t.slice(0, s.at) + s.was + t.slice(s.at + s.now.length), current);
+  return { text, back: found.length, left: line.spans.length - found.length };
 }
 
 /** One press: every place back. `back` places were put back, `left` had been changed since and stay as she made them. */
