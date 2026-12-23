@@ -12,10 +12,15 @@
 /* THE SKY IS QUIETER UNDER A BOARD, so every word on a Card reads at 4.5 or better wherever the Card lies, at the horizon too: the ember pool, which is under a page's sheet everywhere else, is down to a third. No patch behind the words */
 :root[data-nomad][data-theme='nomad'][data-nomad-board]{ --nomad-ember-alpha:.13; }
 :root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-room='light']{ --nomad-ember-alpha:.05; }
+/* the night's one bright line, the red rim of the far ridge, crosses whatever words lie on it (2.8 to 1 at dusk): under a Board it is an ember of itself */
+:root[data-nomad][data-theme='nomad'][data-nomad-board] .nomad-ridge-rim{ stroke-opacity:.18; }
 /* by day the path runs on the land, under her Cards (nomad/DoorsLayer.tsx draws it there on a Board): #nomad-room sizes its own drawings to nothing unless they say so */
 :root[data-nomad][data-theme='nomad'] #nomad-room svg.nomad-paths{ position:absolute; left:0; top:0; width:100%; height:100%; }
 /* a floating menu's × stands where the Back menu's own "?" was: the "?" steps to its left */
-:root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tabnotes{ right:54px; }
+:root[data-nomad][data-theme='nomad'][data-nomad-board][data-nomad-back-at] .wz-tutor-panel .wz-drawer-tabnotes{ right:54px; top:25px; }
+/* the view she is in, in the top bar: her act colour, dark enough by day (it was the night's orange on cream; Fable, Dec 22, 5:32 pm) */
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn:is([aria-pressed='true'], :hover, :focus-visible){ color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .show-as .show-as-btn[aria-pressed='true']{ border-color:var(--nomad-act); }
 /* the corner that sizes the canvas shows when she comes to it: at rest it drew the corner of a box that is gone */
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle{ opacity:0; transition:opacity .15s ease; }
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-canvas-resize-handle:is(:hover, :active){ opacity:1; }
@@ -26,6 +31,7 @@
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-sliver-anchor--board .wz-sliver .wz-sliver-grip{ left:0; right:auto; }
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r) - 16px); right:auto; width:16px; }
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board .wz-tutor-grip{ left:0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-on-page] .desk-frame-stage[data-board-window] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r) - 34px); width:34px; }   /* under Menus on the Page a handle is its menu's glyph, 34 across */
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .desk-frame-tutor-panel-anchor--board{ right:calc(var(--board-r) + 16px); }
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-window] .board-filter{ left:42px; right:42px; }
 
@@ -187,6 +193,7 @@
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip{ position:absolute; z-index:100002; transform:translateX(-50%); margin-top:calc(48px + 16px * var(--wz-t, 0)); display:flex; align-items:center; gap:4px; box-sizing:border-box; height:calc(40px + 2px * var(--wz-t, 0)); padding:0 10px; border-radius:0; background:var(--chrome-surface);
   box-shadow:0 18px 40px var(--nomad-lift-shadow); white-space:nowrap; cursor:default; }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip[data-clear]{ margin-top:84px; }
+:root[data-nomad][data-theme='nomad'] .nomad-shape-strip[data-placed]{ margin-top:0; }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button{ position:relative; box-sizing:border-box; height:calc(28px + 1px * var(--wz-t, 0)); padding:0 calc(12px + 1px * var(--wz-t, 0)); border:1.5px solid transparent; border-radius:15px; background:transparent; color:var(--nomad-muted);
   font-family:var(--font-ui); font-weight:500; font-size:round(nearest, calc(12px + 1px * var(--wz-t, 0)), .5px); line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .nomad-shape-strip > button::after{ content:''; position:absolute; left:0; right:0; top:-8px; bottom:-8px; }   /* the strip's whole height takes the press */

@@ -1599,7 +1599,7 @@ export function BoardEditor({ id }: { id: string }) {
           );
         })}
         {selectedBox && canTurnNow && canShape(selectedBox) && !isDragging && threadArmedFrom == null && !popupBoxId && (
-          <ShapeStrip shape={drawnShape(selectedBox)} under={outerBox(selectedBox)} pageWidthPx={pageWidthPx} label={t('cardShape')} clear={Math.cos(((drawnTurn(selectedBox) + (turnBelow(selectedBox) ? 180 : 0)) * Math.PI) / 180) < 0}
+          <ShapeStrip view={wrapRef.current ? { top: wrapRef.current.scrollTop, bottom: wrapRef.current.scrollTop + wrapRef.current.clientHeight } : null} shape={drawnShape(selectedBox)} under={outerBox(selectedBox)} pageWidthPx={pageWidthPx} label={t('cardShape')} clear={Math.cos(((drawnTurn(selectedBox) + (turnBelow(selectedBox) ? 180 : 0)) * Math.PI) / 180) < 0}
             words={{ none: t('cardShapeNone'), square: t('cardShapeSquare'), circle: t('cardShapeCircle'), triangle: t('cardShapeTriangle'), hexagon: t('cardShapeHexagon') }} onPick={(s) => pickShape(selectedBox.id, s)} />
         )}
         {/* STUDIO (behind ?studio=1): NOT PLACED YET, a band under the Cards that wait; nothing at all without the switch or without such Cards */}

@@ -75,7 +75,7 @@ export function useBoardMeasure({ wrapRef, boardMode }: {
     ro.observe(stage);
     window.addEventListener('resize', schedule);
     document.addEventListener('wz-board-moved', schedule);   // the Board was placed again (useBoardBox.ts), as when she changes theme
-    return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', schedule); document.removeEventListener('wz-board-moved', schedule); };
+    return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('wz-board-moved', schedule); window.removeEventListener('resize', schedule); };
   }, [boardMode === 'open']);   // W1: as the width measure above - re-attach when the wrap (re)mounts
   return { containerWidthPx, widthMeasured, availHeightPx };
 }
