@@ -29,7 +29,7 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     await app.emulateDpr(1, 1366, 768);
-    for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
+    for (const theme of (process.env.SEAM_THEMES || 'machina,plateau,flux,nomad').split(',')) {
       const T = `[${theme}]`;
       const open = async () => {
         await ev(`${theme === 'nomad' ? "localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1');" : ''} history.replaceState(null, '', '/?reorg=1&plans=1&notes=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/mk-a'); null`);
@@ -56,6 +56,8 @@ try {
       await ev(`window.wrizoPatchEntry('mk-a', { pageSettings: ${q({ ...SETUP, marks: [mark] })} }); window.wrizoFlushNow(); null`);
       await open();
       const got = await ev('({ over: window.__m.inSeam(), words: window.__m.words(), pieces: window.__m.marked().length, text: window.__m.text(), at: window.__m.seam()?.at })');
+      console.log(`SHAPE ${T}`, JSON.stringify(await ev(`(() => { const s = window.__m.ed().querySelector('.wz-seam'); const row = s.closest('.wz-row'); const box = (e) => [...e.getClientRects()].map((r) => [Math.round(r.top), Math.round(r.bottom), Math.round(r.left), Math.round(r.width)]);
+        return { parent: s.parentElement.className, seam: box(s), marks: window.__m.marked().map((m) => ({ box: box(m), holds: m.contains(s) })), html: row.innerHTML.replace(/>([^<]{14})[^<]{8,}([^<]{14})</g, '>$1…$2<').slice(0, 900) }; })()`)));
       ok(`M1 ${T} nothing of the highlight stands in the seam`, Array.isArray(got.over) && got.over.length === 0 && got.pieces >= 2, { over: got.over, pieces: got.pieces });
       ok(`M2 ${T} it is all still marked, on both sides of the break`, got.words === said && got.text === TEXT && got.at === s0.at, { words: got.words === said, text: got.text === TEXT, at: got.at, was: s0.at, marked: got.words.slice(0, 120) });
       await ev(`window.__m.put(${s0.at - 8}); null`);
