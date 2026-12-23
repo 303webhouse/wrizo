@@ -54,6 +54,8 @@
 :root[data-machina2][data-theme='machina'] .wz-dice-tray{ --chrome-surface:#1E262E; --ink-border-strong:#46525E; --text-hi:#E6E8EA; --text-mid:#E6E8EA; --text-low:#9AA1A8; --accent-green:#7fb069; }
 :root[data-machina2][data-theme='machina'][data-cast='neutral'] .wz-dice-tray{ --chrome-surface:#201E1B; --ink-border-strong:#4A453F; --text-hi:#E6E2DB; --text-mid:#E6E2DB; --text-low:#A09A91; }
 :root[data-arbor2][data-theme='plateau'] .wz-dice-tray{ --chrome-surface:var(--arbor2-bar); --ink-border-strong:var(--arbor2-bar-line); --text-hi:#EDE6DA; --text-mid:#BDB09A; --text-low:#BDB09A; --accent-green:#A7B27E; }
+/* on the olive by day a fill that lightens took the rolled words to 4.04: there the well goes darker than the bar instead */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-dice-tray{ --dice-fill:rgba(0, 0, 0, .18); --dice-fill-lit:rgba(0, 0, 0, .30); }
 /* Nomad: square corners on the mark, the tray and everything in it (Fable, Dec 22, 12:52 pm) */
 :root[data-theme='nomad'] .wz-dice-mark, :root[data-theme='nomad'] .wz-dice-tray, :root[data-theme='nomad'] .wz-dice-tray *{ border-radius:0 !important; }
 :root[data-theme='nomad'] .wz-dice-mark rect, :root[data-theme='nomad'] .wz-dice-tray rect{ rx:0; }
