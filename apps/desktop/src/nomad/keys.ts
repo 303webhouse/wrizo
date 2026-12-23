@@ -288,7 +288,7 @@ function gripAt(side: Side): Point | null {
 /** THE WINDOW'S SIDE (Fable, Dec 23, 2:40 pm: "By key, at the window's side ... Search floats"): the outer top corner of this side's room, for a menu nobody asked from a point. On a Board the highest point of light stood in the middle of her Cards. */
 function sideAt(side: Side): Point | null {
   const sheet = marginOf(side, 'sheet'), m = sheet && sheet[1] - sheet[0] >= FLOAT_MIN ? sheet : marginOf(side, 'words');
-  return m && m[1] - m[0] >= FLOAT_MIN ? { x: side === 'left' ? m[0] : m[1], y: standRoom()[0], r: 0 } : null;
+  return m && m[1] - m[0] >= FLOAT_MIN ? { x: side === 'left' ? m[0] : m[1], y: Math.max(standRoom()[0], ...[...document.querySelectorAll('[data-board-window] [data-filter-funnel]')].map((e) => Math.round(e.getBoundingClientRect().bottom) + 2)), r: 0 } : null;   // under a Board's filter sign, which it half hid
 }
 /** Search opens the Back menu by itself (the top row's sign, Ctrl+F, the menus' own field): it narrowed her Page, where every other menu here floats beside it. */
 subscribeSearch(() => {
