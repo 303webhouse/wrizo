@@ -193,8 +193,14 @@ const ruled = (lines) => {
   ok(files.length >= 2 && impure.length === 0, 'N0a the files import only each other and reach for nothing but arithmetic', impure.join(', '));
   const root = new URL('../../src/', import.meta.url);
   const all = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const u = new URL(e.name + (e.isDirectory() ? '/' : ''), d); if (e.isDirectory()) walk(u); else if (/\.tsx?$/.test(e.name) && !u.href.includes('/studio/land/')) all.push(u); } }; walk(root);
-  const eager = all.filter((u) => /^\s*(import|export)\s[^;]*from\s+['"][^'"]*studio\/land\//m.test(lf(fs.readFileSync(u, 'utf8')))).map((u) => u.href.split('/src/')[1]);
-  ok(eager.length === 0, 'N0b nothing else in the app loads them until it is asked (no plain import)', eager.join(', '));
+  // PARKED (TUTOR-B, Dec 23: the Map Board's acts and drawing, studio/map, import the arithmetic plainly; they are held to the same rule by N0c):
+  // const eager = all.filter((u) => /^\s*(import|export)\s[^;]*from\s+['"][^'"]*studio\/land\//m.test(lf(fs.readFileSync(u, 'utf8')))).map((u) => u.href.split('/src/')[1]);
+  // ok(eager.length === 0, 'N0b nothing else in the app loads them until it is asked (no plain import)', eager.join(', '));
+  const plainly = (dir) => new RegExp(`^\\s*(import|export)(?!\\s+type\\b)\\s[^;]*from\\s+['"][^'"]*${dir}/`, 'm');
+  const where = (u) => u.href.split('/src/')[1];
+  const eager = all.filter((u) => !u.href.includes('/studio/map/') && plainly('studio/land').test(lf(fs.readFileSync(u, 'utf8')))).map(where);
+  const early = all.filter((u) => !u.href.includes('/studio/map/') && plainly('(studio|\\.)/map').test(lf(fs.readFileSync(u, 'utf8')))).map(where);
+  ok(eager.length === 0 && early.length === 0, 'N0c nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import)', [...eager, ...early].join(', '));
 }
 
 // ---- N1 ----

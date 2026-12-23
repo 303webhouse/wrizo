@@ -1,5 +1,6 @@
 import type { Box, CardKindDef } from '../types';
 import { liveBoxes } from './boxTombstones';
+import { landRecord } from './boardLand';
 import { boardStructure, type OutlineNode } from './boardStructure';
 import { kindsOn } from './cardKinds';
 import { splitOutlineText } from './outlineRow';
@@ -22,6 +23,7 @@ export interface ShapeCard {
 }
 export interface BoardShape {
   boardKind?: Box['boardKind']; view?: Box['homeView']; canvas?: { w: number; h: number }; lanes: string[]; kinds: ShapeKind[]; cards: ShapeCard[];
+  land?: Omit<NonNullable<Box['land']>, 'at'>;   // a Map Board's land, its look and 2D or 3D; the new Board gives it its own time
 }
 export interface CardLine { id: string; title: string; lane?: string; level: number; colour?: string }
 
@@ -87,7 +89,9 @@ export function shapeFromBoard(boxes: Box[], ticked: ReadonlySet<string>): Board
       ...(card.sizedByHand ? { hand: true as const } : {}), ...keptShape(card), ...(title ? { title } : {}),
     };
   });
+  const kept = landRecord(meta?.land);
   return {
+    ...(kept?.held ? { land: { held: kept.held, ...(kept.look ? { look: kept.look } : {}), ...(kept.view ? { view: kept.view } : {}) } } : {}),
     ...(meta?.boardKind ? { boardKind: meta.boardKind } : {}), ...(meta?.homeView ? { view: meta.homeView } : {}),
     ...(meta?.canvasW && meta?.canvasH ? { canvas: { w: meta.canvasW, h: meta.canvasH } } : {}),
     lanes: (meta?.lanes ?? []).map((l) => l.title), kinds: kindShapes(defs), cards,
@@ -123,7 +127,8 @@ export function boardFromShape(shape: BoardShape, newId: () => string, now: stri
     ...none(metaId, 'board-meta'),
     ...(shape.boardKind ? { boardKind: shape.boardKind } : {}), ...(shape.view ? { homeView: shape.view } : {}),
     ...(shape.canvas ? { canvasW: shape.canvas.w, canvasH: shape.canvas.h } : {}), ...(lanes.length ? { lanes } : {}),
+    ...(shape.land ? { land: { ...shape.land, at: now } } : {}),
   };
-  const bare = !shape.boardKind && !shape.view && !shape.canvas && !lanes.length;
+  const bare = !shape.boardKind && !shape.view && !shape.canvas && !lanes.length && !shape.land;
   return [...(bare ? [] : [meta]), ...cards, ...defs];
 }

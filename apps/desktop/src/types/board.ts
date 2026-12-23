@@ -132,6 +132,10 @@ export interface CardFieldDef { id: string; name: string; type: 'text' | 'link';
 export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
 export type CardValue = string | { e: string; b?: string };   // text, or a link: the Board or Page, and the Card on it
 
+/** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
+ *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */
+export interface BoardLand { held: string; look?: string; view?: '3d'; at: string }
+
 export interface Box {
   id: string;
   cardKind?: string;
@@ -264,5 +268,7 @@ export interface Box {
   // sections. Absent/empty → the board is structureless (one default lane).
   // Titles route through deskLexicon at the call site, never raw here.
   lanes?: { id: string; title: string }[];
+  // on a Map Board's board-meta: the land she kept, a field of its own with its own time
+  land?: BoardLand;
   // linking is NOT a new shape: a card-to-card link is the EXISTING 'connection' box (connA/connB, an olive hairline BENEATH card faces, deletable, jsonb-in-`boxes`). FragmentLink is the rhizome ancestor; 'connection' is its board-side descendant. Open's thread gesture IS linking: no field added here. [index §15]
 }

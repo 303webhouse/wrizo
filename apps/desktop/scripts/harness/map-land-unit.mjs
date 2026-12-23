@@ -33,10 +33,10 @@ const load = (rel) => {
   new Function('require', 'module', 'exports', out)((p) => load(path.posix.join(path.posix.dirname(rel), p)), m, m.exports);
   return m.exports;
 };
-for (const f of ['store/boardLand.ts', 'studio/land/record.ts']) if (!fs.existsSync(new URL(f, SRC))) { ok(false, `R0 apps/desktop/src/${f} exists`); verdict(); process.exit(1); }
+for (const f of ['store/boardLand.ts', 'studio/map/record.ts']) if (!fs.existsSync(new URL(f, SRC))) { ok(false, `R0 apps/desktop/src/${f} exists`); verdict(); process.exit(1); }
 
 const L = load('studio/land/land');
-const R = load('studio/land/record');
+const R = load('studio/map/record');
 const T = load('store/boxTombstones');
 const K = load('store/boardKind');
 const S = load('store/boardStructure');
