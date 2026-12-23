@@ -1,6 +1,6 @@
 // walk-machina-dec23.mjs - WHAT THE WALK FOUND IN MACHINA'S OWN SHEETS (VISUAL-B; Fable, Dec 23, 11:00 am: "one shape of button; a fill and no outline where a fill already makes the edge; words at 4.5 to 1").
 // In Machina, night and day, at 2560 x 1250 and 1366 x 768, in the new look:
-//   M1  sign-in: "New here? Create an account" and "Forgot your password?" have 12 px of air between them, or stand on two lines (they ran together)
+//   M1  sign-in: its links have 12 px of air where they share a line, and none is broken in two (they ran together), signed out on a device that knew her and as a first visitor
 //   M2  Publish's row: every button, All and None with them, is a fill with no line, and its words are 4.5 to 1 or better (white boxes with a line by night)
 //   M3  the delete question: "Trash" is 4.5 to 1 or better on its own ground (1.97 by day)
 //   M4  the "Run Strip On" line wears the room's tone (a night box stood in the day room), its words 4.5, and "Turn Off" is a fill with no line
@@ -50,7 +50,7 @@ if (PARKED) {
       await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-theme', 'machina'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: tone, fade: 'on' }))}); true`);
       await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')", 20000);
       await ev(`document.documentElement.setAttribute('data-room', ${J(tone)}); null`);
-      await ev(`(() => { const W = window, p = W.wrizoCreateProject('Tidebreak'); W.wrizoCreateJournalPage(${J({ id: 'wm-1', text: 'The tide went out farther than anyone had seen it go.', createdAt: AT, source: 'page', origin: 'project', pageType: 'chapter' }).slice(0, -1)}, projectId: p.id }); W.wrizoFlushNow(); return true; })()`);
+      await ev(`(() => { const W = window, p = W.wrizoCreateProject('Tidebreak'); W.wrizoCreateJournalPage(${J({ id: 'wm-1', text: 'The tide went out farther than anyone had seen it go.', createdAt: AT, source: 'page', origin: 'project', pageType: 'chapter' }).slice(0, -1)}, projectId: p.id, orderIndex: 0 }); W.wrizoCreateJournalPage(${J({ id: 'wm-2', text: 'The guild met on Tuesdays.', createdAt: AT, source: 'page', origin: 'project', pageType: 'chapter' }).slice(0, -1)}, projectId: p.id, orderIndex: 1 }); W.wrizoFlushNow(); return true; })()`);
       await sleep(400);
 
       await load('/page/wm-1', tone, '.forward-only-editor');
@@ -69,17 +69,25 @@ if (PARKED) {
       o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
       o.del = await ev(`(() => { const g = vw.all('.wz-delete-go')[0]; return g ? { ratio: vw.ratio(g) } : null; })()`);
 
-      // the signed-out front door, then its sign-in face
-      process.env.WS_ANON = '1';
-      try {
-        await ev("localStorage.removeItem('wrizo-first-run-complete'); null");
+      // the signed-out front door, then its sign-in face: on the device that knew her, and as a first visitor (the links differ)
+      const face = async () => {
         await load('/', tone);
         await soft("!!document.querySelector('.wz-arrival')");
         await sleep(1500);
         if (!(await ev("!!document.querySelector('.wz-popout-forgot')"))) { await tap('.wz-arrival button', 'continue|sign in'); await sleep(1200); }
         await ev(LIB);
-        o.sign = await ev(`(() => { const a = vw.all('.wz-popout-links .wz-popout-switch')[0], b = vw.all('.wz-popout-links .wz-popout-forgot')[0]; if (!a || !b) return null; const text = (e) => { const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((r) => r.width > 0); return { l: Math.min(...rs.map((r) => r.left)), r: Math.max(...rs.map((r) => r.right)), t: Math.min(...rs.map((r) => r.top)), b: Math.max(...rs.map((r) => r.bottom)), lines: new Set(rs.map((r) => Math.round(r.top))).size }; };
-          const p = text(a), q = text(b), box = document.querySelector('.wz-popout').getBoundingClientRect(); const stacked = q.t >= p.b - 2; return { gap: Math.round(q.l - p.r), stacked, lines: [p.lines, q.lines], inside: p.l >= box.left && q.r <= box.right + 1 && q.b <= box.bottom + 1 }; })()`);
+        return ev(`(() => { const box = document.querySelector('.wz-popout'); if (!box) return null; const edge = box.getBoundingClientRect();
+          const links = vw.all('.wz-popout-links button').map((e) => { const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((r) => r.width > 0); return { l: Math.min(...rs.map((r) => r.left)), r: Math.max(...rs.map((r) => r.right)), t: Math.min(...rs.map((r) => r.top)), b: Math.max(...rs.map((r) => r.bottom)), h: Math.max(...rs.map((r) => r.height)), words: e.textContent.trim().slice(0, 12) }; });
+          const gaps = []; for (let i = 0; i < links.length; i += 1) for (let j = i + 1; j < links.length; j += 1) { const p = links[i], q = links[j]; if (Math.min(p.b, q.b) - Math.max(p.t, q.t) > 2) gaps.push(Math.round(Math.max(q.l - p.r, p.l - q.r))); }
+          return { n: links.length, gaps, broken: links.filter((q) => q.b - q.t > q.h * 1.5).map((q) => q.words), inside: links.every((q) => q.l >= edge.left && q.r <= edge.right + 1 && q.b <= edge.bottom + 1) }; })()`);
+      };
+      process.env.WS_ANON = '1';
+      try {
+        await ev("localStorage.removeItem('wrizo-first-run-complete'); null");
+        const knew = await face();
+        await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-theme', 'machina'); null");
+        const first = await face();
+        o.sign = [knew, first];
       } finally { delete process.env.WS_ANON; }
       return o;
     };
@@ -88,8 +96,8 @@ if (PARKED) {
     for (const size of [[2560, 1250], [1366, 768]]) for (const tone of ['dark', 'light']) S.push(await run(size, tone));
     const all = (f) => S.every((s) => { try { return !!f(s); } catch { return false; } }), say = (f) => J(S.map((s) => [s.tag, f(s)]));
     ok('M0 the screens under test: Machina, and the room asked for, in all four passes', all((s) => s.theme === 'machina' && s.room === (s.tag.endsWith('night') ? 'dark' : 'light')), say((s) => [s.theme, s.room]));
-    ok('M1 sign-in: the two links have air between them, or stand on two lines, inside the box', all((s) => (s.sign.stacked || s.sign.gap >= 12) && s.sign.inside && s.sign.lines.every((n) => n === 1)), say((s) => s.sign));
-    ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 5 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
+    ok('M1 sign-in: links that share a line have 12 px between them, none is broken in two, all inside the box, on both ways in', all((s) => s.sign.every((f) => f.n >= 2 && f.gaps.every((g) => g >= 12) && f.broken.length === 0 && f.inside)), say((s) => s.sign));
+    ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 6 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
     ok('M3 the delete question: "Trash" 4.5 to 1 or better on its own ground', all((s) => s.asked && s.del.ratio >= 4.5), say((s) => s.del));
     ok("M4 the Run Strip line wears the room's tone, words 4.5, \"Turn Off\" a fill with no line", all((s) => (s.tag.endsWith('night') ? s.strip.light < .2 : s.strip.light > .6) && s.strip.words >= 4.5 && s.strip.button && s.strip.ratio >= 4.5), say((s) => s.strip));
     ok('M5 Find at the Front menu\'s foot: a fill with no line, 4.5', all((s) => s.find.fill && !s.find.line && s.find.ratio >= 4.5), say((s) => s.find));
