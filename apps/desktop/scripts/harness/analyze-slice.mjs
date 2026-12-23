@@ -1,6 +1,6 @@
 // ANALYZE MY PROJECT, THE FIRST SLICE (build step 5; Fable's GO, Dec 10, 7:31 am; drawings F18 and F19). Behind ?plans=1, Machina, on a Project's document. NO AI IS CALLED: the page's fetch is stood in
 // and every request to /api/tutor/ is counted.
-//   O1  switch OFF: no card in Feedback, and with No AI on there is no Feedback tab, as today
+//   O1  switch OFF: no card in Feedback, and with No AI on the Feedback tab stays and holds her Marks, with nothing in it that asks the AI (Dec 23)
 //   O2  a loose page (no Project): no card
 //   D1  the card is at the top of Feedback; a press opens the drawer beside the Back menu; the writing page does not move
 //   D2  eight levels; Sentences, Format and Citations, and Surface are locked in Draft, and the line says so
@@ -99,7 +99,10 @@ await withHarness(async (app) => {
   const o1a = await app.evalJs(CARD);
   await open(first, { plans: '0', noAi: true });
   const o1b = await app.evalJs(TABS);
-  ok('O1: switch OFF - no card, and No AI takes the Feedback tab away, as today', !o1a && !o1b.includes('tutor') && o1b.length > 0, J({ o1a, o1b }));
+// PARKED 2026-12-23 (Fable, Dec 23 12:53 pm: Marks live in the Feedback tab, so with No AI on the tab stays and holds her Marks, and nothing in it asks the AI). The line as it stood, verbatim; live successor below:
+//   ok('O1: switch OFF - no card, and No AI takes the Feedback tab away, as today', !o1a && !o1b.includes('tutor') && o1b.length > 0, J({ o1a, o1b }));
+  const o1c = await app.evalJs("({ marks: !!document.querySelector('[data-marks]'), composer: document.querySelectorAll('.wz-tutor-convo-input').length, send: document.querySelectorAll('.wz-tutor-convo-send').length })");
+  ok('O1: switch OFF - no card, and with No AI on the Feedback tab stays and holds her Marks, with nothing in it that asks the AI (no composer, no Send)', !o1a && o1b.includes('tutor') && o1c.marks === true && o1c.composer === 0 && o1c.send === 0 && o1b.length > 0, J({ o1a, o1b, o1c }));
 
   await open('an-loose');
   ok('O2: a page in no Project has no card', (await app.evalJs(CARD)) === null && (await app.evalJs("!!document.querySelector('.wz-lens')")), J(await app.evalJs(CARD)));
