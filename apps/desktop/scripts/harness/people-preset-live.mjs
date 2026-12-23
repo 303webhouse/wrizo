@@ -118,7 +118,9 @@ await withHarness(async (app) => {
       const person = await rows();
       // PARKED (PRESETS-B, B2, Dec 22: the pickers are built, so Portrait, Crest and Seat are drawn). The former line, verbatim:
       //>ok('C1: a House Card shows History only; a Person Card shows Parent, Other Parent, Partner, House, Born, Bio', picked === true && J(house) === J(['History']) && J(person) === J(PERSON_ROWS), { picked, house, person });
-      ok('C1 [B2 successor]: a House Card shows Crest, History and Seat; a Person Card shows Parent, Other Parent, Partner, House, Born, Portrait, Bio', picked === true && J(house) === J(['Crest', 'History', 'Seat']) && J(person) === J(['Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Portrait', 'Bio']), { picked, house, person });
+      // PARKED (PRESETS-B, Dec 22, the face: Portrait and Crest left the rows). The former line, verbatim:
+      //>ok('C1 [B2 successor]: a House Card shows Crest, History and Seat; a Person Card shows Parent, Other Parent, Partner, House, Born, Portrait, Bio', picked === true && J(house) === J(['Crest', 'History', 'Seat']) && J(person) === J(['Parent', 'Other Parent', 'Partner', 'House', 'Born', 'Portrait', 'Bio']), { picked, house, person });
+      ok('C1 [face successor]: the crest and the portrait are the face now: a House Card shows History and Seat in rows, a Person Card shows Parent, Other Parent, Partner, House, Born, Bio', picked === true && J(house) === J(['History', 'Seat']) && J(person) === J(PERSON_ROWS), { picked, house, person });
 
       const setHouse = await choose('.board-popup select[data-card-link-pick][aria-label="House"]', 'Oake');
       const setParent = await choose('.board-popup select[data-card-link-pick][aria-label="Parent"]', 'Ilse Varro');
@@ -153,7 +155,9 @@ await withHarness(async (app) => {
     const n = await ev(`({ cards: document.querySelectorAll('${PANEL} .wz-bp-card').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
     // PARKED (PRESETS-B, Dec 22: Flux and Arbor have Plans now, so People and Houses stands there too; this holds once Plans' dresses and B1 are on one tree). The former line, verbatim:
     //>ok(`O [${theme}] the Board's menu closes under Presets, and there is no People and Houses`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && !n.people, { worn: worn.theme, o, n });
-    ok(`O [${theme}] [successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux and Arbor), and not in Nomad`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === (theme !== 'nomad'), { worn: worn.theme, o, n });
+    // PARKED (PRESETS-B, Dec 22: Nomad has Plans now). The former line, verbatim:
+    //>ok(`O [${theme}] [successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux and Arbor), and not in Nomad`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === (theme !== 'nomad'), { worn: worn.theme, o, n });
+    ok(`O [${theme}] [Nomad successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux, Arbor, and Nomad since Plans came to it)`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === true, { worn: worn.theme, o, n });
   }
 
   const project = async (theme) => {
