@@ -97,8 +97,8 @@ run('PL8: Find Places uses the kind she called Place: its Cards wear it, From an
   let n = 0;
   const got = m.planCards({ rows: [{ name: 'Varn', sentence: 'Varn is old.', pageId: 'p1' }], held: board, relations: [], now: T, newId: () => `n${(n += 1)}`, titleOf: (i) => i });
   const after = [...board, ...got.cards];
-  return [places(board).length === 1 && places(board)[0].id === 'k-hers' && J(fields(board, 'k-hers')) === J([['f-mood', 'Mood'], ['studio-from', 'From'], ['studio-where', 'Where']]) && got.cards.length === 1 && got.cards[0].cardKind === 'k-hers'
-    && (m.waitingCards(after).length + (m.holdsPlaced(after) ? 1 : 0)) === 1, J({ kinds: places(board).map((k) => k.id), card: got.cards[0]?.cardKind, fields: fields(board, 'k-hers') })];
+  return [J(m.kindsOn(board).map((k) => k.id)) === J(['k-hers']) && J(fields(board, 'k-hers')) === J([['f-mood', 'Mood'], ['studio-from', 'From'], ['studio-where', 'Where']]) && got.cards.length === 1 && got.cards[0].cardKind === 'k-hers'
+    && (m.waitingCards(after).length + (m.holdsPlaced(after) ? 1 : 0)) === 1, J({ kinds: m.kindsOn(board).map((k) => k.id), card: got.cards[0]?.cardKind, fields: fields(board, 'k-hers') })];
 });
 
 const passed = checks.filter((c) => c.pass).length;

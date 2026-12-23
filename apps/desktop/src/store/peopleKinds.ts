@@ -1,7 +1,7 @@
 import type { Box } from '../types';
 import type { DeskTermId } from './lexicon/terms';
 import { kindsOn, withKind, withField, moveField, fieldsOfKind } from './cardKinds';
-import { STUDIO_KIND_ID, STUDIO_FIELD_ID, STUDIO_WHERE_ID } from './studioFind';
+import { STUDIO_KIND_ID, STUDIO_FIELD_ID, STUDIO_WHERE_ID, placeKindId } from './studioFind';
 
 // PEOPLE AND HOUSES, THE TWO KINDS (PRESETS-B; Fable, Dec 22: "a special card preset for character creation with a prebuilt set of connections to other special card presets for houses/clans", Nick;
 // studio-people-brief-dec22.md). Pure. The kinds are ordinary Card kinds, written the way a kind she makes is written; only their ids are fixed (`person`, `house`, and the fields below), so the family
@@ -50,7 +50,7 @@ export function withPeopleKinds(boxes: Box[], say: (k: DeskTermId) => string, no
  *  one stays removed. With nothing to add the list comes back unchanged. No Card is made. */
 export function withPlaces(boxes: Box[], say: (k: DeskTermId) => string, now: string): Box[] {
   const have = kindsOn(boxes);
-  const kind = have.find((k) => k.id === STUDIO_KIND_ID) ?? have.find((k) => plain(k.name) === plain(say('placeKind')));
+  const kind = have.find((k) => k.id === placeKindId(boxes));
   const id = kind?.id ?? STUDIO_KIND_ID;
   let out = kind ? boxes : withKind(boxes, { id, name: say('placeKind') }, now);
   for (const [field, name, type, to] of PLACE_FIELDS) {
@@ -61,4 +61,4 @@ export function withPlaces(boxes: Box[], say: (k: DeskTermId) => string, now: st
 }
 
 /** Whether this Board's Place kind has been given the Place Card's fields: its Cards then open with their face and fields. Without them (Find Places alone) a Place Card keeps Studio's own few rows. */
-export const hasPlaceCard = (boxes: Box[]): boolean => fieldsOfKind(boxes, STUDIO_KIND_ID).some((f) => PLACE_FIELDS.some(([id]) => id === f.id));
+export const hasPlaceCard = (boxes: Box[]): boolean => fieldsOfKind(boxes, placeKindId(boxes)).some((f) => PLACE_FIELDS.some(([id]) => id === f.id));

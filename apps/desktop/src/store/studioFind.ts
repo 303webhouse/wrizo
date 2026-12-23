@@ -1,5 +1,6 @@
+import { nameKey } from './cardNames';
 import type { Box } from '../types';
-import { withKind, withField } from './cardKinds';
+import { withKind, withField, kindsOn } from './cardKinds';
 
 // STUDIO · THE FIRST PAIR, the app's pure half (TUTOR-B; Fable, Dec 14, 2:28 am). FIND PLACES and WHAT'S MISSING? on one Board. Nothing here calls the AI, reads a store or draws anything: it is the seal on the rows the server
 // sends back, "On this Board", the Cards a tick makes, where each one stands, the two Pages that disagree, and Undo. The screen (reorg/backMenu/StudioFeedback.tsx) calls it; the check (scripts/harness/studio-client-unit.mjs) runs it.
@@ -158,9 +159,10 @@ export function planCards(input: PlanInput): Plan {
   const z0 = input.held.reduce((m, b) => Math.max(m, b.z), 0);
   const made: Box[] = [];
   const placed: string[] = []; const waiting: string[] = [];
+  const kindId = placeKindId(input.held);
   const mk = (r: StudioRow, x: number, y: number, waits = false): Box => {
     const text = `${r.name}\n${r.sentence}`;
-    return { id: input.newId(), kind: 'text', x, y, w: CARD_W, h: drawn.textH(text), z: z0 + made.length + 1, text, cardKind: STUDIO_KIND_ID, fields: { [STUDIO_FIELD_ID]: { e: r.pageId }, ...(waits ? { [STUDIO_WHERE_ID]: STUDIO_WAITING } : {}) }, updatedAt: input.now };
+    return { id: input.newId(), kind: 'text', x, y, w: CARD_W, h: drawn.textH(text), z: z0 + made.length + 1, text, cardKind: kindId, fields: { [STUDIO_FIELD_ID]: { e: r.pageId }, ...(waits ? { [STUDIO_WHERE_ID]: STUDIO_WAITING } : {}) }, updatedAt: input.now };
   };
   // a Card that names a place already standing is placed from; passes repeat while a placement unlocks another
   const todo = [...rows]; const wait: StudioRow[] = [];
@@ -214,11 +216,18 @@ export function planCards(input: PlanInput): Plan {
   return { cards: made, placed, waiting, disagree };
 }
 
+/** The kind her Place Cards wear on this Board: one she made herself and called Place (by the one rule for the same name, store/cardNames.ts), else Find Places' own (Fable, Dec 22, 10:13 pm). */
+export function placeKindId(boxes: readonly Box[]): string {
+  return kindsOn(boxes as Box[]).find((k) => k.id !== STUDIO_KIND_ID && nameKey(k.name) === nameKey(STUDIO_KIND_NAME))?.id ?? STUDIO_KIND_ID;
+}
+const isPlaceCard = (boxes: readonly Box[], b: Box): boolean => b.cardKind === STUDIO_KIND_ID || b.cardKind === placeKindId(boxes);
+
 /** the kind's definition, if the Board does not hold it yet: made by the Board's own kind code (store/cardKinds.ts), a Card names its kind and the definition is the one extra entry (not a Card). [] when it is already there. */
 export function withPlaceKind(boxes: readonly Box[], now: string): Box[] {
   const list = Array.from(boxes);
-  const kind = withKind(list, { id: STUDIO_KIND_ID, name: STUDIO_KIND_NAME }, now);
-  const made = withField(withField(kind, STUDIO_KIND_ID, { id: STUDIO_FIELD_ID, name: STUDIO_FIELD_NAME, type: 'link', to: 'page' }, now), STUDIO_KIND_ID, { id: STUDIO_WHERE_ID, name: STUDIO_WHERE_NAME, type: 'text' }, now);
+  const id = placeKindId(list);   // hers where she has one: From and Where join it
+  const kind = withKind(list, { id, name: STUDIO_KIND_NAME }, now);
+  const made = withField(withField(kind, id, { id: STUDIO_FIELD_ID, name: STUDIO_FIELD_NAME, type: 'link', to: 'page' }, now), id, { id: STUDIO_WHERE_ID, name: STUDIO_WHERE_NAME, type: 'text' }, now);
   return made.filter((b) => !list.includes(b));
 }
 
@@ -231,7 +240,7 @@ export function undoCards(boxes: readonly Box[], ids: ReadonlySet<string>, now: 
 export function stopWaiting(boxes: Box[], before: readonly Box[], ids: readonly string[], now: string): Box[] {
   let out: Box[] | null = null;
   boxes.forEach((b, i) => {
-    if (!ids.includes(b.id) || b.cardKind !== STUDIO_KIND_ID || b.fields?.[STUDIO_WHERE_ID] !== STUDIO_WAITING) return;
+    if (!ids.includes(b.id) || !isPlaceCard(boxes, b) || b.fields?.[STUDIO_WHERE_ID] !== STUDIO_WAITING) return;
     const was = before.find((x) => x.id === b.id);
     if (!was || (was.x === b.x && was.y === b.y)) return;
     const { [STUDIO_WHERE_ID]: _marker, ...rest } = b.fields;
@@ -242,7 +251,7 @@ export function stopWaiting(boxes: Box[], before: readonly Box[], ids: readonly 
   return out ?? boxes;
 }
 /** does this Board hold a PLACED Place Card (a live one that is not waiting): the north mark stands only then */
-export const holdsPlaced = (boxes: readonly Box[]): boolean => liveText(boxes).some((b) => b.cardKind === STUDIO_KIND_ID && b.fields?.[STUDIO_WHERE_ID] !== STUDIO_WAITING);
+export const holdsPlaced = (boxes: readonly Box[]): boolean => liveText(boxes).some((b) => isPlaceCard(boxes, b) && b.fields?.[STUDIO_WHERE_ID] !== STUDIO_WAITING);
 
 // ---- the Pages she reads ----
 /** the Pages that start ticked on a NEW visit: only the Page this Board sits under, when there is exactly one; none, or more than one, and nothing starts ticked (Find waits for a tick). Her ticks are never saved. */
@@ -252,7 +261,7 @@ export function startTicks(sitsUnder: readonly string[]): string[] {
 }
 
 /** the Cards that stand in NOT PLACED YET on this Board (live Cards carrying the marker field): the band's count. Reads the Board's own boxes; keeps nothing. */
-export const waitingCards = (boxes: readonly Box[]): Box[] => liveText(boxes).filter((b) => b.cardKind === STUDIO_KIND_ID && b.fields?.[STUDIO_WHERE_ID] === STUDIO_WAITING);
+export const waitingCards = (boxes: readonly Box[]): Box[] => liveText(boxes).filter((b) => isPlaceCard(boxes, b) && b.fields?.[STUDIO_WHERE_ID] === STUDIO_WAITING);
 
 /** The app's own line for two Pages that disagree, in her names and her Pages' titles; it asks, it picks neither: "Salt Marsh is north of Varn in World Bible and south of Varn in Chapter 2. Which is right?" */
 export function disagreementLine(d: Disagreement, titleOf: (pageId: string) => string): string {

@@ -1,6 +1,7 @@
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn } from './cardKinds';
+import { nameKey } from './cardNames';
 
 // THE TWO PICKERS OF PEOPLE AND HOUSES, WHAT THEY LIST (PRESETS-B; B2; Fable, Dec 22: "A picture field lists the pictures on this Board; a place can be chosen from another Board of the Project"). Pure.
 // Known by the preset's fixed field ids (store/peopleKinds.ts). Both save today's link { e, b }, so nothing new is saved; an older copy lists nothing in these two and keeps what was picked.
@@ -13,7 +14,7 @@ export const picturesOn = (boxes: readonly Box[], except: string): Box[] => live
 
 /** A Board's places: live Cards of a kind named Place; Studio's found places are one such kind. */
 export function placesOn(boxes: readonly Box[], except: string): Box[] {
-  const kinds = new Set(['studio-place', ...kindsOn(boxes as Box[]).filter((k) => k.name.trim().toLowerCase() === 'place').map((k) => k.id)]);
+  const kinds = new Set(['studio-place', ...kindsOn(boxes as Box[]).filter((k) => nameKey(k.name) === 'place').map((k) => k.id)]);
   return liveBoxes(boxes as Box[]).filter((b) => b.kind === 'text' && b.id !== except && !!b.cardKind && kinds.has(b.cardKind));
 }
 
