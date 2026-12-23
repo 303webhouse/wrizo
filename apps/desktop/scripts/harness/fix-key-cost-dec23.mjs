@@ -78,11 +78,12 @@ await withHarness(async (app) => {
   const walked = await tip();
   await type('s');
   ok('K4 walked into the middle, then a letter: it lands at the tip and the caret follows it', walked === false && (await drawn()).endsWith('by the fires') && (await tip()) === true, { walked, drawn: (await drawn()).slice(-30) });
-  // K5 after a space and after Enter: the drawn caret goes on
-  const caretXY = () => ev("(() => { const c = document.querySelector('.flux-block-caret'); if (!c) return null; const r = c.getBoundingClientRect(); return r.width ? [Math.round(r.left), Math.round(r.top)] : null; })()");
-  const a = await caretXY(); await type(' '); const b = await caretXY(); await app.typeKeys('\n'); await sleep(400); const c = await caretXY(); await type('now'); const d = await caretXY();
-  ok('K5 after a space the drawn caret stands further on', !!a && !!b && b[0] > a[0] && b[1] === a[1], { a, b });
-  ok('K5 after Enter it stands on the new line, and moves with the letters there', !!b && !!c && !!d && c[1] > b[1] && d[1] === c[1] && d[0] > c[0], { b, c, d });
+  // K5 after a space and after Enter: the drawn caret stands right after her last character (the page scrolls under a new line, so it is measured against the letter, not the screen)
+  const atLast = () => ev(`(() => { const c = document.querySelector('.flux-block-caret'); const ed = ${HOST}; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, last = null; while ((n = w.nextNode())) if (n.nodeValue.replace(/\\u200b/g, '')) last = n; if (!c || !last) return null; const r = document.createRange(); r.setStart(last, last.nodeValue.length - 1); r.setEnd(last, last.nodeValue.length); const g = r.getBoundingClientRect(), b = c.getBoundingClientRect(); return { dx: Math.round(b.left - g.right), dy: Math.round((b.top + b.height / 2) - (g.top + g.height / 2)), ch: last.nodeValue.slice(-1), y: Math.round(g.top) }; })()`);
+  const near = (m) => !!m && Math.abs(m.dx) <= 4 && Math.abs(m.dy) <= 6;
+  await type(' '); await sleep(600); const sp = await atLast(); await app.typeKeys('\n'); await sleep(400); await type('now'); await sleep(900); const nx = await atLast();
+  ok('K5 after a space the drawn caret stands right after it', near(sp) && sp.ch === ' ', sp);
+  ok('K5 after Enter and three letters it stands right after the last of them, on the new line', near(nx) && nx.ch === 'w', nx);
   const dir = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'key-cost');
   fs.mkdirSync(dir, { recursive: true });
   const shot = async (name) => fs.writeFileSync(path.join(dir, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
