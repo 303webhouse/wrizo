@@ -80,16 +80,6 @@
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door:hover{ color:var(--text-hi); background:transparent; }
 /* PARKED, NOT DELETED (round 2, picture 07: the open kind wears a capsule), verbatim but for its own comment:
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door[aria-expanded='true']{ color:var(--text-hi); background:linear-gradient(var(--choice), var(--choice)) left calc(100% - 1px) / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) left bottom / 100% 3px no-repeat; } */
-:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door{ padding:6px 14px; border:1.5px solid transparent; border-radius:999px; }
-:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-doors{ gap:0 6px; }
-:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door[aria-expanded='true']{ border-color:var(--nomad-act); background:none; color:var(--nomad-act-word); }
-:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door:is(:hover, :focus-visible){ border-color:var(--nomad-act); outline:none; }
-/* what a Preset makes, listed beside it: a ground of its own, a step off the panel's (it had none in Nomad, and lay word over word on the Presets behind it) */
-:root[data-nomad][data-theme='nomad'] .wz-bp-plate{ background:var(--ink-800); border-color:transparent; box-shadow:0 12px 30px var(--nomad-lift-shadow, rgba(0, 0, 0, .4)); color:var(--nomad-ink); }
-/* the Preset under the pointer is ringed in her act colour */
-:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-card:is(:hover, :focus-visible){ outline:1.5px solid var(--nomad-act); outline-offset:-1.5px; }
-/* one layer at a time: no point of light, and no path, over the dimmed Board */
-:root[data-nomad][data-theme='nomad']:has(.deck-wizard-backdrop--presets) .nomad-doors{ visibility:hidden; }
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
 @media (max-width: 1500px){ :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-card{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; width:100%; min-height:150px; box-sizing:border-box; padding:20px; border:0; border-radius:0; box-shadow:none; background:var(--nomad-ground); color:var(--text-hi); text-align:left; }
@@ -110,9 +100,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ --ink-border-strong:var(--nomad-mark); }
 /* the page's own scrollbar: unseen at rest; thin while she scrolls, hovers on it or drags it (data-arbor2-sb, the app's one reveal); never while she writes. The last rule weighs what the "on" rule
    weighs, so it stands after it. */
-:root[data-nomad][data-theme='nomad'] :is(.mode-scroll, .desk-frame-stage--screenplay .desk-frame-scroll-cap){ --wz-sb-thumb:transparent; }
-:root[data-nomad][data-theme='nomad'] :is(.mode-scroll, .desk-frame-stage--screenplay .desk-frame-scroll-cap)[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
-:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] :is(.mode-scroll, .desk-frame-stage--screenplay .desk-frame-scroll-cap){ --wz-sb-thumb:transparent; }
+:root[data-nomad][data-theme='nomad'] .mode-scroll{ --wz-sb-thumb:transparent; }
+:root[data-nomad][data-theme='nomad'] .mode-scroll[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .mode-scroll{ --wz-sb-thumb:transparent; }
 :root[data-nomad][data-theme='nomad'] body::before{ display:none; }
 :root[data-nomad][data-theme='nomad'] body::after{ box-shadow:none; }
 
@@ -629,7 +619,6 @@
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-text-fold-head{ align-items:center; }
 /* N2 mend F (the frames beside 04a and 04b): Notes, a word in a capsule, wears no glyph's ring */
 :root[data-nomad][data-theme='nomad'] :is(.wz-tutor-panel, .wz-sliver-panel) .wz-drawer-tab:not(:is(#wz-sliver-tab-text, #wz-sliver-tab-ink, #wz-sliver-tab-parts, #wz-tutor-tab-plan, #wz-tutor-tab-tutor, #wz-tutor-tab-export))::after{ display:none; }   /* a word is never ringed: a circle ran through it with the menus laid out (Fable, Dec 22, 8:58 pm) */
-:root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tab:not(:is(#wz-sliver-tab-text, #wz-sliver-tab-ink, #wz-sliver-tab-parts, #wz-tutor-tab-plan, #wz-tutor-tab-tutor, #wz-tutor-tab-export))[aria-selected='true']{ border:1.5px solid var(--nomad-act); border-radius:999px; color:var(--nomad-act-word); }
 /* the font list shows about four faces, then scrolls inside itself, so Size and the rows follow it (picture 04a) */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .wz-type-list-inline{ max-height:176px !important; overflow-y:auto !important; }
 /* the face she wears is marked by its dot; its word stays her ink */

@@ -45,7 +45,7 @@ await withHarness(async (app) => {
     const many = await ev("(() => { const l = document.querySelector('.board-lanes'), r = l.getBoundingClientRect(); return { lanes: [...document.querySelectorAll('.board-lane')].map((e) => Math.round(e.getBoundingClientRect().width)), scrolls: l.scrollWidth > l.clientWidth + 10, right: r.right, vw: innerWidth }; })()");
     ok(`L4 ten lanes keep their width and the row scrolls inside the Board [${name}]`, many.lanes.length >= 10 && many.lanes.every((w) => w >= 239) && many.scrolls && many.right <= many.vw + 1, many);
     const quiet = before === await saved('bl-3'); await show('bl-3', 'storyboard');
-    const moved = await ev("(() => { const c = document.querySelector('[data-sb-card=\"c-b\"] select'); if (!c) return null; const o = [...c.options].find((x) => /Lane 2/.test(x.textContent)); c.value = o.value; c.dispatchEvent(new Event('change', { bubbles: true })); return o.value; })()"); await sleep(1200);
+    const moved = await ev("(() => { const c = document.querySelector('[data-sb-card=\"c-b\"] select'); if (!c) return null; const o = [...c.options].find((x) => /Lane 2/.test(x.textContent)); c.value = o.value; c.dispatchEvent(new Event('change', { bubbles: true })); return o.value; })()"); await sleep(3200);   // the Board saves two seconds after her last act (AUTOSAVE_MS)
     ok(`L5 opening saves nothing, and the picker moves a Card [${name}]`, quiet && !!moved && JSON.parse(await saved('bl-3')).find((b) => b.id === 'c-b').laneId === 'l1', { quiet, moved });
   }
 });

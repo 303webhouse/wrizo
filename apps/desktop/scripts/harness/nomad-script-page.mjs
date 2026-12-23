@@ -40,6 +40,7 @@ await withHarness(async (app) => {
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad-doors-named', '1'); history.replaceState(null, '', '/#/'); null");
   await app.reload(); await up();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoFlushNow === 'function'", { label: 'the seams, before the seed', timeout: 20000 });
   await ev(`window.wrizoCreateJournalPage({ id: 'sp-1', text: '', createdAt: ${J(AT)}, origin: 'loose', source: 'page', pageType: 'script', script: ${J({ v: 1, scenes: Array.from({ length: 26 }, (_, i) => SCENE(i + 1)) })} });
     window.wrizoCreateJournalPage({ id: 'sp-page', text: 'The harbour was quiet when she arrived.', createdAt: ${J(AT)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
   await sleep(400);

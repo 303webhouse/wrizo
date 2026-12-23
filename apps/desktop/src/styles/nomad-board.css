@@ -229,3 +229,22 @@
 
 /* the Board's view icons (and the Guide's doors) take Nomad's own ink: the ported Machina rule gave them its steel, 1.9 to 1 on the day ground */
 :root[data-nomad][data-theme='nomad'][data-nomad-room] :is(.walk-nav, .walk-doors, .walk-rail, .show-as){ --accent-door:var(--nomad-muted); }
+
+/* ---------- WORDS IN CAPSULES, AND PRESETS IN ROUND 2'S DRESS (Fable, Dec 22, 10:13 and 10:29 pm; picture 07). Here and not in nomad-v1.css, which draws no line at all (nomad-s1 S2) ---------- */
+/* a tab that is a word, where its menu does not float */
+:root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tab:not(:is(#wz-sliver-tab-text, #wz-sliver-tab-ink, #wz-sliver-tab-parts, #wz-tutor-tab-plan, #wz-tutor-tab-tutor, #wz-tutor-tab-export))[aria-selected='true']{ border:1.5px solid var(--nomad-act); border-radius:999px; color:var(--nomad-act-word); }
+/* a screenplay's sheets scroll in the frame's own box: its bar is a Page's, unseen at rest (nomad-v1.css has the Page's three lines) */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage--screenplay .desk-frame-scroll-cap{ --wz-sb-thumb:transparent; }
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage--screenplay .desk-frame-scroll-cap[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .desk-frame-stage--screenplay .desk-frame-scroll-cap{ --wz-sb-thumb:transparent; }
+/* Presets on a Board: the open kind is a capsule */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door{ padding:6px 14px; border:1.5px solid transparent; border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-doors{ gap:0 6px; }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door[aria-expanded='true']{ border-color:var(--nomad-act); background:none; color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-door:is(:hover, :focus-visible){ border-color:var(--nomad-act); outline:none; }
+/* what a Preset makes, listed beside it: a ground of its own, a step off the panel's (it had none in Nomad, and lay word over word on the Presets behind it) */
+:root[data-nomad][data-theme='nomad'] .wz-bp-plate{ background:var(--ink-800); border-color:transparent; box-shadow:0 12px 30px var(--nomad-lift-shadow, rgba(0, 0, 0, .4)); color:var(--nomad-ink); }
+/* the Preset under the pointer is ringed in her act colour */
+:root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-card:is(:hover, :focus-visible){ outline:1.5px solid var(--nomad-act); outline-offset:-1.5px; }
+/* one layer at a time: no point of light, and no path, over the dimmed Board */
+:root[data-nomad][data-theme='nomad']:has(.deck-wizard-backdrop--presets) .nomad-doors{ visibility:hidden; }
