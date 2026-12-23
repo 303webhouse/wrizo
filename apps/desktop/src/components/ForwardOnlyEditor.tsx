@@ -9,6 +9,7 @@ import { applyFormat, formatShortcutAction, type FormatAction } from '../store/d
 import { enterInList, shiftList, startList } from '../store/listKeys';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, getSelectionOffsets, setCaretOffset as setPlainOffset, setSelectionOffsets } from '../store/caretOffset';
@@ -16,7 +17,7 @@ import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
-import { compositionDraft, planHost, runElementHtml, styleRun, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
+import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
@@ -158,10 +159,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   useLayoutEffect(() => {
     const node = hostRef.current;
     if (!node) return;
+    printCites(node);
     numberNotes(node, noteBaseRef.current);
     // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
-    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.querySelector('.md-fn') !== null);
-    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) numberNotes(node, noteBaseRef.current); });
+    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.classList.contains('md-cite') || n.querySelector('.md-fn, .md-cite') !== null);
+    // a page with no mark and no cite on it does no work here (a live list answers that without walking what changed)
+    const marks = node.getElementsByClassName('md-fn'), cites = node.getElementsByClassName('md-cite');
+    const seen = new MutationObserver((changes) => { if ((marks.length || cites.length) && changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { printCites(node); numberNotes(node, noteBaseRef.current); } });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);
@@ -839,9 +843,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     // Collapse to the end of the host (the live insertion point). The only
     // non-flow children (placeholder, nudge) are absolutely positioned and
     // rendered BEFORE the runs, so the last in-flow node is always the editable
-    // word — keeping this a valid caret/insertion point.
+    // word — keeping this a valid caret/insertion point. The caret stands INSIDE the word span, after its text node (writeWord), so a letter moves nothing:
+    // when it is already there it is not placed again, and those who listen for it are told, as placing it told them (the drawn caret, the way back, the page breaks).
+    const word = el.lastElementChild && el.lastElementChild.classList.contains('fo-word') ? el.lastElementChild : null;
+    const tip = word ?? el;
+    if (sel.isCollapsed && sel.anchorNode === tip && sel.anchorOffset === tip.childNodes.length) { setTimeout(() => document.dispatchEvent(new Event('selectionchange')), 0); return; }
     const range = document.createRange();
-    range.selectNodeContents(el);
+    range.selectNodeContents(tip);
     range.collapse(false);
     sel.removeAllRanges();
     sel.addRange(range);
@@ -993,7 +1001,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const el = host && host.lastElementChild && host.lastElementChild.classList.contains('fo-word') ? host.lastElementChild : null;
     if (!el) { wordWritten.current = { el: null, html: '' }; return; }
     if (wordWritten.current.el === el && wordWritten.current.html === wordHtml) return;
-    el.innerHTML = wordHtml;
+    writeWord(el, wordHtml);
     wordWritten.current = { el, html: wordHtml };
   });
 

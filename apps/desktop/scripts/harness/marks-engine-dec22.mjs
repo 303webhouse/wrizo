@@ -181,7 +181,11 @@ async function checks(src) {
   const readers = [];
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && p !== FILE && /from '[^']*store\/marks'|from '\.\/marks'|from '\.\.\/store\/marks'|pageSettings\??\.marks|\.marks\b.*pageSettings/.test(lf(fs.readFileSync(p, 'utf8')))) readers.push(path.relative(SRC, p)); });
   walk(SRC);
-  ok('P3: NOTHING WRITES A MARK until its screens exist: no other file in src reads the module or `pageSettings.marks`', readers.length === 0, readers);
+  // TIP 0 (INK, Dec 23; Fable's brief of 8:30 am): the files that may READ the engine or `pageSettings.marks` are the five tip 0 gave a door (the Undo step's types, the join of two devices, a Section's split and join, saveJournalEntry's guard, the key's type); nothing else, and NOTHING MAKES A MARK until the screens exist: none of them calls makeMark or addMark.
+  const TIP0 = ['store/carryMarks.ts', 'store/markActs.ts', 'store/partMarks.ts', 'store/persistence/journal.ts', 'types/page.ts'];
+  const strangers = readers.filter((r) => !TIP0.includes(r.split(path.sep).join('/')));
+  const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8'))));
+  ok('P3: NOTHING MAKES A MARK until its screens exist: only tip 0\'s five files read the module or `pageSettings.marks`, and none of them calls makeMark or addMark', strangers.length === 0 && makers.length === 0, { strangers, makers }); void readers;
 
 
   // X  THE SIX

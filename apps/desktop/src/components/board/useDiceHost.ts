@@ -17,7 +17,17 @@ import type { Box } from '../../types';
 
 const NAMED_W = 0.2;   // a name's Card is a small one, the width Studio's place Cards have
 
-export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway }: {
+/** Where a Card opens while the tray is up (Fable, Dec 22, 8:58 pm: at the side, not in the middle): the Board's right, ending above the tray. None when the tray is shut, or when too little room would be left. */
+export function cardAside(wrap: HTMLElement | null): { top: number; right: number; width: number; bottom: number } | null {
+  const tray = wrap?.parentElement?.querySelector<HTMLElement>('.wz-dice-tray:not([hidden])');
+  if (!wrap || !tray) return null;
+  const w = wrap.getBoundingClientRect(), t = tray.getBoundingClientRect();
+  const top = Math.max(8, Math.round(w.top + 8)), bottom = Math.max(8, Math.round(window.innerHeight - t.top + 8));
+  if (window.innerHeight - top - bottom < 260) return null;
+  return { top, bottom, right: Math.max(8, Math.round(window.innerWidth - w.right + 8)), width: Math.min(460, Math.max(320, Math.round(w.width * 0.34))) };
+}
+
+export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote }: {
   id: string;
   t: (term: DeskTermId) => string;
   boxes: Box[];
@@ -32,6 +42,8 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
   fieldsOn: boolean;
   /** a dice press wrote: the Board's own Undo, up from an earlier act, goes, so it cannot take that act back in this one's place (the tray has its own) */
   putAway: () => void;
+  /** a press changed this Card's own words: an open editor of it must be made again, or its next keystroke would write the old words back */
+  wrote: (boxId: string) => void;
 }): DiceHost {
   // the one selected Card she writes on herself: not a group, a Sheet, a picture, a ported Page's Card or a saved talk
   const chosen = boxes.find((b) => b.id === selectedId);
@@ -67,7 +79,8 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
     if (card?.empty) {
       const into = card.id;
       setBoxes((prev) => prev.map((b) => (b.id === into && !(b.text ?? '').trim() ? withCardText(b, word) : b)));
-      return () => setBoxes((prev) => prev.map((b) => (b.id === into && b.text === word ? withCardText(b, '') : b)));
+      wrote(into);
+      return () => { setBoxes((prev) => prev.map((b) => (b.id === into && b.text === word ? withCardText(b, '') : b))); wrote(into); };
     }
     const at = place();
     const placement = addPlacement(boardMode, boxesRef.current);

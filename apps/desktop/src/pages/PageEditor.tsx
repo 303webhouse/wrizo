@@ -15,6 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
+import { ExportWindow } from '../reorg/ExportWindow';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -52,7 +53,10 @@ import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
-import { noteBase, type NoteBase } from '../store/noteMarks';
+import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
+import { citesIn, printCites, setCitePrinter } from '../store/citeMarks';
+import { citePrinterFor, sourceCards } from '../store/citePrinter';
+import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
@@ -268,6 +272,9 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG: the whole-Doc publishing view laid over the paper (reorg/PublishView.tsx). Session state only: saved nowhere, and gone when she leaves the page.
   const [publishing, setPublishing] = useState(false);
   useEffect(() => { setPublishing(false); }, [entry.id]);
+  // THE EXPORT WINDOW (Fable, Dec 23; Machina first): over the app, the page under it untouched. Session state only; the sheet it came from stays as it was, and the two share one pick of what goes out.
+  const [exporting, setExporting] = useState(false);
+  useEffect(() => { setExporting(false); }, [entry.id]);
   useEffect(() => { clearAskedReturn(); }, [id]);   // the return chip's press is spent once this page has opened
   // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx): 'side' = she is in it with the right side up, 'in' = she closed the side and stayed. Session state only, like publishing: saved nowhere.
   const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
@@ -721,12 +728,35 @@ function PageEditorView({ id }: { id: string }) {
   }, [joinFrom]);
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
+  // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
+  const baseRef = useRef(notesBefore);
+  baseRef.current = notesBefore;
+  useEffect(() => {
+    const print = () => { setCitePrinter(citePrinterFor(id, dt)); const ed = editorRef.current; if (ed) { printCites(ed); numberNotes(ed, baseRef.current); } };
+    print();
+    return subscribe(() => { if (editorRef.current?.querySelector('.md-cite')) print(); });
+  }, [id]);
+  // a press on a cite opens its Source Card beside the page, by the dock a linked Card already opens in (no departure; the page stays)
+  useEffect(() => {
+    const press = (e: MouseEvent) => {
+      const cite = (e.target as Element | null)?.closest?.('.forward-only-editor .md-cite');
+      if (!cite || cite.closest('.wz-letter-measure') || !window.getSelection()?.isCollapsed) return;
+      const source = sourceCards().get(cite.getAttribute('data-cite') ?? '');
+      if (!source) return;
+      setLinkDock(id, { entryId: source.boardId, boxId: source.box.id });
+      document.dispatchEvent(new Event('wz-link-dock-open'));
+    };
+    document.addEventListener('click', press);
+    return () => document.removeEventListener('click', press);
+  }, [id]);
   useEffect(() => {
     const read = () => {
       const here = getJournalEntry(id);
+      if (!here?.text?.includes('[^') && !here?.text?.includes('[@')) return;   // no mark and no cite on this Page, nothing to count: this runs on every change in the store
       const doc = here ? partsOfDoc(here) : null;
       const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
-      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); return markersIn(r.body).filter((l) => noted.has(l)); });
+      const chicago = layoutStyleFor(styleGuideOf(id) ?? 'none') === 'chicago';
+      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); const hers = markersIn(r.body).filter((l) => noted.has(l)); return chicago ? [...hers, ...citesIn(r.body).map((_, i) => `cite:${i}`)] : hers; });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
     };
     read();
@@ -736,7 +766,9 @@ function PageEditorView({ id }: { id: string }) {
   const showNoteRef = useRef<(label: string) => void>(() => {});
   showNoteRef.current = (label: string) => {
     const ed = editorRef.current;
-    const at = markerAt(textRef.current, label);
+    // the list names a cite '@' and its place among this Section's cites (reorg/PartsList.tsx)
+    const cite = label.startsWith('@') ? citesIn(textRef.current)[Number(label.slice(1))] : undefined;
+    const at = label.startsWith('@') ? (cite ? { start: cite.start, end: cite.end } : null) : markerAt(textRef.current, label);
     if (!ed || !ed.isConnected || !at) return;
     if (mode !== 'journal') { ed.focus({ preventScroll: true }); setCaretOffset(ed, at.end, { preventScroll: true }); }
     const range = rangeFromPlainOffsets(ed, at.start, at.end);
@@ -1701,8 +1733,8 @@ function PageEditorView({ id }: { id: string }) {
                with ink on it. */
             inkPermission={inkPermission}
             /* THE REORG - the Part arrows cap the page's own scrollbar from the paper's overlay slot (switch off: exactly today's readouts) */
-            readouts={unborn ? undefined : reorgTop
-              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
+                        readouts={unborn ? undefined : reorgTop
+              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={barTheme === 'machina' ? () => setExporting(true) : undefined} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
               : <FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />}
             framed
             firstRunGateActive={gateActive}
@@ -1716,6 +1748,8 @@ function PageEditorView({ id }: { id: string }) {
         {chooser}
 
         {publishDialog}
+        {/* a portal to the body: it stands over everything and takes no room here */}
+        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
@@ -1794,6 +1828,8 @@ function PageEditorView({ id }: { id: string }) {
 
       {chooser}
       {publishDialog}
+        {/* a portal to the body: it stands over everything and takes no room here */}
+        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
       {headingPopEl}
     </div>
   );

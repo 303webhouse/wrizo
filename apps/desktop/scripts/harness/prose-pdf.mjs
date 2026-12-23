@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
+import { outOf, rowOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 process.env.WS_REORG = '1';
@@ -79,7 +80,9 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
     await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]');
-    await app.waitFor("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", { label: 'the Publish view', timeout: 8000 }).catch(() => {});
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // await app.waitFor("!!document.querySelector('[data-reorg-pub] [data-pub-export]')", { label: 'the Publish view', timeout: 8000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('[data-reorg-pub] [data-pub-export], [data-reorg-pub] [data-pub-window]')", { label: 'the Publish view', timeout: 8000 }).catch(() => {});
     await sleep(400);
   };
   const rows = async () => {
@@ -90,7 +93,9 @@ await withHarness(async (app) => {
   const download = async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prose-pdf-'));
     await app.enableDownloads(dir);
-    const pressed = await press('[data-reorg-pub] [data-pub-export="pdf"]');
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // const pressed = await press('[data-reorg-pub] [data-pub-export="pdf"]');
+    const pressed = await app.evalJs(outOf('pdf'));
     let file = null;
     const deadline = Date.now() + 9000;
     while (pressed && !file && Date.now() < deadline) {
@@ -103,15 +108,21 @@ await withHarness(async (app) => {
       }
     }
     const read = file ? readPdf(file.bytes) : { pdf: false, courier: false, runs: [], texts: [] };
-    const said = await app.evalJs("document.querySelector('[data-pub-said]')?.textContent ?? ''");
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // const said = await app.evalJs("document.querySelector('[data-pub-said]')?.textContent ?? ''");
+    const said = await app.evalJs("window.__said || (document.querySelector('[data-pub-said]')?.textContent ?? '')");
     return { pressed, name: file?.name ?? null, said, files: fs.readdirSync(dir).length, ...read };
   };
 
   for (const theme of ['machina', 'plateau', 'flux']) {
     await open(theme);
-    const row = await app.evalJs("[...document.querySelectorAll('[data-reorg-pub] [data-pub-export]')].map((b) => ({ k: b.getAttribute('data-pub-export'), t: b.textContent.trim(), seen: b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().right <= innerWidth && b.getBoundingClientRect().bottom <= innerHeight }))");
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // const row = await app.evalJs("[...document.querySelectorAll('[data-reorg-pub] [data-pub-export]')].map((b) => ({ k: b.getAttribute('data-pub-export'), t: b.textContent.trim(), seen: b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().right <= innerWidth && b.getBoundingClientRect().bottom <= innerHeight }))");
+    const row = await app.evalJs(rowOf);
     const btn = row.find((b) => b.k === 'pdf');
-    ok(`PDF ${theme}: Publish's Export row offers PDF beside the formats it had`, !!btn && /^pdf$/i.test(btn.t) && btn.seen && ['docx', 'md', 'txt', 'html'].every((k) => row.some((b) => b.k === k && b.seen)), { row });
+    // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+    // ok(`PDF ${theme}: Publish's Export row offers PDF beside the formats it had`, !!btn && /^pdf$/i.test(btn.t) && btn.seen && ['docx', 'md', 'txt', 'html'].every((k) => row.some((b) => b.k === k && b.seen)), { row });
+    ok(`PDF ${theme}: Publish's Export row offers PDF beside the formats it had`, !!btn && /^pdf(\s+\.pdf)?$/i.test(btn.t) && btn.seen && ['docx', 'md', 'txt', 'html'].every((k) => row.some((b) => b.k === k && b.seen)), { row });
     const before = await rows();
     const f = await download();
     const bold = f.runs.find((r) => r.text.trim() === 'late');

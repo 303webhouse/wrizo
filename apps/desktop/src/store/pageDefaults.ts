@@ -1,5 +1,6 @@
 import type { PageSettings } from '../types';
 import { wholePageSettings } from './wholePageSettings';
+import { withoutMarks } from './carryMarks';
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
 
@@ -41,7 +42,7 @@ function dressOnly(v: PageSettings | null): PageSettings | null {
   void menuType; void middleTab; void menuShown;   // the type is a fact about THIS page (Fable, Dec 22), as its style guide is
   void kind; void styleGuide; void template; void hiddenPlanCards; void name; void level; void color; void lengthLimit; void nomadSky; void own; void ownGone;
   delete (dress as Record<string, unknown>).export;   // the Export window's memory (Nick, Dec 21; reorg/exportMemory.ts) is a fact about THIS page, never dress
-  return dress as PageSettings;
+  return withoutMarks(dress as PageSettings);   // her marks (Marks tip 0) are about THESE words: "Set as my default" on a marked Page must never put them on every future page (the strip lives in carryMarks.ts: this road names no `marks`, as the egress census wants)
 }
 
 // a page BORN now is born at 11 pt; a page that already exists keeps reading PAGE_SIZE_DEFAULT (12) through its absent size, so nothing is rewritten and no field is new; the writer's own default dress comes first, with its own size if it set one, else the app's floor (PAGE_SETTINGS_FALLBACK) [pageDefaults §3]

@@ -77,6 +77,8 @@ export function caretRow(sel: Selection | null, within: Element | null): HTMLEle
     if (!kids.length) return null;
     return kids[Math.max(0, Math.min(sel.anchorOffset, kids.length - 1))] as HTMLElement;
   }
+  // Free Write's caret stands INSIDE the word she is on now, not beside it (FIX, Dec 23): the editor's own child that holds it is her row, as it was. Without this Flux's block stayed behind when the page rose after Enter
+  if (within.matches('.forward-only-editor')) for (let kid: Element | null = ae; kid; kid = kid.parentElement) if (kid.parentElement === within) return kid as HTMLElement;
   return null;
 }
 

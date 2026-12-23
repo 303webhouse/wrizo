@@ -239,6 +239,9 @@
 /* ---- THE FOOTER AND ITS ONE "+" (Nick, Dec 2: A5-A7; FluxFoot.tsx, DeskInstrument.tsx). "N WORDS · N CONNECTIONS · PG n/m" in one voice and one size, the + right after the
    page number. The lane stands behind the writing column and takes no pointer, so while it holds the + its layer is lifted (the lane never overlaps the page), and the
    + alone takes the press. No + while the Typewriter's zoom is on. ---- */
+/* A SCREENPLAY'S PAGE NUMBER STANDS UNDER ITS PAGE (Fable, Dec 23): its sheets scroll the frame's whole height, so "PG 1/3 +" stood on her last line. The scroll ends above the lane an ordinary Page keeps;
+   always, so nothing resizes while she types and the foot is hidden. Free Write's zoomed column keeps the frame. */
+:root[data-flux3][data-theme='flux'] .desk-frame-stage--screenplay:not(:has(.mode-pagecol[data-zoom='true'])) > .desk-frame-scroll-cap{ margin-bottom:var(--fx3-paper-fence); }
 :root[data-flux3][data-theme='flux'] .flux3-foot{ display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
 :root[data-flux3][data-theme='flux'] :is(.flux3-foot, .flux3-foot .wz-pagecount, .flux3-foot-sep){ margin:0; font-family:var(--font-chromeLabel); font-weight:600; font-size:10px; line-height:18px; letter-spacing:.14em;
   text-transform:uppercase; color:var(--f3-room-quiet); }

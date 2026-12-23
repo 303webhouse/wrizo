@@ -37,6 +37,22 @@
 .wz-name-mark:hover{ color:var(--text-hi); }
 .wz-name-mark-kept{ cursor:default; }
 .wz-names-empty{ margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+/* a story's Card she hasn't mentioned yet (reorg/StoryNamesTab.tsx) */
+.wz-name-row[data-quiet] .wz-name{ color:var(--text-mid); }
+/* FIRST NAMES (reorg/FirstNameOffer.tsx): the small grey offer beside a count, and the line after its press, with Undo */
+.wz-name-offer{ min-width:var(--sz-press-min); min-height:var(--sz-press-min); margin:0 4px 0 0; padding:0 4px; background:none; border:0; border-radius:0; font:inherit; font-size:var(--sz-floor); color:var(--text-mid); cursor:pointer; white-space:nowrap; }
+.wz-name-offer:hover{ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+.wz-name-offer:focus-visible, .wz-names-undo:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-names-taken{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0; padding:0 8px; color:var(--text-mid); line-height:1.5; }
+.wz-names-undo{ min-height:var(--sz-press-min); margin:0; padding:0 6px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); border:0; border-radius:0; font:inherit; color:var(--text-hi); cursor:pointer; }
+.wz-sb-list li{ display:flex; align-items:center; }
+.wz-sb-list li .wz-sb-card{ flex:1; min-width:0; }
+.wz-sb-list li .wz-name-offer{ flex:none; }
+/* at a narrow menu the marks keep to the Sections column on a row with an offer, so the offer and its count stay under the pointer */
+@container wz-names (max-width:439.98px){
+  .wz-name-row[data-offer-row] .wz-name-marks{ grid-column:3 / 4; }
+  .wz-name-row[data-offer-row]:hover .wz-name-speeches, .wz-name-row[data-offer-row]:focus-within .wz-name-speeches{ visibility:visible; }
+}
 @container wz-names (min-width:440px){
   .wz-names-speeches-col, .wz-name-speeches{ padding-left:32px; }
 }
@@ -49,8 +65,47 @@
 @container wz-names (max-width:259.98px){
   .wz-names-head{ letter-spacing:normal; text-transform:none; }
 }
-:root[data-theme='nomad'] .wz-names:not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] :is(.wz-names, .wz-rn):not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
 :root[data-theme='nomad'] .wz-name-row:not(#_){ min-height:44px; }
+
+/* RENAME EVERYWHERE, in the Names tab (SCRIPT, Dec 23; menus-r2 06 and menus-2 11; reorg/ScriptRename.tsx). The list runs to the foot of the tab, its two buttons held there. */
+.wz-rn{ display:flex; flex-direction:column; gap:12px; font-size:var(--sz-menu-row-words); color:var(--text-hi); }
+.wz-rn p{ margin:0; }
+.wz-rn-top{ display:flex; align-items:center; gap:10px; }
+.wz-rn-back{ display:inline-flex; align-items:center; justify-content:center; width:var(--sz-btn-h); height:var(--sz-btn-h); padding:0; background:color-mix(in srgb, var(--text-hi) 8%, transparent); border:0; color:var(--text-hi); cursor:pointer; }
+.wz-rn-title{ font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-rn-names{ display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:8px; align-items:center; }
+.wz-rn-old, .wz-rn-new{ box-sizing:border-box; min-width:0; width:100%; height:var(--sz-btn-h); padding:0 10px; font:inherit; color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 6%, transparent); border:0; border-bottom:2px solid transparent; border-radius:0; }
+.wz-rn-old{ color:var(--text-mid); text-transform:uppercase; }
+.wz-rn-new:focus{ outline:none; border-bottom-color:var(--brass); }
+.wz-rn-arrow{ color:var(--text-mid); }
+.wz-rn-stands{ line-height:1.45; }
+.wz-rn-count{ font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-rn-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.wz-rn-row{ display:grid; grid-template-columns:auto auto minmax(0, 1fr); gap:10px; align-items:start; cursor:pointer; line-height:1.4; }
+/* the drawing's ticks, 14 to 18 px square with the window; the scene numbers in a column of their own, wide enough for "SC 104"; a line two lines at most (Fable, Dec 23) */
+.wz-rn-row input{ width:round(nearest, calc(14px + 4px * var(--wz-t, 0)), 1px); height:round(nearest, calc(14px + 4px * var(--wz-t, 0)), 1px); margin:1px 0 0; accent-color:var(--brass); }
+.wz-rn-scene{ width:7ch; color:var(--text-mid); white-space:nowrap; font-size:var(--sz-floor); padding-top:1px; font-variant-numeric:tabular-nums; }
+.wz-rn-line{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-family:var(--font-script); overflow-wrap:anywhere; white-space:pre-wrap; }
+.wz-rn-line[data-caps]{ text-transform:uppercase; }
+.wz-rn-row.is-off .wz-rn-line, .wz-rn-was{ color:var(--text-mid); }
+.wz-rn-now{ font-weight:700; text-decoration-color:var(--accent-green); text-decoration-thickness:2px; text-underline-offset:3px; }
+.wz-rn-foot{ position:sticky; bottom:0; display:flex; flex-direction:column; gap:8px; padding:10px 0 4px; background:var(--chrome-surface); border-top:1px solid var(--ink-border); }
+.wz-rn-acts{ display:flex; gap:8px; }
+/* Nomad (Fable, Dec 23): the orange line is the field's mark, without the ring over it; and a menu with more below fades its last 24 px, so the foot's words stand above that */
+:root[data-nomad][data-theme='nomad'] .wz-rn .wz-rn-new:focus-visible{ outline:none; }
+:root[data-nomad][data-theme='nomad'] .wz-rn-foot{ padding-bottom:28px; }
+.wz-rn-go, .wz-rn-cancel, .wz-rn-done button{ height:var(--sz-btn-h); padding:0 12px; font:inherit; font-size:var(--sz-btn-words); border:0; border-radius:0; cursor:pointer; background:color-mix(in srgb, var(--text-hi) 9%, transparent); color:var(--text-hi); }
+.wz-rn-go{ background:var(--brass); color:#1b1b1b; font-weight:600; }
+.wz-rn-note{ color:var(--text-mid); font-size:var(--sz-btn-words); }
+.wz-rn-done{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px; background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
+.wz-rn-done p{ margin:0; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.wz-rn-done span{ color:var(--text-mid); font-size:var(--sz-btn-words); }
+.wz-rn-said{ margin:0; padding:0 8px; color:var(--text-mid); }
+.wz-name-row[data-made]{ box-shadow:inset 3px 0 0 var(--brass); background:color-mix(in srgb, var(--text-hi) 6%, transparent); }
+/* the places on the page, underlined by the browser's highlight layer: no word, line or caret moves. The app's day green on her paper, its night green on a dark page. */
+.script-sheet ::highlight(wz-rename){ text-decoration:underline 2px #256238; text-underline-offset:3px; }
+:root[data-page='dark'] .script-sheet ::highlight(wz-rename){ text-decoration-color:#7fb069; }
 
 /* STORY BIBLE (PRESETS-B; reorg/StoryBible.tsx; picture menus-r2-03): her Cards in the Back menu, above the Notes tab's own list. Sizes are the Names tab's. */
 .wz-sb{ container:wz-sb / inline-size; display:flex; flex-direction:column; gap:18px; margin-bottom:18px; font-size:var(--sz-menu-row-words); }

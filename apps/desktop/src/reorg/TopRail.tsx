@@ -249,6 +249,8 @@ export interface TopRailProps {
   beforeWrite?: () => void;
   /** false while the page is unborn: there is no record to name yet */
   canRename?: boolean;
+  /** a screenplay with scenes: the one her caret is in, and how many the script has. It takes the Section count's place. */
+  scene?: { n: number; of: number };
 }
 
 // THE SPEED RULE (the left rail's, reorg-rails-speed.mjs): the names never render on a keystroke. The host re-renders as she types; the names
@@ -275,7 +277,7 @@ function sigOf(e: JournalEntry): string {
   return [e.id, e.projectId ?? '', e.origin ?? '', set?.title ?? '', set?.drawerId ?? '', drawer?.name ?? '', e.pageSettings?.name ?? '', firstLine(e.text ?? ''), siblings, colour].join('\u0001');
 }
 
-interface NamesProps { entry: JournalEntry; canRename: boolean; beforeWrite: () => void }
+interface NamesProps { entry: JournalEntry; canRename: boolean; beforeWrite: () => void; sceneN: number; sceneOf: number }
 
 /** The Part line's drop: the Front menu's Parts list under the top rail, over the page (it moves nothing). A row saves her typing, then opens
  *  that Part. A press outside, or Escape, closes it. */
@@ -295,7 +297,7 @@ function PartsDrop({ entry, beforeLeave, onClose }: { entry: JournalEntry; befor
   );
 }
 
-function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
+function PageNamesImpl({ entry, canRename, beforeWrite, sceneN, sceneOf }: NamesProps) {
   useSyncExternalStore(subscribe, () => namesSig(entry.id));
   // colour B: the Doc on screen draws its slots in its own scheme (reorg/colourScheme.ts; it re-renders only when the scheme changes)
   useSchemeOnPage(entry.id);
@@ -316,10 +318,13 @@ function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
   const flux = theme === 'flux';
   const own = ownCrumb(theme);
   const [navRef, fit] = useCrumbFit();
+  // A SCREENPLAY WITH SCENES SAYS WHICH ONE SHE IS IN (Fable, Dec 23): "Act One · Scene 4 of 25", the Section's name and then the scene; the press still drops the Sections and their scenes
+  const scened = sceneOf > 0 && !isJournalPage(latest);
+  const countWords = scened ? fill(t('reorgTopSceneOf'), { n: sceneN, m: sceneOf }) : fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length });
   // in the Journal there are no Sections to open (Nick, Nov 30; section 8): the count reads, and opens nothing
   const trackCount = isJournalPage(latest) ? <span className="reorg-top-part-count" data-top-part-count>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</span> : (
     <button type="button" className={`reorg-top-part-count${dropped ? ' is-open' : ''}`} data-top-part-count aria-expanded={dropped}
-      title={t('reorgTopPartsDrop')} onClick={() => setDropped((v) => !v)}>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</button>
+      title={t('reorgTopPartsDrop')} onClick={() => setDropped((v) => !v)}>{countWords}</button>
   );
   return (
     <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
@@ -333,24 +338,25 @@ function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
         })} />
       <Sep glyph={own ? '//' : undefined} />
       <span className="reorg-top-part" data-top-part>
-        {!own && trackCount}
+        {!own && !scened && trackCount}
         {dropped && <PartsDrop entry={latest} beforeLeave={beforeWrite} onClose={() => setDropped(false)} />}
         {made && part && (
           <>
-            {!own && <span className="reorg-top-dot" aria-hidden="true">·</span>}
+            {!own && !scened && <span className="reorg-top-dot" aria-hidden="true">·</span>}
             {arbor && part.color && <span className="reorg-top-tag" data-top-tag={part.color} aria-hidden="true" />}
             {flux && (part.color || part.hex) && <span className="reorg-top-tag" data-top-tag={part.hex ? 'hex' : part.color ?? undefined} data-quiet={part.hex && customVars(part.hex)['--part-hex-edge-dark'] !== part.hex ? 'true' : undefined} aria-hidden="true" style={part.hex ? customVars(part.hex) as CSSProperties : undefined} />}
             <Name id="part" text={part.name || t('reorgUntitled')} editable={canRename} onCommit={(v) => write(() => renamePart(latest.id, v))} />
           </>
         )}
+        {!own && scened && <>{made && part && <span className="reorg-top-dot" aria-hidden="true">·</span>}{trackCount}</>}
         {own && trackCount}
       </span>
     </nav>
   );
 }
-const PageNames = memo(PageNamesImpl, (a, b) => a.entry.id === b.entry.id && a.canRename === b.canRename);
+const PageNames = memo(PageNamesImpl, (a, b) => a.entry.id === b.entry.id && a.canRename === b.canRename && a.sceneN === b.sceneN && a.sceneOf === b.sceneOf);
 
-export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boardChip, beforeWrite, canRename = true }: TopRailProps) {
+export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boardChip, beforeWrite, canRename = true, scene }: TopRailProps) {
   // the host's latest save-the-typing act, behind a stable function, so the memoized names never need the host's new closure
   const latestWrite = useRef(beforeWrite);
   latestWrite.current = beforeWrite;
@@ -360,7 +366,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   if (kind === 'notes') return <NotesTop entry={entry} views={views} boardName={boardName} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
-      <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
+      <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} sceneN={scene?.n ?? 0} sceneOf={scene?.of ?? 0} />
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{stages}</div>
       <NoteDoor /><SearchDoor live />

@@ -13,9 +13,11 @@
 //     From rest she has to be writing for PACE.startMs before anything moves; then the speed eases up (a critically damped follower, about 3 s, no corners).
 //     W1 (Nick, Dec 21, 3:33 pm: "I should have to write at a quickish pace for a bit longer to get up to top speed, and top speed could definitely be faster"; Fable, Dec 22: THE TOP IS EARNED BY HOLDING):
 //     the same ramp up to rate 3. From there, while her WRITING pace (keys a second over the time she is writing, a breath of 0.6 s or more counted out) is PACE.holdKps (5.5, about 66 words a minute) or more, the target
-//     is the top, 8 (was 5), whatever the pace, and the speed climbs PACE.climbPerSec (0.4) a second toward it: about 15 s of steady quickish writing. A breath of up to PACE.breathMs (2 s) drops nothing (it holds
+//     is the top, 8 (was 5), whatever the pace, and the speed climbs PACE.climbPerSec (0.4) a second toward it: about 15 s of steady quickish writing. A breath of up to PACE.breathMs (1.4 s) drops nothing (it holds
 //     where it is and does not stop). Under PACE.holdKps it is as before: 5 rate to 12 keys a second. Slowing down is as it was.
-//   - WHEN SHE STOPS nothing changes for PACE.quietMs; then ONE planned slow-down brings the corridor to rest EXACTLY on a slot (so the picture at rest is the video's). THE SPEED ONLY EVER FALLS: where the
+//   - WHEN SHE STOPS nothing changes from PACE.breathGapMs (0.6 s without a key); after PACE.quietMs (PACE.breathMs in a held climb) ONE planned slow-down brings the corridor to rest EXACTLY on a slot (so the
+//     picture at rest is the video's): PACE.downEaseMs of ease at each end and one steady fall between them, PACE.dropPerTick a tick, so it is longer from a higher speed and at rest within 6 s of her last key
+//     from the top (Fable, Dec 23, 8:15 am). A breath a little too long for a held climb costs little: at her first key back the speed holds where it is until her pace can be read. THE SPEED ONLY EVER FALLS: where the
 //     slot is further than the slow-down would carry it, it holds its speed a little first; it never speeds up to get there. Writing again, it goes on slowing for PACE.startMs, then eases back up.
 //     Nothing moves while she thinks. The animations START PAUSED (css: animation-play-state, [data-run] runs them), so one that begins
 //     after the pace effect ran (flux-v3.css is a dynamic import) is never left running.
@@ -50,14 +52,17 @@ export const PACE = {
   downMaxMs: 3600,
   holdMaxMs: 2000,   // or held at speed this long first; further than that it stops where the slow-down ends
   maxStep: 0.45,     // never more than this much playbackRate in one tick, however far it has to go
+  maxDrop: 0.58,     // and in a slow-down, never more than this much off in one tick (Fable, Dec 22: no step over 0.6)
+  dropPerTick: 0.575,  // a slow-down's steady middle takes this much off a tick, so one from a higher speed is longer (from 8: 4.1 s with its two ends; from 4 and under it is downMinMs, as it was)
+  downEaseMs: 600,   // and it eases in and out of that over this long at each end (Fable, Dec 23: the flatter middle)
   minRate: 0.6,      // while she writes, never slower than this (so a stop never drags)
   climbFrom: 3,      // W1 (Nick, Dec 21: "a quickish pace for a bit longer to get up to top speed"): up to this rate the speed rises as it did; above it, never faster than climbPerSec,
   climbPerSec: 0.4,  // so from rate 3 the top (8) takes 12.5 s of writing at a held pace
   kneeKps: 7.2,      // the pace that gave rate 3 before W1 (5 rate to 12 keys a second): the slope under holdKps
   holdKps: 5.5,      // Fable, Dec 22: at or above this writing pace (about 66 words a minute) the target is the top, whatever the pace
   holdLeaveKps: 5.0, // and it is kept until the pace is under this (a steady 6 keys a second dips below 5.5 now and then: a dip is not a fall)
-  breathMs: 2000,    // a breath this long or less, in a held climb, drops nothing (the quiet that ends a run is quietMs otherwise)
-  breathGapMs: 600,  // a gap between keys this long is a breath: it is counted out of the time her writing pace is read over
+  breathMs: 1400,    // a breath this long or less, in a held climb, drops nothing (the quiet that ends a run is quietMs otherwise). It was 2 s: with the fall after it, she was 8 s from a stop (Fable, Dec 23)
+  breathGapMs: 600,  // a gap between keys this long is a breath: nothing about the speed changes in it (Fable, Dec 22: the climb holds), and it is counted out of the time her writing pace is read over
   holdSpanMs: 1500,  // her writing pace is read over at least this much writing, and six keys
   limeKps: 8,        // at or above this (smoothed), the lime frame shows
 };
@@ -207,6 +212,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
     let settle = 0;
     // the slow-down in hand: when it began, the frames' own time then, how far it goes (in that time), from what speed, and its two parts
     let plan: { at: number; from: number; dist: number; r0: number; hold: number; down: number; land: boolean } | null = null;
+    let wasHeld = false;     // the slow-down in hand, or the run just begun, came out of a held climb
     const STEP = STEP_S * 1000;
     // the FRAMES' animations only (CSSAnimation). The glow's opacity TRANSITION lives in the same box: stopping every animation at rest froze it mid-ease (the harness read its target at 0.40 and its
     // opacity stuck at 0.95 for ten seconds)
@@ -220,7 +226,7 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       window.clearTimeout(settle); settle = 0;
       const end = plan && plan.land ? plan.from + plan.dist : null;
       anims().forEach((a) => { a.updatePlaybackRate(0); if (end != null && a.effect && a.effect.getTiming().iterations === Infinity) a.currentTime = end; });
-      rate = 0; vel = 0; plan = null;
+      rate = 0; vel = 0; plan = null; wasHeld = false;
       box.removeAttribute('data-run');
     };
     // ONE slow-down to rest, planned once: hold (only if the slot is far), then a smooth fall to nothing. It ends on a slot.
@@ -228,17 +234,22 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       const t = frameTime();
       if (t == null || rate <= 0) { rest(); return; }
       const r0 = rate;
-      const slot = Math.ceil((t + (r0 * PACE.downMinMs) / 2) / STEP) * STEP;   // the first slot a short slow-down can still reach
+      // the higher the speed, the longer the fall: the middle of the curve takes off r0 x tick / (down - ease) a tick, and dropPerTick says how much that may be
+      const least = Math.max(PACE.downMinMs, PACE.downEaseMs + (r0 * PACE.tickMs) / PACE.dropPerTick), most = Math.max(PACE.downMaxMs, least + 700), usual = Math.max(PACE.downMs, least);
+      const slot = Math.ceil((t + (r0 * least) / 2) / STEP) * STEP;   // the first slot a short slow-down can still reach
       let dist = slot - t, hold = 0, down = (2 * dist) / r0, land = true;
-      if (down > PACE.downMaxMs) { down = PACE.downMs; hold = (dist - (r0 * down) / 2) / r0; }
-      if (hold > PACE.holdMaxMs) { hold = 0; down = PACE.downMs; dist = (r0 * down) / 2; land = false; }   // very slow already: stop where it ends
+      if (down > most) { down = usual; hold = (dist - (r0 * down) / 2) / r0; }
+      if (hold > PACE.holdMaxMs) { hold = 0; down = usual; dist = (r0 * down) / 2; land = false; }   // very slow already: stop where it ends
       plan = { at: now, from: t, dist, r0, hold, down, land };
     };
-    // where the plan has the frames by e ms in (the speed is r0, then r0 * (1 - 3u^2 + 2u^3): level at both ends)
+    // where the plan has the frames by e ms in. The speed is r0 less what has come off by then: that eases in over downEaseMs, falls steadily, and eases out over the same (level at both ends; half of r0 on average, so
+    // the way is r0 x down / 2, as planStop reckons)
     const planned = (p: NonNullable<typeof plan>, e: number): number => {
       if (e <= p.hold) return p.r0 * e;
-      const u = Math.min(1, (e - p.hold) / p.down);
-      return p.r0 * p.hold + p.r0 * p.down * (u - u ** 3 + u ** 4 / 2);
+      const T = p.down, x = Math.min(T, e - p.hold), E = Math.min(PACE.downEaseMs, T / 2), m = 1 / (T - E), mid = T - 2 * E;
+      const a = Math.min(x, E), b = Math.max(0, Math.min(x - E, mid)), z = Math.max(0, x - E - mid);
+      const lost = (m * a ** 3) / (6 * E) + m * ((E * b) / 2 + (b * b) / 2) + (z - (m * (E ** 3 - (E - z) ** 3)) / (6 * E));
+      return p.r0 * p.hold + p.r0 * (x - lost);
     };
     const slowDown = (now: number) => {
       const p = plan;
@@ -248,12 +259,12 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       const e = now - p.at, end = p.hold + p.down, gone = t - p.from;
       if (end - e <= PACE.tickMs * 1.5) {
         const left = Math.max(40, end - e);
-        setRate(Math.max(0, Math.min(rate, (p.dist - gone) / left)));
+        setRate(Math.max(0, rate - PACE.maxDrop, Math.min(rate, (p.dist - gone) / left)));
         settle = window.setTimeout(rest, left);
         return;
       }
-      // from where the frames ARE to where the plan has them a tick from now, and never faster than before
-      setRate(Math.max(0, Math.min(rate, (planned(p, e + PACE.tickMs) - gone) / PACE.tickMs)));
+      // from where the frames ARE to where the plan has them a tick from now, never faster than before, and never more than maxDrop slower in one go (a late tick at speed asked for twice that)
+      setRate(Math.max(0, rate - PACE.maxDrop, Math.min(rate, (planned(p, e + PACE.tickMs) - gone) / PACE.tickMs)));
       if (rate === 0) rest();   // already there
     };
     const tick = () => {
@@ -265,15 +276,16 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
       let run = keys.length ? 1 : 0;
       while (run && run < keys.length && keys[keys.length - run] - keys[keys.length - run - 1] < gap) run += 1;
       const writing = run > 0 && now - keys[keys.length - 1] < gap;
-      if (!writing) { driving = false; held = false; }
+      if (!writing) { if (driving) wasHeld = held; driving = false; held = false; }
       else if (!driving && run >= PACE.startKeys && now - keys[keys.length - run] >= PACE.startMs) {
         driving = true; pace = 0; vel = 0; filled = false; held = false;
         began = keys[keys.length - run];
         window.clearTimeout(settle); settle = 0; plan = null;
       }
-      if (driving && now - keys[keys.length - 1] >= PACE.quietMs) {
-        // a breath inside a held climb: nothing changes (the speed holds, no key, no new reading)
+      if (driving && now - keys[keys.length - 1] >= PACE.breathGapMs) {
+        // no key for breathGapMs: nothing changes from here (Fable, Dec 22: the tunnel does not go on climbing after her last key; a breath inside a held climb holds; no new reading)
         box.setAttribute('data-run', '');
+        setRate(rate);
       } else if (driving) {
         // her pace now: the 4 s average; just after a start from nothing (no older keys in the window), over as long as she has been writing
         const full = keys[0] < began || now - began >= PACE.windowMs;
@@ -281,6 +293,8 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
         // the first full window is taken as it is (the early figure is a guess); after that only a clear step moves it
         if (!pace || (full && !filled) || Math.abs(heard - pace) >= Math.max(PACE.stepKps, pace * PACE.stepShare)) { pace = heard; filled = full; }
         const wp = writingPace(keys, now, began);
+        const waits = wasHeld && rate > 0 && wp === 0;   // back from a breath in a held climb: the speed stands until her pace can be read
+        if (!waits) wasHeld = false;
         held = held ? wp >= PACE.holdLeaveKps : wp >= PACE.holdKps;
         const to = rateFor(pace, held), w = PACE.followPerSec, dt = PACE.tickMs / 1000;
         const off = rate - to, b = vel + w * off, fall = Math.exp(-w * dt);
@@ -288,9 +302,11 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
         let next = rate + Math.max(-PACE.maxStep, Math.min(PACE.maxStep, eased - rate));
         // W1: above climbFrom the speed climbs no faster than climbPerSec (a quickish pace is held a while before the top)
         if (held && next > rate && next > PACE.climbFrom) next = Math.min(next, Math.max(rate, PACE.climbFrom) + PACE.climbPerSec * dt);
-        vel = next === eased ? (b - w * (off + b * dt)) * fall : (next - rate) / dt;
+        vel = waits ? 0 : next === eased ? (b - w * (off + b * dt)) * fall : (next - rate) / dt;
         box.setAttribute('data-run', '');
-        setRate(next);
+        setRate(waits ? rate : next);
+      } else if (rate > 0 && wasHeld && writing && !settle) {
+        plan = null; setRate(rate);   // her first keys back, out of a held climb: it stops falling here; if they stop again, it is planned anew from this speed
       } else if (rate > 0) {
         if (!plan) planStop(now);
         if (plan) slowDown(now);

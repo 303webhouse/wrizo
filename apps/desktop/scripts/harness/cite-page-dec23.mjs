@@ -1,0 +1,72 @@
+// CITE, STEP 4, THE PAGE (TRUST; Fable, Dec 22, 8:34 pm): a cite is kept as [@cardId], [@cardId|p. 41] or [@cardId|p. 41|sentence] and DRAWN as its guide prints it, APA and MLA here; her characters
+// stay in her words. One step for the arrows, one Backspace and one Undo, as a note's mark (notes-raised-dec22). Run (from apps/desktop): node scripts/harness/cite-page-dec23.mjs (a box turn, or Actions)
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (v) => JSON.stringify(v);
+const EXPECTED = 12;
+const checks = [];
+const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 400))); };
+const ONE = 'The ledgers say so [@c-alder]. A second view [@c-brandt|p. 88] agrees [@c-gone].\nNamed: [@c-alder|p. 41|sentence] says it, and one [@c-empty] has no details.';
+const card = (id, fields, text, y) => ({ id, kind: 'text', x: 40, y, w: 260, h: 120, z: 1, text, cardKind: 'source', ...(fields ? { fields } : {}) });
+const CARDS = [card('c-alder', { 'src-type': 'Book', 'src-authors': 'Alder, R.', 'src-year': '2019', 'src-title': 'Tide and Ledger' }, 'Tide and Ledger', 40),
+  card('c-brandt', { 'src-type': 'Article', 'src-authors': 'Brandt, K.; Oyelaran, T.', 'src-year': '2021', 'src-title': 'Two Clocks' }, 'Two Clocks', 200), card('c-empty', null, 'A line she pasted', 360)];
+const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure'))";
+const DRAWN = `[...${LIVE}.querySelectorAll('.md-cite')].map((c) => { const t = c.querySelector('.md-cite-t'); return { chars: c.textContent, shows: t ? getComputedStyle(t, '::before').content.replace(/^"|"$/g, '') : null, hidden: [...c.querySelectorAll('.md-mark-hidden')].every((h) => getComputedStyle(h).fontSize === '0px') }; })`;
+const PAGE = "(() => { const p = document.querySelector('.mode-pagecol'); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })()";
+try {
+  await withHarness(async (app) => {
+    const js = (e) => app.evalJs(e);
+    const read = async (id) => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); return js(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).text ?? null)`); };
+    const stored = async (id, want) => { if (want === undefined) { await sleep(3000); return read(id); } for (let i = 0; i < 24; i += 1) { const v = await read(id); if (v === want) return v; await sleep(250); } return read(id); };
+    const caretTo = (n) => js(`(() => { const ed = ${LIVE}; ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let at = 0, t; while ((t = w.nextNode())) { if (at + t.data.length >= ${n}) { getSelection().setBaseAndExtent(t, ${n} - at, t, ${n} - at); return true; } at += t.data.length; } return false; })()`);
+    const AT = `(() => { const ed = ${LIVE}; const s = getSelection(); if (!ed || !s.rangeCount || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; })()`;
+    const open = async (id) => { await js(`location.hash = '#/page/${id}'; null`); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1200); };
+    await app.emulateDpr(1, 1366, 768);
+    await app.goto('/');
+    await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+    await app.reload();
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoDocSettings && typeof window.wrizoPatchEntry === 'function'", { label: 'the seams', timeout: 30000 });
+    await js(`(() => { window.wrizoCreateJournalPage({ id: 'cp-src', pageType: 'board', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z', text: 'References', boxes: ${J(CARDS)} });
+      window.wrizoCreateJournalPage({ id: 'cp', text: ${J(ONE)}, createdAt: '2026-04-01T00:00:01.000Z', source: 'page', origin: 'loose' }); window.wrizoDocSettings.set('cp', { styleGuide: 'apa' }); localStorage.setItem('wrizo-mode-page-cp', 'drafting'); window.wrizoFlushNow(); return true; })()`);
+    await open('cp');
+    const d = await js(DRAWN);
+    const shows = d.map((c) => c.shows);
+    ok('P1 APA draws each cite as its guide prints it, her characters kept and unseen', J(shows) === J(['(Alder, 2019)', '(Brandt & Oyelaran, 2021, p. 88)', '(source missing)', 'Alder (2019, p. 41)', '(details missing)']) && d.every((c) => c.hidden) && d[0].chars === '[@c-alder]', d);
+    const line = await js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => { const s = getComputedStyle(t, '::before'); return s.textDecorationLine + ' ' + s.textDecorationStyle; })`);
+    ok('P12 each cite wears a dotted line, as the pictures draw it, so it reads apart from words she typed', line.length === 5 && line.every((x) => x === 'underline dotted'), line);
+    ok('P2 her words are untouched by the drawing', (await stored('cp')) === ONE, await read('cp'));
+    const s = ONE.indexOf('[@c-alder]'), e = s + '[@c-alder]'.length, before = await js(PAGE);
+    await caretTo(s); await app.key('ArrowRight'); const right = await js(AT); await app.key('ArrowLeft');
+    ok('P3 one arrow steps over a cite, and one steps back', right === e && (await js(AT)) === s, [right, await js(AT), s, e]);
+    await caretTo(e); await app.key('Backspace'); await sleep(300);
+    const gone = ONE.slice(0, s) + ONE.slice(e), g = await stored('cp', gone);
+    await app.keyCombo('z'); await sleep(400); const back = await stored('cp', ONE);
+    ok('P4 one Backspace takes the whole cite, and one Undo brings it back', g === gone && back === ONE, [g, back]);
+    await caretTo(s); await app.key('Delete'); await sleep(300); const del = await stored('cp', gone);
+    await app.keyCombo('z'); await stored('cp', ONE);
+    ok('P5 Delete from before it takes the whole cite', del === gone, del);
+    ok('P6 the page has not moved', (await js(PAGE)) === before, [before, await js(PAGE)]);
+    await sleep(1500);
+    const copy = await js("(() => { const all = (q) => [...document.querySelectorAll(q)].map((t) => t.dataset.t).join('|'); return { page: all('.forward-only-editor:not(.wz-letter-measure *) .md-cite-t'), measure: all('.wz-letter-measure .md-cite-t') }; })()");
+    ok('P7 the hidden copy that counts her pages draws the printed form', copy.measure.length > 0 && copy.measure === copy.page, copy);
+    await js("window.wrizoPatchEntry('cp-src', { boxes: (() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'cp-src'); return e.boxes.map((b) => (b.id === 'c-alder' ? { ...b, fields: { ...b.fields, 'src-year': '2020' } } : b)); })() }); window.wrizoFlushNow(); null");
+    await sleep(900);
+    const changed = (await js(DRAWN)).map((c) => c.shows);
+    ok('P8 a change in the Card shows on the page without a key pressed', changed[0] === '(Alder, 2020)' && changed[3] === 'Alder (2020, p. 41)', changed);
+    await js("window.wrizoDocSettings.set('cp', { styleGuide: 'mla' }); window.wrizoFlushNow(); null");
+    await open('cp');
+    const mla = (await js(DRAWN)).map((c) => c.shows);
+    ok('P9 MLA draws the same cites its way', J(mla) === J(['(Alder)', '(Brandt and Oyelaran 88)', '(source missing)', 'Alder (41)', '(details missing)']), mla);
+    await js("localStorage.setItem('wrizo-mode-page-cp', 'journal'); null"); await open('cp');
+    const free = (await js(DRAWN)).map((c) => c.shows);
+    ok('P10 Free Write draws them too', free.length === 5 && free[0] === '(Alder)', free);
+    await js(`(() => { window.wrizoCreateJournalPage({ id: 'cp-tip', text: 'The end [@c-alder]', createdAt: '2026-04-01T00:00:02.000Z', source: 'page', origin: 'loose' }); localStorage.setItem('wrizo-mode-page-cp-tip', 'journal'); window.wrizoFlushNow(); return null; })()`);
+    await open('cp-tip'); await js(`${LIVE}.focus(); null`); await app.key('Backspace'); await sleep(3000);
+    const tipped = await read('cp-tip');
+    ok('P11 in Free Write one Backspace after a cite takes the whole cite', tipped === 'The end ', tipped);
+  });
+} catch (e) { ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)); }
+const passed = checks.filter(Boolean).length;
+console.log(passed === checks.length && checks.length === EXPECTED ? `\nCITE-PAGE-DEC23 VERIFY: PASS (${checks.length} checks)` : `\nCITE-PAGE-DEC23 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed (of ${EXPECTED})`);
+process.exit(passed === checks.length && checks.length === EXPECTED ? 0 : 1);
