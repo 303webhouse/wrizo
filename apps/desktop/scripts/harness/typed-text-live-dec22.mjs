@@ -43,7 +43,13 @@ const DOORS = `[...document.querySelectorAll('.nomad-door')].map((d) => { const 
 const NOMAD = `(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body'); if (!body) return null; const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }; const box = body.querySelector('.reorg-typed .reorg-v2-fontbox'), size = body.querySelector('.reorg-typed .wz-type-size');
   return { from: document.documentElement.hasAttribute('data-nomad-front-at') ? 'point' : document.documentElement.hasAttribute('data-nomad-laid-out') ? 'laid' : 'menu', typed: body.hasAttribute('data-typed'), parts: vis(document.querySelector('.wz-sliver-panel .nomad-parts')),
-    face: vis(body.querySelector('.reorg-typed .wz-type-face')), list: vis(body.querySelector('.reorg-typed .wz-type-list-inline')), line: box && size && vis(box) && vis(size) ? Math.round(Math.abs(mid(box) - mid(size))) : null }; })()`;
+    face: vis(body.querySelector('.reorg-typed .wz-type-face')), list: vis(body.querySelector('.reorg-typed .wz-type-list-inline')), line: box && size && vis(box) && vis(size) ? Math.round(Math.abs(mid(box) - mid(size))) : null,
+    // (Fable, Dec 22, 11:25 pm: the box stood 0 wide with the two scope words over "Size", and its middle was still level with the size's: this check passed on it) the box has its width, the size stands right of it, no two controls lie over one another,
+    // the Style Guide comes before Format, the Font heading says its word, and the row of four are signs
+    wide: box ? Math.round(box.getBoundingClientRect().width) : 0, right: !!box && !!size && size.getBoundingClientRect().left >= box.getBoundingClientRect().right - 1,
+    over: (() => { const R = [...body.querySelectorAll("[data-typed-seg='font'] :is(.wz-type-face, .reorg-v2-scope, .wz-type-step, .wz-type-num)")].filter(vis).map((e) => e.getBoundingClientRect()); let o = 0; R.forEach((x, i) => R.slice(i + 1).forEach((y) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) o += 1; })); return o; })(),
+    guideFirst: (() => { const g = body.querySelector('.reorg-guide'), f = body.querySelector('[data-v2-format]'); return !!g && !!f && g.getBoundingClientRect().top < f.getBoundingClientRect().top; })(),
+    heading: (() => { const h = body.querySelector("[data-typed-seg='font'] > .wz-sliver-h"); return h ? parseFloat(getComputedStyle(h).fontSize) : 0; })(), signs: [...body.querySelectorAll('.reorg-v2-icon > svg')].filter(vis).length }; })()`;
 const SIG = `(() => [...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body :is(.wz-sliver-h, button, input, select)')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect();
   return [e.tagName, (e.getAttribute('data-format-glyph') || e.getAttribute('data-text-fold') || e.getAttribute('title') || e.textContent || e.type || '').trim().slice(0, 24), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(' '); }))()`;
 
@@ -133,10 +139,16 @@ try {
       if (how === 'point') {
         const door = (await ev(DOORS)).filter((d) => d.side === 'left').sort((a, z) => a.y - z.y)[0];
         if (door) { await app.mouseMove(door.x, door.y); await app.mouseDown(door.x, door.y); await sleep(60); await app.mouseUp(door.x, door.y); await sleep(1600); }
-      } else if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      } else {
+        await ev("document.documentElement.toggleAttribute('data-nomad-laid-out', true); null");   // her choice "menus laid out", as store/themeCustom.ts marks it; without it this read the plain menu
+        await sleep(400);
+        if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      }
       await click('#wz-sliver-tab-text', 900);
       const n = await ev(NOMAD);
       ok(`N [nomad, ${how}] no splitter over a typed tab; the face box stands, not the open list, on one line with the size`, !!n && n.typed && !n.parts && n.face && !n.list && n.line !== null && n.line <= 4, n);
+      ok(`N2 [nomad, ${how}] it is that menu; the face box has its width with the size at its right and nothing lying over anything; the Style Guide, then Format, then Font under its word; the row of four are signs`,
+        !!n && n.from === how && n.wide >= 100 && n.right && n.over === 0 && n.guideFirst && n.heading >= 11 && n.signs === 4, n);
     }
   });
 } catch (e) {
