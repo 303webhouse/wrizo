@@ -27,7 +27,8 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
   const [counted, setCounted] = useState<{ view: StoryNames; ms: number; n: number } | null>(null);
   const times = useRef(0);
   const last = useRef<{ section: string; at: number } | null>(null);   // where the last press took her, for a page with no caret to read
-  const boards = useCallback((sections: readonly { id: string }[]) => bibleBoards(entryId, t('reorgUntitled'), sections.map((s) => s.id)), [entryId, t]);
+  const untitled = t('reorgUntitled');   // a word, not `t`: `t` is new at every draw, and a count that hung on it counted again at every draw
+  const boards = useCallback((sections: readonly { id: string }[]) => bibleBoards(entryId, untitled, sections.map((s) => s.id)), [entryId, untitled]);
   const count = useCallback(() => {
     const from = performance.now();
     const sections = storySections(entryId);

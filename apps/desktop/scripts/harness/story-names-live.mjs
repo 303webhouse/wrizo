@@ -5,7 +5,7 @@
 //   W               what she types is counted two seconds after she stops
 //   M               Page Settings' Middle Tab brings Ink back, and Names again
 //   K               a Story Page with ink on it keeps Ink, and Names can't be picked there
-//   F               Free Write keeps Ink, and so does a Page with no type
+//   F               Free Write has no Front menu to change, and a Page with no type keeps Ink
 // Run:  node apps/desktop/scripts/harness/story-names-live.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -27,7 +27,8 @@ const BOXES = [
   card('anchor', 'The Anchor\nA pub.', 0.05, 0.3, { cardKind: 'studio-place' }),
 ];
 const STATE = "(() => { const w = document.querySelector('[data-story-names]'); const of = (h) => Array.from(w ? w.querySelectorAll('[data-names-head=\"' + h + '\"] [data-name-row]') : []).map((li) => [li.dataset.nameRow, li.querySelector('[data-name-sections]')?.textContent, li.querySelector('[data-name-mentions]')?.textContent]);"
-  + " return { tabs: Array.from(document.querySelectorAll('.wz-sliver-panel [role=tab]')).map((b) => b.textContent.trim()), there: !!w, people: of('characters'), places: of('locations'), heads: w ? Array.from(w.querySelectorAll('[data-names-col]')).map((h) => h.textContent) : [], cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
+  + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, people: of('characters'), places: of('locations'), heads: w ? Array.from(w.querySelectorAll('[data-names-col]')).map((h) => h.textContent) : [], cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
+const TABS = "Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim())";
 // the page's words up to her caret, as its text nodes give them
 const BEFORE = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.focusNode || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString(); })()";
 
@@ -78,7 +79,7 @@ await withHarness(async (app) => {
     await toNames();
     const s = await ev(STATE);
     ok(`L [${name} ${width}] Text, Names, Sections; her Cards with their Sections and mentions, the unmentioned after with 0, no name cut`,
-      J(s.tabs) === J(['Text', 'Names', 'Sections']) && J(s.people) === J(WANT_PEOPLE) && J(s.places) === J(WANT_PLACES) && s.heads.includes('Sections') && s.heads.includes('Mentions') && s.cut.length === 0, s);
+      J(s.tabs) === J(['Text', 'Names', 'Sections']) && J(s.people) === J(WANT_PEOPLE) && J(s.places) === J(WANT_PLACES) && s.heads.includes('Sections') && s.heads.includes('Mentions') && s.cut.length === 0 && s.counts >= 1 && s.counts <= 3, s);
   }
 
   // J and W, C on one page at 1366
@@ -120,25 +121,25 @@ await withHarness(async (app) => {
   const fold = async () => { if (await ev("!document.querySelector('[data-middle-tab]')?.getClientRects().length")) await press('[data-text-fold="pagesetup"]', 900); };
   await fold();
   await press('.wz-sliver-panel [data-middle-tab="ink"]', 900);
-  const inked = await ev("Array.from(document.querySelectorAll('.wz-sliver-panel [role=tab]')).map((b) => b.textContent.trim())");
+  const inked = await ev(TABS);
   await fold();
   await press('.wz-sliver-panel [data-middle-tab="names"]', 900);
-  const named = await ev("Array.from(document.querySelectorAll('.wz-sliver-panel [role=tab]')).map((b) => b.textContent.trim())");
+  const named = await ev(TABS);
   ok('M Page Settings\' Middle Tab brings Ink back, and Names again', J(inked) === J(['Text', 'Ink', 'Sections']) && J(named) === J(['Text', 'Names', 'Sections']), { inked, named });
 
   // K: a Page with ink
   at = await open({ width: 1366, height: 768, ink: true });
   await press('#wz-sliver-tab-text', 700);
   await fold();
-  const kept = await ev("({ tabs: Array.from(document.querySelectorAll('.wz-sliver-panel [role=tab]')).map((b) => b.textContent.trim()), chips: Array.from(document.querySelectorAll('.wz-sliver-panel [data-middle-tab]')).map((b) => [b.dataset.middleTab, b.getAttribute('aria-checked'), b.disabled]) })");
+  const kept = await ev("({ tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), chips: Array.from(document.querySelectorAll('.wz-sliver-panel [data-middle-tab]')).map((b) => [b.dataset.middleTab, b.getAttribute('aria-checked'), b.disabled]) })");
   ok('K a Story Page with ink keeps Ink, and Names can\'t be picked there', J(kept.tabs) === J(['Text', 'Ink', 'Sections']) && J(kept.chips) === J([['ink', 'true', false], ['names', 'false', true]]), kept);
 
   // F: Free Write, and a Page with no type
   at = await open({ width: 1366, height: 768, mode: 'journal' });
-  const free = await ev("Array.from(document.querySelectorAll('.wz-sliver-panel [role=tab]')).map((b) => b.textContent.trim())");
+  const free = await ev(TABS);
   at = await open({ width: 1366, height: 768, type: null });
-  const plain = await ev("Array.from(document.querySelectorAll('.wz-sliver-panel [role=tab]')).map((b) => b.textContent.trim())");
-  ok('F Free Write keeps Ink, and so does a Page with no type', J(free) === J(['Text', 'Ink', 'Sections']) && J(plain) === J(['Text', 'Ink', 'Sections']), { free, plain });
+  const plain = await ev(TABS);
+  ok('F Free Write has no Front menu to change, and a Page with no type keeps Ink', J(free) === J([]) && J(plain) === J(['Text', 'Ink', 'Sections']), { free, plain });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 

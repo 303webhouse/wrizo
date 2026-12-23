@@ -384,8 +384,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const frontInstrument = ink;   // VISUAL 1a.3: BUILD and EDIT pass one too (the INK tab of the stage table)
   // THE JOURNAL'S SECTIONS TAB IS OFF (Nick, Nov 30; section 8). While Publish is up, that tab holds what goes out, so it stays then.
   const noSections = !!front?.entry && !front.publishing && isJournalPage(front.entry);
-  // NAMES IN INK'S PLACE: a script's always; a story's in Draft and Revise (reorg/middleTab.ts). Free Write keeps Ink (it has no Page Settings to bring the pen back by), and with the pen down it is Ink.
-  const storyMiddle = useMiddleTab(reorgFront && content.kind !== 'freewrite' ? front?.entry?.id : undefined, open);
+  // NAMES IN INK'S PLACE: a script's always; a story's where it has the Front menu, Draft and Revise (reorg/middleTab.ts). With the pen down it is Ink.
+  const storyMiddle = useMiddleTab(reorgFront ? front?.entry?.id : undefined, open);
   const namesHere = (content.kind === 'draft' && !!content.script) || (storyMiddle === 'names' && frontInstrument?.value !== 'ink');
   const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, namesHere).filter((id) => id !== 'parts' || !noSections) : [];
   const frontTab: FrontTab | undefined = !frontList.length ? undefined
