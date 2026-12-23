@@ -92,8 +92,7 @@ export function switchNotes(text: string, to: NoteKind): string {
 
 /** Where the marker of `label` stands in the words (not in its note line): its start and end, or null when the words have none. */
 export function markerAt(text: string, label: string): { start: number; end: number } | null {
-  const { body } = readNotes(text);
-  for (const m of body.matchAll(MARKER_G)) if (m[1] === label) return { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
+  for (const m of readNotes(text).body.matchAll(MARKER_G)) if (m[1] === label) return { start: m.index ?? 0, end: (m.index ?? 0) + m[0].length };
   return null;
 }
 
