@@ -5,7 +5,7 @@
 import { getSelectionOffsets } from '../store/caretOffset';
 import { editorPlainText, redrawRows, rowsFor, rowsPointFor } from '../store/lineRows';
 import { MARK_EVENT, type MarkAsk } from '../store/markEvents';
-import { markBin, markOffset, markPlaces, markRecolour, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
+import { markBin, markFlush, markOffset, markPlaces, markRecolour, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
 import type { MarkStep } from '../store/markActs';
 import type { TextUndoStack } from '../store/textUndo';
 import { subscribe as subscribeStore } from '../store/persistence';
@@ -29,12 +29,17 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
     const sel = getSelectionOffsets(el);
     return sel && sel.end > sel.start ? sel : null;
   };
+  let wasSelected = false;
   const onSelection = () => {
     const sel = selected();
     if (sel) last = sel;
     else if (last && document.activeElement === el) last = null;   // the caret was put down on the page: the selection is gone
     markSetSelected(id, !!(sel ?? last));
+    if (!sel && wasSelected) arriveSoon(200);   // the selection was put down: what arrived while it stood is read now
+    wasSelected = !!sel;
   };
+  let arrive: ReturnType<typeof setTimeout> | null = null;
+  function arriveSoon(ms: number) { if (arrive) clearTimeout(arrive); arrive = setTimeout(() => { arrive = null; if (!selected() && markRefresh(id, editorPlainText(el))) draw(); }, ms); }
   document.addEventListener('selectionchange', onSelection);
 
   const unsub = markSubscribe(id, (cause) => {
@@ -71,8 +76,7 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
   };
   window.addEventListener(MARK_EVENT, onAsk);
   // another device's marks reach the entry through the carry (store/carryMarks.ts): read them at a pause after the store changes, never in a key
-  let arrive: ReturnType<typeof setTimeout> | null = null;
-  const offStore = subscribeStore(() => { if (arrive) clearTimeout(arrive); arrive = setTimeout(() => { arrive = null; if (!selected() && markRefresh(id, editorPlainText(el))) draw(); }, 400); });
+  const offStore = subscribeStore(() => arriveSoon(400));
 
   return {
     noteInput(t) { inputType = t; },
@@ -81,6 +85,6 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
       if (snap.mark) markStep(id, snap.mark);
       else markReviveLast(id);
     },
-    detach() { offStore(); if (arrive) clearTimeout(arrive); window.removeEventListener(MARK_EVENT, onAsk); document.removeEventListener('selectionchange', onSelection); unsub(); markSetSelected(id, false); },
+    detach() { markFlush(id); offStore(); if (arrive) clearTimeout(arrive); window.removeEventListener(MARK_EVENT, onAsk); document.removeEventListener('selectionchange', onSelection); unsub(); markSetSelected(id, false); },
   };
 }
