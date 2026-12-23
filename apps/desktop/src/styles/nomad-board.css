@@ -23,7 +23,11 @@
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .desk-frame-tutor-anchor--board .wz-tutor-grip{ left:0; }
 :root[data-nomad][data-theme='nomad'][data-nomad-on-page] .desk-frame-stage[data-board-lanes] .desk-frame-tutor-anchor--board{ width:34px; }
 /* her words in an open Card wear no box while she types: the caret says where she is, as in the other themes (Fable, Dec 22, 7:32 pm) */
-:root[data-nomad][data-theme='nomad'] .board-popup .board-popup-editor:focus-visible{ outline:none; }
+:root[data-nomad][data-theme='nomad'] :is(.board-popup, .walk-card) .board-popup-editor:focus-visible{ outline:none; }
+/* THE WALK BY NIGHT: its Card kept the day's cream while the room's ink is light, near 1 to 1, so her words could not be read (the frames of Dec 22). It wears the night's own window, as the open Card does; by day the cream stays */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .walk{ --card-stock:var(--chrome-surface); --card-hairline:color-mix(in srgb, var(--nomad-muted) 20%, transparent); --ink-on-card:var(--nomad-ink); --ink-on-card-low:var(--nomad-muted); --ink-on-card-meta:var(--nomad-muted); --badge-on-card:var(--nomad-mark); }
+/* the mark of the Card she is at, and a mark under the pointer: her act colour, dark enough by day */
+:root[data-nomad][data-theme='nomad'] .walk{ --choice:var(--nomad-act); }
 /* a Front menu with one tab draws no row of tabs (SideDrawer.tsx), and its first row ran 17 px into the ×'s box (Fable, Dec 22, 5:49 pm; nomad-board-window W5): its heading takes the ×'s own line, 12 to 56 px down, keeps it
    while the rows scroll, and the rows start under it */
 :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel > .wz-drawer-slide:not(:has(> .wz-drawer-tabbar)) .wz-sliver-body > .wz-sliver-section:first-child > .wz-sliver-h{ position:sticky; top:12px; z-index:1; box-sizing:border-box; height:44px; margin-top:-4px; display:flex; align-items:center; background:var(--chrome-surface); box-shadow:0 -12px 0 var(--chrome-surface); }
