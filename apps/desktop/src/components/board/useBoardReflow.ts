@@ -42,7 +42,9 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
     const bump = () => { if (live) setFontTick(t => t + 1); };
     f.addEventListener('loadingdone', bump);
     f.ready.then(bump).catch(() => {});
-    return () => { live = false; f.removeEventListener('loadingdone', bump); };
+    // NOMAD'S SHEETS COME AFTER THE APP (main.tsx brings nomad/mount.tsx by itself): a Board measured before them stood at the other themes' height, a line short of its words, and no font was left to load and say so
+    document.addEventListener('wz-nomad-dressed', bump);
+    return () => { live = false; f.removeEventListener('loadingdone', bump); document.removeEventListener('wz-nomad-dressed', bump); };
   }, []);
 
   // A CARD'S PHOTO arrives after the card is drawn, and its height is not known before then: each load measures again (a load does not bubble, so it is caught on the way down)

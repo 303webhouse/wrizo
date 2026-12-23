@@ -68,6 +68,7 @@ big-projects-2.mjs 24
 big-projects-3.mjs 43
 blank-page-click.mjs 57
 bm1.mjs 21
+board-lists-dec22.mjs 200
 board-click-create.mjs 32
 board-context-menu.mjs 55
 board-help-tab-dec4.mjs 50
@@ -356,9 +357,13 @@ nomad-n2-laidout.mjs 60
 nomad-n2-height.mjs 60
 nomad-n2-cut.mjs 70
 nomad-n2-beside.mjs 70
+nomad-board-window.mjs 240
 nomad-card-fields-unit.mjs 6
 nomad-card-shapes.mjs 130
 nomad-n2-rings.mjs 90
+nomad-note-box.mjs 150
+nomad-notes-home.mjs 200
+nomad-script-page.mjs 150
 nomad-room-live.mjs 13
 nomad-s1.mjs 1
 nomad-s2.mjs 1

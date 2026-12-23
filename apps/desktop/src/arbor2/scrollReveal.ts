@@ -6,9 +6,10 @@
 // (A rebuild of the scrollbar on each change of state was tried for the repaint and is not needed: the variant without it, frames 42777004777, drew
 // the thumb on scroll and hover and cleared it after, the same as with it - the first red was the check's own sampling. Removed: no extra layout.)
 const HOLD_MS = 1000;
-const SCROLLER = '.mode-scroll';
+const PAGE = '.mode-scroll';
 
-export function mountScrollReveal(): void {
+/** The page's scroller; called again with another one, that answers the same way (Nomad's screenplay, whose sheets scroll in the frame's own box). */
+export function mountScrollReveal(SCROLLER: string = PAGE): void {
   const timers = new WeakMap<Element, number>();
   const set = (el: HTMLElement, on: boolean) => {
     if ((el.getAttribute('data-arbor2-sb') === 'on') === on) return;

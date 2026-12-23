@@ -3,6 +3,7 @@ import '../styles/nomad-reorg-port.css';
 import '../styles/nomad-v1.css';
 import '../styles/nomad-glyphs.css';
 import '../styles/nomad-board.css';
+import '../styles/nomad-notes.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
@@ -29,8 +30,11 @@ import { mountScrollReveal } from '../arbor2/scrollReveal';
 // REDUCED MOTION: the horizon changes only when she opens a Page (#/page/<id>). DISTRACTION FREE: it holds still (painted once, then not touched). Nothing is saved.
 const root = document.documentElement;
 const mark = () => { if (isNomad()) root.setAttribute('data-nomad', 'true'); else root.removeAttribute('data-nomad'); };
+// Nomad's type is on: what measured itself before it may measure again (components/board/useBoardReflow.ts)
+const dressed = () => { if (isNomad()) document.dispatchEvent(new Event('wz-nomad-dressed')); };
 mark();
-subscribeTheme(mark);
+subscribeTheme(() => { mark(); dressed(); });
+dressed();
 
 const host = document.createElement('div');
 host.id = 'nomad-room';
@@ -47,6 +51,7 @@ ReactDOM.createRoot(skyHost).render(<SkyLayer />);   // the calm patch is not mo
 initCalm();
 // S3c: the page's scrollbar shows only while she scrolls, hovers on it or drags it (Nick's Nov 4 rule; the app's one reveal, which stands still while she writes). styles/nomad-v1.css paints it.
 mountScrollReveal();
+mountScrollReveal('.desk-frame-stage--screenplay .desk-frame-scroll-cap');   // and a screenplay's: its sheets scroll in the frame's own box
 
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
 function paintHorizon(): void {

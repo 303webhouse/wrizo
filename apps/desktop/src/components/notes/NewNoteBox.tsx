@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { getJournalEntry, getSystemKind } from '../../store/persistence';
@@ -7,6 +7,8 @@ import { addNote, undoNote, type NoteAt } from '../../store/notes';
 import { NEW_NOTE, openNewNote } from '../../store/newNote';
 import { NoteGlyph } from './NoteGlyph';
 import { NoteTagList } from './NoteTagList';
+import { useTheme } from '../../store/theme';
+import { notePlace, type NotePlace } from '../../nomad/notePlace';
 
 // NEW NOTE (TRUST, slice 1; the picture wrizors-dec16-notes R5): a box over her Page. The Page stays mounted and where it is; Keep puts the note in Notes and puts her caret back. Words she has not kept stay in the box for the next time
 // she opens it (held in memory only). Mounted once, at the app's root.
@@ -53,6 +55,10 @@ export function NewNoteBox() {
   const [kept, setKept] = useState<{ at: NoteAt; text: string } | null>(null);
   const spot = useRef<Spot>({ el: null, range: null });
   const field = useRef<HTMLTextAreaElement>(null);
+  // NOMAD: the box opens by her caret and the page is not dimmed (the Wrizors' picture 08b); every other theme, and Nomad with no caret on a page, opens it in the middle
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<NotePlace | null>(null);
   const caretTo = useRef<number | null>(null);   // where her caret goes once a picked tag is written
 
   useEffect(() => {
@@ -65,6 +71,12 @@ export function NewNoteBox() {
     window.addEventListener('keydown', on, true);
     return () => window.removeEventListener('keydown', on, true);
   }, []);
+  useLayoutEffect(() => {
+    const b = box.current;
+    if (!open || theme !== 'nomad' || !b) { setPlace(null); return; }
+    const r = spot.current.range, line = r ? r.getClientRects()[0] ?? r.startContainer.parentElement?.getBoundingClientRect() ?? null : null;
+    setPlace(notePlace(line, b.offsetWidth, b.offsetHeight));
+  }, [open, theme]);
   useEffect(() => {
     if (!open) return undefined;
     const f = field.current;
@@ -102,8 +114,8 @@ export function NewNoteBox() {
   return createPortal(
     <>
       {open && (
-        <div className="wz-note-veil" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-          <div className="wz-note-box" role="dialog" aria-modal="true" aria-label={t('notesNew')} data-new-note=""
+        <div className="wz-note-veil" data-by-caret={place ? '' : undefined} onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+          <div ref={box} className="wz-note-box" style={place ? { position: 'fixed', left: place.left, top: place.top } : undefined} role="dialog" aria-modal="true" aria-label={t('notesNew')} data-new-note=""
             onKeyDown={(e) => {
               e.stopPropagation();
               if (e.nativeEvent.isComposing) return;
