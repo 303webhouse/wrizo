@@ -165,7 +165,7 @@ try { await withHarness(async (app) => {
   const i2 = T2.indexOf('beta gamma');
   await select(i2, i2 + 'beta gamma'.length); await sleep(200);
   await app.key('Backspace'); await sleep(500);        // 4. delete the marked words
-  const st = async () => ({ text: await edText(), spans: (await spans()).map((s) => `${s.c}:${s.t}`).join('|'), live: (await liveMarks(ID2)).map((m) => m.c).join() });
+  const st = async () => { await ev('window.wrizoFlushNow(); true'); return { text: await edText(), spans: (await spans()).map((s) => `${s.c}:${s.t}`).join('|'), live: (await liveMarks(ID2)).map((m) => m.c).join() }; };
   const s4 = await st();
   await app.keyCombo('z'); await sleep(500); const u1 = await st();
   await app.keyCombo('z'); await sleep(500); const u2 = await st();
