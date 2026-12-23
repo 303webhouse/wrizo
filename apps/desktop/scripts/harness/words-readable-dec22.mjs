@@ -59,6 +59,20 @@ const CENSUS = `(() => {
       out.push({ ratio: Math.round(c * 100) / 100, bar, word: t.slice(0, 34), cls: cls + (dis ? ' (off)' : ''), px, pic: img });
     }
   }
+  // THE HINT IN AN EMPTY FIELD (row 12): "Search presets", "NAME", "Type a row". Unless a rule chose, it is the browser's own grey, #757575, in every theme. Read from the ::placeholder box itself.
+  for (const el of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
+    if (el.value) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.right < 0 || r.bottom < 0 || r.left > W || r.top > H) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== el && !el.contains(top)) continue;
+    const ph = getComputedStyle(el, '::placeholder'); const fg0 = P(ph.color); if (!fg0) continue;
+    let op = parseFloat(ph.opacity); if (!(op >= 0)) op = 1; for (let a = el; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < .15) continue;
+    const stack = []; let img = false; for (let a = el; a; a = a.parentElement) { if (a !== el && !COVERS(a, r)) continue; const s2 = getComputedStyle(a); const b = P(s2.backgroundColor); if (s2.backgroundImage !== 'none') img = true; if (b && b[3] > 0) { stack.push(b); if (b[3] >= .99) break; } }
+    let bg = [255, 255, 255, 1]; for (const b of stack.reverse()) bg = over(b, bg); const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * op], bg);
+    const a = L(fg), b = L(bg), c = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); const px = parseFloat(cs.fontSize);
+    const bar = (px >= ${LARGE_PX}) ? ${BAR_LARGE} : ${BAR};
+    if (c < bar) out.push({ ratio: Math.round(c * 100) / 100, bar, word: ('hint: ' + String(el.getAttribute('placeholder'))).slice(0, 34), cls: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : ''), px, pic: img });
+  }
   // a MARK with no words that is OFF (a disabled icon button) reads 3 to 1 as well (the brief: "for a control that is off, for a mark with no words")
   for (const svg of document.querySelectorAll('button svg, [role="button"] svg, .wz-reorg-box svg')) {
     const e = svg.closest('.wz-reorg-box') || svg.closest('button,[role="button"]'); if (!e) continue;
