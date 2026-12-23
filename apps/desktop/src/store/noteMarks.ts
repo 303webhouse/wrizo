@@ -5,7 +5,7 @@ import { isNoteLine } from '../reorg/footnotes';
 
 export const isEndLabel = (label: string): boolean => /^e\d+$/.test(label);
 /** How long the mark is that her words end with, or 0: Free Write's Backspace takes it whole. */
-export const tipMark = (text: string): number => /(?<!\\)\[\^[\w-]+\]$/.exec(text)?.[0].length ?? 0;
+export const tipMark = (text: string): number => /(?<!\\)\[(?:\^[\w-]+|@[\w-]+(?:\|[^\]|"\n]*){0,2})\]$/.exec(text)?.[0].length ?? 0;
 const roman = (n: number): string => {
   let out = '', left = n;
   for (const [v, r] of [[50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']] as const) while (left >= v) { out += r; left -= v; }
@@ -59,7 +59,8 @@ export function noteTokens(text: string, p: number): Token[] {
   let from = 0;
   const lead = isNoteLine(line) ? /^\[\^[\w-]+\]: ?/.exec(line) : null;
   if (lead) { out.push({ s: start, e: start + lead[0].length, def: true }); from = lead[0].length; }
-  for (const m of line.slice(from).matchAll(/(?<!\\)\[\^[\w-]+\]/g)) out.push({ s: start + from + (m.index ?? 0), e: start + from + (m.index ?? 0) + m[0].length, def: false });
+  // a cite is one thing to the keys too (citeMarks.ts)
+  for (const m of line.slice(from).matchAll(/(?<!\\)\[(?:\^[\w-]+|@[\w-]+(?:\|[^\]|"\n]*){0,2})\]/g)) out.push({ s: start + from + (m.index ?? 0), e: start + from + (m.index ?? 0) + m[0].length, def: false });
   return out;
 }
 /** Where a caret at `p` may stand: never inside a mark, and never before a note line's lead. */

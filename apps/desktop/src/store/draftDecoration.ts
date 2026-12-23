@@ -16,6 +16,7 @@ import { reorgFor } from '../reorg/flag';
 import { getTheme } from './theme';
 import { isNoteLine } from '../reorg/footnotes';
 import { defSpan, markSpans } from './noteMarks';
+import { citeSpans } from './citeMarks';
 
 function escHtml(s: string): string {
   return s.replace(/[&<>]/g, c => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'));
@@ -42,7 +43,7 @@ function decorateInlineForCard(text: string, caret: number | null): string {
   const escapes = readEscapes(text);
   const ESC = '<span class="md-mark md-mark-hidden md-escape">\\</span>';
   const notes = reorgFor(getTheme());   // a note's mark is drawn as a number (noteMarks.ts); a mark after a backslash is only words
-  const plainHtml = (s: string, escaped: boolean): string => (notes ? markSpans(escHtml(s), escaped) : escHtml(s));
+  const plainHtml = (s: string, escaped: boolean): string => (notes ? citeSpans(markSpans(escHtml(s), escaped), escaped) : escHtml(s));
   const seg = (a: number, b: number): string => {
     let out = '';
     let from = a;

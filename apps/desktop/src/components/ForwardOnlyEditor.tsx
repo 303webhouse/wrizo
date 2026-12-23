@@ -8,6 +8,7 @@ import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/vo
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
 import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
@@ -158,9 +159,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const node = hostRef.current;
     if (!node) return;
     numberNotes(node, noteBaseRef.current);
+    printCites(node);
     // only a change that brought or took a mark is counted again: a typed line without one costs a look at what changed, not at the page
-    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.querySelector('.md-fn') !== null);
-    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) numberNotes(node, noteBaseRef.current); });
+    const holds = (n: Node) => n instanceof Element && (n.classList.contains('md-fn') || n.classList.contains('md-cite') || n.querySelector('.md-fn, .md-cite') !== null);
+    const seen = new MutationObserver((changes) => { if (changes.some((c) => Array.from(c.addedNodes).some(holds) || Array.from(c.removedNodes).some(holds))) { numberNotes(node, noteBaseRef.current); printCites(node); } });
     seen.observe(node, { childList: true, subtree: true });
     return () => seen.disconnect();
   }, []);

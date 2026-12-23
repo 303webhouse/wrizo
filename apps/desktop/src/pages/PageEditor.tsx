@@ -53,6 +53,8 @@ import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
 import { noteBase, type NoteBase } from '../store/noteMarks';
+import { printCites, setCitePrinter } from '../store/citeMarks';
+import { citePrinterFor } from '../store/citePrinter';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
@@ -716,6 +718,12 @@ function PageEditorView({ id }: { id: string }) {
   }, [joinFrom]);
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
+  // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
+  useEffect(() => {
+    const print = () => { setCitePrinter(citePrinterFor(id, dt)); if (editorRef.current) printCites(editorRef.current); };
+    print();
+    return subscribe(() => { if (editorRef.current?.querySelector('.md-cite')) print(); });
+  }, [id]);
   useEffect(() => {
     const read = () => {
       const here = getJournalEntry(id);
