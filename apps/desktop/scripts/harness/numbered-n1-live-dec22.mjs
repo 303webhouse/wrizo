@@ -177,12 +177,19 @@ for (const [w, h] of [[2560, 1300], [1366, 768]]) {
 
     // 6. THE BULLETS' LEVELS: a bullet is made by the button (a typed "- " is kept as the characters she typed), so the list is seeded through the app's own seam and the page opened again
     const pageId = await app.evalJs(PAGE_ID);
+    // the editor is mounted and holds her numbers: leaving it first lets it save what it holds, so the seed is not written over by it (the seeding law); the page is opened again by its own address
+    await app.goto('/');
+    await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
     await app.evalJs(`window.wrizoPatchEntry(${J(pageId)}, { text: '- zero\\n\\t- one\\n\\t\\t- two' }); window.wrizoFlushNow(); null`);
     await app.reload();
+    await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk again', timeout: 20000 });
+    await app.goto(`/page/${pageId}`);
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page again', timeout: 20000 });
     await sleep(500);
     await toDraft(app);
     await sleep(400);
+    const seeded = marks(await shownText(app));
+    ok(`${tag} L12 (bullets): the page holds the three bullets that were seeded, not the numbers (the levels below are the bullets' own)`, seeded === '- zero\n\t- one\n\t\t- two' && (await app.evalJs(`${ED}.querySelectorAll('.md-number').length`)) === 0, J(seeded));
     await checkLevels('bullets', false);
     // 7. ENTER CARRIES A BULLET (Fable, Dec 23, 1:45 am): the next line is a bullet at the same level, and Enter on an empty one ends the list
     await app.evalJs(`(() => { const ed = ${ED}; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); return null; })()`);
