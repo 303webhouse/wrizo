@@ -12,6 +12,9 @@
 //     T   from the Table the same face
 //   in each size, night:
 //     C [size]  from the People chart, at its side: the same face, inside the Card
+//   at 1366, 1920 and 2560, beside the chart (Fable, 7:34 pm):
+//     K [width]  a Page whose first line is 60 letters stays on one line (whole on hover), no field is taller than a line and a half, the length is the smaller and goes when there is no room, and the Card ends inside the window
+// Her name stands straight under the kind, not halfway down the portrait, and an empty field's mark is inside its fill (Fable, 7:32 pm): both are read in F and H.
 //
 // Run:  node apps/desktop/scripts/harness/people-face-live.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
@@ -20,7 +23,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1400)}]` : ''}`); };
-const WANT = 12;
+const WANT = 15;
 
 const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
@@ -31,6 +34,7 @@ const link = (id, name, to) => ({ id, name, type: 'link', ...(to ? { to } : {}) 
 const PERSON = def('person', 'Person', [link('parent', 'Parent', 'person'), link('partner', 'Partner', 'person'), link('house', 'House', 'house'), { id: 'born', name: 'Born', type: 'text' }, link('portrait', 'Portrait'), link('bio', 'Bio', 'page')]);
 const HOUSE = def('house', 'House', [link('crest', 'Crest'), link('seat', 'Seat'), link('history', 'History', 'page')]);
 const BOARD = 'pk-face';
+const LONG = 'The ledger of the harbour-keepers of Varn, kept since the flood';   // 63 letters
 const to = (b) => ({ e: BOARD, b });
 
 const FAKE_SERVER = `(() => {
@@ -81,8 +85,10 @@ await withHarness(async (app) => {
       card('oake', 'Oake\nHarbour-keepers of Varn since the flood.', { cardKind: 'house', fields: { crest: to('ph2'), seat: to('varn') } }),
       card('varn', 'Varn', { cardKind: 'pl' }),
       card('ph1', 'At the harbour', { file: refs[0] }), card('ph2', 'A shield', { file: refs[1] }),
+      card('long', 'Ser Long', { cardKind: 'person', fields: { bio: { e: 'pg-long' } } }),
       META, PERSON, HOUSE, def('pl', 'Place', [{ id: 'note', name: 'Note', type: 'text' }])];
     await ev(`(() => { window.wrizoCreateJournalPage({ id: 'pg-bio', text: 'Sails the salt.', createdAt: ${J(AT)}, source: 'page', origin: 'loose' });
+      window.wrizoCreateJournalPage({ id: 'pg-long', text: ${J(LONG)}, createdAt: ${J(AT)}, source: 'page', origin: 'loose' });
       window.wrizoCreateJournalPage({ id: ${J(BOARD)}, text: 'People', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'loose', boxes: ${J(boxes)} }); window.wrizoFlushNow(); return true; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${BOARD}'); null`);
     await app.reload();
@@ -101,17 +107,19 @@ await withHarness(async (app) => {
     // the height a letter is painted at, on the first line and on the second
     const tall = (word) => { if (!ed) return null; const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { const i = n.textContent.indexOf(word); if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return Math.round(r.getBoundingClientRect().height); } } return null; };
     const rows = [...pop.querySelectorAll('[data-card-field]')];
-    const fills = rows.map((r) => { const v = r.querySelector('.wz-cf-linked, .wz-cf-value'); return v ? getComputedStyle(v).backgroundColor : null; });
+    const fills = rows.map((r) => { const v = r.querySelector('.wz-cf-linked, .wz-cf-empty, .wz-cf-value'); return v ? getComputedStyle(v).backgroundColor : null; });
+    const marksIn = rows.every((r) => { const m = r.querySelector('[data-cf-mark]'); if (!m) return true; const box = r.querySelector('.wz-cf-linked, .wz-cf-empty'); return !!box && box.contains(m); });
+    const nameTop = (() => { if (!ed) return null; const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { if (n.textContent.trim()) { const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, 1); return r.getBoundingClientRect().top; } } return null; })();
     const f = rect(face), e = rect(ed), k = rect(kind), first = rows[0] && rect(rows[0]), p = rect(pop);
     const words = ed ? ed.textContent : '';
     return { face: f ? [Math.round(f.width), Math.round(f.height)] : null, drawn: !!img && img.naturalWidth > 0, initial: face && !img ? face.textContent.trim() : null,
       left: !!f && !!e && !!k && f.right <= e.left + 1 && f.right <= k.left + 1, above: !!k && !!e && k.bottom <= e.top + 2,
       name: words.startsWith('Jory') ? [tall('Jory'), tall('Maren')] : null, kindSize: kind ? parseFloat(getComputedStyle(kind).fontSize) : 0, editorSize: ed ? parseFloat(getComputedStyle(ed).fontSize) : 0,
       under: !!f && !!first && first.top >= f.bottom - 1, rows: rows.map((r) => r.dataset.cardField), fills,
-      marks: rows.map((r) => r.querySelector('[data-cf-mark]')?.getAttribute('data-cf-mark') || ''), inside: !!p && !!f && f.left >= p.left && e.right <= p.right + 1 && p.right <= window.innerWidth + 1 };
+      marks: rows.map((r) => r.querySelector('[data-cf-mark]')?.getAttribute('data-cf-mark') || ''), marksIn, hang: nameTop === null || !k ? null : Math.round(nameTop - k.bottom), inside: !!p && !!f && f.left >= p.left && e.right <= p.right + 1 && p.right <= window.innerWidth + 1 };
   })()`);
   const filled = (v) => !!v && v.fills.every((c) => c && c !== 'rgba(0, 0, 0, 0)');
-  const faceGood = (v, size) => !!v && v.drawn && v.left && v.above && v.under && filled(v) && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
+  const faceGood = (v, size) => !!v && v.drawn && v.left && v.above && v.under && filled(v) && v.marksIn && v.hang !== null && v.hang < 24 && !v.rows.includes('portrait') && v.face[0] === (size[0] >= 2560 ? 150 : 84) && v.face[1] > v.face[0] && v.kindSize < v.editorSize && v.inside;
 
   let once = true;
   for (const size of [[2560, 1250], [1366, 768]]) {
@@ -156,7 +164,7 @@ await withHarness(async (app) => {
 
       await openCard('oake');
       const house = await FACE();
-      ok('H: a House: the crest at the left, no Crest row, Seat with its pin', !!house && house.drawn && house.left && !house.rows.includes('crest') && J(house.rows) === J(['seat', 'history']) && house.marks[0] === 'place' && filled(house), house);
+      ok('H: a House: the crest at the left, no Crest row, Seat with its pin', !!house && house.drawn && house.left && !house.rows.includes('crest') && J(house.rows) === J(['seat', 'history']) && house.marks[0] === 'place' && filled(house) && house.marksIn && house.hang !== null && house.hang < 24, house);
       await closeCard();
 
       await openCard('jory');
@@ -189,6 +197,23 @@ await withHarness(async (app) => {
       ok('T: from the Table, the same face', faceGood(table, size), table);
       await closeCard();
     }
+  }
+
+  // a long Page name, beside the chart, at three widths
+  for (const size of [[1366, 768], [1920, 1080], [2560, 1250]]) {
+    await boot(size, 'night');
+    await press('.show-as-btn[data-view="chart"]', 1200);
+    await press('[data-chart-strip] [data-chart-card="long"], [data-chart-row] [data-chart-card="long"]', 1300);
+    const k = await ev(`(() => { const pop = document.querySelector('.board-popup'); if (!pop) return null;
+      const rows = [...pop.querySelectorAll('[data-card-field]')];
+      const bio = pop.querySelector('[data-card-field="bio"]'), link = bio && bio.querySelector('[data-card-link]'), line = bio && bio.querySelector('.wz-cf-line'), length = bio && bio.querySelector('.wz-cf-length');
+      const one = Math.max(...rows.filter((r) => r.dataset.cardField === 'born').map((r) => r.getBoundingClientRect().height), 24);
+      const p = pop.getBoundingClientRect(), l = line && line.getBoundingClientRect(), g = length && length.getBoundingClientRect();
+      return { heights: rows.map((r) => Math.round(r.getBoundingClientRect().height)), one: Math.round(one), title: link && link.title, cut: !!link && link.scrollWidth > link.clientWidth, lines: link ? link.getClientRects().length : 0,
+        gone: !!g && !!l && g.top >= l.bottom - 1, smaller: !length || parseFloat(getComputedStyle(length).fontSize) < parseFloat(getComputedStyle(link).fontSize), inside: p.right <= window.innerWidth + 1 && p.bottom <= window.innerHeight + 1, beside: !!document.querySelector('.board-popup-backdrop.wz-pc-beside') }; })()`);
+    ok(`K [${size[0]}]: a long Page name stays on one line, whole on hover; no field is taller than a line and a half; the length goes when there is no room; the Card ends inside the window`,
+      !!k && k.beside && k.title === LONG && k.cut && k.lines === 1 && k.gone && k.smaller && k.inside && k.heights.every((h) => h <= k.one * 1.5), k);
+    await closeCard();
   }
 });
 
