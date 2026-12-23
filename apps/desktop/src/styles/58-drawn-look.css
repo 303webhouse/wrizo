@@ -35,7 +35,8 @@
 }
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .wz-cascade-action, .drawn-btn, .reorg-parts-tool, .reorg-dockind-btn, .reorg-v2-icon):is(:hover, :focus-visible){ color:var(--drawn-ink); border-color:transparent; filter:brightness(1.08); }
 /* CHOSEN */
-:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-icon):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
+/* .reorg-parts-tool too: Footnotes and Endnotes under Sections are such a pair, and the one in force stood unmarked (Fable, Dec 23) */
+:root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .reorg-v2-scope, .wz-type-scope, .drawn-btn, .reorg-v2-icon, .reorg-parts-tool):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
   background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line);
 }
 :root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]:not(#_) .wz-page-setup-chip:is([aria-checked='true'], [aria-pressed='true']){ box-shadow:none; }   /* by day Nomad's line is his hand stroke (nomad-v1.css), already under it */

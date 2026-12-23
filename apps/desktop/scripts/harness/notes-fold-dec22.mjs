@@ -98,9 +98,10 @@ await withHarness(async (app) => {
       ok('D1 the head is one of the menu\'s labels: capitals, 13, the count beside it', !!d && d.head === 13 && /uppercase|small-caps/.test(d.caps), d);
       ok('D2 the switch is two filled buttons side by side, 36 high, words 15', !!d && d.btnH.every((x) => x >= 35 && x <= 37) && d.btnTop[0] === d.btnTop[1] && d.btnFont.every((x) => x === 15) && d.fill.every((c) => c !== 'rgba(0, 0, 0, 0)') && d.fill[0] !== d.fill[1], d);
       // as first written, verbatim: ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && /Garamond/i.test(d.face) && d.pitch >= 28 && d.pitch <= 34, d);
-      ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && !!d.face && d.face === d.page && d.pitch >= 28 && d.pitch <= 34, d);
+      // PARKED (Fable, Dec 23: the menus wear the drawn look on every Page now, and its rows stand 36 apart at 2560 and 28 at 1366), verbatim: ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && !!d.face && d.face === d.page && d.pitch >= 28 && d.pitch <= 34, d);
+      ok('D3 [successor] the notes are in the page\'s own face at 15, rows 36 apart, as the menu\'s own', !!d && d.font === 15 && !!d.face && d.face === d.page && d.pitch >= 35 && d.pitch <= 37, d);
       ok('D4 a long note is one line, cut with an ellipsis', !!d && d.long?.cut && d.long.overflow === 'ellipsis' && d.long.h <= 24, d && d.long);
-    } else ok('D5 at 1366 the rows are about 24 apart', !!d && d.pitch >= 22 && d.pitch <= 27, d);
+    } else ok('D5 [successor; was "about 24 apart"] at 1366 the rows are 28 apart, as the menu\'s own', !!d && d.pitch >= 27 && d.pitch <= 29, d);
   }
   await app.emulateDpr(1, 1920, 1080);
   // Nomad (Fable, 7:19 pm: "the chosen button has two marks, its line and a short dash under it. One of them goes"): its own sand underline wobbled, so its dark edge showed as a second mark
