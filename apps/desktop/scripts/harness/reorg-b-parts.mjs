@@ -219,6 +219,10 @@ await withHarness(async (app) => {
   ok('S1 [icons successor] BUILD: "Structure" is closed by default; open, it holds Split, Move Up, Move Down, Nest, Unnest, Merge (by name) for the Part she is on; "New Part" stays outside; the page holds still',
     !!s0 && s0.expanded === 'false' && !!s1 && s1.expanded === 'true' && JSON.stringify(s1names) === JSON.stringify(wantActs) && !s1.newInside && s1.newOutside && r2 === r1, { s0, s1, s1names, r1, r2 });
 
+  // Fable, Dec 22 (the menus by type, round 2): the live fold called Structure becomes "Arrange", on every type ("Structure" is a script's own tab)
+  const foldWord = await app.evalJs("(document.querySelector('.wz-sliver [data-parts-structure-toggle] span')?.textContent || '').trim()");
+  ok('S1b the fold of Split, Move, Merge and Nest reads "Arrange"', foldWord === 'Arrange', { foldWord });
+
   const m0 = await app.evalJs(TEXTS);
   await app.evalJs(click('.wz-sliver [data-parts-structure] [data-structure-act="down"]')); await settle(app);
   const order2 = await app.evalJs(ORDER(ids.novel));
@@ -313,7 +317,9 @@ await withHarness(async (app) => {
   const missing = gone(used);
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
   // const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Setup\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
-  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
+  // SUPERSEDED (FIX, Dec 22; the fold is "Arrange"). As it stood, verbatim:
+  //  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Structure\''].filter((s) => !canon.includes(s) && !mach.includes(s));
+  const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Arrange\''].filter((s) => !canon.includes(s) && !mach.includes(s));
   ok('W1 [successor] every word the menu and the list draw is a lexicon key (terms.ts, the canonical table, used in the source); the headings read in Title Case', missing.length === 0 && title.length === 0, { missing, title });
   // the successor's mutant: the Doc menu stops drawing one of its words (its key taken out of the source it reads); the check must go red, and the cut must have LANDED
   const mutated = used.split("'reorgDocPresets'").join("'x'");
