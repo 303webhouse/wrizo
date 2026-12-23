@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   build: {
     outDir: 'dist/renderer',
+    minify: false,   // PROBE ONLY: names kept for the profile
     emptyOutDir: false,
   },
   // Dev-only: proxy API/auth to the local server so `vite dev` can talk to it.
