@@ -2,9 +2,13 @@
 // Returns the settings blob the winner should hold, or null when neither carry has anything to write.
 import { carrySky } from './keptSky';
 import { carryOwn } from './ownKeys';
+import { carryMarks } from './carryMarks';
 
-export function carryPageSettings<S extends object>(winner: { pageSettings?: S | null; purgedAt?: string | null }, other: { pageSettings?: S | null }): S | null {
+// A third carry joins them (INK, Dec 23; Marks tip 0): her marks, by id (store/carryMarks.ts). It runs on what the other two leave, so the one blob that comes back holds all three.
+export function carryPageSettings<S extends object>(winner: { pageSettings?: S | null; purgedAt?: string | null; text?: string | null }, other: { pageSettings?: S | null }): S | null {
   const sky = carrySky(winner, other);
   const own = carryOwn(sky ? { ...winner, pageSettings: sky } : winner, other);
-  return own ?? sky;
+  const left = own ?? sky;
+  const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other);
+  return marks ?? left;
 }

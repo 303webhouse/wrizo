@@ -62,11 +62,15 @@ function makeStore() {
 
 const MARKRUNS = (() => { const o = ts.transpileModule(lf(fs.readFileSync(new URL('../../src/store/markRuns.ts', import.meta.url), 'utf8')), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const m = { exports: {} }; new Function('module', 'exports', o)(m, m.exports); return m.exports; })();
 const FOOTNOTES = (() => { const o = ts.transpileModule(lf(fs.readFileSync(new URL('../../src/reorg/footnotes.ts', import.meta.url), 'utf8')), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const m = { exports: {} }; new Function('module', 'exports', o)(m, m.exports); return m.exports; })();
+// her marks (Marks tip 0): the real engine and the real partMarks, as markRuns and footnotes are
+const realOf = (rel, req = () => ({})) => { const o = ts.transpileModule(lf(fs.readFileSync(new URL('../../src/' + rel, import.meta.url), 'utf8')), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText; const m = { exports: {} }; new Function('require', 'module', 'exports', o)(req, m, m.exports); return m.exports; };
+const MARKS = realOf('store/marks.ts');
+const PARTMARKS = realOf('store/partMarks.ts', (p) => { if (p === './marks') return MARKS; throw new Error('unstubbed import ' + p); });
 function load(src) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const { S, api } = makeStore();
   const mods = {
-    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
+    '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK }, '../store/markRuns': MARKRUNS, '../store/partMarks': PARTMARKS, './footnotes': FOOTNOTES, '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) },
     '../store/persistence': api, '../store/persistence/restore': api, '../store/place': api, '../store/entryText': api, '../store/pageDefaults': api, '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } },
   };
   const module = { exports: {} };
@@ -502,7 +506,8 @@ const MUT = [
   // ['the join soft-deletes the emptied Part BEFORE the words are appended', 'NL-J', (t) => t.replace("  saveJournalEntry({ ...aboveE, text: joinText(above, below) });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  saveJournalEntry({ ...aboveE, text: joinText(above, below) });")],
   // SUPERSEDED (Nov 30, SCRIPT batch 3 item 15: a screenplay's join shares the one delete, so prose's save is the `else` beside the script's; the order guarded, save BEFORE delete, is unchanged), kept verbatim:
   // ['the join soft-deletes the emptied Part BEFORE the words are appended (successor)', 'NL-J', (t) => t.replace("  saveJournalEntry({ ...aboveE, text: joined });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  saveJournalEntry({ ...aboveE, text: joined });")],
-  ['the join soft-deletes the emptied Part BEFORE the words are appended (successor 2)', 'NL-J', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined });")],
+  // ['the join soft-deletes the emptied Part BEFORE the words are appended (successor 2)', 'NL-J', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined });")],
+  ['the join soft-deletes the emptied Part BEFORE the words are appended (successor 3: her marks ride the save)', 'NL-J', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });")],
   // ORIGINAL, SUPERSEDED Nov 20 (joinText now heals a styled seam, so its one-line body is gone; the mutant stands on the line that carries the lower Part's words):
   // ['the join drops the lower Part\'s words', 'SJ', (t) => t.replace('export const joinText = (above: string, below: string): string => above + below;', () => 'export const joinText = (above: string, below: string): string => above;')],
   ['the join drops the lower Part\'s words', 'SJ', (t) => t.replace('const plain = above + below;', () => 'const plain = above;')],

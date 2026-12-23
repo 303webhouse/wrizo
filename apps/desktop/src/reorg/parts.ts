@@ -35,6 +35,7 @@ import { firstPlainLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-10f: no private copy)
 import { readMarks, closeMark } from '../store/markRuns';
 import { liveBoxes } from '../store/boxTombstones';
+import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
 
 // ---------------------------------------------------------------- the saved keys
@@ -506,15 +507,15 @@ export function joinText(above: string, below: string): string {
 }
 
 export interface SplitToken { kind: 'split'; docId: string; sourceId: string; tailId: string; head: string; tail: string; whole: string; /** a screenplay's: what it was, and what the two held after */ script?: { before: ScriptDoc; head: string; tail: string } }
-export interface JoinToken { kind: 'join'; docId: string; keepId: string; goneId: string; above: string; below: string; /** the text the Part above was left with (a join that renamed a note label is not above + below) */ joined?: string; /** a screenplay's: what the Part above was, and what it held after */ script?: { before: ScriptDoc; joined: string } }
+export interface JoinToken { kind: 'join'; docId: string; keepId: string; goneId: string; above: string; below: string; /** where the lower words begin in the joined words (her marks are split there again by an Undo) */ cut?: number; /** the text the Part above was left with (a join that renamed a note label is not above + below) */ joined?: string; /** a screenplay's: what the Part above was, and what it held after */ script?: { before: ScriptDoc; joined: string } }
 export type SplitResult = { ok: true; tailId: string; token: SplitToken } | { ok: false; reason: 'unknown' | 'not-text' };
 export type JoinResult = { ok: true; keepId: string; token: JoinToken } | { ok: false; reason: 'unknown' | 'first' | 'not-text' | 'carries' };
 
 /** Settings a split-off Part inherits: the source's dress and size, never its per-Part facts (name, colour, template, limit, hidden plan cards). */
 function inheritedSettings(e: JournalEntry): PageSettings | undefined {
   if (!e.pageSettings) return undefined;
-  const { name, color, lengthLimit, template, hiddenPlanCards, kind, ...rest } = e.pageSettings as PageSettings & PartKeys & Record<string, unknown>;
-  void name; void color; void lengthLimit; void template; void hiddenPlanCards; void kind;
+  const { name, color, lengthLimit, template, hiddenPlanCards, kind, marks, ...rest } = e.pageSettings as PageSettings & PartKeys & Record<string, unknown>;
+  void name; void color; void lengthLimit; void template; void hiddenPlanCards; void kind; void marks;   // her marks are about the words above the cut: the tail is given its own (splitPart), never the source's list
   return rest as unknown as PageSettings;
 }
 
@@ -533,7 +534,9 @@ export function splitPart(partId: string, offset: number, liveText?: string, bet
   const docId = doc.docId;
   const src = getJournalEntry(partId) as JournalEntry;
   const text = liveText ?? src.text ?? '';
-  const { head, tail } = splitWithNotes(text, offset, splitText);
+  const cutAt = splitWithNotes(text, offset, splitText);
+  const { head, tail } = cutAt;
+  const sm = splitSectionMarks(text, marksOfSettings(src.pageSettings), cutAt.at);   // the marks below the cut go with their words
   const parts = partsOfDoc(docId);
   const me = parts.find(p => p.id === partId);
   const born = createBinderPage(docId, (src.pageType ?? 'manuscript') as NonNullable<JournalEntry['pageType']>);
@@ -543,7 +546,7 @@ export function splitPart(partId: string, offset: number, liveText?: string, bet
     ...(getJournalEntry(born.id) as JournalEntry),
     text: tail,
     origin: src.origin ?? 'project',
-    pageSettings: { ...(settings ?? baseSettings(born)), ...(level ? { level } : {}) } as PageSettings,
+    pageSettings: withMarks({ ...(settings ?? baseSettings(born)), ...(level ? { level } : {}) } as PageSettings, sm.right),
   };
   saveJournalEntry(row);
   // the tail sits directly below the head: the text reads on from one to the other, and a join of the tail puts it back onto exactly the Part it was cut from. Subsections follow the tail, in the order they read.
@@ -551,7 +554,7 @@ export function splitPart(partId: string, offset: number, liveText?: string, bet
   if (between) between();
   // second: the source loses the tail
   const again = getJournalEntry(partId);
-  if (again) saveJournalEntry({ ...again, text: head });
+  if (again) saveJournalEntry({ ...again, text: head, ...marksPatch(again.pageSettings, sm.left) });
   return { ok: true, tailId: born.id, token: { kind: 'split', docId, sourceId: partId, tailId: born.id, head, tail, whole: text } };
 }
 
@@ -577,14 +580,15 @@ export function joinPart(partId: string, liveTexts?: { above?: string; below?: s
   const above = script ? '' : liveTexts?.above ?? aboveE.text ?? '';
   const below = script ? '' : liveTexts?.below ?? me.text ?? '';
   const joined = script ? '' : joinWithNotes(above, below, joinText);
+  const joinedMarks = script ? [] : joinSectionMarks(above, marksOfSettings(aboveE.pageSettings), marksOfSettings(me.pageSettings), joinerOf(above, below, joined));
   const before = scriptOf(scenesOf(aboveE));
   if (script) saveScriptDoc(aboveE.id, scriptOf(joinScenes(scenesOf(aboveE), scenesOf(me))));
-  else saveJournalEntry({ ...aboveE, text: joined });
+  else saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });
   if (between) between();
   softDeleteEntry(partId);
   const token: JoinToken = script
     ? { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, script: { before, joined: scriptKey(getJournalEntry(aboveE.id)) } }
-    : { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, joined };
+    : { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, joined, cut: joined.endsWith(below) ? joined.length - below.length : above.length };
   return { ok: true, keepId: aboveE.id, token };
 }
 
@@ -596,7 +600,7 @@ export function undoSplit(t: SplitToken): boolean {
     saveScriptDoc(t.sourceId, t.script.before);
   } else {
     if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;
-    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });
+    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });
   }
   softDeleteEntry(t.tailId);   // one delete for either kind, after the words are back in the source
   return true;
@@ -617,8 +621,10 @@ export function undoJoin(t: JoinToken): boolean {
   restoreEntry(t.goneId);
   const back = getJournalEntry(t.goneId);
   if (!back) return false;
-  saveJournalEntry({ ...back, text: t.below });
-  saveJournalEntry({ ...(getJournalEntry(t.keepId) as JournalEntry), text: t.above });
+  const apart = splitSectionMarks(keep.text ?? '', marksOfSettings(keep.pageSettings), t.cut ?? t.above.length);   // a mark made since the join goes where its words stand
+  saveJournalEntry({ ...back, text: t.below, ...marksPatch(back.pageSettings, apart.right) });
+  const keepNow = getJournalEntry(t.keepId) as JournalEntry;
+  saveJournalEntry({ ...keepNow, text: t.above, ...marksPatch(keepNow.pageSettings, apart.left) });
   return true;
 }
 

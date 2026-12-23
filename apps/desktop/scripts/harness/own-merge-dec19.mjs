@@ -35,7 +35,7 @@ const sky = skySrc ? await load(skySrc) : null;
 const wrap = ownSrc && skySrc && wrapSrc ? await (async () => {
   const stub = (code) => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
   const a = await transform(skySrc, { loader: 'ts', format: 'esm' }), b = await transform(ownSrc, { loader: 'ts', format: 'esm' });
-  const w = await transform(wrapSrc.replace("'./keptSky'", `'${stub(a.code)}'`).replace("'./ownKeys'", `'${stub(b.code)}'`), { loader: 'ts', format: 'esm' });
+  const w = await transform(wrapSrc.replace("'./keptSky'", `'${stub(a.code)}'`).replace("'./ownKeys'", `'${stub(b.code)}'`).replace("'./carryMarks'", `'${stub('export const carryMarks = () => null;')}'`), { loader: 'ts', format: 'esm' });   // her marks (Marks tip 0) have their own check: marks-tip0-dec23
   return import(stub(w.code + `\n//${n++}`));
 })() : null;
 
