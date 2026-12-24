@@ -9,7 +9,8 @@ const EXPECTED = THEMES.length * 3;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const CARDS = [{ id: 'maren', kind: 'text', x: 40, y: 40, w: 240, h: 100, z: 1, cardKind: 'person', text: 'Maren' }];
-const LANE = "[...document.querySelectorAll('.desk-frame-instrument')].map((e) => e.textContent).join(' ').trim()";
+// (Fable, Dec 24, 8:58 am: Machina's count is drawn by its Run, not in the lane, so the lines below were reading an empty place there)
+const LANE = "[...document.querySelectorAll('.desk-frame-instrument, .machina-run')].map((e) => e.textContent).join(' ').trim()";
 const PAGE = "(() => { const r = document.querySelector('.mode-pagecol')?.getBoundingClientRect(); return r ? [r.left, r.top, r.width].map(Math.round).join(' ') : null; })()";
 try {
   await withHarness(async (app) => {
