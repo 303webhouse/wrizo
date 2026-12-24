@@ -58,7 +58,9 @@ const calls = [];
 let reply = () => ({ text: '{"rows":[]}', stop: 'end_turn' });
 const on = L.makeNotesPresetRouter({ on: true, ask: async (system, user, max) => { calls.push({ system, user, max }); return reply(); } });
 
-ok('N1 it is off as shipped, and off it has no door at all', L.NOTES_PRESET_ON === false && handlerOf(L.makeNotesPresetRouter({ on: false })) === null && !!handlerOf(on), [L.NOTES_PRESET_ON]);
+// PARKED (PRESETS-B, Dec 24: From My Notes is on; Nick's yes of 1:54 pm, Fable 1:59 pm). The former line, verbatim:
+//>ok('N1 it is off as shipped, and off it has no door at all', L.NOTES_PRESET_ON === false && handlerOf(L.makeNotesPresetRouter({ on: false })) === null && !!handlerOf(on), [L.NOTES_PRESET_ON]);
+ok('N1 [on successor] it is on as shipped; and switched off it has no door at all', L.NOTES_PRESET_ON === true && handlerOf(L.makeNotesPresetRouter({ on: false })) === null && !!handlerOf(on), [L.NOTES_PRESET_ON]);
 const bad = [{}, { notes: '' }, { notes: '   ' }, { notes: NOTES, page: 'x' }, { notes: 'y'.repeat(40001) }, { notes: ['a'] }];
 const refused = []; for (const b of bad) refused.push((await press(on, b)).status);
 ok('N2 her notes and nothing else: any other shape, or past 40,000 letters, is refused and no model is called', refused.every((s) => s === 400) && calls.length === 0, [refused, calls.length]);
