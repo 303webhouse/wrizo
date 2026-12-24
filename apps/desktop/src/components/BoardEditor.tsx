@@ -93,7 +93,7 @@ import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { lookInForce } from '../studio/map/looks/names';
 import { cardSizes, cardSizeVars } from '../store/boardCardSize';
-import { BoardFaceMark, boardFaces, faceFits } from '../reorg/boardFace';
+import { BoardFaceMark, boardFaces, boardMeanings, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
@@ -1187,6 +1187,7 @@ export function BoardEditor({ id }: { id: string }) {
 
   // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
   const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
+  const meanings = useMemo(() => boardMeanings(boxes), [boxes]);
 
   if (!initialEntry) return null;
 
@@ -1694,6 +1695,7 @@ export function BoardEditor({ id }: { id: string }) {
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   fromPage={placeChip(id, boxes, box)}
                   prompt={greyToShow(box)}
+                  means={meanings.get(box.id)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                   onTag={openTag}
                   portrait={(() => {
