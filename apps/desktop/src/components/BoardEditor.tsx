@@ -9,7 +9,7 @@ import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { getResumeTarget } from '../store/resume';
-import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -84,7 +84,8 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
-import { cardSizeVars } from '../store/boardCardSize';
+import { cardSizes, cardSizeVars } from '../store/boardCardSize';
+import { BoardFaceMark, boardFaces, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
@@ -1096,6 +1097,9 @@ export function BoardEditor({ id }: { id: string }) {
   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => setTerrainOpen(true) } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
 
+  // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
+  const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
+
   if (!initialEntry) return null;
 
   // FX4 S4 — "minimums = content extents": the canvas can never be dragged
@@ -1603,6 +1607,11 @@ export function BoardEditor({ id }: { id: string }) {
                   prompt={greyToShow(box)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                   onTag={openTag}
+                  portrait={(() => {
+                    const face = faces.get(box.id), shape = drawnShape(box);
+                    if (!face || box.file || box.sourceEntryId || (shape && SHAPE_ASPECT[shape]) || !faceFits(box.w * pageWidthPx, cardSizes(theme, pageWidthPx).padX, window.innerWidth)) return undefined;
+                    return <BoardFaceMark face={face} />;
+                  })()}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
