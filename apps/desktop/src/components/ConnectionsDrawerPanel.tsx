@@ -10,13 +10,15 @@ import { graftsOf, graftTo, hidePlanCard, isGrafted, pairedPageRow, placeLabelOf
 import { assetGroupsOf, type AssetGroup } from '../reorg/backMenu/assetGroups';
 import { AssetAddMenu } from '../reorg/backMenu/AssetAddMenu';
 import { ASSET_SORTS, setAssetsSort, sortSourceSections, useAssetsSort, type AssetSort } from '../reorg/backMenu/assetSort';
-import { addDocAsset, docAssetsOf, hasMadeDoc, removeDocAsset } from '../reorg/docSettings';
+import { addDocAsset, docAssetsOf, hasMadeDoc, removeDocAsset, menuTypeOf } from '../reorg/docSettings';
 import { unbornHref } from '../store/unbornPage';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { NotesHere } from './notes/NotesHere';
 import { startBoardTrip } from '../reorg/split/fullTrip';
+import { CiteSources } from '../reorg/backMenu/CiteSources';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
+import { WorldBesideRow } from '../reorg/world/WorldBesideRow';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { assetTitle, connectAssetToPart } from '../reorg/assetConnect';
@@ -138,6 +140,8 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   // THE DOC'S OWN ASSETS (Nick ruled A, Nov 20: projects.doc_settings `assets`, through reorg/docSettings.ts): a made Doc only (a loose page is its own Doc of one
   // Part, so its "+" connects to the page itself). Drawn as a Part's list is, from rows read off the Doc's record; dragged into a Part each stays here.
   const madeDoc = !!backGroups && !!page && hasMadeDoc(page.id);
+  // a Paper's tab is Sources, in the drawn order: Cited, Not Cited Yet, Notes, then Boards (Fable, Dec 23)
+  const paper = !!backGroups && !!page && menuTypeOf(page.id) === 'paper';
   const docAssets = madeDoc && page ? docAssetsOf(page.id) : [];
   const docDates = new Map<string, string>();
   const docGroups: AssetGroup[] = (() => {
@@ -193,7 +197,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   const boardTabEmpty = only === 'board' && !!g && g.Boards.length === 0 && !plan && !paired;
   return (
     <div className="wz-links-pane" data-links-pane="">
-      {backGroups && page && (
+      {backGroups && page && !paper && (
         // NOTES, slice 3: From This Page leads the tab (the old "+ Source…" row above the Sources head is gone, Fable Dec 17 5:25 pm: the head's + is the one way to add; the one "?" stands beside it). A row opens the Notes Board by the Board trip, so its Back brings her to this Page whole (caret, scroll, stage)
         <NotesHere pageId={page.id} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
       )}
@@ -211,8 +215,15 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
         </button>
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
+      {/* the World stands at the head of what she can open beside her Page (reorg/world/; its brief, 3a) */}
+      {backGroups && page && !!beside && <WorldBesideRow page={page} mode={mode} />}
       {backGroups && page && (
-        <SourceList sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
+        <CiteSources pageId={page.id} sectionIds={docParts.length ? docParts.map((d) => d.id) : [page.id]} t={t} paper={paper} canCite={mode === 'drafting' && !splitBlocked(mode)}
+          linked={[...sections.flatMap((s) => (s.kind === 'boards' ? s.entries.flatMap((e) => (e.board?.boardId ? [e.board.boardId] : [])) : [])), ...(page.planBoardId ? [page.planBoardId] : []), ...getPagePlanIds(page.id)]} />
+      )}
+      {paper && page && <NotesHere pageId={page.id} head={t('citeNotes')} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />}
+      {backGroups && page && (
+        <SourceList bare={paper} sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
           plus={(
             <span className="wz-back-assets-tools" data-back-assets-tools="">
             <AssetAddMenu target="doc" t={t} label={t('reorgAssetsAdd')} subjectId={page.id}

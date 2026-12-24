@@ -54,8 +54,15 @@ await withHarness(async (app) => {
     await app.enableDownloads(dir);
     await wake();
     const tab = await press('[data-mode-key="publish"]');
-    await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 4000 }).catch(() => {});
-    const pressed = tab && await press(sel);
+    // SUPERSEDED (EXPORT, Dec 23: in Machina the four PDF, Fountain and .fdx buttons in Publish are one Export button and the Export window). As it stood, verbatim:
+    // await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 4000 }).catch(() => {});
+    // const pressed = tab && await press(sel);
+    // The same file the new way: Publish's one Export, then the way's own arrow.
+    const arrow = `[data-export-quick="${sel.replace('.publish-', '')}"]`;
+    await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+    const opened = tab && await press('.sprint-modal [data-script-export]');
+    await app.waitFor(`!!document.querySelector(${q(arrow)})`, { label: arrow, timeout: 8000 }).catch(() => {});
+    const pressed = opened && await press(arrow);
     let file = null;
     const deadline = Date.now() + 7000;
     while (pressed && !file && Date.now() < deadline) {
@@ -68,6 +75,7 @@ await withHarness(async (app) => {
       }
     }
     const files = fs.readdirSync(dir).length;
+    await app.evalJs("document.querySelector('[data-export-close]')?.click(); null");   // the window first, then Publish under it
     await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
     await sleep(200);
     return { pressed, files, name: file?.name ?? null, text: file?.text ?? '' };
@@ -108,12 +116,20 @@ await withHarness(async (app) => {
   await sleep(100);
   await wake();
   await press('[data-mode-key="publish"]');
-  await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 4000 }).catch(() => {});
-  const buttons = await app.evalJs("[...document.querySelectorAll('.sprint-modal button')].map((b) => b.textContent.trim())");
-  await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
+  // SUPERSEDED (EXPORT, Dec 23: in Machina the four PDF, Fountain and .fdx buttons in Publish are one Export button and the Export window). As it stood, verbatim:
+  // await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+  // const buttons = await app.evalJs("[...document.querySelectorAll('.sprint-modal button')].map((b) => b.textContent.trim())");
+  // await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
+  // await sleep(200);
+  // const at = (label) => (buttons || []).indexOf(label);
+  // ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), buttons);
+  await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+  await press('.sprint-modal [data-script-export]');
+  await app.waitFor("!!document.querySelector('[data-export-quick=\"fdx\"]')", { label: 'the Export window', timeout: 8000 }).catch(() => {});
+  const cards = await app.evalJs("[...document.querySelectorAll('[data-export-way] .wz-export-name')].map((b) => b.textContent.trim())");
+  await app.evalJs("document.querySelector('[data-export-close]')?.click(); document.querySelector('.sprint-modal-backdrop')?.click(); null");
   await sleep(200);
-  const at = (label) => (buttons || []).indexOf(label);
-  ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), buttons);
+  ok('BTN-W: Publish has one Export, whose window offers Fountain and Final Draft beside the two PDFs', JSON.stringify(cards) === JSON.stringify(['PDF · This Page', 'PDF · Whole Script', 'Fountain', 'Final Draft']), cards);
 
   const ftn = await download('.publish-fountain');
   ok('FTN: one .fountain named for the Project: Title Page, every screenplay Section in order, no prose, her last words in it',

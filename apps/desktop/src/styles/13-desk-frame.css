@@ -1061,6 +1061,9 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 [data-theme='plateau'] .wz-mode-notice{ background:#F6EFDF; color:#2B1D12; border-color:#8A7455; }
 :root[data-theme='plateau'][data-arbor2-room='night'] .wz-mode-notice{ background:#2E2118; color:#F2E9DA; border-color:#6B5540; }
 :root[data-theme='plateau'] .wz-mode-notice button{ background:#56632E; color:#F6EFDF; border-color:#56632E; border-radius:3px; }
+/* Machina wears the room (a night box stood in the day room, and "Turn Off" was a line with no fill: the walk, Dec 23) */
+:root[data-theme='machina'] .wz-mode-notice button{ border-color:transparent; background:color-mix(in srgb, currentColor 14%, transparent); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-mode-notice{ background:#FFFFFF; color:var(--text-hi); border-color:var(--text-low); }
 :root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-ui); font-size:11px; }
 :root[data-theme='flux'] .wz-mode-notice button{ text-transform:uppercase; letter-spacing:.08em; color:var(--flux-glow); border-color:var(--flux-glow); }
 :root[data-theme='machina'] .wz-mode-notice{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-ui); }

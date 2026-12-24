@@ -47,10 +47,11 @@ export function findNames(text: string, forms: readonly string[]): Mention[] {
   return found.filter((m) => { if (m.at < upTo) return false; upTo = m.end; return true; });
 }
 
-interface Listed { name: string; board: string; card: string; keys: Set<string> }
+export interface Listed { name: string; board: string; card: string; keys: Set<string> }
 
-/** Her Cards as the story's two lists, most mentions first, the unmentioned after in the order her Boards give them. `sections` is the story's words, her Sections in order. */
-export function storyNames(boards: readonly BibleBoard[], sections: readonly { id: string; text: string }[]): StoryNames {
+/** Her Cards as the names are looked for: the two lists (a Person and a Place of one name are one row, on the first Board), every form of every Card, and the words that could stand alone for each Person (`parts`, by the row's key).
+ *  The story's count and Where Did I Say That? (store/mentions.ts) both start here, so there is one way to find a name. */
+export function nameLists(boards: readonly BibleBoard[]): { lists: { person: Map<string, Listed>; place: Map<string, Listed> }; forms: string[]; parts: Map<string, string[]> } {
   const lists = { person: new Map<string, Listed>(), place: new Map<string, Listed>() };
   const forms: string[] = [];
   for (const board of boards) {
@@ -67,6 +68,12 @@ export function storyNames(boards: readonly BibleBoard[], sections: readonly { i
   const persons = new Set(boards.flatMap((b) => kindedCards(b).filter((c) => c.kind === 'person').map((c) => `${b.id} ${c.card.id}`)));
   const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => c.card.cardKind).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
   const parts = new Map([...lists.person].map(([key, row]) => [key, partsOf(row.name, [...row.keys], (w) => theirs(w, `person ${key}`))] as const));
+  return { lists, forms, parts };
+}
+
+/** Her Cards as the story's two lists, most mentions first, the unmentioned after in the order her Boards give them. `sections` is the story's words, her Sections in order. */
+export function storyNames(boards: readonly BibleBoard[], sections: readonly { id: string; text: string }[]): StoryNames {
+  const { lists, forms, parts } = nameLists(boards);
   const inSections = sections.map((s) => ({ id: s.id, found: findNames(s.text, [...forms, ...[...parts.values()].flat()]) }));
   const rowsOf = (list: Map<string, Listed>): StoryRow[] => [...list.values()].map(({ name, board, card, keys }) => {
     const places = inSections.flatMap((s) => s.found.filter((m) => keys.has(m.key)).map((m) => ({ section: s.id, at: m.at, end: m.end })));

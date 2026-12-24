@@ -109,6 +109,9 @@ export function setSearchCur(cur: string | null): void { keepWord(); set({ cur }
 export const openMore = (id: string): void => set({ more: { ...state.more, [id]: true } });
 export const getSearch = (): SearchState => state;
 
+/** For a theme that places the menu Search opens (nomad/keys.ts). */
+export const subscribeSearch = (fn: () => void): (() => void) => { subs.add(fn); return () => { subs.delete(fn); }; };
+export const searchIsOpen = (): boolean => state.open;
 export function useSearch(): SearchState {
   return useSyncExternalStore((fn) => { subs.add(fn); return () => { subs.delete(fn); }; }, getSearch, getSearch);
 }

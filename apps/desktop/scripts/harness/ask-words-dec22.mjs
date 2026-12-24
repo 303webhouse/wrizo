@@ -50,7 +50,9 @@ function asks(files) {
         if (c === ')') { depth -= 1; if (depth === 0) break; }
       }
       const call = text.slice(i, j + 1);
-      if (!isImport) found.push(/always:\s*true/.test(call) ? (/noDontAsk:\s*true/.test(call) ? 'remove' : 'delete') : 'trash');
+      // SUPERSEDED (TRUST, Dec 23; Fable, 7:41 pm: "Replace"): a call that names its word is listed by it. The original, verbatim:
+      //>      if (!isImport) found.push(/always:\s*true/.test(call) ? (/noDontAsk:\s*true/.test(call) ? 'remove' : 'delete') : 'trash');
+      if (!isImport) found.push(/\bword:\s*'(\w+)'/.exec(call)?.[1] ?? (/always:\s*true/.test(call) ? (/noDontAsk:\s*true/.test(call) ? 'remove' : 'delete') : 'trash'));
       i = j + 1;
     }
     if (found.length) out[file] = found;
@@ -62,6 +64,7 @@ const srcFiles = () => walk(SRC).filter((f) => !/deleteGate\.ts$/.test(f)).map((
 
 // THE CENSUS (Dec 22, 10:45 am): every ask and its word. Trash = it sends to the Trash and can be put back; Delete = gone for good; Remove = a link, graft or doc asset taken off (12:05 pm).
 const CENSUS = {
+  'pages/PageEditor.tsx': ['replace' /* her words in a References Section, replaced by the list that builds itself (Dec 23) */],
   'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */, 'trash' /* Delete Board */],
   'components/cascade/PlanPanel.tsx': ['trash' /* a Board row */],
   'components/ConnectionsDrawerPanel.tsx': ['remove' /* remove a link or graft */, 'remove' /* remove a doc asset */],
@@ -98,7 +101,9 @@ const real = checks(gate0, dialog0, lex, newWords, files0);
 
 const MUTANTS = [
   ['a permanent ask is called a trash one', async () => checks(await loadGate((t) => t.replace("opts?.always ? (opts.noDontAsk ? 'remove' : 'delete') : 'trash'", "'trash'")), dialog0, lex, newWords, files0), /^A1/],
-  ['the dialog always says Delete', async () => checks(gate0, (dialog0 ?? '').replace(/\{pending\.word === 'delete' \? t\('deleteDialogConfirm'\)[^}]*\}/, "{t('deleteDialogConfirm')}"), lex, newWords, files0), /^A2/],
+  // SUPERSEDED (TRUST, Dec 23: the button reads Replace first; the mutant still takes the whole choice away). The original, verbatim:
+  //>['the dialog always says Delete', async () => checks(gate0, (dialog0 ?? '').replace(/\{pending\.word === 'delete' \? t\('deleteDialogConfirm'\)[^}]*\}/, "{t('deleteDialogConfirm')}"), lex, newWords, files0), /^A2/],
+  ['the dialog always says Delete', async () => checks(gate0, (dialog0 ?? '').replace(/\{pending\.word === 'replace'[^}]*\}/, "{t('deleteDialogConfirm')}"), lex, newWords, files0), /^A2/],
   ['a removal is called a permanent delete', async () => checks(await loadGate((t) => t.replace("opts.noDontAsk ? 'remove' : 'delete'", "'delete'")), dialog0, lex, newWords, files0), /^A1/],
   ['the dialog never says Remove', async () => checks(gate0, (dialog0 ?? '').replace("pending.word === 'remove' ? t('deleteDialogConfirmRemove') : ", ''), lex, newWords, files0), /^A2/],
   ['an ask is added that the census does not list', async () => checks(gate0, dialog0, lex, newWords, files0.map(([f, t]) => (f === 'reorg/panels/UnfiledPanel.tsx' ? [f, t + "\nrequestDelete(() => {});\n"] : [f, t]))), /^A3/],

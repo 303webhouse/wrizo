@@ -59,7 +59,9 @@ export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default
 // STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
 // STORY BIBLE IS BUILT (reorg/StoryBible.tsx; PRESETS-B, Dec 23): a script's second Back tab says it
 // NAMES IS BUILT for both (reorg/ScriptNamesTab.tsx, reorg/StoryNamesTab.tsx; PRESETS-B, Dec 23)
-export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Style', 'Story Bible', 'Figures']);
+// SOURCES IS BUILT (reorg/backMenu/CiteSources.tsx; TRUST, Dec 23): a paper's gathered tab says it
+// FIGURES IS BUILT (reorg/FiguresTab.tsx; INK, Dec 23): a paper's, a work's and an article's middle tab says it
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Style', 'Story Bible', 'Sources', 'Figures']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,

@@ -75,6 +75,9 @@ const CLASSIFIED = [
   // ['components/ScriptEditor.tsx', 'const text = node?.textContent ?? activeEl?.text', 'the screenplay', 'a script element (no rows)'],
   // ['components/ScriptEditor.tsx', 'const domText = activeElRef.current?.textContent;', 'the screenplay', 'a script element (no rows)'],
   ['components/script/elements.tsx', "node.childNodes.forEach((c) => { if (!isStruck(c)) out += c.textContent ?? ''; });", 'the screenplay', 'the open line\'s words outside a struck run (no rows): every reader of the line - the input, Enter, Tab, a click away - takes this and never the whole node, so struck letters are never saved, counted or copied'],
+  // EXPORT, the screenplay's Export window (Dec 23): the .fdx preview reads the writer's own XML
+  ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
+    "FdxSheet: a paragraph's words in the .fdx STRING scriptFile made, parsed by DOMParser to set the preview; never the page, a row or the editor, never saved, counted, copied or sent"],
 ];
 
 const files = [];

@@ -62,8 +62,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel :is(.wz-cascade-action, .wz-notes-search input){ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-cascade-action:is(:hover, [aria-expanded='true']):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-category='settings'] .wz-cascade-action{ border-radius:999px; padding:6px 14px; text-decoration:none; }
-:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle{ padding:6px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); text-decoration:none; }
-:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle:is(:hover, :focus-visible){ background-color:var(--nomad-tone-over); }
+/* its own style attribute says no ground and a line under it (ChromeControls.tsx), so these answer with !important */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle{ padding:6px 14px; border:1.5px solid transparent !important; border-radius:999px; background:var(--nomad-tone) !important; color:var(--nomad-ink); text-decoration:none !important; }
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel .wz-fullscreen-toggle:is(:hover, :focus-visible){ background:var(--nomad-tone-over) !important; }
 :root[data-nomad][data-theme='nomad'] .wz-notes-search-hint{ border-color:transparent; }
 /* one switch in Nomad, the round one Customize has */
 :root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ border-radius:999px; }
@@ -130,11 +131,63 @@
 /* and "Add a Font"'s two, Font and then + */
 :root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel :is(.wz-type-addgo, .wz-type-addlookup){ border-color:transparent; border-radius:999px !important; }
 
-/* ---------- 14. what stands beside the Page (Split Screen): its views and its zoom were lined boxes. Capsules, the view in hand lit; the canvas's ground is its edge (Dec 23, seen in the pictures of Cards beside a Page) ---------- */
-:root[data-nomad][data-theme='nomad'] .wz-split-asset :is(.wz-split-board-views, .wz-split-board-zoom) > button{ padding:3px 12px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); box-shadow:none; }
-:root[data-nomad][data-theme='nomad'] .wz-split-asset :is(.wz-split-board-views, .wz-split-board-zoom) > button:is(:hover, :focus-visible):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
-:root[data-nomad][data-theme='nomad'] .wz-split-asset :is(.wz-split-board-views, .wz-split-board-zoom) > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
-:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-views > button[aria-pressed='true']{ background-color:var(--nomad-tone-act); color:var(--nomad-act-word); }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-split-asset .wz-split-board-views > button[aria-pressed='true']{ color:var(--nomad-ink); }
+/* ---------- 14. what stands beside the Page (Split Screen): its zoom was three lined boxes: capsules. Its views are the Board's icons, in the circles of a Board's top row (above); its two acts likewise. The canvas's ground is its edge (Dec 23, seen in the pictures of Cards beside a Page) ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button{ padding:3px 12px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button:is(:hover, :focus-visible):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-act{ border:1.5px solid transparent; border-radius:50%; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-act:is(:hover, :focus-visible):not(:disabled){ color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-act:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .board-storyboard{ --sb-ground:color-mix(in srgb, var(--nomad-muted) 11%, var(--chrome-surface)); }
 :root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button:disabled{ color:var(--nomad-off); }
 :root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-wrap:not(:focus-visible){ border-color:transparent; }
+
+/* ---------- 15. THE WALK AT 1366 x 768 (Fable, Dec 23, 1:11 pm). Read live by scripts/harness/nomad-laptop-dec23.mjs ---------- */
+/* the Front menu on a Board: its rows are doors, full-width fills as the pop-outs' are */
+:root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel .wz-sliver-item-btn{ border-color:transparent; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel .wz-sliver-item-btn:is(:hover, [aria-expanded='true']):not(:disabled){ background-color:var(--nomad-tone-over); }
+/* the Sections tab's own buttons: capsules, on the menu's one left edge (the drawn look gives them its fill and 44 px by an id's weight, so these answer with !important) */
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-dockind-btn, .reorg-parts-tool){ min-height:32px !important; padding:4px 14px !important; border:1.5px solid transparent !important; border-radius:999px !important; background:var(--nomad-tone) !important; color:var(--nomad-ink) !important; text-decoration:none; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :is(.reorg-dockind-btn, .reorg-parts-tool):is(:hover, [aria-expanded='true'], [aria-pressed='true']):not(:disabled){ background:var(--nomad-tone-over) !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel .reorg-parts-tools{ padding-inline:0; gap:6px 8px; }
+/* a Section's name comes first: in the small menu its count gives way to its number, said whole to a screen reader and under the pointer */
+@media (max-width:1700px){ :root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel .reorg-parts-words > .reorg-parts-words-w{ display:none; } }
+/* a Board's list views start under the filter's funnel, which lay on the first lane's name */
+:root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .board-area > .board-projection, :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .board-projection{ margin-top:18px; }
+:root[data-nomad][data-theme='nomad'] .wz-back-plan-presets .wz-back-plan-btn{ border:1.5px solid transparent; border-radius:999px; padding-inline:14px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+/* the Back menu on a Board: the talk row ends inside the menu, and the "?" beside the tabs is a circle */
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-tutor-convo-input{ flex:1 1 0; width:0; min-width:0; }
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-tutor-convo-row{ align-items:center; }
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-help{ border-radius:50%; }
+/* a tag's page */
+:root[data-nomad][data-theme='nomad'] :is(.wz-tagview-back, .wz-tagview-group-by){ padding:4px 14px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-tagview-back, .wz-tagview-group-by):is(:hover, :focus-visible){ border-color:transparent; background-color:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-tagview-group-by[aria-pressed='true']{ border-color:var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-tagview-card .board-text{ border-color:transparent; box-shadow:none; background:transparent; }
+/* an open Card's side handle: its ground is its edge */
+:root[data-nomad][data-theme='nomad'] .board-popup-dock-grip{ border-color:transparent; }
+
+/* ---------- 16. THE FONT LIST (Fable, Dec 23, 2:40 pm: "one row with the face in force, its two small marks (these words, the whole Page) and the size. The list opens under it on a press, whole, in the menu's own scroll, with no bar of its own") ----------
+   It stood open always, 176 high with a bar of its own inside the menu's (nomad-v1.css, picture 04a), under two words in capsules. Where the row is too narrow for the size, at 1366, the size goes under it */
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type:has(> .reorg-v2-fontbox){ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .reorg-v2-fontbox{ display:flex !important; flex:1 1 180px; flex-wrap:nowrap; align-items:center; gap:8px; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox > .wz-type-face{ display:flex !important; flex:1 1 auto; align-items:center; min-width:0; height:32px; padding:0 14px; border:0 !important; border-radius:999px !important; background:var(--nomad-tone) !important; color:var(--nomad-ink); font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox > .wz-type-face:is(:hover, [aria-expanded='true']){ background:var(--nomad-tone-over) !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox > .wz-type-face:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox > .reorg-v2-scopes{ flex:none !important; flex-wrap:nowrap; gap:4px; padding:0; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox .reorg-v2-scope{ position:relative; width:32px !important; height:32px !important; min-height:32px !important; padding:0 !important; justify-content:center; border:1.5px solid transparent !important; border-radius:50% !important; background:none !important; color:var(--nomad-muted) !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox .reorg-v2-scope[aria-pressed='true']{ border-color:var(--nomad-act) !important; color:var(--nomad-act) !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox .reorg-v2-scope > svg{ display:block !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .reorg-v2-fontbox .reorg-v2-scope::before{ content:none; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .wz-type-size{ flex:0 1 auto !important; width:auto !important; margin-left:auto; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .wz-type-list-inline{ order:5; flex:1 1 100%; max-height:none !important; overflow:visible !important; }
+:root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .wz-type-list-inline[hidden]{ display:none !important; }
+/* where the menu is wide enough the size stands at the end of the row; its numbers say what it is there, and its name is read out and shown under the pointer as before */
+@media (min-width:1900px){
+  :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .reorg-v2-fontbox{ flex-basis:150px; }
+  :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .wz-type-size{ gap:2px; }
+  :root[data-nomad][data-theme='nomad']:is([data-nomad-front-at], [data-nomad-laid-out]) .wz-sliver .wz-sliver-panel :where(.wz-sliver-body:not([data-typed])) .wz-type > .wz-type-size::before{ content:none !important; }
+}
+/* Search in the floating menu: its four reaches keep their words whole, and go onto a second row where there is no room (at 1366 "This Page" stood on two lines) */
+:root[data-nomad][data-theme='nomad'] .reorg-search-scopes{ display:flex; flex-wrap:wrap; gap:4px 12px; }
+:root[data-nomad][data-theme='nomad'] .reorg-search-scopes > button{ flex:none; width:auto; white-space:nowrap; }

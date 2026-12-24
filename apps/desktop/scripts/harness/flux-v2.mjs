@@ -160,6 +160,8 @@ const KEEP = {
   intakePick: 'the notice at word 100 stands on the intake screen, which wears Arbor only',
   // SESSION TO STORY (VISUAL-B, Dec 9; reorg/story/, behind ?plans=1): the box is drawn only in Machina (storyGate.ts useStoryOn), so Flux never renders it; its "Page" has its row in oneWords.ts
   reorgStoryLine: 'the Session to Story box stands in Machina only: never rendered in Flux',
+  // THE EXPORT WINDOW (EXPORT, Dec 23, tips 1 to 3; read by Fable in L111's join): it stands in Flux too, and it says Page and Section in every theme, the one set of words (oneWords.ts, Nick, Nov 30), as Publish's own rows do; "page" in its notes is the printed page
+  ...Object.fromEntries(('exportPageWords exportSteps exportOwn exportKeepsOwn exportRename exportNoteWeb exportNoteMd exportNoteTxt exportMakesHtml exportCarriesPdf exportLeavesTxt exportLooksPdf exportLooksHtml exportScreenplayPage exportScreenplayPages exportPdfPage exportTitleSheet exportLeftTitle exportScriptLayoutNote exportMakesPdfPage exportCarriesPdfScript exportCarriesFountain exportCarriesFdx exportLeavesPdfPage exportLeavesFountain exportLeavesFdx exportLooksScriptPdf').split(' ').map((id) => [id, 'the Export window: Page and Section, in the one set of words in every theme (oneWords.ts), and the printed page'])),
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {

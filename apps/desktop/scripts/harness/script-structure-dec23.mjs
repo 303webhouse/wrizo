@@ -9,6 +9,16 @@
 //   SS8  a prose Page's Plan tab is as it was
 //   SS9  Arbor, Flux, Nomad and 1366×768: every act's count stands on screen
 //   SS0  every page opened and every control was reached by a real pointer
+// Fable's nine points of 12:12 pm (measured at 2560 in Machina unless said):
+//   N1   a beat and its words are one thing: words 22 under the name, the next beat 56 on; the name's field as tall as its words
+//   N2   her words at the menu's row-words size in the reading face; a preset's question the same size, quiet and italic (where a theme's quiet ink is its muted one, the italic alone tells them apart)
+//   N3   one left edge for a name and its words; the number at the act's edge, the name 44 right of it (30 on a laptop), nothing cut
+//   N4   the number is the name's size, on the name's line
+//   N6b  no act wears a tick (N6, the mark on an act with scenes, is parked below)
+//   N7   the count stands 12 after the act's name, on its line, with the fold; a narrow tab shows the number alone
+//   N8   a name has no edge at rest, in Flux too
+//   N9   the head is one row at 2560
+//   N10  an act's fold is pressed with the pointer on its row: the row's doors stop short of it
 // Run: node scripts/harness/script-structure-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +28,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6', 'SS7', 'SS8', 'SS9', 'SS0'];
+const NAMES = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6', 'SS7', 'SS8', 'SS9', 'SS0', 'N1', 'N2', 'N3', 'N4', 'N6b', 'N7', 'N8', 'N9', 'N10'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -47,6 +57,22 @@ await withHarness(async (app) => {
       headName: txt('[data-plan-head] [data-plan-board-name]'), headPresets: !!p.querySelector('[data-plan-head] [data-plan-presets]'), presets: p.querySelectorAll('[data-plan-presets]').length, box: !!p.querySelector('.wz-plan-board'),
       rows: [...p.querySelectorAll('[data-plan-row]')].filter(seen).map((li) => ({ act: li.hasAttribute('data-act'), num: li.querySelector('.wz-back-plan-num')?.textContent ?? '', name: li.querySelector('[data-plan-name]')?.value ?? li.querySelector('[data-plan-name]')?.textContent, scenes: li.querySelector('[data-plan-scenes]')?.textContent ?? '', words: li.querySelector('[data-plan-words]')?.textContent ?? '', door: li.querySelector('[data-plan-part]')?.textContent.trim() ?? '' })),
       nosec: p.querySelectorAll('[data-plan-nosec]').length, count: txt('[data-plan-count]') }; })()`);
+  // where each row's parts stand, as drawn: a name's letters and her words' letters, not their boxes
+  const geo = () => ev(`(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null;
+    const box = (e) => e.getBoundingClientRect(); const cs = (e) => getComputedStyle(e); const shown = (e) => !!e && e.getClientRects().length > 0 && cs(e).visibility !== 'hidden';
+    const inner = (e) => box(e).left + parseFloat(cs(e).borderLeftWidth) + parseFloat(cs(e).paddingLeft);
+    const rows = [...p.querySelectorAll('[data-plan-row]')].filter(shown).map((li) => {
+      const name = li.querySelector('[data-plan-name]'), num = li.querySelector('.wz-back-plan-num'), words = li.querySelector('.wz-back-plan-hint'), scenes = li.querySelector('[data-plan-scenes]'), fold = li.querySelector('[data-plan-fold]'), done = li.querySelector('[data-plan-done]');
+      const nb = box(name), c = cs(name);
+      return { act: li.hasAttribute('data-act'), title: name.value, nameTop: nb.top, nameH: nb.height, line: parseFloat(c.lineHeight), nameLeft: inner(name), nameRight: nb.right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth), nameSize: parseFloat(c.fontSize), edge: c.borderTopColor,
+        numLeft: shown(num) ? box(num).left : null, numSize: shown(num) ? parseFloat(cs(num).fontSize) : null, numTop: shown(num) ? box(num).top : null,
+        words: words ? { text: words.textContent, left: inner(words), top: box(words).top, size: parseFloat(cs(words).fontSize), face: cs(words).fontFamily, style: cs(words).fontStyle, ink: cs(words).color, hint: words.hasAttribute('data-plan-hint'), cut: words.scrollHeight > words.clientHeight + 1 } : null,
+        count: scenes ? { left: inner(scenes), top: box(scenes).top, h: box(scenes).height, size: parseFloat(cs(scenes).fontSize), n: scenes.getAttribute('data-n'), after: getComputedStyle(scenes, '::after').content } : null,
+        fold: shown(fold) ? { mid: box(fold).top + box(fold).height / 2 } : null, done: shown(done) };
+    });
+    const head = [...p.querySelectorAll('[data-plan-head] [data-plan-board-name], [data-plan-head] .wz-plan-icon, [data-plan-head] [data-plan-presets]')].map((e) => Math.round(box(e).top + box(e).height / 2));
+    return { rows, head }; })()`);
+  const near = (a, b, by = 1) => Math.abs(a - b) <= by;
   const acts = (t) => (t?.rows || []).filter((r) => r.act).map((r) => [r.name.split(':')[0], r.scenes]);
 
   const fresh = async () => {
@@ -91,6 +117,37 @@ await withHarness(async (app) => {
   const beats = (w?.rows || []).filter((r) => !r.act);
   ok('SS4 the beats are numbered on through the acts, and her words stand under a beat', beats.length > 5 && J(beats.map((r) => r.num)) === J(beats.map((_, i) => String(i + 1))) && beats.some((r) => r.words === 'A ninth boat with no name.' && /Inciting/.test(r.name)) && (w?.rows || []).filter((r) => r.act).every((r) => r.num === ''), { beats: beats.map((r) => [r.num, r.name, r.words]).slice(0, 4) });
   ok('SS5 no "no Section" mark, no count at the foot, no ticks, and every row still offers to be opened as an act', !!w && w.rows.filter((r) => r.act).length === 3 && w.rows.filter((r) => !r.act).length > 5 && w.nosec === 0 && w.count === null && w.rows.every((r) => r.door === '→ Act'), w && { nosec: w.nosec, count: w.count, doors: w.rows.map((r) => [r.act, r.door]) });
+  await app.mouseMove(5, 600); await ev('document.activeElement?.blur?.(); null'); await sleep(500);
+  const g = await geo();
+  const gb = (g?.rows || []).filter((r) => !r.act), ga = (g?.rows || []).filter((r) => r.act);
+  const mine = gb.findIndex((r) => r.words && !r.words.hint), her = gb[mine], next = gb[mine + 1], asked = gb.find((r) => r.words?.hint);
+  const n1 = her && next ? { under: Math.round(her.words.top - her.nameTop), next: Math.round(next.nameTop - her.nameTop), field: Math.round(her.nameH - her.line) } : null;
+  ok('N1 a beat and its words are one thing: the words 22 under the name, the next beat 56 on, the field as tall as its words', !!n1 && n1.under >= 19 && n1.under <= 25 && n1.next >= 52 && n1.next <= 60 && n1.field <= 3, n1);
+  ok('N2 her words are the row words\' size in the reading face; a preset\'s question the same size, in italic', !!her && !!asked && her.words.size >= 14.5 && /Source Sans/.test(her.words.face) && her.words.style === 'normal' && asked.words.style === 'italic' && near(asked.words.size, her.words.size, 0.1), her && asked && { her: her.words, asked: asked.words });
+  ok('N3 one edge for a name and its words; the number at the act\'s edge, the name 44 right of it, nothing cut', gb.length > 5 && gb.every((r) => r.words === null || near(r.nameLeft, r.words.left, 1.5)) && gb.every((r) => near(r.numLeft, ga[0].nameLeft, 1.5) && r.nameLeft - r.numLeft >= 42 && r.nameLeft - r.numLeft <= 46) && gb.every((r) => !r.words?.cut), gb.slice(0, 3).map((r) => ({ num: r.numLeft, name: r.nameLeft, words: r.words?.left, act: ga[0]?.nameLeft, cut: r.words?.cut })));
+  ok('N4 the number is the name\'s size, on the name\'s line', gb.length > 5 && gb.every((r) => near(r.numSize, r.nameSize, 0.1) && near(r.numTop, r.nameTop, 3)), gb.slice(0, 2).map((r) => [r.numSize, r.nameSize, r.numTop, r.nameTop]));
+  // PARKED (Fable, Dec 23, 3:47 pm: "the ✓ on an act: take it out"; the approved pictures give Structure no ticks):
+  // ok('N6 an act with scenes carries its mark, an act with none does not', J(ga.map((r) => [r.count?.n, r.done])) === J([['2', true], ['1', true], ['0', false]]), ga.map((r) => [r.title, r.count?.n, r.done]));
+  ok('N6b no act wears a tick, with scenes or without', ga.length === 3 && ga.every((r) => !r.done), ga.map((r) => [r.title, r.count?.n, r.done]));
+  const n7 = ga.map((r) => r.count && r.fold && { gap: Math.round(r.count.left - r.nameRight), line: r.count.top < r.nameTop + r.line && r.count.top + r.count.h > r.nameTop, fold: r.fold.mid > r.nameTop - 4 && r.fold.mid < r.nameTop + r.line + 4 });
+  ok('N7 the count stands 12 after the act\'s name, on its line, with the fold', n7.length === 3 && n7.every((x) => x && x.gap >= 9 && x.gap <= 15 && x.line && x.fold), n7);
+  ok('N9 the head is one row at 2560: the name, the three marks, +, Presets', !!g && g.head.length === 6 && Math.max(...g.head) - Math.min(...g.head) <= 8, g?.head);
+  // the pointer on an act's name, then on its fold: what is under the fold must be the fold
+  const nameAt = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-name]');
+  let folded = null;
+  if (nameAt) {
+    await app.mouseMove(nameAt.x, nameAt.y); await sleep(500);
+    const f = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-fold]');
+    const shownBeats = () => ev("document.querySelectorAll('[data-back-plan] [data-plan-row][data-beat]').length");
+    const before = await shownBeats();
+    const under = f ? await ev(`(() => { const e = document.elementFromPoint(${f.x}, ${f.y}); return !!e && e.hasAttribute('data-plan-fold'); })()`) : false;
+    if (f) { await app.mouseMove(f.x, f.y); await sleep(300); await app.mouseDown(f.x, f.y); await app.mouseUp(f.x, f.y); await sleep(600); }
+    const shut1 = await shownBeats();
+    const g3 = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-fold]');
+    if (g3) { await app.mouseMove(g3.x, g3.y); await sleep(300); await app.mouseDown(g3.x, g3.y); await app.mouseUp(g3.x, g3.y); await sleep(600); }
+    folded = { under, before, shut: shut1, after: await shownBeats() };
+  }
+  ok('N10 an act folds and opens by a press on its fold, the pointer on its row', !!folded && folded.under && folded.shut === folded.before - 3 && folded.after === folded.before, folded);
   await ev(`window.wrizoPatchEntry(${J(ids[1])}, { script: ${J(docOf(ids[1], [...S2, ['scene', 'EXT. QUAY - NIGHT'], ['action', 'The ninth boat is gone.']]))} }); window.wrizoFlushNow(); null`);
   await sleep(1200);
   ok('SS6 the count follows the script', J(acts(await tab()).slice(0, 2)) === J([['Act One', '2 Scenes'], ['Act Two', '2 Scenes']]), acts(await tab()));
@@ -112,7 +169,7 @@ await withHarness(async (app) => {
   ok('SS8 a prose Page\'s Plan tab is as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec > 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.act && !r.scenes) && p1.headName === null, p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count });
 
   const themed = [];
-  for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768]]) {
+  for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {
     await open({ theme, width, height });
     const data = await ev("document.documentElement.getAttribute('data-theme')");
     await planTab();
@@ -125,8 +182,19 @@ await withHarness(async (app) => {
     const cut = await ev("[...document.querySelectorAll('[data-back-plan] [data-plan-row] [data-plan-name]')].filter((n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 2).map((n) => n.value)");
     const open9 = (t2?.rows || []).filter((r) => !r.act).length;
     const headCut = await ev("(() => { const n = document.querySelector('[data-back-plan] [data-plan-head] [data-plan-board-name]'); return !n || n.scrollWidth > n.clientWidth + 1; })()");
-    themed.push({ theme, width, data, acts: acts(t2), seen, cut, beats: open9, headCut });
+    await app.mouseMove(5, 600); await ev('document.activeElement?.blur?.(); null'); await sleep(400);
+    const g2 = await geo();
+    themed.push({ theme, width, data, acts: acts(t2), seen, cut, beats: open9, headCut, g: g2 });
   }
+  const flux = themed.find((x) => x.theme === 'flux'), lap = themed.find((x) => x.theme === 'machina' && x.width === 1366), narrow = themed.find((x) => x.theme === 'nomad' && x.width === 1366);
+  const fluxEdges = (flux?.g?.rows || []).map((r) => r.edge);
+  ok('N8 a name has no edge at rest, in Flux too', fluxEdges.length > 5 && fluxEdges.every((c) => c === 'rgba(0, 0, 0, 0)' || /, 0\)$/.test(c)), fluxEdges.slice(0, 4));
+  const lapBeats = (lap?.g?.rows || []).filter((r) => !r.act);
+  checks.find((c) => c.name.startsWith('N3')).pass &&= lapBeats.length > 5 && lapBeats.every((r) => r.nameLeft - r.numLeft >= 28 && r.nameLeft - r.numLeft <= 32 && !r.words?.cut && (r.words === null || near(r.nameLeft, r.words.left, 1.5)));
+  const nar = (narrow?.g?.rows || []).filter((r) => r.act);
+  checks.find((c) => c.name.startsWith('N7')).pass &&= nar.length === 3 && nar.every((r) => r.count.size === 0 && r.count.after === `"${r.count.n}"` && !!r.fold && r.fold.mid < r.nameTop + r.line + 4);
+  if (!checks.find((c) => c.name.startsWith('N7')).pass) checks.find((c) => c.name.startsWith('N7')).detail += J({ narrow: nar.map((r) => ({ count: r.count, fold: r.fold, nameTop: r.nameTop, line: r.line })) });
+  if (!checks.find((c) => c.name.startsWith('N3')).pass) checks.find((c) => c.name.startsWith('N3')).detail += J({ lap: lapBeats.slice(0, 3).map((r) => [r.numLeft, r.nameLeft, r.words?.left, r.words?.cut]) });
   ok('SS9 Arbor, Flux, Nomad and 1366×768: every act\'s count stands on screen', themed.every((x) => x.data === x.theme && J(x.acts) === J([['Act One', '2 Scenes'], ['Act Two', '1 Scene'], ['Act Three', 'No Scenes Yet']]) && x.seen && x.cut.length === 0 && x.beats > 5 && !x.headCut), themed);
 
   ok('SS0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });

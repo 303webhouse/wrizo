@@ -51,7 +51,7 @@ const EARLY = /^\s{2}(?:if\s*\(.*\)\s*)?return\b/;
 
 const violations = [];
 for (const file of files) {
-  const lines = readFileSync(file, 'utf8').split('\n');
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/);      // a checkout with CRLF (this box, FIX's, any Windows one) ends each line in \r: '}' alone did not close a function there, so the hooks of the next one were read as under the last one's return (INK, Dec 23, 9:52 pm item 5)
   const firstReturn = new Map();
   let fn = null;
   for (let i = 0; i < lines.length; i++) {

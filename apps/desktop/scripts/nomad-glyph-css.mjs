@@ -85,6 +85,10 @@ export async function generate() {
   lines.push(`${SCOPE} .wz-reorg-new[data-new='doc'] > span[aria-hidden]::before{ ${box(20)}; ${mask('37-new-page')}; }`);
   lines.push('/* ---- at the head of her pinned projects (drawn only when she has one) ---- */');
   lines.push(`${SCOPE} .wz-reorg-pins::before{ ${box(20)}; display:block; margin:0 auto 6px; ${mask('26-pins')}; }`);
+  lines.push('/* ---- the World room (nomad-world.css): back to her Pages is a glyph in the corner, its word in a pop-up; Draw keeps its word ---- */');
+  lines.push(`${SCOPE} .wz-world-pages{ font-size:0 !important; }`);
+  lines.push(`${SCOPE} .wz-world-pages::before{ ${box(20)}; ${mask('20-pages')}; }`);
+  lines.push(`${SCOPE} .wz-world-draw::before{ ${box(20)}; ${mask('27-ink')}; }`);
   // MENUS ON THE PAGE (round 2, D; picture 05a): each handle on the page's edge wears its menu's first tab (Front: Text; Back: The Plan); the arrow goes; the size and place are nomad-v1.css
   lines.push('/* ---- Menus on the Page (Customize Nomad): the page\'s two handles wear their menus\' first glyphs ---- */');
   lines.push(`${SCOPE}[data-nomad-on-page] :is(.wz-sliver-grip, .wz-tutor-grip) > *{ display:none; }`);

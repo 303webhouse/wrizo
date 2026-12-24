@@ -24,23 +24,24 @@
 .forward-only-editor .wz-row[data-fig-on] :is(.md-fig-picture, .md-fig-art){ outline:2px solid #E0702B; outline-offset:2px; }
 .forward-only-editor .md-fig-picture{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; aspect-ratio:var(--fa, 4 / 3); margin:0 auto; background-color:color-mix(in srgb, currentColor 6%, transparent); background-repeat:no-repeat; background-position:center; background-size:contain; font-size:0; line-height:0; }
 .forward-only-editor .md-fig-pcap{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; margin:.7em auto 0;   /* room above, for the orange box round a taken picture */ font-size:.78em; line-height:1.35; color:color-mix(in srgb, currentColor 72%, transparent); }
-.forward-only-editor .md-fig-pcap::before{ content:attr(data-w) ' ' counter(figN) '. ' attr(data-t); }
+.forward-only-editor .md-fig-pcap::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
 .forward-only-editor .md-fig-pcap[data-n]:not([data-n=""])::after{ content:attr(data-n); margin-left:.5em; color:color-mix(in srgb, currentColor 55%, #E0702B); }
 .forward-only-editor .md-fig-head{ display:block; position:relative; height:1lh; }
 /* the later lines of a block lie under its drawing: a press anywhere on the block reaches the drawing (the rows paint after it, so they must not take the press) */
 .forward-only-editor .wz-row:has(> .md-fig-body){ pointer-events:none; }
 .forward-only-editor .md-fig-art{ position:absolute; left:0; top:0; z-index:1; width:var(--fw, 100%); max-width:100%; }
 .forward-only-editor .md-fig-ln{ display:block; box-sizing:border-box; height:1lh; overflow:hidden; white-space:nowrap; }
-.forward-only-editor .md-fig-cap::before{ content:attr(data-w) ' ' counter(figN) '. ' attr(data-t); font-weight:600; }
-.forward-only-editor .md-fig-table .md-fig-cap::before{ content:attr(data-w) ' ' counter(tblN) '. ' attr(data-t); }
-/* THE NUMBERS ARE WORKED OUT, NEVER SAVED (Fable, Dec 23, 7:35 pm; sheet 16): the editor's own counters, in the order the figures stand; the Sections above this one start them (--fig0, --tbl0, set by the Page from the piece's earlier Sections) */
-.forward-only-editor{ counter-reset:figN var(--fig0, 0) tblN var(--tbl0, 0); }
-.forward-only-editor .md-fig-picture, .forward-only-editor .md-fig-head.md-fig-chart, .forward-only-editor .md-fig-quiet--figure{ counter-increment:figN; }
-.forward-only-editor .md-fig-head.md-fig-table, .forward-only-editor .md-fig-quiet--table{ counter-increment:tblN; }
+.forward-only-editor .md-fig-cap::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); font-weight:600; }
+.forward-only-editor .md-fig-table .md-fig-cap::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
+/* THE NUMBERS ARE WORKED OUT, NEVER SAVED (Fable, Dec 23, 7:35 pm; sheet 16), AND GIVEN AS AN ATTRIBUTE (Fable, 9:42 pm): `data-no` on each caption, set in the order the figures stand by store/figureNumbers.ts, the Sections above this one starting the count (the Page passes them to the editor).
+   PARKED 2026-12-23 (INK, Fable's 9:42 pm order). A CSS counter did this until the page's rows were given `contain:layout style` (15-boards-connected.css), which keeps a counter inside its row, so every figure said 1. The lines as they stood, verbatim:
+   .forward-only-editor{ counter-reset:figN var(--fig0, 0) tblN var(--tbl0, 0); }
+   .forward-only-editor .md-fig-picture, .forward-only-editor .md-fig-head.md-fig-chart, .forward-only-editor .md-fig-quiet--figure{ counter-increment:figN; }
+   .forward-only-editor .md-fig-head.md-fig-table, .forward-only-editor .md-fig-quiet--table{ counter-increment:tblN; } */
 /* Free Write: a figure is one quiet line (never a place to type); its own lines are in it, out of sight */
 .forward-only-editor .md-fig-quiet{ font-size:.85em; color:color-mix(in srgb, currentColor 65%, transparent); font-style:normal; user-select:none; }
-.forward-only-editor .md-fig-quiet::before{ content:attr(data-w) ' ' counter(figN) '. ' attr(data-t); }
-.forward-only-editor .md-fig-quiet--table::before{ content:attr(data-w) ' ' counter(tblN) '. ' attr(data-t); }
+.forward-only-editor .md-fig-quiet::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
+.forward-only-editor .md-fig-quiet--table::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
 .forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }
 .forward-only-editor .md-fig-th{ font-weight:600; }
 .forward-only-editor .md-fig-td{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
@@ -85,7 +86,7 @@
 .wz-figs-fit:focus-visible{ outline:2px solid #E0702B; outline-offset:1px; }
 .wz-figs-line{ display:flex; align-items:center; gap:6px; }
 .wz-figs-at{ flex:1 1 auto; color:var(--text-hi); }
-.wz-figs-ib:disabled{ opacity:.38; cursor:default; }
+.wz-figs-ib:disabled{ opacity:var(--off-mark); cursor:default; }
 .wz-figs-hint{ margin:0; color:var(--text-low); line-height:1.45; font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); }
 /* the box over a cell on the page (components/FigureCells.tsx): the page's own face and ground, a box in the orange; nothing under it moves */
 .wz-fig-cell-in{ box-sizing:border-box; margin:0; padding:0 .25em; border:0; outline:2px solid #E0702B; outline-offset:-1px; color:inherit; border-radius:0; }

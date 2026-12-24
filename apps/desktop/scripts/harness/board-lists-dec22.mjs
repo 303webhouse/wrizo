@@ -1,7 +1,8 @@
 // board-lists-dec22.mjs - A BOARD'S STORYBOARD AND OUTLINE ON A WIDE WINDOW, EVERY THEME (Fable, Dec 22, 8:58 pm: "Storyboard's columns are 240 wide on a screen of 2,560, and a Card's name is cut after nine letters. Let them
 // grow to 400, and put the lane's picker under the name. Outline's arrows stand 2,300 px from the words: the list is 1,100 at most"). Read off the screen in Arbor, Machina, Flux and Nomad at 2560 x 1250 and 1366 x 768:
 //   L1  the lanes share the width, 240 at least and 400 at most, and at 2560 they are 400; with more lanes than fit they keep 240 and the row scrolls (L4)
-//   L2  a Card's name of forty letters is whole, and its lane's picker and its arrows stand under it, inside the Card
+//   L2  a Card's name of forty letters is whole; its lane's picker and its arrows are not seen at rest (Fable, Dec 23, 1:11 pm: "the lane chooser wakes under the pointer or on focus"), and stand on its lower edge, clear of the name
+//       (it was: they stand under the name, inside the Card)
 //   L3  the Outline is 1100 at most, and each row's arrows end inside it
 //   L4  ten lanes: each 240 or more, and the row scrolls inside the Board
 //   L5  the picker still moves a Card to another lane, by a real change of the control, and opening either view saves nothing
@@ -34,9 +35,9 @@ await withHarness(async (app) => {
     for (const size of SIZES) {
       const tag = ` [${name}, ${size[0]}]`; await app.emulateDpr(1, size[0], size[1]); await show('bl-3', 'storyboard');
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
-      const s = await ev("(() => { const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width }; }; return { lanes: [...document.querySelectorAll('.board-lane')].map((e) => Math.round(R(e).w)), cards: [...document.querySelectorAll('.board-sb-card')].map((e) => { const n = e.querySelector('.board-sb-card-label'), c = e.querySelector('.board-sb-card-ctl'), k = R(e), a = R(n), b = c && R(c); return { cut: n.scrollWidth - n.clientWidth, under: !!b && b.t >= a.b - 1, inside: !!b && b.l >= k.l && b.r <= k.r + 1 && b.b <= k.b + 1 }; }) }; })()");
+      const s = await ev("(() => { const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width }; }; return { lanes: [...document.querySelectorAll('.board-lane')].map((e) => Math.round(R(e).w)), cards: [...document.querySelectorAll('.board-sb-card')].map((e) => { const n = e.querySelector('.board-sb-card-label'), c = e.querySelector('.board-sb-card-ctl'), k = R(e), a = R(n), b = c && R(c); return { cut: n.scrollWidth - n.clientWidth, under: !!b && b.t >= a.b - 6, inside: !!b && b.l >= k.l && b.r <= k.r + 1 && b.b <= k.b + 18, rest: !!c && getComputedStyle(c).opacity === '0' }; }) }; })()");
       ok(`L1 the lanes are 240 to 400 wide${size[0] === 2560 ? ', and 400 here' : ''}${tag}`, worn === theme && s.lanes.length >= 3 && s.lanes.every((w) => w >= 239 && w <= 401 && (size[0] === 1366 || w >= 399)), { worn, lanes: s.lanes });
-      ok(`L2 a Card's name is whole, its picker and arrows under it${tag}`, s.cards.length >= 4 && s.cards.every((c) => (size[0] === 1366 || c.cut <= 0) && c.under && c.inside), s.cards);
+      ok(`L2 a Card's name is whole, its picker and arrows at rest on its lower edge${tag}`, s.cards.length >= 4 && s.cards.every((c) => (size[0] === 1366 || c.cut <= 0) && c.under && c.inside && c.rest), s.cards);
       await show('bl-3', 'outline');
       const o = await ev("(() => { const e = document.querySelector('.board-outline'), r = e.getBoundingClientRect(); return { w: Math.round(r.width), ends: [...document.querySelectorAll('.board-outline-ctl')].map((c) => Math.round(r.right - c.getBoundingClientRect().right)) }; })()");
       ok(`L3 the Outline is 1100 at most, its arrows inside it${tag}`, o.w <= 1101 && o.w > 500 && o.ends.length >= 4 && o.ends.every((d) => d >= -1 && d < 60), o);

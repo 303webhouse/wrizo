@@ -299,16 +299,21 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     navigate(toPartHref(into, boardId, r.boxId, r.title, getJournalEntry(pageId)?.pageType === 'script' ? 'screenplay' : null, true));
   };
 
-  return (
-    <div className="wz-back-plan" data-back-plan="" data-plan-basics={plans ? '' : undefined} data-script={script ? '' : undefined}>
+  const planTools = (
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
         <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
         {script && walk}
       </div>
+  );
+
+  return (
+    <div className="wz-back-plan" data-back-plan="" data-plan-basics={plans ? '' : undefined} data-script={script ? '' : undefined}>
+      {!script && planTools}
       {script && (
         <div className="wz-plan-head" data-plan-head="" data-plan-board={planBoard?.id}>
           <span className="wz-plan-head-name" data-plan-board-name="">{planName || t('scriptStructure')}</span>
+          {planTools}
           {plans && planBoard && !series && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
           {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
         </div>
@@ -358,7 +363,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       ) : (
         <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')} data-asks={asks ? '' : undefined}>
           {shownRows.filter((r) => !(away && setIds.includes(r.boxId))).map((r) => (
-            <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-act={isAct(r) ? '' : undefined} data-beat={script && !isAct(r) ? '' : undefined} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
+            <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-act={isAct(r) ? '' : undefined} data-beat={script && !isAct(r) ? '' : undefined} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${(script ? Math.max(0, r.depth - 1) : r.depth) * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
               <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
               <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{script ? beats.get(r.boxId) ?? '' : r.number}</span>
               {r.underIds.length > 1 && (
@@ -387,7 +392,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                   }}
                   onBlur={(e) => { const v = e.target.value; if (snap.boardId) writeBoxes(renamePlanRow(boxesNow(), r.boxId, v)); }} />
               )}
-              {isAct(r) && <span className="wz-plan-scenes" data-plan-scenes="">{scenesWords(counts?.get(r.boxId) ?? 0)}</span>}
+              {isAct(r) && <span className="wz-plan-scenes" data-plan-scenes="" data-n={counts?.get(r.boxId) ?? 0} title={scenesWords(counts?.get(r.boxId) ?? 0)}>{scenesWords(counts?.get(r.boxId) ?? 0)}</span>}
               {(() => {
                 const pinned = r.isPin || r.isInk;
                 const other = otherBook(r.boxId);
