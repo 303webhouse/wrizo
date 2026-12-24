@@ -15,7 +15,7 @@ const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEM
 
 const LINES = ['# The Tide Table', '', 'The harbor keeps a list of hours', 'and reads it to the boats at night,', 'the low water, the high water,', 'the minute when the stones show through.', '', 'My mother kept it on a nail', 'beside the door, above the coats,', 'and ran her finger down the page', 'and said the sea would not be late.', '', 'I keep it still. I do not sail.', 'I like to know when it will turn.'];
 const POEM = LINES.join('\n');
-const MARKED = [`5:${LINES[7]}`, `10:${LINES[12]}`];
+const MARKED = [`5:${LINES[7]}`, `10:${LINES[13]}`];
 
 try {
   fs.mkdirSync(OUT, { recursive: true });
@@ -50,12 +50,13 @@ try {
     await ev("window.wrizoTheme.set('plateau'); null"); await sleep(1200);
 
     // a line added after her second line: every number below moves by one
-    await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const row = [...ed.querySelectorAll('.wz-row')][3]; ed.focus(); const r = document.createRange(); r.selectNodeContents(row); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()`);
+    await ev("document.querySelector('.forward-only-editor').focus(); null"); await sleep(600);   // focus puts the caret at the end by itself; only then is it moved
+    await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const row = [...ed.querySelectorAll('.wz-row')][3]; const r = document.createRange(); r.selectNodeContents(row); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()`);
     await sleep(400);
     await app.typeKeys('\nand one more line');
     await sleep(900);
     const after = await look();
-    ok('L3 a line added above moves the numbers with it', !!after && J(after.marked) === J([`5:${LINES[5]}`, `10:${LINES[10]}`]), after && after.marked);
+    ok('L3 a line added above moves the numbers with it', !!after && after.text === [...LINES.slice(0, 4), 'and one more line', ...LINES.slice(4)].join('\n') && J(after.marked) === J([`5:${LINES[5]}`, `10:${LINES[12]}`]), after && { marked: after.marked, text: after.text });
 
     await seed('vv-free', { menuType: 'poem', lineNumbers: true }, 'journal');
     await open('vv-free');

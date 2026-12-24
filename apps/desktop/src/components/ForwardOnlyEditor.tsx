@@ -922,7 +922,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   }, []);
 
   // PAGE TEMPLATES - a page's template can change under a mounted editor (the picker): draw or clear the Outline's numbers now.
-  useEffect(() => { const h = hostRef.current; if (h) refreshLens(h); }, [lens, verse]);
+  useEffect(() => { const h = hostRef.current; if (h) refreshLens(h); }, [lens]);
+  useEffect(() => { const h = hostRef.current; if (h) refreshLens(h); }, [verse]);   // the verse page's numbers, switched under a mounted editor
 
   // the re-anchor below leaves a caret the writer just moved (a press, a navigation or select-all key) where they put it, until the next insert clears the note [ForwardOnlyEditor §5]
   useEffect(() => {

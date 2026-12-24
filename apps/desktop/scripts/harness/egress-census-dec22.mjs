@@ -79,7 +79,9 @@ const ROADS = {
 };
 // E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
 const SETTINGS = {
-  'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  //> 'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  // (POLISH, Dec 24, the verse page: `lineNumbers`, a yes or no; no words of hers.)
+  'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineNumbers', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
   'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],

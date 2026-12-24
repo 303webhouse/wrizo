@@ -498,9 +498,9 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     if (row) writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, revealAt) : null, R));
   }
   applyFigureFiles(el, touched);   // the pictures the words just written name (store/figureFiles.ts)
+  applyVerseLens(R);
   R.revealLine = at;
   applyOutlineLens(R);
-  applyVerseLens(R);
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   if (caret !== null && !keptAsIs) placeRowsCaret(R, caret);
