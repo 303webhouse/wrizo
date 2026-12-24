@@ -609,7 +609,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
       <>
         <Head t={t} title={own.name} sub={boardName(b, words.untitled)} />
         <div className="mc-body mc-boardroom">
-          <div className="mc-card mc-card-open mc-person-card" data-mc-own="" style={cardEdge(board, box)}><div className="mc-aloud"><PhoneShare key={box} t={t} name={own.name} target={() => document.querySelector<HTMLElement>('[data-mc-own]')} /></div><PhonePerson key={box} t={t} kind={own.kind} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
+          <div className="mc-card mc-card-open mc-person-card" data-mc-own="" style={cardEdge(board, box)}><div className="mc-aloud"><PhoneShare key={box} t={t} titled name={own.name} target={() => document.querySelector<HTMLElement>('[data-mc-own]')} /></div><PhonePerson key={box} t={t} kind={own.kind} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
         </div>
       </>
     );

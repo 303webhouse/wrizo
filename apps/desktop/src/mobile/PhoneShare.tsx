@@ -17,7 +17,7 @@ async function give(files: File[]): Promise<void> {
   }
 }
 
-export function PhoneShare({ t, name, target, whole = false }: { t: T; name: string; /** what she has open */ target: () => HTMLElement | null; whole?: boolean }): ReactNode {
+export function PhoneShare({ t, name, target, whole = false, titled = false }: { t: T; name: string; /** what she has open */ target: () => HTMLElement | null; whole?: boolean; /** the name is written at the top of the picture too */ titled?: boolean }): ReactNode {
   const [busy, setBusy] = useState(false);
   const [shot, setShot] = useState<Shot | null>(null);
   const press = async () => {
@@ -26,7 +26,7 @@ export function PhoneShare({ t, name, target, whole = false }: { t: T; name: str
     setBusy(true);
     try {
       const { shoot } = await import('./shareShot');   // fetched only at a press
-      const made = await shoot(node, name, whole);
+      const made = await shoot(node, name, whole, titled ? name : undefined);
       if (made.total > made.files.length || made.missing) { setShot(made); return; }
       // a phone lets a share sheet open only close upon a press: if the picture took too long, she is given the button
       await give(made.files).catch((e: unknown) => { if ((e as { name?: string }).name === 'NotAllowedError') setShot(made); });

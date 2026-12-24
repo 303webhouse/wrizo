@@ -147,7 +147,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
         </section>
       )}
       {said && (
-        <section>
+        <section className="mc-noshare">
           <h2 className="mc-h2">{t('whereSaidLines')}</h2>
           {said.lines.length === 0 && <p className="mc-person-none">{t('whereSaidNone').replace('{name}', firstPlainLine(name))}</p>}
           {said.lines.length > 0 && <p className="mc-person-count" data-mc-count="">{`${said.lines.length === 1 ? t('whereSaidOne') : t('whereSaidMany').replace('{n}', String(said.lines.length))} ${said.pages === 1 ? t('whereSaidOnOne') : t('whereSaidOnMany').replace('{n}', String(said.pages))}`}</p>}

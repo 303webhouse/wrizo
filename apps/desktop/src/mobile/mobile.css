@@ -349,3 +349,6 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .mc-boardroom .mc-aloud .mc-ib{ color:var(--mc-wallink); }
 .mc-shell .mc-person-card .mc-aloud{ margin:-8px -8px 0 0; }
 .mc-shell .mc-person-card .mc-aloud .mc-ib{ color:var(--mc-cardink); }
+
+/* the name at the top of a shared picture of a person or a place */
+.mc-shot-name{ margin:0 0 8px; font-size:22px; font-weight:700; line-height:1.25; }

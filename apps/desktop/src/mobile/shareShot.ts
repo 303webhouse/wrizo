@@ -12,7 +12,8 @@ export interface Shot { files: File[]; /** how many pictures it came to, before 
 /** One thing to paint, and the height it takes. `whole`: a line or a picture, which a cut must not cross. */
 interface Op { top: number; bottom: number; whole?: boolean; paint: (ctx: CanvasRenderingContext2D) => void }
 
-const CONTROLS = '.mc-aloud, .mc-share, .mc-seg, .mc-showas, .mc-oncomputer, .mc-marksmoved, .mc-sheet';
+// (and what stays home: `.mc-noshare`, the lines from her Pages on a person's or a place's page. They are her manuscript; a friend who asks what someone looks like is not handed them. Fable, Dec 24, 4:24 pm)
+const CONTROLS = '.mc-aloud, .mc-share, .mc-seg, .mc-showas, .mc-oncomputer, .mc-marksmoved, .mc-sheet, .mc-noshare';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Her pictures may still be on their way: wait for them (a while), and count those that never come. */
@@ -145,12 +146,18 @@ function cuts(all: readonly Op[], height: number, page: number): Array<[number, 
 }
 
 /** A clean picture of what she has open, named after it. `whole`: one picture of all of it (a Board); else a screen to a picture, ten at most. */
-export async function shoot(node: HTMLElement, name: string, whole: boolean): Promise<Shot> {
+export async function shoot(node: HTMLElement, name: string, whole: boolean, /** written at the top of the picture, where the screen says it in its top bar */ title?: string): Promise<Shot> {
   const missing = await arrive(node);
   await (document as unknown as { fonts?: { ready: Promise<unknown> } }).fonts?.ready;
   const copy = node.cloneNode(true) as HTMLElement;
   for (const el of copy.querySelectorAll(CONTROLS)) el.remove();
   for (const el of copy.querySelectorAll('.wz-mk, .mc-found')) el.classList.remove('wz-mk', 'wz-mk-1', 'wz-mk-2', 'wz-mk-3', 'wz-mk-note', 'mc-found');
+  if (title) {
+    const head = document.createElement('h2');
+    head.className = 'mc-shot-name';
+    head.textContent = title;
+    copy.prepend(head);
+  }
   const aside = document.createElement('div');
   aside.setAttribute('aria-hidden', 'true');
   aside.style.cssText = `position:fixed; left:-100000px; top:0; width:${node.offsetWidth}px; pointer-events:none;`;
