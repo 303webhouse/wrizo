@@ -1,0 +1,40 @@
+/* ZOOMING OUT PAST THE BOARD (MOBILE-B; Fable, Dec 24, zoom-out-build-brief-dec24.md). It covers the Board's own stage and nothing else. Each theme's ground is its desk's; "you are here" is ink with the notch in
+   Machina, olive in Arbor, cyan in Flux, never orange or brass (that is her own act). Fetched with studio/zoomOut/ZoomOut.tsx at the first step past a Board. */
+.wz-zo{ position:fixed; z-index:60; overflow:hidden; box-sizing:border-box; background:var(--desk-ground, #1c1f23); color:var(--text-hi); font-family:var(--font-ui); outline:none; --zo-line:color-mix(in srgb, var(--text-hi) 34%, transparent); --zo-fill:color-mix(in srgb, var(--text-hi) 6%, var(--desk-ground, #1c1f23)); --zo-here:var(--text-hi); --zo-name:clamp(12px, .56vw, 14px); }
+.wz-zo{ background-image:linear-gradient(color-mix(in srgb, var(--text-hi) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--text-hi) 5%, transparent) 1px, transparent 1px); background-size:40px 40px; }
+.wz-zo-head{ position:absolute; left:18px; top:12px; display:flex; flex-direction:column; gap:2px; }
+.wz-zo-head b{ font-family:var(--font-display, var(--font-ui)); font-size:calc(var(--zo-name) + 4px); font-weight:600; }
+.wz-zo-head span{ color:color-mix(in srgb, var(--text-hi) 76%, transparent); font-size:var(--zo-name); letter-spacing:.12em; text-transform:uppercase; }
+.wz-zo-scroll{ position:absolute; left:0; right:0; overflow-x:hidden; }
+.wz-zo-stage{ position:relative; width:100%; }
+.wz-zo-links{ position:absolute; left:0; top:0; z-index:0; pointer-events:none; }
+.wz-zo-links line{ stroke:var(--zo-line); stroke-width:1.2; }
+.wz-zo-tile{ position:absolute; z-index:1; display:block; margin:0; padding:0; background:none; border:0; color:inherit; font-family:inherit; text-align:left; cursor:pointer; outline:none; }
+.wz-zo-art{ position:relative; display:block; box-sizing:border-box; width:100%; background:var(--zo-fill); border:1px solid var(--zo-line); will-change:transform; }
+.wz-zo-tile:hover .wz-zo-art, .wz-zo-tile:focus-visible .wz-zo-art{ border-color:var(--text-hi); }
+.wz-zo-tile:focus-visible .wz-zo-label{ text-decoration:underline; }
+.wz-zo-block{ position:absolute; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 9%, var(--desk-ground, #1c1f23)); border:1px solid var(--zo-line); }
+.wz-zo-land{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.wz-zo-label{ display:block; margin-top:8px; overflow:hidden; font-size:var(--zo-name); font-weight:600; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; color:var(--text-hi); }
+.wz-zo-page .wz-zo-sheet{ background-image:repeating-linear-gradient(transparent 0 7px, var(--zo-line) 7px 8px); background-clip:content-box; padding:8px 7px; }
+.wz-zo-page .wz-zo-sheet[data-script]{ padding:8px 16px 8px 7px; background-image:repeating-linear-gradient(transparent 0 7px, var(--zo-line) 7px 8px, transparent 8px 15px, color-mix(in srgb, var(--zo-line) 60%, transparent) 15px 16px); }
+.wz-zo-beside{ position:absolute; right:0; margin:0; white-space:normal; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+.wz-zo-projname{ font-family:var(--font-display, var(--font-ui)); }
+.wz-zo-minis{ position:absolute; inset:10px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; overflow:hidden; }
+.wz-zo-miniboards{ display:flex; flex-wrap:wrap; gap:6px; }
+.wz-zo-minipages{ display:flex; align-items:flex-end; gap:5px; }
+.wz-zo-mini{ position:relative; display:block; box-sizing:border-box; border:1px solid var(--zo-line); }
+.wz-zo-more{ color:color-mix(in srgb, var(--text-hi) 76%, transparent); font-size:var(--zo-name); }
+.wz-zo-ghost{ position:absolute; box-sizing:border-box; border:1.5px dashed var(--zo-line); pointer-events:auto; cursor:default; }
+.wz-zo-bar{ position:absolute; left:10px; bottom:12px; display:flex; align-items:center; gap:10px; }
+.wz-zo-bar button{ min-width:28px; height:26px; margin:0; padding:0 8px; background:var(--zo-fill); border:1px solid var(--zo-line); color:var(--text-hi); cursor:pointer; }
+.wz-zo-bar button:disabled{ opacity:.45; cursor:default; }
+.wz-zo-figure{ font-size:var(--zo-name); letter-spacing:.06em; }
+
+/* you are here */
+.wz-zo-tile[data-zo-mark] .wz-zo-art{ border:2px solid var(--zo-here); }
+[data-theme='machina'] .wz-zo-tile[data-zo-mark] .wz-zo-art::after{ content:''; position:absolute; left:10px; bottom:-7px; width:18px; height:5px; background:var(--zo-here); }
+[data-theme='plateau'] .wz-zo{ --zo-here:var(--accent-olive, #6B7A2F); }
+[data-theme='plateau'] .wz-zo-figure, [data-theme='plateau'] .wz-zo-head span{ font-style:italic; letter-spacing:0; text-transform:none; }
+[data-theme='flux'] .wz-zo{ --zo-here:var(--flux-glow, #37D7FF); }
+[data-theme='flux'] .wz-zo-figure{ font-family:var(--font-mono, monospace); letter-spacing:.12em; }

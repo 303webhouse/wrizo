@@ -1,7 +1,7 @@
 // ZOOMING OUT PAST THE BOARD, THE PURE HALF (MOBILE-B; Fable, Dec 24, zoom-out-build-brief-dec24.md). Browserless: the real studio/zoomOut/layout.ts bundled with esbuild.
 // Where the tiles stand on her Project's sheet: rows left to right, smaller until forty fit, a scroll past that, one alone never larger than 560 across.
 //   Z1  one tile is in the middle and no wider than 560
-//   Z2  forty fit on the stage with no scroll; forty-one scroll
+//   Z2  forty fit on the stage with no scroll; more are no smaller, and eighty scroll
 //   Z3  rows run left to right, in the order given
 //   Z4  no two tiles, names and all, touch
 //
@@ -34,9 +34,9 @@ run('Z1 one tile is in the middle and no wider than 560', () => {
   const got = STAGES.map((s) => m.layout(1, s));
   return [got.every((g, i) => g.cells.length === 1 && g.cells[0].w <= 560 && Math.abs(g.cells[0].x + g.cells[0].w / 2 - STAGES[i].w / 2) < 2 && !g.scrolls), JSON.stringify(got.map((g) => g.cells[0]))];
 });
-run('Z2 forty fit with no scroll; forty-one scroll', () => {
-  const got = STAGES.map((s) => [m.layout(40, s), m.layout(41, s)]);
-  return [got.every(([a, b], i) => !a.scrolls && a.cells.every((c) => c.x >= 0 && c.x + c.w <= STAGES[i].w + 0.5 && c.y + c.h <= STAGES[i].h + 0.5) && b.scrolls && b.height > STAGES[i].h), JSON.stringify(got.map(([a, b]) => [a.cells[0].w, a.scrolls, b.height, b.scrolls]))];
+run('Z2 forty fit with no scroll; more are no smaller, and eighty scroll', () => {
+  const got = STAGES.map((s) => [m.layout(40, s), m.layout(80, s)]);
+  return [got.every(([a, b], i) => !a.scrolls && a.cells.every((c) => c.x >= 0 && c.x + c.w <= STAGES[i].w + 0.5 && c.y + c.h <= STAGES[i].h + 0.5) && b.scrolls && b.height > STAGES[i].h && b.cells[0].w === a.cells[0].w), JSON.stringify(got.map(([a, b]) => [a.cells[0].w, a.scrolls, b.cells[0].w, b.height]))];
 });
 run('Z3 rows run left to right in the order given', () => {
   const g = m.layout(9, STAGES[0]);

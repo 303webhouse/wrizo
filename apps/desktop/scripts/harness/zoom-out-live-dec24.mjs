@@ -135,11 +135,11 @@ await withHarness(async (app) => {
   });
   await run('M6 the open ground takes a press and does nothing', async () => {
     await open();
-    await past();
+    await past(); await sleep(400); await roll(1); await sleep(900);
     const before = await ev('location.hash'), ghosts = await ev("document.querySelectorAll('[data-zo-ghost]').length"), words = await ev("Array.from(document.querySelectorAll('[data-zo-ghost]'), (g) => g.textContent).join('')");
     await press('[data-zo-ghost]', 700);
     const after = await ev('location.hash'), step = await ev(STEP);
-    return [ghosts >= 2 && ghosts <= 3 && words === '' && before === after && step === '2', { ghosts, words, step }];
+    return [ghosts >= 2 && ghosts <= 3 && words === '' && before === after && step === '3', { ghosts, words, step }];
   });
   await run('M7 the names are large enough and stand out', async () => {
     const got = [];
