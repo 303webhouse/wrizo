@@ -3551,3 +3551,5 @@ exportNotesFolderFor=To Keep and Bring Back
 exportGoNotes=Export Folder
 exportNotesPicture=A picture could not be fetched, so nothing was exported. Try again when you are online.
 mobileKeptThere=Kept from Silhouettes. The drawing shows on a computer.
+mobileMapAlt=Her map
+mobileMapOpen=Open the Map

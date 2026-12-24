@@ -16,6 +16,7 @@ import { INTAKE_GATE } from '../store/intakeGate';
 import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
 import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
+import { PhoneLand } from './PhoneLand';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -533,7 +534,9 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
       </Head>
       <div className="mc-body mc-boardroom">
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
-        <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes))} />
+        {/* her land stands as a picture (PhoneLand), which says for itself where it can't be drawn; her drawing is still the computer's */}
+        <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} />
+        <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes)).filter((word) => word !== 'mobileLandThere')} />
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
           {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
         </ul>

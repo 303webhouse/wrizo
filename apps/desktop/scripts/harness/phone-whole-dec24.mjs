@@ -8,7 +8,7 @@
 //   P6  Comments and highlights, which the phone doesn't draw, are said to be on the computer
 //   P7  a Sources Section that builds itself shows its list
 //   C1  a Person's Card shows their portrait and their fields
-//   C2  a Board with a land says the land is drawn on the computer
+//   C2  a Board with a land shows it, with her Cards (Fable, Dec 24; it said the land was drawn on the computer)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-whole-<screen>.jpg, each the whole height of the screen.
 // Run:  node apps/desktop/scripts/harness/phone-whole-dec24.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
@@ -143,7 +143,11 @@ try {
     await goto('#/board/b-map/list', "document.querySelector('[data-card]')");
     await frame('map');
     const mapped = await words();
-    ok('C2 a Board with a land says the land is drawn on the computer', mapped.includes('The land is drawn on the computer.') && mapped.includes('Orrin’s Ford'), { mapped });
+    //> ok('C2 a Board with a land says the land is drawn on the computer', mapped.includes('The land is drawn on the computer.') && mapped.includes('Orrin’s Ford'), { mapped });
+    // SUCCESSOR (MOBILE-B; Fable, Dec 24, 11:59 am: a Map Board shows its land): the picture stands in place of the line
+    await until("(document.querySelector('img[data-mc-land]')?.naturalWidth ?? 0) > 0", 40000);
+    const landed = await js("document.querySelector('img[data-mc-land]')?.naturalWidth ?? 0");
+    ok('C2 a Board with a land shows it, with her Cards', landed > 0 && (await words()).includes('Orrin’s Ford') && !(await words()).includes('drawn on the computer'), { landed });
   });
 } finally { server.close(); }
 
