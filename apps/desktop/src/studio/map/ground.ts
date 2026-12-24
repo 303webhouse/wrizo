@@ -265,7 +265,8 @@ function toScale(r: Relief, land: Land): Relief {
 
 /** the land's ground, worn: coarse valleys first, then finer ones in them, then set on the one scale. The same for every picture of this land */
 export function reliefOf(land: Land): Relief {
-  const lines = linesOf(land);
+  // a land she drew has none of the app's streams, unseen ones too: a valley cut along one would be the app adding its own (TUTOR-B's 'drawn'; MOBILE-B's switch)
+  const lines = linesOf(land, { streams: (land.shape as string) !== 'drawn' });
   return toScale(crooked(wear(land, lines, 4, 24, 1.5, wear(land, lines, 10, 60, 2.5, null))), land);
 }
 

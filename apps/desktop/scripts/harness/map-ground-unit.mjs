@@ -10,6 +10,7 @@
 //   G7  a wood and a marsh are drawn only when a mask is given
 //   G8  the time at 1264 by 1005, measured
 //   G9  one scale of height for every map, and the ground stands on it
+//   G10 a land she drew is worn by none of the streams the app would make, so no valley is cut where she drew none
 //   M*  each of these goes red on a ground spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-ground-unit.mjs
 import fs from 'node:fs';
@@ -273,6 +274,15 @@ const riverStats = (g) => {
   if (stands) LANDS.forEach(({ shape, seed, land }, k) => { const off = apart(GROUNDS[k], land); if (off.length) bad.push(`${shape} ${seed}: ${off.join(', ')}`); });
   ok(stands && bad.length === 0, 'G9 the ground stands on that scale: as high at its middle, its high tenth and its tops as the land itself keeps', bad.join('; '));
   ok(!stands || apart({ ...GROUNDS[0], height: GROUNDS[0].height.map((v) => v * 1.6) }, LANDS[0].land).length > 0, 'M9 a ground half as high again is caught');
+}
+
+// ---- G10 ----  a land she drew gets nothing of the app's own (Fable, Dec 23, 7:41 pm; TUTOR-B's 'drawn'): no stream of the app's wears its ground, seen or unseen
+{
+  const { reliefOf } = load('map/ground');
+  const rolled = LANDS[0].land, a = reliefOf(rolled), b = reliefOf({ ...rolled, shape: 'drawn' });
+  let moved = 0;
+  for (let i = 0; i < a.z.length; i += 1) if (Math.abs(a.z[i] - b.z[i]) > 0.5) moved += 1;
+  ok(a.lines.rivers.length > 0 && b.lines.rivers.length === 0 && moved > 0, 'G10 a land she drew is worn by none of the streams the app would make; a rolled land of the same heights still is', `rolled ${a.lines.rivers.length}, drawn ${b.lines.rivers.length}, cells moved ${moved}`);
 }
 
 verdict();
