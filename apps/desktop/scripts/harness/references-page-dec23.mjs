@@ -5,7 +5,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 13;
+const EXPECTED = 14;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 600))); };
 const card = (id, fields, y) => ({ id, kind: 'text', x: 40, y, w: 260, h: 120, z: 1, text: fields['src-title'], cardKind: 'source', fields });
@@ -70,6 +70,9 @@ try {
     await js("window.wrizoPatchEntry('p1', { text: 'Only one [@c-alder].' }); window.wrizoFlushNow(); null"); await sleep(1500);
     const fresh = await js(BUILT);
     ok('P8 while it is on the screen a change in what is cited redraws it', !!fresh && J(fresh.rows) === J([APA[0]]), fresh);
+    await app.emulateDpr(1, 2560, 1250); await open('prefs');
+    const wide = await js("(() => { const of = (q) => { const e = document.querySelector(q); return e ? getComputedStyle(e).fontSize : null; }; return [of('[data-built-head] [data-built-edit]'), of('.reorg-part-foot-end')]; })()");
+    ok('P14 at 2560 too the head is the size of "end of Section 2"', !!wide[0] && wide[0] === wide[1], wide);
   }, {});
 } catch (e) { console.log('REFERENCES-PAGE VERIFY: FAIL - it stopped: ' + (e && e.message)); process.exit(1); }
 const passed = checks.filter(Boolean).length;
