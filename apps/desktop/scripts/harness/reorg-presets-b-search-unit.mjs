@@ -101,7 +101,9 @@ const SHEET = [
   {"kind":"deck","id":"literature-map","name":"Literature Map","gated":false,"words":["lit review","themes","sources","synthesis"]},
   {"kind":"deck","id":"narrow-my-question","name":"Narrow My Question","gated":false,"words":["research question","topic","narrow down","focus","choosing a topic"]},
   {"kind":"deck","id":"pitch-story","name":"Pitch Story","gated":false,"words":["pitch","presentation","elevator pitch","investors"]},
-  {"kind":"deck","id":"logic-model","name":"Logic Model","gated":false,"words":["theory of change","inputs outputs outcomes","programme plan","evaluation"]},
+  // (POLISH, Dec 24; Fable, 1:29 pm: American spelling.) The sheet's word stays, so a British hand still finds it; its American twin stands after it. The row as the sheet had it:
+  //>{"kind":"deck","id":"logic-model","name":"Logic Model","gated":false,"words":["theory of change","inputs outputs outcomes","programme plan","evaluation"]},
+  {"kind":"deck","id":"logic-model","name":"Logic Model","gated":false,"words":["theory of change","inputs outputs outcomes","programme plan","program plan","evaluation"]},
   {"kind":"deck","id":"interview-notes","name":"Interview Notes","gated":false,"words":["interviews","sources","quotes","reporting"]},
   {"kind":"deck","id":"memory-map","name":"Memory Map","gated":false,"words":["memories","memoir","remembering","life events"]}
 ];
