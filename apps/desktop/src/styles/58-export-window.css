@@ -261,6 +261,8 @@
 .wz-export-halo .wz-export-art{ margin:0; }
 :root[data-theme='nomad'] .wz-export-card.is-on .wz-export-halo{ border-color:var(--nomad-act); color:var(--nomad-act); }
 :root[data-theme='nomad'] .wz-export-how .wz-export-parts li, :root[data-theme='nomad'] .wz-export-how .wz-export-parts label, :root[data-theme='nomad'] .wz-export-how .wz-export-row{ min-height:44px; }
+/* a row's name is written at the size of the settings' names above and below it (the drawn look's words), Sources between Include Plan and Margins */
+:root[data-theme='nomad']:not(#_) .wz-export-how[data-drawn] .wz-export-row:not(.wz-export-ownline) > span:first-child{ font-size:var(--drawn-words); }
 :root[data-theme='nomad'] .wz-export-grip{ height:44px; }
 /* the file's page is the room's own paper at night, as the Wrizors drew it in Flux and Nomad */
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet > rect{ fill:var(--paper); }
