@@ -32,7 +32,7 @@ import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
 import { unbornHref, decodeDeckAnswers } from '../store/unbornPage';
 import type { HelpLanding } from '../decks/helpMeChoose';
-import { darkSheetInk, renderStroke } from '../store/ink';
+import { renderStroke } from '../store/ink';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
@@ -1418,7 +1418,7 @@ export function BoardEditor({ id }: { id: string }) {
             if (box) openCard(box);
           }}
         >
-          {mapLand.held !== '' && <Suspense fallback={null}><MapLand held={mapLand.held} width={pageWidthPx} view={mapLand.view} night={!!darkSheetInk(canvasRef.current)} /></Suspense>}
+          {mapLand.held !== '' && <Suspense fallback={null}><MapLand held={mapLand.held} width={pageWidthPx} view={mapLand.view} /></Suspense>}
           {/* AB4 S3 / FX4 S6 — the threads layer: hairlines between cards,
               quiet at rest; a selected hairline goes brass, matching the
               selection treatment every other board element already
