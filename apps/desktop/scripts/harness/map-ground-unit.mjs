@@ -9,6 +9,7 @@
 //   G6  the light comes from the upper left: on a round hill the upper-left side is lit and the lower-right side shaded, and its shadow falls to the lower right
 //   G7  a wood and a marsh are drawn only when a mask is given
 //   G8  the time at 1264 by 1005, measured
+//   G9  one scale of height for every map, and the ground stands on it
 //   M*  each of these goes red on a ground spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-ground-unit.mjs
 import fs from 'node:fs';
@@ -248,6 +249,27 @@ const riverStats = (g) => {
   ms.sort((a, b) => a - b);
   console.log(`MAP-GROUND-MS ground and light at 1264×1005: ${ms.map((v) => v.toFixed(0)).join(', ')} ms on this machine`);
   ok(ms[1] < 1100, 'G8 the ground and its light at 1264×1005 take under 1.1 s here (the whole picture has 1.5 s)', `${ms[1].toFixed(0)} ms`);
+}
+
+// ---- G9 ----  one scale of height for all the maps (Fable, Dec 23, 7:35 pm): units = (byte − 100) × 0.55, kept in ground.ts and read there
+{
+  const u = G.unitsOf;
+  const stands = typeof u === 'function' && u(SEA) === 0 && u(40) === 0 && Math.abs(u(250) - 82.5) < 0.01 && u(111) < 6.1;
+  ok(stands, 'G9 one scale of height: the sea\'s level is 0, the top is 82, a plain stays under 6');
+  const apart = (g, land) => {
+    const hs = [], bs = [];
+    for (let j = 2; j < H2; j += 3) for (let i = 2; i < W2; i += 3) {
+      const k = j * W2 + i, X = g.win.x0 + (i + 0.5) / g.win.k, Y = g.win.y0 + (j + 0.5) / g.win.k;
+      if (g.dry[k] < 1 || g.lake[k] > 0 || X < 0 || X > 1600 || Y < 0 || Y > 1000) continue;
+      hs.push(g.height[k]); bs.push(u(land.z[Math.round((Y / 1000) * (H - 1)) * W + Math.round((X / 1600) * (W - 1))]));
+    }
+    hs.sort((a, b) => a - b); bs.sort((a, b) => a - b);
+    return [0.5, 0.9, 0.98].map((q) => [hs[Math.floor((hs.length - 1) * q)], bs[Math.floor((bs.length - 1) * q)]]).filter(([a, b]) => Math.abs(a - b) > 4 + 0.12 * b).map(([a, b]) => `${a.toFixed(1)} for ${b.toFixed(1)}`);
+  };
+  const bad = [];
+  if (stands) LANDS.forEach(({ shape, seed, land }, k) => { const off = apart(GROUNDS[k], land); if (off.length) bad.push(`${shape} ${seed}: ${off.join(', ')}`); });
+  ok(stands && bad.length === 0, 'G9 the ground stands on that scale: as high at its middle, its high tenth and its tops as the land itself keeps', bad.join('; '));
+  ok(!stands || apart({ ...GROUNDS[0], height: GROUNDS[0].height.map((v) => v * 1.6) }, LANDS[0].land).length > 0, 'M9 a ground half as high again is caught');
 }
 
 verdict();
