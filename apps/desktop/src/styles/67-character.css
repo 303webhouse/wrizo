@@ -27,7 +27,7 @@
 .wz-who-mid{ min-width:0; min-height:0; overflow-y:auto; padding-top:2px; scrollbar-width:thin; }
 .wz-who-house{ display:flex; align-items:center; gap:12px; height:30px; margin:6px 0 12px; font-family:var(--font-mono); font-weight:500; font-size:17px; line-height:1; color:var(--who-quiet); }
 .wz-who-crest{ width:26px; height:30px; object-fit:contain; }
-:root[data-theme='machina'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--text-hi); font-family:var(--font-mono); font-weight:700; font-size:56px; line-height:1.08; letter-spacing:-.01em; field-sizing:content; }
+:root[data-theme='machina'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--text-hi); font-family:var(--font-mono); font-weight:700; font-size:56px; line-height:1.14; letter-spacing:-.01em; field-sizing:content; }
 :root[data-theme='machina'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
 :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ display:block; width:100%; max-width:30em; margin:14px 0 26px; padding:0; border:0; background:none; resize:none; color:var(--text-hi); font-family:var(--font-prose); font-size:23px; line-height:1.45; field-sizing:content; }
 :root[data-theme='machina'] .wz-who textarea.wz-who-bio::placeholder, :root[data-theme='machina'] .wz-who textarea.wz-who-name::placeholder{ color:var(--who-quiet); font-style:italic; }
@@ -42,6 +42,7 @@
 :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; height:44px; margin:0; padding:0; border:0; background:transparent; color:var(--text-hi); font-family:var(--font-prose); font-size:20px; }
 :root[data-theme='machina'] .wz-who .wz-cf-row dd input.wz-cf-value::placeholder, :root[data-theme='machina'] .wz-who .wz-cf-row dd select.wz-cf-value[data-card-asked]{ color:var(--who-quiet); font-style:italic; }
 :root[data-theme='machina'] .wz-who .wz-cf-row dd select.wz-cf-value option{ background:var(--ink-900); color:var(--text-hi); font-style:normal; }
+:root[data-theme='machina'] .wz-who .wz-cf-row :is(.wz-cf-length, .wz-cf-icon){ color:var(--text-mid); opacity:1; }
 :root[data-theme='machina'] .wz-who .wz-cf-empty{ display:flex; flex:1 1 auto; align-items:center; gap:8px; }
 :root[data-theme='machina'] .wz-who h2{ display:flex; align-items:baseline; gap:12px; margin:0 0 10px; padding:0 0 9px; border-bottom:2px solid var(--who-rule); font-family:var(--font-mono); font-weight:700; font-size:20px; line-height:1.2; color:var(--text-hi); }
 :root[data-theme='machina'] .wz-who h2 small{ font-weight:500; font-size:17px; color:var(--who-quiet); }
@@ -82,7 +83,9 @@
 .wz-who-onbar{ fill:var(--orange, #FF9900); }
 .wz-who-castname{ font-family:var(--font-prose); font-weight:500; fill:#3A4148; }
 .wz-who-castname.on{ font-weight:700; fill:#14171A; }
-:root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ position:static; display:block; max-height:none; height:100%; overflow:hidden; --ppl-h:170px; --ppl-edge:8px; }
+:root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ position:static; display:flex; flex-wrap:wrap; align-content:flex-start; max-height:none; height:100%; overflow:hidden; --ppl-h:170px; --ppl-edge:8px; }
+:root[data-theme='machina'] .wz-who .wz-who-tray .wz-dice-body{ flex:1 1 0; min-width:0; padding:6px 10px; }
+:root[data-theme='machina'] .wz-who .wz-who-tray .wz-dice-end{ flex-direction:row; align-items:center; gap:10px; padding:6px 10px; }
 :root[data-theme='machina'] .wz-who-crumb{ padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
 /* day: the machine's day room brings its own ground, panels and ink (machina2's tokens); only the green is deeper there */
 :root[data-theme='machina'][data-machina2-room='light'] .wz-who{ --who-green:#2F6B34; }
@@ -109,6 +112,7 @@
   :root[data-theme='machina'] .wz-who-year{ grid-template-columns:16px 92px minmax(0,1fr) auto; min-height:28px; font-size:14.5px; } .wz-who-year::before{ width:6px; height:6px; } .wz-who-year > i, .wz-who-year > u{ font-size:12.5px; }
   .wz-who-cast{ margin-top:12px; }
   :root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ --ppl-h:80px; --ppl-edge:4px; }
+  :root[data-theme='machina'] .wz-who .wz-who-tray :is(.wz-dice-body, .wz-dice-end){ padding:3px 8px; gap:6px; }
 }
 /* the ways in: the Card's small mark at the portrait's corner; in the World, the figure */
 :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full{ position:absolute; top:3px; right:3px; z-index:2; display:grid; place-items:center; width:22px; height:22px; padding:0; border:0; background:var(--ink-900); color:var(--text-mid); cursor:pointer; }

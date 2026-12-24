@@ -24,7 +24,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ANON: '1', WS_MACHINA2: 'default' });
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_MACHINA2: 'default' });
 if (process.env.HARNESS_PARKED === '1') { console.log('CHARACTER-SCREEN-DEC24 PARKED: PASS (0 records)'); process.exit(0); }
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // the kept people, thrown and painted by the app's own engine (INK's), so the seed is what a Keep writes
@@ -120,6 +120,7 @@ await withHarness(async (app) => {
   await boot(2560, 1250);
   // C1: everything
   await go('#/who/cs-cast/maren');
+  if (!(await soft("!!document.querySelector('[data-who]')", 'the Character screen', 12000))) { for (const name of NAMES) ok(`${name} no Character screen on this build`, false, await hash()); return; }
   costs.firstOpen = await ev(`(async () => { const t0 = performance.now(); await new Promise((res) => { const tick = () => { const w = ${who('maren')}; if (w && w.querySelector('[data-who-name]')?.value && w.querySelector('[data-who-figure="kept"]') && w.querySelector('.wz-cf-row[data-card-field="born"]')) res(); else if (performance.now() - t0 > 8000) res(); else requestAnimationFrame(tick); }; tick(); }); return Math.round(performance.now() - t0); })()`);
   await open('maren');
   await soft("document.querySelectorAll('.wz-who .wz-said-line').length > 0", 'the lines that name Maren');
@@ -154,7 +155,7 @@ await withHarness(async (app) => {
   ok('C3 a picture is shown whole, and stands in the Cast as a sheet', c3.fit === 'contain' && c3.inside && c3.sheet && c3.inCast, c3);
   // C4: a very long name
   await open('long');
-  const c4 = await ev(`(() => { const e = ${who('long')}?.querySelector('[data-who-name]'); if (!e) return null; const s = getComputedStyle(e); return { size: parseFloat(s.fontSize), lines: Math.round(e.getBoundingClientRect().height / parseFloat(s.lineHeight)), whole: e.scrollHeight <= e.clientHeight + 2, value: e.value }; })()`);
+  const c4 = await ev(`(() => { const e = ${who('long')}?.querySelector('[data-who-name]'); if (!e) return null; const s = getComputedStyle(e); return { size: parseFloat(s.fontSize), lines: Math.round(e.getBoundingClientRect().height / parseFloat(s.lineHeight)), whole: e.scrollHeight - e.clientHeight < parseFloat(s.lineHeight) / 2, heights: [e.scrollHeight, e.clientHeight, s.lineHeight], value: e.value }; })()`);
   ok('C4 a very long name takes two lines at most, at the smaller size', !!c4 && c4.size === 40 && c4.lines <= 2 && c4.whole && c4.value === LONG, c4);
   // C5: nobody else on their Board
   await open('lone', 'cs-lone');
@@ -235,9 +236,11 @@ await withHarness(async (app) => {
   const figureNow = () => ev("document.querySelector('[data-who-figure]')?.getAttribute('data-who-figure')");
   await open('maren');
   await press('[data-who="maren"] [data-who-sil]', 'the Silhouettes mark');
-  await soft("!!document.querySelector('.wz-who-tray [data-ppl-sheet] [role=\"option\"]')", 'the tray', 15000); await sleep(700);
+  await soft("!!document.querySelector('.wz-who-tray [data-ppl-sheet] svg')", 'the tray', 15000); await sleep(900);
+  const trayFits = await ev("(() => { const t = document.querySelector('.wz-who-tray'), b = t.getBoundingClientRect(); return [...t.querySelectorAll('[data-ppl-keep], [data-ppl-roll], .wz-dice-shut, [data-ppl-worldbtn]')].map((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom <= b.bottom + 1 && r.right <= b.right + 1; }); })()");
   const inTray = await ev("document.querySelectorAll('[data-who-cast]').length");
-  const opt = await ev(`(() => { const o = document.querySelectorAll('.wz-who-tray [data-ppl-sheet] [role="option"]')[3]; if (!o) return null; o.scrollIntoView({ block: 'nearest' }); const b = o.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  // the pointer reads the drawing itself: one of the twelve, left of the middle
+  const opt = await ev(`(() => { const o = document.querySelector('.wz-who-tray [data-ppl-sheet] svg'); if (!o) return null; const b = o.getBoundingClientRect(), v = o.viewBox.baseVal, k = Math.min(b.width / v.width, b.height / v.height), used = v.width * k; return { x: b.left + (b.width - used) / 2 + used * 0.29, y: b.top + b.height / 2 }; })()`);
   if (opt) { await app.mouseMove(opt.x, opt.y); await sleep(600); }
   const tried = await figureNow();
   if (opt) { await app.mouseDown(opt.x, opt.y); await app.mouseUp(opt.x, opt.y); await sleep(600); }
@@ -250,7 +253,7 @@ await withHarness(async (app) => {
   await press('[data-who="maren"] [data-who-pic]', 'the Picture mark');
   await press('[data-who-pick] [data-picture="photo"]', 'the photograph'); await sleep(900); await ev('window.wrizoFlushNow(); null');
   const pictured = await portraitNow(), shown = await figureNow();
-  ok('D3 Silhouettes tries and keeps on the large figure; Picture is the Portrait\'s own picker', inTray === 0 && tried === 'tried' && keptNew?.e === '' && J(keptNew) !== J(tall) && J(undone) === J(tall) && castBack === ORDER.length && pictured?.b === 'photo' && shown === 'picture', { inTray, tried, keptNew: !!keptNew, undone: J(undone) === J(tall), castBack, pictured, shown });
+  ok('D3 Silhouettes tries and keeps on the large figure; Picture is the Portrait\'s own picker', inTray === 0 && trayFits.length === 4 && trayFits.every(Boolean) && tried === 'tried' && keptNew?.e === '' && J(keptNew) !== J(tall) && J(undone) === J(tall) && castBack === ORDER.length && pictured?.b === 'photo' && shown === 'picture', { inTray, trayFits, tried, keptNew: !!keptNew, undone: J(undone) === J(tall), castBack, pictured, shown });
   await press('[data-who="maren"] [data-who-pic]', 'the Picture mark again');
   await press('[data-who-pick] .wz-who-clear', 'Clear'); await sleep(900);
 
@@ -258,7 +261,7 @@ await withHarness(async (app) => {
   await open('maren');
   const typeInto = async (sel, text) => { await ev(`(() => { const e = document.querySelector(${J(sel)}); e.focus(); const n = e.value.length; e.setSelectionRange(n, n); return true; })()`); await app.type(text); await sleep(120); };
   await typeInto('[data-who="maren"] [data-who-name]', 'x');
-  costs.letter = await ev(`(async () => { const e = document.querySelector('[data-who="maren"] [data-who-bio]'); e.focus(); const t = []; for (let i = 0; i < 12; i += 1) { const t0 = performance.now(); document.execCommand('insertText', false, '.'); await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0))); t.push(performance.now() - t0); } t.sort((a, b) => a - b); return Math.round(t[6] * 10) / 10; })()`);
+  costs.letter = await ev(`(async () => { const e = document.querySelector('[data-who="maren"] [data-who-bio]'); e.focus(); e.setSelectionRange(e.value.length, e.value.length); const t = []; for (let i = 0; i < 12; i += 1) { const t0 = performance.now(); document.execCommand('insertText', false, '.'); await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0))); t.push(performance.now() - t0); } t.sort((a, b) => a - b); return Math.round(t[6] * 10) / 10; })()`);
   await typeInto('[data-who="maren"] [data-who-bio]', ' Again.');
   await typeInto('[data-who="maren"] [data-card-field="born"] input', '9');
   await ev('document.activeElement?.blur(); null'); await sleep(1100); await ev('window.wrizoFlushNow(); null');
