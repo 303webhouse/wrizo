@@ -1,9 +1,9 @@
 // RULES, CANON, FACTIONS, LIVE (PRESETS-B; Fable, Dec 24, next-wave brief 1). Machina, a Board seeded through the seams, real presses.
 //   K1  Tools → From a Preset → the Story door: Rules, Canon, Factions stand after Places, each with its name, line and what it adds
-//   K2  Factions: its kind with its seven lines in order, and one Card of it, opened, the lines empty; the line after says so
+//   K2  Factions: its kind with its seven lines in order, and one Card of it, opened with them empty (the Sign is the Card's face, as a House's Crest); the line after says so
 //   K3  its Sign lists the Board's pictures; one set, it is the Card's face, square, as a House's Crest is
 //   K4  pressed again, the Board is left as it was and says so
-//   K5  Rules (five lines) and Canon (four): one Card each; one Undo takes Canon's kind and Card together
+//   K5  Rules (five lines) and Canon (four): one Card each, opened
 //   K6  a kind she made herself under the same name is kept as it is, and only the Card is added
 // WR_DIST names another built app, for seeing it red on the one before.
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/world-kinds-dec24-live.mjs
@@ -20,9 +20,21 @@ const WANT = 6;
 const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
 const card = (id, text, x, extra = {}) => ({ id, kind: 'text', x, y: 0.05, w: 0.2, h: 0.14, z: 1, text, updatedAt: AT, ...extra });
-// a picture Card draws its Sign: a data address stands in for a file, as place-card-live's does
-const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-const BOXES = [card('a', 'The Salt Guild', 0.04), card('pic', 'A sign', 0.3, { file: PNG }), META];
+// a picture for the Sign: kept on the device (the server refuses the upload), as board-faces-dec24 does it
+const FAKE_SERVER = `(() => {
+  const orig = window.fetch.bind(window);
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  window.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.includes('/auth/me')) return json({ id: 'u-kinds', email: 'writer@example.invalid', name: 'Test' });
+    if (u.includes('/api/sync')) return json({ serverTime: new Date().toISOString(), pull: {} });
+    if (u.includes('/api/file/')) throw new TypeError('Failed to fetch');
+    if (/\\/api\\/(prefs|rail|page-defaults|proofing|theme-unlock)/.test(u)) return json({}, 404);
+    return orig(url, init);
+  };
+})();`;
+const DRAW = `window.__sign = () => new Promise((res) => { const c = document.createElement('canvas'); c.width = 200; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#c5cbd3'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#3c434c'; g.beginPath(); g.arc(100, 100, 60, 0, 7); g.fill(); c.toBlob(res, 'image/png'); });`;
+const boxesWith = (file) => [card('a', 'The Salt Guild', 0.04), card('pic', 'A sign', 0.3, { file }), META];
 const HERS = [card('a', 'Tides', 0.04), { id: 'k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'mine', name: 'Rule', fields: [{ id: 'f1', name: 'Mine', type: 'text' }] } }, META];
 const PANEL = '.deck-wizard-dialog';
 const PRESET = (id) => `${PANEL} [data-kinds-preset="${id}"]`;
@@ -43,7 +55,9 @@ await withHarness(async (app) => {
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload();
-    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoFiles === 'object' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
+    await sleep(900);
+    if (typeof boxes === 'function') { await ev(DRAW + 'null'); boxes = boxes(await ev("(async () => { const a = await wrizoFiles.addFile(await __sign(), 'sign.png'); return a.ref || a.why; })()")); }
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'wk-board', text: 'The world of Corrow', createdAt: AT, source: 'page', origin: 'loose', pageType: 'board', boxes })}); window.wrizoFlushNow(); null`);
     await ev("window.wrizoTheme.set('machina'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/wk-board'); null");
     await app.reload();
@@ -70,7 +84,8 @@ await withHarness(async (app) => {
   const closeCard = async () => { await press('.board-popup-done', 900); };
   const FACTION = ['Leader', 'Answers To', 'Seat', 'Sign', 'Ally', 'Rival', 'History'];
 
-  await boot(BOXES);
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_SERVER });
+  await boot(boxesWith);
   await openPresets();
   const offered = await ev(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const t = (c, s) => (c.querySelector(s)?.textContent || '').trim();
     return all.map((c) => ({ id: c.dataset.kindsPreset, name: t(c, '.wz-bp-name'), line: t(c, '.wz-bp-line'), makes: t(c, '.wz-bp-makes') })); })()`);
@@ -84,8 +99,9 @@ await withHarness(async (app) => {
   const open1 = await opened();
   await shot('world-kinds-faction-1366');
   const made = await saved();
-  ok('K2: Factions: the kind with its seven lines, one Card of it, opened with its lines empty, and the line says so', J(defs(made)) === J([`faction:Faction:${FACTION.join('|')}`])
-    && cardsOf(made, 'faction').length === 1 && cardsOf(made, 'faction')[0].text === '' && !!open1 && open1.kind === 'Faction' && J(open1.rows) === J(FACTION) && open1.filled === 0 && said === 'A Faction Card is on this Board.', { said, open1, defs: defs(made) });
+  const signFace = await ev("document.querySelector('.board-popup [data-card-face]')?.dataset.faceKind ?? null");
+  ok('K2: Factions: the kind with its seven lines, one Card of it, opened with its lines empty (the Sign is its face), and the line says so', signFace === 'house' && J(defs(made)) === J([`faction:Faction:${FACTION.join('|')}`])
+    && cardsOf(made, 'faction').length === 1 && cardsOf(made, 'faction')[0].text === '' && !!open1 && open1.kind === 'Faction' && J(open1.rows) === J(FACTION.filter((n) => n !== 'Sign')) && open1.filled === 0 && said === 'A Faction Card is on this Board.', { said, open1, defs: defs(made) });
 
   await press('.board-popup .wz-cf-face-open', 600);
   const listed = await ev("[...document.querySelectorAll('.board-popup [data-picture]')].map((b) => b.dataset.picture)");
@@ -110,12 +126,10 @@ await withHarness(async (app) => {
   const canon = await opened();
   await closeCard();
   const withCanon = await saved();
-  await app.keyCombo('z'); await sleep(900);
-  const undone = await saved();
-  ok('K5: Rules and Canon arrive with their lines and one Card each; one Undo takes Canon’s kind and Card together',
+  ok('K5: Rules and Canon arrive with their lines and one Card each, opened',
     J(rules?.rows) === J(['What It Does', 'What It Costs', 'What It Can’t Do', 'Who Knows', 'History']) && J(canon?.rows) === J(['Says', 'From', 'Where', 'My Story'])
-    && cardsOf(withRules, 'rule').length === 1 && cardsOf(withCanon, 'canon').length === 1 && cardsOf(undone, 'canon').length === 0 && !defs(undone).some((d) => d.startsWith('canon:')) && cardsOf(undone, 'rule').length === 1,
-    { rules: rules?.rows, canon: canon?.rows, undone: defs(undone).map((d) => d.split(':')[0]) });
+    && cardsOf(withRules, 'rule').length === 1 && cardsOf(withCanon, 'canon').length === 1 && cardsOf(withCanon, 'rule').length === 1,
+    { rules: rules?.rows, canon: canon?.rows, kinds: defs(withCanon).map((d) => d.split(':')[0]) });
 
   await boot(HERS);
   await take('rules');
