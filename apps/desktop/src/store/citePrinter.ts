@@ -10,7 +10,7 @@ import { SOURCE_KIND_ID, referenceOf } from './sourceKind';
 
 // The Page's style guide: its Doc's own, else the Page's own. The same rule as reorg/docSettings.styleGuideOf, read here so that the export's words (store/pageExport.ts, which brings this in) do not
 // bring the Doc settings' writers with them
-function guideOf(pageId: string): 'mla' | 'apa' | 'chicago' | 'ap' | null {
+export function guideOf(pageId: string): 'mla' | 'apa' | 'chicago' | 'ap' | null {
   const e = getJournalEntry(pageId);
   if (!e) return null;
   const set = e.projectId ? getProject(e.projectId) : null;

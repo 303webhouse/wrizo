@@ -32,7 +32,7 @@ export function noteWords(text: string): ReactNode {
   return out;
 }
 
-export function NotesHere({ pageId, onOpen }: { pageId: string; onOpen: (note: Note) => void }) {
+export function NotesHere({ pageId, onOpen, head }: { pageId: string; onOpen: (note: Note) => void; head?: string }) {
   const { t } = useDeskLexicon();
   const [, tick] = useState(0);
   useEffect(() => subscribe(() => tick((n) => n + 1)), []);
@@ -40,7 +40,7 @@ export function NotesHere({ pageId, onOpen }: { pageId: string; onOpen: (note: N
   return (
     <section className="wz-notes-here" data-notes-here="">
       <div className="wz-graft-gh wz-notes-here-head">
-        <span data-notes-here-head="">{t('notesFromThisPage')} <span className="wz-notes-here-count" data-notes-here-count="">{here.length}</span></span>
+        <span data-notes-here-head="">{head ?? t('notesFromThisPage')} <span className="wz-notes-here-count" data-notes-here-count="">{here.length}</span></span>
         <button type="button" className="wz-notes-here-new" data-notes-here-new="" aria-label={t('notesNew')} data-tip={t('notesNew')} onClick={openNewNote}><NoteGlyph size={14} /><span aria-hidden="true">+</span></button>
       </div>
       {here.length > 0 && (

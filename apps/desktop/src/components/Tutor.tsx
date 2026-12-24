@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePhoneMark } from '../store/phoneMark';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { JournalEntry, Project, Fact } from '../types';
-import { generateId, getBinderPages, getJournalEntry, appendTutorMessage, advanceTutorCursor, isUnborn } from '../store/persistence';
+import { generateId, getBinderPages, getJournalEntry, peekJournalEntry, appendTutorMessage, advanceTutorCursor, isUnborn } from '../store/persistence';
 import { removeTutorMessages, saveTalkToPlan, saveTalkToSources } from '../store/tutorSave';
 import { apiSprintPrompt, apiTutorChat } from '../store/api';
 import { computeConsistencyObservations } from '../store/tutorConsistency';
@@ -221,7 +221,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const foldExport = tutorTheme !== 'machina';
   const exportTab = back && publishing && !foldExport;
   // with No AI on, the tab stays only where Before you publish is folded into it (Arbor and Flux); anywhere else it is gone and the drawer rests on Sources
-  const hasKept = (getJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
+  const hasKept = (peekJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
   // ANALYZE MY PROJECT (build step 5; behind ?plans=1, Machina, a Project's document): it calls no AI, so the tab stays for it with No AI on. lensFrame is the Back menu, asked of the theme table above
   const analyzeHere = analyzeOn(tutorTheme) && lensFrame && !!docOfPage(entry.id);
   // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback on a Page in Draft or Revise; it uses no AI, so the tab stays for it with No AI on
@@ -643,7 +643,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // --- S5 — the conversation. Read fresh off the record every render (the
   // App.tsx force-render-on-any-write subscription already covers this —
   // appendTutorMessage's own saveJournalEntry call is what triggers it).
-  const liveEntry = panelVisible ? getJournalEntry(entry.id) : null;
+  const liveEntry = panelVisible ? peekJournalEntry(entry.id) : null;   // a look, never a copy: this draws on every key when her marks move
   // THE AI'S HISTORY (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): what is KEPT on the Page (formal feedback, marked) plus this visit's general talk, held in memory and never written (store/tutorTalk.ts), in the order it happened
   useSyncExternalStore(subscribeTalk, talkVersion);
   const keptMessages = liveEntry?.tutor?.messages ?? entry.tutor?.messages ?? [];

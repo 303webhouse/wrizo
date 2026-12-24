@@ -1037,7 +1037,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
           {/* B3 S3 — door 2: "From a deck…", opening the deck library as a
               pop-out over this board (DeckWizard.tsx). */}
           {content.onAddFromDeck && (
-            <button type="button" className="wz-sliver-item wz-sliver-item-btn" onClick={content.onAddFromDeck}>
+            <button type="button" className="wz-sliver-item wz-sliver-item-btn" data-add-preset="" onClick={content.onAddFromDeck}>
               {t('deckWizardFromDeck')}
             </button>
           )}

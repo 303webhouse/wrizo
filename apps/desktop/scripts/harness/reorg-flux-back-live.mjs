@@ -100,9 +100,13 @@ await withHarness(async (app) => {
   const field = await app.evalJs(CS('.reorg-search-field', ['border-top-color']));
   const bar = await app.evalJs(CS('.reorg-search-field', ['width', 'height', 'background-color'], '::before'));
   const fieldFocused = await app.evalJs("(() => { const f = document.querySelector('.reorg-search-field'); return !!f && f.matches(':focus-within'); })()");
-  ok('FB2 the search door is in Flux\'s field dress (fill #020C10, 1 px #5F8F95); opened, the field\'s focus is a cyan edge with the 3 x 24 brass bar',
-    !!door && door['background-color'] === 'rgb(2, 12, 16)' && door['border-top-color'] === 'rgb(95, 143, 149)' && door['border-top-width'] === '1px' && door['border-top-style'] === 'solid'
-    && !!field && fieldFocused === true && field['border-top-color'] === 'rgb(0, 194, 255)' && !!bar && bar.width === '3px' && bar.height === '24px' && bar['background-color'] !== 'rgba(0, 0, 0, 0)' && bar['background-color'] !== 'rgb(0, 194, 255)', { door, field, bar, fieldFocused });
+  // PARKED (Fable, Dec 23: the Back menu wears the drawn look, as the Front menu has since L105: a field is a fill with no line round it, and the one she is in has the orange line under it; styles/61-back-drawn.css). Verbatim, then the successor:
+  // ok('FB2 the search door is in Flux\'s field dress (fill #020C10, 1 px #5F8F95); opened, the field\'s focus is a cyan edge with the 3 x 24 brass bar',
+  //   !!door && door['background-color'] === 'rgb(2, 12, 16)' && door['border-top-color'] === 'rgb(95, 143, 149)' && door['border-top-width'] === '1px' && door['border-top-style'] === 'solid'
+  //   && !!field && fieldFocused === true && field['border-top-color'] === 'rgb(0, 194, 255)' && !!bar && bar.width === '3px' && bar.height === '24px' && bar['background-color'] !== 'rgba(0, 0, 0, 0)' && bar['background-color'] !== 'rgb(0, 194, 255)', { door, field, bar, fieldFocused });
+  const drawn = await app.evalJs("(() => { const f = document.querySelector('.reorg-search-field'); if (!f) return null; const probe = document.createElement('i'); probe.style.background = 'var(--drawn-fill)'; f.appendChild(probe); const want = getComputedStyle(probe).backgroundColor; probe.remove(); const c = getComputedStyle(f), b = getComputedStyle(f, '::before'); return { want, fill: c.backgroundColor, line: c.borderTopColor, under: c.boxShadow, bar: b.content }; })()");
+  ok('FB2-S [successor] the search door is a fill with no line round it; opened, the field she is in has the one orange line under it, and no bar at its left',
+    !!door && !!drawn && fieldFocused === true && door['background-color'] === drawn.want && /, 0\)$/.test(door['border-top-color']) && drawn.fill === drawn.want && /, 0\)$/.test(drawn.line) && /inset/.test(drawn.under) && /-2px/.test(drawn.under) && (drawn.bar === 'none' || drawn.bar === 'normal'), { door, drawn, fieldFocused });
   await app.evalJs(press('[data-search-back]')); await sleep(400);
 
   await tab(app, 'links');
@@ -220,8 +224,12 @@ await withHarness(async (app) => {
   // FB14 (the Wrizors' pass 2, REAL 3): the Operator's two fields are in field dress (fill #020C10, a 1 px #5F8F95 edge) and every hint is text-low #7EB4C4 (8.67:1), not the browser's green-grey
   await open(app, 'fb-1'); await drawer(app); await tab(app, 'tutor');
   const fields = await app.evalJs("(() => { const one = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e), p = getComputedStyle(e, '::placeholder'); return { bg: c.backgroundColor, edge: c.borderTopColor, w: c.borderTopWidth, hint: p.color }; }; return { ask: one('.wz-tutor-convo-input'), bible: one('.wz-tutor-bible-input') }; })()");
-  const fieldOk = (x) => !!x && x.bg === 'rgb(2, 12, 16)' && x.edge === 'rgb(95, 143, 149)' && x.w === '1px' && x.hint === 'rgb(126, 180, 196)';
-  ok('FB14 the Operator\u2019s fields are in field dress (#020C10, a 1 px #5F8F95 edge) with #7EB4C4 hints', !!fields && fieldOk(fields.ask) && fieldOk(fields.bible), fields);
+  // PARKED (Fable, Dec 23: as FB2 above). Verbatim, then the successor:
+  // const fieldOk = (x) => !!x && x.bg === 'rgb(2, 12, 16)' && x.edge === 'rgb(95, 143, 149)' && x.w === '1px' && x.hint === 'rgb(126, 180, 196)';
+  // ok('FB14 the Operator\u2019s fields are in field dress (#020C10, a 1 px #5F8F95 edge) with #7EB4C4 hints', !!fields && fieldOk(fields.ask) && fieldOk(fields.bible), fields);
+  const want14 = await app.evalJs("(() => { const e = document.querySelector('.wz-tutor-convo-input')?.parentElement; if (!e) return null; const probe = document.createElement('i'); probe.style.background = 'var(--drawn-fill)'; probe.style.color = 'var(--drawn-quiet)'; e.appendChild(probe); const c = getComputedStyle(probe), r = { bg: c.backgroundColor, hint: c.color }; probe.remove(); return r; })()");
+  const field14 = (x) => !!x && !!want14 && x.bg === want14.bg && /, 0\)$/.test(x.edge) && x.hint === want14.hint;
+  ok('FB14-S [successor] the Operator\u2019s two fields are fills with no line round them, and their hints are the quiet ink', !!fields && field14(fields.ask) && field14(fields.bible), { fields, want14 });
 
   // SUPERSEDED (#147, Nick, Nov 27: "Wire In should not have any menus available"; Fable's order: no menu tabs and no way to open either menu). FB6, FB11, FB12, FB13, FB15, FB16 and MUT-FB16 read the Back menu
   // IN Wire In, which no longer has one. The originals, verbatim:

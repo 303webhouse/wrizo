@@ -8,6 +8,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getJournalEntry, getProject, saveProject } from '../store/persistence';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
+import { fillPictures } from '../store/figureArt';
+import { jpegUrl } from '../store/figureOut';
 import { publicationText } from './publishingText';
 import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadPublication, copyPublication } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
@@ -44,6 +46,7 @@ function PdfSheet({ page }: { page: PdfPage }) {
       <rect width="612" height="792" fill="#fbfbf8" />
       {/* a run's first font says its face, two to a face (store/prosePdf.ts): plain, bold, italic, both */}
       {page.runs.map((r, i) => { const face = Math.floor((r.fonts?.[0] ?? 0) / 2); return <text key={i} x={r.x} y={792 - r.y} fontSize={r.size ?? 12} fontWeight={face % 2 ? 700 : 400} fontStyle={face > 1 ? 'italic' : 'normal'} xmlSpace="preserve">{r.text}</text>; })}
+      {page.images?.map((im, i) => <image key={`i${i}`} x={im.x} y={792 - im.y - im.h} width={im.w} height={im.h} href={jpegUrl(im.jpeg)} />)}
       {page.rules.map((r, i) => <line key={`r${i}`} x1={r.x1} x2={r.x2} y1={792 - r.y} y2={792 - r.y} />)}
     </svg>
   );
@@ -134,6 +137,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
   }, [way, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { fillPictures(ref.current); }, [opens]);   // the pictures in the beginning shown
+
   if (!doc) return null;
   const facts = publicationFacts(entryId);
   const before = beforeExport(facts, off, attached.size, unattached);
@@ -166,9 +171,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (before.blocked) return;
     const named = typed ? fileNameBase(typed, own, typed) : undefined;
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = downloadWord(doc, ids, planNow(), attachNow(), named);
+    if (w === 'docx') done = await downloadWord(doc, ids, planNow(), attachNow(), named);
     else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
-    else done = downloadPublication(doc, w, ids, planNow(), attachNow(), named);
+    else done = await downloadPublication(doc, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     if (done) rememberExport(entryId, { last: w }, own);
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));

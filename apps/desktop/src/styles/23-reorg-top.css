@@ -265,6 +265,17 @@
 [data-theme='machina'] h3.reorg-pub-head{ font-size:1.08em; }
 [data-theme='machina'] h4.reorg-pub-head{ font-size:1em; }
 [data-theme='machina'] .reorg-pub-words{ white-space:pre-wrap; overflow-wrap:anywhere; }
+/* a figure on Publish's reading page and in the Export window's preview (Figures tip 7): set as a file sets it, in every theme's own ink */
+.reorg-pub-words figure.wz-fig, .wz-export-word figure.wz-fig{ white-space:normal; margin:14px 0; }
+.reorg-pub-words figure.wz-fig p, .wz-export-word figure.wz-fig p{ margin:.2em 0; }
+.reorg-pub-words figure.wz-fig table, .wz-export-word figure.wz-fig table{ border-collapse:collapse; margin:.4em 0; }
+.reorg-pub-words figure.wz-fig :is(th,td), .wz-export-word figure.wz-fig :is(th,td){ padding:.2em .9em; text-align:left; vertical-align:top; }
+.reorg-pub-words figure.wz-fig .num, .wz-export-word figure.wz-fig .num{ text-align:right; }
+.reorg-pub-words figure.wz-fig thead tr, .wz-export-word figure.wz-fig thead tr{ border-top:1px solid; border-bottom:1px solid; }
+.reorg-pub-words figure.wz-fig tbody tr:last-child, .wz-export-word figure.wz-fig tbody tr:last-child{ border-bottom:1px solid; }
+.reorg-pub-words figure.wz-fig :is(img,svg), .wz-export-word figure.wz-fig :is(img,svg){ display:block; max-width:100%; height:auto; }
+/* a chart is drawn in print's dark ink: it stands on its own white paper, as it does in the file, so a dark page can't swallow it */
+.reorg-pub-words figure.wz-fig svg, .wz-export-word figure.wz-fig svg{ background:#fff; }
 [data-theme='machina'] .reorg-pub-empty{ margin:0; color:var(--ink-on-paper-low, #6A727B); font-style:italic; }
 [data-theme='machina'] .reorg-pub-tick{ position:absolute; right:0; top:22px; display:flex; align-items:center; cursor:pointer; }
 [data-theme='machina'] .reorg-pub-part:first-of-type .reorg-pub-tick{ top:0; }
@@ -273,11 +284,12 @@
   font-family:var(--font-chromeLabel, monospace); font-size:11px; color:var(--ink-on-paper-low, #525A62); }
 [data-theme='machina'] .reorg-pub-count{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-theme='machina'] .reorg-pub-said{ flex:0 1 auto; min-width:0; max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-[data-theme='machina'] .reorg-pub-btn{ flex:none; box-sizing:border-box; height:24px; padding:0 10px; margin:0; border:1px solid #6A727B; border-radius:0; background:#F4F5F6; color:#3A4047;
+[data-theme='machina'] .reorg-pub-btn{ flex:none; box-sizing:border-box; height:24px; padding:0 10px; margin:0; border:1px solid transparent; border-radius:0; background:color-mix(in srgb, var(--ink-on-paper, #3A4047) 10%, transparent); color:var(--ink-on-paper, #3A4047);
   font:inherit; letter-spacing:inherit; cursor:pointer; }
-[data-theme='machina'] .reorg-pub-btn.is-quiet{ border-color:transparent; background:none; color:var(--ink-on-paper-low, #3A4047); }
-[data-theme='machina'] .reorg-pub-btn.is-quiet:hover:not([disabled]){ color:#3A4047; }
-[data-theme='machina'] .reorg-pub-btn:hover:not([disabled]){ background:#E6E8EA; }
+/* one shape, a fill in the sheet's own ink and no line, by day and by night (white boxes stood on the night sheet: the walk, Dec 23); All and None wear it too, their words quieter */
+[data-theme='machina'] .reorg-pub-btn.is-quiet{ color:color-mix(in srgb, var(--ink-on-paper, #3A4047) 86%, var(--paper, #F4F5F6)); }
+[data-theme='machina'] .reorg-pub-btn.is-quiet:hover:not([disabled]){ color:var(--ink-on-paper, #3A4047); }
+[data-theme='machina'] .reorg-pub-btn:hover:not([disabled]){ background:color-mix(in srgb, var(--ink-on-paper, #3A4047) 18%, transparent); }
 [data-theme='machina'] .reorg-pub-btn:focus-visible{ outline:1px solid var(--ink-on-paper-guide, #3F6183); outline-offset:1px; }
 [data-theme='machina'] .reorg-pub-btn[disabled]{ opacity:var(--off-word); cursor:default; }
 
