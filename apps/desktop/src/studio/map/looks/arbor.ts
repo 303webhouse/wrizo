@@ -5,33 +5,18 @@
 //   2D  a printed map: line and thin colour, the sea in level strokes, folded in four
 //   her Page  the 2D drawing with every colour off: ink on the page's own white
 // The land's ground (shore, lakes, heights, rivers, the light) is every look's: studio/map/ground.ts. What is live over this picture is not drawn in it: her names, pins and ink, the border, the compass
-// rose (its lines are drawn here, from arborRose) and the title with its frame.
+// rose (its lines are drawn here; where it stands is arbor/spots.ts, for both) and the title with its frame.
 import { chance } from '../../land/land';
 import { clip, fade, rise, soften, spread, type Field } from '../field';
 import { lightOf, shadeOf, slopes, type Ground } from '../ground';
 import { ARBOR_2D, ARBOR_3D, ARBOR_PAGE_INK, type MapColours } from '../arbor/colours';
+import { ARBOR_MARGIN, arborRose } from '../arbor/spots';
 
 export interface ArborLook { raised: boolean; page?: boolean; colours?: MapColours }
 
 type Rgb = readonly [number, number, number];
 const rgb = (hex: string): Rgb => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
 const PAGE: MapColours = { ...ARBOR_2D, paper: '#FFFFFF', browned: '#FFFFFF', bandsOpacity: 0, shoreBand: null, sea: '#FFFFFF', seaNear: 0, seaFar: 0, river: '#FFFFFF', ink: ARBOR_PAGE_INK, roseGreen: ARBOR_PAGE_INK, roseRed: ARBOR_PAGE_INK };
-/** the margin of bare paper, in u */
-export const ARBOR_MARGIN = 36;
-
-/** where the compass rose stands: the widest sea she has room on, or the upper right corner when there is none. The rose itself is live; its lines are in the picture, so both ask here */
-export function arborRose(g: Ground): { x: number; y: number } {
-  const { w, h } = g.win, u = g.u, inset = (ARBOR_MARGIN + 70) * u;
-  let best = 0, x = w - 158 * u, y = 190 * u;
-  for (let j = Math.ceil(inset); j < h - inset; j += 6) for (let i = Math.ceil(inset); i < w - inset; i += 6) {
-    const s = g.sea[j * w + i];
-    // the widest water, and of two alike the one nearer the upper right, where old mapmakers put it
-    const score = Math.min(s, 180 * u) - (w - i + j) * 0.04;
-    if (s > 72 * u && score > best) { best = score; x = i; y = j; }
-  }
-  return { x, y };
-}
-
 /** uneven ground for the paper: about 0, about 1 wide, its humps `cell` points apart */
 function uneven(w: number, h: number, cell: number, seed: number): Float32Array {
   const c = Math.max(1, cell), cols = Math.floor(w / c) + 3, rows = Math.floor(h / c) + 3, grid = new Float32Array(cols * rows), out = new Float32Array(w * h);
@@ -273,7 +258,7 @@ export function arborPicture(g: Ground, look: ArborLook): Uint8ClampedArray {
     if (strokes[k] > 0) inkOn(k, INK, strokes[k] * c.strokeOpacity * g.dry[k] * (1 - wet[k]) * (raised ? 0.78 : 0.86));
     if (edge[k] > 0) inkOn(k, INK, edge[k] * (raised ? 0.82 : 0.88));
   }
-  const rose = arborRose(g), green = rgb(c.roseGreen), red = rgb(c.roseRed), half = 0.29 * u, strength = page ? 0.2 : raised ? 0.34 : 0.42;
+  const rose = arborRose(g.lines, g.win), green = rgb(c.roseGreen), red = rgb(c.roseRed), half = 0.29 * u, strength = page ? 0.2 : raised ? 0.34 : 0.42;
   for (let y = 0, k = 0; y < h; y += 1) for (let x = 0; x < w; x += 1, k += 1) {
     const over = clip(g.sea[k] / (4 * u), 0, 1);
     if (over <= 0 || wet[k] > 0) continue;

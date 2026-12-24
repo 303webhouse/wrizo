@@ -25,3 +25,10 @@ export const BANDS = { middle: 6, high: 22, top: 54, full: 82 } as const;
 /** The place she pressed, and the ruler's cord and slip (recipe, "In use"). */
 export const PRESSED = { ring: '#E8B04A', edge: '#241A10' } as const;
 export const RULER = { cord: '#C3D37C', edge: '#2A3512', slip: '#FBF6EA', words: '#3B4F14' } as const;
+
+/** The live pieces over the picture: the border, the compass rose and the title's frame. On her Page they are line only. */
+export interface FrameColours { ink: string; word: string; cream: string; gold: string; green: string; red: string; paper: string; shadow: number }
+export const ARBOR_FRAME_3D: FrameColours = { ink: '#241A10', word: '#1C130B', cream: '#EFE4CB', gold: '#C9A46B', green: '#2F5A55', red: '#8E3B26', paper: '#DAB97E', shadow: 0.46 };
+export const ARBOR_FRAME_2D: FrameColours = { ink: '#3E2D1F', word: '#241A10', cream: '#EFE4CB', gold: '#C9A46B', green: '#5F7A66', red: '#94452E', paper: '#EADCBB', shadow: 0 };
+export const ARBOR_FRAME_PAGE: FrameColours = { ink: ARBOR_PAGE_INK, word: ARBOR_PAGE_INK, cream: '#FFFFFF', gold: '#FFFFFF', green: '#FFFFFF', red: '#FFFFFF', paper: '#FFFFFF', shadow: 0 };
+
