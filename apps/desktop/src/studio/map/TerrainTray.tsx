@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hold, type Land } from '../land/land';
 import { five } from './randomize';
 import { pictureOf } from './paint';
+import { useClearOfMenus } from '../useClearOfMenus';
 
 export interface TerrainWords { door: string; more: string; keep: string; back: string; tag: string; close: string; shapes: Record<Land['shape'], string> }
 
@@ -40,21 +41,7 @@ export default function TerrainTray({ open, night, zTop, words, onShut, onTry, o
   const seed = useRef(0);
   // the room the tray has: the Board's width less whatever side menu lies open over it
   const tray = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState({ left: 0, right: 0 });
-  useEffect(() => {
-    const within = tray.current?.offsetParent;
-    if (!within) return;
-    const box = within.getBoundingClientRect();
-    // a shut menu keeps its width and is only slid away, so what counts is whether it says it is open
-    const covered = (side: 'left' | 'right') => {
-      const menu = document.querySelector(`.wz-drawer-slide--${side}`);
-      if (!menu || menu.parentElement?.getAttribute('data-open') !== 'true') return 0;
-      const m = menu.getBoundingClientRect();
-      return Math.max(0, Math.round(side === 'left' ? m.right - box.left : box.right - m.left));
-    };
-    const next = { left: covered('left'), right: covered('right') };
-    if (next.left !== room.left || next.right !== room.right) setRoom(next);
-  });
+  const room = useClearOfMenus(tray);
   const shown = open && lands ? lands[over ?? pick] : null;
   useEffect(() => { onTry(shown ? hold(shown) : null); }, [shown]);
   useEffect(() => () => onTry(null), []);

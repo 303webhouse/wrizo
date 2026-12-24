@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { createPortal } from 'react-dom';
 import type { Box, Stroke } from '../../types';
 import { makeScale, reading, scaleOf } from './ruler';
+import { darkSheetInk } from '../../store/ink';
 
 type Pt = { x: number; y: number };
 export interface RulerWords { ruler: string; none: string; ask: string; set: string }
@@ -30,8 +31,14 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   // across and down both a share of the sheet's width, however it is zoomed
   const at = (e: ReactPointerEvent<Element>): Pt => { const r = e.currentTarget.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
   const scale = on ? scaleOf(boxes, strokes) : null;
-  // the theme's own: green for what the ruler answers, brass while her line is hers to name; the panel is the room's, in the room's face and sizes
-  const colour = scale ? 'var(--accent-green)' : 'var(--brass)', wide = window.innerWidth >= 1900, size = wide ? 15 : 13, panel = wide ? 380 : 320;
+  // green for what the ruler answers, brass while her line is hers to name, each dark enough for the sheet or the button it lies on: a light sheet in a dark room kept the room's pale ones (Fable, Dec 23, 9:16 pm)
+  const onLight = !darkSheetInk(canvas), green = onLight ? '#256238' : '#7FB069', brass = onLight ? '#8A5300' : '#FFB347';
+  const button = useRef<HTMLButtonElement>(null);
+  const [lightButton, setLightButton] = useState(false);
+  useEffect(() => { if (!button.current) return; const [r = 0, g = 0, b = 0] = (getComputedStyle(button.current).backgroundColor.match(/[\d.]+/g) ?? []).map(Number); const top = Math.max(r, g, b) <= 1 ? 1 : 255; setLightButton((0.2126 * r + 0.7152 * g + 0.0722 * b) / top > 0.45); });
+  const mark = lightButton ? '#256238' : '#7FB069';
+  // the panel is the room's, in the room's face and sizes
+  const colour = scale ? green : brass, wide = window.innerWidth >= 1900, size = wide ? 15 : 13, panel = wide ? 380 : 320;
   const set = () => {
     if (!line) return;
     const made = makeScale(line.a, line.b, unit, new Date().toISOString(), newId);
@@ -46,7 +53,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
       <g style={{ stroke: colour }} strokeWidth="1.6" fill="none" data-ruler-line={scale ? 'measure' : 'hers'}>
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
         <line x1={a.x - nx} y1={a.y - ny} x2={a.x + nx} y2={a.y + ny} /><line x1={b.x - nx} y1={b.y - ny} x2={b.x + nx} y2={b.y + ny} />
-        {scale && <text data-ruler-says="" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 10} textAnchor="middle" strokeWidth="4" paintOrder="stroke" style={{ fill: 'var(--accent-green)', stroke: 'var(--paper)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, fontWeight: 600 }}>{reading(long(line.a, line.b), scale)}</text>}
+        {scale && <text data-ruler-says="" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 10} textAnchor="middle" strokeWidth="4" paintOrder="stroke" style={{ fill: green, stroke: 'var(--paper)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, fontWeight: 600 }}>{reading(long(line.a, line.b), scale)}</text>}
       </g>
     );
   })();
@@ -54,7 +61,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   return (
     <>
       <div className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left: 132 }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-        <button type="button" title={words.ruler} aria-label={words.ruler} aria-pressed={on} style={on ? { color: 'var(--accent-green)', borderColor: 'var(--accent-green)' } : undefined} onClick={() => setOn(!on)}>
+        <button ref={button} type="button" title={words.ruler} aria-label={words.ruler} aria-pressed={on} style={on ? { color: mark, borderColor: mark } : { color: lightButton ? 'var(--ink-on-paper, #1B1E21)' : 'var(--text-hi)' }} onClick={() => setOn(!on)}>
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M1.5 11 11 1.5 14.5 5 5 14.5Z M4.5 8l1.6 1.6 M6.5 6l1.6 1.6 M8.5 4l1.6 1.6" /></svg>
         </button>
       </div>
