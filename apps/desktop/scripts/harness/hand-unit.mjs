@@ -63,18 +63,21 @@ function shoreAt(l) {
 
 run('H1: a dot of land is round, just over the sea, and no higher than 111', () => {
   const l = m.land(sea(), [[800, 500]], 100);
-  const near = [], far = [];
-  for (let j = 0; j < H; j += 1) for (let i = 0; i < W; i += 1) { const d = Math.hypot(cellAt(i, j)[0] - 800, cellAt(i, j)[1] - 500); (d < 90 ? near : d > 140 ? far : []).push(l.z[j * W + i]); }
-  return [near.length > 20 && near.every((v) => v >= SEA && v <= 111) && far.every((v) => v === SEA - 40) && maxLand(l) <= 111, J([near.length, Math.min(...near), Math.max(...near), far.length])];
+  // the sea floor shelves up toward a shore, out to four cells past the brush (still water); farther out it is as it was
+  const near = [], shelf = [], far = [];
+  for (let j = 0; j < H; j += 1) for (let i = 0; i < W; i += 1) { const d = Math.hypot(cellAt(i, j)[0] - 800, cellAt(i, j)[1] - 500); (d < 90 ? near : d > 100 + 4 * CELL + 1 ? far : d > 120 ? shelf : []).push(l.z[j * W + i]); }
+  return [near.length > 20 && near.every((v) => v >= SEA && v <= 111) && shelf.length > 0 && shelf.every((v) => v < SEA && v >= SEA - 40) && far.length > 0 && far.every((v) => v === SEA - 40) && maxLand(l) <= 111, J([near.length, Math.min(...near), Math.max(...near), shelf.length, far.length])];
 });
-run('H2: the shore lies within 10 map units of her brush\'s edge, and in the middle case within 3', () => {
-  const path = line(300, 480, 1300, 24), r = 70;
-  const l = m.land(sea(), path, r);
-  const errs = shoreAt(l).filter(([x, y]) => x > 420 && x < 1180).map((p) => Math.abs(toPath(p, path) - r)).sort((a, b) => a - b);
-  const mid = errs[Math.floor(errs.length / 2)], top = errs[errs.length - 1];
-  return [errs.length > 20 && top <= 10 && mid <= 3, J([errs.length, Math.round(mid * 10) / 10, Math.round(top * 10) / 10])];
+run('H2: the shore lies within 10 map units of her brush\'s edge, and in the middle case within 3, on a straight line and on a curve', () => {
+  const r = 70;
+  const straight = line(300, 480, 1300, 24), curve = straight.map(([x], i) => [x, 480 + 130 * Math.sin(i / 3.5)]);
+  const out = [straight, curve].map((path) => {
+    const l = m.land(sea(), path, r);
+    const errs = shoreAt(l).filter(([x]) => x > 420 && x < 1180).map((p) => Math.abs(toPath(p, path) - r)).sort((a, b) => a - b);
+    return [errs.length, Math.round(errs[Math.floor(errs.length / 2)] * 10) / 10, Math.round(errs[errs.length - 1] * 10) / 10];
+  });
+  return [out.every(([n, mid, top]) => n > 20 && top <= 10 && mid <= 3), J(out)];
 });
-const ring = (cx, cy, r, n = 28) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)]);
 run('H3: fill: an outline whose ends meet is filled; one that never closes, or has two points, changes nothing; a loop that crosses itself fills each loop', () => {
   const closed = [...ring(800, 500, 260), ring(800, 500, 260)[0]];
   const filled = m.fill(sea(), closed, 24);
