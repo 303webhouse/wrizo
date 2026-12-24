@@ -145,15 +145,20 @@ await withHarness(async (app) => {
   };
   const one = await against('white');
   ok('E10 SVG: a real SVG, named .svg, that paints what the PNG paints: her ink, the rub, the paper', !!one.svg && /^drawing-\d{4}-\d\d-\d\d\.svg$/.test(one.svg.name) && one.svg.type === 'image/svg+xml' && !!one.got && one.got.head === '<?xml' && one.got.mask && one.got.inked > 0.005 && one.got.differ < 0.004 && Math.abs(one.got.svg[0] * 2 - one.got.size[0]) <= 2, one);
-  await click('.wz-ink-studio');
-  await click('[data-ink-row="shapes"]');
+  // the Studio stands open when the tab first opens, so it is pressed only if it is shut (pressed blind, it shut, no shape was taken up, and the two were drawn freehand)
+  const openShapes = async () => {
+    if (await app.evalJs("document.querySelector('.wz-ink-studio')?.getAttribute('aria-expanded') !== 'true'")) await click('.wz-ink-studio');
+    if (await app.evalJs("document.querySelector('[data-ink-row=shapes]')?.getAttribute('aria-expanded') !== 'true'")) await click('[data-ink-row="shapes"]');
+  };
+  await openShapes();
   await click('[data-ink-row-body="shapes"] .wz-ink-form[data-form="circle"]');
   await drag([[X + 40, Y + 150], [X + 80, Y + 180], [X + 160, Y + 230]]);
+  await openShapes();
   await click('[data-ink-row-body="shapes"] .wz-ink-form[data-form="arrow"]');
   await drag([[X + 200, Y + 220], [X + 240, Y + 180], [X + 300, Y + 130]]);
-  await click('.wz-ink-studio');
+  const drawn = (await strokes()).slice(base.length).map((s) => s.shape?.kind ?? 'freehand').join();
   const two = await against('white');
-  ok('E11 a circle and an arrow paint the same too, the circle as a circle', (await strokes()).length === base.length + 2 && !!two.got && two.got.ellipse && two.got.inked > 0.005 && two.got.differ < 0.006, two);
+  ok('E11 a circle and an arrow paint the same too, the circle as a circle', drawn === 'circle,arrow' && !!two.got && two.got.ellipse && two.got.inked > 0.005 && two.got.differ < 0.006, { drawn, got: two.got });
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
   }
 });
