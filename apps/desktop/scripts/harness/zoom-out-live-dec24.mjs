@@ -173,13 +173,21 @@ await withHarness(async (app) => {
     }
     return [(got.plateau[0] || '').includes('4 Boards, 3 Pages') && (got.plateau[1] || '').includes('All Projects') && (got.flux[0] || '').includes('LEVEL PROJECT') && (got.flux[1] || '').includes('LEVEL ALL PROJECTS'), got];
   });
-  // the move, at a third and at two thirds (looked at, not asserted)
-  try {
-    await open();
-    await roll(30); await sleep(500); await roll(1);
-    await ev("document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 140; }); null"); await sleep(200); await frame('machina-2560-move-1of3');
-    await ev("document.getAnimations().forEach((a) => { a.currentTime = 280; }); null"); await sleep(200); await frame('machina-2560-move-2of3');
-  } catch (e) { console.log(`INFO  the move's frames: ${e && e.message}`); }
+  // the move, at a third and at two thirds, and each step, in the three themes (looked at, not asserted); Arbor by night, chosen and read back
+  for (const theme of ['machina', 'plateau', 'flux']) {
+    try {
+      await open({ theme });
+      if (theme === 'plateau') { await ev("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(900); console.log(`INFO  Arbor's room: ${await ev("document.documentElement.getAttribute('data-arbor2-room') + ' ' + document.documentElement.getAttribute('data-room')")}`); }
+      await frame(`${theme}-2560-1-board`);
+      await roll(30); await sleep(500); await roll(1);
+      await ev("document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 140; }); null"); await sleep(200); await frame(`${theme}-2560-move-1of3`);
+      await ev("document.getAnimations().forEach((a) => { a.currentTime = 280; }); null"); await sleep(200); await frame(`${theme}-2560-move-2of3`);
+      await ev("document.getAnimations().forEach((a) => a.finish()); null"); await sleep(900);
+      await frame(`${theme}-2560-2-project`);
+      await sleep(300); await roll(1); await sleep(900);
+      await frame(`${theme}-2560-3-all`);
+    } catch (e) { console.log(`INFO  ${theme}'s frames: ${e && e.message}`); }
+  }
 
   const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
   console.log(`\nZOOM-OUT-LIVE-DEC24 VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);

@@ -13,57 +13,29 @@ import { useTheme } from '../../store/theme';
 import { flushNow, getJournalEntry } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { boardName } from '../../store/entryText';
-import { painter, type Painter } from '../map/looks/door';
-import { lookInForce } from '../map/looks/names';
-import { smallPicture, SMALL_H, SMALL_W } from '../map/looks/thumbs';
-import { layout, NAME_H, type Cell } from './layout';
-import { allSheets, placeOf, sheetOf, type BoardTile, type PageTile, type Sheet } from './read';
+import { layout, type Cell } from './layout';
+import { fitted, Inside, PageSheet, Paper, shapeOf, sheetShare } from './art';
+import { allSheets, placeOf, sheetOf } from './read';
 import './zoomOut.css';
 
-const OUT_MS = 420, IN_MS = 320, REST_MS = 250, HEAD_H = 56, BAR_H = 52;
+const OUT_MS = 420, IN_MS = 320, REST_MS = 250, HEAD_H = 64, BAR_H = 52;
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
 type Rect = { left: number; top: number; width: number; height: number };
 
 const still = () => prefersReducedMotion() || effectiveAmbianceDial() === 0;
-const extentOf = (b: BoardTile) => Math.max(0.62, ...b.blocks.map((c) => c.y + c.h));
 
-/** A Board's Cards as plain blocks where they stand, to scale, inside a box w by h. */
-function Blocks({ board, w, h }: { board: BoardTile; w: number; h: number }) {
-  const inset = Math.max(3, w * 0.04), s = Math.min((w - inset * 2) / 1, (h - inset * 2) / extentOf(board));
-  const left = (w - s) / 2, top = (h - extentOf(board) * s) / 2;
-  return (<>{board.blocks.map((c, i) => <i key={i} className="wz-zo-block" style={{ left: left + c.x * s, top: top + c.y * s, width: Math.max(2, c.w * s), height: Math.max(2, c.h * s), ...(c.colour ? { borderTopColor: c.colour, borderTopWidth: Math.max(2, c.h * s * 0.18) } : {}) }} />)}</>);
-}
-
-/** A Map Board's land, small, in the look in force: plain until it is painted. */
-function Land({ board, theme }: { board: BoardTile; theme: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!board.land) return undefined;
-    let live = true, paints: Painter | null = painter();
-    const night = document.documentElement.getAttribute('data-page') === 'dark';
-    void smallPicture(paints, { held: board.land.held, look: lookInForce(board.land.look, theme), ...(board.land.view ? { view: board.land.view } : {}), night, theme }).then((small) => {
-      if (live && small) ref.current?.getContext('2d')?.drawImage(small, 0, 0);
-      paints?.end(); paints = null;
-    });
-    return () => { live = false; paints?.end(); paints = null; };
-  }, [board, theme]);
-  return board.land ? <canvas ref={ref} className="wz-zo-land" width={SMALL_W} height={SMALL_H} aria-hidden="true" /> : null;
-}
-
-const sheetShare = (length: number) => Math.min(1, Math.max(0.5, 0.5 + 0.5 * (Math.log10(1 + length) - 1.5) / 3));
-const sheetBox = (p: PageTile, art: number) => { const h = Math.round(art * sheetShare(p.length)); return { w: Math.round(art * 0.58), h, top: Math.round((art - h) / 2) }; };
-
-/** A Project's tile at the last step: up to twelve small Boards and twelve small Pages. */
-function Minis({ sheet, w, h }: { sheet: Sheet; w: number; h: number }) {
-  const boards = sheet.boards.slice(0, 12), pages = sheet.pages.slice(0, 12), more = sheet.boards.length - boards.length + (sheet.pages.length - pages.length);
-  const bw = Math.floor((w - 40) / 4), bh = Math.floor(Math.min(bw * 0.68, (h * 0.66) / 3 - 6));
-  return (
-    <span className="wz-zo-minis">
-      <span className="wz-zo-miniboards">{boards.map((b) => <span key={b.id} className="wz-zo-mini" data-zo-mini="board" style={{ width: bw, height: bh }}><Blocks board={b} w={bw} h={bh} /></span>)}</span>
-      <span className="wz-zo-minipages">{pages.map((p) => <span key={p.id} className="wz-zo-mini wz-zo-mini-page" data-zo-mini="page" style={{ width: Math.max(8, Math.floor((w - 60) / 14)), height: Math.max(12, Math.floor(h * 0.2)) }} />)}
-        {more > 0 && <span className="wz-zo-more">+{more}</span>}</span>
-    </span>
-  );
+/** The paper this theme gives her Board and its Cards, read where it lies, so that a tile is the Board seen from far. */
+function lookOfBoard(wrap: HTMLElement | null): CSSProperties {
+  const canvas = wrap?.querySelector<HTMLElement>('.board-canvas');
+  if (!canvas) return {};
+  let ground = '';
+  for (let e: HTMLElement | null = canvas; e && e !== document.body && !ground; e = e.parentElement) {
+    const c = getComputedStyle(e).backgroundColor;
+    if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) ground = c;
+  }
+  const card = canvas.querySelector<HTMLElement>('.board-box[data-kind="text"] > .board-text');
+  const cs = card ? getComputedStyle(card) : null;
+  return { ...(ground ? { '--zo-board': ground } : {}), ...(cs ? { '--zo-card': cs.backgroundColor, '--zo-card-edge': cs.borderTopColor } : {}) } as CSSProperties;
 }
 
 export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string; wrapRef: RefObject<HTMLDivElement | null>; onClose: () => void }) {
@@ -82,6 +54,8 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
   const moves = useRef<Animation[]>([]);
   const arriving = useRef<'board' | 'project' | 'fade'>('board');   // what the next draw comes in from
   const closing = useRef(false);
+  const paper = useMemo(() => lookOfBoard(wrapRef.current), [wrapRef]);
+  const here = useMemo(() => { const c = wrapRef.current?.querySelector<HTMLElement>('.board-canvas'); return c && c.offsetWidth ? c.offsetHeight / c.offsetWidth : 0.62; }, [wrapRef]);
 
   useLayoutEffect(() => {
     const measure = () => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setRect({ left: r.left, top: r.top, width: r.width, height: r.height }); };
@@ -94,8 +68,10 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
   const stage = rect ? { w: Math.floor(rect.width), h: Math.floor(rect.height - headH - BAR_H) } : null;
   const count = step === 2 ? sheet.boards.length + sheet.pages.length : all.length;
   // open ground: two outlines after the Projects, one where two would not stand
-  const ghosts = step === 3 && stage ? (layout(count + 2, stage).scrolls && !layout(count, stage).scrolls ? 1 : 2) : 0;
-  const laid = stage ? layout(count + ghosts, stage) : null;
+  const ghosts = step === 3 && stage ? (layout(count + 2, stage, { art: stage.h / stage.w }).scrolls && !layout(count, stage, { art: stage.h / stage.w }).scrolls ? 1 : 2) : 0;
+  // at the last step a tile has the shape of the sheet itself, so that the sheet shrinks into it
+  const measure = step === 3 && stage ? { art: stage.h / stage.w } : {};
+  const laid = stage ? layout(count + ghosts, stage, measure) : null;
 
   const settle = () => { moves.current.forEach((a) => a.finish()); moves.current = []; };
   /** The picture of where she came from, moved between the box `from` on screen and its own place; the rest come up or go. */
@@ -107,7 +83,7 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
     const art = mark?.querySelector<HTMLElement>('.wz-zo-art');
     if (art && from) {
       const to = art.getBoundingClientRect();
-      if (to.width && to.height) run(art, [{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` }, { transformOrigin: '0 0', transform: 'none' }]);
+      if (to.width && to.height) run(art, [{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: '0 0', transform: 'none' }]);
     }
     host.querySelectorAll('[data-zo-tile], [data-zo-ghost], .wz-zo-head, .wz-zo-links, .wz-zo-bar').forEach((el) => {
       if (el !== mark) run(el, [{ opacity: 0 }, { opacity: 1 }]);
@@ -115,12 +91,7 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
     });
     return out;
   };
-  const boardRect = () => {
-    const w = wrapRef.current?.getBoundingClientRect(), c = wrapRef.current?.querySelector('.board-canvas')?.getBoundingClientRect();
-    if (!w || !c) return null;
-    const left = Math.max(w.left, c.left), top = Math.max(w.top, c.top);
-    return new DOMRect(left, top, Math.min(w.right, c.right) - left, Math.min(w.bottom, c.bottom) - top);
-  };
+  const boardRect = () => wrapRef.current?.querySelector('.board-canvas')?.getBoundingClientRect() ?? null;
 
   // each step comes in once its tiles stand
   useLayoutEffect(() => {
@@ -219,37 +190,39 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
   const centre = new Map<string, [number, number]>();
   if (laid && step === 2) {
     sheet.boards.forEach((b, i) => {
-      const c = laid.cells[i]!;
-      centre.set(b.id, [c.x + c.w / 2, c.y + laid.art / 2]);
+      const c = laid.cells[i]!, p = fitted(shapeOf(b, here), c.w, laid.art), left = (c.w - p.w) / 2, top = laid.art - p.h;
+      // a line reaches a Board at its foot, three quarters across, clear of its name
+      centre.set(b.id, [c.x + left + p.w * 0.75, c.y + top + p.h]);
       tiles.push(
         <button key={b.id} type="button" className="wz-zo-tile wz-zo-board" data-zo-tile="board" data-zo-id={b.id} data-zo-name={b.name} data-zo-mark={b.id === boardId ? '' : undefined} style={at(c)} onClick={() => openBoard(b.id)}>
-          <span className="wz-zo-art" style={{ height: laid.art }}><Land board={b} theme={theme} /><Blocks board={b} w={c.w} h={laid.art} /></span>
+          <Paper board={b} theme={theme} w={p.w} h={p.h} style={{ marginLeft: left, marginTop: top }} />
           <span className="wz-zo-label" data-zo-label="">{b.name}</span>
         </button>,
       );
     });
-    sheet.pages.forEach((p, j) => {
-      const c = laid.cells[sheet.boards.length + j]!, s = sheetBox(p, laid.art);
-      centre.set(p.id, [c.x + s.w / 2, c.y + laid.art / 2]);
+    sheet.pages.forEach((pg, j) => {
+      const c = laid.cells[sheet.boards.length + j]!, h = Math.round(laid.art * sheetShare(pg.length)), w = Math.min(c.w, Math.round(laid.art * 0.74)), left = (c.w - w) / 2, top = laid.art - h;
+      // and leaves a Page at the middle of its top
+      centre.set(pg.id, [c.x + left + w / 2, c.y + top]);
       tiles.push(
-        <button key={p.id} type="button" className="wz-zo-tile wz-zo-page" data-zo-tile="page" data-zo-id={p.id} data-zo-name={p.name} style={at(c)} onClick={() => goTo(p.id)}>
-          <span className="wz-zo-art wz-zo-sheet" data-script={p.script ? '' : undefined} style={{ width: s.w, height: s.h, marginTop: s.top }} />
-          <span className="wz-zo-label wz-zo-beside" data-zo-label="" style={{ left: s.w + 10, top: s.top }}>{p.name}</span>
+        <button key={pg.id} type="button" className="wz-zo-tile wz-zo-page" data-zo-tile="page" data-zo-id={pg.id} data-zo-name={pg.name} style={at(c)} onClick={() => goTo(pg.id)}>
+          <PageSheet page={pg} w={w} h={h} style={{ marginLeft: left, marginTop: top }} />
+          <span className="wz-zo-label" data-zo-label="">{pg.name}</span>
         </button>,
       );
     });
   }
   if (laid && step === 3) {
-    all.forEach((s, i) => {
+    all.forEach((p, i) => {
       const c = laid.cells[i]!;
       tiles.push(
-        <button key={s.place} type="button" className="wz-zo-tile wz-zo-project" data-zo-tile="project" data-zo-id={s.place} data-zo-name={s.name} data-zo-mark={s.place === home ? '' : undefined} style={at(c)} onClick={() => openProject(s.place)}>
-          <span className="wz-zo-art" style={{ height: laid.art }}><Minis sheet={s} w={c.w} h={laid.art} /></span>
-          <span className="wz-zo-label wz-zo-projname" data-zo-label="">{s.name}</span>
+        <button key={p.place} type="button" className="wz-zo-tile wz-zo-project" data-zo-tile="project" data-zo-id={p.place} data-zo-name={p.name} data-zo-mark={p.place === home ? '' : undefined} style={at(c)} onClick={() => openProject(p.place)}>
+          <span className="wz-zo-art wz-zo-inside" style={{ width: c.w, height: laid.art }}><Inside sheet={p} theme={theme} w={c.w} h={laid.art} here={here} /></span>
+          <span className="wz-zo-label wz-zo-projname" data-zo-label="">{p.name}</span>
         </button>,
       );
     });
-    for (let g = 0; g < ghosts; g += 1) { const c = laid.cells[all.length + g]!; tiles.push(<div key={`ghost-${g}`} className="wz-zo-ghost" data-zo-ghost="" aria-hidden="true" style={{ left: c.x + c.w * 0.1, top: c.y + laid.art * 0.12, width: c.w * 0.8, height: laid.art * 0.76 }} />); }
+    for (let g = 0; g < ghosts; g += 1) { const c = laid.cells[all.length + g]!; tiles.push(<div key={`ghost-${g}`} className="wz-zo-ghost" data-zo-ghost="" aria-hidden="true" style={{ left: c.x + c.w * 0.08, top: c.y + laid.art * 0.1, width: c.w * 0.84, height: laid.art * 0.8 }} />); }
   }
 
   const counts = `${sheet.boards.length === 1 ? t('zoomOutOneBoard') : t('zoomOutBoards').replace('{n}', String(sheet.boards.length))}, ${sheet.pages.length === 1 ? t('zoomOutOnePage') : t('zoomOutPages').replace('{n}', String(sheet.pages.length))}`;
@@ -258,7 +231,7 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
       : step === 2 ? `${sheet.name} · ${counts}` : t('zoomOutAll');
 
   return createPortal(
-    <div ref={root} className="wz-zo" data-zoom-out={step} tabIndex={-1} role="dialog" aria-label={step === 2 ? sheet.name : t('zoomOutAll')} style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
+    <div ref={root} className="wz-zo" data-zoom-out={step} tabIndex={-1} role="dialog" aria-label={step === 2 ? sheet.name : t('zoomOutAll')} style={{ ...paper, left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
       {step === 2 && <div className="wz-zo-head"><b data-zo-label="">{sheet.name}</b><span>{t('zoomOutProject')}</span></div>}
       <div className="wz-zo-scroll" style={{ top: headH, height: rect.height - headH - BAR_H, overflowY: laid?.scrolls ? 'auto' : 'hidden' }}>
         <div className="wz-zo-stage" style={{ height: laid?.height }}>
