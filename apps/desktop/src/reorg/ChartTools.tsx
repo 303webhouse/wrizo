@@ -7,7 +7,7 @@ import { editFigures } from '../store/figureEdit';
 import { figureMoved, figureTaken, insertBlock, keepCaret } from '../store/figurePicture';
 import { readFigures } from '../store/figures';
 import { CHART_COLOURS, pieRefusal } from '../store/chartDraw';
-import { chartBlock, chartsIn, draftOf, emptyDraft, withSpare, wholeRows, type ChartDraft } from '../store/chartDraft';
+import { chartBlock, chartsIn, cleanNumber, draftOf, emptyDraft, withSpare, wholeRows, type ChartDraft } from '../store/chartDraft';
 import { editorPlainText } from '../store/lineRows';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -168,7 +168,7 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
         {draft.rows.map(([a, b], i) => (
           <div key={i} className="wz-figs-pair" data-chart-row={i}>
             <input className="wz-figs-in" data-chart-name="" value={a} aria-label={`${t('chartName')} ${i + 1}`} autoFocus={i === 0 && nth === null} onFocus={() => { focused.current = `${i}`; }} onPaste={paste(i)} onChange={(e) => row(i, 0, e.target.value)} />
-            <input className="wz-figs-in wz-figs-num" data-chart-number="" inputMode="decimal" value={b} aria-label={`${t('chartNumber')} ${i + 1}`} onPaste={paste(i)} onChange={(e) => row(i, 1, e.target.value)} />
+            <input className="wz-figs-in wz-figs-num" data-chart-number="" inputMode="decimal" value={b} aria-label={`${t('chartNumber')} ${i + 1}`} onPaste={paste(i)} onChange={(e) => row(i, 1, e.target.value)} onBlur={() => { const v = cleanNumber(b); if (v !== null && v !== b) row(i, 1, v); }} />
           </div>
         ))}
       </div>
