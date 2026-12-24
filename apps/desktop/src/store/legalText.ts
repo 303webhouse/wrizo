@@ -32,7 +32,10 @@ export const PRIVACY: LegalDoc = {
       body: [
         'Your account: your email address, your name if you gave one, and your password. We never keep your password itself. We keep a scrambled form of it that cannot be turned back into the password.',
         // WHAT A STROKE KEEPS (types/board.ts): legal-pages-unit L9 fails when it keeps something new, so these two lines are read again then
-        'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
+        // PARKED (TRUST's line, Dec 22, 12:35 pm, rides with Marks tip 1 on Fable's word of Dec 23), the old line verbatim:
+        //   'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
+        // SUCCESSOR (her highlights and the words she puts on them are on the Page's own row, in no export of a Page, in Download Everything whole):
+        'Your writing, and what goes with it: your drafts, boards and plans, your highlights and the words you put on them, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         "For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.",
         // THE FILE STORE (stored_files; store/filesCore.ts): legal-pages-unit L13 fails when a file keeps something new or a picture is sent without being redrawn
         'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it. A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken. A photo you add on a phone is redrawn too, whatever kind it is. Any other file is kept just as it is, with whatever is inside it. A file that nothing of yours points to any more is removed after about a week.',

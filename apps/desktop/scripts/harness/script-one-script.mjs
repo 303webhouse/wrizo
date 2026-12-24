@@ -8,7 +8,7 @@
 //               N3  the last Section counts every screenplay Section before it
 //               N4  lines that arrive in an earlier Section move the open page's numbers, with no reload
 //               N5  (control) a loose screenplay page numbers from one
-// THE LIST      W1  each screenplay Section reads the words of its script
+// THE LIST      W1  each screenplay Section reads the scenes of its script (until L108: its words)
 //               L1  an unnamed one reads its first slugline, in capitals; her own name stands; with no slugline it stays Untitled
 //               L2  (control) reading them stored no name
 //               D1  the Doc a loose screenplay page grows into takes its first slugline's name
@@ -143,8 +143,13 @@ await withHarness(async (app) => {
   const text = {};
   for (const id of ['od1', 'empty', 'od2', 'od3', 'od4']) text[id] = (await app.evalJs(ENTRY(id))).text;
   const got = Object.fromEntries(Object.keys(text).map((id) => [id, rows[id]?.words]));
-  const want = Object.fromEntries(Object.keys(text).map((id) => [id, words(count(text[id]))]));
-  ok('W1: each screenplay Section reads the words of its script', count(text.od1) > 300 && same(got, want), { got, want });
+  // SUPERSEDED (Fable, Dec 23, L108: a script's Sections are its acts, and each reads its scenes, not its words (Nick's Scenes tab; SCRIPT)). The original, verbatim:
+  // const want = Object.fromEntries(Object.keys(text).map((id) => [id, words(count(text[id]))]));
+  // ok('W1: each screenplay Section reads the words of its script', count(text.od1) > 300 && same(got, want), { got, want });
+  const sceneIds = {};
+  for (const id of Object.keys(text)) sceneIds[id] = await app.evalJs(`(() => { const e = ${ALL}.find((x) => x.id === ${JSON.stringify(id)}); return (e.script?.scenes || []).filter((s) => s.heading?.t === 'scene' && (s.heading.text || '').trim()).length; })()`);
+  const want = Object.fromEntries(Object.keys(text).map((id) => [id, sceneIds[id] === 0 ? 'No Scenes' : `${sceneIds[id]} Scene${sceneIds[id] === 1 ? '' : 's'}`]));
+  ok('W1-S: each screenplay Section reads the scenes of its script: an empty one and one with no slugline say No Scenes', count(text.od1) > 300 && same(sceneIds, { od1: 1, empty: 0, od2: 1, od3: 0, od4: 1 }) && same(got, want), { got, want });
   const names = Object.fromEntries(Object.keys(text).map((id) => [id, rows[id]?.name]));
   const wantNames = { od1: 'INT. KITCHEN - DAY', empty: 'Untitled', od2: 'Act Two', od3: 'Untitled', od4: 'INT. LIGHTHOUSE - DAWN' };
   ok('L1: an unnamed Section reads its first slugline; her name stands; no slugline stays Untitled', same(names, wantNames), { names });

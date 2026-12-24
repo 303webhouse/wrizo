@@ -1,6 +1,7 @@
 import { useEffect, type MutableRefObject, type Dispatch, type SetStateAction } from 'react';
 import { flushNow, getJournalEntry, saveJournalEntry } from '../../store/persistence';
 import { registerFlush } from '../../store/flushRegistry';
+import { markTextChanged } from '../../store/markState';
 import { type UnbornHandle } from '../../components/UnbornSurface';
 
 const AUTOSAVE_MS = 2000;
@@ -45,6 +46,7 @@ export function usePageAutosave({ unbornRef, id, textRef, lastSavedRef, setText,
   // nothing) has produced no word, and a page is born when it has a word.
   const onTextChange = (next: string) => {
     setText(next);
+    markTextChanged(id, next);   // her marks follow her words (store/markState.ts): one string assignment on a Page with none
     if (unbornRef.current && next.trim()) {
       lastSavedRef.current = next;
       unbornRef.current.birthWith({ text: next });

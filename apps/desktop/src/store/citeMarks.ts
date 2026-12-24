@@ -22,15 +22,21 @@ export const citeSpans = (html: string, escapedStart: boolean): string =>
 
 /** What a cite prints as; null where its guide makes it a note (Chicago), so it stands as a raised number. */
 export type CitePrinter = (id: string, page: string, sentence: boolean) => string | null;
-let printer: CitePrinter | null = null;
-export const setCitePrinter = (p: CitePrinter | null): void => { printer = p; };
+let printer: CitePrinter | null = null, namer: (id: string) => string = () => '';
+export const setCitePrinter = (p: CitePrinter | null, names: (id: string) => string = () => ''): void => { printer = p; namer = names; };
 /** Fills in what each cite under `root` prints as. */
 export function printCites(root: HTMLElement): void {
   if (!printer) return;
   for (const el of Array.from(root.querySelectorAll<HTMLElement>('.md-cite'))) {
     const t = el.querySelector<HTMLElement>('.md-cite-t');
     const out = printer(el.dataset.cite ?? '', el.dataset.page ?? '', el.dataset.form === 'sentence');
-    if (out === null) { el.dataset.kind = 'note'; continue; }   // its number is counted with her notes' (noteMarks.numberNotes)
+    if (out === null) {
+      el.dataset.kind = 'note';
+      const name = el.dataset.form === 'sentence' ? namer(el.dataset.cite ?? '') : '';
+      if (name) el.dataset.name = name; else delete el.dataset.name;
+      continue;
+    }
+    delete el.dataset.name;   // its number is counted with her notes' (noteMarks.numberNotes)
     delete el.dataset.kind;
     if (t && t.dataset.t !== out) t.dataset.t = out;
   }
@@ -45,12 +51,14 @@ export const stripCites = (text: string): string => (text.includes('[@') ? text.
 export const citesAsWords = (text: string, words: (c: Cite) => string): string =>
   text.replace(WITH_GAP(), (...m: unknown[]) => { const got = m.slice(0, 6) as string[], out = words(citeFrom(got, m[m.length - 2] as number)); return out ? `${got[1] ?? ''}${out}` : ''; });
 /** Each cite as a note of its own (Chicago): a mark where it stands, hard against the word, and its note line after hers. */
-export function citesAsNotes(text: string, words: (c: Cite) => string): string {
+export function citesAsNotes(text: string, words: (c: Cite) => string, lead: (c: Cite) => string = () => ''): string {
   const lines: string[] = [];
-  const body = text.replace(WITH_GAP(), (...m: unknown[]) => {
-    const got = m.slice(0, 6) as string[], label = `cite-${lines.length + 1}`;
-    lines.push(`[^${label}]: ${words(citeFrom(got, m[m.length - 2] as number))}`);
-    return `[^${label}]`;
+  // the punctuation right after a cite comes before its number ("say.¹"), a dash after it; a name she put in her sentence stays there, then the number (Fable, Dec 23, 10:24 am)
+  const body = text.replace(new RegExp(String.raw`([ \t])?(?<!\\)${CITE_FORM}([,.:;!?"\u201d'\u2019)\]]*)`, 'g'), (...m: unknown[]) => {
+    const got = m.slice(0, 6) as string[], punct = (m[6] as string) ?? '', label = `cite-${lines.length + 1}`, cite = citeFrom(got, m[m.length - 2] as number);
+    lines.push(`[^${label}]: ${words(cite)}`);
+    const name = lead(cite);
+    return name ? `${got[1] ?? ''}${name}${punct}[^${label}]` : `${punct}[^${label}]`;
   });
   if (!lines.length) return text;
   // every note line, hers and the cites', in the order their marks stand: that is the order they are numbered in, on every screen and in every file
@@ -61,6 +69,6 @@ export function citesAsNotes(text: string, words: (c: Cite) => string): string {
   return `${above}\n\n${rows.slice(from).filter((r) => isNote.test(r)).sort((x, y) => at(x) - at(y)).join('\n')}`;
 }
 /** As the open page prints them (for Copy and the Tutor, which read only the open page); a note-form cite takes nothing. */
-export const citePrinted = (text: string): string => citesAsWords(text, (c) => printer?.(c.id, c.page, c.sentence) ?? '');
+export const citePrinted = (text: string): string => citesAsWords(text, (c) => printer?.(c.id, c.page, c.sentence) ?? (c.sentence && printer ? namer(c.id) : ''));
 /** Whether a find at `at` of `len` characters touches a cite's stored code. */
 export const inCite = (text: string, at: number, len: number): boolean => citesIn(text).some((c) => at < c.end && at + len > c.start);

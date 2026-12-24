@@ -5,6 +5,7 @@
 // so they cannot be typed into, copied, counted or exported; aria-hidden, nothing to press; they scroll with the text and take the typewriter's
 // fade (the mask is on the scroller / the zoomed column). Page 1 never has a mark; a section after the first opens with a pair [pageMarks §1]
 import { cleanPoint } from './pageMeasure';
+import { SEAM } from './seams';
 
 const STEM = 14, ARM = 8, GAP = 12;
 const LAYER = 'wz-pb-marks';
@@ -64,6 +65,9 @@ export function drawMarks(ed: HTMLElement, at: readonly number[]): void {
   const out: string[] = [];
   // the line top of the break at clean offset `o`, in client px (null: nothing of it is drawn)
   const yFor = (o: number): number | null => {
+      // a break with a seam (Revise): its mark stands at the seam's middle
+      const seam = ed.querySelector(`.${SEAM}[data-brk="${o}"]`);
+      if (seam) { const z = seam.getBoundingClientRect(); return z.top + z.height / 2; }
       const pt = cleanPoint(ed, o);
       let y: number | null = null;
       // an empty row (a blank line opening the page): its own box top is the line's top
@@ -81,7 +85,7 @@ export function drawMarks(ed: HTMLElement, at: readonly number[]): void {
           k++;
           const q = Array.from(R.getClientRects()).find((r) => r.height >= 4);
           if (!q) continue;
-          if (row) {
+          if (row && !row.getElementsByClassName(SEAM).length) {
             // the line's box top, in the walk's own unit: the row's top plus (its line index) x (row height / row lines), never a guess at the leading
             const rr = row.getBoundingClientRect();
             const tops = lineTops(row);

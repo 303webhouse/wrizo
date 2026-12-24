@@ -1,4 +1,5 @@
 import { rowsFor } from './lineRows';
+import { SEAM } from './seams';
 import { revealCaret } from './caretInView';
 
 // THE PAGE'S ROWS AND THE VERTICAL KEYS (#65, #62). The page's rows (store/lineRows.ts) are inline-blocks, and the browser's Up and Down do not cross them the way they cross lines of one block:
@@ -20,7 +21,9 @@ const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'N
 const lineRects = (node: Node): DOMRect[] => {
   const r = document.createRange();
   r.selectNodeContents(node);
-  return [...r.getClientRects()].filter((q) => q.height > 0 && q.width >= 0);
+  // a page's seam (store/seams.ts) is a box with no line of text in it: it is not a line the caret can stand on
+  const seams = node instanceof Element ? [...node.getElementsByClassName(SEAM)].map((e) => e.getBoundingClientRect()) : [];
+  return [...r.getClientRects()].filter((q) => q.height > 0 && q.width >= 0 && !seams.some((z) => q.top >= z.top - 1 && q.bottom <= z.bottom + 1));
 };
 
 /** A row's rectangles grouped into its visual lines (one entry per line: where it starts, its top and its middle), top to bottom. */
@@ -89,6 +92,24 @@ const pointToCaret = (x: number, y: number): { node: Node; offset: number } | nu
   return null;
 };
 
+/** The caret position on `row`'s line at height `mid` nearest column `x`, read from the letters' own boxes: it answers where the point lookup cannot (a line outside the window). */
+function letterNear(row: HTMLElement, x: number, mid: number): { node: Node; offset: number } | null {
+  const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+  const r = document.createRange();
+  let best: { node: Node; offset: number } | null = null, far = Infinity;
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n as Text;
+    for (let i = 0; i < t.data.length; i++) {
+      r.setStart(t, i); r.setEnd(t, i + 1);
+      const q = [...r.getClientRects()].find((z) => z.height > 0 && z.width > 0);
+      if (!q || Math.abs(q.top + q.height / 2 - mid) > q.height * 0.5) continue;
+      if (Math.abs(q.left - x) < far) { far = Math.abs(q.left - x); best = { node: t, offset: i }; }
+      if (Math.abs(q.right - x) < far) { far = Math.abs(q.right - x); best = { node: t, offset: i + 1 }; }
+    }
+  }
+  return best;
+}
+
 /** Handles the key and returns true when it did (the caller has nothing more to do); false leaves it to the browser. */
 export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
   try {
@@ -121,7 +142,9 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     if (g.reset) { g.reset = false; if (box) { g.x = box.left; g.owned = true; } }
     // A CUT COLUMN (#62 across rows): a shorter line earlier in the run left the caret short of its column, and the browser, crossing into another row from there, takes up that shorter x. This file takes that step too
     const cut = !!box && !empty && g.x - box.left > 2;
-    if (g.owned) {
+    // beside a page's seam the browser's Down and Up jump past the whole paragraph (and more): those steps are this file's, line by line, the seam being no line
+    const seamed = [R.rows[w.at - 1], w.row, R.rows[w.at + 1]].some((r) => !!r && r.getElementsByClassName(SEAM).length > 0);
+    if (g.owned || seamed) {
       // THE RUN IS OURS from the first step this file took in it: the browser's own goal column is now the caret's drawn column (a glyph's width from the writer's), so every further Up and Down of the run goes line by line at the run's column,
       // through the row's own lines and into the next row (its first line going down, its last going up); at the page's first or last line the browser has the key
       const dir = e.key === 'ArrowUp' ? -1 : 1;
@@ -141,7 +164,8 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
         else line = dir < 0 ? ol[ol.length - 1] : ol[0];
       }
       if (line) {
-        const p = pointToCaret(Math.max(g.x, line.left + 1.5), line.mid);
+        let p = pointToCaret(Math.max(g.x, line.left + 1.5), line.mid);
+        if ((!p || !row.contains(p.node)) && seamed) p = letterNear(row, Math.max(g.x, line.left), line.mid);
         if (!p || !row.contains(p.node)) return false;
         target = p;
       }

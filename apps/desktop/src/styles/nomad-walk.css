@@ -129,3 +129,12 @@
 :root[data-nomad][data-theme='nomad'] :is(.wz-pfs-btn, .wz-newboard-btn, .wz-an-solid, .wz-an-prev, .wz-an-go button, .wz-plan-empty-btn, .wz-sap-make, .wz-psap-make, .wz-mine-act, .wz-mine-new, .wz-story-btn, .wz-story-from, .wz-story-make, .wz-story-cancel, .wz-room-close, .wz-ct-add, .wz-ct-chip, .wz-pe-chip, .wz-plan-switch-btn, .wz-plan-switch-plus):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
 /* and "Add a Font"'s two, Font and then + */
 :root[data-nomad][data-theme='nomad'] .wz-sliver .wz-sliver-panel :is(.wz-type-addgo, .wz-type-addlookup){ border-color:transparent; border-radius:999px !important; }
+
+/* ---------- 14. what stands beside the Page (Split Screen): its views and its zoom were lined boxes. Capsules, the view in hand lit; the canvas's ground is its edge (Dec 23, seen in the pictures of Cards beside a Page) ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-split-asset :is(.wz-split-board-views, .wz-split-board-zoom) > button{ padding:3px 12px; border:1.5px solid transparent; border-radius:999px; background-color:var(--nomad-tone); color:var(--nomad-ink); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset :is(.wz-split-board-views, .wz-split-board-zoom) > button:is(:hover, :focus-visible):not(:disabled){ border-color:transparent; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset :is(.wz-split-board-views, .wz-split-board-zoom) > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-views > button[aria-pressed='true']{ background-color:var(--nomad-tone-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-split-asset .wz-split-board-views > button[aria-pressed='true']{ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-zoom > button:disabled{ color:var(--nomad-off); }
+:root[data-nomad][data-theme='nomad'] .wz-split-asset .wz-split-board-wrap:not(:focus-visible){ border-color:transparent; }
