@@ -95,3 +95,5 @@
 :is([data-theme='machina']) .wz-world-when-words{ display:flex; justify-content:space-between; gap:8px; }
 :is([data-theme='machina']) .wz-world-age{ flex:0 0 auto; color:var(--text-mid); }
 :is([data-theme='machina']) .wz-world-builtin{ padding:1px 6px; border:1px solid var(--ink-border); background:none; color:var(--text-mid); font-family:var(--font-chromeLabel, monospace); font-size:11px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+/* a row out of sight waits to be laid out and painted, its tags with it (Fable, Dec 23, 10:36 pm: a crowded room's opening) */
+:is([data-theme='machina']) .wz-world-row{ content-visibility:auto; contain-intrinsic-size:auto calc(80px + 48px * var(--wt, 0)); }
