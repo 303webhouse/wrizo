@@ -2,7 +2,7 @@
 // Nothing under it moves or unmounts: it closes to the same page, mode, caret and scroll. Its settings are the Text tab's own Page Settings (components/cascade/PagePanel.tsx PageSetupZone, the same writes), so the
 // page and the file cannot disagree. The files are written by the writers the Publish sheet already uses (reorg/publishing.ts); the ticks of what goes out are that sheet's (publishPick.ts). Machina first.
 // Its parts: ExportSettings.tsx (the middle column), ExportBefore.tsx, ExportMakes.tsx (It Makes), exportArt.tsx (the pictures), exportDoor.ts (the ways in).
-import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -22,10 +22,11 @@ import { fromWorld } from './exportWorld';
 import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
-import { ExportCard, ExportHead, MAKES_ID, PdfSheet, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { ExportCard, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 
+const ExportWorldPack = lazy(() => import('./ExportWorldPack'));   // her world's side of the window: loaded when she asks for it
 type Way = ProseKind;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
   { id: 'docx', ext: '.docx', name: 'exportWord', for: 'exportWordFor', go: 'exportGoDocx' },
@@ -63,6 +64,10 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [pages, setPages] = useState<PdfPage[] | null>(null);
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  // her world, where this Page's Project has one (next-wave brief, section 4)
+  const [inWorld, setInWorld] = useState(false);
+  const worldProject = useMemo(() => hasWorldFor(entryId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') }), [entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const worldKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   const tick = useRef<HTMLButtonElement>(null);
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -182,15 +187,28 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     e.stopPropagation();
     if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (inWorld) { if (worldKeys.current?.(e.key, tag)) e.preventDefault(); return; }
     if (/^[1-5]$/.test(e.key)) { e.preventDefault(); choose(WAYS[Number(e.key) - 1].id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
   const first = chosen[0] ?? doc.parts[0];
+  const scope = worldProject ? <ScopeSwitch world={inWorld} onPick={(w) => { setInWorld(w); setPanel(null); unrest(); }} /> : undefined;
+
+  if (inWorld && worldProject) {
+    return createPortal(
+      <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
+        <div ref={ref} className="wz-export" data-export-window="" data-scope="world" role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
+          <Suspense fallback={null}><ExportWorldPack projectId={worldProject} keysRef={worldKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
 
   return createPortal(
     <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div ref={ref} className="wz-export" data-export-window="" data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
-        <ExportHead name={own || t('reorgUntitled')} sum={fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })} keys={t('exportKeys')} onClose={onClose} />
+        <ExportHead name={own || t('reorgUntitled')} sum={fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })} keys={t('exportKeys')} onClose={onClose} scope={scope} />
         <div className="wz-export-cols">
           <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
             <h3>{t('exportWaysOut')}</h3>

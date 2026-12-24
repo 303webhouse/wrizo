@@ -143,6 +143,16 @@
 .wz-export-makes-top .wz-export-art{ height:72px; margin:0; }
 .wz-export-makes-top b{ display:block; font-size:calc(var(--sz-menu-row-words) + 3px); line-height:1.3; }
 .wz-export-makes-row{ display:grid; grid-template-columns:8em minmax(0, 1fr); gap:10px; padding:3px 0; line-height:1.45; }
+/* HER WORLD (EXPORT; next-wave brief, section 4; reorg/ExportWorldPack.tsx): "This Page | Your World" beside the name, the half she is in filled; her Boards with their counts, and the one line over the button */
+.wz-export-scope{ display:inline-flex; flex:none; gap:2px; margin-left:10px; padding:2px; border-radius:999px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+.wz-export .wz-export-scope button{ display:inline-flex; align-items:center; gap:8px; min-height:var(--sz-btn-h); padding:0 14px; background:none; border:0; border-radius:999px; color:var(--text-mid); font:inherit; font-size:var(--sz-menu-row-words); white-space:nowrap; cursor:pointer; }
+.wz-export .wz-export-scope button:hover{ color:var(--text-hi); }
+.wz-export .wz-export-scope button[aria-pressed='true']{ background:var(--text-hi); color:var(--chrome-surface); }
+.wz-export-sorticon{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); flex:none; }
+.wz-export-world label .wz-export-sorticon{ color:var(--text-mid); }
+.wz-export-board-count{ flex:none; color:var(--text-mid); font-size:var(--sz-menu-label); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.wz-export-secrets{ flex:none; margin:0; text-align:center; font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-hi); }
+.wz-export-none p{ margin:0; }
 @media (max-height:900px){
   .wz-export-head{ height:52px; padding:0 20px; }
   .wz-export-cols{ padding:14px 20px; }

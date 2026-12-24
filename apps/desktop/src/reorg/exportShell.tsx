@@ -6,6 +6,7 @@ import { flushNow, getJournalEntry, getProject, saveProject } from '../store/per
 import { partsOfDoc, renamePart } from './partsSeam';
 import { BackIcon, DownIcon, FileArt, type ArtKind } from './exportArt';
 import { jpegUrl } from '../store/figureOut';
+import { worldOf } from '../store/worldRoomStore';
 import { useTheme } from '../store/theme';
 import { FINAL } from '../nomad/glyphs';
 import type { PdfPage } from '../store/prosePdf';
@@ -67,8 +68,27 @@ export function useRestPlate<W extends string>(win: RefObject<HTMLElement | null
   return { rest: rest && rest.way !== chosen ? rest : null, plate, restOn, unrest };
 }
 
+const icon = (d: ReactNode) => <svg className="wz-export-sorticon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+
+/** "This Page" or "Your World": two halves of one switch, filled where she stands. */
+export function ScopeSwitch({ world, onPick }: { world: boolean; onPick: (world: boolean) => void }) {
+  const { t } = useDeskLexicon();
+  return (
+    <span className="wz-export-scope" role="group" aria-label={t('exportTitle')} data-export-scope={world ? 'world' : 'page'}>
+      <button type="button" aria-pressed={!world} data-export-scope-pick="page" onClick={() => onPick(false)}>{icon(<><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></>)}{t('exportScopePage')}</button>
+      <button type="button" aria-pressed={world} data-export-scope-pick="world" onClick={() => onPick(true)}>{icon(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>)}{t('exportScopeWorld')}</button>
+    </span>
+  );
+}
+
+/** Whether this Page's Project has a World to send (a People, Places, Map or Timeline Board, or one of a World kind). */
+export function hasWorldFor(entryId: string, words: { timeline: string; untitled: string; event: string }): string | null {
+  const projectId = getJournalEntry(entryId)?.projectId;
+  return projectId && worldOf(projectId, words).room.has ? projectId : null;
+}
+
 /** The head: Back, "Export · her Page" and what it holds, the keys, Close. Flux's says "Export // Output" and has its three nodes on a wire; Nomad's has his Export glyph (the Wrizors' export-01). */
-export function ExportHead({ name, sum, keys, onClose }: { name: string; sum: string; keys: string; onClose: () => void }) {
+export function ExportHead({ name, sum, keys, onClose, scope }: { name: string; sum: string; keys: string; onClose: () => void; scope?: ReactNode }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   return (
@@ -76,6 +96,7 @@ export function ExportHead({ name, sum, keys, onClose }: { name: string; sum: st
       <button type="button" className="wz-export-icon" data-export-back="" aria-label={t('reorgPubBack')} title={t('reorgPubBack')} onClick={onClose}><BackIcon /></button>
       {theme === 'nomad' && <svg className="wz-export-glyph wz-export-mark" data-export-glyph="optional-export" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" dangerouslySetInnerHTML={{ __html: FINAL['optional-export'] }} />}
       <span className="wz-export-title">{t('exportHead')}</span>{theme === 'machina' && <span aria-hidden="true">·</span>}<b data-export-doc="">{name}</b>
+      {scope}
       <span className="wz-export-sum" data-export-sum="">{sum}</span>
       {theme === 'machina' && <span className="wz-export-keys">{keys}</span>}
       {theme === 'flux' && <span className="wz-export-steps" data-export-steps="" aria-hidden="true"><span className="wz-export-wire"><i data-export-node="" data-lit="" /><i data-export-node="" data-lit="" /><i data-export-node="" /></span>{t('exportSteps')}</span>}

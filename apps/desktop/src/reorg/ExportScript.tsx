@@ -1,7 +1,7 @@
 // THE SCREENPLAY'S EXPORT WINDOW (the Wrizors' export-06; Fable, Dec 23): PDF of this Page, PDF of the whole script, Fountain and Final Draft. The files are SCRIPT's writers
 // (store/scriptPdf.ts, store/scriptExport.ts) and this window only calls them. They take no ticks and read no Page Settings, so neither is offered ("a script is offered only what its
 // file reads", Fable, Dec 22): the middle column says what goes out, and why a Section is left out. The preview is what the writer made, so it cannot differ from the file.
-import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAutoSet } from '../store/persistence';
@@ -17,11 +17,12 @@ import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
 import { ExportSectionList } from './ExportSectionList';
 import { DownIcon, TickIcon, type ScriptKind } from './exportArt';
-import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
+import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { BxResult } from './beforeExportRules';
 import type { JournalEntry } from '../types';
+const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
 
 type Way = ScriptKind;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
@@ -75,6 +76,10 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  // her world, where this screenplay's Project has one (next-wave brief, section 4), as a prose Page's window offers it
+  const [inWorld, setInWorld] = useState(false);
+  const worldProject = useMemo(() => hasWorldFor(entryId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') }), [entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const worldKeys = useRef<((key: string, tag: string) => boolean) | null>(null);
   useHeldFocus(ref, entryId);
   const { rest, plate, restOn, unrest } = useRestPlate(ref, way);
 
@@ -177,15 +182,28 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     e.stopPropagation();
     if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (inWorld) { if (worldKeys.current?.(e.key, tag)) e.preventDefault(); return; }
     const n = Number(e.key);
     if (/^[1-4]$/.test(e.key) && n <= ways.length) { e.preventDefault(); choose(ways[n - 1].id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
 
+  const scope = worldProject ? <ScopeSwitch world={inWorld} onPick={(w) => { setInWorld(w); unrest(); }} /> : undefined;
+  if (inWorld && worldProject) {
+    return createPortal(
+      <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
+        <div ref={ref} className="wz-export" data-export-window="" data-scope="world" role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
+          <Suspense fallback={null}><ExportWorldPack projectId={worldProject} keysRef={worldKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
   return createPortal(
     <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div ref={ref} className="wz-export" data-export-window="" data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
-        <ExportHead name={own || t('reorgUntitled')} sum={sum} keys={fill(t('exportKeysN'), { n: ways.length })} onClose={onClose} />
+        <ExportHead name={own || t('reorgUntitled')} sum={sum} keys={fill(t('exportKeysN'), { n: ways.length })} onClose={onClose} scope={scope} />
         <div className="wz-export-cols">
           <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
             <h3>{t('exportWaysOut')}</h3>

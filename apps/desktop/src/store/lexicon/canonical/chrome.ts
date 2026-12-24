@@ -3169,6 +3169,17 @@ export const CANONICAL_CHROME = {
   exportLooksScriptPdf: 'Courier Prime, 12 Point, on Letter Pages',
   exportLooksFountain: 'Plain Text That Script Apps Lay Out',
   exportLooksFdx: 'Laid Out by Final Draft',
+  // YOUR WORLD IN THE EXPORT WINDOW (EXPORT; Fable's next-wave brief, section 4; reorg/ExportWorldPack.tsx)
+  exportScopePage: 'This Page',
+  exportScopeWorld: 'Your World',
+  exportWorldName: '{name} World',
+  exportPackIn: 'What Goes In',
+  exportPackCard: '{n} Card',
+  exportPackCards: '{n} Cards',
+  exportPackNone: 'Nothing on These Boards Yet',
+  exportPackSecrets: 'Everything on these Boards goes in, secrets too.',
+  exportPackConnected: 'Connected To',
+  exportPackChart: 'Family Chart',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",
   scriptRenameBack: "Back to Names",

@@ -9,9 +9,7 @@ import { namedKindOf } from './boardKind';
 import { nameKey } from './cardNames';
 import { tagsIn } from './cardTags';
 import { whenOf } from './eventKind';
-import { firstPlainLine } from './entryText';
 import { escapeTyped } from './hiddenMarks';
-import { readLead } from './markRuns';
 import { isPictureField } from './peoplePickers';
 import { peopleChart, placeRows, type ChartLine } from './peopleChart';
 import { placeSign } from './placeSigns';
@@ -48,8 +46,9 @@ function sortOf(board: WorldBoard, words: PackWords): PackSort {
   return w.map.others.length ? 'places' : 'other';
 }
 
-/** Her words with her Card's formatting written as the page writes it, and her #tags left out. */
-export function cardDialect(text: string, marks: readonly TextMark[] | undefined): string {
+/** Her Card's lines with its #tags left out (a line that was only tags goes with them): each as she reads it (`raw`) and as the page's dialect writes it, her formatting as marks and her own stars
+ *  and dashes kept as the letters she typed. */
+export function cardLines(text: string, marks: readonly TextMark[] | undefined): { raw: string; dialect: string }[] {
   const gone = new Uint8Array(text.length);
   for (const t of tagsIn(text)) for (const [from, to] of t.parts) gone.fill(1, from, to);
   const flags = new Uint8Array(text.length);
@@ -59,36 +58,38 @@ export function cardDialect(text: string, marks: readonly TextMark[] | undefined
   }
   const open = (f: number) => `${f & 1 ? '**' : ''}${f & 2 ? '*' : ''}${f & 4 ? '__' : ''}${f & 8 ? '~~' : ''}`;
   const close = (f: number) => `${f & 8 ? '~~' : ''}${f & 4 ? '__' : ''}${f & 2 ? '*' : ''}${f & 1 ? '**' : ''}`;
-  const out: string[] = [];
+  const tidy = (s: string) => s.replace(/(\S)[ \t]{2,}/g, '$1 ').replace(/[ \t]+$/, '');
+  const out: { raw: string; dialect: string }[] = [];
   let start = 0;
   for (const line of text.split('\n')) {
-    const lead = readLead(line, { lists: true }).length;
-    let made = line.slice(0, lead);
-    for (let i = lead; i < line.length;) {
+    let raw = '', dialect = '';
+    for (let i = 0; i < line.length;) {
       let j = i + 1;
       while (j < line.length && flags[start + j] === flags[start + i]) j++;
       let piece = '';
       for (let k = i; k < j; k++) if (!gone[start + k]) piece += line[k];
+      raw += piece;
       const f = flags[start + i];
       // a mark stands against her letters, never against a space
       const at = /^(\s*)([\s\S]*?)(\s*)$/.exec(piece)!;
-      made += f && at[2] ? `${at[1]}${open(f)}${at[2]}${close(f)}${at[3]}` : piece;
+      if (f && at[2]) dialect += `${at[1]}${open(f)}${escapeTyped(at[2], '', 0)}${close(f)}${at[3]}`;
+      else dialect += escapeTyped(piece, dialect, dialect.length);
       i = j;
     }
     const tagged = gone.slice(start, start + line.length).some(Boolean);
-    const tidy = tagged ? made.replace(/(\S)[ \t]{2,}/g, '$1 ').replace(/[ \t]+$/, '') : made;
-    if (!(tagged && !tidy.slice(lead).trim())) out.push(tidy);   // a line that was only tags goes with them
+    if (tagged) { raw = tidy(raw); dialect = tidy(dialect); }
+    if (!(tagged && !raw.trim())) out.push({ raw, dialect });
     start += line.length + 1;
   }
-  return out.join('\n');
+  return out;
 }
 
-const nameIn = (card: Box): string => firstPlainLine(cardDialect(card.text ?? '', undefined)) ?? '';
+const nameIn = (card: Box): string => cardLines(card.text ?? '', undefined).find((l) => l.raw.trim())?.raw.trim() ?? '';
 /** Her words after the line the name is read from. */
 function restOf(card: Box): string {
-  const lines = cardDialect(card.text ?? '', card.textMarks).split('\n');
-  const at = lines.findIndex((l) => firstPlainLine(l));
-  return at < 0 ? '' : lines.slice(at + 1).join('\n').replace(/^\s*\n/, '').replace(/\s+$/, '');
+  const lines = cardLines(card.text ?? '', card.textMarks);
+  const at = lines.findIndex((l) => l.raw.trim());
+  return at < 0 ? '' : lines.slice(at + 1).map((l) => l.dialect).join('\n').replace(/^\s*\n/, '').replace(/\s+$/, '');
 }
 
 export interface PackInput {

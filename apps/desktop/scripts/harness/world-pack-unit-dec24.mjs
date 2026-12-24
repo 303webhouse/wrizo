@@ -60,7 +60,9 @@ const by = (id) => read.find((b) => b.id === id);
 ok('W1: the Boards go in the file\'s order (the Map, People and Houses, Places, the Timeline, the rest); the Plan stays out', J(read.map((b) => [b.id, b.sort])) === J([['map', 'map'], ['ppl', 'people'], ['spots', 'places'], ['time', 'timeline'], ['rules', 'other']]), read.map((b) => [b.id, b.sort]));
 ok('W2: each Board counts the Cards that go: none of the Tutor\'s words, no empty Card, no Card in the Trash, no preset question still waiting; a Map\'s #scale words are its picture\'s', J(read.map((b) => b.cards.map((c) => c.id))) === J([['varn'], ['maren', 'jory', 'oda', 'vell'], ['fen'], ['t1'], ['r1']]), read.map((b) => b.cards.map((c) => c.id)));
 const rules = by('rules').cards[0];
-ok('W3: her words keep their marks and lose their #tags; a line that was only tags goes with them', rules.name === 'The Tithe' && rules.words === 'Salt is **owed** at midwinter.', rules);
+const stars = lib.cardLines('- a *star* and [a] #law', undefined);
+ok('W3: her words keep their marks and lose their #tags; a line that was only tags goes with them; a star or a dash she typed stays the letter she typed', rules.name === 'The Tithe' && rules.words === 'Salt is **owed** at midwinter.'
+  && J(stars) === J([{ raw: '- a *star* and [a]', dialect: '\\- a \\*star\\* and \\[a\\]' }]), [rules, stars]);
 const maren = by('ppl').cards[0], jory = by('ppl').cards[1], time = by('time').cards[0];
 ok('W4: her lines say what a link points at (a Card by its name, a Page by its name), a removed line stays hidden; the Board\'s drawn lines are said once; an event says When first',
   J(maren.lines) === J([['House', 'House Vell'], ['Born', '389'], ['Biography', 'Maren, a Life']]) && J(jory.lines) === J([['Parent', 'Maren Vell'], ['Born', '411'], ['Connected To', 'House Vell']]) && J(time.lines) === J([['When', 'Year 412']]), [maren.lines, jory.lines, time.lines]);
