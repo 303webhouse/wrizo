@@ -1,6 +1,9 @@
 /* THE WORLD ROOM IN NOMAD (NOMAD; Fable, Dec 23, 6:31 pm; the Wrizors' pictures world-b-01, -02 and -06a nomad). The room is reorg/world/WorldRoom.tsx, the other themes' sheet is 63-world.css.
    Here nothing is a panel and nothing has a line: People, the Map and the Timeline stand on Nomad's own ground; a portrait is a circle; the Timeline is a trail of points, walked.
    Sizes go by the width the room is GIVEN: --wt is 0 at a 1366 screen's and 1 at a 2560's (set on .wz-world). Colours are Nomad's live tokens, by name. */
+/* the sand's five, which Nomad's map is drawn in (studio/map/looks/sand.ts): in shadow, at rest, in the light, at the brightest, under the sea; the Wrizors', Dec 23 */
+:root[data-nomad][data-theme='nomad']{ --nomad-sand-lo:#190809; --nomad-sand-mid:#341413; --nomad-sand-hi:#8C3A2D; --nomad-sand-top:#D8735A; --nomad-sand-sea:#240D0E; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --nomad-sand-lo:#A98D5E; --nomad-sand-mid:#E6D5AE; --nomad-sand-hi:#FAF1D8; --nomad-sand-top:#FFFDF3; --nomad-sand-sea:#D9C79F; }
 :root[data-nomad][data-theme='nomad'] .wz-world-host{ --frame-max:100vw; }
 :root[data-nomad][data-theme='nomad'] .wz-world{ --edge:calc(24px + 28px * var(--wt, 0)); --u:calc(.72 + .28 * var(--wt, 0)); --head:calc(28px + 8px * var(--wt, 0)); --w-ui:calc(13px + 2.5px * var(--wt, 0)); --w-read:calc(13.5px + 3.5px * var(--wt, 0)); --w-name:calc(13.5px + 4px * var(--wt, 0)); --w-lab:calc(12px + 1.5px * var(--wt, 0)); position:relative; box-sizing:border-box; display:flex; flex:0 0 auto; gap:calc(14px + 10px * var(--wt, 0)); width:calc(100% + 2 * var(--frame-host-pad-x)); height:100%; min-width:0; min-height:0; margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 var(--edge) calc(58px + 14px * var(--wt, 0)); color:var(--nomad-ink); font-family:var(--font-ui); }
 /* under 1100 px there is no frame and no rail: the room stands alone under the top row */
