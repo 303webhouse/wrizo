@@ -2,7 +2,7 @@
 // Each mention her Index counts gets Word's own XE mark right after it, and the Index Section becomes Word's own INDEX field (store/proseDocx.ts writes both). No page number is typed by the app.
 // What Word does its own way, seen in Word itself: it does not join 3, 4, 5 into 3–5; "See also" follows the numbers after a comma; an entry with no place reads "word."; a ";" in her word would cut it
 // short, so it goes as ",". A mark formatted as hidden is DROPPED by Word's index, so the marks carry no format.
-import { closeMark, readMarks } from './markRuns';
+import { closeMark, readLead, readMarks } from './markRuns';
 import { CM_TAGS, xeChar, type XeMark } from './proseDoc';
 
 export type { WordIndexPlan, XeMark } from './proseDoc';
@@ -32,12 +32,13 @@ export function putMarks(text: string, puts: ReadonlyArray<{ at: number; n: numb
   return out;
 }
 
-/** Is this place inside her hidden formatting (a highlight's marks, a font or size span's `]{.font-…}`, a picture's `){…}`)? A mark written there would break what the file reads. */
+/** Is this place inside her hidden formatting (a highlight's marks, a font or size span's `]{.font-…}`, a picture's `){…}`, a list's `#a. ` at the head of a line)? A mark written there would break what the file reads. */
 export function inFormat(text: string): (at: number) => boolean {
   const spans: Array<[number, number]> = [];
   let start = 0;
   for (const line of text.split('\n')) {
     for (const r of readMarks(line)) spans.push([start + r.open, start + r.open + r.mark.length], [start + r.close, start + r.close + closeMark(r).length]);
+    for (const t of readLead(line, { lists: true }).tokens) spans.push([start + t.start, start + t.end]);
     for (const m of line.matchAll(/\)\{[^}\n]*\}/g)) spans.push([start + m.index! + 1, start + m.index! + m[0].length]);
     start += line.length + 1;
   }
