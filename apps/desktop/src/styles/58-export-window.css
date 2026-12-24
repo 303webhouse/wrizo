@@ -151,6 +151,12 @@
 .wz-export-sorticon{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); flex:none; }
 .wz-export-world label .wz-export-sorticon{ color:var(--text-mid); }
 .wz-export-board-count{ flex:none; color:var(--text-mid); font-size:var(--sz-menu-label); white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* her Map as a picture, under the list: its own press, the file's name beside it */
+.wz-export-pictures{ margin-top:14px; border-bottom:0; }
+.wz-export-pictures li{ flex-wrap:wrap; gap:12px; }
+.wz-export-pictures .wz-export-btn .wz-export-sorticon{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); }
+.wz-export-pictures .wz-export-btn[aria-disabled="true"]{ opacity:.6; }
+.wz-export-failed{ flex-basis:100%; color:var(--text-mid); }
 .wz-export-secrets{ flex:none; margin:0; text-align:center; font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-hi); }
 .wz-export-none p{ margin:0; }
 /* a Folder of Notes shows itself: the folders and their notes, on the same paper */

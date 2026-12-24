@@ -15,6 +15,10 @@ import { DownIcon, type ProseKind } from './exportArt';
 import type { PackSort } from '../store/worldPack';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { getJournalEntry } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
+import { landRecord } from '../store/boardLand';
+import { useTheme } from '../store/theme';
 
 type Way = Extract<ProseKind, 'docx' | 'pdf' | 'html' | 'md'>;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
@@ -24,6 +28,9 @@ const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskT
   { id: 'md', ext: '.zip', name: 'exportNotesFolder', for: 'exportNotesFolderFor', go: 'exportGoNotes' },
 ];
 const FOLDER = <path d="M3 6h6l2 2h10v11H3z" />;
+const PICTURE = <><rect x="3" y="5" width="18" height="14" rx="1.5" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4 3 2.5 4-4.5 4 4" /></>;
+// the land a Map Board keeps, as the Board has it now
+const landOf = (id: string) => landRecord(liveBoxes(getJournalEntry(id)?.boxes).find((x) => x.kind === 'board-meta' && x.land)?.land);
 const NOTE_PAGE = <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M9 12h7M9 16h7" /></>;
 const NOTES_SHOWN = 4;
 const SHEETFUL = 6000;
@@ -62,6 +69,21 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
   const [at, setAt] = useState(0);
   const see = useRef<HTMLDivElement>(null);
   const { rest, plate, restOn, unrest } = useRestPlate(winRef, way);
+  // her Map as a picture (MAPS' Save as Picture, the same function): a row for each Map that keeps a land; nothing is written
+  const maps = useMemo(() => read.boards.filter((b) => b.sort === 'map' && landOf(b.id)?.held), [read]);
+  const theme = useTheme();
+  const [picture, setPicture] = useState<Record<string, 'now' | 'failed' | ''>>({});
+  const savePic = async (id: string, board: string) => {
+    const land = landOf(id), entry = getJournalEntry(id);
+    if (!land?.held || !entry || picture[id] === 'now') return;
+    setPicture((p) => ({ ...p, [id]: 'now' }));
+    let done = false;
+    try {
+      const { savePicture } = await import('../studio/map/looks/savePicture');   // nothing of it is loaded until she asks
+      done = await savePicture({ held: land.held, cover: land.cover, view: land.view, look: land.look, theme, name: board, boxes: liveBoxes(entry.boxes), strokes: entry.strokes ?? [] });
+    } catch { /* it could not be loaded: said below */ }
+    setPicture((p) => ({ ...p, [id]: done ? '' : 'failed' }));
+  };
 
   const chosen = useMemo(() => read.boards.filter((b) => !off.has(b.id) && (b.cards.length || b.sort === 'map')), [read, off]);
   const cards = chosen.reduce((n, b) => n + b.cards.length, 0);
@@ -144,6 +166,20 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
               </li>
             ))}
           </ul>
+          {maps.length > 0 && (
+            <ul className="wz-export-parts wz-export-pictures">
+              {maps.map((m) => (
+                <li key={m.id}>
+                  {/* aria-disabled, never disabled: the press keeps the focus, so Escape still reaches the window */}
+                  <button type="button" className="wz-export-btn" data-export-picture={m.id} aria-disabled={picture[m.id] === 'now' || undefined} onClick={() => void savePic(m.id, m.name)}>
+                    {icon(PICTURE)}<span>{t(picture[m.id] === 'now' ? 'mapSaving' : 'mapSavePicture')}</span>
+                  </button>
+                  <span className="wz-export-board-count">{m.name} · .png</span>
+                  {picture[m.id] === 'failed' && <span className="wz-export-failed" role="status">{t('mapSaveFailed')}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
         <section className="wz-export-see">
           <div className="wz-export-preview" data-export-preview="" ref={see}>
