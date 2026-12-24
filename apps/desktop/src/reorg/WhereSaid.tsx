@@ -2,25 +2,47 @@
 // The list: her People and Places, those this Page names first, each with the lines that name them across her Project (store/mentions.ts). A press on a name: every line, grouped by the Page it is on, her whole
 // sentence letter for letter with the name marked; a press on a line takes her to it. The list is worked out when she opens it or a name, never on a key.
 //   PAGE IS PRIMARY: it lives in the Back menu and moves nothing. A line in another Section of this Page opens it as the Sections list would; a line on another Page opens it with Back to this one.
-import { memo, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { cardForms, linesOf, mentionRows, mentionsOf, type Line, type SaidRow } from '../store/mentions';
 import { editorPlainText } from '../store/lineRows';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
+import { useFileUrl } from '../store/useFileUrl';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
 import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
-import { land, landWhenShown } from './StoryNamesTab';
-import { saidScope, type SaidScope } from './whereSaidRead';
+import { saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid, setSaid, shutSaid, useSaid } from './whereSaidState';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const lineKey = (l: Line): string => `${l.section} ${l.element ?? ''} ${l.from}`;
 const initial = (name: string): string => Array.from(name.replace(/^the\s+/i, '').trim())[0]?.toUpperCase() ?? '';
+const LOOK_FRAMES = 120;
+let presses = 0;
+
+/** Her Card's picture where it has one; the first letter of its name where it has not. */
+function Tile({ name, file }: { name: string; file?: string }) {
+  const url = useFileUrl(file);
+  return <span className="wz-said-tile" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : initial(name)}</span>;
+}
+
+// THE LIGHT ON THE PAGE (picture 10): the pressed name on a green tint, every other mention of it on this Page under a thin green line. Painted over her words (the Highlight API): nothing is written or selected.
+type Paint = { highlights?: Map<string, unknown> };
+const HERE = 'wz-said-here', OTHER = 'wz-said-other';
+function unlight(): void { const lit = (CSS as unknown as Paint).highlights; lit?.delete(HERE); lit?.delete(OTHER); }
+function light(editor: HTMLElement, spans: { at: number; end: number }[], pressed: (at: number) => boolean): void {
+  const lit = (CSS as unknown as Paint).highlights, Lit = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+  if (!lit || !Lit) return;
+  const here: Range[] = [], rest: Range[] = [];
+  for (const s of spans) { const r = rangeFromPlainOffsets(editor, s.at, s.end); if (r) (pressed(s.at) ? here : rest).push(r); }
+  lit.set(HERE, new Lit(...here));
+  lit.set(OTHER, new Lit(...rest));
+}
 
 const Arrow = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M13.5 8h-10M7 4.5L3.5 8 7 11.5" /></svg>);
 const Said = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5h16v11h-8l-5 4v-4H4z" /><path d="M8 9h8M8 12.5h5" /></svg>);
@@ -32,7 +54,7 @@ export function WhereSaidDoor() {
   return (
     <div className="wz-said-doors" data-said-doors="">
       <div className="wz-tutor-h">{t('whereSaidProject')}</div>
-      <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => setSaid({ open: true, card: null, cur: null, q: '', more: false, shut: [] })}>
+      <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => setSaid({ open: true, card: null, cur: null, light: null, q: '', more: false, shut: [] })}>
         <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
       </button>
     </div>
@@ -64,14 +86,40 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
     const scope = saidScope(entryId, untitled);
     setRead(scope ? { scope, rows: mentionRows(scope.boards, scope.pages, scope.here) } : null);
   }, [entryId, which, untitled]);
-  // the name she opened, worked out once for each reading
+  // the name she opened, worked out once for each reading. Counted as the Names tab counts: her Card's name and Also Called; a first name alone is looked for but not counted until it is in Also Called
   const opened = useMemo(() => {
     const card = look.card;
     const row = card && read ? read.rows.find((r) => r.board === card.board && r.card === card.card) ?? null : null;
     if (!row || !read) return null;
     const found = cardForms(read.scope.boards, row.board, row.card);
-    return { row, card: found?.card ?? null, lines: found ? linesOf(mentionsOf(found.card, read.scope.pages, found.others)) : [] };
+    const own = found ? { name: found.card.name, also: found.card.also } : null;
+    return { row, card: own, lines: found && own ? linesOf(mentionsOf(own, read.scope.pages, [...found.others, ...(found.card.parts ?? [])])) : [] };
   }, [read, which]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the line she pressed, on the Page that holds it (this one, or the one the press took her to): her caret where her sentence begins, and the name lit. Once for each press.
+  const placed = useRef(0);
+  useEffect(() => {
+    const at = look.light;
+    if (!at || !opened || at.section !== entryId || at.element) return undefined;
+    const mine = opened.lines.filter((l) => l.section === entryId && !l.element);
+    let frames = 0, frame = 0;
+    const settle = () => {
+      const editor = document.querySelector<HTMLElement>('.forward-only-editor');
+      const words = editor ? editorPlainText(editor) : '';
+      // where her sentence stands now (she may have written above it since it was read)
+      let from = words.slice(at.from, at.from + at.sentence.length) === at.sentence ? at.from : words.indexOf(at.sentence);
+      if (!editor || from < 0) { if (++frames < LOOK_FRAMES) frame = requestAnimationFrame(settle); return; }
+      const moved = from - at.from;
+      light(editor, mine.flatMap((l) => l.marks.map(([a, b]) => ({ at: l.from + a + moved, end: l.from + b + moved }))), (x) => x >= from && x < from + at.sentence.length);
+      if (placed.current === at.n) return;
+      placed.current = at.n;
+      editor.focus({ preventScroll: true });
+      setCaretOffset(editor, from, { preventScroll: true });
+      rangeFromPlainOffsets(editor, from, from + at.sentence.length)?.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
+    };
+    // after the Page's own mount has settled her caret
+    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(settle); });
+    return () => { cancelAnimationFrame(frame); unlight(); };
+  }, [entryId, look.light, opened]);
   if (!read) return null;
   const { scope, rows } = read;
   const fill = (s: string, parts: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => String(parts[k] ?? m));
@@ -84,21 +132,13 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
     navigate(routeForEntry(board), { state: { openCardId: r.card } });
   };
 
-  const go = (line: Line, from: SaidScope) => {
+  const go = (line: Line) => {
     const to = getJournalEntry(line.section), here = getJournalEntry(entryId);
     if (!to || !here) return;
-    setSaid({ cur: lineKey(line) });
-    const place = { section: line.section, at: line.at, end: line.end };
+    setSaid({ cur: lineKey(line), light: { section: line.section, from: line.from, sentence: line.sentence, element: line.element, n: ++presses } });
     if (line.section === entryId) {
-      const editor = document.querySelector<HTMLElement>('.forward-only-editor');
       if (line.element) goOpenScript(entryId, line.element);
-      else if (editor) {
-        // she may have written above it since the list was read: find her sentence where it stands now
-        const now = editorPlainText(editor);
-        const moved = now.slice(line.from, line.to) === line.sentence ? 0 : now.indexOf(line.sentence) - line.from;
-        if (moved === 0 || now.indexOf(line.sentence) >= 0) land(editor, { ...place, at: place.at + moved, end: place.end + moved });
-      }
-      return;
+      return;   // the light's own effect puts her caret there
     }
     flushNow();
     carrySaid(to.id);
@@ -106,15 +146,11 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
     const doc = partsOfDoc(here).doc;
     if (partsOfDoc(to).doc.id === doc.id) { movingToSection(to.id); navigate(routeForEntry(to)); }
     else navigate(routeForEntry(to), { state: { fromBoardId: entryId, fromBoardTitle: doc.name || untitled } });
-    if (!line.element) {
-      const text = from.pages.flatMap((p) => p.sections).find((s) => s.id === line.section)?.text ?? '';
-      landWhenShown(place, text.slice(0, line.end));
-    }
   };
 
   const head = (
     <div className="wz-said-head">
-      <button type="button" className="wz-said-icon" data-said-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onMouseDown={holdFocus} onClick={() => (look.card ? setSaid({ card: null, cur: null }) : shutSaid())}><Arrow /></button>
+      <button type="button" className="wz-said-icon" data-said-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onMouseDown={holdFocus} onClick={() => (look.card ? setSaid({ card: null, cur: null, light: null }) : shutSaid())}><Arrow /></button>
       <span className="wz-said-title">{t('whereSaid')}</span>
     </div>
   );
@@ -122,7 +158,7 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
   if (opened) {
     const { row, card, lines } = opened;
     const pageCount = new Set(lines.map((l) => l.page)).size;
-    const looked = card ? [...new Set([card.name, ...(card.also ?? []), ...(card.parts ?? [])])] : [];
+    const looked = card ? [...new Set([card.name, ...(card.also ?? [])])] : [];
     const names = looked.length > 1 ? fill(t('whereSaidAnd'), { a: looked.slice(0, -1).join(', '), b: looked[looked.length - 1] }) : looked[0] ?? '';
     // her lines come in the order of her Pages and Sections; a group is one Section's run
     const groups: { key: string; page: string; section: string; lines: Line[] }[] = [];
@@ -140,7 +176,7 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
       <div className="wz-said" data-said="card">
         {head}
         <div className="wz-said-who">
-          <span className="wz-said-tile" aria-hidden="true">{initial(row.name)}</span>
+          <Tile name={row.name} file={saidPicture(scope.boards, row.board, row.card)} />
           <span className="wz-said-whose">
             <span className="wz-said-whoname" data-said-who="">{row.name}</span>
             <span className="wz-said-count" data-said-count="">{lines.length === 1 ? t('whereSaidOne') : fill(t('whereSaidMany'), { n: lines.length })} {pageCount === 1 ? t('whereSaidOnOne') : fill(t('whereSaidOnMany'), { n: pageCount })}</span>
@@ -161,7 +197,7 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
               {!shut && (
                 <ul className="wz-said-lines">
                   {g.lines.map((l) => (
-                    <li key={lineKey(l)}><button type="button" className="wz-said-line" data-said-line="" data-part={l.part ? 'true' : undefined} aria-current={look.cur === lineKey(l) ? 'true' : undefined} onMouseDown={holdFocus} onClick={() => go(l, scope)}>{marked(l)}</button></li>
+                    <li key={lineKey(l)}><button type="button" className="wz-said-line" data-said-line="" data-part={l.part ? 'true' : undefined} aria-current={look.cur === lineKey(l) ? 'true' : undefined} onMouseDown={holdFocus} onClick={() => go(l)}>{marked(l)}</button></li>
                   ))}
                 </ul>
               )}
@@ -181,8 +217,8 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
     <ul className="wz-said-rows">
       {items.map((r) => (
         <li key={`${r.board} ${r.card}`}>
-          <button type="button" className="wz-said-row" data-said-row={r.name} onMouseDown={holdFocus} onClick={() => setSaid({ card: { board: r.board, card: r.card }, cur: null, shut: [] })}>
-            <span className="wz-said-tile" aria-hidden="true">{initial(r.name)}</span>
+          <button type="button" className="wz-said-row" data-said-row={r.name} onMouseDown={holdFocus} onClick={() => setSaid({ card: { board: r.board, card: r.card }, cur: null, light: null, shut: [] })}>
+            <Tile name={r.name} file={saidPicture(scope.boards, r.board, r.card)} />
             <span className="wz-said-rowname">{r.name}</span>
             <span className="wz-said-num" data-said-lines="">{r.lines}</span>
           </button>

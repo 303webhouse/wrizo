@@ -2,7 +2,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
@@ -53,6 +53,7 @@ import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/Ana
 import { MarksList } from '../reorg/backMenu/MarksList';
 import { WhereSaid, WhereSaidDoor } from '../reorg/WhereSaid';
 import { saidCarried, shutSaid, useSaid } from '../reorg/whereSaidState';
+import { saidOffered } from '../reorg/whereSaidRead';
 import { docOfPage } from '../reorg/backMenu/planPart';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
@@ -230,7 +231,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const marksHere = lensFrame && (mode === 'drafting' || mode === 'revise') && !inJournal;
   const [analyzeKept, keepAnalyze] = useAnalyzeKept(entry.id);
   // WHERE DID I SAY THAT? (MOBILE-B; reorg/WhereSaid.tsx): a door under Feedback's lenses on a Page of words or a script; it uses no AI, so the tab stays for it with No AI on
-  const saidHere = lensFrame && !inJournal;   // (the Back menu's frame is already for a Page of words or a script, never a Board)
+  // asked when the Page or the menu's opening changes, never on a key: it reads her Project's Boards
+  const saidHere = useMemo(() => lensFrame && !inJournal && saidOffered(entry.id), [lensFrame, inJournal, entry.id, open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const said = useSaid();
   const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere && !marksHere && !saidHere;   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;

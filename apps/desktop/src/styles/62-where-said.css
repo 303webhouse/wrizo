@@ -22,7 +22,9 @@
 .wz-said-rows, .wz-said-lines{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
 .wz-said-row{ position:static; display:flex; align-items:center; gap:10px; width:100%; min-height:calc(36px + 10px * var(--wz-t, 0)); padding:2px 6px; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); text-align:left; cursor:pointer; }
 .wz-said-row:hover, .wz-said-row:focus-visible{ background:var(--said-fill); outline:none; }
-.wz-said-tile{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:calc(30px + 8px * var(--wz-t, 0)); height:calc(30px + 8px * var(--wz-t, 0)); background:var(--said-lit); color:var(--text-hi); font-weight:600; }
+.wz-said-tile{ flex:none; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; width:calc(30px + 8px * var(--wz-t, 0)); height:calc(30px + 8px * var(--wz-t, 0)); background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-hi); font-weight:600; }
+.wz-said-tile img{ width:100%; height:100%; object-fit:cover; }
+:root[data-theme='nomad'] .wz-said-tile{ border-radius:50%; }
 .wz-said-rowname{ flex:1; min-width:0; overflow-wrap:anywhere; }
 .wz-said-num{ flex:none; color:var(--said-quiet); font-variant-numeric:tabular-nums; }
 
@@ -33,14 +35,23 @@
 
 .wz-said-grouphead{ position:static; display:flex; align-items:baseline; gap:8px; width:100%; min-height:calc(28px + 8px * var(--wz-t, 0)); margin-top:4px; padding:4px 6px 0; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; text-align:left; cursor:pointer; }
 .wz-said-grouphead:hover, .wz-said-grouphead:focus-visible{ background:var(--said-fill); outline:none; }
-.wz-said-pagename{ min-width:0; overflow-wrap:anywhere; }
-.wz-said-thispage{ color:var(--said-line); letter-spacing:0; text-transform:none; }
+.wz-said-pagename{ flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wz-said-thispage{ flex:none; white-space:nowrap; color:var(--said-line); letter-spacing:0; text-transform:none; }
 .wz-said-grouphead .wz-said-chev{ margin-left:auto; color:var(--said-quiet); }
 .wz-said-more{ margin-top:8px; align-items:center; }
 
 .wz-said-line{ position:static; display:block; width:100%; padding:5px 6px 5px 10px; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.4; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; cursor:pointer; }
 .wz-said-line:hover, .wz-said-line:focus-visible{ background:var(--said-fill); outline:none; }
 .wz-said-line[aria-current='true']{ background:var(--said-lit); box-shadow:inset 2px 0 0 var(--said-line); }
-.wz-said-name{ font-weight:600; box-shadow:inset 0 -2px 0 var(--said-line); }
+/* her name wears the app's green line: orange is for what she chose (the pressed line's bar) */
+.wz-said-name{ font-weight:600; box-shadow:inset 0 -2px 0 var(--accent-green, #2E7D4F); }
+/* on the page the green is the paper's own: deep on light paper, pale on a dark page */
+::highlight(wz-said-here){ background-color:rgba(46, 125, 79, .26); text-decoration:underline 2px #2E7D4F; }
+::highlight(wz-said-other){ text-decoration:underline 1.5px #2E7D4F; }
+:root[data-page='dark'] ::highlight(wz-said-here){ background-color:rgba(127, 176, 105, .30); text-decoration:underline 2px #7fb069; }
+:root[data-page='dark'] ::highlight(wz-said-other){ text-decoration:underline 1.5px #7fb069; }
 
-.wz-said-looks, .wz-said-none{ margin:8px 0 0; color:var(--said-quiet); line-height:1.4; }
+.wz-said-none{ margin:8px 0 0; color:var(--said-quiet); line-height:1.4; }
+/* what was looked for stands at the menu's foot, over its line; a short list is held open so the foot is the foot */
+.wz-said[data-said='card']{ min-height:calc(100vh - 240px); }
+.wz-said-looks{ position:sticky; bottom:-16px; margin:auto -14px -16px; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.4; }

@@ -142,7 +142,7 @@ function storySections(entryId: string): { id: string; text: string }[] {
 }
 
 /** The words at a place, on the screen: her caret just after them (never selecting, so typing can't replace them), brought into view and lit in Search's own mark for a moment (the Footnotes fold's way). */
-export function land(editor: HTMLElement, place: StoryPlace): void {
+function land(editor: HTMLElement, place: StoryPlace): void {
   editor.focus({ preventScroll: true });
   setCaretOffset(editor, place.end, { preventScroll: true });
   const range = rangeFromPlainOffsets(editor, place.at, place.end);
@@ -156,7 +156,7 @@ export function land(editor: HTMLElement, place: StoryPlace): void {
 }
 
 /** A place in another Section: once that Section is the one on the screen (its words up to the place), and its own mount has settled her caret. */
-export function landWhenShown(place: StoryPlace, before: string): void {
+function landWhenShown(place: StoryPlace, before: string): void {
   let frames = 0;
   const look = () => {
     const editor = document.querySelector<HTMLElement>('.forward-only-editor');

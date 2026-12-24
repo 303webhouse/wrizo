@@ -1,11 +1,14 @@
+import { rowsOfCard } from '../store/cardKinds';
 import { boardName } from '../store/entryText';
+import { isPictureField } from '../store/peoplePickers';
 import { liveBoxes } from '../store/boxTombstones';
 import { editorPlainText } from '../store/lineRows';
 import type { MentionSection } from '../store/mentions';
 import { getJournalEntry } from '../store/persistence';
 import { scriptElements } from '../store/scriptWhole';
-import type { BibleBoard } from '../store/storyBible';
+import { kindedCards, type BibleBoard } from '../store/storyBible';
 import { bibleBoards } from '../store/storyBibleStore';
+import { menuTypeOf } from './docSettings';
 import { readNotes } from './footnotes';
 import { partsOfDoc } from './partsSeam';
 import { listOf, projectOfEntry } from './railData';
@@ -17,6 +20,25 @@ import { flushOpenScript } from './search/openScript';
 export interface SaidSection extends MentionSection { name: string }
 export interface SaidPage { id: string; name: string; sections: SaidSection[] }
 export interface SaidScope { project: string | null; here: string; pages: SaidPage[]; boards: BibleBoard[] }
+
+/** Whether the door is offered on this Page: a Story, a Script, or any Page whose Project has a Person or a Place Card (the brief, part 1). */
+export function saidOffered(entryId: string): boolean {
+  const type = menuTypeOf(entryId);
+  if (type === 'story' || type === 'script') return true;
+  const entry = getJournalEntry(entryId);
+  const project = entry ? projectOfEntry(entry) : null;
+  if (project == null) return false;
+  const list = listOf(project);
+  return [...list.docs.flatMap((d) => d.boards), ...list.boards.map((b) => b.board)].some((b) => kindedCards({ id: b.id, name: '', boxes: liveBoxes(b.boxes) }).some((c) => c.kind !== 'house'));
+}
+
+/** The picture on a Card (its picture field), as Story Bible reads it: a file of the same Board. */
+export function saidPicture(boards: readonly BibleBoard[], boardId: string, cardId: string): string | undefined {
+  const boxes = boards.find((b) => b.id === boardId)?.boxes ?? [];
+  const card = boxes.find((b) => b.id === cardId);
+  const value = card ? rowsOfCard([...boxes], card).find((r) => isPictureField(r.id))?.value : undefined;
+  return value && typeof value === 'object' && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
+}
 
 /** `untitled` is the word for a Page or Section with no name. */
 export function saidScope(entryId: string, untitled: string): SaidScope | null {

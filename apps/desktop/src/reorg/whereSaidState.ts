@@ -3,8 +3,10 @@ import { useSyncExternalStore } from 'react';
 // WHERE DID I SAY THAT?, WHAT THE BACK MENU IS SHOWING OF IT (MOBILE-B; tip 3). In memory only: a look, never stored. It outlives a Page, because a press on a line takes her to another Section and the list is still
 // there for the next press; a Page opened any other way starts shut.
 
-export interface SaidLook { open: boolean; card: { board: string; card: string } | null; cur: string | null; q: string; more: boolean; shut: readonly string[] }
-const SHUT: SaidLook = { open: false, card: null, cur: null, q: '', more: false, shut: [] };
+/** The line she pressed: its Section, where her sentence begins and the sentence itself, the script's element where it is one, and a number for this press. The light on the page is only pointing: never saved. */
+export interface SaidLight { section: string; from: number; sentence: string; element: string | null; n: number }
+export interface SaidLook { open: boolean; card: { board: string; card: string } | null; cur: string | null; light: SaidLight | null; q: string; more: boolean; shut: readonly string[] }
+const SHUT: SaidLook = { open: false, card: null, cur: null, light: null, q: '', more: false, shut: [] };
 const LIFE_MS = 4000;
 
 let look: SaidLook = SHUT;
