@@ -35,10 +35,10 @@
 .wz-cite-row:hover, .wz-cite-row:focus-within{ background:var(--drawn-fill); }
 .wz-cite-words{ display:flex; flex-direction:column; flex:1 1 auto; min-width:0; color:var(--text-hi); overflow-wrap:anywhere; }
 .wz-cite-who{ font-family:var(--font-ui); font-size:var(--drawn-words, 14px); font-weight:700; }
-.wz-cite-title{ font-family:var(--font-proseSerif); font-size:var(--drawn-words, 14px); }
-.wz-cite-check{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 12px); color:var(--accent-green); }
+.wz-cite-title{ font-family:var(--font-prose); font-size:var(--drawn-words, 14px); }   /* the face her page wears, in every theme */
+.wz-cite-check{ font-family:var(--font-ui); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--accent-green); }
 :root[data-theme='flux'] .wz-cite-check{ color:var(--sage); }   /* Flux's one green is its lime */
-.wz-cite-count{ flex:none; font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); color:var(--text-mid); }
+.wz-cite-count{ flex:none; font-family:var(--font-ui); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--text-mid); }
 .wz-cite-acts{ display:none; flex:none; gap:2px; }
 .wz-cite-row:hover .wz-cite-acts, .wz-cite-row:focus-within .wz-cite-acts{ display:flex; }
 .wz-cite-row:hover .wz-cite-count, .wz-cite-row:focus-within .wz-cite-count{ display:none; }

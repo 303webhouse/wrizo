@@ -4,7 +4,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 11;
+const EXPECTED = 12;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const CARDS = [{ id: 'c-moss', kind: 'text', x: 40, y: 40, w: 260, h: 120, z: 1, text: 'Small Boats in Winter', cardKind: 'source', fields: { 'src-type': 'Book', 'src-authors': 'Moss, J.', 'src-year': '2016', 'src-title': 'Small Boats in Winter', 'src-publisher': 'Quay Press' } }];
@@ -77,6 +77,17 @@ try {
     await press('.forward-only-editor .md-cite-t'); await press('[data-cite-box] [data-cite-page]'); await type('7'); await app.key('Escape'); await sleep(500);
     ok('B8 Escape closes the box and changes nothing', !(await js(BOX)) && (await textOf()) === named, await textOf());
     ok('B9 the box opens over the page and moves nothing', withBox === before, [before, withBox]);
+    await js("window.wrizoCreateJournalPage({ id: 'pbl', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:09.000Z', text: 'A claim [@c-moss].' + '\\n\\nMore words on another line.'.repeat(80) }); window.wrizoDocSettings.set('pbl', { styleGuide: 'apa' }); localStorage.setItem('wrizo-mode-page-pbl', 'drafting'); location.hash = '#/page/pbl'; window.wrizoFlushNow(); null");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.forward-only-editor .md-cite') && !document.querySelector('.wz-splash')", { label: 'the long page', timeout: 25000 }); await sleep(900);
+    // the Page opens where she left off, at its end: up to the cite before she presses it
+    await js("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
+    await press('.forward-only-editor .md-cite-t');
+    const seen = () => js("(() => { const b = document.querySelector('[data-cite-box]'), s = document.querySelector('.mode-scroll'); return b ? [getComputedStyle(b).visibility, s ? Math.round(s.scrollTop) : null] : null; })()");
+    const at0 = await seen(); await js("document.querySelector('.mode-scroll').scrollTop = 900; null"); await sleep(500);
+    const gone = await seen(); await js("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(500);
+    const back = await seen();
+    ok('B12 the box leaves with its cite, off the Page\'s own window, and is there again when she scrolls back', !!at0 && !!gone && !!back && at0[0] === 'visible' && gone[0] === 'hidden' && gone[1] > 300 && back[0] === 'visible', { at0, gone, back });
   }, {});
 } catch (e) { console.log('CITE-PAGEBOX VERIFY: FAIL - it stopped: ' + (e && e.message)); process.exit(1); }
 const passed = checks.filter(Boolean).length;

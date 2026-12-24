@@ -5,6 +5,7 @@
 import { CARD_H, colWidth, colX, rowY } from '../decks/layout';
 import { addDocAsset, hasMadeDoc } from '../reorg/docSettings';
 import type { Box } from '../types';
+import { liveBoxes } from './boxTombstones';
 import { withCardKind, withCardValue } from './cardKinds';
 import type { DeskTermId } from './lexicon/terms';
 import type { Reference } from './references';
@@ -19,10 +20,10 @@ export function addBlankSource(pageId: string, boardId: string | null, name: str
   const board = boardId ? getJournalEntry(boardId) : null;
   if (!board) {
     const made = addReferenceBoard(pageId, [{ text: '', ref: null }], name, say);
-    const box = made ? (getJournalEntry(made)?.boxes ?? []).find((b) => b.cardKind === SOURCE_KIND_ID) : null;
+    const box = made ? liveBoxes(getJournalEntry(made)?.boxes).find((b) => b.cardKind === SOURCE_KIND_ID) : null;
     return made && box ? { boardId: made, boxId: box.id } : null;
   }
-  const n = (board.boxes ?? []).filter((b) => b.kind === 'text').length;
+  const n = liveBoxes(board.boxes).filter((b) => b.kind === 'text').length;   // a deleted Card takes up no place
   const card: Box = { id: generateId(), kind: 'text', x: colX(n % COLS, COLS), y: rowY(Math.floor(n / COLS)), w: colWidth(COLS), h: CARD_H, z: n + 1, text: '' };
   saveJournalEntry({ ...board, boxes: withCardKind(withSourceKind([...(board.boxes ?? []), card], say, new Date().toISOString()), card.id, SOURCE_KIND_ID) });
   flushNow();

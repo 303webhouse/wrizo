@@ -37,9 +37,12 @@ export function CiteBox({ anchor, page, sentence, ask, t, onKeep, onPreview, onC
   useEffect(() => { setValue(page); }, [page]);
   const keep = (name = live.current.sentence) => { if (live.current.value.trim() !== live.current.page || name !== live.current.sentence) onKeep(live.current.value, name); };
   useLayoutEffect(() => {
-    const r = anchor()?.getClientRects();
+    const cite = anchor(), r = cite?.getClientRects();
     const last = r?.[r.length - 1], box = boxRef.current;
     if (!last || !box) return;
+    // the box leaves with its cite: off the Page's own window it is not drawn (it would lie over the top bar); what she typed is kept and it is back when she scrolls back
+    const win = cite?.closest('.mode-scroll')?.getBoundingClientRect();
+    if (win && (last.bottom <= win.top || last.top >= win.bottom)) { setAt((was) => (was ? null : was)); return; }
     const w = box.offsetWidth, h = box.offsetHeight;
     const left = Math.max(8, Math.min(last.right - w / 2, window.innerWidth - w - 8));
     const top = last.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, last.top - h - 6) : last.bottom + 6;

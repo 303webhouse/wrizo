@@ -80,6 +80,8 @@ try {
     await press('[data-source-card="c-moss"] [data-cite-open]');
     const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); const p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage'), m = document.querySelector('.desk-frame-stage--prose .mode-page') || document.querySelector('.mode-pagecol'); return { here: location.hash, dock: !!d, words: !!d && d.textContent.includes('Small Boats in Winter'), kept: localStorage.getItem('wrizo-link-dock'), docked: p && p.dataset.docked, room: s && m ? Math.round(s.getBoundingClientRect().right - m.getBoundingClientRect().right) : null }; })()");
     ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, { ...dock, tapped });
+    // the Card stays docked beside this Page until she closes it, and the list is not drawn meanwhile
+    await js("document.querySelector('.wz-link-dock-close')?.click(); null"); await sleep(600);
     await open('cb', 'journal');
     await press('[data-source-card="c-moss"] [data-cite-do]');
     const off = await js("(() => { const b = document.querySelector('[data-source-card=\"c-moss\"] [data-cite-do]'); return b ? b.getAttribute('aria-disabled') : null; })()");
