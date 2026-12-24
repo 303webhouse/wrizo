@@ -517,6 +517,34 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   ok('A SILENT DATABASE, THE MOVE FINISHED: the start is refused (the unreadable page, with Reload), never an empty app', after === 'refused', after);
 }
 
+// ===========================================================================================================
+// 10 · FABLE'S HOLE (Dec 24, 7:22 am): once rows have moved, the old keys are a photograph of the first boot. They may be taken only while nothing has moved (not-started).
+// ===========================================================================================================
+{
+  const boot = async () => { const P = await load(['persistence', 'persistence/core']); const settled = await Promise.race([P.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]); return { P, settled }; };
+  const winful = () => Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} });
+  resetFakeIndexedDB(); installFakeEnv(); winful();
+  globalThis.localStorage.setItem('writer-studio-journal-entries', JSON.stringify([{ id: 'p', text: 'the first boot', updatedAt: '2026-01-01T00:00:00.000Z', createdAt: '2026-01-01T00:00:00.000Z' }]));
+  const one = await boot();   // signed out: the old keys are kept, the state is migrated-pending-clear
+  one.P.saveJournalEntry({ ...one.P.getJournalEntry('p'), text: 'the first boot, and the whole session after it' });
+  one.P.flushNow(); await sleep(AFTER_COMMIT);
+  const state = globalThis.localStorage.getItem('writer-studio-idb-migration-v1');
+  const real = globalThis.indexedDB;
+  globalThis.window.__wzStoreWaitMs = 60;
+  globalThis.indexedDB = { open: () => ({}) };
+  const silent = await boot();
+  ok('PENDING, A SILENT DATABASE: the unreadable page, never the old words', state === 'migrated-pending-clear' && silent.settled === 'refused', JSON.stringify([state, silent.settled, silent.P.getJournalEntry('p')?.text]));
+  globalThis.indexedDB = { open: () => { throw new Error('the database will not open'); } };
+  const broken = await boot();
+  ok('PENDING, A DATABASE THAT THROWS: the unreadable page, never the old words', broken.settled === 'refused', JSON.stringify([broken.settled, broken.P.getJournalEntry('p')?.text]));
+  delete globalThis.indexedDB;
+  const none = await boot();
+  ok('PENDING, NO DATABASE AT ALL: the unreadable page, never the old words', none.settled === 'refused', JSON.stringify([none.settled, none.P.getJournalEntry('p')?.text]));
+  globalThis.indexedDB = real;
+  const back = await boot();
+  ok('PENDING, THE DATABASE BACK: every word is there', back.settled === 'ready' && back.P.getJournalEntry('p')?.text === 'the first boot, and the whole session after it', JSON.stringify([back.settled, back.P.getJournalEntry('p')?.text]));
+}
+
 const parkedChecks = [];
 if (process.env.HARNESS_PARKED === '1') {
   // Parks nothing: this file is new and falsifies no prior assertion (step 1's own suite is untouched by this ticket).

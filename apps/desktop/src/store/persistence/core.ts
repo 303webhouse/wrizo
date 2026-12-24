@@ -535,15 +535,17 @@ function toOldKeys(): void {
   for (const name of COLLECTIONS) { const list = lists()[name]; list.length = 0; list.push(...hydrate<unknown>(KEYS[name])); noteOnDisk(name); }
 }
 
-// A DATABASE THAT NEVER ANSWERS (Safari has done this; Fable, Dec 24) would leave a blank screen for ever. After eight seconds: before the move is finished, go on with the old keys; after it, the same page
-// as an unreadable one, with its Reload. A late answer then changes nothing here.
+// A DATABASE THAT NEVER ANSWERS (Safari has done this; Fable, Dec 24) would leave a blank screen for ever. After eight seconds the app either goes on or says so. A late answer then changes nothing here.
+// THE OLD KEYS MAY BE TAKEN ONLY WHILE NOTHING HAS MOVED (Fable, 7:22): once rows are in the database, the old keys are a photograph of that first boot - what she wrote since is only in the database, and
+// writing on the old words would lose it at the next boot. Then it is the unreadable page, with its Reload.
+const nothingMoved = (): boolean => getMigrationState() === 'not-started';
 let gaveUp = false;
 const answerWithin = (): number => (typeof window === 'undefined' ? undefined : (window as unknown as { __wzStoreWaitMs?: number }).__wzStoreWaitMs) ?? 8000;
 function within(run: Promise<void>): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       gaveUp = true;
-      if (getMigrationState() === 'done') reject(new Error('the device database did not answer'));
+      if (!nothingMoved()) reject(new Error('the device database did not answer'));
       else { toOldKeys(); resolve(); }
     }, answerWithin());
     run.then(() => { clearTimeout(timer); resolve(); }, (e) => { clearTimeout(timer); reject(e); });
@@ -569,9 +571,9 @@ async function load(): Promise<void> {
       list.push(...mine.values());
     }
   } catch (error) {
-    // the database will not answer. Before the move is finished the old keys still hold everything: go on with them. After it, never an empty app (Fable): the caller says so.
+    // the database will not answer. While nothing has moved the old keys hold everything: go on with them. After that, never an older or an empty app (Fable): the caller says so.
     if (gaveUp) return;
-    if (getMigrationState() === 'done') throw error;
+    if (!nothingMoved()) throw error;
     toOldKeys();
     return;
   }
@@ -617,8 +619,15 @@ if (typeof window !== 'undefined') (window as unknown as { wrizoEarlyReads?: str
 
 if (idbOn) useBaseRows({ get: (id) => sideGet('syncBases', id), all: () => sideRows('syncBases'), write: (puts, dels) => { void sideWrite('syncBases', puts, dels); } });
 
+// no database at all, on a device whose rows have moved (a private window of another kind, a browser that switched it off): the same refusal, never the old words
+function refused(): Promise<void> {
+  const no = Promise.reject(new Error('this device has moved to the database and the browser offers none'));
+  no.catch(() => { /* main.tsx shows the unreadable page */ });
+  return no;
+}
+
 /** Resolves once the cache holds what this device keeps. The app draws nothing before it (main.tsx). */
-export const storageReady: Promise<void> = idbOn ? (watch(), within(load())) : Promise.resolve();
+export const storageReady: Promise<void> = idbOn ? (watch(), within(load())) : nothingMoved() ? Promise.resolve() : refused();
 
 /** Sign-out: the device database is emptied with everything else (persistence/syncApply.ts clearWorkingStore) - all but what was set aside for another writer. */
 export function forgetDeviceStore(): void {
