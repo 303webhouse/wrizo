@@ -1761,6 +1761,7 @@ inkSelectBox=Box
 inkSelectLoop=Loop
 inkSelectCopy=Copy
 inkSelectDelete=Delete
+inkScriptDrag=Drag words onto the Sheet to make a balloon.
 # VISUAL 2.7 (VISUAL-B, Dec 3): Export at the INK tab's foot; the words of ink-tab-plan, the same in all three themes
 inkExport=Export
 inkExportShown=As shown

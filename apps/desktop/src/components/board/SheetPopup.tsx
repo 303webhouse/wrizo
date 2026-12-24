@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { balloonStroke } from '../../store/inkBalloon';
 import { readingOrder } from '../../store/inkFrame';
+import { inkTyped } from '../../store/inkHistory';
 import { letterAt } from '../../store/inkLetter';
 import { SHEET_PX } from '../../store/inkSheet';
 import type { SheetShape, Stroke, TextMark } from '../../types';
@@ -79,6 +81,22 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
     const i = letterAt(strokesRef.current, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.width);
     if (i !== null) openWords(i, false);
   };
+  // VISUAL 4.4 - WORDS DRAGGED FROM THE SCRIPT BESIDE BECOME A BALLOON where she drops them: a step of the drawing's own Undo. Only a drag that began in that column is taken, so no words come in from outside.
+  const carried = useRef('');
+  const over = (e: React.DragEvent) => { if (!carried.current) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; };
+  const dropped = (e: React.DragEvent) => {
+    const words = carried.current, rect = sheetRef.current?.getBoundingClientRect();
+    if (!words || !rect?.width) return;
+    e.preventDefault();
+    e.stopPropagation();
+    carried.current = '';
+    endWords();
+    const before = strokesRef.current;
+    const next = [...before, balloonStroke(words, { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.width }, SHEET_PX[shape], pen, before)];
+    strokesRef.current = next;
+    inkTyped(historyKey, next, before);
+    onStrokes(next);
+  };
   const close = () => { endWords(); onClose(); };
 
   // Esc closes unless something inside used it first (the INK tab's lists); Tab stays within the sheet. Listened for once: another Esc listener may redraw the Board during the same
@@ -115,7 +133,7 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
               <span aria-hidden="true">{'×'}</span>
             </button>
           </div>
-          <div ref={fitRef} className="wz-sheet-fit" tabIndex={-1} style={{ width: w * k, height: h * k }} onDoubleClick={reopen}>
+          <div ref={fitRef} className="wz-sheet-fit" tabIndex={-1} style={{ width: w * k, height: h * k }} onDoubleClick={reopen} onDragEnter={over} onDragOver={over} onDrop={dropped}>
             <div ref={sheetRef} className="wz-sheet-draw" data-ink-paint="layout" data-ink-whole="" style={{ width: w, height: h, transform: `scale(${k})`, '--wz-k': k } as React.CSSProperties}>
               <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} onToggleEraser={onToggleEraser} historyKey={historyKey} />
               {numbered.map((i, n) => {
@@ -139,7 +157,7 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
             </div>
           )}
         </div>
-        {script && <SheetScript scripts={scripts} />}
+        {script && <SheetScript scripts={scripts} onCarry={(words) => { carried.current = words; }} />}
       </div>
     </div>,
     document.body,
