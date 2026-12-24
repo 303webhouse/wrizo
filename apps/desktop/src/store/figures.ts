@@ -44,8 +44,10 @@ const PICTURE = /^!\[((?:[^\]\\]|\\.)*)\]\(file:([A-Za-z0-9_-]{6,64})\)\{w=(\d{1
 const ATTR_LINE = /^\{([a-z]{1,12}=[^\s{}]*(?: [a-z]{1,12}=[^\s{}]*)*)\}$/;
 const enc = (s: string): string => encodeURIComponent(oneLine(s));
 const dec = (s: string): string => { try { return decodeURIComponent(s); } catch { return s; } };
-const attrsOf = (src: string): Attr[] => (src.match(/[a-z]{1,12}=[^\s{}]*/g) ?? []).map((kv) => { const i = kv.indexOf('='); return [kv.slice(0, i), dec(kv.slice(i + 1))] as Attr; });
-const attrText = (attrs: readonly Attr[]): string => attrs.map(([k, v]) => `${k}=${enc(v)}`).join(' ');
+// `cols` is the one value kept in its WRITTEN form (Fable, Dec 23, 7:35 pm): each of the two names percent-encoded by itself, then the one comma between them (so a comma in a name is `%2C` and the one comma is always the first). Nothing else is done to it either way.
+const RAW = (k: string): boolean => k === 'cols';
+const attrsOf = (src: string): Attr[] => (src.match(/[a-z]{1,12}=[^\s{}]*/g) ?? []).map((kv) => { const i = kv.indexOf('='), k = kv.slice(0, i); return [k, RAW(k) ? kv.slice(i + 1) : dec(kv.slice(i + 1))] as Attr; });
+const attrText = (attrs: readonly Attr[]): string => attrs.map(([k, v]) => `${k}=${RAW(k) ? v.replace(/[\s{}]/g, '') : enc(v)}`).join(' ');
 /** The order the known keys are written in; a key not named here keeps its place after them. */
 const ATTR_ORDER = ['fit', 'alt', 'note', 'cols', 'colour'];
 const orderAttrs = (attrs: readonly Attr[]): Attr[] => [...attrs].sort((a, b) => { const x = ATTR_ORDER.indexOf(a[0]), y = ATTR_ORDER.indexOf(b[0]); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
@@ -324,11 +326,11 @@ export function colsOf(f: Figure): [string, string] | null {
   const v = f.attrs.find(([k]) => k === 'cols')?.[1];
   if (v === undefined) return null;
   const i = v.indexOf(',');
-  return i < 0 ? null : [v.slice(0, i), v.slice(i + 1)];
+  return i < 0 ? null : [dec(v.slice(0, i)), dec(v.slice(i + 1))];
 }
 
-/** The columns' names as the value `setFigureAttrs` takes for `cols`: each one line, a comma in a name kept. */
-export const colsValue = (a: string, b: string): string => `${oneLine(a).replace(/,/g, '‚')},${oneLine(b).replace(/,/g, '‚')}`;
+/** The columns' names as the value `setFigureAttrs` takes for `cols`: each name one line and encoded by itself, the one comma between them as it is written (a comma in a name stays a comma, as `%2C`). */
+export const colsValue = (a: string, b: string): string => `${enc(a)},${enc(b)}`;
 
 /**
  * Change a figure's saved facts (F4) and nothing else: the figure that starts at `start`, with `patch` laid over what it already holds (a value of null or '' takes the key off; a key this engine does not know and the patch does not name stays as it stands, in place). Returns the whole new words, or null (nothing changed) when no figure starts there, a key is not 1 to 12 lower-case letters, `fit` is not full, two-thirds or half (or is on a table or a chart), or `cols` is on anything but a chart.

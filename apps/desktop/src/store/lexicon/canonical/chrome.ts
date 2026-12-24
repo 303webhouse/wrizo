@@ -2093,6 +2093,11 @@ export const CANONICAL_CHROME = {
   figuresDeleteCol: "Remove this column",
   figuresTableHint: "Tab goes to the next box, Enter to the next row. You can paste from a spreadsheet.",
   figuresNoteTableHint: "What to know about it, or where it is from",
+  figuresMoved: "{n} figures changed places.",
+  figuresMovedSay: "Your sentences still say the old numbers, in {m} places.",
+  figuresMovedSayOne: "A sentence still says an old number, in 1 place.",
+  figuresChangeAll: "Change All {m}",
+  figuresLeave: "Leave Them",
   // HER MARKS (Marks tip 1, Dec 23)
   marksHead: "Marks",
   marksBlue: "Blue",

@@ -52,7 +52,7 @@ async function checks(src) {
       && rt.runs.filter((x) => x.kind === 'cell').map((x) => t.slice(x.start, x.end)).join(',') === 'Quarter,Cost,Q1,12,Q2,18', { t });
     const c = F.makeChart('bars', ROWS, 'Sales', [['cols', F.colsValue('Month, name', 'Sales')], ['colour', 'ink'], ['note', 'n']]);
     const rc = F.readFigures(c)[0];
-    ok('A3 a chart\'s two column names (a comma in one kept), its colour and its Note come back; its rows are still its rows; its label and value runs still point at them', rc?.kind === 'chart' && J(F.colsOf(rc)) === J(['Month‚ name', 'Sales']) && get(rc, 'colour') === 'ink' && J(rc.rows.map((r) => [r.label, r.value])) === J([['North', 40], ['South', 25.5]])
+    ok('A3 a chart\'s two column names (a comma in one kept), its colour and its Note come back; its rows are still its rows; its label and value runs still point at them', rc?.kind === 'chart' && J(F.colsOf(rc)) === J(['Month, name', 'Sales']) && c.includes('cols=Month%2C%20name,Sales') && get(rc, 'colour') === 'ink' && J(rc.rows.map((r) => [r.label, r.value])) === J([['North', 40], ['South', 25.5]])
       && rc.runs.filter((x) => x.kind === 'label' || x.kind === 'value').map((x) => c.slice(x.start, x.end)).join(',') === 'North,40,South,25.5', { c });
     const page = ['Words.', p, 'Between.', t, c, 'End.'].join('\n');
     const all = F.readFigures(page);
@@ -128,6 +128,7 @@ async function checks(src) {
 }
 
 const MUTANTS = [
+  ['a comma in a column name is written as itself (the names are not encoded by themselves)', mut('export const colsValue = (a: string, b: string): string => `${enc(a)},${enc(b)}`;', 'export const colsValue = (a: string, b: string): string => `${oneLine(a)},${oneLine(b)}`;'), /^A3\b/],
   ['a value is written raw (nothing encoded)', mut('const enc = (s: string): string => encodeURIComponent(oneLine(s));', 'const enc = (s: string): string => oneLine(s);'), /^A1\b|^E1\b|^D4\b/],
   ['the reader counts the saved line as a row', mut('const off = aline ? 1 : 0;', 'const off = 0;'), /^A2\b|^A3\b|^C3\b/],
   ['a change drops the keys it does not know', mut('const next: Attr[] = f.attrs.filter(([k]) => !(k in patch)).map(([k, v]) => [k, v] as Attr);', 'const next: Attr[] = f.attrs.filter(([k]) => !(k in patch) && ["fit","alt","note","cols","colour"].includes(k)).map(([k, v]) => [k, v] as Attr);'), /^C1\b/],
