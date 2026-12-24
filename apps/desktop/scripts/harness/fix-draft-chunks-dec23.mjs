@@ -40,7 +40,9 @@ const startText = (seed) => {
 
 // in the page: the words (the editor's own text, the guard taken out), the selection as offsets into them, and a DOM point for an offset
 const IN_PAGE = `(() => {
-  const ED = () => document.querySelector('${ED}');
+  // the live editor only: the page breaks' hidden copy (store/pageMeasure.ts) wears the same classes far off the screen
+  const ED = () => [...document.querySelectorAll('${ED}')].find((e) => !e.closest('.wz-letter-measure'));
+  window.__wzEd = ED;
   const walk = (ed) => document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.md-eof-guard, .wz-seam') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   window.__wzText = () => { const w = walk(ED()); let n, s = ''; while ((n = w.nextNode())) s += n.data; return s; };
   window.__wzOffset = (node, off) => { const ed = ED(); if (!node || !ed.contains(node)) return -1; const at = document.createRange(); at.setStart(node, off); at.collapse(true); const w = walk(ed); let n, sum = 0;
@@ -85,11 +87,11 @@ await withHarness(async (app) => {
     const word = () => WORDS[int(WORDS.length)];
     const states = [], copies = [], inner = [], lines = [], trail = [];
     // every line's box on the page, measured from the editor's own corner
-    const boxes = () => ev(`(() => { const ed = document.querySelector('${ED}'); const e = ed.getBoundingClientRect(); const R = document.createRange(); const out = ['editor ' + e.width.toFixed(1) + 'x' + e.height.toFixed(1)];
+    const boxes = () => ev(`(() => { const ed = window.__wzEd(); const e = ed.getBoundingClientRect(); const R = document.createRange(); const out = ['editor ' + e.width.toFixed(1) + 'x' + e.height.toFixed(1)];
       for (const row of ed.querySelectorAll('.wz-row')) { R.selectNodeContents(row); const q = row.getBoundingClientRect(); out.push((q.left - e.left).toFixed(1) + ',' + (q.top - e.top).toFixed(1) + ',' + q.width.toFixed(1) + ',' + q.height.toFixed(1) + ' | ' + [...R.getClientRects()].map((z) => (z.left - e.left).toFixed(1) + ',' + (z.top - e.top).toFixed(1) + ',' + z.width.toFixed(1)).join(' ')); }
       return out; })()`);
     lines.push(await boxes());
-    const chunks = await ev(`document.querySelectorAll('${ED} .wz-chunk').length`);
+    const chunks = await ev(`window.__wzEd().querySelectorAll('.wz-chunk').length`);
     let state = await ev('window.__wzState()');
     const lineStart = (t, p) => t.lastIndexOf('\n', p - 1) + 1;
     const lineEnd = (t, p) => { const e = t.indexOf('\n', p); return e < 0 ? t.length : e; };
@@ -104,11 +106,11 @@ await withHarness(async (app) => {
     await put(lineAt(8)); await key('Backspace', 0, 8); await see('Backspace at a chunk\'s first letter'); await undo('Backspace');
     await put(lineAt(12) - 1); await key('Delete', 0, 46); await see('Delete at a chunk\'s last'); await undo('Delete');
     await put(lineAt(14) + 3, lineAt(17) + 2); await key('x', 2, 88, ['cut']); await see('a cut across two chunks'); await undo('cut');
-    await put(lineAt(19) + 2, lineAt(21) + 1); await ev(`(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'one\\ntwo\\n\\nthree'); document.querySelector('${ED}').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`); await see('a paste over the join'); await undo('paste');
+    await put(lineAt(19) + 2, lineAt(21) + 1); await ev(`(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'one\\ntwo\\n\\nthree'); window.__wzEd().dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`); await see('a paste over the join'); await undo('paste');
     await put(lineAt(23) + 2, lineAt(25) + 1); await app.cdp('Input.insertText', { text: 'four\nfive\n\nsix' }); await see('many lines typed over the join'); await undo('typed lines');
     // (i): twenty Enters in one place, then the pause
     await put(lineAt(30) + 1);
-    const biggest = () => ev(`Math.max(0, ...[...document.querySelectorAll('${ED} .wz-chunk')].map((c) => c.childElementCount))`);
+    const biggest = () => ev(`Math.max(0, ...[...window.__wzEd().querySelectorAll('.wz-chunk')].map((c) => c.childElementCount))`);
     for (let n = 0; n < 20; n++) await app.typeKeys('\n');
     const before = await biggest(), held = await ev('window.__wzState()');
     await sleep(1400);
@@ -134,7 +136,7 @@ await withHarness(async (app) => {
       else if (roll < 66) { what = 'select over rows, back'; const [a, b] = range(); await put(a, b); await key('Backspace', 0, 8); }
       else if (roll < 68) { what = 'select over rows, enter'; const [a, b] = range(); await put(a, b); await app.typeKeys('\n'); }
       else if (roll < 71) { what = 'many lines at once'; await app.cdp('Input.insertText', { text: `${word()}\n${word()} ${word()}\n\n${word()}` }); }
-      else if (roll < 73) { what = 'paste many lines'; await ev(`(() => { const dt = new DataTransfer(); dt.setData('text/plain', ${J(`${word()}\n${word()}\n${word()}`)}); document.querySelector('${ED}').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`); }
+      else if (roll < 73) { what = 'paste many lines'; await ev(`(() => { const dt = new DataTransfer(); dt.setData('text/plain', ${J(`${word()}\n${word()}\n${word()}`)}); window.__wzEd().dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`); }
       else if (roll < 75) { what = 'cut'; const [a, b] = range(); await put(a, b); await key('x', 2, 88, ['cut']); }
       else if (roll < 79) { what = 'undo'; await key('z', 2, 90); }
       else if (roll < 81) { what = 'redo'; await key('y', 2, 89); }
@@ -146,7 +148,7 @@ await withHarness(async (app) => {
         what = `press x${times}`;
         // the row is named by its place in her words and brought to the middle first, so the press never hangs on where the last step left the scroll
         const which = r(), across = r();
-        const at = await ev(`new Promise((res) => { const rows = [...document.querySelectorAll('${ED} .wz-row')]; const row = rows[Math.floor(${which} * rows.length)]; if (!row) return res(null); row.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(() => { const q = row.getBoundingClientRect(); res({ x: Math.round(q.left + 2 + ${across} * Math.min(q.width - 4, 500)), y: Math.round(q.top + Math.min(q.height - 2, 10)) }); })); })`);
+        const at = await ev(`new Promise((res) => { const rows = [...window.__wzEd().querySelectorAll('.wz-row')]; const row = rows[Math.floor(${which} * rows.length)]; if (!row) return res(null); row.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(() => { const q = row.getBoundingClientRect(); res({ x: Math.round(q.left + 2 + ${across} * Math.min(q.width - 4, 500)), y: Math.round(q.top + Math.min(q.height - 2, 10)) }); })); })`);
         if (at) what += ` at ${at.x},${at.y}`;
         if (at) for (let c = 1; c <= times; c++) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: c }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: c }); }
       } else { what = 'caret moved'; await put(somewhere()); }
@@ -160,7 +162,7 @@ await withHarness(async (app) => {
         await ev('window.__wzCopied = null');
         await key('c', 2, 67, ['copy']);
         copies.push(J(await ev('window.__wzCopied')));
-        inner.push(await ev(`document.querySelector('${ED}').innerText.replace(/\\u200B/g, '')`));
+        inner.push(await ev(`window.__wzEd().innerText.replace(/\\u200B/g, '')`));
         await put(somewhere());
         state = await ev('window.__wzState()');
       }
@@ -189,7 +191,9 @@ await withHarness(async (app) => {
     const e = first(flat.edges, chunked.edges);
     ok(`H seed ${seed}: ${flat.edges.length} readings across a chunk's edge are today's`, e < 0, e < 0 ? '' : { at: short(flat.edges[e])[0], flat: short(flat.edges[e])[1], chunked: short(chunked.edges[e])[1] });
     let off = null;
-    for (let k = 0; k < Math.min(flat.lines.length, chunked.lines.length) && !off; k++) { const x = flat.lines[k], y = chunked.lines[k]; for (let j = 0; j < Math.max(x.length, y.length); j++) { const p = (x[j] ?? '').split(/[ ,|x]+/).map(Number), q = (y[j] ?? '').split(/[ ,|x]+/).map(Number); if (p.length !== q.length || p.some((v, n) => Math.abs(v - q[n]) > 0.5)) { off = { at: k * 200, row: j - 1, flat: (x[j] ?? '').slice(0, 160), chunked: (y[j] ?? '').slice(0, 160) }; break; } } }
+    const same = first(flat.states, chunked.states);
+    const until = same < 0 ? Infinity : Math.floor(same / 200) + 1;
+    for (let k = 0; k < Math.min(flat.lines.length, chunked.lines.length, until) && !off; k++) { const x = flat.lines[k], y = chunked.lines[k]; for (let j = 0; j < Math.max(x.length, y.length); j++) { const p = (x[j] ?? '').split(/[ ,|x]+/).map(Number), q = (y[j] ?? '').split(/[ ,|x]+/).map(Number); if (p.length !== q.length || p.some((v, n) => Math.abs(v - q[n]) > 0.5)) { off = { at: k * 200, row: j - 1, flat: (x[j] ?? '').slice(0, 160), chunked: (y[j] ?? '').slice(0, 160) }; break; } } }
     ok(`F seed ${seed}: no line stands anywhere else with chunks (${flat.lines.length} measurings)`, !off, off);
     fs.writeFileSync(path.join(dir, `trail-${seed}.txt`), flat.trail.map((l, k) => `${l}\t||\t${chunked.trail[k] ?? ''}`).join('\n'));
     ok(`I seed ${seed}: no key evened a chunk (${chunked.pause.before} rows before her pause, ${chunked.pause.after} after), and the pause moved nothing of hers`, chunked.pause.before >= 20 && chunked.pause.after <= 6 && chunked.pause.same, chunked.pause);
