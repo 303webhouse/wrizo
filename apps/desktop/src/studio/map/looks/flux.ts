@@ -4,7 +4,7 @@
 import { chance } from '../../land/land';
 import { clip, fill, soften, spread, type Field } from '../field';
 import type { Ground } from '../ground';
-import { brush, hazy, rgb, type Img, type Ink } from './pen';
+import { brush, bytes, hazy, rgb, type Img, type Ink } from './pen';
 
 export interface FluxOpts { view?: '3d' }
 
@@ -238,4 +238,8 @@ function standing(g: Ground): Img {
 
 export function flux(g: Ground, opts: FluxOpts = {}): Img {
   return opts.view === '3d' ? standing(g) : flat(g);
+}
+/** the picture as the worker takes every look's: its bytes, four a point (the same shape as arborPicture) */
+export function fluxPicture(g: Ground, look: { raised: boolean }): Uint8ClampedArray {
+  return bytes(flux(g, look.raised ? { view: '3d' } : {}));
 }

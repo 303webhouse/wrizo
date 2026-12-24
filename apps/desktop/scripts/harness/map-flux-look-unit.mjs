@@ -8,6 +8,7 @@
 //   F5  raised: the hills stand up, showing where the flat sheet has only the low ground above them
 //   F6  a wood is drawn only when she has one
 //   F7  raised: the wires brighten smoothly with the height, with no steps to show as squares, and the lowest tenth has no light of its own (Fable, Dec 23, 8:41 pm)
+//   F8  it offers the worker what every look offers: fluxPicture(ground, {raised}) gives the picture's bytes, four a point, with nothing clear
 //   M*  each of these goes red on a look spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-flux-look-unit.mjs
 import fs from 'node:fs';
@@ -136,6 +137,19 @@ const smooth = (m) => m.there && m.jump < 0.01 && m.back > -1e-9 && m.low === 0 
     ratio = sa / (sb || 1);
   }
   ok(smooth(m) && ratio > 1.15, 'F7 raised: the wires brighten smoothly with the height and the lowest tenth has none of its own', m.there ? `largest step ${m.jump.toFixed(4)}, lowest tenth ${m.low}, top ${m.top}; a range is ${ratio.toFixed(2)} times as bright as unlit` : 'no ramp: the light comes in bands');
+}
+
+{
+  const draw = REAL.F.fluxPicture;
+  let detail = 'no fluxPicture', good = false;
+  if (typeof draw === 'function') {
+    const flat = draw(r.g, { raised: false }), up = draw(r.g, { raised: true });
+    let off = 0, clear = 0;
+    for (let i = 0; i < W * H; i += 1) { if (Math.abs(flat[4 * i] - r.flat.r[i]) > 1 || Math.abs(up[4 * i + 2] - r.up.b[i]) > 1) off += 1; if (flat[4 * i + 3] !== 255 || up[4 * i + 3] !== 255) clear += 1; }
+    good = flat.length === W * H * 4 && up.length === W * H * 4 && off === 0 && clear === 0;
+    detail = `${flat.length} bytes, ${off} points differ from the look, ${clear} not solid`;
+  }
+  ok(good, 'F8 it offers the worker what every look offers: fluxPicture(ground, {raised}) gives the bytes', detail);
 }
 
 const LOOK = 'map/looks/flux';
