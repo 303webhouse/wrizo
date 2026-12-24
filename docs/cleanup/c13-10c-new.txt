@@ -2952,6 +2952,7 @@ terrainIslands=Islands
 terrainInlandSea=Inland Sea
 terrainHeadland=Headland
 worldBuiltIn=Built In
+terrainTab=Terrain
 worldRoom=World
 worldToPages=Pages →
 worldToWorld=World →

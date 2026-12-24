@@ -27,6 +27,7 @@ import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
+import { boardName } from '../../store/entryText';
 
 const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
@@ -532,7 +533,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
-              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} /></Suspense> : null}
+              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} title={boardName(cur.text ?? '', '')} keep={drawn.filter((b) => b.kind === 'text' || b.kind === 'page-pin')} /></Suspense> : null}
               {drawn.map((box) => { const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind} data-quiet={quiet?.has(box.id) ? '' : undefined}
                   data-selected={selected === box.id ? 'true' : undefined} data-grows={grows ? '' : undefined} {...look.marks}

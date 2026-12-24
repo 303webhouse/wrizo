@@ -1,10 +1,12 @@
 // RANDOMIZE TERRAIN ON A MAP BOARD (TUTOR-B; terrain-build-brief-dec23.md, part A). The real app, a real pointer.
-//   T1  an empty Map has the door; a plain Board has none
+//   T1  an empty Map offers Randomize Terrain first, in the offers' own row; a plain Board does not (Fable, Dec 23, 8:05 pm)
 //   T2  pressed: five lands, one of each shape, the first on the sheet, and nothing saved
 //   T3  pointing at another tries it on and leaving puts the first back; pressing makes it the one; still nothing saved
 //   T4  Randomize brings five others, the arrow the five before
 //   T5  Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
-//   T6  the tray stands within the Board's window at 1366
+//   T6  the tray stands within the Board's window at 1366, clear of an open side menu, and in the middle when the menu is shut
+//   T7  the small lands take the sheet's tone
+//   T8  once a land is kept the offers are gone, and the dice tray's Terrain tab is the way back
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-terrain. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-terrain.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -31,7 +33,7 @@ await withHarness(async (app) => {
     const c = document.querySelector('.board-canvas > [data-map-land]'); let seen = '';
     // every 97th pixel as it is: a dark page's colours are close together, so none is rounded off
     if (c && c.width) { const g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < g.length; i += 4 * 97) seen += g[i].toString(16); }
-    return { door: !!document.querySelector('[data-terrain-door] button'), tray: !!document.querySelector('[data-terrain-tray]'), lands: [...document.querySelectorAll('[data-terrain-land]')].map((b) => [b.dataset.terrainLand, b.getAttribute('aria-pressed')]), tag: document.querySelector('[data-terrain-tag]')?.textContent ?? null, stored: meta?.land?.held ?? null, sheet: seen }; })()`);
+    return { door: !!document.querySelector('[data-beginning=terrain]'), offers: [...document.querySelectorAll('.wz-beginnings [data-beginning]')].map((b) => b.dataset.beginning), tray: !!document.querySelector('[data-terrain-tray]'), lands: [...document.querySelectorAll('[data-terrain-land]')].map((b) => [b.dataset.terrainLand, b.getAttribute('aria-pressed')]), tag: document.querySelector('[data-terrain-tag]')?.textContent ?? null, stored: meta?.land?.held ?? null, sheet: seen }; })()`);
   const board = async (kind) => {
     await app.emulateDpr(1, 1366, 768);
     await ev("location.hash = '#/'; null"); await sleep(300);
@@ -42,27 +44,27 @@ await withHarness(async (app) => {
     await ev(`(() => { const W = window, at = '2026-04-01T00:00:00.000Z'; const p = W.wrizoCreateProject('Salt Road');
       W.wrizoCreateJournalPage({ id: 'mt-b', text: 'The Salt Road', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: at, boxes: [
         { id: 'mt-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, ${kind ? `boardKind: ${J(kind)}, ` : ''}updatedAt: at },
-        { id: 'mt-card', kind: 'text', text: 'Varn', x: 0.6, y: 0.1, w: 0.14, h: 0.05, z: 1 },
       ] });
       W.wrizoFlushNow(); return null; })()`);
     await ev("location.hash = '#/page/mt-b'; null");
-    await until("!!document.querySelector('.board-box[data-box-id=\"mt-card\"]') && !document.querySelector('.wz-splash')", 'the Board');
+    // no Card: the offers stand on an empty Board only
+    await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Board');
     await sleep(1500);
   };
 
   await board(null);
   const plain = await state();
   await board('map');
-  await until("!!document.querySelector('[data-terrain-door] button')", 'the door', 8000);
+  await until("!!document.querySelector('[data-beginning=terrain]')", 'the door', 8000);
   const empty = await state();
   await shot('door-1366');
-  ok('T1 an empty Map has the door, a plain Board none', !plain.door && empty.door && !empty.tray && empty.stored === null, { plain: plain.door, empty });
+  ok('T1 an empty Map offers Randomize Terrain first in the offers\' row, a plain Board none', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers.length === 4 && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
 
-  await press('[data-terrain-door] button', 1500);
+  await press('[data-beginning=terrain]', 1500);
   const five = await state();
   await shot('five-1366');
   const SHAPES = 'coast,island,islands,inlandSea,headland';
-  ok('T2 five lands, one of each shape, the first on the sheet, nothing saved', five.tray && !five.door && five.lands.map((l) => l[0]).join() === SHAPES && five.lands[0][1] === 'true' && five.sheet.length > 100 && five.stored === null && five.tag === 'Random', { ...five, sheet: five.sheet.length });
+  ok('T2 five lands, one of each shape, the first on the sheet, nothing saved', five.tray && !five.offers.length && five.lands.map((l) => l[0]).join() === SHAPES && five.lands[0][1] === 'true' && five.sheet.length > 100 && five.stored === null && five.tag === 'Random', { ...five, sheet: five.sheet.length });
 
   await point('[data-terrain-land="islands"]');
   const tried = await state();
@@ -79,6 +81,8 @@ await withHarness(async (app) => {
   const back = await state();
   ok('T4 Randomize brings five others, the arrow the five before', more.sheet !== picked.sheet && more.lands[0][1] === 'true' && back.sheet === picked.sheet && back.lands[1][1] === 'true' && back.stored === null, { more: more.sheet !== picked.sheet, back: back.sheet === picked.sheet, lands: back.lands });
 
+  const tone = await ev(`(() => { const c = document.querySelector('[data-terrain-land] canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 13) { sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n += 1; } return sum / n; })()`);
+  ok('T7 the small lands take the sheet\'s tone', tone < 0.3, { tone });
   const shown = back.sheet;
   await press('[data-terrain-keep]', 600);
   await until("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mt-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held || '').length > 100", 'kept', 8000);
@@ -88,12 +92,26 @@ await withHarness(async (app) => {
   const undid = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
   await sleep(1500);
   const undone = await state();
-  ok('T5 Keep saves the land shown; the tray and door go; one Undo takes it back', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && !kept.door && undid && undone.stored === '' && undone.door, { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, door: kept.door, undid, after: undone.stored, doorAfter: undone.door });
+  ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
 
-  await press('[data-terrain-door] button', 1500);
+  // a land is kept (again): nothing is offered over it, and the dice tray's Terrain tab is the way in
+  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 900);
+  const offersOverKept = (await state()).offers;
+  await press('[data-dice-mark]', 900);
+  const tab = await rect('[data-dice-tool="terrain"]');
+  await press('[data-dice-tool="terrain"]', 1500);
+  const again = await state();
+  ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
+  await press('[data-terrain-close]', 600);
+
+  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500);
   const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
   const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
   ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
+  await ev("(() => { const m = document.querySelector('.wz-drawer-slide--left'); m?.parentElement?.setAttribute('data-open', 'false'); return null; })()");
+  await press('[data-terrain-more]', 1500);
+  const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
+  ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);

@@ -1,7 +1,7 @@
 // THE LAND UNDER HER INK ON A MAP BOARD (TUTOR-B; Fable, Dec 23, 5:51 pm). The kept land, painted once and laid at the head of the Board's sheet, as wide as the sheet and under every Card and stroke. It takes no
 // press and says nothing to a reader of the screen: what is on it is hers. The Board loads this only when it keeps a land.
 // HER LOOK (MAPS; Fable, Dec 23, 7:47 pm): where the map's look is not Machina's own, these lines stand while the worker draws the look's picture, which then fades in over them (looks/MapPicture.tsx).
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { read } from '../land/land';
 import { darkSheetInk } from '../../store/ink';
 import { useTheme } from '../../store/theme';
@@ -9,8 +9,11 @@ import { lookInForce } from './looks/names';
 import { pictureOf } from './paint';
 
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
+const ArborFrame = lazy(() => import('./arbor/Frame').then((m) => ({ default: m.ArborFrame })));   // Arbor's border, rose and title, only on her map
 
-export default function MapLand({ held, width, view, look, trying }: { held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean }) {
+export default function MapLand({ held, width, view, look, trying, title, keep }: { held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean;
+  /** the Board's own name, and her Cards on it, both ways a share of the sheet's width: Arbor's title frame says the one and stands clear of the others */
+  title?: string; keep?: readonly { x: number; y: number; w: number; h: number }[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // dark where the sheet's ink is light: read from the sheet itself, again whenever the sheet is drawn again (a change of theme)
   const [night, setNight] = useState<boolean | null>(null);
@@ -23,6 +26,7 @@ export default function MapLand({ held, width, view, look, trying }: { held: str
     return () => watch.disconnect();
   }, []);
   const name = lookInForce(look, useTheme());
+  const land = useMemo(() => (name === 'arbor' ? read(held) : null), [name, held]);
   const [cover, setCover] = useState({ held: '', clear: false });   // the land whose picture now covers these lines
   const covered = name !== 'machina' && cover.held === held;
   // while the sheet is being resized the picture is stretched, and painted again once the size has rested
@@ -42,6 +46,9 @@ export default function MapLand({ held, width, view, look, trying }: { held: str
       <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />
       {name !== 'machina' && night !== null && Math.round(at) > 0 ? (
         <Suspense fallback={null}><MapPicture held={held} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
+      ) : null}
+      {name === 'arbor' && night !== null && land ? (
+        <Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={keep?.map((b) => ({ x0: b.x * width, y0: b.y * width, x1: (b.x + b.w) * width, y1: (b.y + b.h) * width }))} /></Suspense>
       ) : null}
     </>
   );
