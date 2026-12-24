@@ -8,6 +8,7 @@ import { liveBoxes } from './boxTombstones';
 import { rowsOfCard } from './cardKinds';
 import { tagsIn } from './cardTags';
 import { closeMark, readEscapes, readMarks } from './markRuns';
+import { isKept } from './keptPerson';
 import { isPictureField } from './peoplePickers';
 import { placeSign } from './placeSigns';
 import { walkOrder } from './walk';
@@ -101,8 +102,8 @@ export function keptWorld(input: FolderInput): KeptWorld {
       if (x.kind !== 'text') return x;
       const { textMarks, fields, text, ...rest } = x;
       const said = untag(text ?? '', textMarks, (t) => map && t === 'scale');
-      // a link to a Card that stays behind goes; a link to a Page stays (the Page is not part of her world)
-      const links = fields && Object.fromEntries(Object.entries(fields).filter(([, v]) => typeof v === 'string' || !v.b || shown.has(key(v.e, v.b)) || photos.has(key(v.e, v.b))));
+      // a link to a Card that stays behind goes; a link to a Page stays (the Page is not part of her world); a person kept from the Silhouettes tray stays behind too: it is in no file (store/keptPerson.ts)
+      const links = fields && Object.fromEntries(Object.entries(fields).filter(([, v]) => typeof v === 'string' || (!isKept(v) && (!v.b || shown.has(key(v.e, v.b)) || photos.has(key(v.e, v.b))))));
       return { ...rest, ...(text === undefined ? {} : said), ...(links && Object.keys(links).length ? { fields: links } : {}) };
     };
     return { id: b.id, name: b.name, boxes: boxes.filter(keep).map(clean), ...(b.strokes?.length ? { strokes: b.strokes } : {}) };

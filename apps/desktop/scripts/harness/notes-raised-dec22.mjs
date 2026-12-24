@@ -105,7 +105,10 @@ try {
     await open('fr-1');
     await js('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="publish"]\')?.click(); null');
     await until("document.querySelectorAll('.reorg-pub-words').length >= 2"); await sleep(600);
-    const pub = await js("[...document.querySelectorAll('.reorg-pub-words')].map((w) => [...w.querySelectorAll('.md-fn:not(.md-fn-def) .md-fn-n')].map((n) => getComputedStyle(n, '::before').content.replace(/[\"\\s\\u2060]/g, '')).join(' '))");
+    // PARKED (the L114 pair, Fable, Dec 24: Publish draws the marks as the file sets them, a raised number from an attribute, POLISH's publishPages.ts). The line as it stood, verbatim:
+    //> const pub = await js("[...document.querySelectorAll('.reorg-pub-words')].map((w) => [...w.querySelectorAll('.md-fn:not(.md-fn-def) .md-fn-n')].map((n) => getComputedStyle(n, '::before').content.replace(/[\"\\s\\u2060]/g, '')).join(' '))");
+    await until("!!document.querySelector('.reorg-pub sup.wz-pub-ref[data-n]')");
+    const pub = await js("[...document.querySelectorAll('.reorg-pub-words')].map((w) => [...w.querySelectorAll('sup.wz-pub-ref')].map((n) => n.dataset.n ?? '').join(' '))");
     ok('R18 Publish counts the marks on from Section to Section', JSON.stringify(pub.slice(0, 2)) === JSON.stringify(['1 i', '2 3']), pub);
 
     // how the number sits in the line

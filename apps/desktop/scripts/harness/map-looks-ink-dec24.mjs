@@ -60,6 +60,8 @@ await withHarness(async (app) => {
   await ev("history.replaceState(null, '', '/?reorg=1#/page/ik-map'); null"); await app.reload(); await up(); await soft("typeof window.wrizoKeepLand === 'function'");
   await ev("window.wrizoKeepLand('coast', 5)");
   await soft("(() => { window.wrizoFlushNow(); return !!JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'ik-map').boxes.find((b) => b.kind === 'board-meta')?.land; })()", 12000);
+  // her ink is read on the flat drawing, so 2D is pressed first: a new map starts the way its theme draws it, standing in some (Fable, Dec 24, 6:36 am)
+  await soft("!!document.querySelector('[data-map-view=\"2d\"]')", 8000); await ev("document.querySelector('[data-map-view=\"2d\"]')?.click(); null"); await sleep(600);
 
   // a room: the theme, her Page row, the room's light; then the Board on the look she picks ('theme' for the theme's own)
   const enter = async ({ theme, page, room, look, drawn }) => {
@@ -67,7 +69,9 @@ await withHarness(async (app) => {
     await ev("history.replaceState(null, '', '/?reorg=1#/page/ik-map'); null"); await app.reload(); await up(); await soft("!!document.querySelector('.board-canvas')");
     await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(900); await ev(HOOK);
     await strip(); await soft(`!!document.querySelector('[data-map-pick="${look}"]')`, 15000); await ev(`document.querySelector('[data-map-pick="${look}"]')?.click(); null`);
-    const came = await soft(`!!document.querySelector(".board-canvas > canvas[data-map-look='${drawn}']")`, 40000);
+    // a new map stands up in the themes that draw it so (Fable, Dec 24): this file reads her ink on the paper lying flat. On the deep seas of a land standing up it wants the halo her names have (MAPS, L116: I4)
+    await soft(`!!document.querySelector(".board-canvas > canvas[data-map-look='${drawn}']")`, 40000); await ev("document.querySelector('[data-map-view=\"2d\"]')?.click(); null");
+    const came = await soft(`!!document.querySelector(".board-canvas > canvas[data-map-look='${drawn}'][data-view='2d']")`, 40000);
     await sleep(1500);
     if (await ev("!!document.querySelector('[data-map-strip]')")) { await ev("document.querySelector('[data-map-look-door]')?.click(); null"); await sleep(400); }
     return came;

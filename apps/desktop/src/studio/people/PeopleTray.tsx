@@ -37,7 +37,10 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
   const [s, setS] = useState<TrayState>(() => from ?? trayStart(Math.floor(Math.random() * 0x100000000)));
   const act = (a: TrayAction) => setS((cur) => reduce(cur, a));
   const [worldsOpen, setWorldsOpen] = useState(listShown);
-  const [kept, setKept] = useState<{ key: string; undo: () => void } | null>(() => (keptShown ? { key: '*', undo: () => {} } : null));      // Keep pressed: the person kept, and the one Undo of it (`keptShown` is for the checks)
+  // Keep pressed: the person kept, the Card she went to, and the one Undo of it (`keptShown` is for the checks). A new Person's Card is known once the press has opened it
+  const [kept, setKept] = useState<{ key: string; at: string | null; undo: () => void } | null>(() => (keptShown ? { key: '*', at: null, undo: () => {} } : null));
+  const onCard = keep?.card ?? null;
+  useEffect(() => { if (kept && kept.at === null && onCard) setKept({ ...kept, at: onCard }); }, [kept, onCard]);
   const [listAt, setListAt] = useState<{ left: number; bottom: number; maxH: number } | null>(null);      // where the list stands on the screen: over the bar, rising as far as it needs      // (the list of worlds shut: `listShown` is for the checks)
   const st = useMemo(() => standing(s), [s]);
   const people = st.people;
@@ -131,7 +134,8 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
       </div>
       {s.released.length > 0 && <span className="wz-dice-note wz-ppl-letgo" data-ppl-letgo="">{t('diceSilLetGo').replace('{parts}', s.released.map((k) => word(k)).join(', '))}</span>}
 
-      <div className="wz-ppl-parts" role="group" aria-label={t('diceSil')}>
+      {/* until a figure stands there is nothing to say about one: the seven, their locks and the colours keep their room and are not drawn (Fable, Dec 24) */}
+      <div className="wz-ppl-parts" data-ppl-waiting={me ? undefined : ''} role="group" aria-label={t('diceSil')}>
         {PARTS.map((k) => {
           const shut = s.locks[k] !== undefined, none = !!me && me[k] === 'none';
           return (
@@ -145,7 +149,7 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
         })}
       </div>
 
-      <div className="wz-ppl-colours">
+      <div className="wz-ppl-colours" data-ppl-waiting={me ? undefined : ''}>
         <button type="button" className="wz-ppl-ink" data-ppl-ink="" aria-pressed={s.colour} aria-label={t('diceSilColor')} title={t('diceSilColor')} onMouseDown={holdFocus} onClick={() => act({ t: 'ink' })}><Round /></button>
         {s.colour && (
           <span className="wz-ppl-swatches" data-ppl-paints="">
@@ -169,12 +173,12 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
     <div className="wz-dice-end wz-ppl-end" hidden={!active} onKeyDown={(e) => { escape(e); }}>
       <button type="button" className="wz-dice-shut" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
       <button type="button" className="wz-ppl-back" data-ppl-back="" disabled={!s.before.length} aria-label={t('diceSilBefore')} title={t('diceSilBefore')} onMouseDown={holdFocus} onClick={() => act({ t: 'back' })}><Back /></button>
-      {keep && (kept && (kept.key === '*' || kept.key === JSON.stringify(me)) ? (
+      {keep && (kept && (kept.key === '*' || (kept.key === JSON.stringify(me) && (!kept.at || !onCard || kept.at === onCard))) ? (   /* with another Person's Card open, the same person can be kept there too */
         <span className="wz-dice-done wz-ppl-kept" data-ppl-kept="">{t('diceSilKept')}<span aria-hidden="true"> · </span>
           <button type="button" data-ppl-undo="" onMouseDown={holdFocus} onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button>
         </span>
       ) : (
-        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), undo: keep.press(keepValue(me)) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
+        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), at: onCard, undo: keep.press(keepValue(me)) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
       ))}
       <button type="button" className="wz-dice-go" data-ppl-roll="" disabled={quiet(s)} onMouseDown={holdFocus} onClick={() => act({ t: 'roll' })}><span>{t('diceAgain')}</span></button>
     </div>

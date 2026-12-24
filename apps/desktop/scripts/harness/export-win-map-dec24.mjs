@@ -162,7 +162,7 @@ await withHarness(async (app) => {
   // M6
   const pdf1 = pdfPages(await out('pdf', 'application/pdf'));
   const on = pdf1.filter((p) => p.pictures.length);
-  ok('M6', pdf1.length === 2 && on.length === 1 && on[0].pictures.length === 1 && Math.abs(on[0].pictures[0].w - 468) < 0.6 && on[0].pictures[0].h < on[0].pictures[0].w, pdf1);
+  ok('M6', pdf1.length === 1 && on.length === 1 && on[0].words && on[0].pictures.length === 1 && Math.abs(on[0].pictures[0].w - 468) < 0.6 && on[0].pictures[0].h < on[0].pictures[0].w, pdf1);
 
   // M7
   const md = (await out('md', 'text/markdown')).toString('utf8'), txt = (await out('txt', 'text/plain')).toString('utf8');

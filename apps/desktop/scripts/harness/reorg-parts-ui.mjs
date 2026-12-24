@@ -381,7 +381,10 @@ await withHarness(async (app) => {
 // ---- WORDS (source) --------------------------------------------------------------------------------------------------------------------
 {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
-  const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
+  // PARKED (the L114 pair, Fable, Dec 24: "Builds Itself" stands in canonical/decks.ts, and the canonical table is every file of that folder). The line as it stood, verbatim:
+  //> const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
+  const CANON = path.join(SRC, 'store', 'lexicon', 'canonical');
+  const canon = fs.readdirSync(CANON).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(path.join(CANON, f), 'utf8')).join('\n');
   const file = path.join(SRC, 'reorg', 'PartsList.tsx');
   const src = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const used = [...new Set([...src.matchAll(/\bt\('([a-zA-Z0-9]+)'\)/g)].map((m) => m[1]))];

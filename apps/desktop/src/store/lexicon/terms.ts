@@ -234,6 +234,8 @@ export type DeskTermId =
   | 'myPresets' | 'myPresetDelete' | 'myPresetDeleted' | 'myPresetBlank' | 'myPresetNewPage' | 'myPresetSearch' | 'myPresetMakePage' | 'myPresetFill' | 'myPresetCardRows' | 'myPresetCardRowOne' | 'myPresetCardSections' | 'myPresetCardSectionOne' | 'myPresetQuestions' | 'myPresetMade' | 'myPresetSum' | 'myPresetSumAsk' | 'myPresetSumAskOne' | 'myPresetSumColours' | 'myPresetSumColourOne' | 'myPresetNone' | 'myPresetNoMatch' | 'myPresetFilled' | 'myPresetFilledOne'
   | 'myPresetNew' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
+  // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
+  | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
   | 'viewLineage' | 'chartFamily' | 'chartHouses' | 'chartNoParent' | 'chartNoHouse' | 'chartLoop' | 'chartLoopSelf' | 'chartLoopTwo' | 'chartLoopMore' | 'chartPeopleOne' | 'chartPeople' | 'chartGapTrash' | 'chartGapGone' | 'chartGapElsewhere'
   | 'cardKind' | 'cardKindNone' | 'cardFieldPicture' | 'cardFieldPlace' | 'cardFieldOtherBoard' | 'cardFieldNoPictures' | 'cardFieldNoPlaces' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
@@ -265,7 +267,7 @@ export type DeskTermId =
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
-  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsFadeMenus' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
+  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsFadeMenus' | 'settingsOfferNames' | 'nameOfferKeys' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
   // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
@@ -1209,6 +1211,7 @@ export type DeskTermId =
   | 'citeMissing' | 'citeNoDetails' | 'citeCited' | 'citeNotCited' | 'citeDo' | 'citeCheck' | 'citeDraftOnly' | 'citeOpenCard' | 'citeImport' | 'citeBoxPage' | 'citeBoxName' | 'citeBoxBrackets' | 'citeBoxSentence' | 'citeNotes' | 'citeNone' | 'citeNotInNote' | 'citeAdd' | 'refsBuildsItself' | 'refsEditYourself' | 'refsUndo' | 'refsBuildAsk' | 'deleteDialogConfirmReplace'
   | 'sourceKind' | 'sourceFieldType' | 'sourceFieldAuthors' | 'sourceFieldEditors' | 'sourceFieldYear' | 'sourceFieldDate' | 'sourceFieldTitle' | 'sourceFieldContainer' | 'sourceFieldDatabase' | 'sourceFieldPublisher' | 'sourceFieldVolume' | 'sourceFieldPages' | 'sourceFieldLink'
   | 'peopleFieldAlsoCalled' | 'placeKind' | 'placeFieldSize' | 'placeFieldCondition' | 'placeFieldTerrain' | 'placeFieldWeather' | 'placesPresetName' | 'placesPresetLine' | 'placesPresetMakes' | 'placesPresetDone' | 'placesPresetHeld'
+  | 'worldKindRule' | 'worldKindCanon' | 'worldKindFaction' | 'ruleFieldDoes' | 'ruleFieldCosts' | 'ruleFieldCant' | 'ruleFieldWho' | 'canonFieldSays' | 'canonFieldFrom' | 'canonFieldWhere' | 'canonFieldMine' | 'factionFieldLeader' | 'factionFieldAnswers' | 'factionFieldSign' | 'factionFieldAlly' | 'factionFieldRival' | 'rulesPresetName' | 'rulesPresetLine' | 'rulesPresetDone' | 'rulesPresetHeld' | 'canonPresetName' | 'canonPresetLine' | 'canonPresetDone' | 'canonPresetHeld' | 'factionsPresetName' | 'factionsPresetLine' | 'factionsPresetDone' | 'factionsPresetHeld' | 'worldPresetMakes'
   | 'peoplePresetName' | 'peoplePresetLine' | 'peoplePresetMakes' | 'peoplePresetDone' | 'peoplePresetHeld' | 'peopleKindPerson' | 'peopleKindHouse' | 'peopleFieldParent' | 'peopleFieldOtherParent' | 'peopleFieldPartner' | 'peopleFieldBorn' | 'peopleFieldPortrait' | 'peopleFieldBio' | 'peopleFieldCrest' | 'peopleFieldHistory' | 'peopleFieldSeat'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
@@ -1233,7 +1236,7 @@ export type DeskTermId =
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
-  | 'whereSaidThisPage' | 'whereSaidLooks' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
+  | 'whereSaidThisPage' | 'whereSaidLooks' | 'fillLine' | 'fillPress' | 'fillMoved' | 'saidCards' | 'saidConnected' | 'saidNotConnected' | 'saidConnect' | 'saidOneCard' | 'saidManyCards' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
   // the Continuity Check, in Feedback (reorg/ContinuityCheck.tsx)
   | 'ccEmpty' | 'ccTooMuch'
   | 'ccName' | 'ccFinds' | 'ccSends' | 'ccWords' | 'ccCards' | 'ccOneCard' | 'ccOfCards' | 'ccWithWords' | 'ccWithWordsOne' | 'ccLarge'

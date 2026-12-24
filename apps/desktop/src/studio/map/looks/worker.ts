@@ -6,6 +6,7 @@ import { emptyCover, grow, readCover, streamsLeft, MARSH, WOODS } from '../../la
 import { read, type Land } from '../../land/land';
 import { groundOf, reliefOf, windowOf, type GroundOpts, type Relief } from '../ground';
 import { arborPicture } from './arbor';
+import { cardPicture } from './card';
 import { drawsOf, type Draw } from './draws';
 import type { Choices } from './names';
 import { others } from './others';
@@ -36,17 +37,23 @@ const port = self as unknown as { postMessage(m: Done, give?: ArrayBufferLike[])
 
 self.onmessage = (e: MessageEvent<Job>) => {
   const { id, held, w, h, look, view, night, colours, keep, cover, relief, list, page } = e.data;
-  if (list) { port.postMessage({ id, looks: Object.keys(DRAWS) }); return; }
+  if (list) { port.postMessage({ id, looks: [...Object.keys(DRAWS), 'machina'] }); return; }
   try {
     const t0 = performance.now(), draw = DRAWS[look], land = read(held);
-    if (!draw) throw new Error(`no look "${look}"`);
+    if (!draw && look !== 'machina') throw new Error(`no look "${look}"`);
     if (!land) throw new Error('not a land');
     if (relief) kept = { held, relief };
+    // Machina's model (card.ts) stands its own contours up, from the heights as her land keeps them: no worn ground is made for it. Its 2D is her lines on the page, so it is asked for only standing
+    if (look === 'machina') {
+      const pixels = cardPicture(land, windowOf(w, h), { night, cover });
+      port.postMessage({ id, pixels, ms: Math.round(performance.now() - t0) }, [pixels.buffer]);
+      return;
+    }
     if (kept?.held !== held) { kept = { held, relief: reliefOf(land) }; port.postMessage({ id, relief: kept.relief }); }
     if (grown?.held !== held || grown.cover !== cover) grown = { held, cover, is: growing(land, cover, kept.relief) };
     const ground = groundOf(land, windowOf(w, h), { relief: kept.relief, ...grown.is });
     // her Page: Arbor's drawing with every colour off, its lines weighed for the size it prints at, and where her names and the title stand on it
-    const pixels = page ? arborPicture({ ...ground, u: page.u }, { raised: false, page: true }) : draw(ground, { view, night, colours, keep });
+    const pixels = page ? arborPicture({ ...ground, u: page.u }, { raised: false, page: true }) : draw!(ground, { view, night, colours, keep });
     const plan = page ? planPage(page, land, kept.relief.lines, ground.win) : undefined;
     port.postMessage({ id, pixels, plan, ms: Math.round(performance.now() - t0) }, [pixels.buffer]);
   } catch (err) {

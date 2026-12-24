@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 5;
+const EXPECTED = 6;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const stubs = { core: { cache: { journalEntries: [] } }, systemBoards: { getSystemKind: () => null } };
@@ -67,6 +67,13 @@ ok('F4: her lines are front matter, "Also Called" as aliases, links by name; her
 const back = lib.noteWords('---\nBorn: "390"\n---\n\n![[Pictures/x.png]]\n\nSalt is **owed** at *midwinter*, 2 \\^ 3.\n\nConnected To: [[Maren]]\n', 'Connected To');
 ok('F5: a note changed outside comes back as her words, with its bold and italic, without the front matter, picture or joins',
   back.text === 'Salt is owed at midwinter, 2 ^ 3.' && J(back.textMarks) === J([{ start: 8, end: 12, b: true }, { start: 16, end: 25, i: true }]) && lib.hashOf('a\r\nb') === lib.hashOf('a\nb') && lib.hashOf('a') !== lib.hashOf('b'), back);
+
+// a person kept from the Silhouettes tray is in no file (Nick, Dec 24, 12:45 am: Keep's own words; store/keptPerson.ts)
+const sil = { e: '', sil: { v: 1, face: 'plain', hair: 'locs', beard: 'none', hat: 'none', build: 'tall', clothes: 'cloak', item: 'none', colours: { set: 'Harbor Fog', skin: '#BB895D', hair: '#1A1A1A' } } };
+const kept = lib.keptWorld({ ...input, boards: [{ id: 'ppl', name: 'People', boxes: [person, card('dob', 'Dob\nFerryman.', { cardKind: 'person', fields: { born: '402', portrait: sil } })] }], links: [] });
+const file = lib.worldNotes({ ...input, links: [] }, kept, new Map());
+ok('F6: a person kept from the Silhouettes tray stays in Wrizo: no part, set or color of it is in the notes or in _wrizo.json, and the rest of the Card goes',
+  J(kept.boards[0].boxes.find((b) => b.id === 'dob').fields) === J({ born: '402' }) && !/"sil"|Harbor Fog|BB895D|locs/.test(JSON.stringify(file)) && file.notes[0].text.startsWith('---\nBorn: "402"\n---'), [kept.boards[0].boxes, file.notes]);
 
 const failed = checks.filter((c) => !c).length;
 console.log(`VERDICT: ${failed || checks.length !== EXPECTED ? 'FAIL' : 'PASS'} (${checks.length - failed}/${checks.length}, expected ${EXPECTED})`);

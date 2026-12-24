@@ -238,7 +238,7 @@
 :root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tabs > .wz-drawer-tab:not([data-locked='true']){ border-color:transparent; background:none; }   /* the right one's glyphs too: the ring stood inside a box */
 :root[data-nomad][data-theme='nomad']:not(:is([data-nomad-front-at], [data-nomad-laid-out])) .wz-sliver .wz-sliver-panel .wz-drawer-tabs > .wz-drawer-tab:not(:is(#wz-sliver-tab-text, #wz-sliver-tab-ink, #wz-sliver-tab-parts))[aria-selected='true']{ border:1.5px solid var(--nomad-act); border-radius:999px; color:var(--nomad-act-word); }
 /* two words in the act colour take its word shade: by day the plain one is 2 to 1 on a menu (K5). Keep's colour is written on the button itself */
-:root[data-nomad][data-theme='nomad'] [data-terrain-keep]{ color:var(--nomad-act-word) !important; border-color:var(--nomad-act) !important; }
+:root[data-nomad][data-theme='nomad'] :is([data-terrain-keep], [data-ppl-keep]:not(:disabled)){ color:var(--nomad-act-word) !important; border-color:var(--nomad-act) !important; }
 :root[data-nomad][data-theme='nomad'] .wz-said-thispage{ color:var(--nomad-act-word); }
 /* a screenplay's sheets scroll in the frame's own box: its bar is a Page's, unseen at rest (nomad-v1.css has the Page's three lines) */
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage--screenplay .desk-frame-scroll-cap{ --wz-sb-thumb:transparent; }
@@ -258,3 +258,26 @@
 /* the empty Board's doors, moved over by an open left menu, stand clear of the light the right one opens from (Fable, Dec 24) */
 :root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'][data-clear]{ padding-right:calc(14vw + 20px); column-gap:clamp(12px, .88vw, 22px); }
 :root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'][data-clear] .wz-beginning{ padding-inline:clamp(11px, .8vw, 18px); }
+/* ---------- THE WALK THROUGH L114 (Fable, Dec 24, next wave, part 7): what came in with boxes and lines wears Nomad's fills and capsules; nomad-walk-l114-dec24.mjs ---------- */
+/* a window is not a button: the ring of the focus is not drawn round the whole of it when it opens */
+:root[data-nomad][data-theme='nomad'] .wz-export:is(:focus, :focus-visible){ outline:none; }   /* the line round the window itself stays: the Wrizors drew it and Nick approved the window (Fable, Dec 24) */
+:root[data-nomad][data-theme='nomad'] .wz-fig-cell-in:is(:focus, :focus-visible){ outline:2px solid var(--nomad-act); outline-offset:-1px; }
+/* the empty Board's doors: a fill, no line; under the pointer her act colour in the shade a word is read in */
+:root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'] .wz-beginning{ border-color:transparent; border-radius:18px; background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'] .wz-beginning:is(:hover, :focus-visible){ border-color:transparent; background:var(--nomad-tone-over); color:var(--nomad-act-word); }
+/* the two trays of a Map: their lines are written on the elements themselves */
+:root[data-nomad][data-theme='nomad'] :is([data-terrain-tray], [data-draw-tray]){ border-color:transparent !important; }
+:root[data-nomad][data-theme='nomad'] :is([data-terrain-more], [data-terrain-keep]:not(:disabled), [data-draw-random]){ border-color:transparent !important; border-radius:999px !important; background:var(--nomad-tone) !important; }
+:root[data-nomad][data-theme='nomad'] [data-terrain-land][aria-pressed='false']{ outline-color:transparent !important; }
+/* what stands before an export, and her folder's own tree: a fill of the theme's, not a box and not a grey */
+:root[data-nomad][data-theme='nomad'] :is(.reorg-bx-world, .reorg-bx-note, .wz-export-bx){ border-color:transparent; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-folder-tree{ background:var(--nomad-tone); }
+/* the Export window on a laptop: its rows are 34 high there, not the large screen's 44, so that Page Settings stand to their last line */
+@media (max-width:1599px){
+  :root[data-nomad][data-theme='nomad'] .wz-export-how :is(.wz-export-parts li, .wz-export-parts label, .wz-export-row){ min-height:34px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-how .wz-export-grip{ height:34px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-how[data-drawn]{ --drawn-h:36px; }   /* Margins, the number's places, the two fields and Make Default with them (the column was 34 too long) */
+  :root[data-nomad][data-theme='nomad'] .wz-export h3.wz-export-fold{ margin-top:10px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-head{ height:62px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-cols{ padding-top:18px; padding-bottom:12px; }
+}

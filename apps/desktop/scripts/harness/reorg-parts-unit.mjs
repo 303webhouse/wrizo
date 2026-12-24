@@ -553,7 +553,8 @@ for (const [name, key, fn] of MUT) {
   ok(`MUT ${name}: it LANDED and ${key} goes RED`, landed && !err && red, JSON.stringify({ landed, err: err && String(err.message).slice(0, 120), key, pass: res && res[key] && res[key].pass }));
 }
 { // the DEF mutant: one of the four keys left out of the strip
-  const after = defText.replace(/(\{[^}]*), lengthLimit, \.\.\.dress(\s*\})/, '$1, ...dress$2');
+  //> const after = defText.replace(/(\{[^}]*), lengthLimit, \.\.\.dress(\s*\})/, '$1, ...dress$2');   (TRUST's `builds` joined the strip after lengthLimit, Dec 24, and this mutant no longer landed)
+  const after = defText.replace(/(const \{[^}]*), lengthLimit(?=[,\s][^}]*\.\.\.dress\s*\})/, '$1');
   ok('MUT pageDefaults forgets lengthLimit: it LANDED and DEF goes RED', after !== defText && !defStrips(after), '');
 }
 

@@ -74,7 +74,8 @@ const TrashIcon = () => actSvg(<><path d="M4.5 7h15" /><path d="M10 7V4.5h4V7" /
 const ExportIcon = () => actSvg(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
 
 function titleOf(e: JournalEntry, t: (k: DeskTermId) => string): string {
-  if (!e.text.trim()) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
+  // an empty Section keeps its name (the walk, Dec 24: a new World Bible's Sections all read "Untitled")
+  if (!e.text.trim()) return e.pageSettings?.name?.trim() || (e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled'));
   return firstLine(e.text).slice(0, 60);
 }
 
