@@ -116,7 +116,7 @@ await withHarness(async (app) => {
   // T5
   await press('.md-fig-td', 500);   // the first cell of the head
   const first = await boxIn();
-  await ev(`(async () => { const b = document.querySelector('[data-figure-cell-in]'); b.focus(); b.select(); const dt = new DataTransfer(); dt.setData('text/plain', 'Iron\t9\t1800\nZinc\t4\t1810\n'); b.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return null; })()`);
+  await ev(`(async () => { const b = document.querySelector('[data-figure-cell-in]'); b.focus(); b.select(); const dt = new DataTransfer(); dt.setData('text/plain', ${J('Iron\t9\t1800\nZinc\t4\t1810\n')}); b.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return null; })()`);
   await sleep(900);
   g = await geo(); tb = TBL(g.text);
   ok('T5 a spreadsheet pasted in (tabs and line breaks) fills from the cell on; her other cells are kept',
