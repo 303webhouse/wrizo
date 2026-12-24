@@ -11,9 +11,14 @@ import { painter, type Painter } from './door';
 import { themeLook, type LookName } from './names';
 import type { Seeing } from './seeing';
 import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
+import type { Made } from './savePicture';
 import './map-looks.css';
+import type { PageMapWish, PageMapPicture } from './pageMap';
 
-/** the other themes' own looks, in the order of the theme picker. Flux's is not drawn yet, so it is not offered */
+// her map in Page Ink (pageMap.ts), by name for the harness's sheet until the Map Section calls it; nothing of it loads until it is called
+if (typeof window !== 'undefined') (window as Window & { wrizoPageMap?: (wish: PageMapWish) => Promise<PageMapPicture | null> }).wrizoPageMap = (wish) => import('./pageMap').then((m) => m.pageMap(wish));
+
+/** the other themes' own looks, in the order of the theme picker; one whose drawing is not in the tree is not offered */
 const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['flux', 'flux', 'Flux'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
 
 /** `tries`: what the map shows while she points at it. `locked`: null if she may pick it, else what it says ('' for nothing) */
@@ -21,15 +26,18 @@ interface Entry { key: string; pick: LookName | null; tries: string; shows: Look
 
 export interface MapLooksProps {
   held: string; view?: '3d'; look?: string;
+  /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the map's own area: the strip hangs at its head */
   mapOf: () => HTMLElement | null;
   onSee: (see: Seeing) => void;
   /** a look to try on ('theme' for Follows the Theme); null puts hers back */
   onTry: (look: string | null) => void;
+  /** her Map as it is now, for Save as Picture; left out, the strip doesn't offer it */
+  made?: () => Made;
   className?: string; style?: CSSProperties;
 }
 
-export default function MapLooks({ held, view, look, mapOf, onSee, onTry, className, style }: MapLooksProps) {
+export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry, made, className, style }: MapLooksProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -45,6 +53,19 @@ export default function MapLooks({ held, view, look, mapOf, onSee, onTry, classN
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); };
   }, [open]);
   useEffect(() => () => onTry(null), []);
+  // SAVE AS PICTURE (Fable, Dec 24): kept here, so that the word stands though the strip be shut and opened again while the land is painted
+  const [saving, setSaving] = useState<'' | 'now' | 'failed'>('');
+  const save = async () => {
+    if (!made || saving === 'now') return;
+    const hers = made();
+    setSaving('now');
+    let done = false;
+    try {
+      const { savePicture } = await import('./savePicture');   // nothing of it is loaded until she asks
+      done = await savePicture({ held, cover, view, look, theme, ...hers });
+    } catch { /* it could not be loaded: said below */ }
+    setSaving(done ? '' : 'failed');
+  };
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const buttons = (
@@ -59,14 +80,37 @@ export default function MapLooks({ held, view, look, mapOf, onSee, onTry, classN
     <>
       <span ref={here} hidden />
       {head ? createPortal(buttons, head) : buttons}
-      {at && createPortal(<Strip into={strip} held={held} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} />, at)}
+      {at && createPortal(<Strip into={strip} held={held} cover={cover} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} saving={saving} onSave={made ? save : undefined} />, at)}
     </>
   );
 }
 
-function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
-  into: React.RefObject<HTMLDivElement>; held: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
+/** what an open menu or the filter's sign takes from each side of the map, where the strip would lie */
+function roomBeside(map: HTMLElement, strip: HTMLElement | null): { left: number; right: number } {
+  const box = map.getBoundingClientRect(), foot = box.top + Math.max(strip?.offsetHeight ?? 0, 150);
+  let left = 0, right = 0;
+  // an open menu with the tab that shuts it (it stands out past the menu's own edge), the Tutor's likewise, and the filter's sign
+  for (const el of document.querySelectorAll('.wz-sliver[data-open="true"] :is(.wz-sliver-panel, .wz-sliver-grip), .wz-tutor-zone:has(> .wz-tutor-panel[data-open="true"]) > :is(.wz-tutor-panel, .wz-tutor-grip), [data-filter-funnel]')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.top >= foot - 1 || r.bottom <= box.top + 1 || r.right <= box.left || r.left >= box.right) continue;   // touching the map's edge is not lying on it
+    if (r.left + r.right < box.left + box.right) left = Math.max(left, Math.ceil(r.right - box.left) + 6);
+    else right = Math.max(right, Math.ceil(box.right - r.left) + 6);
+  }
+  return box.width - left - right < 240 ? { left: 0, right: 0 } : { left, right };
+}
+
+/** whether the strip is a dark surface, by its ground as the theme paints it now */
+function isDark(el: Element | null): boolean {
+  const c = el ? getComputedStyle(el).backgroundColor : '', n = c.match(/[\d.]+/g)?.map(Number);
+  if (!n || n.length < 3 || n[3] === 0) return false;
+  const k = c.startsWith('color(') ? 255 : 1;
+  return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) * k < 100;
+}
+
+function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, saving, onSave }: {
+  into: React.RefObject<HTMLDivElement>; held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
   onTry: (look: string | null) => void; onPick: (look: LookName | null) => void;
+  saving: '' | 'now' | 'failed'; onSave?: () => void;
 }) {
   const { t } = useDeskLexicon();
   const status = useThemeUnlockStatus(subscribeSyncStatus);
@@ -79,6 +123,16 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
     return () => { live = false; by.end(); };
   }, []);
   const night = map.querySelector('[data-map-land]')?.getAttribute('data-map-land') === 'night';
+  // it gives way to an open menu and to the Board filter's sign, from whichever side they stand (Fable, Dec 24, 12:40 am)
+  // and by night Flux's own sample is dark on a dark strip: what counts is the strip's own darkness, not the map's sheet
+  const [clear, setClear] = useState({ left: 0, right: 0 }), [dark, setDark] = useState(false);
+  useLayoutEffect(() => {
+    const measure = () => { setDark(isDark(into.current)); setClear((was) => { const now = roomBeside(map, into.current); return now.left === was.left && now.right === was.right ? was : now; }); };
+    measure();
+    const late = window.setTimeout(measure, 400);   // a menu still sliding in
+    window.addEventListener('resize', measure);
+    return () => { window.clearTimeout(late); window.removeEventListener('resize', measure); };
+  }, [map, built, night, theme]);
   const drawable = (name: LookName) => name === 'machina' || !!built?.includes(name);
   const theirs: Entry[] = !built ? [] : THEMES.filter(([id, name]) => id !== theme && drawable(name) && (id !== 'nomad' || NOMAD_GATE)).map(([id, name, proper]) => {
     const left = wordsToUnlock(id, status);
@@ -86,7 +140,7 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
     return { key: name, pick: name, tries: name, shows: name, name: proper, locked };
   });
   const follows: Entry = { key: 'theme', pick: null, tries: 'theme', shows: drawable(themeLook(theme)) ? themeLook(theme) : 'machina', name: t('mapLookTheme'), locked: null };
-  const mine: Entry[] = drawable('ink') ? [{ key: 'ink', pick: 'ink', tries: 'ink', shows: 'ink', name: t('mapLookInk'), locked: null }] : [];
+  const mine: Entry[] = ([['ink', 'mapLookInk'], ['chart', 'mapLookChart'], ['hex', 'mapLookHex']] as const).filter(([name]) => drawable(name)).map(([name, word]) => ({ key: name, pick: name, tries: name, shows: name, name: t(word), locked: null }));
   const groups = built ? [[follows], mine, theirs].filter((g) => g.length) : [];
   // her pick, where the strip offers it; a pick of the theme she is in looks as following it does
   const current = [...mine, ...theirs].some((e) => e.key === look) ? look : 'theme';
@@ -105,18 +159,18 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
     };
     (async () => {
       for (const entry of groups.flat()) {
-        const wish = { held, look: entry.shows, view, night, theme };
+        const wish = { held, cover, look: entry.shows, view, night, theme };
         const small = keptSmall(wish) ?? (paints.current ? await smallPicture(paints.current, wish) : null);
         if (!live) return;
         if (small) lay(entry, small);
       }
     })();
     return () => { live = false; };
-  }, [wanted, held, view, night, theme]);
+  }, [wanted, held, cover, view, night, theme]);
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (
-    <div ref={into} className="wz-map-strip" data-map-strip="" role="menu" aria-label={t('mapLook')} onPointerDown={stop} onDoubleClick={stop} onPointerUp={stop}>
+    <div ref={into} className="wz-map-strip" data-map-strip="" data-dark={dark || undefined} style={clear.left || clear.right ? clear : undefined} role="menu" aria-label={t('mapLook')} onPointerDown={stop} onDoubleClick={stop} onPointerUp={stop}>
       {groups.map((group) => (
         <div key={group[0].key} className="wz-map-strip-group" role="none">
           {group.map((entry) => (
@@ -131,6 +185,17 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
           ))}
         </div>
       ))}
+      {built && onSave ? (
+        <div className="wz-map-strip-group" role="none">
+          <button type="button" role="menuitem" data-map-save="" aria-disabled={saving === 'now' || undefined} aria-live="polite" onClick={onSave}>
+            {/* a picture on its way down: filled shapes, no line */}
+            <span className="wz-map-save-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="32" height="32"><path fillRule="evenodd" d="M3 4h26v17h-7v-3h4V7H6v11h4v3H3Z M8 17l5.5-6 4 4.2 2.5-2.4 4 4.2Z M20 8.6a1.9 1.9 0 1 0 .01 0Z" fill="currentColor" /><path d="M13.6 17.6h4.8v6.6h3.8L16 30.6l-6.2-6.4h3.8Z" fill="currentColor" /></svg>
+            </span>
+            <span>{t(saving === 'now' ? 'mapSaving' : saving === 'failed' ? 'mapSaveFailed' : 'mapSavePicture')}</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

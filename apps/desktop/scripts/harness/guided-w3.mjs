@@ -279,7 +279,9 @@ function suite(M, read, doc) {
   keep('NT2', copyBody.length > 100 && !/\bprompt\b/.test(copyBody) && !/\bdeckStep\b/.test(copyBody), copyBody.length ? 'whitelist is clean' : 'copy whitelist not found');
   // NT3 - on the card face the question is an ATTRIBUTE (data-prompt), never a child text node
   const be = read('components/BoardEditor.tsx');
-  keep('NT3', /data-prompt=\{prompt \?\? undefined\}/.test(be) && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on the face; no prompt text node');
+  // PARKED (Fable, Dec 24: a Card with a picture has a face of its own, PRESETS-B's Faces, so there are two, and each carries it). The old line, verbatim:
+  //> keep('NT3', /data-prompt=\{prompt \?\? undefined\}/.test(be) && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on the face; no prompt text node');
+  keep('NT3', (be.match(/data-prompt=\{prompt \?\? undefined\}/g) ?? []).length === 2 && !/\{prompt\}/.test(be.slice(be.indexOf('function BoardTextBox'), be.indexOf('function BoardCardPopup'))), 'data-prompt attribute on both faces, with a picture and without; no prompt text node');
 
   // SH - the "?" popover
   const sh = read('components/StepHelp.tsx');

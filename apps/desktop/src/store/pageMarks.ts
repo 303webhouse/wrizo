@@ -70,6 +70,9 @@ export function drawMarks(ed: HTMLElement, at: readonly number[]): void {
       if (seam) { const z = seam.getBoundingClientRect(); return z.top + z.height / 2; }
       const pt = cleanPoint(ed, o);
       let y: number | null = null;
+      // a figure's row: its own top is the line's (its words are out of sight)
+      const fig = pt && (pt.node.nodeType === Node.TEXT_NODE ? pt.node.parentElement : pt.node as Element)?.closest('.wz-row');
+      if (fig && fig.querySelector(':scope > .md-fig')) return fig.getBoundingClientRect().top;
       // an empty row (a blank line opening the page): its own box top is the line's top
       if (pt && pt.node.nodeType === Node.ELEMENT_NODE && (pt.node as Element).classList.contains('wz-row')) y = (pt.node as Element).getBoundingClientRect().top;
       if (pt && pt.node.nodeType === Node.TEXT_NODE) {

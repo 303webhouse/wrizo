@@ -3,32 +3,34 @@
 import { read } from '../../land/land';
 import { drawLand } from '../draw';
 import { paint } from '../paint';
+import { printedOn } from './cardSheet';
 import type { Painter } from './door';
 import { coloursFor } from './MapPicture';
 import type { LookName } from './names';
 import { PLAIN } from './plain';
 
 export const SMALL_W = 300, SMALL_H = 228;
-export interface SmallWish { held: string; look: LookName; view?: '3d'; night: boolean; theme: string }
+export interface SmallWish { held: string; cover?: string; look: LookName; view?: '3d'; night: boolean; theme: string }
 
 const kept = new Map<string, HTMLCanvasElement>();
-export const smallKey = (w: SmallWish): string => `${w.look} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.theme} ${w.held}`;
+export const smallKey = (w: SmallWish): string => `${w.look} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.theme} ${w.cover === undefined ? '' : `=${w.cover}`} ${w.held}`;
 export const keptSmall = (w: SmallWish): HTMLCanvasElement | null => kept.get(smallKey(w)) ?? null;
 
 export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HTMLCanvasElement | null> {
   const had = keptSmall(wish);
   if (had) return had;
-  const { held, look, view, night } = wish;
+  const { held, cover, look, view, night } = wish;
   const small = document.createElement('canvas');
   small.width = SMALL_W; small.height = SMALL_H;
   const ctx = small.getContext('2d')!;
-  if (look === 'machina') {
-    const land = read(held), full = Math.round(SMALL_H * 1.6);
+  const full = Math.round(SMALL_H * 1.6);
+  if (look === 'machina' && view !== '3d') {
+    const land = read(held);
     if (!land) return null;
     ctx.translate((SMALL_W - full) / 2, 0);   // the middle of the sheet, as the other pictures are cut
-    paint(ctx, drawLand(land, full, SMALL_H, { ...(view ? { view } : {}), night }));
+    paint(ctx, drawLand(land, full, SMALL_H, { night }));
   } else {
-    const picture = await paints.paint({ held, look, view, night, colours: coloursFor(look), w: SMALL_W, h: SMALL_H });
+    const picture = await paints.paint({ held, cover, look, view, night, colours: coloursFor(look), w: SMALL_W, h: SMALL_H });
     if (!picture) return null;
     const bytes = document.createElement('canvas');
     bytes.width = SMALL_W; bytes.height = SMALL_H;
@@ -36,6 +38,7 @@ export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HT
     const under = PLAIN[look];   // a picture clear at its edges stands on its own sea
     if (under && picture.image.data[3] < 255) { ctx.fillStyle = (night && under.night ? under.night : under).sea; ctx.fillRect(0, 0, SMALL_W, SMALL_H); }
     ctx.drawImage(bytes, 0, 0);
+    if (look === 'machina') { ctx.translate((SMALL_W - full) / 2, 0); printedOn(ctx, full, SMALL_H, night); ctx.translate((full - SMALL_W) / 2, 0); }
   }
   if (kept.size >= 40) kept.delete(kept.keys().next().value!);
   kept.set(smallKey(wish), small);

@@ -1,3 +1,4 @@
+import { isKept } from './keptPerson';
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { namedKindOf, withNamedKind } from './boardKind';
@@ -67,7 +68,7 @@ export function worldBoards(boards: readonly WorldBoard[], timelineWord: string,
   };
 }
 
-export interface PersonRow { card: string; name: string; words: string; tags: string[]; picture?: string; house?: { name: string; crest?: string }; born?: string }
+export interface PersonRow { card: string; name: string; words: string; tags: string[]; picture?: string; /** her Portrait as saved, when it is a person kept from the tray */ kept?: unknown; house?: { name: string; crest?: string }; born?: string }
 /** `when` is her words, as typed; `asks` is the preset's question while its Card is still unanswered (never an event of hers). */
 export interface EventRow { card: string; name: string; words: string; tags: string[]; picture?: string; when?: string; asks?: string }
 
@@ -121,6 +122,7 @@ export function peopleRows(board: WorldBoard, boards: readonly WorldBoard[]): Pe
   const toHouse = new Set(['house', ...kindsOn(boxes).flatMap((k) => k.fields).filter((f) => f.to === 'house' && !f.hidden).map((f) => f.id)]);
   return walkOrder(boxes).filter((c) => !!c.cardKind && persons.has(c.cardKind)).map((card) => {
     const row: PersonRow = rowOf(card, at);
+    if (isKept(card.fields?.portrait)) row.kept = card.fields?.portrait;
     const born = card.fields?.born;
     if (typeof born === 'string' && born.trim()) row.born = born.trim();
     for (const [field, v] of Object.entries(card.fields ?? {})) {

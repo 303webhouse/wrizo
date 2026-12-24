@@ -10,7 +10,8 @@ import { addPlacement } from '../../store/walk';
 import type { BoardView } from '../../store/boardKind';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { freeSpot, type Area } from '../../studio/dice/freeSpot';
-import type { DiceCard, DiceHost } from '../../studio/dice/host';
+import type { DiceCard, DiceHost, DiceKeep } from '../../studio/dice/host';
+import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
 import { ADD_CARD_GAP, NEW_CARD_H, groupMembers, maxBottom } from './geometry';
 import { clearOfMenu } from './useBoardBox';
 import type { Box } from '../../types';
@@ -27,7 +28,7 @@ export function cardAside(wrap: HTMLElement | null): { top: number; right: numbe
   return { top, bottom, right: Math.max(8, Math.round(window.innerWidth - w.right + 8)), width: Math.min(460, Math.max(320, Math.round(w.width * 0.34))) };
 }
 
-export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote, terrain }: {
+export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote, showCard, terrain }: {
   /** on a Map Board: opens Randomize Terrain */
   terrain?: () => void;
   id: string;
@@ -46,6 +47,8 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
   putAway: () => void;
   /** a press changed this Card's own words: an open editor of it must be made again, or its next keystroke would write the old words back */
   wrote: (boxId: string) => void;
+  /** a Card made by a press on Keep is shown at once, her caret in its name (the Board's own New Card: selected, and its popup opened) */
+  showCard?: (boxId: string) => void;
 }): DiceHost {
   // the one selected Card she writes on herself: not a group, a Sheet, a picture, a ported Page's Card or a saved talk
   const chosen = boxes.find((b) => b.id === selectedId);
@@ -69,7 +72,9 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
       const tray = wrap.parentElement?.querySelector<HTMLElement>('.wz-dice-tray:not([hidden])');
       const floor = Math.min(frame.y + frame.h, tray ? unit(tray.getBoundingClientRect()).y : Infinity);
       const x = Math.max(0, frame.x), y = Math.max(0, frame.y);
-      const taken = [...canvas.querySelectorAll('.board-box, .flux3-node-h, .flux3-node-f, .flux3-node-t')].map((el) => unit(el.getBoundingClientRect()));
+      // her open menu and Draw Terrain's column lie over the sheet: a name must not land under them (the walk, Dec 24: it showed a blank corner of its Card)
+      const over = [...document.querySelectorAll('.desk-frame-stage--board .desk-frame-sliver-anchor--board .wz-sliver[data-open=\'true\'] .wz-sliver-panel, [data-draw-tray]')];
+      const taken = [...canvas.querySelectorAll('.board-box, .flux3-node-h, .flux3-node-f, .flux3-node-t'), ...over].map((el) => unit(el.getBoundingClientRect()));
       const spot = freeSpot({ x, y, w: Math.min(1, frame.x + frame.w) - x, h: floor - y }, taken, NAMED_W, NEW_CARD_H);
       if (spot) return { ...spot, seen: true };
     }
@@ -108,5 +113,31 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
     return () => setBoxes((prev) => (prev.find((b) => b.id === into)?.fields?.[fieldId] === word ? withCardValue(prev, into, fieldId, null) : prev));
   };
 
-  return { card, name, fill, t, ...(terrain ? { terrain } : {}) };
+  // KEEP (INK, Dec 24): a Person's Card selected, the person goes in its Portrait; else a new Person Card, here, nameless, her caret in its name
+  const keepHere = keepsHere(boxes, own, t);
+  const keep: DiceKeep = {
+    here: keepHere,
+    card: keepHere && own ? own.id : null,
+    press: (value) => {
+      putAway();
+      if (keepHere && own) {
+        const into = own.id, was = own.fields?.[PORTRAIT];
+        setBoxes((prev) => withKeptHere(prev, into, value));
+        return () => setBoxes((prev) => withKeptHereUndone(prev, into, value, was));
+      }
+      const at = place(), placement = addPlacement(boardMode, boxesRef.current), made = generateId();
+      const template: Box = { id: made, kind: 'text', x: at.x, y: at.y, w: NAMED_W, h: NEW_CARD_H, z: boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+      setBoxes((prev) => withKeptNew(prev, template, value, t, new Date().toISOString()));
+      showCard?.(made);
+      return () => {
+        if (!keptNewIntact(boxesRef.current, made, value)) return;   // she has made it her own since: it stays
+        saveBoardBoxes(id, boxesRef.current);
+        stashDeletedBoxes(id, [made]);
+        setBoxes((prev) => prev.filter((b) => b.id !== made));
+        lastSavedRef.current = boxesRef.current;
+      };
+    },
+  };
+
+  return { card, name, fill, t, keep, ...(terrain ? { terrain } : {}) };
 }

@@ -3,11 +3,13 @@
 // STUDIO_ON is false and the notice does not name Studio). What goes is exactly what the server's body check allows: Pages (`id`, `title`, `text`) and, for What's Missing?, this Board's Cards (`title`, `text`).
 import { unescapeTyped, withoutFontMarks } from './markRuns';
 import { stripCites } from './citeMarks';
+import { forEgress } from './forEgress';
 
 /** a Page as the AI reads it: the words, with style-span marks and the typed-literal escapes taken out, the same reading api.ts gives the Tutor at its wire call */
 export function studioPlain(text: string): string {
   const orphans = (t: string) => t.replace(/\]\{\.(?:font|size)-[^}\n]{0,80}\}/g, '').replace(/(^|[^\\])\[/g, '$1');
   text = stripCites(text);   // a cite's code is not her words (store/citeMarks.ts)
+  text = forEgress(text).replace(/\[((?:Table|Figure) \d+)\]/g, '($1)');   // and through the one door out: a table, a chart or a picture goes as its label and never what is in it (Rule A; Fable, Dec 24); in round brackets, since a lone square one is taken off below
   return unescapeTyped(orphans(withoutFontMarks(text)));
 }
 

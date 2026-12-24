@@ -3,8 +3,10 @@
 /** every look a Map's record may name. No pick follows the theme (map-looks-dec23.md, L3) */
 export const LOOKS = ['ink', 'chart', 'hex', 'machina', 'arbor', 'flux', 'sand'] as const;
 export type LookName = (typeof LOOKS)[number];
-/** Machina's own drawing is made on the page (paint.ts), quickly enough to stay there; every other look is a picture from the worker */
-export type Drawn = Exclude<LookName, 'machina'>;
+/** every look can be a picture from the worker. Machina's flat lines are made on the page (paint.ts), quickly enough to stay there; standing in 3D it is a picture too (card.ts) */
+export type Drawn = LookName;
+/** whether a look, seen this way, is a picture from the worker laid over her lines */
+export const pictured = (look: LookName, view?: '3d'): boolean => look !== 'machina' || view === '3d';
 
 /** the theme's own look: Arbor's theme is `plateau`. A theme whose look is not built yet shows Machina's lines */
 export const themeLook = (theme: string): LookName => (theme === 'plateau' ? 'arbor' : theme === 'flux' ? 'flux' : theme === 'nomad' ? 'sand' : 'machina');
@@ -23,6 +25,8 @@ export interface Choices { view?: '3d'; night: boolean; colours?: Colours | null
  */
 export const LOOK_COLOURS: Partial<Record<LookName, { paper: string; ink: string; halo: string }>> = {
   ink: { paper: '#F5EFE1', ink: '#2B2320', halo: '#F5EFE1' },
+  chart: { paper: '#F6F4EA', ink: '#1F2428', halo: '#E9DAB2' },   // the land's buff round her names, which mostly stand on it
+  hex: { paper: '#F5F1E4', ink: '#2C2A24', halo: '#EEE5C8' },
   arbor: { paper: '#EADCBB', ink: '#241A10', halo: '#D5D3A6' },   // VISUAL-B's colours: the halo is the low land's own, for her names
   flux: { paper: '#0B1B2A', ink: '#FFFFFF', halo: '#0B1624' },   // VISUAL-B's: its night sheet by day and by night
 };

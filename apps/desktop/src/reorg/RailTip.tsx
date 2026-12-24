@@ -18,8 +18,12 @@ export function RailTip({ rail, doors = true, pins = false, wood = false }: { ra
       if (!text) return;
       const r = item.getBoundingClientRect();
       setTip({ text, left: Math.round(el.getBoundingClientRect().right + 6), top: Math.round(r.top + r.height / 2) });
+      // opened by a key, a rail that slides out (Nomad's) hands the focus over on its way: the name is set right once it stands
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => { const q = item.getBoundingClientRect(); setTip((t) => (t && t.text === text && q.height > 0 ? { text, left: Math.round(el.getBoundingClientRect().right + 6), top: Math.round(q.top + q.height / 2) } : t)); }, 420);
     };
-    const hide = () => setTip(null);
+    let settle = 0;
+    const hide = () => { window.clearTimeout(settle); setTip(null); };
     const over = (e: PointerEvent) => { const i = e.pointerType === 'touch' ? null : itemOf(e.target); if (i) show(i); };
     // a touch screen has no hover (Fable, Dec 13): the name shows while a finger is on the icon, and goes when it lifts or the press is taken over
     const down = (e: PointerEvent) => { const i = e.pointerType === 'touch' ? itemOf(e.target) : null; if (i) show(i); else hide(); };
@@ -33,6 +37,7 @@ export function RailTip({ rail, doors = true, pins = false, wood = false }: { ra
     el.addEventListener('focusin', focus);
     el.addEventListener('focusout', hide);
     return () => {
+      window.clearTimeout(settle);
       el.removeEventListener('pointerover', over);
       el.removeEventListener('pointerout', out);
       el.removeEventListener('pointerdown', down);

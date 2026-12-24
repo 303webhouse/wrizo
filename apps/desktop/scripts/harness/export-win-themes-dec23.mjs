@@ -8,6 +8,7 @@
 //   TH7  a screenplay in each: Publish's one Export, and four cards
 //   TH8  at 1366 × 768 in each: whole in the window, three columns apart, a card's name on one line
 //   TH9  in each, at night: the ending stands against the name, as the file has it; Flux's and Nomad's dark page shows its edge
+//   TH10 Arbor writes Page Settings and Section Settings as its picture does, and the Sources list's head wears the window's small capitals
 //   TH0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-themes-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['TH1', 'TH2', 'TH3', 'TH4', 'TH5', 'TH6', 'TH7', 'TH8', 'TH9', 'TH0'];
+const NAMES = ['TH1', 'TH2', 'TH3', 'TH4', 'TH5', 'TH6', 'TH7', 'TH8', 'TH9', 'TH10', 'TH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -211,6 +212,28 @@ await withHarness(async (app) => {
   }
   console.log('TH9 measured ' + J(fine));
   ok('TH9 the ending stands against the name, written as the file has it, and a dark page shows its edge', Object.values(fine).every((f) => f && Number.isFinite(f.spare) && Number.isFinite(f.gap) && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && fine.flux.edge === 'solid' && fine.nomad.edge === 'solid', fine);
+
+  // ---- TH10, Arbor's words as its picture writes them ----
+  const cased = await (async () => {
+    const ids = await open({ theme: 'plateau' });
+    const note = `${ids[0]}-note`;
+    await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: ${J(note)}, text: 'Field notes\\nThe rain came late.', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:09.000Z' });
+      W.wrizoPatchEntry(${J(ids[2])}, { pageSettings: { margins: 'wide', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, name: 'Crossing', level: 0 } });
+      W.wrizoDocSettings?.addAsset(${J(ids[1])}, { entryId: ${J(note)} }); W.wrizoFlushNow(); return null; })()`);
+    await openWindow();
+    await sleep(600);
+    const word = (sel) => ev(`document.querySelector(${J(sel)})?.innerText.trim() ?? null`);
+    const face = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const s = getComputedStyle(e); return [s.fontFamily, s.fontVariantCaps]; })()`);
+    const fold = await word('[data-export-fold="page"] > span'), button = await word('[data-export-section]');
+    await press('[data-export-choose]', 600);
+    const head = await face('.wz-export .reorg-attach-head'), ways = await face('.wz-export h3');
+    await frame('export-arbor-sources-2560');
+    await press('[data-export-section]', 600);
+    const panel = await word('.wz-export-section-panel > h3');
+    await escape(); await escape();
+    return { fold, button, panel, head, ways };
+  })();
+  ok('TH10 Arbor writes "Page Settings" and "Section Settings", and the Sources list wears the window\'s small capitals', cased.fold === 'Page Settings' && cased.button === 'Section Settings' && cased.panel === 'Section Settings' && !!cased.head && !!cased.ways && cased.head[1] === 'small-caps' && cased.head[0] === cased.ways[0], cased);
 
   ok('TH0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-win-themes' });

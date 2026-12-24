@@ -13,7 +13,7 @@ export const LEGAL_FACTS = {
   cookieDays: 30,
   adultAge: 18,
   // the day the Privacy notice last changed in a way that matters. THE ONE PLACE it is written: the date at the top of the notice (legalText.ts) and the card that says it changed (noticeLine.ts) both read it, so moving it tells everyone once more
-  privacyChangedOn: '2026-12-16',
+  privacyChangedOn: '2026-12-24',   // the Continuity Check (Dec 23)
   // how much of a page the Tutor reads on its first message about it (components/tutor/assemble.ts DELTA_TOKEN_CAP * CHARS_PER_TOKEN_APPROX); tutor-notice-unit.mjs ties it to the code
   tutorFirstReadChars: 16000,
   aiTermsSource: "DeepSeek Open Platform Terms of Service (cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html, in force Apr 29, 2026): do not say whether it trains on what an app sends and give no number of days; law of mainland China. Its privacy policy (cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html, Feb 10, 2026): the end users of apps built on it are not covered by it. Read Dec 3 (TRUST) and Dec 4, 2026 (Fable).",

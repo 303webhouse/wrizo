@@ -3,12 +3,15 @@
 // where she put it. Pure, as ground.ts is: no screen, no clock, no dice but land.ts's, only plus, minus, times, divide and square root. It draws no names, roads or marks: those are hers and lie on top; `keep` gives
 // the boxes her names take, and the drawing keeps clear of them.
 import { chance } from '../../land/land';
-import { clip, levels, noiseOf, rise, soften, spread, type Field } from '../field';
+import { clip, levels, noiseOf, rise, soften, specks, spread, type Field } from '../field';
 import { slopes, type Ground } from '../ground';
 import type { Choices, Keep } from './names';
 import { brush, bytes, evenly, hazy, over, raised, rgb, seen, sheet, wash, wave, wobble, type Img } from './pen';
 
+const TURN = 6.283185307179586;
 const PAPER = rgb('#F5EFE1'), INK = rgb('#2B2320'), WARM = rgb('#E3C48C'), SHADE = rgb('#8D959E'), DEEP = rgb('#6F7986'), GREY = rgb('#7E8593'), COOL = rgb('#6E7A8A'), LOW = rgb('#D8CB93'), WATER = rgb('#8FB0B4'), RIM = rgb('#6F979F');
+/** what grows: the paper a crown is painted on, the shade at its foot, its leaves and their shaded side */
+const CROWN_PAPER = rgb('#F1EBDA'), FOOT = rgb('#7C8779'), LEAF = rgb('#97A47C'), SHADED = rgb('#6D7C63');
 /** how much of a hill's height the raised view shows */
 const TALL = 1.22;
 /** the suns, 38° up: from the left and a little above (282°), two weaker ones beside it, and one for the broad shape (285°); right, down, up */
@@ -121,6 +124,140 @@ function calm(line: Float32Array): Float32Array {
     for (let i = 1; i < m - 1; i += 1) { out[2 * i] = (from[2 * i - 2] + 2 * from[2 * i] + from[2 * i + 2]) / 4; out[2 * i + 1] = (from[2 * i - 1] + 2 * from[2 * i + 1] + from[2 * i + 3]) / 4; }
   }
   return out;
+}
+
+/** one filled shape into a mask: a closed ring [x0, y0, …] in points, scanned over its own rows only, a point in when its middle is */
+function blot(into: Uint8Array, w: number, h: number, p: ArrayLike<number>): void {
+  const m = p.length >> 1, cuts: number[] = [];
+  let top = p[1], foot = p[1];
+  for (let i = 1; i < m; i += 1) { if (p[2 * i + 1] < top) top = p[2 * i + 1]; if (p[2 * i + 1] > foot) foot = p[2 * i + 1]; }
+  for (let y = Math.max(0, Math.ceil(top - 0.5)), end = Math.min(h - 1, Math.floor(foot - 0.5)); y <= end; y += 1) {
+    const c = y + 0.5;
+    cuts.length = 0;
+    for (let i = 0; i < m; i += 1) {
+      const j = (i + 1) % m, ay = p[2 * i + 1], by = p[2 * j + 1];
+      if ((ay <= c && by > c) || (by <= c && ay > c)) cuts.push(p[2 * i] + ((c - ay) * (p[2 * j] - p[2 * i])) / (by - ay));
+    }
+    cuts.sort((a, b) => a - b);
+    for (let s = 0; s + 1 < cuts.length; s += 2) for (let x = Math.max(0, Math.ceil(cuts[s] - 0.5)), e = Math.min(w - 1, Math.floor(cuts[s + 1] - 0.5)); x <= e; x += 1) into[y * w + x] = 1;
+  }
+}
+
+/** nothing grows in her names' boxes, nor just round them */
+function bareOf(mask: Uint8Array, w: number, h: number, u: number, keep: Keep[]): void {
+  for (const b of keep) for (let y = Math.max(0, Math.floor(b.y0 - 2 * u)), y2 = Math.min(h - 1, Math.ceil(b.y1 + 16 * u)); y <= y2; y += 1) for (let x = Math.max(0, Math.floor(b.x0 - 6 * u)), x2 = Math.min(w - 1, Math.ceil(b.x1 + 6 * u)); x <= x2; x += 1) mask[y * w + x] = 0;
+}
+
+/**
+ * Woods and marshes (Fable, Dec 23, 9:22 pm), as the Wrizors' brush made them: a wood is crowns dabbed far ones first, paper where the light falls on them and washed darker low on the right, with one wandering line
+ * round them all; a marsh is tufts of grass with the water lying level between them. They stand where the ground says, never on water or a stream, and keep clear of her names. `z`, `src`: the raised view's
+ */
+function growth(g: Ground, img: Img, ink: Field, tooth: Field, z: Field, src: Field | null, keep: Keep[]): void {
+  if (!g.woods && !g.marsh) return;
+  const { w, h } = g.win, n = w * h, u = g.u, stand = !!src;
+  const px = (x: number, y: number) => clip(Math.floor(y), 0, h - 1) * w + clip(Math.floor(x), 0, w - 1);
+  /** where a point of the plan stands on the sheet: itself seen from above; raised, lifted, or null where nearer ground hides it */
+  const shown = (x: number, y: number): number | null => {
+    if (!src) return y;
+    const Y = y - TALL * z[px(x, y)];
+    return Y >= 0 && Math.abs(src[px(x, Y)] + 0.5 - y) < 7 * u ? Y : null;
+  };
+  // the streams' beds, a little wider than they are drawn
+  const beds = new Float32Array(n);
+  for (const r of g.rivers) brush(beds, w, h, r.at, (5.8 + 0.75 * (r.to - 1)) * u, 1);
+  const dry = (i: number) => g.sea[i] < -2 * u && g.lake[i] < 0.5 && beds[i] < 0.5;
+  const nz = (size: number, seed: number, q: number) => noiseOf(g.win, size, 3, seed, q), a = new Float32Array(n);
+
+  if (g.woods) {
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i += 1) mask[i] = g.woods[i] > 0.3 && g.sea[i] < -5 * u && dry(i) ? 1 : 0;
+    bareOf(mask, w, h, u, keep);
+    dropSmall(mask, w, h, 900 * u * u);
+    const at = spread(mask, w, h, (stand ? 7 : 6.4) * u, 41), far = Array.from({ length: at.length >> 1 }, (_, i) => i).sort((p, q) => at[2 * p + 1] - at[2 * q + 1]);
+    const under = new Uint8Array(n), shade = new Uint8Array(n), trees: [number, number, number, number, number][] = [];
+    for (const t of far) {
+      const x = at[2 * t], y = at[2 * t + 1], base = shown(x, y);
+      if (base === null) continue;
+      const i = Math.floor(x), j = Math.floor(y), R = (4.6 + 2.6 * chance(42, i, j)) * u, tall = stand ? R * (2 + 0.8 * chance(43, i, j)) : R * 1.8;
+      const cy = stand ? base - tall * 0.62 : base, ry = stand ? tall * 0.5 : R, lobes = 3 + Math.floor(3 * chance(44, i, j)), p1 = chance(45, i, j), p2 = chance(46, i, j), ring: number[] = [], oval: number[] = [];
+      for (let s = 0; s < 22; s += 1) {
+        const round = s / 22, lob = 1 + 0.16 * wave(round * lobes + p1) + 0.09 * wave(round * 7 + p2);
+        ring.push(x + wave(round + 0.25) * R * lob, cy + wave(round) * ry * lob);
+      }
+      blot(under, w, h, ring);
+      for (let s = 0; s < 14; s += 1) oval.push(x + 1.5 * u + wave(s / 14 + 0.25) * R * 1.05, base + wave(s / 14) * R * 0.42);
+      blot(shade, w, h, oval);
+      trees.push([x, base, cy, R, ry]);
+    }
+    specks(under, w, h, 0, Math.round(1500 * u * u));   // no pinholes of paper inside a wood
+    const U = new Float32Array(n), foot = new Float32Array(n);
+    for (let i = 0; i < n; i += 1) { U[i] = under[i]; foot[i] = shade[i]; }
+    soften(U, w, h, 0.6 * u, U);
+    const soft = hazy(foot, w, h, 1.6 * u);
+    for (let i = 0; i < n; i += 1) a[i] = 0.34 * soft[i] * (1 - U[i]);
+    wash(img, a, FOOT, tooth, { rim: 0 });
+    over(img, U, CROWN_PAPER, 0.92);
+    for (let i = 0; i < n; i += 1) ink[i] *= 1 - U[i];
+    // the leaves, and their shade: what of a wood has no wood a step down and to the right
+    const n26 = nz(26, 431, 3), n9 = nz(9, 432, 2), low = new Float32Array(n), dx = Math.max(1, Math.round(7 * u)), dy = Math.max(1, Math.round(8 * u));
+    for (let y = 0; y < h; y += 1) { const o = y * w, down = Math.min(h - 1, y + dy) * w; for (let x = 0; x < w; x += 1) low[o + x] = clip(U[o + x] - U[down + Math.min(w - 1, x + dx)], 0, 1); }
+    for (let i = 0; i < n; i += 1) a[i] = U[i] * (0.42 + 0.16 * n26[i]);
+    wash(img, a, LEAF, tooth, { grain: 0.4, rim: 0.5, rr: 3 * u });
+    const lows = hazy(low, w, h, 3 * u);
+    for (let i = 0; i < n; i += 1) a[i] = U[i] > 0 ? 0.46 * U[i] * clip(lows[i] * 1.1 + 0.55 * rise(0.05, 0.55, n26[i] + 0.5 * n9[i]), 0, 1) : 0;
+    wash(img, a, SHADED, tooth, { grain: 0.4, rim: 0.4, rr: 2 * u });
+    // one line round them all, heavier away from the light
+    const d = 4 * u, about = (x: number, y: number) => (U[px(x, y)] + U[px(x - u, y - u)] + U[px(x + u, y + u)]) / 3;
+    for (const c of levels(U, w, h, 0.5)) {
+      if (c.length / 2 < 24 * u) continue;
+      const { p, t } = evenly(calm(c.map((v) => v + 0.5)), 1.6 * u), rad = new Float32Array(t.length);
+      for (let i = 0; i < t.length; i += 1) {
+        const x = p[2 * i], y = p[2 * i + 1], side = clip((about(x - d, y) - about(x + d, y)) * 0.8 + (about(x, y - d) - about(x, y + d)) * 0.5, -1, 1);
+        rad[i] = Math.max(0.1, 0.44 + 0.3 * side + 0.22 * wobble(61, t[i] / (13 * u))) * u;
+      }
+      brush(ink, w, h, p, rad, 0.9);
+    }
+    // here and there a crown's own stroke inside; standing, a trunk and its shadow at the front edge
+    const reach = 5 * u, inside = (x: number, y: number) => under[px(x - reach, y)] + under[px(x + reach, y)] + under[px(x, y - reach)] + under[px(x, y + reach)] === 4;
+    for (const [x, base, cy, R, ry] of trees) {
+      const i = Math.floor(x), j = Math.floor(cy), at0 = px(x, cy);
+      if (chance(47, i, j) < (inside(x, cy) ? 0.2 + 0.3 * rise(0, 0.5, n26[at0]) : 0.22)) {
+        const from = -0.7 + chance(48, i, j), sc = 0.8 + 0.7 * chance(49, i, j), span = 1.3 + 1.1 * chance(50, i, j), p3 = chance(51, i, j), thick = 0.24 + 0.2 * chance(52, i, j), line: number[] = [], rad: number[] = [];
+        for (let s = 0; s <= 10; s += 1) {
+          const turns = (from + (span * s) / 10) / TURN, wb = 1 + 0.1 * wave(3 * turns + p3), swell = Math.max(0, wave(s / 20));
+          line.push(x + wave(turns + 0.25) * R * sc * wb, cy + wave(turns) * ry * sc * wb);
+          rad.push((0.08 + thick * Math.sqrt(swell * Math.sqrt(swell))) * u);
+        }
+        brush(ink, w, h, line, rad, 0.78);
+      }
+      if (stand && U[px(x, base + 2.5 * u)] < 0.3) {
+        brush(ink, w, h, [x + 0.2 * u, cy + ry * 0.9, x + (chance(53, i, j) - 0.5) * u, base + 1.2 * u], [0.46 * u, 0.3 * u], 0.9);
+        const long = R * (0.7 + 0.5 * chance(54, i, j)), cast: number[] = [], thin: number[] = [];
+        for (let s = 0; s <= 5; s += 1) { const q = s / 5; cast.push(x + R * 0.1 + long * q, base + 1.3 * u + 0.4 * u * q); thin.push(0.24 * u * (1 - q) + 0.02); }
+        brush(ink, w, h, cast, thin, 0.7);
+      }
+    }
+  }
+
+  if (g.marsh) {
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i += 1) { mask[i] = g.marsh[i] > 0.45 && dry(i) ? 1 : 0; a[i] = g.sea[i] < -2 * u ? 0.3 * g.marsh[i] * (1 - g.lake[i]) : 0; }
+    wash(img, src ? seen(a, src, w, h) : a, WATER, tooth, { rim: 0.3 });
+    bareOf(mask, w, h, u, keep);
+    const at = spread(mask, w, h, 11 * u, 43);
+    for (let s = 0; s < at.length; s += 2) {
+      const x = at[s], y = shown(x, at[s + 1]);
+      if (y === null) continue;
+      for (const [dx, tall] of [[-2.6, 4.6], [-0.8, 6.6], [1.2, 6], [3, 4.2]]) {
+        const blade: number[] = [], rad: number[] = [];
+        for (let k = 0; k <= 4; k += 1) { const q = k / 4; blade.push(x + dx * u * (0.4 + 0.8 * q), y - tall * u * q); rad.push(0.36 * u * (1 - q) + 0.06 * u); }
+        brush(ink, w, h, blade, rad, 0.85);
+      }
+      const wide = (4 + 5 * chance(55, s, 1)) * u, level: number[] = [], rad: number[] = [];
+      for (let k = 0; k <= 6; k += 1) { const q = k / 3 - 1; level.push(x + q * wide, y + 1.6 * u); rad.push(0.24 * u * Math.sqrt(Math.max(0, 1 - q * q)) + 0.01); }
+      brush(ink, w, h, level, rad, 0.7);
+    }
+  }
 }
 
 export function inkwash(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img {
@@ -328,7 +465,7 @@ export function inkwash(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img 
     a[i] = 0.6 * open;
   }
   wash(img, a, WATER, tooth, { rim: 0 });
-  // (woods and marshes come in here, between the washes and her names, once they can be drawn on a land)
+  growth(g, img, ink, tooth, z, src, o.keep ?? []);
   // ---- her names stay clear
   if (o.keep && o.keep.length) {
     const clear = new Float32Array(n);

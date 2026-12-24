@@ -23,6 +23,7 @@ import { firstStepsRouter } from './firstStepsRoutes';
 import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { makeStudioRouter, STUDIO_ON } from './studio';
+import { makeContinuityRouter, CONTINUITY_ON } from './continuity';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -156,6 +157,8 @@ if (TUTOR_COUNT_ON) setTutorCounter(noteTutorCount);
 app.use('/api', tutorRouter);
 // STUDIO's two routes (Find Places, What's Missing?): an EMPTY router while STUDIO_ON is false (studio.ts). Behind the same No AI gate, which already names both doors.
 app.use('/api', makeStudioRouter({ on: STUDIO_ON }));
+// THE CONTINUITY CHECK (TRUST, Dec 23): one door, an EMPTY router while CONTINUITY_ON is false (continuity.ts); behind the same No AI gate.
+app.use('/api', makeContinuityRouter({ on: CONTINUITY_ON }));
 
 // Static app + SPA fallback. API/auth paths never fall through to index.html.
 // (Express 5 rejects the bare '*' route pattern, so use a path-less middleware.)

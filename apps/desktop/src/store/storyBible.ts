@@ -1,3 +1,4 @@
+import { isKept } from './keptPerson';
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn, rowsOfCard } from './cardKinds';
@@ -18,7 +19,7 @@ import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITI
 
 export interface BibleBoard { id: string; name: string; boxes?: Box[] | null }
 type Named = readonly { name: string; scenes: readonly { no: number }[] }[];
-export interface BibleRow { board: string; boardName: string; card: string; name: string; words: string; picture?: string; scenes: number | null; as: string[]; twin: boolean; offer?: { word: string; cue: string; n: number } }
+export interface BibleRow { board: string; boardName: string; card: string; name: string; words: string; picture?: string; /** her Portrait as saved, when it is a person kept from the tray */ kept?: unknown; scenes: number | null; as: string[]; twin: boolean; offer?: { word: string; cue: string; n: number } }
 export interface StoryBible { characters: BibleRow[]; otherCharacters: BibleRow[]; locations: BibleRow[]; otherLocations: BibleRow[]; houses: BibleRow[] }
 
 type Kind = 'person' | 'place' | 'house';
@@ -53,6 +54,7 @@ export function storyBible(boards: readonly BibleBoard[], script: { characters: 
       const picture = value && typeof value === 'object' && value.e === board.id ? boxes.find((x) => x.id === value.b)?.file : undefined;
       const row: BibleRow = { board: board.id, boardName: board.name, card: card.id, name, words: plainLines(card.text ?? '').slice(1).join(' '), scenes: null, as: [], twin: false };
       if (picture) row.picture = picture;
+      if (isKept(value)) row.kept = value;
       rows[kind].push({ row, keys: [...new Set([name, ...also].map(nameKey).filter(Boolean))] });
     }
   }

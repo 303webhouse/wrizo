@@ -1,7 +1,10 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
+import { buildsOf, buildsWorld } from '../store/worldSections';
+import { TimelineShows } from './TimelineShows';
+import { MapShows } from './MapShows';
 import { styleGuideOf } from './docSettings';
-import { citesIn } from '../store/citeMarks';
+import { citeRuns, joinNotes } from '../store/citeMarks';
 import { citeNoteWords, sourceCards } from '../store/citePrinter';
 import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
@@ -13,6 +16,8 @@ import { isSessionSection } from './story/sessionStory';
 import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
 import { MoveMark, TrashMark } from './menuMarks';
+import { WhatShows } from './WhatShows';
+import { SHOW_SECTIONS } from './worldDoor';
 import { requestDelete } from '../store/deleteGate';
 import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
@@ -460,10 +465,11 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const face = pageTypeStyle(getJournalEntry(p.id)?.pageSettings?.face, undefined).fontFamily;   // her note reads in its Section's own face, as on the page
     const at = (label: string) => { const m = new RegExp(String.raw`(?<!\\)\[\^${label}\]`).exec(r.body); return m ? m.index : r.body.length; };
     const hers = r.notes.map((n) => ({ part: p.id, face, ...n, at: at(n.label), cite: false }));
-    const theirs = sources ? citesIn(r.body).map((c, k) => {
-      const later = cited.has(c.id);
-      cited.add(c.id);
-      return { part: p.id, face, label: `@${k}`, endnote: false, text: citeNoteWords(sources, c.id, c.page, later, t), at: c.start, cite: true };
+    let k = -1;   // cites side by side are one row, and a press goes to their one number, which stands on the last
+    const theirs = sources ? citeRuns(r.body).map((run) => {
+      const text = joinNotes(run.map((c) => { const later = cited.has(c.id); cited.add(c.id); return citeNoteWords(sources, c.id, c.page, later, t); }));
+      k += run.length;
+      return { part: p.id, face, label: `@${k}`, endnote: false, text, at: run[0].start, cite: true };
     }) : [];
     return [...hers, ...theirs].sort((x, y) => x.at - y.at);
   });
@@ -531,6 +537,20 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const hp = parts[here - 1];
   const [hs, he] = hp ? run(here - 1) : [0, 0];
   const hcap = here <= 1 ? 0 : Math.min(MAX_PART_LEVEL, parts[here - 2].level + 1);
+  // WHAT SHOWS (./WhatShows.tsx): on a Section from her world the tab is that Section's own tools, until she goes back to the list
+  const [listFor, setListFor] = useState<string | null>(null);
+  useEffect(() => { const show = () => setListFor(null); window.addEventListener(SHOW_SECTIONS, show); return () => window.removeEventListener(SHOW_SECTIONS, show); }, []);   // sent to this Section's tools (reorg/worldDoor.ts): the list it was shut to opens again
+  const hereRow = parts.find((p) => p.id === latest.id);
+  if (menus && docId && hereRow && listFor !== latest.id && buildsWorld(latest)) {
+    const [s, e] = run(hereRow.n - 1);
+    const tools = { entry: latest, onBack: () => setListFor(latest.id), canUp: s > 0, canDown: e < parts.length, onUp: () => move(hereRow, -1), onDown: () => move(hereRow, 1), onTrash: () => trash(hereRow) };
+    return (
+      <section ref={listRef} className="reorg-parts" data-reorg-parts aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
+        {buildsOf(latest)?.kind === 'timeline' ? <TimelineShows {...tools} /> : buildsOf(latest)?.kind === 'map' ? <MapShows {...tools} /> : <WhatShows {...tools} sections={parts.map((p) => ({ id: p.id, name: p.name || t('reorgUntitled') }))} />}
+      </section>
+    );
+  }
+
   return (
     <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
       {/* TWO DOORS (Fable, Dec 22; picture 09): Presets on the heading; Special Sections beside New Section. The box that stood above the heading is gone (./DocKindMenu.tsx) */}
@@ -633,6 +653,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 {/* a script's list says each script's scenes (SCRIPT); any other list its words, short in a narrow menu (NOMAD) */}
                 {scriptList
                   ? <span className="reorg-parts-words" data-n={p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : ''}</span>
+                  : buildsWorld(getJournalEntry(p.id) ?? {}) ? <span className="reorg-parts-words reorg-parts-builds" data-builds="">{t('refsBuildsItself')}</span>   // a Section from her world has no words of hers to count
                   : <PartWords n={p.words} said={fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })} />}
               </button>
               )}

@@ -91,7 +91,7 @@ export function shapeFromBoard(boxes: Box[], ticked: ReadonlySet<string>): Board
   });
   const kept = landRecord(meta?.land);
   return {
-    ...(kept?.held ? { land: { held: kept.held, ...(kept.look ? { look: kept.look } : {}), ...(kept.view ? { view: kept.view } : {}) } } : {}),
+    ...(kept?.held ? { land: { held: kept.held, ...(kept.look ? { look: kept.look } : {}), ...(kept.view ? { view: kept.view } : {}), ...(kept.cover !== undefined ? { cover: kept.cover } : {}) } } : {}),
     ...(meta?.boardKind ? { boardKind: meta.boardKind } : {}), ...(meta?.homeView ? { view: meta.homeView } : {}),
     ...(meta?.canvasW && meta?.canvasH ? { canvas: { w: meta.canvasW, h: meta.canvasH } } : {}),
     lanes: (meta?.lanes ?? []).map((l) => l.title), kinds: kindShapes(defs), cards,

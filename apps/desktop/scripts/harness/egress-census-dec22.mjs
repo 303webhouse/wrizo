@@ -33,12 +33,16 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (CHAT 1 at L104's cut, Fable's line of Dec 22, 5:49 pm: the picture swatch joins BLIND; it reads only the picture she chose.)
 // (SCRIPT, Dec 23, Figures tip 7: store/figureArt.ts. It paints a chart's drawing, which holds her labels, into an image for the file she asked for, and GETs her own picture's file. It sends nothing anywhere.
 // It reads no Page text, no pageSettings and no entry, so it is blind by this list's rule.)
+// (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
 const BLIND = [
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
-  'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
+  'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {
+  // (Fable, Dec 24, the L115 join: two new roads, each read whole.)
+  'components/MapBody.tsx': 'HER MAP ON HER PAGE: the picture drawn here, in her browser, from what the Map Section lets in (store/worldMap.ts: the land, her drawing, the names and labels she chose); its object URL is the img on her screen, let go when the next one comes. Nothing is sent and nothing is saved',
+  'reorg/worldPackFiles.ts': 'THE WORLD PACK: her World\'s Boards as a file, at her press in the Export window, handed to the browser\'s own download. store/worldPack.ts and store/worldFolder.ts say what goes: her Cards\' words and fields, never a comment, a tag, a Card of the Tutor\'s words or a kept person\'s parts',
   'mobile/Companion.tsx': 'the phone\'s capture: a note she writes on the phone, sent to her own account (a note, not a Page\'s words to anyone else)',
   'mobile/sendNote.ts': 'sends a captured note to her own account',
   'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
@@ -50,6 +54,8 @@ const SEEING = {
 // E4: a Page's words turned into something that leaves, is counted or is a name: file -> what it strips today ('door' = forEgress; 'wordsOnly'; 'readNotes' = takes the notes block off; 'none')
 const ROADS = {
   'components/tutor/assemble.ts': 'door',            // the AI: the delta and the selection (E2)
+  'store/continuityRead.ts': 'door',                 // the AI: the Continuity Check's Page (E2c)
+  'store/studioApi.ts': 'door',                      // the AI: Find Places and What's Missing? (E2d)
   'reorg/publishing.ts': 'readNotes',                // Publish and the export list
   'store/pageExport.ts': 'none',                     // a Page's own export (formatted and plain)
   'store/scriptExport.ts': 'none',                   // a script's export
@@ -61,13 +67,17 @@ const ROADS = {
   'store/wordCount.ts': 'wordsOnly',                 // the count (the server's twin does the same)
   'store/writingGoal.ts': 'wordsOnly',               // the goal's count
   'reorg/parts.ts': 'none',                          // a Page's name (standIn)
+  // (EXPORT, Dec 23; Fable, 11:19 pm: her Comments go out with a Word file when she ticks them.) The one door they leave by: it writes each Comment's two ends into a COPY of her words for the Word writer.
+  'store/commentAnchors.ts': 'none',
 };
 // E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
 const SETTINGS = {
   'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],
   'store/scriptPdf.ts': ['template'],
+  'store/commentAnchors.ts': ['marks'],              // the door above: her Comments, and no other key
 };
 // the one words' road that also touches pageSettings but is not a road OUT of them: it is the writer of them
 const INSIDE = { 'reorg/parts.ts': 'the Parts writer: it reads and writes pageSettings inside the app and hands a Page\'s name (a string) out, never the object' };
@@ -87,7 +97,7 @@ const wholeUses = (t) => noComments(t).split('\n').map((l) => l.trim()).filter((
 
 async function loadDoor() {
   try {
-    const res = await esbuild.build({ stdin: { contents: "export * from './store/forEgress'; export { assembleTutorDelta, capSelection } from './components/tutor/assemble';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
+    const res = await esbuild.build({ stdin: { contents: "export * from './store/forEgress'; export { assembleTutorDelta, capSelection } from './components/tutor/assemble'; export { pageSent } from './store/continuityRead'; export { studioPlain } from './store/studioApi';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')] });
     return await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text + `\n//${n++}`).toString('base64'));
   } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 120) }; }
 }
@@ -108,6 +118,12 @@ function checks(files, door) {
   try { d1 = door.assembleTutorDelta(page, { at: 'x', chars: cut }); d2 = door.capSelection(page.slice(cut, cut + 9), page); d3 = door.forEgress(page, { start: cut, end: page.length }); d4 = door.forEgress(page); } catch (e) { d1 = String(e.message).slice(0, 80); }
   ok('E1b: the door takes the whole words and a range: a stretch cut inside a table is one label counted from the whole Page; the whole Page has each figure as one label', d3 === '[Table 1]\nShe shut the book.' && typeof d4 === 'string' && d4.includes('[Figure 1]') && d4.includes('[Table 1]') && !d4.includes('Varn'), { d3, d4 });
   ok('E2b: the Tutor\'s delta is cut by the Page\'s own cursor, and a table cut inside it goes as one label, no row raw; a selection inside a table the same (the whole words are given beside it)', !!d1 && d1.delta === '[Table 1]\nShe shut the book.' && !!d2 && d2.text === '[Table 1]' && d2.wordsSent === 0, { d1, d2 });
+  let d5 = null;
+  try { d5 = door.pageSent([{ id: 's1', text: page }, { id: 's2', text: 'Plain words.' }]); } catch (e) { d5 = String(e.message).slice(0, 80); }
+  ok('E2c: the Continuity Check\'s Page goes through the door too: a table as its label and no row raw, a picture as its label and no file name, plain words as they are; and the screen hands the road nothing else', Array.isArray(d5) && d5.length === 2 && d5[0].id === 's1' && d5[0].text === d4 && !/Varn|file:/.test(d5[0].text) && d5[1].text === 'Plain words.' && /road\.ask\(\{ page: pageSent\(/.test(files.get('reorg/ContinuityCheck.tsx') ?? '') && !/\.ask\(\{ page: (?!pageSent\()/.test(files.get('reorg/ContinuityCheck.tsx') ?? ''), d5);
+  let d6 = null;
+  try { d6 = door.studioPlain(page); } catch (e) { d6 = String(e.message).slice(0, 80); }
+  ok('E2d: a Page read for Find Places and What\'s Missing? goes through the door: a table and a picture as their labels, no row raw and no file name, her own words as they are', typeof d6 === 'string' && !/Varn|Orrin|file:/.test(d6) && d6.includes('(Table 1)') && d6.includes('(Figure 1)') && d6.includes('She read it twice.') && d6.includes('She shut the book.'), d6);
   const sinks = sinkFiles(files), want = [...BLIND, ...Object.keys(SEEING)].sort();
   ok('E3: the sink files are the listed ones, all of them (a new one is a new road out: list it with its class)', J(sinks) === J(want), { newOnes: sinks.filter((f) => !want.includes(f)), gone: want.filter((f) => !sinks.includes(f)) });
   const seesNow = (f) => Object.entries(SEES).filter(([, re]) => re.test(noComments(files.get(f) ?? ''))).map(([k]) => k);
@@ -125,7 +141,11 @@ function checks(files, door) {
   const gotKeys = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, keysOf(files.get(f) ?? '')]));
   ok('E5: each reads its own named keys and no others', J(gotKeys) === J(SETTINGS), Object.keys(SETTINGS).filter((f) => J(gotKeys[f]) !== J(SETTINGS[f])).map((f) => [f, gotKeys[f]]));
   const named = [...new Set([...carriers, ...Object.keys(ROADS), ...sinks])].filter((f) => /pageSettings[^;\n]*\bmarks\b|\.marks\b|\bmarks:/.test(noComments(files.get(f) ?? '')) && f !== 'store/forEgress.ts');
-  ok('E5: the remarks are on neither half: no sink and no road, for the words or the settings, names `marks`', named.length === 0, named);
+  // PARKED (EXPORT, Dec 23; Fable, 11:19 pm, over the Marks brief's "in no export": "In Word they are Word's own comments, each at her words", off at first). The line as it stood, verbatim:
+  //> ok('E5: the remarks are on neither half: no sink and no road, for the words or the settings, names `marks`', named.length === 0, named);
+  // SUCCESSOR: they leave by ONE road, store/commentAnchors.ts, which only reorg/publishing.ts calls (for the Word file she ticked them into); no other sink and no road names them.
+  const doors = [...files].filter(([, t]) => /from '[^']*\/commentAnchors'/.test(noComments(t))).map(([f]) => f).sort();
+  ok('E5: her remarks leave by one road, store/commentAnchors.ts, which only reorg/publishing.ts calls: no other sink and no road, for the words or the settings, names `marks`', J(named) === J(['store/commentAnchors.ts']) && J(doors) === J(['reorg/publishing.ts']), { named, doors });
   const whole = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, wholeUses(files.get(f) ?? '')]).filter(([, u]) => u.length > 0));
   ok('E5: no road passes the whole `pageSettings` object out (a spread, an argument, a stringify): only named keys, and the one alias read in publishing.ts', J(whole) === '{}', whole);
   return out;
@@ -139,8 +159,11 @@ const append = (file, code) => { const m = new Map(FILES); if (!m.has(file)) thr
 const MUTANTS = [
   ['a new file sends a Page out (a new sink)', () => { const m = new Map(FILES); m.set('store/newSink.ts', "export const send = (t: string) => fetch('/x', { body: t });"); return [m, door0]; }, /^E3: the sink files/],
   ['a blind sink starts to read a Page\'s text', () => [append('store/clipboard.ts', 'export const leak = (e: { text: string }) => e.text;'), door0], /^E3: a blind/],
+  ['a Page read for the Studio\'s two asks keeps its raw rows', () => [patch('store/studioApi.ts', 'text = forEgress(text).replace', 'text = text.replace'), { ...door0, studioPlain: (t) => t }], /^E2d|^E4/],
+  ['the Continuity Check sends her Page raw', () => [patch('reorg/ContinuityCheck.tsx', 'page: pageSent(now.page)', 'page: now.page'), door0], /^E2c/],
   ['the Tutor\'s selection stops going through the door', () => [patch('components/tutor/assemble.ts', 'const stretch = at >= 0 && whole !== undefined ? forEgress(whole, { start: at, end: at + rawStretch.length }) : forEgress(rawStretch);', 'const stretch = rawStretch;'), door0], /^E2/],
-  ['an export road reads the remarks', () => [patch('store/pageExport.ts', "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');", "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted') + (entry.pageSettings as { marks?: string }).marks;"), door0], /^E5: the remarks|^E5: each reads/],
+  ['an export road reads the remarks', () => [patch('store/pageExport.ts', "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');", "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted') + (entry.pageSettings as { marks?: string }).marks;"), door0], /^E5: her remarks|^E5: each reads/],
+  ['a second file opens the door for her remarks', () => [append('store/pageExport.ts', "import { commentCount } from './commentAnchors';"), door0], /^E5: her remarks/],
   ['a road passes the whole settings object out', () => [patch('store/scriptExport.ts', 'e.pageSettings?.template', 'e.pageSettings?.template && JSON.stringify(e.pageSettings) && e.pageSettings?.template'), door0], /^E5: no road passes/],
   ['a road that read nothing of the settings starts to', () => [append('store/proseDocx.ts', 'export const leakSettings = (e: { pageSettings?: { name?: string } }) => e.pageSettings?.name;'), door0], /^E5: the settings' roads are/],
   ['the door stops being the identity', () => [FILES, { forEgress: (t) => t + ' ' }], /^E1/],
