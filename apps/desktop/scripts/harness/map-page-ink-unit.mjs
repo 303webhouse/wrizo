@@ -11,6 +11,7 @@
 //   P7  the compass rose stands where its lines are drawn
 //   P8  the border is drawn inside the picture that is kept, and its inner line is where the land stops
 //   P9  the frame, the rose and the strap are drawn in the one ink and white
+//   P10 the door (pageMap.ts) reads and saves nothing
 //   M*  each of these goes red on a file spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-page-ink-unit.mjs
 import fs from 'node:fs';
@@ -119,6 +120,12 @@ const rules = (w) => {
     for (const re of banned) if (re.test(text)) bad.push(`${f}: ${re}`);
   }
   ok(bad.length === 0, 'P0 the two files are pure: numbers and path words only', bad.join('; '));
+}
+// the door itself draws on canvases, and reads and keeps nothing: no store, no storage, no network
+{
+  const door = src('studio/map/looks/pageMap.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const kept = [/localStorage/, /sessionStorage/, /indexedDB/, /persistence/, /\/store\/(?!ink')/, /\bfetch\(/, /XMLHttpRequest/, /sendBeacon/].filter((re) => re.test(door));
+  ok(door.includes('renderStroke') && kept.length === 0, 'P10 the door reads and saves nothing: no store but the ink drawing, no storage, no network', kept.join(' '));
 }
 const NAMES = {
   P1: 'the picture has 300 dots an inch at its printed size, with a little cut off each side', P2: 'her names read at 8 to 13 points, upright and turned',
