@@ -38,7 +38,9 @@ const cache = {};
 // the two files only a bundler can read, stood in for: the other lanes' looks, and the inlined worker
 const others = {};
 // and each look's hand for her rivers, roads and borders, which lives with the pen (NOMAD, Dec 24; sand-lines-unit.mjs holds it)
-const STOOD = { './lines': {}, './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
+// PARKED - SUPERSEDED (MAPS, Dec 24: taken by its name alone, the stand-in for the looks' `./lines` also took land/cover's own `./lines`, so her land's growing found no linesOf). The original, verbatim; its successor follows:
+//   const STOOD = { './lines': {}, './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
+const STOOD = { './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
 const load = (name) => {
   if (cache[name]) return cache[name].exports;
   const out = ts.transpileModule(src(`${name}.ts`), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
@@ -46,6 +48,7 @@ const load = (name) => {
   const at = name.split('/').slice(0, -1);
   new Function('require', 'module', 'exports', out)((p) => {
     if (STOOD[p]) return STOOD[p];
+    if (p === './lines' && at.join('/') === 'map/looks') return {};   // the looks' own lines.ts, and only that one: their hands, which live with the pen
     if (!p.startsWith('.')) throw new Error(`a drawing file imports ${p}`);
     const parts = [...at];
     for (const s of p.split('/')) { if (s === '..') parts.pop(); else if (s !== '.') parts.push(s); }
