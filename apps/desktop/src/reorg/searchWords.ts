@@ -138,6 +138,10 @@ export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "visual-comic": ["comic", "manga", "graphic novel", "panels"],
   "visual-storyboard": ["storyboards", "shots", "frames", "shot list"],
   "visual-map": ["world map", "places", "geography", "floor plan"],
+  "visual-character": ["model sheet", "turnaround", "expressions"],
+  "visual-beats": ["beats"],
+  "visual-dummy": ["dummy", "picture book", "page turns"],
+  "visual-spread": ["double page"],
 };
 
 const TABLE: Record<SearchKind, Readonly<Record<string, readonly string[]>>> = { preset: PRESET_SEARCH, structure: STRUCTURE_SEARCH, deck: DECK_SEARCH };

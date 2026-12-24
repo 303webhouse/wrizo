@@ -2,9 +2,12 @@ import type { Box, SheetShape } from '../types';
 import { listOf } from '../reorg/railData';
 import { boardName } from './entryText';
 import { sceneRows } from './scriptScenes';
+import { planRows, titleOfText } from '../reorg/backMenu/planOps';
+import { getJournalEntry, getPagePlanIds } from './persistence';
 import { liveBoxes } from './boxTombstones';
 import { newSheet } from './inkSheet';
 import { bottomOf, AFTER_HERS } from './visualPresets';
+import { namedKindOf } from './boardKind';
 
 // DEAL FROM HER PAGES (PRESETS-B; Fable, Dec 24, next wave two 1b; VISUAL 4.1 and 4.6). Pure reading of her Project, and the frames. No AI; only at her press; nothing is ever added by itself. A Sheet arrives
 // empty, in her order; the Card under it carries the Section's name, or the scene's heading, in her words, and the way back to it (`sourceEntryId`, as the heading Card of Board This Scene does). The match
@@ -52,5 +55,25 @@ export function dealParts(parts: readonly HerPart[], { shape, across }: { shape:
       { ...newSheet(shape, newId(), y, ++z), x, w, h, groupId },
       { id: newId(), kind: 'text', x, y: y + h + GAP, w, h: CARD_H, z: ++z, groupId, text: part.name, sourceEntryId: part.from, portedAt: now } as Box,
     ];
+  });
+}
+
+// ---------------------------------------------------------------------------- her Plans, for the Beat Board (Fable, Dec 24: "one frame for each row of her Plan ... Several Plans: it asks which. No Plan: twelve")
+
+export interface HerPlan { id: string; name: string; rows: string[] }
+
+/** The Project's Plans that hold rows: its Boards that are Plans, and each Page's own. */
+export function herPlans(drawerId: string, untitled: string): HerPlan[] {
+  const list = listOf(drawerId);
+  const pages = list.docs.flatMap((d) => d.parts);
+  const ids = new Set<string>();
+  for (const p of pages) for (const id of getPagePlanIds(p.id)) ids.add(id);
+  for (const b of [...list.docs.flatMap((d) => d.boards), ...list.boards.map((x) => x.board)]) if (namedKindOf(b) === 'plan') ids.add(b.id);
+  return [...ids].flatMap((id) => {
+    const board = getJournalEntry(id);
+    if (!board || board.deletedAt) return [];
+    const rows = planRows(board.boxes, new Set(), (b) => titleOfText(b.entryId ? getJournalEntry(b.entryId)?.text : '')).map((r) => r.title.trim()).filter(Boolean);
+    const owner = pages.find((p) => getPagePlanIds(p.id).includes(id));
+    return rows.length ? [{ id, rows, name: boardName(board.text, owner ? boardName(owner.text, untitled) : untitled) }] : [];
   });
 }

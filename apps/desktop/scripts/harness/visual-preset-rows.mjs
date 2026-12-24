@@ -31,13 +31,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
 // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
 //>const IDS = ['visual-thumbnail', 'visual-comic', 'visual-storyboard', 'visual-map'];
-const IDS = ['visual-map', 'visual-thumbnail', 'visual-comic', 'visual-storyboard'];
+// PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+//>const IDS = ['visual-map', 'visual-thumbnail', 'visual-comic', 'visual-storyboard'];
+const IDS = ['visual-map', 'visual-thumbnail', 'visual-comic', 'visual-storyboard', 'visual-character', 'visual-beats', 'visual-dummy', 'visual-spread'];
 // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
 //>const NAMES = ['Thumbnail Sheet', 'Comic Pages', 'Storyboard', 'Map'];
-const NAMES = ['Map', 'Thumbnail Sheet', 'Comic Pages', 'Storyboard'];
+// PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+//>const NAMES = ['Map', 'Thumbnail Sheet', 'Comic Pages', 'Storyboard'];
+const NAMES = ['Map', 'Thumbnail Sheet', 'Comic Pages', 'Storyboard', 'Character Sheet', 'Beat Board', 'Book Dummy', 'Spread'];
 // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
 //>const MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
-const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.'];
+// PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+//>const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.'];
+const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.'];
 const COMIC_LINE = 'Blank comic pages to rough in, one Sheet for each page.';
 const COMIC_MUST = 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.';
 const THUMB_ASK = 'What is the one thing this page must show?';
@@ -160,7 +166,9 @@ await withHarness(async (app) => {
     const p = await picker();
     ok(`P1 [${tag}] [PRESETS successor] the Visual door stands before the Guide and opens the four presets, each with its name and "It Makes", each reachable`, dressed && pickerGood(p), { worn: w, p });
     const ratios = await pickerMarks();
-    ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    // PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+    //>ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 8 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
     await press(qOf('visual-comic', PICKER));
     const n = await note(PICKER);
     await escape();
@@ -207,7 +215,9 @@ await withHarness(async (app) => {
     const n = await note(TAB);
     const still = await run(app, 'return location.hash;');
     ok(`B1 [${tag}] [PRESETS successor] in the Boards tab the Visual door opens the four, each with its name and "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && pickerGood(p) && noteGood(n) && still === hash, { worn: w, p, n, hash, still });
-    ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    // PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+    //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 8 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
     await escape();
   }
 

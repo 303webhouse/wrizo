@@ -490,6 +490,11 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualComicEg: "The first eight pages of a comic about a night ferry.",
   visualMapLine: "A Map Board: randomize a land or draw your own, and stand places on it.",
   visualMapDoes: "Randomize Terrain makes you a land. Draw Terrain lets you draw your own coast, rivers and hills. See it flat or standing up, and stand your places on it.",
+  visualBeatsName: "Beat Board",
+  visualDummyDoes: "Rough each spread as the book will open. Look at where the page turns fall and what waits on the far side.",
+  visualDummyPrompt: "What makes her turn this page?",
+  visualSpreadLine: "A single double page to work out.",
+  visualSpreadDoes: "Lay out two facing pages as one picture: where the eye starts, where the words sit, what crosses the fold.",
   // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
   sectionsPresets: 'Presets',
   railTemplates: 'Presets',
