@@ -29,18 +29,16 @@ const boardsOf = (drawerId: string, t: Say): { boards: WorldBoard[]; people: str
   const { boards, room } = worldOf(drawerId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') });
   return { boards, people: room.people.board, timeline: room.timeline.board };
 };
-const isPersonCard = (boxes: Box[], c: Box, word: string): boolean => c.cardKind === 'person' || kindsOn(boxes).some((k) => k.id === c.cardKind && (nameKey(k.name) === 'person' || nameKey(k.name) === nameKey(word)));
-
-/** what has a Card on one of her Project's Boards already, as the keys above */
+/** what has a Card on one of her Project's Boards already, as the keys above: a name any Card of hers carries, whatever its kind, and an event a Card holds */
 export function filedAlready(drawerId: string, t: Say): Set<string> {
   const out = new Set<string>(), events = { event: t('eventKind'), when: t('eventFieldWhen') };
   for (const b of boardsOf(drawerId, t).boards) {
     const boxes = liveBoxes(b.boxes), place = placeKindId(boxes), kinds = eventKindIds(boxes, events.event);
     for (const c of boxes) {
       if (c.kind !== 'text') continue;
-      if (c.cardKind === place) out.add(placeKey(cardName(c)));
-      else if (isPersonCard(boxes, c, t('peopleKindPerson'))) out.add(personKey(cardName(c)));
-      else if (c.cardKind && kinds.has(c.cardKind)) out.add(eventKey({ when: whenOf(boxes, c, events) ?? '', sentence: (c.text ?? '').trim() }));
+      const name = cardName(c);
+      if (name) { out.add(placeKey(name)); out.add(personKey(name)); }
+      if (c.cardKind && kinds.has(c.cardKind)) out.add(eventKey({ when: whenOf(boxes, c, events) ?? '', sentence: (c.text ?? '').trim() }));
     }
   }
   return out;
@@ -79,7 +77,7 @@ export function fileCards(o: { drawerId: string; here: string; drawn?: Drawn; ro
     });
   }
   if (rows.people.length) {
-    const id = seen.people ?? (() => { const f = firstMark('people'); return make(t(f.nameTerm), f.boxes(t, now, generateId)); })();
+    const id = seen.people ?? (() => { const { nameTerm, boxes: starting } = firstMark('people'); return make(t(nameTerm), starting(t, now, generateId)); })();
     write(id, !seen.people, (was) => {
       const out = withPeopleKinds(was, t, now);
       const kind = kindsOn(out).find((k) => k.id === 'person')?.id ?? kindsOn(out).find((k) => nameKey(k.name) === nameKey(t('peopleKindPerson')))?.id ?? 'person';
@@ -97,7 +95,7 @@ export function fileCards(o: { drawerId: string; here: string; drawn?: Drawn; ro
     });
   }
   if (rows.events.length) {
-    const id = seen.timeline ?? (() => { const f = firstMark('timeline'); return make(t(f.nameTerm), f.boxes(t, now, generateId)); })();
+    const id = seen.timeline ?? (() => { const { nameTerm, boxes: starting } = firstMark('timeline'); return make(t(nameTerm), starting(t, now, generateId)); })();
     write(id, !seen.timeline, (was) => {
       let out = withEventKind(was, t, now);
       const ids: string[] = [];

@@ -120,7 +120,8 @@ async function run(app, part) {
       window.wrizoCreateJournalPage({ id: 'st-wb', text: ${J(`World Bible\n${WB}`)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: at });
       window.wrizoCreateJournalPage({ id: 'st-c2', text: ${J(`Chapter 2\n${C2}`)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z' });
       window.wrizoCreateJournalPage({ id: 'st-b', text: 'Saltwater board', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z',
-        boxes: [{ id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen.', x: 0.42, y: 0.4, w: 0.2, h: 0.12, z: 1 }, { id: 'st-tax', kind: 'text', text: 'Who taxes the harbour?', x: 0.7, y: 0.1, w: 0.2, h: 0.08, z: 2 }],
+        // File It files places on her Places Board (the one that holds the Place kind): this is hers. No Card of hers takes the kind, so what the checks count of her two Cards stands
+        boxes: [{ id: 'st-kind', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'studio-place', name: 'Place', fields: [] } }, { id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen.', x: 0.42, y: 0.4, w: 0.2, h: 0.12, z: 1 }, { id: 'st-tax', kind: 'text', text: 'Who taxes the harbour?', x: 0.7, y: 0.1, w: 0.2, h: 0.08, z: 2 }],
       });
       window.wrizoPatchEntry('st-b', { pageLinks: [{ id: 'st-l1', aEntryId: 'st-b', bEntryId: 'st-wb', createdAt: at, updatedAt: at }] });
       ${noAi ? "window.wrizoPrefs.set('noAi', { on: true });" : ''}
@@ -154,7 +155,9 @@ async function run(app, part) {
   await seed({ studioOn: false });
   await openBoard();
   const all = { kept: await ev("localStorage.getItem('wrizo-studio')"), dom: await studioDom(), calls: await studio() };
-  ok('SC1b EVERYONE: on a device that has said nothing, Find Places and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('Find Places') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
+  // SUCCESSOR (TUTOR-B, Dec 24; File It): the button is File It now. The old line, verbatim:
+  // PARKED: ok('SC1b EVERYONE: on a device that has said nothing, Find Places and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('Find Places') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
+  ok('SC1b [successor] EVERYONE: on a device that has said nothing, File It and What\'s Missing? are on the Board\'s Feedback tab, and drawing them makes no Studio request', all.kept === null && !!all.dom && all.dom.buttons.includes('File It') && all.dom.buttons.includes("What's Missing?") && all.calls.length === 0, all);
 
   return; }
 
@@ -427,15 +430,19 @@ async function run(app, part) {
   // ---- SC21 File It: people and dates too, each on its own Board, and one Undo ----
   await seed({ studioOn: true });
   await ev(`window.__people = [{ name: 'Orrin', sentence: ${J(S[1])}, pageId: 'st-wb' }]; window.__events = [{ when: 'On clear nights', sentence: ${J(S[6])}, pageId: 'st-wb' }]; null`);
+  // and this Board holds no Place kind: a Places Board is made for the place
+  await ev("window.wrizoPatchEntry('st-b', { boxes: JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'st-b').boxes.filter((b) => b.id !== 'st-kind') }); window.wrizoFlushNow(); null");
   await openBoard();
   await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1300);
   const groups = await ev("[...document.querySelectorAll('[data-studio-group]')].map((g) => g.dataset.studioGroup + ':' + g.querySelectorAll('.wz-studio-row').length)");
-  await tick('[data-studio-row="Orrin"]'); await tick('[data-studio-row="On clear nights"]');
+  await tick('[data-studio-row="Orrin"]'); await tick('[data-studio-row="On clear nights"]'); await tick('[data-studio-row="Tern Light"]');
   await press('[data-studio-add]'); await sleep(1800);
   const all = () => ev("(() => { window.wrizoFlushNow?.(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board').map((e) => ({ id: e.id, name: e.text, gone: !!e.deletedAt, cards: (e.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ text: b.text, kind: b.cardKind, fields: b.fields })) })); })()");
   const after21 = await all();
   const person = after21.find((b) => b.cards.some((c) => c.kind === 'person' && c.text.startsWith('Orrin\n')));
   const time = after21.find((b) => b.cards.some((c) => c.text === S[6] && Object.values(c.fields || {}).includes('On clear nights')));
+  const placesBoard = after21.find((b) => b.name === 'Places' && b.cards.some((c) => c.text.startsWith('Tern Light\n')));
+  ok('SC21c a place goes on a Places Board, made where the Project has none', !!placesBoard && placesBoard.id !== 'st-b', { after21 });
   ok('SC21a one list in three groups; a person is filed on a People Board and a dated event on a Timeline Board, both made where the Project had none, each in her words', J(groups) === J(['places:6', 'people:1', 'timeline:1']) && !!person && !!time && person.id !== 'st-b' && time.id !== 'st-b' && person.id !== time.id, { groups, after21 });
   await press('[data-studio-undo]'); await sleep(1500);
   const undone21 = await all();
