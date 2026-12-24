@@ -3,7 +3,7 @@
 //   THE COVER: one small number for each of the 96 by 60 squares: nothing, woods, marsh, no stream. Held as text (`holdCover`): an empty one is nothing at all, a full one under 2 KB. A land kept before has none, which reads as
 //   nothing everywhere; one written in a later way reads as null, so the caller leaves it as it is and never writes over it.
 //   A RANDOM LAND grows its own: woods on sheltered low ground away from the shore and the high ground, never one tree alone; marshes on flat ground by a river's mouth or a lake. The same land, the same woods, and a small
-//   lift or cut of the land moves them only a little (the noise is laid from where her highest ground stands, which Sea and Hills do not move).
+//   lift or cut of the land moves them only a little (the noise is laid by the land's shape and side, which Sea and Hills do not change).
 //   THE APP'S STREAMS go where the cover says "no stream" (her Clear); a land she drew has none. `lines.ts` still works them out; this only says which are left.
 //   HER LINES (a river, a road, a border) are her pen's own strokes: a river widens as it goes and stops at the shore; a road's end catches on a place.
 // Points are in map units, 1600 across and 1000 down, as `hand.ts` has them.
@@ -118,9 +118,9 @@ export function grow(land: Land, amount = 1): Cover {
     if ((r.end === 'sea' || r.end === 'lake') && Math.max(...r.widths) >= 2) mouths[r.cells[r.cells.length - 1]] = 1;
   }
   const toStream = away((k) => stream[k] === 1), toMouth = away((k) => mouths[k] === 1), toLake = away((k) => lake[k] === 1);
-  // the noise is laid from where her highest ground is: Sea lifts and Hills stretches the land without moving it
-  let peak = 0; for (let k = 1; k < N; k += 1) if (z[k] > z[peak]) peak = k;
-  const n = (k: number, size: number, seed: number): number => { const x = ((k % W) * CELL) / size, y = Math.floor(k / W) / CY / size; return (noise(seed + peak, x, y) + 0.5 * noise(seed + peak + 17, x * 2, y * 2) + 0.25 * noise(seed + peak + 34, x * 4, y * 4)) / 1.75; };
+  // the noise is laid by the land's shape and side, which Sea and Hills never change, so they move her woods only as far as they move her ground
+  let lay = 0; for (const c of `${land.shape} ${land.side}`) lay = (lay * 31 + c.charCodeAt(0)) % 100003;
+  const n = (k: number, size: number, seed: number): number => { const x = ((k % W) * CELL) / size, y = Math.floor(k / W) / CY / size; return (noise(seed + lay, x, y) + 0.5 * noise(seed + lay + 17, x * 2, y * 2) + 0.25 * noise(seed + lay + 34, x * 4, y * 4)) / 1.75; };
   const h = (k: number): number => (z[k] - SEA) / (255 - SEA);
 
   // marsh: flat wet ground by a mouth or round a lake
