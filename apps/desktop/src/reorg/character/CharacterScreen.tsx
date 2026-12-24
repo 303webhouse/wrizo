@@ -12,6 +12,7 @@ import { withKeptHere, withKeptHereUndone, PORTRAIT } from '../../store/keptNew'
 import { leftOpen } from '../../store/leftOpen';
 import { withCardText } from '../../store/textMarks';
 import { registerFlush } from '../../store/flushRegistry';
+import { liveBoxes } from '../../store/boxTombstones';
 import { flushNow, getJournalEntry, subscribe } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { placeOfEntry, sectionsOf } from '../../store/place';
@@ -85,7 +86,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   };
   const flushRef = useRef(flush);
   flushRef.current = flush;
-  useEffect(() => { const off = registerFlush(() => flushRef.current()); return () => { off(); flushRef.current(); }; }, []);
+  useEffect(() => { const unregister = registerFlush(() => flushRef.current()); return () => { unregister(); flushRef.current(); }; }, []);
   useEffect(() => { if (!held.current) setText(nameAndWords(card?.text ?? '')); }, [card?.id, card?.text]);
   const type = (next: { name: string; words: string }) => {
     setText(next);
@@ -95,7 +96,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   };
 
   const apply = (change: (boxes: Box[]) => Box[]) => { flushRef.current(); writeBoard(boardId, change); };
-  const boxes = place ? (getJournalEntry(boardId)?.boxes ?? []).filter((b) => !b.deletedAt && !b.purgedAt) : [];
+  const boxes = place ? liveBoxes(getJournalEntry(boardId)?.boxes ?? []) : [];
   const open = card ? leftOpen(boxes, card, t) : null;
   const asks = useMemo(() => Object.fromEntries((open?.lines ?? []).map((l) => [l.id, l.ask])), [open?.lines.map((l) => `${l.id}:${l.ask}`).join('|')]);
 
@@ -108,7 +109,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   const keep = {
     here: true,
     press: (value: CardValue) => {
-      const was = getJournalEntry(boardId)?.boxes?.find((b) => b.id === cardId)?.fields?.[PORTRAIT];
+      const was = liveBoxes(getJournalEntry(boardId)?.boxes ?? []).find((b) => b.id === cardId)?.fields?.[PORTRAIT];
       apply((prev) => withKeptHere(prev, cardId, value));
       return () => apply((prev) => withKeptHereUndone(prev, cardId, value, was));
     },
@@ -220,7 +221,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
         <textarea className="wz-who-bio" aria-label={t('whoAbout')} value={text.words} placeholder={t('whoAbout')} rows={2} onChange={(e) => type({ ...text, words: e.target.value })} onPaste={wall} onDrop={wall} data-who-bio="" />
         <CardFacts key={cardId} face boardId={boardId} boxes={boxes} card={card} apply={apply} asks={asks}
           pages={() => sectionsOf(placeOfEntry(place.board), 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
-          boards={() => place.boards.filter((b) => b.id !== boardId).map((b) => ({ id: b.id, title: b.name, boxes: b.boxes ?? [] }))} />
+          boards={() => place.boards.filter((b) => b.id !== boardId).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes ?? []) }))} />
         {family && (
           <div className="wz-who-family" data-who-family="">
             <h2>{t('chartFamily')}</h2>
@@ -250,7 +251,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
           {!years.length && <p className="wz-who-quiet">{t('whoNoEvents')}</p>}
           {years.map((y) => {
             const age = me.born && y.when ? ageAt(me.born, y.when) : null;
-            const eventBoard = place.boards.find((b) => (b.boxes ?? []).some((x) => x.id === y.event.card));
+            const eventBoard = place.boards.find((b) => liveBoxes(b.boxes ?? []).some((x) => x.id === y.event.card));
             return (
               <button key={y.event.card} type="button" className="wz-who-year" data-who-year={y.event.card} onClick={() => { if (!eventBoard) return; flushRef.current(); navigate(`/page/${eventBoard.id}`, { state: { openCardId: y.event.card, fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name } }); }}>
                 <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age ?? ''}</u>
