@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 7;
+const EXPECTED = 11;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const store = new Map();
@@ -63,6 +63,21 @@ try {
   ok('F6 drawn as the chart lays it out: partners side by side, children below, nobody on anybody', !!h && !!t && !!m && !!j && h.y === t.y && m.y > h.y && j.y === m.y && Math.abs(h.x - t.x) >= h.w && Math.abs(m.x - j.x) >= m.w, [h, t, m, j]);
   store.set('ppl', { ...store.get('ppl'), boxes: boxes().map((b) => (b.id === 'jory' ? { ...b, deletedAt: '2026-12-24T04:00:00Z' } : b)) });
   ok('F7 a Card in the Trash leaves it, and the rest stand', !seat('jory') && !cast().people.some((p) => p.card === 'jory') && !!seat('maren'), cast().seats);
+
+  // THE FOUR SMALL ONES (Fable, Dec 24, 8:32 am): partners by two lines, an only child straight under its parent, names never under 8 pt
+  builds = T.pressLine(builds, tamLine.id, true, '2026-12-24T05:00:00Z');
+  const partner = cast().paths.find((p) => p.id.startsWith('line:partner'));
+  ok('F8 partners are joined by two lines, as in the family chart', !!partner && (partner.d.match(/M /g) || []).length === 2, partner);
+  store.set('ppl', { ...store.get('ppl'), boxes: [card('solo', 'person', 'Solo'), card('only', 'person', 'Only Child', { parent: link('solo') })] });
+  builds = T.pressPerson(T.pressPerson(builds, 'solo', true, '6'), 'only', true, '6');
+  const kid = cast().paths.find((p) => p.id.startsWith('line:parent:solo'));
+  ok('F9 an only child\'s line is straight: one stroke down, no kink', !!kid && /^M [\d.]+ [\d.]+ V [\d.]+$/.test(kid.d), kid);
+  const sibs = (n, name) => [card('ma', 'person', 'Mother'), ...Array.from({ length: n }, (_, i) => card('s' + i, 'person', name + ' ' + i, { parent: link('ma') }))];
+  const fill = (n, name) => { store.set('ppl', { ...store.get('ppl'), boxes: sibs(n, name) }); builds = { kind: 'tree', board: { id: 'ppl', at: '1' } }; for (const x of sibs(n, name)) builds = T.pressPerson(builds, x.id, true, '7'); return cast(); };
+  const six = fill(6, 'Wilhelmina');
+  ok('F10 six in a row stand upright at 8 pt or more', six.turned === false && (624 / six.width) * 15 >= 10.6, [six.width, six.turned]);
+  const nine = fill(9, 'Wilhelmina');
+  ok('F11 a wider generation is Turned, where it prints at 8 pt or more', nine.turned === true && (864 / nine.width) * 15 >= 10.6, [nine.width, nine.turned]);
 } catch (e) { ok('F0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `FAMILY-TREE VERIFY: PASS - ${n}/${EXPECTED}` : `FAMILY-TREE VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);

@@ -55,6 +55,12 @@ export function TreeShows({ entry, onBack, onUp, onDown, onTrash, canUp, canDown
         </label>
         <span className="reorg-parts-words reorg-parts-builds" data-builds="">{t('refsBuildsItself')}</span>
       </div>
+      <div className="wz-shows-from">
+        <span>{t('worldStands')}</span>
+        <span className="wz-shows-parts">
+          {(['upright', 'turned'] as const).map((v) => <button key={v} type="button" className="wz-shows-part" data-tree-stands={v} aria-pressed={!!tree && tree.turned === (v === 'turned')} onClick={() => press((b, at) => ({ ...b, stands: { v, at } }))}>{t(v === 'turned' ? 'worldTurned' : 'worldUpright')}</button>)}
+        </span>
+      </div>
       {tree && tree.houses.length > 0 && (
         <div className="wz-shows-from" data-tree-house="">
           <select data-tree-house-pick="" aria-label={t('worldPartHouse')} value={chosen?.card ?? ''} onChange={(e) => setHouse(e.target.value)}>
