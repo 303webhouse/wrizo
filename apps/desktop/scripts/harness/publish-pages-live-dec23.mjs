@@ -18,7 +18,7 @@ const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log
 const PARA = 'The morning light came in low across the table, and she began to write what she had been carrying for weeks: the long walk to the mill, the way the water sounded under the boards, and the one sentence that had refused to come until now';
 const text = (n) => Array.from({ length: n }, (_, i) => `${PARA}. ${PARA.slice(0, PARA.indexOf(' ', 60 + (i % 5) * 23))}.`).join('\n');
 const SETUP = (name) => ({ margins: 'normal', lineSpacing: 1.6, ...(name ? { name } : {}), pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'Working copy' }, footers: { on: true, text: 'Draft 2' } });
-const FIGURE = '```figure:table Cargo landed\n' + Array.from({ length: 24 }, (_, i) => `row ${i} | ${i * 3}`).join('\n') + '\n```';
+const FIGURE = '```figure:table Cargo landed\n| Hold | Tons |\n| --- | --- |\n' + Array.from({ length: 24 }, (_, i) => `| Hold ${i} | ${i * 3} |`).join('\n') + '\n```';
 const WITH_FIGURE = `${text(5)}\n${FIGURE}\n${text(3)}`;
 const DOCS = {
   mill: [['pp-1', text(10), SETUP('Chapter One')], ['pp-2', text(12), SETUP('Chapter Two')], ['pp-3', text(6), SETUP('Chapter Three')]],
