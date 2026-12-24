@@ -55,6 +55,11 @@ async function checks(src) {
   ok('D5 a table with its saved facts line keeps one line of drawing to a line (the facts line has its own)', !!tn && tn.includes('data-lines="7"') && (tn.match(/md-fig-ln/g) ?? []).length === 7 && tn.includes('md-fig-facts'), tn);
   const ch = rowOf(chtI);
   ok('D6 a chart\'s lines are drawn as bars one to a line until the drawer stands, each by its share of the largest', !!ch && ch.includes('--v:1.0000') && ch.includes('--v:0.5000') && ch.includes('data-lines="4"') && (ch.match(/md-fig-ln/g) ?? []).length === 4, ch);
+  const NOTED = F.makePicture('ab12cd34ef', 640, 480, 'Cap <x>', [['note', 'By "Ada"']]);
+  const BARE = F.makePicture('ab12cd34ef', 640, 480, '');
+  const rowFor = (line) => { const fl = F.figureLineAt([line], 0); return fl ? F.figureRowHtml(fl, line) : ''; };
+  const under = rowFor(NOTED), bare = rowFor(BARE);
+  ok('D7 a picture\'s caption and Note stand under it, carried in attributes with no text of their own and escaped; a picture with neither has nothing under it', under.includes('class="md-fig md-fig-pcap"') && under.includes('data-t="Cap &lt;x&gt;"') && under.includes('data-n="By &quot;Ada&quot;"') && !bare.includes('md-fig-pcap') && textOf(under) === NOTED, { under, bare });
   const all = lines.map((l, i) => [l, rowOf(i)]).filter(([, h]) => h);
   ok('L1 every figure line\'s markup carries its own characters once and no other text (the 1:1 law)', all.length > 20 && all.every(([l, h]) => textOf(h) === l), all.find(([l, h]) => textOf(h) !== l));
   ok('L2 words that would break a tag or an attribute are escaped: the markup holds their characters and no tag of hers', !!rowOf(at(NASTY.split('\n')[0])) && !/<b>|<i>/.test(rowOf(at(NASTY.split('\n')[0]))) && rowOf(at(NASTY.split('\n')[0])).includes('data-t="Cap &lt;i&gt;tion&lt;/i&gt; &quot;q&quot;"'), rowOf(at(NASTY.split('\n')[0])));
@@ -104,6 +109,7 @@ async function checks(src) {
   return out;
 }
 const MUTANTS = [
+  ['the caption is not drawn under the picture', mut("const under = f.caption || note ?", "const under = false ?"), /^D7\b/],
   ['a table\'s drawing has one line too many', mut("out.push('<span class=\"md-fig-ln md-fig-foot\"></span>');\n  return out.join('');\n}\n\n/** A chart", "out.push('<span class=\"md-fig-ln md-fig-foot\"></span><span class=\"md-fig-ln\"></span>');\n  return out.join('');\n}\n\n/** A chart"), /^D3\b|^D5\b/],
   ['the line is not set down in the row', mut("const hidden = (raw: string): string => `<span class=\"md-fig-raw\">${esc(raw)}</span>`;", "const hidden = (_raw: string): string => '';"), /^L1\b/],
   ['her words are not escaped', mut("const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');", "const esc = (s: string): string => s;"), /^L1\b|^L2\b/],

@@ -82,7 +82,10 @@ export function figureRowHtml(fl: FigLine, raw: string): string {
   const f = fl.fig;
   if (f.kind === 'picture') {
     const ratio = `${f.w ?? 4}/${f.h ?? 3}`;
-    return `<span class="md-fig md-fig-picture" contenteditable="false" data-fig="picture" data-file="${esc(f.id ?? '')}" style="--fa:${ratio};--fw:${fitOf(f)}%;background-image:var(--figf-${esc(f.id ?? '')},none)">${hidden(raw)}</span>`;
+    const note = f.attrs.find(([k]) => k === 'note')?.[1] ?? '';
+    // its caption and its Note under it, drawn from attributes (no text of their own): the box is the picture's own, the words stand below it, as wide as the picture
+    const under = f.caption || note ? `<span class="md-fig md-fig-pcap" contenteditable="false" aria-hidden="true" data-fig="picture" style="--fw:${fitOf(f)}%" data-t="${esc(f.caption)}" data-n="${esc(note)}"></span>` : '';
+    return `<span class="md-fig md-fig-picture" contenteditable="false" data-fig="picture" data-file="${esc(f.id ?? '')}" style="--fa:${ratio};--fw:${fitOf(f)}%;background-image:var(--figf-${esc(f.id ?? '')},none)">${hidden(raw)}</span>${under}`;
   }
   if (fl.k > 0) return `<span class="md-fig md-fig-body" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
   const art = f.kind === 'table' ? tableLines(f, fl.n) : chartLines(f, fl.n);

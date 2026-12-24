@@ -56,7 +56,7 @@ try { await withHarness(async (app) => {
   await open(NONE_ID);
   const noneEnd = await timeKeys('end');
   await open(FIG_ID);
-  const drawn = await ev(`({ heads: document.querySelectorAll('${ED} .md-fig-head').length, pics: document.querySelectorAll('${ED} .md-fig-picture').length, rows: document.querySelectorAll('${ED} .wz-row').length })`);
+  const drawn = await ev(`(() => { const ed = document.querySelector('${ED}'); return { heads: ed.querySelectorAll('.md-fig-head').length, pics: ed.querySelectorAll('.md-fig-picture').length, rows: ed.querySelectorAll('.wz-row').length }; })()`);   // the first editor is hers; a later one is the page-break measure's copy
   ok('FA the page with figures draws all forty (every row is on the page), so the check measures a page that shows them', drawn.heads + drawn.pics === 40, J(drawn));
   const figEnd = await timeKeys('end');
   const figNear = await timeKeys('near');
