@@ -134,7 +134,7 @@ await withHarness(async (app) => {
   await press('[data-p3-seen="half"]'); const half = await look(); await frame('nomad-half-2560');
   await press('[data-p3-seen="whole"]'); const whole = await look(); await frame('nomad-whole-2560');
   await press('[data-p3-seen="head"]'); const head = await look(); await frame('nomad-head-2560');
-  ok('P10 at Half the head stands near the top; at rest twice as fine; the foot marks solid; the floor only with the feet, and the cut fades', half.pic.top <= 0.16 && half.pic.fine >= 1.9 && half.css.solid && !half.css.shadow && half.css.mask && whole.css.shadow && !whole.css.mask && !head.css.shadow && head.css.mask, { half, whole: whole.css, head: head.css });
+  ok('P10 at Half the head stands near the top, at Head it stands high; at rest twice as fine; the foot marks solid; the floor only with the feet, and the cut fades', half.pic.top <= 0.16 && head.pic.top <= 0.27 && half.pic.fine >= 1.9 && half.css.solid && !half.css.shadow && half.css.mask && whole.css.shadow && !whole.css.mask && !head.css.shadow && head.css.mask, { half, whole: whole.css, head: head.css });
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
