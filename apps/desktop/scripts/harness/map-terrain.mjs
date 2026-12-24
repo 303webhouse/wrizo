@@ -92,7 +92,7 @@ await withHarness(async (app) => {
   const undid = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
   await sleep(1500);
   const undone = await state();
-  ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
+  ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
 
   // a land is kept (again): nothing is offered over it, and the dice tray's Terrain tab is the way in
   await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 900);

@@ -1071,6 +1071,8 @@ export function BoardEditor({ id }: { id: string }) {
   const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
+  // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
+  useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => setTerrainOpen(true) } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
   if (!initialEntry) return null;
