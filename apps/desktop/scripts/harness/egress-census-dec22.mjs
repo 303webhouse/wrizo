@@ -36,7 +36,9 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
 // (TRUST, Dec 24: store/notesRoad.ts, From My Notes' road. It carries the words of the notes box, at her press, after "I Agree", never with No AI on; it reads no Page, no settings and no entry.)
 // (Fable, Dec 24, the L116 join: mobile/landPicture.ts. It paints a Board's land on the phone from the land, its cover and its look, which it is handed; its object URL is the img on the phone's screen. Nothing is sent or saved.)
+// (INK, Dec 24, People in 3D: studio/person3d/open.ts fetches the app's own file of shapes and sends nothing; studio/person3d/PersonWindow.tsx hands the browser's own download one picture of the person on her screen, at her press, named by the name on the Card.)
 const BLIND = [
+  'studio/person3d/PersonWindow.tsx', 'studio/person3d/open.ts',
   'mobile/landPicture.ts',
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',

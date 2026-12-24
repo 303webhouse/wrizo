@@ -1,0 +1,206 @@
+// PEOPLE IN 3D, THE WINDOW (INK; Fable's brief people-3d-brief-dec24.md §1). On the Character screen: the person stands where the figure stands, and the sliders come in at the right, over the lines and the
+// Timeline, in six tabs. Drawn only when something changed; nothing loops behind her writing; the graphics memory is given back when she leaves. Nothing is written until she presses Use as Portrait.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import type { DeskTermId } from '../../store/deskLexicon';
+import type { CardValue } from '../../types';
+import { BEARDS, CLOTHS, DETAILS, EYES, HAIRS, HORNS, LOOKS, OUTFITS, P3_VERSION, SKINS, STANCES, STYLES, anyone, toNumbers, type Look, type PersonState } from './numbers';
+import './person3d.css';
+import { openView, type PersonView } from './open';
+import { DETAIL_TERM, TERMS } from './words';
+
+type Tab = 'people' | 'body' | 'face' | 'hair' | 'clothes' | 'mood';
+const TABS: readonly Tab[] = ['people', 'body', 'face', 'hair', 'clothes', 'mood'];
+type Seen = 'head' | 'half' | 'whole';
+type Part = 'all' | 'skin' | 'body';
+
+const svg = (children: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{children}</svg>;
+const SEEN_MARK: Record<Seen, ReactNode> = {
+  head: svg(<><circle cx="12" cy="10" r="6.500" /><path d="M8.500 20c.6-2 1.800-3 3.500-3s2.900 1 3.500 3" /></>),
+  half: svg(<><circle cx="12" cy="7" r="4" /><path d="M5 21c0-5 3-8 7-8s7 3 7 8" /></>),
+  whole: svg(<><circle cx="12" cy="4.500" r="2.500" /><path d="M8 9h8l1 6h-2l-.5 7h-3l-.5-5-.5 5h-3l-.5-7H7z" /></>),
+};
+const LOOK_MARK: Record<Look, ReactNode> = {
+  ink: svg(<><path d="M14 4l6 6-9 9H5v-6z" /><path d="M5 19l6-6" /></>),
+  painted: svg(<><path d="M20 4c-5 1.500-9 5-11 9l2 2c4-2 7.500-6 9-11z" /><path d="M9 13c-3 .5-3.500 3-5 5 3 1 7 .5 7-3" /></>),
+  stone: svg(<><path d="M7 21h10M8 18h8M9 18v-3c-2-1-3-3-3-6a6 6 0 0112 0c0 3-1 5-3 6v3" /></>),
+};
+
+const Die = () => svg(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1" fill="currentColor" /><circle cx="15" cy="15" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>);
+
+export default function PersonWindow({ t, open, value, name, panel, onUse }: {
+  t: (k: DeskTermId) => string;
+  /** false: the person kept on the Card stands still, and there are no sliders */
+  open: boolean;
+  /** who stands first: the Card's kept person, or a fresh one */
+  value: PersonState;
+  name: string;
+  /** where the sliders stand: the screen's right column, while the window is open */
+  panel: HTMLElement | null;
+  /** keep them on the Card; answers with the one Undo of it */
+  onUse: (v: CardValue) => () => void;
+}) {
+  const state = useRef<PersonState>(value);
+  const [, setTold] = useState(0);                        // the sliders are drawn from `state`
+  const [tab, setTab] = useState<Tab>('people');
+  const [seen, setSeen] = useState<Seen>(open ? 'half' : 'whole');
+  const [ready, setReady] = useState<'coming' | 'here' | 'no'>('coming');
+  const [kept, setKept] = useState<{ key: string; undo: () => void } | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<PersonView | null>(null);
+  const seenRef = useRef(seen);
+  seenRef.current = seen;
+  const asked = useRef<Part | null>(null);
+  const frame = useRef(0), rest = useRef(0);
+
+  // one picture at the next frame: whatever was asked for last, then drawn once
+  const draw = useCallback(() => {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const v = view.current;
+      if (!v) return;
+      const part = asked.current;
+      asked.current = null;
+      if (part) { v.make(state.current, part); v.dress(state.current.picture); }
+      v.draw();
+    });
+  }, []);
+  const stand = useCallback((which: Seen) => { view.current?.look(which, { angle: 0.36 }); draw(); }, [draw]);
+  // while a slider moves only what it changes is worked out, and the rest when it comes to rest
+  const change = (part: Part, patch: (s: PersonState) => void) => {
+    patch(state.current);
+    setTold((n) => n + 1);
+    asked.current = asked.current === 'all' ? 'all' : part;
+    window.clearTimeout(rest.current);
+    if (part !== 'all') rest.current = window.setTimeout(() => { asked.current = 'all'; draw(); }, 240);
+    draw();
+  };
+
+  useEffect(() => {
+    const at = host.current;
+    if (!at) return undefined;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'wz-p3-canvas';
+    canvas.setAttribute('data-p3-canvas', '');
+    at.appendChild(canvas);
+    let gone = false, watch: ResizeObserver | null = null;
+    const fit = () => { const v = view.current; if (!v) return; v.size(at.clientWidth, at.clientHeight); v.look(seenRef.current, { angle: 0.36 }); draw(); };
+    openView(canvas, state.current).then((v) => {
+      if (gone) { v.dispose(); return; }
+      view.current = v;
+      v.size(at.clientWidth, at.clientHeight);
+      v.make(state.current, 'all');
+      v.dress(state.current.picture);
+      v.look(seenRef.current, { angle: 0.36 });
+      v.orbit.addEventListener('change', draw);
+      watch = new ResizeObserver(fit);
+      watch.observe(at);
+      v.draw();
+      setReady('here');
+    }).catch((e) => { console.warn('[person3d]', e); if (!gone) setReady('no'); });
+    return () => {
+      gone = true;
+      watch?.disconnect();
+      window.clearTimeout(rest.current);
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+      view.current?.dispose();
+      view.current = null;
+      canvas.remove();
+    };
+  }, [draw]);
+
+  // the Card's person changed by another road (Undo, another device) while nothing is being tried: they stand
+  useEffect(() => { if (!open) { state.current = value; setTold((n) => n + 1); asked.current = 'all'; draw(); } }, [open, JSON.stringify(toNumbers(value))]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const s: Seen = open ? 'half' : 'whole'; setSeen(s); stand(s); }, [open, stand]);
+
+  const s = state.current;
+  const key = JSON.stringify(toNumbers(s));
+  const slider = (term: DeskTermId, get: number, set: (p: PersonState, v: number) => void, lo = 0, hi = 1, part: Part = 'skin') => (
+    <label key={term} className="wz-p3-row"><span>{t(term)}</span>
+      <input type="range" min={lo} max={hi} step={0.01} value={get} data-p3-slider={term} aria-label={t(term)} onChange={(e) => change(part, (p) => set(p, Number(e.target.value)))} />
+    </label>
+  );
+  const swatches = (term: DeskTermId, list: readonly string[], get: string, set: (p: PersonState, v: string) => void) => (
+    <div key={term} className="wz-p3-group" role="group" aria-label={t(term)}><h3>{t(term)}</h3><div className="wz-p3-swatches">
+      {list.map((c, i) => <button key={c} type="button" className="wz-p3-swatch" style={{ background: c }} aria-label={`${t(term)} ${i + 1}`} title={`${t(term)} ${i + 1}`} aria-pressed={get === c} onClick={() => change('all', (p) => set(p, c))} />)}
+    </div></div>
+  );
+  const chips = (term: DeskTermId, list: readonly string[], words: readonly DeskTermId[], get: string, set: (p: PersonState, v: string) => void) => (
+    <div key={term} className="wz-p3-group" role="group" aria-label={t(term)}><h3>{t(term)}</h3><div className="wz-p3-chips">
+      {list.map((k, i) => <button key={k} type="button" className="wz-p3-chip" data-p3-chip={k} aria-pressed={get === k} onClick={() => change('all', (p) => set(p, k))}>{t(words[i])}</button>)}
+    </div></div>
+  );
+  const details = (group: string, part: Part) => DETAILS.map(([n, g, both], i) => (g === group ? slider(DETAIL_TERM[n], s.d[i] || 0, (p, v) => { p.d[i] = v; }, both ? -1 : 0, 1, part) : null));
+  const whole = (make: () => PersonState) => change('all', (p) => { Object.assign(p, make(), { picture: p.picture }); if (!('grey' in make())) delete p.grey; });
+
+  const tabs: Record<Tab, () => ReactNode> = {
+    people: () => <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => whole(() => anyone(Math.random, s.picture))}><Die /><span>{t('p3Anyone')}</span></button>,
+    body: () => <>
+      {slider('p3Sex', s.sex, (p, v) => { p.sex = v; }, 0, 1, 'body')}{slider('p3Age', s.age, (p, v) => { p.age = v; }, 0, 1, 'body')}{slider('p3Height', s.height, (p, v) => { p.height = v; }, 0, 1, 'body')}
+      {slider('p3Weight', s.weight, (p, v) => { p.weight = v; }, 0, 1, 'body')}{slider('p3Muscle', s.muscle, (p, v) => { p.muscle = v; }, 0, 1, 'body')}{details('Body', 'body')}
+      {swatches('p3Skin', SKINS, s.skin, (p, c) => { p.skin = c; })}{slider('p3Freckles', s.freckles, (p, v) => { p.freckles = v; })}{slider('p3Flush', s.flush, (p, v) => { p.flush = v; })}
+    </>,
+    face: () => <>
+      {(['Face', 'Brow', 'Eyes', 'Nose', 'Mouth', 'Jaw', 'Ears'] as const).map((g) => <div key={g} className="wz-p3-group"><h3>{t(TERMS.group[g])}</h3>{details(g, 'skin')}</div>)}
+      {swatches('p3EyeColor', EYES, s.eye, (p, c) => { p.eye = c; })}
+      <div className="wz-p3-group"><h3>{t('p3Start')}</h3>{(['p3One', 'p3Two', 'p3Three'] as const).map((k, i) => slider(k, s.eth[i], (p, v) => { const e = [...p.eth] as [number, number, number]; e[i] = v; p.eth = e; }, 0.01, 1))}</div>
+      {chips('p3Horns', HORNS, TERMS.horns, s.horns, (p, k) => { p.horns = k; })}{slider('p3Tusks', s.tusks, (p, v) => { p.tusks = v; }, 0, 1, 'all')}
+    </>,
+    hair: () => <>
+      {chips('p3Style', STYLES, TERMS.hair, s.hair, (p, k) => { p.hair = k; })}
+      {slider('p3Length', s.hairLength, (p, v) => { p.hairLength = v; }, 0.4, 1.6, 'all')}{slider('p3Volume', s.volume, (p, v) => { p.volume = v; }, 0, 1, 'all')}{slider('p3Curl', s.curl, (p, v) => { p.curl = v; }, 0, 1, 'all')}
+      {slider('p3Part', s.part, (p, v) => { p.part = v; }, -0.45, 0.45, 'all')}{slider('p3Tuck', s.tuck, (p, v) => { p.tuck = v > 0.5 ? 1 : 0; }, 0, 1, 'all')}{slider('p3Gray', s.grey ?? 0, (p, v) => { p.grey = v; }, 0, 1, 'all')}
+      {swatches('p3HairColor', HAIRS, s.hairColour, (p, c) => { p.hairColour = c; })}{slider('p3Brows', s.brows, (p, v) => { p.brows = v; }, 0, 1.6, 'all')}
+      {chips('p3Beard', BEARDS, TERMS.beard, s.beard, (p, k) => { p.beard = k; })}{slider('p3BeardLength', s.beardLength, (p, v) => { p.beardLength = v; }, 0, 1, 'all')}
+    </>,
+    clothes: () => <>
+      {chips('p3Outfit', OUTFITS, TERMS.outfit, s.outfit, (p, k) => { p.outfit = k; })}
+      {swatches('p3Main', CLOTHS, s.cloth1, (p, c) => { p.cloth1 = c; })}{swatches('p3Second', CLOTHS, s.cloth2, (p, c) => { p.cloth2 = c; })}{swatches('p3Trim', CLOTHS, s.cloth3, (p, c) => { p.cloth3 = c; })}
+    </>,
+    mood: () => <>
+      {chips('p3Stance', STANCES, TERMS.stance, s.stance, (p, k) => { p.stance = k as PersonState['stance']; })}{details('Mood', 'skin')}
+      {slider('p3Turned', s.yaw, (p, v) => { p.yaw = v; }, -0.6, 0.6, 'all')}{slider('p3Tilted', s.tilt, (p, v) => { p.tilt = v; }, -0.3, 0.3, 'all')}{slider('p3Nod', s.nod, (p, v) => { p.nod = v; }, -0.35, 0.35, 'all')}
+    </>,
+  };
+
+  const save = () => {
+    const v = view.current, canvas = host.current?.querySelector('canvas');
+    if (!v || !canvas) return;
+    v.draw();
+    const a = document.createElement('a');
+    a.download = `${(name.trim() || 'person').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60)}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+
+  return (
+    <>
+      <div className={`wz-p3-stage${open ? '' : ' still'}`} data-p3-stage={ready} data-p3-look={s.picture}>
+        <div ref={host} className="wz-p3-host" role="img" aria-label={name} />
+        {ready !== 'here' && <p className="wz-p3-say" role="status">{t(ready === 'no' ? 'p3No' : 'p3Wait')}</p>}
+        {open && ready === 'here' && (
+          <>
+            <span className="wz-p3-seen">{(['head', 'half', 'whole'] as const).map((k) => <button key={k} type="button" className="wz-who-tool" data-p3-seen={k} aria-label={t(TERMS.seen[k])} title={t(TERMS.seen[k])} aria-pressed={seen === k} onClick={() => { setSeen(k); stand(k); }}>{SEEN_MARK[k]}</button>)}</span>
+            <span className="wz-p3-looks">{LOOKS.map((k) => <button key={k} type="button" className="wz-who-tool" data-p3-looks={k} aria-label={t(TERMS.look[k])} title={t(TERMS.look[k])} aria-pressed={s.picture === k} onClick={() => change('all', (p) => { p.picture = k; })}>{LOOK_MARK[k]}</button>)}</span>
+          </>
+        )}
+      </div>
+      {open && panel && createPortal(
+        <div className="wz-p3-panel" data-p3-panel="">
+          <div className="wz-p3-tabs" role="tablist" aria-label={t('p3Open')}>
+            {TABS.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-p3-tab={k} onClick={() => setTab(k)}>{t(TERMS.tab[k])}</button>)}
+          </div>
+          <div className="wz-p3-body" role="tabpanel" aria-label={t(TERMS.tab[tab])}>{tabs[tab]()}</div>
+          <div className="wz-p3-acts">
+            {kept && kept.key === key
+              ? <span className="wz-p3-kept" data-p3-kept="">{t('diceSilKept')} · <button type="button" data-p3-undo="" onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button></span>
+              : <button type="button" className="wz-p3-use" data-p3-use="" disabled={ready !== 'here'} onClick={() => setKept({ key, undo: onUse({ e: '', p3: { v: P3_VERSION, n: toNumbers(state.current) } }) })}>{t('p3Use')}</button>}
+            <button type="button" className="wz-p3-save" data-p3-save="" disabled={ready !== 'here'} onClick={save}>{t('p3Save')}</button>
+          </div>
+        </div>, panel,
+      )}
+    </>
+  );
+}

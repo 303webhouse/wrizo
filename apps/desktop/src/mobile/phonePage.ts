@@ -17,7 +17,7 @@ import { readFigures } from '../store/figures';
 import { stripLine } from '../store/markRuns';
 import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
-import { isKept } from '../store/keptPerson';
+import { isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
 import { styleGuideOf } from '../reorg/docSettings';
 import { readNotes, writeMarkers } from '../reorg/footnotes';
@@ -89,7 +89,7 @@ export function boardElsewhere(boxes: readonly Box[]): DeskTermId[] {
   return out;
 }
 
-export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string }
+export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string; /** kept in 3D: the initial alone, with no line */ bare?: boolean }
 
 /** A Card's filled boxes as words; a picture field (her Portrait) gives the picture's file. A field she removed says nothing, as on her screen. */
 export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: string): PhoneField[] {
@@ -99,7 +99,8 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
     if (!v) return [];
     if (typeof v === 'string') return v.trim() ? [{ id: f.id, name: f.name, text: v.trim() }] : [];
     // a person kept from the Silhouettes tray (store/keptPerson.ts): the drawing's code is 653 KB as it travels, over Fable's 120 KB line, so her initial stands and the phone says where she is drawn. Never a hole
-    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '' }];
+    // a person kept in 3D is their initial alone on the phone (the trial's edge)
+    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(keptOf(v) ? {} : { bare: true }) }];
     const at = getJournalEntry(v.e);
     const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;
     if (!at || at.deletedAt || at.purgedAt || (v.b && !to)) return [];

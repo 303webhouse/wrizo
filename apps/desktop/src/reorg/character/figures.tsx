@@ -2,7 +2,7 @@
 // cut at the head; else the person she kept (INK's figures, drawn by INK's own engine); else her initial, standing on the line. The drawing engine loads once, when a kept person is on the screen.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
-import { isKept } from '../../store/keptPerson';
+import { isKept, keptOf } from '../../store/keptPerson';
 import type { Person } from '../../studio/people/types';
 
 export const GROUND = 690;
@@ -53,7 +53,7 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
     <>
       <svg className="wz-who-big" width={w} height={h} data-who-figure={picture ? 'picture' : 'initial'} role="img" aria-label={who.name}>
         {floor}
-        {!picture && !isKept(who.kept) && <><text x={w / 2} y={h - foot - Math.round(w * 0.024)} textAnchor="middle" className="wz-who-initial" style={{ fontSize: Math.round(Math.min(w * 0.82, (h - foot - air - w * 0.024) / 0.74)) }}>{initialOf(who.name)}</text>{ask && <text x={w / 2} y={air > 100 ? 96 : 56} textAnchor="middle" className="wz-who-shape">{ask}</text>}</>}
+        {!picture && !keptOf(who.kept) && <><text x={w / 2} y={h - foot - Math.round(w * 0.024)} textAnchor="middle" className="wz-who-initial" style={{ fontSize: Math.round(Math.min(w * 0.82, (h - foot - air - w * 0.024) / 0.74)) }}>{initialOf(who.name)}</text>{ask && <text x={w / 2} y={air > 100 ? 96 : 56} textAnchor="middle" className="wz-who-shape">{ask}</text>}</>}
       </svg>
       {picture && url && <img className="wz-who-picture" src={url} alt={who.name} style={{ left: side / 2, right: side / 2, bottom: foot, width: `calc(100% - ${side}px)`, maxHeight: h - foot - air }} draggable={false} />}
     </>

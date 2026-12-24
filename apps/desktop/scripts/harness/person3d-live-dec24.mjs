@@ -1,0 +1,131 @@
+// PEOPLE IN 3D, THE WINDOW ON THE CHARACTER SCREEN (INK; Fable's brief people-3d-brief-dec24.md). The kept numbers and the data are person3d-unit-dec24.mjs's; this is her hand on the screen.
+//   P1  the screen of somebody with no such person fetches nothing of 3D; the third mark stands
+//   P2  In 3D…: the person is drawn where the figure stands, the six tabs in the right column, and nothing is written
+//   P3  the three looks and Head, Half and Whole each draw a different picture
+//   P4  a Body slider and a Hair style each change the picture; Random Person gives another
+//   P5  her hand on the picture turns the person
+//   P6  Use as Portrait writes a version and one list of whole numbers on the Card, and nothing else; Undo puts back what stood there
+//   P7  kept: after a reload the person stands on the screen, still, with no sliders; the Cast has the initial
+//   P8  Save as Picture gives a PNG; leaving the screen takes the canvas with it
+//   P9  in Nomad the window stands with the screen's own words, whole
+// THE REAL APP, a real mouse; Chrome's software renderer draws (WS_WEBGL). Run: node scripts/harness/person3d-live-dec24.mjs (from apps/desktop; a box turn, or Actions). Frames go to WS_FRAMES, or beside a hosted run's logs.
+import fs from 'node:fs';
+import path from 'node:path';
+
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_MACHINA2: 'default', WS_WEBGL: '1' });
+if (process.env.HARNESS_PARKED === '1') { console.log('PERSON3D-LIVE-DEC24 PARKED: PASS (0 records)'); process.exit(0); }
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
+const checks = [], unreached = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : J(detail)}]` : ''}`); };
+const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames-person3d') : '');
+
+const def = { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'born', name: 'Born', type: 'text' }, { id: 'portrait', name: 'Portrait', type: 'link' }] } };
+const person = (id, text, k) => ({ id, kind: 'text', x: 0.02 + (k * 0.2), y: 0.04, w: 0.14, h: 0.12, z: 1, text, cardKind: 'person', fields: {}, updatedAt: AT });
+const BOXES = [def, person('maren', 'Maren Oake\nHarbormaster of Varn.', 0), person('jory', 'Jory Oake', 1)];
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const soft = async (e, label, timeout = 8000) => { try { await app.waitFor(e, { label, timeout }); return true; } catch { unreached.push(label); return false; } };
+  const frame = async (name) => { if (!FRAMES) return; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
+  const press = async (sel, wait = 700) => {
+    const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, top = document.elementFromPoint(x, y); return { x, y, covered: !(top && (e === top || e.contains(top))) }; })()`);
+    if (!hit) { unreached.push(sel); return false; }
+    if (hit.covered) unreached.push(`${sel} (covered)`);
+    await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(wait);
+    return true;
+  };
+  // the picture as it stands, small: how much of it is drawn, and one number for what it is
+  const picture = () => ev(`(() => { const c = document.querySelector('[data-p3-canvas]'); if (!c || !c.width) return null; const s = document.createElement('canvas'); s.width = 160; s.height = 200; const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 160, 200); const d = g.getImageData(0, 0, 160, 200).data; let on = 0, sum = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) on++; sum = (sum * 31 + (d[i] >> 3) + (d[i + 1] >> 3) * 33 + (d[i + 2] >> 3) * 1089 + (d[i + 3] >> 6) * 35937) % 1000000007; } return { on: on / 32000, sum, w: c.width, h: c.height }; })()`);
+  const settled = async () => { let was = null; for (let i = 0; i < 40; i++) { await sleep(600); const now = await picture(); if (now && was && now.sum === was.sum && now.on > 0) return now; was = now; } return was; };
+  const card = (id = 'maren') => ev(`(() => { const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'p3-cast'); const b = e?.boxes.find((x) => x.id === ${J(id)}); return { fields: b?.fields ?? null, text: b?.text ?? null }; })()`);
+  const saved = () => ev(`(async () => { await new Promise((r) => setTimeout(r, 800)); window.wrizoFlushNow?.(); return JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text, e.boxes])); })()`);
+  const threeD = () => ev(`performance.getEntriesByType('resource').map((r) => r.name.split('/').pop()).filter((n) => /person3d|PersonWindow|view-/i.test(n))`);
+  const boot = async (w, h, theme, extra = '') => {
+    await app.emulateDpr(1, w, h); await app.goto('/');
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); ${extra} localStorage.setItem('wrizo-theme', ${J(theme)}); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await app.reload();
+    await soft("typeof window.wrizoCreateJournalPage === 'function'", 'the seams', 30000);
+    await ev(`(() => { const set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoCreateJournalPage({ id: 'p3-cast', text: 'People', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes: ${J(BOXES)} }); window.wrizoFlushNow(); return true; })()`);
+    await sleep(400);
+  };
+  const open = async (id) => { await ev(`location.hash = ${J(`#/who/p3-cast/${id}`)}; null`); await soft(`!!document.querySelector('[data-who="${id}"] [data-who-figure], [data-who="${id}"] [data-p3-stage]')`, `the screen of ${id}`); await sleep(600); };
+
+  await boot(1366, 768, 'machina');
+  await open('maren');
+  const before = await threeD();
+  const mark = await ev(`(() => { const b = document.querySelector('[data-who-p3]'); return b ? { name: b.getAttribute('aria-label'), title: b.title, words: b.textContent.trim() } : null; })()`);
+  ok('P1 nothing of 3D is fetched before she asks, and the mark stands, named', before.length === 0 && mark?.name === 'In 3D…' && mark.title === 'In 3D…' && !mark.words, { before, mark });
+
+  const was = await saved();
+  await press('[data-who-p3]');
+  const drawn = await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'the person drawn', 60000);
+  const first = drawn ? await settled() : null;
+  const stands = await ev(`(() => { const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+    return { fig: box('.wz-who-fig'), stage: box('[data-p3-stage]'), panel: box('[data-p3-panel]'), side: box('[data-who-p3-side]'), said: !!document.querySelector('.wz-who-said'), tabs: [...document.querySelectorAll('[data-p3-tab]')].map((e) => e.textContent), figure: !!document.querySelector('[data-who-figure]') }; })()`);
+  await frame('machina-ink-1366');
+  ok('P2 the person stands where the figure stood, the six tabs in the right column over the lines, and nothing is written', drawn && first.on > 0.05 && first.on < 0.9 && JSON.stringify(stands.tabs) === JSON.stringify(['People', 'Body', 'Face', 'Hair', 'Clothes', 'Mood']) && !stands.figure && !stands.said && !!stands.panel && !!stands.side && stands.stage[0] === stands.fig[0] && (await saved()) === was, { drawn, first, stands });
+
+  const sums = new Set([first?.sum]);
+  for (const k of ['painted', 'stone']) { await press(`[data-p3-looks="${k}"]`); sums.add((await settled())?.sum); await frame(`machina-${k}-1366`); }
+  await press('[data-p3-looks="painted"]'); await settled();
+  const seen = new Set();
+  for (const k of ['head', 'half', 'whole']) { await press(`[data-p3-seen="${k}"]`); seen.add((await settled())?.sum); if (k === 'head') await frame('machina-head-1366'); }
+  ok('P3 the three looks and the three views each draw a different picture', sums.size === 3 && seen.size === 3, { looks: sums.size, views: seen.size });
+
+  await press('[data-p3-seen="half"]'); const at = await settled();
+  await press('[data-p3-tab="body"]');
+  await ev(`(() => { const i = document.querySelector('[data-p3-slider="p3Weight"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '1'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  const heavier = await settled();
+  await press('[data-p3-tab="hair"]'); await press('[data-p3-chip="bun"]'); const bunned = await settled();
+  await press('[data-p3-tab="people"]'); await press('[data-p3-anyone]'); const other = await settled();
+  await frame('machina-random-1366');
+  ok('P4 a Body slider and a Hair style each change the picture, and Random Person gives another', !!at && heavier.sum !== at.sum && bunned.sum !== heavier.sum && other.sum !== bunned.sum, { at: at?.sum, heavier: heavier?.sum, bunned: bunned?.sum, other: other?.sum });
+
+  const mid = await ev(`(() => { const r = document.querySelector('[data-p3-canvas]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await app.mouseDown(mid.x, mid.y); for (const d of [30, 70, 120]) { await app.mouseMove(mid.x + d, mid.y); await sleep(100); } await app.mouseUp(mid.x + 120, mid.y);
+  const turned = await settled();
+  ok('P5 her hand on the picture turns the person', !!turned && turned.sum !== other.sum, { was: other.sum, now: turned?.sum });
+
+  await press('[data-p3-use]', 1200);
+  const kept = (await card()).fields?.portrait;
+  const shape = !!kept && kept.e === '' && JSON.stringify(Object.keys(kept).sort()) === '["e","p3"]' && kept.p3.v === 1 && kept.p3.n.length === 80 && kept.p3.n.every((v) => Number.isInteger(v));
+  const says = await ev(`document.querySelector('[data-p3-kept]')?.textContent ?? null`);
+  await press('[data-p3-undo]', 1200);
+  const undone = (await card()).fields?.portrait ?? null;
+  ok('P6 Use as Portrait writes a version and one list of whole numbers, nothing else; Undo puts back what stood there', shape && says === 'Kept · Undo' && undone === null && (await card()).text === 'Maren Oake\nHarbormaster of Varn.', { kept: kept && { keys: Object.keys(kept), n: kept.p3?.n.length }, says, undone });
+
+  await press('[data-p3-use]', 1500);
+  const keptAgain = (await card()).fields?.portrait;
+  await app.reload(); await soft("typeof window.wrizoCreateJournalPage === 'function'", 'the seams again', 30000);
+  await open('maren');
+  const still = await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'the kept person drawn', 60000);
+  const stoodPic = still ? await settled() : null;
+  const standing = await ev(`({ panel: !!document.querySelector('[data-p3-panel]'), said: !!document.querySelector('.wz-who-said'), cls: document.querySelector('[data-p3-stage]')?.className, castLetter: document.querySelector('[data-who-cast="maren"] .wz-who-letter')?.textContent ?? null })`);
+  await frame('machina-kept-1366');
+  ok('P7 kept: after a reload the person stands, still, with the lines and Timeline at the right; the Cast has the initial', !!keptAgain?.p3 && still && stoodPic.on > 0.05 && !standing.panel && standing.said && standing.cls.includes('still') && standing.castLetter === 'M', { still, standing });
+
+  await press('[data-who-p3]'); await soft("!!document.querySelector('[data-p3-save]:not(:disabled)')", 'the window again', 30000); await settled();
+  await ev("window.__saved = []; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__saved.push({ name: this.download, head: this.href.slice(0, 22), size: this.href.length }); return; } return click.call(this); }; null");
+  await press('[data-p3-save]');
+  const file = await ev('window.__saved');
+  await open('jory');
+  const gone = await ev(`({ canvas: document.querySelectorAll('[data-p3-canvas]').length, figure: document.querySelector('[data-who-figure]')?.getAttribute('data-who-figure') ?? null })`);
+  ok('P8 Save as Picture gives a PNG; another person\'s screen has no canvas left over', file.length === 1 && file[0].head === 'data:image/png;base64,' && file[0].size > 5000 && file[0].name === 'Maren Oake.png' && gone.canvas === 0 && gone.figure === 'initial', { file, gone });
+
+  await boot(2560, 1250, 'machina');
+  await open('maren'); await press('[data-who-p3]');
+  if (await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'the person at 2560', 90000)) { await press('[data-p3-anyone]'); await settled(); await frame('machina-ink-2560'); await press('[data-p3-looks="painted"]'); await settled(); await frame('machina-painted-2560'); }
+  await boot(2560, 1250, 'nomad', "localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1');");
+  await open('maren'); await press('[data-who-p3]');
+  const there = await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'the person in Nomad', 90000);
+  if (there) { await press('[data-p3-anyone]'); await settled(); await frame('nomad-ink-2560'); await press('[data-p3-looks="painted"]'); await settled(); await frame('nomad-painted-2560'); }
+  const nomad = await ev(`(() => { const p = document.querySelector('[data-p3-panel]'); const r = p?.getBoundingClientRect(); const c = (e) => getComputedStyle(e).color; return { theme: document.documentElement.getAttribute('data-theme'), inside: !!r && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, tabs: document.querySelectorAll('[data-p3-tab]').length, ink: p ? c(p) : null }; })()`);
+  ok('P9 in Nomad the window stands whole', there && nomad.theme === 'nomad' && nomad.inside && nomad.tabs === 6, nomad);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
+});
+
+const failed = checks.filter((c) => !c.pass).length;
+console.log(`\nPERSON3D-LIVE-DEC24 VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
+process.exit(failed ? 1 : 0);

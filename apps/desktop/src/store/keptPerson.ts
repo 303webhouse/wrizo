@@ -15,7 +15,14 @@ const PARTS = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'] as co
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 /** is this value a kept person (of any version: an older or newer copy's is passed by and kept whole just the same) */
-export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && typeof (v as { sil?: unknown }).sil === 'object' && (v as { sil?: unknown }).sil !== null;
+export const isKept = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v) && (held((v as { sil?: unknown }).sil) || held((v as { p3?: unknown }).p3));
+const held = (x: unknown): boolean => typeof x === 'object' && x !== null;
+
+/** PEOPLE IN 3D (Nick, Dec 24): the same slot can keep a person as `p3`: a version and one list of whole numbers (studio/person3d/numbers.ts reads it). Null where it keeps no such person. */
+export const figureNumbers = (v: unknown): number[] | null => {
+  const p = (v as { p3?: { v?: unknown; n?: unknown } } | null | undefined)?.p3;
+  return isKept(v) && p && p.v === 1 && Array.isArray(p.n) && p.n.length > 0 && p.n.every((x) => Number.isInteger(x)) ? (p.n as number[]) : null;
+};
 
 /** the value to save for a person she kept: exactly her seven names, her way, and her three colours (when she has them: the tray names the set she has pressed) */
 export function keptValue(p: Omit<Person, 'colours'>, colours?: KeptColours | null): CardValue {
@@ -30,7 +37,8 @@ const validSet = (x: unknown): x is string => typeof x === 'string' && !!x.trim(
 /** the person a value keeps, or null: not a kept person, a version this copy does not know, or names that are not names (it then shows the initial, and the value is left alone). Her colours are the three names; the studio/people side turns them into paint */
 export function keptOf(v: unknown): KeptNames | null {
   if (!isKept(v)) return null;
-  const s = (v as { sil: Record<string, unknown> }).sil;
+  const s = (v as { sil?: Record<string, unknown> }).sil;
+  if (!held(s)) return null;   // a person kept another way (in 3D)
   if (s.v !== KEPT_VERSION) return null;
   const out: Record<string, unknown> = {};
   for (const k of PARTS) { const x = s[k]; if (typeof x !== 'string' || !x || x.length > 40) return null; out[k] = x; }
