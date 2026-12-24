@@ -5,6 +5,7 @@
 //   Q4  a name that is not hers, or a word that is neither hers nor on the list, is not shown
 //   Q5  Interview shows one question only, of 25 words at most
 //   Q6  an empty reply, or one of prose, shows nothing
+//   Q7  the file's own two rules are load-bearing
 // Run (from apps/desktop): node scripts/harness/questions-shape-unit.mjs
 import path from 'node:path';
 import fs from 'node:fs';
@@ -17,7 +18,8 @@ const finish = () => { console.log(fails === 0 ? `\nQUESTIONS-SHAPE VERIFY: PASS
 
 if (!fs.existsSync(path.join(HERE, '..', '..', '..', 'server', 'src', 'questionDrops.ts'))) { ok(false, 'Q0 apps/server/src/questionDrops.ts exists'); finish(); process.exit(1); }
 const L = await import(pathToFileURL(path.join(HERE, '..', '..', '..', 'server', 'scripts', 'tutor-eval', 'load-server.mjs')).href);
-const srv = L.loadServer();
+// only the pure files: the reading of a reply, and the two it stands on
+const srv = L.loadServer({ files: ['studioWords.ts', 'studioDrops.ts', 'questionDrops.ts'] });
 const Q = srv.load('questionDrops.ts');
 
 const sent = 'Ser Odren. A warden of the Tern Light. Mother: unknown.\nIlse Varro. Odren\'s ward. She keeps the Salt Road.\nThe House of Varro holds the seat at Low Hallow and has no head.';
@@ -33,5 +35,12 @@ const one = Q.verifyAsked('Who is the mother of Ser Odren?\nWho keeps the Tern L
 const long = `Who is the ${'warden of the '.repeat(8)}Tern Light?`;
 ok(one.questions.length === 1 && one.dropped === 1 && Q.verifyAsked(long, sent, 'interview').questions.length === 0 && Q.verifyAsked(long, sent, 'who').questions.length === 1, 'Q5 Interview shows one question only, of 25 words at most', JSON.stringify([one, long.split(/\s+/).length]));
 ok(who('').length === 0 && who('Here are some thoughts about your world. It is rich and strange.').length === 0, 'Q6 an empty reply, or one of prose, shows nothing');
+// the two rules of this file's own are load-bearing: a copy without either lets the line through
+for (const [name, from] of [['the choice', "  if (CHOICE.test(q)) return 'offers a choice';\n"], ['the opening word', "  if (!OPENS.test(q)) return 'does not open with a question word';\n"]]) {
+  const bad = L.loadServer({ files: ['studioWords.ts', 'studioDrops.ts', 'questionDrops.ts'], mutate: { 'questionDrops.ts': (src) => L.swap(from, '')(src.split('\r\n').join('\n')) } });
+  const got = bad.load('questionDrops.ts').verifyAsked(name === 'the choice' ? 'Is Ilse the ward of Odren or of the House?' : 'Tell me who keeps the Salt Road?', sent, 'who').questions;
+  ok(got.length === 1, `Q7 without the rule about ${name}, that line is shown`, JSON.stringify(got));
+  bad.cleanup();
+}
 srv.cleanup();
 finish();
