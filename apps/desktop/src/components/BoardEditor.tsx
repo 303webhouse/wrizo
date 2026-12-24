@@ -9,7 +9,7 @@ import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { getResumeTarget } from '../store/resume';
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -32,7 +32,7 @@ import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
 import { unbornHref, decodeDeckAnswers } from '../store/unbornPage';
 import type { HelpLanding } from '../decks/helpMeChoose';
-import { renderStroke } from '../store/ink';
+import { darkSheetInk, renderStroke } from '../store/ink';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
@@ -155,12 +155,15 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
+import { useMapLand } from '../store/useMapLand';
 import { DiceDoor } from '../studio/dice/DiceDoor';
 import { useDiceHost, cardAside } from './board/useDiceHost';
 import { STUDIO_GATE } from '../store/studioGate';
 import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
+
+const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
 // ever arrive via a port (J4 Slice 2) or, AB4 S2/S5, a pin (a membership
@@ -696,6 +699,15 @@ export function BoardEditor({ id }: { id: string }) {
   const undo = () => {
     const la = lastActionRef.current;
     if (!la) return;
+    if (la.land) {   // the land goes back by its own act, newer than what it undoes (studio/map/record.ts)
+      const back = la.land(boxesRef.current, new Date().toISOString());
+      setBoxes(back);
+      lastSavedRef.current = boxesRef.current;
+      saveBoardBoxes(id, back);
+      lastActionRef.current = null;
+      setCanUndo(false);
+      return;
+    }
     const now = new Map(boxesRef.current.map(b => [b.id, b]));
     const had = new Set(la.before.map(b => b.id));
     // the ids this Undo brings BACK: named to the save, which otherwise keeps a tombstone standing against a stale view of its card
@@ -1088,7 +1100,9 @@ export function BoardEditor({ id }: { id: string }) {
   // scrollbar appeared, which is the same feedback shape S1 just closed on the
   // other axis, and would have re-opened it.
   const WRAP_BORDER_PX = 2;
+  const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const contentMinHeightPx = Math.max(
+    mapLand.held ? pageWidthPx / 1.6 : 0,   // a kept land is all on the sheet
     (maxBottom(boxes) + 0.08) * pageWidthPx,
     availHeightPx != null ? availHeightPx - WRAP_BORDER_PX : VIEWPORT_MIN_PX,
   );
@@ -1399,6 +1413,7 @@ export function BoardEditor({ id }: { id: string }) {
             if (box) openCard(box);
           }}
         >
+          {mapLand.held !== '' && <Suspense fallback={null}><MapLand held={mapLand.held} width={pageWidthPx} view={mapLand.view} night={!!darkSheetInk(canvasRef.current)} /></Suspense>}
           {/* AB4 S3 / FX4 S6 — the threads layer: hairlines between cards,
               quiet at rest; a selected hairline goes brass, matching the
               selection treatment every other board element already

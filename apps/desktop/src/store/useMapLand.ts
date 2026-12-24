@@ -1,0 +1,31 @@
+import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { liveBoxes } from './boxTombstones';
+import { landRecord } from './boardLand';
+import { generateId } from './persistence';
+import type { Box } from '../types';
+
+// THE OPEN MAP BOARD'S LAND (TUTOR-B; Fable, Dec 23, 5:51 pm): what it keeps, and Keep, one act with one Undo through the Board's own. No button asks for Keep yet: the Wrizors are drawing where it stands, so until
+// then it is reached by the door below. The arithmetic and the drawing are loaded only when they are needed.
+export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
+  boxes: Box[];
+  boxesRef: MutableRefObject<Box[]>;
+  setBoxes: Dispatch<SetStateAction<Box[]>>;
+  /** the Board takes the act's Undo as its own one Undo */
+  kept: (undo: (boxes: Box[], now: string) => Box[]) => void;
+}) {
+  const record = landRecord(liveBoxes(boxes).find((b) => b.kind === 'board-meta')?.land);
+  useEffect(() => {
+    const door = window as unknown as { wrizoKeepLand?: unknown };
+    door.wrizoKeepLand = async (shape: string, seed: number) => {
+      const [{ keepLand }, { roll }] = await Promise.all([import('../studio/map/record'), import('../studio/land/land')]);
+      const act = keepLand(boxesRef.current, { land: roll(shape as Parameters<typeof roll>[0], seed) }, new Date().toISOString(), generateId);
+      if (!act) return false;
+      const { boxes: next, undo } = act;
+      kept(undo);
+      setBoxes(next);
+      return true;
+    };
+    return () => { delete door.wrizoKeepLand; };
+  });
+  return { held: record?.held ?? '', view: record?.view };
+}
