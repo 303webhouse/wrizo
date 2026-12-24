@@ -111,8 +111,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail[data-rail-names] .wz-reorg-doors > .wz-strip-item[data-world-door] > .wz-strip-label{ position:static !important; width:auto !important; height:auto !important; margin:0 !important; overflow:visible !important; clip-path:none; font-family:var(--font-ui); font-size:12px; }
 :root[data-nomad][data-theme='nomad'] .wz-world-host .reorg-top-back.wz-world-pages{ position:fixed; right:calc(14px + 22px * var(--wz-t, 0)); bottom:12px; z-index:5; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; box-shadow:none; color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .wz-world-host .reorg-top-back.wz-world-pages:hover{ color:var(--nomad-ink); }
-/* ---- beside her Page (PRESETS-B, tip 1b): no edges of its own, the split's side is the width it is given; where one place stands at a time the Map's numbers go to the end of the line of names ---- */
+/* ---- beside her Page (PRESETS-B, tip 1b): no edges of its own, the split's side is the width it is given. The three names, 2D, 3D and Look fill the line there (418 px at 1366), so the zoom stands on the Map itself, in its corner (nomad-walk-dec23.mjs K1) ---- */
 :root[data-nomad][data-theme='nomad'] .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0 0 8px; }
+:root[data-nomad][data-theme='nomad'] .wz-split-world .wz-world[data-tier='narrow'] .wz-split-board-bar{ right:6px; top:6px; z-index:3; height:32px; padding:0 4px; border-radius:999px; background:color-mix(in srgb, var(--nomad-ground) 80%, transparent); }
 :root[data-nomad][data-theme='nomad'] .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 /* ---- an opened Card takes the Timeline's place whole, on the ground (picture 06a). The list under it rests unseen; the Card has neither head nor drawer of its own here ---- */
 :root[data-nomad][data-theme='nomad'] .wz-world-panel:has([data-world-close]) > .wz-world-body{ visibility:hidden; }

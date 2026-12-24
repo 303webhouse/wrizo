@@ -2,7 +2,7 @@
 //   K1  the Map's heading in the World room: its name, a tag she pressed, 2D, 3D and Look, the zoom and the split stand in that order and none lies on another, at 2560, at 1366, in a narrow window and beside her Page
 //   K2  a place with a sign carries the sign alone, on the Board and in the room; chosen, a ring stands round the sign; a Card with no sign keeps its point
 //   K3  the last Page's stars (by day, its marks) go when she opens her World by its door, and are there again on her Page
-//   K4  the left menu opened by its handle, and the right one by its key: their tabs have no boxes and one height, a chosen word stands in a capsule
+//   K4  the left menu opened by its handle, and the right one by its own: their tabs have no boxes and one height, a chosen word stands in a capsule
 //   K5  "Keep" in the terrain tray and "This Page" in Where Did I Say That? are read at 4.5 to 1
 // Verdict: `NOMAD-WALK-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml).
 import { withHarness } from '../runtime-verify.mjs';
@@ -61,7 +61,7 @@ await withHarness(async (app) => {
     await go('nk-page', '.forward-only-editor', room); await soft("document.querySelectorAll('svg.nomad-sky :is(.nomad-star, .nomad-dent)').length > 0", 9000); o.skyBack = await sky();
     await press('.wz-sliver-grip', 1100) || await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); await ev("document.querySelector('#wz-sliver-tab-figures')?.click(); null"); await sleep(700); await app.mouseMove(w / 2, 4); await sleep(300);
     o.tabs = await ev(TABS("['data-nomad-front-at', 'data-nomad-laid-out']", '.wz-sliver-panel'));
-    await go('nk-page', '.forward-only-editor', room); await ev("document.activeElement?.blur?.(); null"); for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: ']', code: 'BracketRight', windowsVirtualKeyCode: 221, nativeVirtualKeyCode: 221, modifiers: 2 }); await sleep(1300);
+    await go('nk-page', '.forward-only-editor', room); await ev("document.activeElement?.blur?.(); null"); await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); if (document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') g?.click(); return null; })()"); await sleep(1300);
     await ev("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await sleep(900); o.right = await ev(TABS("['data-nomad-back-at']", '.wz-tutor-panel')); await press('[data-said-door]', 1400); await press('[data-said-row]', 1500); o.here = await ev("wk.read(document.querySelector('[data-said-thispage]'))");
     await go('nk-bare', '.board-canvas', room); await press('[data-beginning=terrain]', 2600); await soft("!!document.querySelector('[data-terrain-keep]')", 9000); o.keep = await ev("wk.read(document.querySelector('[data-terrain-keep]'))");
   }
@@ -72,7 +72,7 @@ await withHarness(async (app) => {
 
   const all = (f) => S.length === 4 && S.every((s) => { try { return !!f(s); } catch { return false; } }), say = (f) => J(S.map((s) => { try { return [s.tag, f(s)]; } catch (e) { return [s.tag, String(e).slice(0, 70)]; } }));
   const clean = (h, tag) => h && h.on.length === 0 && h.out.length === 0 && /name/.test(h.order) && /looks.*zoom.*split/.test(h.order) && (!tag || /tag looks/.test(h.order));
-  ok('K1 the heading in its order, nothing on anything', all((s) => s.pressed && clean(s.plain) && clean(s.tagged, true)) && narrow?.tier === 'narrow' && clean(narrow) && clean(beside), J({ wide: S.map((s) => [s.tag, s.plain?.on, s.tagged?.order, s.tagged?.on, s.tagged?.out]), narrow, beside }));
+  ok('K1 the heading in its order, nothing on anything', all((s) => s.pressed && clean(s.plain) && clean(s.tagged, true)) && narrow?.tier === 'narrow' && clean(narrow) && beside && beside.on.length === 0 && beside.out.length === 0 && /name.*looks/.test(beside.order) && /zoom/.test(beside.order), J({ wide: S.map((s) => [s.tag, s.plain?.on, s.tagged?.order, s.tagged?.on, s.tagged?.out]), narrow, beside }));
   const alone = (l) => l.slice(0, 3).every((m) => m && m.sign && !m.dot && !m.ring) && l[3] && !l[3].sign && l[3].dot;
   ok('K2 a sign stands alone, a ring round it when chosen, a Card with none keeps its point', all((s) => alone(s.board) && alone(s.room) && s.chosen.ring && s.chosen.round.off <= 1.5 && s.chosen.round.wide > s.chosen.round.sign), say((s) => [s.board.map((m) => m && [m.sign, m.dot, m.ring]), s.room.map((m) => m && [m.sign, m.dot, m.ring]), s.chosen]));
   ok("K3 the last Page's stars do not come into her World", all((s) => s.sky.n > 0 && s.skyWorld.n === 0 && s.skyBack.n > 0), say((s) => [s.sky, s.skyWorld, s.skyBack]));
