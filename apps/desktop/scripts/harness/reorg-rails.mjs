@@ -305,7 +305,13 @@ await withHarness(async (app) => {
     // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k))))));
     const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // PARKED (Fable, Dec 24, L115: Settings gained one switch, the offer of a Card's name as she types). The line as it stood, verbatim:
+    //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || named(k, lift(k, held(k, unroomed(liveOf(k))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // SUCCESSOR: that one switch is lifted out of today's Settings, and there must be exactly one; every other byte is held as before
+    const OFFER = /<button (?=[^>]*data-offer-names)[^>]*>(?:(?!<\/button>).)*<\/button>/g;
+    const noOffer = (k, h) => (k === 'settings' ? String(h).replace(OFFER, '') : h);
+    const offers = (k) => k === 'settings' && (String(liveOf(k)).match(OFFER) ?? []).length !== 1;
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || named(k, lift(k, held(k, unroomed(noOffer(k, liveOf(k)))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
