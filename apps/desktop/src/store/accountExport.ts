@@ -1,9 +1,12 @@
 import { exportEverythingDocument } from './pageExport';
-import { buildExportFiles, type ServerExport } from './accountExportFiles';
+import { buildExportFiles, type ServerExport, type TrackedCopy } from './accountExportFiles';
+import { stripLine } from './markRuns';
 import { fileEntryNames, planArchives } from './fileArchives';
 import { waitingFiles } from './files';
 import { zipStore } from './zipStore';
 import { triggerDownload } from './download';
+import { getDeletedEntries, getJournalEntries } from './persistence';
+import { readTrack } from './track';
 import { getCurrentUser } from './currentUser';
 
 // TRUST T2: "DOWNLOAD EVERYTHING", the act behind Settings' button. One .zip: README.txt, Everything.md (her pages, from this device's copy, so words not yet synced are in it) and, when she is
@@ -28,6 +31,15 @@ function heldFiles(server: ServerExport | null): Held[] {
   return [...stored, ...waiting];
 }
 
+/** The kept copies of Track Changes on this device, each labelled with its Page's name and the day. */
+function trackedCopies(): TrackedCopy[] {
+  return [...getJournalEntries(), ...getDeletedEntries()].flatMap((e) => {
+    const t = readTrack(e.pageSettings);
+    const name = e.pageSettings?.name?.trim() || (e.text ?? '').split('\n').map((l) => stripLine(l).trim()).find(Boolean)?.slice(0, 60) || 'A Page';
+    return t ? [{ name, day: t.at.slice(0, 10), words: t.words }] : [];
+  });
+}
+
 export async function downloadEverything(): Promise<DownloadEverythingResult> {
   try {
     let server: ServerExport | null = null;
@@ -38,7 +50,7 @@ export async function downloadEverything(): Promise<DownloadEverythingResult> {
       if (!server || typeof server.tables !== 'object') return 'failed';
     }
     const everything = exportEverythingDocument();
-    const files = buildExportFiles({ everythingMd: everything.content, server });
+    const files = buildExportFiles({ everythingMd: everything.content, server, tracked: trackedCopies() });
     const day = new Date().toISOString().slice(0, 10);
     const held = heldFiles(server);
     const names = fileEntryNames(held);

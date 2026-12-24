@@ -52,6 +52,7 @@ import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
 import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
 import { MarksList } from '../reorg/backMenu/MarksList';
 import { SaidSwitch, WhereSaidDoor } from '../reorg/WhereSaid';
+import { TrackList } from '../reorg/TrackChanges';
 import { saidCarried, shutSaid, useSaidSummon } from '../reorg/whereSaidState';
 import { CcSwitch } from '../reorg/ContinuityCheck';
 import { ccOnPage } from '../reorg/continuityState';
@@ -1031,6 +1032,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   };
 
   const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
+  // TRACK CHANGES (TRUST, Dec 24): its two groups stand under her Comments, on a Page of words in Draft or Revise
+  const trackCard = marksHere && pageKind === 'prose' ? <TrackList key={entry.id} entryId={entry.id} open={open} /> : null;
   const analyzeCard = analyzeHere ? (
     <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} inDraft={!inWorkshop} menuOpen={open}
       kept={analyzeKept} onKeep={keepAnalyze} onAsk={stageOwn} onShowPlan={() => setRightTab('plan')} />
@@ -1086,6 +1089,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               {consultantOn && <MadeByAi />}
             </>) : noAiHere ? (<>
               {marksCard}
+              {trackCard}
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               {saidHere && <WhereSaidDoor entryId={entry.id} />}
@@ -1115,6 +1119,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
             {marksCard}
+            {trackCard}
             {analyzeCard}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
