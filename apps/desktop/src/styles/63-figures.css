@@ -42,13 +42,18 @@
 .forward-only-editor .md-fig-quiet{ font-size:.85em; color:color-mix(in srgb, currentColor 65%, transparent); font-style:normal; user-select:none; }
 .forward-only-editor .md-fig-quiet::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
 .forward-only-editor .md-fig-quiet--table::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
-.forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; }
 .forward-only-editor .md-fig-th{ font-weight:600; }
 .forward-only-editor .md-fig-td{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .forward-only-editor .md-fig-td::before{ content:attr(data-t); }
-.forward-only-editor .md-fig-rule, .forward-only-editor .md-fig-foot{ position:relative; }
-.forward-only-editor .md-fig-rule::after{ content:''; position:absolute; left:0; right:0; top:50%; border-top:2px solid color-mix(in srgb, currentColor 55%, transparent); }
-.forward-only-editor .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); }
+/* A TABLE AS A BOOK SETS IT (Fable, Dec 24, 12:40 am, from NOMAD's walk): one rule under the head row and one at the foot, and no band of its own for either. The line of dashes and the closing fence stand at no height (the drawing's lines for them too), so the block is n - 2 lines tall; PARKED 2026-12-24 (INK): the head row's 1px line, a 1lh band with a 2px rule at its middle, and a 1lh band with a rule at its top, as they stood:
+   .md-fig-tr{ border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }  .md-fig-rule::after{ content:''; position:absolute; left:0; right:0; top:50%; border-top:2px solid color-mix(in srgb, currentColor 55%, transparent); }  .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); } */
+.forward-only-editor .md-fig-table .md-fig-th{ border-bottom:2px solid color-mix(in srgb, currentColor 55%, transparent); }
+.forward-only-editor .md-fig-table .md-fig-tr:has(+ .md-fig-foot){ border-bottom:1px solid color-mix(in srgb, currentColor 40%, transparent); }
+.forward-only-editor .md-fig-table .md-fig-rule, .forward-only-editor .md-fig-table .md-fig-foot{ height:0; }
+.forward-only-editor .wz-row:has(> .md-fig-zero){ height:0; min-height:0; overflow:hidden; }
+.forward-only-editor .md-fig-foot{ position:relative; }
+.forward-only-editor .md-fig-chart .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); }
 .forward-only-editor .md-fig-bar{ display:grid; grid-template-columns:30% minmax(0, 1fr) 4em; align-items:center; gap:0 .6em; }
 .forward-only-editor .md-fig-bar::before{ content:attr(data-t); overflow:hidden; text-overflow:ellipsis; }
 .forward-only-editor .md-fig-bar::after{ content:attr(data-v); text-align:right; }

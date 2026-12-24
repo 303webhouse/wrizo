@@ -88,7 +88,11 @@ export function figureRowHtml(fl: FigLine, raw: string): string {
     const under = `<span class="md-fig md-fig-pcap" contenteditable="false" aria-hidden="true" data-fig="picture" data-w="Figure" style="--fw:${fitOf(f)}%" data-t="${esc(f.caption)}" data-n="${esc(note)}"></span>`;
     return `<span class="md-fig md-fig-picture" contenteditable="false" data-fig="picture" data-file="${esc(f.id ?? '')}" style="--fa:${ratio};--fw:${fitOf(f)}%;background-image:var(--figf-${esc(f.id ?? '')},none)">${hidden(raw)}</span>${under}`;
   }
-  if (fl.k > 0) return `<span class="md-fig md-fig-body" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
+  if (fl.k > 0) {
+    // a table as a book sets it: the line of dashes and the closing fence take no height of their own (the head row carries the rule under it, the last row the rule at the foot), so the block stands n - 2 lines tall (n lines, the caption's the first)
+    const zero = f.kind === 'table' && (fl.k === fl.n - 1 || fl.k === (fl.n === ((f.rows ?? []) as unknown[]).length + 5 ? 3 : 2));
+    return `<span class="md-fig md-fig-body${zero ? ' md-fig-zero' : ''}" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
+  }
   const art = f.kind === 'table' ? tableLines(f, fl.n) : chartLines(f, fl.n);
   return `<span class="md-fig md-fig-head md-fig-${f.kind}" contenteditable="false" data-fig="${f.kind}" data-lines="${fl.n}" style="--n:${fl.n};--fw:${fitOf(f)}%"><span class="md-fig-art" aria-hidden="true">${art}</span>${hidden(raw)}</span>`;
 }

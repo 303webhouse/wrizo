@@ -56,7 +56,7 @@ await withHarness(async (app) => {
     const art = g.art, head = g.head;
     const rowsOfBlock = g.rows.filter((r) => ['```figure:table Carg', '| Port | Tonnes |', '| --- | --- |', '| Salt | 12 |', '| Tin | 7 |', '```'].some((s) => r.t.startsWith(s.slice(0, 18)) || r.t === s));
     const last = g.rows.filter((r) => r.t === '```')[0];
-    ok(`D2 [${name}] a table's drawing is as tall as the lines of its block, one line to a line, and ends where the block's last row ends`, !!art && !!head && Math.abs(art.h - 6 * head.h) < 3 && last && Math.abs(art.b - (last.top + last.h)) < 3 && rowsOfBlock.length >= 5, { art, head, lh: g.lh, last, n: rowsOfBlock.length });
+    ok(`D2 [${name}] a table's drawing is as tall as the lines of its block less the two of no height (the dashes and the closing fence: 6 lines, 4 of height), one line to a line, and ends where the block's last row ends`, !!art && !!head && Math.abs(art.h - 4 * head.h) < 3 && last && Math.abs(art.b - (last.top + last.h)) < 3 && rowsOfBlock.length >= 5, { art, head, lh: g.lh, last, n: rowsOfBlock.length });
     if (name === 'machina') {
       ok('D3 the words after the table are below the drawing, not under it', (() => { const after = g.rows.find((r) => r.t.startsWith('The words after the')); return !!after && !!art && after.top >= art.b - 2; })(), { art, rows: g.rows.map((r) => [r.t, Math.round(r.top)]) });
       ok('B a chart\'s lines are drawn as bars by their share of the largest', g.bars.length === 2 && Math.abs(g.bars[0] / g.bars[1] - 2) < 0.1 && !!g.cart, { bars: g.bars });

@@ -1,5 +1,6 @@
 // FIGURES TIP 1c, A FIGURE DRAWN WHERE ITS LINES STAND, BROWSERLESS (INK, Dec 23): store/figureDraw.ts, the pure half. The live half (the rows, the caret, the picture's file) is figures-page-live-dec23.mjs.
 //   D  DRAWN   a picture's line is one row with its own proportion and width; a table's or chart's first row carries the drawing over all its lines, one line of drawing to a line of the block, every other row is its line, out of sight
+//   T  BOOK    a table as a book sets it (Fable, Dec 24, 12:40 am): the line of dashes and the closing fence stand at no height, the head row carries the one rule under it and the last row the one at the foot; the block is n - 2 lines tall
 //   L  1:1     every line's markup carries the line's own characters once and nothing else as text: strip the tags and the line is what comes out (the caret restore stands on it), whatever the figure is
 //   P  PLAIN   a lookalike that the engine does not take is plain lines (unclosed fence, a picture with no size or from the web, a blank line inside a block, a fence of code)
 //   B  BOUNDS  a change to any line of a block redraws the whole block: the first and last line of it, from any of its lines
@@ -18,6 +19,7 @@ const esbuild = createRequire(createRequire(path.join(path.resolve(here, '..', '
 const lf = (s) => s.split('\r\n').join('\n');
 const J = JSON.stringify;
 const REAL = lf(fs.readFileSync(path.join(SRC, 'store', 'figureDraw.ts'), 'utf8'));
+const CSS0 = lf(fs.readFileSync(path.join(SRC, 'styles', '63-figures.css'), 'utf8'));
 let n = 0, total = 0, failed = 0;
 async function load(src) {
   try {
@@ -29,7 +31,8 @@ async function load(src) {
 const mut = (from, to) => { if (!REAL.includes(from)) throw new Error('mutant anchor missing: ' + from.slice(0, 60)); return REAL.replace(from, to); };
 const textOf = (html) => html.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
-async function checks(src) {
+async function checks(srcIn) {
+  const src = typeof srcIn === 'string' ? srcIn : REAL, CSS = typeof srcIn === 'string' ? CSS0 : srcIn.css;
   const F = await load(src);
   const out = [];
   const ok = (name, pass, detail) => out.push([name, !!pass, detail]);
@@ -54,6 +57,10 @@ async function checks(src) {
   const tn = rowOf(at(TABN.split('\n')[0]));
   ok('D5 a table with its saved facts line keeps one line of drawing to a line (the facts line has its own)', !!tn && tn.includes('data-lines="7"') && (tn.match(/md-fig-ln/g) ?? []).length === 7 && tn.includes('md-fig-facts'), tn);
   const ch = rowOf(chtI);
+  const zeros = (i0, n) => Array.from({ length: n }, (_, k) => k).filter((k) => k > 0 && rowOf(i0 + k)?.includes('md-fig-zero'));
+  ok('T1 in a table the line of dashes and the closing fence are rows of no height of their own (the third line, or the fourth with a facts line, and the last), and no other line is; a chart\'s lines and a picture\'s are never', J(zeros(tabI, 6)) === J([2, 5]) && J(zeros(at(TABN.split('\n')[0]), 7)) === J([3, 6]) && zeros(chtI, 4).length === 0 && !pic.includes('md-fig-zero'), { tab: zeros(tabI, 6), facts: zeros(at(TABN.split('\n')[0]), 7), chart: zeros(chtI, 4) });
+  const th = (CSS.match(/\.md-fig-table \.md-fig-th\{([^}]*)\}/) ?? [])[1] ?? '', lastRow = (CSS.match(/\.md-fig-table \.md-fig-tr:has\(\+ \.md-fig-foot\)\{([^}]*)\}/) ?? [])[1] ?? '', tr = (CSS.match(/\.forward-only-editor \.md-fig-tr\{([^}]*)\}/) ?? [])[1] ?? '';
+  ok('T2 the book\'s rules: the head row carries one thick rule under it, the last row one thin rule at the foot, no row has a line of its own between; the drawing\'s two bands (the rule\'s and the foot\'s) and the real rows of the dashes and the fence stand at no height, and neither band draws a line of its own', /border-bottom:2px solid/.test(th) && /border-bottom:1px solid/.test(lastRow) && !/border-bottom/.test(tr) && /\.md-fig-table \.md-fig-rule, \.forward-only-editor \.md-fig-table \.md-fig-foot\{ height:0; \}/.test(CSS) && /\.wz-row:has\(> \.md-fig-zero\)\{ height:0; min-height:0; overflow:hidden; \}/.test(CSS) && !/\.md-fig-rule::after\{ content/.test(CSS.replace(/\/\*[\s\S]*?\*\//g, '')) && !/(^|\n)\.forward-only-editor \.md-fig-foot::after/.test(CSS), { th, lastRow, tr });
   ok('D6 a chart\'s lines are drawn as bars one to a line until the drawer stands, each by its share of the largest', !!ch && ch.includes('--v:1.0000') && ch.includes('--v:0.5000') && ch.includes('data-lines="4"') && (ch.match(/md-fig-ln/g) ?? []).length === 4, ch);
   const NOTED = F.makePicture('ab12cd34ef', 640, 480, 'Cap <x>', [['note', 'By "Ada"']]);
   const BARE = F.makePicture('ab12cd34ef', 640, 480, '');
@@ -116,7 +123,17 @@ async function checks(src) {
   ok('C5 a page that is only a figure has nowhere to go: nothing moves', F.figureSnap(P, 3, 3, 0) === null);
   return out;
 }
+const mutCss = (from, to) => { if (!CSS0.includes(from)) throw new Error('css anchor missing: ' + from.slice(0, 60)); return CSS0.replace(from, to); };
 const MUTANTS = [
+  ['the line of dashes keeps its height', mut("fl.k === fl.n - 1 || fl.k === (fl.n === ((f.rows ?? []) as unknown[]).length + 5 ? 3 : 2)", "fl.k === fl.n - 1"), /^T1\b/],
+  ['the closing fence keeps its height', mut("fl.k === fl.n - 1 || fl.k === (fl.n", "fl.k === (fl.n"), /^T1\b/],
+  ['with a facts line the wrong line is the dashes', mut("fl.n === ((f.rows ?? []) as unknown[]).length + 5 ? 3 : 2", "2"), /^T1\b/],
+  ['a chart\'s last line is of no height too', mut("f.kind === 'table' && (fl.k", "(fl.k"), /^T1\b/],
+  ['a table keeps the band under its head', { css: mutCss('.forward-only-editor .md-fig-table .md-fig-rule, .forward-only-editor .md-fig-table .md-fig-foot{ height:0; }', '') }, /^T2\b/],
+  ['a row between keeps its line', { css: mutCss(".forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; }", ".forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; border-bottom:1px solid #ccc; }") }, /^T2\b/],
+  ['the head has no rule under it', { css: mutCss('.md-fig-th{ border-bottom:2px solid', '.md-fig-th{ border-top:2px solid') }, /^T2\b/],
+  ['the foot has no rule', { css: mutCss('.md-fig-tr:has(+ .md-fig-foot){ border-bottom:1px solid', '.md-fig-tr:has(+ .md-fig-foot){ border-top:1px solid') }, /^T2\b/],
+  ['the real rows of the dashes and the fence keep their height', { css: mutCss('.wz-row:has(> .md-fig-zero){ height:0; min-height:0; overflow:hidden; }', '') }, /^T2\b/],
   ['the caption is not drawn under the picture', mut('data-fig="picture" data-w="Figure" style=', 'data-fig="picture" style='), /^D7\b/],
   ['a table\'s drawing has one line too many', mut("out.push('<span class=\"md-fig-ln md-fig-foot\"></span>');\n  return out.join('');\n}\n\n/** A chart", "out.push('<span class=\"md-fig-ln md-fig-foot\"></span><span class=\"md-fig-ln\"></span>');\n  return out.join('');\n}\n\n/** A chart"), /^D3\b|^D5\b/],
   ['a figure in Free Write drops the characters of its lines', mut("data-t=\"${esc(fl.fig.caption)}\">${hidden(raw)}</span>`);\n      i += fl.n;", "data-t=\"${esc(fl.fig.caption)}\"></span>`);\n      i += fl.n;"), /^Q1\b/],
