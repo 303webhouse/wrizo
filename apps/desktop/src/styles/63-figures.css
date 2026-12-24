@@ -6,14 +6,14 @@
 .wz-figs-empty{ margin:0; color:var(--text-mid); line-height:1.45; }
 .wz-figs-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
 .wz-fig-row{ margin:0; padding:0; }
-.wz-fig{ display:flex; align-items:center; gap:12px; width:100%; min-height:calc(var(--sz-menu-row-h, 28px) + 14px); padding:4px 8px; background:none; border:0; border-radius:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-.wz-fig:hover, .wz-fig:focus-visible{ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
-.wz-fig-thumb{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:calc(40px + 14px * var(--wz-t, 0)); color:var(--text-mid); }
-.wz-fig-thumb svg{ width:100%; height:auto; }
-.wz-fig-words{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
-.wz-fig-label{ font-weight:600; }
-.wz-fig-caption{ color:var(--text-mid); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.wz-fig-page{ flex:none; color:var(--text-low); font-variant-numeric:tabular-nums; }
+.wz-figs-list .wz-fig{ display:flex; align-items:center; gap:12px; width:100%; min-height:calc(var(--sz-menu-row-h, 28px) + 14px); padding:4px 8px; background:none; border:0; border-radius:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-figs-list .wz-fig:hover, .wz-figs-list .wz-fig:focus-visible{ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
+.wz-figs-list .wz-fig-thumb{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:calc(40px + 14px * var(--wz-t, 0)); color:var(--text-mid); }
+.wz-figs-list .wz-fig-thumb svg{ width:100%; height:auto; }
+.wz-figs-list .wz-fig-words{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.wz-figs-list .wz-fig-label{ font-weight:600; }
+.wz-figs-list .wz-fig-caption{ color:var(--text-mid); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-figs-list .wz-fig-page{ flex:none; color:var(--text-low); font-variant-numeric:tabular-nums; }
 
 /* THE FIGURE ON THE PAGE (Figures tip 1c; store/figureDraw.ts). Drawn in its own footprint: a picture is one row as tall as the picture; a table or a chart keeps its lines as rows, one line tall each, and its first row sets the drawing over all of them, a line of drawing to a line
    of the block. Every span of the drawing has NO TEXT: its words are CSS content from data attributes, so they are in no saved text, copy, Find, spelling or count; its own line is in each row, set down at font-size 0, so the characters are all there (the 1:1 law).
@@ -59,7 +59,7 @@
 .wz-figs-mk:hover, .wz-figs-mk:focus-visible{ background:color-mix(in srgb, var(--text-hi) 14%, transparent); outline:none; }
 .wz-figs-mk svg{ width:26px; height:auto; }
 .wz-fig-row{ display:flex; align-items:center; }
-.wz-fig-row > .wz-fig{ flex:1 1 auto; min-width:0; }
+.wz-figs-list .wz-fig-row > .wz-fig{ flex:1 1 auto; min-width:0; }
 .wz-fig-more{ flex:none; width:24px; height:calc(var(--sz-menu-row-h, 28px) + 14px); border:0; background:transparent; color:var(--text-mid); font-size:18px; cursor:pointer; }
 .wz-fig-more:hover, .wz-fig-more:focus-visible{ color:var(--text-hi); outline:none; }
 .wz-figs-tools{ display:flex; flex-direction:column; gap:10px; }
