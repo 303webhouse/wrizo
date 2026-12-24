@@ -189,7 +189,11 @@ async function checks(src) {
   //   ok('P3: NOTHING MAKES A MARK until its screens exist: only tip 0\'s five files read the module or `pageSettings.marks`, and none of them calls makeMark or addMark', strangers.length === 0 && makers.length === 0, { strangers, makers }); void readers;
   // SUCCESSOR (tip 1, Dec 23): the readers are tip 0's five and tip 1's three (the list of her presses, the drawing, the open Page's state); the ONE place a mark is made is `paint` in store/markOps.ts (a press she made), and nothing else calls makeMark or addMark.
   const TIP1 = ['store/markOps.ts', 'store/markDraw.ts', 'store/markState.ts'];
-  const strangers = readers.filter((r) => ![...TIP0, ...TIP1].includes(r.split(path.sep).join('/')));
+  // PARKED (EXPORT, Dec 23; Fable, 11:19 pm: her Comments go out with a Word file): the line as it stood, verbatim:
+  //> const strangers = readers.filter((r) => ![...TIP0, ...TIP1].includes(r.split(path.sep).join('/')));
+  // SUCCESSOR: and the one door the files that go out read them by, store/commentAnchors.ts, which only reads: it writes a Comment's two ends into a copy of her words.
+  const OUT = ['store/commentAnchors.ts'];
+  const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT].includes(r.split(path.sep).join('/')));
   const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8')))).map((r) => r.split(path.sep).join('/'));
   ok('P3: a mark is made in ONE place, a press she makes (store/markOps.ts paint): only tip 0\'s five files and tip 1\'s three (markOps, markDraw, markState) read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && makers.length === 1 && makers[0] === 'store/markOps.ts', { strangers, makers }); void readers;
 

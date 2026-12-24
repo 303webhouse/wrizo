@@ -34,7 +34,7 @@ export interface PubPart {
   /** the sources this Part cites */
   cites?: readonly string[];
   /** a Section that builds itself: its words for what the Sections going out cite; null: nothing to list, and it does not go out (store/builtSources.ts) */
-  builds?: (cited: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
+  builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
@@ -111,7 +111,7 @@ function pickedParts(parts: readonly PubPart[], ids: readonly string[] | null): 
 function withLists(picked: PubPart[]): PubPart[] {
   if (!picked.some((p) => p.builds || p.contents)) return picked;
   const cited = picked.flatMap((p) => p.cites ?? []);
-  const made = picked.flatMap((p) => { if (!p.builds) return [p]; const got = p.builds(cited); return got ? [{ ...p, ...got }] : []; });
+  const made = picked.flatMap((p) => { if (!p.builds) return [p]; const got = p.builds(cited, picked.map((x) => x.id)); return got ? [{ ...p, ...got }] : []; });
   // a Contents names what follows it in what goes out
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];

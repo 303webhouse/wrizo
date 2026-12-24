@@ -4,7 +4,7 @@ import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
 
 // HER PROSE AS A DOCUMENT (D7): the one walk Word and the PDF both read (store/proseDocx.ts writes XML from it, store/prosePdf.ts sets it on pages), laid out as the other formats lay it
-// (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its footnotes at its end, the endnotes after the last, then what she attached.
+// (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its notes, then what she attached. Both files set a footnote at the foot of the page that cites it.
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
@@ -33,9 +33,19 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** A stretch of one look. `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
+// HER COMMENTS (EXPORT): each of a Comment's two ends comes in her words as two characters (store/commentAnchors.ts): one of these, then a private-use character that is the Comment's number. Only the Word
+// writer is given words that carry them; it turns each into Word's own comment mark.
+export const CM_OPEN = '\u000E', CM_CLOSE = '\u0010';
+const CM_FIRST = 0xe000;
+export const commentTag = (k: number, end: boolean): string => (end ? CM_CLOSE : CM_OPEN) + String.fromCharCode(CM_FIRST + k);
+export const CM_TAGS = /[\u000E\u0010][\uE000-\uF8FF]/g;
+const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
+
+/** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
+export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
 type NoteKind = 'footnote' | 'endnote';
+/** One end of one of her Comments: a stretch with no words of its own. */
+export interface CommentEnd { k: number; end: boolean }
 /** One paragraph: its lines (joined by a break), and what it is. */
 export interface Block {
   heading?: number;
@@ -68,6 +78,10 @@ export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: numbe
 
 interface Face { font?: string; points?: number }
 const seg = (text: string, face: Face, more: Omit<Seg, 'text' | 'font' | 'points'> = {}): Seg => ({ text, ...(face.font ? { font: face.font } : {}), ...(face.points != null ? { points: face.points } : {}), ...more });
+const commentEnd = (tag: string): CommentEnd => ({ k: tag.charCodeAt(1) - CM_FIRST, end: tag[0] === CM_CLOSE });
+
+/** A note's private marker, where a line of words holds one. */
+const NOTE_HELD = /(\u0001[\w-]+\u0002)/;
 
 /** One line's words (its structure already taken off): the marks the reader accepts become the stretch's look, every marker and escape backslash is gone. A note's private marker becomes its raised number. */
 export function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Seg[] {
@@ -93,6 +107,7 @@ export function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cit
     if (c) { flush(); const at = on.indexOf(c); if (at >= 0) on.splice(at, 1); i += closeMark(c).length; continue; }
     const o = opens.get(i);
     if (o) { flush(); on.push(o); i += o.mark.length; continue; }
+    if (rest[i] === CM_OPEN || rest[i] === CM_CLOSE) { flush(); out.push({ ...look(), text: '', cm: commentEnd(rest.slice(i, i + 2)) }); i += 2; continue; }
     if (rest[i] === '\u0001') {
       const end = rest.indexOf('\u0002', i);
       if (end > i) {
@@ -112,9 +127,12 @@ export function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cit
   return out;
 }
 
-// a figure's words as the file takes them: the caption's own bold and italic, and in each cell her marks and her notes, read as her other words are
+// a figure's words as the file takes them: the caption's own bold and italic (letter for letter, but a note it cites is cited), and in each cell her marks and her notes, read as her other words are
 function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>): LaidFigure {
-  const said = (lines: OutFigure['above']) => lines.map((l) => l.map((s) => seg(s.t, face, { ...(s.b ? { bold: true } : {}), ...(s.i ? { italic: true } : {}) })));
+  const said = (lines: OutFigure['above']) => lines.map((l) => l.flatMap((s) => {
+    const look = { ...(s.b ? { bold: true } : {}), ...(s.i ? { italic: true } : {}) };
+    return s.t.split(NOTE_HELD).filter(Boolean).map((bit) => (NOTE_HELD.test(bit) ? inline(bit, face, labels)[0] ?? seg('', face, look) : seg(bit, face, look)));
+  }));
   const cells = (r: readonly string[]) => r.map((c) => inline(c, face, labels));
   const art: LaidArt | undefined = f.art ? { jpeg: f.art.jpeg, pw: f.art.w, ph: f.art.h, part: f.part, alt: f.alt } : undefined;
   // a picture that could not be had is its caption and one line that says so; a chart that could not be drawn keeps its numbers as a table
@@ -164,11 +182,14 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
 // text that is not prose: its characters exactly as they are, a blank line between paragraphs
 function literal(text: string, face: Face): Block[] {
   const t = text.replace(/\r/g, '').replace(/\s+$/, '');
-  return t ? t.split(/\n{2,}/).map((p) => ({ lines: [[seg(p, face)]] })) : [];
+  const words = (p: string): Seg[] => (CM_SPLIT.test(p) ? p.split(CM_SPLIT).filter(Boolean).map((x) => (CM_SPLIT.test(x) ? seg('', face, { cm: commentEnd(x) }) : seg(x, face))) : [seg(p, face)]);
+  return t ? t.split(/\n{2,}/).map((p) => ({ lines: [words(p)] })) : [];
 }
 
 // footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (reorg/publishingText.ts layNotes' own rule)
 const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
+/** How a real note's reference prints: footnotes 1, 2, 3, endnotes i, ii, iii. */
+export const noteMark = (n: NonNullable<Seg['note']>): string => (n.kind === 'endnote' ? roman(n.id) : String(n.id));
 /** A note as its citations read it: its number as printed, and (where notes are real) the reference its first citation becomes. */
 interface Cite { k: string; ref?: { kind: NoteKind; id: number }; used?: boolean }
 function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boolean): { labels: Map<string, Cite>; foot: Array<{ k: string; note: PubNote }>; end: Array<{ k: string; note: PubNote }>; loose: PubNote[] } {
@@ -191,20 +212,14 @@ function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boole
 const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
 
 /** The document with its notes kept apart, as Word keeps them: `footnotes[i]` and `endnotes[i]` are the words of note i + 1, and the citing stretch in `blocks` carries that number. */
-export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[] }
+export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number }
 
 /** The document for the Sections chosen (`ids` null: every one), in the Page's own order, its notes laid as paragraphs (the PDF). Nothing chosen: null. The arguments are Publish's own. */
 export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
   return walk(title, parts, ids, plan, attach, false)?.blocks ?? null;
 }
 
-/** The document and its page setups, notes laid as paragraphs (the PDF): `pages[b.sec ?? 0]` is the setup of block `b`. */
-export function proseLayout(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): { blocks: Block[]; pages: PageSetup[] } | null {
-  const doc = walk(title, parts, ids, plan, attach, false);
-  return doc ? { blocks: doc.blocks, pages: doc.pages } : null;
-}
-
-/** The same document with her footnotes and endnotes as real notes (Word). */
+/** The same document with her footnotes and endnotes as real notes (Word and the PDF): `pages[b.sec ?? 0]` is the setup of block `b`. */
 export function proseDocWithNotes(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
   return walk(title, parts, ids, plan, attach, true, starts);
 }
@@ -263,5 +278,5 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;
   body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });
-  return { blocks: body, footnotes, endnotes, pages };
+  return { blocks: body, footnotes, endnotes, pages, tail };
 }
