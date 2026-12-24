@@ -3011,3 +3011,5 @@ ccOffline=You’re offline. Nothing was sent.
 ccFailed=The AI could not answer. Nothing was changed. Try again in a moment.
 ccLimit=The Tutor has reached its limit for now. Try again later.
 ccOff=This is not turned on yet.
+ccEmpty=This Page has no words yet.
+ccTooMuch=This Page is more than one press can read.

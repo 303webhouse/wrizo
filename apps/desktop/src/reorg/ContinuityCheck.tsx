@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { TutorAgree } from '../components/TutorAgree';
 import { rowsOfCard } from '../store/cardKinds';
 import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
-import { bothRight, bringBack, guardAnswer, notCleared, planRead, sentOf, stillFound, type Kept, type Kind, type Pair, type Place, type ReadPlan } from '../store/continuityRead';
+import { bothRight, bringBack, cannotGo, guardAnswer, notCleared, planRead, sentOf, stillFound, type Kept, type Kind, type Pair, type Place, type ReadPlan } from '../store/continuityRead';
 import { continuityRoad } from '../store/continuityRoad';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { boardName } from '../store/entryText';
@@ -160,7 +160,7 @@ function CheckView({ entryId }: { entryId: string }) {
     if (!road) return;
     if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
     const now = readNow(entryId, untitled);
-    if (!now || now.plan.none) { setRead(now); return; }
+    if (!now || now.plan.none || cannotGo(now.page)) { setRead(now); return; }
     setRead(now);
     setCc({ busy: true, why: null });
     const got = await road.ask({ page: now.page, cards: sentOf(now.plan) });
@@ -283,6 +283,15 @@ function CheckView({ entryId }: { entryId: string }) {
       <div className="wz-said wz-cc" data-cc="nocards">
         {head(null)}
         <p className="wz-cc-say" data-cc-nocards=""><b>{fill(t('ccNoCards'), { name: projectName(read.scope.project) })}</b> {t('ccNoCardsSay')}</p>
+      </div>
+    );
+  }
+  const cannot = cannotGo(read.page);
+  if (cannot) {
+    return (
+      <div className="wz-said wz-cc" data-cc="cannot">
+        {head(null)}
+        <p className="wz-cc-say" data-cc-cannot=""><b>{t(cannot === 'empty' ? 'ccEmpty' : 'ccTooMuch')}</b></p>
       </div>
     );
   }

@@ -1218,6 +1218,7 @@ export type DeskTermId =
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
   | 'whereSaidThisPage' | 'whereSaidLooks' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
   // the Continuity Check, in Feedback (reorg/ContinuityCheck.tsx)
+  | 'ccEmpty' | 'ccTooMuch'
   | 'ccName' | 'ccFinds' | 'ccSends' | 'ccWords' | 'ccCards' | 'ccOneCard' | 'ccOfCards' | 'ccWithWords' | 'ccWithWordsOne' | 'ccLarge'
   | 'ccLargeOrder' | 'ccCutShort' | 'ccCutOnly' | 'ccTo' | 'ccMaker' | 'ccMakerSays' | 'ccKeeps' | 'ccKeepsWhat' | 'ccCheck' | 'ccNothingChanges'
   | 'ccReading' | 'ccAsked' | 'ccPairOne' | 'ccPairs' | 'ccKin' | 'ccAge' | 'ccDate' | 'ccPlace' | 'ccNameKind' | 'ccRule'

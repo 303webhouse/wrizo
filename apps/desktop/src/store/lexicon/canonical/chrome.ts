@@ -3011,6 +3011,8 @@ export const CANONICAL_CHROME = {
   whereSaidNoCards: "No People or Places yet.",
   // THE CONTINUITY CHECK (MOBILE-B, Dec 23; reorg/ContinuityCheck.tsx; the Wrizors' continuity frames 2 to 8)
   ccName: "Continuity Check",
+  ccEmpty: "This Page has no words yet.",
+  ccTooMuch: "This Page is more than one press can read.",
   ccFinds: "Finds lines on this Page that may not agree with your Cards.",
   ccSends: "Sends",
   ccWords: "{n} Words",
