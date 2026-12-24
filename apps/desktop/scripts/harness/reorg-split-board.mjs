@@ -46,7 +46,7 @@ const READ = `(() => { const b = ${B}; if (!b) return null; const c = b.querySel
   const cards = [...b.querySelectorAll('[data-split-box]')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.getAttribute('data-split-box'), l: r.left, t: r.top, w: r.width, words: (e.querySelector('.board-text')?.textContent || '').trim() }; });
   return { view: b.getAttribute('data-view'), scale: parseFloat(b.getAttribute('data-scale') || 'NaN'), pan: b.getAttribute('data-pan'), canvas: cr && { l: cr.left, t: cr.top, w: cr.width / parseFloat(b.getAttribute('data-scale') || '1') }, cards,
     kind: (document.querySelector('.wz-split-asset .wz-link-dock-kind')?.textContent || '').trim() }; })()`;
-const VIEWS = `(() => { const v = ${B}?.querySelector('[data-split-views]'); return v ? [...v.querySelectorAll('[data-split-view]')].map((b) => [b.getAttribute('data-split-view'), b.textContent.trim(), b.getAttribute('aria-pressed')]) : null; })()`;
+const VIEWS = `(() => { const v = ${B}?.querySelector('[data-split-views]'); return v ? [...v.querySelectorAll('[data-split-view]')].map((b) => [b.getAttribute('data-split-view'), (b.getAttribute('aria-label') || b.textContent).trim(), b.getAttribute('aria-pressed')]) : null; })()`;
 const press = (sel) => `(() => { const b = ${B}?.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`;
 const markEditor = "(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__sbMark = 1; return !!n; })()";
 const sameEditor = "!!(document.querySelector('.forward-only-editor') || {}).__sbMark";

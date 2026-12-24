@@ -43,7 +43,7 @@
 :is([data-theme='machina']) .wz-world-slot{ display:flex; flex-direction:column; }
 :is([data-theme='machina']) .wz-world-between{ align-self:center; width:44px; height:18px; margin:1px 0; border:0; background:none; color:var(--text-mid); font-size:15px; line-height:1; opacity:0; cursor:pointer; }
 :is([data-theme='machina']) .wz-world-slot:hover > .wz-world-between, :is([data-theme='machina']) .wz-world-between:focus-visible{ opacity:1; }
-@media (hover:none){ :is([data-theme='machina']) .wz-world-between{ opacity:1; } }
+@media (hover:none) and (pointer:coarse){ :is([data-theme='machina']) .wz-world-between{ opacity:1; } }
 :is([data-theme='machina']) .wz-world-first .wz-world-ask{ align-self:center; font-size:calc(14px + 3px * var(--wt, 0)); color:var(--text-mid); }
 /* the Map: its paper fills the panel to the foot and to the sides; its head says out, how large and in, on the head's own line */
 :is([data-theme='machina']) .wz-world-canvas{ position:relative; display:flex; flex:1 1 auto; flex-direction:column; min-height:0; }
