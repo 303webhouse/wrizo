@@ -289,5 +289,14 @@ for (const name of NAMES) {
   }
 }
 
+// ---- L13 ----
+// under a look the sheet takes that look's paper (Fable, Dec 23, 9:16 pm): the stylesheet's rules carry LOOK_COLOURS' papers, so that the two cannot drift apart
+{
+  const css = src('map/looks/map-looks.css'), { LOOK_COLOURS } = load('map/looks/names');
+  const wrong = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(`:root:root .board-canvas:has(> canvas[data-map-look='${look}']){ background:${c.paper} !important; }`)).map(([look]) => look);
+  ok(wrong(css).length === 0, 'L13 under a look the sheet takes that look\'s paper', wrong(css).join(', '));
+  ok(wrong(css.replace(/ !important; \}/g, '; }')).length === Object.keys(LOOK_COLOURS).length, 'M13 a paper the app\'s own sheet would override is caught');
+}
+
 verdict();
 process.exit(fails === 0 ? 0 : 1);
