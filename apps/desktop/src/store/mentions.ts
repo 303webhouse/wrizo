@@ -129,7 +129,8 @@ function byHead(forms: readonly string[]): Map<string, string[]> {
 /** Where in some words to look: every place one of these first words stands. A few are sought by one native scan (the quickest there is); many, by walking her words once and asking each. */
 function seeker(heads: ReadonlyMap<string, unknown>): (text: string, found: (at: number, head: string) => void) => void {
   if (heads.size <= FEW) {
-    const spellings = [...new Set([...heads.keys()].flatMap((h) => [h, h.normalize('NFD')]))];
+    // the longer first: an alternation takes the first that fits, and "tam" would otherwise answer for "Tamsin", which was then never looked for
+    const spellings = [...new Set([...heads.keys()].flatMap((h) => [h, h.normalize('NFD')]))].sort((a, b) => b.length - a.length);
     const re = spellings.length ? new RegExp(spellings.join('|'), 'giu') : null;   // heads are letters and digits: nothing to escape
     return (text, found) => { if (!re) return; re.lastIndex = 0; for (let m = re.exec(text); m; m = re.exec(text)) found(m.index, m[0].toLowerCase().normalize('NFC')); };
   }
