@@ -43,7 +43,7 @@ try {
     const clear = () => js('window.__said.length = 0; null');
     const row = () => js("!!document.querySelector('[data-read-row]')");
     const openBack = async () => { if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 900); await js("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await soft("!!document.querySelector('[data-read-mark], [data-read-row]')", 8000); await sleep(400); };
-    const open = async (id, ready) => { await js(`localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); location.hash = '#/page/${id}'; null`); await app.reload(); await soft(`!!document.querySelector(${J(ready)}) && !document.querySelector('.wz-splash')`); await sleep(1200); await openBack(); };
+    const open = async (id, ready) => { await js(`localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); location.hash = '#/page/${id}'; null`); await app.reload(); await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the seams', timeout: 30000 }); await soft(`!!document.querySelector(${J(ready)}) && !document.querySelector('.wz-splash')`); await sleep(1200); await openBack(); };
     const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
     // her caret, or her selection, put on a line of the Page: from the first letter of `from` to the last of `to` (no `to`: a caret)
     const place = (from, to) => js(`(() => { const ed = document.querySelector('.forward-only-editor'); const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const nodes = []; let all = ''; for (let n = walk.nextNode(); n; n = walk.nextNode()) { nodes.push([n, all.length]); all += n.textContent; }
@@ -111,7 +111,7 @@ try {
     await click('[data-read-mark]', 900);
     await js("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); return true; })()");
     await app.typeKeys('z'); await sleep(600);
-    const typed = await js("(() => { window.wrizoFlushNow(); return (window.wrizoStoredText ? window.wrizoStoredText('ra-page') : null) ?? JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'ra-page').text; })()");
+    const typed = await js("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'ra-page').text; })()");
     ok('L9 a letter she types lands, and the reading stops', typeof typed === 'string' && typed.includes('z') && !(await row()) && !(await js('speechSynthesis.speaking')), [typed, await row()]);
 
     await clear(); await js('window.__auto = 40; null');

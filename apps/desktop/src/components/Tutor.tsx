@@ -1033,7 +1033,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
 
   const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
-  const readCard = marksHere && pageKind !== 'board' ? <ReadAloudMark key={entry.id} entryId={entry.id} script={pageKind === 'screenplay'} /> : null;
+  const readCard = marksHere ? <ReadAloudMark key={entry.id} entryId={entry.id} script={pageKind === 'screenplay'} /> : null;
   const analyzeCard = analyzeHere ? (
     <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} inDraft={!inWorkshop} menuOpen={open}
       kept={analyzeKept} onKeep={keepAnalyze} onAsk={stageOwn} onShowPlan={() => setRightTab('plan')} />
