@@ -81,5 +81,3 @@
 .mode-tab.deferred{ color:var(--text-low); cursor:not-allowed; opacity:.6; }
 .mode-tab.deferred:hover{ background:none; color:var(--text-low); }
 .mode-soon{ margin-left:12px; font-family:var(--font-ui); font-size:11px; color:var(--text-mid); font-style:italic; }
-/* BY DAY the ground under this screen is light in Arbor and Machina, and its own cream words could not be seen there (the title read 1 to 1; Fable, Dec 23, 6:02 pm): the title and the line under it take the day's ink */
-:root[data-theme='plateau'][data-arbor2-room='day'] .create-picker :is(.cp-title, .cp-sub), :root[data-theme='machina'][data-machina2-room='light'] .create-picker :is(.cp-title, .cp-sub){ color:var(--text-hi); }

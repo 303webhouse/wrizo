@@ -55,7 +55,7 @@
 .dz-createnew-cancel{ color:var(--text-low); }
 
 /* Touch: the "move to…" affordance can't hover-reveal — keep it visible. */
-@media (hover:none) and (pointer:coarse){ .dz-move{ opacity:.7; } }
+@media (hover:none){ .dz-move{ opacity:.7; } }
 
 /* Standalone /drawers page header. */
 .dz-pagehead{ display:flex; align-items:baseline; justify-content:space-between; max-width:560px;
