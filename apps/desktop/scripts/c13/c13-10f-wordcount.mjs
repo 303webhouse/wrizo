@@ -23,6 +23,8 @@ const SPLIT = /\.split\(\/\\s\+\/\)|\.match\(\/\\S\+\/g\)|\.split\(' '\)/;
 // [file, a substring of the line, what it is]
 const KNOWN = [
   ['store/wordCount.ts', 's.split(/\\s+/).length', 'THE counter (through withoutFontMarks)'],
+  // (VISUAL-B, Dec 23: a Shelf row's title, cut at a whole word where two lines will not hold it; it counts nothing)
+  ['reorg/panels/TitleWords.tsx', 'text.split(/\\s+/)', "TitleWords: a row title's words, to end it at one; not a count of any page"],
   ['store/writingGoal.ts', 'removeMarkers(rest, readMarks(rest)).split(/\\s+/)', "countGoalWords: the goal's own definition (line tokens and lone marks are not words)"],
   ['components/tutor/assemble.ts', 'kept.trim().split(/\\s+/)', 'capSelection: the words of the slice actually SENT to the Tutor, not the page'],
   ['store/markRuns.ts', "for (const c of m[1].split(' ')) {", "readSpanClose: a font mark's class list ({.lora .size-14}), not words"],
@@ -38,6 +40,7 @@ const KNOWN = [
   ['store/references.ts', 'given.split(/\\s+/)', "initials: an author's given names, for APA's initials, not words of a page"],
   // (Dec 3, VISUAL 2.3: lettering on a drawing wraps her words to a balloon's width as it paints them; nothing is counted, and words in a drawing are not the page's words, ruled Dec 3, 7:08 am)
   ['store/ink.ts', "for (const word of line.split(' ')) {", "wrapped: a balloon's words laid in lines as they are painted, not a count"],
+  ['store/chartDraw.ts', "const words = name.split(' ');", "wrap: a chart label's words laid in lines under a width, as they are drawn, not a count of any page"],
   // (Dec 23, TRUST's Cite step 3: a cite with no author names the source by its title, cut to its first four words)
   ['store/citeForms.ts', "main(title).replace(/^(a|an|the)\\s+/i, '').split(/\\s+/)", "brief: a source's TITLE cut to four words for a cite with no name, not a count of any page"],
   ['store/firstNames.ts', ".split(' ').filter(Boolean)", "wordsOf: a Card's NAME split into the words to look for, not a count of any page"],

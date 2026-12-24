@@ -12,6 +12,22 @@ export function citesIn(text: string): Cite[] {
   return Array.from(text.matchAll(new RegExp(String.raw`(?<!\\)${CITE_FORM}`, 'g'))).map((m) => ({ id: m[1], page: pageOf(m[2]), sentence: !!(m[3] || m[4]), start: m.index ?? 0, end: (m.index ?? 0) + m[0].length }));
 }
 const pageOf = (p: string | undefined): string => (p ?? '').replace(/^pp?\.\s*/i, '').trim();
+/** Her words with a cite of this card put at `caret`, a space kept either side of it where one is wanted; null on a note's own line. */
+export function insertCiteAt(text: string, caret: number, id: string): { text: string; caret: number } | null {
+  const line = text.lastIndexOf('\n', caret - 1) + 1;
+  if (text.startsWith('[^', line)) return null;
+  const lead = caret > line && !/[\s([\u201c"]/.test(text[caret - 1]) ? ' ' : '', tail = /[\p{L}\p{N}]/u.test(text[caret] ?? '') ? ' ' : '';
+  const mark = `${lead}[@${id}]`;
+  return { text: text.slice(0, caret) + mark + tail + text.slice(caret), caret: caret + mark.length };
+}
+/** Her words with the `n`th cite's page and place for the name set; the caret for right after it. A range of pages is kept as pp. */
+export function setCiteAt(text: string, n: number, page: string, sentence: boolean): { text: string; caret: number } | null {
+  const c = citesIn(text)[n];
+  if (!c) return null;
+  const p = page.replace(/[\]|"\n]/g, '').trim().replace(/^pp?\.\s*/i, '');
+  const mark = `[@${c.id}${p ? `|${/[-\u2013,]/.test(p) ? 'pp.' : 'p.'} ${p}` : sentence ? '|' : ''}${sentence ? '|sentence' : ''}]`;
+  return { text: text.slice(0, c.start) + mark + text.slice(c.end), caret: c.start + mark.length };
+}
 /** The cites in a stretch of escaped-for-HTML plain text, wrapped. `escapedStart`: its first character followed a backslash, so it is only words. */
 export const citeSpans = (html: string, escapedStart: boolean): string =>
   html.replace(new RegExp(CITE_FORM, 'g'), (m: string, id: string, p: string | undefined, s1: string | undefined, s2: string | undefined, at: number) => {

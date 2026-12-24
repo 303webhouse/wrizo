@@ -1,0 +1,8 @@
+﻿L109 predeploy 2026-12-23 22:13:07 -07:00
+head 805518280655d4d80c85b6ba622d2778eea07d8a  tree 68ca87cee2358541690b4849a5f31046499d8def  origin/main 73ac6ecae
+tracked dirty: 0
+server/package diff vs live L108 cd7a62bd5: none; no migrations
+local bundle index-DFA1EihP.js = hosted build of the same source; live before: index-BOA3DrZF; smoke before 6/6
+pair: default 51487454967 and parked 51500227612 on 276fa5437; default shard 2 was VOID (15 of 97), its other 82 files in 51511904614 on 746138f00
+reds, each mended and green: 51503102334 (ffa68e22a), 51505773477 (746138f00), 51512802326 (805518280, Fable's eight)
+typing table: at 50,000 words level with L108 on like machines (eight passes each); Fable Dec 23 9:52 pm: deploy, no word needed

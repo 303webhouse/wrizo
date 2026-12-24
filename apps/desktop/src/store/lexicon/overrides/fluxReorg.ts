@@ -164,6 +164,7 @@ export const FLUX_REORG_WORDS = {
   reorgPubLabel: 'Uplink · the whole doc, read-only, as it will go out',
   reorgSplitFull: 'Full Screen',
   tutorBibleTitle: 'The canon',
+  tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your canon. A counsel that reads more names it on its button, and sends only that, only when pressed.",
   tutorBibleEmpty: 'No canon yet.',
   tutorBibleAddPlaceholder: 'Add a fact…',
   tutorFreeWritePrompt: 'Writing prompt',
