@@ -1,7 +1,8 @@
 import { generateId } from '../store/persistence';
 import { kindsOn, withKindDef } from '../store/cardKinds';
 import { nameKey } from '../store/cardNames';
-import type { CardKindDef } from '../types';
+import type { CardKindDef, Stroke } from '../types';
+import { AFTER_HERS, bottomOf } from '../store/visualPresets';
 
 // her Board's own kind that a dealt kind would stand for: the same id, else the same name
 const kindAlready = (existing: Box[], def: CardKindDef): string | null => {
@@ -18,10 +19,16 @@ export interface MaterializedDeal {
   dealtIds: string[];
   // W3 - the cards that are grafted to a page (From my pages), in dealt order: the caller grafts them through the board once the cards are on it. Empty for every other deck.
   grafts: { boxId: string; entryId: string }[];
+  // where the set was put under what she already had: its highest Card, for the Board to show her; null where nothing moved
+  underTop: string | null;
 }
 
-export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, existing: Box[]): MaterializedDeal {
+export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, existing: Box[], strokes: Stroke[] = []): MaterializedDeal {
   const specs = deck.deal(answers);
+  // A BOARD SHE IS USING (Fable, Dec 23): the whole set goes under the lowest thing of hers, Card or ink, its own shape unchanged; on an empty Board nothing moves
+  const hers = bottomOf(existing, strokes);
+  const top = specs.reduce<(typeof specs)[number] | null>((hi, s) => (!hi || s.y < hi.y ? s : hi), null);
+  const down = hers === null || !top ? 0 : Math.max(0, hers + AFTER_HERS - top.y);
   const maxZ = existing.reduce((m, b) => Math.max(m, b.z), 0);
   const idByKey = new Map<string, string>();
   for (const spec of specs) idByKey.set(spec.key, generateId());
@@ -29,7 +36,7 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
   const cardBoxes: Box[] = specs.map((spec, i) => {
     const id = idByKey.get(spec.key)!;
     const box: Box = {
-      id, kind: 'text', x: spec.x, y: spec.y, w: spec.w, h: spec.h,
+      id, kind: 'text', x: spec.x, y: spec.y + down, w: spec.w, h: spec.h,
       z: maxZ + 1 + i,
       text: `${spec.title}\n${spec.body}`,
     };
@@ -72,5 +79,6 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
     firstCardId: specs.length > 0 ? idByKey.get(specs[0].key)! : '',   // W3: a deal of nothing (From my pages with no pages picked) is empty, not a crash
     dealtIds: cardBoxes.map(b => b.id),
     grafts,
+    underTop: down && top ? idByKey.get(top.key)! : null,
   };
 }

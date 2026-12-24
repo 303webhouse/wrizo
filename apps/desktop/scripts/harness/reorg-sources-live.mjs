@@ -89,8 +89,11 @@ await withHarness(async (app) => {
   await tab(app, 'links');
   const g = await app.evalJs(GROUPS);
   const head = await app.evalJs(HEAD);
-  ok('S1 Sources groups by kind: Boards, Cards, Documents, Linked Pages (no Images group), each with its own drawing and count, all closed',
-    kinds(g) === 'boards,cards,documents,linked' && g.every((x) => x.open === 'false' && x.icon && x.rows.length === 0 && x.boards.length === 0) && g.map((x) => x.count).join() === '2,3,1,1' && /\(7\)/.test(head || ''), { head, g });
+  // PARKED (Fable, Dec 23: the count stands beside "Sources" with no brackets; the drawing is menus round 2, 03):
+  // ok('S1 Sources groups by kind: Boards, Cards, Documents, Linked Pages (no Images group), each with its own drawing and count, all closed',
+  //   kinds(g) === 'boards,cards,documents,linked' && g.every((x) => x.open === 'false' && x.icon && x.rows.length === 0 && x.boards.length === 0) && g.map((x) => x.count).join() === '2,3,1,1' && /\(7\)/.test(head || ''), { head, g });
+  ok('S1-S [successor] Sources groups by kind: Boards, Cards, Documents, Linked Pages (no Images group), each with its own drawing and count, all closed',
+    kinds(g) === 'boards,cards,documents,linked' && g.every((x) => x.open === 'false' && x.icon && x.rows.length === 0 && x.boards.length === 0) && g.map((x) => x.count).join() === '2,3,1,1' && /^Sources 7$/.test((head || '').trim()), { head, g });
   for (const k of ['boards', 'cards', 'documents', 'linked']) await openKind(app, k);
   const g2 = await app.evalJs(GROUPS);
   const of = (k) => g2.find((x) => x.kind === k) || { boards: [], rows: [] };

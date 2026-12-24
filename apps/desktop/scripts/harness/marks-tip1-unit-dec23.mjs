@@ -24,6 +24,7 @@ const STUBS = {
   './fontRoster': 'export const ensureFaceLoaded = () => {}; export const faceForSlug = () => null; export const faceStack = () => "";',
   '../reorg/flag': 'export const reorgFor = () => false; export const REORG = false;',
   './theme': 'export const getTheme = () => "machina";',
+  './persistence': 'export const getJournalEntry = () => null; export const peekJournalEntry = () => null; export const saveJournalEntry = () => {};',
   '../reorg/footnotes': 'export const isNoteLine = () => false; export const CITE_FORM = String.raw`\\[@([\\w-]+)\\]`;',
 };
 async function bundle(entry, over = {}) {
@@ -31,7 +32,7 @@ async function bundle(entry, over = {}) {
     stdin: { contents: entry, resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
     plugins: [{
       name: 'x', setup(b) {
-        b.onResolve({ filter: /^(\.\/fontRoster|\.\.\/reorg\/flag|\.\/theme|\.\.\/reorg\/footnotes)$/ }, (a) => ({ path: a.path, namespace: 'stub' }));
+        b.onResolve({ filter: /^(\.\/fontRoster|\.\.\/reorg\/flag|\.\/theme|\.\.\/reorg\/footnotes|\.\/persistence)$/ }, (a) => ({ path: a.path, namespace: 'stub' }));
         b.onLoad({ filter: /.*/, namespace: 'stub' }, (a) => ({ contents: STUBS[a.path], loader: 'js' }));
         b.onLoad({ filter: /\.ts$/ }, (a) => { const k = path.basename(a.path); return k in over ? { contents: over[k], loader: 'ts' } : undefined; });
       },
@@ -220,11 +221,35 @@ async function checks(over = {}) {
     const bb = back.find((x) => x.id === 'b');
     ok('R4 the replace\'s Undo (the old words back) puts her marks back as they were, the highlight under its own id once, and a mark she made since stands', bb && !bb.gone && back.filter((x) => x.id === 'b').length === 1 && locate(TXT, back).b && NEW2 !== TXT && restoreAfterReplace(marks, [...r2.marks, { id: 'later', q: 'dawn', pre: '', post: '', c: 1, at: T(30), h: 0 }], T(24)).some((x) => x.id === 'later'), bb);
     ok('R5 a replace that touches no marked words changes no mark', J(afterReplace(TXT, marks, [{ start: at2('Odren', 0)[0], removed: 5, added: 'Oren' }], T(24)).marks.map((m) => [m.id, !!m.gone, m.c])) === J(marks.map((m) => [m.id, false, m.c])), null);
+    // K13v: the reads that run on every draw look at the stored row and never copy it (Fable, Dec 23 3:26 pm: Tutor's hasKept and liveEntry, and the marks' load and refresh)
+    {
+      const tut = over['Tutor.tsx'] ?? rd('components/Tutor.tsx'), ms = over['markState.ts'] ?? rd('store/markState.ts');
+      ok('K13v the reads that run on every draw take a look at the stored row, not a copy of the whole Page: the Back menu\'s kept-feedback test and its live entry, and the marks\' load and refresh', /const hasKept = \(peekJournalEntry\(entry\.id\)/.test(tut) && /const liveEntry = panelVisible \? peekJournalEntry\(entry\.id\)/.test(tut) && /export function markLoad\(id: string, text: string\): Slot \{\n  const entry = peekJournalEntry\(id\)/.test(ms) && /export function markRefresh\(id: string, text: string\): boolean \{\n  const s = markLoad\(id, text\);\n  const entry = peekJournalEntry\(id\)/.test(ms), {});
+    }
+    // K13u: a KEY never rebuilds the list (the key-cost profile: a new snapshot per key made the list's "other Sections" line copy the whole entry on every key)
+    {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const St = await bundle("export { markLoad, markTextChanged, markView, markPaint, markForget } from './store/markState';", over);
+      const id = 'ku', t0 = 'alpha beta gamma delta';
+      St.markLoad(id, t0);
+      St.markPaint(id, t0, 6, 10, 1);
+      const snap0 = St.markView(id);
+      let tx = t0;
+      for (const ch of ['x', 'y', 'z']) { tx = ch + tx; St.markTextChanged(id, tx); }
+      const during = St.markView(id);
+      await sleep(600);
+      const after = St.markView(id);
+      ok('K13u a key never rebuilds the list: the list keeps the snapshot it has while she types (the same object back after three keys), and takes the new places at her pause (the mark has moved three on)', during === snap0 && after !== snap0 && snap0.rows.length === 1 && after.rows.length === 1 && after.rows[0].start === snap0.rows[0].start + 3, J({ same: during === snap0, fresh: after !== snap0, s0: snap0.rows[0]?.start, s1: after.rows[0]?.start }));
+      St.markForget(id);
+    }
   }
   return R;
 }
 
 const MUTANTS = [
+  ['the Back menu copies the whole Page on every draw again', { 'Tutor.tsx': mut('components/Tutor.tsx', 'const liveEntry = panelVisible ? peekJournalEntry(entry.id) : null;', 'const liveEntry = panelVisible ? getJournalEntry(entry.id) : null;') }, /^K13v\b/],
+  ['the marks load copies the whole Page', { 'markState.ts': mut('store/markState.ts', 'export function markLoad(id: string, text: string): Slot {\n  const entry = peekJournalEntry(id);', 'export function markLoad(id: string, text: string): Slot {\n  const entry = getJournalEntry(id);') }, /^K13v\b/],
+  ['every key makes the list anew', { 'markState.ts': mut('store/markState.ts', '  typing.add(id);\n', '') }, /^K13u\b/],
   ['a replace never moves the marks (the list comes back as it was)', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'text = next;') }, /^R1\b|^R2\b/],
   ['a replace keeps a plain highlight whose words it changed', { 'markOps.ts': mut('store/markOps.ts', 'list = r.marks; cut = [...cut, ...r.cut]; text = next;', 'list = marks as Stored[]; text = next;') }, /^R2\b/],
   ['the replace\'s Undo brings nothing back', { 'markOps.ts': mut('store/markOps.ts', 'return [...kept, ...put];', 'return [...kept];') }, /^R4\b/],

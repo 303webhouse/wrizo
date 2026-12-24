@@ -5,14 +5,30 @@
 import { CARD_H, colWidth, colX, rowY } from '../decks/layout';
 import { addDocAsset, hasMadeDoc } from '../reorg/docSettings';
 import type { Box } from '../types';
+import { liveBoxes } from './boxTombstones';
 import { withCardKind, withCardValue } from './cardKinds';
 import type { DeskTermId } from './lexicon/terms';
 import type { Reference } from './references';
 import { SOURCE_KIND_ID, sourceValues, withSourceKind } from './sourceKind';
 import { graftTo } from './grafts';
-import { createJournalPage, flushNow, generateId, getJournalEntry } from './persistence';
+import { createJournalPage, flushNow, generateId, getJournalEntry, saveJournalEntry } from './persistence';
 
 const COLS = 3;
+
+/** One empty Source Card for her to fill: on her sources Board where she has one, else on a new Board linked to the Page as Import links its own. */
+export function addBlankSource(pageId: string, boardId: string | null, name: string, say: (k: DeskTermId) => string): { boardId: string; boxId: string } | null {
+  const board = boardId ? getJournalEntry(boardId) : null;
+  if (!board) {
+    const made = addReferenceBoard(pageId, [{ text: '', ref: null }], name, say);
+    const box = made ? liveBoxes(getJournalEntry(made)?.boxes).find((b) => b.cardKind === SOURCE_KIND_ID) : null;
+    return made && box ? { boardId: made, boxId: box.id } : null;
+  }
+  const n = liveBoxes(board.boxes).filter((b) => b.kind === 'text').length;   // a deleted Card takes up no place
+  const card: Box = { id: generateId(), kind: 'text', x: colX(n % COLS, COLS), y: rowY(Math.floor(n / COLS)), w: colWidth(COLS), h: CARD_H, z: n + 1, text: '' };
+  saveJournalEntry({ ...board, boxes: withCardKind(withSourceKind([...(board.boxes ?? []), card], say, new Date().toISOString()), card.id, SOURCE_KIND_ID) });
+  flushNow();
+  return { boardId: board.id, boxId: card.id };
+}
 
 export function addReferenceBoard(pageId: string, cards: readonly { text: string; ref: Reference | null }[], name: string, say: (k: DeskTermId) => string): string | null {
   const page = getJournalEntry(pageId);
