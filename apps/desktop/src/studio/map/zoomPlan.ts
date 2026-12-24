@@ -10,7 +10,7 @@
 export const STEPS = [100, 80, 64, 51, 41] as const;
 export type Step = (typeof STEPS)[number];
 const SCALE: Record<Step, number> = { 100: 1, 80: 0.8, 64: 0.64, 51: 0.512, 41: 0.4096 };
-export type Look = 'machina' | 'arbor' | 'flux';
+export type Look = 'machina' | 'arbor' | 'flux' | 'ink' | 'chart' | 'hex';
 
 export interface ZoomPlace { id: string; x: number; y: number; width: number; size?: string | null; made: number }
 /** A name that stands: where it is written (`x`, `y` on the picture at this step, held at `anchor`), which of the sides it took, and the room it has (`box`: left, top, right, bottom). */
@@ -27,9 +27,13 @@ const MARKS: Record<Look, Record<Size, Mark>> = {
   arbor: { none: [4, 4, 4], hamlet: [8, 18, 3], village: [17, 29, 3], town: [26, 31, 3], city: [41, 32, 3], tower: [9, 35, 3], bridge: [23, 9, 3], ruin: [18, 26, 3] },
   // Flux's small wire buildings and points of light (VISUAL-B; studio/map/flux/Sign.tsx)
   flux: { none: [8, 12, 8], hamlet: [14, 15, 8], village: [19, 22, 8], town: [30, 35, 8], city: [29, 30, 10], tower: [7, 35, 5], bridge: [20, 10, 8], ruin: [16, 15, 6] },
+  // Ink and Wash, the Sea Chart and Hex: the reach of MAPS's drawings (studio/map/looks/Sign.tsx; map-look-sign-unit measures them against these)
+  ink: { none: [7, 7, 7], hamlet: [10, 18, 4], village: [18, 30, 4], town: [27, 32, 4], city: [41, 33, 4], tower: [10, 36, 4], bridge: [23, 15, 10], ruin: [19, 26, 4] },
+  chart: { none: [6, 6, 6], hamlet: [8, 6, 5], village: [16, 8, 8], town: [20, 15, 12], city: [33, 26, 21], tower: [5, 22, 4], bridge: [20, 7, 7], ruin: [15, 11, 5] },
+  hex: { none: [7, 7, 7], hamlet: [11, 10, 2], village: [15, 16, 4], town: [21, 20, 2], city: [25, 29, 29], tower: [6, 11, 9], bridge: [19, 9, 9], ruin: [15, 12, 9] },
 };
 const DOT: Mark = [3.2, 3.2, 3.2];
-const FONT: Record<Look, number> = { machina: 16, arbor: 22, flux: 19 };
+const FONT: Record<Look, number> = { machina: 16, arbor: 22, flux: 19, ink: 23, chart: 21, hex: 20 };
 const grown = (look: Look, s: number): number => (look === 'arbor' ? 1.12 * Math.max(s, 0.55) : Math.max(s, 0.75));
 
 type Box = [number, number, number, number];
@@ -83,7 +87,8 @@ export function zoomPlan(places: readonly ZoomPlace[], step: number, view: ZoomV
     for (const { p, size } of list) {
       if (!keeps(size)) { dots.push(p.id); continue; }
       const m = sign.get(p.id) as Box, X = p.x * k, Y = p.y * k, w = p.width;
-      const level = Y - (m[3] - m[1]) * (look === 'arbor' && size !== 'none' ? 0.32 : 0) + h * 0.42;
+      // beside one of MAPS's drawings, level with its middle (they stand mostly above their point); beside the others as before
+      const level = (look === 'ink' || look === 'chart' || look === 'hex' ? (m[1] + m[3]) / 2 : Y - (m[3] - m[1]) * (look === 'arbor' && size !== 'none' ? 0.32 : 0)) + h * 0.42;
       const over = m[1] - gap, under = m[3] + gap + h;
       const tries: [number, number, ZoomName['anchor']][] = [
         [m[2] + gap, level, 'start'], [m[0] - gap, level, 'end'], [X, over, 'middle'], [X, under, 'middle'],

@@ -3,6 +3,7 @@
 import { signHalf, signScale, signShapes, type PlaceOnLand, type SignKind } from '../../store/placeSigns';
 import ArborSign from '../../studio/map/arbor/Sign';
 import FluxSign from '../../studio/map/flux/Sign';
+import LookSign, { lookHand, lookLettering } from '../../studio/map/looks/Sign';
 import { STEPS } from '../../studio/map/zoomPlan';
 
 export default function PlaceSign({ place, zoom, look, view }: {
@@ -16,13 +17,15 @@ export default function PlaceSign({ place, zoom, look, view }: {
   const { sign, dot, name } = place;
   // Arbor and Flux letter their names larger (at a 2560 screen 22 and 19); where a name stands clear of their larger drawings is the plan's (planPlaces, told the look)
   const arbor = look === 'arbor', flux = look === 'flux', lettering = arbor ? 22 : flux ? 19 : 16;
-  const k = signScale() / (zoom || 1), font = lettering * k, kind = sign.kind === 'words' ? null : (sign.kind as SignKind);
+  // MAPS's three hands (Ink and Wash, Sea Chart, Hex): the recipe letters their names, and the plan knows how far each drawing reaches
+  const hand = lookHand(look);
+  const k = signScale() / (zoom || 1), font = (hand ? lookLettering(hand) : lettering) * k, kind = sign.kind === 'words' ? null : (sign.kind as SignKind);
   if (!kind) return <span className="wz-place-words" style={{ fontSize: font * 0.85 }}>{sign.name}</span>;
   const box = signHalf(kind);
   // zoomed out, those drawings shrink with the map, as the plan reckons them (names never do)
   const small = (STEPS.find((z) => z <= (zoom || 1) * 100 + 0.001) ?? 41) / 100, shrink = Math.max(small, arbor ? 0.55 : 0.75);
   return (<>
-    {arbor ? <ArborSign kind={kind} name={sign.name} view={view} dot={dot} half={box} k={k} shrink={shrink} /> : flux ? <FluxSign kind={kind} view={view} dot={dot} half={box} k={k} shrink={shrink} /> : <svg className="wz-place-sign" viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`} width={box * 2 * k} height={box * 2 * k} aria-hidden="true">
+    {hand ? <LookSign hand={hand} kind={kind} name={sign.name} view={view} dot={dot} half={box} k={k} shrink={shrink} /> : arbor ? <ArborSign kind={kind} name={sign.name} view={view} dot={dot} half={box} k={k} shrink={shrink} /> : flux ? <FluxSign kind={kind} view={view} dot={dot} half={box} k={k} shrink={shrink} /> : <svg className="wz-place-sign" viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`} width={box * 2 * k} height={box * 2 * k} aria-hidden="true">
       {dot ? <rect x={-3.2} y={-3.2} width={6.4} height={6.4} fill="currentColor" /> : signShapes(kind).map((s, i) => (s.what === 'square' ? <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill="currentColor" />
         : s.what === 'frame' ? <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill="none" stroke="currentColor" strokeWidth={s.line} strokeDasharray={s.dash} />
           : <path key={i} d={s.d} fill="none" stroke="currentColor" strokeWidth={s.line} />))}
