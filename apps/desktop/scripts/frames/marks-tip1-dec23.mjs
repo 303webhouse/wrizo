@@ -67,6 +67,8 @@ const openBox = async (app, which) => {
   await sleep(700);
 };
 export default {
+  'marks-comments-nomad': async (app, ctx) => { await seedComments(app); await open(app, ctx, 'nomad'); },
+  'marks-comments-nomad-box': async (app, ctx) => { await seedComments(app); await open(app, ctx, 'nomad'); await openBox(app, 1); },
   'marks-comments': async (app, ctx) => { await seedComments(app); await open(app, ctx, ctx.theme); },
   'marks-comments-box': async (app, ctx) => { await seedComments(app); await open(app, ctx, ctx.theme); await openBox(app, 1); },
   'marks-page': async (app, ctx) => { await seed(app); await open(app, ctx, ctx.theme); },
