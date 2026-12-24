@@ -58,11 +58,11 @@ await withHarness(async (app) => {
   const id = ref ? ref.replace(/^file:/, '') : 'none';
   const PAGE = ['Opening words about the harbour.', `![The harbour](file:${id}){w=640 h=400 alt=A%20harbour%20at%20dawn}`,
     '```figure:table Cargo landed\n| Port | Tons |\n| --- | --- |\n| Hull | 12 |\n| Leith | 140 |\n```', '```figure:chart bars Boats counted\nMay | 12\nJune | 40\n```', '![Gone](file:zzzzzzzzzzzz12){w=400 h=300}', 'Closing words.'].join('\n\n');
-  const page = `fo-${Date.now().toString(36)}`;
+  const pid = `fo-${Date.now().toString(36)}`;
   await ev(`(() => { const W = window; const p = W.wrizoCreateProject('Salt Road'); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'paper', styleGuide: 'apa' } });
-    W.wrizoCreateJournalPage({ id: ${J(page)}, text: ${J(PAGE)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 0, createdAt: '2026-04-01T00:00:00.000Z' });
-    localStorage.setItem('wrizo-mode-page-' + ${J(page)}, 'drafting'); W.wrizoFlushNow(); return null; })()`);
-  await ev(`location.hash = '#/page/${page}'; null`);
+    W.wrizoCreateJournalPage({ id: ${J(pid)}, text: ${J(PAGE)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 0, createdAt: '2026-04-01T00:00:00.000Z' });
+    localStorage.setItem('wrizo-mode-page-' + ${J(pid)}, 'drafting'); W.wrizoFlushNow(); return null; })()`);
+  await ev(`location.hash = '#/page/${pid}'; null`);
   await until("!!document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]') && !document.querySelector('.wz-splash')", 'the page', 60000);
   await sleep(1200);
   await ev(`window.__dl = []; window.__blobs = []; HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); };

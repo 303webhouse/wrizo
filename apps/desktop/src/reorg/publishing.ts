@@ -128,11 +128,13 @@ export function readPublication(entryId: string): PubDoc | null {
     const from = { ...counters };   // Publish's reading page counts the same figures again, from the same number
     const lifted = prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE };
     const files = exportPageFiles({ ...e, text: lifted.text });
-    const words = wordCount(stripMarkers(files.bare));   // N-2: a number written in the file is not a word she wrote
+    files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
+    const words = wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote
+    const web = prose ? markdownToHtml(files.src) : '';
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
-      html: prose ? putFigures(markdownToHtml(files.src), lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: markdownToHtml(files.src) } : {}),
+      html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       view: !prose ? esc(files.txt) : lifted.figures.length === 0 ? decorateMarkdownForCard(printed, null) : putFigures(decorateMarkdownForCard(liftFigures(printed, guideFor(e.id), from, figureWords()).text, null), lifted.figures, 'html', inlineHtml),
       empty: isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
@@ -174,7 +176,8 @@ function assetOut(a: { entryId: string; boxId?: string }, untitled: string): Doc
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
   const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
   const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
-  return { title: s.title, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, html: prose ? putFigures(markdownToHtml(files.src), lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { figures: lifted.figures, webHeld: markdownToHtml(files.src) } : {}), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
+  const web = prose ? markdownToHtml(files.src) : '';
+  return { title: s.title, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { figures: lifted.figures, webHeld: web } : {}), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
 }
 
 /** The Doc's own assets she can attach: each with the key it is ticked under and the name it is listed by. A missing one (a deleted page, a card gone from its board) is not offered. Light: no file is built. */
