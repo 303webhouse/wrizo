@@ -3464,3 +3464,7 @@ worldNamedHere=Named in This Page
 worldYourLabels=Your Labels
 worldLookOver=What you drew shows as it is. Look it over for notes to yourself.
 worldDrawing=Drawing your map…
+worldPlacesName=Places
+worldPartPictures=Pictures
+worldPartPicture=Picture
+worldNoPlaceNamed=No place from your Board is named in this Page yet.
