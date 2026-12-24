@@ -3,6 +3,8 @@
 // The bar: the worlds (one button, a list above it), seven small pictures of the person she has, each with its padlock, In Color with its swatches, the arrow back and Roll Again. A press on a picture or a swatch opens its choices on the sheet,
 // where the twelve stood: the same person once for each shape or colour; a press takes it and the choices stay open (a shape she picked by hand locks itself); the picture again, Escape or Roll Again bring the twelve back with her first.
 // Nothing is saved, sent or written to a Page here, no AI is called, and a shape's name is never drawn (it is for a screen reader only).
+// THE WRIZORS' MOVES (Fable, Dec 24, 3:48 pm): nothing of hers is lost (a shut padlock stays on the bar; a world rolls at once; shut, the tray opens as she left it until she leaves the app), the one she pressed stands on the large sheet until she keeps them,
+// presses another or shuts the tray; the choices of a head are cut close, in two rows; the twelve are spread across the strip.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { quiet, reduce, standing, trayStart, COLOUR_OPENS, type Open, type TrayAction, type TrayState } from './tray';
@@ -12,7 +14,10 @@ import { say } from './draw';
 import { tryOn } from './tried';
 import type { DiceKeep } from '../dice/host';
 import { keepValue } from './kept';
-import { EDGE, HIGH, hit, KIND_WORD, PARTS, sheetInner, sheetOf, thumbSvg, WORLD_WORD } from './view';
+import { cellAt, CLOSE, closeBox, EDGE, gridInner, gridOf, HIGH, hit, KIND_WORD, PARTS, sheetInner, sheetOf, spreadGap, thumbSvg, WORLD_WORD } from './view';
+
+// THE TRAY OPENS AS SHE LEFT IT, until she leaves the app: her twelve, worlds, padlocks, colors and the one she pressed (and whether she has kept them). Memory only: nothing is saved
+let left: { s: TrayState; kept: string | null } | null = null;
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const Lock = ({ shut }: { shut: boolean }) => (
@@ -34,7 +39,9 @@ const isKind = (o: Open): o is Kind => !COLOUR_OPENS.includes(o);
 
 /** `from` is a state to begin in (the checks draw the tray as it stands once she has pressed one); the app gives none: the tray opens with a throw of twelve */
 export default function PeopleTray({ t, active, onShut, from, listShown = false, keep, keptShown = false }: { t: (term: DeskTermId) => string; active: boolean; onShut: () => void; from?: TrayState; listShown?: boolean; keep?: DiceKeep; keptShown?: boolean }) {
-  const [s, setS] = useState<TrayState>(() => from ?? trayStart(Math.floor(Math.random() * 0x100000000)));
+  const [s, setS] = useState<TrayState>(() => from ?? (left ? { ...left.s, pointed: null } : trayStart(Math.floor(Math.random() * 0x100000000))));
+  const [keptKey, setKeptKey] = useState<string | null>(() => (from ? null : left?.kept ?? null));   // who she has kept: they no longer stand on the large sheet as somebody tried on
+  useEffect(() => { if (!from) left = { s, kept: keptKey }; }, [from, s, keptKey]);
   const act = (a: TrayAction) => setS((cur) => reduce(cur, a));
   const [worldsOpen, setWorldsOpen] = useState(listShown);
   // Keep pressed: the person kept, the Card she went to, and the one Undo of it (`keptShown` is for the checks). A new Person's Card is known once the press has opened it
@@ -44,15 +51,27 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
   const [listAt, setListAt] = useState<{ left: number; bottom: number; maxH: number } | null>(null);      // where the list stands on the screen: over the bar, rising as far as it needs      // (the list of worlds shut: `listShown` is for the checks)
   const st = useMemo(() => standing(s), [s]);
   const people = st.people;
-  const at = useMemo(() => sheetOf(people), [people]);
-  const inner = useMemo(() => sheetInner(people, at, st.bar, s.pointed, st.split), [people, at, st.bar, s.pointed, st.split]);
-  const me: Person | null = s.chosen !== null && s.line[s.chosen] ? (s.colour ? s.line[s.chosen] : blackOf(s.line[s.chosen])) : null;
   const sheet = useRef<HTMLDivElement>(null), worldBox = useRef<HTMLDivElement>(null), wide = useRef(false);
+  const [room, setRoom] = useState<{ w: number; h: number }>({ w: 0, h: 0 });   // the sheet's own size, for the spread of the twelve and the two rows
+  useEffect(() => {
+    const el = sheet.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const seeing = new ResizeObserver(() => setRoom((was) => (el.clientWidth && (was.w !== el.clientWidth || was.h !== el.clientHeight) ? { w: el.clientWidth, h: el.clientHeight } : was)));
+    seeing.observe(el);
+    return () => seeing.disconnect();
+  }, []);
+  const close = st.choices && s.opened !== null ? CLOSE[s.opened] ?? null : null;
+  const grid = close ? gridOf(people.length, room.w, room.h) : null;
+  const box = useMemo(() => (close ? closeBox(people, close) : ''), [people, close]);
+  const gap = st.choices ? undefined : spreadGap(people, room.w, room.h);
+  const at = useMemo(() => sheetOf(people, gap), [people, gap]);
+  const inner = useMemo(() => (grid ? gridInner(people, box, grid, st.bar, s.pointed, st.split) : sheetInner(people, at, st.bar, s.pointed, st.split)), [people, at, box, grid?.cell, grid?.cols, st.bar, s.pointed, st.split]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const me: Person | null = s.chosen !== null && s.line[s.chosen] ? (s.colour ? s.line[s.chosen] : blackOf(s.line[s.chosen])) : null;
   wide.current = !!st.choices;
   const word = (o: Open): string => t(isKind(o) ? KIND_WORD[o] : o === 'set' ? 'diceSilClothes' : o === 'skin' ? 'diceSilSkin' : 'diceSilHair');
 
   // the open Card's Portrait tries on whoever is pointed at (in the twelve or in the choices), while the tool is the one in front and the tray is open
-  const tried = s.pointed !== null ? people[s.pointed] ?? null : null;
+  const stands = me && JSON.stringify(me) !== keptKey ? me : null;   // the one she pressed stands on the large sheet until she keeps them, presses another or shuts the tray
+  const tried = s.pointed !== null ? people[s.pointed] ?? null : stands;
   useEffect(() => { tryOn(active ? tried : null); }, [active, tried]);
   useEffect(() => () => tryOn(null), []);
   // the list of worlds shuts at a press anywhere else
@@ -73,18 +92,23 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
   const seen = st.choices ? (s.pointed ?? st.bar) : null;
   useEffect(() => {
     const el = sheet.current, svg = el?.querySelector('svg'); if (!el || !svg || !st.choices || seen === null || at.from[seen] === undefined) return;
-    const k = svg.getBoundingClientRect().width / (at.width + 2 * EDGE); if (!k) return;
-    const l = (at.from[seen] + EDGE) * k, r = (at.to[seen] + EDGE) * k;
+    const across = grid ? grid.width : at.width + 2 * EDGE, k = svg.getBoundingClientRect().width / across; if (!k) return;
+    const l = (grid ? cellAt(grid, seen)[0] : at.from[seen] + EDGE) * k, r = (grid ? cellAt(grid, seen)[0] + grid.cell : at.to[seen] + EDGE) * k;
     if (s.pointed === null) el.scrollLeft = Math.max(0, (l + r) / 2 - el.clientWidth / 2);
     else if (l < el.scrollLeft) el.scrollLeft = Math.max(0, l - 8);
     else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth + 8;
   }, [s.opened, seen, at]);
 
-  const whereOf = (e: { clientX: number }): number | null => {
+  const whereOf = (e: { clientX: number; clientY?: number }): number | null => {
     const svg = sheet.current?.querySelector('svg'); if (!svg) return null;
     const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
     if (!r.width) return null;
     const scale = Math.min(r.width / vb.width, r.height / vb.height), used = vb.width * scale, left = r.left + (r.width - used) / 2;      // the twelve are fitted: one scale, centred; the choices are as wide as they are, and scroll
+    if (grid) {      // two rows of squares: no dead ground between them either
+      const step = grid.cell + grid.gap, col = Math.floor(((e.clientX - r.left) / scale + grid.gap / 2) / step), row = Math.floor((((e as { clientY?: number }).clientY ?? r.top) - r.top) / scale / step);
+      const i = Math.max(0, Math.min(grid.rows - 1, row)) * grid.cols + Math.max(0, Math.min(grid.cols - 1, col));
+      return i < people.length ? i : null;
+    }
     return hit(at.from, at.to, (e.clientX - left) / scale + vb.x);
   };
   // Escape takes the choices off the sheet (the twelve come back) before it shuts the tray, and the list of worlds before either
@@ -96,7 +120,7 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
   };
   const onKeys = (e: KeyboardEvent) => {
     if (escape(e)) return;
-    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : grid && e.key === 'ArrowDown' ? grid.cols : grid && e.key === 'ArrowUp' ? -grid.cols : 0;
     if (by) { e.preventDefault(); e.stopPropagation(); act({ t: 'arrow', by }); }
     else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); act({ t: 'point', i: e.key === 'Home' ? 0 : people.length - 1 }); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); act({ t: 'enter' }); }
@@ -110,12 +134,13 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
       <div ref={sheet} className="wz-ppl-sheet" data-ppl-sheet="" data-ppl-choices={s.opened ?? undefined} role="listbox" aria-label={sheetLabel} tabIndex={0} aria-activedescendant={s.pointed !== null ? `wz-ppl-p${s.pointed}` : undefined}
         onKeyDown={onKeys} onBlur={() => act({ t: 'point', i: null })}
         onPointerMove={(e) => act({ t: 'point', i: whereOf(e) })} onPointerLeave={() => act({ t: 'point', i: null })}
-        onClick={(e) => { const i = whereOf(e); if (i !== null) act({ t: 'press', i }); }}>
-        <svg key={`${s.count}-${s.opened ?? ''}`} className={`wz-ppl-line${st.choices ? ' wz-ppl-wide' : ''}`} viewBox={at.box} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"
-          style={st.choices ? { width: `calc(var(--ppl-h) * ${(at.width + 2 * EDGE) / HIGH})` } : undefined} dangerouslySetInnerHTML={{ __html: inner }} />
+        onClick={(e) => { const i = whereOf(e); if (i !== null) { setKeptKey(null); act({ t: 'press', i }); } }}>
+        <svg key={`${s.count}-${s.opened ?? ''}`} className={`wz-ppl-line${st.choices ? ' wz-ppl-wide' : ''}${grid ? ' wz-ppl-grid' : ''}`} viewBox={grid ? `0 0 ${grid.width} ${grid.height}` : at.box} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"
+          style={grid ? { width: grid.width, height: grid.height } : st.choices ? { width: `calc(var(--ppl-h) * ${(at.width + 2 * EDGE) / HIGH})` } : undefined} dangerouslySetInnerHTML={{ __html: inner }} />
         {people.map((p, i) => <span key={i} id={`wz-ppl-p${i}`} role="option" aria-selected={st.bar === i} className="wz-ppl-sr">{say(p)}</span>)}
       </div>
-      <span className="wz-dice-tag wz-ppl-tag" data-ppl-rolled="">{t('diceRolled')}</span>
+      {!st.choices && <span className="wz-dice-tag wz-ppl-tag" data-ppl-rolled="">{t('diceRolled')}</span>}   {/* over what was rolled, never over her choices */}
+      <button type="button" className="wz-dice-shut wz-ppl-shut" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
     </div>
 
     <div className="wz-dice-body wz-ppl" data-dice-view="people" hidden={!active} onKeyDown={(e) => { escape(e); }}>
@@ -132,25 +157,8 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
           </div>
         )}
       </div>
-      {s.released.length > 0 && <span className="wz-dice-note wz-ppl-letgo" data-ppl-letgo="">{t('diceSilLetGo').replace('{parts}', s.released.map((k) => word(k)).join(', '))}</span>}
-
-      {/* until a figure stands there is nothing to say about one: the seven, their locks and the colours keep their room and are not drawn (Fable, Dec 24) */}
-      <div className="wz-ppl-parts" data-ppl-waiting={me ? undefined : ''} role="group" aria-label={t('diceSil')}>
-        {PARTS.map((k) => {
-          const shut = s.locks[k] !== undefined, none = !!me && me[k] === 'none';
-          return (
-            <span key={k} className="wz-ppl-part" data-ppl-part={k}>
-              <button type="button" className="wz-ppl-partpic" data-ppl-pic={k} disabled={!me} aria-pressed={s.opened === k} aria-label={word(k)} title={word(k)} onMouseDown={holdFocus} onClick={() => act({ t: 'open', kind: k })}>
-                {!me || none ? <span className="wz-ppl-dash" /> : <Pic p={me} kind={k} id={`k-${k}`} />}
-              </button>
-              <button type="button" className="wz-dice-lock wz-ppl-lock" data-ppl-lock={k} disabled={!me} aria-pressed={shut} aria-label={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${word(k)}`} title={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${word(k)}`} onMouseDown={holdFocus} onClick={() => act({ t: 'lock', kind: k })}><Lock shut={shut} /></button>
-            </span>
-          );
-        })}
-      </div>
-
+      <button type="button" className="wz-ppl-ink" data-ppl-ink="" aria-pressed={s.colour} aria-label={t('diceSilColor')} title={t('diceSilColor')} onMouseDown={holdFocus} onClick={() => act({ t: 'ink' })}><Round /></button>
       <div className="wz-ppl-colours" data-ppl-waiting={me ? undefined : ''}>
-        <button type="button" className="wz-ppl-ink" data-ppl-ink="" aria-pressed={s.colour} aria-label={t('diceSilColor')} title={t('diceSilColor')} onMouseDown={holdFocus} onClick={() => act({ t: 'ink' })}><Round /></button>
         {s.colour && (
           <span className="wz-ppl-swatches" data-ppl-paints="">
             {COLOUR_OPENS.map((o) => {
@@ -168,17 +176,35 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
           </span>
         )}
       </div>
+      {s.released.length > 0 && <span className="wz-dice-note wz-ppl-letgo" data-ppl-letgo="">{t('diceSilLetGo').replace('{parts}', s.released.map((k) => word(k)).join(', '))}</span>}
+
+      {/* until a figure stands there is nothing to say about one: the seven and their locks keep their room and are not drawn (Fable, Dec 24). A SHUT padlock and its picture stay, whoever is or isn't pressed */}
+      <div className="wz-ppl-parts" role="group" aria-label={t('diceSil')}>
+        {PARTS.map((k) => {
+          const locked = s.locks[k], shut = locked !== undefined;
+          const shownP: Person | null = shut ? { ...(me ?? people[0]), [k]: locked } as Person : me, none = !!shownP && shownP[k] === 'none';
+          return (
+            <span key={k} className="wz-ppl-part" data-ppl-part={k} data-ppl-waiting={me || shut ? undefined : ''}>
+              <button type="button" className="wz-ppl-partpic" data-ppl-pic={k} disabled={!me} aria-pressed={s.opened === k} aria-label={word(k)} title={word(k)} onMouseDown={holdFocus} onClick={() => act({ t: 'open', kind: k })}>
+                <span className="wz-ppl-thumb">{!shownP || none ? <span className="wz-ppl-dash" /> : <Pic p={shownP} kind={k} id={`k-${k}`} />}</span>
+                <span className="wz-ppl-word" aria-hidden="true">{word(k)}</span>
+              </button>
+              <button type="button" className="wz-dice-lock wz-ppl-lock" data-ppl-lock={k} disabled={!me && !shut} aria-pressed={shut} aria-label={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${word(k)}`} title={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${word(k)}`} onMouseDown={holdFocus} onClick={() => act({ t: 'lock', kind: k })}><Lock shut={shut} /></button>
+            </span>
+          );
+        })}
+      </div>
+
     </div>
 
     <div className="wz-dice-end wz-ppl-end" hidden={!active} onKeyDown={(e) => { escape(e); }}>
-      <button type="button" className="wz-dice-shut" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
       <button type="button" className="wz-ppl-back" data-ppl-back="" disabled={!s.before.length} aria-label={t('diceSilBefore')} title={t('diceSilBefore')} onMouseDown={holdFocus} onClick={() => act({ t: 'back' })}><Back /></button>
       {keep && (kept && (kept.key === '*' || (kept.key === JSON.stringify(me) && (!kept.at || !onCard || kept.at === onCard))) ? (   /* with another Person's Card open, the same person can be kept there too */
         <span className="wz-dice-done wz-ppl-kept" data-ppl-kept="">{t('diceSilKept')}<span aria-hidden="true"> · </span>
-          <button type="button" data-ppl-undo="" onMouseDown={holdFocus} onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button>
+          <button type="button" data-ppl-undo="" onMouseDown={holdFocus} onClick={() => { kept.undo(); setKept(null); setKeptKey(null); }}>{t('diceUndo')}</button>
         </span>
       ) : (
-        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), at: onCard, undo: keep.press(keepValue(me)) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
+        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) { setKept({ key: JSON.stringify(me), at: onCard, undo: keep.press(keepValue(me)) }); setKeptKey(JSON.stringify(me)); } }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
       ))}
       <button type="button" className="wz-dice-go" data-ppl-roll="" disabled={quiet(s)} onMouseDown={holdFocus} onClick={() => act({ t: 'roll' })}><span>{t('diceAgain')}</span></button>
     </div>

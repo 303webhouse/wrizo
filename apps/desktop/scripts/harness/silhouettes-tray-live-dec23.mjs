@@ -10,6 +10,7 @@
 //   L8  the line slides in .45 s, and not in Minimal
 //   L9  nothing here is sent: no request of its own is made by any press, and nothing is written to the browser's storage
 //   L10 Escape shuts the tray (and Backspace and Delete never reach the Board's selected Card); back at the Board the tool's last roll is there again at the next press
+//   L12-L14 (the Wrizors' moves; Fable, Dec 24, 3:48 pm) a head's choices stand cut close in two rows, all in sight; the one she pressed stands on her Card's Portrait with the pointer away; shut with the corner's cross, the tray opens as she left it, padlock and all, and a world pressed rolls at once
 // RED on the tree without the build. Run (from apps/desktop; dist-web built; needs a box turn on the PC, or a hosted run):  node scripts/harness/silhouettes-tray-live-dec23.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -94,7 +95,8 @@ async function run(app, width, height) {
   const b4 = await bars();
   await pressPerson(3);
   const b5 = await bars(), p5 = await parts();
-  ok('L4 a press on her feet is a press on her: one brass bar stands under her and only hers, and her seven parts have small pictures (Face, Hair, Beard, Hat, Body, Clothes, In Hand) with a padlock each', b5.bar.length === 1 && Math.abs(b5.bar[0] - b5.feet[3]) <= 6 && p5.length === 7 && p5.every((q) => q.endsWith(':lock')) && J(p5.map((q) => q.split(':')[0])) === J(['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item']), { b4, b5, p5 });
+  // PARKED (Dec 24, the Wrizors: far to near): ... J(p5 order) === J(['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'])
+  ok('L4 a press on her feet is a press on her: one brass bar stands under her and only hers, and her seven parts have small pictures (Body, Clothes, Face, Hair, Beard, Hat, In Hand) with a padlock each', b5.bar.length === 1 && Math.abs(b5.bar[0] - b5.feet[3]) <= 6 && p5.length === 7 && p5.every((q) => q.endsWith(':lock')) && J(p5.map((q) => q.split(':')[0])) === J(['build', 'clothes', 'face', 'hair', 'beard', 'hat', 'item']), { b4, b5, p5 });
 
   // L5
   const hairBefore = await ev("document.querySelector('[data-ppl-part=\"hair\"] .wz-ppl-pic')?.innerHTML.length ?? -1");
@@ -191,6 +193,25 @@ async function run(app, width, height) {
   const again = (await trayOpen()) === true && (await ev("document.querySelector('[data-dice-tool=\"people\"]')?.getAttribute('aria-pressed')")) === 'true';
   const back = await sheetKey();
   ok('L10 Backspace and Delete in the sheet never reach the Board\'s Card; Escape shuts the tray; the next press of the mark opens it on the same tool with the same twelve', cardBefore && cardAfter && shut && again && back === keep, { cardBefore, cardAfter, shut, again, same: back === keep });
+  // L12: the hat's choices, cut close in two rows, all in sight
+  await press('[data-dice-tool="people"]', 300);
+  await pressPerson(4, 400);
+  await press('[data-ppl-pic="hat"]', 600);
+  const two = await ev(`(() => { const s = document.querySelector(${J(SHEET)}), sb = s.getBoundingClientRect(), c = [...s.querySelectorAll('[data-person]')].map((r) => r.getBoundingClientRect()); return { n: c.length, rows: new Set(c.map((r) => Math.round(r.top))).size, square: c.every((r) => Math.abs(r.width - r.height) < 1 && r.width <= 105), inside: c.every((r) => r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1), across: s.scrollWidth <= s.clientWidth + 1, side: Math.round(c[0].width), rolled: !!document.querySelector('[data-ppl-rolled]') }; })()`);
+  ok('L12 a hat\'s choices are squares cut close, in two rows, all inside the sheet and never over 104; at a wide desk all are in sight across; "Rolled" does not stand over them', two.n > 8 && two.rows === 2 && two.square && two.inside && two.rolled === false && (width < 2000 || two.across), two);
+  await app.key('Escape'); await sleep(300);
+  // L13, L14: shut at the corner and open again: as she left it
+  await press('[data-ppl-lock="hair"]', 200);
+  const leftLine = await sheetKey(), leftBars = await bars();
+  await press('.wz-ppl-shut', 500);
+  const wasShut = (await trayOpen()) === false;
+  await press('[data-dice-mark]', 900);
+  const openedAgain = await sheetKey(), lockStill = await ev("document.querySelector('[data-ppl-lock=\"hair\"]')?.getAttribute('aria-pressed')");
+  ok('L13 the cross at the sheet\'s corner shuts the tray, and it opens as she left it: the same twelve, the one she pressed, her padlock', wasShut && openedAgain === leftLine && (await bars()).bar.length === leftBars.bar.length && lockStill === 'true', { wasShut, same: openedAgain === leftLine, lockStill });
+  await press('[data-ppl-worldbtn]', 300); await press('[data-ppl-world="m"]', 700); await app.key('Escape'); await sleep(300);
+  const rolledAtOnce = await sheetKey(), lockShown = await ev("(() => { const l = document.querySelector('[data-ppl-lock=\"hair\"]'), p = l?.closest('[data-ppl-part]'); return !!p && getComputedStyle(p).visibility === 'visible'; })()");
+  const oneRow = await ev("(() => { const b = document.querySelector('.wz-dice-body.wz-ppl'), kids = [...b.querySelectorAll(':scope > *')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }); return Math.max(...kids) - Math.min(...kids) < 14; })()");
+  ok('L14 a world pressed rolls at once; her shut padlock stands on the bar; the bar is one row', rolledAtOnce !== openedAgain && lockShown === true && oneRow === true, { rolled: rolledAtOnce !== openedAgain, lockShown, oneRow });
   ok('L0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
 

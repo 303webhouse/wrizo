@@ -66,8 +66,8 @@ function thrown(s: TrayState, keep: Locks, last: Person[], shapes: ShapeSet, pal
 }
 /** Roll Again goes quiet when every part is locked (and a world has not just let one go) */
 export const quiet = (s: TrayState, shapes: ShapeSet = SHAPES): boolean => isQuiet(worldsArg(s), s.locks, shapes);
-/** the person the open Card's Portrait tries on: the one she points at (in the twelve, or in the choices when they are open), and nobody once she points away */
-export const triedOf = (s: TrayState, shapes: ShapeSet = SHAPES, pal: Palettes = PALETTES): Person | null => { const p = s.pointed !== null ? standing(s, shapes, pal).people[s.pointed] ?? null : null; return p; };
+/** the person the open Card's Portrait tries on: the one she points at (in the twelve, or in the choices when they are open), else the one she pressed, who stands there until she keeps them, presses another or shuts the tray (the Wrizors; Fable, Dec 24) */
+export const triedOf = (s: TrayState, shapes: ShapeSet = SHAPES, pal: Palettes = PALETTES): Person | null => { const st = standing(s, shapes, pal); return s.pointed !== null ? st.people[s.pointed] ?? null : s.chosen === null || st.bar === null ? null : st.people[st.bar] ?? null; };
 /** the twelve as she sees them: in black, nobody has her colours */
 export const shown = (s: TrayState): Person[] => (s.colour ? s.line : s.line.map(blackOf));
 
@@ -110,13 +110,21 @@ export function options(p: Person, kind: Kind, worlds: Worlds, shapes: ShapeSet 
   return names.filter((id) => fits({ ...p, [kind]: id }, worlds, shapes, true));      // what she picks herself may come from any world; what never goes together still does not
 }
 
+/** A WORLD ROLLS AT ONCE: the button must not say Medieval over the old twelve. The one she pressed stays first; choices that are open stay open on her. With all seven locked there is nothing to throw */
+function atOnce(n: TrayState, shapes: ShapeSet, pal: Palettes): TrayState {
+  if (quiet(n, shapes)) return n;
+  const line = thrown(n, n.locks, n.line, shapes, pal), held = n.chosen === null ? null : n.line[n.chosen];
+  return { ...n, before: [...n.before, n.line], line: held ? [held, ...line.slice(0, line.length - 1)] : line, chosen: held ? 0 : null, pointed: null, opened: held ? n.opened : null, count: n.count + 1 };
+}
+
 export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, pal: Palettes = PALETTES): TrayState {
   switch (a.t) {
     case 'roll': {
       if (quiet(s, shapes)) return s;
       const keep = locksFor(worldsArg(s), s.locks, shapes);
       const line = thrown(s, keep, s.line, shapes, pal);
-      if (s.opened !== null && s.chosen !== null) return { ...s, before: [...s.before, s.line], line: [s.line[s.chosen], ...line.slice(0, line.length - 1)], locks: keep, released: [], chosen: 0, pointed: null, opened: null, count: s.count + 1 };      // choices open: Roll Again brings the twelve back, she herself first, and the rest thrown
+      // THE ONE SHE PRESSED IS NEVER ROLLED AWAY: Roll Again brings the twelve with her first, still hers, and the other eleven thrown
+      if (s.chosen !== null) return { ...s, before: [...s.before, s.line], line: [s.line[s.chosen], ...line.slice(0, line.length - 1)], locks: keep, released: [], chosen: 0, pointed: null, opened: null, count: s.count + 1 };
       return { ...s, before: [...s.before, s.line], line, locks: keep, released: [], chosen: null, pointed: null, opened: null, count: s.count + 1 };
     }
     case 'point': return s.pointed === a.i ? s : { ...s, pointed: a.i };
@@ -129,9 +137,10 @@ export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, p
       return a.i < 0 || a.i >= s.line.length ? s : { ...s, chosen: a.i, pointed: a.i, opened: null };
     }
     case 'lock': {
-      if (s.chosen === null) return s;                    // a padlock belongs to the picture of a part of the one she pressed
+      // a padlock belongs to the picture of a part of the one she pressed; a SHUT one stays on the bar and opens whoever is or isn't pressed
+      if (s.chosen === null && s.locks[a.kind] === undefined) return s;
       const next = { ...s.locks };
-      if (next[a.kind] !== undefined) delete next[a.kind]; else next[a.kind] = s.line[s.chosen][a.kind];
+      if (next[a.kind] !== undefined) delete next[a.kind]; else next[a.kind] = s.line[s.chosen!][a.kind];
       return { ...s, locks: next, released: s.released.filter((k) => k !== a.kind) };
     }
     case 'world': {
@@ -139,12 +148,14 @@ export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, p
       const set = new Set(s.worlds); if (set.has(a.letter)) set.delete(a.letter); else set.add(a.letter);
       const worlds = [...set].sort().join('');
       const gone = letGo(worlds || null, s.locks, shapes);
-      return { ...s, worlds, locks: locksFor(worlds || null, s.locks, shapes), released: gone };
+      return atOnce({ ...s, worlds, locks: locksFor(worlds || null, s.locks, shapes), released: gone }, shapes, pal);
     }
     case 'back': {
       if (!s.before.length) return s;
-      const line = s.before[s.before.length - 1];
-      return { ...s, line, before: s.before.slice(0, -1), chosen: null, pointed: null, opened: null };
+      // the twelve before, as they were; the one she pressed comes too (in her own place if she stood there, else first)
+      const was = s.before[s.before.length - 1], held = s.chosen === null ? null : s.line[s.chosen], at = held ? was.findIndex((p) => JSON.stringify(p) === JSON.stringify(held)) : -1;
+      const line = !held || at >= 0 ? was : [held, ...was.slice(0, was.length - 1)];
+      return { ...s, line, before: s.before.slice(0, -1), chosen: held ? Math.max(0, at) : null, pointed: null, opened: null };
     }
     case 'open': {
       if (s.chosen === null || (!isKind(a.kind) && !s.colour)) return s;        // a colour is opened only in colour
@@ -153,7 +164,7 @@ export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, p
     case 'shut': return shut(s);
     case 'anyworld': {
       if (!s.worlds) return s;
-      return { ...s, worlds: '', locks: locksFor(null, s.locks, shapes), released: [] };
+      return atOnce({ ...s, worlds: '', locks: locksFor(null, s.locks, shapes), released: [] }, shapes, pal);
     }
     case 'pick': {
       if (s.chosen === null) return s;
