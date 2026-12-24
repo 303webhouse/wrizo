@@ -3303,6 +3303,7 @@ export const CANONICAL_CHROME = {
   exportLeftTitle: 'Left Out: Not a Title Page',
   exportScriptLayout: 'Script Layout',
   exportScriptLayoutNote: 'Standard Script Layout. Margins, Spacing and Page Numbers Are Fixed, So There Is Nothing To Set.',
+  exportWithStoryboard: 'With Its Storyboard',
   exportMakesPdfPage: 'A PDF of This Page',
   exportMakesPdfScript: 'A PDF of the Whole Script',
   exportMakesFountain: 'A Fountain Script, for Other Script Apps',

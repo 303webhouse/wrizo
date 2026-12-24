@@ -43,5 +43,7 @@ const glyph = (d: ReactNode) => (
 export const DownIcon = () => glyph(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
 export const CopyIcon = () => glyph(<><path d="M8 8h11v12H8z" /><path d="M5 16V4h11" /></>);
 export const TickIcon = () => glyph(<path d="M5 12.5l4.5 4.5L19 7" />);
+/** Three frames, a line under each: the storyboard set into a script's file. */
+export const FramesIcon = () => glyph(<><path d="M2.5 7h5v5h-5zM9.5 7h5v5h-5zM16.5 7h5v5h-5z" /><path d="M3 16h4M10 16h4M17 16h4" /></>);
 export const BackIcon = () => glyph(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></>);
 export const GripIcon = () => glyph(<><circle cx="9" cy="6" r=".8" /><circle cx="15" cy="6" r=".8" /><circle cx="9" cy="12" r=".8" /><circle cx="15" cy="12" r=".8" /><circle cx="9" cy="18" r=".8" /><circle cx="15" cy="18" r=".8" /></>);
