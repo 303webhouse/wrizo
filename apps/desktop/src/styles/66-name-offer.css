@@ -1,5 +1,5 @@
 /* LINKING A NAME AS SHE TYPES (MOBILE-B; Fable, Dec 24, links-web-index-brief-dec24.md B; picture G20; components/NameOffer.tsx). The offer stands under her caret, over the page: nothing moves for it. */
-.wz-name-offer{ position:fixed; z-index:72; box-sizing:border-box; background:var(--desk-ground, #1c1f23); border:1px solid var(--ink-border-strong); box-shadow:0 8px 22px rgba(0, 0, 0, .35); color:var(--text-hi); font-family:var(--font-ui); }
+.wz-link-offer{ position:fixed; z-index:72; box-sizing:border-box; background:var(--desk-ground, #1c1f23); border:1px solid var(--ink-border-strong); box-shadow:0 8px 22px rgba(0, 0, 0, .35); color:var(--text-hi); font-family:var(--font-ui); }
 .wz-name-offer-row{ position:static; display:flex; align-items:flex-start; gap:10px; width:100%; box-sizing:border-box; padding:9px 12px; background:rgba(46, 125, 79, .18); border:0; box-shadow:inset 3px 0 0 var(--accent-green, #2E7D4F); color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
 .wz-name-offer-row:hover, .wz-name-offer-row:focus-visible{ background:rgba(46, 125, 79, .30); outline:none; }
 .wz-name-offer-row svg{ flex:none; margin-top:2px; }

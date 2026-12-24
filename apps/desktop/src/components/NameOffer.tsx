@@ -203,7 +203,7 @@ export function NameOffer({ entryId, editorRef, mode, epoch }: { entryId: string
 
   if (!shown || typeof document === 'undefined') return null;
   return createPortal(
-    <div className="wz-name-offer" data-name-offer="" role="status" style={{ left: shown.left, top: shown.top, width: WIDTH }} onMouseDown={(e) => e.preventDefault()}>
+    <div className="wz-link-offer" data-name-offer="" role="status" style={{ left: shown.left, top: shown.top, width: WIDTH }} onMouseDown={(e) => e.preventDefault()}>
       {shown.kind === 'offer' ? (<>
         <button type="button" className="wz-name-offer-row" data-name-connect="" onClick={() => acts.current.connect()}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M6.5 9.5l3-3M7 4.8l1.3-1.3a2.6 2.6 0 0 1 3.7 3.7L10.7 8.5M9 11.2l-1.3 1.3a2.6 2.6 0 0 1-3.7-3.7L5.3 7.5" /></svg>
