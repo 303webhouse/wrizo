@@ -59,8 +59,8 @@ import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
 import { setCiteInsert } from '../store/citeInsert';
 import { CiteBox } from '../components/CiteBox';
-import { citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter } from '../store/citeMarks';
-import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
+import { citeRuns, citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter } from '../store/citeMarks';
+import { citeNamerFor, citeOrderFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { sectionNameWanted } from '../reorg/menuCarry';
@@ -751,7 +751,7 @@ function PageEditorView({ id }: { id: string }) {
   const baseRef = useRef(notesBefore);
   baseRef.current = notesBefore;
   useEffect(() => {
-    const print = () => { setCitePrinter(citePrinterFor(id, dt), citeNamerFor(dt)); const ed = editorRef.current; if (ed) { printCites(ed); numberNotes(ed, baseRef.current); } };
+    const print = () => { setCitePrinter(citePrinterFor(id, dt), citeNamerFor(dt), citeOrderFor(id)); const ed = editorRef.current; if (ed) { printCites(ed); numberNotes(ed, baseRef.current); } };
     print();
     return subscribe(() => { if (editorRef.current?.querySelector('.md-cite')) print(); });
   }, [id]);
@@ -760,9 +760,10 @@ function PageEditorView({ id }: { id: string }) {
     const press = (e: MouseEvent) => {
       const cite = (e.target as Element | null)?.closest?.('.forward-only-editor .md-cite');
       if (!cite || cite.closest('.wz-letter-measure') || !window.getSelection()?.isCollapsed) return;
-      const n = Array.from(cite.closest('.forward-only-editor')?.querySelectorAll('.md-cite') ?? []).indexOf(cite);
+      // where APA stands a pair in another order than hers, the part she presses says which cite it reads as (citeMarks)
+      const all = Array.from(cite.closest('.forward-only-editor')?.querySelectorAll('.md-cite') ?? []), of = cite.getAttribute('data-of'), n = of === null ? all.indexOf(cite) : Number(of);
       if (mode === 'drafting') setCiteBox((was) => (was?.n === n && was.ask ? was : { n, ask: false }));
-      const source = sourceCards().get(cite.getAttribute('data-cite') ?? '');
+      const source = sourceCards().get(all[n]?.getAttribute('data-cite') ?? '');
       if (!source) return;
       setLinkDock(id, { entryId: source.boardId, boxId: source.box.id });
       document.dispatchEvent(new Event('wz-link-dock-open'));
@@ -777,7 +778,7 @@ function PageEditorView({ id }: { id: string }) {
       const doc = here ? partsOfDoc(here) : null;
       const texts = doc ? doc.parts.slice(0, Math.max(0, doc.here - 1)).map((p) => getJournalEntry(p.id)?.text ?? '') : [];
       const chicago = layoutStyleFor(styleGuideOf(id) ?? 'none') === 'chicago';
-      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); const hers = markersIn(r.body).filter((l) => noted.has(l)); return chicago ? [...hers, ...citesIn(r.body).map((_, i) => `cite:${i}`)] : hers; });
+      const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); const hers = markersIn(r.body).filter((l) => noted.has(l)); return chicago ? [...hers, ...citeRuns(r.body).map((_, i) => `cite:${i}`)] : hers; });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
     };
     read();
@@ -1374,15 +1375,15 @@ function PageEditorView({ id }: { id: string }) {
   };
   // as she types the page, the cite shows it: drawn only, written when she keeps it
   const previewCite = (n: number, page: string) => {
-    const el = citeEl(n) as HTMLElement | null, drawn = el?.querySelector<HTMLElement>('.md-cite-t'), c = citesIn(textRef.current)[n];
-    if (!el || !drawn || !c || el.dataset.kind === 'note') return;
-    const out = citePrinterFor(id, dt)(c.id, page.trim().replace(/^pp?\.\s*/i, ''), c.sentence);
-    if (out !== null) drawn.dataset.t = out;
+    const el = citeEl(n) as HTMLElement | null, ed = editorRef.current;
+    if (!el || !ed || el.dataset.kind === 'note') return;
+    el.dataset.preview = page.trim().replace(/^pp?\.\s*/i, '');
+    printCites(ed);   // the whole run is drawn again: her number may stand in another mark's part
   };
   const closeCiteBox = (back: boolean) => {
     const el = editorRef.current, c = citeBox && citesIn(textRef.current)[citeBox.n];
     setCiteBox(null);
-    if (el) printCites(el);   // a previewed page she did not keep goes back
+    if (el) { el.querySelectorAll<HTMLElement>('.md-cite[data-preview]').forEach((x) => delete x.dataset.preview); printCites(el); }   // a previewed page she did not keep goes back
     if (back && el && c) { el.focus(); setCaretOffset(el, c.end); }
   };
   const applyRailFormat = (action: FormatAction) => {

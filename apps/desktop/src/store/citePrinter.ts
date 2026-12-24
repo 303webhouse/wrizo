@@ -32,6 +32,12 @@ export function citePrinterFor(pageId: string, say: (k: DeskTermId) => string): 
   return (id, page, sentence) => (style === 'chicago' ? null : wordsOf(cards.get(id)?.box, say, { style, page, form: sentence ? 'sentence' : 'brackets' }));
 }
 
+/** The order several side by side stand in on the page: APA's by the alphabet, as they go out (citesOut); else hers. */
+export function citeOrderFor(pageId: string): (ids: string[]) => number[] {
+  const apa = layoutStyleFor(guideOf(pageId) ?? 'none') === 'apa', cards = sourceCards();
+  return (ids) => (apa ? ids.map((_, i) => i).sort((a, b) => keyOf(cards.get(ids[a])?.box).localeCompare(keyOf(cards.get(ids[b])?.box))) : ids.map((_, i) => i));
+}
+
 /** A Chicago cite's note, as the Footnotes list shows it: in full the first time, `later` the short form. */
 export const citeNoteWords = (cards: Map<string, SourceCard>, id: string, page: string, later: boolean, say: (k: DeskTermId) => string): string => wordsOf(cards.get(id)?.box, say, { style: 'chicago', page, later });
 

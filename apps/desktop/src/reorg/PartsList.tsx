@@ -1,7 +1,7 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
 import { styleGuideOf } from './docSettings';
-import { citesIn } from '../store/citeMarks';
+import { citeRuns, joinNotes } from '../store/citeMarks';
 import { citeNoteWords, sourceCards } from '../store/citePrinter';
 import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
@@ -460,10 +460,11 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const face = pageTypeStyle(getJournalEntry(p.id)?.pageSettings?.face, undefined).fontFamily;   // her note reads in its Section's own face, as on the page
     const at = (label: string) => { const m = new RegExp(String.raw`(?<!\\)\[\^${label}\]`).exec(r.body); return m ? m.index : r.body.length; };
     const hers = r.notes.map((n) => ({ part: p.id, face, ...n, at: at(n.label), cite: false }));
-    const theirs = sources ? citesIn(r.body).map((c, k) => {
-      const later = cited.has(c.id);
-      cited.add(c.id);
-      return { part: p.id, face, label: `@${k}`, endnote: false, text: citeNoteWords(sources, c.id, c.page, later, t), at: c.start, cite: true };
+    let k = -1;   // cites side by side are one row, and a press goes to their one number, which stands on the last
+    const theirs = sources ? citeRuns(r.body).map((run) => {
+      const text = joinNotes(run.map((c) => { const later = cited.has(c.id); cited.add(c.id); return citeNoteWords(sources, c.id, c.page, later, t); }));
+      k += run.length;
+      return { part: p.id, face, label: `@${k}`, endnote: false, text, at: run[0].start, cite: true };
     }) : [];
     return [...hers, ...theirs].sort((x, y) => x.at - y.at);
   });
