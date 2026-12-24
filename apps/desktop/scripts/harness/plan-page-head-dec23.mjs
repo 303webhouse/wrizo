@@ -6,6 +6,7 @@
 //   PH4  no row says "no Section"; the row that has a Section wears a link mark, and no other
 //   PH5  a part's fold is pressed with the pointer on its row, and its rows go
 //   PH6  Arbor, Flux and Nomad: the same head, no board card
+//   PH7  with the pointer on a part's row, its fold and its three dots are each the thing under the pointer
 // Run: node scripts/harness/plan-page-head-dec23.mjs (from apps/desktop, after the web build)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['PH1', 'PH2', 'PH3', 'PH4', 'PH5', 'PH6'];
+const NAMES = ['PH1', 'PH2', 'PH3', 'PH4', 'PH5', 'PH6', 'PH7'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -86,6 +87,10 @@ await withHarness(async (app) => {
   const linked = t2 ? t2.rows.filter((r) => r.linked).map((r) => r.name) : [];
   await frame('plan-page-linked-machina-1366');
   ok('PH4 no "no Section"; the row with a Section wears a link mark and no other', !!t2 && t2.nosec === 0 && !t2.saysNo && linked.length === 1 && linked[0] === under[1]?.name, t2 && { nosec: t2.nosec, saysNo: t2.saysNo, linked, rows: t2.rows.map((r) => r.name) });
+  const rowAt = await at('[data-plan-row][data-act]');
+  if (rowAt) { await app.mouseMove(rowAt.x, rowAt.y); await sleep(500); }
+  const reach = await ev(`(() => { const li = document.querySelector('[data-plan-row][data-act]'); if (!li) return null; return ['[data-plan-fold]', '[data-row-more]'].map((s) => { const b = li.querySelector(s); if (!b) return s + ' missing'; const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b === hit || b.contains(hit) ? 'ok' : s + ' under ' + (hit && hit.className); }); })()`);
+  ok('PH7 a part\'s fold and three dots can both be pressed', J(reach) === J(['ok', 'ok']), { reach });
   const before = t2 ? t2.rows.length : 0;
   await press('[data-plan-row][data-act] [data-plan-fold="open"]', 700);
   const t3 = await tab();

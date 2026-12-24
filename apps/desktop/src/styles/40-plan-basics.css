@@ -178,3 +178,6 @@
 /* a Page's rows (Fable, Dec 23): her own words under a row, three lines at most, in the reading face; a row with its Section wears a link mark */
 :root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-hint.wz-plan-words{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; padding-bottom:0; margin-bottom:4px; font-family:var(--font-prose); font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-mid); overflow-wrap:anywhere; white-space:pre-line; }
 .wz-back-plan .wz-plan-linked{ display:inline-flex; align-items:center; color:var(--text-mid); }
+/* as on a script: a part's doors stop short of its fold, so both can be pressed; a row with words under it keeps its doors on its name's line */
+:root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row[data-act] .wz-plan-doors{ right:26px; }
+:root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row:not([data-act]) .wz-plan-doors{ bottom:auto; min-height:var(--sz-menu-row-h); }
