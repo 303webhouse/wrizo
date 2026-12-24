@@ -15,6 +15,10 @@ const keep = (e: { preventDefault: () => void }) => e.preventDefault();
 // the list follows what she does at her pause and at each press, never each key (the 'text' cause is for the rows; this reads 'pause')
 const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: MarkCause) => { if (cause !== 'text') fn(); });
 
+function CommentGlyph() {
+  return <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" /></svg>;
+}
+
 function Eye({ on }: { on: boolean }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3">
@@ -53,16 +57,21 @@ export function MarksList({ t, entryId, onGo }: { t: (k: DeskTermId) => string; 
             <span className="wz-marks-chip" aria-hidden="true">{t('marksChip')}</span>
           </button>
         ))}
+        <button type="button" className="wz-marks-colour drawn-btn wz-marks-comment" data-mark-comment="" disabled={!selected} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'comment' })} title={t('marksComment')} aria-label={t('marksComment')}>
+          <CommentGlyph />
+        </button>
       </div>
       {snap.atCap && <p className="wz-marks-note" data-marks-cap="">{t('marksAtCap')}</p>}
       {snap.count === 0 && !snap.atCap && <p className="wz-marks-note" data-marks-none="">{t('marksNone')}</p>}
       {snap.count > 0 && (
         <ul className="wz-marks-rows" data-marks-rows="">
           {snap.rows.map((r) => (
-            <li key={r.id} className="wz-marks-row" data-mark-row={r.id} data-mark-colour={r.c}>
-              <button type="button" className={`wz-marks-go wz-marks-${r.c}`} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'jump', mark: r.id })}>
-                <span className="wz-marks-swatch" aria-hidden="true" />
-                <span className="wz-marks-words">{r.words}</span>
+            <li key={r.id} className="wz-marks-row" data-mark-row={r.id} data-mark-colour={r.c} data-comment={r.note !== null ? 'true' : undefined} data-gone={r.gone ? 'true' : undefined} data-lit={snap.lit.includes(r.id) ? 'true' : undefined} data-open={snap.box === r.id ? 'true' : undefined}>
+              <button type="button" className={`wz-marks-go wz-marks-${r.c}`} disabled={r.gone} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'jump', mark: r.id })}>
+                {r.n !== null ? <span className={`wz-marks-num wz-marknum-${r.c}`} data-mark-n={r.n} aria-hidden="true">{r.n}</span> : <span className="wz-marks-swatch" aria-hidden="true" />}
+                {r.note !== null
+                  ? <span className="wz-marks-said"><span className="wz-marks-comment-words">{r.note}</span><span className="wz-marks-words">{r.gone ? t('marksGoneNote') : r.words}</span></span>
+                  : <span className="wz-marks-words">{r.words}</span>}
               </button>
               <button type="button" className="wz-marks-bin" data-mark-bin={r.id} aria-label={t('marksBin')} title={t('marksBin')} onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'bin', mark: r.id })}>{'×'}</button>
             </li>

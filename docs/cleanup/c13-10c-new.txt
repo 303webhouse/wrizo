@@ -2752,6 +2752,9 @@ marksNone=No marks yet. Select some words and press a colour.
 marksAtCap=The most marks a Page holds is 200. Bin one to make another.
 marksGoneNote=Its words are gone.
 marksOthers=In Other Sections
+marksClose=Close
+marksBoxLabel=Your words on this mark
+marksMoreLabel=Show these marks in the list
 # THE SCREENPLAY'S ELEMENTS (TUTOR-B, Dec 22): the eight kinds of line in a script's Front menu
 scriptElements=Elements
 scriptElScene=Scene Heading
