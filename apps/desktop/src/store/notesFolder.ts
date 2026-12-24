@@ -2,6 +2,8 @@
 // the Project the import would make: a Board for each folder of short notes, a Card for each note under 1,000 words, a Page for a longer one or any in a folder called Drafts, a connection for each
 // [[link]] that finds its note, and every link that finds nothing, listed (her words keep it). Nothing of a note is dropped: front matter that is not aliases or tags is kept as lines.
 
+import { wordCount } from './wordCount';
+
 export interface NoteFile { path: string; text: string }   // the path inside the chosen folder, '/' between folders
 export type NoteKind = 'person' | 'place' | 'house' | null;
 export interface PlannedNote { id: number; path: string; folder: string; name: string; as: 'card' | 'page'; cardKind: NoteKind; draft: boolean; also: string[]; text: string; words: number }
@@ -15,8 +17,6 @@ export interface NotesPlan {
 export const PAGE_FROM_WORDS = 1000;
 const NOTE_FILE = /\.(md|markdown|mdown|txt)$/i;
 const KINDS: [RegExp, NoteKind][] = [[/^(people|characters)$/i, 'person'], [/^(places|locations)$/i, 'place'], [/^houses$/i, 'house']];
-
-export const wordsIn = (s: string): number => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 /** A note's front matter: the lines between a first `---` and the next, read as simply as they are usually written. */
 function frontMatter(src: string): { fields: [string, string[]][]; loose: string[]; body: string } {
@@ -68,7 +68,7 @@ export function planNotes(title: string, files: readonly NoteFile[]): NotesPlan 
     const first = /^#\s+(.*)(\n|$)/.exec(body);
     if (first && sameName(first[1], name)) body = body.slice(first[0].length).replace(/^\n+/, '');
     const has = (t: string) => new RegExp(`(^|\\s)#${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_/-])`, 'iu').test(body);
-    const words = wordsIn(body);
+    const words = wordCount(body);
     const draft = parts.some((s) => /^drafts$/i.test(s));
     const kind = [...parts].reverse().map((s) => KINDS.find(([re]) => re.test(s))?.[1]).find(Boolean) ?? null;
     notes.push({ id, path: f.path, folder, name, as: draft || words >= PAGE_FROM_WORDS ? 'page' : 'card', cardKind: kind, draft, also, text: '', words });

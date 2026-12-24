@@ -30,6 +30,7 @@ import { Spread } from './pages/Spread';
 // it); the component + behavior-parity are J7's, so the file is left in place, unimported.
 import { PageEditor, UnbornPage } from './pages/PageEditor';
 import { ImportDraft } from './pages/ImportDraft';
+import { ImportNotes } from './pages/ImportNotes';
 import { VoiceWallWhisper } from './components/VoiceWallWhisper';
 import { ThemeEffectsLayer } from './components/ThemeEffectsLayer';
 import { Splash } from './components/Splash';
@@ -578,6 +579,7 @@ export function App() {
         <Route path="/project/:id" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/import" element={<ImportDraft />} />
         <Route path="/import" element={<ImportDraft />} />
+        <Route path="/import-notes" element={<ImportNotes />} />
         <Route path="/project/:id/sprint" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/wizard" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/beat" element={<LegacyProjectRedirect />} />

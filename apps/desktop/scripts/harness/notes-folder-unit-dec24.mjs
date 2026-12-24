@@ -21,12 +21,18 @@ const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8'];
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 
-const load = (file) => {
-  const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
-  const m = { exports: {} };
-  new Function('module', 'exports', out)(m, m.exports);
+const cache = new Map();
+function load(file) {
+  if (cache.has(file)) return cache.get(file).exports;
+  const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
+  const m = { exports: {} }; cache.set(file, m);
+  new Function('require', 'module', 'exports', out)((p) => {
+    if (!p.startsWith('.')) return require(p);
+    const at = path.resolve(path.dirname(file), p);
+    return load([`${at}.ts`, `${at}.tsx`, path.join(at, 'index.ts')].find((f) => fs.existsSync(f)));
+  }, m, m.exports);
   return m.exports;
-};
+}
 
 const long = Array.from({ length: 1005 }, (_, i) => `w${i}`).join(' ');
 const FILES = [
