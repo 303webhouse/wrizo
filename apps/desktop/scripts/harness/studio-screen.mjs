@@ -180,8 +180,8 @@ async function run(app, part) {
 
   // ---- SC16b her own Card is DRAWN taller than its stored height ----
   if (part === 'drawn') {
-  await seed({ studioOn: true });
-  await ev(`window.wrizoPatchEntry('st-b', { boxes: [{ id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen. The fish market opens before light. Three bells for a boat that is late, and nobody sleeps until the last one is in.', x: 0.42, y: 0.3, w: 0.2, h: 0.05, z: 1 }] }); window.wrizoFlushNow(); null`);
+  await seed({ studioOn: true, seen: '7' });   // she has agreed to File It's words (its consent is SC4's own)
+  await ev(`window.wrizoPatchEntry('st-b', { boxes: [{ id: 'st-kind', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'studio-place', name: 'Place', fields: [] } }, { id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen. The fish market opens before light. Three bells for a boat that is late, and nobody sleeps until the last one is in.', x: 0.42, y: 0.3, w: 0.2, h: 0.05, z: 1 }] }); window.wrizoFlushNow(); null`);
   await app.reload();
   await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams again');
   await openBoard();
@@ -428,7 +428,7 @@ async function run(app, part) {
   ok('SC11b the Tutor\'s daily limit is a line of its own', limited.view === 'note' && /limit/i.test(limited.text), limited);
 
   // ---- SC21 File It: people and dates too, each on its own Board, and one Undo ----
-  await seed({ studioOn: true });
+  await seed({ studioOn: true, seen: '7' });
   await ev(`window.__people = [{ name: 'Orrin', sentence: ${J(S[1])}, pageId: 'st-wb' }]; window.__events = [{ when: 'On clear nights', sentence: ${J(S[6])}, pageId: 'st-wb' }]; null`);
   // and this Board holds no Place kind: a Places Board is made for the place
   await ev("window.wrizoPatchEntry('st-b', { boxes: JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'st-b').boxes.filter((b) => b.id !== 'st-kind') }); window.wrizoFlushNow(); null");
