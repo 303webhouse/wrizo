@@ -44,7 +44,8 @@ const boards = [
   { id: 'map', name: 'The Salt Road', boxes: [{ id: 'mm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', land: { held: 'land', at: '2026' } }, def('studio-place', 'Place', [f('size', 'Size')]), card('cold', 'THE COLD SEA #scale', { x: 0.5, y: 0.3 }), card('varn', 'Varn #harbour', { cardKind: 'studio-place', x: 0.4, y: 0.2 })] },
   { id: 'plan', name: 'Plan', boxes: [{ id: 'pm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'plan' }, card('a', 'Act one')] },
 ];
-const input = { boards, words, alsoWord: 'Also Called', title: 'Salt Road', kind: 'book', pageName: (id) => (id === 'pg1' ? 'Maren, a Life' : null) };
+// a line drawn across two Boards is kept beside them, not on them
+const input = { boards, words, links: [['ppl/jory', 'rules/t'], ['ppl/jory', 'plan/a']], alsoWord: 'Also Called', title: 'Salt Road', kind: 'book', pageName: (id) => (id === 'pg1' ? 'Maren, a Life' : null) };
 const world = lib.keptWorld(input);
 const by = (id) => world.boards.find((b) => b.id === id);
 const ids = (id) => by(id).boxes.map((b) => b.id);
@@ -61,7 +62,7 @@ const at = (p) => notes.find((n) => n.path === p)?.text ?? null;
 ok('F3: a note a Card, in a folder a Board; two of one name are told apart by their folder', J(notes.map((n) => n.path)) === J(['The Salt Road/Varn.md', 'The Salt Road/THE COLD SEA.md', 'People/Maren Vell.md', 'People/Jory Vell.md', 'Rules/Tithe.md', 'Rules/Maren Vell.md']) && J(needed) === J([{ ref: 'file:pm', stem: 'Maren Vell' }]), [notes.map((n) => n.path), needed]);
 ok('F4: her lines are front matter, "Also Called" as aliases, links by name; her joins and pictures are [[links]]',
   at('People/Maren Vell.md') === '---\naliases:\n  - "Mare"\n  - "The Keel"\nBorn: "389"\nBiography: "Maren, a Life"\n---\n\n![[Pictures/Maren Vell.png]]\n\nHarbourmaster of Varn.\n\nConnected To: [[Jory Vell]]\n'
-  && at('People/Jory Vell.md') === '---\nParent: "[[People/Maren Vell]]"\n---\n\nConnected To: [[People/Maren Vell]]\n' && at('Rules/Tithe.md') === 'Salt is **owed**.\n' && sidecar.notes.length === 6 && lib.readSidecar(JSON.stringify(sidecar))?.boards.length === 3 && lib.readSidecar('{"wrizo":"x"}') === null,
+  && at('People/Jory Vell.md') === '---\nParent: "[[People/Maren Vell]]"\n---\n\nConnected To: [[People/Maren Vell]], [[Tithe]]\n' && J(world.links) === J([['ppl/jory', 'rules/t']]) && at('Rules/Tithe.md') === 'Salt is **owed**.\n\nConnected To: [[Jory Vell]]\n' && sidecar.notes.length === 6 && lib.readSidecar(JSON.stringify(sidecar))?.boards.length === 3 && lib.readSidecar('{"wrizo":"x"}') === null,
   [at('People/Maren Vell.md'), at('People/Jory Vell.md'), at('Rules/Tithe.md')]);
 const back = lib.noteWords('---\nBorn: "390"\n---\n\n![[Pictures/x.png]]\n\nSalt is **owed** at *midwinter*, 2 \\^ 3.\n\nConnected To: [[Maren]]\n', 'Connected To');
 ok('F5: a note changed outside comes back as her words, with its bold and italic, without the front matter, picture or joins',

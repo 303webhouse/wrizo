@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 8;
+const EXPECTED = 9;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const stubs = { core: { cache: { journalEntries: [] } }, systemBoards: { getSystemKind: () => null } };
@@ -54,7 +54,7 @@ const boards = [
   { id: 'map', name: 'The Salt Road', boxes: [{ id: 'mm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', land: { held: '{"z":""}', at: '2026-01-01' } }, place, card('varn', 'Varn #harbour', { cardKind: 'studio-place', fields: { size: 'town' } }), card('scale', 'THE COLD SEA #scale')] },
   { id: 'spots', name: 'Places', boxes: [place, card('fen', 'The Fen', { cardKind: 'studio-place' })] },
 ];
-const input = { boards, words, pageName: (id) => (id === 'pg' ? 'Maren, a Life' : null) };
+const input = { boards, words, pageName: (id) => (id === 'pg' ? 'Maren, a Life' : null), links: [['ppl/oda', 'spots/fen'], ['ppl/maren', 'plan/p1']] };
 const read = lib.packBoards(input);
 const by = (id) => read.find((b) => b.id === id);
 ok('W1: the Boards go in the file\'s order (the Map, People and Houses, Places, the Timeline, the rest); the Plan stays out', J(read.map((b) => [b.id, b.sort])) === J([['map', 'map'], ['ppl', 'people'], ['spots', 'places'], ['time', 'timeline'], ['rules', 'other']]), read.map((b) => [b.id, b.sort]));
@@ -66,6 +66,7 @@ ok('W3: her words keep their marks and lose their #tags; a line that was only ta
 const maren = by('ppl').cards[0], jory = by('ppl').cards[1], time = by('time').cards[0];
 ok('W4: her lines say what a link points at (a Card by its name, a Page by its name), a removed line stays hidden; the Board\'s drawn lines are said once; an event says When first',
   J(maren.lines) === J([['House', 'House Vell', ['ppl/vell']], ['Born', '389'], ['Biography', 'Maren, a Life']]) && J(jory.lines) === J([['Parent', 'Maren Vell', ['ppl/maren']], ['Born', '411'], ['Connected To', 'House Vell', ['ppl/vell']]]) && J(time.lines) === J([['When', 'Year 412']]), [maren.lines, jory.lines, time.lines]);
+ok('W4b: a line drawn across two Boards is said on both its Cards; one to the Plan is not', J(by('ppl').cards[2].lines.at(-1)) === J(['Connected To', 'The Fen', ['spots/fen']]) && J(by('spots').cards[0].lines) === J([['Connected To', 'Oda Fen', ['ppl/oda']]]) && !J(maren.lines).includes('Act one'), [by('ppl').cards[2].lines, by('spots').cards[0].lines]);
 ok('W5: a portrait is the person\'s, a crest the House\'s picture, and a picture of the Tutor\'s is never taken', maren.portrait === 'file:pm' && !by('ppl').cards[2].portrait && J(by('ppl').cards[3].pictures) === J(['file:cr']), [maren.portrait, by('ppl').cards[2], by('ppl').cards[3]]);
 const strip = (l) => l.slice(readLead(l, { lists: true }).length).replace(/[*_~]/g, '');
 const fw = { picture: 'Picture', missing: 'Missing' };

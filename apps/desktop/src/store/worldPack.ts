@@ -99,25 +99,36 @@ export interface PackInput {
   words: PackWords;
   /** a Page's name, for a link that points at a Page */
   pageName: (id: string) => string | null;
+  /** her lines drawn between Cards on two Boards, each end `board/card` (they are kept beside the Boards, not on them) */
+  links?: readonly (readonly [string, string])[];
 }
 
+/** A Card's place among her Boards, `board/card`. */
+export const cardKey = (board: string, card: string): string => `${board}/${card}`;
+const pair = (a: string, b: string): string => [a, b].sort().join(' ');
+
 /** Every Board that may go in, in the file's order, each with the Cards that go. */
-export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] {
-  const cardOn = new Map(boards.map((b) => [b.id, new Map(liveBoxes(b.boxes).filter((x) => x.kind === 'text').map((x) => [x.id, x]))]));
-  const far = (v: { e: string; b?: string }): Box | undefined => (v.b ? cardOn.get(v.e)?.get(v.b) : undefined);
+export function packBoards({ boards, words, pageName, links }: PackInput): PackBoard[] {
+  const cardOn = new Map(boards.flatMap((b) => liveBoxes(b.boxes).filter((x) => x.kind === 'text').map((x) => [cardKey(b.id, x.id), x] as const)));
+  const far = (v: { e: string; b?: string }): Box | undefined => (v.b ? cardOn.get(cardKey(v.e, v.b)) : undefined);
   // a photo that is someone's portrait or crest is their picture, not a Card of its own
-  const used = new Set(boards.flatMap((b) => { const bx = liveBoxes(b.boxes); return bx.filter((c) => c.kind === 'text').flatMap((c) => rowsOfCard(bx, c).flatMap((r) => (isPictureField(r.id) && r.value && typeof r.value !== 'string' && r.value.b ? [`${r.value.e}/${r.value.b}`] : []))); }));
-  const out: PackBoard[] = [];
-  for (const board of boards) {
+  const used = new Set(boards.flatMap((b) => { const bx = liveBoxes(b.boxes); return bx.filter((c) => c.kind === 'text').flatMap((c) => rowsOfCard(bx, c).flatMap((r) => (isPictureField(r.id) && r.value && typeof r.value !== 'string' && r.value.b ? [cardKey(r.value.e, r.value.b)] : []))); }));
+  const rows = boards.map((board) => {
     const boxes = liveBoxes(board.boxes);
     const sort = sortOf(board, words);
-    if (NOT_WORLD.has(namedKindOf({ boxes }) ?? '') && sort !== 'timeline') continue;
-    const persons = personIds(boxes);
+    if (NOT_WORLD.has(namedKindOf({ boxes }) ?? '') && sort !== 'timeline') return null;
     const shown = walkOrder(boxes).filter((c) => !c.talk && !(sort === 'map' && placeSign(boxes, c)?.kind === 'words'));
-    const shownIds = new Set(shown.map((c) => c.id));
-    const joined = boxes.filter((b) => b.kind === 'connection' && b.connA && b.connB);
-    // a drawn line that only repeats what one of her lines says is not said again
-    const said = new Set(shown.flatMap((c) => rowsOfCard(boxes, c).flatMap((r) => (r.value && typeof r.value !== 'string' && r.value.e === board.id && r.value.b ? [[c.id, r.value.b].sort().join(' ')] : []))));
+    return { board, boxes, sort, shown };
+  }).filter((r): r is NonNullable<typeof r> => !!r);
+  const on = new Set(rows.flatMap((r) => r.shown.map((c) => cardKey(r.board.id, c.id))));
+  // the lines drawn between two Cards, on one Board or across two; one that only repeats what a line of hers says is not said again
+  const drawn = [
+    ...rows.flatMap((r) => r.boxes.filter((b) => b.kind === 'connection' && b.connA && b.connB).map((j) => [cardKey(r.board.id, j.connA!), cardKey(r.board.id, j.connB!)] as const)),
+    ...(links ?? []),
+  ].filter(([a, b]) => a !== b && on.has(a) && on.has(b));
+  const said = new Set(rows.flatMap((r) => r.shown.flatMap((c) => rowsOfCard(r.boxes, c).flatMap((row) => (row.value && typeof row.value !== 'string' && row.value.b ? [pair(cardKey(r.board.id, c.id), cardKey(row.value.e, row.value.b))] : [])))));
+  const out = rows.map(({ board, boxes, sort, shown }): PackBoard => {
+    const persons = personIds(boxes);
     const cards: PackCard[] = [];
     for (const card of shown) {
       const lines: PackCard['lines'] = [], pictures: string[] = [];
@@ -132,7 +143,7 @@ export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] 
             continue;
           }
           const name = v.b ? (to && !to.talk ? nameIn(to) : '') : pageName(v.e) ?? '';
-          if (name) lines.push(v.b ? [row.name ?? words.field, name, [`${v.e}/${v.b}`]] : [row.name ?? words.field, name]);
+          if (name) lines.push(v.b ? [row.name ?? words.field, name, [cardKey(v.e, v.b)]] : [row.name ?? words.field, name]);
           continue;
         }
         if (v.trim()) lines.push([row.name ?? words.field, v.trim()]);
@@ -140,18 +151,18 @@ export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] 
       const when = whenOf(boxes, card, words);
       if (when && !lines.some(([, x]) => x === when.trim())) lines.unshift([words.when, when.trim()]);
       if (card.file) pictures.push(card.file);
-      const ties = joined.map((j) => (j.connA === card.id ? j.connB : j.connB === card.id ? j.connA : null)).filter((id): id is string => !!id && shownIds.has(id) && !said.has([card.id, id].sort().join(' ')));
-      const tied = [...new Set(ties)].filter((id) => nameIn(cardOn.get(board.id)!.get(id)!));
-      if (tied.length) lines.push([words.connected, tied.map((id) => nameIn(cardOn.get(board.id)!.get(id)!)).join(', '), tied.map((id) => `${board.id}/${id}`)]);
+      const self = cardKey(board.id, card.id);
+      const tied = [...new Set(drawn.flatMap(([a, b]) => (a === self ? [b] : b === self ? [a] : [])))].filter((k) => !said.has(pair(self, k)) && nameIn(cardOn.get(k)!));
+      if (tied.length) lines.push([words.connected, tied.map((k) => nameIn(cardOn.get(k)!)).join(', '), tied]);
       const name = nameIn(card), rest = restOf(card);
       // a preset's question still waiting for her is not hers yet
       if (card.deckStep && promptToShow(card) && !rest && !lines.length && !pictures.length && !portrait) continue;
       if (!name && !rest && !lines.length && !pictures.length && !portrait) continue;
-      if (used.has(`${board.id}/${card.id}`) && !name && !rest && !lines.length) continue;
+      if (used.has(self) && !name && !rest && !lines.length) continue;
       cards.push({ id: card.id, name, words: rest, lines, portrait, pictures, person: !!card.cardKind && persons.has(card.cardKind) });
     }
-    out.push({ id: board.id, name: board.name, sort, cards });
-  }
+    return { id: board.id, name: board.name, sort, cards };
+  });
   return out.map((b, i) => [b, i] as const).sort(([a, i], [b, j]) => ORDER.indexOf(a.sort) - ORDER.indexOf(b.sort) || i - j).map(([b]) => b);
 }
 

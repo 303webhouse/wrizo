@@ -3,7 +3,10 @@
 // Undo puts everything this made in the Trash, the Project with it.
 import type { Box, PageLink } from '../types';
 import { deskTerm } from './deskLexicon';
-import { planBytes, type NotesPlan, type PlannedNote } from './notesFolder';
+import { planBytes, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
+import { hashOf, noteWords, type Sidecar } from './worldFolder';
+import { cardKey } from './worldPack';
+import { addFile } from './files';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
 import { createBinder, createJournalPage, flushNow, generateId, getJournalEntry, saveJournalEntry, softDeleteEntry, softDeleteProject } from './persistence';
 import { STORAGE_ASSUMED_QUOTA_BYTES } from './storageHealth';
@@ -86,6 +89,80 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
     if (k % 25 === 24) await step(25);
   }
   if (plan.pages.length % 25) await step(plan.pages.length % 25);
+  flushNow();
+  return made;
+}
+
+/** A world that went out comes back the same (store/worldFolder.ts): her Boards with every Card where it stood, its kind and lines and joins, the Map with its land and her drawing, the pictures. A note
+ *  she changed outside brings its words; a note she added becomes a Card on its folder's Board. `pictures`: the folder's picture files by their path. */
+export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictures: ReadonlyMap<string, File>, tick: (made: number) => Promise<void>): Promise<Made> {
+  const now = new Date().toISOString();
+  const project = createBinder(side.title, (side.kind as Parameters<typeof createBinder>[1] | undefined) ?? 'other');
+  const made: Made = { projectId: project.id, entryIds: [] };
+  const fileRef = new Map<string, string>();
+  for (const [old, path] of Object.entries(side.pictures)) {
+    const file = pictures.get(path);
+    const added = file ? await addFile(file) : null;
+    if (added?.ok) fileRef.set(old, added.ref);
+  }
+  const boardId = new Map(side.boards.map((b) => [b.id, generateId()]));
+  const texts = new Map(notes.map((n) => [n.path, n.text]));
+  const noteOf = new Map(side.notes.map((n) => [cardKey(n.board, n.box), n]));
+  const moved = (v: string | { e: string; b?: string }) => (typeof v === 'string' || !boardId.has(v.e) ? v : { ...v, e: boardId.get(v.e)! });
+
+  // notes she added: a Card on the Board whose folder they are in
+  const known = new Set(side.notes.map((n) => n.path));
+  const folderOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
+  const added = new Map<string, NoteFile[]>();
+  for (const n of notes) {
+    if (known.has(n.path) || !/\.(md|markdown|mdown|txt)$/i.test(n.path)) continue;
+    const home = side.notes.find((s) => folderOf(s.path) === folderOf(n.path))?.board ?? `new:${folderOf(n.path)}`;
+    push(added, home, n);
+  }
+  const boards = [...side.boards, ...[...added.keys()].filter((k) => k.startsWith('new:')).map((k) => ({ id: k, name: k.slice(4).split('/').pop() || side.title, boxes: [] as Box[], strokes: undefined }))];
+
+  let done = 0;
+  for (const [k, board] of boards.entries()) {
+    const id = boardId.get(board.id) ?? generateId();
+    const boxes: Box[] = board.boxes.map((x) => {
+      const out: Box = { ...x, updatedAt: now };
+      if (x.file) out.file = fileRef.get(x.file) ?? x.file;
+      if (x.fields) out.fields = Object.fromEntries(Object.entries(x.fields).map(([f, v]) => [f, moved(v)]));
+      const note = x.kind === 'text' ? noteOf.get(cardKey(board.id, x.id)) : undefined;
+      const now_ = note ? texts.get(note.path) : undefined;
+      if (note && now_ !== undefined && hashOf(now_) !== note.hash) {
+        // she changed it outside: the name it had, then the note's words
+        const said = noteWords(now_, side.connected);
+        const name = (x.text ?? '').split('\n')[0];
+        out.text = said.text ? `${name}\n${said.text}` : x.text;
+        out.textMarks = said.text ? [...(x.textMarks ?? []).filter((m) => m.end <= name.length), ...said.textMarks.map((m) => ({ ...m, start: m.start + name.length + 1, end: m.end + name.length + 1 }))] : x.textMarks;
+        if (!out.textMarks?.length) delete out.textMarks;
+      }
+      return out;
+    });
+    const extra = added.get(board.id) ?? [];
+    let y = Math.max(CARD_GAP, ...boxes.filter((x) => x.kind === 'text' && x.h > 1).map((x) => x.y + x.h + CARD_GAP * 2));
+    for (const [i, n] of extra.entries()) {
+      const name = n.path.slice(n.path.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
+      const said = noteWords(n.text, side.connected);
+      const text = [name, said.text].filter(Boolean).join('\n\n');
+      boxes.push({ id: generateId(), kind: 'text', x: CARD_GAP, y, w: CARD_W, h: cardHeight(text), z: boxes.length + i + 1, text, updatedAt: now });
+      y += cardHeight(text) + CARD_GAP * 2;
+    }
+    createJournalPage({ id, pageType: 'board', projectId: project.id, origin: 'project', source: 'page', text: board.name, boxes, orderIndex: k, ...(board.strokes ? { strokes: board.strokes } : {}) });
+    made.entryIds.push(id);
+    done += boxes.filter((x) => x.kind === 'text').length;
+    await tick(done);
+  }
+
+  // her lines drawn across two Boards, kept by the first end as the page keeps them
+  const records = new Map<string, PageLink[]>();
+  for (const [a, b] of side.links) {
+    const [ae, abox] = a.split('/'), [be, bbox] = b.split('/');
+    const x = boardId.get(ae), y = boardId.get(be);
+    if (x && y && abox && bbox) push(records, x, { id: generateId(), aEntryId: x, aBoxId: abox, bEntryId: y, bBoxId: bbox, createdAt: now, updatedAt: now });
+  }
+  for (const [id, list] of records) saveJournalEntry({ ...getJournalEntry(id)!, pageLinks: list });
   flushNow();
   return made;
 }
