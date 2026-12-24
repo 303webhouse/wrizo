@@ -220,6 +220,8 @@ function rawReads(srcDir, mutate = {}) {
 }
 // The accounted-for raw reads: each is a read that must see EVERYTHING stored (a read-modify-write that preserves tombstones, a board-meta lookup, the system boards, the persistence layer's own seam).
 const RAW_BASELINE = {
+  // TRUST, Dec 24: her Family Tree hands the stored list to the family chart's arithmetic (it tells a trashed Card from a gone one); what it lists comes from liveBoxes
+  'store/familyTree.ts': 1,
   // TRUST, Dec 24: a Card she trashed whose line she let in stays on her Characters page, and its row says so (Fable, 2:02 am): stashedBoxes reads the trashed ones for their names alone
   'store/worldSections.ts': 1,
   // persistence.ts (30): the write boundary and the three acts (they must see everything stored), the Trash listing and one tombstone read, read-modify-write paths that SPREAD the stored boxes (so they carry
