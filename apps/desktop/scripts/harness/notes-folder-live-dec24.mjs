@@ -7,6 +7,7 @@
 //   N6  Escape closes it and she is back on her Page
 //   N7  2,000 notes: read, shown and made in under ten seconds each, with a count while it works
 //   N8  at 1366 x 768 the whole foot is on screen, in every theme
+//   N9  a folder that would not fit on this device says so before she presses, and the press is off
 //   N0  every page and control was reached
 // Run: node scripts/harness/notes-folder-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -18,9 +19,9 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N0'];
 const checks = [];
-const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
+const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + c.detail.slice(0, 1200)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 
 // her folder, on disk
@@ -41,7 +42,8 @@ await withHarness(async (app) => {
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const unreached = [];
   const at = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
-  const press = async (sel, wait = 600) => { const p = await at(sel); if (!p) { unreached.push(sel); return false; } await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+  const over = (sel, p) => ev(`(() => { const e = document.querySelector(${J(sel)}), h = document.elementFromPoint(${p.x}, ${p.y}); return !e || !h ? 'nothing' : h === e || e.contains(h) ? '' : h.tagName + '.' + String(h.className).slice(0, 60); })()`);
+  const press = async (sel, wait = 600) => { let p = null, top = ''; for (let i = 0; i < 25; i += 1) { p = await at(sel); top = p ? await over(sel, p) : 'absent'; if (!top) break; await sleep(200); } if (!p) { unreached.push(`${sel} ${await ev('document.documentElement.dataset.theme')}: absent`); return false; } if (top) unreached.push(`${sel} ${await ev('document.documentElement.dataset.theme')}: under ${top}`); await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(data, 'base64')); };
   const give = async (dir) => {
     const doc = await app.cdp('DOM.getDocument', { depth: -1 });
@@ -54,7 +56,7 @@ await withHarness(async (app) => {
   const text = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
   const boot = async (theme) => {
     await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','${theme}'); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} null`);
     await ev('window.__was = 1; null');
     await app.reload();
     await until("!window.__was && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document', 45000);
@@ -64,6 +66,7 @@ await withHarness(async (app) => {
     await sleep(900);
   };
   const openWindow = async () => {
+    await app.mouseMove(683, 400); await app.mouseMove(743, 430); await sleep(700);   // Nomad's bars are away while a page is open: a move brings them back
     await press('[data-reorg-rail] [data-category="reorg-projects"]');
     if (!(await until("!!document.querySelector('[data-import-notes]')", 'the row', 8000))) unreached.push('row');
     await press('[data-import-notes]');
@@ -87,12 +90,12 @@ await withHarness(async (app) => {
   await give(path.join(base, 'Vellmar'));
   const shown = await until("!!document.querySelector('[data-folder-makes]')", 'the plan', 15000);
   await sleep(300);
-  const plan = await ev(`(() => { const rows = [...document.querySelectorAll('[data-folder-makes] li')].map((l) => [l.dataset.folderLine, l.querySelector('b').textContent]); return { tree: [...document.querySelectorAll('[data-folder-tree] li')].map((l) => l.textContent.replace(/\\s+/g, ' ').trim()), rows, go: document.querySelector('[data-folder-go]')?.textContent.replace(/\\s+/g, ' ').trim(), says: document.querySelector('[data-folder-says]')?.textContent }; })()`);
+  const plan = await ev(`(() => { const rows = [...document.querySelectorAll('[data-folder-makes] > li')].map((l) => [l.dataset.folderLine, l.querySelector('b').textContent]); return { tree: [...document.querySelectorAll('[data-folder-tree] li')].map((l) => l.textContent.replace(/\\s+/g, ' ').trim()), rows, lost: document.querySelector('[data-folder-lost]')?.textContent, go: document.querySelector('[data-folder-go]')?.textContent.replace(/\\s+/g, ' ').trim(), says: document.querySelector('[data-folder-says]')?.textContent }; })()`);
   const unchanged = await store();
   await frame('notes-plan-machina-2560');
   ok('N2 before she presses: her folder, what it will make, and nothing written',
     shown && plan.tree[0] === 'Vellmar/5 Notes' && ['People/2', 'Places/1', 'Drafts/1'].every((w) => plan.tree.includes(w)) && plan.tree.some((w) => /^Overview\.md1,100 Words$/.test(w))
-    && J(plan.rows) === J([['project', '1'], ['boards', '2'], ['cards', '3'], ['pages', '2'], ['links', '4'], ['lost', '1'], ['left', '1']]) && /Import 5 Notes$/.test(plan.go ?? '') && plan.says === 'Undo removes everything this import made.'
+    && J(plan.rows) === J([['project', '1'], ['boards', '2'], ['cards', '3'], ['pages', '2'], ['links', '4'], ['lost', '1'], ['left', '1']]) && /\[\[Nobody\]\] ?Maren/.test(plan.lost ?? '') && /Import 5 Notes$/.test(plan.go ?? '') && plan.says === 'Undo removes everything this import made.'
     && unchanged.entries.length === before.entries.length && unchanged.projects.length === before.projects.length,
     plan);
 
@@ -107,7 +110,7 @@ await withHarness(async (app) => {
   const cards = boards.flatMap((b) => boxes(b).filter((x) => x.kind === 'text' && !x.cardKind?.startsWith?.('kind') && x.text));
   const maren = cards.find((c) => c.text.startsWith('Maren'));
   const people = boards.find((b) => b.text === 'People');
-  const lines = boxes(people ?? {}).filter((x) => x.kind === 'connection').length;
+  const lines = boxes(people ?? {}).filter((x) => x.kind === 'connection' && x.connA && x.connB).length;   // a card kind's own definition is kept as one too, with no ends
   const linked = mine.flatMap((e) => e.pageLinks ?? []).length;
   const lost = await text('[data-folder-lost]'), left = await text('[data-folder-left]');
   await frame('notes-done-machina-2560');
@@ -135,12 +138,14 @@ await withHarness(async (app) => {
 
   await boot('machina');
   await openWindow();
-  await app.keyCombo('Escape', {});
+  await app.key('Escape');
   const back = await until("location.hash === '#/page/here' && !!document.querySelector('.forward-only-editor')", 'back', 10000);
   ok('N6 Escape closes it and she is back on her Page', back && !(await ev("!!document.querySelector('[data-folder-import]')")), { hash: await ev('location.hash') });
 
   await boot('machina');
   await openWindow();
+  // every count the window shows is kept, however quickly it goes by
+  await ev("window.__counts = []; new MutationObserver(() => { const e = document.querySelector('[data-folder-counting]'); if (e && !window.__counts.includes(e.textContent)) window.__counts.push(e.textContent); }).observe(document.body, { childList: true, subtree: true, characterData: true }); null");
   let t0 = Date.now();
   await give(BIG);
   const planned = await until("!!document.querySelector('[data-folder-go]')", 'the big plan', 30000);
@@ -149,12 +154,13 @@ await withHarness(async (app) => {
   await frame('notes-plan-2000-machina-2560');
   t0 = Date.now();
   await press('[data-folder-go]', 0);
-  const counted = await until("!!document.querySelector('[data-folder-counting]')", 'a count', 2000);
   const bigDone = await until("!!document.querySelector('[data-folder-done]')", 'the big import', 30000);
   const makeMs = Date.now() - t0;
+  const counts = await ev('window.__counts');
+  const counted = [/^Reading [\d,]+ of 2,000$/, /^Making [\d,]+ of 2,000$/].every((re) => counts.filter((c) => re.test(c.trim())).length >= 2);
   const bigStore = await store();
   const bigCards = bigStore.entries.filter((e) => e.pageType === 'board' && !e.deletedAt).reduce((n, b) => n + (b.boxes ?? []).filter((x) => x.kind === 'text' && /^note \d+/.test(x.text)).length, 0);
-  ok('N7 2,000 notes: read and shown, then made, each in under ten seconds, with a count', planned && bigDone && counted && readMs < 10000 && makeMs < 10000 && bigCards === 2000, { readMs, makeMs, counted, bigCards, bigRows });
+  ok('N7 2,000 notes: read and shown, then made, each in under ten seconds, with a count', planned && bigDone && counted && readMs < 10000 && makeMs < 10000 && bigCards === 2000, { readMs, makeMs, counts: [counts.length, counts.slice(0, 3), counts.slice(-3)], bigCards, bigRows });
 
   const feet = [];
   await app.emulateDpr(1, 1366, 768);
@@ -164,16 +170,26 @@ await withHarness(async (app) => {
     await give(path.join(base, 'Vellmar'));
     await until("!!document.querySelector('[data-folder-go]')", 'the plan', 15000);
     await sleep(500);
-    const fit = await ev(`(() => { const w = document.querySelector('[data-folder-import] .wz-folder').getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= w.bottom + 0.5 && r.right <= w.right + 0.5 && r.bottom <= innerHeight; }; return { go: inside('[data-folder-go]'), cancel: inside('[data-folder-cancel]'), says: inside('[data-folder-says]'), w: [Math.round(w.width), Math.round(w.height)] }; })()`);
+    const fit = await ev(`(() => { const win = document.querySelector('[data-folder-import] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false, hash: location.hash }; const w = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= w.bottom + 0.5 && r.right <= w.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-folder-go]'), cancel: inside('[data-folder-cancel]'), says: inside('[data-folder-says]'), w: [Math.round(w.width), Math.round(w.height)] }; })()`);
     feet.push({ theme, ...fit });
     await frame(`notes-plan-${theme}-1366`);
   }
-  ok('N8 at 1366 x 768 the whole foot is on screen, in every theme', feet.every((f) => f.go && f.cancel && f.says), feet);
+  ok('N8 at 1366 x 768 the whole foot is on screen, in every theme', feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says), feet);
+  // the device all but full: 2.4 million letters of another's, at two bytes a letter, past nine tenths of 5 MB
+  await boot('machina');
+  await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");
+  await openWindow();
+  await give(path.join(base, 'Vellmar'));
+  await until("!!document.querySelector('[data-folder-go]')", 'the plan', 15000);
+  await sleep(300);
+  const full = await ev(`({ says: document.querySelector('[data-folder-says]')?.textContent, off: document.querySelector('[data-folder-go]')?.disabled, other: !!document.querySelector('[data-folder-choose]') })`);
+  await frame('notes-toobig-machina-1366');
+  await ev("localStorage.removeItem('zz-filler'); null");
+  ok('N9 a folder that would not fit says so before she presses, and the press is off', full.says === 'This is more than this device can hold. Choose a smaller folder.' && full.off === true && full.other === true, full);
   ok('N0 every page and control was reached', unreached.length === 0, unreached);
   report();
 
   function report() {
-    for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + String(c.detail).slice(0, 1200)}`);
     const green = checks.every((c) => c.pass) && checks.length === NAMES.length;
     console.log(`NOTES-FOLDER-LIVE VERIFY: ${green ? 'PASS' : 'FAIL'} (${checks.length} checks)`);
     process.exitCode = green ? 0 : 1;

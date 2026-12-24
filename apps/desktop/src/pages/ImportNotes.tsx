@@ -107,8 +107,8 @@ export default function ImportNotes() {
   };
 
   // one row of what it will make: how many, the sign, the name, and what goes into it
-  const row = (line: string, n: number, sign: ReactNode, words: string, why: string) => (
-    <li data-folder-line={line}><b>{num(n)}</b>{sign}<span><em>{words}</em><small>{why}</small></span></li>
+  const row = (line: string, n: number, sign: ReactNode, words: string, why: string, under?: ReactNode) => (
+    <li data-folder-line={line}><b>{num(n)}</b>{sign}<div className="wz-folder-what"><em>{words}</em><small>{why}</small>{under}</div></li>
   );
   const makes = (p: NotesPlan) => {
     const cards = p.notes.length - p.pages.length;
@@ -119,11 +119,14 @@ export default function ImportNotes() {
         {cards > 0 && row('cards', cards, <CardIcon />, t(cards === 1 ? 'folderCardOne' : 'folderCardMany'), t('folderCardsWhy'))}
         {p.pages.length > 0 && row('pages', p.pages.length, <FileIcon />, t(p.pages.length === 1 ? 'folderPageOne' : 'folderPageMany'), t('folderPagesWhy'))}
         {p.links.length > 0 && row('links', p.links.length, <LinkIcon />, t(p.links.length === 1 ? 'folderLinkOne' : 'folderLinkMany'), t('folderLinksWhy'))}
-        {p.dangling.length > 0 && row('lost', p.dangling.length, <FlagIcon />, t(p.dangling.length === 1 ? 'folderLostOne' : 'folderLostMany'), t('folderLostWhy'))}
+        {p.dangling.length > 0 && row('lost', p.dangling.length, <FlagIcon />, t(p.dangling.length === 1 ? 'folderLostOne' : 'folderLostMany'), t('folderLostWhy'), lost(p))}
         {p.left.length > 0 && row('left', p.left.length, <FileIcon />, t(p.left.length === 1 ? 'folderLeftOne' : 'folderLeftMany'), t('folderLeftWhy'))}
       </ul>
     );
   };
+
+  // the links that find no note, each with the note that holds it: before she presses, and again after
+  const lost = (p: NotesPlan) => <ul className="wz-folder-list" data-folder-lost>{p.dangling.map((d, i) => <li key={i}><em>[[{d.to}]]</em> {p.notes[d.from].name}</li>)}</ul>;
 
   const busy = step.at === 'reading' || step.at === 'making';
   let body: ReactNode, foot: ReactNode = null;
@@ -149,7 +152,7 @@ export default function ImportNotes() {
       <div className="wz-folder-done">
         <p className="wz-folder-said" role="status" data-folder-done><TickIcon /> {say('folderDone', { name: p.title })}</p>
         {p.dangling.length > 0 && <><h3>{count(p.dangling.length, 'folderLostCountOne', 'folderLostCount')}</h3>
-          <ul className="wz-folder-list" data-folder-lost>{p.dangling.map((d, i) => <li key={i}><em>[[{d.to}]]</em> {p.notes[d.from].name}</li>)}</ul></>}
+          {lost(p)}</>}
         {p.left.length > 0 && <><h3>{count(p.left.length, 'folderLeftCountOne', 'folderLeftCount')}</h3>
           <ul className="wz-folder-list" data-folder-left>{p.left.map((f) => <li key={f}>{f}</li>)}</ul></>}
       </div>

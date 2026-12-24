@@ -493,7 +493,7 @@ export const CANONICAL_CHROME = {
   folderLinksWhy: 'from [[links]] between notes',
   folderLostOne: 'Link to a Note That Doesn’t Exist',
   folderLostMany: 'Links to Notes That Don’t Exist',
-  folderLostWhy: 'listed after import, nothing lost',
+  folderLostWhy: 'kept as your words, nothing lost',
   folderLeftOne: 'File Left in Your Folder',
   folderLeftMany: 'Files Left in Your Folder',
   folderLeftWhy: 'pictures and other files',
