@@ -85,10 +85,14 @@
 :root[data-arbor2][data-theme='plateau'] .wz-world-menu > button:is(:hover, [aria-checked='true']){ background:var(--ink-800); }
 :root[data-arbor2][data-theme='plateau'] .wz-world-note{ margin:0 0 6px; font-size:12px; color:var(--arb-quiet); }
 :root[data-arbor2][data-theme='plateau'] .wz-world-host .reorg-top-back.wz-world-pages{ border-color:transparent; background:none; letter-spacing:.14em; text-transform:uppercase; }
+/* the top bar is dark wood by night and olive by day, so its words are cream in both */
+:root[data-arbor2][data-theme='plateau'] .wz-world-host .sprint-nav :is(.wz-world-pages, .wz-world-add){ color:#EFE4CB; }
+/* the World's diamond stands out while she is in her World */
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item[data-world-door].active{ outline:2px solid var(--dia-focus); outline-offset:1px; }
 /* AN OPENED CARD TAKES THE PANEL'S PLACE (picture 06): a cream Card on the panel's own ground, the list under it not seen. It is drawn at the body's root, so it is found from there. No menu and no Card
    covers the Map: the Card's styling drawer would open off its left edge, so here the Card has neither grip nor drawer (the keys still style) */
 :root[data-arbor2][data-theme='plateau'] .wz-world-panel:has([data-world-close]) > .wz-world-body > *{ visibility:hidden; }
-:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --ink-on-card:#241A10; --ink-on-card-low:#6B5F4E; box-sizing:border-box; height:auto; max-height:var(--wz-seat-h); overflow-y:auto; align-content:start; border:1px solid #D9CFB6; border-radius:3px; background:var(--card-stock, #FBF6EA); color:#241A10; box-shadow:0 2px 8px rgba(0,0,0,.3); margin-top:12px; }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --ink-on-card:#241A10; --ink-on-card-low:#6B5F4E; box-sizing:border-box; height:auto; max-height:var(--wz-seat-h); overflow-y:auto; align-content:start; padding:22px; border:2px solid var(--ink-border); border-radius:2px; background:var(--card-stock, #FBF6EA); color:#241A10; box-shadow:inset 0 0 0 10px var(--ink-900); }
 /* the pop-up's own head goes, but it keeps its (empty) line of the face's grid, or her fields would climb into it above the portrait */
 :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
 :root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }
