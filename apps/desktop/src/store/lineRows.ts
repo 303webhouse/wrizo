@@ -43,7 +43,7 @@ export interface Rows {
 // LONG PAGES [lineRows §3] (FIX, Dec 23; Nick: "yes, build it"). Every row in one block meant every key lay out the whole page's line of boxes: at 50,000 words the browser spent 15 ms a key, 4 with
 // the rows held in chunks. A chunk is an inline-block as wide as the editor around some rows and the '\n' between them; chunks have a '\n' between them as rows do. So the text, innerText, copy and the
 // browser's own editing read what they read before; only "a row is the editor's own child" is no longer so. A short page is exactly as it was. `window.__wzChunk` lets a check set the two numbers.
-const CHUNK_AT = 400, CHUNK = 128;
+const CHUNK_AT = 6, CHUNK = 4;   // PROBE ONLY
 declare global { interface Window { __wzChunk?: { at: number; size: number } | null } }
 const isChunk = (n: Node | null | undefined): n is HTMLElement => !!n && n.nodeType === 1 && (n as HTMLElement).classList.contains('wz-chunk');
 const isRow = (n: Node | null | undefined): n is HTMLElement => !!n && n.nodeType === 1 && (n as HTMLElement).classList.contains('wz-row');
