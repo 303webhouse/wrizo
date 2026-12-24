@@ -255,11 +255,18 @@ await withHarness(async (app) => {
   // the menu's own cost on so long a Page: a lens opened (a plain redraw of Feedback), timed the same way
   const own = await ev(`new Promise((done) => { const head = document.querySelector('.wz-lens-head'); if (!head) { done(null); return; } const t0 = performance.now(); head.click(); const look = () => { if (document.querySelector('.wz-lens-prompts')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await sleep(1200);
+  // where the time goes: the browser's own counts either side of the press, and the page's width
+  await app.cdp('Performance.enable');
+  const counts = async () => Object.fromEntries((await app.cdp('Performance.getMetrics')).metrics.filter((x) => ['ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'TaskDuration', 'LayoutCount'].includes(x.name)).map((x) => [x.name, x.value]));
+  const widthOf = () => ev("Math.round(document.querySelector('.forward-only-editor').getBoundingClientRect().width)");
+  const cBefore = await counts(), wide0 = await widthOf();
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
+  const cAfter = await counts(), wide1 = await widthOf();
+  const spent = Object.fromEntries(Object.keys(cAfter).map((k) => [k, k === 'LayoutCount' ? cAfter[k] - cBefore[k] : Math.round((cAfter[k] - cBefore[k]) * 1000)]));
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
   const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
-  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own });
+  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own, spent, width: [wide0, wide1] });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
