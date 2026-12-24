@@ -168,3 +168,102 @@
 .reorg-pub-btn[data-pub-window] .wz-export-glyph{ width:13px; height:13px; }
 .sprint-modal .publish-export-window{ display:inline-flex; align-items:center; gap:6px; }
 .sprint-modal .publish-export-window .wz-export-glyph{ width:13px; height:13px; }
+
+/* ---- THE OTHER THREE ROOMS (EXPORT, tip 3; the Wrizors' export-01, -06 and -07 in each dress). Every colour is one of the theme's live values. ---- */
+
+/* ARBOR: the olive alcove of the doors (26-new-doors.css), by night and by day: deep olive, the cards the doors' own olive, cream ink, serif small capitals, a dashed rule under the head. */
+:root[data-arbor2][data-theme='plateau'] .wz-export-over{
+  --chrome-surface:#3F4622; --ink-900:#3F4622; --ink-800:#4B5329; --ink-border:rgba(255,248,234,.3); --ink-border-strong:rgba(255,248,234,.55);
+  --text-hi:#FFF8EA; --text-mid:color-mix(in srgb, #FFF8EA 82%, #3F4622); --text-low:color-mix(in srgb, #FFF8EA 82%, #3F4622);
+  --wz-export-chosen:color-mix(in srgb, var(--brass) 70%, #FFF8EA);
+  font-family:var(--arbor2-chrome-face);
+}
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-export-over{ background:rgba(0,0,0,.35); }
+/* the drawn look's night recipe on the alcove's own ground: its day values are dark inks, and the alcove is dark by day too */
+:root[data-arbor2][data-theme='plateau'] .wz-export-over [data-drawn]{
+  --drawn-ground:var(--ink-900); --drawn-fill:var(--ink-800); --drawn-ink:var(--text-hi);
+  --drawn-tint:color-mix(in srgb, var(--brass) 13%, var(--ink-800)); --drawn-chosen-ink:var(--wz-export-chosen); --drawn-line:var(--brass);
+  --drawn-quiet:color-mix(in srgb, var(--text-hi) 66%, var(--ink-900));
+}
+:root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-head{ margin:0 40px; padding:0; border-bottom:1px dashed var(--ink-border-strong); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear){
+  font-family:var(--font-prose); font-variant:small-caps; text-transform:none; letter-spacing:.06em; font-size:calc(var(--sz-menu-row-words) + 1px); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-fold-note{ font-family:var(--arbor2-chrome-face); font-variant:normal; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-head b{ font-family:var(--font-prose); font-style:italic; font-weight:400; font-size:calc(var(--sz-menu-row-words) + 13px); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card{ background:var(--ink-800); border-radius:6px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-pick .wz-export-art .wz-export-band{ fill:var(--ink-800); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card:hover .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card.is-on .wz-export-name{ color:var(--wz-export-chosen); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export-btn, .wz-export-file){ background:color-mix(in srgb, #000 14%, var(--chrome-surface)); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export-icon, .wz-export-btn, .wz-export-go, .wz-export-file, .wz-export-bx, .wz-export-makes){ border-radius:4px; }
+/* the file's page stays paper, the theme's own light paper */
+:root[data-arbor2][data-theme='plateau'] .wz-export-sheet > rect{ fill:#F3EDE1; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-word{ background:#F3EDE1; }
+
+/* FLUX: "Export // Output" on a band of its own, three nodes on a wire, a code bar on each card, the uplink's fills and lines (24-reorg-flux-uplink.css), capitals. */
+:root[data-flux3][data-theme='flux'] .wz-export-over{ font-family:var(--font-chromeLabel); }
+:root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, #00C2FF 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
+:root[data-flux3][data-theme='flux'] .wz-export button{ text-transform:uppercase; letter-spacing:inherit; }
+/* what she types, what the file says, and the sentences that explain stay as written */
+:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code){ text-transform:none; }
+:root[data-flux3][data-theme='flux'] .wz-export-fold-note{ text-transform:uppercase; letter-spacing:.06em; }
+:root[data-flux3][data-theme='flux'] .wz-export-head{ background:#0A2A33; border-bottom-color:#1F5560; }
+:root[data-flux3][data-theme='flux'] .wz-export-title{ color:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] .wz-export-head b{ font-weight:600; letter-spacing:.06em; }
+.wz-export-steps{ display:flex; align-items:center; gap:18px; margin-left:auto; font-size:var(--sz-menu-label); letter-spacing:.16em; text-transform:uppercase; color:#7EB4C4; white-space:nowrap; }
+.wz-export-wire{ display:flex; align-items:center; }
+.wz-export-wire i{ position:relative; box-sizing:border-box; width:11px; height:11px; border:1px solid #7EB4C4; border-radius:50%; }
+.wz-export-wire i[data-lit]{ background:var(--brass); border-color:var(--brass); }
+.wz-export-wire i + i{ margin-left:34px; }
+.wz-export-wire i + i::before{ content:''; position:absolute; top:4px; right:100%; width:34px; height:1px; margin-right:1px; background:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] .wz-export-card{ padding-top:20px; background:#04141A; border-color:#1F5560; }
+:root[data-flux3][data-theme='flux'] .wz-export-card.is-on{ border-color:var(--brass); }
+:root[data-flux3][data-theme='flux'] .wz-export-card:hover{ background:#0A2A33; }
+.wz-export-code{ position:absolute; top:-1px; left:-1px; right:-1px; height:20px; padding:0 12px; box-sizing:border-box; border:1px solid #1F5560; background:#0A2A33; color:#7EB4C4; font-size:var(--sz-menu-label); line-height:18px; letter-spacing:.06em; white-space:nowrap; overflow:hidden; }
+:root[data-flux3][data-theme='flux'] .wz-export-card.is-on .wz-export-code{ color:var(--brass); border-bottom:2px solid var(--brass); }
+:root[data-flux3][data-theme='flux'] .wz-export-quick{ top:30px; }
+:root[data-flux3][data-theme='flux'] .wz-export-name i{ display:none; }
+:root[data-flux3][data-theme='flux'] .wz-export-pick .wz-export-art .wz-export-band{ fill:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-export-card:hover .wz-export-art .wz-export-band{ fill:#0A2A33; }
+:root[data-flux3][data-theme='flux'] :is(.wz-export-icon, .wz-export-btn, .wz-export-file){ background:#04141A; border-color:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] :is(.wz-export-icon, .wz-export-btn):hover{ background:#0A2A33; }
+:root[data-flux3][data-theme='flux'] .wz-export-close{ border-color:transparent; background:none; }
+
+/* NOMAD: square, no edges on the cards, the chosen picture in a circle, his Export glyph in the head, rows of 44, the taller window; its own colours by night and by day. */
+:root[data-theme='nomad'] .wz-export-over{ --brass:var(--nomad-act); }
+:root[data-theme='nomad'][data-nomad-room='light'] .wz-export-over{ background:rgba(0,0,0,.28); }
+:root[data-theme='nomad'] .wz-export{ height:min(1110px, calc(100vh - 68px)); border-radius:0; }
+:root[data-theme='nomad'] .wz-export-mark{ width:22px; height:22px; }
+:root[data-theme='nomad'] .wz-export-title{ font-size:calc(var(--sz-menu-row-words) + 6px); font-weight:700; letter-spacing:0; text-transform:none; }
+:root[data-theme='nomad'] .wz-export-head b{ font-size:var(--sz-menu-label); letter-spacing:.14em; text-transform:uppercase; }
+:root[data-theme='nomad'] :is(.wz-export-btn, .wz-export-go, .wz-export-file, .wz-export-bx, .wz-export-makes, .wz-export-icon){ border-radius:0; }
+:root[data-theme='nomad'] .wz-export-quick{ border-radius:50%; }
+:root[data-theme='nomad'] .wz-export-card{ border-width:0; border-radius:0; background:transparent; }
+:root[data-theme='nomad'] .wz-export-card.is-on{ box-shadow:none; }
+:root[data-theme='nomad'] .wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 5%, transparent); }
+:root[data-theme='nomad'] .wz-export-pick .wz-export-art .wz-export-band{ fill:var(--chrome-surface); }
+:root[data-theme='nomad'] .wz-export-card:hover .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
+:root[data-theme='nomad'] .wz-export-card.is-on .wz-export-name{ color:var(--nomad-act-word); }
+.wz-export-halo{ display:flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box; width:118px; height:118px; margin:-13px 0 auto -12px; border:1px solid transparent; border-radius:50%; }
+.wz-export-halo .wz-export-art{ margin:0; }
+:root[data-theme='nomad'] .wz-export-card.is-on .wz-export-halo{ border-color:var(--nomad-act); color:var(--nomad-act); }
+:root[data-theme='nomad'] .wz-export-how .wz-export-parts li, :root[data-theme='nomad'] .wz-export-how .wz-export-parts label, :root[data-theme='nomad'] .wz-export-how .wz-export-row{ min-height:44px; }
+:root[data-theme='nomad'] .wz-export-grip{ height:44px; }
+/* the file's page is the room's own paper at night, as the Wrizors drew it in Flux and Nomad */
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet > rect{ fill:var(--paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet text{ fill:var(--ink-on-paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet line{ stroke:var(--ink-on-paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none){ background:var(--paper); color:var(--ink-on-paper); }
+
+/* with no keys line or steps (Arbor, Nomad) Close stands at the right all the same */
+.wz-export-head > .wz-export-sum + .wz-export-close{ margin-left:auto; }
+
+@media (max-height:900px){
+  :root[data-flux3][data-theme='flux'] .wz-export-card{ padding-top:16px; }
+  .wz-export-code{ height:16px; line-height:14px; }
+  :root[data-flux3][data-theme='flux'] .wz-export-art{ height:48px; }
+  :root[data-flux3][data-theme='flux'] .wz-export-quick{ top:21px; }
+  .wz-export-halo{ width:72px; height:72px; margin:-9px 0 auto -8px; }
+}

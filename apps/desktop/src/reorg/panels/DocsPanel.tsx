@@ -36,6 +36,7 @@ import { requestDelete } from '../../store/deleteGate';
 import { softDeleteEntry } from '../../store/persistence';
 import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railData';
 import { useTheme } from '../../store/theme';
+import { useReorgPiece } from '../themeGate';
 import { useProjectName, useWhereSheIs } from '../ReorgRail';
 
 // DOCS (step 5, frame R7). NEW DOC is the door cards (PRESETS-B item 8, Nov 28; reorg/doors/NewDoors.tsx): Blank, Story, Script, Paper, Work, Guide, then More, the ticks and New Board; it replaced the six rows of kinds. Each act goes through today's own route into the
@@ -104,6 +105,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const thisSaved = getJournalEntry(subject.entry.id);
   const thisPage = thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType !== 'board' && thisSaved.text.trim() ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
   const theme = useTheme();
+  const reorgUplink = useReorgPiece('uplink');   // the theme has the reorg's Publish, so it has the Export window
   const flux = theme === 'flux';
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
   const minePossible = plansOn(theme);
@@ -230,7 +232,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
             <span className="wz-pageacts-name">{thisPage.title}</span>
             <button type="button" className="wz-reorg-icon-btn" data-page-act="move" aria-label={t('pageActMoveWord')} title={t('pageActMoveWord')} onClick={() => requestPageAct({ verb: 'move', entryId: thisPage.id, name: thisPage.title })}><MoveIcon /></button>
             <button type="button" className="wz-reorg-icon-btn" data-page-act="copy" aria-label={t('pageActCopyWord')} title={t('pageActCopyWord')} onClick={() => requestPageAct({ verb: 'copy', entryId: thisPage.id, name: thisPage.title })}><CopyIcon /></button>
-            {theme === 'machina' && <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisPage.id)}><ExportIcon /></button>}
+            {reorgUplink && <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisPage.id)}><ExportIcon /></button>}
             <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title.trim()) })}><TrashIcon /></button>
           </div>
         </section>

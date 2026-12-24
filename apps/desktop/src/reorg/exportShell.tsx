@@ -6,6 +6,8 @@ import { flushNow, getJournalEntry, getProject, saveProject } from '../store/per
 import { partsOfDoc, renamePart } from './partsSeam';
 import { BackIcon, DownIcon, FileArt, type ArtKind } from './exportArt';
 import { jpegUrl } from '../store/figureOut';
+import { useTheme } from '../store/theme';
+import { FINAL } from '../nomad/glyphs';
 import type { PdfPage } from '../store/prosePdf';
 
 export const MAKES_ID = 'wz-export-makes';
@@ -65,21 +67,24 @@ export function useRestPlate<W extends string>(win: RefObject<HTMLElement | null
   return { rest: rest && rest.way !== chosen ? rest : null, plate, restOn, unrest };
 }
 
-/** The head: Back, "Export · her Page" and what it holds, the keys, Close. */
+/** The head: Back, "Export · her Page" and what it holds, the keys, Close. Flux's says "Export // Output" and has its three nodes on a wire; Nomad's has his Export glyph (the Wrizors' export-01). */
 export function ExportHead({ name, sum, keys, onClose }: { name: string; sum: string; keys: string; onClose: () => void }) {
   const { t } = useDeskLexicon();
+  const theme = useTheme();
   return (
     <header className="wz-export-head">
       <button type="button" className="wz-export-icon" data-export-back="" aria-label={t('reorgPubBack')} title={t('reorgPubBack')} onClick={onClose}><BackIcon /></button>
-      <span className="wz-export-title">{t('exportTitle')}</span><span aria-hidden="true">·</span><b data-export-doc="">{name}</b>
+      {theme === 'nomad' && <svg className="wz-export-glyph wz-export-mark" data-export-glyph="optional-export" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" dangerouslySetInnerHTML={{ __html: FINAL['optional-export'] }} />}
+      <span className="wz-export-title">{t('exportHead')}</span>{theme === 'machina' && <span aria-hidden="true">·</span>}<b data-export-doc="">{name}</b>
       <span className="wz-export-sum" data-export-sum="">{sum}</span>
-      <span className="wz-export-keys">{keys}</span>
+      {theme === 'machina' && <span className="wz-export-keys">{keys}</span>}
+      {theme === 'flux' && <span className="wz-export-steps" data-export-steps="" aria-hidden="true"><span className="wz-export-wire"><i data-export-node="" data-lit="" /><i data-export-node="" data-lit="" /><i data-export-node="" /></span>{t('exportSteps')}</span>}
       <button type="button" className="wz-export-icon wz-export-close" data-export-close="" aria-label={t('exportClose')} title={t('exportClose')} onClick={onClose}>×</button>
     </header>
   );
 }
 
-interface CardProps { kind: ArtKind; n: number; on: boolean; described: boolean; name: ReactNode; line: ReactNode; quick: string; onPick: () => void; onQuick: () => void; restOn: (card: HTMLElement, delay?: number) => void; unrest: () => void }
+interface CardProps { kind: ArtKind; n: number; ext: string; on: boolean; described: boolean; name: ReactNode; line: ReactNode; quick: string; onPick: () => void; onQuick: () => void; restOn: (card: HTMLElement, delay?: number) => void; unrest: () => void }
 
 /** A fold's head in the middle column: its name, what it says about itself, and its mark. */
 export function ExportFold({ id, title, note, shut, onToggle }: { id: string; title: string; note?: string; shut: boolean; onToggle: () => void }) {
@@ -92,17 +97,19 @@ export function ExportFold({ id, title, note, shut, onToggle }: { id: string; ti
   );
 }
 
-/** One way out: its picture and name (a press chooses it), its number key, and the arrow that exports it at once. */
-export function ExportCard({ kind, n, on, described, name, line, quick, onPick, onQuick, restOn, unrest }: CardProps) {
+/** One way out: its picture and name (a press chooses it), and the arrow that exports it at once; in Machina its number key, in Flux its code bar, in Nomad its picture's circle. */
+export function ExportCard({ kind, n, ext, on, described, name, line, quick, onPick, onQuick, restOn, unrest }: CardProps) {
+  const theme = useTheme();
   return (
     <div className={`wz-export-card${on ? ' is-on' : ''}`} data-export-way={kind} onMouseEnter={(e) => restOn(e.currentTarget)} onMouseLeave={unrest}>
+      {theme === 'flux' && <span className="wz-export-code" data-export-code="" aria-hidden="true">{`[0${n}] ${ext}`}</span>}
       <button type="button" className="wz-export-pick" aria-pressed={on} aria-describedby={described ? MAKES_ID : undefined} onClick={onPick}
         onFocus={(e) => { const card = e.currentTarget.parentElement; if (card && e.currentTarget.matches(':focus-visible')) restOn(card, 0); }} onBlur={unrest}>
-        <FileArt kind={kind} />
+        {theme === 'nomad' ? <span className="wz-export-halo" data-export-halo=""><FileArt kind={kind} /></span> : <FileArt kind={kind} />}
         <span className="wz-export-name">{name}</span>
         <span className="wz-export-for">{line}</span>
       </button>
-      <span className="wz-export-num" aria-hidden="true">{n}</span>
+      {theme === 'machina' && <span className="wz-export-num" aria-hidden="true">{n}</span>}
       <button type="button" className="wz-export-icon wz-export-quick" data-export-quick={kind} aria-label={quick} title={quick} onClick={onQuick}><DownIcon /></button>
     </div>
   );

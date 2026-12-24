@@ -66,6 +66,7 @@ import { enterPageTypewriter, holdTypewriterPage } from '../store/writingSetting
 import type { Scene, ScriptEl, ScriptElType, Project } from '../types';
 import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
+import { useReorgPiece } from '../reorg/themeGate';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
 import { registerOpenScript, takeJump, goOpenScript, openScriptPlace, wantJump, type ScriptPlace } from '../reorg/search/openScript';
@@ -102,6 +103,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const framed = useDeskFrameViewport();
   // THE REORG'S TOP RAIL: on only under ?reorg=1 in Machina (reorg/TopRail.tsx); off, this header is byte-for-byte what it was
   const reorgTop = useReorgTop();
+  const reorgUplink = useReorgPiece('uplink');   // Publish and the Export window come with the theme's reorg (reorg/themeGate.ts)
   const pubBtn = reorgTop ? 'reorg-pub-btn' : 'btn-quiet';   // a script's Publish wears the same buttons as a Page's (Fable, Dec 23)
   const [showPublish, setShowPublish] = useState(false);
   // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx), as on a prose page: 'side' = in it with the right side up, 'in' = the side closed. Session state only.
@@ -267,8 +269,8 @@ export function ScriptEditor({ id }: { id: string }) {
   const splitRef = useRef<NonNullable<PartsHost['splitHere']>>(() => ({ ok: false, why: 'text' }));
   const newSceneRef = useRef<() => void>(() => {});
   const [partsHost] = useState<PartsHost>(() => ({ flush: () => flushRef.current(), splitHere: () => splitRef.current(), newScene: () => newSceneRef.current() }));
-  // THE EXPORT WINDOW (Machina; reorg/ExportScript.tsx): Publish's one Export, Export on This Page and Ctrl + Shift + E open it; her unsaved lines are saved first
-  const exportHere = barTheme === 'machina' && reorgTop;
+  // THE EXPORT WINDOW (reorg/ExportScript.tsx): Publish's one Export, Export on This Page and Ctrl + Shift + E open it; her unsaved lines are saved first
+  const exportHere = reorgUplink && reorgTop;
   const [exporting, setExporting] = useState(false);
   useEffect(() => { setExporting(false); }, [id]);
   useExportDoor(id, exportHere, () => { flushRef.current(); setExporting(true); });

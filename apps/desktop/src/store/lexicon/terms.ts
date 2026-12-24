@@ -1220,6 +1220,7 @@ export type DeskTermId =
   | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords' | 'exportPageWords'
+  | 'exportHead' | 'exportSteps'
   // the Export window, tip 1 (EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts)
   | 'exportNoSources' | 'exportNow' | 'exportOpenTip' | 'exportBack' | 'exportCopyText' | 'exportCopyFormatted' | 'exportCopied' | 'exportCopyFailed'
   | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'

@@ -191,7 +191,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
             <h3>{t('exportWaysOut')}</h3>
             <div className="wz-export-cards wz-export-cards--script">
               {ways.map((w, i) => (
-                <ExportCard key={w.id} kind={w.id} n={i + 1} on={way === w.id} described={rest?.way === w.id} name={t(w.name)} line={`${w.ext} · ${t(w.for)}`}
+                <ExportCard key={w.id} kind={w.id} n={i + 1} ext={w.ext} on={way === w.id} described={rest?.way === w.id} name={t(w.name)} line={`${w.ext} · ${t(w.for)}`}
                   quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => quick(w.id)} restOn={(card, delay) => restOn(w.id, card, delay)} unrest={unrest} />
               ))}
             </div>

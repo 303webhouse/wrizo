@@ -3043,3 +3043,7 @@ rowActCopy=Copy To…
 rowActAdd=Add to This Project
 rowActFile=Add to a Project…
 rowActTrash=Trash
+exportHead=Export
+exportHead@flux=Export // Output
+exportSteps=Way Out · Settings · Output
+exportSteps@flux=Way Out · Settings · File

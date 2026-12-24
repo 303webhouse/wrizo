@@ -668,7 +668,7 @@ function PageEditorView({ id }: { id: string }) {
   leaveRef.current = () => { flush(); flushNow(); };
   const [leaveStable] = useState(() => () => leaveRef.current());
   // THE EXPORT WINDOW'S OTHER WAYS IN (Nick, Dec 21): Export on This Page in the Pages menu, and Ctrl + Shift + E (reorg/exportDoor.ts). What she typed is saved first.
-  useExportDoor(id, barTheme === 'machina' && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
+  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.
@@ -1801,7 +1801,7 @@ function PageEditorView({ id }: { id: string }) {
             inkPermission={inkPermission}
             /* THE REORG - the Part arrows cap the page's own scrollbar from the paper's overlay slot (switch off: exactly today's readouts) */
                         readouts={unborn ? undefined : reorgTop
-              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={barTheme === 'machina' ? () => setExporting(true) : undefined} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
+              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={() => setExporting(true)} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
               : <FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />}
             framed
             firstRunGateActive={gateActive}

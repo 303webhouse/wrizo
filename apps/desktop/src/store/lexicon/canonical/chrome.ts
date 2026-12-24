@@ -2959,6 +2959,8 @@ export const CANONICAL_CHROME = {
   exportNext: "Next Page",
   exportPagesWords: "{p} Pages · {w} Words",
   exportPageWords: '1 Page · {w} Words',
+  exportHead: 'Export',
+  exportSteps: 'Way Out · Settings · Output',   // Flux's alone, where it says File (overrides/flux.ts; Machina has no "File")
   exportWords: "{w} Words",
   // THE EXPORT WINDOW, tip 1 (EXPORT, Dec 23; the Wrizors' export-02 to 10)
   exportNoSources: "No Sources Yet. Add Them in the Sources Tab.",
