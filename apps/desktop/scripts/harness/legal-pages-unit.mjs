@@ -28,6 +28,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
+const doorValue = (f, k) => new RegExp(`export const ${k}(?:: boolean)? = true`).test(fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'));
+const DOORS = { '../reorg/backMenu/notesDoor': { NOTES_DOOR_ON: doorValue('reorg/backMenu/notesDoor.ts', 'NOTES_DOOR_ON') }, './fileItDoor': { FILE_IT_ON: doorValue('store/fileItDoor.ts', 'FILE_IT_ON') } };   // TRUST, Dec 24: the notice reads its two doors
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
@@ -117,6 +119,8 @@ const SENTENCE_6 = 'When someone at Wrizo does something on your account, such a
 const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer.';
 // and sentence 12 (the same yes), with DeepSeek named. The Anthropic words are parked beside the paragraph in store/legalText.ts, for the day the maker changes
 const SENTENCE_12 = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
+// TRUST, Dec 24 (Nick's yes, 1:54 pm): when File It's door is open its paragraph stands there instead, word for word
+const SENTENCE_12_NOW = DOORS['./fileItDoor'].FILE_IT_ON ? "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add." : SENTENCE_12;
 const FILE_COLUMNS = ['user_id', 'id', 'name', 'mime', 'size', 'sha', 'bytes', 'created_at', 'unnamed_since'];
 const FILE_WORDS = [
   'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it.',
@@ -158,7 +162,7 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
-  const T = load(textSrc, { './legalFacts': F });
+  const T = load(textSrc, { './legalFacts': F, ...DOORS });
   const all = (d) => [...d.intro, ...d.sections.flatMap((s) => [s.heading, ...s.body])];
   const texts = [T.PRIVACY, T.TERMS];
   const joined = (d) => all(d).join('\n');
@@ -253,7 +257,9 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
   });
   run('L20', () => {
     const body = T.PRIVACY.sections.find((x) => x.heading === 'Who else gets to see it')?.body ?? [];
-    const at = body.indexOf(SENTENCE_12); const none = body.findIndex((x) => x.includes('If you use none of these, nothing is sent to DeepSeek.'));
+// SUPERSEDED (TRUST, Dec 24: the paragraph follows File It's door). The old, verbatim:
+//     const at = body.indexOf(SENTENCE_12); const none = body.findIndex((x) => x.includes('If you use none of these, nothing is sent to DeepSeek.'));
+    const at = body.indexOf(SENTENCE_12_NOW); const none = body.findIndex((x) => x.includes('If you use none of these, nothing is sent to DeepSeek.'));
     return { pass: at >= 0 && none > at, detail: J({ at, none }) };
   });
   run('L13', () => {
@@ -343,7 +349,7 @@ if (!factsSrc || !textSrc || !contactSrc) {
       react: { ...React, useState: () => [contact, () => {}], useEffect: () => {} },
       'react/jsx-runtime': require('react/jsx-runtime'),
       '../store/deskLexicon': { useDeskLexicon: () => ({ t: (k) => k }) },
-      '../store/legalText': load(textSrc, { './legalFacts': load(factsSrc) }),
+      '../store/legalText': load(textSrc, { './legalFacts': load, ...DOORS(factsSrc) }),
       '../store/contact': C,
     };
     const m = { exports: {} };

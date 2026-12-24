@@ -40,7 +40,9 @@ const LEGACY_BOOLEAN_KEY = 'wrizo-tutor-disclosure-seen';
 // bump this, and add a new body id, the day the disclosure's wording changes: a device with a lower seenVersion sees it once more, with no other change [tutorDisclosure §1]
 // 5 (Dec 4; DeepSeek's terms 3.3): the words are `tutorAgreeLine`, shown before her first send with "I Agree" (components/TutorAgree.tsx), and nothing is sent below this version. When the maker changes, that line
 // changes with the privacy notice and this number goes up, so she is asked again.
-export const CURRENT_DISCLOSURE_VERSION = 5;
+// 6 (Dec 24; From My Notes and File It, Nick's yes): whoever agreed before is asked again before either of those two buttons works. The older doors send what they sent under 5, so they do not ask again.
+export const CURRENT_DISCLOSURE_VERSION = 6;
+const OLDER_DOORS_VERSION = 5;
 
 function load(): number {
   try {
@@ -65,6 +67,10 @@ const subs = new Set<(v: number) => void>();
 // changed, from a boolean to a version number the boolean API is derived
 // from.
 export function getTutorDisclosureSeen(): boolean {
+  return current >= OLDER_DOORS_VERSION;
+}
+/** From My Notes and File It: agreed to the words as they are now */
+export function getNewDoorsAgreed(): boolean {
   return current >= CURRENT_DISCLOSURE_VERSION;
 }
 
@@ -79,13 +85,15 @@ export function setTutorDisclosureSeen(next: boolean): void {
   subs.forEach(fn => fn(current));
 }
 
-export function useTutorDisclosureSeen(): boolean {
-  const [value, setValue] = useState(current >= CURRENT_DISCLOSURE_VERSION);
+function useAgreedTo(version: number): boolean {
+  const [value, setValue] = useState(current >= version);
   useEffect(() => {
-    const fn = (v: number) => setValue(v >= CURRENT_DISCLOSURE_VERSION);
+    const fn = (v: number) => setValue(v >= version);
     subs.add(fn);
-    setValue(current >= CURRENT_DISCLOSURE_VERSION);
+    setValue(current >= version);
     return () => { subs.delete(fn); };
-  }, []);
+  }, [version]);
   return value;
 }
+export const useTutorDisclosureSeen = (): boolean => useAgreedTo(OLDER_DOORS_VERSION);
+export const useNewDoorsAgreed = (): boolean => useAgreedTo(CURRENT_DISCLOSURE_VERSION);
