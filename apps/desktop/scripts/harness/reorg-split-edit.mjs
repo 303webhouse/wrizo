@@ -189,8 +189,10 @@ await withHarness(async (app) => {
   const b4 = await board(app);
   const BETA0 = byId(b0, 'c2'), BETA3 = byId(b3, 'c2'), BETA4 = byId(b4, 'c2');
   const MIN_W = minOf('MIN_TEXT_W'), MIN_H = minOf('MIN_TEXT_H');
+  // Dec 23, 2026: a Board beside a Page is laid out no narrower than 1000 (Fable, 10:42 am), so at 1920 its side, 759 wide, shows it at .759 when Fit is pressed: a drag is worth its px over the scale. It was: near((BETA3.w - BETA0.w) * W, 50, T) && near((BETA3.h - BETA0.h) * W, 20, T)
+  const at1 = f1 ? f1.scale : 1;
   ok('Z1 the selected card shows one handle; a drag on it grows the stored w and h by the drag over the width; a drag far up and left stops at the Board\'s own minimum',
-    !!hd && !!BETA3 && !!BETA0 && near((BETA3.w - BETA0.w) * W, 50, T) && near((BETA3.h - BETA0.h) * W, 20, T) && !!BETA4 && near(BETA4.w, MIN_W, 1e-6) && near(BETA4.h, MIN_H, 1e-6) && BETA4.x === BETA0.x && BETA4.y === BETA0.y,
+    !!hd && !!BETA3 && !!BETA0 && near((BETA3.w - BETA0.w) * W * at1, 50, T) && near((BETA3.h - BETA0.h) * W * at1, 20, T) && !!BETA4 && near(BETA4.w, MIN_W, 1e-6) && near(BETA4.h, MIN_H, 1e-6) && BETA4.x === BETA0.x && BETA4.y === BETA0.y,
     { handles: f1 && f1.handles, grew: BETA3 && BETA0 && [(BETA3.w - BETA0.w) * W, (BETA3.h - BETA0.h) * W], min: BETA4 && [BETA4.w, BETA4.h], want: [MIN_W, MIN_H] });
 
   // ---- ADD -------------------------------------------------------------------------------------------------------------------------------
@@ -218,7 +220,8 @@ await withHarness(async (app) => {
   await settle(app);
   const b5 = await board(app);
   const D = live(b5).find((b) => b.kind === 'text' && b.text === 'Delta');
-  const wantX = pre && e0 ? (e0.x - pre.canvas.l) / W : NaN, wantY = pre && e0 ? (e0.y - pre.canvas.t) / W : NaN;
+  // over the scale too (see Z1). It was: (e0.x - pre.canvas.l) / W, (e0.y - pre.canvas.t) / W
+  const wantX = pre && e0 ? (e0.x - pre.canvas.l) / (W * pre.scale) : NaN, wantY = pre && e0 ? (e0.y - pre.canvas.t) / (W * pre.scale) : NaN;
   const a1r = await app.evalJs(READ);
   ok('A1 a double-click on the empty canvas opens the Board\'s own card editor and writes nothing yet; "Delta" typed and closed (Escape), the board stores a fourth live text card "Delta" whose top-left is where the double-click was',
     !!pb && pb.open && stOpen === st3 && live(b5).length === 4 && !!D && near(D.x * W, wantX * W, 2) && near(D.y * W, wantY * W, 2) && !!a1r && a1r.cards.some((c) => c.words === 'Delta'),

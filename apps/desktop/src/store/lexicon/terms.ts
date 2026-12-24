@@ -210,6 +210,12 @@ export type DeskTermId =
   // A FILTER ON A BOARD (T5; behind ?notes=1, Machina): the funnel, no words yet, the two ways of showing, the way out, the count
   | 'boardFilter' | 'boardFilterNoWords' | 'boardFilterDim' | 'boardFilterOnly' | 'boardFilterClose' | 'boardFilterCount' | 'boardFilterTag' | 'boardFilterTagOff' | 'boardFilterColour'
   // THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina): the empty Plan's three doors, the row field's hint, Plan From My Sections, the two quiet marks
+  | 'scriptStructure' | 'scriptPlanEmptyHead' | 'scriptPlanEmptyLine' | 'scriptPlanFromActs' | 'scriptPlanNoActs' | 'scriptPlanSecTitle'
+  | 'scriptPlanSecLeft' | 'scriptPlanSecLeftOne' | 'scriptPlanSecRight' | 'scriptPlanSecRightOne' | 'scriptPlanSecNote' | 'scriptPlanSecFoot'
+  | 'scriptPlanSecMake' | 'scriptPlanSecMade' | 'scriptPlanSecMadeOne' | 'scriptPlanToAct' | 'scriptPlanOpenAct' | 'scriptPlanAdd'
+  | 'scriptPlanInclude' | 'scriptPlanIncludeNone' | 'scriptPlanNew' | 'scriptPlanNewName' | 'scriptNoScenesYet' | 'scriptPlanMeetTitle'
+  | 'scriptPlanMeetAdd' | 'scriptPlanMeetNewLine' | 'scriptPlanMeetReplaceLine' | 'scriptPlanMeetReplaceLineOne' | 'scriptPlanMeetFoot' | 'scriptPlanMeetMade'
+  | 'scriptPlanMeetReplaced'
   | 'planEmptyHead' | 'planEmptyLine' | 'planEmptyType' | 'planEmptyPreset' | 'planEmptySections' | 'tagPickerLabel' | 'tagPickerNew' | 'tagPickerHint' | 'planAddHint' | 'planSecTitle' | 'planSecLeft' | 'planSecLeftOne' | 'planSecRight' | 'planSecRightOne' | 'planSecWords' | 'planSecWordsOne' | 'planSecNoWords' | 'planSecNote' | 'planSecFoot' | 'planSecMake' | 'planSecCancel' | 'planNoSection' | 'planFootCount' | 'planFootCountOne' | 'planSecMade' | 'planSecMadeOne' | 'planSecNone'
   | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
   | 'planSetHead' | 'planSetHide' | 'planSetShow' | 'planSetRemove' | 'planSetRemoved' | 'planSetMystery' | 'planSetMysteryCrime' | 'planSetMysteryCrimeP' | 'planSetMysteryFlaw' | 'planSetMysteryFlawP' | 'planSetMysteryClue' | 'planSetMysteryFalse' | 'planSetMysteryFalseP' | 'planNew' | 'planNewName' | 'planSwitchHere' | 'planSwitchHead' | 'planSwitchLabel' | 'planFootShowing'
@@ -236,7 +242,7 @@ export type DeskTermId =
   | 'reorgDragMergeAsk' | 'reorgDragMergeGo' | 'reorgDragMergeCancel' | 'reorgDragMerged'
   | 'reorgColourAria' | 'reorgColourMenu' | 'reorgColourNone' | 'reorgTagA' | 'reorgTagB' | 'reorgTagC' | 'reorgTagD' | 'reorgTagE' | 'reorgTagF'
   | 'reorgQuickPreset' | 'reorgQuickPresetLabel' | 'reorgQuickPresetPlaceholder' | 'reorgQuickPresetHint' | 'reorgQuickPresetOne' | 'reorgQuickPresetMany' | 'reorgQuickPresetMax' | 'reorgQuickPresetAdd' | 'reorgQuickPresetCancel'
-  | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSectionSetup' | 'reorgSetupSameAsPage' | 'reorgSetupBackToPage' | 'reorgApplyAllSections' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgParaP' | 'reorgParaH1' | 'reorgParaH2' | 'reorgParaH3' | 'reorgStyleSup' | 'reorgStyleSub' | 'reorgTextMore' | 'reorgNoteFootnote' | 'reorgNoteEndnote' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
+  | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSectionSetup' | 'reorgSetupSameAsPage' | 'reorgSetupSeamShows' | 'reorgSetupBackToPage' | 'reorgApplyAllSections' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgParaP' | 'reorgParaH1' | 'reorgParaH2' | 'reorgParaH3' | 'reorgStyleSup' | 'reorgStyleSub' | 'reorgTextMore' | 'reorgNoteFootnote' | 'reorgNoteEndnote' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
   | 'reorgDocKindStandard' | 'reorgDocKindScreenplay' | 'reorgDocKindAria' | 'reorgDocStyleGuide' | 'reorgDocStyleNone' | 'reorgPresetGroupAcademic' | 'reorgPresetGroupBusiness' | 'reorgPresetGroupWeb' | 'reorgPresetGroupCreative' | 'reorgPresetGroupScreenplay' | 'reorgDocPageSetup' | 'reorgDocSpecialParts' | 'reorgDocPresets' | 'reorgSpecialTitle' | 'reorgSpecialBibliography' | 'reorgPartsStructure' | 'reorgPartAssetsOne' | 'reorgPartAssetsMany' | 'reorgAssetsHead' | 'reorgAssetsPartToggle' | 'reorgAssetsAdd' | 'reorgAssetsAddTo' | 'reorgAddMenu' | 'reorgAddNewBoard' | 'reorgAddExistingBoard' | 'reorgAddNewDoc' | 'reorgAddExistingDoc' | 'reorgAddSearchBoards' | 'reorgAddSearchDocs' | 'reorgAddNone' | 'reorgAssetsSort' | 'reorgAssetsSortAz' | 'reorgAssetsSortNew' | 'reorgAssetsSortOld' | 'reorgAssetsSortProject' | 'reorgSourcesDocuments' | 'reorgSourcesImages' | 'reorgSourcesLinked' | 'reorgPlanSplit' | 'reorgAssetsDocList' | 'reorgTextMore' | 'reorgTextSymbols' | 'reorgTextSymbolAria'
   | 'reorgSplitOpen' | 'reorgSplitClose' | 'reorgSplitLabel' | 'reorgSplitGrip' | 'reorgSplitBoardEmpty' | 'reorgSplitNoFreewrite' | 'reorgSplitNoTypewriter'
   // WORKSHOP'S RIGHT SIDE (reorg/split/WorkshopSide.tsx; Nick, Nov 30): the plain panel's one line, until the readers' interface is built
@@ -396,6 +402,8 @@ export type DeskTermId =
   | 'kindNormal' | 'kindScreenplay' | 'kindResearch'
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
   | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
+  // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
+  | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
   // ITEM 83 M6 (R13.ii) — the board's Place-page list. The heading is a VERB
@@ -1202,18 +1210,20 @@ export type DeskTermId =
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
-  | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptHerCard' | 'scriptNamesEmpty'
   // a story's Names tab (reorg/StoryNamesTab.tsx)
   | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty'
   // first names (reorg/FirstNameOffer.tsx): what the offer says, and the line after it
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
+  | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptNewScene' | 'scriptNewAct' | 'scriptNoScenes' | 'scriptNewTitle' | 'scriptHerCard' | 'scriptNamesEmpty'
   | 'exportTitle' | 'exportClose' | 'exportKeys' | 'exportWaysOut' | 'exportWord' | 'exportWordFor' | 'exportPdf' | 'exportPdfFor'
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'
   | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
-  | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
+  | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
+  // the Event Card (store/eventKind.ts)
+  | 'eventKind' | 'eventFieldWhen'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';

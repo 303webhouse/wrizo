@@ -1,4 +1,13 @@
 import { generateId } from '../store/persistence';
+import { kindsOn, withKindDef } from '../store/cardKinds';
+import { nameKey } from '../store/cardNames';
+import type { CardKindDef } from '../types';
+
+// her Board's own kind that a dealt kind would stand for: the same id, else the same name
+const kindAlready = (existing: Box[], def: CardKindDef): string | null => {
+  const have = kindsOn(existing);
+  return (have.find((k) => k.id === def.id) ?? have.find((k) => nameKey(k.name) === nameKey(def.name)))?.id ?? null;
+};
 import type { Box } from '../types';
 import type { DeckDefinition, DeckAnswers } from './types';
 
@@ -27,6 +36,7 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
     // W3 - a guided step's question and its step key ride along as the two optional additive box fields; a card dealt without them gets neither key (byte-identical to before).
     if (spec.prompt) box.prompt = spec.prompt;
     if (spec.deckStep) box.deckStep = spec.deckStep;
+    if (spec.kind) box.cardKind = kindAlready(existing, spec.kind) ?? spec.kind.id;
     return box;
   });
 
@@ -53,8 +63,12 @@ export function materializeDeck(deck: DeckDefinition, answers: DeckAnswers, exis
     }
   }
 
+  // a kind the cards are dealt as, once, where the Board has none by its id or by her own name for it
+  const now = new Date().toISOString();
+  const defs = [...new Map(specs.flatMap((s) => (s.kind ? [[s.kind.id, s.kind] as const] : []))).values()].reduce((out, def) => (kindAlready(existing, def) ? out : withKindDef(out, def, now)), [] as Box[]);
+
   return {
-    boxes: [...cardBoxes, ...threadBoxes],
+    boxes: [...cardBoxes, ...threadBoxes, ...defs],
     firstCardId: specs.length > 0 ? idByKey.get(specs[0].key)! : '',   // W3: a deal of nothing (From my pages with no pages picked) is empty, not a crash
     dealtIds: cardBoxes.map(b => b.id),
     grafts,

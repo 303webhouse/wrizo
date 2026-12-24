@@ -538,4 +538,6 @@ body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !imp
 /* a Chicago cite is a raised number, as a note's mark is */
 .md-cite[data-kind="note"]::before, .md-cite[data-kind="note"]::after{ content:"\2060"; }
 .md-cite[data-kind="note"] .md-cite-t{ font-size:.66em; vertical-align:text-top; line-height:normal; }
+/* a name she put in her sentence stays there, before the number */
+.md-cite[data-kind="note"][data-name]::before{ content:attr(data-name) "\2060"; }
 .md-cite-t::before{ content:attr(data-t); text-decoration:underline dotted color-mix(in srgb, currentColor 55%, transparent); text-underline-offset:.22em; }
