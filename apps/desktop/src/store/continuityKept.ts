@@ -31,8 +31,8 @@ function press(pageId: string, act: (kept: readonly Kept[]) => Kept[]): Kept[] {
   const at = home(pageId);
   if (!at) return [];
   const next = act(at.kept);
-  at.put(next);
-  flushNow();
+  // save only what changed: a save stamps the record newer, and an unchanged Doc stamped again would beat a change made on her other machine (Fable, Dec 23, 11:33 pm)
+  if (JSON.stringify(next) !== JSON.stringify(joinPairs(at.kept, []))) { at.put(next); flushNow(); }
   return next;
 }
 
