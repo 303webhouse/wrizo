@@ -4,7 +4,8 @@
 //   W3  by night one path of single lines; by day two, a foot to each side, the second half a step behind; every tie in it, and a tie whose Card is not there left out
 //   W4  a kind is told by its shape: a Person is round at any size, a Place has four points, an Event is a diamond, a House has its ring; by day a cairn, a ring of stones, a slab, a pebble
 //   W5  a dot grows with its ties and stops growing; the same Card is the same stone on every device; two Cards are two stones
-//   W6  300 Cards and 600 ties are worked out in a frame's time
+//   W6  300 Cards and 600 ties are worked out in a third of a frame (13.5 ms before a tie was asked only about the squares it passes)
+//   W8  asked only about those squares, every tie of 40 Webs has the same free stretches as when it is asked about everything
 //   W7  nothing is asked of a screen, a clock or chance itself
 //   MUT names left out turn W1 and W2 red
 import fs from 'node:fs';
@@ -37,7 +38,9 @@ ok('W4 a kind is told by its shape', [0, 3, 8, 20].every((t) => lines(star('pers
 ok('W5 it grows with its ties, to a point; the same Card, the same stone', M.starR(1) < M.starR(5) && M.starR(8) === M.starR(40) && M.stoneR(1) < M.stoneR(5) && M.stoneR(8) === M.stoneR(40) && M.pebble('maren', 5, 5, 10) === M.pebble('maren', 5, 5, 10) && M.pebble('maren', 5, 5, 10) !== M.pebble('jory', 5, 5, 10) && M.pebble('maren', 5, 5, 10) === 'M13.3 2.2Q15 4.6 13.3 7.5Q11.6 10.3 7.8 11.5Q4 12.7 1 11.9Q-1.9 11.2 -3.5 7.7Q-5.1 4.2 -4.1 1.6Q-3.1 -1 1 -2.4Q5 -3.7 8.3 -2Q11.7 -0.3 13.3 2.2Z', M.pebble('maren', 5, 5, 10));
 
 seed = 11; const big = webOf(300, 600), took = [true, false].map((n) => { M.tiePaths(big.ties, big.dots, big.names, n); const t = performance.now(); for (let i = 0; i < 5; i += 1) M.tiePaths(big.ties, big.dots, big.names, n); return Math.round(((performance.now() - t) / 5) * 10) / 10; });
-ok('W6 300 Cards and 600 ties in a frame', Math.max(...took) <= 16, J(took));
+ok('W6 300 Cards and 600 ties in a third of a frame', Math.max(...took) <= 5.5, J(took));
+seed = 23; let same = 0, other = 0, asked = 0, whole = 0; for (let k = 0; k < 40; k += 1) { const w = webOf(60, 90), rounds = [...w.dots.values()].map((d) => ({ x: d.x - 700, y: d.y - 400, R: M.dotReach(d, k % 2 === 0) })), names = w.names.map((n) => ({ l: n.l - 700, r: n.r - 700, t: n.t - 400, b: n.b - 400 })), near = M.layDown(rounds, names); for (const [p, q] of w.ties) { const a = { x: w.dots.get(p).x - 700, y: w.dots.get(p).y - 400 }, b = { x: w.dots.get(q).x - 700, y: w.dots.get(q).y - 400 }, by = near(a, b); asked += by.dots.length + by.names.length; whole += rounds.length + names.length; if (J(M.freeStretches(a, b, by.dots, by.names)) === J(M.freeStretches(a, b, rounds, names))) same += 1; else other += 1; } }
+ok('W8 the squares lose nothing', other === 0 && same > 3000 && asked < whole / 3, J({ same, other, asked: Math.round((100 * asked) / whole) + '%' }));
 
 const bare = ['src/studio/web/free.ts', 'src/nomad/webHand.ts'].map((p) => fs.readFileSync(path.join(DESKTOP, p), 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\/\*)/.test(l)).join('\n')).join('\n');
 ok('W7 it asks for no screen, clock or chance', !/document|window|Math\.random|Date\b|performance/.test(bare));
@@ -46,6 +49,6 @@ const blind = await load((s) => s.replace(/for \(const n of names\)/, 'for (cons
 ok('MUT names left out are seen', J(one(blind)) !== J(WANT) && hits(blind).bad > 0, J(hits(blind)));
 
 for (const [n, p, d] of checks) console.log(`${p ? 'ok  ' : 'FAIL'} ${n}  ${d}`);
-const bad = checks.filter(([, p]) => !p).length + (checks.length === 8 ? 0 : 1);
+const bad = checks.filter(([, p]) => !p).length + (checks.length === 9 ? 0 : 1);
 console.log(bad ? `WEB-HAND-UNIT VERIFY: FAIL (${bad} of ${checks.length})` : `WEB-HAND-UNIT VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = bad ? 1 : 0;

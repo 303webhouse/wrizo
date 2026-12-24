@@ -1,7 +1,7 @@
 // NOMAD'S HAND FOR THE WEB, ITS ARITHMETIC (NOMAD; Fable, Dec 24: links-web-index-brief-dec24.md, A7; seen and cleared 1:51 am: "a constellation by night and tracks between stones by day"). Pure: dots, names and ties in, the
 // paths of an SVG out. The frame (VISUAL-B's) says where a dot stands, what it is, how many ties it has and where its name lies; nothing here moves a dot, and nothing is saved.
 // ALL THE TIES ARE A FEW LONG PATHS, not an element each: a Web of 300 Cards has some 500 of them, and by day each is thirty small marks. A dash begins again at each stretch, so one path draws them all.
-import { freeStretches, type NameBox, type Round } from '../studio/web/free';
+import { freeStretches, layDown, type NameBox, type Round } from '../studio/web/free';
 
 export type WebKind = 'person' | 'place' | 'house' | 'event' | 'other';
 export interface WebDot { id: string; x: number; y: number; kind: WebKind; ties: number; /** a picture, a mark or a kept person stands in it */ face?: boolean }
@@ -35,12 +35,13 @@ export const dotReach = (d: WebDot, night: boolean): number => (d.face ? FACE_R 
 export interface TiePaths { left: string; right: string }
 export const STEP = 26, FOOT = 7, SIDE = 2.7;   // a dash of FOOT every STEP; the right foot half a STEP behind the left
 export function tiePaths(ties: readonly (readonly [string, string])[], dots: ReadonlyMap<string, WebDot>, names: readonly NameBox[], night: boolean, ring?: string): TiePaths {
-  const rounds: Round[] = [...dots.values()].map((d) => ({ x: d.x, y: d.y, R: dotReach(d, night) + (d.id === ring ? 7 : 0) })), left: string[] = [], right: string[] = [];
+  const rounds: Round[] = [...dots.values()].map((d) => ({ x: d.x, y: d.y, R: dotReach(d, night) + (d.id === ring ? 7 : 0) })), near = layDown(rounds, names), left: string[] = [], right: string[] = [];
   for (const [p, q] of ties) {
     const a = dots.get(p), b = dots.get(q);
     if (!a || !b) continue;
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
-    for (const [s, e] of freeStretches(a, b, rounds, names)) {
+    const by = near(a, b);
+    for (const [s, e] of freeStretches(a, b, by.dots, by.names)) {
       if (night) { left.push(`M${f(a.x + ux * s)} ${f(a.y + uy * s)}L${f(a.x + ux * e)} ${f(a.y + uy * e)}`); continue; }
       const foot = (side: number, from: number) => { if (e - from >= FOOT) (side < 0 ? left : right).push(`M${f(a.x + ux * from - uy * side)} ${f(a.y + uy * from + ux * side)}L${f(a.x + ux * e - uy * side)} ${f(a.y + uy * e + ux * side)}`); };
       foot(-SIDE, s + 3); foot(SIDE, s + 3 + STEP / 2);
