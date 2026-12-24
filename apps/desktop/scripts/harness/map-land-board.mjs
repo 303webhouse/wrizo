@@ -35,7 +35,9 @@ await withHarness(async (app) => {
     const sheet = document.querySelector('.board-canvas'), c = document.querySelector(${J(LAND)}), card = document.querySelector('.board-box[data-box-id="ml-card"]');
     let luma = null, ink = 0;
     if (c && c.width) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Map(); for (let i = 0; i < d.length; i += 64) { const k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; seen.set(k, (seen.get(k) || 0) + 1); } const [most] = [...seen].sort((a, b) => b[1] - a[1])[0]; luma = (0.2126 * (most >> 16) + 0.7152 * ((most >> 8) & 255) + 0.0722 * (most & 255)) / 255; ink = seen.size; }
-    let onTop = null; if (card) { const r = card.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); onTop = !!at && card.contains(at); }
+    // a Map opens as a drawing surface, its ink sheet over everything: so "under her Card" is read from the order things are painted in, not from what a press would hit
+    let onTop = null; if (card && c) onTop = Number(getComputedStyle(card).zIndex) > Number(getComputedStyle(c).zIndex) && !!(c.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING);
+    else if (card) onTop = true;
     const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ml-b'), meta = (e?.boxes ?? []).find((b) => b.kind === 'board-meta');
     return { sheet: sheet && R(sheet), land: c && R(c), painted: c ? Number(c.dataset.painted || 0) : 0, tone: c?.dataset.mapLand ?? null, press: c ? getComputedStyle(c).pointerEvents : null, first: c ? sheet.firstElementChild === c : null, luma, colours: ink, onTop, stored: meta?.land ?? null, kind: meta?.boardKind ?? null }; })()`);
   const undoButton = () => ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
@@ -58,7 +60,9 @@ await withHarness(async (app) => {
     await until("!!document.querySelector('.board-box[data-box-id=\"ml-card\"]') && !document.querySelector('.wz-splash')", 'the Board');
     await sleep(1200);
   };
-  const keep = async (shape, seed) => { await until("typeof window.wrizoKeepLand === 'function'", 'the door', 8000); const done = await ev(`window.wrizoKeepLand ? window.wrizoKeepLand(${J(shape)}, ${seed}) : false`); await until(`Number(document.querySelector(${J(LAND)})?.dataset.painted || 0) > 0`, 'the picture', 8000); await sleep(500); return done; };
+  // the Board saves a moment after an act: waited for, so that what is read and patched is what she has
+  const saved = () => until(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ml-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held || '').length > 100`, 'the Board saved', 8000);
+  const keep = async (shape, seed) => { await until("typeof window.wrizoKeepLand === 'function'", 'the door', 8000); const done = await ev(`window.wrizoKeepLand ? window.wrizoKeepLand(${J(shape)}, ${seed}) : false`); await until(`Number(document.querySelector(${J(LAND)})?.dataset.painted || 0) > 0`, 'the picture', 8000); await saved(); await flush(); await sleep(700); return done; };
 
   await board('dark');
   const bare = await state();
@@ -72,7 +76,6 @@ await withHarness(async (app) => {
   await ev("(() => { document.querySelector('.board-canvas-wrap').scrollTop = 0; return null; })()"); await sleep(400);
   const scrolled = await state();
   ok('K3 painted once: a scroll paints nothing again', s.painted === 1 && scrolled.painted === 1, { before: s.painted, after: scrolled.painted });
-  await flush();
   const before = (await state()).stored;
   const pressed = await undoButton(); await sleep(900); await flush(); await sleep(300);
   const undone = await state();

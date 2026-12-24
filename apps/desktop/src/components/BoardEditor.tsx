@@ -1057,6 +1057,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
   if (!initialEntry) return null;
@@ -1100,7 +1101,6 @@ export function BoardEditor({ id }: { id: string }) {
   // scrollbar appeared, which is the same feedback shape S1 just closed on the
   // other axis, and would have re-opened it.
   const WRAP_BORDER_PX = 2;
-  const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const contentMinHeightPx = Math.max(
     mapLand.held ? pageWidthPx / 1.6 : 0,   // a kept land is all on the sheet
     (maxBottom(boxes) + 0.08) * pageWidthPx,
