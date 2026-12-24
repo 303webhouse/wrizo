@@ -64,11 +64,11 @@ function beds(g: Ground, f: number): Float32Array {
 }
 
 /** the heights a ridge is drawn at in 2D, in map units over the sea: none on a plain, close where a range is */
-const RIDGES = [3.5, 8, 13.5, 20, 27, 34, 41, 48, 55, 62];
+const RIDGES = [5, 12, 20, 29, 38, 47, 56, 65, 74];
 
 export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
   const { w, h } = g.win, { height, sea: off, lake, mere } = g, n = w * h, f = g.u, raised = look.raised, bed = beds(g, f);
-  const slow = dunes(w, h, 190 * f, 7), fine = dunes(w, h, 42 * f, 11);
+  const slow = dunes(w, h, 190 * f, 7), fine = dunes(w, h, 42 * f, 11), bays = dunes(w, h, 24 * f, 17);
   const Z = new Float32Array(n), patch = new Float32Array(n), sea = new Float32Array(n);
   const lift = new Float32Array(n);
   for (let k = 0; k < n; k += 1) lift[k] = height[k];
@@ -78,17 +78,18 @@ export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
   for (let y = 0, k = 0; y < h; y += 1) for (let x = 0; x < w; x += 1, k += 1) {
     // the patch the map lies in: a soft uneven round, never a box
     const ex = Math.abs((x / w - 0.5) / 0.5), ey = Math.abs((y / h - 0.5) / 0.5), ex2 = ex * ex, ey2 = ey * ey;
-    const m = 1 - step(0.72, 1, Math.sqrt(Math.sqrt(ex2 * ex2 + ey2 * ey2)) + slow[k] * 0.05);
+    const m = 1 - step(0.7, 0.945, Math.sqrt(Math.sqrt(ex2 * ex2 + ey2 * ey2)) + slow[k] * 0.05);
     patch[k] = m;
     let z = (slow[k] * 5.5 + fine[k] * 0.35) * f;
     if (m > 0.001) {
-      const s = -off[k] / f, still = lake[k], m2 = mere[k] / f, lip = 7.5 * step(-6, 6, s) + 3.6 * Math.exp(-(((s - 9) / 5.4) ** 2)) - 3.4 * Math.exp(-(((s + 8) / 5.4) ** 2));
+      // sand has no ruler's edge: the shore wanders a few units about the line every look draws, so a straight coast still has its small bays (Fable, Dec 23, 7:47 pm)
+      const s = -off[k] / f + bays[k] * 5 + fine[k] * 3, still = lake[k], m2 = mere[k] / f, lip = 7.5 * step(-6, 6, s) + 3.6 * Math.exp(-(((s - 9) / 5.4) ** 2)) - 3.4 * Math.exp(-(((s + 8) / 5.4) ** 2));
       z += m * f * (lip - 11 * dug[k] + 5.5 * banks[k] - 5 * still + 3 * Math.exp(-(((m2 - 6) / 5.4) ** 2)));
       const out = step(-14, -40, s);
       sea[k] = m * out;
       if (raised) {
         const p = wave * (x * 0.34 + y * 0.94 + (slow[k] * 34 + fine[k] * 3.4) * f), rip = Math.sin(p) + 0.35 * Math.sin(2 * p + 0.8);
-        z += m * f * (near[k] * 0.62 + wide[k] * 0.4) + rip * f * m * (0.9 * Math.max(out, still * 0.6) + 0.15 * (1 - out) * Math.exp(-wide[k] * 0.12));
+        z += m * f * (near[k] * 0.46 + wide[k] * 0.3) + rip * f * m * (0.9 * Math.max(out, still * 0.6) + 0.15 * (1 - out) * Math.exp(-wide[k] * 0.12));
       } else if (s < 0 && s > -76) {
         const lane = (-s - 5) / 11, d = (lane - Math.round(lane)) * 11;   // the coast's own lines, out to sea, each fainter
         if (lane > 0.5) z += m * f * 3.1 * Math.exp(-((d / 2.7) ** 2)) * (1 - step(46, 76, -s));
@@ -110,7 +111,7 @@ export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
   for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
     const k = y * w + x, a = patch[k]; if (a < 0.004) continue;
     const l = x > 0 ? k - 1 : k, r = x < w - 1 ? k + 1 : k, u = y > 0 ? k - w : k, d = y < h - 1 ? k + w : k;
-    const v = clamp(0.4 + (-((Z[r] - Z[l]) / 2) * 0.62 - ((Z[d] - Z[u]) / 2) * 0.72) * gain, 0, 1.25);
+    const v = clamp(0.4 + (((Z[r] - Z[l]) / 2) * 0.62 + ((Z[d] - Z[u]) / 2) * 0.72) * gain, 0, 1.25);   // ground that rises to the right and downward faces the upper left, where the light is
     const dn = clamp((0.4 - v) / 0.4, 0, 1), up = clamp((v - 0.4) / 0.42, 0, 1), tt = clamp((v - 0.82) / 0.34, 0, 1), under = sea[k] * 0.75, dust = (chance(x, y, 9) + chance(x, y, 23) - 1) * 2.2 * grain;
     const ember = night ? 0.62 + 0.56 * Math.exp(-(((x / w - 0.34) / 0.62) ** 2 + ((y / h - 0.2) / 0.95) ** 2)) : 1;   // the last red light comes in low from the upper left and dies away
     for (let c = 0; c < 3; c += 1) {

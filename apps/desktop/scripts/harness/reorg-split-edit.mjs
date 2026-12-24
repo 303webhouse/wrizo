@@ -339,9 +339,13 @@ await withHarness(async (app) => {
   //   ok('S2 the Board\'s card editor listens on the document exactly as before unless `scoped` is passed, and the Board screen passes no `scoped`', docListen && scopedProp && !boardPasses, { docListen, scopedProp, boardPasses });
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : /\.tsx$/.test(d.name) ? [path.join(dir, d.name)] : []));
   const SPLIT = 'reorg/split/SplitBoard.tsx';
-  const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<BoardCardPopup\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]) })));
+  // SUCCESSOR (PRESETS-B, Dec 23; the World room brief, 3a: the whole World stands beside her Page): the room's one Card editor is in the split when the room is, and there it must be `scoped`, as the split's own
+  // Board is (the side stops a key before the document). So that one call site may pass `scoped={inSplit}` and nothing else may. The two lines before, verbatim:
+//>  const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<BoardCardPopup\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]) })));
+//>  const s2b = (sites) => { const board = sites.filter((s) => s.file !== SPLIT); return { pass: docListen && scopedProp && board.length >= 2 && board.every((s) => !s.scoped) && sites.some((s) => s.file === SPLIT && s.scoped), board: board.map((s) => `${s.file}${s.scoped ? ' SCOPED' : ''}`), split: sites.filter((s) => s.file === SPLIT).map((s) => s.scoped) }; };
+  const sitesIn = (files) => files.flatMap(([file, text]) => [...strip(text).matchAll(/<BoardCardPopup\b[\s\S]*?\/>/g)].map((m) => ({ file, scoped: /\bscoped\b/.test(m[0]), inSplit: /\bscoped=\{inSplit\}/.test(m[0]) })));
   const files = walk(SRC).map((f) => [path.relative(SRC, f).replace(/\\/g, '/'), fs.readFileSync(f, 'utf8')]);
-  const s2b = (sites) => { const board = sites.filter((s) => s.file !== SPLIT); return { pass: docListen && scopedProp && board.length >= 2 && board.every((s) => !s.scoped) && sites.some((s) => s.file === SPLIT && s.scoped), board: board.map((s) => `${s.file}${s.scoped ? ' SCOPED' : ''}`), split: sites.filter((s) => s.file === SPLIT).map((s) => s.scoped) }; };
+  const s2b = (sites) => { const board = sites.filter((s) => s.file !== SPLIT); return { pass: docListen && scopedProp && board.length >= 2 && board.every((s) => !s.scoped || (s.file === 'reorg/world/WorldRoom.tsx' && s.inSplit)) && sites.some((s) => s.file === SPLIT && s.scoped), board: board.map((s) => `${s.file}${s.scoped ? ' SCOPED' : ''}`), split: sites.filter((s) => s.file === SPLIT).map((s) => s.scoped) }; };
   const s2 = s2b(sitesIn(files));
   ok('S2-B the Board\'s card editor listens on the document exactly as before unless `scoped` is passed; every call site in src but the split\'s (at least the Board\'s two) passes no `scoped`, and the split\'s does', s2.pass, { docListen, scopedProp, ...s2 });
   // MUT-S2-B: a Board call site that passed `scoped` turns S2-B red (the mutant LANDED: a site now reads scoped)

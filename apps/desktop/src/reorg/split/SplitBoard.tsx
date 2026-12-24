@@ -22,6 +22,8 @@ import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
 import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
+import { ViewIcon } from '../../components/ShowAs';
+import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
@@ -74,7 +76,8 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
-export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void }) {
+// `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
+export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -84,7 +87,8 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   const cur = stored ?? entry;
   // a system board's cards are derived from elsewhere, and a board in the Trash is read, never edited: both stay look-only
   const editable = !!stored && !stored.deletedAt && !getSystemKind(stored);
-  const offered = viewsOf(kindOf(cur)).filter((v) => SPLIT_VIEWS.includes(v));
+  // `mapOnly` (the World room): a map is a map - the open canvas alone, its head saying only out, how large, and in
+  const offered = viewsOf(kindOf(cur)).filter((v) => (mapOnly ? v === 'open' : SPLIT_VIEWS.includes(v)));
   const home = kinds ? openingViewOf(cur) : homeViewOf(cur);
   const [was] = useState(() => lookKept(id));
   useEffect(() => dropLook(), []);
@@ -99,6 +103,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
   const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
   const theme = useTheme();
+  const tip = useIconTip();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
   const [ghost, setGhost] = useState<Ghost>(null);
@@ -375,7 +380,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
     const boxEl = hit.closest('[data-split-box]');
     if (boxEl) {
       const b = storedLive().find((x) => x.id === boxEl.getAttribute('data-split-box'));
-      if (b && b.kind === 'text' && !b.sourceEntryId) { setSelected(b.id); setPopupId(b.id); }
+      if (b && b.kind === 'text' && !b.sourceEntryId) { setSelected(b.id); if (onOpenCard) onOpenCard(b.id); else setPopupId(b.id); }
       return;
     }
     const c = canvasRef.current;
@@ -497,15 +502,16 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
   return (
     <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
       <div className="wz-split-board-bar">
-        <div className="wz-split-board-views" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
+        {/* the Board's own icons, in its order, dressed as they are over the Board (Fable, Dec 23, 1:11 pm); they were words in boxes */}
+        {!mapOnly && <div className="wz-split-board-views show-as" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
           {offered.map((v) => (
-            <button key={v} type="button" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} onClick={() => setView(v)}>{t(VIEW_WORD[v])}</button>
+            <button key={v} type="button" className="show-as-btn" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} {...tip.names(t(VIEW_WORD[v]))} onClick={() => { tip.hide(); setView(v); }}><ViewIcon view={v} /></button>
           ))}
-        </div>
+        </div>}
         {view === 'open' && (
           <div className="wz-split-board-zoom" role="group">
             <button type="button" data-split-zoom="out" aria-label={t('reorgSplitZoomOut')} title={t('reorgSplitZoomOut')} disabled={cam.s <= ZOOM_MIN} onClick={() => zoomMiddle(1 / ZOOM_STEP)}>−</button>
-            <button type="button" data-split-zoom="fit" onClick={fit}>{t('reorgSplitZoomFit')}</button>
+            {mapOnly ? <span className="wz-split-board-scale" data-split-scale="">{Math.round(cam.s * 100)}%</span> : <button type="button" data-split-zoom="fit" onClick={fit}>{t('reorgSplitZoomFit')}</button>}
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
@@ -513,7 +519,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
-          {drawn.length === 0 && ownInk.length === 0 && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
+          {drawn.length === 0 && ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
@@ -543,13 +549,14 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
         </div>
       )}
       {popupBox && view === 'open' && (
-        <BoardCardPopup key={popupBox.id} scoped talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
+        <BoardCardPopup key={popupBox.id} scoped beside={beside} talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
           fontFace={popupBox.fontFace} fontSize={popupBox.fontSize}
           onCommit={(text) => popupRef.current.onText(popupBox.id, text)}
           onType={(patch) => popupRef.current.onType(popupBox.id, patch)}
           onClose={() => popupRef.current.onClosePopup(popupBox.id)} />
       )}
       {toast.node}
+      {tip.node}
     </div>
   );
 }

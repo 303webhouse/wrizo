@@ -79,6 +79,11 @@ input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its r
 /* §3b item 3: FULL SCREEN. The split's head holds Full Screen beside Close. A Block or a Doc then fills the window over a shade: the page and the split stay
    where they are, mounted and drawn, only faded behind it (a shade over them, never a change to them). Under the dialogs (200 and up), over the chrome. */
 .wz-split-head-acts{ display:flex; gap:4px; }
+/* its two acts are icons at the right end, each naming itself under the pointer (Fable, Dec 23, 1:11 pm) */
+.wz-split-act{ display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 4px * var(--wz-t, 0)); height:calc(28px + 4px * var(--wz-t, 0)); padding:0; background:none; border:1px solid transparent; border-radius:0; color:var(--text-mid); cursor:pointer; }
+.wz-split-act:hover:not(:disabled), .wz-split-act:focus-visible{ color:var(--text-hi); }
+.wz-split-act:focus-visible{ outline:1px solid currentColor; outline-offset:-1px; }
+.wz-split-act:disabled{ opacity:var(--off-word); cursor:default; }
 /* Workshop's right side (reorg/split/WorkshopSide.tsx): the split's own side, an X, and one plain line until the readers' interface is built */
 /* a screenplay's sheet stands in its own scroller, not .mode-stage: it makes the same shift, so Workshop's side never covers it */
 .desk-frame-stage[data-split='true'] > .desk-frame-scroll-cap{ position:relative; left:var(--wz-split-shift, 0px); }

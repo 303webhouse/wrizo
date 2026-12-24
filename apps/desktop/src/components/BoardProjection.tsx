@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import {
   boardStructure, flattenLane, withSeqOrder, withLane, withParent, withLanes,
@@ -9,6 +9,7 @@ import { generateId } from '../store/persistence';
 import { splitOutlineText, outlineTitleEdit, outlineNumber } from '../store/outlineRow';
 import { editShownLine, shownLine, shownText } from '../store/shownWords';
 import { ScenesDoor } from './ScenesPopover';
+import { plainLines } from '../store/entryText';
 import type { ChildWord } from '../decks/types';
 
 // BM1 S6/S7 — the STORYBOARD and OUTLINE projections. Both are renderers of the
@@ -75,6 +76,22 @@ function move(boxes: Box[], laneId: string, cardId: string, dir: -1 | 1): Box[] 
 
 // --- STORYBOARD ------------------------------------------------------------
 
+// A CARD SHOWS HER WORDS (Fable, Dec 23, 1:11 pm: "A Card shows all its words up to eight lines, then fades"): it showed the first line alone, cut. styles/60-board-cards.css holds the eight lines; data-more says there are others.
+function CardWords({ words }: { words: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const look = () => { el.toggleAttribute('data-more', el.scrollHeight - el.clientHeight > 2); };
+    look();
+    const ro = new ResizeObserver(look);   // a lane drawn narrower, or a face that arrives late, makes other lines of the same words
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [words]);
+  return <span ref={ref} className="board-sb-card-label">{words}</span>;
+}
+const wordsOf = (b: Box, name: string): string => (b.kind === 'text' ? plainLines(b.text ?? '').join('\n') || name : name);
+
 function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sceneWord, onAddScenes, dimmed }: {
   lane: StructureLane; boxes: Box[]; setBoxes: BoardMutator; labelFor: (b: Box) => string;
   laneOptions: { id: string; title: string }[]; readOnly?: boolean;
@@ -90,7 +107,7 @@ function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sc
         if (!b) return null;
         return (
           <div key={boxId} className="board-sb-card" data-sb-card={boxId} data-filtered-out={dimmed?.has(boxId) ? 'true' : undefined}>
-            <span className="board-sb-card-label">{labelFor(b)}</span>
+            <CardWords words={wordsOf(b, labelFor(b))} />
             {!readOnly && (
               <span className="board-sb-card-ctl">
                 <button type="button" className="btn-quiet board-sb-up" aria-label="Move up" disabled={idx === 0}
