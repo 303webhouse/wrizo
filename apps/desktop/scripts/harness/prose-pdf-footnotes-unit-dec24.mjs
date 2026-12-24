@@ -9,6 +9,7 @@
 //   N7  a note stands above a footer and the page number
 //   N8  a file with no note is laid as it was
 //   N9  a note cited in a figure's cell: the figure still moves whole, and its note goes with it
+//   N10 a long table breaks before the row whose note would not fit, and says its column names again
 // Run: node scripts/harness/prose-pdf-footnotes-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -24,7 +25,7 @@ const run = (src, mods) => {
   return module.exports;
 };
 const checks = [];
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const done = () => {
   for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${JSON.stringify(c.detail).slice(0, 900)}]`}`);
@@ -131,5 +132,12 @@ ok('N4 no line of her words runs into a note', all.length === 5 && all.every((o)
   const w = out ? out.pages.map(words) : [];
   const onTwo = ['Table 1. Tides', 'Day', 'One', 'Three', 'Five'];
   ok('N9 a note cited in a figure\'s cell: the figure still moves whole, and its note goes with it', !!out && out.pages.length === 2 && w[0].length === 23 && onTwo.every((t) => w[1].some((x) => x.startsWith(t))) && sep(out.pages[0]).length === 0 && sep(out.pages[1]).length === 1 && w[1].at(-3).startsWith('1 A note long'), { w: w.map((x) => [x.length, x.slice(-9)]) });
+}
+{
+  // a table longer than a page: its 51st row cites a note, and there is room for the row but not for the note under it
+  const table = { kind: 'table', above: [[{ t: 'Table 1. Long' }]], below: [], head: ['Day', 'High'], rows: Array.from({ length: 60 }, (_, i) => [`r${i}`, i === 50 ? `h${i}${ref('1')}` : `h${i}`]), right: [false, false], part: 1, alt: '', words: { picture: 'Picture', missing: 'Missing' } };
+  const out = make([{ ...part('a', '', `x${ref('1')}`, [note('1', 'Low water.')]), src: '\u00030\u0004', figures: [table] }]);
+  const w = out ? out.pages.map(words) : [];
+  ok('N10 a long table breaks before the row whose note would not fit, and says its column names again', !!out && out.pages.length === 2 && w[0].at(-1).startsWith('r49') && w[1][0].startsWith('Day') && w[1][1].startsWith('r50') && w[1].at(-1) === '1 Low water.' && sep(out.pages[0]).length === 0 && sep(out.pages[1]).length === 1, { w: w.map((x) => [x.length, x.slice(0, 3), x.slice(-3)]) });
 }
 done();
