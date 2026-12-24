@@ -6,6 +6,7 @@
 //   T5  Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
 //   T6  the tray stands within the Board's window at 1366, clear of an open side menu, and in the middle when the menu is shut
 //   T7  the small lands take the sheet's tone
+//   T10 Keep puts the eleven in her hand, and Undo of the first land puts them away again
 //   T9  the five small lands are drawn in the look in force: Flux's, Arbor's and Nomad's pictures in their themes (Fable, Dec 24, 12:40 am)
 //   T8b once a land is kept the offers are gone, the eleven stand, and the dice tray's Terrain tab is the way back to them and to the five
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-terrain. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-terrain.mjs
@@ -91,6 +92,8 @@ await withHarness(async (app) => {
   await press('[data-terrain-keep]', 600);
   await until("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mt-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held || '').length > 100", 'kept', 8000);
   await sleep(900);
+  // Keep brings the eleven, and the Board gives their column room, so the map is narrower while they stand (the brief, part D): put away, the sheet is read at the width it was shown at
+  await press('[data-draw-close]', 900);
   const kept = await state();
   await shot('kept-1366');
   const undid = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
@@ -123,6 +126,15 @@ await withHarness(async (app) => {
   await press('[data-terrain-more]', 1500);
   const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
   ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  // the brushes still in her hand: the first land taken back takes them with it
+  await board('map');
+  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1800);
+  const inHand = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  await ev(`(() => { [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width)?.click(); return null; })()`);
+  await sleep(1500);
+  const bare = await state(), stood = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  ok('T10 Keep puts the eleven in her hand; Undo of that first land puts them away and offers the two doors again', inHand === 11 && stood === 0 && bare.stored === '' && bare.offers[0] === 'terrain' && bare.offers[1] === 'draw', { inHand, stood, stored: bare.stored.length, offers: bare.offers });
+
   const looks = {};
   for (const [theme, look] of [['flux', 'flux'], ['plateau', 'arbor'], ['nomad', 'sand']]) {
     await board('map', theme);
