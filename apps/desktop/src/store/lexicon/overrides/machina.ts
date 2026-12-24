@@ -186,7 +186,7 @@ export const MACHINA_OVERRIDES = {
     reorgPartIn: 'Nest',
     reorgPartOut: 'Unnest',
     reorgPartJoin: 'Merge',
-    reorgPartColourNone: 'No Colour',
+    reorgPartColourNone: 'No Color',
     reorgPartsJoinDone: 'Merged into Part {n}.',
     reorgPartJoinCarries: 'Not merged: this Part holds ink, blocks, linked assets or a Consultant thread, and merging would drop them.',
     reorgPartJoinScript: 'Not merged: a screenplay Part has no plain text to merge.',
@@ -200,6 +200,6 @@ export const MACHINA_OVERRIDES = {
     partToPages: 'Your Docs',
     reorgAssetsLinkedDirectly: 'Docs Linked Directly',
     reorgSourcesLinked: 'Linked Docs',
-    reorgColourNone: 'No Colour',
+    reorgColourNone: 'No Color',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

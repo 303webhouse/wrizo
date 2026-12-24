@@ -41,7 +41,7 @@ const TOOLS = [
   // ----------------------------------------------------------------------
   ['heading', 'Heading'], ['bullet', 'Round bullet'], ['quote', 'Block quote'],
   ['outdent', 'Outdent'], ['indent', 'Indent'],
-  ['align-left', 'Align left'], ['align-center', 'Align centre'], ['align-right', 'Align right'],
+  ['align-left', 'Align left'], ['align-center', 'Align center'], ['align-right', 'Align right'],
 ];
 const KEYS = [['ctrl-b', 'b'], ['ctrl-i', 'i'], ['ctrl-u', 'u']];
 // the fixture the RENDER frames show: every construct the tools can store, on its own line

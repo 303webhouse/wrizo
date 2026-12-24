@@ -176,7 +176,10 @@ await withHarness(async (app) => {
   const listsOf = (html) => app.evalJs(`(() => { const t = document.createElement('template'); t.innerHTML = ${q(html)}; const c = t.content.querySelector('.wz-lists'); return { old: !!t.content.querySelector('.wz-bullet-control'), lists: !!c, buttons: c ? [...c.children].filter((n) => n.tagName === 'BUTTON').length : 0 }; })()`);
   for (const theme of THEMES) for (const [s, id] of Object.entries(SURFACES)) {
     const want = golden && golden.surfaces[theme] && golden.surfaces[theme][s];
-    const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling): the golden says "Align centre" and is compared as "Align center". The golden file is untouched. As it stood, verbatim:
+    //> const wantTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
+    const heldTw = goldenTw && goldenTw.surfaces[theme] && goldenTw.surfaces[theme][s];
+    const wantTw = heldTw && String(heldTw).split('Align centre').join('Align center');
     // SCRIPT, Dec 22: Page Kind lost its Screenplay chip (it saved a label and changed nothing). The golden is kept; a Draft Part's drawer is compared with it less that one chip, which the golden must have held.
     const chip = /<button type="button" role="radio" class="wz-page-setup-chip" data-page-kind="screenplay" aria-checked="false">[^<]*<\/button>/g;
     // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood: const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
