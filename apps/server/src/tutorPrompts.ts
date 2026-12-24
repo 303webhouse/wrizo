@@ -391,7 +391,7 @@ THE RAIL, at the left edge
 - Pages: her Pages, with the Recent ones.
 - Projects: her Projects.
 - Boards: her Boards.
-- Journal: her Journal Pages.
+- Notes: her notes.
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
@@ -406,16 +406,17 @@ THE MODES, at the top of a Page
 - Free Write runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under Typewriter Mode in the left menu there.
 
 THE LEFT MENU beside a Page
-- Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
+- Tabs: Text, Ink (drawing, where offered), Sections (the parts of a long piece).
+- By type they differ: a paper has Style, Figures, Sections; a script Elements, Names, Scenes; a story has Names in the middle.
 
 THE RIGHT MENU beside a Page
-- Plan: the Board that plans this Page.
-- Sources: what this Page is linked to, and the material for it.
+- Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
+- Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
 - Feedback: where she asks this aid, called The Tutor here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
-- Cite: in Sources, beside a source, in Draft.
+- Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
@@ -430,7 +431,7 @@ BOARDS AND MAPS
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.
-- For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
+- For writing she cannot find: Search with Everything; then Pages, Notes, Shelf and Trash.
 
 IN SETTINGS
 - Download Everything: a copy of all her work.
@@ -448,7 +449,7 @@ THE RAIL, at the left edge
 - Pages: her Pages, with the Recent ones.
 - Projects: her Projects.
 - Boards: her Boards.
-- Journal: her Journal Pages.
+- Notes: her notes.
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
@@ -463,16 +464,17 @@ THE MODES, at the top of a Page
 - Flux draws Free Write "wired in": her finished lines run back as the Corridor (writers also call it the tunnel; an older name is Wire In). A line on screen names the key that leaves it, and Unplug does the same.
 
 THE LEFT MENU beside a Page
-- Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
+- Tabs: Text, Ink (drawing, where offered), Sections (the parts of a long piece).
+- By type they differ: a paper has Style, Figures, Sections; a script Elements, Names, Scenes; a story has Names in the middle.
 
 THE RIGHT MENU beside a Page
-- Plan: the Board that plans this Page.
-- Sources: what this Page is linked to, and the material for it.
+- Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
+- Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
 - Feedback: where she asks this aid, called The Operator here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
-- Cite: in Sources, beside a source, in Draft.
+- Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
@@ -487,7 +489,7 @@ BOARDS AND MAPS
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.
-- For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
+- For writing she cannot find: Search with Everything; then Pages, Notes, Shelf and Trash.
 
 IN SETTINGS
 - Download Everything: a copy of all her work.
@@ -505,7 +507,7 @@ THE RAIL, at the left edge
 - Pages: her Pages, with the Recent ones.
 - Projects: her Projects.
 - Boards: her Boards.
-- Journal: her Journal Pages.
+- Notes: her notes.
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
@@ -520,16 +522,17 @@ THE MODES, at the top of a Page
 - Free Write runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under Typewriter Mode in the left menu there.
 
 THE LEFT MENU beside a Page
-- Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
+- Tabs: Text, Ink (drawing, where offered), Sections (the parts of a long piece).
+- By type they differ: a paper has Style, Figures, Sections; a script Elements, Names, Scenes; a story has Names in the middle.
 
 THE RIGHT MENU beside a Page
-- Plan: the Board that plans this Page.
-- Sources: what this Page is linked to, and the material for it.
+- Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
+- Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
 - Feedback: where she asks this aid, called The Consultant here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
-- Cite: in Sources, beside a source, in Draft.
+- Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
@@ -544,7 +547,7 @@ BOARDS AND MAPS
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.
-- For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
+- For writing she cannot find: Search with Everything; then Pages, Notes, Shelf and Trash.
 
 IN SETTINGS
 - Download Everything: a copy of all her work.
@@ -562,7 +565,7 @@ THE RAIL, at the left edge
 - Pages: her Pages, with the Recent ones.
 - Projects: her Projects.
 - Boards: her Boards.
-- Journal: her Journal Pages.
+- Notes: her notes.
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
@@ -577,16 +580,17 @@ THE MODES, at the top of a Page
 - Free Write runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under Typewriter Mode in the left menu there.
 
 THE LEFT MENU beside a Page
-- Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
+- Tabs: Text, Ink (drawing, where offered), Sections (the parts of a long piece).
+- By type they differ: a paper has Style, Figures, Sections; a script Elements, Names, Scenes; a story has Names in the middle.
 
 THE RIGHT MENU beside a Page
-- Plan: the Board that plans this Page.
-- Sources: what this Page is linked to, and the material for it.
+- Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
+- Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
 - Feedback: where she asks this aid, called The Tutor here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
-- Cite: in Sources, beside a source, in Draft.
+- Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
@@ -601,7 +605,7 @@ BOARDS AND MAPS
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.
-- For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
+- For writing she cannot find: Search with Everything; then Pages, Notes, Shelf and Trash.
 
 IN SETTINGS
 - Download Everything: a copy of all her work.

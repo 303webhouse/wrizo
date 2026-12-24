@@ -16,7 +16,8 @@ export const END = '// </wrizo-guide>';
 export const THEMES = { arbor: 'plateau', flux: 'flux', machina: 'machina', nomad: 'nomad' };
 
 /** One theme's guide. `w(id)` is that theme's own word for a lexicon id. */
-export function guideFor(voice, w) {
+export function guideFor(voice, w, tabs) {
+  const { story, script, paper } = tabs;
   const writeModes = voice === 'flux'
     ? [`- Flux draws ${w('modeFreeWrite')} "wired in": her finished lines run back as the Corridor (writers also call it the tunnel; an older name is Wire In). A line on screen names the key that leaves it, and ${w('flux3JackedLeave')} does the same.`]
     : [`- ${w('modeFreeWrite')} runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under ${w('footMenuTypewriter')} in the left menu there.`];
@@ -34,7 +35,7 @@ export function guideFor(voice, w) {
     `- ${w('drawerPage')}: her Pages, with the ${w('reorgRecent')} ones.`,
     `- ${w('drawerPlaceDrawers')}: her Projects.`,
     `- ${w('stripPlan')}: her Boards.`,
-    `- ${w('drawerPlaceJournal')}: her Journal Pages.`,
+    `- ${w('drawerPlaceNotes')}: her notes.`,
     `- ${w('reorgUnfiled')}: Pages that are in no Project.`,
     `- ${w('drawerPlaceTrash')}: what she removed. Open it, right-click the thing there and choose ${w('boardRestore')}.`,
     `- ${w('stripChangeTheme')} and ${w('stripSettings')}, at the foot of the rail.`,
@@ -49,16 +50,17 @@ export function guideFor(voice, w) {
     ...writeModes,
     '',
     'THE LEFT MENU beside a Page',
-    `- Tabs: ${w('inkModeText')}, ${w('inkModeInk')} (drawing, where it is offered) and ${w('reorgFrontParts')} (the parts of a long piece).`,
+    `- Tabs: ${w('inkModeText')}, ${w('inkModeInk')} (drawing, where offered), ${w('reorgFrontParts')} (the parts of a long piece).`,
+    `- By type they differ: a paper has ${paper.text}, ${paper.middle}, ${paper.parts}; a script ${script.text}, ${script.middle}, ${script.parts}; a story has ${story.middle} in the middle.`,
     '',
     'THE RIGHT MENU beside a Page',
-    `- ${w('reorgBackPlan')}: the Board that plans this Page.`,
-    `- ${w('drawerLinks')}: what this Page is linked to, and the material for it.`,
+    `- ${w('reorgBackPlan')} (${script.plan} on a script): the Board that plans this Page; ${w('planNew')} adds another.`,
+    `- ${w('drawerPlaceNotes')} (${paper.gathered} on a paper, ${script.gathered} on a script): what is gathered for this Page.`,
     `- ${w('tutorTabTutor')}: where she asks this aid, called ${w('tutorTitle')} here.`,
     `- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses ${w('tutorSaveTalk')}: ${w('tutorSaveToPlan')} or ${w('tutorSaveToSources')}.`,
     `- ${w('whereSaid')}: in ${w('tutorTabTutor')}, or on a person's or place's card; it finds her own lines.`,
     `- ${w('ccName')}: in ${w('tutorTabTutor')}; an AI reads for places in her writing that may not agree.`,
-    `- ${w('citeDo')}: in ${w('drawerLinks')}, beside a source, in ${w('modeDraft')}.`,
+    `- ${w('citeDo')}: on a paper, in ${paper.gathered}, beside a source, in ${w('modeDraft')}.`,
     '',
     'ON A PAGE',
     `- Highlights and comments: in ${w('modeDraft')} or ${w('modeRevise')}, select words, then press a color or ${w('marksComment')}.`,
@@ -73,7 +75,7 @@ export function guideFor(voice, w) {
     '',
     'FINDING WRITING',
     `- ${w('reorgTopSearch')}, at the top of the screen: it looks in ${w('reorgSearchReachDoc')}, ${w('reorgSearchReachProject')} or ${w('reorgSearchReachAll')}.`,
-    `- For writing she cannot find: ${w('reorgTopSearch')} with ${w('reorgSearchReachAll')}; then ${w('drawerPage')}, ${w('drawerPlaceJournal')}, ${w('reorgUnfiled')} and ${w('drawerPlaceTrash')}.`,
+    `- For writing she cannot find: ${w('reorgTopSearch')} with ${w('reorgSearchReachAll')}; then ${w('drawerPage')}, ${w('drawerPlaceNotes')}, ${w('reorgUnfiled')} and ${w('drawerPlaceTrash')}.`,
     '',
     `IN ${w('stripSettings').toUpperCase()}`,
     `- ${w('settingsDownloadAll')}: a copy of all her work.`,
@@ -88,7 +90,7 @@ export function buildGuide(changes = {}) {
     const v = words.term(id, theme);
     if (typeof v !== 'string' || !v.trim()) throw new Error(`gen-wrizo-guide: no word for "${id}" in ${theme}`);
     return v;
-  })]));
+  }, words.tabWords)]));
 }
 
 /** The generated section of tutorPrompts.ts, markers included. */

@@ -13,6 +13,7 @@
 //        PARKED: WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
 //   WG13 a typed ask in Nomad sends the neutral prompt (it has no voice of its own) and then Nomad's guide (Dec 24)
 //   WG14 each guide names what came with the Map and the World: by each theme's own words (Fable, Dec 24, 2:41 am: "a writer who asks how to make a map is told it is not on file")
+//   WG15 it says what the menus are now (Fable, Dec 24): the Journal is Notes, the tabs differ by a Page's type, the gathered tab is Notes, Sources or Story Bible, and a Page may have more than one Plan
 //   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
 //   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
 //   WG12 each guide says what Workshop is, by its own word, between Revise and Publish, and says nothing of circles (Fable, Dec 5, 7:11 pm)
@@ -65,6 +66,15 @@ ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') &
   const NAMED = ['boardKindMap', 'worldRoom', 'terrainDoor', 'drawDoor', 'diceSil', 'whereSaid', 'ccName', 'figuresHead', 'citeDo', 'exportTitle', 'marksComment', 'diceRoll'];
   const missing = Object.entries(G.THEMES).flatMap(([voice, theme]) => NAMED.filter((id) => !guide[voice] || !guide[voice].includes(words.term(id, theme))).map((id) => `${voice}:${id}`));
   ok(missing.length === 0, 'WG14 each guide names the Map, the World room, both terrain doors, Silhouettes, Where Did I Say That?, the Continuity Check, Figures, Cite, Export and Comment', missing.slice(0, 12).join(' '));
+}
+ok(Object.values(guide).every((g) => !g.includes('Journal') && g.includes('- Notes: her notes.') && g.includes('a paper has Style, Figures, Sections; a script Elements, Names, Scenes') && g.includes('Story Bible on a script') && g.includes('(Structure on a script)') && g.includes('New Plan adds another')),
+  'WG15 each guide says Notes and not Journal, the tabs by type, the gathered tab by type, and that a Plan can be added', Object.entries(guide).filter(([, g]) => g.includes('Journal') || !g.includes('New Plan adds another')).map(([k]) => k).join(' '));
+{
+  const types = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'reorg', 'pageTypes.ts'), 'utf8').split('\r\n').join('\n');
+  const from = "plan: 'Structure', gathered: 'Story Bible'", to = "plan: 'Outline', gathered: 'Story Bible'";
+  let differs = false;
+  try { differs = G.renderSection(G.buildGuide({ 'reorg/pageTypes.ts': types.split(from).join(to) })) !== section; } catch { differs = true; }
+  ok(types.includes(from) && differs, 'WG2 a tab\'s word changed in the app\'s table of Page types changes the guide, so the committed one fails WG1');
 }
 ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
 

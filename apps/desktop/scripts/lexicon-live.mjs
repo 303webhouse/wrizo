@@ -44,7 +44,8 @@ export function liveWords(changes = {}) {
   };
   try {
     const desk = load(path.join(SRC, 'store', 'deskLexicon.ts'));
-    return { term: (id, theme) => desk.deskTerm(id, theme) };
+    // the menus' tab words by a Page's type are the app's own table, not the lexicon's (reorg/pageTypes.ts)
+    return { term: (id, theme) => desk.deskTerm(id, theme), tabWords: load(path.join(SRC, 'reorg', 'pageTypes.ts')).TAB_WORDS };
   } finally {
     Object.assign(g, had);
   }
