@@ -193,9 +193,10 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
       window.removeEventListener('keydown', onKey, true);
       host?.removeEventListener('wheel', onWheel); host?.removeEventListener('touchstart', onTouchStart); host?.removeEventListener('touchmove', onTouchMove);
       host?.removeEventListener('pointermove', onMove); host?.removeEventListener('pointerdown', settle);
-      settle();
     };
   }, [!!rect]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the move ends with this view, and not with the listeners above: they are laid again the moment the sheet is measured, which is when the first move begins (Fable, Dec 24)
+  useEffect(() => settle, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!rect || typeof document === 'undefined') return null;
   const at = (c: Cell): CSSProperties => ({ left: c.x, top: c.y, width: c.w, height: c.h });

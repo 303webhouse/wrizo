@@ -9,6 +9,7 @@
 //   M7  the names are at least 14 px at 2560 (12 at 1366) and 7 to 1 or better
 //   M8  nothing in the store differs before and after
 //   M9  Arbor and Flux say their own words at each step
+//   M10 the first step moves: an animation is running 100 ms after the key (Fable, Dec 24: it never played)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-zoom-<theme>-<width>-<screen>.jpg, the move at a third and two thirds too.
 // Run:  node apps/desktop/scripts/harness/zoom-out-live-dec24.mjs   (on the runner; a box turn on this machine)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 9;
+const WANT = 10;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 const card = (id, text, x, y, extra) => ({ id, kind: 'text', x, y, w: 0.2, h: 0.12, z: 1, text, ...extra });
@@ -94,7 +95,7 @@ await withHarness(async (app) => {
     await past();
     seen = await ev(TILES);
     await frame('machina-2560-2');
-    await key('Escape', 'Escape', 27); await past();
+    await key('Escape', 'Escape', 27); await sleep(600); await roll(1); await sleep(900);   // back at the limit: one fresh roll goes out again
     const again = await ev(TILES);
     const want = ['board:Act One*', 'board:Characters', 'board:The Map', 'board:Timeline', 'page:Chapter 1', 'page:Chapter 2', 'page:Notes'];
     return [J(seen) === J(want) && J(again) === J(want), { seen, again }];
@@ -173,6 +174,15 @@ await withHarness(async (app) => {
     }
     return [(got.plateau[0] || '').includes('4 Boards, 3 Pages') && (got.plateau[1] || '').includes('All Projects') && (got.flux[0] || '').includes('LEVEL PROJECT') && (got.flux[1] || '').includes('LEVEL ALL PROJECTS'), got];
   });
+  await run('M10 the first step moves: an animation is running 100 ms after the key', async () => {
+    await open();
+    await roll(30); await sleep(500);
+    await key('-', 'Minus', 189, 2, 100);
+    const moving = await ev("document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-zo')).length");
+    await sleep(900);
+    const after = await ev(STEP);
+    return [moving > 0 && after === '2', { moving, after }];
+  });
   // the move, at a third and at two thirds, and each step, in the three themes (looked at, not asserted); Arbor by night, chosen and read back
   for (const theme of ['machina', 'plateau', 'flux']) {
     try {
@@ -180,9 +190,9 @@ await withHarness(async (app) => {
       if (theme === 'plateau') { await ev("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(900); console.log(`INFO  Arbor's room: ${await ev("document.documentElement.getAttribute('data-arbor2-room') + ' ' + document.documentElement.getAttribute('data-room')")}`); }
       await frame(`${theme}-2560-1-board`);
       await roll(30); await sleep(500); await roll(1);
-      await ev("document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 140; }); null"); await sleep(200); await frame(`${theme}-2560-move-1of3`);
-      await ev("document.getAnimations().forEach((a) => { a.currentTime = 280; }); null"); await sleep(200); await frame(`${theme}-2560-move-2of3`);
-      await ev("document.getAnimations().forEach((a) => a.finish()); null"); await sleep(900);
+      await ev("document.getAnimations().filter((a) => a.effect?.target?.closest?.('.wz-zo')).forEach((a) => { a.pause(); a.currentTime = 140; }); null"); await sleep(200); await frame(`${theme}-2560-move-1of3`);
+      await ev("document.getAnimations().filter((a) => a.effect?.target?.closest?.('.wz-zo')).forEach((a) => { a.currentTime = 280; }); null"); await sleep(200); await frame(`${theme}-2560-move-2of3`);
+      await ev("document.getAnimations().filter((a) => a.effect?.target?.closest?.('.wz-zo')).forEach((a) => a.finish()); null"); await sleep(900);
       await frame(`${theme}-2560-2-project`);
       await sleep(300); await roll(1); await sleep(900);
       await frame(`${theme}-2560-3-all`);
