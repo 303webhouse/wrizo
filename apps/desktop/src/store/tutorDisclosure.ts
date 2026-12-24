@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FILE_IT_ON } from './fileItDoor';
 
 // TU1 S5 → TU2 S3 — the Tutor's one-time disclosure, now VERSIONED. TU1's
 // flag was a bare '1'/'0' boolean, fine when the disclosure's wording never
@@ -41,7 +42,8 @@ const LEGACY_BOOLEAN_KEY = 'wrizo-tutor-disclosure-seen';
 // 5 (Dec 4; DeepSeek's terms 3.3): the words are `tutorAgreeLine`, shown before her first send with "I Agree" (components/TutorAgree.tsx), and nothing is sent below this version. When the maker changes, that line
 // changes with the privacy notice and this number goes up, so she is asked again.
 // 6 (Dec 24; From My Notes and File It, Nick's yes): whoever agreed before is asked again before either of those two buttons works. The older doors send what they sent under 5, so they do not ask again.
-export const CURRENT_DISCLOSURE_VERSION = 6;
+// 7 with File It's door (Fable, Dec 24, 2:22 pm: the words she agrees to must be the words she has seen, and they name File It for the first time): the number moves by itself in the change that turns it on.
+export const CURRENT_DISCLOSURE_VERSION: number = FILE_IT_ON ? 7 : 6;
 const OLDER_DOORS_VERSION = 5;
 
 function load(): number {
