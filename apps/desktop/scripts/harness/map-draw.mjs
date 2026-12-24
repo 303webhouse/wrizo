@@ -70,20 +70,21 @@ await withHarness(async (app) => {
   ok('D2 a stroke of Land on the sea is kept as land, with the ring on the sheet', ring && dry(first) > 20 && at(first, 0.5, 0.31 * 1.6) >= 0, { ring, dry: dry(first), mid: at(first, 0.5, 0.31 * 1.6) });
 
   // a ring drawn round a place far from any land, its ends meeting
-  const circle = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [0.72 + Math.cos(a) * 0.09, 0.42 + Math.sin(a) * 0.09]; });
+  // high on the sheet: the brushes' own bar lies along its foot
+  const circle = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [0.72 + Math.cos(a) * 0.09, 0.22 + Math.sin(a) * 0.09]; });
   await draw(circle);
   const filled = await stored();
-  ok('D3 an outline whose ends meet fills', at(filled, 0.72, 0.42 * 1.6) >= 0 && dry(filled) > dry(first) + 80, { middle: at(filled, 0.72, 0.42 * 1.6), dry: [dry(first), dry(filled)] });
+  ok('D3 an outline whose ends meet fills', at(filled, 0.72, 0.22 * 1.6) >= 0 && dry(filled) > dry(first) + 80, { middle: at(filled, 0.72, 0.22 * 1.6), dry: [dry(first), dry(filled)] });
   await shot('filled-1366');
 
   await press('[data-draw-tool=raise]');
-  await draw([[0.68, 0.4], [0.76, 0.44]]);
+  await draw([[0.68, 0.2], [0.76, 0.24]]);
   const raised = await stored();
   await press('[data-draw-tool=lower]');
-  await draw([[0.7, 0.4], [0.74, 0.42]]);
+  await draw([[0.7, 0.2], [0.74, 0.22]]);
   const lowered = await stored();
   await press('[data-draw-tool=water]');
-  await draw([[0.64, 0.42], [0.8, 0.42]]);
+  await draw([[0.64, 0.22], [0.8, 0.22]]);
   const watered = await stored();
   await shot('water-1366');
   ok('D4 Water takes land away, Raise lifts it, Lower presses it down', tall(raised) > tall(filled) && tall(lowered) < tall(raised) && dry(watered) < dry(lowered), { tall: [tall(filled), tall(raised), tall(lowered)], dry: [dry(lowered), dry(watered)] });
