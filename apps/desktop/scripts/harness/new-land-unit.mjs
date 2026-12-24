@@ -404,7 +404,11 @@ ok(rich >= total * 0.85, 'N3b and there is something to see: at least 85 lands i
   const rolled = times((shape, seed) => L.roll(shape, seed)), drawn = times((shape, seed) => linesOf(L.roll(shape, seed)));
   const say = (n) => n.toFixed(1);
   console.log(`NEW-LAND-MS roll ${say(rolled.mid)} (95th ${say(rolled.p95)}), roll and its lines ${say(drawn.mid)} (95th ${say(drawn.p95)}), on this machine`);
-  ok(rolled.mid * 4 < 50 && drawn.mid * 4 < 50, 'N8 a roll with its lines, four times slower, is still under 50 ms', `${say(drawn.mid)} ms here`);
+  // PARKED (TUTOR-B, Dec 23): four times slower than the machine measured on was asked of HER PC. A hosted runner is already half as fast or slower, and which one is drawn varies (11.7 to 14.9 ms the same night on one build),
+  // so there "four times slower" was asking a fifth to a tenth of a PC's speed and failed by luck. The successor holds 4 on a PC and 2.5 on a runner.
+  // ok(rolled.mid * 4 < 50 && drawn.mid * 4 < 50, 'N8 a roll with its lines, four times slower, is still under 50 ms', `${say(drawn.mid)} ms here`);
+  const slower = process.env.GITHUB_ACTIONS ? 2.5 : 4;
+  ok(rolled.mid * slower < 50 && drawn.mid * slower < 50, `N8b a roll with its lines, ${slower} times slower than this machine, is still under 50 ms`, `${say(drawn.mid)} ms here`);
 }
 
 verdict();
