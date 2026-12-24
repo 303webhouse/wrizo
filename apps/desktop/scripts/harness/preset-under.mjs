@@ -26,12 +26,13 @@ await withHarness(async (app) => {
     await waitSoft("!!document.querySelector('.board-canvas-wrap')", 'the Board');
     await sleep(900);
   };
-  // the door is found by its own mark, never its word (it reads "From a Preset…" here and another thing with the reorg off). The same door on a full Board and an empty one: a press on the
-  // Board's own row of beginnings, under the open sliver, landed on "Add card" and dealt nothing
+  // The door is found by its own mark, never its word. And it is pressed only where it is what a pointer would hit: the shut menu's buttons still have boxes (24px wide, under the canvas), so a
+  // press on one landed on the Board and made a blank Card. The menu is opened by its grip until the door is on top
   const dealTimeline = async () => {
-    const PRESETS = "[...document.querySelectorAll('.wz-sliver-panel [data-add-preset]')].find((e) => e.getClientRects().length)";
-    if (!(await q(`!!(${PRESETS})`))) await click("document.querySelector('.wz-sliver-grip')");
-    const pressed = await click(PRESETS);
+    const PRESETS = "document.querySelector('.wz-sliver-panel [data-add-preset]')";
+    const ON_TOP = `(() => { const b = ${PRESETS}; if (!b) return false; const r = b.getBoundingClientRect(); return !!r.width && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()`;
+    if (!(await q(ON_TOP))) await click("document.querySelector('.wz-sliver-grip')");
+    const pressed = (await waitSoft(ON_TOP, 'the Board\'s menu')) && (await click(PRESETS));
     await waitSoft("!!document.querySelector('.deck-wizard-dialog')", 'the wizard');
     await q(openDoorFor('timeline')); await sleep(300);
     await q("document.querySelector('[data-deck-id=\"timeline\"]')?.click()"); await sleep(500);
