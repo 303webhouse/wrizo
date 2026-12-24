@@ -128,3 +128,16 @@
 :root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face [data-kind-row] .wz-cf-value{ letter-spacing:0; text-transform:none; font-size:calc(12px + 1.5px * var(--wz-t, 0)); }
 :root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face > .board-popup-editor{ padding:4px 0 12px 2px; }
 :root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .wz-cf-row dt{ letter-spacing:0; text-transform:none; font-size:calc(12px + 1.5px * var(--wz-t, 0)); }
+/* A ROW'S PRESS AND ITS TAGS (VISUAL-B, Dec 23, 10:20 pm: PRESETS-B's tags tip made the row a box with a button of its own inside, and each tag a press; 63-world.css dresses them, this sheet must too, or they
+   wear the browser's own black, unreadable on the night's ground) */
+:root[data-nomad][data-theme='nomad'] .wz-world-open{ display:flex; flex:1 1 auto; align-items:inherit; gap:inherit; min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-row:hover .wz-world-open .wz-world-name, :root[data-nomad][data-theme='nomad'] .wz-world-open[aria-pressed='true'] .wz-world-name{ color:var(--nomad-act-word, var(--nomad-act)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-open:focus-visible, :root[data-nomad][data-theme='nomad'] .wz-world-tag:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+:root[data-nomad][data-theme='nomad'] .wz-world-tag{ padding:0; border:0; border-bottom:1.5px solid transparent; background:none; color:inherit; font:inherit; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-tag[aria-pressed='true']{ color:var(--nomad-act-word, var(--nomad-act)); border-bottom-color:currentColor; }
+/* one tag pressed: what does not carry it stands back */
+:root[data-nomad][data-theme='nomad'] .wz-world-row[data-world-off]{ opacity:.3; }
+:root[data-nomad][data-theme='nomad'] .wz-world .board-box[data-quiet]{ opacity:.3; }
+:root[data-nomad][data-theme='nomad'] .wz-world-tagoff{ padding:2px 4px; border:0; background:none; color:var(--nomad-act-word, var(--nomad-act)); font-family:var(--font-ui); font-size:var(--w-ui); cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-age{ flex:0 0 auto; margin-left:auto; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-builtin{ padding:1px 6px; border:0; background:none; color:var(--nomad-muted); font-family:var(--font-ui); font-size:var(--w-ui); cursor:pointer; }
