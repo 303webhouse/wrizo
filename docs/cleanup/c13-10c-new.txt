@@ -3725,3 +3725,4 @@ dictateHearing=Hearing:
 dictatePack=To listen here, your browser downloads its own speech pack once, about 60 MB. Your voice stays on this computer.
 dictateGet=Get It
 dictateClose=Close
+fileItPlaces=Places

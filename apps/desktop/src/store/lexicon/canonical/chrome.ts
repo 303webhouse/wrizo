@@ -3044,6 +3044,7 @@ export const CANONICAL_CHROME = {
   terrainInlandSea: "Inland Sea",
   terrainHeadland: "Headland",
   terrainTab: "Terrain",
+  fileItPlaces: "Places",
   drawDoor: "Draw Terrain",
   dictate: "Dictate",
   dictateListening: "Listening",

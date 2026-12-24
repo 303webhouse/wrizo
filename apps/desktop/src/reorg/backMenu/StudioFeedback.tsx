@@ -7,9 +7,13 @@ import { pagesOfPlace } from '../../store/guided';
 import { placeOfEntry } from '../../store/place';
 import { useNoAi } from '../../store/noAi';
 import { wordCount } from '../../store/wordCount';
-import { getTutorDisclosureSeen } from '../../store/tutorDisclosure';
+import { getNewDoorsAgreed, getTutorDisclosureSeen } from '../../store/tutorDisclosure';
+import { eventKey, fileCards, filedAlready, personKey, placeKey, type Filed, type Filing } from '../../store/fileIt';
+import { deskTerm } from '../../store/deskLexicon';
+import { getProject } from '../../store/persistence';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
+import { sealEvents } from '../../store/studioFind';
 import {
   placeKindId, STUDIO_FIELD_ID, STUDIO_FIELD_NAME, STUDIO_KIND_ID, STUDIO_KIND_NAME, STUDIO_WHERE_ID, STUDIO_WHERE_NAME, cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
   CARD_W, type Drawn, type StudioRelation, type StudioRow,
@@ -27,13 +31,15 @@ import { drawnTurn, roomOf } from '../../store/cardShape';
 //   WORDS: STUDIO's placeholders, in one table (COPY) until the Wrizors dress them and they move into the lexicon. The two lines under the Pages list are TRUST's, with Nick's yes (Dec 15, sentence 12).
 const COPY = {
   heading: 'This Board',
-  find: 'Find Places',
+  // FILE IT (Nick's yes, Dec 24): "File It" is the button's name everywhere. The words before it, parked: find: 'Find Places', go: 'Find',
+  // travels: '... when you press Find. ...', nothingFound: 'No places found in those Pages.'
+  find: 'File It',
   missing: "What's Missing?",
   pick: 'Read Which Pages?',
   cancel: 'Cancel',
-  go: 'Find',
+  go: 'File It',
   goMissing: 'Ask',
-  travels: 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.',   // TRUST's two lines, as Nick read them with sentence 12 (Dec 15): they name the maker, so they change when it does
+  travels: 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.',   // TRUST's two lines, as Nick read them with sentence 12 (Dec 15): they name the maker, so they change when it does
   travelsMissing: "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.",
   words: 'words',
   none: 'No Pages here have words yet.',
@@ -42,7 +48,14 @@ const COPY = {
   add: 'Add to Board',
   perCard: 'Each Card gets your name and your sentence.',
   asked: 'Asked',
-  nothingFound: 'No places found in those Pages.',
+  nothingFound: 'Nothing new to file in those Pages.',
+  groupPlaces: 'Places',
+  groupPeople: 'People',
+  groupTimeline: 'Timeline',
+  hadOne: '1 already has a Card.',
+  hadMany: '{n} already have a Card.',
+  addCards: 'Add Cards',
+  perFiled: 'Each Card gets your words, on its own Board.',
   noQuestions: 'No questions for those Pages.',   // when every line was dropped (WM6); no frame draws it: a placeholder for the Wrizors, like the six
   kind: 'Kind',
   clearWhere: 'Clear Where',
@@ -65,7 +78,7 @@ type View =
   | { s: 'idle' }
   | { s: 'pick'; ask: Ask }
   | { s: 'busy'; ask: Ask }
-  | { s: 'find'; read: string[]; rows: StudioRow[]; rels: StudioRelation[]; titles: Record<string, string> }
+  | { s: 'find'; read: string[]; found: Filing; had: number; rels: StudioRelation[]; titles: Record<string, string> }
   | { s: 'missing'; read: string[]; cards: number; questions: string[] }
   | { s: 'note'; text: string; ask: Ask };
 
@@ -137,6 +150,9 @@ export function placeChip(boardId: string, boxes: import('../../types').Box[], b
   return target.gone ? null : target.name;
 }
 
+/** her Project, where the Page's Boards stand */
+const drawerOf = (e: JournalEntry): string | null => (e.projectId ? getProject(e.projectId)?.drawerId ?? null : null);
+
 export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?: (open: boolean) => void }) {
   const noAi = useNoAi();
   const inProject = placeOfEntry(entry).kind === 'drawer';
@@ -145,7 +161,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
   useEffect(() => { onStep?.(stepOpen); return () => onStep?.(false); }, [stepOpen, onStep]);
   const [ticks, setTicks] = useState<Set<string> | null>(null);   // null: a new visit, nothing chosen yet
   const [rowTicks, setRowTicks] = useState<Set<string>>(new Set());
-  const [added, setAdded] = useState<{ ids: string[] } | null>(null);
+  const [added, setAdded] = useState<Filed | null>(null);
   const [agreeAsked, setAgreeAsked] = useState(false);
   const [, bump] = useState(0);
   const flight = useRef(0);
@@ -174,7 +190,8 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
   const openPick = (ask: Ask) => { setAdded(null); setView({ s: 'pick', ask }); };
 
   const press = async (ask: Ask) => {
-    if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
+    // File It is asked by the new words' number (its paragraph names it for the first time); What's Missing? as before
+    if (!(ask === 'find' ? getNewDoorsAgreed() : getTutorDisclosureSeen())) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
     const sent: StudioSentPage[] = listed.filter((p) => chosen.has(p.id)).map((p) => ({ id: p.id, title: p.title, text: p.text }));
     if (sent.length === 0) return;
     const cards = ask === 'missing' ? cardsToSend(liveBoxes(board.boxes)) : null;
@@ -187,10 +204,14 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       const a = await apiStudioFind(sent);
       if (mine !== flight.current) return;
       if (a.kind !== 'ok') { setView({ s: 'note', ask, text: a.kind === 'busy' ? COPY.limit : a.kind === 'off' ? COPY.off : COPY.tryLater }); return; }
-      const rows = sealRows(a.places, sent);
       const rels = sealRelations(a.relations, sent);
+      const found: Filing = { places: sealRows(a.places, sent), people: sealRows(a.people, sent), events: sealEvents(a.events, sent) };
+      // what has a Card already is not offered, and is counted (Fable, Dec 24)
+      const drawer = drawerOf(entry), have = drawer ? filedAlready(drawer, deskTerm) : new Set<string>();
+      const fresh: Filing = { places: found.places.filter((r) => !have.has(placeKey(r.name))), people: found.people.filter((r) => !have.has(personKey(r.name))), events: found.events.filter((e) => !have.has(eventKey(e))) };
+      const had = found.places.length + found.people.length + found.events.length - fresh.places.length - fresh.people.length - fresh.events.length;
       setRowTicks(new Set());   // rows start unticked
-      setView({ s: 'find', read, rows, rels, titles: Object.fromEntries(sent.map((p) => [p.id, p.title])) });
+      setView({ s: 'find', read, found: fresh, had, rels, titles: Object.fromEntries(sent.map((p) => [p.id, p.title])) });
     } else {
       const a = await apiStudioMissing(sent, cards ?? []);
       if (mine !== flight.current) return;
@@ -199,23 +220,22 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
     }
   };
 
+  /** the ticked of each group */
+  const ticked = (f: Filing): Filing => ({ places: f.places.filter((r) => rowTicks.has(placeKey(r.name))), people: f.people.filter((r) => rowTicks.has(personKey(r.name))), events: f.events.filter((e) => rowTicks.has(eventKey(e))) });
   const addToBoard = () => {
     if (view.s !== 'find') return;
-    const latest = getJournalEntry(entry.id);
-    if (!latest) return;
-    const boxes = latest.boxes ?? [];
-    const rows = view.rows.filter((r) => rowTicks.has(r.name));
-    const now = new Date().toISOString();
-    const plan = planCards({ rows, held: boxes.map((b) => (drawnTurn(b) ? { ...b, ...roomOf(b) } : b)), relations: view.rels, now, newId: generateId, titleOf, drawn: drawnNow(boxes, titleOf(rows[0]?.pageId ?? '') || COPY.heading) });
-    if (plan.cards.length === 0) return;
-    saveJournalEntry({ ...latest, boxes: boxes.concat(withPlaceKind(boxes, now), plan.cards) });
-    setAdded({ ids: plan.cards.map((c) => c.id) });
+    const drawer = drawerOf(entry);
+    if (!drawer) return;
+    const rows = ticked(view.found), boxes = getJournalEntry(entry.id)?.boxes ?? [];
+    const filed = fileCards({ drawerId: drawer, here: entry.id, rows, relations: view.rels, t: deskTerm, titleOf, drawn: drawnNow(boxes, titleOf(rows.places[0]?.pageId ?? '') || COPY.find) });
+    if (!filed) return;
+    setAdded(filed);
     setRowTicks(new Set());
     setView({ s: 'idle' });
   };
   const undo = () => {
     if (!added) return;
-    stashDeletedBoxes(entry.id, added.ids);
+    added.undo();
     setAdded(null);
   };
 
@@ -233,7 +253,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
         {buttons}
         {added && (
           <div className="wz-studio-added" data-studio-added="">
-            <span>{added.ids.length} {added.ids.length === 1 ? 'Card' : 'Cards'} added</span>
+            <span>{added.n} {added.n === 1 ? 'Card' : 'Cards'} added</span>
             <span aria-hidden="true"> · </span>
             <button type="button" className="wz-studio-link" data-studio-undo="" onClick={undo}>{COPY.undo}</button>
           </div>
@@ -258,7 +278,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
               ))}
             </ul>
           )}
-          <TutorAgree asked={agreeAsked} />
+          <TutorAgree asked={agreeAsked} newDoor={view.ask === 'find'} />
           <div className="wz-studio-foot">
             <span className="wz-studio-line" data-studio-travels="">{view.ask === 'find' ? COPY.travels : COPY.travelsMissing}</span>
             <button type="button" className="wz-studio-btn" onClick={() => setView({ s: 'idle' })}>{COPY.cancel}</button>
@@ -277,14 +297,26 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       )}
 
       {view.s === 'find' && (() => {
-        const dis = disagreements(view.rels);
-        const stuck = new Set(dis.flatMap((d) => [d.a, d.b]));
-        const waitNames = view.rows.filter((r) => stuck.has(r.name) && !onThisBoard(liveBoxes(board.boxes), r.name)).map((r) => r.name);
-        const nTick = view.rows.filter((r) => rowTicks.has(r.name)).length;
+        const f = view.found, dis = disagreements(view.rels), stuck = new Set(dis.flatMap((d) => [d.a, d.b]));
+        const waitNames = f.places.filter((r) => stuck.has(r.name)).map((r) => r.name);
+        const picked = ticked(f), nTick = picked.places.length + picked.people.length + picked.events.length;
+        const total = f.places.length + f.people.length + f.events.length;
+        const row = (key: string, label: string, sentence: string, pageId: string) => (
+          <li key={key} className="wz-studio-row">
+            <input type="checkbox" aria-label={label} checked={rowTicks.has(key)} data-studio-row={label} onChange={() => { const n = new Set(rowTicks); if (n.has(key)) n.delete(key); else n.add(key); setRowTicks(n); }} />
+            <div className="wz-studio-slip" data-slip="">
+              <div className="wz-studio-slip-head"><span className="wz-studio-slip-name">{label}</span><span className="wz-studio-slip-from">{view.titles[pageId]}</span></div>
+              <div className="wz-studio-slip-text">{sentence}</div>
+            </div>
+          </li>
+        );
+        const group = (id: string, head: string, items: JSX.Element[]) => (items.length ? (
+          <div data-studio-group={id}><div className="wz-studio-h">{head}</div><ul className="wz-studio-rows">{items}</ul></div>
+        ) : null);
         return (
           <div className="wz-studio-step" data-studio-step="find">
             <button type="button" className="wz-studio-over wz-studio-back" onClick={() => setView({ s: 'idle' })}>{COPY.find}</button>
-            <div className="wz-studio-line"><strong>{view.rows.length} {view.rows.length === 1 ? 'place' : 'places'}.</strong> Read: {view.read.join(' · ')}</div>
+            <div className="wz-studio-line"><strong>{total} to file.</strong>{view.had > 0 && <span data-studio-had="">{` ${view.had === 1 ? COPY.hadOne : COPY.hadMany.replace('{n}', String(view.had))}`}</span>} Read: {view.read.join(' · ')}</div>
             {dis.map((d) => (
               <div key={`${d.a}|${d.b}`} className="wz-studio-asked" data-studio-asked="">
                 <span className="wz-studio-tag">{COPY.asked}</span>
@@ -296,26 +328,13 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
                 </div>
               </div>
             ))}
-            {view.rows.length === 0 && <div className="wz-studio-line">{COPY.nothingFound}</div>}
-            <ul className="wz-studio-rows">
-              {view.rows.map((r) => {
-                const there = onThisBoard(liveBoxes(board.boxes), r.name);
-                return (
-                  <li key={r.name} className="wz-studio-row" data-on-board={there ? 'true' : undefined}>
-                    {there
-                      ? <span className="wz-studio-box wz-studio-box-off" aria-hidden="true" />
-                      : <input type="checkbox" aria-label={r.name} checked={rowTicks.has(r.name)} data-studio-row={r.name} onChange={() => { const n = new Set(rowTicks); if (n.has(r.name)) n.delete(r.name); else n.add(r.name); setRowTicks(n); }} />}
-                    <div className="wz-studio-slip" data-slip="">
-                      <div className="wz-studio-slip-head"><span className="wz-studio-slip-name">{r.name}</span><span className="wz-studio-slip-from">{there ? COPY.onBoard : view.titles[r.pageId]}</span></div>
-                      <div className="wz-studio-slip-text">{r.sentence}</div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            {total === 0 && <div className="wz-studio-line">{COPY.nothingFound}</div>}
+            {group('places', COPY.groupPlaces, f.places.map((r) => row(placeKey(r.name), r.name, r.sentence, r.pageId)))}
+            {group('people', COPY.groupPeople, f.people.map((r) => row(personKey(r.name), r.name, r.sentence, r.pageId)))}
+            {group('timeline', COPY.groupTimeline, f.events.map((e) => row(eventKey(e), e.when, e.sentence, e.pageId)))}
             <div className="wz-studio-foot">
-              <span className="wz-studio-line">{waitNames.length > 0 ? `${waitNames.join(', ')} waits in ${COPY.waiting} until your Pages agree.` : COPY.perCard}</span>
-              <button type="button" className="wz-studio-btn wz-studio-go" data-studio-add="" disabled={nTick === 0} onClick={addToBoard}>{COPY.add} · {nTick}</button>
+              <span className="wz-studio-line">{waitNames.length > 0 ? `${waitNames.join(', ')} waits in ${COPY.waiting} until your Pages agree.` : COPY.perFiled}</span>
+              <button type="button" className="wz-studio-btn wz-studio-go" data-studio-add="" disabled={nTick === 0} onClick={addToBoard}>{COPY.addCards} · {nTick}</button>
             </div>
           </div>
         );
