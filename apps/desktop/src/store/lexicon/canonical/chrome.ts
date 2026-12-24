@@ -187,9 +187,9 @@ export const CANONICAL_CHROME = {
   inkSelectLoop: 'Loop',
   inkSelectCopy: 'Copy',
   inkSelectDelete: 'Delete',
-  inkScriptDrag: 'Drag words onto the Sheet to make a balloon.',
   inkUndoStroke: 'Undo the last stroke',
   inkRedoStroke: 'Redo the last stroke',
+  inkScriptDrag: 'Drag words onto the Sheet to make a balloon.',
   // VISUAL 2.4: Studio's Shapes row (ink-tab-plan's own words)
   inkRowShapes: 'Shapes',
   inkShapeLine: 'Line',

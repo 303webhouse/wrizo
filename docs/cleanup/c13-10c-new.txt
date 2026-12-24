@@ -1761,7 +1761,6 @@ inkSelectBox=Box
 inkSelectLoop=Loop
 inkSelectCopy=Copy
 inkSelectDelete=Delete
-inkScriptDrag=Drag words onto the Sheet to make a balloon.
 # VISUAL 2.7 (VISUAL-B, Dec 3): Export at the INK tab's foot; the words of ink-tab-plan, the same in all three themes
 inkExport=Export
 inkExportShown=As shown
@@ -1818,6 +1817,7 @@ partToPages@flux=Your Docs
 partToPages@machina=Your Docs
 inkUndoStroke=Undo the last stroke
 inkRedoStroke=Redo the last stroke
+inkScriptDrag=Drag words onto the Sheet to make a balloon.
 # TRUST Q5 (Nick, Dec 1; Fable, Dec 2, 10:24 pm): the Alpha record's card and its Settings switch
 alphaCardAsk=Help us learn how Wrizo is used? You are one of the invited writers. If you say yes, Wrizo notes which doors you open, and on which days, so we can see what helps and what gets in the way. It never notes what you write or the names of anything you make. You can turn this off in {place} at any time, and that deletes what we have. When the Alpha ends, all of it is deleted.
 alphaCardYes=Yes, help
