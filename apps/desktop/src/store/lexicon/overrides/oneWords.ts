@@ -580,6 +580,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   settingsFadeMenus: 'Fade the Menus While I Type',
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',
+  // her Index: a Card is a Card, and a page of a file is a page, in every theme
+  idxFromCards: { a: 'Names From My Cards', f: 'Names From My Cards', m: 'Names From My Cards' },
+  idxNoCardNames: { a: 'No name from your Cards stands in these words.', f: 'No name from your Cards stands in these words.', m: 'No name from your Cards stands in these words.' },
+  idxPagesNote: { a: 'The app finds the page numbers from the same page breaks your files use.', f: 'The app finds the page numbers from the same page breaks your files use.', m: 'The app finds the page numbers from the same page breaks your files use.' },
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

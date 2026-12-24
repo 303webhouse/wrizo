@@ -1259,5 +1259,6 @@ export type DeskTermId =
   | 'worldRoom' | 'worldToPages' | 'worldToWorld' | 'worldWhoLives' | 'worldWhatHappened' | 'worldNoWhen' | 'worldAddPerson' | 'worldAddEvent' | 'worldOtherBoard' | 'worldBackNext' | 'worldBuiltIn'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
-  | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
-
+  | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName'
+  // her Index (reorg/IndexWindow.tsx)
+  | 'idxTitle' | 'idxSheetTitle' | 'idxWordOne' | 'idxWordMany' | 'idxClose' | 'idxFromCards' | 'idxAddWord' | 'idxAddHint' | 'idxAdd' | 'idxCancel' | 'idxEntryOne' | 'idxEntryMany' | 'idxMentionOne' | 'idxMentionMany' | 'idxNotSaid' | 'idxRename' | 'idxJoin' | 'idxUnder' | 'idxSee' | 'idxOut' | 'idxJoinWith' | 'idxUnderWhich' | 'idxSeeWhich' | 'idxChoose' | 'idxUnderNone' | 'idxJoined' | 'idxPutUnder' | 'idxOnItsOwn' | 'idxTookOut' | 'idxSeeAlsoLine' | 'idxEmpty' | 'idxUndo' | 'idxListNote' | 'idxPagesNote' | 'idxAll' | 'idxDrop' | 'idxDropped' | 'idxOpen' | 'idxNoCardNames' | 'idxEdit' | 'idxPrintSee' | 'idxPrintSeeAlso';

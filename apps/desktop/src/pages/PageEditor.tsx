@@ -49,6 +49,8 @@ import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
 import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
+import { isIndexSection } from '../store/bookIndex';
+import { IndexSheet } from '../components/IndexSheet';
 import { buildsOf, buildsWorld, worldText, worldTimeline } from '../store/worldSections';
 import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
@@ -478,6 +480,21 @@ function PageEditorView({ id }: { id: string }) {
 
   // Warm start (F2) — captured once at mount (the hook strips the one-shot state).
   const location = useLocation();
+  // A MENTION OPENED FROM HER INDEX (reorg/IndexWindow.tsx): its words are selected, in the middle of the window, once the page is drawn
+  const showAt = (location.state as { wzShowAt?: { start: number; end: number } } | null)?.wzShowAt;
+  useEffect(() => {
+    if (!showAt || mode === 'journal') return;
+    let tries = 0, timer = 0;
+    const go = () => {
+      const el = editorRef.current;
+      if (!el || (el.textContent ?? '').length < showAt.end) { if (tries++ < 40) timer = window.setTimeout(go, 50); return; }
+      el.focus({ preventScroll: true });
+      setSelectionOffsets(el, showAt.start, showAt.end);
+      window.getSelection()?.anchorNode?.parentElement?.scrollIntoView({ block: 'center' });
+    };
+    timer = window.setTimeout(go, 50);
+    return () => window.clearTimeout(timer);
+  }, [id, location.key]);
   const warmRef = useRef(!!(location.state as { warmStart?: boolean } | null)?.warmStart);
   const warmWrapRef = useRef<HTMLDivElement>(null);
   const warm = useWarmStart(warmRef.current, editorRef, warmWrapRef);
@@ -1156,6 +1173,8 @@ function PageEditorView({ id }: { id: string }) {
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); flush(); }}
         />
+      ) : reorgTop && !unborn && !!realEntry && mode !== 'journal' && !publishing && isIndexSection({ ...entry, text }) ? (
+        <IndexSheet key={id} entryId={id} type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }} />
       ) : built ? (
         <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
           world={buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : 'worldNoneNamed') } : undefined}

@@ -1,0 +1,65 @@
+/* BUILD INDEX (SCRIPT; section D of the Dec 24 brief; the Wrizors' H25 and H26). Its window and its Section. Machina first: it draws from the theme's own surfaces and inks and the size tables. */
+.wz-index-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
+.wz-index{ box-sizing:border-box; width:min(1320px, calc(100vw - 76px)); height:min(1040px, calc(100vh - 68px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-size:var(--sz-menu-row-words); outline:none; }
+.wz-index:focus, .wz-index:focus-visible{ outline:none; box-shadow:none; }
+.wz-index-head{ display:flex; align-items:center; gap:14px; box-sizing:border-box; height:76px; padding:0 30px; border-bottom:1px solid var(--ink-border); flex:none; }
+.wz-index-head h2{ margin:0; font-size:calc(var(--sz-menu-row-words) + 7px); white-space:nowrap; }
+.wz-index-mark{ display:inline-flex; color:var(--text-mid); }
+.wz-index-mark .wz-index-ico{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); }
+.wz-index-doc{ font-size:var(--sz-menu-label); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); border:1px solid var(--ink-border); padding:4px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.wz-index-x{ margin-left:auto; width:var(--sz-btn-h); height:var(--sz-btn-h); flex:none; background:none; border:1px solid transparent; color:var(--text-hi); font-size:24px; cursor:pointer; }
+.wz-index-body{ flex:1; min-height:0; overflow-y:auto; padding:18px 30px; }
+.wz-index-bar{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.wz-index-bar > span{ margin-right:auto; font-size:var(--sz-menu-label); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+
+/* a filled button, its icon before its word */
+.wz-index-btn{ display:inline-flex; align-items:center; gap:8px; min-height:var(--sz-btn-h); padding:0 14px; background:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-menu-label); letter-spacing:.06em; white-space:nowrap; cursor:pointer; }
+.wz-index-btn:hover:not(:disabled){ border-color:var(--brass); }
+.wz-index-btn:disabled{ color:var(--text-mid); cursor:default; }
+.wz-index-btn:focus-visible, .wz-index-term:focus-visible, .wz-index-link:focus-visible, .wz-index-x:focus-visible, .wz-index input:focus-visible, .wz-index select:focus-visible{ outline:1px solid var(--brass); outline-offset:1px; }
+.wz-index-ico{ width:16px; height:16px; flex:none; }
+
+.wz-index-add{ display:flex; gap:12px; margin-bottom:14px; }
+.wz-index-add input{ flex:1; min-width:0; }
+.wz-index input, .wz-index select{ min-height:var(--sz-btn-h); box-sizing:border-box; padding:0 12px; background:var(--chrome-surface); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; }
+
+.wz-index-list{ list-style:none; margin:0; padding:0; }
+.wz-index-row{ border-bottom:1px solid var(--ink-border); padding:10px 0; }
+.wz-index-row[data-depth='1']{ padding-left:34px; }
+.wz-index-line{ display:flex; align-items:center; gap:16px; }
+.wz-index-term{ background:none; border:0; padding:4px 0; color:var(--text-hi); font:inherit; font-weight:600; text-align:left; cursor:pointer; }
+.wz-index-term:hover{ text-decoration:underline; text-decoration-color:var(--brass); }
+.wz-index-n{ font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
+.wz-index-acts{ margin-left:auto; display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.wz-index-see{ font-style:italic; color:var(--text-mid); font-size:var(--sz-menu-label); margin-top:2px; }
+.wz-index-pick{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; }
+.wz-index-pick label{ display:inline-flex; align-items:center; gap:10px; }
+.wz-index-none{ color:var(--text-mid); }
+
+.wz-index-link{ display:inline-flex; align-items:center; gap:6px; background:none; border:0; padding:4px 0; color:var(--text-mid); font:inherit; cursor:pointer; }
+.wz-index-link:hover{ color:var(--text-hi); }
+.wz-index-title{ display:flex; align-items:baseline; gap:16px; margin:10px 0 8px; }
+.wz-index-title h3{ margin:0; font-size:calc(var(--sz-menu-row-words) + 9px); }
+.wz-index-mention{ display:grid; grid-template-columns:72px minmax(0, 1fr) auto; gap:16px; align-items:center; border-bottom:1px solid var(--ink-border); padding:12px 0; }
+.wz-index-mention[data-dropped] :is(.wz-index-page, .wz-index-said-at){ opacity:.45; }
+.wz-index-page{ font-size:calc(var(--sz-menu-row-words) + 3px); align-self:start; }
+.wz-index-section{ font-size:var(--sz-menu-label); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-index-said-at p{ margin:4px 0 0; line-height:1.5; }
+.wz-index-said-at mark{ background:color-mix(in srgb, var(--brass) 28%, transparent); color:inherit; font-weight:600; }
+.wz-index-gone{ color:var(--text-mid); font-size:var(--sz-menu-label); }
+
+.wz-index-foot{ flex:none; border-top:1px solid var(--ink-border); padding:14px 30px; min-height:28px; font-size:var(--sz-menu-label); color:var(--text-mid); }
+.wz-index-said{ display:inline-flex; gap:14px; align-items:center; color:var(--text-hi); }
+.wz-index-foot .wz-index-link{ color:var(--accent-green); text-decoration:underline; }
+
+/* THE SECTION: an index as it reads, on the paper, in her face */
+.wz-index-sheet{ position:relative; }
+.wz-index-title-line{ text-align:center; font-size:1.5em; margin:0 0 1em; }
+.wz-index-offers{ display:flex; flex-direction:column; align-items:center; gap:12px; font-family:var(--font-chromeLabel, monospace); }
+.wz-index-offers .wz-index-btn{ background:color-mix(in srgb, var(--ink-on-paper) 10%, transparent); border-color:color-mix(in srgb, var(--ink-on-paper) 30%, transparent); color:var(--ink-on-paper); }
+.wz-index-offers .wz-index-none{ color:var(--ink-on-paper-low, #525A62); font-size:var(--sz-menu-label); }
+.wz-index-edit{ position:absolute; right:0; bottom:100%; margin-bottom:6px; font-family:var(--font-chromeLabel, monospace); }
+.wz-index-edit .wz-index-btn{ background:none; border-color:color-mix(in srgb, var(--ink-on-paper) 30%, transparent); color:var(--ink-on-paper); min-height:0; padding:4px 10px; }
+.wz-index-letter{ font-weight:600; margin:.9em 0 .2em; }
+.wz-index-printed{ padding-left:2.4em; text-indent:-2.4em; }
+.wz-index-printed[data-depth='1']{ padding-left:3.6em; }

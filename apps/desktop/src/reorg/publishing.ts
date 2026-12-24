@@ -109,7 +109,7 @@ export function publicationFacts(entryId: string): BxPart[] {
 }
 
 /** The Doc this page is a Part of, read from the store (the caller flushes the open page's typing first). Null: no such page. With `said`, her Comments go with the words, for the Word file alone: their ends are written into a copy of each Part's words and their own words are gathered there (store/commentAnchors.ts). */
-export function readPublication(entryId: string, said?: string[]): PubDoc | null {
+export function readPublication(entryId: string, said?: string[], /** her Index's marks, written into a copy of each Section's words (reorg/indexActs.ts) */ mark?: (id: string, text: string) => string): PubDoc | null {
   const e0 = getJournalEntry(entryId);
   if (!e0) return null;
   const set = e0.projectId ? getProject(e0.projectId) : null;
@@ -121,8 +121,9 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   rows.forEach((r, i) => {
-    const hers = getJournalEntry(r.id);
-    if (!hers) return;
+    const stored = getJournalEntry(r.id);
+    if (!stored) return;
+    const hers = mark ? { ...stored, text: mark(r.id, stored.text ?? '') } : stored;
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
     const builds = buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : hers;
     const e = said && !builds ? withComments(made0, said) : made0;

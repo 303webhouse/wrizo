@@ -36,7 +36,7 @@ export interface DocMenuHost {
 }
 export type DocDoor = 'special' | 'presets';
 const DOOR_WORD: Record<DocDoor, 'reorgDocSpecialParts' | 'reorgDocPresets'> = { special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
-const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix'];
+const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
 const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', screenplay: 'reorgPresetGroupScreenplay' } as const;
 

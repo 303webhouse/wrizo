@@ -88,7 +88,7 @@ export function addWorldSection(entryId: string, kind: 'characters' | 'timeline'
   for (const p of parts) {
     const s = specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template });
     // characters: after the Special Parts that lead; the timeline: after every Part before the first sources
-    if (kind === 'characters' ? s && s !== 'sources' && s !== 'appendix' : s !== 'sources') afterId = p.id; else break;
+    if (kind === 'characters' ? s && s !== 'sources' && s !== 'appendix' && s !== 'index' : s !== 'sources' && s !== 'index') afterId = p.id; else break;
   }
   const id = newPart(doc.docId, { afterId, name, template: null, level: 0 });
   if (!id) return { ok: false, reason: 'no-doc' };
