@@ -133,10 +133,11 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
     </div></div>
   );
   const details = (group: string, part: Part) => DETAILS.map(([n, g, both], i) => (g === group ? slider(DETAIL_TERM[n], s.d[i] || 0, (p, v) => { p.d[i] = v; }, both ? -1 : 0, 1, part) : null));
-  const whole = (make: () => PersonState) => change('all', (p) => { Object.assign(p, make(), { picture: p.picture }); if (!('grey' in make())) delete p.grey; });
+  // somebody else altogether, in the look she is seeing them in
+  const whole = (next: PersonState) => change('all', (p) => { Object.assign(p, next, { picture: p.picture }); if (next.grey === undefined) delete p.grey; });
 
   const tabs: Record<Tab, () => ReactNode> = {
-    people: () => <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => whole(() => anyone(Math.random, s.picture))}><Die /><span>{t('p3Anyone')}</span></button>,
+    people: () => <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => whole(anyone(Math.random, s.picture))}><Die /><span>{t('p3Anyone')}</span></button>,
     body: () => <>
       {slider('p3Sex', s.sex, (p, v) => { p.sex = v; }, 0, 1, 'body')}{slider('p3Age', s.age, (p, v) => { p.age = v; }, 0, 1, 'body')}{slider('p3Height', s.height, (p, v) => { p.height = v; }, 0, 1, 'body')}
       {slider('p3Weight', s.weight, (p, v) => { p.weight = v; }, 0, 1, 'body')}{slider('p3Muscle', s.muscle, (p, v) => { p.muscle = v; }, 0, 1, 'body')}{details('Body', 'body')}
