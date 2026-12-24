@@ -4,6 +4,7 @@ import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { firstLine } from '../store/entryText';
 import { walkStep, swipePlan, getWalkPos, setWalkPos, type SwipePlan } from '../store/walk';
 import { distractionFreeMarked } from '../store/ambianceDial';
+import { useWalkTitles } from './walkTitle';
 import type { JournalEntry } from '../types';
 
 // W1 - THE JOURNAL AS A BOOK (brief docs/guided-paths/w1-walk-brief.md; frames 04-flip, 04-thumbnails). A Book has two views, not four: FLIP - one page at a time with the Walk's own top-corner chevrons and the same
@@ -22,6 +23,7 @@ export function BookFlip({ boardId, pages, onOpen, receded }: { boardId: string;
   const [leaving, setLeaving] = useState<{ text: string; plan: SwipePlan } | null>(null);
   const [incoming, setIncoming] = useState<SwipePlan | null>(null);
   const timer = useRef<number | null>(null);
+  const windowRef = useWalkTitles();
   useEffect(() => { if (page) setWalkPos(boardId, page.id); }, [boardId, page?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
 
@@ -65,7 +67,7 @@ export function BookFlip({ boardId, pages, onOpen, receded }: { boardId: string;
           <button type="button" className="walk-nav" data-dir="next" data-recede={receded ? 'true' : 'false'} aria-label={t('walkNext')} aria-disabled={cur >= pages.length - 1} onClick={() => go(1)}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
           </button>
-          <div className="walk-window">
+          <div ref={windowRef} className="walk-window">
             {leaving && <div className="walk-card walk-card-leaving" data-out={leaving.plan.outgoing} aria-hidden="true"><div className="board-popup-editor walk-static" dangerouslySetInnerHTML={html(leaving.text)} /></div>}
             <div key={page.id} className="walk-card" data-box-id={page.id} data-in={incoming ? incoming.incoming : undefined} role="button" tabIndex={0} aria-label={t('walkOpen')} onClick={() => onOpen(page)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onOpen(page); } }}>
               <div className="board-popup-editor walk-static" dangerouslySetInnerHTML={html(page.text)} />

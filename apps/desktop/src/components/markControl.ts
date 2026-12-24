@@ -2,10 +2,10 @@
 // this takes what she pressed (store/markEvents.ts: the small bar and the list ask by window event; neither holds the editor), makes the one mark act, records it as its own Undo step (store/textUndo.ts `recordMark`), and draws the rows again with her selection and caret put back.
 //   EVERY CAUSE BUT A KEY redraws: a press, an Undo, the eye, another device's marks arriving at her pause. A key never reaches here beyond `store/markState.ts markTextChanged` (called from the autosave's change funnel), and the rows a key rewrites already carry their marks.
 //   A REDRAW AT A PAUSE never touches a selection: while words are selected it waits (the arriving marks are read at the next pause with the selection gone).
-import { getSelectionOffsets } from '../store/caretOffset';
+import { getSelectionOffsets, setSelectionOffsets } from '../store/caretOffset';
 import { editorPlainText, redrawRows, rowsFor, rowsPointFor } from '../store/lineRows';
 import { MARK_EVENT, type MarkAsk } from '../store/markEvents';
-import { markBin, markFlush, markOffset, markPlaces, markRecolour, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
+import { markBin, markBox, markFlush, markCloseBox, markMarkAt, markOffset, markOpenBox, markPlaces, markRecolour, markRefresh, markReviveLast, markSetEye, markEye, markSetSelected, markStep, markPaint, markSubscribe } from '../store/markState';
 import type { MarkStep } from '../store/markActs';
 import type { TextUndoStack } from '../store/textUndo';
 import { subscribe as subscribeStore } from '../store/persistence';
@@ -41,6 +41,21 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
   let arrive: ReturnType<typeof setTimeout> | null = null;
   function arriveSoon(ms: number) { if (arrive) clearTimeout(arrive); arrive = setTimeout(() => { arrive = null; if (!selected() && markRefresh(id, editorPlainText(el))) draw(); }, ms); }
   document.addEventListener('selectionchange', onSelection);
+  // THE BOX (tip 2): one open at a time; the editor puts her caret back when it closes, and the words she put on a mark in it are ONE Undo step (what the mark was when the box opened and what it is now)
+  let held: { start: number; end: number } | null = null;
+  const closeBox = (restore: boolean) => {
+    const act = markCloseBox(id);
+    if (act) undo.recordMark(act);
+    if (restore && held) { try { el.focus({ preventScroll: true }); setSelectionOffsets(el, held.start, held.end); } catch { /* the page is gone */ } }
+    held = null;
+  };
+  const openBox = (markId: string) => {
+    const b = markBox(id);
+    if (b && b.mark === markId) return;
+    if (b) closeBox(false);
+    else held = getSelectionOffsets(el) ?? last;
+    markOpenBox(id, markId);
+  };
 
   const unsub = markSubscribe(id, (cause) => {
     if (cause === 'press' || cause === 'undo' || cause === 'eye') { draw(); return; }
@@ -60,10 +75,23 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
       const sel = selected() ?? last;
       if (!sel) return;
       const p = markPaint(id, text, sel.start, sel.end, d.c);
+      if (p.refused === 'comment' && p.id) { openBox(p.id); return; }   // the same colour on a Comment opens its box: a Comment goes only by its own bin
       if (p.act) undo.recordMark(p.act);
       return;
     }
-    if (d.op === 'recolour') { const p = markRecolour(id, d.mark, d.c); if (p.act) undo.recordMark(p.act); return; }
+    if (d.op === 'comment') {
+      const sel = selected() ?? last;
+      if (!sel) return;
+      const there = markMarkAt(id, sel.start, sel.end);
+      if (there) { openBox(there); return; }
+      const p = markPaint(id, text, sel.start, sel.end, 1);
+      if (p.act) undo.recordMark(p.act);
+      if (p.id && !p.refused) openBox(p.id);
+      return;
+    }
+    if (d.op === 'box') { openBox(d.mark); return; }
+    if (d.op === 'unbox') { closeBox(true); return; }
+    if (d.op === 'recolour') { const p = markRecolour(id, d.mark, d.c); if (p.act && markBox(id)?.mark !== d.mark) undo.recordMark(p.act); return; }
     if (d.op === 'bin') { const p = markBin(id, d.mark); if (p.act) undo.recordMark(p.act); return; }
     if (d.op === 'eye') { markSetEye(id, !markEye(id)); return; }
     if (d.op === 'jump') {
@@ -85,6 +113,6 @@ export function attachMarkControl(el: HTMLElement, id: string, undo: TextUndoSta
       if (snap.mark) markStep(id, snap.mark);
       else markReviveLast(id);
     },
-    detach() { markFlush(id); offStore(); if (arrive) clearTimeout(arrive); window.removeEventListener(MARK_EVENT, onAsk); document.removeEventListener('selectionchange', onSelection); unsub(); markSetSelected(id, false); },
+    detach() { if (markBox(id)) closeBox(false); markFlush(id); offStore(); if (arrive) clearTimeout(arrive); window.removeEventListener(MARK_EVENT, onAsk); document.removeEventListener('selectionchange', onSelection); unsub(); markSetSelected(id, false); },
   };
 }

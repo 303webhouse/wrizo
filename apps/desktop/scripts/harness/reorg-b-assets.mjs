@@ -100,7 +100,9 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
   // ok('A1 the Sources tab\'s head reads "Sources (4)": every source of the Page\'s Sections', ids.links && head === 'Sources (4)', { ids, head });
   // ok('A1-S [successor] the Sources head reads "Assets (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Assets (5)', { ids, head });
-  ok('A1-S [successor] the Sources head reads "Sources (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Sources (5)', { ids, head });
+  // PARKED (Fable, Dec 23: the count stands beside the name with no brackets, as Marks and Story Bible have it; the drawing is menus round 2, 03):
+  // ok('A1-S [successor] the Sources head reads "Sources (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Sources (5)', { ids, head });
+  ok('A1-S2 [successor] the Sources head reads "Sources 5": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Sources 5', { ids, head });
 
   //>  const g0 = await app.evalJs(GROUPS);
   //>  const w1 = g0.find((g) => g.id === 'wb-1'), w2 = g0.find((g) => g.id === 'wb-2');

@@ -43,7 +43,7 @@ function load(text, globals = {}, mods = {}) {
 // (Dec 22: boxTombstones.ts imports carrySwatches.ts, which imports inkSwatches.ts - INK I2b; the real three, in that order, so an import is never stubbed away)
 const swatches = load(lf(fs.readFileSync(new URL('inkSwatches.ts', SRC), 'utf8')));
 const carry = load(lf(fs.readFileSync(new URL('carrySwatches.ts', SRC), 'utf8')), {}, { './inkSwatches': swatches });
-const tomb = load(lf(fs.readFileSync(new URL('boxTombstones.ts', SRC), 'utf8')), {}, { './carrySwatches': carry });
+const tomb = load(lf(fs.readFileSync(new URL('boxTombstones.ts', SRC), 'utf8')), {}, { './carrySwatches': carry, './boardLand': load(lf(fs.readFileSync(new URL('boardLand.ts', SRC), 'utf8')), {}, {}) });
 const KINDS = load(lf(fs.readFileSync(new URL('cardKinds.ts', SRC), 'utf8')), {}, { './boxTombstones': tomb });
 const findSrc = lf(fs.readFileSync(new URL('studioFind.ts', SRC), 'utf8'));
 const gateSrc = lf(fs.readFileSync(new URL('studioGate.ts', SRC), 'utf8'));
