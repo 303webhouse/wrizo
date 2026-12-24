@@ -2,7 +2,7 @@
 // none of the marks.
 //   F1  the page says it   F2  the Export window says the same
 // Run: node scripts/harness/figures-count-live-dec24.mjs   (from apps/desktop, built)
-process.env.WS_REORG = '1'; process.env.WS_MACHINA2 = 'default';
+process.env.WS_REORG = '1'; process.env.WS_FLUX3 = 'default';   // Flux's foot writes "21 words" out; Machina's Run counts lines by default
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -22,7 +22,7 @@ try {
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await fresh();
-    await ev("window.wrizoTheme.set('machina'); history.replaceState(null, '', '/?reorg=1#/'); null");
+    await ev("window.wrizoTheme.set('flux'); history.replaceState(null, '', '/?reorg=1#/'); null");
     await fresh();
     // 5 + (2 + 6) + (2 + 4) + 2 = 21 words of hers
     const PAGE = ['Opening words about the harbour.', '```figure:table Cargo landed\n| Port | Tons |\n| --- | --- |\n| Hull | 12 |\n| Leith | 140 |\n```', '```figure:chart bars Boats counted\nMay | 12\nJune | 40\n```', 'Closing words.'].join('\n\n');
@@ -33,9 +33,7 @@ try {
     await until("!!document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]') && !document.querySelector('.wz-splash')", 'the page', 60000);
     await sleep(1500);
     await app.mouseMove(600, 300); await sleep(600);
-    // Machina's foot is its Run: "21 / 250", the number alone
-    const run = await ev("(() => { const e = document.querySelector('.machina-run-count'); const m = e && /^(\\d+)\\s*\\/\\s*\\d+$/.exec(e.textContent.trim()); return m ? [{ n: Number(m[1]), in: 'machina-run-count', text: e.textContent.trim() }] : []; })()");
-    const onPage = [...(await said('body') || []), ...run];
+    const onPage = await said('body');
     ok('F1 the page says 21 words: her cells and captions, none of the marks', !!onPage && onPage.length > 0 && onPage.every((w) => w.n === 21), onPage);
 
     await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 1500);
