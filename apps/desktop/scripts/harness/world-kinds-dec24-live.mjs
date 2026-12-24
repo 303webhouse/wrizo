@@ -94,8 +94,13 @@ await withHarness(async (app) => {
   const offered = await ev(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const t = (c, s) => (c.querySelector(s)?.textContent || '').trim();
     return all.map((c) => ({ id: c.dataset.kindsPreset, name: t(c, '.wz-bp-name'), line: t(c, '.wz-bp-line'), makes: t(c, '.wz-bp-makes') })); })()`);
   await shot('world-kinds-door-1366');
-  const three = offered.slice(-3);
-  ok('K1: Rules, Canon, Factions stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions'])
+  // SUPERSEDED (TRUST, Dec 24: Words stands after them). The old line, verbatim:
+  // const three = offered.slice(-3);
+  const three = offered.slice(2, 5);
+// SUPERSEDED (TRUST, Dec 24: Words stands after Factions; Fable, 10:18 am). The old line, verbatim:
+//   ok('K1: Rules, Canon, Factions stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions'])
+//     && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
+  ok('K1 [successor: and Words] Rules, Canon, Factions and Words stand after Places, each with its name, line and what it adds', J(offered.map((o) => o.id)) === J(['people-and-houses', 'places', 'rules', 'canon', 'factions', 'words'])
     && J(three.map((o) => o.name)) === J(['Rules', 'Canon', 'Factions']) && three.every((o) => o.line && o.makes === 'Adds a kind and one Card'), offered);
 
   await press(PRESET('factions'), 900);

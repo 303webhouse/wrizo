@@ -16,8 +16,8 @@ import { MoveMark, TrashMark } from './menuMarks';
 // WHAT SHOWS (TRUST; Fable, Dec 24; the brief world-sections-build-brief-dec23.md section 3, pictures 02 and 09): the chosen world Section's own tools, in the Sections tab, with the page in full view
 // beside them. Whom the Page names and where it names them first, whom it does not (off until she ticks), and the order. Nothing here is written into the Section but her presses (pageSettings.builds).
 // TIP 3: five presses let something in for everyone listed; a person's ▾ holds the same for them alone, her words as they will print, Card Changed with Take It, and the Bio.
-const ALL: Record<Part, 'worldPartLines' | 'worldPartPortraits' | 'worldPartHouses' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames'> = { line: 'worldPartLines', portrait: 'worldPartPortraits', house: 'worldPartHouses', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullNames' };
-const ONE: Record<Part, 'worldPartLine' | 'worldPartPortrait' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullName'> = { line: 'worldPartLine', portrait: 'worldPartPortrait', house: 'worldPartHouse', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullName' };
+const ALL: Record<Part, 'worldPartLines' | 'worldPartPortraits' | 'worldPartHouses' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames' | 'wordFieldSaid' | 'wordFieldMeans' | 'wordFieldWhose'> = { line: 'worldPartLines', portrait: 'worldPartPortraits', house: 'worldPartHouses', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullNames', said: 'wordFieldSaid', means: 'wordFieldMeans', whose: 'wordFieldWhose' };
+const ONE: Record<Part, 'worldPartLine' | 'worldPartPortrait' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullName' | 'wordFieldSaid' | 'wordFieldMeans' | 'wordFieldWhose'> = { line: 'worldPartLine', portrait: 'worldPartPortrait', house: 'worldPartHouse', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullName', said: 'wordFieldSaid', means: 'wordFieldMeans', whose: 'wordFieldWhose' };
 
 export interface SectionNamed { id: string; name: string }
 export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canUp, canDown }: {
@@ -41,8 +41,8 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
   };
   const scope = projectOfEntry(now);
   const world = scope ? worldIn(scope, t) : null;
-  const boards = !world ? [] : who === 'place'
-    ? world.boards.filter((b) => b.id === builds.board.id || kindedCards(b).some((c) => c.kind === 'place'))
+  const boards = !world ? [] : who !== 'person'
+    ? world.boards.filter((b) => b.id === builds.board.id || kindedCards(b).some((c) => c.kind === who))
     : [world.room.people.board, ...world.room.people.others].flatMap((id) => world.boards.filter((b) => b.id === id && liveBoxes(b.boxes).length > 0));
   const named = cast.filter((r) => r.first), others = cast.filter((r) => !r.first);
   const q = find.trim().toLocaleLowerCase();
@@ -127,10 +127,12 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
       </div>
       <div className="wz-shows-group">
         <span>{t('worldInPage')} <span data-shows-count="in">{named.length}</span></span>
-        <select data-shows-order="" aria-label={t('worldOrder')} value={builds.order?.by ?? ''} onChange={(e) => { const by = e.target.value as '' | 'az'; press((b, at) => ({ ...b, order: { by: by || 'first', at } })); }}>
-          <option value="">{t('worldOrderFirst')}</option>
-          <option value="az">{t('worldOrderAz')}</option>
-        </select>
+        {who !== 'word' && (
+          <select data-shows-order="" aria-label={t('worldOrder')} value={builds.order?.by ?? ''} onChange={(e) => { const by = e.target.value as '' | 'az'; press((b, at) => ({ ...b, order: { by: by || 'first', at } })); }}>
+            <option value="">{t('worldOrderFirst')}</option>
+            <option value="az">{t('worldOrderAz')}</option>
+          </select>
+        )}
       </div>
       <ul className="wz-shows-list" data-shows-list="in">{named.map(row)}</ul>
       <div className="wz-shows-group">

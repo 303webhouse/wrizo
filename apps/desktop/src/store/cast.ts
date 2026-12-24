@@ -1,6 +1,6 @@
 import { liveBoxes } from './boxTombstones';
 import { nameKey } from './cardNames';
-import { plainLines } from './entryText';
+import { firstPlainLine, plainLines } from './entryText';
 import { isPictureField } from './peoplePickers';
 import { kindedCards, type BibleBoard } from './storyBible';
 import { findNames, nameLists } from './storyNames';
@@ -12,11 +12,12 @@ import { peopleRows } from './worldRoom';
 // (store/worldRoom.ts). Pure: nothing is read from the store and nothing is kept.
 
 /** What can be let in of one Person's Card. */
-export const PARTS = ['line', 'portrait', 'house', 'born', 'alsoCalled', 'fullName'] as const;   // the presses' own order (picture 04). A portrait is a picture: it follows the Board and is never held
+export const PARTS = ['line', 'portrait', 'house', 'born', 'alsoCalled', 'fullName', 'said', 'means', 'whose'] as const;   // the presses' own order (picture 04). A portrait is a picture: it follows the Board and is never held
 export type Part = typeof PARTS[number];
 /** PLACES ARE CHARACTERS FOR ANOTHER KIND (next-wave brief, part 2): her line, Picture and Also Called; a Place's Size, Condition, Terrain and Weather are never read here (they may be rolled words). */
-export type Who = 'person' | 'place';
-export const PARTS_OF: Record<Who, readonly Part[]> = { person: PARTS, place: ['line', 'portrait', 'alsoCalled'] };
+export type Who = 'person' | 'place' | 'word';
+/** A Word's line is the word, how it is said, what it means and whose (the Glossary; Fable, Dec 24, 10:18 am). */
+export const PARTS_OF: Record<Who, readonly Part[]> = { person: ['line', 'portrait', 'house', 'born', 'alsoCalled', 'fullName'], place: ['line', 'portrait', 'alsoCalled'], word: ['said', 'means', 'whose'] };
 /** Her own copy of a word let in; `was`: what the Card said then, only where hers differs. */
 export interface Held { mine: string; was?: string; at: string }
 export interface CardChoice {
@@ -46,6 +47,7 @@ export interface CastRow {
   held: Partial<Record<Part, Held>>;
   /** let in, and the Card says otherwise now */
   changed: Part[];
+  who: Who;
   /** her Card, or its Board, is in the Trash: what she let in stays, and nothing is drawn from the Card */
   trashed: boolean;
 }
@@ -61,7 +63,7 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
   const { lists, forms, parts } = nameLists([board]);
   const looked = [...forms, ...[...parts.values()].flat()];
   const found = sections.map((s) => findNames(s.text, looked));
-  const read: CardRead[] = who === 'person' ? peopleRows(board, boards) : placesOf(board, boards);
+  const read: CardRead[] = who === 'person' ? peopleRows(board, boards) : who === 'place' ? placesOf(board, boards) : wordsOf(board, boards);
   const people = new Map(read.map((r) => [r.card, r]));
   const rows = [...lists[who]].filter(([, p]) => !talk.has(p.card)).map(([key, p]): CastRow => {
     // a part of a name counts for a Person alone (the Names tab's rule)
@@ -79,13 +81,13 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
     const away = trashed.has(p.card);
     const facts: Record<Part, string> = away
       ? (Object.fromEntries(PARTS.map((k) => [k, k === 'portrait' ? '' : held[k]?.mine ?? ''])) as Record<Part, string>)
-      : { line: card?.words ?? '', portrait: card?.picture ?? '', house: card?.house?.name ?? '', born: card?.born ?? '', alsoCalled: others.join(', '), fullName: p.name };
+      : { line: card?.words ?? '', portrait: card?.picture ?? '', house: card?.house?.name ?? '', born: card?.born ?? '', alsoCalled: others.join(', '), fullName: p.name, said: card?.said ?? '', means: card?.means ?? '', whose: card?.whose ?? '' };
     return {
       card: p.card, name: p.name, shown,
       first: mentions.length ? { section: mentions[0].section, at: mentions[0].at } : null,
       others: said.filter((o) => o !== shown),
       on: choice?.who?.in ?? mentions.length > 0,
-      facts, show, held,
+      facts, show, held, who,
       changed: away ? [] : PARTS.filter((k) => k !== 'portrait' && show[k] && !!held[k] && facts[k] !== (held[k]!.was ?? held[k]!.mine)),
       trashed: away,
     };
@@ -96,7 +98,7 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
 }
 
 /** What a Section reads of one Card beyond its names (a Person's, as the World room reads them; a Place has no House and no birth). */
-interface CardRead { card: string; words: string; picture?: string; house?: { name: string }; born?: string }
+interface CardRead { card: string; words: string; picture?: string; house?: { name: string }; born?: string; said?: string; means?: string; whose?: string }
 /** Her Place Cards as a Section reads them: the words after the name, and the picture its Picture field points at. */
 function placesOf(board: BibleBoard, boards: readonly BibleBoard[]): CardRead[] {
   const all = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
@@ -104,6 +106,18 @@ function placesOf(board: BibleBoard, boards: readonly BibleBoard[]): CardRead[] 
     const link = Object.entries(card.fields ?? {}).find(([field]) => isPictureField(field))?.[1] as { e?: string; b?: string } | undefined;
     const picture = link?.e && link.b ? all.get(link.e)?.find((x) => x.id === link.b)?.file : undefined;
     return { card: card.id, words: plainLines(card.text ?? '').slice(1).join(' ').trim(), ...(picture ? { picture } : {}) };
+  });
+}
+
+/** Her Word Cards as the Glossary reads them: how it is said, what it means, and whose it is (the name of the Card its link reaches). */
+function wordsOf(board: BibleBoard, boards: readonly BibleBoard[]): CardRead[] {
+  const all = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
+  return kindedCards(board).filter((c) => c.kind === 'word').map(({ card }) => {
+    const f = (card.fields ?? {}) as Record<string, unknown>;
+    const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+    const link = f.whose as { e?: string; b?: string } | undefined;
+    const owner = link?.e && link.b ? all.get(link.e)?.find((x) => x.id === link.b) : undefined;
+    return { card: card.id, words: '', said: text(f.said), means: text(f.means), whose: owner ? firstPlainLine(owner.text ?? '') ?? '' : text(f.whose) };
   });
 }
 
@@ -117,6 +131,7 @@ const pictureOfRow = (r: CastRow): string | null => (r.show.portrait && r.facts.
 export interface CastEntry { card: string; text: string; portrait: string | null }
 export function castEntries(rows: readonly CastRow[], say: (k: 'worldBorn' | 'worldAlsoCalled') => string): CastEntry[] {
   return rows.filter((r) => r.on).map((r) => {
+    if (r.who === 'word') return { card: r.card, text: [`**${r.shown}**`, value(r, 'said'), value(r, 'means'), value(r, 'whose')].filter(Boolean).join(' · '), portrait: null };   // a Glossary's line
     const house = value(r, 'house'), born = value(r, 'born'), alsoCalled = value(r, 'alsoCalled');
     const text = [`**${value(r, 'fullName') || r.shown}**${house ? ` *${house}*` : ''}`, born && say('worldBorn').replace('{v}', born), alsoCalled && say('worldAlsoCalled').replace('{v}', alsoCalled), value(r, 'line')].filter(Boolean).join('\n');
     return { card: r.card, text, portrait: pictureOfRow(r) };
@@ -127,5 +142,6 @@ export const castOpen = (rows: readonly CastRow[]): boolean => rows.some((r) => 
 
 /** The Section's words. Names alone stand centred, as in a playbill; the moment anything more is let in they stand at the left, each person's name, then what she let in, a line apart. */
 export function castText(rows: readonly CastRow[], say: (k: 'worldBorn' | 'worldAlsoCalled') => string): string {
-  return castOpen(rows) ? castEntries(rows, say).map((e) => e.text).join('\n\n') : castLines(rows).map((n) => `>< ${n}`).join('\n');
+  const lineEach = rows.some((r) => r.who === 'word');
+  return castOpen(rows) ? castEntries(rows, say).map((e) => e.text).join(lineEach ? '\n' : '\n\n') : castLines(rows).map((n) => `>< ${n}`).join('\n');
 }

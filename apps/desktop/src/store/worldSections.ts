@@ -8,9 +8,9 @@ import { eventsOf, shows, timelineMarkdown, type EventNow, type EventShown, type
 // A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
 // presses are all it keeps (pageSettings.builds, joined across devices by store/carryBuilds.ts), and its page is worked out when she opens it and when it goes out. Her own words in it always win.
 
-export type WorldKind = 'characters' | 'places' | 'timeline' | 'map' | 'tree';
+export type WorldKind = 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary';
 /** The two kinds that list her Cards by name (store/cast.ts), and whom each lists. */
-export const listsWho = (b: { kind: WorldKind } | null | undefined): 'person' | 'place' | null => (b?.kind === 'characters' ? 'person' : b?.kind === 'places' ? 'place' : null);
+export const listsWho = (b: { kind: WorldKind } | null | undefined): 'person' | 'place' | 'word' | null => (b?.kind === 'characters' ? 'person' : b?.kind === 'places' ? 'place' : b?.kind === 'glossary' ? 'word' : null);
 export interface Builds {
   kind: WorldKind;
   board: { id: string; at: string };
@@ -63,7 +63,7 @@ export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
   const key = JSON.stringify([e.id, b, boxes, [...trashed], linked, sections]);
   if (last?.key === key) return last.rows;
   const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards, [{ id: board.id, name: '', boxes }, ...linked], trashed, who);
-  if (b.order?.by === 'az') rows.sort((x, y) => x.shown.localeCompare(y.shown));
+  if (b.order?.by === 'az' || who === 'word') rows.sort((x, y) => x.shown.localeCompare(y.shown));   // a Glossary is A to Z, always
   last = { key, rows };
   return rows;
 }

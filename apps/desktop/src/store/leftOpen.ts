@@ -4,7 +4,7 @@ import { kindsOn, rowsOfCard } from './cardKinds';
 import type { DeskTermId } from './lexicon/terms';
 import type { Box } from '../types';
 
-export type AskedKind = 'person' | 'house' | 'place' | 'event';
+export type AskedKind = 'person' | 'house' | 'place' | 'event' | 'word';
 type Asks = Readonly<Record<string, DeskTermId>>;
 /** by the line's id, per kind; `picture` names the line the portrait stands for */
 const ASKS: Record<AskedKind, { picture?: string; portrait?: DeskTermId; lines: Asks }> = {
@@ -12,6 +12,7 @@ const ASKS: Record<AskedKind, { picture?: string; portrait?: DeskTermId; lines: 
   house: { picture: 'crest', portrait: 'openCrest', lines: { history: 'openHistoryHouse', seat: 'openSeat' } },
   place: { picture: 'picture', portrait: 'openPicture', lines: { alsocalled: 'openAlsoCalled', size: 'openSize', condition: 'openCondition', terrain: 'openTerrain', weather: 'openWeather', history: 'openHistoryPlace' } },
   event: { lines: { when: 'openWhen' } },
+  word: { lines: { alsocalled: 'openWordAlso', means: 'openWordMeans', said: 'openWordSaid', whose: 'openWordWhose' } },
 };
 
 const plain = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -23,6 +24,7 @@ export function askedKind(boxes: Box[], card: Box, eventWord = 'Event'): AskedKi
   if (card.cardKind === 'house' || name === 'house') return 'house';
   if (card.cardKind === 'studio-place' || name === 'place') return 'place';
   if (card.cardKind === 'event' || name === plain(eventWord)) return 'event';
+  if (card.cardKind === 'word' || name === 'word') return 'word';
   return null;
 }
 

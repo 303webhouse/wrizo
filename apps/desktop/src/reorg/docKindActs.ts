@@ -77,7 +77,7 @@ export function addSpecialPart(entryId: string, kind: SpecialKind): SpecialResul
 
 /** A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts): one of each kind a Doc, at the front after the Special Parts that lead it (the brief: "after the Title Page and Contents"); the Timeline at the
  *  back, before the sources. It is made with no words: what it shows is worked out from the Board and from what the other Sections say. */
-export function addWorldSection(entryId: string, kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree', boardId: string, name: string): SpecialResult {
+export function addWorldSection(entryId: string, kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary', boardId: string, name: string): SpecialResult {
   if (!getJournalEntry(entryId)) return { ok: false, reason: 'unknown' };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
@@ -89,7 +89,7 @@ export function addWorldSection(entryId: string, kind: 'characters' | 'places' |
     const s = specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template });
     // characters and the map: after the Special Parts that lead, the map before the characters; the timeline: after every Part before the first sources
     const map = kind === 'characters' && buildsOf(getJournalEntry(p.id))?.kind === 'map';
-    if (kind === 'timeline' || kind === 'places' || kind === 'tree' ? s !== 'sources' : (s && s !== 'sources' && s !== 'appendix') || map) afterId = p.id; else break;   // Places stand at the back
+    if (kind === 'timeline' || kind === 'places' || kind === 'tree' || kind === 'glossary' ? s !== 'sources' : (s && s !== 'sources' && s !== 'appendix') || map) afterId = p.id; else break;   // Places stand at the back
   }
   const id = newPart(doc.docId, { afterId, name, template: null, level: 0 });
   if (!id) return { ok: false, reason: 'no-doc' };
