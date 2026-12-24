@@ -838,7 +838,7 @@ if (process.env.HARNESS_PARKED === '1') {
     parkedChecks.push({ name: `PARKED (was "S4 @${o.width}px: the text measure is UNCHANGED — mode-scroll's own content-box width still equals mode-page's own content-box width, exactly the equivalence the pre-fix (zero-padding) markup guaranteed by construction") — page-size r3: the rects are painted px, the paddings layout px; live successor: S4 [r3 successor] @${o.width}px (text measure, layout px)`,
       pass: o.k > 0 && Math.abs(o.k - 1) > 0.001 && Math.abs(o.scrollContentWidth - o.pageContentWidth) >= 1 && Math.abs(o.layoutScrollContentWidth + o.layoutPadExtra - o.layoutPageContentWidth) < 1, detail: JSON.stringify(o) });
     parkedChecks.push({ name: `PARKED (was "S4 @${o.width}px: the LEFT edge of the writing area is untouched (only the right side moved, per Nick's own words)") — page-size r3: same painted-vs-layout mix; live successor: S4 [r3 successor] @${o.width}px (left edge, layout px)`,
-      pass: o.k > 0 && Math.abs(o.k - 1) > 0.001 && Math.abs(o.scrollLeft - o.pageContentLeft) >= 1 && Math.abs(o.layoutScrollLeft - o.layoutPageContentLeft) < 1, detail: JSON.stringify(o) });
+      pass: o.k > 0 && Math.abs(o.k - 1) > 0.001 && Math.abs(o.scrollLeft - o.pageContentLeft) >= 1 && Math.abs(o.layoutScrollLeft + o.layoutScrollPadLeft - o.layoutPageContentLeft) < 1, detail: JSON.stringify(o) });
   }
   // eslint-disable-next-line no-console
   console.log(JSON.stringify(parkedChecks, null, 2));
