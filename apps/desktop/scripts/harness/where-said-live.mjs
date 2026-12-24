@@ -197,8 +197,8 @@ await withHarness(async (app) => {
   await press('[data-said-card]', 2200);
   const onCard = await ev("document.querySelector('[data-said-oncard-row]')?.textContent ?? null");
   // D18: the row's width against its Card's
-  const wide = await ev("(() => { const r = document.querySelector('[data-said-oncard]'); const card = r && r.closest('.board-popup'); return card ? { face: card.classList.contains('board-popup--face'), row: Math.round(r.getBoundingClientRect().width), card: Math.round(card.getBoundingClientRect().width) } : null; })()");
-  ok('D18 on a Card with a face the row runs the Card\'s whole width', !!wide && wide.row > wide.card * 0.8, { wide });
+  const wide = await ev("(() => { const r = document.querySelector('[data-said-oncard]'); const card = r && r.closest('.board-popup'); const panel = card && card.querySelector(':scope > .wz-cf-panel'); return card ? { face: card.classList.contains('board-popup--face'), row: Math.round(r.getBoundingClientRect().width), card: Math.round(card.getBoundingClientRect().width), panel: Math.round(panel ? panel.getBoundingClientRect().width : 0) } : null; })()");
+  ok('D18 on a Card with a face the row runs the Card\'s whole width (beside its panel)', !!wide && wide.row > (wide.card - wide.panel) * 0.8, { wide });
   await press('[data-said-oncard-row]', 700);
   await ev("Array.from(document.querySelectorAll('[data-said-oncard] [data-said-line]')).forEach((b) => b.setAttribute('data-w', b.textContent)); null");
   const under = await ev("Array.from(document.querySelectorAll('[data-said-oncard] [data-said-line]')).map((l) => l.textContent)");
@@ -250,11 +250,14 @@ await withHarness(async (app) => {
   await openBack();
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 4 });
   await sleep(600);
+  // the menu's own cost on so long a Page: a lens opened (a plain redraw of Feedback), timed the same way
+  const own = await ev(`new Promise((done) => { const head = document.querySelector('.wz-lens-head'); if (!head) { done(null); return; } const t0 = performance.now(); head.click(); const look = () => { if (document.querySelector('.wz-lens-prompts')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
+  await sleep(1200);
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
   const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
-  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts });
+  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
