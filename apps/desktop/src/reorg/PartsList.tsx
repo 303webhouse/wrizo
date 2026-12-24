@@ -14,6 +14,7 @@ import { isSessionSection } from './story/sessionStory';
 import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
 import { MoveMark, TrashMark } from './menuMarks';
+import { WhatShows } from './WhatShows';
 import { requestDelete } from '../store/deleteGate';
 import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
@@ -532,6 +533,19 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const hp = parts[here - 1];
   const [hs, he] = hp ? run(here - 1) : [0, 0];
   const hcap = here <= 1 ? 0 : Math.min(MAX_PART_LEVEL, parts[here - 2].level + 1);
+  // WHAT SHOWS (./WhatShows.tsx): on a Section from her world the tab is that Section's own tools, until she goes back to the list
+  const [listFor, setListFor] = useState<string | null>(null);
+  const hereRow = parts.find((p) => p.id === latest.id);
+  if (menus && docId && hereRow && listFor !== latest.id && buildsWorld(latest)) {
+    const [s, e] = run(hereRow.n - 1);
+    return (
+      <section ref={listRef} className="reorg-parts" data-reorg-parts aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
+        <WhatShows entry={latest} sections={parts.map((p) => ({ id: p.id, name: p.name || t('reorgUntitled') }))} onBack={() => setListFor(latest.id)}
+          canUp={s > 0} canDown={e < parts.length} onUp={() => move(hereRow, -1)} onDown={() => move(hereRow, 1)} onTrash={() => trash(hereRow)} />
+      </section>
+    );
+  }
+
   return (
     <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
       {/* TWO DOORS (Fable, Dec 22; picture 09): Presets on the heading; Special Sections beside New Section. The box that stood above the heading is gone (./DocKindMenu.tsx) */}

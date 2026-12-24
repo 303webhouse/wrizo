@@ -10,6 +10,8 @@ export type WorldKind = 'characters' | 'timeline' | 'map';
 export interface Builds {
   kind: WorldKind;
   board: { id: string; at: string };
+  /** the order, if not as they first appear */
+  order?: { by: 'first' | 'az'; at: string };
   /** whom she let in or took off, by Card; absent: the Page decides */
   cards?: CastChoices;
   /** Edit It Yourself: what showed became her words */
@@ -37,7 +39,8 @@ function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[]
 export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
   const b = buildsOf(e), board = b ? getJournalEntry(b.board.id) : null;
   if (!b || !board) return [];
-  return castOf({ id: board.id, name: '', boxes: liveBoxes(board.boxes) }, saying(e, ids), b.cards);
+  const rows = castOf({ id: board.id, name: '', boxes: liveBoxes(board.boxes) }, saying(e, ids), b.cards);
+  return b.order?.by === 'az' ? rows.sort((x, y) => x.shown.localeCompare(y.shown)) : rows;
 }
 /** The words the Section stands as: each name on its own line, centred, as in a playbill. */
 export const worldText = (e: Sec, ids?: readonly string[]): string => castLines(worldCast(e, ids)).map((n) => `>< ${n}`).join('\n');

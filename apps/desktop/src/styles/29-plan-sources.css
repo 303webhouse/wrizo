@@ -74,6 +74,22 @@
 .reorg-parts-list .reorg-parts-builds{ text-transform:uppercase; letter-spacing:.06em; border:1px solid currentColor; padding:0 5px; }
 .reorg-dockind-world{ font-family:var(--font-chromeLabel, monospace); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-mid); padding:8px 0 2px; border-top:1px solid var(--ink-border-strong); margin-top:4px; }
 .reorg-dockind-count{ margin-left:auto; padding-left:12px; color:var(--text-mid); }
+/* WHAT SHOWS (reorg/WhatShows.tsx): the chosen Section's own tools in the Sections tab */
+.wz-shows{ display:flex; flex-direction:column; gap:8px; min-height:0; overflow:auto; font-family:var(--font-ui); font-size:var(--drawn-words, 14px); color:var(--text-hi); }
+.wz-shows-head{ display:flex; align-items:center; gap:4px; }
+.wz-shows-title{ flex:1 1 auto; min-width:0; text-transform:uppercase; letter-spacing:.08em; font-size:.85em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-shows-from, .wz-shows-group{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.wz-shows-from label{ display:flex; align-items:center; gap:10px; color:var(--text-mid); }
+.wz-shows-group{ color:var(--text-mid); margin-top:6px; }
+.wz-shows select, .wz-shows-find{ font:inherit; color:var(--text-hi); background:var(--drawn-fill, transparent); border:0; padding:4px 8px; min-height:var(--drawn-h, 30px); min-width:0; }
+.wz-shows-find{ width:11em; }
+.wz-shows-list{ list-style:none; margin:0; padding:0; }
+.wz-shows-row label{ display:flex; align-items:flex-start; gap:10px; padding:5px 0; cursor:pointer; }
+.wz-shows-row input{ margin-top:.2em; flex:none; }
+.wz-shows-who{ display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+.wz-shows-name{ font-weight:700; }
+.wz-shows-list.is-out .wz-shows-name{ font-weight:400; color:var(--text-mid); }
+.wz-shows-where{ font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--text-mid); }
 .wz-built-head button, .wz-built-back button{ border:0; background:none; padding:2px 0; font:inherit; color:inherit; cursor:pointer; }
 .wz-built-head button:is(:hover, :focus-visible), .wz-built-back button:is(:hover, :focus-visible){ color:var(--ink-on-paper); text-decoration:underline; }
 /* at a wide screen the foot is shrunk so it paints 15 (56-size-s4b.css): the head and the way back are the same hand, by the same sum; Nomad's foot end is .85 of 11 */
