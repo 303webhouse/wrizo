@@ -37,7 +37,7 @@ try {
   const walk = (mod, keep) => mod.walkRun([unit(0, 4, keep), unit(100, 4, keep)], 60).breaks;
   ok('V2 a stanza that does not fit at the foot starts the next page whole (without the rule it splits)', JSON.stringify(walk(V, true)) === '[100]' && JSON.stringify(walk(V, false)) === '[120]', JSON.stringify([walk(V, true), walk(V, false)]));
   const long = V.walkRun([unit(0, 2, true), unit(100, 9, true)], 60).breaks;
-  ok('V2b a stanza longer than a page still breaks across pages', long.length >= 2 && long[0] === 100 && long[1] > 100, JSON.stringify(long));
+  ok('V2b a stanza longer than a page still breaks across pages', JSON.stringify(long) === '[140]', JSON.stringify(long));   // it flows from where it stands: the one break falls inside it
 
   // the files: two poems, one heading, stanzas
   const two = (mod, on) => {

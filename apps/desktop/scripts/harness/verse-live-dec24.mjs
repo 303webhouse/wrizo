@@ -51,7 +51,7 @@ try {
 
     // a line added after her second line: every number below moves by one
     await ev("document.querySelector('.forward-only-editor').focus(); null"); await sleep(600);   // focus puts the caret at the end by itself; only then is it moved
-    await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const row = [...ed.querySelectorAll('.wz-row')][3]; const r = document.createRange(); r.selectNodeContents(row); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()`);
+    await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const row = [...ed.querySelectorAll('.wz-row')][3]; const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let n, last = null; while ((n = w.nextNode())) last = n; const r = document.createRange(); r.setStart(last, last.nodeValue.length); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()`);
     await sleep(400);
     await app.typeKeys('\nand one more line');
     await sleep(900);
