@@ -46,6 +46,7 @@ export function PrintWith({ pages, disabled, children }: { pages: (() => Promise
       document.head.appendChild(paper);
       document.body.classList.add('wz-printing');
       window.print();
+      busy.current = false;   // the printer can be pressed again even where the computer never says its print window closed
     });
     return () => { live = false; busy.current = false; window.removeEventListener('afterprint', done); paper.remove(); document.body.classList.remove('wz-printing'); };
   }, [job]);
