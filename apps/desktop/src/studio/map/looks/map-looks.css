@@ -84,6 +84,8 @@
 .board-canvas:has(> canvas[data-map-look='chart']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#1F2428; }
 .board-canvas:has(> canvas[data-map-look='hex']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#2C2A24; }
 .board-canvas:has(> canvas[data-map-look='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
+/* Arbor's first lines are on its parchment too (looks/first.ts): her ink over them is the same */
+.board-canvas:has(> canvas[data-map-land][data-first='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
 .board-canvas:has(> canvas[data-map-look='flux']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#FFFFFF; }
 /* UNDER FLUX'S LOOK the line at the Board's foot and the hint at its head take the look's paper (VISUAL-B; Fable, Dec 23, 10:55 pm: they stood white on the dark sheet) */
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux3-tele{ background:#0B1B2A; border-top-color:#1F5878; color:#7FB8D8; }
