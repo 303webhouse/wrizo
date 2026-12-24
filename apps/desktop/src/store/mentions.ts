@@ -84,10 +84,15 @@ export function sentencesOf(text: string): [number, number][] {
   return out;
 }
 
+/** Which sentence holds a place (the last that begins at or before it). */
+function spanAt(spans: [number, number][], x: number): number {
+  let lo = 0, hi = spans.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (spans[mid][0] <= x) lo = mid; else hi = mid - 1; }
+  return lo;
+}
 /** The sentence a place stands in: from the first sentence that holds `at` to the last that holds `end`. A heading, a cue and the like are one line, so one sentence. */
 function around(spans: [number, number][], at: number, end: number): [number, number] {
-  const find = (x: number): number => { let lo = 0, hi = spans.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (spans[mid][0] <= x) lo = mid; else hi = mid - 1; } return lo; };
-  const a = spans[find(at)], b = spans[find(Math.max(at, end - 1))];
+  const a = spans[spanAt(spans, at)], b = spans[spanAt(spans, Math.max(at, end - 1))];
   return [Math.min(a[0], at), Math.max(b[1], end)];
 }
 
@@ -106,6 +111,45 @@ function eachText(pages: readonly MentionPage[], read: (page: string, section: s
 }
 const spansOf = (text: string, whole: boolean): [number, number][] => (whole ? [[0, text.trimEnd().length]] : sentencesOf(text));
 
+// ONE PASS TO FIND WHERE TO LOOK (the screen opens on a press: 300,000 words must not wait). findNames is still the only rule of what a name is; it is given just the sentences a name could stand in: those holding the
+// first word of one of the forms. A form's words are letters and digits; apostrophes and hyphens part them, as they do in the words read.
+const WORD = /[\p{L}\p{M}\p{N}]+/gu;
+const NOT_PLAIN = /[^\x00-\x7f]/;
+function headsOf(forms: readonly string[]): Set<string> {
+  const out = new Set<string>();
+  for (const f of forms) { const head = (wordsOf(f)[0] ?? '').match(/[\p{L}\p{M}\p{N}]+/u)?.[0]; if (head) out.add(head.normalize('NFC').toLowerCase()); }
+  return out;
+}
+
+interface Found { at: number; end: number; key: string; from: number; to: number }
+/** Every name of these forms in one piece of her words, with the sentence it stands in. */
+function namesIn(text: string, whole: boolean, forms: readonly string[], heads: ReadonlySet<string>): Found[] {
+  let spans: [number, number][] | null = null;
+  const near = new Set<number>();
+  WORD.lastIndex = 0;
+  for (let w = WORD.exec(text); w; w = WORD.exec(text)) {
+    const low = w[0].toLowerCase();
+    if (!heads.has(low) && !(NOT_PLAIN.test(low) && heads.has(low.normalize('NFC')))) continue;
+    spans ??= spansOf(text, whole);
+    if (!spans.length) return [];
+    near.add(spanAt(spans, w.index));
+  }
+  const out: Found[] = [];
+  if (!spans) return out;
+  for (const i of [...near].sort((a, b) => a - b)) {
+    const [a, b] = spans[i], next = spans[i + 1];
+    // a name whose own stop parts two sentences is still found: the next one is read with this, unless a line ends between them
+    const upTo = next && !text.slice(b, next[0]).includes('\n') ? next[1] : b;
+    for (const f of findNames(text.slice(a, upTo), forms)) {
+      const at = a + f.at, end = a + f.end;
+      if (at >= b) continue;   // the next sentence's own
+      const [from, to] = around(spans, at, end);
+      out.push({ at, end, key: f.key, from, to });
+    }
+  }
+  return out;
+}
+
 /** Every mention of this Card through these Pages. `others` are the forms of other Cards that could overlap it (`cardForms`): a longer name wins where they do. */
 export function mentionsOf(card: MentionCard, pages: readonly MentionPage[], others: readonly string[] = []): Slip[] {
   const own = [card.name, ...(card.also ?? [])];
@@ -114,14 +158,11 @@ export function mentionsOf(card: MentionCard, pages: readonly MentionPage[], oth
   const partKeys = new Set(parts.map(nameKey));
   const forms = [...own, ...parts, ...others];
   const out: Slip[] = [];
+  const heads = headsOf([...own, ...parts]);
   eachText(pages, (page, section, element, text, whole) => {
-    const found = findNames(text, forms).filter((f) => ownKeys.has(f.key) || partKeys.has(f.key));
-    if (!found.length) return;
-    const spans = spansOf(text, whole);
-    if (!spans.length) return;
-    for (const f of found) {
-      const [from, to] = around(spans, f.at, f.end);
-      out.push({ page, section, element, at: f.at, end: f.end, from, to, sentence: text.slice(from, to), part: !ownKeys.has(f.key) });
+    for (const f of namesIn(text, whole, forms, heads)) {
+      if (!ownKeys.has(f.key) && !partKeys.has(f.key)) continue;
+      out.push({ page, section, element, at: f.at, end: f.end, from: f.from, to: f.to, sentence: text.slice(f.from, f.to), part: !ownKeys.has(f.key) });
     }
   });
   return out;
@@ -146,7 +187,8 @@ export function linesOf(slips: readonly Slip[]): Line[] {
 /** A Person or a Place in the list: how many lines name it, on how many Pages, and where it is first named on the Page she is on (`firstHere`, null where it is not). */
 export interface SaidRow { board: string; card: string; name: string; also: string[]; kind: 'person' | 'place'; lines: number; pages: number; firstHere: number | null }
 
-/** Every Person and Place Card with its count, in one walk over her words (the Names tab's lists and forms, so a row counts what the Card's own reading finds). `here` is the Page she is on. */
+/** Every Person and Place Card with its count, in one walk over her words. It counts as the Names tab does: her Card's name and Also Called, never a first name alone until she has pressed Count Them Too
+ *  (which writes it in Also Called); those first names are still looked for, so a longer name keeps its own. `here` is the Page she is on. */
 export function mentionRows(boards: readonly BibleBoard[], pages: readonly MentionPage[], here: string): SaidRow[] {
   const { lists, forms, parts } = nameLists(boards);
   const named = namedCards(boards);
@@ -158,21 +200,19 @@ export function mentionRows(boards: readonly BibleBoard[], pages: readonly Menti
       const also = [...new Set(named.filter((c) => nameKey(c.name) === rowKey).flatMap((c) => c.also))];
       const counted: Counted = { board: row.board, card: row.card, name: row.name, also, kind, lines: 0, pages: 0, firstHere: null, seen: new Set(), on: new Set() };
       rows.push(counted);
-      for (const key of new Set([...row.keys, ...(kind === 'person' ? parts.get(rowKey) ?? [] : []).map(nameKey)])) byKey.set(key, [...(byKey.get(key) ?? []), counted]);
+      for (const key of row.keys) byKey.set(key, [...(byKey.get(key) ?? []), counted]);
     }
   }
   const all = [...forms, ...[...parts.values()].flat()];
+  const heads = headsOf(forms);
   let order = 0;
   eachText(pages, (page, section, element, text, whole) => {
-    const found = findNames(text, all).filter((f) => byKey.has(f.key));
-    if (!found.length) return;
-    const spans = spansOf(text, whole);
-    if (!spans.length) return;
-    for (const f of found) {
-      const [from] = around(spans, f.at, f.end);
+    for (const f of namesIn(text, whole, all, heads)) {
+      const named = byKey.get(f.key);
+      if (!named) continue;
       order += 1;
-      for (const row of byKey.get(f.key) as Counted[]) {
-        row.seen.add(`${section} ${element ?? ''} ${from}`);
+      for (const row of named) {
+        row.seen.add(`${section} ${element ?? ''} ${f.from}`);
         row.on.add(page);
         if (page === here && row.firstHere === null) row.firstHere = order;
       }

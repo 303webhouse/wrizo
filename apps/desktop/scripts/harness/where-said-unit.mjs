@@ -34,12 +34,12 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 16;
+const WANT = 17;
 if (!fs.existsSync(path.join(SRC, 'store', 'mentions.ts'))) {
   console.log('FAIL  src/store/mentions.ts does not exist yet\n\nWHERE-SAID-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
-const res = await build({ stdin: { contents: "export * from './store/mentions'; export { storyNames } from './store/storyNames';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+const res = await build({ stdin: { contents: "export * from './store/mentions'; export { storyNames, findNames } from './store/storyNames';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 
 const T = '2026-04-01T00:00:00.000Z';
@@ -152,14 +152,33 @@ run('W13: 300,000 words in sixty Sections are read quickly', () => {
   return [n > 0 && mid < 100, `${n} slips, ${Math.round(mid)} ms`];
 });
 
-run('W14: one row for each Person and Place, with the lines that name it and the Pages they are on, as the Card\'s own reading finds them', () => {
+// SUCCESSOR (continuity-build-brief-dec23.md, 7:35 pm: a first name is counted once she has pressed Count Them Too, as in the Names tab). The former check, verbatim:
+//> run('W14: one row for each Person and Place, with the lines that name it and the Pages they are on, as the Card\'s own reading finds them', () => {
+//>   const bs = [board('a', P('m', 'Maren Oake', 'Mare'), P('s', 'Sela'), L('h', 'Harbour'), H('x', 'Oake'), card('n', 'A note about Maren'))];
+//>   const pages = [page('p1', 'Maren Oake saw the Harbour. Maren, said Sela. Mare and Maren Oake left.'), page('p2', 'The Harbour was shut.', 'Sela waited by the Harbour. Sela waited.'), page('p3', 'Nothing.')];
+//>   const rows = m.mentionRows(bs, pages, 'p2');
+//>   const got = rows.map((r) => [r.name, r.kind, r.lines, r.pages, r.firstHere !== null]).sort();
+//>   const want = [['Harbour', 'place', 3, 2, true], ['Maren Oake', 'person', 3, 1, false], ['Sela', 'person', 3, 2, true]];
+//>   const agree = rows.every((r) => m.linesOf(of(bs, r.board, r.card, pages)).length === r.lines);
+//>   return [J(got) === J(want) && agree, J([got, agree])];
+//> });
+run('W14: one row for each Person and Place, counted as the Names tab counts: the Card\'s name and Also Called, never a first name alone', () => {
   const bs = [board('a', P('m', 'Maren Oake', 'Mare'), P('s', 'Sela'), L('h', 'Harbour'), H('x', 'Oake'), card('n', 'A note about Maren'))];
   const pages = [page('p1', 'Maren Oake saw the Harbour. Maren, said Sela. Mare and Maren Oake left.'), page('p2', 'The Harbour was shut.', 'Sela waited by the Harbour. Sela waited.'), page('p3', 'Nothing.')];
   const rows = m.mentionRows(bs, pages, 'p2');
   const got = rows.map((r) => [r.name, r.kind, r.lines, r.pages, r.firstHere !== null]).sort();
-  const want = [['Harbour', 'place', 3, 2, true], ['Maren Oake', 'person', 3, 1, false], ['Sela', 'person', 3, 2, true]];
-  const agree = rows.every((r) => m.linesOf(of(bs, r.board, r.card, pages)).length === r.lines);
+  const want = [['Harbour', 'place', 3, 2, true], ['Maren Oake', 'person', 2, 1, false], ['Sela', 'person', 3, 2, true]];
+  const agree = rows.every((r) => { const f = m.cardForms(bs, r.board, r.card); return m.linesOf(m.mentionsOf({ name: f.card.name, also: f.card.also }, pages, [...f.others, ...f.card.parts])).length === r.lines; });
   return [J(got) === J(want) && agree, J([got, agree])];
+});
+run('W17: the sentence search finds what the whole text would: a name after a title\'s stop, at a sentence\'s start, across many sentences', () => {
+  const bs = [board('a', P('m', 'Mr. Oake'), P('t', 'Tess'))];
+  const text = 'Then Mr. Oake came. Tess left. A long line with nobody in it. TESS! "Tess," he said. Nobody. Mr. Oake.';
+  const pages = [page('p', text)];
+  const oake = of(bs, 'a', 'm', pages).map((s) => [s.at, s.sentence]), tess = of(bs, 'a', 't', pages).map((s) => s.sentence);
+  const whole = m.findNames(text, ['Mr. Oake', 'Tess']).map((f) => f.at).sort((a, b) => a - b);
+  const mine = [...of(bs, 'a', 'm', pages), ...of(bs, 'a', 't', pages)].map((s) => s.at).sort((a, b) => a - b);
+  return [J(mine) === J(whole) && J(tess) === J(['Tess left.', 'TESS!', '"Tess," he said.']) && oake.length === 2, J([mine, whole, oake, tess])];
 });
 run('W15: one line for each sentence, with every name in it marked', () => {
   const bs = [board('a', P('m', 'Maren Oake', 'Mare'))];
