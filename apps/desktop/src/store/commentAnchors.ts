@@ -85,7 +85,18 @@ export function anchorComments(page: JournalEntry, add: (note: string) => number
     for (let again = 0; again < 2; again += 1) for (const h of holes) if (q > h.x && q < h.y) q = end ? h.to : h.from;
     return q;
   };
-  const startIn = (p: number): number | null => { const s = spans.find(([, b]) => p < b); return s ? Math.max(p, s[0]) : null; };
+  // a start clamped to a line's first word can land inside a stretch that began in the line's front (the gap before a citation is the front's own space): it goes past it
+  const startIn = (p: number): number | null => {
+    let q = p;
+    for (let again = 0; again < 4; again += 1) {
+      const s = spans.find(([, b]) => q < b);
+      if (!s) return null;
+      const c = Math.max(q, s[0]), h = holes.find((x) => c > x.x && c < x.y);
+      if (!h) return c;
+      q = h.to;
+    }
+    return null;
+  };
   const endIn = (p: number): number | null => { for (let i = spans.length - 1; i >= 0; i -= 1) if (p > spans[i][0]) return Math.min(p, spans[i][1]); return null; };
 
   const puts: Put[] = [];
