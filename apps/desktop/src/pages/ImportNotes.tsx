@@ -7,7 +7,7 @@ import { useDeskFrameViewport } from '../components/DeskFrame';
 import { BackIcon, DownIcon, TickIcon } from '../reorg/exportArt';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { planNotes, type NoteFile, type NotesPlan } from '../store/notesFolder';
-import { makeNotes, roomFor, undoNotes, type Made } from '../store/notesImport';
+import { makeNotes, projectName, roomFor, undoNotes, type Made } from '../store/notesImport';
 import { getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { askReturn } from '../store/wayBack';
@@ -114,7 +114,7 @@ export default function ImportNotes() {
     const cards = p.notes.length - p.pages.length;
     return (
       <ul className="wz-folder-makes" data-folder-makes>
-        {row('project', 1, <FolderIcon />, say('folderProjectRow', { name: p.title }), t('folderProjectWhy'))}
+        {row('project', 1, <FolderIcon />, say('folderProjectRow', { name: projectName(p.title) }), t('folderProjectWhy'))}
         {p.boards.length > 0 && row('boards', p.boards.length, <BoardIcon />, t(p.boards.length === 1 ? 'folderBoardOne' : 'folderBoardMany'), t('folderBoardsWhy'))}
         {cards > 0 && row('cards', cards, <CardIcon />, t(cards === 1 ? 'folderCardOne' : 'folderCardMany'), t('folderCardsWhy'))}
         {p.pages.length > 0 && row('pages', p.pages.length, <FileIcon />, t(p.pages.length === 1 ? 'folderPageOne' : 'folderPageMany'), t('folderPagesWhy'))}

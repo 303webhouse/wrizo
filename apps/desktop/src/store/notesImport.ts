@@ -5,11 +5,16 @@ import type { Box, PageLink } from '../types';
 import { deskTerm } from './deskLexicon';
 import { planBytes, type NotesPlan, type PlannedNote } from './notesFolder';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
-import { createBinder, createJournalPage, flushNow, generateId, getJournalEntry, saveJournalEntry, softDeleteEntry, softDeleteProject } from './persistence';
+import { createDrawer, createJournalPage, flushNow, generateId, getDrawers, getJournalEntry, saveJournalEntry, softDeleteDrawer, softDeleteEntry, softDeleteProject } from './persistence';
+import { ensureSet } from './place';
+import { freeName } from '../reorg/projects/projectGuideActs';
 import { STORAGE_ASSUMED_QUOTA_BYTES } from './storageHealth';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId } from './studioFind';
 
-export interface Made { projectId: string; entryIds: string[] }
+export interface Made { drawerId: string; projectId: string; entryIds: string[] }
+
+/** The name her new Project will have: the folder's, and a number where she has one of that name already. */
+export const projectName = (title: string): string => freeName(title, getDrawers().map((d) => d.name));
 
 /** Whether the plan fits in the room left on this device, measured as her work is kept and against the figure the app warns by. */
 export function roomFor(plan: NotesPlan): boolean {
@@ -26,8 +31,10 @@ const push = <V>(m: Map<string, V[]>, k: string, v: V) => { const at = m.get(k);
 /** `tick` is told how many notes are made, now and then, and awaited so the screen can draw it. */
 export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise<void>): Promise<Made> {
   const now = new Date().toISOString();
-  const project = createBinder(plan.title, 'other');
-  const made: Made = { projectId: project.id, entryIds: [] };
+  // A Project is a Drawer, as New Project makes it. Its notes go into the Drawer's app-made set: there a Page is its own Doc and a Board a Board with no Doc
+  const drawer = createDrawer(projectName(plan.title));
+  const project = ensureSet(drawer.id)!;
+  const made: Made = { drawerId: drawer.id, projectId: project.id, entryIds: [] };
 
   // where every note will stand: its Board and Card, or its Page
   const at = new Map<number, { entry: string; box?: string }>();
@@ -94,5 +101,6 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
 export function undoNotes(made: Made): void {
   for (const id of made.entryIds) softDeleteEntry(id);
   softDeleteProject(made.projectId);
+  softDeleteDrawer(made.drawerId);
   flushNow();
 }
