@@ -3324,3 +3324,5 @@ drawRaise=Raise
 drawLower=Lower
 drawSize=Size
 worldBuiltIn=Built In
+settingsOfferNames=Offer to connect a name I type
+nameOfferKeys=Tab connects it. Esc keeps typing.

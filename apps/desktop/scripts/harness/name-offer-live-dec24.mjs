@@ -56,7 +56,7 @@ await withHarness(async (app) => {
   };
   const OFFER = "(() => { const o = document.querySelector('[data-name-offer]'); return o ? o.textContent : null; })()";
   const TEXTNOW = (id) => `(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === ${J(id)}).text; })()`;
-  const LINKS = (id) => `(window.wrizoFlushNow(), (JSON.parse(localStorage.getItem('writer-studio-page-links') || '[]')).filter((l) => !l.deletedAt && l.aEntryId === ${J(id)}).map((l) => l.bBoxId).sort())`;
+  const LINKS = (id) => `(window.wrizoFlushNow(), (JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === ${J(id)}).pageLinks || []).filter((l) => !l.deletedAt).map((l) => l.bBoxId).sort())`;
   const RECT = "(() => { const r = document.querySelector('.forward-only-editor')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()";
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-name-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
