@@ -152,7 +152,8 @@ import { PresetsMenu } from '../reorg/backMenu/PresetsMenu';
 import { reorgFor, themeHas } from '../reorg/themeGate';
 import { presetBoxes } from '../reorg/backMenu/planPresetOps';
 import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
-import { getBoardScale } from '../flux3/boardZoom';
+import { getBoardScale, useBoardScale } from '../flux3/boardZoom';
+import { placeSign, signBox } from '../store/placeSigns';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
 import { useMapLand } from '../store/useMapLand';
@@ -164,6 +165,7 @@ import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
+const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
 const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
@@ -1062,6 +1064,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
@@ -1513,6 +1516,18 @@ export function BoardEditor({ id }: { id: string }) {
             || (handleInFlash && (connectFlash!.off ? hasAnyLink : true));
           const showLayerToggle = selected && box.id === selectedId && isOverlapping;
           const look = cardLook(box);   // NOMAD N3: its shape and its turn; nothing at all on any other Card, or in any other theme
+          const sign = mapLand.held !== '' && !box.sourceEntryId ? placeSign(boxes, box) : null;   // a place on the land is a sign and a name (PRESETS-B)
+          // the Card's own box, centred on its x, y: her press, drag, links and keys stay the Card's
+          if (sign) return (
+            <div key={box.id} className="board-box wz-place" data-box-id={box.id} data-kind={box.kind} data-sign={sign.kind} data-selected={selected ? 'true' : 'false'}
+              data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined} data-target={isTarget || isFlashB ? 'true' : 'false'} data-peer={isPeer ? 'true' : 'false'}
+              tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}
+              style={{ position: 'absolute', ...signBox(sign, box, pageWidthPx, boardZoomNow), zIndex: box.z }}>
+              <Suspense fallback={null}><PlaceSign sign={sign} held={mapLand.held} x={box.x} y={box.y} width={pageWidthPx} zoom={boardZoomNow} /></Suspense>
+              <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
+            </div>
+          );
           return (
             <div
               key={box.id}

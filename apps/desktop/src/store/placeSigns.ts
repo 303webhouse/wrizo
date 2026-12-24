@@ -36,6 +36,14 @@ export function placeSign(boxes: readonly Box[], card: Box): PlaceSignOf | null 
   return { kind: signKind(word), name: nameOf(text), ...(word ? { size: word } : {}) };
 }
 
+/** how large a sign and its words are drawn on this screen: 1 on a 2560, 0.75 on a 1366, even between */
+export const signScale = (): number => 0.75 + 0.25 * Math.max(0, Math.min(1, ((typeof window === 'undefined' ? 2560 : window.innerWidth) - 1366) / 1194));
+/** the sign as the Card's own box: centred on its x, y, whatever the zoom. `px`: the sheet's width in the canvas's pixels */
+export function signBox(sign: PlaceSignOf, card: Box, px: number, zoom: number): { left: number; top: number; width: number; height: number } {
+  const half = (sign.kind === 'words' ? 6 : signHalf(sign.kind)) * signScale() / (zoom || 1);
+  return { left: card.x * px - half, top: card.y * px - half, width: half * 2, height: half * 2 };
+}
+
 /** a sign's shapes, about its own middle, in pixels on a 2560 screen */
 export interface SignShape { what: 'square' | 'frame' | 'path'; x?: number; y?: number; w?: number; h?: number; d?: string; line?: number; dash?: string }
 const square = (x: number, y: number, w = 7): SignShape => ({ what: 'square', x: x - w / 2, y: y - w / 2, w, h: w });
