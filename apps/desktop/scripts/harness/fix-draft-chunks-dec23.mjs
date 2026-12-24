@@ -52,6 +52,7 @@ const IN_PAGE = `(() => {
     const row = ed.querySelectorAll('.wz-row')[line]; if (!row) return { node: ed, off: ed.childNodes.length };
     const w = walk(row); let n, acc = 0; while ((n = w.nextNode())) { if (col <= acc + n.data.length) return { node: n, off: col - acc }; acc += n.data.length; } return { node: row, off: row.childNodes.length }; };
   window.__wzSelect = (a, b) => { const ed = ED(); ed.focus({ preventScroll: true }); const x = window.__wzPoint(a), y = window.__wzPoint(b === undefined ? a : b); getSelection().setBaseAndExtent(x.node, x.off, y.node, y.off); return true; };
+  window.__wzAround = () => { const s = getSelection(); const rows = [...ED().querySelectorAll('.wz-row')]; const n = s.anchorNode; const row = n && (n.nodeType === 3 ? n.parentElement : n).closest('.wz-row'); const i = rows.indexOf(row); if (i < 0) return 'no row'; const ch = [...ED().querySelectorAll('.wz-chunk')]; const q = row.getBoundingClientRect(); return 'line ' + i + ' of ' + rows.length + ' chunk ' + ch.indexOf(row.parentNode) + ' h ' + q.height.toFixed(0) + ' near ' + rows.slice(Math.max(0, i - 4), i + 2).map((r) => r.textContent.length + (r.parentNode === row.parentNode ? '' : '*')).join(','); };
   window.__wzState = () => { const s = getSelection(); const n = s.anchorNode; const at = n ? (n.nodeType === 3 ? '#text ' + JSON.stringify(n.data.slice(0, 16)) + ' in ' + n.parentElement.className : n.className) + ':' + s.anchorOffset : ''; return { text: window.__wzText(), a: window.__wzOffset(s.anchorNode, s.anchorOffset), f: window.__wzOffset(s.focusNode, s.focusOffset), at }; };
   if (!window.__wzCopyOn) { window.__wzCopyOn = 1; const take = (e) => { window.__wzCopied = [e.clipboardData.getData('text/plain'), e.clipboardData.getData('text/html')]; }; document.addEventListener('copy', take); document.addEventListener('cut', take); }
   return true; })()`;
@@ -140,7 +141,7 @@ await withHarness(async (app) => {
       else if (roll < 75) { what = 'cut'; const [a, b] = range(); await put(a, b); await key('x', 2, 88, ['cut']); }
       else if (roll < 79) { what = 'undo'; await key('z', 2, 90); }
       else if (roll < 81) { what = 'redo'; await key('y', 2, 89); }
-      else if (roll < 88) { const k = [['ArrowLeft', 37], ['ArrowUp', 38], ['ArrowRight', 39], ['ArrowDown', 40], ['Home', 36], ['End', 35]][int(6)]; const shift = r() < 0.3 ? 8 : 0; what = `${shift ? 'shift ' : ''}${k[0]}`; await key(k[0], shift, k[1]); }
+      else if (roll < 88) { const k = [['ArrowLeft', 37], ['ArrowUp', 38], ['ArrowRight', 39], ['ArrowDown', 40], ['Home', 36], ['End', 35]][int(6)]; const shift = r() < 0.3 ? 8 : 0; what = `${shift ? 'shift ' : ''}${k[0]}`; if (k[0] === 'ArrowUp' || k[0] === 'ArrowDown') what += ' at ' + await ev('window.__wzAround()'); await key(k[0], shift, k[1]); }
       else if (roll < 88.5) { what = 'select all, then an arrow'; await key('a', 2, 65, ['selectAll']); states.push(J(await ev('window.__wzState()'))); await key(r() < 0.5 ? 'ArrowLeft' : 'ArrowRight', 0, r() < 0.5 ? 37 : 39); }
       else if (roll < 92) { what = 'an input method at a row edge'; const p = somewhere(); await put(r() < 0.5 ? lineStart(state.text, p) : lineEnd(state.text, p)); await app.ime(r() < 0.5 ? 'é' : 'ñañ'); }
       else if (roll < 96) {
