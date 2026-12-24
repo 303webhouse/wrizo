@@ -72,7 +72,10 @@ await withHarness(async (app) => {
     await sleep(1200);
     return ids;
   };
-  const openSheet = async () => { if (!(await ev("!!document.querySelector('[data-reorg-pub]')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900); await until("!!document.querySelector('[data-reorg-pub]')", 'the Publish sheet', 10000); };
+  const unfoldModes = async () => { if (await ev("document.documentElement.hasAttribute('data-nomad-folds')")) { const p = await at('.reorg-top .desk-mode-strip .desk-mode-tab[aria-selected="true"]'); if (p) { await app.mouseMove(p.x, p.y); await sleep(600); } } };
+  const unfoldRail = async () => { if (await ev("document.documentElement.hasAttribute('data-nomad-folds') && document.documentElement.getAttribute('data-nomad-here') !== 'open'")) await press('.nomad-here', 700); };
+  const toPublish = async () => { await unfoldModes(); await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900); };
+  const openSheet = async () => { if (!(await ev("!!document.querySelector('[data-reorg-pub]')"))) await toPublish(); await until("!!document.querySelector('[data-reorg-pub]')", 'the Publish sheet', 10000); };
   const pubFoot = () => ev("(() => { const m = document.querySelector('[data-reorg-pub]'); if (!m) return null; return { one: m.querySelector('[data-pub-window]')?.textContent.trim() ?? null, row: m.querySelectorAll('[data-pub-export]').length, copies: m.querySelectorAll('[data-pub-copy]').length }; })()");
   const openWindow = async () => { await openSheet(); await press('[data-pub-window]', 900); await until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000); };
   const caretAt = () => ev("(() => { const e = document.querySelector('.forward-only-editor'), s = getSelection(); if (!e || !s.rangeCount || !e.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(e); r.setEnd(s.anchorNode, s.anchorOffset); return r.toString().length; })()");
@@ -93,6 +96,7 @@ await withHarness(async (app) => {
     await escape();
     await ev("document.querySelector('[data-pub-back]')?.click(); null");
     await sleep(600);
+    await unfoldRail();
     await press('[data-category="reorg-docs"]', 900);
     await until("!!document.querySelector('[data-page-acts]')", 'the Pages pop-out', 8000);
     const acts = await ev("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => b.getAttribute('data-page-act'))");
@@ -163,7 +167,7 @@ await withHarness(async (app) => {
   const scripts = {};
   for (const [theme, name] of THEMES) {
     await open({ theme, script: true });
-    if (!(await ev("!!document.querySelector('.sprint-modal')"))) await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);
+    if (!(await ev("!!document.querySelector('.sprint-modal')"))) await toPublish();
     await until("!!document.querySelector('.sprint-modal')", 'the script Publish sheet', 10000);
     const sheet = await ev("(() => { const m = document.querySelector('.sprint-modal'); if (!m) return null; return { one: m.querySelector('[data-script-export]')?.textContent.trim() ?? null, old: m.querySelectorAll('.publish-pdf-page, .publish-pdf-script, .publish-fountain, .publish-fdx').length }; })()");
     await press('[data-script-export]', 900);
