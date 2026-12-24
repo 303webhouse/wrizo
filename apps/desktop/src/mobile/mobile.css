@@ -342,3 +342,10 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* the sentence being read, in the desk's green */
 ::highlight(wz-read){ background-color:rgba(46, 125, 79, .22); text-decoration:underline 1.5px #2E7D4F; }
 ::highlight(wz-read-pale){ background-color:rgba(127, 176, 105, .26); text-decoration:underline 1.5px #7fb069; }
+
+/* Share (Fable, Dec 24): its mark stands beside Read Aloud's, and at the head of a Board and of a person's page */
+.mc-share{ display:contents; }
+.mc-shell .mc-boardroom .mc-aloud{ margin:-10px -10px 4px 0; }
+.mc-shell .mc-boardroom .mc-aloud .mc-ib{ color:var(--mc-wallink); }
+.mc-shell .mc-person-card .mc-aloud{ margin:-8px -8px 0 0; }
+.mc-shell .mc-person-card .mc-aloud .mc-ib{ color:var(--mc-cardink); }

@@ -3737,3 +3737,6 @@ readFaster=Faster
 readVoice=Voice
 readNarrator=Narrator
 readClose=Close
+mobileShare=Share
+mobileShareSome={n} of {all} pictures will go.
+mobileShareLost=A picture could not be had, so it is not in this.

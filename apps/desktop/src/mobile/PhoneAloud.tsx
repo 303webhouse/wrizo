@@ -136,7 +136,7 @@ function Reading({ t, run, root, onClose }: { t: T; run: Run; root: RefObject<HT
   );
 }
 
-export function PhoneAloud({ t, id, root }: { t: T; id: string; root: RefObject<HTMLDivElement | null> }): ReactNode {
+export function PhoneAloud({ t, id, root, beside }: { t: T; id: string; root: RefObject<HTMLDivElement | null>; /** another mark that stands with it */ beside?: ReactNode }): ReactNode {
   const [has, setHas] = useState(() => !!window.speechSynthesis && voicesNow().length > 0);
   useEffect(() => { const ask = () => setHas(!!window.speechSynthesis && voicesNow().length > 0); ask(); return onVoices(ask); }, []);
   const [run, setRun] = useState<Run | null>(null);
@@ -146,6 +146,7 @@ export function PhoneAloud({ t, id, root }: { t: T; id: string; root: RefObject<
   return (
     <>
       <div className="mc-aloud">
+        {beside}
         <button type="button" className="mc-ib mc-aloud-mark" data-mc-aloud="" aria-label={name} aria-disabled={has ? undefined : true} onClick={() => { if (!has) { setSaid(true); return; } const next = collect(id); if (next.items.length) setRun(next); }}>
           <Icon d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" />
         </button>
