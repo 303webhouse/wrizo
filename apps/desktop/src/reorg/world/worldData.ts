@@ -16,7 +16,7 @@ import { lowestEdge } from '../../store/cardShape';
 type Say = (k: DeskTermId) => string;
 
 /** The World is in this theme (Machina first, then Nomad; Arbor and Flux when they are dressed). */
-const DRESSED: readonly string[] = ['machina', 'nomad'];
+const DRESSED: readonly string[] = ['machina', 'nomad', 'plateau'];
 export const worldOn = (theme: string): boolean => DRESSED.includes(theme) && plansOn(theme);
 
 /** The Project (her word for a Drawer) a Page or a Board is in. */
