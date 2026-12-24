@@ -6,6 +6,7 @@
 //   F5  her caret's line is kept in view as she types (the Typewriter's own hold)
 //   F6  lines she adds become a chunk at her pause, never in a key, and her words do not change by one letter
 //   F7  Flux's Wire In still draws the lines above her caret on a long Page
+//   F8  a wash painted over words in her last lines still stands after her pause (Fable, Dec 24)
 //
 // Run:  node apps/desktop/scripts/harness/fw-chunks-live-dec24.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
@@ -15,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 7;
+const WANT = 8;
 const para = (n) => `Line ${n} of the tide, and the boats came in under the quay one by one until the light went out. `.repeat(3).trim();
 const long = (lines) => Array.from({ length: lines }, (_, i) => para(i)).join('\n');
 
@@ -86,6 +87,16 @@ await withHarness(async (app) => {
     await type(' more words here'); await key('Enter', 'Enter', 13); await type('and more.'); await sleep(2500);
     const signal = await ev("document.querySelectorAll('[data-flux3-compile] *').length");
     return [signal > 10, { signal }];
+  });
+
+  await run('F8 a wash over words in her last lines still stands after her pause', async () => {
+    await open(long(90));
+    await ev("(() => { const ed = document.querySelector('.forward-only-editor'); const run = [...ed.querySelectorAll(':scope > .fo-run')].pop(); const w = document.createTreeWalker(run, NodeFilter.SHOW_TEXT); let t = null; for (let n = w.nextNode(); n; n = w.nextNode()) t = n; const at = t.data.lastIndexOf('light'); const r = document.createRange(); r.setStart(t, at); r.setEnd(t, at + 5); CSS.highlights.set('wz-test-wash', new Highlight(r)); return null; })()");
+    for (let i = 0; i < 16; i += 1) { await type(para(200 + i)); await key('Enter', 'Enter', 13); }
+    await sleep(2600);
+    const still = await ev("[...(CSS.highlights.get('wz-test-wash') ?? [])].map((r) => r.toString())");
+    await ev("CSS.highlights.delete('wz-test-wash'); null");
+    return [J(still) === J(['light']), { still }];
   });
 
   const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

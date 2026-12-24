@@ -72,15 +72,39 @@ export function chunkedHtml(runs: readonly RunHtml[]): string {
 /** How many chunks her runs make. */
 export const chunkCount = (runs: readonly RunHtml[]): number => cuts(runs, linesOf(runs)).length;
 
-/** At her pause, never in a key: where her new lines have made another chunk, only what followed the last one is written again; the chunks already there, and the word she is on, stay the nodes they were. */
+/** How many letters a node shows. */
+function length(node: Node): number {
+  if (node.nodeType === 3) return (node as Text).data.length;
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  let n = 0;
+  for (let t = walk.nextNode(); t; t = walk.nextNode()) n += (t as Text).data.length;
+  return n;
+}
+
+/** A wash painted over words that stand after the last chunk (a found word, a mark) lives on the very nodes a seal writes again. */
+function washed(host: HTMLElement): boolean {
+  if (host.querySelector(':scope > .fo-run .wz-mk')) return true;
+  const lit = typeof CSS === 'undefined' ? undefined : (CSS as unknown as { highlights?: Map<string, Iterable<AbstractRange>> }).highlights;
+  const after = (n: Node) => host.contains(n) && !(n instanceof Element ? n : n.parentElement)?.closest('.fo-chunk');
+  let found = false;
+  lit?.forEach((painted) => { for (const r of painted) if (after(r.startContainer) || after(r.endContainer)) found = true; });
+  return found;
+}
+
+/** At her pause, never in a key: where her new lines have made another chunk, only what followed the last one is written again; the chunks already there, and the word she is on, stay the nodes they were.
+ *  What stands after the last chunk is looked at first, and where it is under two chunks' worth the Page is not read at all; while a wash lies there, the chunk waits. */
 export function sealChunks(host: HTMLElement, word: Element, runs: readonly RunHtml[]): boolean {
   const have = host.querySelectorAll(':scope > .fo-chunk');
+  const from: ChildNode | null = have.length ? have[have.length - 1]!.nextSibling!.nextSibling : host.firstChild;
+  let after = 0;
+  for (let n = from; n && n !== word; n = n.nextSibling) after += length(n);
+  if (after < 2 * CHUNK || washed(host)) return false;
   if (chunkCount(runs) <= have.length) return false;
   const made = document.createElement('div');
   made.innerHTML = chunkedHtml(runs);
   let first: ChildNode | null = made.firstChild;   // the first node that is new: after the chunks the host already holds, and their newlines
   for (let i = 0; i < have.length && first; i += 1) first = first.nextSibling?.nextSibling ?? null;
-  let old: ChildNode | null = have.length ? have[have.length - 1]!.nextSibling!.nextSibling : host.firstChild;
+  let old: ChildNode | null = from;
   while (old && old !== word) { const next: ChildNode | null = old.nextSibling; old.remove(); old = next; }
   while (first) { const next: ChildNode | null = first.nextSibling; host.insertBefore(first, word); first = next; }
   return true;
