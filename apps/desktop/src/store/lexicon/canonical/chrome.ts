@@ -3508,4 +3508,5 @@ export const CANONICAL_CHROME = {
   whoParent: "Parent",
   whoPartner: "Partner",
   whoChild: "Child",
+  whoAt: "At {n}",
 } satisfies Partial<Record<DeskTermId, string>>;

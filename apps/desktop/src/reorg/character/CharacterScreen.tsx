@@ -30,6 +30,8 @@ import { rangeFromPlainOffsets, setCaretOffset } from '../../store/caretOffset';
 import { editorPlainText } from '../../store/lineRows';
 import { castOf, familyOf, nameAndWords, placeOf, yearsOf, type Kin } from './characterData';
 import { BigFigure, Bust } from './figures';
+import { storyNames } from '../../store/storyNames';
+import { takeFirstName } from '../../store/storyBibleStore';
 import CastLine from './CastLine';
 import { arrive, goBack, type Seed } from './arrive';
 import { characterPath, fromCharacter, goingIn, stageOf, takeSeed, waitBeside } from './door';
@@ -40,7 +42,7 @@ const SAVE_MS = 600;
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 const typing = (t: EventTarget | null): boolean => !!(t as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 
-const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></svg>;
+const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>;
 const SilMark = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="3" /><path d="M8.6 11h6.8l1.4 5h-2.2l-.6 5h-4l-.6-5H7.2z" /></svg>;
 const PicMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" /><path d="m4 16 5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.2" /></svg>;
 
@@ -122,17 +124,21 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   const pictures = card ? picturesOn(boxes, card.id) : [];
 
   // THE LINES ABOUT THEM AND THE YEARS, after the first paint
-  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[] } | null>(null);
+  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[]; offer: { word: string; n: number } | null } | null>(null);
+  // the Names tab's own offer ("Maren" 7 times: count them too), pressed here as there, with its Undo
+  const [taken, setTaken] = useState<{ card: string; word: string; undo: () => void } | null>(null), [again, setAgain] = useState(0);
   const [shutGroups, setShutGroups] = useState<readonly string[]>([]);
   useEffect(() => {
     setRead(null);
     const run = window.setTimeout(() => {
       const scope = saidScope(boardId, t('reorgUntitled'));
       const found = scope && cardForms(scope.boards, boardId, cardId);
-      setRead(scope && found ? { scope, lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
+      const sections = scope ? [...new Map(scope.pages.flatMap((g) => g.sections).map((q) => [q.id, { id: q.id, text: q.text ?? '' }])).values()] : [];
+      const offer = scope ? storyNames(scope.boards, sections).characters.find((c) => c.board === boardId && c.card === cardId)?.offer ?? null : null;
+      setRead(scope && found ? { scope, offer, lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
     }, 30);
     return () => window.clearTimeout(run);
-  }, [boardId, cardId]);
+  }, [boardId, cardId, again]);
   const years = useMemo(() => (place ? yearsOf(place, { event: t('eventKind'), when: t('eventFieldWhen'), timeline: t('guideProjBoardTimeline') }) : []), [place]);
 
   // the arrival (arrive.ts): asked once for each person, played as soon as their figure is drawn (the drawing engine may come a moment after the screen)
@@ -153,6 +159,14 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     const one = parseFloat(getComputedStyle(el).lineHeight);
     el.classList.toggle('long', one > 0 && el.scrollHeight > one * 2.5);
   }, [text.name, big, cardId, fig.w]);
+
+  const take = (word: string) => {
+    flushRef.current();
+    const undo = takeFirstName(boardId, cardId, word, t);
+    if (!undo) return;
+    setTaken({ card: cardId, word, undo });
+    setAgain((n) => n + 1);
+  };
 
   const turn = (to: string) => {
     if (to === cardId) return;
@@ -211,9 +225,10 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   };
   const kinTile = (k: Kin, role: string) => (
     <button key={k.card} type="button" className={`wz-who-kin${k.card === cardId ? ' me' : ''}`} data-who-kin={k.card} onClick={() => turn(k.card)} disabled={!k.row}>
-      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name }} w={big ? 112 : 66} h={big ? 124 : 76} />}</span>
+      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name }} w={big ? 112 : 64} h={big ? 112 : 64} />}</span>
       <span className="wz-who-kinname">{k.name}</span>
-      <small>{role || k.row?.born || ''}</small>
+      {role && <span className="wz-sr-only">{role}</span>}
+      <small>{k.row?.born ?? ''}</small>
     </button>
   );
   const parentRole = t('whoParent'), likeness = { file: me.picture, kept: me.kept, name: me.name };
@@ -248,14 +263,14 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         {family && (
           <div className="wz-who-family" data-who-family="">
             <h2>{t('chartFamily')}</h2>
-            <div className="wz-who-row">
-              {family.parents.map((k) => kinTile(k, parentRole))}
-              {family.parents.length > 0 && <i className="wz-who-joint" aria-hidden="true" />}
-              {family.with.map((k) => kinTile(k, ''))}
+            <div className="wz-who-chart">
+              {family.parents.length > 0 && <div className="wz-who-parents">{family.parents.map((k) => kinTile(k, parentRole))}</div>}
+              {family.parents.length > 0 && <i className="wz-who-elbow" aria-hidden="true" />}
+              <div className={`wz-who-kids${family.parents.length ? '' : ' plain'}`}>{family.with.map((k) => kinTile(k, ''))}</div>
               {family.partners.length > 0 && <i className="wz-who-joint double" aria-hidden="true" />}
-              {family.partners.map((k) => kinTile(k, t('whoPartner')))}
-              {family.children.length > 0 && <i className="wz-who-joint" aria-hidden="true" />}
-              {family.children.map((k) => kinTile(k, t('whoChild')))}
+              {family.partners.length > 0 && <div className="wz-who-kids plain">{family.partners.map((k) => kinTile(k, t('whoPartner')))}</div>}
+              {family.children.length > 0 && <i className="wz-who-elbow" aria-hidden="true" />}
+              {family.children.length > 0 && <div className="wz-who-kids">{family.children.map((k) => kinTile(k, t('whoChild')))}</div>}
             </div>
           </div>
         )}
@@ -267,6 +282,8 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
           <div className="wz-who-lines">
             {read && lineCount > 0 ? <Groups scope={read.scope} lines={read.lines} here={null} cur={null} shut={shutGroups} onShut={setShutGroups} onLine={goLine} />
               : read !== null || !place ? <p className="wz-who-quiet">{t('whoNoLines')}</p> : null}
+            {read?.offer && <button type="button" className="wz-who-offer" data-who-offer="" onClick={() => take(read.offer!.word)}>{(read.offer.n === 1 ? t('storyNamesOfferOne') : t('storyNamesOffer')).replace('{word}', () => read.offer!.word).replace('{n}', String(read.offer.n))}</button>}
+            {taken?.card === cardId && <p className="wz-who-taken" data-who-taken="">{t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => me.name)} <button type="button" onClick={() => { taken.undo(); setTaken(null); setAgain((n) => n + 1); }}>{t('storyNamesUndo')}</button></p>}
           </div>
         </div>
         <div className="wz-who-years" data-who-years="">
@@ -277,7 +294,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
             const eventBoard = place.boards.find((b) => liveBoxes(b.boxes ?? []).some((x) => x.id === y.event.card));
             return (
               <button key={y.event.card} type="button" className="wz-who-year" data-who-year={y.event.card} onClick={() => { const to = eventBoard && getJournalEntry(eventBoard.id); if (to) leave(to, { openCardId: y.event.card }); }}>
-                <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age ?? ''}</u>
+                <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age === null ? '' : t('whoAt').replace('{n}', String(age))}</u>
               </button>
             );
           })}
@@ -286,7 +303,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
 
       <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
-          : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} onTurn={turn} />}
+          : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} quiet={!!beside} onTurn={turn} />}
       </section>
     </div>
   );
