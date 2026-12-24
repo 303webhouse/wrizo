@@ -142,7 +142,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   const { t } = useDeskLexicon();
   const [, bump] = useReducer((n: number) => n + 1, 0);
   // drawn again when a Board of this Project changes, not at every save (a save of the Page she is writing changes none)
-  const boardsNow = () => { const l = listOf(drawerId); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board)].map((e) => `${e.id}:${e.updatedAt}:${e.boxes?.length ?? 0}:${e.strokes?.length ?? 0}`).join('|'); };
+  const boardsNow = () => { const l = listOf(drawerId); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board)].map((e) => `${e.id}:${e.updatedAt}:${liveBoxes(e.boxes).length}:${e.strokes?.length ?? 0}`).join('|'); };
   const boardsSeen = useRef<string | null>(null);
   if (boardsSeen.current === null) boardsSeen.current = boardsNow();
   useEffect(() => subscribe(() => { const next = boardsNow(); if (next !== boardsSeen.current) { boardsSeen.current = next; bump(); } }), [drawerId]);   // eslint-disable-line react-hooks/exhaustive-deps
