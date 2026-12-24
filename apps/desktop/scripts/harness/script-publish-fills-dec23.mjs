@@ -22,7 +22,11 @@ const docOf = (id, rows) => {
   rows.forEach(([t, text], i) => { const el = { id: `${id}-${i}`, t, text }; if (t === 'scene' || !scenes.length) scenes.push({ id: el.id, heading: el, body: [] }); else scenes[scenes.length - 1].body.push(el); });
   return { v: 1, scenes };
 };
-const WORDS = ['Current Pages (.md)', 'Current Pages (.txt)', 'This Folder', 'This Binder', 'This Cartridge', 'Everything', 'PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Copy Formatted', 'Close'];
+// PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 2: Machina's screenplay Publish has one Export for its four formats), the old line verbatim:
+// const WORDS = ['Current Pages (.md)', 'Current Pages (.txt)', 'This Folder', 'This Binder', 'This Cartridge', 'Everything', 'PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Copy Formatted', 'Close'];
+const WORDS = ['Current Pages (.md)', 'Current Pages (.txt)', 'This Folder', 'This Binder', 'This Cartridge', 'Everything', 'PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Copy Formatted', 'Close', 'Export'];
+const FORMATS = ['PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)'];
+const oneExport = (theme) => theme === 'machina';
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -58,7 +62,9 @@ await withHarness(async (app) => {
     await app.mouseMove(700, 500); await sleep(300);
     if (theme === 'nomad') await ev("document.querySelector('[data-mode-key=\\\"publish\\\"]')?.click(); null");
     else await press('[data-mode-key="publish"]', 900);
-    return until("!!document.querySelector('.sprint-modal .publish-fdx')", 'the Publish window', 8000);
+    // PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 2: Machina's screenplay Publish has one Export for its four formats), the old line verbatim:
+    // return until("!!document.querySelector('.sprint-modal .publish-fdx')", 'the Publish window', 8000);
+    return until("!!document.querySelector('.sprint-modal .publish-fdx, .sprint-modal [data-script-export]')", 'the Publish window', 8000);
   };
   // what each door looks like: its words against what is under them (the button's own fill over the card's ground), measured by painting them
   const doors = () => ev(`(() => { const m = document.querySelector('.sprint-modal'); if (!m) return null;
@@ -85,12 +91,16 @@ await withHarness(async (app) => {
     seen.push({ name, theme, data, d, closed });
   }
   const all = seen.flatMap((x) => (x.d || []).map((b) => ({ at: x.name, ...b })));
-  const whole = seen.length === 6 && seen.every((x) => x.data === x.theme && (x.d || []).length >= 10);
+  // PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 2: Machina's screenplay Publish has one Export for its four formats), the old line verbatim:
+  // const whole = seen.length === 6 && seen.every((x) => x.data === x.theme && (x.d || []).length >= 10);
+  const whole = seen.length === 6 && seen.every((x) => x.data === x.theme && (x.d || []).length >= (oneExport(x.theme) ? 7 : 10));
   const bare = all.filter((b) => !(/\breorg-pub-btn\b/.test(b.cls) && (b.fill > 0.03 || b.edge > 0.2 || b.image) && b.line === 'none'));
   ok('PF1 every door wears the Page\'s button and reads as one, in all four themes and Machina\'s two rooms', whole && bare.length === 0, { themes: seen.map((x) => [x.name, x.data, (x.d || []).length]), bare: bare.slice(0, 5) });
   const faint = all.filter((b) => b.ratio < 4.5);
   ok('PF2 each door\'s words read at 4.5 to 1 or better', whole && faint.length === 0, { faint: faint.slice(0, 6).map((b) => [b.at, b.words, b.ratio]), least: Math.min(...all.map((b) => b.ratio)) });
-  ok('PF3 the doors and their words are the ones there before, and Close closes', whole && seen.every((x) => x.d.every((b) => WORDS.includes(b.words)) && ['Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Close'].every((w) => x.d.some((b) => b.words === w)) && x.closed), seen.map((x) => [x.name, x.closed, (x.d || []).map((b) => b.words).filter((w) => !WORDS.includes(w)), (x.d || []).length]));
+  // PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 2: Machina's screenplay Publish has one Export for its four formats), the old line verbatim:
+  // ok('PF3 the doors and their words are the ones there before, and Close closes', whole && seen.every((x) => x.d.every((b) => WORDS.includes(b.words)) && ['Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Close'].every((w) => x.d.some((b) => b.words === w)) && x.closed), seen.map((x) => [x.name, x.closed, (x.d || []).map((b) => b.words).filter((w) => !WORDS.includes(w)), (x.d || []).length]));
+  ok('PF3 the doors and their words are the ones there before, and Close closes', whole && seen.every((x) => x.d.every((b) => WORDS.includes(b.words)) && (oneExport(x.theme) ? ['Export', 'Copy My Words', 'Close'] : ['Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Close']).every((w) => x.d.some((b) => b.words === w)) && x.d.every((b) => !oneExport(x.theme) || !FORMATS.includes(b.words)) && x.closed), seen.map((x) => [x.name, x.closed, (x.d || []).map((b) => b.words).filter((w) => !WORDS.includes(w)), (x.d || []).length]));
   ok('PF0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-publish-fills' });
 
