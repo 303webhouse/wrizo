@@ -1,5 +1,7 @@
 import type { Box } from '../../types';
 import { movePlanRow, placePlanRow, indentPlanRow, outdentPlanRow, planRows } from './planOps';
+import { cleanName } from '../parts';
+import { HINT_MAX, NAME_MAX, type PresetShape } from './myPresets';
 
 // A PRESET'S ROWS, THE PART WITH NO SCREEN (PRESETS-B; out of PresetEditor.tsx so the From My Notes window moves them by the same rules; Fable, Dec 24: "the preset editor's own list, not a second one"). The rows
 // move by THE PLAN'S OWN RULES (planOps.ts, run over stand-in cards that are never saved).
@@ -56,4 +58,20 @@ export function withoutRow<R extends PresetDraftRow>(rows: R[], rowId: string): 
   let end = at + 1;
   while (end < rows.length && rows[end].level > level) end += 1;
   return [...rows.slice(0, at), ...rows.slice(at + 1, end).map((r) => ({ ...r, level: r.level - 1 })), ...rows.slice(end)];
+}
+
+/** What would be saved of the rows: unnamed ones left out, levels closed up after them, the grey question only when it says something. */
+export function shapeRows(rows: readonly PresetDraftRow[], sectionOf: (key: string) => number = () => -1): PresetShape['rows'] {
+  const out: PresetShape['rows'] = [];
+  let above = -1;
+  for (const r of rows) {
+    const name = cleanName(r.name).slice(0, NAME_MAX);
+    if (!name) continue;
+    const level = Math.min(r.level, above + 1);
+    above = level;
+    const ask = r.ask?.trim().slice(0, HINT_MAX);
+    const at = r.sectionKey ? sectionOf(r.sectionKey) : -1;
+    out.push({ name, level, ...(ask ? { ask } : {}), ...(r.colour ? { colour: r.colour } : {}), ...(at >= 0 ? { section: at } : {}) });
+  }
+  return out;
 }

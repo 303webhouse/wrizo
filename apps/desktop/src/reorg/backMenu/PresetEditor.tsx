@@ -7,7 +7,7 @@ import { InkTip } from '../../components/ink/InkTip';
 import { generateId } from '../../store/persistence';
 import { cleanName } from '../parts';
 import { useRowDrag } from '../useRowDrag';
-import { arrowOp, dragOp, movedRows, withRowAfter, withoutRow, type PresetDraftRow } from './presetRows';
+import { arrowOp, dragOp, movedRows, shapeRows, withRowAfter, withoutRow, type PresetDraftRow } from './presetRows';
 import { ASK, Glyph, PLUS, PresetColour, PresetRowItem, TRASH, wall } from './PresetRowParts';
 import { GUIDE_TERM } from './SaveAsPreset';
 import { HINT_MAX, NAME_MAX, presetBar, savePreset, updatePreset, type MyPreset, type PresetShape, type SectionForm } from './myPresets';
@@ -30,17 +30,7 @@ function draftOf(preset: MyPreset | null): Draft {
 /** What the copy would save: unnamed rows left out, levels closed up after them, the grey question only when it says something. */
 function shapeOf(d: Draft, from: MyPreset | null): PresetShape {
   const sections = d.parts.map((p) => { const name = cleanName(p.name).slice(0, NAME_MAX); return { ...(name ? { name } : {}), level: p.level, ...(p.colour ? { colour: p.colour } : {}), ...(p.form ? { form: p.form } : {}) }; });
-  const rows: PresetShape['rows'] = [];
-  let above = -1;
-  for (const r of d.rows) {
-    const name = cleanName(r.name).slice(0, NAME_MAX);
-    if (!name) continue;
-    const level = Math.min(r.level, above + 1);
-    above = level;
-    const ask = r.ask?.trim().slice(0, HINT_MAX);
-    const at = r.sectionKey ? d.parts.findIndex((p) => p.key === r.sectionKey) : -1;
-    rows.push({ name, level, ...(ask ? { ask } : {}), ...(r.colour ? { colour: r.colour } : {}), ...(at >= 0 ? { section: at } : {}) });
-  }
+  const rows = shapeRows(d.rows, (key) => d.parts.findIndex((p) => p.key === key));
   return { sections, ...(from?.setup ? { setup: from.setup } : {}), ...(from?.style ? { style: from.style } : {}), ...(from?.type ? { type: from.type } : {}), rows };
 }
 
