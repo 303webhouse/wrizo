@@ -2894,6 +2894,10 @@ citeNotes=Notes
 citeNone=No sources yet.
 citeNotInNote=Not inside a note
 citeAdd=Add a Source
+refsBuildsItself=Builds Itself
+refsEditYourself=Edit It Yourself
+refsUndo=Undo
+refsBuildAsk=Replace your words here with the list that builds itself?
 # POLISH, Dec 23 (page numbers S2, the seam in Revise; Nick, Dec 19: in Draft the Page Settings fold says where her headers, footers and numbers show)
 reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise.
 # RENAME'S LAST LINE (SCRIPT, Dec 23)

@@ -43,7 +43,10 @@ import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
 import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
+import { requestDelete } from '../store/deleteGate';
+import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
@@ -410,6 +413,17 @@ function PageEditorView({ id }: { id: string }) {
   // the small box under a cite (components/CiteBox.tsx): which cite, and whether it asked for her keys
   const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean } | null>(null);
   useEffect(() => { setCiteBox(null); }, [id]);
+  // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
+  const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
+  const listNow = () => sourceList(id, citedInDoc(getJournalEntry(id) ?? entry));
+  const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
+  const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
+  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: sourcesHere && mode !== 'journal' && !publishing && buildsItself({ ...entry, text }) && !!listNow() };
+  const built = builtRef.current.on && !publishing;
+  // while it is on the screen a change in what is cited draws it again
+  const [, setBuiltDrawn] = useState(0);
+  useEffect(() => (built ? subscribe(() => setBuiltDrawn((n) => n + 1)) : undefined), [built, id]);
+  const [builtUndo, setBuiltUndo] = useState<{ id: string; text: string } | null>(null);
   // whether her caret is on a note's own line, as the page last saw it: a press in a menu takes the selection away and must not change the answer
   const noteLineRef = useRef(false);
   const citeOnNote = () => {
@@ -1106,6 +1120,9 @@ function PageEditorView({ id }: { id: string }) {
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); flush(); }}
         />
+      ) : built ? (
+        <BuiltList text={listNow()} t={dt} onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
+          onEdit={() => { setBuiltUndo(null); writeSection(listNow()); }} />
       ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
@@ -1155,7 +1172,11 @@ function PageEditorView({ id }: { id: string }) {
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
-      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
+      {/* her own words in a Sources Section: the one quiet way back to the list that builds itself, asked first (store/builtSources.ts) */}
+      {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
+        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true })}>{dt('refsBuildsItself')}</button></div>
+      )}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && !built && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -1300,6 +1321,12 @@ function PageEditorView({ id }: { id: string }) {
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle;
+  const writeSection = (next: string) => {
+    if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
+    onTextChange(next);
+    setModeSeed(next);
+    setRemount((n) => n + 1);
+  };
   const addReferences = (items: RefItem[]) => {
     const next = items.map((x) => x.line).join('\n');
     if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
