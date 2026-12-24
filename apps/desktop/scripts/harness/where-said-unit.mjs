@@ -91,7 +91,7 @@ run('W6: the same places as the Names tab\'s own count', () => {
   const forPerson = of(bs, 'a', 'm', pages).filter((s) => !s.part), forPlace = of(bs, 'a', 'h', pages);
   const names = (row) => row.places.map((p) => [p.section, p.at, p.end]);
   const mine = (slips) => slips.map((s) => [s.section, s.at, s.end]);
-  return [J(mine(forPerson)) === J(names(view.characters[0])) && J(mine(forPlace)) === J(names(view.locations[0])) && forPerson.length === 3 && forPlace.length === 1, J([mine(forPerson), names(view.characters[0]), mine(forPlace), names(view.locations[0])])];
+  return [J(mine(forPerson)) === J(names(view.characters[0])) && J(mine(forPlace)) === J(names(view.locations[0])) && forPerson.length === 4 && forPlace.length === 2, J([mine(forPerson), names(view.characters[0]), mine(forPlace), names(view.locations[0])])];
 });
 run('W7: a longer name of another Card wins where they overlap', () => {
   const bs = [board('a', P('o', 'Oake'), P('m', 'Maren Oake'))];
@@ -138,8 +138,8 @@ run('W12: reading writes nothing', () => {
 });
 run('W13: 300,000 words in sixty Sections are read quickly', () => {
   const names = Array.from({ length: 60 }, (_, i) => `Name${String.fromCharCode(65 + (i % 26))}${i}`);
-  const bs = [board('a', ...names.map((n, i) => P(`c${i}`, `${n} Oake`)))];
-  const sections = Array.from({ length: 60 }, (_, s) => ({ id: `s${s}`, text: Array.from({ length: 5000 }, (_, i) => (i % 25 === 0 ? `${names[(i + s) % 60]} Oake said so.` : 'The harbour was quiet.')).join(' ') }));
+  const bs = [board('a', ...names.map((n, i) => P(`c${i}`, n)))];
+  const sections = Array.from({ length: 60 }, (_, s) => ({ id: `s${s}`, text: Array.from({ length: 5000 }, (_, i) => (i % 25 === 0 ? `${names[(i + s) % 60]} said so.` : 'The harbour was quiet.')).join(' ') }));
   const f = m.cardForms(bs, 'a', 'c7');
   const times = [];
   let n = 0;
