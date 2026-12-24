@@ -116,6 +116,10 @@ async function checks(over = {}) {
     ok('S3 the brief\'s sizes: the margin number 17 | 24, the box 262 | 400 wide, the bar\'s buttons 28 | 36 (a laptop value and the --wz-t step to the 2560 one)', /\.wz-marknum\{[^}]*width:calc\(17px \+ 7px \* var\(--wz-t/.test(css) && /\.wz-markbox\{[^}]*width:calc\(262px \+ 138px \* var\(--wz-t/.test(css) && /\.wz-marksbar button\{[^}]*width:calc\(28px \+ 8px \* var\(--wz-t/.test(css), null);
     ok('S8 the box is the Back menu\'s own zone (wz-tutor-zone, as the graft picker is): a key typed in it is not "the writer resumed writing", so the menu does not vanish and the page does not move under her words', /className="wz-markbox wz-tutor-zone"/.test(over['MarkBox.tsx'] ?? rd('components/MarkBox.tsx')) && /closest\?\.\('\.wz-tutor-zone'\)\) return;/.test(rd('components/Tutor.tsx')), {});
     ok('S4 the numbers\' layer takes no room and the box stands over the page: both position:fixed, never in the flow', /\.wz-marknums\{[^}]*position:fixed/.test(css) && /\.wz-marknum\{[^}]*position:fixed/.test(css) && /\.wz-markbox\{[^}]*position:fixed/.test(css), null);
+    {
+      const mn = over['MarkNumbers.tsx'] ?? rd('components/MarkNumbers.tsx');
+      ok('S9 the numbers\' size takes its step from the width (sizeT(window.innerWidth), store/sizeAt.ts) and names no custom property: nothing is read from the page (page-size-s1 holds that no other file names --wz-t)', /sizeT\(window\.innerWidth\)/.test(mn) && !/['"`]--wz-t['"`]/.test(mn), {});
+    }
     // Fable's seven points of Dec 23, 12:53 pm (L109), read from the sheet
     const rule = (sel) => { const m = css.match(new RegExp('(?:^|\\n)' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}')); return m ? m[1] : ''; };
     const numW = rule('.wz-marks-num').match(/width:(calc\([^;]*\))/)?.[1], swW = rule('.wz-marks-swatch').match(/width:(calc\([^;]*\))/)?.[1];
@@ -127,6 +131,7 @@ async function checks(over = {}) {
 }
 
 const MUTANTS = [
+  ['the numbers read --wz-t from the page again', { 'MarkNumbers.tsx': mut('components/MarkNumbers.tsx', 'const wz = sizeT(window.innerWidth);', "const wz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wz-t')) || 0; void sizeT;") }, /^S9\b/],
   ['a Comment\'s words are kept when empty (the key becomes \'\')', { 'markOps.ts': mut('store/markOps.ts', "if (next === '') delete now.note; else now.note = next;", 'now.note = next;') }, /^C2\b/],
   ['her words are not cut', { 'markOps.ts': mut('store/markOps.ts', 'const next = note.slice(0, NOTE_CAP);', 'const next = note;') }, /^C4\b/],
   ['the same words write a newer stamp', { 'markOps.ts': mut('store/markOps.ts', "if (!was || (was.note ?? '') === next) return", 'if (!was) return') }, /^C3\b/],

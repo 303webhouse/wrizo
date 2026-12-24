@@ -7,6 +7,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { askMarks } from '../store/markEvents';
 import { markLight, markSubscribe, markView, type MarkCause } from '../store/markState';
 import { rowsRectAt } from '../store/lineRows';
+import { sizeT } from '../store/sizeAt';
 
 const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: MarkCause) => { if (cause !== 'text' && cause !== 'sel') fn(); });
 interface Put { key: string; left: number; top: number; label: string; ids: string[]; c: number | null; n: number | null }
@@ -43,7 +44,7 @@ export function MarkNumbers({ entryId }: { entryId: string }) {
     if (!ed || !snap.show || comments.length === 0) { setPut((was) => (was.length ? [] : was)); return; }
     const sheet = sheetOf(ed), e = ed.getBoundingClientRect();
     const cs = getComputedStyle(ed);
-    const wz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wz-t')) || 0;
+    const wz = sizeT(window.innerWidth);   // the same t the sheet uses, from the width, with nothing read from the page (Fable, Dec 23 4:50 pm)
     const size = 17 + 7 * wz, gap = 4;
     const from = e.right - (parseFloat(cs.paddingRight) || 0) + 10, to = sheet.right - 6;
     const fit = Math.floor((to - from + gap) / (size + gap));
