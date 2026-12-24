@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { addFromCards, indexDocOf, indexPrint, indexWords, type PrintRun } from '../reorg/indexActs';
-import { IndexWindow } from '../reorg/IndexWindow';
+import { Icon, IndexWindow } from '../reorg/IndexWindow';
 import type { PubPlan } from '../reorg/publishingText';
 
 /** How long nothing must have been written before the pages are worked out again: that is the whole PDF laid out, and in Split Screen her typing is a write every two seconds. */
@@ -67,8 +67,8 @@ export function IndexSheet({ entryId, type, onEditYourself }: { entryId: string;
       <div className="wz-index-title-line">{t('idxSheetTitle')}</div>
       {made.runs.length === 0 ? (
         <div className="wz-index-offers" data-index-offers="">
-          <button type="button" className="wz-index-btn" data-index-offer="cards" onClick={fromCards}>{t('idxFromCards')}</button>
-          <button type="button" className="wz-index-btn" data-index-offer="word" onClick={() => setOpen('add')}>{t('idxAddWord')}</button>
+          <button type="button" className="wz-index-btn" data-index-offer="cards" onClick={fromCards}><Icon of="card" /><span>{t('idxFromCards')}</span></button>
+          <button type="button" className="wz-index-btn" data-index-offer="word" onClick={() => setOpen('add')}><Icon of="add" /><span>{t('idxAddWord')}</span></button>
           {none && <p className="wz-index-none" data-index-no-cards="">{t('idxNoCardNames')}</p>}
         </div>
       ) : <IndexRuns runs={made.runs} />}

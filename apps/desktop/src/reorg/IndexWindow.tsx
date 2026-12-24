@@ -23,7 +23,7 @@ const ICONS: Record<string, string> = {
   back: 'M15 6l-6 6 6 6',
   book: 'M6 4h11a1 1 0 011 1v15H7a2 2 0 01-2-2V5a1 1 0 011-1zM8 8h7M8 11h7',
 };
-const Icon = ({ of }: { of: keyof typeof ICONS }) => <svg className="wz-index-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[of]} /></svg>;
+export const Icon = ({ of }: { of: keyof typeof ICONS }) => <svg className="wz-index-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[of]} /></svg>;
 const Btn = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: string; onClick: () => void } & Record<string, unknown>) => (
   <button type="button" className="wz-index-btn" onClick={onClick} {...rest}><Icon of={of} /><span>{word}</span></button>
 );
@@ -35,15 +35,17 @@ const Bare = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: st
 
 /** A line's words round a mention, its marks of dress taken off. */
 const plain = (s: string): string => s.replace(/\[\^[^\]]*\]|\[@[^\]]*\]/g, '').replace(/\]\([^)]*\)/g, '').replace(/[*_#>`~\[\]]+/g, '').replace(/\s+/g, ' ');
-export function snippet(text: string, m: Mention): { before: string; after: string } {
+export function snippet(text: string, m: Mention): { before: string; after: string; more: [boolean, boolean] } {
   const from = Math.max(0, m.start - 90), to = Math.min(text.length, m.end + 90);
   let before = text.slice(from, m.start), after = text.slice(m.end, to);
-  before = before.slice(before.lastIndexOf('\n') + 1);
-  if (from > 0 && before.length >= 80) before = before.slice(before.indexOf(' ') + 1);
-  const stop = after.indexOf('\n');
+  const line = before.lastIndexOf('\n');
+  before = before.slice(line + 1);
+  const cutBefore = line < 0 && from > 0;
+  if (cutBefore) before = before.slice(before.indexOf(' ') + 1);
+  const stop = after.indexOf('\n'), cutAfter = stop < 0 && to < text.length;
   if (stop >= 0) after = after.slice(0, stop);
-  else if (to < text.length) after = after.slice(0, after.lastIndexOf(' '));
-  return { before: plain(before).replace(/^ /, ''), after: plain(after).replace(/ $/, '') };
+  else if (cutAfter) after = after.slice(0, after.lastIndexOf(' '));
+  return { before: plain(before).replace(/^ /, ''), after: plain(after).replace(/ $/, ''), more: [cutBefore, cutAfter] };
 }
 
 export function IndexWindow({ entryId, adding: startAdding = false, onClose }: { entryId: string; adding?: boolean; onClose: () => void }) {
@@ -207,7 +209,7 @@ function EntryView({ docId, entryId, id, tick, count, onBack, onGo }: { docId: s
             <span className="wz-index-page" data-index-page="">{r.page ?? '–'}</span>
             <div className="wz-index-said-at">
               <span className="wz-index-section" data-index-section="">{r.name}</span>
-              <p>…{r.before}<mark>{r.m.found}</mark>{r.after}…</p>
+              <p>{r.more[0] ? '…' : ''}{r.before}<mark>{r.m.found}</mark>{r.after}{r.more[1] ? '…' : ''}</p>
             </div>
             <span className="wz-index-acts">
               {r.drop ? (
