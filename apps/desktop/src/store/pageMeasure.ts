@@ -365,7 +365,8 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   return {
     title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null,
     parts: entries.map((x) => ({
-      id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings),   // a Section that builds itself takes the pages its list takes face: x.pageSettings?.face?.name ?? WORD_FACE,
+      // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
+      id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
       points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     })),
   };
