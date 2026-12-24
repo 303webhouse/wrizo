@@ -37,7 +37,8 @@ const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
 const cache = {};
 // the two files only a bundler can read, stood in for: the other lanes' looks, and the inlined worker
 const others = {};
-const STOOD = { './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
+// and each look's hand for her rivers, roads and borders, which lives with the pen (NOMAD, Dec 24; sand-lines-unit.mjs holds it)
+const STOOD = { './lines': {}, './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
 const load = (name) => {
   if (cache[name]) return cache[name].exports;
   const out = ts.transpileModule(src(`${name}.ts`), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;

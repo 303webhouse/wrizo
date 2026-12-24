@@ -40,7 +40,8 @@ ok('N2 the look’s own hand and no other’s; the pen comes back; told once', a
 /** how far a pass lies from the line itself, down and to the right */
 const mean = (d) => { const pts = d.flatMap((k) => k.at.map((q) => q[1] + q[2])); return pts.reduce((a, b) => a + b, 0) / pts.length; };
 const middle = (line) => (line === 'border' ? M.stones(LINE, 11) : LINE), shift = (did, ink, line) => { const own = did.filter((d) => d.ink === ink); const base = middle(line).reduce((s, q) => s + q.x + q.y, 0) / middle(line).length; return mean(own.map((d) => ({ at: d.at.filter((q) => q[0] !== 'm' || line !== 'border') }))) - base; };
-const lit = (mod) => { const road = draw(mod, 'road'), river = draw(mod, 'river'), edge = (ds, ink) => ds.filter((d) => d.ink === ink).map((d) => d.at[0][1] - LINE[0].x).at(-1); const one = (l, ink) => shift(draw(mod, l), ink, l); return { road: [one('road', 'top'), one('road', 'lo')], border: [one('border', 'top'), one('border', 'lo')], river: [river.find((d) => d.ink === 'top').at[0][1] - LINE[0].x, edge(river.slice(0, 24), 'lo')], n: road.length }; };
+const lit = (mod) => { const road = draw(mod, 'road'), river = draw(mod, 'river'); const one = (l, ink) => shift(draw(mod, l), ink, l); return { road: [one('road', 'top'), one('road', 'lo')], border: [one('border', 'top'), one('border', 'lo')], river: [river.find((d) => d.ink === 'top').at[0][1] - LINE[0].x, river[16].at[0][1] - LINE[0].x], n: road.length }; };
+// a river's passes: the dark rim, the lit lip, the dark lip, the bed; eight reaches each, so the dark lip begins at the seventeenth
 const light = (r) => r.road[0] > 0.5 && r.road[1] < -0.5 && r.river[0] > 0.5 && r.river[1] < -0.3 && r.border[0] < -0.3 && r.border[1] > 0.5, right = lit(M);
 ok('N3 the light comes from the upper left', light(right), JSON.stringify(right));
 
@@ -52,7 +53,7 @@ ok('N5 the same each time; seen on a small map; two points are enough', ['river'
 
 const src = path.join(DESKTOP, 'src'), files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : [])), all = files(src).map((f) => [path.relative(src, f).replace(/\\/g, '/'), fs.readFileSync(f, 'utf8')]);
 const names = (re) => all.filter(([, t]) => re.test(t)).map(([f]) => f);
-const hands = names(/from '\.[^']*\/sandLines'|import '\.[^']*sandLines'/), bring = names(/(import|from) '\.\/lines'/);
+const hands = names(/from '\.[^']*\/sandLines'|import '\.[^']*sandLines'/), bring = names(/(import|from) '\.\/lines'/).filter((f) => f.startsWith('studio/map/'));   // studio/land has a lines.ts of its own
 ok('N6 the hands come with the map’s pictures and by no other way', hands.join() === 'studio/map/looks/lines.ts' && bring.join() === 'studio/map/looks/door.ts' && names(/looks\/lines'/).length === 0 && !/sand/i.test(all.find(([f]) => f === 'store/mapLines.ts')[1].split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')), JSON.stringify({ hands, bring }));
 
 const turned = await load((s) => s.replace(/\[sand\.top, 1\.4, 3\.2\], \[sand\.lo, -1, 3\.6\]/, '[sand.top, -1.4, 3.2], [sand.lo, 1, 3.6]'));
