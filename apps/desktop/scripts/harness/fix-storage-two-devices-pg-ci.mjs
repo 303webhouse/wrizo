@@ -136,7 +136,7 @@ await visit('a', 'T6-a', async (app, js) => {
   await sleep(500);
   await js("(() => { const w = window.__second; w.wrizoPatchEntry('two-new', { text: 'a Page made on A with no network, window two' }); w.wrizoFlushNow(); return null; })()");
   await sleep(1000);
-  held = !(await serverText('two-page')).includes('window one') && !(await serverText('two-new')).includes('window two');
+  held = !((await serverText('two-page')) || '').includes('window one') && !((await serverText('two-new')) || '').includes('window two');
 });
 await visit('a', 'T6', async () => {
   const page = await serverWaits('two-page', ['window one']), made = await serverWaits('two-new', ['window two']);
