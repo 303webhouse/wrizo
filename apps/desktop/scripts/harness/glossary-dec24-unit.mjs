@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 8;
+const EXPECTED = 10;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const store = new Map();
@@ -71,6 +71,14 @@ try {
   const two = { id: 't', projectId: 'doc', pageType: 'board', text: 'People', boxes: [{ id: 'a', kind: 'text', x: 0, y: 0, w: 9, h: 9, z: 1, cardKind: 'person', text: 'Tam' }, { id: 'b', kind: 'text', x: 0, y: 0, w: 9, h: 9, z: 2, cardKind: 'person', text: 'Tamsin' }] };
   const both = M.mentionRows([two], [{ id: 'one', sections: [{ id: 'one', text: 'Tamsin came. Then Tam left.' }] }], 'one').map((r) => [r.name, r.lines]).sort();
   ok('W8 a name that begins another does not hide it: Tamsin is counted beside Tam', J(both) === J([['Tam', 1], ['Tamsin', 1]]), both);
+  const X = load(path.join(SRC, 'reorg', 'exportWorld.ts'));
+  store.set('w', board);
+  store.set('g', sec());
+  const counted = X.fromWorld(['one', 'g']);
+  ok('W9 Before You Export counts her Words as words, never as places', !!counted && counted.words === 2 && counted.places === 0 && counted.at.words === 'g', counted);
+  const twice = { ...board, boxes: [card('a', 'neap', { alsocalled: 'neaps' }), card('b', 'neap')] };
+  const one = M.cardForms([twice], 'w', 'b');
+  ok('W10 one Card of a word looks for what its twin is Also Called, as the list does', J(one?.card.also) === J(['neaps']), one?.card);
 } catch (e) { ok('W0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `GLOSSARY-DEC24 VERIFY: PASS - ${n}/${EXPECTED}` : `GLOSSARY-DEC24 VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
