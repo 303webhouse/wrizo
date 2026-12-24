@@ -26,7 +26,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8', 'TP9', 'TP10', 'TP11', 'TP12', 'TP13', 'TP14', 'TP15', 'TP16', 'TP0'];
+const NAMES = ['TP1', 'TP2', 'TP3', 'TP4', 'TP5', 'TP6', 'TP7', 'TP8', 'TP9', 'TP10', 'TP11', 'TP12', 'TP13', 'TP14', 'TP15', 'TP16', 'TP17', 'TP0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -316,6 +316,15 @@ await withHarness(async (app) => {
   const apart = (g) => !!g && g.cols.length === 3 && g.cols[0].r <= g.cols[1].l + 0.5 && g.cols[1].r <= g.cols[2].l + 0.5 && g.cols.every((c) => c.side <= 1);
   ok('TP16 at 1366 × 768 the window is 1290 × 700 and holds it all, with the three lines too; three columns apart, none scrolling sideways',
     !!g0 && !!g1 && J(g0.window) === J([1290, 700]) && g0.miss.length === 0 && g1.miss.length === 0 && g0.wide === 0 && apart(g0) && apart(g1), { g0, g1 });
+  // the second section head of the middle column (here Markdown's) stands clear of the row above it; a row's two cards name their ways on one line; a card under the pointer fills
+  await hover('[data-export-way="docx"] .wz-export-pick', 500);
+  const g17 = await ev(`(() => { const w = document.querySelector('[data-export-window]'); if (!w) return null;
+    const folds = [...w.querySelectorAll('.wz-export-how > .wz-export-fold')], head = folds[1], above = head?.previousElementSibling;
+    const tops = [...w.querySelectorAll('.wz-export-card')].map((c) => Math.round(c.querySelector('.wz-export-name').getBoundingClientRect().top));
+    const fillOf = (k) => getComputedStyle(w.querySelector('[data-export-way="' + k + '"]')).backgroundColor;
+    return { gap: head && above ? Math.round(head.getBoundingClientRect().top - above.getBoundingClientRect().bottom) : null, tops, hovered: fillOf('docx'), rest: fillOf('pdf') }; })()`);
+  ok('TP17 at 1366 a section head stands clear of the row above, a row\'s two card names stand on one line, and a card under the pointer fills',
+    !!g17 && g17.gap >= 8 && g17.tops.length === 5 && Math.abs(g17.tops[0] - g17.tops[1]) <= 1 && Math.abs(g17.tops[2] - g17.tops[3]) <= 1 && g17.hovered !== g17.rest, g17);
   for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
   await frame('export-stopped-machina-1366');
 
