@@ -62,13 +62,17 @@ async function visit(device, label, body) {
     await withHarness(async (app) => {
       const js = (e) => app.evalJs(e);
       await app.goto('/');
+      const look = async (when) => say(`  ${label} ${device} ${when}: ` + await js("(() => JSON.stringify({ rows: (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).filter((e) => e.id.startsWith('two')).map((e) => [e.id, (e.text || '').split('\\n').join(' / ')]), dirty: localStorage.getItem('writer-studio-dirty-v1'), owner: localStorage.getItem('wz.owner'), aside: (localStorage.getItem('wrizo-set-aside-v1') || '').length, out: localStorage.getItem('wrizo-signed-out-here') }))()").catch((x) => String(x && x.message).slice(0, 120)));
+      if (seen[device]) { await sleep(1500); await look('at the door'); }
       if (!seen[device]) await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold', '50'); null");
       const res = await js(`fetch('/auth/login', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: ${J(email)}, password: ${J(PASS)} }) }).then(async (r) => { await r.text(); return r.status; })`);
       if (res !== 200) throw new Error('could not sign in: ' + res);
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-arrival') || !!document.querySelector('.wz-arrival-open')", { label: 'signed in', timeout: 30000 }).catch(() => {});
       await sleep(2000);
+      await look('signed in');
       await body(app, js);
+      await look('leaving');
       await sleep(7000);
     }, { targetUrl: ORIGIN, profile: device, keepProfile: seen[device], leaveProfile: true });
   } catch (e) { say('HARNESS ERROR ' + ((e && e.stack) || e)); ok(label + ' ran to its end', false, String((e && e.message) || e).slice(0, 300)); }
