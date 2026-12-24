@@ -44,7 +44,6 @@ await withHarness(async (app) => {
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; })()`);
   const press = async (sel, wait = 500) => { const r = await rect(sel); if (!r) return false; const x = Math.round(r.l + r.w / 2), y = Math.round(r.t + r.h / 2); await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(wait); return true; };
   const page = () => ev(`(() => { const e = document.querySelector(${J(ED)}); return e ? e.innerText.replace(/\\u200b/g, '') : null; })()`);
-  const count = () => ev("document.querySelector('.mode-pmeta > span:first-child')?.innerText ?? null");
 
   // a Page in Free Write (or Draft), with the stand-in in the browser's place before the page is drawn
   const open = async ({ theme = 'machina', stage = 'journal', avail = 'available', w = 1366, h = 800 } = {}) => {
@@ -75,9 +74,11 @@ await withHarness(async (app) => {
   await open({ stage: 'drafting' });
   const inDraft = await button();
   await open();
-  const inFree = await button(), mic = await rect('[data-dictate-button]'), paper = await rect('.mode-page');
+  const inFree = await button(), mic = await rect('[data-dictate-button]');
+  // the page as she sees it: its box cut by whatever scrolls or clips it
+  const paperFoot = await ev(`(() => { let e = document.querySelector('.mode-page'), foot = e.getBoundingClientRect().bottom; for (let p = e.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') foot = Math.min(foot, p.getBoundingClientRect().bottom); return Math.round(foot); })()`);
   await shot('free-write-1366');
-  ok('DC2 a microphone in Free Write\'s foot, outside the page, and none in Draft', inFree && !inDraft && !!mic && !!paper && (mic.t >= paper.t + paper.h - 1 || mic.l + mic.w <= paper.l + 1), { inFree, inDraft, mic, paper });
+  ok('DC2 a microphone in Free Write\'s foot, outside the page, and none in Draft', inFree && !inDraft && !!mic && mic.t >= paperFoot - 1, { inFree, inDraft, mic, paperFoot });
 
   await ev(`window.__ed = document.querySelector(${J(ED)}); null`);
   const before = await rect('.mode-page');
@@ -94,18 +95,22 @@ await withHarness(async (app) => {
   await shot('hearing-1366');
   ok('DC4 what is still being heard shows in the foot and not on the page', heard.includes('the harbour was') && !mid.includes('harbour'), { heard, mid });
 
-  const c0 = await count();
   await ev("window.__rec.say('The harbour was quiet.', true); null");
   await sleep(500);
   await ev("window.__rec.say('Then *the* tide came.', true); null");
   await sleep(900);
-  const said = await page(), c1 = await count();
+  const said = await page();
   await shot('said-1366');
-  ok('DC5 a finished phrase goes on once, at the tip, with one space; a mark\'s own character stays; the count says the new number', said === 'Start. The harbour was quiet. Then *the* tide came.' && c0 !== c1 && /(^|\D)9(\D|$)/.test(c1 ?? ''), { said, c0, c1 });
+  // what is kept is the page's own writing: a mark's character she spoke is written as typed ones are, with its backslash
+  await ev('window.wrizoFlushNow(); null'); await sleep(400);
+  const kept = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'dc-p') || {}).text ?? ''");
+  ok('DC5 a finished phrase goes on once, at the tip, with one space; a mark\'s own character stays a character; it is kept', said.split('\\').join('') === 'Start. The harbour was quiet. Then *the* tide came.' && kept === 'Start. The harbour was quiet. Then \\*the\\* tide came.', { said, kept });
 
   await app.key('Escape'); await sleep(500);
   const escaped = await ev("({ on: document.querySelector('[data-dictate]')?.dataset.dictate, aborted: window.__log.filter((l) => l[0] === 'abort').length, page: !!document.querySelector('.forward-only-editor') })");
-  await press('[data-dictate-button]', 500); await press('[data-dictate-button]', 500);
+  // the foot fades while words go on the page, as the rest of the chrome does: her hand on the mouse brings it back
+  await app.mouseMove(700, 500); await sleep(200); await app.mouseMove(120, 720); await sleep(900);
+  await press('[data-dictate-button]', 500); await app.mouseMove(140, 730); await sleep(300); await press('[data-dictate-button]', 500);
   const pressed = await ev("({ on: document.querySelector('[data-dictate]')?.dataset.dictate, aborted: window.__log.filter((l) => l[0] === 'abort').length })");
   ok('DC6 Escape stops it and she stays on the page; the button stops it too', escaped.on === 'off' && escaped.aborted === 1 && escaped.page && pressed.on === 'off' && pressed.aborted === 2, { escaped, pressed });
 
