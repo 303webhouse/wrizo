@@ -87,8 +87,11 @@
 /* the page follows the PAGE TONE (the paper's own colour): Arbor's deep olive on the cream page, the brass honey on the dark page; the find she is on wears the heavier line (23-reorg-top.css) */
 :root[data-arbor2][data-theme='plateau']{ --wz-search-hl:#3A4322; --wz-search-hl-ink:#F6F1E4; --wz-search-hl-cur:#3A4322; --wz-search-hl-cur-ink:#F6F1E4; --wz-search-edge:#241912; }
 :root[data-arbor2][data-theme='plateau'][data-page='dark']{ --wz-search-hl:#C9A46B; --wz-search-hl-ink:#000000; --wz-search-hl-cur:#C9A46B; --wz-search-hl-cur-ink:#000000; --wz-search-edge:#F6F1E4; }
-::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); }
-::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); }
+/* Arbor's two, under Search's own names, plain (MOBILE-B, Dec 24; searchLight.ts picks the pair by the page tone) */
+::highlight(wz-search-olive){ background-color:#3A4322; color:#F6F1E4; text-decoration:underline 2px #241912; }
+::highlight(wz-search-cur-olive){ background-color:#3A4322; color:#F6F1E4; text-decoration:underline 4px #241912; }
+::highlight(wz-search-honey){ background-color:#C9A46B; color:black; text-decoration:underline 2px #F6F1E4; }
+::highlight(wz-search-cur-honey){ background-color:#C9A46B; color:black; text-decoration:underline 4px #F6F1E4; }
 
 /* ---- PASS 1 (the Wrizors, Nov 21, 7:00 pm; Fable, Nov 21, 9:40 pm) ---- */
 /* NIT 3: a graft's colour chip shows its slot's cloth, edged and numbered as the Section tags are (the tokens are 25-reorg-arbor-tags.css's); the DOM holds the slot's letter, hidden */

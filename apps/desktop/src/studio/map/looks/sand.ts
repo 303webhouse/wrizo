@@ -63,6 +63,32 @@ function beds(g: Ground, f: number): Float32Array {
   return out;
 }
 
+/**
+ * What grows, stamped into the sand's own height so that the one light falls on it too: a wood is small domes standing close, a marsh is short level strokes pressed in (the Wrizors' picture 01). Each stands on its own
+ * uneven place, the same one every time, and only where its mask is; none stands in a river, on the shore or in a lake.
+ */
+function growth(Z: Float32Array, g: Ground, patch: Float32Array, bed: Float32Array, f: number): void {
+  const { w, h } = g.win, { woods, marsh, sea, mere } = g;
+  const stamp = (mask: Float32Array, dx: number, dy: number, seed: number, shore: number, put: (x: number, y: number, a: number) => void) => {
+    const cols = Math.ceil(w / dx) + 1, rows = Math.ceil(h / dy) + 1;
+    for (let j = 0; j < rows; j += 1) for (let i = 0; i < cols; i += 1) {
+      const x = (i + (j % 2) * 0.5 + (chance(i, j, seed) - 0.5) * 0.7) * dx, y = (j + (chance(i, j, seed + 1) - 0.5) * 0.7) * dy, px = Math.round(x), py = Math.round(y);
+      if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      const k = py * w + px;
+      if (mask[k] < 0.35 + 0.3 * chance(i, j, seed + 2) || sea[k] > -shore * f || mere[k] < 6 * f || bed[k] > 0.05 || patch[k] < 0.05) continue;
+      put(x, y, patch[k]);
+    }
+  };
+  if (woods) stamp(woods, 15.5 * f, 13.5 * f, 317, 9, (x, y, a) => {
+    const r = 6 * f, top = 8.4 * f * a;
+    for (let v = Math.max(0, Math.floor(y - r)); v <= Math.min(h - 1, y + r); v += 1) for (let u = Math.max(0, Math.floor(x - r)); u <= Math.min(w - 1, x + r); u += 1) { const d = Math.sqrt((u - x) * (u - x) + (v - y) * (v - y)) / f; Z[v * w + u] += top * step(6, 2.2, d); }
+  });
+  if (marsh) stamp(marsh, 21 * f, 7.4 * f, 631, 3, (x, y, a) => {
+    const half = 6 * f, low = 5 * f * a, thick = 2.4 * f;
+    for (let v = Math.max(0, Math.floor(y - thick)); v <= Math.min(h - 1, y + thick); v += 1) for (let u = Math.max(0, Math.floor(x - half - thick)); u <= Math.min(w - 1, x + half + thick); u += 1) { const ex = Math.max(0, Math.abs(u - x) - half), ey = v - y, d = Math.sqrt(ex * ex + ey * ey) / f; Z[v * w + u] -= low * step(2.4, 0.5, d); }
+  });
+}
+
 /** the heights a ridge is drawn at in 2D, in map units over the sea: none on a plain, close where a range is */
 const RIDGES = [5, 12, 20, 29, 38, 47, 56, 65, 74];
 
@@ -107,6 +133,7 @@ export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
       const away = best / steep / f; if (away < 9) Z[k] += patch[k] * f * 4.6 * Math.exp(-((away / 2.5) ** 2));
     }
   }
+  if (g.woods || g.marsh) growth(Z, g, patch, bed, f);
   const out = new Uint8ClampedArray(n * 4), { lo, mid, hi, top, sea: deep } = look.sand, night = look.night, gain = (night ? 1.55 : 1.35) * 0.62, grain = night ? 2.4 : 3.3;
   for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
     const k = y * w + x, a = patch[k]; if (a < 0.004) continue;

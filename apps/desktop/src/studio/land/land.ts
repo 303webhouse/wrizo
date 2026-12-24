@@ -13,7 +13,8 @@ export type Shape = (typeof SHAPES)[number];
 const SIDES = ['west', 'east', 'north', 'south'] as const;
 /** coast: the side the sea is on. headland: the side the mainland is on. The other shapes keep one for the dice's sake only. */
 export type Side = (typeof SIDES)[number];
-export interface Land { shape: Shape; side: Side; z: Uint8Array }
+/** `drawn`: a land she drew herself from open sea; the app adds no woods or marsh of its own to it (terrain-build-brief-dec23.md, part E). It is never rolled, so it is not one of SHAPES */
+export interface Land { shape: Shape | 'drawn'; side: Side; z: Uint8Array }
 export interface Circle { x: number; y: number; r: number }
 
 // ---- dice and noise ----
@@ -430,7 +431,7 @@ function spread(v: Float64Array, fixed: Uint8Array, step: number, sign: 1 | -1):
  * steeper of the two lands' own, so the two meet with no cliff; the coast is read from the heights, so it cannot break.
  */
 export function rollAgain(land: Land, locked: readonly Circle[], seed: number): Land {
-  const fresh = roll(land.shape, seed, land.side);
+  const fresh = roll(land.shape === 'drawn' ? 'coast' : land.shape, seed, land.side);
   if (!locked.length) return fresh;
   const cell = 1 / (W - 1), fixed = new Uint8Array(W * H), target = new Float64Array(W * H);
   for (let j = 0; j < H; j += 1) for (let i = 0; i < W; i += 1) {
@@ -489,11 +490,11 @@ export function hold(land: Land): string {
 export function read(text: string): Land | null {
   try {
     const o = JSON.parse(text) as { v?: number; shape?: Shape; side?: Side; w?: number; h?: number; sea?: number; z?: string };
-    if (o.v !== 1 || o.w !== W || o.h !== H || o.sea !== SEA || !SHAPES.includes(o.shape as Shape) || !SIDES.includes(o.side as Side) || typeof o.z !== 'string') return null;
+    if (o.v !== 1 || o.w !== W || o.h !== H || o.sea !== SEA || !(o.shape === ('drawn' as string) || SHAPES.includes(o.shape as Shape)) || !SIDES.includes(o.side as Side) || typeof o.z !== 'string') return null;
     const bytes = atob(o.z);
     if (bytes.length !== W * H) return null;
     const z = new Uint8Array(W * H);
     for (let i = 0; i < z.length; i += 1) z[i] = bytes.charCodeAt(i);
-    return { shape: o.shape as Shape, side: o.side as Side, z };
+    return { shape: o.shape as Land['shape'], side: o.side as Side, z };
   } catch { return null; }
 }

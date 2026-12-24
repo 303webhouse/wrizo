@@ -18,4 +18,12 @@ export interface DiceHost {
   t: (term: DeskTermId) => string;
   /** on a Map Board: the way back to Randomize Terrain (the tray's Terrain tab) */
   terrain?: () => void;
+  /** Silhouettes' Keep: the Board and the World room both supply it */
+  keep?: DiceKeep;
+}
+
+/** KEEP (INK; Dec 24): what a press on Keep may do, so that the Silhouettes tray imports no Board and no store. `here`: a Person's Card is open, and the press fills its Portrait ("Keep"); otherwise the press makes a new Person ("Keep as a New Person"). The value is the kept person the tray made (studio/people/kept.ts keepValue): the host writes it whole and never reads it. */
+export interface DiceKeep {
+  here: boolean;
+  press: (value: import('../../types').CardValue) => DiceUndo;
 }

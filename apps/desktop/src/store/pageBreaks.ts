@@ -106,7 +106,7 @@ export function wouldTurn(units: LineUnit[], at: number, more: number, H: number
 }
 
 /** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */
-export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number }
+export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number; /** one picture (her Map): never split, it starts the next page when this one has no room for it */ whole?: boolean }
 export interface PartPages {
   /** Its own breaks, as offsets in its text. */
   breaks: number[];
@@ -123,9 +123,15 @@ export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total
   const out = parts.map((part) => {
     if (!part.units.length) return { breaks: [], before: page, startsPage: false, used0: used };
     if (any && part.newPage) { page += 1; used = 0; noted = false; }
+    let units = part.units;
+    const first = units[0]!;
+    // (with nothing before it but the file's title, the title keeps that page)
+    if (part.whole && (used > 0 || (first.lead ?? 0) > 0) && used + (used > 0 ? first.before ?? 0 : 0) + (first.lead ?? 0) + first.h > part.H) {
+      page += 1; used = 0; noted = false; units = [{ ...first, before: 0, lead: 0 }, ...units.slice(1)];
+    }
     any = true;
     const used0 = used;
-    const r = walkRun(part.units, part.H, used0, part.sep, noted);
+    const r = walkRun(units, part.H, used0, part.sep, noted);
     noted = r.noted;
     const at = { breaks: r.breaks, before: page, startsPage: used0 === 0, used0 };
     page += r.breaks.length; used = r.used;

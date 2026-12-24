@@ -25,7 +25,7 @@ const DEFAULT_MUCH = 60, DEFAULT_SEED = 5;
 export const WATER_LEAST = 10;
 
 /** a sheet of open sea */
-export const blank = (): Land => ({ shape: 'coast', side: 'west', z: new Uint8Array(W * H).fill(SEA - 40) });
+export const blank = (): Land => ({ shape: 'drawn', side: 'west', z: new Uint8Array(W * H).fill(SEA - 40) });
 const copyOf = (l: Land): Land => ({ shape: l.shape, side: l.side, z: l.z.slice() });
 const finite = (p: P): boolean => Number.isFinite(p[0]) && Number.isFinite(p[1]);
 const byte = (v: number): number => (v < 0 ? 0 : v > 255 ? 255 : v);

@@ -289,9 +289,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     );
   }
 
-  function worldButton() {
+  function worldButton(side: 'l' | 'r' | undefined) {
     return (
-      <button key="world" type="button" data-world-door="" data-rail-word={t('worldRoom')} className={`wz-strip-item${inWorld ? ' active' : ''}`} aria-current={inWorld ? 'page' : undefined}
+      <button key="world" type="button" data-world-door="" data-rail-word={t('worldRoom')} data-zig={side} className={`wz-strip-item${inWorld ? ' active' : ''}`} aria-current={inWorld ? 'page' : undefined}
         onClick={() => { if (inWorld || !worldHere) return; noteDoor('rail:world'); if (entry.pageType !== 'board') leaveForWorld(entry.id, worldHere); navigate(`/world/${worldHere}`); }}>
         <span className="wz-strip-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></span>
         <span className="wz-strip-label">{t('worldRoom')}</span>
@@ -301,12 +301,13 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 
   /* 3. the places, each a pop-out (the Trash is a place too, and stands alone at the foot; it also keeps its row at the foot of the Shelf's) */
   function placesSection() {
+    let n = 0;   // the diamonds stand to either side in turn: the World's door counts like any other
     return (
       <div key="places" className="wz-strip-section wz-reorg-doors">
-        {doors.filter((d) => d.id !== 'trash').flatMap((d, i) => [
+        {doors.filter((d) => d.id !== 'trash').flatMap((d) => [
           ...(d.id === 'journal' ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
-          placeButton(d, zig(i)),
-          ...(d.id === 'plan' && worldHere ? [worldButton()] : []),
+          placeButton(d, zig(n++)),
+          ...(d.id === 'plan' && worldHere ? [worldButton(zig(n++))] : []),
         ])}
       </div>
     );
@@ -314,7 +315,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 
   /* 2. her pins (none on day one, frame R3), as boxes or as a list, with the small switch under them */
   function pinsSection() {
-    const before = doors.length - 1;   // the places above the pins on the diamonds: the zigzag carries on from them
+    const before = doors.length - 1 + (worldHere ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
     if (!pins.length) return null;
     return (
         <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>

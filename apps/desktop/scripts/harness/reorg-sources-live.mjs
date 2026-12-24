@@ -80,11 +80,17 @@ await withHarness(async (app) => {
 
   await openPage(app, 'so-1'); await tab(app, 'plan');
   const top = await app.evalJs(TOP);
-  ok('P1 the Plan\'s top row is two icons only: full screen and split screen, each named for a screen reader',
-    !!top && top.first === true && top.buttons.length === 2 && top.buttons[0].full && top.buttons[1].split && top.buttons.every((b) => b.icon && b.words === '' && b.name && !b.off), top);
+  //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: a Page's Plan has the drawn head and folds, and "no Section" goes from every row):
+  //> ok('P1 the Plan\'s top row is two icons only: full screen and split screen, each named for a screen reader',
+  //> !!top && top.first === true && top.buttons.length === 2 && top.buttons[0].full && top.buttons[1].split && top.buttons.every((b) => b.icon && b.words === '' && b.name && !b.off), top);
+  ok('P1 [successor, Fable Dec 23]: the head\'s icons are full screen, split screen and the walk, each named for a screen reader',
+    !!top && top.buttons.length === 3 && top.buttons[0].full && top.buttons[1].split && /^Walk/.test(top.buttons[2].name) && top.buttons.every((b) => b.icon && b.words === '' && b.name && !b.off), top);
   const hero = await app.evalJs(HERO);
-  ok('P2 the Plan Board heads the Plan: the flag, its name, "Plan · 2 cards" in Machina\'s words; the Plan lists its two cards and no other board\'s',
-    !!hero && hero.id === 'so-own' && hero.flag && hero.name === 'Three act shape' && /· 2 /.test(hero.note || '') && hero.others === 0 && hero.rows === 2, hero);
+  //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: the board card goes; the Plan's name stands in the head):
+  //> ok('P2 the Plan Board heads the Plan: the flag, its name, "Plan · 2 cards" in Machina\'s words; the Plan lists its two cards and no other board\'s',
+  //> !!hero && hero.id === 'so-own' && hero.flag && hero.name === 'Three act shape' && /· 2 /.test(hero.note || '') && hero.others === 0 && hero.rows === 2, hero);
+  ok('P2 [successor, Fable Dec 23]: the Plan\'s name heads it, with no flag and no card count; the Plan lists its two cards and no other board\'s',
+    !!hero && hero.id === 'so-own' && !hero.flag && hero.name === 'Three act shape' && !hero.note && hero.others === 0 && hero.rows === 2, hero);
 
   await tab(app, 'links');
   const g = await app.evalJs(GROUPS);
@@ -143,7 +149,9 @@ await withHarness(async (app) => {
     await tab(app, 'links');
     themes[theme] = { top: t ? t.buttons.length : 0, kinds: kinds(await app.evalJs(GROUPS)), set: await app.evalJs("document.documentElement.getAttribute('data-theme')") };
   }
-  ok('T1 Arbor and Flux have the same two icons and the same groups', ['plateau', 'flux'].every((t) => themes[t].top === 2 && themes[t].kinds === 'boards,cards,documents,linked'), themes);
+  //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: a Page's Plan has the drawn head and folds, and "no Section" goes from every row):
+  //> ok('T1 Arbor and Flux have the same two icons and the same groups', ['plateau', 'flux'].every((t) => themes[t].top === 2 && themes[t].kinds === 'boards,cards,documents,linked'), themes);
+  ok('T1 [successor, Fable Dec 23]: Arbor and Flux have the same three icons in the head and the same groups', ['plateau', 'flux'].every((t) => themes[t].top === 3 && themes[t].kinds === 'boards,cards,documents,linked'), themes);
   return checks;
 });
 

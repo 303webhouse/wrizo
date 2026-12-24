@@ -13,6 +13,7 @@
 //   D11 [theme] the list and a name stand, no name cut short
 //   D12 the count is the Names tab's: a first name alone is not counted until it is in Also Called
 //   D13 300,000 words open in under 300 ms at the processor slowed four times
+//   D19 opening the list changes no value on the document's root: one there restyles every element of her Page (some 400 ms of D13 on a very long one)
 //   D14 her Card's picture stands where it has one
 //   D15 a Person's own Card carries the row with its count; her lines open under it, and a press goes to the Page with the list on that name
 //   D16 the Names tab's Mentions number opens that name's lines
@@ -30,7 +31,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 21;
+const WANT = 22;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -258,8 +259,15 @@ await withHarness(async (app) => {
   // the menu's own cost on so long a Page: a lens opened (a plain redraw of Feedback), timed the same way
   const own = await ev(`new Promise((done) => { const head = document.querySelector('.wz-lens-head'); if (!head) { done(null); return; } const t0 = performance.now(); head.click(); const look = () => { if (document.querySelector('.wz-lens-prompts')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await sleep(1200);
+  const rootStyle = () => ev("Object.fromEntries(Array.from(document.documentElement.style).map((n) => [n, document.documentElement.style.getPropertyValue(n)]))");
+  await sleep(900);
+  const rootBefore = await rootStyle();
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await sleep(900);   // what follows the list by a frame or by the 400 ms look (the drawers' measures)
+  const rootAfter = await rootStyle();
+  const rootChanged = [...new Set([...Object.keys(rootBefore), ...Object.keys(rootAfter)])].filter((n) => rootBefore[n] !== rootAfter[n]).map((n) => [n, rootBefore[n] ?? null, rootAfter[n] ?? null]);
+  ok('D19 opening the list changes no value on the document\'s root', rootChanged.length === 0, { rootChanged });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
   const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
   ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own });

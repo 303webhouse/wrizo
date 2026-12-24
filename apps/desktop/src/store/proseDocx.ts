@@ -80,6 +80,11 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
     const cell = (w: number, xml: string) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${xml}</w:tc>`;
     return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${PIC}"/><w:gridCol w:w="${room - PIC}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(PIC, pic)}${cell(room - PIC, f.beside.map((l) => p(l, false)).join('') || '<w:p/>')}</w:tr></w:tbl>`;
   }
+  if (f.art && f.sheet) {
+    // her Map turned: alone on its page (the break before it here, the break after it where the next block is written), on its side, as tall as the text block takes
+    images.push(f.art.jpeg);
+    return `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr><w:r>${drawingOf(images.length, Math.round(f.sheet.w * 914400), Math.round(f.sheet.h * 914400), f.art.alt)}</w:r></w:p>`;
+  }
   if (f.art) {
     // the image stands in its own paragraph, as wide as she set it, never taller than the page; its Description is what a screen reader is told
     let cx = Math.round(room * 635 * f.art.part), cy = Math.round((cx * f.art.ph) / f.art.pw);
@@ -99,6 +104,13 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
   const row = (cells: Seg[][], head: boolean, keep: boolean) => `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeader/>' : ''}</w:trPr>${cols.map((w, k) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head ? `<w:tcBorders>${edge('bottom')}</w:tcBorders>` : ''}</w:tcPr>${p((cells[k] ?? []).map((s) => (head ? { ...s, bold: true } : s)), keep, f.right[k])}</w:tc>`).join('')}</w:tr>`;
   const rows = [...(f.head.length ? [row(f.head, true, f.rows.length > 0)] : []), ...f.rows.map((r, i) => row(r, false, short && i < f.rows.length - 1))];
   return `${above}<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${edge('top')}${edge('bottom')}</w:tblBorders></w:tblPr><w:tblGrid>${cols.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>${below}`;
+}
+
+/** A block's XML, its first paragraph starting a page (before any words of its own, as the schema orders the properties; a table gets an empty paragraph to carry the break). */
+function onNewPage(xml: string): string {
+  if (xml.startsWith('<w:tbl>')) return `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0"/></w:pPr></w:p>${xml}`;
+  if (xml.startsWith('<w:p><w:pPr>')) return xml.replace(/^<w:p><w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?)(?!<w:pageBreakBefore\/>)/, '<w:p><w:pPr>$1<w:pageBreakBefore/>');
+  return xml.replace(/^<w:p>/, '<w:p><w:pPr><w:pageBreakBefore/></w:pPr>');
 }
 
 // ---- the file
@@ -217,13 +229,20 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   const breaks = new Map<number, string>(doc.pages.slice(0, -1).map((_, k) => [lastOf(k), sect(k, false)]));
   const lists = wordLists(doc.blocks);
   const images: Uint8Array[] = [];
-  const body = doc.blocks.map((b, i) => {
+  const written = (b: Block, i: number): string => {
     const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
     if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins]);
     const xml = figureXml(b.figure, line, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], images), next = doc.blocks[i + 1];
     // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
+    // (a page that stands alone carries the break itself: one more paragraph under it would be a page of its own)
+    if (sect && b.figure.sheet) return xml.replace('</w:pPr>', () => `${sect}</w:pPr>`);
     if (sect) return `${xml}<w:p><w:pPr>${sect}</w:pPr></w:p>`;
     return xml.endsWith('</w:tbl>') && (!next || (next.figure && !next.figure.above.length)) ? `${xml}<w:p/>` : xml;
+  };
+  // what follows a page that stood alone starts the next one (a section's break does that itself)
+  const body = doc.blocks.map((b, i) => {
+    const xml = written(b, i);
+    return i && doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1) ? onNewPage(xml) : xml;
   }).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();
