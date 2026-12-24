@@ -418,6 +418,8 @@ export const CANONICAL_DECKS = {
   // A SECTION FROM HER WORLD (store/worldSections.ts; Dec 24)
   worldFrom: 'From Your World', worldCharacters: 'Characters', worldPeopleOne: '{n} Person', worldPeopleMany: '{n} People', worldNoneNamed: 'No one from your People Board is named in this Page yet.',
   worldBuildAsk: 'Replace your words here with the names that build themselves?',
+  // HER TIMELINE (store/worldTimeline.ts, reorg/TimelineShows.tsx; Dec 24)
+  worldTimeline: 'Timeline', worldEventsOne: '{n} Event', worldEventsMany: '{n} Events', worldNoEvents: 'No Events Yet. Tick Them in What Shows.', worldHeadLine: 'A Line at Its Head', worldWords: 'Words', worldEvents: 'Events', worldYourOrder: 'In Your Order', worldUpTo: 'Up to Here', worldMoved: 'Moved on the Board', worldCardGone: 'Card in the Trash',
   // WHAT SHOWS (reorg/WhatShows.tsx)
   // WHAT SHE LETS IN (store/cast.ts, reorg/WhatShows.tsx)
   worldBorn: 'Born {v}', worldAlsoCalled: 'Also Called {v}', worldWhatShows: 'What Shows', worldPartLines: 'Lines', worldPartLine: 'Line', worldPartHouses: 'Houses', worldPartHouse: 'House', worldPartBorn: 'Born', worldPartAlso: 'Also Called', worldPartFullNames: 'Full Names', worldPartFullName: 'Full Name', worldOnPage: 'On the Page', worldTrueOne: 'True on Page One?', worldCardChanged: 'Card Changed', worldOnCardNow: 'On the Card Now', worldTakeIt: 'Take It', worldBio: 'Bio', worldBioWords: '{n} Words', worldAddSection: 'Add Section', worldMore: 'More for {n}',
