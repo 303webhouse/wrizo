@@ -19,6 +19,15 @@ import type { BibleBoard } from './storyBible';
 export const MAX_CARDS = 200;
 export const MAX_CARD_CHARS = 2000;
 export const MAX_PAIRS = 50;
+/** the road's own caps on the Page (TRUST's continuityDrops.ts, the same as What's Missing?): one press reads this much or nothing */
+export const MAX_PAGE_CHARS = 120_000;
+export const MAX_SECTIONS = 200;
+/** Why this Page cannot go as it stands, or null where it can. Said before anything is sent. */
+export function cannotGo(page: readonly { text: string }[]): 'empty' | 'long' | null {
+  const chars = page.reduce((n, s) => n + s.text.length, 0);
+  if (!page.some((s) => s.text.trim())) return 'empty';
+  return chars > MAX_PAGE_CHARS || page.length > MAX_SECTIONS ? 'long' : null;
+}
 const MIN_LINE = 6;
 /** What a contradiction can be about, STUDIO's six: the list the guard keeps. Any other kind drops the pair. */
 export const KINDS = ['kin', 'age', 'date', 'place', 'name', 'rule'] as const;

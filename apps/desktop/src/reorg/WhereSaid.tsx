@@ -12,26 +12,20 @@ import { nameKey } from '../store/cardNames';
 import { boardName } from '../store/entryText';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
-import { useFileUrl } from '../store/useFileUrl';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
 import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
+import { SaidTile } from './SaidTile';
 import { saidKind, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
+import { ContinuityDoor } from './ContinuityCheck';
 import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const lineKey = (l: Line): string => `${l.section} ${l.element ?? ''} ${l.from}`;
-const initial = (name: string): string => Array.from(name.replace(/^the\s+/i, '').trim())[0]?.toUpperCase() ?? '';
 const LOOK_FRAMES = 120;
 let presses = 0;
-
-/** Her Card's picture where it has one; the first letter of its name where it has not. */
-function Tile({ name, file }: { name: string; file?: string }) {
-  const url = useFileUrl(file);
-  return <span className="wz-said-tile" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : initial(name)}</span>;
-}
 
 // THE LIGHT ON THE PAGE (picture 10): the pressed name on a green tint, every other mention of it on this Page under a thin green line. Painted over her words (the Highlight API): nothing is written or selected.
 type Paint = { highlights?: Map<string, unknown> };
@@ -51,11 +45,12 @@ const Said = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden=
 const CardMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 3.5h12v9H2zM4.5 6.5h7M4.5 9.5h4.5" /></svg>);
 
 /** The door at the foot of Feedback's lenses. */
-export function WhereSaidDoor() {
+export function WhereSaidDoor({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
   return (
     <div className="wz-said-doors" data-said-doors="">
       <div className="wz-tutor-h">{t('whereSaidProject')}</div>
+      <ContinuityDoor entryId={entryId} />
       <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => setSaid({ open: true, card: null, cur: null, light: null, q: '', more: false, shut: [] })}>
         <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
       </button>
@@ -254,7 +249,7 @@ function SaidView({ entryId }: { entryId: string }) {
       <div className="wz-said" data-said="card">
         {head}
         <div className="wz-said-who">
-          <Tile name={row.name} file={saidPicture(scope.boards, row.board, row.card)} />
+          <SaidTile name={row.name} file={saidPicture(scope.boards, row.board, row.card)} />
           <span className="wz-said-whose">
             <span className="wz-said-whoname" data-said-who="">{row.name}</span>
             <span className="wz-said-count" data-said-count="">{lines.length === 1 ? t('whereSaidOne') : fill(t('whereSaidMany'), { n: lines.length })} {pageCount === 1 ? t('whereSaidOnOne') : fill(t('whereSaidOnMany'), { n: pageCount })}</span>
@@ -277,7 +272,7 @@ function SaidView({ entryId }: { entryId: string }) {
       {items.map((r) => (
         <li key={`${r.board} ${r.card}`}>
           <button type="button" className="wz-said-row" data-said-row={r.name} onMouseDown={holdFocus} onClick={() => setSaid({ card: { board: r.board, card: r.card }, cur: null, light: null, shut: [] })}>
-            <Tile name={r.name} file={saidPicture(scope.boards, r.board, r.card)} />
+            <SaidTile name={r.name} file={saidPicture(scope.boards, r.board, r.card)} />
             <span className="wz-said-rowname">{r.name}</span>
             <span className="wz-said-num" data-said-lines="">{r.lines}</span>
           </button>
