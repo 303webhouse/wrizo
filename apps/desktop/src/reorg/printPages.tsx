@@ -5,9 +5,21 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { PdfPage } from '../store/prosePdf';
-import { printCourier } from '../store/prosePdfFonts';
+import { COURIER_FILES } from '../store/prosePdfFonts';
 import { PrintIcon } from './exportArt';
 import { PdfSheet } from './exportShell';
+
+// The PDF's own Courier Prime under a name of its own, so a page prints in the very faces the file holds (the screen's faces have no italic). Once a session.
+let named: Promise<unknown> | null = null;
+function printCourier(): Promise<unknown> {
+  named ??= Promise.all(COURIER_FILES.map((_, i) => {
+    const face = i >> 1;   // each face's Latin Extended is added first and its plain Latin second: the later one is asked first
+    const f = new FontFace('wz-print-courier', `url("${COURIER_FILES[i ^ 1]}")`, { weight: face % 2 ? '700' : '400', style: face > 1 ? 'italic' : 'normal' });
+    document.fonts.add(f);
+    return f.load();
+  })).catch(() => { named = null; });
+  return named;
+}
 
 /** The pages' faces and pictures, had before the print window reads them (a layer off the screen asks for none by itself). */
 async function had(layer: HTMLElement, pages: readonly PdfPage[]): Promise<void> {
