@@ -11,8 +11,9 @@
 //            T1  the title page: title, by, author centred; the contact block bottom left; the word-count line left off
 //            N1  a Doc with no Title Page Part gets no title page
 // LETTERS    G1  a letter the font lacks: no file, and the message names it
-// MENU       M1  a screenplay's kind menu lists Title Page, and only it, under Special Parts
+// MENU       M1  a screenplay's Sections tab offers a Title Page at its foot, and no Special Sections button (until L108: its kind menu lists Title Page, and only it, under Special Parts)
 //            M2  pressing it puts a Title Page Part first in the Doc
+//            M3  with one there, the foot no longer offers it
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-pdf.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -243,18 +244,27 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Special Sections is a button beside New Section). As it stood:
   // await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(300);
   // await app.evalJs("document.querySelector('[data-doc-menu] [data-doc-menu-item=\"special\"]')?.click(); null"); await sleep(300);
-  await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(400);
-  const specials = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => [b.getAttribute('data-special-pick'), (b.textContent || '').trim()])");
-  ok('M1: a screenplay\'s kind menu lists Title Page, and only it, under Special Parts', same(specials, [['title', 'Title Page']]), { specials });
-  await app.evalJs("document.querySelector('[data-doc-menu] [data-special-pick=\"title\"]')?.click(); null"); await sleep(700);
+  // SUPERSEDED (Fable, Dec 23, L108: a script's Sections tab has no Special Sections button; Title Page stands at its foot with New Scene and New Act (SCRIPT)). As it stood, verbatim:
+  // await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(400);
+  // const specials = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => [b.getAttribute('data-special-pick'), (b.textContent || '').trim()])");
+  // ok('M1: a screenplay\'s kind menu lists Title Page, and only it, under Special Parts', same(specials, [['title', 'Title Page']]), { specials });
+  // await app.evalJs("document.querySelector('[data-doc-menu] [data-special-pick=\"title\"]')?.click(); null"); await sleep(700);
+  const FOOT = "[...document.querySelectorAll('.wz-sliver [data-scenes-foot] button')].filter((b) => b.getClientRects().length).map((b) => (b.textContent || '').replace(/\\s+/g, ' ').trim())";
+  await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(500);
+  const foot = await app.evalJs(FOOT);
+  const special = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-doc-menu-item=special]')].filter((b) => b.getClientRects().length).length");
+  ok('M1-S: a screenplay\'s Sections tab offers a Title Page at its foot, and no Special Sections button', foot.filter((x) => /Title Page$/.test(x)).length === 1 && special === 0, { foot, special });
+  await app.evalJs("document.querySelector('.wz-sliver [data-scenes-title]')?.click(); null"); await sleep(700);
   const parts = await app.evalJs(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const me = all.find((e) => e.id === 'short1'); return all.filter((e) => e.projectId === me.projectId && !e.deletedAt && e.pageType !== 'board').sort((a, b) => (a.orderIndex ?? 1e9) - (b.orderIndex ?? 1e9)).map((e) => [e.id === 'short1' ? 'short1' : (e.pageSettings || {}).name || '', (e.pageSettings || {}).template || null]); })()`);
   ok('M2: pressing it puts a Title Page Part first in the Doc', same(parts, [['Title Page', 'title'], ['short1', null]]), { parts });
+  const footAfter = await app.evalJs(FOOT);
+  ok('M3: with one there, the foot no longer offers it', !footAfter.some((x) => /Title Page$/.test(x)), { footAfter });
   return checks;
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 700)}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 11;
+const EXPECTED = 12;   // 11 until L108 (M3)
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-PDF VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-PDF VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);

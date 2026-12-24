@@ -923,7 +923,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
       {/* PAGE SETUP and SECTION SETUP (Nick, Dec 18, 11:03 am; Fable's order of 12:10 pm): two folds on the Text tab, after the formatting folds, the same place in all four themes. They are tools beside the page and never move it [PAGE IS PRIMARY]. */}
       {/* SCRIPT (Fable, Dec 22): no Page Settings and no Section Settings on a script. ScriptEditor, scriptPdf and scriptExport read none of it: a press lit a button and moved no line. */}
       {v2 && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && content.structure === 'screenplay') && (
-        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
+        <div className="wz-sliver-section reorg-v2-setup-section"><PageSetupFolds entryId={frontEntry.id} fallback={frontEntry} seamHint={content.kind === 'draft'} flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} /></div>
       )}
       {/* The line "A script's layout follows its format. Nothing to set here." is gone (Fable, Dec 22, 7:26 pm): the tab holds her eight kinds of line now */}
 
