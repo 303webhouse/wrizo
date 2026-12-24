@@ -11,6 +11,7 @@ async function world(app, ctx, empty) {
   process.env.WS_REORG = '1'; process.env.WS_PLACE = '1';
   await app.emulateDpr(1, ctx.width, ctx.width >= 2560 ? 1250 : 768);
   await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-theme', 'plateau'); null");
+  if (ctx.theme && ctx.theme !== 'plateau') await app.evalJs(`localStorage.setItem('wrizo-theme', ${J(ctx.theme)}); null`);
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
   await sleep(800);
@@ -20,7 +21,9 @@ async function world(app, ctx, empty) {
     who('dob', 'Dob\nFerryman at Orrin’s Ford. Owes Maren money. #ford', 2), who('hull', 'The Hull-Counter\nA boy Maren pays in bread. #varn', 3), PERSON, HOUSE];
   const time = [when('abbey', 'The Glass Abbey is founded\nThe first ledger is begun. #abbey', 0, 'Ledger 371'), when('flood', 'The flood\nLow Hallow goes under. Varn takes its people in. #varn', 1, 'Ledger 398'),
     when('sluice', 'Hesper shuts the sluice\nNine minutes late, by her own count.', 2, 'Ledger 398'), when('home', 'Jory comes home\nOn a salt barge, in the wrong season.', 3), def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }])];
-  const map = [{ id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT, ...(empty ? {} : { land: { held: LAND, view: '3d', at: AT } }) }, card('varn', 'Varn', 0.42, 0.18, { w: 0.16, h: 0.08 }), card('ford', 'Orrin’s Ford', 0.18, 0.42, { w: 0.2, h: 0.08 }), card('light', 'Tern Light', 0.7, 0.35, { w: 0.18, h: 0.08 })];
+  const place = (id, name, x, y, size) => card(id, name, x, y, { w: 0.1, h: 0.06, cardKind: 'studio-place', ...(size ? { fields: { size } } : {}) });
+  const map = [{ id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT, ...(empty ? {} : { land: { held: LAND, view: '3d', at: AT } }) }, place('varn', 'Varn', 0.55, 0.2, 'city'), place('ford', 'Orrin’s Ford', 0.2, 0.19, 'hamlet'), place('light', 'Tern Light', 0.82, 0.3, 'tower'), place('abbey', 'Glass Abbey', 0.38, 0.1, 'town'), place('kettle', 'Kettle Pass', 0.12, 0.1), place('hallow', 'Low Hallow', 0.66, 0.13, 'ruin'),
+    def('studio-place', 'Place', [{ id: 'size', name: 'Size', type: 'text' }])];
   const boards = empty ? [['w-map', 'Map', [map[0]]]] : [['w-cast', 'People', cast], ['w-time', 'Timeline', time], ['w-map', 'Map', map]];
   await app.evalJs(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'); const set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'w-page', text: 'The harbour book, counted twice.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
@@ -28,10 +31,11 @@ async function world(app, ctx, empty) {
     window.wrizoFlushNow(); return true; })()`);
   await app.evalJs("history.replaceState(null, '', '/?reorg=1&plans=1#/page/w-page'); null");
   await app.reload();
-  await app.waitFor("!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
+  await app.waitFor(ctx.stay ? "!!document.querySelector('.forward-only-editor, .desk-frame-strip')" : "!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
   await sleep(900);
+  if (ctx.stay) return;
   await press(app, '[data-world-door]', 3200);
 }
 const shoot = (empty, then) => async (app, ctx) => {
@@ -42,5 +46,6 @@ const shoot = (empty, then) => async (app, ctx) => {
 };
 
 export default {
+  'aw-board': async (app, ctx) => { await world(app, { ...ctx, stay: true }, false); await app.evalJs("location.hash = '#/page/w-map'; null"); await app.waitFor("!!document.querySelector('.board-canvas [data-box-id]')", { label: 'the map', timeout: 20000 }); await sleep(3500); await settle(app); console.log('ABOARD', ctx.tone, await app.evalJs("JSON.stringify([document.documentElement.dataset.theme, document.querySelector('canvas[data-map-look]')?.getAttribute('data-map-look') ?? null, document.querySelectorAll('.wz-place').length])")); },
   'aw-room': shoot(false), 'aw-card': shoot(false, '[data-world-card="maren"]'), 'aw-first': shoot(true), 'aw-beside': shoot(false, '[data-world-split="all"]'),
 };
