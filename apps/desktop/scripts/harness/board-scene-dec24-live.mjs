@@ -35,7 +35,8 @@ await withHarness(async (app) => {
     return true;
   };
   const entries = () => ev("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); })()");
-  const boards = async () => (await entries()).filter((e) => e.pageType === 'board' && !e.deletedAt);
+  // her Boards: the app's own (Journal, Shelf, Trash, Notes) carry a systemKind and are left out
+  const boards = async () => (await entries()).filter((e) => e.pageType === 'board' && !e.deletedAt && !(e.boxes ?? []).some((x) => x.kind === 'board-meta' && x.systemKind));
   const scriptOf = async () => J((await entries()).find((e) => e.id === 'sc-1')?.script ?? null);
   const live = (b) => (b?.boxes ?? []).filter((x) => !x.deletedAt && !x.purgedAt);
   const frames = (b) => {
@@ -109,7 +110,6 @@ await withHarness(async (app) => {
   const second = J(live(undone[0])) === first;
   await press('[data-bs-close]', 400);
   // and on a new Board: take the whole Board away
-  await ev(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return all.filter((e) => e.pageType === 'board').length; })()`);
   await openScript();
   await ev("window.wrizoCreateJournalPage({ id: 'sc-2', pageType: 'script', text: 'Another', script: " + J({ v: 1, scenes: [scene('z1', 'INT. ROOM - DAY', [el('za', 'action', 'A door.')])] }) + ", createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/sc-2'); null");
   await app.reload();

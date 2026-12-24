@@ -95,11 +95,11 @@ export function boardScene(sectionId: string, sceneId: string, ticked: ReadonlyS
   if (!page || !scene || !lines.length) return null;
   const now = new Date().toISOString();
   const beside = storyboardBeside(sectionId);
-  const had = beside?.boxes ?? [];
+  const had = liveBoxes(beside?.boxes);
   const pieces = sceneFrames(scene.heading, lines, sectionId, had, beside?.strokes ?? [], now, generateId);
   const added = pieces.map((b) => b.id);
   if (beside) {
-    saveBoardBoxes(beside.id, [...liveBoxes(had), ...pieces]);
+    saveBoardBoxes(beside.id, [...had, ...pieces]);
     return { boardId: beside.id, made: false, added, frames: lines.length };
   }
   const meta: Box = { id: generateId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'storyboard', homeView: 'open', updatedAt: now };
