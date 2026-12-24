@@ -16,6 +16,7 @@
 //   K13 her page's words stand where they stood with the check open
 //   K14 as the pictures have it: the Page's mark can be seen on its white row; a Card's strip carries its picture, or its letter where it has none
 //   K15 the foot stands at the menu's foot, before she presses and after
+//   K16 a Page longer than one press can read (the road's own cap), or with no words, is said before anything is sent
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-continuity-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/continuity-screen-live.mjs   (on the runner; a box turn on this machine)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 15;
+const WANT = 16;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -66,7 +67,7 @@ await withHarness(async (app) => {
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-continuity-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
   let n = 0;
-  const open = async ({ width = 1366, height = 768, noAi = false, road = true, cards = true, answer = ANSWER } = {}) => {
+  const open = async ({ width = 1366, height = 768, noAi = false, road = true, cards = true, answer = ANSWER, words = SEVEN } = {}) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -75,7 +76,7 @@ await withHarness(async (app) => {
     const ids = { one: `cc-${tag}-1`, seven: `cc-${tag}-7`, people: `cc-${tag}-p`, map: `cc-${tag}-m` };
     await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('The Salt Road'); const a = W.wrizoCreateProject('Chapter One'); const b = W.wrizoCreateProject('Chapter Seven'); W.wrizoSetProjectDrawer(a.id, d.id); W.wrizoSetProjectDrawer(b.id, d.id);
       W.wrizoCreateJournalPage({ id: ${J(ids.one)}, text: ${J(ONE)}, projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
-      W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${J(SEVEN)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
+      W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${J(words)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
       ${cards ? `W.wrizoCreateJournalPage({ id: ${J(ids.people)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(PEOPLE)} });
       W.wrizoCreateJournalPage({ id: ${J(ids.map)}, text: 'Map', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:01.000Z', boxes: ${J(MAP)} });` : ''}
       ${cards ? '' : "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });"}
@@ -185,6 +186,16 @@ await withHarness(async (app) => {
   await press('[data-cc-door]', 900);
   const bareSay = await ev(TEXT('[data-cc-nocards]'));
   ok('K11 no Cards, said, and nothing is sent', /No Cards yet in The Salt Road\./.test(bareSay || '') && /Nothing was sent\./.test(bareSay || '') && await ev("!document.querySelector('[data-cc-check]')") && await calls() === 0, { bareSay });
+
+  const said = [];
+  for (const words of ['the tide came in under the quay and went out again. '.repeat(2400), '   ']) {
+    await open({ words });
+    await openBack();
+    await press('[data-cc-door]', 900);
+    said.push(await ev("[document.querySelector('[data-cc-cannot]')?.textContent ?? null, !!document.querySelector('[data-cc-check]'), window.wrizoContinuityRoad.calls.length]"));
+  }
+  await frame('1366-toomuch');
+  ok('K16 a Page longer than one press can read, or with no words, is said before anything is sent', J(said) === J([['This Page is more than one press can read.', false, 0], ['This Page has no words yet.', false, 0]]), { said });
 
   await open({ answer: { ok: false, why: 'error' } });
   await openBack();
