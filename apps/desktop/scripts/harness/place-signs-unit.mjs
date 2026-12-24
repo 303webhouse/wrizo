@@ -22,7 +22,7 @@ const WANT = 5;
 if (!fs.existsSync(path.join(SRC, 'store', 'placeSigns.ts'))) { console.log('FAIL  src/store/placeSigns.ts does not exist yet\n\nPLACE-SIGNS-UNIT VERIFY: FAIL - 1/1 failed'); process.exit(1); }
 
 const res = await build({
-  stdin: { contents: "export * from './store/placeSigns';\nexport { hold, W, H, SEA } from './studio/land/land';", resolveDir: SRC, loader: 'ts' },
+  stdin: { contents: "export * from './store/placeSigns';\nexport * from './components/board/placeLabel';\nexport { hold, W, H, SEA } from './studio/land/land';", resolveDir: SRC, loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
 });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
