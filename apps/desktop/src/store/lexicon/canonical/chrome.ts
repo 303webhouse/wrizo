@@ -3435,4 +3435,12 @@ export const CANONICAL_CHROME = {
   webOpenCard: "Open Card",
   webOnly: "Show Only These",
   webAll: "Show All",
+  // THE CHARACTER SCREEN (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
+  whoFull: "Open Full Size",
+  whoAbout: "Who are they?",
+  whoNoLines: "No line names them yet.",
+  whoNoEvents: "No event names them yet.",
+  whoParent: "Parent",
+  whoPartner: "Partner",
+  whoChild: "Child",
 } satisfies Partial<Record<DeskTermId, string>>;
