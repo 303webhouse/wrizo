@@ -1,7 +1,7 @@
 // THE STRIP GIVES WAY TO AN OPEN MENU; FLUX'S SAMPLE HAS AN EDGE BY NIGHT (MAPS; Fable, Dec 24, 12:40 am, from NOMAD's walk).
 //   Y1  on a Map's own Board with a menu open, nothing laid over the map from outside it lies under the strip: not the menu, not the filter's sign
 //   Y2  the strip is still whole: every sample is inside the strip or a scroll of it away, and the menu stays open beside it
-//   Y3  with no menu open the strip spans the map as before
+//   Y3  with no menu open the strip spans the map as before, stopping short only of the filter's sign where a theme lays it on the map's corner
 //   Y4  where the strip itself is dark, Flux's sample has a thin line of Flux's own glow round it and no other sample has one; where it is light, none has
 //       (dark or light is read from the drawn pixels; each theme is seen with its room pinned at night, then at day)
 // In all four themes, at 2560 x 1250 and 1366 x 768. RED on the tree without the mend. Frames go to $RUNNER_TEMP/suite/map-strip-yields.
@@ -104,7 +104,9 @@ await withHarness(async (app) => {
     await press('[data-map-look-door]');
     await drawn();
     const full = await stripNow();
-    Y3.push({ tag, shut, left: full && Math.round(full.l - full.mapL), right: full && Math.round(full.mapR - full.r), pass: shut && !!full && Math.abs(full.l - full.mapL) <= 1 && full.mapR - full.r >= -1 && full.mapR - full.r <= 4 });
+    const sign = await q(`(() => { const f = document.querySelector('[data-filter-funnel]'), s = document.querySelector('[data-map-strip]'); if (!f || !s) return null; const a = f.getBoundingClientRect(), m = s.parentElement.getBoundingClientRect(); return a.bottom > m.top + 1 && a.right > m.left ? { r: a.right - m.left } : null; })()`);
+    const lead = full ? full.l - full.mapL : null;
+    Y3.push({ tag, shut, sign: sign && Math.round(sign.r), left: full && Math.round(lead), right: full && Math.round(full.mapR - full.r), pass: shut && !!full && (sign ? lead >= sign.r && lead <= sign.r + 10 : Math.abs(lead) <= 1) && full.mapR - full.r >= -1 && full.mapR - full.r <= 4 });
     await app.key('Escape'); await sleep(400);
     await q("document.documentElement.setAttribute('data-room', 'light'); null");
     await sleep(500);
@@ -118,7 +120,7 @@ await withHarness(async (app) => {
   const of = (list) => list.filter((x) => !x.pass);
   ok('Y1: with a menu open, nothing laid over the map from outside it lies under the strip, nor the filter\'s sign (four themes, two sizes)', Y1.length === 8 && of(Y1).length === 0, of(Y1));
   ok('Y2: the strip is still whole - every sample in it or a scroll away - and the menu stays open beside it', Y2.length === 8 && of(Y2).length === 0, of(Y2));
-  ok('Y3: with no menu open the strip spans the map as before', Y3.length === 8 && of(Y3).length === 0, of(Y3));
+  ok('Y3: with no menu open the strip spans the map as before, short only of the filter\'s sign where it lies on the map', Y3.length === 8 && of(Y3).length === 0, of(Y3));
   ok('Y4: on a dark strip Flux\'s sample has a line of its own glow round it and no other sample has one; on a light strip none has', Y4.length === 16 && of(Y4).length === 0 && Y4.filter((x) => x.lum < 100).length >= 6 && Y4.filter((x) => x.lum >= 100).length >= 2, of(Y4).length ? of(Y4) : Y4.map((x) => `${x.tag}:${x.lum}:${x.lit}`));
   fs.writeFileSync(path.join(OUT, 'readings.json'), JSON.stringify({ Y1, Y2, Y3, Y4 }, null, 1));
 });

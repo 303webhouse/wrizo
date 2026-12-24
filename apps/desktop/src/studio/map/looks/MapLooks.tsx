@@ -73,9 +73,10 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
 function roomBeside(map: HTMLElement, strip: HTMLElement | null): { left: number; right: number } {
   const box = map.getBoundingClientRect(), foot = box.top + Math.max(strip?.offsetHeight ?? 0, 150);
   let left = 0, right = 0;
-  for (const el of document.querySelectorAll('.wz-sliver[data-open="true"] .wz-sliver-panel, .wz-tutor-panel[data-open="true"], [data-filter-funnel]')) {
+  // an open menu with the tab that shuts it (it stands out past the menu's own edge), the Tutor's likewise, and the filter's sign
+  for (const el of document.querySelectorAll('.wz-sliver[data-open="true"] :is(.wz-sliver-panel, .wz-sliver-grip), .wz-tutor-zone:has(> .wz-tutor-panel[data-open="true"]) > :is(.wz-tutor-panel, .wz-tutor-grip), [data-filter-funnel]')) {
     const r = el.getBoundingClientRect();
-    if (!r.width || r.top >= foot || r.bottom <= box.top || r.right <= box.left || r.left >= box.right) continue;
+    if (!r.width || r.top >= foot - 1 || r.bottom <= box.top + 1 || r.right <= box.left || r.left >= box.right) continue;   // touching the map's edge is not lying on it
     if (r.left + r.right < box.left + box.right) left = Math.max(left, Math.ceil(r.right - box.left) + 6);
     else right = Math.max(right, Math.ceil(box.right - r.left) + 6);
   }
