@@ -6,3 +6,8 @@
 /* THE PORTRAIT THAT TRIES A SHAPE ON (section 4): the whole figure on paper, in the Portrait's own room; the green Rolled tag by the word Person */
 .wz-cf-tried{ display:block; width:100%; height:100%; background:#F7F3E8; fill:#14171A; }
 .wz-cf-rolled{ display:inline-block; margin-right:8px; padding:1px 6px; border:1px solid var(--accent-green); color:var(--accent-green); font-family:var(--font-chromeLabel, monospace); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+/* Where Did I Say That?, What Did You Leave Open? and Silhouettes stand as one group, 8 apart (Fable, Dec 24, 12:04 am); on a Card with a face the two margins do not fold into one */
+.wz-said-oncard[data-left-open]{ gap:8px; }
+.wz-said-oncard[data-left-open] > .wz-said-door{ margin-top:0; }
+.wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:8px; }
+.board-popup--face > .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:-6px; }

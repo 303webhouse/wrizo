@@ -1,7 +1,7 @@
 // STUDIO'S DICE: THE TRAY (TUTOR-B; Fable, Dec 22, 12:05 pm; STUDIO's draft 4, frame 4). A strip along the foot of a Board with three marks: Roll, Room, Names. What is rolled stays in the tray, grey, tagged
 // "rolled" in words; nothing is saved by rolling, nothing is offered before she presses, and nothing here can be selected or dragged, so no rolled word travels to a Page.
 // A press writes in two places only, through the host: a name into an empty selected Card or a new one; a word into the selected Card's empty field of that name. Each with its own Undo.
-import { lazy, Suspense, useState, type KeyboardEvent, type MouseEvent, useRef } from 'react';
+import { useEffect, lazy, Suspense, useState, type KeyboardEvent, type MouseEvent, useRef } from 'react';
 import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
@@ -31,7 +31,7 @@ const ICONS: Record<Exclude<Tool, 'people'>, () => JSX.Element> = { roll: DieMar
 
 interface Done { said: DeskTermId; undo: DiceUndo }
 
-export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHost; open: boolean; zTop: number; onShut: () => void }) {
+export default function StudioDice({ host, open, zTop, onShut, silhouettes = 0 }: { host: DiceHost; open: boolean; zTop: number; onShut: () => void; silhouettes?: number }) {
   const t = host.t;
   const [tool, setTool] = useState<Tool>('names');   // the Name Forge leads (Fable, Dec 22, 7:08 am)
   const [who, setWho] = useState<'place' | 'person'>('place');
@@ -43,6 +43,8 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
   const [done, setDone] = useState<Done | null>(null);
   const [peopleSeen, setPeopleSeen] = useState(false);   // once fetched, the Silhouettes tool stays mounted (hidden) so what she rolled is there when she comes back
 
+  // asked for from a Person Card (studio/people/askTray.ts): the fifth tool
+  useEffect(() => { if (silhouettes > 0) { setPeopleSeen(true); setTool('people'); } }, [silhouettes]);
   const set: RollSet = tool === 'room' ? 'room' : who;
   const people = tool === 'people';
   const result = tool === 'names' ? undefined : results[set];

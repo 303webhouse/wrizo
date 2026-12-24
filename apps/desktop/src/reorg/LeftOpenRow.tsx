@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { leftOpen } from '../store/leftOpen';
 import { askLeftOpen, putAway, useAsking } from '../store/leftOpenAsking';
+import { askSilhouettes } from '../studio/people/askTray';
+import { STUDIO_GATE } from '../store/studioGate';
 import type { Box } from '../types';
 
 // WHAT DID YOU LEAVE OPEN? (PRESETS-B; silhouettes-build-brief-dec23.md, section 4; the Wrizors' 6): a row at the foot of a Person's, a House's, a Place's or an Event's opened Card, of the same make as Where Did I
@@ -17,9 +19,15 @@ export function LeftOpenRow({ boxes, card }: { boxes: Box[]; card: Box }) {
   return (
     <div className="wz-said wz-said-oncard" data-left-open="">
       <button type="button" className="wz-said-door" data-left-open-row="" aria-pressed={asking} disabled={nothing && !asking} onClick={() => (asking ? putAway(card.id) : askLeftOpen(card.id, open))}>
-        <span aria-hidden="true">?</span><span>{nothing ? t('leftNothing') : t('leftOpen')}</span>
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M2 2.500h12v11H2z" /><path d="M6.200 6.300a1.800 1.800 0 1 1 2.500 1.650c-.5.250-.700.600-.700 1.150" /><path d="M8 11.200v.100" /></svg><span>{nothing ? t('leftNothing') : t('leftOpen')}</span>
         {asking && <span className="wz-said-chev wz-left-built">{t('worldBuiltIn')}</span>}
       </button>
+      {/* the second row (section 4): the tray's fifth tool, with this Card still open; only a Person is dressed */}
+      {open.kind === 'person' && STUDIO_GATE && (
+        <button type="button" className="wz-said-door" data-silhouettes-row="" onClick={askSilhouettes}>
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 7h6l1 5h-2v3H6v-3H4z" fill="currentColor" /></svg><span>{t('diceSil')}</span>
+        </button>
+      )}
     </div>
   );
 }

@@ -1079,6 +1079,14 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  // a Card already open when the tray comes up moves beside it too, and keeps its whole height (its Silhouettes row asks for the tray)
+  useEffect(() => {
+    if (!diceOpen || !popupBoxId || asideRef.current.at) return undefined;
+    let tries = 0, frame = 0;
+    const look = () => { const at = cardAside(wrapRef.current); if (at) { asideRef.current = { id: popupBoxId, at }; setRewrites((n) => n + 1); } else if ((tries += 1) < 90) frame = requestAnimationFrame(look); };
+    frame = requestAnimationFrame(look);   // the tray is fetched on its first press: it is looked for until it stands
+    return () => cancelAnimationFrame(frame);
+  }, [diceOpen, popupBoxId]);
   const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)

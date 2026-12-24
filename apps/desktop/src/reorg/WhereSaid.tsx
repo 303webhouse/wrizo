@@ -20,6 +20,7 @@ import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
 import { saidKind, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
+import { fromWorld } from './world/worldTrip';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const lineKey = (l: Line): string => `${l.section} ${l.element ?? ''} ${l.from}`;
@@ -124,7 +125,7 @@ function Groups({ scope, lines, here, cur, shut: shutList, onShut, onLine }: { s
 }
 
 /** THE ROW AT THE FOOT OF A PERSON'S OR A PLACE'S OWN CARD (picture 11): "Where Did I Say That? · 11 Lines"; her lines open under it, on the Card. A press goes to the Page, with the list on this name in Feedback. */
-export function WhereSaidOnCard({ boardId, cardId }: { boardId: string; cardId: string }) {
+export function WhereSaidOnCard({ boardId, cardId, world }: { boardId: string; cardId: string; /** the World room's own Card: Back on the Page comes to that World */ world?: string }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const untitled = t('reorgUntitled');
@@ -147,7 +148,7 @@ export function WhereSaidOnCard({ boardId, cardId }: { boardId: string; cardId: 
     flushNow();
     carrySaid(to.id);
     if (line.element) wantJump(to.id, line.element);
-    navigate(routeForEntry(to), { state: { fromBoardId: boardId, fromBoardTitle: boardName(board.text, untitled) } });
+    navigate(routeForEntry(to), { state: world ? { fromBoardId: fromWorld(world), fromBoardTitle: t('worldRoom') } : { fromBoardId: boardId, fromBoardTitle: boardName(board.text, untitled) } });
   };
   return (
     <div className="wz-said wz-said-oncard" data-said-oncard="">

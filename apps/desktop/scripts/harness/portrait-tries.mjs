@@ -2,6 +2,7 @@
 //   T1  while somebody is pointed at, the opened Person Card's Portrait draws them whole on paper, with the green Rolled tag by the word Person
 //   T2  pointed away, her own picture (or letter) is back and the tag is gone; nothing is saved
 //   T3  a House's Card does not try a person on
+//   T4  the Silhouettes row opens the tray on its fifth tool with the Card still open beside it, and pointing at somebody there dresses the Portrait (INK's tray)
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/portrait-tries.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -19,7 +20,7 @@ const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
 const fs = await import('node:fs'); const FRAMES = process.env.WR_FRAMES;
-const WANT = 3;
+const WANT = 4;
 const T = '2026-04-01T00:00:00.000Z';
 
 await withHarness(async (app) => {
@@ -58,6 +59,18 @@ await withHarness(async (app) => {
   await q('window.wrizoTryOn?.(null); null'); await sleep(900);
   const off = await seen();
   ok('T2: pointed away, her own letter is back, the tag is gone, and nothing is saved', !off.tried && off.words === 'B' && off.rolled === null && (await stored()) === before, J(off));
+  await q("document.querySelector('.board-popup-done')?.click(); null"); await sleep(900);
+  // the row under the Card opens the tray itself, and the tray's own pointing dresses the Portrait
+  await openCard('ilse');
+  const row = await q("(() => { const b = document.querySelector('.board-popup-backdrop [data-silhouettes-row]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), word: b.textContent.trim() }; })()");
+  if (row) { await app.mouseMove(row.x, row.y); await app.mouseDown(row.x, row.y); await sleep(50); await app.mouseUp(row.x, row.y); }
+  await waitSoft("!!document.querySelector('.wz-dice-tray:not([hidden]) [data-ppl-sheet]')", 'the tray'); await sleep(2500);
+  const up = await q("(() => { const d = document.querySelector('.board-popup-backdrop [role=\"dialog\"]'), sheet = document.querySelector('.wz-dice-tray:not([hidden]) [data-ppl-sheet]'), tool = document.querySelector('[data-dice-tool=\"people\"]'); if (!d || !sheet) return { card: !!d, sheet: !!sheet }; const a = d.getBoundingClientRect(), b = sheet.getBoundingClientRect(); return { card: true, sheet: true, pressed: tool?.getAttribute('aria-pressed'), over: a.bottom > b.top + 2 && a.right > b.left && a.left < b.right, p: { x: Math.round(b.left + b.width * 0.3), y: Math.round(b.top + b.height * 0.6) } }; })()");
+  if (up.p) { await app.mouseMove(up.p.x, up.p.y); await sleep(1500); }
+  const dressed = await seen();
+  await shot('portrait-from-tray-2560');
+  ok('T4: the Silhouettes row opens the tray on its fifth tool, the Card still open above it, and whoever she points at stands in the Portrait', row?.word === 'Silhouettes' && up.card && up.sheet && up.pressed === 'true' && !up.over && !!dressed?.tried, J({ row: row?.word ?? null, up, dressed }));
+  await app.mouseMove(5, 5); await sleep(500);
   await q("document.querySelector('.board-popup-done')?.click(); null"); await sleep(900);
   await openCard('abbey');
   await q(`window.wrizoTryOn?.(${J(somebody)}); null`); await sleep(900);

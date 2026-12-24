@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 6;
+const WANT = 7;
 
 const S1 = [['scene', 'INT. HARBOUR OFFICE - NIGHT'], ['action', 'Mara counts the hulls twice.'], ['character', 'MARA'], ['dialogue', 'Nine in.'], ['character', 'HARBOURMASTER'], ['dialogue', 'Then somebody was told wrong.'],
   ['scene', 'EXT. QUAY - DAWN'], ['character', 'JORY'], ['dialogue', 'Count again.'], ['character', 'MARA'], ['dialogue', 'I did.']];
@@ -121,6 +121,26 @@ await withHarness(async (app) => {
   const board = await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((x) => x.pageType === 'board' && x.text === 'People'); return e.map((b) => b.boxes.filter((c) => c.kind === 'text').map((c) => [c.text, c.cardKind])); })()`);
   ok('N with no Board the empty words say what makes one show; + beside Characters makes a Board named People, says so, and lists the Card',
     bare.people.length === 0 && bare.empty.length === 2 && J(board) === J([[['Mara', 'person']]]) && /Added to People, a new Board\./.test(born.said) && J(born.people) === J([['Mara', '', '2 Scenes']]), { bare: bare.empty, board, born: { said: born.said, people: born.people }, missed });
+  // her Project holds another set: a Page with its own Board, and a Board of the Project's own (Fable, Dec 23, 8:41 pm: the Names tab and a script's Facts read every Board of the Project)
+  const elsewhere = (first) => ev(`(() => { const W = window; const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === ${J(first)}); const d = W.wrizoCreateDrawer('Harbour'); W.wrizoSetProjectDrawer(e.projectId, d.id);
+    const other = W.wrizoCreateProject('Side Story'); W.wrizoSetProjectDrawer(other.id, d.id);
+    const person = (id, text) => ({ id, kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, text, cardKind: 'person' });
+    const def = { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'person', name: 'Person', fields: [] } };
+    const page = (x) => W.wrizoCreateJournalPage({ projectId: other.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z', ...x });
+    page({ id: 'elsewhere-page', text: 'A side story.' });
+    page({ id: 'elsewhere-its-board', text: 'Side People', pageType: 'board', boxes: [def, person('dob', 'Dob')] });
+    page({ id: 'elsewhere-own-board', text: 'Crew', pageType: 'board', boxes: [def, person('bo', 'Bo Ferrow')] });
+    W.wrizoPatchEntry('elsewhere-page', { planBoardId: 'elsewhere-its-board' });
+    W.wrizoFlushNow(); return null; })()`);
+  at = await open({ width: 2560, height: 1250 });
+  await elsewhere(at.ids[0]);
+  await fresh(); await until("!!document.querySelector('.script-sheet .script-el') && !document.querySelector('.wz-splash')", 'the script page', 60000); await sleep(1200);
+  if (!(await ev("!!document.querySelector('#wz-tutor-tab-links') && document.querySelector('.wz-tutor-grip')?.dataset.open === 'true'"))) await press('.wz-tutor-grip', 900);
+  await press('#wz-tutor-tab-links', 900);
+  await until("!!document.querySelector('[data-story-bible] [data-sb-head]')", 'Story Bible');
+  const facts = await ev(ROWS);
+  const listed = [...facts.people, ...facts.more].map((r) => r[0]);
+  ok('E a Person on another Page\'s Board, and one on the Project\'s own Board, are listed', listed.includes('Dob') && listed.includes('Bo Ferrow') && listed.includes('Mara'), listed);
 });
 
 const passed = checks.filter((c) => c.pass).length;
