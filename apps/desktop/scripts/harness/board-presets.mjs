@@ -38,7 +38,9 @@ const LISTS = ['story', 'script', 'paper', 'work', 'visual'];
 const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
 const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|(three|\b3) fields/i;
 const MAKES = /^Makes (\d+( to \d+)? Cards|a Card for each Page you pick)$/;
-const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+// PARKED (PRESETS-B, Dec 24, one Map: the Map makes New Board's Map Board; Fable, next wave two 1a). The former line, verbatim:
+//>const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.'];
 const PANEL = '.deck-wizard-dialog';
 
 await withHarness(async (app) => {
