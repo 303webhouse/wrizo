@@ -10,7 +10,7 @@ import { subscribe } from '../store/persistence';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
-import { publicationText } from './publishingText';
+import { chosenParts, publicationText } from './publishingText';
 import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadPublication, copyPublication, commentsOf } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
@@ -97,7 +97,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // the other four ways show the file's own beginning, by the writer the file is made by (Word takes the web page's words, laid the same): its title, the Plan if it goes, the first Section under its name. Cut after a sheetful, so a long Section draws no more than that.
   const opens = useMemo(() => {
     if (!doc || way === 'pdf') return '';
-    const off2 = pickOff(entryId), one = doc.parts.filter((p) => !off2.has(p.id)).slice(0, 1);
+    const off2 = pickOff(entryId);
+    // its first Section as the whole file makes it: a list that builds itself lists what goes out with it, so it is built here from all of that, never from itself alone (which lists nothing, and showed a blank page)
+    const one = chosenParts(doc.parts, doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id)).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
     const web = way === 'docx' || way === 'html';
     const text = publicationText(doc.title, one, web ? 'html' : way, null, planNow()).content;
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
