@@ -14,5 +14,5 @@ export function tryOn(person: Person | null): void {
   subs.forEach((f) => f());
 }
 export const subscribeTriedOn = (f: () => void): (() => void) => { subs.add(f); return () => { subs.delete(f); }; };
-// (a declaration of its own: the hooks-order guard read the one-line arrow as part of tryOn above, below its early return)
+// (a declaration of its own: the hooks-order guard read the one-line arrow as part of tryOn above, below its early return; PRESETS-B's one line, taken from presets-b/portrait-tries)
 export function useTriedOn(): Person | null { return useSyncExternalStore(subscribeTriedOn, getTriedOn, getTriedOn); }
