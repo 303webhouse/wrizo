@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 10;
+const EXPECTED = 11;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const cache = new Map();
@@ -52,6 +52,10 @@ try {
   const joined = T.joinTrack(halves.head, now.slice(0, at), {}, now.slice(at));
   ok('T9 joined again (the lower one untracked): the copy is joined with the words, and nothing new shows below', J(list(joined.track.words, now)) === J([['added', 'long ']]) && T.joinTrack({}, 'a', {}, 'b') === null, joined?.track?.words);
   ok('T10 a saved default carries no copy', T.withoutTrack(on).track === undefined && T.withoutTrack(on).margins === 'normal', T.withoutTrack(on));
+  const Z = load(path.join(SRC, 'store', 'accountExportFiles.ts'));
+  const with1 = Z.buildExportFiles({ everythingMd: 'now', server: null, tracked: [{ name: 'Chapter One', day: '2026-12-24', words: was }] });
+  const file = with1.find((x) => x.name === 'Track Changes copies.md'), body = file ? new TextDecoder().decode(file.data) : '';
+  ok('T11 Download Everything carries the copy, labelled, and says so in its read-me; with none tracked there is no such file', body.includes('## Chapter One (since 2026-12-24)') && body.includes(was) && new TextDecoder().decode(with1[0].data).includes('Track Changes copies.md') && !Z.buildExportFiles({ everythingMd: 'now', server: null }).some((x) => x.name.startsWith('Track')), body.slice(0, 200));
 } catch (e) { ok('T0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `TRACK-CHANGES-UNIT VERIFY: PASS - ${n}/${EXPECTED}` : `TRACK-CHANGES-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);

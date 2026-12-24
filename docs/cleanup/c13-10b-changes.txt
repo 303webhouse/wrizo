@@ -159,3 +159,4 @@
 # (and the Family Tree, a fifth kind, Dec 24)
 # (and the Glossary, a sixth kind, with a Word's three presses, Dec 24)
 +   builds?: { kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string }; look?: { v: 'ink' | 'board'; at: string }; stands?: { v: 'upright' | 'turned'; at: string }; title?: { v: string; at: string } };
+apps/desktop/src/types/page.ts: PageSettings gains `track?: { at, words? }` (Track Changes, Nick's yes, Dec 24, 1:54 pm)

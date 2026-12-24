@@ -155,6 +155,10 @@ function checks(files, door) {
   ok('E5: her remarks leave by one road, store/commentAnchors.ts, which only reorg/publishing.ts calls: no other sink and no road, for the words or the settings, names `marks`', J(named) === J(['store/commentAnchors.ts']) && J(doors) === J(['reorg/publishing.ts']), { named, doors });
   const whole = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, wholeUses(files.get(f) ?? '')]).filter(([, u]) => u.length > 0));
   ok('E5: no road passes the whole `pageSettings` object out (a spread, an argument, a stringify): only named keys, and the one alias read in publishing.ts', J(whole) === '{}', whole);
+  // TRUST (Nick's yes, Dec 24, 1:54 pm: Track Changes' kept copy is in Download Everything, labelled, and nowhere else)
+  const copyDoor = [...files].filter(([, t]) => /from '[^']*\/trackCopies'/.test(noComments(t))).map(([f]) => f).sort();
+  const readsCopy = [...new Set([...sinks, ...Object.keys(ROADS)])].filter((f) => /readTrack|\.track\b/.test(noComments(files.get(f) ?? '')));
+  ok('E6: Track Changes\' kept copy leaves by Download Everything alone: only store/trackCopies.ts gathers it, only store/accountExport.ts calls that, and no sink or words\' road reads it', J(copyDoor) === J(['store/accountExport.ts']) && readsCopy.length === 0, { copyDoor, readsCopy });
   return out;
 }
 
@@ -173,6 +177,7 @@ const MUTANTS = [
   ['a second file opens the door for her remarks', () => [append('store/pageExport.ts', "import { commentCount } from './commentAnchors';"), door0], /^E5: her remarks/],
   ['a road passes the whole settings object out', () => [patch('store/scriptExport.ts', 'e.pageSettings?.template', 'e.pageSettings?.template && JSON.stringify(e.pageSettings) && e.pageSettings?.template'), door0], /^E5: no road passes/],
   ['a road that read nothing of the settings starts to', () => [append('store/proseDocx.ts', 'export const leakSettings = (e: { pageSettings?: { name?: string } }) => e.pageSettings?.name;'), door0], /^E5: the settings' roads are/],
+  ['an export road reads Track Changes\' copy', () => [append('store/pageExport.ts', 'export const leakCopy = (e: { pageSettings?: unknown }) => readTrack(e.pageSettings);'), door0], /^E6/],
   ['the door stops being the identity', () => [FILES, { forEgress: (t) => t + ' ' }], /^E1/],
 ];
 
