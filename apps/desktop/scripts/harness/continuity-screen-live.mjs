@@ -52,7 +52,6 @@ const ANSWER = { ok: true, raw: { pairs: [
   { kind: 'Name', lines: [LINE_NAME, 'A day upriver on the Sele.'] },
   { kind: 'Mood', lines: [LINE_NAME, 'Keeps the harbour.'] },
 ], note: 'MORE' } };
-const ROAD = "window.wrizoContinuityRoad = { calls: [], store: {}, ask(s) { this.calls.push(s); return Promise.resolve(window.__answer); }, kept(p) { return this.store[p] || []; }, keep(p, k) { this.store[p] = k; } }; null";
 const STRIPS = "Array.from(document.querySelectorAll('[data-cc-pair]')).map((p) => [p.querySelector('[data-cc-kind]').textContent, Array.from(p.querySelectorAll('[data-cc-place]')).map((s) => [s.querySelector('[data-cc-where]').textContent, s.querySelector('[data-cc-line]').textContent])])";
 const TEXT = (sel) => `document.querySelector(${J(sel)})?.textContent ?? null`;
 const RECT = "(() => { const r = document.querySelector('.forward-only-editor')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()";
@@ -88,9 +87,10 @@ await withHarness(async (app) => {
       W.wrizoFlushNow(); return null; })()`);
     await ev(`${theme ? `window.wrizoTheme.set(${J(theme)}); ` : ''}history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
     await fresh();
-    await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000);
+    await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 60000 }).then(() => true, () => false);
     await sleep(1500);
-    if (road) await ev(`${ROAD}; window.__answer = ${J(answer)}; null`);
+    // the road this check stands in for the server's, put up once the page has settled (item141's rule; Fable, Dec 24)
+    if (road) await ev(`window.wrizoContinuityRoad = { calls: [], store: {}, ask(s) { this.calls.push(s); return Promise.resolve(window.__answer); }, kept(p) { return this.store[p] || []; }, keep(p, k) { this.store[p] = k; } }; null; window.__answer = ${J(answer)}; null`);
     return ids;
   };
   const openBack = async () => {
@@ -232,6 +232,7 @@ await withHarness(async (app) => {
     await open({ words });
     await openBack();
     await press('[data-cc-door]', 900);
+    await app.waitFor("!!window.wrizoContinuityRoad && !!document.querySelector('[data-cc-cannot]')", { label: 'the reason', timeout: 8000 }).then(() => true, () => false);
     said.push(await ev("[document.querySelector('[data-cc-cannot]')?.textContent ?? null, !!document.querySelector('[data-cc-check]'), window.wrizoContinuityRoad.calls.length]"));
   }
   await frame('1366-toomuch');
@@ -269,6 +270,7 @@ await withHarness(async (app) => {
   await openBack();
   await press('[data-cc-door]', 900);
   await check();
+  await app.waitFor("!!window.wrizoContinuityRoad && !!document.querySelector('[data-cc-why]')", { label: 'the refusal', timeout: 8000 }).then(() => true, () => false);
   const failed_ = await ev(TEXT('[data-cc-why]'));
   const nothingKept = await ev("Object.keys(window.wrizoContinuityRoad.store).length");
   ok('K12 the road refuses: said, and nothing is kept', /could not answer/.test(failed_ || '') && nothingKept === 0, { failed_, nothingKept });
