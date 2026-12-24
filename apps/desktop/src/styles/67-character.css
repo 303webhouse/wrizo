@@ -1,8 +1,8 @@
 /* THE CHARACTER SCREEN IN MACHINA (VISUAL-B; Fable, Dec 24, 8:09 am; character-screen-brief-dec24.md and the mock's sizes): the figure on paper at the left, her name and lines in the middle, what names them at the
    right, and everybody on one line at the foot. 2560 first; under 1600 the mock's smaller sizes. Arbor and Flux dress it in their rooms' own materials when Machina stands; NOMAD dresses Nomad's. */
-:root[data-theme='machina'] .wz-who-host{ --frame-max:100vw; }
+:root[data-theme='machina'] .wz-who-host{ --frame-max:100vw; background:var(--chrome-surface); }
 .wz-who-gap{ height:16px; }
-:root[data-theme='machina'] .wz-who{ --who-paper:#F7F3E8; --who-floor:#EDE6D3; --who-line:#CFC7B2; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:var(--accent-green, #8CC084); --who-ground-ink:#14171A;
+:root[data-theme='machina'] .wz-who{ --who-paper:#F7F3E8; --who-floor:#EDE6D3; --who-line:#CFC7B2; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:#8CC084;
   box-sizing:border-box; display:grid; grid-template-columns:760px minmax(0,1fr) 800px; grid-template-rows:minmax(0,1fr) 262px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
 :root[data-theme='machina'] .wz-who-bare .wz-who{ padding-left:20px; width:100%; margin:0; }
 .wz-who-fig{ position:relative; min-width:0; min-height:0; overflow:hidden; background:var(--who-paper); }
@@ -84,9 +84,8 @@
 .wz-who-castname.on{ font-weight:700; fill:#14171A; }
 :root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ position:static; display:block; max-height:none; height:100%; overflow:hidden; --ppl-h:170px; --ppl-edge:8px; }
 :root[data-theme='machina'] .wz-who-crumb{ padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
-/* day: the Page's light choice lights the screen's own ground (the brief's picture 2); the rail and the top row stay the machine's */
-:root[data-theme='machina'][data-page='light'] .wz-who-host{ background:#F4F6F7; }
-:root[data-theme='machina'][data-page='light'] .wz-who{ --text-hi:#1B2026; --text-mid:#4C545B; --text-low:#4C545B; --ink-800:#E6E9EB; --ink-900:#FFFFFF; --ink-border:#AEB6BD; --ink-border-strong:#AEB6BD; --who-field:#E6E9EB; --who-quiet:#4C545B; --who-rule:#AEB6BD; --who-green:#2F6B34; }
+/* day: the machine's day room brings its own ground, panels and ink (machina2's tokens); only the green is deeper there */
+:root[data-theme='machina'][data-machina2-room='light'] .wz-who{ --who-green:#2F6B34; }
 /* 1366 and its like */
 @media (max-width:1599px){
   .wz-who-gap{ height:2px; }

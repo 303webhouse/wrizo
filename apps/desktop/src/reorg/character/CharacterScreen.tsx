@@ -20,7 +20,6 @@ import { cardForms, linesOf, mentionsOf, type Line } from '../../store/mentions'
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
 import { useFileUrl } from '../../store/useFileUrl';
 import { useTriedOn } from '../../studio/people/tried';
-import { prefersReducedMotion } from '../../store/ambianceDial';
 import { writeBoard } from '../world/worldData';
 import { CardFacts } from '../CardFields';
 import { Groups } from '../WhereSaid';
@@ -29,6 +28,7 @@ import { wantJump } from '../search/openScript';
 import { castOf, familyOf, nameAndWords, placeOf, yearsOf, type Kin } from './characterData';
 import { BigFigure, Bust } from './figures';
 import CastLine from './CastLine';
+import { arrive, goBack, type Seed } from './arrive';
 import { characterPath, fromCharacter, goingIn, takeSeed } from './door';
 
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
@@ -74,7 +74,8 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   const card = place?.card;
 
   // HER NAME AND WORDS, typed where they stand, written by the Card's own writer a breath after the last key
-  const [text, setText] = useState(() => nameAndWords(card?.text ?? ''));
+  const [text, setText] = useState(() => nameAndWords(card?.text ?? '')), [textOf, setTextOf] = useState(cardId);
+  if (textOf !== cardId) { setTextOf(cardId); setText(nameAndWords(card?.text ?? '')); }
   const held = useRef<{ card: string; board: string; text: string } | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flush = () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
@@ -129,25 +130,15 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   }, [boardId, cardId]);
   const years = useMemo(() => (place ? yearsOf(place, { event: t('eventKind'), when: t('eventFieldWhen'), timeline: t('guideProjBoardTimeline') }) : []), [place]);
 
-  // the arrival: the small figure grows into the large one's place; the words come up behind it. It ends at her first key or press
+  // the arrival (arrive.ts): asked once for each person, played as soon as their figure is drawn (the drawing engine may come a moment after the screen)
   const screen = useRef<HTMLDivElement>(null);
+  const seed = useRef<{ card: string; from: Seed | null }>({ card: '', from: null });
+  if (seed.current.card !== cardId) seed.current = { card: cardId, from: takeSeed() };
   useLayoutEffect(() => {
-    const from = takeSeed(), el = figRef.current, root = screen.current;
-    if (!el || !root || prefersReducedMotion() || typeof el.animate !== 'function') return;
-    const to = el.getBoundingClientRect();
-    const moves: Animation[] = [];
-    if (from && to.width && to.height) {
-      const k = Math.min(from.w / to.width, from.h / to.height);
-      moves.push(el.animate([{ transformOrigin: 'top left', transform: `translate(${from.l - to.left}px, ${from.t - to.top}px) scale(${k})` }, { transformOrigin: 'top left', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' }));
-    }
-    for (const part of root.querySelectorAll('[data-who-words]')) moves.push(part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 120, fill: 'backwards' }));
-    const end = () => moves.forEach((a) => a.finish());
-    window.addEventListener('keydown', end, { once: true, capture: true });
-    window.addEventListener('pointerdown', end, { once: true, capture: true });
-    return () => { window.removeEventListener('keydown', end, true); window.removeEventListener('pointerdown', end, true); end(); };
-  }, [cardId]);
+    const from = seed.current.from;
+    if (from && screen.current && arrive(screen.current, from)) seed.current.from = null;
+  });
 
-  // to another of them: the new one grows out of their place in the line
   // a long name goes to two lines; one that would need three is set at the smaller size
   const nameRef = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -158,7 +149,14 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
     el.classList.toggle('long', one > 0 && el.scrollHeight > one * 2.5);
   }, [text.name, big, cardId, fig.w]);
 
-  const turn = (to: string) => { if (to === cardId) return; flushRef.current(); goingIn(characterPath(boardId, to), screen.current?.querySelector(`[data-who-cast="${to}"]`)); onTurn(to); };
+  const turn = (to: string) => {
+    if (to === cardId) return;
+    flushRef.current();
+    const stand = (id: string) => screen.current?.querySelector(`[data-who-cast="${id}"] > g, [data-who-cast="${id}"] > .wz-who-letter, [data-who-cast="${id}"] > .wz-who-sheet`);
+    goingIn(characterPath(boardId, to), stand(to));
+    if (screen.current) goBack(screen.current, stand(cardId));
+    onTurn(to);
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;

@@ -13,6 +13,7 @@
 //   C10 Back and Escape return to where she came from
 //   D1  the Card's small mark at the portrait opens the screen
 //   D2  in the World, a press on the figure opens the screen; on the name, the Card as ever
+//   D3  Silhouettes opens the tray where the Cast stands, what she points at is tried on the large figure, Keep keeps it; Picture is the Portrait's own picker
 //   C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C12 nothing under 14 px at 2560, 11.5 at 1366
 //   C13 nothing is written by opening, turning and closing
@@ -23,7 +24,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ANON: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ANON: '1', WS_MACHINA2: 'default' });
 if (process.env.HARNESS_PARKED === '1') { console.log('CHARACTER-SCREEN-DEC24 PARKED: PASS (0 records)'); process.exit(0); }
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // the kept people, thrown and painted by the app's own engine (INK's), so the seed is what a Keep writes
@@ -34,7 +35,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'C11', 'C12', 'C13', 'C0'];
+const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'C11', 'C12', 'C13', 'C0'];
 const checks = [], unreached = [], costs = {};
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -130,7 +131,7 @@ await withHarness(async (app) => {
     years: [...w.querySelectorAll('[data-who-year]')].map((e) => [...e.children].map((c) => c.textContent).join('|')), builtIn: !!w.querySelector('[data-who-years] em') }; })()`);
   ok('C1 a person with everything stands as their Card says', c1.name === 'Maren Oake' && c1.words === WORDS && c1.also === 'Mar, the Counter' && c1.born === 'Ledger 391' && c1.parent === 'Hesper Oake' && c1.bio === 'Maren, Before the Flood' && c1.house === 'Oake' && !c1.houseRow && !c1.kindRow
     && c1.kin[0] === 'hesper:Parent' && c1.kin.includes('maren:Ledger 391') && c1.kin.includes('jory:Ledger 389') && c1.said.length >= 2 && c1.said.some((l) => l.includes('did not walk the wall')) && c1.years.join(';') === 'Ledger 398|The flood|7;Ledger 426|The ledger goes missing|35' && c1.builtIn, c1);
-  await frame('character-maren-night-2560');
+  await frame('character-maren-2560');
   // C7: the Cast
   const c7 = await ev(`(() => { const w = ${who('maren')}, items = [...w.querySelectorAll('[data-who-cast]')]; const box = (id) => w.querySelector('[data-who-cast="' + id + '"] > g')?.getBoundingClientRect();
     return { ids: items.map((e) => e.getAttribute('data-who-cast')), nameY: [...new Set(items.map((e) => Math.round(e.querySelector('.wz-who-castname').getBoundingClientRect().bottom)))],
@@ -144,7 +145,7 @@ await withHarness(async (app) => {
     return { figure: w.querySelector('[data-who-figure]')?.getAttribute('data-who-figure'), letter: w.querySelector('.wz-who-initial')?.textContent, shape: w.querySelector('.wz-who-shape')?.textContent, asks,
       bio: w.querySelector('[data-who-bio]')?.placeholder, said: w.querySelector('[data-who-said]')?.textContent, years: w.querySelector('[data-who-years]')?.textContent, family: !!w.querySelector('[data-who-family]') }; })()`);
   ok('C2 a new person: the initial, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === 'S' && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
-  await frame('character-pell-night-2560');
+  await frame('character-pell-2560');
   // C3: a picture
   await open('pic');
   await soft(`!!${who('pic')}?.querySelector('img.wz-who-picture')?.naturalHeight`, 'the picture');
@@ -229,6 +230,30 @@ await withHarness(async (app) => {
   const d1 = await soft(`!!${who('maren')}`, 'the mark opens the screen');
   ok('D1 the Card\'s mark at the portrait opens the screen', mark === 'Open Full Size' && d1, { mark, d1 });
 
+  // D3: the two marks on the figure: Silhouettes (the tray where the Cast stands) and Picture (the Portrait's own picker)
+  const portraitNow = async () => (await boxesNow('cs-cast')).find((b) => b.id === 'maren')?.fields?.portrait;
+  const figureNow = () => ev("document.querySelector('[data-who-figure]')?.getAttribute('data-who-figure')");
+  await open('maren');
+  await press('[data-who="maren"] [data-who-sil]', 'the Silhouettes mark');
+  await soft("!!document.querySelector('.wz-who-tray [data-ppl-sheet] [role=\"option\"]')", 'the tray', 15000); await sleep(700);
+  const inTray = await ev("document.querySelectorAll('[data-who-cast]').length");
+  const opt = await ev(`(() => { const o = document.querySelectorAll('.wz-who-tray [data-ppl-sheet] [role="option"]')[3]; if (!o) return null; o.scrollIntoView({ block: 'nearest' }); const b = o.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  if (opt) { await app.mouseMove(opt.x, opt.y); await sleep(600); }
+  const tried = await figureNow();
+  if (opt) { await app.mouseDown(opt.x, opt.y); await app.mouseUp(opt.x, opt.y); await sleep(600); }
+  await press('.wz-who-tray [data-ppl-keep]', 'Keep'); await sleep(900); await ev('window.wrizoFlushNow(); null');
+  const keptNew = await portraitNow();
+  await press('.wz-who-tray [data-ppl-undo]', 'Undo'); await sleep(900); await ev('window.wrizoFlushNow(); null');
+  const undone = await portraitNow();
+  await press('[data-who="maren"] [data-who-sil]', 'the Silhouettes mark again'); await sleep(500);
+  const castBack = await ev("document.querySelectorAll('[data-who-cast]').length");
+  await press('[data-who="maren"] [data-who-pic]', 'the Picture mark');
+  await press('[data-who-pick] [data-picture="photo"]', 'the photograph'); await sleep(900); await ev('window.wrizoFlushNow(); null');
+  const pictured = await portraitNow(), shown = await figureNow();
+  ok('D3 Silhouettes tries and keeps on the large figure; Picture is the Portrait\'s own picker', inTray === 0 && tried === 'tried' && keptNew?.e === '' && J(keptNew) !== J(tall) && J(undone) === J(tall) && castBack === ORDER.length && pictured?.b === 'photo' && shown === 'picture', { inTray, tried, keptNew: !!keptNew, undone: J(undone) === J(tall), castBack, pictured, shown });
+  await press('[data-who="maren"] [data-who-pic]', 'the Picture mark again');
+  await press('[data-who-pick] .wz-who-clear', 'Clear'); await sleep(900);
+
   // C6: typed words stand on the Card, on the Board and after a reload
   await open('maren');
   const typeInto = async (sel, text) => { await ev(`(() => { const e = document.querySelector(${J(sel)}); e.focus(); const n = e.value.length; e.setSelectionRange(n, n); return true; })()`); await app.type(text); await sleep(120); };
@@ -247,18 +272,18 @@ await withHarness(async (app) => {
   const rooms = [];
   for (const [w, h] of [[2560, 1250], [1366, 768]]) {
     await boot(w, h);
-    for (const page of ['dark', 'light']) {
-      await ev(`window.wrizoThemePrefs.set({ page: ${J(page)} }); null`);
+    for (const room of ['dark', 'light']) {
+      await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); null`); await sleep(400);
       for (const id of ['maren', 'pell']) {
         await open(id); await sleep(300);
         const list = await reads();
-        rooms.push({ w, page, id, pageSet: await ev("document.documentElement.getAttribute('data-page')"), n: list.length, dim: list.filter((x) => x.ratio < 4.5), small: list.filter((x) => x.size < (w >= 1600 ? 14 : 11.5) - 0.01) });
-        await frame(`character-${id}-${page}-${w}`);
+        rooms.push({ w, room, id, roomSet: await ev("document.documentElement.getAttribute('data-machina2-room')"), n: list.length, dim: list.filter((x) => x.ratio < 4.5), small: list.filter((x) => x.size < (w >= 1600 ? 14 : 11.5) - 0.01) });
+        await frame(`character-${id}-${room}-${w}`);
       }
       await go('#/'); await sleep(200);
     }
   }
-  ok('C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366', rooms.length === 8 && rooms.every((x) => x.n > 8 && x.pageSet === x.page && !x.dim.length), rooms.filter((x) => x.dim.length || x.pageSet !== x.page || x.n <= 8).map((x) => ({ ...x, small: undefined })));
+  ok('C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366', rooms.length === 8 && rooms.every((x) => x.n > 8 && x.roomSet === x.room && !x.dim.length), rooms.filter((x) => x.dim.length || x.roomSet !== x.room || x.n <= 8).map((x) => ({ ...x, small: undefined })));
   ok('C12 nothing under 14 px at 2560, 11.5 at 1366', rooms.length === 8 && rooms.every((x) => !x.small.length), rooms.filter((x) => x.small.length).map((x) => ({ w: x.w, id: x.id, small: x.small.slice(0, 6) })));
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });

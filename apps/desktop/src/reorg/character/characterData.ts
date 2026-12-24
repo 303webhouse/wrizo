@@ -1,7 +1,7 @@
 // WHAT STANDS ON THE CHARACTER SCREEN (VISUAL-B; Fable, Dec 24, 8:09 am; character-screen-brief-dec24.md). Pure readings of her Cards, by the World's own readers: nothing here writes, and nothing new is kept.
 import type { Box, JournalEntry } from '../../types';
 import { liveBoxes } from '../../store/boxTombstones';
-import { boardName, firstPlainLine, plainLines } from '../../store/entryText';
+import { boardName, firstPlainLine } from '../../store/entryText';
 import { getDrawer, getJournalEntry, getProject } from '../../store/persistence';
 import { peopleChart } from '../../store/peopleChart';
 import { mentionsOf, cardForms } from '../../store/mentions';
@@ -66,7 +66,7 @@ export function yearsOf(p: Place, words: { event: string; when: string; timeline
   const rows = timelineRows(time, p.boards, words);
   const boxes = new Map(liveBoxes(time.boxes).map((b) => [b.id, b]));
   // an event that says her first name is about her where nobody else here has it (her Timeline is short, and says people by the name they go by)
-  const first = (n: string): string => n.trim().replace(/^(the|a|an)\s+/i, '').split(/\s+/)[0] ?? '';
+  const first = (n: string): string => { const w = n.trim().replace(/^(the|a|an)\s+/i, ''), at = w.indexOf(' '); return at > 0 ? w.slice(0, at) : w; };
   const mine = found ? first(found.card.name) : '', alone = mine.length > 1 && castOf(p).filter((r) => first(r.name).toLowerCase() === mine.toLowerCase()).length === 1;
   return rows.filter((e) => {
     const linked = Object.values(boxes.get(e.card)?.fields ?? {}).some((v) => !!v && typeof v === 'object' && (v as { b?: string }).b === p.card.id);
@@ -75,6 +75,3 @@ export function yearsOf(p: Place, words: { event: string; when: string; timeline
     return mentionsOf({ name: found.card.name, also: [...(found.card.also ?? []), ...(alone ? [mine] : [])] }, [page], found.others.filter((o) => o !== mine)).length > 0;
   }).map((e) => ({ event: e, name: e.name, ...(e.when ? { when: e.when } : {}) }));
 }
-
-/** The words of an opened Card's other lines, whole (her own line breaks kept). */
-export const wordsOf = (text: string): string => plainLines(text).slice(1).join('\n').trim();

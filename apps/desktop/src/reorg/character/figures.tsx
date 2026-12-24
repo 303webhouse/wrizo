@@ -40,7 +40,7 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
       <svg className="wz-who-big" viewBox={`${cx - vw / 2} ${y0} ${vw} ${vh}`} width={w} height={h} data-who-figure={tried ? 'tried' : 'kept'} role="img" aria-label={who.name}>
         <rect x={cx - vw / 2} y={GROUND} width={vw} height={foot / s} className="wz-who-floor" />
         <line x1={cx - vw / 2} x2={cx + vw / 2} y1={GROUND} y2={GROUND} className="wz-who-ground" strokeWidth={2 / s} />
-        <g dangerouslySetInnerHTML={{ __html: e.svg(p, `who-big${tried ? '-t' : ''}`) }} />
+        <g dangerouslySetInnerHTML={{ __html: e.svg(p, `who-big${tried ? '-t' : ''}-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`) }} />
       </svg>
     );
   }
