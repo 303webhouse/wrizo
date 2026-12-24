@@ -36,7 +36,7 @@ function run(s: Seg): string {
   if (!s.text) return '';
   if (!index || !XE_SPLIT.test(s.text)) return textRun(s, s.text);
   // a mention's place in her words becomes its XE mark, between the two halves of the stretch (split on one group: the odd pieces are the places)
-  return s.text.split(XE_SPLIT).map((bit, k) => { const m = k % 2 ? index!.marks[xeNumber(bit)] : undefined; return m ? xe(m) : bit ? textRun(s, bit) : ''; }).join('');
+  return s.text.split(XE_SPLIT).map((bit, k) => { const m = k % 2 ? index!.xes[xeNumber(bit)] : undefined; return m ? xe(m) : bit ? textRun(s, bit) : ''; }).join('');
 }
 function textRun(s: Seg, text: string): string {
   const p: string[] = [];

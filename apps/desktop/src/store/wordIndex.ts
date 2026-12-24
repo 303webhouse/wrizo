@@ -7,8 +7,8 @@ import { CM_TAGS } from './proseDoc';
 
 /** One XE mark's words, already safe inside its quotes. `see`: printed where the page number would be. `none`: an entry with no place, listed all the same. */
 export interface XeMark { main: string; sub?: string; see?: { lead: string; to: string }; none?: boolean }
-/** `marks`: one for each place in her words, by the number its character carries. `loose`: the marks with no place, written before the index. */
-export interface WordIndexPlan { marks: readonly XeMark[]; loose: readonly XeMark[] }
+/** `xes`: one for each place in her words, by the number its character carries. `loose`: those with no place, written before the index. */
+export interface WordIndexPlan { xes: readonly XeMark[]; loose: readonly XeMark[] }
 
 // a place is one private code point in a copy of her words, as her Index's own page count does it (reorg/indexActs.ts)
 const BASE = 0xf0000;
