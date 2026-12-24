@@ -11,17 +11,24 @@
 //   E10 a dash bullet's style is whole in the web page too
 //   E11 a number pressed in the preview takes her nowhere
 //   E12 Escape returns to the very same page, and a second export keeps the book's id
+//   E13 her own picture, a portrait and her Map stand in a book as pictures of their own, each whole, listed in the package and described
 //   E0  every page and control was reached
 // Run: node scripts/harness/export-win-epub-live-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
+const res = await build({ stdin: { contents: "export { hold, roll } from './studio/land/land';", resolveDir: path.join(DESKTOP, 'src'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+const land = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11', 'E12', 'E0'];
+const NAMES = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11', 'E12', 'E13', 'E0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${J(detail).slice(0, 900)}`}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -203,6 +210,45 @@ await withHarness(async (app) => {
   await escape();
   ok('E12', !(await ev("!!document.querySelector('[data-export-window]')")) && (await ev('location.hash')) === paper && !!uid(opf) && uid(again) === uid(opf), { paper, id: [uid(opf), uid(again)] });
 
+  // E13 - a second book: her own picture in a chapter, a person with a portrait, her Map
+  await ev("location.hash = '#/'; null"); await sleep(600);
+  // no file server answers here: her pictures stay on the device, as they do when she has no connection
+  await ev("const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); null");
+  const added = await ev("(async () => { const k = document.createElement('canvas'); k.width = 640; k.height = 400; const g = k.getContext('2d'); g.fillStyle = '#C5CBD3'; g.fillRect(0, 0, 640, 400); g.fillStyle = '#3A424B'; g.beginPath(); g.arc(320, 150, 80, 0, 7); g.fill(); g.fillRect(120, 260, 400, 90); const blob = await new Promise((r) => k.toBlob(r, 'image/png')); return window.wrizoFiles.addFile(new File([blob], 'harbour.png', { type: 'image/png' })); })()");
+  const ref = added && added.ok ? added.ref : 'file:none';
+  const BOXES = [
+    { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', land: { held: land.hold(land.roll('coast', 9)), at: AT } },
+    { id: 'varn', kind: 'text', x: 0.62, y: 0.3, w: 0.08, h: 0.04, z: 1, cardKind: 'studio-place', text: 'Varn' },
+    { id: 'tern', kind: 'text', x: 0.75, y: 0.22, w: 0.08, h: 0.04, z: 2, cardKind: 'studio-place', text: 'Tern Light' },
+  ];
+  const FOLK = [person('mara', 0, 'Mara\nHarbourmaster of Varn.'), person('pic', 1, 'A photograph')];
+  FOLK[0].fields = { portrait: { e: 'hppl', b: 'pic' } }; delete FOLK[1].cardKind; FOLK[1].file = ref;
+  const on = { on: true, at: AT };
+  const CAST = { kind: 'characters', board: { id: 'hppl', at: AT }, cards: { mara: { show: { line: on, portrait: on }, held: { line: { mine: 'Harbourmaster of Varn.', at: AT } } } } };
+  const MAP = { kind: 'map', board: { id: 'hchart', at: AT } };
+  const PICTURED = `Mara left Varn at dusk and steered for Tern Light.\n\n![The harbour](${ref}){w=640 h=400 alt=A%20harbour%20at%20dawn}\n\nShe did not look back.`;
+  await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('The Harbor'); const p = W.wrizoCreateBinder('Harbor Book', 'book', d.id ?? d); const pid = p.id ?? p;
+    const mk = (row, i) => W.wrizoCreateJournalPage({ createdAt: '2026-04-02T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, pageType: 'manuscript', orderIndex: i, ...row });
+    mk({ id: 'h-cast', text: '' }, 0); mk({ id: 'h-one', text: ${J(PICTURED)} }, 1); mk({ id: 'h-map', text: '' }, 2);
+    mk({ id: 'hppl', pageType: 'board', text: 'People', boxes: ${J(FOLK)} }, 3); mk({ id: 'hchart', pageType: 'board', text: 'Map', boxes: ${J(BOXES)} }, 4);
+    W.wrizoPatchEntry('h-cast', { pageSettings: { name: 'Characters', builds: ${J(CAST)} } }); W.wrizoPatchEntry('h-one', { pageSettings: { name: 'The Crossing' } });
+    W.wrizoPatchEntry('h-map', { pageSettings: { name: 'Map', builds: ${J(MAP)} } }); W.wrizoFlushNow(); return true; })()`);
+  await goto('h-one');
+  await open();
+  await key('4');
+  const third = await out('application/epub+zip');
+  keep('export-sample-pictures.epub', third.bytes);
+  const pz = entries(third.bytes), pfile = (n) => pz.find((e) => e.name === n)?.data.toString('utf8') ?? '', popf = pfile('EPUB/package.opf');
+  const pspine = [...popf.matchAll(/<itemref idref="s(\d+)"/g)].map((m) => `EPUB/s${m[1].padStart(3, '0')}.xhtml`);
+  const pbad = await ev(`(() => ${J(pz.map((e) => e.name).filter((n) => /\.(xhtml|opf|ncx|xml)$/.test(n)).map((n) => [n, pfile(n)]))}.filter(([n, s]) => new DOMParser().parseFromString(s, n.endsWith('.xhtml') ? 'application/xhtml+xml' : 'application/xml').getElementsByTagName('parsererror').length > 0).map(([n]) => n))()`);
+  const shown = pspine.flatMap((n) => [...pfile(n).matchAll(/<img [^>]*>/g)].map((m) => ({ in: n.slice(5), src: (m[0].match(/ src="([^"]*)"/) || [])[1] ?? '', alt: (m[0].match(/ alt="([^"]*)"/) || [])[1] ?? '' })));
+  const inBook = pz.filter((e) => e.name.startsWith('EPUB/images/'));
+  const whole = shown.every((i) => { const e = pz.find((x) => x.name === `EPUB/${i.src}`); return !!e && e.data[0] === 0xff && e.data[1] === 0xd8 && e.data.length > 500 && popf.includes(`href="${i.src}" media-type="image/jpeg"`); });
+  const used = inBook.every((p) => shown.some((i) => `EPUB/${i.src}` === p.name));
+  ok('E13', third.name === 'The Harbor.epub' && shown.length === 3 && inBook.length === 3 && whole && used && pbad.length === 0
+    && shown.some((i) => i.alt === 'A harbour at dawn') && shown.some((i) => i.alt === 'Mara') && shown.some((i) => /Varn/.test(i.alt) && /Tern Light/.test(i.alt)), { name: third.name, shown, pictures: inBook.map((p) => p.name), pbad });
+  if (await ev("!!document.querySelector('[data-export-window]')")) await escape();
+
   ok('E0', unreached.length === 0, unreached);
 
   // the book's pages as a reader would lay them, for eyes (last: they take the app's place)
@@ -212,6 +258,11 @@ await withHarness(async (app) => {
       const page = file(n).replace(/src="(images\/[^"]+)"/g, (_m, s) => `src="data:image/jpeg;base64,${zip.find((e) => e.name === `EPUB/${s}`)?.data.toString('base64') ?? ''}"`).replace('<link rel="stylesheet" type="text/css" href="style.css"/>', `<style>body{margin:1.2em;font-family:Georgia,serif;font-size:17px;line-height:1.5}${file('EPUB/style.css')}</style>`);
       await ev(`document.open(); document.write(${J(page.replace(/^<\?xml[^>]*\?>/, ''))}); document.close(); null`); await sleep(1200);
       await frame(`epub-page-${k}`);
+    }
+    for (const [i, n] of pspine.entries()) {
+      const page = pfile(n).replace(/src="(images\/[^"]+)"/g, (_m, s) => `src="data:image/jpeg;base64,${pz.find((e) => e.name === `EPUB/${s}`)?.data.toString('base64') ?? ''}"`).replace('<link rel="stylesheet" type="text/css" href="style.css"/>', `<style>body{margin:1.2em;font-family:Georgia,serif;font-size:17px;line-height:1.5}${pfile('EPUB/style.css')}</style>`);
+      await ev(`document.open(); document.write(${J(page.replace(/^<\?xml[^>]*\?>/, ''))}); document.close(); null`); await sleep(1200);
+      await frame(`epub-pictures-${i + 1}`);
     }
   }
 });
