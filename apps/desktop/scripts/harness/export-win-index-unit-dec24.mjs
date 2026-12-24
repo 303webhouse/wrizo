@@ -137,7 +137,7 @@ const make = (ids, { comments = false, plan = 'made' } = {}) => {
     const noted = nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: n.text, html: n.text }));
     return { id, name: e.pageSettings.name, level: 0, md: body, txt: body, src: body, ...(noted.length ? { notes: noted } : {}), ...(made && id === 'ix' ? { wordIndex: true } : {}) };
   });
-  const bytes = D.proseDocx(DOC.title, parts, ids, null, null, said, made?.plan ?? null);
+  const bytes = D.proseDocx(DOC.title, parts, ids, null, null, said, undefined, made?.plan ?? null);
   const files = unzip(bytes);
   return { files, flat: flat(files['word/document.xml']), made };
 };
