@@ -188,7 +188,7 @@ async function rest(over) {
   const mine = files(DIR).filter((f) => /\.tsx?$/.test(f)), banned = /\b(document|window|localStorage|sessionStorage|fetch|XMLHttpRequest|navigator)\b/;
   const dirty = mine.filter((f) => banned.test(fs.readFileSync(f, 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).map((l) => l.replace(/\/\/.*$/, '')).join('\n'))).map((f) => path.basename(f));
   ok('P1 studio/people/ has no DOM, network or storage in it', dirty.length === 0, dirty);
-  const loaders = (list) => list.filter(({ file, text }) => !file.includes(`${path.sep}studio${path.sep}people${path.sep}`) && /^\s*(import|export)\b[^;\n]*from\s+['"][^'"]*studio\/people\/(throw|draw|shapes|people\.json)['"]/m.test(text)).map(({ file }) => path.basename(file));
+  const loaders = (list) => list.filter(({ file, text }) => !file.includes(`${path.sep}studio${path.sep}people${path.sep}`) && /^\s*(import|export)\b[^;\n]*from\s+['"][^'"]*studio\/people\/(throw|draw|shapes|tray|people\.json)['"]/m.test(text)).map(({ file }) => path.basename(file));
   const everyone = files(SRC).filter((f) => /\.tsx?$/.test(f)).map((file) => ({ file, text: fs.readFileSync(file, 'utf8') }));
   const fake = [{ file: path.join(SRC, 'pages', 'PageEditor.tsx'), text: "import { throwTwelve } from '../studio/people/throw';\n" }, { file: path.join(SRC, 'pages', 'Other.tsx'), text: "import { svg } from '../studio/people/draw';\n" }];
   ok('P2 nothing outside studio/people/ loads draw.ts, throw.ts or the shapes by import (the tray uses import(); a Page loads none of it); and the scan sees a bad one', loaders(everyone).length === 0 && loaders(fake).length === 2, loaders(everyone));
