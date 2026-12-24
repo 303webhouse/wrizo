@@ -131,7 +131,8 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
       </div>
       {s.released.length > 0 && <span className="wz-dice-note wz-ppl-letgo" data-ppl-letgo="">{t('diceSilLetGo').replace('{parts}', s.released.map((k) => word(k)).join(', '))}</span>}
 
-      <div className="wz-ppl-parts" role="group" aria-label={t('diceSil')}>
+      {/* until a figure stands there is nothing to say about one: the seven, their locks and the colours keep their room and are not drawn (Fable, Dec 24) */}
+      <div className="wz-ppl-parts" data-ppl-waiting={me ? undefined : ''} role="group" aria-label={t('diceSil')}>
         {PARTS.map((k) => {
           const shut = s.locks[k] !== undefined, none = !!me && me[k] === 'none';
           return (
@@ -145,7 +146,7 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
         })}
       </div>
 
-      <div className="wz-ppl-colours">
+      <div className="wz-ppl-colours" data-ppl-waiting={me ? undefined : ''}>
         <button type="button" className="wz-ppl-ink" data-ppl-ink="" aria-pressed={s.colour} aria-label={t('diceSilColor')} title={t('diceSilColor')} onMouseDown={holdFocus} onClick={() => act({ t: 'ink' })}><Round /></button>
         {s.colour && (
           <span className="wz-ppl-swatches" data-ppl-paints="">
