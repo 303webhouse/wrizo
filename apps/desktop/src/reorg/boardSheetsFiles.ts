@@ -103,20 +103,20 @@ export function sheetsDocx(title: string, sheets: readonly BoardSheet[], drawn: 
     const column = (textW + SHEET_PAGE.gap) / across;   // the gap is each cell's margins, half a side
     const cell = (c: SheetPage['cells'][number] | undefined): string => {
       const ps: string[] = [];
+      // a cell of one column stands as wide as its picture, in the middle (indented paragraphs hold in every Word mode)
+      const inset = across === 1 && c ? Math.max(0, (column - SHEET_PAGE.gap - c.pic.w) / 2) : 0;
+      const ind = inset ? `<w:ind w:left="${twips(inset)}" w:right="${twips(inset)}"/>` : '';
       if (c) {
-        ps.push(`<w:p><w:pPr><w:keepNext/></w:pPr>${text(numberOf(c.sheet.n, c.on), true)}</w:p>`);
+        ps.push(`<w:p><w:pPr><w:keepNext/>${ind}</w:pPr>${text(numberOf(c.sheet.n, c.on), true)}</w:p>`);
         const pic = drawn.get(c.sheet.box.id);
         if (pic && c.pic.h) {
           images.push(pic.jpeg);
           // a picture's own line is as tall as the picture, not the words' line
-          ps.push(`<w:p><w:pPr><w:keepNext/><w:spacing w:after="${twips(6)}" w:line="240" w:lineRule="auto"/></w:pPr>${drawing(images.length, c.pic.w, c.pic.h, `Sheet ${c.sheet.n}`)}</w:p>`);
+          ps.push(`<w:p><w:pPr><w:keepNext/><w:spacing w:after="${twips(6)}" w:line="240" w:lineRule="auto"/>${ind}</w:pPr>${drawing(images.length, c.pic.w, c.pic.h, `Sheet ${c.sheet.n}`)}</w:p>`);
         }
-        for (const l of c.lines) ps.push(`<w:p>${l ? text(l) : ''}</w:p>`);
+        for (const l of c.lines) ps.push(`<w:p>${ind ? `<w:pPr>${ind}</w:pPr>` : ''}${l ? text(l) : ''}</w:p>`);
       }
-      // a cell of one column stands as wide as its picture, in the middle
-      const inset = across === 1 && c ? Math.max(0, (column - SHEET_PAGE.gap - c.pic.w) / 2) : 0;
-      const pad = inset ? `<w:tcMar><w:left w:w="${twips(SHEET_PAGE.gap / 2 + inset)}" w:type="dxa"/><w:right w:w="${twips(SHEET_PAGE.gap / 2 + inset)}" w:type="dxa"/></w:tcMar>` : '';
-      return `<w:tc><w:tcPr><w:tcW w:w="${twips(column)}" w:type="dxa"/>${pad}</w:tcPr>${ps.join('') || '<w:p/>'}</w:tc>`;
+      return `<w:tc><w:tcPr><w:tcW w:w="${twips(column)}" w:type="dxa"/></w:tcPr>${ps.join('') || '<w:p/>'}</w:tc>`;
     };
     const grid = Array.from({ length: across }, () => `<w:gridCol w:w="${twips(column)}"/>`).join('');
     const mar = `<w:tblCellMar><w:left w:w="${twips(SHEET_PAGE.gap / 2)}" w:type="dxa"/><w:right w:w="${twips(SHEET_PAGE.gap / 2)}" w:type="dxa"/></w:tblCellMar>`;
@@ -128,8 +128,10 @@ export function sheetsDocx(title: string, sheets: readonly BoardSheet[], drawn: 
   const sect = `<w:sectPr><w:footerReference w:type="default" r:id="rIdFoot"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${margin}" w:right="${margin}" w:bottom="${margin}" w:left="${margin}" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>`;
   const styles = `${HEAD}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Courier Prime" w:hAnsi="Courier Prime" w:cs="Courier New"/><w:sz w:val="${SHEET_WORDS.size * 2}"/><w:szCs w:val="${SHEET_WORDS.size * 2}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${SHEET_WORDS.line * 20}" w:lineRule="exact"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:after="${twips(SHEET_WORDS.headRoom - 18)}" w:line="${twips(18)}" w:lineRule="exact"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="${SHEET_WORDS.head * 2}"/><w:szCs w:val="${SHEET_WORDS.head * 2}"/></w:rPr></w:style></w:styles>`;
   const document = `${HEAD}<w:document ${NS}><w:body>${body.join('')}<w:p/>${sect}</w:body></w:document>`;
+  // Word's own page rules (without them it opens the file in Compatibility Mode, and a table stands where Word 2010 put it)
+  const settings = `${HEAD}<w:settings ${NS}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
   const footer = `${HEAD}<w:ftr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
-  const types = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="${WORD}.footer+xml"/></Types>`;
+  const types = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/settings.xml" ContentType="${WORD}.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="${WORD}.footer+xml"/></Types>`;
   const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const rel = (id: string, type: string, target: string): string => `<Relationship Id="${id}" Type="${REL}/${type}" Target="${target}"/>`;
   const rels = (list: string): string => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list}</Relationships>`;
@@ -137,9 +139,10 @@ export function sheetsDocx(title: string, sheets: readonly BoardSheet[], drawn: 
   return zipStore([
     { name: '[Content_Types].xml', data: enc(types) },
     { name: '_rels/.rels', data: enc(rels(rel('rId1', 'officeDocument', 'word/document.xml'))) },
-    { name: 'word/_rels/document.xml.rels', data: enc(rels(rel('rIdStyles', 'styles', 'styles.xml') + rel('rIdFoot', 'footer', 'footer1.xml') + images.map((_, i) => rel(`rIdImg${i + 1}`, 'image', `media/image${i + 1}.jpeg`)).join(''))) },
+    { name: 'word/_rels/document.xml.rels', data: enc(rels(rel('rIdStyles', 'styles', 'styles.xml') + rel('rIdSettings', 'settings', 'settings.xml') + rel('rIdFoot', 'footer', 'footer1.xml') + images.map((_, i) => rel(`rIdImg${i + 1}`, 'image', `media/image${i + 1}.jpeg`)).join(''))) },
     { name: 'word/document.xml', data: enc(document) },
     { name: 'word/styles.xml', data: enc(styles) },
+    { name: 'word/settings.xml', data: enc(settings) },
     { name: 'word/footer1.xml', data: enc(footer) },
     ...images.map((data, i) => ({ name: `word/media/image${i + 1}.jpeg`, data })),
   ]);

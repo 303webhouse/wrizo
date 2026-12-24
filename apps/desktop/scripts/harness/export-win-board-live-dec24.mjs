@@ -59,6 +59,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const unreached = [];
+  let html = '';
   const at = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
   const press = async (sel, wait = 700) => { const p = await at(sel); if (!p) { unreached.push(sel); return false; } await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
   const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(data, 'base64')); };
@@ -138,7 +139,7 @@ await withHarness(async (app) => {
 
   // W4
   await press('[data-export-way="html"] .wz-export-pick', 700);
-  const html = (await out('html', 'text/html')).toString('utf8');
+  html = (await out('html', 'text/html')).toString('utf8');
   keep('export-board.html', html);
   ok('W4', (html.match(/<figure>/g) || []).length === 9 && (html.match(/src="data:image\/jpeg;base64,/g) || []).length === 9 && WORDS.every((w) => html.includes(w)) && /<h1>Storyboard<\/h1>/.test(html) && !html.includes('ask about the tides'), html.slice(0, 200));
 
@@ -175,6 +176,12 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768); await sleep(900);
   await frame('export-board-machina-1366');
   ok('W0', unreached.length === 0, unreached);
+  // the web page itself, as a browser shows it (last: it takes the app's place)
+  if (FRAMES && html) {
+    await app.emulateDpr(1, 1366, 768);
+    await ev(`document.open(); document.write(${J(html)}); document.close(); null`); await sleep(1500);
+    await frame('export-board-webpage-1366');
+  }
 });
 
 for (const n of NAMES) if (!checks.some((c) => c.name === n)) ok(n, false, 'not reached');
