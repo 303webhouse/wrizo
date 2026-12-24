@@ -13,6 +13,7 @@ import { boardName } from '../store/entryText';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { useFileUrl } from '../store/useFileUrl';
+import { lightGreen, unlightGreen } from './greenLight';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
@@ -33,17 +34,11 @@ function Tile({ name, file }: { name: string; file?: string }) {
   return <span className="wz-said-tile" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : initial(name)}</span>;
 }
 
-// THE LIGHT ON THE PAGE (picture 10): the pressed name on a green tint, every other mention of it on this Page under a thin green line. Painted over her words (the Highlight API): nothing is written or selected.
-type Paint = { highlights?: Map<string, unknown> };
-const HERE = 'wz-said-here', OTHER = 'wz-said-other';
-function unlight(): void { const lit = (CSS as unknown as Paint).highlights; lit?.delete(HERE); lit?.delete(OTHER); }
+// THE LIGHT ON THE PAGE (picture 10): the pressed name on a green tint, every other mention of it on this Page under a thin green line (greenLight.ts)
 function light(editor: HTMLElement, spans: { at: number; end: number }[], pressed: (at: number) => boolean): void {
-  const lit = (CSS as unknown as Paint).highlights, Lit = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
-  if (!lit || !Lit) return;
   const here: Range[] = [], rest: Range[] = [];
   for (const s of spans) { const r = rangeFromPlainOffsets(editor, s.at, s.end); if (r) (pressed(s.at) ? here : rest).push(r); }
-  lit.set(HERE, new Lit(...here));
-  lit.set(OTHER, new Lit(...rest));
+  lightGreen(here, rest);
 }
 
 const Arrow = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M13.5 8h-10M7 4.5L3.5 8 7 11.5" /></svg>);
@@ -208,7 +203,7 @@ function SaidView({ entryId }: { entryId: string }) {
     };
     // after the Page's own mount has settled her caret
     frame = requestAnimationFrame(() => { frame = requestAnimationFrame(settle); });
-    return () => { cancelAnimationFrame(frame); unlight(); };
+    return () => { cancelAnimationFrame(frame); unlightGreen(); };
   }, [entryId, look.light, opened]);
   if (!read) return null;
   const { scope, rows } = read;

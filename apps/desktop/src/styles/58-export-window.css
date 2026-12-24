@@ -206,7 +206,7 @@
 
 /* FLUX: "Export // Output" on a band of its own, three nodes on a wire, a code bar on each card, the uplink's fills and lines (24-reorg-flux-uplink.css), capitals. */
 :root[data-flux3][data-theme='flux'] .wz-export-over{ font-family:var(--font-chromeLabel); }
-:root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, #00C2FF 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
+:root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, var(--flux-glow) 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
 :root[data-flux3][data-theme='flux'] .wz-export button{ text-transform:uppercase; letter-spacing:inherit; }
 /* what she types, what the file says, and the sentences that explain stay as written */
 :root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i){ text-transform:none; }
