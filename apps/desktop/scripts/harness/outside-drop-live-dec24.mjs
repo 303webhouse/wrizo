@@ -15,6 +15,7 @@ import http from 'node:http';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
+import { deflateSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -83,7 +84,12 @@ const LINK = [{ mimeType: 'text/uri-list', data: URL1 }, { mimeType: 'text/plain
 const WORDS = [{ mimeType: 'text/plain', data: 'The harbour was shut all winter.' }];
 const input = (name, bytes) => { const f = path.join(FRAMES, name); writeFileSync(f, bytes); return f; };
 const PDF = input('ledger.pdf', Buffer.from('%PDF-1.4\n%%EOF\n'));
-const PNG = input('quay.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAKklEQVR42mNkaPjPMBCAcTQAo3E5aoHRuBy1wGhcjlpgNC5HLTAal6MWAACnmx/lVbZs1wAAAABJRU5ErkJggg==', 'base64'));
+// a 40 x 30 green picture, made here so that its checksums are right
+const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return (~c) >>> 0; };
+const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const body = Buffer.concat([Buffer.from(type), data]); const sum = Buffer.alloc(4); sum.writeUInt32BE(crc(body)); return Buffer.concat([len, body, sum]); };
+const head = Buffer.alloc(13); head.writeUInt32BE(40, 0); head.writeUInt32BE(30, 4); head.set([8, 2, 0, 0, 0], 8);
+const rows = Buffer.concat(Array.from({ length: 30 }, () => Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: 40 }, () => [34, 119, 68]).flat())])));
+const PNG = input('quay.png', Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]));
 
 try {
   await withHarness(async (app) => {
@@ -99,12 +105,13 @@ try {
       for (let fy = 0.15; fy < 0.95; fy += 0.07) for (const fx of [0.55, 0.3, 0.8]) { const x = Math.round(r.left + fx * r.width), y = Math.round(r.top + fy * Math.min(r.height, innerHeight - r.top));
         const hit = document.elementFromPoint(x, y); if (hit && c.contains(hit) && !hit.closest(${q(skip)})) return { x, y }; }
       return null; })()`);
-    const drop = async (p, items = [], files = []) => { for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data: { items, files, dragOperationsMask: 19 } }); await sleep(1600); };
+    // a Board saves 2 s after a change, and storage 0.3 s after that: nothing is read, and nothing is called absent, before then
+    const drop = async (p, items = [], files = []) => { for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data: { items, files, dragOperationsMask: 19 } }); await sleep(3200); };
     const paste = async (text) => {
       await js(`navigator.clipboard.writeText(${q(text)})`);
       await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'v', code: 'KeyV', modifiers: 2, windowsVirtualKeyCode: 86, commands: ['paste'] });
       await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'v', code: 'KeyV', modifiers: 2, windowsVirtualKeyCode: 86 });
-      await sleep(1600);
+      await sleep(3200);
     };
     const shot = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-drop-${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     const load = async (hash, ready) => { await app.cdp('Page.navigate', { url: `${url}/${hash}` }); await sleep(300); await app.cdp('Page.reload', {}); await sleep(1500); await until(`document.querySelector(${q(ready)}) && !document.querySelector('.wz-splash')`, 30000); await sleep(900); };
