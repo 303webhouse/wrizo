@@ -25,7 +25,7 @@ import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
 import { useCustomOn } from '../store/themeCustom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { worldIn, worldOn } from './world/worldData';
+import { worldHas, worldOn } from './world/worldData';
 import { leaveForWorld } from './world/worldTrip';
 import { ThemeIcon as SetIcon } from '../components/ThemeIcon';
 import { PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon, TrashIcon as ArborTrashIcon } from '../components/Cascade';
@@ -184,7 +184,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   // THE WORLD (Fable, Dec 23): under Boards while she is in a Project that has one, else the rail is as it was; a press from a Page remembers it, so the room can take her back
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const worldHere = worldOn(theme) && here != null && here !== NOTEBOOK && worldIn(here, t).room.has ? here : null;
+  const worldHere = worldOn(theme) && here != null && here !== NOTEBOOK && worldHas(here, t) ? here : null;
   const inWorld = pathname.startsWith('/world/');
   // ARBOR'S WOOD (Nick, Nov 30; nov30-frames.md section 2): with "Pergola" on (themeCustom, on by default) the rail is a crosscut of diamonds
   // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.

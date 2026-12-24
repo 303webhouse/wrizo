@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';   // the app as it ships: the harness keeps the old layout for a file that does not ask
 const { withHarness } = await import('../runtime-verify.mjs');
-const WANT = 22;
+const WANT = 23;
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
@@ -207,6 +207,25 @@ await withHarness(async (app) => {
   await q("document.querySelector('.wz-dice-tray .wz-dice-name')?.click(); null"); await sleep(900);
   const cardsAfter = await mapCards();
   ok('E8: the dice stand at the Map\'s foot, and a name pressed there is a new Card on the Map', big.dice && cardsAfter.length === cardsBefore.length + 1, J({ dice: big.dice, before: cardsBefore.length, after: cardsAfter }));
+  // ---- the brief's speed (section 5, 7): 60 people, 60 events and 40 places, the processor four times slower ----
+  await seed('machina');
+  await q(`(() => { const d = window.wrizoCreateDrawer('Crowd'); const set = window.wrizoCreateProject('Crowd', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+    const C = (id, words, i, extra) => ({ id, kind: 'text', x: (i % 8) * 0.12, y: Math.floor(i / 8) * 0.09, w: 0.11, h: 0.08, z: i + 1, text: words, updatedAt: '${T}', ...extra });
+    const page = (e) => window.wrizoCreateJournalPage({ ...e, projectId: set.id, createdAt: '${T}', origin: 'project', source: 'page' });
+    page({ id: 'page-crowd', text: 'Many.' });
+    page({ id: 'crowd-people', pageType: 'board', text: 'People', boxes: [${J(PERSON)}, ...Array.from({ length: 60 }, (_, i) => C('p' + i, 'Person ' + i + '\\nKeeps the count of hull ' + i + '. #varn', i, { cardKind: 'person' }))] });
+    page({ id: 'crowd-time', pageType: 'board', text: 'Timeline', boxes: [${J(EVENT)}, ...Array.from({ length: 60 }, (_, i) => C('e' + i, 'Event ' + i + '\\nIt happened.', i, { cardKind: 'event', fields: { when: 'Ledger ' + (371 + i) } }))] });
+    page({ id: 'crowd-map', pageType: 'board', text: 'Map', boxes: [${J(mapMeta)}, ...Array.from({ length: 40 }, (_, i) => C('m' + i, 'Place ' + i, i))] });
+    window.wrizoFlushNow(); return null; })()`);
+  await sleep(500);
+  await openPage('page-crowd');
+  await app.cdp('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await q("window.__t0 = 0; window.__t1 = 0; addEventListener('click', () => { window.__t0 = performance.now(); }, { capture: true, once: true }); new MutationObserver((_, o) => { if (document.querySelectorAll('.wz-world [data-split-box]').length >= 40) { o.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => { window.__t1 = performance.now(); })); } }).observe(document.body, { childList: true, subtree: true }); null");
+  await click('[data-world-door]');
+  await waitSoft('window.__t1 > 0', 'the crowd');
+  const open = await q("({ ms: Math.round(window.__t1 - window.__t0), rows: document.querySelectorAll('.wz-world [data-world-card]').length })");
+  await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
+  ok('E9: 60 people, 60 events and 40 places open in under 300 ms with the processor four times slower', open.ms > 0 && open.ms < 300 && open.rows >= 60, J(open));
   await app.emulateDpr(1, 1366, 768);
   await openPage('page-half');
   const before = JSON.parse(await boards()).map((b) => b.id);

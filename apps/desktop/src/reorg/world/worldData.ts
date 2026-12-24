@@ -5,7 +5,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import { liveBoxes } from '../../store/boxTombstones';
 import { kindsOn } from '../../store/cardKinds';
 import { nameKey } from '../../store/cardNames';
-import { generateId, createJournalPage, getJournalEntry, getProject, saveBoardBoxes } from '../../store/persistence';
+import { generateId, createJournalPage, getJournalEntry, getProject, saveBoardBoxes, subscribe } from '../../store/persistence';
 import { ensureSet } from '../../store/place';
 import { plansOn } from '../../store/plansGate';
 import { firstMark, type WorldSlot } from '../../store/worldRoom';
@@ -22,6 +22,16 @@ export const worldOn = (theme: string): boolean => theme === 'machina' && plansO
 export const drawerOfEntry = (e: { projectId?: string | null } | null | undefined): string | null => (e?.projectId ? getProject(e.projectId)?.drawerId ?? null : null);
 
 export const worldIn = (drawerId: string, t: Say) => worldOf(drawerId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') });
+
+/** Whether this Project has a world. The rail asks at every redraw of the screen she writes on, so it is read once after a save and remembered until the next, never once per redraw. */
+const known = new Map<string, boolean>();
+subscribe(() => known.clear());
+export function worldHas(drawerId: string, t: Say): boolean {
+  const key = `${drawerId}|${t('guideProjBoardTimeline')}`;
+  let has = known.get(key);
+  if (has === undefined) { has = worldIn(drawerId, t).room.has; known.set(key, has); }
+  return has;
+}
 
 /** Her first mark in an empty place: the Board it makes, in her Project, from that place's preset. */
 export function makeBoard(drawerId: string, slot: WorldSlot, t: Say): string | null {
