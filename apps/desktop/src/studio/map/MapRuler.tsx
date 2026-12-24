@@ -56,7 +56,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, nig
         </button>
       </div>
       {on && canvas && createPortal(
-        <div data-ruler-sheet="" style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: zTop, cursor: 'crosshair', touchAction: 'none' }}
+        <div data-ruler-sheet="" style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: 100000 /* over the ink sheet (99999), or a drag would draw */, cursor: 'crosshair', touchAction: 'none' }}
           onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
           onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0 || asking) return; e.currentTarget.setPointerCapture(e.pointerId); dragging.current = true; const a = at(e); setLine({ a, b: a }); }}
           onPointerMove={(e) => { if (dragging.current) { const b = at(e); setLine((l) => l && { a: l.a, b }); } }}
