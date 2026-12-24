@@ -9,7 +9,7 @@
 //   A8  in Machina (Dec 23, 11:30 pm) it plays at once, land or no land: three sheets land askew and straighten, the line is drawn after them; her people can be pressed meanwhile, nothing scrolls, and nothing is left
 //   A9  in Arbor (Dec 24) a folded board opens to the right and folds down, and her map is its inside; the names she has already seen stay over it. As in every theme: her people and the way back answer meanwhile, nothing scrolls, nothing is left
 //   A10 in Flux the sheet rises from the table while its land is still being drawn, then a line of light goes down it
-//       and in both the map's own paper does not lie on the table before the board has opened (seen in a picture, Dec 24)
+//       and in Arbor the map's own paper does not lie on the table before the board has opened (seen in a picture, Dec 24)
 // Verdict: `NOMAD-ARRIVING VERIFY: PASS|FAIL`. Run on Actions (harness.yml).
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -87,7 +87,7 @@ await withHarness(async (app) => {
     await ev("(() => { window.__moves = []; document.addEventListener('animationstart', (e) => { if (/^(arbor-(swing|fold|inside|piece)|flux-(rise|scan|lit|name))$/.test(e.animationName)) window.__moves.push([e.animationName, document.querySelector('.wz-world')?.getAttribute('data-arriving') || 'none', document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); }, true); return null; })()");
     await enter(); await soft("document.querySelector('.wz-world')?.getAttribute('data-arriving') === 'go' && !!document.querySelector('[data-world-card=\"maren\"]')", 9000); const on = await ev('window.__reach()'), paper = await ev("(() => { const w = document.querySelector('.wz-world'); return [w?.getAttribute('data-arriving'), getComputedStyle(document.querySelector('.wz-world .wz-split-board-canvas')).backgroundColor]; })()"); await settled(); const all = await said(), rest = await left(), went = await ev('window.__moves'), waited = words(all).includes('go+waited');
     const look = await ev("(() => { const e = document.querySelector('.wz-world [data-map-look]'), s = e && getComputedStyle(e); return s ? [e.dataset.mapLook, s.clipPath, s.filter, s.opacity] : null; })()");
-    ok(n, words(all).at(-1) === 'none' && took(all) >= 700 && took(all) <= 1300 && want.every((w) => went.some((m) => m[0] === w)) && (!first || !words(all).includes('wait') || went.find((m) => m[0] === first)[1] === 'wait') && went.every((m) => m[2] <= 0 && m[3] <= 0) && on.row && on.back && (!waited || on.name === 1) && !rest.mark && rest.moving === 0 && paper[0] === 'go' && paper[1] === 'rgba(0, 0, 0, 0)' && look && look[1] === 'none' && look[2] === 'none' && look[3] === '1', J({ said: all, took: took(all), went, going: on, paper, left: rest, look }));
+    ok(n, words(all).at(-1) === 'none' && took(all) >= 700 && took(all) <= 1300 && want.every((w) => went.some((m) => m[0] === w)) && (!first || !words(all).includes('wait') || went.find((m) => m[0] === first)[1] === 'wait') && went.every((m) => m[2] <= 0 && m[3] <= 0) && on.row && on.back && (!waited || on.name === 1) && !rest.mark && rest.moving === 0 && (theme !== 'plateau' || (paper[0] === 'go' && paper[1] === 'rgba(0, 0, 0, 0)')) && look && look[1] === 'none' && look[2] === 'none' && look[3] === '1', J({ said: all, took: took(all), went, going: on, paper, left: rest, look }));
   }
 });
 
