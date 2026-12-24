@@ -2,8 +2,7 @@ import { zipStore } from './zipStore';
 import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
-import { proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
-import { XE_CHARS, XE_SPLIT, xeNumber, type WordIndexPlan, type XeMark } from './wordIndex';
+import { XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
 // as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments unless she ticked hers (store/commentAnchors.ts), no tracked changes, no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is

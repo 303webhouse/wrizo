@@ -39,6 +39,17 @@ export const CM_OPEN = '\u000E', CM_CLOSE = '\u0010';
 const CM_FIRST = 0xe000;
 export const commentTag = (k: number, end: boolean): string => (end ? CM_CLOSE : CM_OPEN) + String.fromCharCode(CM_FIRST + k);
 export const CM_TAGS = /[\u000E\u0010][\uE000-\uF8FF]/g;
+
+// her Index in a Word file (store/wordIndex.ts puts these, store/proseDocx.ts writes them): a place in her words is one private code point in a copy of them
+/** One of Word's XE marks, its words already safe inside their quotes. `see`: printed where the page number would be. `none`: an entry with no place, listed all the same. */
+export interface XeMark { main: string; sub?: string; see?: { lead: string; to: string }; none?: boolean }
+/** `xes`: one for each place in her words, by the number its character carries. `loose`: those with no place, written before the index. */
+export interface WordIndexPlan { xes: readonly XeMark[]; loose: readonly XeMark[] }
+const XE_BASE = 0xf0000;
+export const XE_CHARS = /[\u{F0000}-\u{FFFFD}]/gu;
+export const XE_SPLIT = /([\u{F0000}-\u{FFFFD}])/u;
+export const xeChar = (n: number): string => String.fromCodePoint(XE_BASE + n);
+export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE;
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
