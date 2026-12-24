@@ -75,6 +75,8 @@ await withHarness(async (app) => {
     await ev(IN_PAGE);
     return id;
   };
+  // the page's own work after a step (a frame) is let finish before anything is read or pressed: what is read must not hang on the runner's speed
+  const settled = () => ev('new Promise((res) => requestAnimationFrame(() => setTimeout(() => res(window.__wzState()), 0)))');
   const key = async (k, mods = 0, vk, commands) => {
     const p = { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: mods, ...(commands ? { commands } : {}) };
     await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...p });
@@ -97,7 +99,7 @@ await withHarness(async (app) => {
     const lineStart = (t, p) => t.lastIndexOf('\n', p - 1) + 1;
     const lineEnd = (t, p) => { const e = t.indexOf('\n', p); return e < 0 ? t.length : e; };
     const somewhere = () => int(state.text.length + 1);
-    const put = (a, b) => ev(`window.__wzSelect(${a}, ${b === undefined ? a : b})`);
+    const put = async (a, b) => { await ev(`window.__wzSelect(${a}, ${b === undefined ? a : b})`); await settled(); };
     const range = () => { const a = somewhere(); const b = Math.min(state.text.length, a + 1 + int(r() < 0.2 ? 600 : 90)); return r() < 0.3 ? [b, a] : [a, b]; };
     // (h), first, while the chunks are as the page opened: 48 lines in fours, so a chunk begins at lines 0, 4, 8, ...
     const lineAt = (l) => state.text.split('\n').slice(0, l).reduce((s, x) => s + x.length + 1, 0);
@@ -153,7 +155,7 @@ await withHarness(async (app) => {
         if (at) what += ` at ${at.x},${at.y}`;
         if (at) for (let c = 1; c <= times; c++) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: c }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: c }); }
       } else { what = 'caret moved'; await put(somewhere()); }
-      state = await ev('window.__wzState()');
+      state = await settled();
       states.push(`${what.replace(/ at .*/, '')}\u0001${state.a},${state.f}\u0001${state.text}`);
       trail.push(`${i} ${what} ${state.a},${state.f} [${state.at}] ${state.text.length} ${crypto.createHash('sha1').update(state.text).digest('hex').slice(0, 8)}`);
       if (i % 200 === 199) lines.push(await boxes());
