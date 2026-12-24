@@ -7,6 +7,7 @@
 //   TH6  Nomad: square corners, no card edges, the chosen picture in a circle, his Export glyph in the head, rows of 44, 1840 × 1110; the theme's own colours, by night and by day
 //   TH7  a screenplay in each: Publish's one Export, and four cards
 //   TH8  at 1366 × 768 in each: whole in the window, three columns apart, a card's name on one line
+//   TH9  in each, at night: the ending stands against the name, as the file has it; Flux's and Nomad's dark page shows its edge
 //   TH0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-themes-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['TH1', 'TH2', 'TH3', 'TH4', 'TH5', 'TH6', 'TH7', 'TH8', 'TH0'];
+const NAMES = ['TH1', 'TH2', 'TH3', 'TH4', 'TH5', 'TH6', 'TH7', 'TH8', 'TH9', 'TH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -195,6 +196,20 @@ await withHarness(async (app) => {
   }
   ok('TH8 at 1366 × 768 in each: whole in the window, three columns apart, none scrolling sideways, each card name on one line',
     Object.values(small).every((f) => !!f && f.miss.length === 0 && f.cols.length === 3 && f.cols[0].r <= f.cols[1].l + 0.5 && f.cols[1].r <= f.cols[2].l + 0.5 && f.cols.every((c) => c.side <= 1) && f.names.length === 0), small);
+
+  // ---- TH9, the name and the page ----
+  const fine = {};
+  for (const [theme, name] of THEMES) {
+    await open({ theme });
+    await openWindow();
+    await sleep(600);
+    fine[name] = await ev(`(() => { const i = document.querySelector('[data-export-name]'), end = i?.parentElement.querySelector('i'), sheet = document.querySelector('.wz-export-sheet, .wz-export-word'); if (!i || !end || !sheet) return null;
+      const g = document.createElement('canvas').getContext('2d'), s = getComputedStyle(i); g.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(' ');
+      const wide = g.measureText(i.value || i.placeholder).width + parseFloat(s.letterSpacing || 0) * (i.value || i.placeholder).length;
+      return { spare: Math.round(i.getBoundingClientRect().width - wide), gap: Math.round(end.getBoundingClientRect().left - i.getBoundingClientRect().right), case: getComputedStyle(end).textTransform, edge: getComputedStyle(sheet).outlineStyle }; })()`);
+    await escape();
+  }
+  ok('TH9 the ending stands against the name, written as the file has it, and a dark page shows its edge', Object.values(fine).every((f) => f && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && fine.flux.edge === 'solid' && fine.nomad.edge === 'solid', fine);
 
   ok('TH0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-win-themes' });
