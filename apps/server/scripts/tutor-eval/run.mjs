@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadServer } from './load-server.mjs';
 import { evaluateCase } from './checks.mjs';
+import { NOTES_CASES, liveNotes, notesNumbers } from './notes.mjs';
 import { STUDIO_CASES, planAsks, liveStudio, evaluateStudioEntry, studioNumbers, worstExamples, loadBible, asFailed } from './studio.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -171,6 +172,15 @@ async function liveRun(args) {
     else if (q.length) out.notRun.push({ id: c.id, why: `cap reached after ${runs.length} of ${asks.length} asks` });
     if (failed) out.notRun.push({ id: c.id, why: `${failed} ask(s) failed (the model's status only, never its key)` });
     console.log(`STUDIO ${c.id}: ${runs.length} of ${asks.length} asks answered`);
+  }
+  // FROM MY NOTES (PRESETS-B, Dec 24): its measure's cases run only when `--only` names them (notes.mjs); they stand apart from `entries`, which the machine checks read
+  const notesTodo = only ? NOTES_CASES.filter((c) => only.has(c.id)) : [];
+  if (notesTodo.length) {
+    out.notes = [];
+    for (const c of notesTodo) {
+      try { out.notes.push(await liveNotes({ clients, cap, c })); } catch (e) { out.notRun.push({ id: c.id, why: e instanceof CapReached ? 'cap reached' : `call failed (${safeError(e)})` }); }
+    }
+    console.log(`NOTES TOTAL ${JSON.stringify(notesNumbers(out.notes))}`);
   }
   route?.cleanup();
   // SPRINT's one prompt (Fable, Nov 25: show what it really returns live): a FULL run ends with five calls as the route made them before (a cap of 80) and five as it makes them now. LAST, so they never take room from the cases.
