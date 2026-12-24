@@ -7,19 +7,29 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
 import { useFileUrl } from '../../store/useFileUrl';
 import { cardForms, linesOf, mentionsOf } from '../../store/mentions';
+import { KeptFigure } from '../../reorg/KeptFigure';
 import { saidScope } from '../../reorg/whereSaidRead';
 import { webOf, type Web, type WebCard } from './graph';
 import { placeNames, webLayout, type At, type NameBox } from './layout';
 import { FACE_R, HANDS, type WebDot, type WebHand } from './hands';
 import './web.css';
 
-function Face({ file, x, y, quiet, square, scale }: { file: string; x: number; y: number; quiet: boolean; square: boolean; scale: number }) {
-  const url = useFileUrl(file), r = FACE_R * scale - 2.5, id = `wzweb-${file.replace(/[^a-zA-Z0-9]/g, '').slice(-24)}`;
-  if (!url) return null;
+// the face in a dot: her picture, or a person kept from the tray (PRESETS-B's figure, head and shoulders, on her paper)
+function Face({ id, file, kept, name, x, y, quiet, square, scale }: { id: string; file?: string; kept?: unknown; name: string; x: number; y: number; quiet: boolean; square: boolean; scale: number }) {
+  const url = useFileUrl(file), r = FACE_R * scale - 2.5, clip = `wzweb-${id.replace(/[^a-zA-Z0-9]/g, '')}`;
+  if (!url && !kept) return null;
+  const shape = square ? <rect x={x - r} y={y - r} width={2 * r} height={2 * r} /> : <circle cx={x} cy={y} r={r} />;
   return (
-    <g className={quiet ? 'wz-web-quiet' : undefined}>
-      <clipPath id={id}>{square ? <rect x={x - r} y={y - r} width={2 * r} height={2 * r} /> : <circle cx={x} cy={y} r={r} />}</clipPath>
-      <image href={url} x={x - r} y={y - r} width={2 * r} height={2 * r} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
+    <g className={quiet ? 'wz-web-quiet' : undefined} data-web-face={kept ? 'kept' : 'picture'}>
+      <clipPath id={clip}>{shape}</clipPath>
+      {kept ? (
+        <g clipPath={`url(#${clip})`}>
+          <rect className="wz-web-paper" x={x - r} y={y - r} width={2 * r} height={2 * r} />
+          <svg x={x - r} y={y - r} width={2 * r} height={2 * r}>
+            <KeptFigure value={kept} head fallback={<text className="wz-web-initial" x="50%" y="50%" textAnchor="middle" dominantBaseline="central">{(name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</text>} />
+          </svg>
+        </g>
+      ) : <image href={url!} x={x - r} y={y - r} width={2 * r} height={2 * r} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} />}
     </g>
   );
 }
@@ -70,9 +80,9 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
 
   const info = useMemo(() => new Map(shown.cards.map((c) => [c.id, c])), [shown]);
   const scale = size && size.w >= 1800 ? 1.35 : 1;   // 2560 first: a mark grows with a wide sheet
-  const reach = (id: string): number => { const c = info.get(id); return c && hand ? hand.hand.reach({ kind: c.kind, ties: c.ties, face: !!c.picture }, night, scale) : 8; };
+  const reach = (id: string): number => { const c = info.get(id); return c && hand ? hand.hand.reach({ kind: c.kind, ties: c.ties, face: !!(c.picture || c.kept) }, night, scale) : 8; };
   const ready = !!size && !!hand && hand.theme === theme && web.ties.length >= 2;
-  const key = ready ? JSON.stringify([theme, size!.w, size!.h, size!.font, shown.cards.map((c) => [c.id, c.ties, !!c.picture, c.name]), shown.ties]) : '';
+  const key = ready ? JSON.stringify([theme, size!.w, size!.h, size!.font, shown.cards.map((c) => [c.id, c.ties, !!(c.picture || c.kept), c.name]), shown.ties]) : '';
   const planned = useMemo(() => {
     if (!ready) return null;
     const at = webLayout(shown.cards, shown.ties, reach, size!.w, size!.h);
@@ -153,7 +163,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
   // THE DRAWING, worked out again only when a dot, a name or what is lit changes: a pan or a zoom moves the group it stands in and nothing else
   const scene = useMemo(() => {
     if (!planned || !ready) return null;
-    const dots: WebDot[] = shown.cards.flatMap((c) => { const p = moved[c.id] ?? planned.at.get(c.id); return p ? [{ id: c.id, x: p.x, y: p.y, kind: c.kind, ties: c.ties, face: !!c.picture }] : []; });
+    const dots: WebDot[] = shown.cards.flatMap((c) => { const p = moved[c.id] ?? planned.at.get(c.id); return p ? [{ id: c.id, x: p.x, y: p.y, kind: c.kind, ties: c.ties, face: !!(c.picture || c.kept) }] : []; });
     const lit = here ? around(web, here) : null;
     const names = dots.flatMap((d) => {
       const n = planned.names.get(d.id), home = planned.at.get(d.id)!;
@@ -164,7 +174,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     return (
       <>
         {hand!.hand.draw({ dots, ties: shown.ties, names: names.filter((n) => !n.waits).map((n) => n.box), open: here, lit, night, scale })}
-        {dots.filter((d) => d.face).map((d) => <Face key={d.id} file={info.get(d.id)!.picture!} x={d.x} y={d.y} quiet={!!lit && !lit.has(d.id)} square={theme === 'flux'} scale={scale} />)}
+        {dots.filter((d) => d.face).map((d) => { const c = info.get(d.id)!; return <Face key={d.id} id={d.id} file={c.picture} kept={c.kept} name={c.name} x={d.x} y={d.y} quiet={!!lit && !lit.has(d.id)} square={theme === 'flux'} scale={scale} />; })}
         {names.map((n) => <text key={n.id} className={`wz-web-name${n.waits && n.id !== over ? ' wz-web-waits' : ''}${n.id === here ? ' wz-web-name-open' : ''}${lit ? (lit.has(n.id) ? ' wz-web-name-lit' : ' wz-web-quiet') : ''}`} data-web-name={n.id} x={n.x} y={n.y} textAnchor={n.anchor}>{info.get(n.id)!.name}</text>)}
         {dots.map((d) => {
           const c = info.get(d.id)!;

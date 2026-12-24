@@ -31,10 +31,11 @@ const at = (b) => ({ e: 'bd', b });
 const BOXES = [def('person', 'Person'), def('k1', 'Family'), def('k2', 'Ship'),
   card('a', 'Ilse Varro', { cardKind: 'person', fields: { parent: at('b'), portrait: at('pic'), elsewhere: { e: 'other', b: 'b' }, born: '371' } }), card('b', 'Hessa Varro', { cardKind: 'person', fields: { parent: at('a') } }),
   card('h', 'The Salt Guild', { cardKind: 'k1' }), card('s', 'The Lark', { cardKind: 'k2', fields: { crest: at('pic2') } }), card('pic', '', { file: 'f1' }), card('pic2', 'A crest', { file: 'f2' }),
-  card('lone', 'Old Fen'), card('blank', ''), card('gone', 'Gone', { deletedAt: 'x' }), conn('c1', 'a', 'h'), conn('c2', 'h', 'a'), conn('c3', 'a', 'gone'), conn('c4', 's', 's'), conn('c5', 'b', 's')];
+  card('lone', 'Old Fen'), card('blank', ''), card('gone', 'Gone', { deletedAt: 'x' }), conn('c1', 'a', 'h'), conn('c2', 'h', 'a'), conn('c3', 'a', 'gone'), conn('c4', 's', 's'), conn('c5', 'b', 's'),
+  card('k', 'Kept One', { cardKind: 'person', fields: { portrait: { e: '', sil: { v: 1 } } } }), card('f', 'The Tally', { cardKind: 'k2', fields: { sign: at('pic3') } }), card('pic3', '', { file: 'f3' })];
 const web = M.webOf(BOXES, 'bd');
 const ids = web.cards.map((c) => c.id).sort(), ties = web.ties.map((t) => t.join('-')).sort(), by = Object.fromEntries(web.cards.map((c) => [c.id, c]));
-ok('U1 dots, ties and faces', J(ids) === J(['a', 'b', 'h', 'lone', 's']) && J(ties) === J(['a-b', 'a-h', 'b-s']) && by.a.picture === 'f1' && by.s.picture === 'f2' && by.a.ties === 2 && by.lone.ties === 0, J({ ids, ties, a: by.a }));
+ok('U1 dots, ties and faces: a picture, a kept person and a Sign are faces', J(ids) === J(['a', 'b', 'f', 'h', 'k', 'lone', 's']) && J(ties) === J(['a-b', 'a-h', 'b-s']) && by.a.picture === 'f1' && by.s.picture === 'f2' && by.f.picture === 'f3' && !!by.k.kept && !by.k.picture && by.a.ties === 2 && by.lone.ties === 0, J({ ids, ties, k: by.k, f: by.f }));
 ok('U2 kinds', by.a.kind === 'person' && by.h.kind === 'house' && by.s.kind === 'other' && by.lone.kind === 'other' && M.webKind('studio-place', '') === 'place' && M.webKind('k', ' Location ') === 'place' && M.webKind('k', 'Event') === 'event', J(web.cards.map((c) => c.kind)));
 
 let seed = 9; const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) / 16777216; };
