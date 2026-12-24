@@ -180,11 +180,12 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   shapeRef.current = tool.shape;
   const selectRef = useRef<SelectApi | null>(null);
   const [sel, setSel] = useState<SelInfo | null>(null);
+  useEffect(() => { if (permission === 'edit') setInkTool({ picked: sel?.can ?? '' }); }, [permission, sel]);   // VISUAL 5.3: what the tab's acts are quiet by
   useEffect(() => () => setInkTool({ select: false, form: null }), [historyKey]);   // put down when she goes to another drawing
   // VISUAL 2.7: while she can draw here, the INK tab may ask for this drawing (Export); whether it holds ink is all the tab is told until she presses
   useEffect(() => {
     if (permission !== 'edit') return;
-    return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [] });
+    return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [], arrange: (act) => selectRef.current?.arrange(act) });
   }, [permission, sheetRef, historyKey]);
   useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser) }); }, [permission, strokes, historyKey]);
 

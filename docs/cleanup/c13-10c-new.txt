@@ -1761,6 +1761,17 @@ inkSelectBox=Box
 inkSelectLoop=Loop
 inkSelectCopy=Copy
 inkSelectDelete=Delete
+inkTurn=Turn
+inkFlip=Flip
+inkBack=Send Back
+inkForward=Bring Forward
+inkLineUp=Line Up
+inkLineLeft=Line Up Left
+inkLineCenter=Line Up Center
+inkLineRight=Line Up Right
+inkLineTop=Line Up Top
+inkLineMiddle=Line Up Middle
+inkLineBottom=Line Up Bottom
 # VISUAL 2.7 (VISUAL-B, Dec 3): Export at the INK tab's foot; the words of ink-tab-plan, the same in all three themes
 inkExport=Export
 inkExportShown=As shown
