@@ -130,16 +130,16 @@ function keptAt(kept: string, now: string, at: number): number {
   return at + shift;
 }
 
-export function splitTrack<S extends object>(ps: S, now: string, at: number): { head: S; tail: S } {
+export function splitTrack<S extends object>(ps: S, now: string, at: number, cut: (kept: string, k: number) => { head: string; tail: string } = (s, k) => ({ head: s.slice(0, k), tail: s.slice(k) })): { head: S; tail: S } {
   const t = readTrack(ps);
   if (!t) return { head: ps, tail: withoutTrack(ps) };
-  const k = keptAt(t.words, now, at);
-  return { head: { ...ps, track: { at: t.at, words: t.words.slice(0, k) } }, tail: { ...withoutTrack(ps), track: { at: t.at, words: t.words.slice(k) } } as S };
+  const halves = cut(t.words, keptAt(t.words, now, at));
+  return { head: { ...ps, track: { at: t.at, words: halves.head } }, tail: { ...withoutTrack(ps), track: { at: t.at, words: halves.tail } } as S };
 }
 
 /** The joined Section's copy; null where neither half was tracked. An untracked half is as it stands, so nothing new shows in it. */
-export function joinTrack(abovePs: unknown, above: string, belowPs: unknown, below: string, joiner: string): { track: Track } | null {
+export function joinTrack(abovePs: unknown, above: string, belowPs: unknown, below: string, join: (a: string, b: string) => string = (a, b) => a + b): { track: Track } | null {
   const a = readTrack(abovePs), b = readTrack(belowPs);
   if (!a && !b) return null;
-  return { track: { at: a && b ? (a.at > b.at ? a.at : b.at) : (a ?? b)!.at, words: (a?.words ?? above) + joiner + (b?.words ?? below) } };
+  return { track: { at: a && b ? (a.at > b.at ? a.at : b.at) : (a ?? b)!.at, words: join(a?.words ?? above, b?.words ?? below) } };
 }

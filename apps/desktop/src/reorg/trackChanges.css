@@ -1,0 +1,12 @@
+/* TRACK CHANGES (TRUST; reorg/TrackChanges.tsx). In the two menus only: nothing here touches the page. The list wears her Comments' rows (the Marks list's own classes); only what is new is said here. */
+.wz-track-since{ margin-left:auto; opacity:.72; font-size:.92em; }
+.wz-track-group{ margin-top:8px; font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; opacity:.8; }
+.wz-track-row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+.wz-track-row > .wz-marks-go{ flex:1 1 100%; min-width:0; }
+.wz-track-row .wz-marks-words{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.wz-track-row[data-track-row="removed"] .wz-marks-words, .wz-track-row[data-track-row="changed"] .wz-marks-words{ text-decoration:line-through; }
+.wz-track-now{ display:block; margin-top:2px; }
+.wz-track-act{ min-height:26px; padding:0 10px; cursor:pointer; background:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); border:1px solid transparent; color:var(--text-hi); font:inherit; }
+.wz-track-act:hover, .wz-track-act:focus-visible{ background:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); outline:none; }
+.wz-track-note, .wz-track-ask p{ margin:6px 0; }
+.wz-track-ask button{ margin-right:6px; min-height:28px; padding:0 10px; cursor:pointer; background:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); border:1px solid transparent; color:inherit; font:inherit; }

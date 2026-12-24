@@ -49,8 +49,8 @@ try {
   const at = now.indexOf('No boat');
   const halves = T.splitTrack(on, now, at);
   ok('T8 a Section split: each half keeps the copy of its own words, so each shows only its own changes', J(list(halves.head.track.words, now.slice(0, at))) === J([['added', 'long ']]) && J(list(halves.tail.track.words, now.slice(at))) === J([['added', ' at all']]), [list(halves.head.track.words, now.slice(0, at)), list(halves.tail.track.words, now.slice(at))]);
-  const joined = T.joinTrack(halves.head, now.slice(0, at), {}, now.slice(at), '');
-  ok('T9 joined again (the lower one untracked): the copy is joined with the words, and nothing new shows below', J(list(joined.track.words, now)) === J([['added', 'long ']]) && T.joinTrack({}, 'a', {}, 'b', '') === null, joined?.track?.words);
+  const joined = T.joinTrack(halves.head, now.slice(0, at), {}, now.slice(at));
+  ok('T9 joined again (the lower one untracked): the copy is joined with the words, and nothing new shows below', J(list(joined.track.words, now)) === J([['added', 'long ']]) && T.joinTrack({}, 'a', {}, 'b') === null, joined?.track?.words);
   ok('T10 a saved default carries no copy', T.withoutTrack(on).track === undefined && T.withoutTrack(on).margins === 'normal', T.withoutTrack(on));
 } catch (e) { ok('T0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
