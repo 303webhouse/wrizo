@@ -1,0 +1,165 @@
+// WHERE DID I SAY THAT?, LIVE (MOBILE-B; Fable, Dec 23, start-builders-dec23.md section 5, tip 3). Machina first; Arbor, Flux and Nomad stand. Real presses. Seeded through the app's own seams:
+// a Project (The Salt Road) with two Pages (Chapter One, then Chapter Seven, the one she is on) and a Board of People and Places.
+//   D1  Feedback carries "This Project" and the door; it lists this Page's People and Places as they come, each with its lines across the Project, and the others under More
+//   D2  a name: every line by the Page it is on, the name marked, "3 Lines on 2 Pages", This Page, and what was looked for
+//   D3  a press on a line of this Page puts her caret just after the name
+//   D4  a press on a line of another Page takes her there, with Back to the Page she left, and the list still open on the name
+//   D5  the arrow goes from a name to the list, and from the list to Feedback
+//   D6  what she types in the field narrows the list and opens More
+//   D7  the Card mark opens her Card on its Board
+//   D8  opening the list and a name writes nothing
+//   D9  with No AI on, the door and the list still stand
+//   D10 the page's words stand where they stood with the list open
+//   D11 [theme] the list and a name stand, no name cut short
+// FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-said-<theme>-<width>-<screen>.jpg.
+// Run:  node apps/desktop/scripts/harness/where-said-live.mjs   (on the runner; a box turn on this machine)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { withHarness } from '../runtime-verify.mjs';
+
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = JSON.stringify;
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
+const WANT = 14;
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
+mkdirSync(FRAMES, { recursive: true });
+
+const ONE = 'Maren Oake came down the quay.\n\nNobody asked Jory where he had been. Jory Oake was late.';
+const SEVEN = 'Maren counted the hulls at the Harbour.\n\nAnother line. Jory came along.';
+const def = (id, name, fields = []) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id, name, fields } });
+const card = (id, text, x, y, extra) => ({ id, kind: 'text', x, y, w: 0.2, h: 0.1, z: 1, text, ...extra });
+const BOXES = [
+  def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), def('studio-place', 'Place'),
+  card('maren', 'Maren Oake\nKeeps the harbour.', 0.05, 0.05, { cardKind: 'person' }), card('jory', 'Jory Oake\nHer brother.', 0.3, 0.05, { cardKind: 'person' }),
+  card('harbour', 'Harbour\nShut in winter.', 0.05, 0.3, { cardKind: 'studio-place' }), card('tern', 'Tern Light\nA lamp.', 0.3, 0.3, { cardKind: 'studio-place' }),
+];
+const ROWS = "Array.from(document.querySelectorAll('[data-said=\"list\"] [data-said-row]')).map((b) => [b.dataset.saidRow, b.querySelector('[data-said-lines]').textContent])";
+const LINES = "Array.from(document.querySelectorAll('[data-said=\"card\"] [data-said-group]')).map((g) => [g.querySelector('[data-said-pagename]').textContent, !!g.querySelector('[data-said-thispage]'), Array.from(g.querySelectorAll('[data-said-line]')).map((l) => [l.textContent, Array.from(l.querySelectorAll('.wz-said-name')).map((b) => b.textContent)])])";
+const CUT = "Array.from(document.querySelectorAll('[data-said] .wz-said-rowname, [data-said] .wz-said-whoname, [data-said] .wz-said-pagename, [data-said] .wz-said-line')).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)";
+// the page's words up to her caret, as its text nodes give them
+const BEFORE = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.focusNode || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString(); })()";
+const RECT = "(() => { const r = document.querySelector('.forward-only-editor')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()";
+const SAVED = "(() => { window.wrizoFlushNow(); return localStorage.getItem('writer-studio-journal-entries'); })()";
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const missed = [];
+  const press = async (sel, wait = 500) => {
+    const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
+    if (!p) { missed.push(sel); return false; }
+    await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait);
+    return true;
+  };
+  const pressLine = (words) => press(`[data-said="card"] [data-said-line][data-w="${words}"]`, 1600);
+  const tagLines = () => ev("Array.from(document.querySelectorAll('[data-said-line]')).forEach((b) => b.setAttribute('data-w', b.textContent)); null");
+  const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-said-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
+  const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
+  let n = 0;
+  const open = async ({ theme = 'machina', width, height, noAi = false }) => {
+    const tag = `${Date.now().toString(36)}-${++n}`;
+    await app.emulateDpr(1, width, height);
+    await ev("location.hash = '#/'; null"); await sleep(400);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${noAi ? "localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: true, at: '2026-12-01T00:00:00.000Z' } }));" : ''} null`);
+    await fresh();
+    const ids = { one: `sd-${tag}-1`, seven: `sd-${tag}-7`, board: `sd-${tag}-b` };
+    await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('The Salt Road'); const a = W.wrizoCreateProject('Chapter One'); const b = W.wrizoCreateProject('Chapter Seven'); W.wrizoSetProjectDrawer(a.id, d.id); W.wrizoSetProjectDrawer(b.id, d.id);
+      W.wrizoCreateJournalPage({ id: ${J(ids.one)}, text: ${J(ONE)}, projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
+      W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${J(SEVEN)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
+      W.wrizoCreateJournalPage({ id: ${J(ids.board)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(BOXES)} });
+      for (const id of [${J(ids.one)}, ${J(ids.seven)}]) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
+      W.wrizoFlushNow(); return null; })()`);
+    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
+    await fresh();
+    await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000);
+    await sleep(1500);
+    return ids;
+  };
+  const openBack = async () => {
+    if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press('.wz-tutor-grip', 1100);
+    await press('#wz-tutor-tab-tutor', 700);
+  };
+  const openList = async () => { await openBack(); await press('[data-said-door]', 900); await until("!!document.querySelector('[data-said=\"list\"]')", 'the list', 8000); };
+  const openName = async (name) => { await press(`[data-said="list"] [data-said-row="${name}"]`, 900); await tagLines(); };
+
+  let ids = await open({ width: 2560, height: 1250 });
+  await openBack();
+  const head = await ev("[document.querySelector('[data-said-doors] .wz-tutor-h')?.textContent ?? null, document.querySelector('[data-said-door]')?.textContent ?? null]");
+  const rect = await ev(RECT);
+  const saved = await ev(SAVED);
+  await press('[data-said-door]', 900);
+  const listed = await ev(ROWS);
+  const headsIn = await ev("[document.querySelector('[data-said-inpage]')?.textContent ?? null, document.querySelector('[data-said-more]')?.textContent ?? null]");
+  await frame('machina-2560-list');
+  ok('D1 This Project and the door; this Page\'s People and Places as they come, with their lines across the Project; the others under More',
+    J(head) === J(['This Project', 'Where Did I Say That?›']) && J(listed) === J([['Maren Oake', '2'], ['Harbour', '1'], ['Jory Oake', '3']]) && /^In This Page 3Lines$/.test(headsIn[0] || '') && /^More in The Salt Road1▸$/.test(headsIn[1] || ''), { head, listed, headsIn });
+  ok('D10 the page\'s words stand where they stood with the list open', J(await ev(RECT)) === J(rect) && !!rect, { rect });
+
+  await openName('Jory Oake');
+  const lines = await ev(LINES);
+  const who = await ev("[document.querySelector('[data-said-who]')?.textContent, document.querySelector('[data-said-count]')?.textContent, document.querySelector('[data-said-looks]')?.textContent]");
+  await frame('machina-2560-name');
+  ok('D2 every line by the Page it is on, the name marked, "3 Lines on 2 Pages", This Page, and what was looked for',
+    J(who) === J(['Jory Oake', '3 Lines on 2 Pages', 'Looks for Jory Oake and Jory. No AI, and nothing is sent.'])
+      && J(lines) === J([['Chapter One', false, [['Nobody asked Jory where he had been.', ['Jory']], ['Jory Oake was late.', ['Jory Oake']]]], ['Chapter Seven', true, [['Jory came along.', ['Jory']]]]]), { who, lines });
+  ok('D8 opening the list and a name writes nothing', saved === await ev(SAVED), {});
+
+  await pressLine('Jory came along.');
+  const here = await ev(BEFORE);
+  ok('D3 a press on a line of this Page puts her caret just after the name', typeof here === 'string' && here.endsWith('Another line. Jory'), { here });
+
+  await pressLine('Jory Oake was late.');
+  await until(`location.hash.includes(${J(ids.one)}) && !!document.querySelector('[data-said="card"]')`, 'the other Page with the list', 8000);
+  await sleep(800);
+  const there = await ev(BEFORE);
+  const away = await ev("[location.hash, document.querySelector('[data-said-who]')?.textContent ?? null, !!document.querySelector('[data-back-box], [data-return-chip]'), (document.querySelector('[data-back-box], [data-return-chip]')?.getAttribute('aria-label') || '') + ' ' + (document.querySelector('[data-back-box], [data-return-chip]')?.textContent || '')]");
+  await frame('machina-2560-there');
+  ok('D4 a press on a line of another Page takes her there, with Back to the Page she left, and the list still open on the name',
+    away[0].includes(ids.one) && away[1] === 'Jory Oake' && away[2] && typeof there === 'string' && there.endsWith('Jory Oake'), { away, there });
+
+  await press('[data-said-back]', 700);
+  const onList = await ev("!!document.querySelector('[data-said=\"list\"]')");
+  await press('[data-said-back]', 700);
+  const onFeedback = await ev("[!!document.querySelector('[data-said]'), !!document.querySelector('[data-said-door]')]");
+  ok('D5 the arrow goes from a name to the list, and from the list to Feedback', onList && J(onFeedback) === J([false, true]), { onList, onFeedback });
+
+  ids = await open({ width: 1366, height: 768 });
+  await openList();
+  await press('[data-said-find]', 200);
+  await app.type('tern');
+  await sleep(500);
+  const narrowed = await ev(ROWS);
+  ok('D6 what she types narrows the list and opens More', J(narrowed) === J([['Tern Light', '0']]), { narrowed });
+  await openName('Tern Light');
+  const none = await ev("document.querySelector('[data-said-none]')?.textContent ?? null");
+  await press('[data-said-card]', 1800);
+  const card1 = await ev(`[location.hash, !!document.querySelector('[data-box-id="tern"]')]`);
+  ok('D7 the Card mark opens her Card on its Board (a Card no line names says so)', card1[0].includes(ids.board) && card1[1] && none === 'No lines name Tern Light yet.', { card1, none });
+
+  ids = await open({ width: 1366, height: 768, noAi: true });
+  await openList();
+  const offAi = await ev(ROWS);
+  ok('D9 with No AI on, the door and the list still stand', offAi.length === 3, { offAi });
+
+  for (const [theme, label, width, height] of [['machina', 'machina', 1366, 768], ['plateau', 'arbor', 2560, 1250], ['flux', 'flux', 2560, 1250], ['nomad', 'nomad', 2560, 1250]]) {
+    ids = await open({ theme, width, height });
+    await openList();
+    const rows = await ev(ROWS);
+    const cutList = await ev(CUT);
+    await frame(`${label}-${width}-list`);
+    await openName('Jory Oake');
+    const groups = await ev(LINES);
+    const cutName = await ev(CUT);
+    await frame(`${label}-${width}-name`);
+    const worn = await ev("document.documentElement.getAttribute('data-theme')");
+    ok(`D11 [${label} ${width}] the list and a name stand, no name cut short`, worn === theme && rows.length === 3 && groups.length === 2 && cutList.length === 0 && cutName.length === 0, { worn, rows, groups: groups.length, cutList, cutName });
+  }
+  if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
+});
+
+const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
+console.log(`\nWHERE-SAID-LIVE VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
+process.exit(failed ? 1 : 0);
