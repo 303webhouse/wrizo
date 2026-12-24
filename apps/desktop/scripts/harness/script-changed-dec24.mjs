@@ -38,13 +38,17 @@ await withHarness(async (app) => {
   const board = async () => { await go('#/'); await sleep(300); await go('#/page/sc-board'); await soft("!!document.querySelector('.board-box[data-box-id=\"s-prose\"]')", 'the Board', 15000); await sleep(900); };
   const openSheet = async (id) => { const p = await at(`.board-box[data-box-id="${id}"] canvas`); if (!p) { unreached.push(`the Sheet ${id}`); return false; } await app.doubleClick(p.x, p.y); const up = await soft("!!document.querySelector('.wz-sheet-pop')", `the Sheet ${id} opened`); await sleep(600); return up; };
   const shut = async () => { await press('.wz-sheet-pop .board-popup-done', 'close the Sheet'); await soft("!document.querySelector('.wz-sheet-pop')", 'the Sheet closed'); await sleep(400); };
-  // she writes at the end of a Section
+  // she opens a Section and, with words given, writes at its end: in prose with the caret after the last word, in a screenplay at the end of its last line
   const write = async (id, words) => {
     await go('#/'); await sleep(300); await go(`#/page/${id}`);
-    await soft("!!document.querySelector('.forward-only-editor, .script-sheet [contenteditable]')", `the Section ${id}`, 15000); await sleep(900);
+    await soft("!!document.querySelector('.forward-only-editor, .script-sheet .script-el')", `the Section ${id}`, 15000); await sleep(900);
     if (words) {
-      await ev("(() => { const e = document.querySelector('.forward-only-editor, .script-sheet [contenteditable]'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
-      await app.type(words); await sleep(1200);
+      const script = await ev("!!document.querySelector('.script-sheet .script-el')");
+      if (script) {
+        const p = await ev("(() => { const all = [...document.querySelectorAll('.script-sheet .script-el')], e = all[all.length - 1]; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + 12, y: b.top + b.height / 2 }; })()");
+        await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(500); await app.key('End'); await sleep(200);
+      } else await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+      await app.type(words); await sleep(1500);
     }
     await go('#/'); await sleep(900); await ev('window.wrizoFlushNow(); null');
   };
