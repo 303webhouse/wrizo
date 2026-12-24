@@ -9,6 +9,7 @@
 //   N8  the road's other answers say so in words, and change nothing
 //   N9  the box takes 40,000 characters and no more, and says it is full
 //   N10 with No AI on there is no door
+//   N11 in Nomad, where rows are fills, a proposed row still has its dashed line, and loses it when she touches it (Fable, Dec 24, 8:15 am)
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/notes-window-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -18,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 10;
+const WANT = 11;
 
 const NOTES = 'Detective stories: the reader is playing too. Every clue on the page before the end. A wrong answer in the middle. Zyxq-marker.';
 const FIRST = [{ name: 'The Ordinary Before the Crime', level: 1, question: 'Who would the reader trust here?' }, { name: 'The Crime', level: 2, question: 'What is taken, and who notices first?' }, { name: 'Every Clue on the Page', level: 1 }, { name: 'A Wrong Answer in the Middle', level: 2 }];
@@ -38,20 +39,20 @@ await withHarness(async (app) => {
   const key = async (k) => { const vk = { Escape: 27 }[k] || 0; const p = { key: k, code: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }; await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...p }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); await sleep(450); };
   const text = async (words) => { await app.cdp('Input.insertText', { text: words }); await sleep(300); };
 
-  const boot = async ({ noAi = false } = {}) => {
+  const boot = async ({ noAi = false, theme = 'machina' } = {}) => {
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50');" + (noAi ? " localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: true, at: '2026-04-01T00:00:00.000Z' } }));" : '') + ' null');
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
-    await ev("(() => { window.wrizoCreateJournalPage({ id: 'me-loose', text: 'A loose page', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-me-loose', 'drafting'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/me-loose'); return null; })()");
+    await ev("(() => { window.wrizoCreateJournalPage({ id: 'me-loose', text: 'A loose page', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); window.wrizoTheme.set(" + J(theme) + "); localStorage.setItem('wrizo-mode-page-me-loose', 'drafting'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1" + (theme === 'nomad' ? '&nomad=1' : '') + "#/page/me-loose'); return null; })()");
     await app.reload();
-    await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
+    await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip, .nomad-door[data-side=\"right\"]')", 20000);
     await soft("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
   };
   const openMine = async () => {
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { if (!(await press('.wz-tutor-grip', 700))) await press(".nomad-door[data-side='right']", 900); }
     await press('#wz-tutor-tab-plan');
     await soft("!!document.querySelector('[data-back-plan]')", 10000);
     if (!(await ev("!!document.querySelector('[data-plan-preset-list]')"))) await press('[data-plan-presets]');
@@ -161,6 +162,22 @@ await withHarness(async (app) => {
   await boot({ noAi: true });
   await openMine();
   ok('N10: with No AI on there is no door', !(await ev("!!document.querySelector('[data-mine-notes]')")) && !!(await ev("!!document.querySelector('[data-mine-new]')")), {});
+
+  await boot({ theme: 'nomad' });
+  await openMine();
+  await press('[data-mine-notes]', 900);
+  await press('[data-notes-window] [data-pn-notes]', 300);
+  await text(NOTES);
+  await press('[data-pn-ask]', 700);
+  await press('[data-notes-window] [data-tutor-agree-yes]', 500);
+  await press('[data-pn-ask]', 900);
+  const edge = () => ev("[...document.querySelectorAll('[data-notes-window] [data-pe-row]')].map((r) => { const s = getComputedStyle(r); return [s.borderTopStyle, s.borderTopColor.replace(/ /g, '')]; })");
+  const nomadBefore = await edge();
+  await press(`${rowAt(2)} [data-pe-text]`, 500);
+  const nomadAfter = await edge();
+  await shot('notes-nomad-touched-1366');
+  const seenLine = (e) => e[0] === 'dashed' && !/^rgba\(\d+,\d+,\d+,0\)$|^transparent$/.test(e[1]);
+  ok('N11: in Nomad a proposed row has its dashed line over the fill, and loses it when she touches it', nomadBefore.length === 4 && nomadBefore.every(seenLine) && !seenLine(nomadAfter[1]) && nomadAfter.filter(seenLine).length === 3, { before: nomadBefore, after: nomadAfter });
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 
 const passed = checks.filter((c) => c.pass).length;

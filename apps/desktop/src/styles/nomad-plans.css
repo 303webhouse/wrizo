@@ -67,3 +67,5 @@
 /* the "?" on a Preset: a circle, as in her menus */
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-drawer-note-btn{ width:24px; height:24px; border-radius:50%; border-color:var(--nomad-muted); color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-drawer-note-btn:is(:hover, :focus-visible, [aria-expanded='true']){ border-color:var(--nomad-act); color:var(--nomad-act); outline:none; }
+/* From My Notes: a proposed row's dash is its meaning, not a border, so it stands over the fill until she touches the row (Fable, Dec 24, 8:15 am) */
+:root[data-nomad][data-theme='nomad'] .wz-pn .wz-pe-row[data-pe-proposed]{ border-style:dashed; border-color:var(--nomad-muted); }

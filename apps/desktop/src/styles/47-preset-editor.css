@@ -100,4 +100,5 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pn-ask{ display:flex; align-items:center; gap:8px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pn-new{ border-color:var(--ink-border-strong); }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pn .wz-pe-row[data-pe-proposed]{ border-style:dashed; }
-:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pn .wz-tutor-agree{ padding:8px 18px; border-bottom:1px solid var(--ink-border-strong); }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pn .wz-tutor-agree{ margin:10px 18px 0; }
+:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-pn-side .wz-tutor-made-by-ai{ margin:0 0 14px; color:var(--text-mid); font-size:max(11px, var(--sz-card-tag)); }
