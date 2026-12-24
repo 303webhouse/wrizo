@@ -14,7 +14,7 @@ const J = (v) => JSON.stringify(v);
 const T = '2026-04-01T00:00:00.000Z';
 const meta = { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: T };
 
-// per picture: how many pixels stand out (3 to 1) from its commonest colour, and how many of its top four rows do (2 to 1)
+// per picture: how many pixels stand out (2 to 1: a river on parchment is a soft blue) from its commonest colour, and how many do in its top four rows at the two sides (her line runs down the middle)
 const READ = `['river','road','border','place'].map((b) => {
   const c = document.querySelector('[data-draw-picture="' + b + '"]'); if (!c) return { b, none: true };
   const lum = (r, g, bl) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl); };
@@ -23,7 +23,7 @@ const READ = `['river','road','border','place'].map((b) => {
   const m = [...n].sort((a, z) => z[1] - a[1])[0][0], base = lum(m >> 16, (m >> 8) & 255, m & 255);
   const off = (i) => { const l = lum(p[i], p[i + 1], p[i + 2]); return (Math.max(l, base) + 0.05) / (Math.min(l, base) + 0.05); };
   let marks = 0, head = 0;
-  for (let i = 0; i < p.length; i += 4) { const k = off(i); if (k >= 3) marks += 1; if (i < c.width * 4 * 4 && k >= 2) head += 1; }
+  for (let i = 0; i < p.length; i += 4) { const k = off(i), x = (i / 4) % c.width; if (k >= 2) marks += 1; if (i < c.width * 4 * 4 && k >= 2 && (x < c.width * 0.25 || x > c.width * 0.75)) head += 1; }
   return { b, of: c.dataset.of, marks, head, size: c.width + 'x' + c.height };
 })`;
 
