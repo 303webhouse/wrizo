@@ -1,5 +1,5 @@
 /* NOMAD'S REORG CHROME, GENERATED. Do not edit: scripts/nomad-reorg-css.mjs writes this file from Machina's reorg sheets (22-reorg-rail.css, 23-reorg-top.css, 23-reorg-back.css, 18-desk-rail.css) and nomad-s2.mjs P1 fails if it drifts.
-   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 390 rules kept, 457 left behind. */
+   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 389 rules kept, 462 left behind. */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -243,7 +243,6 @@
 :root[data-nomad][data-theme='nomad'] .reorg-pub-count{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-nomad][data-theme='nomad'] .reorg-pub-said{ flex: 0 1 auto; min-width: 0; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-nomad][data-theme='nomad'] .reorg-pub-btn{ flex: none; box-sizing: border-box; height: 24px; padding: 0 10px; margin: 0; border: 0; border-radius: 0; font: inherit; letter-spacing: inherit; cursor: pointer; }
-:root[data-nomad][data-theme='nomad'] .reorg-pub-btn.is-quiet{ background: none; }
 :root[data-nomad][data-theme='nomad'] .reorg-pub-btn[disabled]{ opacity: var(--off-word); cursor: default; }
 :root[data-nomad][data-theme='nomad']{ --reorg-tint-b: #282D31; --reorg-tint-c: #3B444D; --reorg-tint-d: #484735; --reorg-tint-e: #3D4247; --reorg-tint-f: #515458; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-row[data-tint='b']{ background: var(--reorg-tint-b); }

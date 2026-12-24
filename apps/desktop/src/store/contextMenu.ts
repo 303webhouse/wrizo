@@ -7,15 +7,15 @@ import type { ReactNode } from 'react';
 // `mark` is what is drawn on it (a letter or a small drawing; nothing for a swatch, which the theme paints from `colour`); `checked` marks the one worn.
 export interface ContextMenuPick { id: string; label: string; onSelect: () => void; mark?: ReactNode; colour?: string; checked?: boolean }
 export type ContextMenuItem = { label: string; onSelect: () => void; disabled?: boolean } | { group: string; picks: ContextMenuPick[] } | null;
-export interface OpenMenu { x: number; y: number; items: ContextMenuItem[] }
+export interface OpenMenu { x: number; y: number; items: ContextMenuItem[]; /** what the menu belongs to, said to a screen reader (a row's name) */ label?: string }
 
 let open: OpenMenu | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(l => l());
 
-export function openContextMenu(x: number, y: number, items: ContextMenuItem[]): void {
+export function openContextMenu(x: number, y: number, items: ContextMenuItem[], label?: string): void {
   if (items.filter(Boolean).length === 0) return;
-  open = { x, y, items };
+  open = { x, y, items, label };
   notify();
 }
 export function closeContextMenu(): void {

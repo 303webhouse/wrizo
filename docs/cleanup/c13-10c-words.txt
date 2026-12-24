@@ -171,3 +171,12 @@ pageSetupNumbers@none=Page Numbers
 pageSetupNumbers@plateau=Page Numbers
 pageSetupNumbers@flux=Page Numbers
 pageSetupNumbers@machina=Page Numbers
+# Facts (Nick's yes; Fable, Dec 23, 8:53 am): the AI's list is The Book's Facts, and the line behind the ? says your Facts.
+tutorBibleTitle@none=The Book's Facts
+tutorBibleTitle@plateau=The Book's Facts
+tutorBibleTitle@flux=The Book's Facts
+tutorBibleTitle@machina=The Book's Facts
+tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.

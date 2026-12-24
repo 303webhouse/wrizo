@@ -21,7 +21,7 @@ const SHEETS: Record<Exclude<VisualPreset, 'map'>, { shape: SheetShape; across: 
 
 const LEFT = 0.02;          // the margin at each side
 const FIRST_TOP = 0.05;     // where pieces start on a Board with nothing on it
-const AFTER_HERS = 0.08;    // the gap below what she has (the Board's own add-card gap)
+export const AFTER_HERS = 0.08;    // the gap below what she has (the Board's own add-card gap)
 const BETWEEN = 0.012;      // between one Sheet and the next in a row
 const NOTES_GAP = 0.01;
 const NOTES_H = 0.09;
@@ -30,8 +30,8 @@ const MAP_SHEET_W = 1000;   // the width, in px, an arrow's head is measured aga
 
 export interface VisualPieces { boxes: Box[]; strokes: Stroke[]; firstId: string | null }
 
-/** The lowest thing of hers, card or ink; null on a bare Board. */
-function bottomOf(boxes: Box[], strokes: Stroke[]): number | null {
+/** The lowest thing of hers, card or ink; null on a bare Board. The deck presets stand under it too (decks/engine.ts). */
+export function bottomOf(boxes: Box[], strokes: Stroke[]): number | null {
   const ends = [
     ...liveBoxes(boxes).filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta').map(lowestEdge),
     ...strokes.filter((s) => !s.eraser).flatMap((s) => s.points.map((p) => p.y)),
