@@ -5,27 +5,43 @@ import { useEffect, useRef, useState } from 'react';
 import { hold, type Land } from '../land/land';
 import { five } from './randomize';
 import { pictureOf } from './paint';
+import { painter, type Painter, type Picture } from './looks/door';
+import { lookInForce, type LookName } from './looks/names';
+import { coloursFor } from './looks/MapPicture';
+import { plainLand } from './looks/plain';
+import { useTheme } from '../../store/theme';
 import { useClearOfMenus } from '../useClearOfMenus';
 
 export interface TerrainWords { door: string; more: string; keep: string; back: string; tag: string; close: string; shapes: Record<Land['shape'], string> }
 
-/** a small picture of a land, painted once, in the sheet's tone */
-function Small({ land, wide, night }: { land: Land; wide: number; night: boolean }) {
+// the small pictures made in the theme's own looks, kept while this window lives: the arrow back shows a five again at once
+const shelf = new Map<string, Picture>();
+
+/** a small picture of a land in the look in force on this map: Machina's lines are drawn here; another look's picture comes from the worker, its plain land standing until it does */
+function Small({ land, wide, night, look, drawn }: { land: Land; wide: number; night: boolean; look: LookName; drawn: ImageData | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tall = Math.round(wide / 1.6);
   useEffect(() => {
     const c = canvas.current;
     if (!c) return;
+    let picture: HTMLCanvasElement | null = null;
+    if (drawn) {
+      picture = document.createElement('canvas'); picture.width = drawn.width; picture.height = drawn.height;
+      picture.getContext('2d')!.putImageData(drawn, 0, 0);
+    } else if (look !== 'machina') picture = plainLand(hold(land), wide * 3, tall * 3, look, night);
     // drawn three times larger and brought down, so its lines stay fine
-    const picture = pictureOf(land, wide * 3, tall * 3, { night }, 1);
+    picture ??= pictureOf(land, wide * 3, tall * 3, { night }, 1);
     c.width = wide * 2; c.height = tall * 2;
     c.getContext('2d')!.drawImage(picture, 0, 0, c.width, c.height);
-  }, [land, wide, tall, night]);
-  return <canvas ref={canvas} aria-hidden="true" style={{ display: 'block', width: wide, height: tall }} />;
+    c.dataset.of = drawn ? look : look === 'machina' ? 'machina' : 'plain';
+  }, [land, wide, tall, night, look, drawn]);
+  return <canvas ref={canvas} data-terrain-small="" aria-hidden="true" style={{ display: 'block', width: wide, height: tall }} />;
 }
 
-export default function TerrainTray({ open, night, zTop, words, onShut, onTry, onKeep }: {
+export default function TerrainTray({ open, night, look, zTop, words, onShut, onTry, onKeep }: {
   open: boolean;
+  /** the look picked for this map, if one is */
+  look?: string;
   /** the sheet is a dark one: the small lands take its tone */
   night: boolean;
   zTop: number; words: TerrainWords;
@@ -51,6 +67,26 @@ export default function TerrainTray({ open, night, zTop, words, onShut, onTry, o
   const more = () => { if (lands) before.current.push({ lands, pick }); setLands(fresh()); setPick(0); setOver(null); };
   const back = () => { const last = before.current.pop(); if (last) { setLands(last.lands); setPick(last.pick); setOver(null); } };
   const wide = window.innerWidth >= 1900 ? 183 : 135, size = window.innerWidth >= 1900 ? 15 : 13;
+  // the five in the look in force (Fable, Dec 24, 12:40 am): one painter, one land at a time
+  const name = lookInForce(look, useTheme());
+  const colours = coloursFor(name), colourKey = colours ? JSON.stringify(colours) : '';
+  const [drawn, setDrawn] = useState<{ of: string; images: (ImageData | null)[] }>({ of: '', images: [] });
+  const of = lands ? `${name} ${night} ${wide} ${colourKey} ${lands.map(hold).join()}` : '';
+  useEffect(() => {
+    if (!open || !lands || name === 'machina') return undefined;
+    let live = true;
+    const by: Painter = painter(undefined, shelf, 20), images: (ImageData | null)[] = lands.map(() => null);
+    void (async () => {
+      for (let i = 0; i < lands.length && live; i += 1) {
+        const picture = await by.paint({ held: hold(lands[i]), look: name, night, colours, w: wide * 3, h: Math.round(wide / 1.6) * 3 });
+        if (!live || !picture) continue;
+        images[i] = picture.image;
+        setDrawn({ of, images: images.slice() });
+      }
+      by.end();
+    })();
+    return () => { live = false; by.end(); };
+  }, [open, of]);
   const button = { border: '1px solid var(--ink-border-strong)', background: 'transparent', color: 'var(--text-hi)', padding: '5px 12px', margin: 0, font: 'inherit', cursor: 'pointer' } as const;
   if (!open || !lands) return null;
   return (
@@ -62,7 +98,7 @@ export default function TerrainTray({ open, night, zTop, words, onShut, onTry, o
           <button key={i} type="button" data-terrain-land={land.shape} aria-pressed={pick === i} title={words.shapes[land.shape]} aria-label={words.shapes[land.shape]}
             style={{ flex: 'none', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'pointer', outline: pick === i ? '2px solid var(--brass)' : '1px solid var(--ink-border-strong)', outlineOffset: 0 }}
             onPointerEnter={() => setOver(i)} onFocus={() => setOver(i)} onBlur={() => setOver(null)} onClick={() => setPick(i)}>
-            <Small land={land} wide={wide} night={night} />
+            <Small land={land} wide={wide} night={night} look={name} drawn={drawn.of === of ? drawn.images[i] ?? null : null} />
           </button>
         ))}
       </div>

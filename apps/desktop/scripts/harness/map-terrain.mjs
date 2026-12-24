@@ -6,6 +6,7 @@
 //   T5  Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
 //   T6  the tray stands within the Board's window at 1366, clear of an open side menu, and in the middle when the menu is shut
 //   T7  the small lands take the sheet's tone
+//   T9  the five small lands are drawn in the look in force: Flux's, Arbor's and Nomad's pictures in their themes (Fable, Dec 24, 12:40 am)
 //   T8  once a land is kept the offers are gone, and the dice tray's Terrain tab is the way back
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-terrain. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-terrain.mjs
 import fs from 'node:fs';
@@ -34,10 +35,11 @@ await withHarness(async (app) => {
     // every 97th pixel as it is: a dark page's colours are close together, so none is rounded off
     if (c && c.width) { const g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < g.length; i += 4 * 97) seen += g[i].toString(16); }
     return { door: !!document.querySelector('[data-beginning=terrain]'), offers: [...document.querySelectorAll('.wz-beginnings [data-beginning]')].map((b) => b.dataset.beginning), tray: !!document.querySelector('[data-terrain-tray]'), lands: [...document.querySelectorAll('[data-terrain-land]')].map((b) => [b.dataset.terrainLand, b.getAttribute('aria-pressed')]), tag: document.querySelector('[data-terrain-tag]')?.textContent ?? null, stored: meta?.land?.held ?? null, sheet: seen }; })()`);
-  const board = async (kind) => {
+  const board = async (kind, theme) => {
     await app.emulateDpr(1, 1366, 768);
     await ev("location.hash = '#/'; null"); await sleep(300);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    if (theme) await ev(`localStorage.setItem('wrizo-theme', ${J(theme)}); null`);
     await ev('window.__was = 1; null');
     await app.reload();
     await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
@@ -114,6 +116,17 @@ await withHarness(async (app) => {
   await press('[data-terrain-more]', 1500);
   const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
   ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  const looks = {};
+  for (const [theme, look] of [['flux', 'flux'], ['plateau', 'arbor'], ['nomad', 'sand']]) {
+    await board('map', theme);
+    // Arbor's room is chosen and read back, so no check depends on the hour it runs
+    if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
+    await press('[data-beginning=terrain]', 1200);
+    await until(`[...document.querySelectorAll('[data-terrain-small]')].filter((c) => c.dataset.of === ${J(look)}).length === 5`, `five small ${look}`, 40000);
+    await shot(`small-${look}`);
+    looks[look] = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-room'), of: [...document.querySelectorAll('[data-terrain-small]')].map((c) => c.dataset.of || '') })`);
+  }
+  ok('T9 the five small lands are drawn in the look in force, in Flux, Arbor and Nomad', ['flux', 'arbor', 'sand'].every((l) => looks[l].of.length === 5 && looks[l].of.every((o) => o === l)) && looks.arbor.room === 'dark', looks);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
