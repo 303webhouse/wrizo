@@ -14,6 +14,8 @@
 //   K11 no Cards, said, and nothing is sent
 //   K12 the road refuses: said, and nothing is kept
 //   K13 her page's words stand where they stood with the check open
+//   K14 as the pictures have it: the Page's mark can be seen on its white row; a Card's strip carries its picture, or its letter where it has none
+//   K15 the foot stands at the menu's foot, before she presses and after
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-continuity-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/continuity-screen-live.mjs   (on the runner; a box turn on this machine)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -26,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 13;
+const WANT = 15;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -105,6 +107,10 @@ await withHarness(async (app) => {
   await press('[data-cc-door]', 900);
   const before = await ev("({ sends: Array.from(document.querySelectorAll('[data-cc-send]')).map((r) => r.textContent), total: document.querySelector('[data-cc-total]')?.textContent ?? null, to: document.querySelector('[data-cc-to]')?.textContent ?? null, keeps: document.querySelector('[data-cc-keeps]')?.textContent ?? null })");
   await frame('2560-before');
+  // how far the foot's lower edge stands above the panel's, and how dark the Page row's mark is on its white
+  const FOOT = "(() => { const f = document.querySelector('[data-cc] .wz-cc-foot'), p = document.querySelector('.wz-tutor-panel'); return f && p ? Math.round(p.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom) : null; })()";
+  const mark = await ev("(() => { const t = document.querySelector('[data-cc-send] .wz-said-tile'); if (!t) return null; const c = getComputedStyle(t).color.match(/[0-9.]+/g).map(Number); return Math.round((c[0] + c[1] + c[2]) / 3); })()");
+  const footBefore = await ev(FOOT);
   ok('K2 the door above Where Did I Say That?; before she presses: what is sent, to whom, what is kept; nothing sent', J(doors) === J(['Continuity Check', 'Where Did I Say That?']) && J(before.sends) === J(['Chapter Seven19 Words', 'People2 Cards', 'Map1 Card']) && before.total === '3 Cards, with their words and fields.' && /DeepSeek/.test(before.to || '') && /China/.test(before.to || '') && before.keeps === 'KeepsOnly which pairs you mark Both Right' && await calls() === 0, { doors, before });
   ok('K13 her page\'s words stand where they stood with the check open', J(await ev(RECT)) === J(rect) && !!rect, { rect });
   await press('[data-cc-check]', 700);
@@ -115,6 +121,10 @@ await withHarness(async (app) => {
 
   const strips = await ev(STRIPS), head = await ev(TEXT('[data-cc-head]')), foot = await ev(TEXT('[data-cc-foot]'));
   await frame('2560-pairs');
+  const footAfter = await ev(FOOT);
+  const tiles = await ev("Array.from(document.querySelectorAll('[data-cc-pair] [data-cc-place]')).map((s) => s.querySelector('.wz-said-tile')?.textContent.trim() || (s.querySelector('.wz-said-tile svg') ? 'mark' : ''))");
+  ok('K14 the Page\'s mark can be seen on its white row; a Card\'s strip carries its letter where it has no picture', typeof mark === 'number' && mark < 110 && J(tiles) === J(['mark', 'J', 'M', 'mark', 'O']), { mark, tiles });
+  ok('K15 the foot stands at the menu\'s foot, before she presses and after', footBefore !== null && footAfter !== null && Math.abs(footBefore) <= 24 && Math.abs(footAfter) <= 24, { footBefore, footAfter });
   ok('K4 the pairs: asked, counted, under their kinds, her own lines with where they stand; an unknown kind dropped; the foot says what was read',
     J(strips) === J([['Kin', [['Chapter Seven', LINE_KIN], ['People · Jory Oake · Born', 'Ledger 389'], ['People · Maren Oake · Born', 'Ledger 391']]], ['Name', [['Chapter Seven', LINE_NAME], ['Map · Orrin’s Ford', 'A day upriver on the Sele.']]]])
       && /Asked/.test(head || '') && /2 Pairs/.test(head || '') && /Chapter Seven and 3 Cards, read by AI\./.test(foot || '') && /It can miss things\./.test(foot || ''), { strips, head, foot });
