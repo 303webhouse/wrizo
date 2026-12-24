@@ -64,6 +64,9 @@ const ROADS = {
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
+  // (EXPORT, Dec 24: As a Submission, her prose in the standard manuscript form.)
+  'store/submission.ts': 'not a marker road: it reads only whether a block the walk made is a list line, so that it leaves those as they are when it sets her paragraphs',
+  'store/submissionFiles.ts': 'N-2: the manuscript\'s Word file: the counted label through the prose Word writer\'s own paragraph and count',
   'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
   'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
   // (EXPORT, Dec 23: her Comments go into a Word file.)

@@ -85,7 +85,7 @@ const run = async () => {
   ok('C2', pdfNow === 'd3063979c11580878bcbad3aeb00f037d8c1f19a3cf0cad8becc2f42fea9d6de', { pdfNow });
 
   let N;
-  try { N = await bundle("export * from './store/submission'; export * from './store/submissionFacts'; export { submissionDocx, submissionPdf } from './store/submissionFiles'; export { tinosPdfFonts } from './store/tinosPdfFonts';"); }
+  try { N = await bundle("export * from './store/submission'; export * from './store/submissionFacts'; export { submissionDocx, submissionPdf } from './store/submissionFiles'; export { tinosPdfFonts } from './store/prosePdfFonts';"); }
   catch (e) { for (const n of NAMES.filter((x) => !x.startsWith('C'))) ok(n, false, String(e?.message ?? e).slice(0, 200)); return; }
 
   // U1

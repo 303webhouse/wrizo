@@ -65,6 +65,8 @@ export interface PubViewPart extends PubPart {
   indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
   /** a Title Page's five fields, which the e-book sets as its title page (reorg/publishEpub.ts) */
   sheet?: TitleSheetFields;
+  /** it is a Title Page, in whatever layout (a manuscript sets its own: reorg/submissionOut.ts) */
+  titlePage?: true;
   /** Word only: her Index is written as Word's own (store/wordIndex.ts) */
   wordIndex?: boolean;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
@@ -204,6 +206,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
+      ...(isTitlePage(e) ? { titlePage: true as const } : {}),
       ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
@@ -361,14 +364,14 @@ export interface PubFile { filename: string; content: string; count: number; mim
 const MIME: Record<PubFormat, string> = { md: 'text/markdown', txt: 'text/plain', html: 'text/html' };
 
 // what a file is called: the Page's name, and how many of its Sections went when not all of them did
-function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): string {
+export function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): string {
   const some = ids !== null && chosenParts(doc.parts, ids).length < doc.parts.length;
   return safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${count} of ${doc.parts.length} ${partsWord()})` : '');
 }
 
 // HER PICTURES AND CHARTS, HAD BEFORE A FILE THAT HOLDS THEM IS WRITTEN (Figures tip 7): each is fetched or drawn once, and the web markup is laid again with it
 type Held = { figures?: readonly OutFigure[]; webHeld?: string; html: string };
-async function withArt(doc: PubDoc, ids: readonly string[] | null, attach: PubAttach | null): Promise<void> {
+export async function withArt(doc: PubDoc, ids: readonly string[] | null, attach: PubAttach | null): Promise<void> {
   const held = [...chosenParts(doc.parts, ids), ...(attach?.items ?? [])] as Held[];
   const figures = held.flatMap((h) => h.figures ?? []);
   if (figures.length === 0) return;

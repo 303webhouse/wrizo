@@ -3,7 +3,7 @@
 // the prose writer's own paragraphs, notes, lists and pictures (store/proseDocx.ts). Loaded when she asks for it.
 import { zipStore } from './zipStore';
 import { HEAD, NOTE_KINDS, REL, TYPES, W, WORD, documentXml, figureXml, noteStyles, notesXml, numbering, onNewPage, para, rels, run, wordLists } from './proseDocx';
-import { manuscriptPages, type Measure, type ProsePdf } from './prosePdf';
+import { manuscriptPages, type Measure, type PdfPage, type ProsePdf } from './prosePdf';
 import { CHAR_PT, measureText, missingGlyphs, writePdf, type PdfFont } from './pdfWriter';
 import type { Block } from './proseDoc';
 import type { Manuscript } from './submission';
@@ -12,8 +12,8 @@ import type { Manuscript } from './submission';
 const TOP = 711, HEAD_Y = 747, TITLE_Y = 420, CHAPTER_Y = 528, RIGHT = 540;
 const contactLines = (m: Manuscript): number => m.doc.blocks.find((b) => b.single)?.lines.length ?? 1;
 
-/** The manuscript as a PDF, with the pages it was written from (the window draws them). `fonts`: Courier Prime's eight, or the Times face's, in the prose PDF's order. */
-export function submissionPdf(m: Manuscript, fonts: PdfFont[]): ProsePdf {
+/** The manuscript's pages, set: what the window draws and the PDF is written from. `fonts`: Courier Prime's eight, or the Times face's, in the prose PDF's order. */
+export function submissionLayout(m: Manuscript, fonts: readonly PdfFont[]): PdfPage[] {
   const courier = m.face === 'courier';
   const pitch = courier ? 24 : 27.6;
   const measure: Measure | null = courier ? null : (text, size, from) => measureText(fonts, text, size, from);
@@ -25,10 +25,16 @@ export function submissionPdf(m: Manuscript, fonts: PdfFont[]): ProsePdf {
   right(0, m.words, TOP);
   // the running head from page 2; a book's Title Page is not counted, so its first chapter is page 1
   pages.forEach((_, i) => { if (i) right(i, `${m.head}${m.book ? i : i + 1}`, HEAD_Y); });
+  const family = courier ? {} : { family: "'Tinos', 'Times New Roman', serif" };
+  return pages.map((p) => ({ ...p, ...family }));
+}
+
+/** The manuscript as a PDF. `missing`: the face lacks these characters, so there is no file. */
+export function submissionPdf(m: Manuscript, fonts: PdfFont[]): ProsePdf {
+  const pages = submissionLayout(m, fonts);
   const missing = missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
-  const family = courier ? {} : { family: "'Tinos', 'Times New Roman', serif" };
-  return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? [])), pages: pages.map((p) => ({ ...p, ...family })) };
+  return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? [])), pages };
 }
 
 /** The manuscript as a Word file. */

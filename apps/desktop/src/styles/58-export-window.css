@@ -77,7 +77,7 @@
 .wz-export-q{ font-size:var(--sz-menu-row-words); }
 /* the switches and Page Settings' rows start at the edge the rows above start at (the panel's own inset is the menu's, not the window's) */
 .wz-export-setup .wz-page-setup{ padding:0; }
-.wz-export-setup [data-switch='exportWithStoryboard'] .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
+.wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* the "?" card and a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
 .wz-export-about-head{ display:flex; align-items:flex-end; gap:40px; margin:28px 0 24px; }
@@ -150,6 +150,9 @@
 .wz-export-file input::placeholder{ color:var(--text-hi); opacity:1; }
 .wz-export-file input:focus::placeholder{ color:var(--text-mid); }
 .wz-export-file i{ font-style:normal; color:var(--text-mid); }
+/* As a Submission's two lines, her name and address for this one file: drawn as the file's Name box is, the whole box hers to type in */
+.wz-export-who{ margin-top:8px; }
+.wz-export-who input{ flex:1 1 auto; width:100%; field-sizing:fixed; }
 .wz-export-rename{ align-self:flex-start; }
 .wz-export-go{ flex:none; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--text-hi); font:inherit; font-size:calc(var(--sz-btn-words) + 2px); font-weight:700; cursor:pointer; }
 .wz-export-go:hover{ border-color:var(--brass); }

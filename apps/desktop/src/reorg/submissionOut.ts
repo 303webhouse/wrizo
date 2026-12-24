@@ -1,0 +1,64 @@
+// AS A SUBMISSION, FROM THE WINDOW (Fable, Dec 24, wave four; EXPORT): what this Page is offered, and the manuscript as the window draws it and saves it.
+// The arrangement, the writers and the Times face load only when she turns the switch on. Reads the store, writes nothing: her name and address come from the window's
+// own two lines (or her Title Page) and go into the file alone.
+import { getJournalEntry, getProject } from '../store/persistence';
+import { factsOf, frontOf, type Facts, type SubmissionFace } from '../store/submissionFacts';
+import { triggerDownload } from '../store/download';
+import { DOCX_MIME } from '../store/proseDocx';
+import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
+import { rosterFace } from '../store/fontRoster';
+import type { PdfPage } from '../store/prosePdf';
+import { chosenParts } from './publishingText';
+import { menuTypeOf, styleGuideOf } from './docSettings';
+import { fileBase, withArt, type PubDoc, type PubViewPart } from './publishing';
+
+/** What she told the window for this file: the face, her name and how to reach her, and the name she typed for the file. */
+export interface Ask { face: SubmissionFace; name: string; contact: string; typed: string }
+
+export function submissionFacts(entryId: string, doc: PubDoc, ids: readonly string[] | null): Facts {
+  const e = getJournalEntry(entryId);
+  const set = doc.docId ? getProject(doc.docId) : null;
+  return factsOf({ pageType: e?.pageType, menuType: menuTypeOf(entryId), style: styleGuideOf(entryId), set: set ? { kind: set.kind, title: set.title } : null, parts: doc.parts, ids });
+}
+
+// her Title Page is set by the manuscript itself; a Contents, an Index and a picture alone (her Map, her Family Tree) are not a manuscript's pages; a screenplay or a Board is not prose
+const goesAsWords = (p: PubViewPart): boolean => !p.plain && !p.titlePage && !p.contents && !p.index && !p.bare && !p.pictured;
+/** The Sections that would go as words, of those ticked. */
+export const submissionParts = (doc: PubDoc, ids: readonly string[] | null): PubViewPart[] => (chosenParts(doc.parts, ids) as PubViewPart[]).filter(goesAsWords);
+
+async function arrange(doc: PubDoc, ids: readonly string[] | null, facts: Facts, ask: Ask) {
+  const parts = submissionParts(doc, ids);
+  await withArt({ ...doc, parts }, null, null);
+  const { manuscript } = await import('../store/submission');
+  return manuscript(parts, null, frontOf(facts, ask));
+}
+
+const faces = (face: SubmissionFace) => (face === 'courier' ? prosePdfFonts() : tinosPdfFonts());
+
+/** The manuscript's pages for the window's picture. Null: nothing of hers is ticked, or the face could not be read. */
+export async function submissionSheets(doc: PubDoc, ids: readonly string[] | null, facts: Facts, ask: Ask): Promise<PdfPage[] | null> {
+  try {
+    const m = await arrange(doc, ids, facts, ask);
+    if (!m) return null;
+    const { submissionLayout } = await import('../store/submissionFiles');
+    if (ask.face === 'times') void rosterFace('Times New Roman')?.load();
+    return submissionLayout(m, await faces(ask.face));
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadSubmission(doc: PubDoc, ids: readonly string[] | null, facts: Facts, ask: Ask, way: 'docx' | 'pdf', named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
+  try {
+    const m = await arrange(doc, ids, facts, ask);
+    if (!m) return 'failed';
+    const files = await import('../store/submissionFiles');
+    const base = named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length);
+    if (way === 'docx') return triggerDownload(`${base}.docx`, new Uint8Array(files.submissionDocx(m)), DOCX_MIME) ? 'ok' : 'failed';
+    const out = files.submissionPdf(m, await faces(ask.face));
+    if ('missing' in out) return out;
+    return triggerDownload(`${base}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
