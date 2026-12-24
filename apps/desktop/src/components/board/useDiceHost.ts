@@ -11,7 +11,6 @@ import type { BoardView } from '../../store/boardKind';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { freeSpot, type Area } from '../../studio/dice/freeSpot';
 import type { DiceCard, DiceHost, DiceKeep } from '../../studio/dice/host';
-import { keptValue } from '../../store/keptPerson';
 import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
 import { ADD_CARD_GAP, NEW_CARD_H, groupMembers, maxBottom } from './geometry';
 import { clearOfMenu } from './useBoardBox';
@@ -116,9 +115,8 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
   const keepHere = keepsHere(boxes, own, t);
   const keep: DiceKeep = {
     here: keepHere,
-    press: (person) => {
+    press: (value) => {
       putAway();
-      const value = keptValue(person);
       if (keepHere && own) {
         const into = own.id, was = own.fields?.[PORTRAIT];
         setBoxes((prev) => withKeptHere(prev, into, value));

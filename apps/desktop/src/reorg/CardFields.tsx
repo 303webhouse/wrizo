@@ -2,6 +2,7 @@ import { useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } fro
 import { useDeskLexicon } from '../store/deskLexicon';
 import { generateId, getJournalEntryIncludingDeleted, getTombstonedBox } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
+import { isKept } from '../store/keptPerson';
 import { boardName } from '../store/entryText';
 import { isPictureField, isPlaceField, picturesOn, placesOn, otherPlaces, type OtherBoard } from '../store/peoplePickers';
 import { useFileUrl } from '../store/useFileUrl';
@@ -168,7 +169,8 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
     );
   }
   if (row.value && typeof row.value === 'object') {
-    const target = linkTarget(boxes, row.value, boardId);
+    // a kept person (store/keptPerson.ts) is no link: its row says "Kept" and never the dash of a Board that is not there; the Card's own drawing of her is PRESETS-B's
+    const target = isKept(row.value) ? { name: t('diceSilKept'), gone: false } : linkTarget(boxes, row.value, boardId);
     const picture = isPictureField(row.id) && row.value.e === boardId ? boxes.find((x) => x.id === (row.value as { b?: string }).b)?.file : undefined;
     const mark = face ? markOf(row, boxes) : null;
     // a House beside a name is its crest, small; a Page says how long it is
