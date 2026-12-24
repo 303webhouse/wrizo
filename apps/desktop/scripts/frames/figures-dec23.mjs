@@ -3,6 +3,7 @@
 //   figures-page-tab  the same, with the Front menu open on its Figures tab
 //   figures-picture   the picture in view (its look is a stand-in set on the editor)
 //   figures-picture-selected, figures-table-selected   a press on a figure: taken whole, a box round it
+//   figures-freewrite   the same words in Free Write: each figure one quiet line, "Table 1. Cargo landed, by port"
 //   figures-table-cell   a press on a cell of the table with the Front menu open on Figures: the box over the cell, the table's tools in the tab
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f screens=figures-page,figures-page-tab -f themes=machina,plateau -f tones=light,dark -f widths=1366,2560 -f screens_file=apps/desktop/scripts/frames/figures-dec23.mjs
 // Seeded through the app's own seams (window.wrizo*), never raw storage. The picture's file is not stored: its look is a drawn stand-in set on the editor as the file store would set it. The page's TONE is set by the setting.
@@ -25,8 +26,8 @@ const TEXT = [
 const SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 480'><rect width='640' height='480' fill='#c9d6dc'/><rect y='300' width='640' height='180' fill='#8fa7b3'/><circle cx='470' cy='190' r='54' fill='#f3d9a4'/><path d='M0 300 L120 240 L220 300 L340 220 L460 300 Z' fill='#6e8795'/></svg>`;
 const URLS = { machina: '/?reorg=1&arbor2=0&flux3=0', plateau: '/?reorg=1&reorglift=plateau.front,plateau.top,plateau.back,plateau.uplink' };
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
-async function open(app, ctx, tab) {
-  await app.evalJs(`(() => { const W = window; W.wrizoCreateJournalPage(${JSON.stringify({ id: ID, text: TEXT, createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); W.wrizoPatchEntry(${JSON.stringify(ID)}, { pageSettings: { menuType: 'paper' } }); localStorage.setItem('wrizo-mode-page-${ID}', 'drafting'); W.wrizoFlushNow(); return null; })()`);
+async function open(app, ctx, tab, mode = 'drafting') {
+  await app.evalJs(`(() => { const W = window; W.wrizoCreateJournalPage(${JSON.stringify({ id: ID, text: TEXT, createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); W.wrizoPatchEntry(${JSON.stringify(ID)}, { pageSettings: { menuType: 'paper' } }); localStorage.setItem('wrizo-mode-page-${ID}', ${JSON.stringify(mode)}); W.wrizoFlushNow(); return null; })()`);
   await sleep(500);
   await app.evalJs(`history.replaceState(null, '', '${URLS[ctx.theme] ?? URLS.machina}#/page/${ID}'); null`);
   await app.reload();
@@ -55,5 +56,6 @@ export default {
   'figures-picture': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-picture'); await sleep(500); },
   'figures-picture-selected': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-picture'); await sleep(400); await press(app, '.md-fig-picture'); },
   'figures-table-selected': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-table'); await sleep(400); await press(app, '.md-fig-table .md-fig-art'); },
+  'figures-freewrite': async (app, ctx) => { await open(app, ctx, false, 'journal'); await view(app, '.md-fig-quiet'); await sleep(500); },
   'figures-table-cell': async (app, ctx) => { await open(app, ctx, true); await view(app, '.md-fig-table'); await sleep(400); await app.evalJs("(() => { const tds = document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table .md-fig-td'); const td = tds[4]; if (td) td.setAttribute('data-frame-cell', ''); return null; })()"); await press(app, '[data-frame-cell]'); await sleep(500); },
 };
