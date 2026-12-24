@@ -174,6 +174,7 @@ import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
 import { BoardZoomOut } from './BoardZoomOut';
 import { useMapLand } from '../store/useMapLand';
+import { sceneKind } from '../store/sceneKind';
 import type { Trying } from '../studio/map/DrawTray';
 import { DiceDoor } from '../studio/dice/DiceDoor';
 import { useDiceHost, cardAside } from './board/useDiceHost';
@@ -1182,8 +1183,10 @@ export function BoardEditor({ id }: { id: string }) {
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
+  // no brushes over a star chart or a town (MAPS), however it came back
+  useEffect(() => { if (mapTool === 'draw' && sceneKind(mapLand.held)) takeMapTool(null); }, [mapTool, mapLand.held]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => {   // over a kept land the eleven stand (Terrain again folds them); over none, the five
-    if (mapLand.held === '') setTerrainOpen(true); else { setTerrainOpen(false); takeMapTool(mapTool === 'draw' ? null : 'draw'); } } } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
+    if (mapLand.held === '' || sceneKind(mapLand.held)) setTerrainOpen(true); else { setTerrainOpen(false); takeMapTool(mapTool === 'draw' ? null : 'draw'); } } } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
 
   // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
   const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
@@ -1840,19 +1843,20 @@ export function BoardEditor({ id }: { id: string }) {
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard && theme !== 'nomad'} />
-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
-        words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
+        words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') },
+          kinds: { land: t('terrainKindLand'), stars: t('terrainKindStars'), town: t('terrainKindTown') }, scenes: { cluster: t('terrainCluster'), arm: t('terrainArm'), rift: t('terrainRift'), chain: t('terrainChain'), ring: t('terrainRing'), harbor: t('terrainHarbor'), river: t('terrainRiver'), crossroads: t('terrainCrossroads'), hill: t('terrainHill'), castle: t('terrainCastle') } }}
         onTry={setTryLand} onKeep={(held) => {   // and the eleven stand where the five stood (the brief, part D)
           const fresh = mapLand.held === '';
           setTryLand(null);
           void mapLand.keep(held).then((kept) => {
-            takeMapTool('draw');
+            if (!sceneKind(held)) takeMapTool('draw');   // a star chart or a town takes no brushes (MAPS)
             // the first land taken back: the brushes go with it, and the Map offers its two doors again
             const la = lastActionRef.current, back = kept && fresh ? la?.land : undefined;
             if (la && back) la.land = (now, at) => { takeMapTool(null); return back(now, at); };
           });
         }} /></Suspense>}
-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t('drawDoor'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), woods: t('drawWoods'), marsh: t('drawMarsh'), river: t('drawRiver'), road: t('drawRoad'), border: t('drawBorder'), place: t('drawPlace'), clear: t('drawClear'), size: t('drawSize'), close: t('terrainClose'), random: t('terrainDoor'), name: t('drawName'), kinds: { hamlet: t('drawHamlet'), village: t('drawVillage'), town: t('drawTown'), city: t('drawCity'), tower: t('drawTower'), bridge: t('drawBridge'), ruin: t('drawRuin') } }}
         strokes={boardStrokes} places={sorted.filter((b) => { const at = onLand?.get(b.id); return !!at && at.sign.kind !== 'words'; }).map((b): [number, number] => [b.x * 1600, b.y * 1600])}
         onTry={setDrawing} onShut={() => takeMapTool(null)} onRandom={() => { takeMapTool(null); setTerrainOpen(true); }}

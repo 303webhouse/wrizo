@@ -12,6 +12,8 @@ import { darkSheetInk, inkColor, renderStroke } from '../../../store/ink';
 import { planPlaces, signBox, signScale } from '../../../store/placeSigns';
 import type { ThemeId } from '../../../store/theme';
 import { read } from '../../land/land';
+import { busied } from '../worlds/busy';
+import { sceneKind } from '../../../store/sceneKind';
 import { ArborFrame } from '../arbor/Frame';
 import { drawLand } from '../draw';
 import { paint } from '../paint';
@@ -163,6 +165,7 @@ function inkOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, colour: 
 
 /** the Map as a PNG in her downloads; false where it could not be made */
 export async function savePicture(w: Wanted): Promise<boolean> {
+  if (sceneKind(w.held)) w = { ...w, view: undefined };   // a star chart or a town is flat, whatever view its record keeps
   const look = lookInForce(w.look, w.theme), px = SHEET * signScale(), at = WIDE / px;
   const boxes = liveBoxes(w.boxes as Box[]), places = planPlaces(boxes, px, 1, look), shown = boxes.filter((b) => places.has(b.id));
   const stage = sheetOff(px), frame = sheetOff(SHEET);
@@ -180,7 +183,7 @@ export async function savePicture(w: Wanted): Promise<boolean> {
     </>));
     // all that is read from the page is read now: the room may be turned while the land is painted
     const under = paper(stage.sheet), dark = darkSheetInk(stage.sheet.querySelector('.wz-board-ink-sheet') ?? stage.sheet), colour = inkColor();   // as her ink's own layer has it
-    const land = read(w.held);
+    const land = busied(read(w.held));   // a scene says where its drawing is, for Arbor's rose and title
     if (!land) return false;
     const out = sized(), to = out.getContext('2d')!;
     to.fillStyle = under;

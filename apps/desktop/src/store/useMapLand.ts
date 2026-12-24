@@ -1,6 +1,7 @@
 import { useEffect, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { liveBoxes } from './boxTombstones';
 import { landRecord } from './boardLand';
+import { sceneKind } from './sceneKind';
 import { generateId } from './persistence';
 import { useTheme, type ThemeId } from './theme';
 import type { Box } from '../types';
@@ -47,5 +48,6 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     return () => { delete door.wrizoKeepLand; };
   });
   const [tried, tryLook] = useState<string | null>(null);   // a look she points at in the strip: shown, never saved (MAPS)
-  return { held: record?.held ?? '', view: record?.held ? record.view : starts, look: record?.look, cover: record?.cover, keep, see, tried, tryLook };   // cover: her woods and marshes, once the record keeps them
+  // a star chart or a town is flat in every look (MAPS): its record keeps the 2D or 3D she had, for the land she keeps after it
+  return { held: record?.held ?? '', view: record?.held ? (sceneKind(record.held) ? undefined : record.view) : starts, look: record?.look, cover: record?.cover, keep, see, tried, tryLook };   // cover: her woods and marshes, once the record keeps them
 }

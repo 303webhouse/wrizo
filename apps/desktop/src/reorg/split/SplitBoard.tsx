@@ -28,6 +28,7 @@ import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
+import { sceneKind } from '../../store/sceneKind';
 import { planPlaces, signBox } from '../../store/placeSigns';
 import { boardName } from '../../store/entryText';
 
@@ -506,7 +507,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   const ownInk = cur.strokes ?? [];
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
   // a Map Board's kept land lies under her Cards here as on the Board itself (studio/map)
-  const land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
+  const kept = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land), land = kept && sceneKind(kept.held) ? { ...kept, view: undefined } : kept;   // a star chart or a town is flat (MAPS)
   const onLand = land?.held ? planPlaces(boxes, W, cam.s, lookInForce(tryLook ?? land?.look, theme)) : null;
   // (a land is a sheet with its own edge: with nothing of hers below it, the Board ends where the land does and no strip of paper shows under it)
   const foot = Math.max(inkFoot, shown.foot, ...drawn.map((b) => lowestEdge(b) * W)) + 24;

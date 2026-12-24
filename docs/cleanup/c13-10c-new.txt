@@ -3725,3 +3725,17 @@ dictateHearing=Hearing:
 dictatePack=To listen here, your browser downloads its own speech pack once, about 60 MB. Your voice stays on this computer.
 dictateGet=Get It
 dictateClose=Close
+# STAR CHARTS AND TOWNS (MAPS, Dec 24): beside the lands in Randomize Terrain (studio/map/TerrainTray.tsx). Fable's words for the two kinds.
+terrainKindLand=Land
+terrainKindStars=Star Chart
+terrainKindTown=Town
+terrainCluster=Cluster
+terrainArm=Spiral Arm
+terrainRift=Rift
+terrainChain=Chain
+terrainRing=Ring
+terrainHarbor=Harbor
+terrainRiver=River
+terrainCrossroads=Crossroads
+terrainHill=Hill
+terrainCastle=Castle
