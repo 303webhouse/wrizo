@@ -1,6 +1,6 @@
 import { buildsItself, citedBy, withBuilt } from '../store/builtSources';
-import { isIndexSection } from '../store/bookIndex';
-import { indexPrint, indexWords } from './indexActs';
+import { indexLines, isIndexSection } from '../store/bookIndex';
+import { indexOf, indexPrint, indexWords } from './indexActs';
 import { wordIndexFor } from './indexWord';
 import type { WordIndexPlan } from '../store/wordIndex';
 import { namedKindOf } from '../store/boardKind';
@@ -111,9 +111,13 @@ const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && 
 
 /** What Before You Export reads (reorg/beforeExportRules.ts): each Part of the Doc in its order, with its number, its heading and whether it has no words. Light: no markup is built. */
 export function publicationFacts(entryId: string): BxPart[] {
-  return publicationList(entryId).rows.map((r) => {
+  const { docId, rows } = publicationList(entryId);
+  const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
+  return rows.map((r) => {
     const e = getJournalEntry(r.id);
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || isEmptyPart(e, wordCount(exportPageFiles(e).txt)) };
+    // a Section that builds itself stores no words and is not in the way of anything: Before You Export leaves it out of its count, when what it builds is something
+    const builds = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || isEmptyPart(e, wordCount(exportPageFiles(e).txt)), ...(builds ? { builds: true } : {}) };
   });
 }
 

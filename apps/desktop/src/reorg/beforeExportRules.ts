@@ -10,7 +10,7 @@
 // A line is added here when its data lands: `notes` is a list, in the stage menus' order, for that.
 
 /** One Part as the publishing sheet draws it: the facts this reads. */
-export interface BxPart { id: string; n: number; heading: string; empty: boolean }
+export interface BxPart { id: string; n: number; heading: string; empty: boolean; /** it stores no words of its own and builds some as it goes out (her Index, a Sources list, her world) */ builds?: boolean }
 
 export type BxBlock = { kind: 'noneTicked' };
 export type BxNote = { kind: 'planRows'; count: number } | { kind: 'emptyParts'; count: number; partIds: string[] };
@@ -27,7 +27,7 @@ export function beforeExport(parts: readonly BxPart[], off: ReadonlySet<string>,
   const rows = Number.isFinite(unattached) ? Math.max(0, Math.trunc(unattached)) : 0;
   if (rows > 0) notes.push({ kind: 'planRows', count: rows });
   // only the Parts that go out: an empty Part she ticked out is not in the way of anything
-  const empties = going.filter((p) => p.empty);
+  const empties = going.filter((p) => p.empty && !p.builds);
   if (empties.length > 0) notes.push({ kind: 'emptyParts', count: empties.length, partIds: empties.map((p) => p.id) });
   const blocked = blocks.length > 0;
   return { blocked, blocks, notes, attached: blocks.length > 0 ? 0 : Math.max(0, Math.trunc(attached)) };
