@@ -2,7 +2,8 @@
 //   S1  which Cards: a Place Card standing on a kept land's sheet; no other Card, none off the sheet, and nothing on a Map with no land
 //   S2  her #scale Card on a land is her words with no box
 //   S3  the sign is told by its Size line: two, four, six, nine squares; a tower, a bridge, a ruin; a plain square for a word it does not know or none
-//   S4  the name keeps off the coast where it can: to the right, then the left, then under, then over
+//   S4  the name keeps off the coast where it can (the names are MOBILE-B's plan, studio/map/zoomPlan.ts)
+//   S6  zoomed out, small places are dots and two names never touch
 //   S5  nothing is moved and nothing new is saved: the Board is byte for byte the same after asking
 // Run:  node apps/desktop/scripts/harness/place-signs-unit.mjs
 import { createRequire } from 'node:module';
@@ -18,11 +19,11 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 5;
+const WANT = 6;
 if (!fs.existsSync(path.join(SRC, 'store', 'placeSigns.ts'))) { console.log('FAIL  src/store/placeSigns.ts does not exist yet\n\nPLACE-SIGNS-UNIT VERIFY: FAIL - 1/1 failed'); process.exit(1); }
 
 const res = await build({
-  stdin: { contents: "export * from './store/placeSigns';\nexport * from './components/board/placeLabel';\nexport { hold, W, H, SEA } from './studio/land/land';", resolveDir: SRC, loader: 'ts' },
+  stdin: { contents: "export * from './store/placeSigns';\nexport { hold, W, H, SEA } from './studio/land/land';", resolveDir: SRC, loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
 });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
@@ -54,10 +55,16 @@ const words = ['hamlet', 'Village', ' town ', 'CITY', 'great city', 'few buildin
 const want = ['hamlet', 'village', 'town', 'city', 'city', 'hamlet', 'tower', 'bridge', 'ruin', 'plain', 'plain', 'plain', 'plain'];
 const squares = (k) => m.signShapes(k).filter((s) => s.what === 'square').length;
 ok('S3: told by its Size line - two, four, six, nine squares; tower, bridge, ruin; else a plain square', J(words.map((w) => m.signKind(w))) === J(want) && J(['hamlet', 'village', 'town', 'city', 'plain'].map(squares)) === J([2, 4, 6, 9, 1]) && m.signShapes('bridge').length > 0 && m.signShapes('ruin').some((s) => s.dash), J({ kinds: words.map((w) => m.signKind(w)), squares: ['hamlet', 'village', 'town', 'city', 'plain'].map(squares) }));
-// the name's box is 0.1 x 0.03 of the sheet's width; the coast runs down x = 0.5
-const side = (x, y) => m.labelSide(held, x, y, 0.1, 0.03, 0.01);
-const sides = { inland: side(0.2, 0.3), atCoastWest: side(0.47, 0.3), atSeaEast: side(0.53, 0.3), corner: side(0.47, 0.01) };
-ok('S4: the name keeps off the coast where it can - right, then left, then under, then over', sides.inland === 'right' && sides.atCoastWest === 'left' && sides.atSeaEast === 'right' && sides.corner === 'left', J(sides));
+// the names are MOBILE-B's plan (studio/map/zoomPlan.ts): never touching, and here also off the coast where they can. The coast runs down x = 0.5
+const at = (id, x, y, size) => card(id, 'Harbour ' + id, { cardKind: 'studio-place', fields: { size }, x, y });
+const planOf = (places, zoom) => m.planPlaces([meta(held), PLACE, ...places], 1200, zoom);
+const near = planOf([at('inland', 0.2, 0.3, 'town'), at('west', 0.47, 0.15, 'town'), at('sea', 0.53, 0.45, 'town')], 1);
+const sides = Object.fromEntries(['inland', 'west', 'sea'].map((id) => [id, near.get(id)?.name?.anchor ?? null]));
+ok('S4: a name stands to the right, or to the left where the right would lie across the coast', sides.inland === 'start' && sides.west === 'end' && sides.sea === 'start', J(sides));
+const far = planOf([at('a', 0.2, 0.3, 'town'), at('b', 0.215, 0.3, 'town'), at('h', 0.35, 0.45, 'hamlet')], 0.64);
+const box = (id) => { const e = far.get(id), n = e?.name; if (!n) return null; const w = ('Harbour ' + id).length * 16 * 0.6 / 0.64, x0 = n.anchor === 'start' ? n.x : n.anchor === 'end' ? n.x - w : n.x - w / 2, cx = (id === 'a' ? 0.2 : 0.215) * 1200; return [cx + x0, 0.3 * 1200 + n.y - 16, cx + x0 + w, 0.3 * 1200 + n.y]; };
+const [ba, bb] = [box('a'), box('b')];
+ok('S6: zoomed out, a hamlet is a dot and names do not touch', far.get('h')?.dot === true && !far.get('h')?.name && !!far.get('a')?.name && (!ba || !bb || ba[2] <= bb[0] || bb[2] <= ba[0] || ba[3] <= bb[1] || bb[3] <= ba[1]), J({ h: far.get('h'), ba, bb }));
 ok('S5: asking moves nothing and saves nothing', J(boxes) === before);
 
 const failed = checks.filter((c) => !c.pass);
