@@ -1063,7 +1063,8 @@ export async function withHarness(scenario, opts = {}) {
       await conn.cdp('Runtime.evaluate', { expression: source }).catch(() => {});
     }
     const app = makeApp(base, conn.cdp, conn.waitEvent, conn.tap);
-    app.killBrowser = () => killBrowser(proc, udd);   // the hard kill (no unload, no flush): for the survival experiment
+    // the hard kill (no unload, no flush, the storage process too): for the survival experiment
+    app.killBrowser = () => { killBrowser(proc, udd); if (process.platform !== 'win32') { try { execFileSync('pkill', ['-9', '-f', path.basename(udd)], { stdio: 'ignore' }); } catch { /* nothing left */ } } };
     // TYPING-LATENCY - THE SHADOW-VS-DOM CHECK UNDER EVERY EDITING HARNESS (Fable, 2026-10-13). The page's row editor
     // (src/store/lineRows.ts) keeps a shadow of its text; in harness mode every render compares it with the DOM, row by row, and a
     // difference is logged as WZ-ROWS-MISMATCH (and resynced, so the scenario carries on). Armed on every page this harness loads,
