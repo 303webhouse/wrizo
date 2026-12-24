@@ -52,6 +52,7 @@ export interface DeckWizardProps {
   // PEOPLE AND HOUSES (decks/people.ts). ABSENT = this door is not a Board that can take it
   people?: KindsRow;
   places?: KindsRow;
+  world?: readonly KindsRow[];
   // MY PRESETS - her saved Board presets, offered in the library. ABSENT = no such door here (the new-project door, and without ?plans=1).
   onMine?: () => void;
   // MY PRESETS - save this Board as a preset. ABSENT = no Board to save here, or no such door.
@@ -65,7 +66,7 @@ type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, people, places, firstDoor, leadRoom, onMine, onSaveAs }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, people, places, world, firstDoor, leadRoom, onMine, onSaveAs }: DeckWizardProps) {
   const mineCount = useMyBoardPresets().length;
   const { t } = useDeskLexicon();
   const theme = useTheme();
@@ -75,7 +76,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   const oneLayer = machina || nomad;
   // W3 - the pages picked so far, in the order picked (the page step of From my pages)
   const [picked, setPicked] = useState<string[]>([]);
-  const startDeck = startDeckId ? [...decks, ...(visual ?? []), ...(people ? [people] : []), ...(places ? [places] : [])].find(d => d.id === startDeckId) ?? null : null;
+  const startDeck = startDeckId ? [...decks, ...(visual ?? []), ...(people ? [people] : []), ...(places ? [places] : []), ...(world ?? [])].find(d => d.id === startDeckId) ?? null : null;
   // W4 - the first question the librarian has not already answered (-1 = every question is settled, or the deck asks none)
   const firstOpen = (deck: DeckDefinition, answers: DeckAnswers) => deck.questions.findIndex((q) => answers[q.id] == null);
   const seeded = startDeck ? Object.fromEntries(Object.entries(startAnswers ?? {}).filter(([qid, oid]) => startDeck.questions.some((q) => q.id === qid && q.options.some((o) => o.id === oid)))) : {};
@@ -171,7 +172,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(people ? { people } : {})} {...(places ? { places } : {})} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} onSave={onSaveAs} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} {...(nomad ? { onBack: () => { onClose(); openDrawerNow('tools'); } } : {})} />
+              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(people ? { people } : {})} {...(places ? { places } : {})} {...(world ? { world } : {})} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} onSave={onSaveAs} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} {...(nomad ? { onBack: () => { onClose(); openDrawerNow('tools'); } } : {})} />
             </div>
           </>
         )}

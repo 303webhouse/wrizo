@@ -58,7 +58,7 @@ const BOARD_DOORS: [keyof typeof DOOR_ROOMS, DeskTermId, string][] = [
   ['work', 'doorWork', 'M2 4.5h10v8H2zM5 4.5v-2h4v2'],
 ];
 
-export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual?: readonly VisualRow[]; people?: KindsRow; places?: KindsRow; leadRoom?: DeckRoom; use: (deckId: string) => void }): BuiltInDoor[] {
+export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual?: readonly VisualRow[]; people?: KindsRow; places?: KindsRow; world?: readonly KindsRow[]; leadRoom?: DeckRoom; use: (deckId: string) => void }): BuiltInDoor[] {
   // the window's own groups and order, a Board's kind's group first (components/BoardPresets.tsx)
   const behind = (door: keyof typeof DOOR_ROOMS): DeckDefinition[] => {
     const own = DOOR_ROOMS[door];
@@ -76,7 +76,7 @@ export function boardDoors(t: Say, o: { decks: readonly DeckDefinition[]; visual
     ...BOARD_DOORS.filter(([d]) => behind(d).length > 0).map(([d, word, path]): BuiltInDoor => ({
       id: d, word: t(word), path, ...act,
       cards: () => [...behind(d).map((deck) => ({ id: deck.id, name: t(deck.nameTerm), kind: makes(deck), sum: t(coverTermKey(deck.id) as DeskTermId), map: <CardMap shape={deckMap(deck)} /> })),
-        ...(d === 'story' ? [o.people, o.places].filter((r): r is KindsRow => !!r).map((r) => ({ id: r.id, name: t(r.nameTerm), kind: t(r.makesTerm), sum: t(r.lineTerm), map: <CardMap shape={r.map} /> })) : [])],
+        ...(d === 'story' ? [o.people, o.places, ...(o.world ?? [])].filter((r): r is KindsRow => !!r).map((r) => ({ id: r.id, name: t(r.nameTerm), kind: t(r.makesTerm), sum: t(r.lineTerm), map: <CardMap shape={r.map} /> })) : [])],
     })),
     ...(o.visual ? [{
       id: 'visual', word: t('visualHeading'), path: 'M2 2.5h10v9H2z', ...act,

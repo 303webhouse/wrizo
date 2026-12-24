@@ -204,10 +204,11 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
 
 const plainName = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** A Person, a House or a Place (Find Places' kind, or one of that name), by the presets' ids or the kind's own name: those three open with a face. Every other kind of Card stays as it is. */
+/** A Person, a House or a Place (Find Places' kind, or one of that name), by the presets' ids or the kind's own name: those three open with a face, and a Faction with its Sign as a House with its Crest. Every other
+ *  kind of Card stays as it is. */
 export function faceKind(boxes: Box[], card: Box): 'person' | 'house' | 'place' | null {
   const name = plainName(kindsOn(boxes).find((k) => k.id === card.cardKind)?.name ?? '');
-  return card.cardKind === 'person' || name === 'person' ? 'person' : card.cardKind === 'house' || name === 'house' ? 'house' : card.cardKind === 'studio-place' || name === 'place' ? 'place' : null;
+  return card.cardKind === 'person' || name === 'person' ? 'person' : card.cardKind === 'house' || name === 'house' || card.cardKind === 'faction' ? 'house' : card.cardKind === 'studio-place' || name === 'place' ? 'place' : null;
 }
 
 type Mark = 'link' | 'house' | 'place' | 'page';

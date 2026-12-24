@@ -10,7 +10,7 @@ import { PresetNoteButton } from '../reorg/PresetNote';
 import { STRUCTURE_NOTES, type PresetNote } from '../reorg/presetNotes';
 import { CardMap, deckMap, visualMap } from './CardMap';
 import { DoorArt } from '../reorg/doors/doorArt';
-import { searchWordsOf, VISUAL_SEARCH, PEOPLE_SEARCH, PLACES_SEARCH } from '../reorg/searchWords';
+import { searchWordsOf, VISUAL_SEARCH, PEOPLE_SEARCH, PLACES_SEARCH, WORLD_SEARCH } from '../reorg/searchWords';
 import type { KindsRow } from '../decks/people';
 
 // A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4, 5:05 pm, on Nick's "less overwhelming and 'listy'"): a search field, a few doors (the New list's own cards, art and order, as far as they fit a Board), and the open door's presets as cards.
@@ -82,6 +82,8 @@ export interface BoardPresetsProps {
   people?: KindsRow;
   /** Places, beside it */
   places?: KindsRow;
+  /** Rules, Canon, Factions (decks/worldKinds.ts), after them */
+  world?: readonly KindsRow[];
   /** absent = this door has no Guide (the new-project door) */
   onGuide?: () => void;
   guideRef?: Ref<HTMLButtonElement>;
@@ -97,7 +99,7 @@ export interface BoardPresetsProps {
   onBack?: () => void;
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, people, places, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave, onBack }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, people, places, world, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave, onBack }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -242,13 +244,13 @@ export function BoardPresets({ door: open, onDoor, decks, visual, people, places
     const hit = (name: string, line: string, words: readonly string[]) => plain(name).includes(q) || plain(line).includes(q) || words.some((w) => w.includes(q));
     const d = inRooms(['fiction', 'speculative', 'screen', 'academy', 'business', 'newsroom', 'every']).filter((x) => hit(t(x.nameTerm), t(coverTermKey(x.id) as DeskTermId), searchWordsOf('deck', x.id)));
     const v = (visual ?? []).filter((x) => hit(t(x.nameTerm), t(x.note.line), VISUAL_SEARCH[x.id] ?? []));
-    const k = [people, places].filter((r): r is KindsRow => !!r && hit(t(r.nameTerm), t(r.lineTerm), r.id === 'places' ? PLACES_SEARCH : PEOPLE_SEARCH));
+    const k = [people, places, ...(world ?? [])].filter((r): r is KindsRow => !!r && hit(t(r.nameTerm), t(r.lineTerm), WORLD_SEARCH[r.id] ?? (r.id === 'places' ? PLACES_SEARCH : PEOPLE_SEARCH)));
     return { d, v, k };
   };
   const hits = q ? found() : null;
   const hitCount = hits ? hits.d.length + hits.v.length + hits.k.length : 0;
   // how many cards stand behind a door: the Story door holds People and Houses too, where it is offered
-  const countOf = (door: BoardDoor) => behind(door).length + (door === 'story' ? (people ? 1 : 0) + (places ? 1 : 0) : 0);
+  const countOf = (door: BoardDoor) => behind(door).length + (door === 'story' ? (people ? 1 : 0) + (places ? 1 : 0) + (world?.length ?? 0) : 0);
 
   const doorCards = (door: BoardDoor) => {
     if (door === 'visual') return <div className="wz-bp-grid">{(visual ?? []).map(visualCard)}</div>;
@@ -263,7 +265,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, people, places
           return (
             <div className="wz-bp-set" key={room}>
               {head && <div className="wz-bp-kicker">{t(head)}</div>}
-              <div className="wz-bp-grid">{list.map(deckCard)}{door === 'story' && people ? peopleCard(people) : null}{door === 'story' && places ? peopleCard(places) : null}</div>
+              <div className="wz-bp-grid">{list.map(deckCard)}{door === 'story' && people ? peopleCard(people) : null}{door === 'story' && places ? peopleCard(places) : null}{door === 'story' ? world?.map(peopleCard) : null}</div>
             </div>
           );
         })}
