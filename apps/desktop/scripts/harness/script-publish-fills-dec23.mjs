@@ -26,7 +26,9 @@ const docOf = (id, rows) => {
 // const WORDS = ['Current Pages (.md)', 'Current Pages (.txt)', 'This Folder', 'This Binder', 'This Cartridge', 'Everything', 'PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Copy Formatted', 'Close'];
 const WORDS = ['Current Pages (.md)', 'Current Pages (.txt)', 'This Folder', 'This Binder', 'This Cartridge', 'Everything', 'PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)', 'Copy My Words', 'Copy Formatted', 'Close', 'Export'];
 const FORMATS = ['PDF, This Page', 'PDF, Whole Script', 'Fountain', 'Final Draft (.fdx)'];
-const oneExport = (theme) => theme === 'machina';
+// PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 3: Arbor's, Flux's and Nomad's Publish have the one Export for the row of buttons), the old line verbatim:
+// const oneExport = (theme) => theme === 'machina';
+const oneExport = () => true;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);

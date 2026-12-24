@@ -105,7 +105,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
         <span className="reorg-pub-break" aria-hidden="true" />
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
-        {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; the other themes keep the row until the window is drawn for them */}
+        {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; every theme that has this view gives it one (tip 3); the row stays for a host that gives none */}
         {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window title={t('exportOpenTip')} onClick={onExport}><DownIcon />{t('exportTitle')}</button> : (<>
           <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
           <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={() => { void word(); }}>{t('reorgPubWord')}</button>
