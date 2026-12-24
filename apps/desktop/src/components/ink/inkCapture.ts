@@ -3,6 +3,8 @@ import { PRESSABLE, darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, 
 import { GUTTER_PX, cutFrames, frameEnd, screenRatio } from '../../store/inkFrame';
 import { letterStroke, newLetter } from '../../store/inkLetter';
 import { roundEnd, shapeStroke } from '../../store/inkShape';
+import { cornerAt, lineFor, mirrored, project, stepOf, type GuideSet, type Line } from '../../store/inkGuides';
+import { guidesOn } from './guideTool';
 import { askWords, inkToolNow } from './inkTool';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
@@ -33,6 +35,7 @@ export interface CaptureHost {
 const SMOOTH_PX = 12;
 const SMOOTH_MIN = 0.35;
 const SHAPE_MIN_PX = 4;   // VISUAL 2.4: a shape smaller than this was a tap, and draws nothing
+const NEAR_PX = 12;       // GUIDES: how close a stroke starts to the ruler or a grid line to run along it, and how far it goes before it says which way it set off
 
 export function attachCapture(h: CaptureHost): () => void {
   const { sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef } = h;
@@ -44,6 +47,13 @@ export function attachCapture(h: CaptureHost): () => void {
   let lifted: StrokePoint | null = null;   // where the pointer really is: the stroke's end when she lifts
   let cutting = false;                     // VISUAL 2.2: the line being drawn is a cut, shown as she drags and never kept
   let lettering: { x: number; y: number } | null = null;   // VISUAL 2.3: where the press that drags out a piece of lettering landed
+  // GUIDES: what lies on this Sheet for the stroke under way, the line it runs along (if any), and whether it has yet to say which way it goes
+  let guide: GuideSet | null = null, rail: Line | null = null, open = false;
+  const near = (): number => NEAR_PX / (captureRectRef.current?.width || 1);
+  const step = (): number => (guide?.grid ? stepOf(guide.grid, guide.cell) / (sheet.offsetWidth || 1) : 0);
+  const corner = <P extends { x: number; y: number }>(p: P): P => (guide ? { ...p, ...cornerAt(guide, step(), near(), p) } : p);
+  const onRail = <P extends { x: number; y: number }>(p: P): P => (rail ? { ...p, ...project(p, rail) } : p);
+  const twinOf = (s: Stroke): Stroke | null => (guide?.mirror ? mirrored(s) : null);
 
   const normPoint = (e: PointerEvent, press: boolean | undefined): StrokePoint => {
     const rect = captureRectRef.current ?? sheet.getBoundingClientRect();
@@ -87,7 +97,7 @@ export function attachCapture(h: CaptureHost): () => void {
     const box = paintBox(sheet, rect);
     if (stroke.eraser) {
       const ctx = committedRef.current?.getContext('2d');
-      if (ctx) { ctx.save(); ctx.translate(0, oy); renderStroke(ctx, stroke, box.width, inkColor()); ctx.restore(); }
+      if (ctx) { ctx.save(); ctx.translate(0, oy); for (const s of [stroke, twinOf(stroke)]) if (s) renderStroke(ctx, s, box.width, inkColor()); ctx.restore(); }
       return;
     }
     const canvas = activeRef.current;
@@ -99,7 +109,7 @@ export function attachCapture(h: CaptureHost): () => void {
     // canvas, so the crossing darkens on commit rather than mid-stroke. The
     // Journal's two-canvas split is what buys the flicker-free preview, and
     // that tradeoff is worth one frame of a marker looking slightly light.
-    ctx.save(); ctx.translate(0, oy); renderStroke(ctx, stroke, box.width, inkColor(), undefined, darkSheetInk(sheet)); ctx.restore();
+    ctx.save(); ctx.translate(0, oy); for (const s of [stroke, twinOf(stroke)]) if (s) renderStroke(ctx, s, box.width, inkColor(), undefined, darkSheetInk(sheet)); ctx.restore();
   };
   const clearActive = () => {
     const canvas = activeRef.current;
@@ -114,12 +124,15 @@ export function attachCapture(h: CaptureHost): () => void {
     const stroke = activeStrokeRef.current;
     if (stroke?.letter && lettering) {
       const { letter, upright } = inkToolNow();
-      activeStrokeRef.current = letterStroke(stroke, newLetter(letter, lettering, normPoint(e, false), paintBox(sheet, captureRectRef.current ?? undefined).width, upright));
+      activeStrokeRef.current = letterStroke(stroke, newLetter(letter, lettering, corner(normPoint(e, false)), paintBox(sheet, captureRectRef.current ?? undefined).width, upright));
       return;
     }
     if (!stroke?.shape) return;
     const { kind, a } = stroke.shape;
-    const to = normPoint(e, false);
+    const at = normPoint(e, false);
+    // GUIDES: a line or an arrow runs along the ruler or toward a point; with Snap on, and for every other shape, its corners stand on the grid
+    const l = guide && (kind === 'line' || kind === 'arrow') && !(guide.grid && guide.snap) ? lineFor(guide, step(), near(), a, at) : null;
+    const to = l ? { ...at, ...project(at, l) } : corner(at);
     const b = kind === 'circle' ? roundEnd(a, to) : kind === 'frame' ? frameEnd(a, to, screenRatio(inkToolNow().screen)) : to;
     activeStrokeRef.current = shapeStroke(stroke, { kind, a, b }, paintBox(sheet, captureRectRef.current ?? undefined).width);
   };
@@ -167,6 +180,7 @@ export function attachCapture(h: CaptureHost): () => void {
     lifted = null;
     // the toggle is the guaranteed path; the eraser tip (buttons bit 32) is a bonus; the barrel button is left unread [InkStratum §9]
     const hwErase = (e.buttons & 32) !== 0;
+    guide = guidesOn(sheet); rail = null; open = false;
     const p = penRef.current;
     const stroke: Stroke = { points: [] };
     if (eraserArmedRef.current || hwErase) {
@@ -186,12 +200,13 @@ export function attachCapture(h: CaptureHost): () => void {
       lettering = null;
       if (form === 'letter') {
         const { letter, upright } = inkToolNow();
-        lettering = normPoint(e, false);
+        lettering = corner(normPoint(e, false));
         stroke.letter = newLetter(letter, lettering, lettering, paintBox(sheet, captureRectRef.current ?? undefined).width, upright);
-      } else if (form) { const at = normPoint(e, false); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
+      } else if (form) { const at = form === 'cut' ? normPoint(e, false) : corner(normPoint(e, false)); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
       else if (e.pointerType === 'pen' && PRESSABLE.includes(p.tip)) stroke.press = true;
     }
     stroke.points.push(normPoint(e, stroke.press));
+    if (guide && !stroke.eraser && !stroke.shape && !stroke.letter) { rail = lineFor(guide, step(), near(), stroke.points[0], null); open = !rail; stroke.points[0] = onRail(stroke.points[0]); }
     if (dotRef.current) dotRef.current.style.display = 'none';   // the landing dot is out of sight for the length of a stroke: the line, or the ring, shows where she is
     if (stroke.eraser) { ringScale = scaleOf(captureRectRef.current); placeRing(e, captureRectRef.current, ringScale); }
 
@@ -217,7 +232,10 @@ export function attachCapture(h: CaptureHost): () => void {
       // an eraser rubs exactly where it is put; ink is calmed
       const far = Math.hypot(raw.x - last.x, raw.y - last.y) * (captureRectRef.current?.width || 1);
       const k = stroke.eraser ? 1 : Math.min(1, Math.max(SMOOTH_MIN, far / SMOOTH_PX));
-      stroke.points.push(k >= 1 ? raw : { ...raw, x: last.x + (raw.x - last.x) * k, y: last.y + (raw.y - last.y) * k });
+      stroke.points.push(onRail(k >= 1 ? raw : { ...raw, x: last.x + (raw.x - last.x) * k, y: last.y + (raw.y - last.y) * k }));
+      // GUIDES: once it has gone far enough to say which way, it may take a line, and what it has drawn goes onto it
+      const first = stroke.points[0], now = stroke.points[stroke.points.length - 1];
+      if (open && guide && Math.hypot(now.x - first.x, now.y - first.y) >= near()) { open = false; rail = lineFor(guide, step(), near(), first, now); if (rail) stroke.points = stroke.points.map(onRail); }
     }
     paintActive();
   };
@@ -243,14 +261,16 @@ export function attachCapture(h: CaptureHost): () => void {
     const tapped = !!ends && Math.hypot(ends.b.x - ends.a.x, ends.b.y - ends.a.y) * (captureRectRef.current?.width || 1) < SHAPE_MIN_PX;
     // the smoothed line lags a little: it is carried to where she lifted
     const tail = stroke?.points[stroke.points.length - 1];
-    if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(lifted);
+    if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(onRail(lifted));
     lifted = null;
     if (stroke?.press) stroke.points = thinStraight(stroke.points, captureRectRef.current?.width ?? 0);
     const cut = cutting && ends ? ends : null;
     lettering = null;
     cutting = false;
     const before = strokesRef.current;
-    const next = cut ? cutFrames(before, cut.a, cut.b, GUTTER_PX[inkToolNow().gutter] / (paintBox(sheet).width || 1)) : stroke ? [...before, stroke] : before;
+    // MIRROR: what she draws on one side is drawn on the other too, a stroke of its own and the same step
+    const twin = stroke && !cut ? twinOf(stroke) : null;
+    const next = cut ? cutFrames(before, cut.a, cut.b, GUTTER_PX[inkToolNow().gutter] / (paintBox(sheet).width || 1)) : stroke ? [...before, stroke, ...(twin ? [twin] : [])] : before;
     if (stroke && stroke.points.length > 0 && !tapped && next !== before) {
       strokesRef.current = next;
       paintCommitted(committedRef.current, sheet, next); // paint now — no 1-frame gap

@@ -144,6 +144,19 @@
 .wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
 .wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
 .wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }
+
+/* GUIDES (INK; next-wave-4-brief-dec24.md, section 2): laid over the Sheet in the app's green at 40%, never orange; they take no press but on what she drags */
+.wz-guides{ position:absolute; top:0; left:0; transform-origin:0 0; pointer-events:none; }
+.wz-guides > *{ position:absolute; top:0; left:0; }
+.wz-guides > svg{ overflow:hidden; }
+.wz-guides > svg.wz-guides-held{ overflow:visible; }
+.wz-guides line, .wz-guides polygon{ fill:none; stroke:var(--accent-green, #2B6B45); stroke-width:1.2; stroke-opacity:.4; vector-effect:non-scaling-stroke; }
+.wz-guides-dot{ fill:var(--accent-green, #2B6B45); fill-opacity:.6; }
+.wz-guides line.wz-guides-mirror{ stroke-dasharray:6 6; stroke-width:1.6; }
+.wz-guides line.wz-guides-edge{ stroke-width:3; }
+.wz-guides line.wz-guides-grip{ stroke-opacity:.14; vector-effect:none; pointer-events:stroke; cursor:move; touch-action:none; }
+.wz-guides circle.wz-guide-handle{ fill:var(--accent-green, #2B6B45); fill-opacity:.4; stroke:var(--accent-green, #2B6B45); stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:auto; cursor:grab; touch-action:none; }
+.wz-guides-ghost{ width:100%; height:100%; opacity:.22; }
 .wz-sheet-notes{ box-sizing:content-box; padding:8px 44px 10px 12px; }
 .wz-sheet-notes .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }

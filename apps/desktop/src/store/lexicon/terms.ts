@@ -33,6 +33,7 @@ export type DeskTermId =
   // VISUAL 5.3: the rest of Select, icons in its own row; Line Up opens its six edges
   | 'inkTurn' | 'inkFlip' | 'inkBack' | 'inkForward' | 'inkLineUp' | 'inkLineLeft' | 'inkLineCenter' | 'inkLineRight' | 'inkLineTop' | 'inkLineMiddle' | 'inkLineBottom'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
+  | 'inkGroupArrange' | 'inkRowGuides' | 'inkGuideRuler' | 'inkGuideGrid' | 'inkGuideSquare' | 'inkGuideDots' | 'inkGuideSlanted' | 'inkGuideHex' | 'inkGuideSmaller' | 'inkGuideLarger' | 'inkGuideSnap' | 'inkGuidePerspective' | 'inkGuideOne' | 'inkGuideTwo' | 'inkGuideThree' | 'inkGuideMirror' | 'inkGuideGhost' | 'inkGuideEnd' | 'inkGuidePoint'
   | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen' | 'boardTraceOver' | 'boardTraceStop'
   | 'inkScriptDrag'   // VISUAL 4.4: the line over the Script beside a Sheet
   | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'

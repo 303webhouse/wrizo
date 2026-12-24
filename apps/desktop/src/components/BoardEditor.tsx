@@ -125,6 +125,7 @@ import { fileUrl } from '../store/files';
 import { swatchHomeOf } from '../store/inkSwatchHome';
 import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
+import { sheetBefore } from '../store/boardSheets';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
@@ -1973,6 +1974,7 @@ export function BoardEditor({ id }: { id: string }) {
           key={popupBox.id}
           shape={sheetOf(popupBox)!}
           strokes={popupBox.strokes ?? NO_STROKES}
+          ghost={sheetBefore(boxes, popupBox.id)}
           historyKey={`${id}:${popupBox.id}`}
           swatchEntry={{ entryId: id, boxId: popupBox.id }}
           onStrokes={(next) => setBoxes(prev => prev.map(b => (b.id === popupBox.id ? { ...b, strokes: next } : b)))}

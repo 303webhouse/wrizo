@@ -10,9 +10,11 @@ import type { SheetShape, Stroke, TextMark } from '../../types';
 import type { InkPen } from '../InkStratum';
 import { InkLayer } from '../ink/InkLayer';
 import { InkTabSlot } from '../ink/InkTabSlot';
+import { holdSheet } from '../ink/guideTool';
 import { holdWordsDoor, inkToolNow, useInkTool } from '../ink/inkTool';
 import { BoardCardPopup } from './BoardCardPopup';
 import { besideScripts, SheetScript } from './SheetScript';
+import { SheetGuides } from '../ink/SheetGuides';
 import { useLetterWords } from './useLetterWords';
 
 // VISUAL 2.1 - A SHEET OPENED LARGE, in the place the text pop-up opens (data B1). The drawing keeps its own units (SHEET_PX) and is scaled to fit, so the ink code sees one sheet on every screen. Her
@@ -24,9 +26,11 @@ const BESIDE = 438;   // VISUAL 2.6: what a Script beside the Sheet takes (its c
 
 const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
 
-export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
+export function SheetPopup({ shape, strokes, ghost, historyKey, swatchEntry, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
   shape: SheetShape;
   strokes: Stroke[];
+  /** the drawing of the Sheet before this one, for Ghost; absent on the first */
+  ghost?: Stroke[] | null;
   historyKey: string;
   /** whose colours the Sheet's Ink tab keeps (I2a): the Board and the Card */
   swatchEntry?: { entryId: string; boxId?: string };
@@ -63,6 +67,8 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
   const fitRef = useRef<HTMLDivElement>(null);
   const endRef = useRef(endWords);
   endRef.current = endWords;
+  // GUIDES lie on this Sheet for as long as she is here, and go with her
+  useEffect(() => holdSheet(sheetRef.current!, !!ghost), []);   // eslint-disable-line react-hooks/exhaustive-deps
   const openRef = useRef(openWords);
   openRef.current = openWords;
   useEffect(() => holdWordsDoor((i) => openRef.current(i, true)), []);
@@ -141,6 +147,7 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
                 return <span key={i} className="wz-frame-no" aria-hidden="true" style={{ left: Math.min(a.x, b.x) * w, top: Math.min(a.y, b.y) * w }}>{n + 1}</span>;
               })}
             </div>
+            <SheetGuides w={w} h={h} k={k} sheetRef={sheetRef} ghost={ghost ?? null} />
           </div>
           {/* the notes stay mounted while her words are open, so they keep their place and their Undo */}
           <div className="wz-sheet-notes" style={{ width: w * k }} hidden={!!words}>
