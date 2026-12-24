@@ -73,7 +73,7 @@ export interface Block {
   /** a figure: one block of its own, its caption, column names, cells and note (Figures tip 7a) */
   figure?: LaidFigure;
 }
-export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt }
+export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][] }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string }
 
 interface Face { font?: string; points?: number }
@@ -135,6 +135,7 @@ function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>)
   }));
   const cells = (r: readonly string[]) => r.map((c) => inline(c, face, labels));
   const art: LaidArt | undefined = f.art ? { jpeg: f.art.jpeg, pw: f.art.w, ph: f.art.h, part: f.part, alt: f.alt } : undefined;
+  if (f.kind === 'portrait') return { above: [], head: [], rows: [], below: [], right: [], ...(art ? { art } : {}), beside: (f.said ?? '').split('\n').map((l) => inline(l, face, labels)) };
   // a picture that could not be had is its caption and one line that says so; a chart that could not be drawn keeps its numbers as a table
   const gone: Seg[][] = f.kind === 'picture' && !art ? [[seg(f.words.missing, face, { italic: true })]] : [];
   return { above: said(f.above), head: art ? [] : cells(f.head), rows: art ? [] : f.rows.map(cells), below: [...gone, ...said(f.below)], right: f.right, ...(art ? { art } : {}) };

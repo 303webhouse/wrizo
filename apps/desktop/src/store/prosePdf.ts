@@ -71,7 +71,11 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
   return lines;
 }
 
-interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number }; left: number; room: number; table?: Table }
+interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number }; left: number; room: number; table?: Table; face?: Face }
+/** A person with their portrait: her words, set to the right of a picture `h` points tall (none: its place, empty). */
+interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
+/** How many lines a person takes: the taller of the words and the picture. */
+const faceRows = (f: Face, g: Geo): number => Math.max(f.words.length, imageLines(f.h, g));
 interface Table { above: Line[]; head: Line[]; rows: Line[][]; below: Line[]; width: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 // the manuscript face (Courier Prime, latin) has the en dash and no arrow or tick: the arrow is drawn ">" and the tick "+" (N-2); a number is drawn as the page counts it, right-aligned in its gutter
 const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
@@ -79,6 +83,12 @@ const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
 // A FIGURE (Figures tip 7a). The face is one width, so a column is so many characters: each cell is set by the same setter as her words, and the cells of a row stand side by side.
 function setFigure(f: NonNullable<Block['figure']>, g: Geo): Set {
   const room = g.right - g.left, chars = Math.floor(room / CHAR_PT + 0.01);
+  if (f.beside) {
+    // the page's own arrangement (components/CastBody.tsx): the picture at the left margin, 3 by 4, and the words to its right
+    const w = 54, h = 72, gutter = 14;
+    const words = f.beside.flatMap((segs) => wrap(segs, false, 0, w + gutter, room - w - gutter));
+    return { lines: [], heading: false, tight: false, left: g.left, room, face: { words, h, ...(f.art ? { image: { w, h, jpeg: f.art.jpeg, pw: f.art.pw, ph: f.art.ph } } : {}) } };
+  }
   const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
   const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...(s.note ? noteMark(s.note) : s.text)].length, 0);
   let gutter = 3;
@@ -222,10 +232,10 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     if (s.heading) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = sets[i + 1];
-      const keep = after?.table ? keepOf(after.table, geo) : 1;
-      const held = after?.table ? Math.max(0, keep - 1) * geo.pitch : 0;
+      const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : 1;
+      const held = after?.table || after?.face ? Math.max(0, keep - 1) * geo.pitch : 0;
       const next = () => (i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP - held : y - (s.lines.length - 1) * geo.pitch);
-      const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.lines ?? []).slice(0, keep)];
+      const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       while ((y < geo.top || page().notes.length) && next() < floor(geo, count(bringing(soon, geo)))) turn();
     }
@@ -250,8 +260,18 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       draw(page(), line, x, y);
       y -= geo.pitch;
     };
-    const t = s.table;
-    if (t) {
+    const t = s.table, face = s.face;
+    if (face) {
+      // a person stands whole on one page where a page can hold them, the picture level with the words
+      const rows = faceRows(face, geo);
+      const used = () => !!(page().runs.length || page().images || page().notes.length);
+      while (y - (rows - 1) * geo.pitch < floor(geo, count(bringing(face.words, geo))) && rows <= pageLines(geo) && used()) turn();
+      const top = y, sheet = pages.length;
+      if (face.image) (page().images ??= []).push({ x: s.left, y: top + 9 - face.image.h, ...face.image });
+      y = top - Math.floor((rows - face.words.length) / 2) * geo.pitch;
+      face.words.forEach((l) => put(l, 1));
+      if (pages.length === sheet) y = top - rows * geo.pitch;
+    } else if (t) {
       // F2: a figure that doesn't fit at the foot of a page moves whole to the next; one longer than a page breaks between rows and says its column names again
       const keep = keepOf(t, geo);
       const used = () => !!(page().runs.length || page().images || page().notes.length);   // something stands on this page

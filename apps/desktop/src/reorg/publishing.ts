@@ -23,7 +23,8 @@ import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
 import type { PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers } from './footnotes';
-import { liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
+import { castFigures, liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
+import { castEntries } from '../store/worldSections';
 import { readyArt } from '../store/figureArt';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
@@ -62,6 +63,8 @@ export interface PubViewPart extends PubPart {
   figures?: readonly OutFigure[];
   /** its web markup with the figures' places still held, to be laid again once their images are had */
   webHeld?: string;
+  /** a Section that builds itself, built again from what is chosen: its figures and held markup with it (Characters with portraits), or the ones it had would stand against the new words */
+  builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string; figures?: readonly OutFigure[]; webHeld?: string } | null;
 }
 
 export interface PubDoc {
@@ -143,7 +146,15 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
     const body = nb && nb.notes.length > 0 ? writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) : out;
     const from = { ...counters };   // Publish's reading page counts the same figures again, from the same number
-    const lifted = prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE };
+    // Characters with portraits go out person by person, each with their picture (TRUST's castEntries); chosen again, the same person is the same figure, so a picture already fetched stays
+    const faces = new Map<string, OutFigure>();
+    const facedFor = (ids?: readonly string[]) => {
+      const made = builds ? castFigures(castEntries(hers, ids), figureWords(), stripLine) : null;
+      if (made) made.figures = made.figures.map((f) => { const key = `${f.id ?? ''}\n${f.said}`; return faces.get(key) ?? (faces.set(key, f), f); });
+      return made;
+    };
+    const faced = facedFor();
+    const lifted = faced ?? (prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
@@ -152,12 +163,19 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
+      view: faced ? putFigures(decorateMarkdownForCard(faced.text, null), faced.figures, 'html', inlineHtml) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
       empty: builds ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),
-      ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => { const made = withBuilt(hers, chosen, ids); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
+      ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
+        const made = withBuilt(hers, chosen, ids);
+        if (!made.text) return null;
+        const cast = facedFor(ids), f = exportPageFiles(cast ? { ...made, text: cast.text } : made), held = markdownToHtml(f.src);
+        if (!cast) return { md: f.md, txt: f.txt, src: f.src, html: held, figures: undefined, webHeld: undefined };
+        const put = (s: string, how: 'md' | 'txt' | 'html') => putFigures(s, cast.figures, how, inlineHtml);
+        return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
+      } } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),

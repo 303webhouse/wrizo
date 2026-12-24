@@ -22,7 +22,7 @@ const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'P
 
 const store = new Map();
 const persistence = {
-  getJournalEntries: () => [...store.values()], getJournalEntry: (id) => store.get(id), getProject: (id) => (id === 'doc' ? { id: 'doc', title: 'Draft One' } : null),
+  getJournalEntries: () => [...store.values()], getJournalEntry: (id) => store.get(id), getDeletedEntries: () => [], getProject: (id) => (id === 'doc' ? { id: 'doc', title: 'Draft One' } : null),
   isAutoSet: () => false, isUnborn: () => false, subscribe: () => () => {}, getSystemKind: () => null, isPairedPlanBoard: () => false,
 };
 const cache = new Map();
