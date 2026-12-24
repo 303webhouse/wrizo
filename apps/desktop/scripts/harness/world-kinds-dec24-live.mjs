@@ -137,7 +137,7 @@ await withHarness(async (app) => {
   await closeCard();
   const kept = await saved();
   ok('K6: a kind she made under the same name is kept as it is, and only the Card is added', J(defs(kept)) === J(['mine:Rule:Mine']) && cardsOf(kept, 'mine').length === 1 && !!hers && J(hers.rows) === J(['Mine']), { defs: defs(kept), hers });
-}, process.env.WR_DIST ? { dist: process.env.WR_DIST } : undefined);
+}, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 
 const passed = checks.filter((c) => c.pass).length;
 const clean = passed === checks.length && checks.length === WANT;
