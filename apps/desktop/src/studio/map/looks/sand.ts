@@ -4,16 +4,9 @@
 //   2D  the same land as lines: each height a ridge of sand, the coast a lip with its lines out to sea, the rivers dug
 // What lies on it is not drawn here: her ink, her places, and the woods and marshes when they come (they go between this picture and her ink).
 
-/** what a look needs of a land, at the picture's own size: each array is w * h, row by row from the top left */
-export interface Ground {
-  w: number; h: number;
-  /** how high each point is over the sea, 0 at the shore and under water, about 1 on the highest top */
-  high: Float32Array;
-  /** how far each point is from the shore, in this picture's pixels: more than 0 on land, less than 0 at sea */
-  shore: Float32Array;
-  /** the rivers' and streams' beds, 0 to 1: 1 in the middle of the bed */
-  bed: Float32Array;
-}
+// The land's own ground (heights, shores, lakes, rivers) is every look's: studio/map/ground.ts.
+import type { Ground } from '../ground';
+
 export type Rgb = readonly [number, number, number];
 /** the sand's five: in shadow, at rest, in the light, at the brightest, and under the sea */
 export interface Sand { lo: Rgb; mid: Rgb; hi: Rgb; top: Rgb; sea: Rgb }
@@ -39,7 +32,7 @@ function dunes(w: number, h: number, cell: number, seed: number): Float32Array {
 }
 
 /** a soft blur: three running averages each way, which is a bell curve near enough and costs the same at any width */
-export function soften(f: Float32Array, w: number, h: number, sigma: number): Float32Array {
+function soften(f: Float32Array, w: number, h: number, sigma: number): Float32Array {
   const r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2));
   let a = f, b: Float32Array = new Float32Array(f.length);
   const spare = new Float32Array(f.length), n = 1 / (2 * r + 1);
@@ -53,16 +46,33 @@ export function soften(f: Float32Array, w: number, h: number, sigma: number): Fl
   return b === a ? b : a;
 }
 
-/** the heights a ridge is drawn at in 2D, over the sea */
-const RIDGES = [0.07, 0.15, 0.24, 0.33, 0.42, 0.51, 0.6, 0.69, 0.78, 0.87, 0.96];
+/** the rivers' beds, 1 in the middle of each and 0 off it: thin where it rises, wide at its mouth */
+function beds(g: Ground, f: number): Float32Array {
+  const { w, h } = g.win, out = new Float32Array(w * h);
+  for (const river of g.rivers) {
+    const at = river.at, last = at.length / 2 - 1;
+    for (let i = 0; i < last; i += 1) {
+      const ax = at[2 * i], ay = at[2 * i + 1], dx = at[2 * i + 2] - ax, dy = at[2 * i + 3] - ay, d2 = dx * dx + dy * dy || 1, r = (1 + 0.9 * (river.from + ((river.to - river.from) * i) / last)) * f, reach = r + 1;
+      const x1 = Math.max(0, Math.floor(Math.min(ax, ax + dx) - reach)), x2 = Math.min(w - 1, Math.ceil(Math.max(ax, ax + dx) + reach)), y1 = Math.max(0, Math.floor(Math.min(ay, ay + dy) - reach)), y2 = Math.min(h - 1, Math.ceil(Math.max(ay, ay + dy) + reach));
+      for (let y = y1; y <= y2; y += 1) for (let x = x1; x <= x2; x += 1) {
+        const px = x + 0.5 - ax, py = y + 0.5 - ay, u = clamp((px * dx + py * dy) / d2, 0, 1), ex = px - u * dx, ey = py - u * dy, v = clamp(reach - Math.sqrt(ex * ex + ey * ey), 0, 1), k = y * w + x;
+        if (v > out[k]) out[k] = v;
+      }
+    }
+  }
+  return out;
+}
+
+/** the heights a ridge is drawn at in 2D, in map units over the sea: none on a plain, close where a range is */
+const RIDGES = [3.5, 8, 13.5, 20, 27, 34, 41, 48, 55, 62];
 
 export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
-  const { w, h, high, shore, bed } = g, n = w * h, f = h / 1000, raised = look.raised;
+  const { w, h } = g.win, { height, sea: off, lake, mere } = g, n = w * h, f = g.u, raised = look.raised, bed = beds(g, f);
   const slow = dunes(w, h, 190 * f, 7), fine = dunes(w, h, 42 * f, 11);
   const Z = new Float32Array(n), patch = new Float32Array(n), sea = new Float32Array(n);
   const lift = new Float32Array(n);
-  for (let k = 0; k < n; k += 1) lift[k] = Math.max(high[k] - 0.05, 0);
-  const near = soften(lift, w, h, Math.max(0.8, 2.4 * f)), wide = soften(lift, w, h, 10 * f);
+  for (let k = 0; k < n; k += 1) lift[k] = height[k];
+  const near = soften(lift, w, h, Math.max(0.7, 1.4 * f)), wide = soften(lift, w, h, 10 * f);
   const dug = soften(bed, w, h, Math.max(0.7, 1.6 * f)), banks = soften(bed, w, h, 6.5 * f);
   const wave = (2 * Math.PI) / (17 * f);
   for (let y = 0, k = 0; y < h; y += 1) for (let x = 0; x < w; x += 1, k += 1) {
@@ -72,13 +82,13 @@ export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
     patch[k] = m;
     let z = (slow[k] * 5.5 + fine[k] * 0.35) * f;
     if (m > 0.001) {
-      const s = shore[k] / f, lip = 7.5 * step(-6, 6, s) + 3.6 * Math.exp(-(((s - 9) / 5.4) ** 2)) - 3.4 * Math.exp(-(((s + 8) / 5.4) ** 2));
-      z += m * f * (lip - 11 * dug[k] + 5.5 * banks[k]);
+      const s = -off[k] / f, still = lake[k], m2 = mere[k] / f, lip = 7.5 * step(-6, 6, s) + 3.6 * Math.exp(-(((s - 9) / 5.4) ** 2)) - 3.4 * Math.exp(-(((s + 8) / 5.4) ** 2));
+      z += m * f * (lip - 11 * dug[k] + 5.5 * banks[k] - 5 * still + 3 * Math.exp(-(((m2 - 6) / 5.4) ** 2)));
       const out = step(-14, -40, s);
       sea[k] = m * out;
       if (raised) {
         const p = wave * (x * 0.34 + y * 0.94 + (slow[k] * 34 + fine[k] * 3.4) * f), rip = Math.sin(p) + 0.35 * Math.sin(2 * p + 0.8);
-        z += m * f * (near[k] * 46 + wide[k] * 36) + rip * f * m * (0.9 * out + 0.15 * (1 - out) * Math.exp(-wide[k] * 8));
+        z += m * f * (near[k] * 0.62 + wide[k] * 0.4) + rip * f * m * (0.9 * Math.max(out, still * 0.6) + 0.15 * (1 - out) * Math.exp(-wide[k] * 0.12));
       } else if (s < 0 && s > -76) {
         const lane = (-s - 5) / 11, d = (lane - Math.round(lane)) * 11;   // the coast's own lines, out to sea, each fainter
         if (lane > 0.5) z += m * f * 3.1 * Math.exp(-((d / 2.7) ** 2)) * (1 - step(46, 76, -s));
@@ -87,10 +97,11 @@ export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
     Z[k] = z;
   }
   if (!raised) {
+    const plain = soften(lift, w, h, 11 * f);   // the wear of the slopes is for the raised land: a line keeps to the lie of the ground
     // each height a ridge of sand: how far a point is from its line is its height over the line, by how steep the ground is there
     for (let y = 1; y < h - 1; y += 1) for (let x = 1, k = y * w + 1; x < w - 1; x += 1, k += 1) {
-      const v = near[k]; if (v < 0.03 || patch[k] < 0.01) continue;
-      const sx = near[k + 1] - near[k - 1], sy = near[k + w] - near[k - w], steep = Math.sqrt(sx * sx + sy * sy) / 2 + 1e-6;
+      const v = plain[k]; if (v < 2 || patch[k] < 0.01) continue;
+      const sx = plain[k + 1] - plain[k - 1], sy = plain[k + w] - plain[k - w], steep = Math.sqrt(sx * sx + sy * sy) / 2 + 1e-6;
       let best = 1e9; for (const r of RIDGES) { const d = Math.abs(v - r); if (d < best) best = d; }
       const away = best / steep / f; if (away < 9) Z[k] += patch[k] * f * 4.6 * Math.exp(-((away / 2.5) ** 2));
     }
