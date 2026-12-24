@@ -4,6 +4,7 @@
 //   RN3  typed, each ticked line strikes the old word and underlines the new, "Rename 7" and "Nothing changes until you press Rename."; nothing written
 //   RN4  the open page's places are underlined, its words and boxes untouched
 //   RN4b closing the menu takes the underlines off the page; opening it brings them back
+//   RN4c the underline has a second name for a dark page, each rule bare in the sheet, and it changes name when her page turns (Fable, Dec 23, 11:46 pm: the last light with something in front of it)
 //   RN5  an unticked place leaves the count, the button and the page's underline
 //   RN6  Escape closes the panel only; nothing written, no underline left
 //   RN7  Rename writes every ticked place in all three Sections, the page shows them, and the tab says what changed
@@ -22,7 +23,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN4b', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN12', 'RN11', 'RN0'];
+const NAMES = ['RN1', 'RN2', 'RN3', 'RN4', 'RN4b', 'RN4c', 'RN5', 'RN6', 'RN7', 'RN8', 'RN9', 'RN10', 'RN12', 'RN11', 'RN0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 // on Actions they go beside the results, so the run keeps them
@@ -62,7 +63,9 @@ await withHarness(async (app) => {
   const linesOf = (v) => v.map((x) => x && x.lines);
   const sheetWords = () => ev("[...document.querySelectorAll('.script-sheet .script-el')].map((e) => e.textContent)");
   const boxes = () => ev("[...document.querySelectorAll('.script-sheet .script-el')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })");
-  const lit = () => ev("[...((window.CSS && CSS.highlights && CSS.highlights.get('wz-rename')) || [])].map((r) => r.toString())");
+  // the underlines, whichever of the two names holds them (a dark page's are the pale ones, Dec 24). The reader this succeeds, verbatim:
+  //   const lit = () => ev("[...((window.CSS && CSS.highlights && CSS.highlights.get('wz-rename')) || [])].map((r) => r.toString())");
+  const lit = () => ev("['wz-rename', 'wz-rename-pale'].flatMap((n) => [...((window.CSS && CSS.highlights && CSS.highlights.get(n)) || [])].map((r) => r.toString()))");
   const panel = () => ev(`(() => { const p = document.querySelector('[data-rename]'); if (!p) return null; const q = (s) => p.querySelector(s); const txt = (s) => (q(s) ? q(s).textContent.trim() : null);
     return { old: q('[data-rename-old]')?.value, next: q('[data-rename-new]')?.value, focused: document.activeElement === q('[data-rename-new]'), count: txt('[data-rename-count]'), go: txt('[data-rename-go]'), note: txt('.wz-rn-note'),
       rows: [...p.querySelectorAll('[data-rename-place]')].map((r) => ({ scene: r.querySelector('.wz-rn-scene').textContent, line: r.querySelector('.wz-rn-line').textContent, on: r.querySelector('input').checked, was: [...r.querySelectorAll('.wz-rn-was')].map((e) => e.textContent), now: [...r.querySelectorAll('.wz-rn-now')].map((e) => e.textContent) })) }; })()`);
@@ -123,6 +126,13 @@ await withHarness(async (app) => {
   await press(await door(), 900);
   const litAgain = await lit(); const still = await panel();
   ok('RN4b closed, the menu takes the underlines with it; opened again, the panel and its lines are back', closed && litClosed.length === 0 && litAgain.length === 4 && !!still && still.next === 'Jonah', { closed, litClosed, litAgain, still: still && still.next });
+  const rules = await ev("[...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).map((r) => r.selectorText || '').filter((s) => s.includes('wz-rename'))");
+  const under = (n) => ev(`[...((window.CSS && CSS.highlights && CSS.highlights.get(${J(n)})) || [])].map((r) => r.toString())`);
+  const tone0 = await ev("document.documentElement.getAttribute('data-page')");
+  const turn = async (tone) => { await ev(`document.documentElement.setAttribute('data-page', ${J(tone)}); null`); await sleep(300); return { deep: await under('wz-rename'), pale: await under('wz-rename-pale') }; };
+  const dark = await turn('dark'); const light = await turn('light');
+  await ev(`document.documentElement.${tone0 === null ? "removeAttribute('data-page')" : `setAttribute('data-page', ${J(tone0)})`}; null`); await sleep(300);
+  ok('RN4c two names, each bare; her page turned dark, the underlines go under the pale one, and back', J([...rules].sort()) === J(['::highlight(wz-rename)', '::highlight(wz-rename-pale)']) && dark.deep.length === 0 && J(dark.pale) === J(l1) && J(light.deep) === J(l1) && light.pale.length === 0, { rules, tone0, dark, light });
   await untick('Count again');
   const p2 = await panel();
   const l2 = await lit();

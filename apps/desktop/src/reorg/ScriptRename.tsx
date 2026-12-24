@@ -21,11 +21,19 @@ function sceneNumbers(sections: readonly { id: string; elements: readonly Script
   return out;
 }
 
-/** Underline these stretches of the open sheet (by the element's place in the Section), drawn over the words without changing them. An empty list takes the lines off. */
-export function underlineOnSheet(spans: readonly { index: number; start: number; end: number }[]): void {
+// the underline's two names, one for light paper and one for a dark page (styles/57-script-elements.css says why the sheet asks the root nothing)
+const LIT = ['wz-rename', 'wz-rename-pale'] as const;
+let underlined: Range[] = [], pageWatch: MutationObserver | null = null;
+function paintUnderlines(): void {
   const registry = (window as unknown as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights;
   const Highlight = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
   if (!registry || !Highlight) return;
+  for (const name of LIT) registry.delete(name);
+  if (underlined.length) registry.set(LIT[document.documentElement.getAttribute('data-page') === 'dark' ? 1 : 0], new Highlight(...underlined));
+}
+
+/** Underline these stretches of the open sheet (by the element's place in the Section), drawn over the words without changing them. An empty list takes the lines off. */
+export function underlineOnSheet(spans: readonly { index: number; start: number; end: number }[]): void {
   const ranges: Range[] = [];
   for (const s of spans) {
     document.querySelectorAll<HTMLElement>(`.script-sheet .script-el[data-doc-index="${s.index}"]`).forEach((node) => {
@@ -38,7 +46,11 @@ export function underlineOnSheet(spans: readonly { index: number; start: number;
       }
     });
   }
-  if (ranges.length) registry.set('wz-rename', new Highlight(...ranges)); else registry.delete('wz-rename');
+  underlined = ranges;
+  // her page may turn dark while they are lit; nothing lit, nothing watched
+  if (ranges.length && !pageWatch) { pageWatch = new MutationObserver(paintUnderlines); pageWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page'] }); }
+  if (!ranges.length) { pageWatch?.disconnect(); pageWatch = null; }
+  paintUnderlines();
 }
 
 const LEAD = 28;   // characters kept before a name that stands far into its line

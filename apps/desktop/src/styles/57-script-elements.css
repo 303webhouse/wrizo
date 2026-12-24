@@ -104,9 +104,10 @@
 .wz-rn-done[data-rename-card] span{ color:var(--text-hi); font-size:var(--sz-menu-row-words); }
 .wz-rn-said{ margin:0; padding:0 8px; color:var(--text-mid); }
 .wz-name-row[data-made]{ box-shadow:inset 3px 0 0 var(--brass); background:color-mix(in srgb, var(--text-hi) 6%, transparent); }
-/* the places on the page, underlined by the browser's highlight layer: no word, line or caret moves. The app's day green on her paper, its night green on a dark page. */
-.script-sheet ::highlight(wz-rename){ text-decoration:underline 2px #256238; text-underline-offset:3px; }
-:root[data-page='dark'] .script-sheet ::highlight(wz-rename){ text-decoration-color:#7fb069; }
+/* the places on the page, underlined by the browser's highlight layer: no word, line or caret moves. The app's day green on her paper, its night green on a dark page. TWO NAMES, each rule BARE with its own
+   plain colour (reorg/ScriptRename.tsx picks by the page): a ::highlight() rule with anything in front of it is worked out again for every element the first key redraws (keyflip-live, L110). */
+::highlight(wz-rename){ text-decoration:underline 2px #256238; text-underline-offset:3px; }
+::highlight(wz-rename-pale){ text-decoration:underline 2px #7fb069; text-underline-offset:3px; }
 
 /* STORY BIBLE (PRESETS-B; reorg/StoryBible.tsx; picture menus-r2-03): her Cards in the Back menu, above the Notes tab's own list. Sizes are the Names tab's. */
 .wz-sb{ container:wz-sb / inline-size; display:flex; flex-direction:column; gap:18px; margin-bottom:18px; font-size:var(--sz-menu-row-words); }
