@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useClearOfMenus } from '../studio/useClearOfMenus';
 
 // BG1 — the Beginnings (docs/wrizo-alpha/p1-wave.md §BG1, S3: "one grammar").
 // ONE component, two surfaces: the empty board's row and the empty page's row
@@ -22,7 +23,7 @@ import { useEffect, type ReactNode } from 'react';
 
 export type BeginningKey =
   | 'newCard' | 'newPageCard' | 'loadDeck' | 'connectPage' | 'newLane'
-  | 'screenplay' | 'plan' | 'terrain';
+  | 'screenplay' | 'plan' | 'terrain' | 'draw';
 
 export interface BeginningDoor {
   key: BeginningKey;
@@ -33,6 +34,12 @@ export interface BeginningDoor {
 // Quiet 16px line glyphs, stroked in currentColor so the door's own olive (and
 // its hover) carries the icon with it — one color decision, not two.
 const GLYPH: Record<BeginningKey, ReactNode> = {
+  // A brush: Draw Terrain, on an empty Map.
+  draw: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M13.8 2.2 7.6 8.4M9 9.8l-1.6-1.6c-1.4-.3-2.8.4-3.3 1.7-.4 1.1-.3 2.3-1.9 3.6 2.1.6 4.3.3 5.5-.9.8-.8 1.1-1.8 1.3-2.8Z" />
+    </svg>
+  ),
   // Ground with its contours: Randomize Terrain, on an empty Map.
   terrain: (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
@@ -110,6 +117,9 @@ interface BeginningsRowProps {
 }
 
 export function BeginningsRow({ surface, doors, onDismiss, faded = false }: BeginningsRowProps) {
+  // an open side menu lies over the Board: the row stands in the middle of what it leaves (Fable, Dec 24: a Map's five doors ran under it on a laptop)
+  const row = useRef<HTMLDivElement>(null);
+  const under = useClearOfMenus(row), clear = surface === 'board' && (under.left > 0 || under.right > 0);
   useEffect(() => {
     if (!onDismiss) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onDismiss(); };
@@ -119,7 +129,7 @@ export function BeginningsRow({ surface, doors, onDismiss, faded = false }: Begi
 
   if (doors.length === 0) return null;
   return (
-    <div className={`wz-beginnings${faded ? ' wz-beginnings--faded' : ''}`} data-beginnings={surface} data-faded={faded ? 'true' : 'false'}>
+    <div className={`wz-beginnings${faded ? ' wz-beginnings--faded' : ''}`} data-beginnings={surface} data-faded={faded ? 'true' : 'false'} ref={row} data-clear={clear ? '' : undefined} style={clear ? under : undefined}>
       {doors.map(door => (
         <button
           key={door.key}

@@ -32,12 +32,12 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 16;
+const WANT = 18;
 if (!fs.existsSync(path.join(SRC, 'store', 'continuityRead.ts'))) {
   console.log('FAIL  src/store/continuityRead.ts does not exist yet\n\nCONTINUITY-READ-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
-const res = await build({ stdin: { contents: "export * from './store/continuityRead';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+const res = await build({ stdin: { contents: "export * from './store/continuityRead'; export { setCitePrinter, citePrinted } from './store/citeMarks';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 
 const T = '2026-04-01T00:00:00.000Z';
@@ -244,6 +244,21 @@ run('C15: a pair whose line she has changed is shown no longer; one only moved i
   const now = page('Then: Maren Oake is thirty-four. Later she says she is forty.');
   const left = m.stillFound(pairs, m.planRead(guardBoards, now), now);
   return [left.length === 1 && left[0].places[0].at === 6 && left[0].places[0].line === 'Maren Oake is thirty-four.', J(left.map(where))];
+});
+
+run('C17: her Page goes through the one door (Fable, Dec 24): a table as its label with no row raw, a picture with no file name, a cite as it prints and never as its code', () => {
+  m.setCitePrinter((id, p) => `(${id === 'src1' ? 'Oake' : id}${p ? `, ${p}` : ''})`);
+  const [a] = m.pageSent(page('They reached Varn at dusk [@src1].\n```figure:table Cargo\n| Port | Tonnes |\n| --- | --- |\n| Orrin | 12 |\n```\n![Dawn](file:ab12cd34){w=10 h=10}\nThe end.'));
+  return [a.id === 's1' && a.text.includes('dusk (Oake).') && a.text.includes('[Table 1]') && !/Orrin|file:|\[@/.test(a.text) && a.text.includes('The end.'), J(a.text)];
+});
+
+run('C18: a line that went out with its cite printed is found, and stands in the answer as she wrote it; her other lines are found as before', () => {
+  m.setCitePrinter(() => '(Oake)');
+  const boards = [board('a', P('v', 'Varn\nIt was noon when they came to Varn.'))], pg = page('First words here.\nThey reached Varn at dusk [@src1].\nLast words here.');
+  const plan = m.planRead(boards, pg);
+  const got = m.guardAnswer({ pairs: [{ kind: KIND, lines: ['They reached Varn at dusk (Oake).', 'It was noon when they came to Varn.'] }] }, plan, pg);
+  const at = got[0]?.places.find((x) => x.in === 'page');
+  return [got.length === 1 && !!at && at.line === 'They reached Varn at dusk [@src1].' && pg[0].text.slice(at.at, at.end) === at.line && m.stillFound(got, plan, pg).length === 1 && m.guardAnswer({ pairs: [{ kind: KIND, lines: ['They reached Varn at dawn (Oake).', 'It was noon when they came to Varn.'] }] }, plan, pg).length === 0, J(got)];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

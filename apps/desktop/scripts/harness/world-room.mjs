@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';   // the app as it ships: the harness keeps the old layout for a file that does not ask
 const { withHarness } = await import('../runtime-verify.mjs');
-const WANT = 23;
+const WANT = 25;
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
@@ -53,7 +53,7 @@ await withHarness(async (app) => {
     await q(`(() => {
       const make = (drawer, title, list) => { const set = window.wrizoCreateProject(title, 'creative'); window.wrizoSetProjectDrawer(set.id, drawer.id); for (const e of list) window.wrizoCreateJournalPage({ ...e, projectId: set.id, createdAt: '${T}', origin: 'project', source: 'page' }); };
       const road = window.wrizoCreateDrawer('The Salt Road'), bare = window.wrizoCreateDrawer('Letters'), half = window.wrizoCreateDrawer('New Land');
-      make(road, 'Chapters', [{ id: 'page-road', text: ${J(LONG)} },
+      make(road, 'Chapters', [{ id: 'page-road', text: ${J(LONG + '\nMaren Oake counted the hulls at dawn.')} },
         { id: 'board-cast', pageType: 'board', text: 'People', boxes: ${J([PERSON, P('maren', 'Maren Oake\nHarbourmaster. Counts every hull twice. #varn', 0.05), P('jory', 'Jory Oake\nMaren’s brother.', 0.2)])} },
         { id: 'board-time', pageType: 'board', text: 'Timeline', boxes: ${J([EVENT, E('abbey', 'The Glass Abbey is founded\nThe first ledger is begun.', 0.05, 'Ledger 371'), E('flood', 'The flood\nLow Hallow goes under.', 0.2, 'Ledger 398'), E('sluice', 'Hesper shuts the sluice', 0.35, 'Ledger 398'), E('home', 'Jory comes home', 0.5)])} },
         { id: 'board-crew', pageType: 'board', text: 'Crew', boxes: ${J([PERSON, P('bo', 'Bo Ferrow', 0.05)])} },
@@ -241,6 +241,22 @@ await withHarness(async (app) => {
   await app.type('Ilse'); await sleep(1500);
   const made = JSON.parse(await boards()).filter((b) => !before.includes(b.id));
   ok('R6: the empty place asks, makes nothing on a press, and exactly one Board at her first word', asks.includes('Who lives here?') && opened.length === before.length && made.length === 1 && made[0].text === 'People' && made[0].boxes.some((b) => b.cardKind === 'person' && b.text === 'Ilse'), J({ asks, opened: opened.length - before.length, made: made.map((b) => [b.text, b.boxes.filter((x) => x.kind === 'text').map((x) => x.text)]) }));
+  // the World's own Card asks both things, and Back from the Page she is taken to comes to the World (Fable, Dec 24, 12:04 am)
+  await seed('machina');
+  await openPage('page-road');
+  await click('[data-world-door]');
+  await waitSoft("!!document.querySelector('[data-world-card=\"maren\"]')", 'her people');
+  await click('[data-world-card="maren"]'); await sleep(900);
+  const rows = await q("(() => { const d = document.querySelector('[role=\"dialog\"]'); const a = d?.querySelector('[data-said-oncard-row]'), b = d?.querySelector('[data-left-open-row]'); if (!a || !b) return { said: !!a, open: !!b }; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return { said: true, open: true, gap: Math.round(y.top - x.bottom), words: a.textContent }; })()");
+  await shot('room-card-rows-1366');
+  ok('R9: the Card in the World has Where Did I Say That? above What Did You Leave Open?, 8 apart', rows.said && rows.open && rows.gap === 8, J(rows));
+  await click('[data-said-oncard-row]'); await sleep(700);
+  await q("document.querySelector('[role=\"dialog\"] [data-said-oncard] [data-said-line]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(300);
+  await click('[role="dialog"] [data-said-oncard] [data-said-line]'); await sleep(1800);
+  const there = await q("({ at: location.hash, back: (() => { const b = document.querySelector('[data-back-box], .wz-back-to-board'); return b ? (b.getAttribute('aria-label') || b.textContent) : null; })() })");
+  await click('[data-back-box]'); await sleep(1800);
+  const home = await q("({ at: location.hash, room: !!document.querySelector('[data-world]') })");
+  ok('R10: a press on a line takes her to the Page, and Back there comes to the World, not to the Board', /page-road/.test(there.at) && /World/.test(there.back ?? '') && /#\/world\//.test(home.at) && home.room, J({ there, home }));
 });
 
 const failed = checks.filter((c) => !c.pass);

@@ -9,16 +9,16 @@ import type { LookName } from './names';
 import { PLAIN } from './plain';
 
 export const SMALL_W = 300, SMALL_H = 228;
-export interface SmallWish { held: string; look: LookName; view?: '3d'; night: boolean; theme: string }
+export interface SmallWish { held: string; cover?: string; look: LookName; view?: '3d'; night: boolean; theme: string }
 
 const kept = new Map<string, HTMLCanvasElement>();
-export const smallKey = (w: SmallWish): string => `${w.look} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.theme} ${w.held}`;
+export const smallKey = (w: SmallWish): string => `${w.look} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.theme} ${w.cover === undefined ? '' : `=${w.cover}`} ${w.held}`;
 export const keptSmall = (w: SmallWish): HTMLCanvasElement | null => kept.get(smallKey(w)) ?? null;
 
 export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HTMLCanvasElement | null> {
   const had = keptSmall(wish);
   if (had) return had;
-  const { held, look, view, night } = wish;
+  const { held, cover, look, view, night } = wish;
   const small = document.createElement('canvas');
   small.width = SMALL_W; small.height = SMALL_H;
   const ctx = small.getContext('2d')!;
@@ -28,7 +28,7 @@ export async function smallPicture(paints: Painter, wish: SmallWish): Promise<HT
     ctx.translate((SMALL_W - full) / 2, 0);   // the middle of the sheet, as the other pictures are cut
     paint(ctx, drawLand(land, full, SMALL_H, { ...(view ? { view } : {}), night }));
   } else {
-    const picture = await paints.paint({ held, look, view, night, colours: coloursFor(look), w: SMALL_W, h: SMALL_H });
+    const picture = await paints.paint({ held, cover, look, view, night, colours: coloursFor(look), w: SMALL_W, h: SMALL_H });
     if (!picture) return null;
     const bytes = document.createElement('canvas');
     bytes.width = SMALL_W; bytes.height = SMALL_H;

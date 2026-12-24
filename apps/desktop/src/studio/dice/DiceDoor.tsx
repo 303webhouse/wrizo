@@ -1,6 +1,7 @@
 // STUDIO'S DICE: THE DOOR (TUTOR-B; Fable, Dec 22, 12:05 pm, on Nick's yes of 11:18 am). One small dice mark at the foot of a Board, laid over the canvas as the zoom bar is: it takes no room and nothing moves.
 // It opens the tray (studioDice.tsx), whose file is fetched on the first press and not before. Shut at every visit; nothing is remembered. No AI is called, so "No AI" leaves it alone.
-import { lazy, Suspense, useEffect, useState, type SyntheticEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useSilhouettesAsked } from '../people/askTray';
 import type { DiceHost } from './host';
 import { DieMark } from './dieMarks';
 
@@ -13,6 +14,10 @@ const keep = (e: SyntheticEvent) => e.stopPropagation();
 export function DiceDoor({ host, zTop, onOpen }: { host: DiceHost; zTop: number; onOpen?: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { onOpen?.(open); return () => onOpen?.(false); }, [open, onOpen]);   // the Board opens a Card at the side while the tray is up
+  // a Person Card's Silhouettes row asks: the tray comes up on its fifth tool (studio/people/askTray.ts)
+  const asked = useSilhouettesAsked(), seen = useRef(asked);
+  const [silhouettes, setSilhouettes] = useState(0);
+  useEffect(() => { if (asked === seen.current) return; seen.current = asked; setOpened(true); setOpen(true); setSilhouettes((n) => n + 1); }, [asked]);
   const [opened, setOpened] = useState(false);   // once fetched the tray stays with this Board, so a shut tray loses nothing she rolled
   return (
     <div className="wz-dice" onPointerDown={keep} onMouseDown={keep} onClick={keep} onDoubleClick={keep} onContextMenu={keep}>
@@ -22,7 +27,7 @@ export function DiceDoor({ host, zTop, onOpen }: { host: DiceHost; zTop: number;
       </button>
       {opened && (
         <Suspense fallback={null}>
-          <Tray host={host} open={open} zTop={zTop} onShut={() => setOpen(false)} />
+          <Tray host={host} open={open} zTop={zTop} onShut={() => setOpen(false)} silhouettes={silhouettes} />
         </Suspense>
       )}
     </div>

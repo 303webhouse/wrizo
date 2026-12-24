@@ -3,6 +3,7 @@ import { liveBoxes } from './boxTombstones';
 import { kindsOn } from './cardKinds';
 import { namedCards, nameKey } from './cardNames';
 import { plainLines } from './entryText';
+import { forEgress } from './forEgress';
 import { findNames } from './storyNames';
 import type { BibleBoard } from './storyBible';
 
@@ -19,6 +20,15 @@ import type { BibleBoard } from './storyBible';
 export const MAX_CARDS = 200;
 export const MAX_CARD_CHARS = 2000;
 export const MAX_PAIRS = 50;
+/** the road's own caps on the Page (TRUST's continuityDrops.ts, the same as What's Missing?): one press reads this much or nothing */
+export const MAX_PAGE_CHARS = 120_000;
+export const MAX_SECTIONS = 200;
+/** Why this Page cannot go as it stands, or null where it can. Said before anything is sent. */
+export function cannotGo(page: readonly { text: string }[]): 'empty' | 'long' | null {
+  const chars = page.reduce((n, s) => n + s.text.length, 0);
+  if (!page.some((s) => s.text.trim())) return 'empty';
+  return chars > MAX_PAGE_CHARS || page.length > MAX_SECTIONS ? 'long' : null;
+}
 const MIN_LINE = 6;
 /** What a contradiction can be about, STUDIO's six: the list the guard keeps. Any other kind drops the pair. */
 export const KINDS = ['kin', 'age', 'date', 'place', 'name', 'rule'] as const;
@@ -103,6 +113,9 @@ export function planRead(boards: readonly BibleBoard[], page: readonly { id: str
 /** What goes: each Card as it is sent, in order. The count shown is this list's length. */
 export const sentOf = (plan: ReadPlan): string[] => plan.items.map((i) => i.text);
 
+/** Her Page as it goes (Rule A, the one door out; Fable, Dec 24): a figure as its label and never what is in it, a cite as the open page prints it, no code of ours. */
+export const pageSent = (page: readonly { id: string; text: string }[]): { id: string; text: string }[] => page.map((s) => ({ id: s.id, text: forEgress(s.text) }));
+
 /** A place in her words, with the line itself: in the Page (its Section and where) or in a Card as it was sent (its Board, the Card and where in `ReadItem.text`). */
 export type Place = ({ in: 'page'; section: string } | { in: 'card'; board: string; card: string }) & { at: number; end: number; line: string };
 /** Two or three places that may not agree: at least one on the Page and at least one in a Card. */
@@ -113,6 +126,8 @@ const usable = (line: unknown): line is string => typeof line === 'string' && li
 
 function onPage(line: string, page: readonly { id: string; text: string }[]): Place | null {
   for (const s of page) { const at = s.text.indexOf(line); if (at >= 0) return { in: 'page', section: s.id, at, end: at + line.length, line }; }
+  // a line with a cite went out as it prints: it is known by what her own line went out as, and stands in the answer as she wrote it
+  for (const s of page) for (const own of s.text.split('\n')) if (own.includes('[@') && forEgress(own).includes(line)) { const at = s.text.indexOf(own); return { in: 'page', section: s.id, at, end: at + own.length, line: own }; }
   return null;
 }
 function inCard(line: string, plan: ReadPlan): Place | null {

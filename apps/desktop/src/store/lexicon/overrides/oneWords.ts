@@ -530,6 +530,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   analyzeAskStrayOne: "{n} Section is on no Plan row. Does the Plan need it, or does the book?",
   analyzeAskStrayMany: "{n} Sections are on no Plan row. Does the Plan need them, or does the book?",
   planNoSection: 'no Section',
+  planHasPart: 'Has a Section',
   planFootCount: '{n} of {total} rows have Sections',
   planFootCountOne: '{n} of 1 row has a Section',
   planSecMade: '{n} rows added from your Sections.',
