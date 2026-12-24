@@ -27,14 +27,26 @@ function grow(el: Figure, from: Seed, ms: number): Animation | null {
   return el.animate([{ transformOrigin: origin, transform: `translate(${(b.x - a.x) / unit}px, ${(b.y - a.y) / unit}px) scale(${k})` }, { transformOrigin: origin, transform: 'none' }], { duration: ms, easing: EASE });
 }
 
+/** NOMAD'S ARRIVAL (NOMAD; Fable, Dec 24, 10:15 am): from the World or a Card she comes up over the crest of the dune as the moon rises behind her. The sheet is cut at her ground line while she climbs. */
+function overTheCrest(root: Element, el: Figure, ms: number): Animation[] {
+  const sheet = (el instanceof SVGElement ? el.ownerSVGElement : el) as Element | null, fig = root.querySelector('[data-who-fig]');
+  if (!sheet || !fig) return [];
+  const r = el.getBoundingClientRect(), box = sheet.getBoundingClientRect(), below = Math.max(0, box.bottom - r.bottom), up = Math.min(r.height * 0.34, 220), side = 'inset(-400px -400px';
+  const opts = { duration: ms, easing: EASE };
+  return [
+    sheet.animate([{ clipPath: `${side} ${below + up}px)`, transform: `translateY(${up}px)`, opacity: 0.2 }, { clipPath: `${side} ${below + up * 0.3}px)`, transform: `translateY(${up * 0.3}px)`, opacity: 1, offset: 0.35 }, { clipPath: `${side} ${below}px)`, transform: 'none', opacity: 1 }], opts),
+    fig.animate([{ transform: `translateY(${up * 0.4}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { ...opts, pseudoElement: '::before' }),
+  ];
+}
+
 /** the figure she comes to grows out of `from`, the words behind it; the returned end() finishes all of it at once */
 export function arrive(root: Element, from: Seed): (() => void) | null {
   const el = figureOf(root);
   if (!el) return null;
   if (prefersReducedMotion() || typeof el.animate !== 'function') return () => {};
   const ms = from.turn ? TURN_MS : ARRIVE_MS, moves: Animation[] = [];
-  const g = grow(el, from, ms);
-  if (g) moves.push(g);
+  if (!from.turn && document.documentElement.dataset.theme === 'nomad') moves.push(...overTheCrest(root, el, ms));
+  else { const g = grow(el, from, ms); if (g) moves.push(g); }
   if (!from.turn) for (const part of root.querySelectorAll('[data-who-words]')) moves.push(part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms - 120, delay: 120, fill: 'backwards' }));
   const end = () => { moves.forEach((a) => a.finish()); off(); };
   const off = () => { window.removeEventListener('keydown', end, true); window.removeEventListener('pointerdown', end, true); };

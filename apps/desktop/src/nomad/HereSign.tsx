@@ -31,7 +31,7 @@ export function HereSign() {
 
   // is there a rail on this surface, and what is the place called? read on arrival, on each route and every two seconds (no key, no frame loop)
   useEffect(() => {
-    const look = () => { const el = document.querySelector('.wz-reorg-rail'); setRail(!!el); const inWorld = location.hash.startsWith('#/world/'); setWorld(inWorld); if (el) setPlace(inWorld ? t('worldRoom') : placeName(template)); setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'); };
+    const look = () => { const el = document.querySelector('.wz-reorg-rail'); setRail(!!el); const inWorld = /^#\/(world|who)\//.test(location.hash); setWorld(inWorld); if (el) setPlace(inWorld ? t('worldRoom') : placeName(template)); setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'); };
     const later = () => { foldAll(); window.setTimeout(look, 150); window.setTimeout(look, 700); };
     look();
     window.addEventListener('hashchange', later);

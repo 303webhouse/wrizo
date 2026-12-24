@@ -2,8 +2,9 @@
 import { plansOn } from '../../store/plansGate';
 import type { Seed } from './arrive';
 
-/** Machina first (Fable, Dec 24: "a theme that is not dressed yet has no door to it") */
-export const characterOn = (theme: string): boolean => theme === 'machina' && plansOn(theme);
+/** Machina first (Fable, Dec 24: "a theme that is not dressed yet has no door to it"); Nomad's dress is styles/nomad-character.css */
+const DRESSED: readonly string[] = ['machina', 'nomad'];
+export const characterOn = (theme: string): boolean => DRESSED.includes(theme) && plansOn(theme);
 export const characterPath = (boardId: string, cardId: string): string => `/who/${boardId}/${cardId}`;
 export const WHO = 'who:';
 export const fromCharacter = (boardId: string, cardId: string): string => `${WHO}${boardId}:${cardId}`;
