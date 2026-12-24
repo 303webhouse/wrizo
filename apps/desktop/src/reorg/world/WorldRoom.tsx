@@ -130,7 +130,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 
 /** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
 interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
-interface Seat { top: number; right: number; width: number; height: number }
+interface Seat { top: number; right: number; width: number; bottom: number }
 
 const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
 
@@ -220,14 +220,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     const at = table?.querySelector<HTMLElement>(`[data-world-panel="${seatSlot}"] [data-world-body]`);
     if (!at) return;
     const r = at.getBoundingClientRect();
-    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), height: Math.round(r.height) });
+    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), bottom: Math.round(window.innerHeight - r.bottom) });   // its foot goes to the pop-up too, so the Card fills the body with nothing written on the page's root
   };
   useLayoutEffect(() => { if (open) seatAt(); }, [open?.card, tier, width, seatSlot]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // the pop-up is drawn at the body's root: its height is handed to it there
-  useLayoutEffect(() => {
-    if (open && seat) document.body.style.setProperty('--wz-seat-h', `${seat.height}px`);
-    return () => { document.body.style.removeProperty('--wz-seat-h'); };
-  }, [open?.card, seat]);
 
   // ---- the opened Card's words: held for a moment, written on close, on the timer, on leaving and on the sign-out flush ----
   const openRef = useRef(open);
