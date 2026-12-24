@@ -296,12 +296,23 @@ export function roll(shape: Shape, seed: number, side?: Side): Land {
   for (let again = 1; again < 10 && !holds(shape, way, land.z); again += 1) land = cast(shape, (seed + again * 7919) | 0, way, again >= 4);
   return land;
 }
+/** the value that would stand at `k` were these sorted; the list is left part-sorted */
+function nth(v: Float64Array, k: number): number {
+  let low = 0, high = v.length - 1;
+  while (low < high) {
+    const pivot = v[(low + high) >> 1];
+    let i = low, j = high;
+    while (i <= j) { while (v[i] < pivot) i += 1; while (v[j] > pivot) j -= 1; if (i <= j) { const t = v[i]; v[i] = v[j]; v[j] = t; i += 1; j -= 1; } }
+    if (k <= j) high = j; else if (k >= i) low = i; else break;
+  }
+  return v[k];
+}
 /**
  * Mountains (Fable, Dec 23, 3:37 pm): two or three long ranges to a land, their hills gathered to them, high enough for a river to come out of. Each starts at ground well inland, away from the others, runs the way the
  * land runs longest there, bending as it goes, and stops short of the sea. Only dry ground is raised, so what is land and what is water stays as it was drawn.
  */
 function ranges(raw: Float64Array, share: number, seed: number): void {
-  const N = W * H, level = Float64Array.from(raw).sort()[Math.floor((1 - share) * (N - 1))];
+  const N = W * H, level = nth(Float64Array.from(raw), Math.floor((1 - share) * (N - 1)));
   // how far each point lies from water, in heights: two sweeps, straight steps and cornerwise ones
   const far = new Float64Array(N);
   for (let c = 0; c < N; c += 1) far[c] = raw[c] > level ? 999 : 0;
@@ -309,11 +320,18 @@ function ranges(raw: Float64Array, share: number, seed: number): void {
   for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) { const c = y * W + x; near(c, x, y, -1, 0); near(c, x, y, 0, -1); near(c, x, y, -1, -1); near(c, x, y, 1, -1); }
   for (let y = H - 1; y >= 0; y -= 1) for (let x = W - 1; x >= 0; x -= 1) { const c = y * W + x; near(c, x, y, 1, 0); near(c, x, y, 0, 1); near(c, x, y, 1, 1); near(c, x, y, -1, 1); }
   const roll = dice(seed ^ 0x5a17), want = roll() < 0.5 ? 2 : 3;
-  const deep: [number, number][] = [];
-  for (let c = 0; c < N; c += 1) { const x = c % W, y = (c - x) / W; if (far[c] >= 3 && x > 6 && x < W - 7 && y > 5 && y < H - 6) deep.push([Math.min(far[c], 12) + noise(seed + 7, x / 9, y / 9) * 14, c]); }
-  deep.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  // how good a heart each height would make (below zero: none), then the best in turn, each well away from those before
+  const deep = new Float64Array(N).fill(-1), lie = field(seed + 7, 1);
+  for (let c = 0; c < N; c += 1) { const x = c % W, y = (c - x) / W; if (far[c] >= 3 && x > 6 && x < W - 7 && y > 5 && y < H - 6) deep[c] = Math.min(far[c], 12) + lie(x / 9, y / 9) * 14; }
   const hearts: [number, number][] = [];
-  for (const [, c] of deep) { if (hearts.length >= want) break; const x = c % W, y = (c - x) / W; if (hearts.every(([a, b]) => long(a - x, b - y) > 26)) hearts.push([x, y]); }
+  while (hearts.length < want) {
+    let best = -1;
+    for (let c = 0; c < N; c += 1) if (deep[c] >= 0 && (best < 0 || deep[c] > deep[best])) best = c;
+    if (best < 0) break;
+    const x = best % W, y = (best - x) / W;
+    deep[best] = -1;
+    if (hearts.every(([a, b]) => long(a - x, b - y) > 26)) hearts.push([x, y]);
+  }
   // a range may run right to the shore, and stands there as a cliff
   const dry = (x: number, y: number) => x >= 0 && y >= 0 && x <= W - 1 && y <= H - 1 && far[Math.round(y) * W + Math.round(x)] >= 1;
   const WAYS: [number, number][] = [[1, 0], [0.92, 0.38], [0.71, 0.71], [0.38, 0.92], [0, 1], [-0.38, 0.92], [-0.71, 0.71], [-0.92, 0.38]];
@@ -335,7 +353,7 @@ function ranges(raw: Float64Array, share: number, seed: number): void {
     // as broad as there is room for: a range on a small island is a narrow, steep one
     return { wide: Math.max(4.2, Math.min(8.3, far[hy * W + hx] * 0.85)), line: [...walk(-1).reverse(), [hx, hy] as [number, number], ...walk(1)] };
   });
-  const spur = field(seed + 53, 3), peaks = field(seed + 67, 3), folds = field(seed + 79, 3);
+  const spur = field(seed + 53, 2), peaks = field(seed + 67, 2), folds = field(seed + 79, 2);
   for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
     const c = y * W + x;
     if (raw[c] <= level) continue;
@@ -343,7 +361,10 @@ function ranges(raw: Float64Array, share: number, seed: number): void {
     const ragged = 1 + (spur(x / 5, y / 5) - 0.5) * 1.5;
     let height = 0;
     for (const { wide, line } of spines) for (let i = 0; i + 1 < line.length; i += 1) {
-      const [d, t] = toSegment(x, y, line[i], line[i + 1]), p = unit(1 - (d * ragged) / wide);
+      // most stretches are too far off to raise this point at all: said before any root is taken
+      const [ax, ay] = line[i], reach = wide / ragged + 2;
+      if (x - ax > reach || ax - x > reach || y - ay > reach || ay - y > reach) continue;
+      const vx = line[i + 1][0] - ax, vy = line[i + 1][1] - ay, t = unit(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)), p = 1 - (long(x - ax - t * vx, y - ay - t * vy) * ragged) / wide;
       if (p <= 0) continue;
       // lower toward the two ends
       const along = i + t, ends = Math.min(1, 0.65 + Math.min(along, line.length - 1 - along) / 4);
