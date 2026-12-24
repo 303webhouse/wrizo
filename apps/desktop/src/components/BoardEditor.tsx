@@ -75,6 +75,7 @@ import { BookFlip, BookThumbs } from './BookViews';
 import { hasKinds } from '../store/cardTable';
 import { kindsOn } from '../store/cardKinds';
 import { PeopleChartView, type Beside } from '../reorg/PeopleChartView';
+import { webOn } from '../studio/web/hands';
 import { CardTable } from '../reorg/CardTable';
 import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, namedKindOf, openingViewOf, withNamedKind, KIND_VIEW, type BoardView, type NamedKind } from '../store/boardKind';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
@@ -170,6 +171,7 @@ const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that 
 const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
 const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
 const MapLooks = lazy(() => import('../studio/map/looks/MapLooks'));   // and, once it keeps a land, 2D, 3D and Look (MAPS)
+const WebView = lazy(() => import('../studio/web/WebView'));   // the Web, one more view of a Board (VISUAL-B)
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
 // ever arrive via a port (J4 Slice 2) or, AB4 S2/S5, a pin (a membership
@@ -288,7 +290,9 @@ export function BoardEditor({ id }: { id: string }) {
   const tableHere = plansOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
   // THE PEOPLE CHART (Part C): one more view where a Board holds the Person kind, read from the Board, never saved; in every theme that has Plans (Fable, Dec 22, 7:32 pm: "the chart in the other three themes")
   const chartHere = tableHere && kindsOn(boxes).some((k) => k.id === 'person' || k.name.trim().toLowerCase() === 'person');
-  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : [])];
+  // the Web (VISUAL-B, Dec 24): a Board of hers with two Cards or more; a Map draws its own
+  const webHere = webOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && namedKind !== 'map' && boxes.filter((b) => b.kind === 'text').length >= 2;
+  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : []), ...(webHere ? ['web' as const] : [])];
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
   const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
   const boardMode: BoardView = inkArrival && offeredViews.includes('open') ? 'open' : offeredViews.includes(boardModeRaw) ? boardModeRaw : offeredViews.includes(homeView) ? homeView : offeredViews[0];
@@ -315,11 +319,11 @@ export function BoardEditor({ id }: { id: string }) {
   const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterAll.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
   useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
   useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
-  useEffect(() => { if (boardMode === 'table' || boardMode === 'chart') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
+  useEffect(() => { if (boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
   // the Card that stands beside the chart goes when the chart does
   const [chartAt, setChartAt] = useState<Beside | null>(null);
   const wasChartRef = useRef(false);
-  useEffect(() => { if (wasChartRef.current && boardMode !== 'chart') setPopupBoxId(null); wasChartRef.current = boardMode === 'chart'; }, [boardMode]);
+  useEffect(() => { if (wasChartRef.current && boardMode !== 'chart' && boardMode !== 'web') setPopupBoxId(null); wasChartRef.current = boardMode === 'chart' || boardMode === 'web'; }, [boardMode]);
   useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
@@ -884,7 +888,7 @@ export function BoardEditor({ id }: { id: string }) {
     // it open on the next flip back to OPEN. Those two projections have their own
     // card affordances (OUTLINE edits text inline; STORYBOARD orders), so the card
     // simply arrives there.
-    if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(box.id);
+    if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') setPopupBoxId(box.id);
   };
 
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
@@ -1934,7 +1938,7 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} current={boardMode} onPick={setBoardMode} />}
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
       <button
         type="button"
         className="board-door"
@@ -2042,6 +2046,12 @@ export function BoardEditor({ id }: { id: string }) {
     : boardMode === 'chart' ? (
       <>
         <PeopleChartView boxes={boxes} boardId={id} open={popupBoxId} onOpen={(cardId, at) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(at ?? null); setPopupBoxId(cardId); }} />
+        {cardBox}
+      </>
+    )
+    : boardMode === 'web' ? (
+      <>
+        <Suspense fallback={null}><WebView boxes={boxes} boardId={id} onOpen={(cardId) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(null); setPopupBoxId(cardId); }} /></Suspense>
         {cardBox}
       </>
     )

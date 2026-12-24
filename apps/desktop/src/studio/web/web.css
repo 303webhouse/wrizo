@@ -1,0 +1,47 @@
+/* THE WEB (VISUAL-B; links-web-index-brief-dec24.md, A): the sheet, the names, the panel and the legend are one frame for every theme; a theme names its colors on .wz-web and its hand draws with them. NOMAD's hand
+   brings its own. 2560 first, 1366 by the smaller sizes. */
+.wz-web{ position:relative; width:100%; min-width:0; overflow:hidden; font-family:var(--font-chromeLabel); font-size:17px;
+  --web-ink:var(--text-hi); --web-quiet:var(--text-mid); --web-tie:var(--ink-border-strong); --web-lit:var(--orange); --web-panel:var(--ink-800);
+  --web-person:#5B8FC4; --web-place:#7FA888; --web-house:#B9747E; --web-event:#C9A94E; --web-other:#86A5C2; }
+@media (max-width:1999px){ .wz-web{ font-size:13.5px; } }
+.wz-web-empty{ margin:22vh auto 0; max-width:44ch; text-align:center; color:var(--web-quiet); font-size:inherit; }
+.wz-web-sheet{ display:block; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; }
+.wz-web-sheet:active{ cursor:grabbing; }
+.wz-web-tie{ fill:none; stroke:var(--web-tie); stroke-width:1.2; }
+.wz-web-tie-lit{ stroke:var(--web-lit); stroke-width:1.8; }
+.wz-web-pad{ fill:var(--web-tie); }
+.wz-web-pad-lit{ fill:var(--web-lit); }
+.wz-web-leaf{ fill:var(--web-leaf, var(--web-place)); opacity:.8; }
+.wz-web-leaf-lit{ fill:var(--web-lit); }
+.wz-web-k-person{ --web-kind:var(--web-person); } .wz-web-k-place{ --web-kind:var(--web-place); } .wz-web-k-house{ --web-kind:var(--web-house); }
+.wz-web-k-event{ --web-kind:var(--web-event); } .wz-web-k-other{ --web-kind:var(--web-other); }
+.wz-web-disc{ fill:var(--web-kind); }
+.wz-web-core{ fill:var(--web-panel); }
+.wz-web-facering{ fill:var(--web-panel); stroke:var(--web-kind); stroke-width:2.5; }
+.wz-web-wreath{ fill:none; stroke:var(--web-kind); stroke-width:1.6; stroke-dasharray:4 3; }
+.wz-web-open{ fill:none; stroke:var(--web-lit); stroke-width:2.2; }
+.wz-web-name{ fill:var(--web-ink); font-weight:500; pointer-events:none; }
+.wz-web-name-open{ font-weight:700; }
+.wz-web-quiet{ opacity:.3; }
+/* a name with no free place waits for the pointer, or for its dot to be lit */
+.wz-web-waits{ visibility:hidden; }
+.wz-web-name-lit.wz-web-waits, .wz-web-name-open.wz-web-waits{ visibility:visible; }
+.wz-web-press{ fill:transparent; cursor:pointer; outline:none; }
+.wz-web-press:focus-visible{ stroke:var(--web-lit); stroke-width:2; }
+.wz-web-panel{ position:absolute; top:12px; right:12px; display:flex; flex-direction:column; gap:6px; min-width:15em; max-width:24em; padding:12px 16px; background:var(--web-panel); color:var(--web-ink); }
+.wz-web-panel strong{ font-size:1.08em; overflow-wrap:anywhere; }
+.wz-web-panel > span{ color:var(--web-quiet); font-size:.92em; }
+.wz-web-acts{ display:flex; gap:8px; margin-top:4px; }
+.wz-web-acts button{ padding:6px 12px; border:0; background:color-mix(in srgb, var(--web-ink) 12%, transparent); color:var(--web-ink); font:inherit; font-size:.95em; cursor:pointer; }
+.wz-web-acts button:hover{ background:color-mix(in srgb, var(--web-lit) 30%, transparent); }
+.wz-web-acts button:focus-visible{ outline:2px solid var(--web-lit); outline-offset:1px; }
+.wz-web-legend{ position:absolute; left:14px; bottom:10px; display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--web-quiet); font-size:.85em; pointer-events:none; }
+.wz-web-legend i{ display:inline-block; width:.75em; height:.75em; margin-right:6px; border-radius:50%; background:var(--web-kind); }
+/* Arbor: the Board's own wood and paper */
+:root[data-theme='plateau'] .wz-web{ font-family:var(--font-prose); --web-ink:var(--text-hi); --web-quiet:var(--text-mid); --web-tie:#8A6A43; --web-lit:var(--brass); --web-panel:var(--ink-900); --web-leaf:#6F8F4E;
+  --web-person:#C9905A; --web-place:#7E9C62; --web-house:#B8645A; --web-event:#D2AE55; --web-other:#A89878; }
+/* Flux: the circuit, lit in the glow */
+:root[data-theme='flux'] .wz-web{ font-family:'Rajdhani', var(--font-chromeLabel); letter-spacing:.02em; --web-tie:var(--flux-glow-deep); --web-lit:var(--flux-glow); --web-panel:var(--ink-800);
+  --web-person:#57D0F5; --web-place:#7FE3B0; --web-house:#E88BC4; --web-event:#FFD166; --web-other:#9FB8D0; }
+:root[data-theme='flux'] .wz-web-tie-lit{ filter:drop-shadow(0 0 4px var(--flux-glow)); }
+:root[data-theme='flux'] .wz-web-legend i{ border-radius:0; }

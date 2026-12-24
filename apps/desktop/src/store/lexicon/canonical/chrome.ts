@@ -3178,4 +3178,15 @@ export const CANONICAL_CHROME = {
   whereSaidAnd: "{a} and {b}",
   whereSaidNone: "No lines name {name} yet.",
   whereSaidNoCards: "No People or Places yet.",
+  // THE WEB (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
+  boardModeWeb: "Web",
+  webEmpty: "Connect two Cards, or give one a Parent or a Home, and the Web begins.",
+  webTieOne: "1 Tie",
+  webTies: "{n} Ties",
+  webNamedNone: "Named in No Page Yet",
+  webNamedOne: "Named in 1 Page",
+  webNamed: "Named in {n} Pages",
+  webOpenCard: "Open Card",
+  webOnly: "Show Only These",
+  webAll: "Show All",
 } satisfies Partial<Record<DeskTermId, string>>;

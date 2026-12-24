@@ -11,7 +11,7 @@ import { FluxStackTab } from '../flux3/FluxStack';
 // icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it. Flux's Stack too.
 
 const WORD: Record<BoardView, DeskTermId> = {
-  open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable', chart: 'viewLineage',
+  open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs', table: 'boardModeTable', chart: 'viewLineage', web: 'boardModeWeb',
 };
 
 const PATH: Record<BoardView, string> = {
@@ -24,15 +24,19 @@ const PATH: Record<BoardView, string> = {
   table: 'M3 3h12v12H3zM3 7h12M3 11h12M8 7v8',
   // three circles joined (the Wrizors' Lineage mark; Nick's defaults, Dec 22)
   chart: 'M9 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM4 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM14 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM8 5.7L5 12.3M10 5.7l3 6.6M6 14h6',
+  // one dot in the middle and three about it, joined (the Web; the dots are filled below)
+  web: 'M9 9.5L4 4.5M9 9.5L14.5 6M9 9.5L7.5 15M14.5 6L15 12.5M15 12.5L7.5 15',
 };
+
+const WEB_DOTS = [[9, 9.5, 2], [4, 4.5, 1.4], [14.5, 6, 1.4], [15, 12.5, 1.2], [7.5, 15, 1.4]].map(([x, y, r]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join('');
 
 export function ViewIcon({ view }: { view: BoardView }) {
   return (
-    <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATH[view]} /></svg>
+    <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATH[view]} />{view === 'web' && <path fill="currentColor" d={WEB_DOTS} />}</svg>
   );
 }
 
-export function ShowAs({ kind, deck, narrow, table, chart, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
+export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -43,7 +47,7 @@ export function ShowAs({ kind, deck, narrow, table, chart, current, onPick }: { 
     setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) });
   };
   const hideTip = () => setTip(null);
-  const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : [])];
+  const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : [])];
   if (views.length < 2) return null;
   return (
     <div className="show-as" role="group" aria-label={t('showAsLabel')}>
