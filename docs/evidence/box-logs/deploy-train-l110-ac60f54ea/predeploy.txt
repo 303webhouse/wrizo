@@ -1,0 +1,8 @@
+﻿L110 predeploy 2026-12-24 00:55:55 -07:00
+head ac60f54ea933e0d232656a3323f73978d287e32d  tree 8422d12b  origin/main 0b452b9c0 (adds no app code to this head)
+tracked dirty: 0
+server/package diff vs live L109 805518280: none; no migrations
+local bundle index-BgMICMMA.js = hosted build of the same source (51539339412); live before: index-DFA1EihP; smoke before 6/6
+pair: default 51512805614 and parked 51518096451 on fa57b3855; all 24 shards read; both shard 8s cancelled at 90 minutes, every file finished with a verdict
+reds, each mended and green on both legs: 51527207278 (dacff2176), 51527537193 (4213e09e8), 51529863962 (b427f0a5a, Fable's first-key patch), 51530567681 (ac60f54ea), 51539339412 (ink-swatches-sync P2a once on parked); where-said-live D13 is the known time; browserless green on ac60f54ea
+typing table: at 50,000 words level with L109 on like machines (eight passes of Draft and Revise); Fable Dec 23 11:46 and 11:56 pm: deploys on chat 1's own reading
