@@ -13,6 +13,8 @@
 //   L10 the door draws in a worker of its own file and loads none of the drawing
 //   L11 each map's painter: a newer wish drops the one being drawn; a worker that cannot start or fails answers "no picture"
 //   L12 the look in force: her pick, else the theme's own
+//   L13 under a look the sheet takes that look's paper
+//   L14 the Sea Chart's hills round a hollow or a flat top go on up to a crest
 //   M*  each reading goes red on a picture spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-looks-unit.mjs
 import fs from 'node:fs';
@@ -305,6 +307,23 @@ for (const name of NAMES) {
   const wrong = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(`:root:root .board-canvas:has(> canvas[data-map-look='${look}']){ background:${c.paper} !important; }`)).map(([look]) => look);
   ok(wrong(css).length === 0, 'L13 under a look the sheet takes that look\'s paper', wrong(css).join(', '));
   ok(wrong(css.replace(/ !important; \}/g, '; }')).length === Object.keys(LOOK_COLOURS).length, 'M13 a paper the app\'s own sheet would override is caught');
+}
+
+// ---- L14 ----
+// the Sea Chart's hills close round a hollow or a flat top: the ground goes on up to a crest, and no ring stands with a bare middle (Fable, Dec 23, 9:22 pm). On grounds made by hand, a point to a map unit
+{
+  const { crested = () => null } = load('map/looks/chart'), W = 240, H = 200, cx = 120, cy = 100, mid = cy * W + cx;
+  const made = (at) => {
+    const height = new Float32Array(W * H), sea = new Float32Array(W * H).fill(-100);
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) height[y * W + x] = at(Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)), x, y);
+    return { win: { w: W, h: H, k: 1, x0: 0, y0: 0 }, u: 1, height, sea };
+  };
+  const after = (g) => { const z = crested(g); return z ? z[mid] : NaN; };
+  const ring = made((r) => (r > 22 && r < 40 ? 60 : 4)), mesa = made((r) => (r < 36 ? 70 : 4));
+  const plain = made(() => 4), ridge = made((r, x, y) => (Math.abs(y - cy) < 8 ? 60 : 4));
+  ok(after(ring) >= 60, 'L14 inside a ring of hills the ground is raised to their height and on', after(ring).toFixed(1));
+  ok(after(mesa) >= 76, 'L14 a flat top goes on up to a crest', after(mesa).toFixed(1));
+  ok(after(plain) === 4 && after(ridge) === 60, 'M14 a plain and a single ridge are left as they are', `${after(plain)} and ${after(ridge)}`);
 }
 
 verdict();
