@@ -61,6 +61,7 @@ import { citesIn, printCites, setCitePrinter } from '../store/citeMarks';
 import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
+import { readFigures } from '../store/figures';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
@@ -731,6 +732,8 @@ function PageEditorView({ id }: { id: string }) {
   }, [joinFrom]);
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
+  // how many figures and tables the Sections above this one hold: the page's own numbers (CSS counters, styles/63-figures.css) start after them; worked out, never saved
+  const [figuresBefore, setFiguresBefore] = useState<{ f: number; t: number }>({ f: 0, t: 0 });
   // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
   const baseRef = useRef(notesBefore);
   baseRef.current = notesBefore;
@@ -761,6 +764,21 @@ function PageEditorView({ id }: { id: string }) {
       const chicago = layoutStyleFor(styleGuideOf(id) ?? 'none') === 'chicago';
       const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); const hers = markersIn(r.body).filter((l) => noted.has(l)); return chicago ? [...hers, ...citesIn(r.body).map((_, i) => `cite:${i}`)] : hers; });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
+    };
+    read();
+    return subscribe(read);
+  }, [id]);
+  useEffect(() => {
+    const read = () => {
+      const here = getJournalEntry(id);
+      const doc = here ? partsOfDoc(here) : null;
+      let f = 0, t = 0;
+      if (doc) for (const p of doc.parts.slice(0, Math.max(0, doc.here - 1))) {
+        const tx = getJournalEntry(p.id)?.text ?? '';
+        if (!tx.includes('```figure:') && !tx.includes('![')) continue;
+        for (const x of readFigures(tx)) { if (x.kind === 'table') t += 1; else f += 1; }
+      }
+      setFiguresBefore((was) => (was.f === f && was.t === t ? was : { f, t }));
     };
     read();
     return subscribe(read);
@@ -1077,7 +1095,7 @@ function PageEditorView({ id }: { id: string }) {
          header and item121-s0-survey.md §3. */
       ref={el => { warmWrapRef.current = el; inkSheetRef.current = el; }}
       className="wz-ink-sheet"
-      style={{ position: 'relative', width: '100%', minHeight: '100%' }}
+      style={{ position: 'relative', width: '100%', minHeight: '100%', ...(figuresBefore.f || figuresBefore.t ? ({ '--fig0': figuresBefore.f, '--tbl0': figuresBefore.t } as React.CSSProperties) : null) }}
     >
       {layoutPick ? (
         <TemplateSheet

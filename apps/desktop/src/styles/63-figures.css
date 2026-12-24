@@ -19,19 +19,28 @@
    of the block. Every span of the drawing has NO TEXT: its words are CSS content from data attributes, so they are in no saved text, copy, Find, spelling or count; its own line is in each row, set down at font-size 0, so the characters are all there (the 1:1 law).
    The ink is the page's own (currentColor), so it follows every theme and both page tones. */
 .forward-only-editor .md-fig{ cursor:default; }
-.forward-only-editor .md-fig-raw{ font-size:0; opacity:0; }
+.forward-only-editor .md-fig-raw{ font-size:0; opacity:0; white-space:normal; }
 /* a figure she has selected whole (store/lineRows.ts paintFigureSelection: an attribute on its first row, never in its markup): a box round it */
 .forward-only-editor .wz-row[data-fig-on] :is(.md-fig-picture, .md-fig-art){ outline:2px solid #E0702B; outline-offset:2px; }
 .forward-only-editor .md-fig-picture{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; aspect-ratio:var(--fa, 4 / 3); margin:0 auto; background-color:color-mix(in srgb, currentColor 6%, transparent); background-repeat:no-repeat; background-position:center; background-size:contain; font-size:0; line-height:0; }
-.forward-only-editor .md-fig-pcap{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; margin:.25em auto 0; font-size:.78em; line-height:1.35; color:color-mix(in srgb, currentColor 72%, transparent); }
-.forward-only-editor .md-fig-pcap::before{ content:attr(data-t); }
+.forward-only-editor .md-fig-pcap{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; margin:.7em auto 0;   /* room above, for the orange box round a taken picture */ font-size:.78em; line-height:1.35; color:color-mix(in srgb, currentColor 72%, transparent); }
+.forward-only-editor .md-fig-pcap::before{ content:attr(data-w) ' ' counter(figN) '. ' attr(data-t); }
 .forward-only-editor .md-fig-pcap[data-n]:not([data-n=""])::after{ content:attr(data-n); margin-left:.5em; color:color-mix(in srgb, currentColor 55%, #E0702B); }
 .forward-only-editor .md-fig-head{ display:block; position:relative; height:1lh; }
 /* the later lines of a block lie under its drawing: a press anywhere on the block reaches the drawing (the rows paint after it, so they must not take the press) */
 .forward-only-editor .wz-row:has(> .md-fig-body){ pointer-events:none; }
 .forward-only-editor .md-fig-art{ position:absolute; left:0; top:0; z-index:1; width:var(--fw, 100%); max-width:100%; }
 .forward-only-editor .md-fig-ln{ display:block; box-sizing:border-box; height:1lh; overflow:hidden; white-space:nowrap; }
-.forward-only-editor .md-fig-cap::before{ content:attr(data-t); font-weight:600; }
+.forward-only-editor .md-fig-cap::before{ content:attr(data-w) ' ' counter(figN) '. ' attr(data-t); font-weight:600; }
+.forward-only-editor .md-fig-table .md-fig-cap::before{ content:attr(data-w) ' ' counter(tblN) '. ' attr(data-t); }
+/* THE NUMBERS ARE WORKED OUT, NEVER SAVED (Fable, Dec 23, 7:35 pm; sheet 16): the editor's own counters, in the order the figures stand; the Sections above this one start them (--fig0, --tbl0, set by the Page from the piece's earlier Sections) */
+.forward-only-editor{ counter-reset:figN var(--fig0, 0) tblN var(--tbl0, 0); }
+.forward-only-editor .md-fig-picture, .forward-only-editor .md-fig-head.md-fig-chart, .forward-only-editor .md-fig-quiet--figure{ counter-increment:figN; }
+.forward-only-editor .md-fig-head.md-fig-table, .forward-only-editor .md-fig-quiet--table{ counter-increment:tblN; }
+/* Free Write: a figure is one quiet line (never a place to type); its own lines are in it, out of sight */
+.forward-only-editor .md-fig-quiet{ font-size:.85em; color:color-mix(in srgb, currentColor 65%, transparent); font-style:normal; user-select:none; }
+.forward-only-editor .md-fig-quiet::before{ content:attr(data-w) ' ' counter(figN) '. ' attr(data-t); }
+.forward-only-editor .md-fig-quiet--table::before{ content:attr(data-w) ' ' counter(tblN) '. ' attr(data-t); }
 .forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }
 .forward-only-editor .md-fig-th{ font-weight:600; }
 .forward-only-editor .md-fig-td{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }

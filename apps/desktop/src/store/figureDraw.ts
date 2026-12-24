@@ -57,7 +57,7 @@ const td = (t: string): string => `<span class="md-fig-td" data-t="${esc(t)}"></
 function tableLines(f: Figure, n: number): string {
   const head = f.header ?? [];
   const rows = (f.rows ?? []) as string[][];
-  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-t="${esc(f.caption)}"></span>`];
+  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-w="Table" data-t="${esc(f.caption)}"></span>`];
   if (n === rows.length + 5) out.push('<span class="md-fig-ln md-fig-facts"></span>');
   out.push(`<span class="md-fig-ln md-fig-tr md-fig-th" style="--c:${head.length}">${head.map(td).join('')}</span>`);
   out.push('<span class="md-fig-ln md-fig-rule"></span>');
@@ -70,7 +70,7 @@ function tableLines(f: Figure, n: number): string {
 function chartLines(f: Figure, n: number): string {
   const rows = (f.rows ?? []) as { label: string; value: number; text: string }[];
   const top = rows.reduce((m, r) => Math.max(m, r.value), 0) || 1;
-  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-t="${esc(f.caption)}"></span>`];
+  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-w="Figure" data-t="${esc(f.caption)}"></span>`];
   if (n === rows.length + 3) out.push('<span class="md-fig-ln md-fig-facts"></span>');
   for (const r of rows) out.push(`<span class="md-fig-ln md-fig-bar" style="--v:${Math.max(0, Math.min(1, r.value / top)).toFixed(4)}" data-t="${esc(r.label)}" data-v="${esc(r.text)}"><span class="md-fig-fill"></span></span>`);
   out.push('<span class="md-fig-ln md-fig-foot"></span>');
@@ -84,7 +84,8 @@ export function figureRowHtml(fl: FigLine, raw: string): string {
     const ratio = `${f.w ?? 4}/${f.h ?? 3}`;
     const note = f.attrs.find(([k]) => k === 'note')?.[1] ?? '';
     // its caption and its Note under it, drawn from attributes (no text of their own): the box is the picture's own, the words stand below it, as wide as the picture
-    const under = f.caption || note ? `<span class="md-fig md-fig-pcap" contenteditable="false" aria-hidden="true" data-fig="picture" style="--fw:${fitOf(f)}%" data-t="${esc(f.caption)}" data-n="${esc(note)}"></span>` : '';
+    // the number is the page's own CSS counter (styles/63-figures.css): worked out in the order the figures stand, never in the words
+    const under = `<span class="md-fig md-fig-pcap" contenteditable="false" aria-hidden="true" data-fig="picture" data-w="Figure" style="--fw:${fitOf(f)}%" data-t="${esc(f.caption)}" data-n="${esc(note)}"></span>`;
     return `<span class="md-fig md-fig-picture" contenteditable="false" data-fig="picture" data-file="${esc(f.id ?? '')}" style="--fa:${ratio};--fw:${fitOf(f)}%;background-image:var(--figf-${esc(f.id ?? '')},none)">${hidden(raw)}</span>${under}`;
   }
   if (fl.k > 0) return `<span class="md-fig md-fig-body" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
@@ -144,4 +145,22 @@ export function figureSnap(text: string, anchor: number, focus: number, from: nu
   const nlo = a ? a[0] : lo, nhi = z ? z[1] : hi;
   if (nlo === lo && nhi === hi) return null;
   return anchor <= focus ? { anchor: nlo, focus: nhi } : { anchor: nhi, focus: nlo };
+}
+
+/** FREE WRITE (Fable, Dec 23, 7:35 pm: "one quiet line, 'Table 1. Cargo landed, by port', and never a place to type"). A run's words and its html, line for line (the lines joined by a newline, as the page's runs are): a figure's lines are put in ONE quiet line whose own words are
+ *  its label and caption, drawn from attributes (the number is the page's CSS counter), and its lines, newlines and all, are set down in it out of sight, so every character stays and nothing in it can be typed in. Anything else, and any run with no figure, is returned as it came. */
+export function quietFigures(text: string, html: string): string {
+  if (!text.includes('```figure:') && !text.includes('![')) return html;
+  const lines = text.split('\n'), hl = html.split('\n');
+  if (lines.length !== hl.length) return html;
+  const out: string[] = [];
+  for (let i = 0; i < lines.length;) {
+    const fl = lines[i] ? figureLineAt(lines, i) : null;
+    if (fl && fl.k === 0) {
+      const raw = lines.slice(i, i + fl.n).join('\n');
+      out.push(`<span class="md-fig md-fig-quiet md-fig-quiet--${fl.fig.kind === 'table' ? 'table' : 'figure'}" contenteditable="false" data-w="${fl.fig.kind === 'table' ? 'Table' : 'Figure'}" data-t="${esc(fl.fig.caption)}">${hidden(raw)}</span>`);
+      i += fl.n;
+    } else { out.push(hl[i]); i += 1; }
+  }
+  return out.join('\n');
 }

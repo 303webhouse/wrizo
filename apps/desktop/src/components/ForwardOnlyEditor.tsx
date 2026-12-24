@@ -28,7 +28,7 @@ import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit,
 import { attachMarkControl } from './markControl';
 import { markLoad, markPieces } from '../store/markState';
 import { setFigureFileResolver } from '../store/figureFiles';
-import { figureKeyRemoval } from '../store/figureDraw';
+import { figureKeyRemoval, quietFigures } from '../store/figureDraw';
 import { takeFigureDoor } from '../store/figureEdit';
 import { setCell } from '../store/figureCell';
 import { FigureCells } from './FigureCells';
@@ -1016,7 +1016,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       if (run.struck) return { struck: true, inner: typedHtml(run.text) };
       const s = styleRun(styled.current[i], run.text, key, (line) => decorateLineForCard(line, null));
       styled.current[i] = s;
-      return { struck: false, inner: s.html };
+      return { struck: false, inner: quietFigures(run.text, s.html) };   // a figure in Free Write is one quiet line (store/figureDraw.ts)
     });
   }, [freeEdit, content]);
   const committedHtml = useMemo(() => runsHtml.map(runElementHtml).join(''), [runsHtml]);
