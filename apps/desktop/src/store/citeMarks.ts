@@ -63,18 +63,45 @@ const WITH_GAP = () => new RegExp(String.raw`([ \t])?(?<!\\)${CITE_FORM}`, 'g');
 const citeFrom = (m: string[], at: number): Cite => ({ id: m[2], page: pageOf(m[3]), sentence: !!(m[4] || m[5]), start: at, end: at + m[0].length });
 /** The words with no cite in them at all: for a name, and for any reader that takes nothing. */
 export const stripCites = (text: string): string => (text.includes('[@') ? text.replace(WITH_GAP(), '') : text);
-/** Each cite replaced by its words; one with nothing to print leaves no gap. */
-export const citesAsWords = (text: string, words: (c: Cite) => string): string =>
-  text.replace(WITH_GAP(), (...m: unknown[]) => { const got = m.slice(0, 6) as string[], out = words(citeFrom(got, m[m.length - 2] as number)); return out ? `${got[1] ?? ''}${out}` : ''; });
+// TWO SIDE BY SIDE ARE ONE (Fable, Dec 23, 10:32 am): cites with nothing but spaces between them, none with a name in her sentence, go out together.
+function runsOf(text: string): Cite[][] {
+  const runs: Cite[][] = [];
+  for (const c of citesIn(text)) {
+    const last = runs[runs.length - 1], prev = last?.[last.length - 1];
+    if (prev && !prev.sentence && !c.sentence && /^[ \t]*$/.test(text.slice(prev.end, c.start))) last.push(c); else runs.push([c]);
+  }
+  return runs;
+}
+// `text` with each run replaced: the space before it goes with it where there is nothing to print
+function replaceRuns(text: string, out: (run: Cite[], after: string) => { words: string; end: number }): string {
+  let made = '', at = 0;
+  for (const run of runsOf(text)) {
+    let start = run[0].start;
+    const gap = start > at && /[ \t]/.test(text[start - 1]) ? text[start - 1] : '';
+    if (gap) start -= 1;
+    const end = run[run.length - 1].end, got = out(run, text.slice(end));
+    made += text.slice(at, start) + (got.words ? `${gap}${got.words}` : '');
+    at = got.end;
+  }
+  return made + text.slice(at);
+}
+/** Each cite replaced by its words; one with nothing to print leaves no gap. `together`: the words of several side by side (absent: each stands by itself). */
+export const citesAsWords = (text: string, words: (c: Cite) => string, together?: (run: Cite[]) => string): string => {
+  if (!text.includes('[@')) return text;
+  if (!together) return text.replace(WITH_GAP(), (...m: unknown[]) => { const got = m.slice(0, 6) as string[], out = words(citeFrom(got, m[m.length - 2] as number)); return out ? `${got[1] ?? ''}${out}` : ''; });
+  return replaceRuns(text, (run) => ({ words: run.length === 1 ? words(run[0]) : together(run), end: run[run.length - 1].end }));
+};
 /** Each cite as a note of its own (Chicago): a mark where it stands, hard against the word, and its note line after hers. */
 export function citesAsNotes(text: string, words: (c: Cite) => string, lead: (c: Cite) => string = () => ''): string {
   const lines: string[] = [];
-  // the punctuation right after a cite comes before its number ("say.¹"), a dash after it; a name she put in her sentence stays there, then the number (Fable, Dec 23, 10:24 am)
-  const body = text.replace(new RegExp(String.raw`([ \t])?(?<!\\)${CITE_FORM}([,.:;!?"\u201d'\u2019)\]]*)`, 'g'), (...m: unknown[]) => {
-    const got = m.slice(0, 6) as string[], punct = (m[6] as string) ?? '', label = `cite-${lines.length + 1}`, cite = citeFrom(got, m[m.length - 2] as number);
-    lines.push(`[^${label}]: ${words(cite)}`);
-    const name = lead(cite);
-    return name ? `${got[1] ?? ''}${name}${punct}[^${label}]` : `${punct}[^${label}]`;
+  // the punctuation right after a cite comes before its number ("say.¹"), a dash after it; a name she put in her sentence stays there, then the number (Fable, Dec 23, 10:24 am). Side by side: one number, one
+  // note, a semicolon between (10:32 am)
+  const body = replaceRuns(text, (run, after) => {
+    const punct = /^[,.:;!?"\u201d'\u2019)\]]*/.exec(after)?.[0] ?? '', label = `cite-${lines.length + 1}`;
+    const parts = run.map(words);
+    lines.push(`[^${label}]: ${parts.map((p, i) => (i < parts.length - 1 ? p.replace(/\.$/, '') : p)).join('; ')}`);
+    const name = run.length === 1 ? lead(run[0]) : '';
+    return { words: name ? `${name}${punct}[^${label}]` : `${punct}[^${label}]`, end: run[run.length - 1].end + punct.length };
   });
   if (!lines.length) return text;
   // every note line, hers and the cites', in the order their marks stand: that is the order they are numbered in, on every screen and in every file
