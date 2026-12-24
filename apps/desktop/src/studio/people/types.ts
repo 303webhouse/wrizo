@@ -1,12 +1,28 @@
-// SILHOUETTES: THE WORDS THE PARTS ARE MADE OF (INK, Dec 23; Fable's silhouettes-build-brief-dec23.md, section 2; the Wrizors' parts/people.json). Types only: no data, no code, so the Card's side (the Portrait that tries a shape on) and the seam (tried.ts) can name a person without pulling the shapes in.
-export type Kind = 'head' | 'hair' | 'build' | 'clothes';
-/** A person is four part names and which way she faces. The names are the whole of it: nothing else about a silhouette is ever saved. */
-export type Person = Record<Kind, string> & { flip?: boolean };
-/** The worlds: Fantasy, Today, Science Fiction. No world pressed (null) is all three. */
-export type World = 'f' | 't' | 's';
-export type Locks = Partial<Record<Kind, string>>;
-export interface Part { d: string; world: string; name: string; held?: string; grip?: [number, number] }
+// SILHOUETTES: THE WORDS THE PARTS ARE MADE OF (INK, Dec 23; Fable's silhouettes-build-brief-dec23.md, section 2 and the box of 9:05 pm; the Wrizors' format, round 2: F:\wrizo-work\fable-orders\people-round-2\people2.ts). Types and two small lists only: no data, no code, so the Card's side (the Portrait that
+// tries a shape on) and the seam (tried.ts) can name a person without pulling the shapes in.
+/** A person is seven parts: a face, hair, a beard, a hat, a build (the body), clothes and an item (held, worn, or a companion). Hair, beard, hat and item may be 'none'. */
+export type Kind = 'face' | 'hair' | 'beard' | 'hat' | 'build' | 'clothes' | 'item';
+export const KINDS: readonly Kind[] = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'];
+/** what a stretch of a part is made of. In black nobody sees it; in colour each has its own. light: teeth, eyes, paper. dark: a line drawn in ink (an eye, a brow, a seam) */
+export type Role = 'skin' | 'hair' | 'main' | 'second' | 'trim' | 'leather' | 'metal' | 'item' | 'hat' | 'light' | 'dark' | 'chair';
+/** the colours she has pressed: a hex for any of the roles. Black is the start (none given). */
+export type Colours = Partial<Record<Role, string>>;
+/** A person is seven part names, which way she faces, and (if she has pressed any) her colours. What a kept person saves, if Keep is ever allowed, is exactly this and nothing more. */
+export type Person = Record<Kind, string> & { flip?: boolean; colours?: Colours };
+/** The thirteen worlds, one letter each: fantasy f · ancient and myth a · medieval to 1700 m · 1700 to 1900 h · western w · noir n · gothic and horror g · pirates and steam p · capes (superheroes) c · after the end r · folk tales and animals k · today t · science fiction s. No world pressed is all thirteen. */
+export const WORLDS = 'famhwngpcrkts';
+export interface Over { r: Role; d: string }
+/** bare: which parts this one never wears, as letters: h hair, b beard, t hat */
+export interface Part { d: string; world: string; name: string; over?: Over[]; base?: Role; bare?: string; front?: boolean }
+/** lid: the room inside and above the hat, where hair is not drawn */
+export interface Hat extends Part { lid?: string }
+export interface Clothes extends Part { held?: string; heldOver?: Over[]; grip?: [number, number]; hands?: [number, number][] }
+export interface Item extends Part { at: 'hand' | 'stand' | 'back' | 'hip' | 'shoulder' | 'beside' | 'face' | 'neck'; fist?: boolean; front?: boolean; grip?: number }
 export interface Build { name: string; y: number[]; w: number[]; lean: number[]; head: number; tilt: number; limb?: number; tip?: number; chair?: boolean; room?: number }
-export interface ShapeSet { at: number[]; half: number[]; heads: Record<string, Part>; hair: Record<string, Part>; clothes: Record<string, Part>; builds: Record<string, Build>; body: string; chair: string; no: Record<string, string[] | 'bare'> }
-/** What one person is drawn as: paths and the moves that set them (the same words the Wrizors' trial used). */
-export interface Drawn { clothes: string; held?: { d: string; move: string }; chair?: string; head: string; hair?: string; headMove: string; flip: boolean; top: number; neck: [number, number] }
+export interface ShapeSet {
+  at: number[]; half: number[]; body: string; chair: string; fist: string; builds: Record<string, Build>;
+  faces: Record<string, Part>; hair: Record<string, Part>; beards: Record<string, Part>; hats: Record<string, Hat>; clothes: Record<string, Clothes>; items: Record<string, Item>;
+  no: Record<string, string[]>;
+}
+/** one paper of one person: a path, what it is made of, and how it is moved onto the figure */
+export interface Ink { d: string; r: Role; move?: string; clip?: string; back?: boolean }
