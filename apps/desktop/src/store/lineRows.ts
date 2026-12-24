@@ -240,7 +240,7 @@ function markupOf(row: HTMLElement): string {
 // an input method at work: its own text node must not be moved under it
 const HEARD = new WeakSet<HTMLElement>();
 function hearComposition(el: HTMLElement): void {
-  if (HEARD.has(el)) return;
+  if (HEARD.has(el) || typeof el.addEventListener !== 'function') return;   // a stand-in editor (a check) hears nothing
   HEARD.add(el);
   el.addEventListener('compositionstart', () => { const R = ROWS.get(el); if (R) R.composing = true; });
   el.addEventListener('compositionend', () => { const R = ROWS.get(el); if (R) R.composing = false; });
@@ -249,17 +249,18 @@ function hearComposition(el: HTMLElement): void {
 /** Render the whole page as rows (mount, and the recovery path). The caret is placed by the caller. */
 export function mountRows(el: HTMLElement, text: string, caret: number | null): Rows {
   const lines = text.split('\n');
-  const rule = window.__wzChunk ?? { at: CHUNK_AT, size: CHUNK };
+  const rule = (typeof window !== 'undefined' && window.__wzChunk) || { at: CHUNK_AT, size: CHUNK };
   const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [], chunk: lines.length > rule.at ? rule.size : 0, rule, tidy: null, composing: false };
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
   const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null, R));
-  el.innerHTML = R.chunk ? chunkHtml(bodies.map(rowSpan), R.chunk) : bodies.map(rowSpan).join('\n');
-  R.rows = rowsIn(el);
+  if (R.chunk) el.innerHTML = chunkHtml(bodies.map(rowSpan), R.chunk);
+  else el.innerHTML = bodies.map(rowSpan).join('\n');
+  R.rows = R.chunk ? rowsIn(el) : [...el.children].filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
   R.rows.forEach((row, i) => written.set(row!, bodies[i]!));
   R.revealLine = at;
-  ROWS.set(el, R);
   hearComposition(el);
+  ROWS.set(el, R);
   applyOutlineLens(R);
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
