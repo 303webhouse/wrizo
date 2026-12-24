@@ -8,16 +8,18 @@
 //   - quotations with no source filled in: a quotation ("> ") has no place to hold a source (citations are a later bet);
 // BUILT since: the assets she chose to attach (item 5b, A4) are a reminder of what is going out, a count beside the notes; they never block and never announce a problem.
 // A line is added here when its data lands: `notes` is a list, in the stage menus' order, for that.
+// BUILT since (Dec 24, tip 7): what comes from her world (store/worldGoing.ts counts it), said after everything else; it never stops her.
+import type { WorldGoing } from '../store/worldGoing';
 
 /** One Part as the publishing sheet draws it: the facts this reads. */
 export interface BxPart { id: string; n: number; heading: string; empty: boolean }
 
 export type BxBlock = { kind: 'noneTicked' };
 export type BxNote = { kind: 'planRows'; count: number } | { kind: 'emptyParts'; count: number; partIds: string[] };
-export interface BxResult { blocked: boolean; blocks: BxBlock[]; notes: BxNote[]; /** the assets she ticked to attach (a reminder, never a problem) */ attached: number }
+export interface BxResult { blocked: boolean; blocks: BxBlock[]; notes: BxNote[]; /** the assets she ticked to attach (a reminder, never a problem) */ attached: number; /** what comes from her world (absent: nothing does) */ world?: WorldGoing }
 
 /** `off` is the set of Parts ticked OUT. A Doc of one Part has no ticks (it always goes out); a Doc of none has nothing to block. */
-export function beforeExport(parts: readonly BxPart[], off: ReadonlySet<string>, attached = 0, unattached = 0): BxResult {
+export function beforeExport(parts: readonly BxPart[], off: ReadonlySet<string>, attached = 0, unattached = 0, world: WorldGoing | null = null): BxResult {
   const many = parts.length > 1;
   const going = many ? parts.filter((p) => !off.has(p.id)) : parts.slice();
   const blocks: BxBlock[] = [];
@@ -30,5 +32,5 @@ export function beforeExport(parts: readonly BxPart[], off: ReadonlySet<string>,
   const empties = going.filter((p) => p.empty);
   if (empties.length > 0) notes.push({ kind: 'emptyParts', count: empties.length, partIds: empties.map((p) => p.id) });
   const blocked = blocks.length > 0;
-  return { blocked, blocks, notes, attached: blocks.length > 0 ? 0 : Math.max(0, Math.trunc(attached)) };
+  return { blocked, blocks, notes, attached: blocks.length > 0 ? 0 : Math.max(0, Math.trunc(attached)), ...(world && !blocked ? { world } : {}) };
 }

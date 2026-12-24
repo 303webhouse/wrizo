@@ -69,7 +69,9 @@ import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
-import { sectionNameWanted } from '../reorg/menuCarry';
+import { movingToSection, noteFrontMenu, sectionNameWanted } from '../reorg/menuCarry';
+import { FRONT_SECTIONS, SHOW_WORLD } from '../reorg/showWorld';
+import { routeForEntry } from '../store/routeForEntry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
@@ -283,6 +285,21 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG: the whole-Doc publishing view laid over the paper (reorg/PublishView.tsx). Session state only: saved nowhere, and gone when she leaves the page.
   const [publishing, setPublishing] = useState(false);
   useEffect(() => { setPublishing(false); }, [entry.id]);
+  // "From Your World" on Before You Export: out of Publish, onto that Section, the left menu open on its Sections tab (reorg/showWorld.ts)
+  useEffect(() => {
+    const show = (e: Event) => {
+      const to = (e as CustomEvent<string>).detail;
+      setPublishing(false);
+      window.setTimeout(() => {   // after the page has left Publish, so the menu's own note of its tab does not come after this one
+        if (to === entry.id) { window.dispatchEvent(new Event(FRONT_SECTIONS)); return; }
+        const target = getJournalEntry(to);
+        if (!target) return;
+        noteFrontMenu(true, 'parts'); movingToSection(to); flushNow(); navigate(routeForEntry(target));
+      }, 0);
+    };
+    window.addEventListener(SHOW_WORLD, show);
+    return () => window.removeEventListener(SHOW_WORLD, show);
+  }, [entry.id, navigate]);
   // THE EXPORT WINDOW (Fable, Dec 23; Machina first): over the app, the page under it untouched. Session state only; the sheet it came from stays as it was, and the two share one pick of what goes out.
   const [exporting, setExporting] = useState(false);
   useEffect(() => { setExporting(false); }, [entry.id]);

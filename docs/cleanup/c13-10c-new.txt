@@ -3192,3 +3192,6 @@ worldBio=Bio
 worldBioWords={n} Words
 worldAddSection=Add Section
 worldMore=More for {n}
+exportBxWorld=From Your World:
+exportBxChangedOne={n} Card Has Changed.
+exportBxChangedMany={n} Cards Have Changed.

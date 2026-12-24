@@ -17,6 +17,8 @@ import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exp
 import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { ExportBefore } from './ExportBefore';
+import { showWhatShows } from './showWorld';
+import { worldGoing } from '../store/worldGoing';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
 import { ExportCard, ExportHead, MAKES_ID, PdfSheet, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
@@ -99,7 +101,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
 
   if (!doc) return null;
   const facts = publicationFacts(entryId);
-  const before = beforeExport(facts, off, attached.size, unattached);
+  const before = beforeExport(facts, off, attached.size, unattached, worldGoing(facts, off));
   const words = chosen.reduce((n, p) => n + p.words, 0);
   const own = doc.name.trim();
   const typed = name.trim();
@@ -157,6 +159,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     onClose();
     window.setTimeout(() => window.dispatchEvent(new CustomEvent('wz-show-plan')), 0);
   };
+  // "From Your World": out of the window, to that Section's own tools. In Free Write and Sprint the menus stay shut, so there the line is only said.
+  const onWorld = getWriteQuiet() ? undefined : (section: string) => { onClose(); showWhatShows(section); };
   const onPart = (id: string) => { setPanel(null); openFold('out'); focusSoon(`[data-export-part="${id}"] input`); };
   const onSources = () => { setPanel(null); openFold('out'); setChoosing(true); focusSoon('.reorg-attach input'); };
   const onKey = (e: KeyboardEvent) => {
@@ -213,7 +217,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
               </div>
             )}
-            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} onPlan={onPlan} onPart={onPart} onSources={onSources} />
+            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
                 <span>{t('exportName')}</span>

@@ -51,6 +51,7 @@ import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
+import { FRONT_SECTIONS } from '../reorg/showWorld';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
@@ -282,6 +283,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // exactly the way the writer's own click would.
   useEffect(() => registerDrawer('tools', () => setOpen(false)), []);
   useEffect(() => registerOpener('tools', () => setOpen(true)), []);   // Nomad's doors, Ctrl+[ and a right-click on the ground open this menu (store/menusDrawers.ts)
+  // Before You Export's "From Your World" asks for the Sections tab (reorg/showWorld.ts)
+  useEffect(() => { const show = () => { setFrontPick('parts'); setOpen(true); }; window.addEventListener(FRONT_SECTIONS, show); return () => window.removeEventListener(FRONT_SECTIONS, show); }, []);
   // #147: Wire In has no menus - however this one was asked open, it is shut before it is painted
   const wired = useWriteQuiet();   // #149: Free Write and Sprint too
   useLayoutEffect(() => { if (wired && open) setOpen(false); }, [wired, open]);

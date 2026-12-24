@@ -188,6 +188,8 @@ try {
     ok('W6 a press on the line leaves Publish and opens What Shows on the Characters Section', !there.window && !there.publish && there.hash.startsWith('#/page/cast') && there.shows && there.built, there);
 
     // the control: the same reading, with her whole line let in, finds the sentence she had cut
+    // Publish off first: the sheet and the window read her Sections as they open
+    await windowOff(); if (await ev("!!document.querySelector('[data-reorg-pub]')")) await press(PUBLISH, 900);
     await ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cast'); if (!e) return null;
       const ps = e.pageSettings; ps.builds.cards.maren.held.line.mine = ${J(LINE)}; window.wrizoPatchEntry('cast', { pageSettings: ps }); window.wrizoFlushNow(); return null; })()`);
     await sleep(1200);

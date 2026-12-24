@@ -5,6 +5,9 @@ import { subscribe } from '../store/persistence';
 import { beforeExport } from './beforeExportRules';
 import { publicationAttach, publicationFacts, publicationSignature, unattachedPlanRows } from './publishing';
 import { useAttached, usePickOff } from './publishPick';
+import { WorldWords } from './ExportBefore';
+import { showWhatShows } from './showWorld';
+import { worldGoing, type WorldGoing } from '../store/worldGoing';
 import { paintScaleOf } from '../store/paintScale';
 
 // BEFORE YOU EXPORT (reorg-plan-v2, INK queue item 4; the stage menus, F4; Nick, Nov 20, 1:20 pm: FINALIZE keeps the Back menu, and Before You Export stays there). A tab of the Back menu that exists only while the
@@ -32,8 +35,10 @@ export function BeforeExport({ entry, onShowPlan }: { entry: JournalEntry; onSho
   const attached = publicationAttach(entry.id, '', '', picked)?.items.length ?? 0;
   // the Plan rows with no Part: read again whenever the store changes (her first word in a row's Part makes one), as a number so the snapshot is stable
   const unattached = useSyncExternalStore(subscribe, () => unattachedPlanRows(entry.id));
-  const r = beforeExport(parts, off, attached, unattached);
-  const clear = r.blocks.length === 0 && r.notes.length === 0;
+  // what comes from her world, as a string so the snapshot is stable
+  const world = useSyncExternalStore(subscribe, () => JSON.stringify(worldGoing(parts, off)));
+  const r = beforeExport(parts, off, attached, unattached, JSON.parse(world) as WorldGoing | null);
+  const clear = r.blocks.length === 0 && r.notes.length === 0 && !r.world;
   return (
     <section className="reorg-bx" data-back-export aria-label={t('reorgBxLabel')}>
       {r.blocks.map((b) => (
@@ -51,6 +56,7 @@ export function BeforeExport({ entry, onShowPlan }: { entry: JournalEntry; onSho
       )))}
       {/* SOURCES GOING OUT is a line she can press, as the others are (Fable, Dec 21): it opens the Sources, where each is ticked */}
       {r.attached > 0 && <button type="button" className="reorg-bx-note" data-bx-attached={r.attached} onClick={() => window.dispatchEvent(new Event('wz-show-sources'))}>{fill(r.attached === 1 ? t('reorgBxAttachedOne') : t('reorgBxAttachedMany'), { n: r.attached })}</button>}
+      {r.world && <button type="button" className="reorg-bx-note" data-bx-note="world" onClick={() => showWhatShows(r.world!.section)}><WorldWords world={r.world} /></button>}
       {clear && <p className="reorg-bx-clear" data-bx-clear>{t('reorgBxClear')}</p>}
     </section>
   );

@@ -114,6 +114,10 @@
 /* a hair between one line and the next, as drawn (export-07) */
 .wz-export .wz-export-bx > [data-bx-line] + [data-bx-line]{ border-top:1px solid var(--ink-border); }
 .wz-export-bx b{ min-width:1.5em; }
+/* From Your World: the last line, its own words and no count at its head; a changed Card's words in the green of What Shows */
+.wz-bx-world{ min-width:0; }
+.wz-bx-world em{ font-style:normal; color:var(--accent-green); }
+:root[data-theme='flux'] .wz-bx-world em{ color:var(--sage); }
 .wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
 .wz-export-bx-block{ margin:6px 0 2px; font-weight:700; }
 .wz-export-bx ul{ margin:0 0 4px; padding:0 0 0 calc(1.5em + 12px); list-style:none; color:var(--text-mid); }

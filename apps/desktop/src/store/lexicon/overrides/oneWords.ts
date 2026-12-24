@@ -234,6 +234,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   exportBxPlanMany: { a: 'Plan Rows With No Section', f: 'Plan Rows With No Section', m: 'Plan Rows With No Section' },
   exportBxEmptyOne: { a: 'Section With No Words', f: 'Section With No Words', m: 'Section With No Words' },
   exportBxEmptyMany: { a: 'Sections With No Words', f: 'Sections With No Words', m: 'Sections With No Words' },
+  exportBxChangedOne: { a: '{n} Card Has Changed.', f: '{n} Card Has Changed.', m: '{n} Card Has Changed.' },
+  exportBxChangedMany: { a: '{n} Cards Have Changed.', f: '{n} Cards Have Changed.', m: '{n} Cards Have Changed.' },
   exportPdfPageFor: { a: 'One Section', f: 'One Section', m: 'One Section' },
   exportPdfScriptFor: { a: 'Every Section', f: 'Every Section', m: 'Every Section' },
   exportCarriesPdfPage: { a: 'This Section as a Script, Numbered as on Screen', f: 'This Section as a Script, Numbered as on Screen', m: 'This Section as a Script, Numbered as on Screen' },
