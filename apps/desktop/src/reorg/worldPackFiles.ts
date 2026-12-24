@@ -10,7 +10,8 @@ import { placeSign, heldLand } from '../store/placeSigns';
 import { boardName } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
 import { worldBoardsOf } from '../store/worldRoomStore';
-import { cardKey, familySvg, packBoards, packSource, type PackBoard, type PackWords } from '../store/worldPack';
+import { cardKey, familySvg, mapTitle, packBoards, packSource, type PackBoard, type PackWords } from '../store/worldPack';
+import type { DocxPart } from '../store/proseDoc';
 import { putFigures, type Art, type OutFigure } from '../store/figureOut';
 import { keptWorld, picturesNeeded, PICTURES, SIDECAR, worldNotes, type FolderInput } from '../store/worldFolder';
 import { fileUrl } from '../store/files';
@@ -66,7 +67,7 @@ async function asArt(png: Blob): Promise<Art | null> {
 }
 
 /** Her Map as her Board shows it, drawn in Page Ink: the land, her drawing and labels, her places' rings and names, the Board's name in the strap. Null: the Board keeps no land, or it could not be drawn. */
-async function mapFigure(id: string, name: string): Promise<OutFigure | null> {
+async function mapFigure(id: string, name: string, world: string): Promise<OutFigure | null> {
   const entry = getJournalEntry(id);
   if (!entry) return null;
   const boxes = liveBoxes(entry.boxes);
@@ -84,7 +85,8 @@ async function mapFigure(id: string, name: string): Promise<OutFigure | null> {
   // her lettering on the drawing is words she typed: it goes as her labels do
   for (const s of entry.strokes ?? []) if (s.letter) labels.push({ x: (s.letter.a.x + s.letter.b.x) / 2, y: (s.letter.a.y + s.letter.b.y) / 2, text: s.letter.text });
   const { pageMap, pageMapInches } = await import('../studio/map/looks/pageMap');
-  const picture = await pageMap({ held, cover: land?.cover, drawing: entry.strokes, places, labels, title: name, inches: pageMapInches(6.5, 9, false) });
+  const title = mapTitle(name, [deskTerm('boardKindMap'), deskTerm('reorgUntitled')], world);
+  const picture = await pageMap({ held, cover: land?.cover, drawing: entry.strokes, places, labels, title, inches: pageMapInches(6.5, 9, false) });
   const art = picture ? await asArt(picture.png) : null;
   return art ? drawn('picture', name, { art }) : null;
 }
@@ -97,7 +99,7 @@ export async function drawingsFor(boards: readonly PackBoard[], drawerId: string
   const out: Drawings = { ...have };
   for (const b of boards) {
     if (b.id in out) continue;
-    if (b.sort === 'map') out[b.id] = await mapFigure(b.id, b.name).catch(() => null);
+    if (b.sort === 'map') out[b.id] = await mapFigure(b.id, b.name, projectWord(drawerId)).catch(() => null);
     else if (b.sort === 'people') {
       const board = all.find((x) => x.id === b.id);
       const svg = board ? familySvg(board) : null;
@@ -109,9 +111,10 @@ export async function drawingsFor(boards: readonly PackBoard[], drawerId: string
 
 const bareLine = (line: string): string => stripLine(line, { lists: true });
 
-/** The Doc the writers take: her world's name over a part for each Board that has anything in it. */
+/** The Doc the writers take: her world's name over a part for each Board that has anything in it. In Word and PDF each Board after the first begins a page, a Card's name stands with its lines, and
+ *  a Board's name stands over a Card's (store/proseDoc.ts). */
 export function packDoc(title: string, boards: readonly PackBoard[], drawings: Drawings): PubDoc {
-  const parts: PubViewPart[] = [];
+  const parts: (PubViewPart & Pick<DocxPart, 'fresh' | 'lead' | 'headSize'>)[] = [];
   for (const b of boards) {
     const { src, figures } = packSource(b, drawings[b.id] ?? null, figureWords(), bareLine);
     if (!src) continue;
@@ -120,6 +123,7 @@ export function packDoc(title: string, boards: readonly PackBoard[], drawings: D
     parts.push({
       id: b.id, name: b.name, level: 0, md: putFigures(src, figures, 'md', inlineHtml), txt, src, html: putFigures(web, figures, 'html', inlineHtml), webHeld: web,
       ...(figures.length ? { figures } : {}), n: parts.length + 1, heading: b.name, words: wordCount(bareLine(txt)), view: '', empty: false,
+      ...(parts.length ? { fresh: true } : {}), lead: true, headSize: 15,
     });
   }
   return { docId: null, title, name: deskTerm('exportWorldName').replace('{name}', () => title), parts };

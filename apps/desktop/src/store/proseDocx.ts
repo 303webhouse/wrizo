@@ -43,6 +43,8 @@ function para(b: Block, line: number, sect = '', real: number | null = null, roo
   const first = b.tabs && !b.num && !b.bullet ? b.tabs * 720 : 0;   // a bullet's tabs are its level (below), not a first line's push
   const p: string[] = [];
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
+  if (b.lead === 'next') p.push('<w:keepNext/>');
+  if (b.lead) p.push('<w:keepLines/>');
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
   // a row of her Contents, as a book sets it: the name, a line of dots, its page at the right edge; the rows stand close and the last keeps the paragraph's gap
@@ -92,7 +94,7 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
     if (cy > tallest) { cx = Math.round((cx * tallest) / cy); cy = tallest; }
     images.push(f.art.jpeg);
     const drawing = drawingOf(images.length, cx, cy, f.art.alt);
-    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
+    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing${f.below.length ? ' w:after="0"' : ''} w:line="240" w:lineRule="auto"/></w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
   }
   if (!n) return above + below;
   const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text].length, 0);
@@ -109,7 +111,7 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
 /** A block's XML, its first paragraph starting a page (before any words of its own, as the schema orders the properties; a table gets an empty paragraph to carry the break). */
 function onNewPage(xml: string): string {
   if (xml.startsWith('<w:tbl>')) return `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0"/></w:pPr></w:p>${xml}`;
-  if (xml.startsWith('<w:p><w:pPr>')) return xml.replace(/^<w:p><w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?)(?!<w:pageBreakBefore\/>)/, '<w:p><w:pPr>$1<w:pageBreakBefore/>');
+  if (xml.startsWith('<w:p><w:pPr>')) return xml.replace(/^<w:p><w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?)(?!<w:pageBreakBefore\/>)/, '<w:p><w:pPr>$1<w:pageBreakBefore/>');
   return xml.replace(/^<w:p>/, '<w:p><w:pPr><w:pageBreakBefore/></w:pPr>');
 }
 
@@ -242,7 +244,7 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   // what follows a page that stood alone starts the next one (a section's break does that itself)
   const body = doc.blocks.map((b, i) => {
     const xml = written(b, i);
-    return i && doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1) ? onNewPage(xml) : xml;
+    return i && (b.fresh || (doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1))) ? onNewPage(xml) : xml;
   }).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();

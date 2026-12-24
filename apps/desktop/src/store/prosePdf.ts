@@ -154,7 +154,7 @@ function setBlock(b: Block, g: Geo): Set {
   const right = g.right - (b.quote ? 36 : 0);
   const room = Math.max(CHAR_PT * 10, right - left);
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
-  const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room));
+  const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room, b.size));
   if (b.toc) return contentsRow(b, g, room);
   return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
 }
@@ -231,13 +231,15 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   for (let i = 0; i < sets.length; i += 1) {
     const s = sets[i], at = blocks[i].sec ?? 0, geo = geos[at];
     if (at !== g) { g = at; if (page().runs.length || page().images) turn(); else { page().g = g; y = geo.top; } before = null; }
+    if (blocks[i].fresh && (page().runs.length || page().images)) { turn(); before = null; }
+    const lead = blocks[i].lead, step = Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25);
     if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= GAP;
-    if (s.heading) {
+    if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
-      const after = sets[i + 1];
+      const after = lead === 'self' ? undefined : sets[i + 1];
       const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : 1;
       const held = after?.table || after?.face ? Math.max(0, keep - 1) * geo.pitch : 0;
-      const next = () => (i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP - held : y - (s.lines.length - 1) * geo.pitch);
+      const next = () => (after ? y - s.lines.length * step - GAP - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       while ((y < geo.top || page().notes.length) && next() < floor(geo, count(bringing(soon, geo)))) turn();
@@ -261,7 +263,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       const x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: [0, 1] });
       draw(page(), line, x, y);
-      y -= geo.pitch;
+      y -= step;
     };
     const t = s.table, face = s.face, sheet = s.sheet;
     if (sheet) {

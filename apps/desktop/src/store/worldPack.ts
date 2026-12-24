@@ -103,6 +103,9 @@ export interface PackInput {
   links?: readonly (readonly [string, string])[];
 }
 
+/** The words in her Map's strap: the Board's name, or her World's where she never named it (`unnamed`: the names the app gives a Board itself), as her Map Section says (store/worldMap.ts). */
+export const mapTitle = (board: string, unnamed: readonly string[], world: string): string => (!board.trim() || unnamed.includes(board.trim()) ? world : board.trim());
+
 /** A Card's place among her Boards, `board/card`. */
 export const cardKey = (board: string, card: string): string => `${board}/${card}`;
 const pair = (a: string, b: string): string => [a, b].sort().join(' ');
