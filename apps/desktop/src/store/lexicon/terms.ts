@@ -1238,6 +1238,8 @@ export type DeskTermId =
   | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty'
   // first names (reorg/FirstNameOffer.tsx): what the offer says, and the line after it
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
+  // Read Aloud and Table Read, in Feedback (reorg/ReadAloudMark.tsx)
+  | 'readAloud' | 'tableRead' | 'readNoVoices' | 'readBack' | 'readPause' | 'readGoOn' | 'readForward' | 'readSlower' | 'readFaster' | 'readVoice' | 'readNarrator' | 'readClose'
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
   | 'whereSaidThisPage' | 'whereSaidLooks' | 'zoomOutProject' | 'zoomOutAll' | 'zoomOutOneBoard' | 'zoomOutBoards' | 'zoomOutOnePage' | 'zoomOutPages' | 'zoomOutFluxProject' | 'zoomOutFluxAll' | 'fillLine' | 'fillPress' | 'fillMoved' | 'saidCards' | 'saidConnected' | 'saidNotConnected' | 'saidConnect' | 'saidOneCard' | 'saidManyCards' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
