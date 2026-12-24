@@ -1,5 +1,6 @@
 // WHAT A WINNING COPY OF A PAGE KEEPS FROM THE OTHER (POLISH, Dec 19): the kept goals (keptSky.ts) and a Section's own choices (ownKeys.ts) merge at the same five places, so the two carries run as one.
 // Returns the settings blob the winner should hold, or null when neither carry has anything to write.
+import { carryPageKept } from './carryKept';
 import { carrySky } from './keptSky';
 import { carryOwn } from './ownKeys';
 import { carryMarks } from './carryMarks';
@@ -10,5 +11,7 @@ export function carryPageSettings<S extends object>(winner: { pageSettings?: S |
   const own = carryOwn(sky ? { ...winner, pageSettings: sky } : winner, other);
   const left = own ?? sky;
   const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other);
-  return marks ?? left;
+  const soFar = marks ?? left;
+  const pairs = carryPageKept(soFar ? { ...winner, pageSettings: soFar } : winner, other);   // "Both Right" on a Page that stands alone
+  return pairs ?? soFar;
 }
