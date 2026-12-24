@@ -102,3 +102,16 @@
 :root[data-theme='flux'] .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0; }
 :root[data-theme='flux'] .wz-split-world .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
 :root[data-theme='flux'] .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* SHE HAS JUST COME IN (NOMAD; studio/world/arriving.ts says when, once and under a second; the Wrizors' film world-b-flourish-flux-night): the sheet tips up off the table, lines alone, while its land is being drawn; then a
+   line of light goes down it, and the land is behind the line. The names light when it has passed, or stay where she has already seen them (data-waited) */
+:root[data-theme='flux'] .wz-world[data-arriving] .wz-split-board-wrap{ transform-origin:50% 62%; animation:flux-rise .46s cubic-bezier(.2, .75, .35, 1) .02s both; }
+:root[data-theme='flux'] .wz-world[data-arriving='go']{ --scan:.42s; }
+:root[data-theme='flux'] .wz-world[data-arriving='go'][data-waited]{ --scan:.06s; }
+:root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-split-board-canvas > [data-map-land]{ opacity:1 !important; }
+:root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-split-board-canvas > [data-map-look]{ opacity:1 !important; animation:flux-lit .46s linear var(--scan) both; }
+:root[data-theme='flux'] .wz-world[data-arriving='go'] .wz-split-board-canvas:has(> [data-map-land])::after{ content:''; position:absolute; z-index:0; left:0; top:0; width:100%; aspect-ratio:1.6; pointer-events:none; background:linear-gradient(rgba(143,227,255,0) calc(100% - 150px), rgba(143,227,255,.17) calc(100% - 8px), rgba(143,227,255,.55) calc(100% - 3px), #E9FBFF calc(100% - 2px)); animation:flux-scan .46s linear var(--scan) both; }
+:root[data-theme='flux'] .wz-world[data-arriving='go']:not([data-waited]) .wz-split-board-canvas > .board-box{ animation:flux-name .22s ease-out .68s both; }
+@keyframes flux-rise{ from{ transform:perspective(2600px) rotateX(62deg) scale(.9); opacity:.35; } 60%{ opacity:1; } to{ transform:perspective(2600px) rotateX(0deg) scale(1); opacity:1; } }
+@keyframes flux-lit{ from{ clip-path:inset(0 0 100% 0); } to{ clip-path:inset(0); } }
+@keyframes flux-scan{ from{ transform:translateY(-100%); opacity:1; } 97%{ opacity:1; } to{ transform:none; opacity:0; } }
+@keyframes flux-name{ from{ opacity:0; } to{ opacity:1; } }

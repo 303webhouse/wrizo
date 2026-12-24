@@ -7,6 +7,8 @@
 //   A6  a map with no land: the arrival goes at once, the wind alone, and the names come after
 //   A7  the wind moves: the land's picture is uncovered from the left (a mask in motion), and the room has no scroll bar for it
 //   A8  in Machina (Dec 23, 11:30 pm) it plays at once, land or no land: three sheets land askew and straighten, the line is drawn after them; her people can be pressed meanwhile, nothing scrolls, and nothing is left
+//   A9  in Arbor (Dec 24) a folded board opens to the right and folds down, and her map is its inside; the names she has already seen stay over it. As in every theme: her people and the way back answer meanwhile, nothing scrolls, nothing is left
+//   A10 in Flux the sheet rises from the table while its land is still being drawn, then a line of light goes down it
 // Verdict: `NOMAD-ARRIVING VERIFY: PASS|FAIL`. Run on Actions (harness.yml).
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -36,7 +38,7 @@ await withHarness(async (app) => {
   };
   const enter = () => ev("(() => { window.__said = []; window.__first = null; document.querySelector('.nomad-here')?.click(); const d = document.querySelector('[data-world-door]'); d?.click(); return !!d; })()");
   const settled = () => soft("!!document.querySelector('.wz-world') && !document.querySelector('.wz-world').hasAttribute('data-arriving') && window.__said.length > 1", 12000);
-  const said = () => ev('window.__said'), left = () => ev("({ mark: document.querySelector('.wz-world').hasAttribute('data-arriving') || document.querySelector('.wz-world').hasAttribute('data-waited'), moving: document.getAnimations().filter((a) => /^(nomad-(uncover|wind|name)|machina-(lay|draw))/.test(a.animationName || '')).length })");
+  const said = () => ev('window.__said'), left = () => ev("({ mark: document.querySelector('.wz-world').hasAttribute('data-arriving') || document.querySelector('.wz-world').hasAttribute('data-waited'), moving: document.getAnimations().filter((a) => /^(nomad-(uncover|wind|name)|machina-(lay|draw)|arbor-(swing|fold|inside|piece)|flux-(rise|scan|lit|name))/.test(a.animationName || '')).length })");
   const words = (l) => l.map((x) => x[0]), took = (l) => { const i = l.findIndex((x) => x[0].startsWith('go')); return i < 0 || !l[i + 1] ? null : l[i + 1][1] - l[i][1]; };
 
   await boot('nomad', true);
@@ -79,9 +81,16 @@ await withHarness(async (app) => {
   await ev("(() => { window.__moves = []; document.addEventListener('animationstart', (e) => { if (/^machina-/.test(e.animationName)) { const r = e.target.getBoundingClientRect(); window.__moves.push([e.animationName, String(e.target.className).split(' ')[0], document.documentElement.scrollWidth - innerWidth]); } }, true); return null; })()");
   await enter(); await soft("document.querySelector('.wz-world')?.getAttribute('data-arriving') === 'go' && !!document.querySelector('[data-world-card=\"maren\"]')", 5000); const midM = await ev('window.__reach()'); await settled(); const mach = await said(), mm = await left(), moves = await ev('window.__moves');
   ok('A8 in Machina three sheets are laid, then the line is drawn; nothing waits, nothing is left', words(mach).filter((x) => x !== 'out').join() === 'go,none' && took(mach) >= 700 && took(mach) <= 1300 && mm.moving === 0 && !mm.mark && midM.row && midM.back && ['machina-lay-map', 'machina-draw-line'].every((n) => moves.some((m) => m[0] === n)) && moves.some((m) => /machina-lay-(left|right)/.test(m[0])) && moves.every((m) => m[2] <= 0), J({ said: mach, took: took(mach), moves, going: midM, left: mm }));
+  for (const [n, theme, want, first] of [['A9 in Arbor the board opens to the right, folds down, and is her map', 'plateau', ['arbor-swing', 'arbor-fold', 'arbor-inside'], null], ['A10 in Flux the sheet rises while its land is drawn, and the light goes down it', 'flux', ['flux-rise', 'flux-lit', 'flux-scan'], 'flux-rise']]) {
+    await boot(theme, true);
+    await ev("(() => { window.__moves = []; document.addEventListener('animationstart', (e) => { if (/^(arbor-(swing|fold|inside|piece)|flux-(rise|scan|lit|name))$/.test(e.animationName)) window.__moves.push([e.animationName, document.querySelector('.wz-world')?.getAttribute('data-arriving') || 'none', document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); }, true); return null; })()");
+    await enter(); await soft("document.querySelector('.wz-world')?.getAttribute('data-arriving') === 'go' && !!document.querySelector('[data-world-card=\"maren\"]')", 9000); const on = await ev('window.__reach()'); await settled(); const all = await said(), rest = await left(), went = await ev('window.__moves'), waited = words(all).includes('go+waited');
+    const look = await ev("(() => { const e = document.querySelector('.wz-world [data-map-look]'), s = e && getComputedStyle(e); return s ? [e.dataset.mapLook, s.clipPath, s.filter, s.opacity] : null; })()");
+    ok(n, words(all).at(-1) === 'none' && took(all) >= 700 && took(all) <= 1300 && want.every((w) => went.some((m) => m[0] === w)) && (!first || !words(all).includes('wait') || went.find((m) => m[0] === first)[1] === 'wait') && went.every((m) => m[2] <= 0 && m[3] <= 0) && on.row && on.back && (!waited || on.name === 1) && !rest.mark && rest.moving === 0 && look && look[1] === 'none' && look[2] === 'none' && look[3] === '1', J({ said: all, took: took(all), went, going: on, left: rest, look }));
+  }
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 8 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 10 ? 0 : 1);
 console.log(failed ? `NOMAD-ARRIVING VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-ARRIVING VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
