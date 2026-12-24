@@ -124,7 +124,9 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- ONE, NEW
   await open(page, { plans: '1' });
   const s1 = await app.evalJs(SHOWN);
-  ok('S1: a Page with one Plan - no switcher, "New Plan" is there, the Walk beside Presets', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'presets', J(s1));
+  // SUPERSEDED (Fable, Dec 24; SCRIPT's drawn Plan for a Page, my order of Dec 23, 3:47 pm): the Walk stands with the Plan's own tools in its head, where a script's always stood, no longer inside the Presets row. The line as it stood, verbatim:
+  //>ok('S1: a Page with one Plan - no switcher, "New Plan" is there, the Walk beside Presets', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'presets', J(s1));
+  ok('S1 [Dec 24 successor]: a Page with one Plan - no switcher, "New Plan" is there, the Walk in the Plan\'s head', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'card', J(s1));
   const entries0 = await app.evalJs(`(${ENTRIES}).length`);
   await press('[data-plan-new]', 900);
   const made = await app.evalJs(`(() => { const all = ${ENTRIES}; const b = all.find((e) => e.pageType === 'board' && e.text === 'Plan 2'); if (!b) return null; const p = all.find((e) => e.id === ${J(page)});
@@ -183,7 +185,9 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- OUT
   await open(page);
   const w1 = await app.evalJs(SHOWN);
-  w1.seen = await app.evalJs("(() => { const b = document.querySelector('[data-plan-walk]'); if (!b) return false; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); const p = document.querySelector('[data-plan-presets]').getBoundingClientRect(); return !!hit && b.contains(hit) && r.left >= p.right && r.top < p.bottom && r.bottom > p.top; })()");
+  // SUPERSEDED (Fable, Dec 24, as S1): the Walk stood at the right of Presets; in the drawn head Presets comes after it, on its line, or on the next where a small screen's menu also holds the switcher of several Plans. The line as it stood, verbatim:
+  //>w1.seen = await app.evalJs("(() => { const b = document.querySelector('[data-plan-walk]'); if (!b) return false; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); const p = document.querySelector('[data-plan-presets]').getBoundingClientRect(); return !!hit && b.contains(hit) && r.left >= p.right && r.top < p.bottom && r.bottom > p.top; })()");
+  w1.seen = await app.evalJs("(() => { const b = document.querySelector('[data-plan-walk]'); if (!b) return false; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); const p = document.querySelector('[data-plan-presets]').getBoundingClientRect(); return !!hit && b.contains(hit) && ((r.right <= p.left && r.top < p.bottom && r.bottom > p.top) || p.top >= r.bottom); })()");
   await choose(second);
   const w2 = await app.evalJs(SHOWN);
   await press('.reorg-top .desk-mode-tab[data-mode-key="publish"]', 1200);
@@ -192,8 +196,11 @@ await withHarness(async (app) => {
   // PARKED (POLISH, Dec 10; the NAME is "Plan": the export's tick reads "Include Plan in what goes out", cleared in fe5435ee5; this check arrived with train L67). The former, verbatim:
   //>ok('E1: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
   //>  w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include the Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
-  ok('E1 [successor]: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
-    w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+  // SUPERSEDED (Fable, Dec 24, as S1). As it stood, verbatim:
+  //>ok('E1 [successor]: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
+  //>  w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+  ok('E1 [Dec 24 successor]: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, can be pressed, and Presets comes after it',
+    w1.switcher === 'Three Acts' && w1.walkAt === 'card' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
 
   // ---------------------------------------------------------------- SOURCES
   await open(page);

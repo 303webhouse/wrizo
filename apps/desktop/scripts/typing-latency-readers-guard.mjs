@@ -15,6 +15,8 @@ const SRC = join(here, '..', 'src');
 
 // [file, a substring of the reading line, the surface, why it is not a save/sync/count/copy/export/Tutor read]
 const CLASSIFIED = [
+  ['reorg/search/searchLight.ts', 'hers.textContent !== text', 'a style element of its own',
+    'writeHers: the text of the <style> it wrote for her own glow, compared so it is not written twice; never her words (Fable, Dec 24)'],
   ['store/citeMarks.ts', "words += n.textContent ?? ''", 'two cite marks on one row',
     'between: the few characters between two marks that stand side by side, read to see that they are only spaces; never her Page, a save, a count or a copy (TRUST; Fable, Dec 24, the L113 join)'],
   // the Guide's walk (PRESETS-B, Nov 26): its note field is a small plain-text editor of its own, over the page, with no rows and no hidden markers (the board card's case)
