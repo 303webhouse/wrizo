@@ -10,7 +10,7 @@ import { listOf } from '../railData';
 
 export interface Place { board: JournalEntry; card: Box; drawerId: string | null; boards: WorldBoard[] }
 
-const asBoard = (e: JournalEntry): WorldBoard => ({ id: e.id, name: boardName(e.text ?? '', ''), boxes: e.boxes });
+const asBoard = (e: JournalEntry): WorldBoard => ({ id: e.id, name: boardName(e.text ?? '', ''), boxes: liveBoxes(e.boxes ?? []) });
 
 /** The Card and the Board it stands on, with its World's Boards (or its Board alone, where it is in no World). Null when either is gone. */
 export function placeOf(boardId: string, cardId: string): Place | null {
