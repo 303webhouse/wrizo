@@ -15,6 +15,8 @@
 //   L12 the look in force: her pick, else the theme's own
 //   L13 under a look the sheet takes that look's paper
 //   L14 the Sea Chart's hills round a hollow or a flat top go on up to a crest
+//   L15 her cover reaches every look through the worker: the land's own growing where it has none, hers where kept, and a cleared stream gone
+//   L16 Ink and Wash and the Sea Chart draw the woods and marshes
 //   M*  each reading goes red on a picture spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-looks-unit.mjs
 import fs from 'node:fs';
@@ -324,6 +326,89 @@ for (const name of NAMES) {
   ok(after(ring) >= 60, 'L14 inside a ring of hills the ground is raised to their height and on', after(ring).toFixed(1));
   ok(after(mesa) >= 76, 'L14 a flat top goes on up to a crest', after(mesa).toFixed(1));
   ok(after(plain) === 4 && after(ridge) === 60, 'M14 a plain and a single ridge are left as they are', `${after(plain)} and ${after(ridge)}`);
+}
+
+// ---- L15 ----
+// WOODS AND MARSHES THROUGH THE WORKER (Fable, Dec 23, 9:22 pm: "the land's cover handed through your worker to every look (grow(land) for a land that has none of its own, what is kept where there is one)"). NOMAD's
+// sand stood in for, to see the ground the worker hands a look
+{
+  const C = load('land/cover');
+  const sent = [], grounds = [];
+  globalThis.self = { postMessage: (m) => sent.push(m), onmessage: null };
+  others['./sand.ts'] = { sandPicture: (g) => { grounds.push(g); return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
+  delete cache['map/looks/worker']; delete cache['map/looks/draws'];
+  load('map/looks/worker');
+  const land = L.roll('coast', 9), held = L.hold(land), W2 = 320, H2 = 200, job = { held, w: W2, h: H2, look: 'sand', night: false };
+  let id = 0;
+  const give = (over) => { globalThis.self.onmessage({ data: { ...job, id: (id += 1), ...over } }); return grounds.at(-1); };
+  const sum = (f) => (f ? f.reduce((a, b) => a + b, 0) : 0);
+  // a patch of woods of her own, on dry ground, and nothing else
+  const mine = C.emptyCover(), dry = [];
+  for (let y = 30; y < 42; y += 1) for (let x = 20; x < 34; x += 1) if (land.z[y * L.W + x] >= L.SEA) { mine[y * L.W + x] = C.WOODS; dry.push([x, y]); }
+  const [mx, my] = dry[dry.length >> 1], win = G.windowOf(W2, H2), at = (x, y) => Math.round(((y / (L.H - 1)) * 1000 - win.y0) * win.k) * W2 + Math.round(((x / (L.W - 1)) * 1600 - win.x0) * win.k);
+  const grown = give({}), again = give({}), bare = give({ cover: '' }), kept = give({ cover: C.holdCover(mine) }), junk = give({ cover: 'c9:zzzz' });
+  const want = C.grow(land);
+  ok(sum(want) > 0 && sum(grown?.woods) > 0 && sum(again?.woods) === sum(grown.woods), 'L15 a land with no cover of its own grows its woods, the same each time', `${sum(want)} squares, ${sum(grown?.woods).toFixed(0)}`);
+  ok(bare && bare.woods === null && bare.marsh === null, 'L15 a cover kept empty stays bare');
+  ok(dry.length > 40 && kept?.woods?.[at(mx, my)] > 0.6 && !(kept.woods[at(mx + 30, my)] > 0.2), 'L15 her kept cover is what is drawn', kept?.woods ? `${kept.woods[at(mx, my)].toFixed(2)} in it, ${kept.woods[at(mx + 30, my)].toFixed(2)} away` : 'no woods');
+  ok(junk && junk.woods === null && junk.marsh === null && junk.rivers.length === bare.rivers.length && bare.rivers.length > 0, 'M15 a cover this copy cannot read leaves the land bare and its streams as they are', `${bare?.rivers.length} streams`);
+  // a stream she cleared: no look draws it
+  const relief = G.reliefOf(land), long = relief.lines.rivers.filter((r) => r.points.length >= 3);
+  const cleared = C.emptyCover(), stream = long.reduce((a, b) => (b.cells.length > a.cells.length ? b : a));
+  cleared[stream.cells[stream.cells.length >> 1]] = C.NO_STREAM;
+  const fewer = give({ cover: C.holdCover(cleared) });
+  ok(fewer && fewer.rivers.length === C.streamsLeft(relief.lines.rivers, cleared, false).filter((r) => r.points.length >= 3).length && fewer.rivers.length < bare.rivers.length, 'L15 a stream she cleared is not drawn', `${fewer?.rivers.length} of ${bare?.rivers.length}`);
+  ok(sent.every((m) => !m.failed), 'L15 every one is drawn', sent.filter((m) => m.failed).map((m) => m.failed).join('; '));
+  delete others['./sand.ts'];
+  delete globalThis.self;
+}
+{
+  // the door keeps a picture for each cover: a land painted differently is drawn again
+  globalThis.ImageData = class { constructor(data, w, h) { this.data = data; this.width = w; this.height = h; } };
+  delete cache['map/looks/door'];
+  const door = load('map/looks/door');
+  const made = [];
+  const make = () => { const w = { jobs: [], postMessage(j) { this.jobs.push(j); }, terminate() {} }; made.push(w); return w; };
+  const map = door.painter(make), wish = (cover) => ({ held: 'z', w: 16, h: 10, look: 'ink', night: false, ...(cover === undefined ? {} : { cover }) });
+  const first = map.paint(wish(undefined));
+  made[0].onmessage({ data: { id: made[0].jobs.at(-1).id, pixels: new Uint8ClampedArray(16 * 10 * 4) } });
+  await first;
+  ok(!!map.peek(wish(undefined)) && map.peek(wish('')) === null && map.peek(wish('c1:abc')) === null, 'L15 a picture is kept for its cover: none of its own, kept empty, or painted');
+  map.paint(wish('c1:abc'));
+  ok(made.at(-1).jobs.at(-1).cover === 'c1:abc', 'L15 the worker is given her cover');
+  map.end();
+  delete globalThis.ImageData;
+}
+
+// ---- L16 ----
+// Ink and Wash and the Sea Chart draw the woods and the marshes (Fable, Dec 23, 9:22 pm: "woods and marshes in Ink and Wash and in the Sea Chart")
+{
+  const C = load('land/cover'), land = L.roll('coast', 9), win = G.windowOf(W, H), c = C.grow(land);
+  const mask = (what) => Uint8Array.from(c, (v) => (v === what ? 255 : 0));
+  const relief = G.reliefOf(land);
+  const bare = G.groundOf(land, win, { relief }), grown = G.groundOf(land, win, { relief, woods: mask(C.WOODS), marsh: mask(C.MARSH) });
+  const inside = (f, least) => { const out = []; if (f) for (let i = 0; i < f.length; i += 1) if (f[i] > least) out.push(i); return out; };
+  const woods = inside(grown.woods, 0.9), marsh = inside(grown.marsh, 0.6);
+  const apartBy = (a, b, at) => at.reduce((s, i) => s + Math.abs(lum(a, i) - lum(b, i)), 0) / Math.max(1, at.length);
+  const green = (p, at) => at.reduce((s, i) => s + p[4 * i + 1] - p[4 * i], 0) / Math.max(1, at.length);
+  ok(woods.length > 200 && marsh.length > 20, 'L16 the land of these checks has woods and a marsh', `${woods.length} and ${marsh.length} points`);
+  for (const name of ['ink', 'chart']) for (const view of [undefined, '3d']) {
+    const a = R.render(name, bare, view ? { view } : {}), b = R.render(name, grown, view ? { view } : {});
+    const by = apartBy(a, b, woods), wet = apartBy(a, b, marsh);
+    ok(by > 4, `L16 ${name} ${view ?? '2d'} draws the woods`, by.toFixed(1));
+    ok(wet > 2, `L16 ${name} ${view ?? '2d'} draws the marsh`, wet.toFixed(1));
+  }
+  const a = R.render('ink', bare, {}), b = R.render('ink', grown, {});
+  ok(green(b, woods) > green(a, woods) + 6, 'L16 a wood in Ink and Wash is washed green', `${green(a, woods).toFixed(1)} to ${green(b, woods).toFixed(1)}`);
+  // and it takes no longer than the looks may
+  const big = G.windowOf(1264, 1005);
+  for (const name of ['ink', 'chart']) for (const view of [undefined, '3d']) {
+    const t = process.hrtime.bigint();
+    R.render(name, G.groundOf(land, big, { relief, woods: mask(C.WOODS), marsh: mask(C.MARSH) }), view ? { view } : {});
+    const ms = Number(process.hrtime.bigint() - t) / 1e6;
+    console.log(`MAP-LOOKS-MS ${name} ${view ?? '2d'} with woods: picture at 1264×1005 from a worn ground: ${ms.toFixed(0)} ms`);
+    ok(ms < 3000, `L16 ${name} ${view ?? '2d'} with woods at 1264×1005 within 3 s here`, `${ms.toFixed(0)} ms`);
+  }
 }
 
 verdict();
