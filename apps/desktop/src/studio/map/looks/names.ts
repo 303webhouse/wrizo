@@ -23,4 +23,5 @@ export interface Choices { view?: '3d'; night: boolean; colours?: Colours | null
  */
 export const LOOK_COLOURS: Partial<Record<LookName, { paper: string; ink: string; halo: string }>> = {
   ink: { paper: '#F5EFE1', ink: '#2B2320', halo: '#F5EFE1' },
+  arbor: { paper: '#EADCBB', ink: '#241A10', halo: '#D5D3A6' },   // VISUAL-B's colours: the halo is the low land's own, for her names
 };

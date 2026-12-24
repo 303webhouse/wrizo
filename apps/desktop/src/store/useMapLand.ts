@@ -26,6 +26,12 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     setBoxes(next);
     return true;
   };
+  /** 2D or 3D, and her look, kept with the map (MAPS): the same land, seen her way. It takes no place in the Board's Undo: a press on the other puts it back. */
+  const see = async (choice: { view?: '3d' | null; look?: string | null }): Promise<void> => {
+    const { seeLand } = await import('../studio/map/looks/seeing');
+    const next = seeLand(boxesRef.current, choice, new Date().toISOString(), generateId);
+    if (next) setBoxes(next);
+  };
   useEffect(() => {
     const door = window as unknown as { wrizoKeepLand?: unknown };
     door.wrizoKeepLand = async (shape: string, seed: number) => {
@@ -34,5 +40,5 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     };
     return () => { delete door.wrizoKeepLand; };
   });
-  return { held: record?.held ?? '', view: record?.view, look: record?.look, keep };
+  return { held: record?.held ?? '', view: record?.view, look: record?.look, keep, see };
 }

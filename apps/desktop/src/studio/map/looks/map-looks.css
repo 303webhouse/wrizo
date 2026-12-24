@@ -1,0 +1,36 @@
+/* MAPS: 2D, 3D, Look ▾ and the strip (map-looks-dec23.md). These rules travel with the chunks that use them, so a Page never loads them. */
+.wz-map-looks{ display:flex; align-items:center; gap:2px; }
+.wz-map-looks button, .wz-split-board-bar .wz-map-looks button{ min-width:0; height:28px; padding:0 8px; margin:0; background:none; border:0; border-bottom:2px solid transparent; border-radius:0;
+  font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(13px + 2px * var(--wt, 0)); line-height:1; color:var(--text-mid); cursor:pointer; white-space:nowrap; }
+.wz-map-looks button:hover, .wz-map-looks button:focus-visible{ color:var(--text-hi); }
+.wz-map-looks button[aria-pressed='true'], .wz-map-looks button[aria-expanded='true'],
+.wz-split-board-bar .wz-map-looks button[aria-pressed='true']{ color:var(--text-hi); border-bottom-color:var(--choice, var(--brass)); }
+.wz-map-looks button[data-map-look-door]{ margin-left:clamp(8px, .7vw, 18px); }
+
+/* in the room's head: after the map's name, before the space that sends the rest to the right */
+.wz-world-map > .wz-world-head > .wz-world-spring{ order:1; }
+.wz-world-map > .wz-world-head > .wz-world-spring ~ *:not(.wz-map-looks){ order:2; }
+
+/* on a Board's own screen, beside the zoom and the ruler */
+.wz-map-looks--foot{ position:absolute; bottom:22px; padding:0 4px; background:var(--paper); border:1px solid var(--ink-border-strong); }
+.wz-map-looks--foot button{ height:24px; font-size:12px; }
+.wz-map-looks--foot button[data-map-look-door]{ margin-left:6px; }
+
+/* the strip, over the top of the map */
+.wz-map-strip{ position:absolute; left:0; right:0; top:0; z-index:60; display:flex; align-items:flex-start; gap:clamp(14px, .95vw, 24px); padding:clamp(9px, .62vw, 16px) clamp(12px, .62vw, 16px);
+  background:var(--chrome-surface, var(--paper)); box-shadow:0 10px 26px rgba(0,0,0,.34); overflow-x:auto; cursor:default; text-align:center; }
+.wz-map-strip-group{ display:flex; flex:0 0 auto; gap:clamp(9px, .78vw, 20px); }
+.wz-map-strip-group + .wz-map-strip-group{ padding-left:clamp(10px, .75vw, 18px); border-left:1px solid var(--ink-border-strong); }
+.wz-map-strip button{ display:flex; flex:0 0 auto; flex-direction:column; align-items:center; gap:6px; height:auto; min-width:0; padding:0; margin:0; background:none; border:0;
+  font-family:var(--font-chromeLabel, var(--font-ui)); font-size:clamp(11.5px, .51vw, 13px); line-height:1.25; white-space:nowrap; color:var(--text-mid); cursor:pointer; }
+.wz-map-strip canvas{ display:block; width:clamp(100px, 5.36vw, 137px); aspect-ratio:300 / 228; background:var(--paper); outline:2px solid transparent; outline-offset:1px; }
+.wz-map-strip button:hover, .wz-map-strip button:focus-visible, .wz-map-strip button[aria-checked='true']{ color:var(--text-hi); }
+.wz-map-strip button:hover canvas, .wz-map-strip button:focus-visible canvas{ outline-color:var(--text-hi); }
+.wz-map-strip button[aria-checked='true'] canvas{ outline-color:var(--choice, var(--brass)); }
+.wz-map-strip button[aria-disabled='true']{ cursor:default; color:var(--text-mid); }
+.wz-map-strip button[aria-disabled='true'] canvas{ filter:grayscale(1); opacity:.4; outline-color:transparent; }
+.wz-map-strip-note{ max-width:clamp(100px, 5.36vw, 137px); white-space:normal; font-size:11px; }
+
+/* a look with its own paper keeps it by day and by night: her names and places on it take its ink, with a little of its land round them */
+.board-canvas:has(> canvas[data-map-look='ink']) :is(.wz-place-name, .wz-place-words){ color:#2B2320; text-shadow:0 0 2px #F5EFE1, 0 0 4px #F5EFE1, 0 0 6px #F5EFE1; }
+.board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:0 0 2px #D5D3A6, 0 0 4px #D5D3A6, 0 0 6px #D5D3A6; }

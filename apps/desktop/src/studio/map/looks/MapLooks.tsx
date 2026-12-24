@@ -1,0 +1,136 @@
+// 2D, 3D AND LOOK ▾ IN THE MAP'S HEAD, AND THE STRIP SHE PICKS FROM (MAPS; Fable, Dec 23, 7:47 pm, the Wrizors' picture 11 and map-looks-dec23.md): point at a small picture and the map tries it on, press and it stays;
+// the strip lies over the top of the map and shuts on a press, Esc, or a press outside. In a room with a head for the map the buttons stand there, after its name; on a Board they stand where they are placed.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { useDeskLexicon } from '../../../store/deskLexicon';
+import { useTheme, type ThemeId } from '../../../store/theme';
+import { isThemeOpen, useThemeUnlockStatus, wordsToUnlock } from '../../../store/themeUnlock';
+import { subscribeSyncStatus } from '../../../store/sync';
+import { NOMAD_GATE } from '../../../store/nomadGate';
+import { painter, type Painter } from './door';
+import { themeLook, type LookName } from './names';
+import type { Seeing } from './seeing';
+import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
+import './map-looks.css';
+
+/** the other themes' own looks, in the order of the theme picker. Flux's is not drawn yet, so it is not offered */
+const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
+
+/** `tries`: what the map shows while she points at it. `locked`: null if she may pick it, else what it says ('' for nothing) */
+interface Entry { key: string; pick: LookName | null; tries: string; shows: LookName; name: string; locked: string | null }
+
+export interface MapLooksProps {
+  held: string; view?: '3d'; look?: string;
+  /** the map's own area: the strip hangs at its head */
+  mapOf: () => HTMLElement | null;
+  onSee: (see: Seeing) => void;
+  /** a look to try on ('theme' for Follows the Theme); null puts hers back */
+  onTry: (look: string | null) => void;
+  className?: string; style?: CSSProperties;
+}
+
+export default function MapLooks({ held, view, look, mapOf, onSee, onTry, className, style }: MapLooksProps) {
+  const { t } = useDeskLexicon();
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const here = useRef<HTMLSpanElement>(null), door = useRef<HTMLButtonElement>(null), strip = useRef<HTMLDivElement>(null);
+  const [head, setHead] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => { setHead(here.current?.closest('.wz-world-panel')?.querySelector<HTMLElement>(':scope > .wz-world-head') ?? null); }, []);
+  const shut = () => { setOpen(false); onTry(null); };
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (e: PointerEvent) => { const at = e.target as Node; if (!strip.current?.contains(at) && !door.current?.contains(at)) shut(); };
+    const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); shut(); door.current?.focus(); };
+    document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); };
+  }, [open]);
+  useEffect(() => () => onTry(null), []);
+
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  const buttons = (
+    <div className={`wz-map-looks${className ? ` ${className}` : ''}`} style={style} data-map-looks="" onPointerDown={stop} onDoubleClick={stop}>
+      <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
+      <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
+      <button type="button" ref={door} data-map-look-door="" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? shut() : setOpen(true))}>{t('mapLook')} <span aria-hidden="true">▾</span></button>
+    </div>
+  );
+  const at = open ? mapOf() : null;
+  return (
+    <>
+      <span ref={here} hidden />
+      {head ? createPortal(buttons, head) : buttons}
+      {at && createPortal(<Strip into={strip} held={held} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} />, at)}
+    </>
+  );
+}
+
+function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
+  into: React.RefObject<HTMLDivElement>; held: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
+  onTry: (look: string | null) => void; onPick: (look: LookName | null) => void;
+}) {
+  const { t } = useDeskLexicon();
+  const status = useThemeUnlockStatus(subscribeSyncStatus);
+  const paints = useRef<Painter>();
+  const [built, setBuilt] = useState<string[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    const by = (paints.current = painter());
+    by.looks().then((looks) => { if (live) setBuilt(looks); });
+    return () => { live = false; by.end(); };
+  }, []);
+  const night = map.querySelector('[data-map-land]')?.getAttribute('data-map-land') === 'night';
+  const drawable = (name: LookName) => name === 'machina' || !!built?.includes(name);
+  const theirs: Entry[] = !built ? [] : THEMES.filter(([id, name]) => id !== theme && drawable(name) && (id !== 'nomad' || NOMAD_GATE)).map(([id, name, proper]) => {
+    const left = wordsToUnlock(id, status);
+    const locked = isThemeOpen(id, status, theme) ? null : left ? t('mapLookLocked').replace('{n}', () => left.toLocaleString('en-US')).replace('{theme}', () => proper) : '';
+    return { key: name, pick: name, tries: name, shows: name, name: proper, locked };
+  });
+  const follows: Entry = { key: 'theme', pick: null, tries: 'theme', shows: drawable(themeLook(theme)) ? themeLook(theme) : 'machina', name: t('mapLookTheme'), locked: null };
+  const mine: Entry[] = drawable('ink') ? [{ key: 'ink', pick: 'ink', tries: 'ink', shows: 'ink', name: t('mapLookInk'), locked: null }] : [];
+  const groups = built ? [[follows], mine, theirs].filter((g) => g.length) : [];
+  // her pick, where the strip offers it; a pick of the theme she is in looks as following it does
+  const current = [...mine, ...theirs].some((e) => e.key === look) ? look : 'theme';
+
+  // the small pictures, one after another, so that each is drawn once and none waits behind a dropped one
+  const canvases = useRef(new Map<string, HTMLCanvasElement>());
+  const wanted = groups.flat().map((e) => `${e.key}:${e.shows}`).join(' ');
+  useEffect(() => {
+    let live = true;
+    const lay = (entry: Entry, small: HTMLCanvasElement) => {
+      const c = canvases.current.get(entry.key);
+      if (!c) return;
+      const ctx = c.getContext('2d')!;
+      ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(small, 0, 0);
+      c.dataset.drawn = `${entry.shows} ${view ?? '2d'}`;
+    };
+    (async () => {
+      for (const entry of groups.flat()) {
+        const wish = { held, look: entry.shows, view, night, theme };
+        const small = keptSmall(wish) ?? (paints.current ? await smallPicture(paints.current, wish) : null);
+        if (!live) return;
+        if (small) lay(entry, small);
+      }
+    })();
+    return () => { live = false; };
+  }, [wanted, held, view, night, theme]);
+
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  return (
+    <div ref={into} className="wz-map-strip" data-map-strip="" role="menu" aria-label={t('mapLook')} onPointerDown={stop} onDoubleClick={stop} onPointerUp={stop}>
+      {groups.map((group) => (
+        <div key={group[0].key} className="wz-map-strip-group" role="none">
+          {group.map((entry) => (
+            <button key={entry.key} type="button" role="menuitemradio" aria-checked={current === entry.key} aria-disabled={entry.locked !== null || undefined} data-map-pick={entry.key}
+              onPointerEnter={() => { if (entry.locked === null) onTry(entry.tries); }} onPointerLeave={() => onTry(null)}
+              onFocus={() => { if (entry.locked === null) onTry(entry.tries); }} onBlur={() => onTry(null)}
+              onClick={() => { if (entry.locked === null) onPick(entry.pick); }}>
+              <canvas ref={(c) => { if (c) canvases.current.set(entry.key, c); else canvases.current.delete(entry.key); }} width={SMALL_W} height={SMALL_H} aria-hidden="true" />
+              <span>{entry.name}</span>
+              {entry.locked ? <span className="wz-map-strip-note">{entry.locked}</span> : null}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}

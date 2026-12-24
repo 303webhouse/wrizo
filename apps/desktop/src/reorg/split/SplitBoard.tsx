@@ -27,6 +27,7 @@ import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
 
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
+const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // and its 2D, 3D and Look (MAPS)
 
 // A BOARD IN THE SPLIT (reorg plan v2.1 §3b, ARBOR item 2; stage menus B2, Nick: "A Board in the split keeps its views, pans and zooms"; Fable, Nov 20
 // 11:45 pm: 2a look-only, 2b editing straight after on THIS surface; Nov 21 12:10 am, 2b's approach accepted). The cards are drawn here by the Board's own
@@ -118,6 +119,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
 
   const storedLive = (): Box[] => liveBoxes(getJournalEntry(id)?.boxes);
   const write = (next: Box[], restored?: string[]) => { saveBoardBoxes(id, next, restored); bump(); };
+  // MAPS: a look she points at in the strip (shown, never saved), and her 2D or 3D and look kept with the map
+  const [tryLook, setTryLook] = useState<string | null>(null);
+  const seeMap = async (choice: { view?: '3d' | null; look?: string | null }) => {
+    const { seeLand } = await import('../../studio/map/looks/seeing');
+    const next = seeLand(storedLive(), choice, new Date().toISOString(), generateId);
+    if (next) write(next);
+  };
   const pushUndo = (step: Step) => { undoRef.current.push(step); if (undoRef.current.length > UNDO_MAX) undoRef.current.shift(); };
 
   // the card editor's words, held: written onto the latest stored board, so a move made meanwhile is never undone by them
@@ -499,6 +507,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   return (
     <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
       <div className="wz-split-board-bar">
+        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} /></Suspense> : null}
         {!mapOnly && <div className="wz-split-board-views" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
           {offered.map((v) => (
             <button key={v} type="button" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} onClick={() => setView(v)}>{t(VIEW_WORD[v])}</button>
@@ -519,7 +528,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
-              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} look={land.look} /></Suspense> : null}
+              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} /></Suspense> : null}
               {drawn.map((box) => { const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind} data-quiet={quiet?.has(box.id) ? '' : undefined}
                   data-selected={selected === box.id ? 'true' : undefined} data-grows={grows ? '' : undefined} {...look.marks}
