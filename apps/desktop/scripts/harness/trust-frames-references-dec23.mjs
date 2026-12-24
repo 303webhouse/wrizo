@@ -23,6 +23,7 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.mode-pagecol') && !document.querySelector('.wz-splash')", { label: 'page', timeout: 25000 });
     await js(theme === 'plateau' ? `document.documentElement.setAttribute('data-arbor2-room', '${room}'); null` : theme === 'nomad' ? `document.documentElement.setAttribute('data-nomad-room', '${room}'); null` : `document.documentElement.setAttribute('data-machina2-room', '${room}'); document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(1500);
     const s = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(FRAMES, `references-${tag}.png`), Buffer.from(s.data, 'base64')); n += 1;
+    console.log(`${tag}: hands=${await js("JSON.stringify(['[data-built-head] [data-built-edit]', '[data-built-head] > span', '.reorg-part-foot-end', '.reorg-part-foot-go', '[data-built-list] .wz-row'].map((q) => { const e = document.querySelector(q); return e ? [getComputedStyle(e).fontSize, Math.round(e.getBoundingClientRect().height)] : null; }))")}`);
     console.log(`${tag}: built=${await js("!!document.querySelector('[data-built-list]')")}`);
   }
 });
