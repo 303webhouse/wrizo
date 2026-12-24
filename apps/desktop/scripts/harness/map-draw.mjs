@@ -10,6 +10,7 @@
 //   D9  River, Road and Border are her own lines, marked; the river ends at the shore
 //   D10 Place: a kind, a press, a name: an ordinary Place Card with its kind in the Size line; one Undo sends it to the Trash
 //   D11 Clear takes woods and lines away, never land; one Undo brings both back
+//   D13 the line she is dragging shows in the ink it will have, on a look's own paper (MAPS, Dec 24): Flux's look, its night sheet, under a light page
 //   D12 Fable's five (Dec 24, 1:51 am), in Arbor and Nomad on a large screen with Place in hand: the whole column is seen, its × is at its head, a picture at rest has no line round it, and nothing lies over Water
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-draw. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-draw.mjs
 import fs from 'node:fs';
@@ -193,6 +194,36 @@ await withHarness(async (app) => {
     await shot(`column-${theme}-2560`);
   }
   ok('D12 in Arbor and Nomad the whole column is seen, its × at its head, no line round a resting picture, nothing over Water', ['plateau', 'nomad'].every((k) => seen[k].tall <= 1 && seen[k].foot <= 1 && seen[k].head && seen[k].lined === 0 && seen[k].over === 0) && seen.plateau.room === 'dark', seen);
+
+  // D13: Flux's theme with a light page, its own look on the map: her ink there is white, while she drags as after
+  await app.emulateDpr(1, 1366, 768);
+  await ev("localStorage.setItem('wrizo-theme', 'flux'); window.__was = 1; location.hash = '#/'; null");
+  await app.reload();
+  await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function'", 'Flux', 45000);
+  await ev("location.hash = '#/page/md-b'; null");
+  await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Map in Flux', 20000);
+  await until("!!document.querySelector('canvas[data-map-look=flux]')", 'Flux\'s picture', 40000);
+  await sleep(800);
+  await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
+  await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
+  await until("!!document.querySelector('[data-draw-tool=road]')", 'the brushes', 20000);
+  await sleep(900);
+  await ev("document.querySelector('[data-draw-tool=road]').click(); null"); await sleep(700);
+  const q = await rect('.board-canvas'), pts = [[0.5, 0.1], [0.56, 0.13], [0.62, 0.11]].map(([x, y]) => [Math.round(q.l + x * q.w), Math.round(q.t + y * q.w)]);
+  await app.mouseMove(pts[0][0], pts[0][1]); await app.mouseDown(pts[0][0], pts[0][1]);
+  for (const [x, y] of pts.slice(1)) await app.mouseMove(x, y);
+  await sleep(500);
+  const lum = `(r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255`;
+  const dragged = await ev(`(() => { const L = ${lum}; const c = document.querySelector('[data-draw-line]'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const at = []; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const p = i / 4; at.push([(p % c.width) / c.width, Math.floor(p / c.width) / c.height]); sum += L(d[i], d[i + 1], d[i + 2]); }
+    window.__pv = at; return { n: at.length, lum: at.length ? sum / at.length : null }; })()`);
+  await app.mouseUp(pts[2][0], pts[2][1]);
+  await sleep(3000);
+  const kept_ = await ev(`(() => { const L = ${lum}; const c = document.querySelector('.wz-board-ink-sheet canvas'); if (!c) return { n: 0 }; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let sum = 0, n = 0;
+    for (const [x, y] of window.__pv) { const i = (Math.min(c.height - 1, Math.round(y * c.height)) * c.width + Math.min(c.width - 1, Math.round(x * c.width))) * 4; if (d[i + 3] > 200) { sum += L(d[i], d[i + 1], d[i + 2]); n += 1; } }
+    return { n, lum: n ? sum / n : null }; })()`);
+  await shot('flux-road-1366');
+  ok('D13 the road she is dragging shows in the ink it will have, on Flux\'s own paper', dragged.n > 20 && kept_.n > 5 && Math.abs(dragged.lum - kept_.lum) < 0.2 && dragged.lum > 0.7, { dragged, kept: kept_ });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
