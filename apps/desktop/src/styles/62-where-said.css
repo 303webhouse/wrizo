@@ -73,3 +73,46 @@
   .wz-name-row:has(.wz-name-said) .wz-name-marks{ grid-column:3 / 4; }
   .wz-name-row:hover .wz-name-speeches:has(.wz-name-said), .wz-name-row:focus-within .wz-name-speeches:has(.wz-name-said){ visibility:visible; }
 }
+
+/* THE CONTINUITY CHECK (reorg/ContinuityCheck.tsx; frames 2 to 8): the list's own dress. Paper for a line of the Page, card for a line of a Card; her lines wear the app's green. */
+.wz-cc{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --said-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); --said-line:var(--drawn-line, var(--brass, #d98b2b)); --said-quiet:var(--drawn-quiet, var(--text-mid)); }
+.wz-cc-say{ margin:4px 0; line-height:1.4; }
+.wz-cc-quiet{ color:var(--said-quiet); }
+.wz-cc-why{ margin:8px 0; color:var(--text-hi); }
+.wz-cc-label{ margin-top:8px; font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--said-quiet); }
+.wz-cc-send{ display:flex; align-items:center; gap:10px; min-height:calc(34px + 8px * var(--wz-t, 0)); padding:2px 8px 2px 4px; box-sizing:border-box; background:var(--said-fill); }
+.wz-cc-send.wz-cc-page{ background:var(--paper, #fbfbfa); color:var(--ink-on-paper, #1B1E21); }
+.wz-cc-page .wz-said-num{ color:color-mix(in srgb, var(--ink-on-paper, #1B1E21) 74%, var(--paper, #fbfbfa)); }
+.wz-cc-send.wz-cc-page .wz-said-tile{ color:var(--ink-on-paper, #1B1E21); background:color-mix(in srgb, var(--ink-on-paper, #1B1E21) 8%, transparent); }
+.wz-cc-kv{ display:flex; flex-direction:column; gap:2px; margin-top:8px; }
+.wz-cc-asked{ padding:1px 6px; font-size:var(--sz-menu-label, 11px); letter-spacing:.1em; text-transform:uppercase; color:var(--accent-green, #7fb069); box-shadow:inset 0 0 0 1px currentColor; }
+.wz-cc-count{ margin-left:auto; color:var(--said-quiet); }
+.wz-cc-pair{ display:flex; flex-direction:column; gap:2px; margin-top:10px; }
+.wz-cc-kindrow{ display:flex; align-items:center; justify-content:space-between; }
+.wz-cc-kind{ font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; }
+.wz-cc-btn{ position:static; display:inline-flex; align-items:center; gap:6px; min-height:calc(28px + 8px * var(--wz-t, 0)); padding:0 10px; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); cursor:pointer; }
+.wz-cc-btn:hover, .wz-cc-btn:focus-visible{ background:var(--said-lit); outline:none; }
+.wz-cc-go{ background:var(--brass, #d98b2b); color:#1B1E21; font-weight:600; }
+.wz-cc-go:hover, .wz-cc-go:focus-visible{ background:var(--brass, #d98b2b); outline:1px solid var(--text-hi); }
+.wz-cc-strip{ position:static; display:flex; align-items:center; gap:10px; width:100%; padding:6px 8px 6px 6px; box-sizing:border-box; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
+.wz-cc-strip.wz-cc-page{ background:var(--paper, #fbfbfa); color:var(--ink-on-paper, #1B1E21); }
+.wz-cc-strip.wz-cc-page .wz-cc-where{ color:color-mix(in srgb, var(--ink-on-paper, #1B1E21) 74%, var(--paper, #fbfbfa)); }
+.wz-cc-strip.wz-cc-page .wz-said-tile{ color:var(--ink-on-paper, #1B1E21); background:color-mix(in srgb, var(--ink-on-paper, #1B1E21) 8%, transparent); }
+.wz-cc-strip:focus-visible{ outline:1px solid var(--said-line); }
+.wz-cc-strip[aria-current='true']{ box-shadow:inset 3px 0 0 var(--said-line); }
+.wz-cc-words{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.wz-cc-where{ font-size:var(--sz-menu-label, 11px); letter-spacing:.1em; text-transform:uppercase; color:var(--said-quiet); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wz-cc-line{ font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.35; overflow-wrap:anywhere; }
+.wz-cc-old{ display:flex; align-items:center; gap:8px; }
+.wz-cc-oldline{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--said-quiet); }
+/* the foot stands at the menu's foot, over its line; a short answer is held open to it (reorg/ContinuityCheck.tsx measures the room: `toFoot`) */
+.wz-cc-foot{ position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:auto -14px 0; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.35; }
+.wz-cc-foot p{ margin:0; }
+/* the kind in the page's margin, beside her line */
+.wz-cc-margin{ position:fixed; left:0; top:0; width:0; height:0; z-index:40; pointer-events:none; }
+.wz-cc-margin span{ position:fixed; font-family:var(--font-ui); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#2E7D4F; }
+:root[data-page='dark'] .wz-cc-margin span{ color:#7fb069; }
+::highlight(wz-cc-here){ background-color:rgba(46, 125, 79, .26); text-decoration:underline 2px #2E7D4F; }
+::highlight(wz-cc-other){ text-decoration:underline 1.5px #2E7D4F; }
+:root[data-page='dark'] ::highlight(wz-cc-here){ background-color:rgba(127, 176, 105, .30); text-decoration:underline 2px #7fb069; }
+:root[data-page='dark'] ::highlight(wz-cc-other){ text-decoration:underline 1.5px #7fb069; }
