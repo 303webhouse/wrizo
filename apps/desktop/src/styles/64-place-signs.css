@@ -1,0 +1,14 @@
+/* A PLACE ON THE LAND IS A SIGN AND A NAME (PRESETS-B; terrain-build-brief-dec23.md, part F). No box: the sign, and the name beside it in the sheet's own ink with a halo of the paper's colour behind it. */
+.board-box.wz-place{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; min-width:0 !important; min-height:0 !important; overflow:visible !important; color:var(--ink-on-paper); cursor:pointer; }
+.board-box.wz-place:focus-visible, .board-box.wz-place[data-selected='true']{ outline:1px solid var(--accent-rest); outline-offset:3px; }
+.wz-place-sign{ display:block; width:100%; height:100%; overflow:visible; }
+.wz-place-name, .wz-place-words{ position:absolute; white-space:nowrap; line-height:1.25; font-family:var(--font-chromeLabel, monospace); color:var(--ink-on-paper); text-shadow:0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
+.wz-place-name{ font-weight:600; }
+.wz-place-name[data-anchor='end']{ transform:translateX(-100%); }
+.wz-place-name[data-anchor='middle']{ transform:translateX(-50%); }
+/* her #scale Card beside her line: her words under it, small, no box */
+.wz-place-words{ left:50%; top:100%; transform:translateX(-50%); }
+/* ARBOR'S PLACE NAMES (VISUAL-B), in her map's own letters (the recipe: EB Garamond 600); the colour and the halo of the land are the look's (map-looks.css) */
+.board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ font-family:var(--font-prose); font-weight:600; }
+/* FLUX'S PLACE NAMES (VISUAL-B): its head letters, in capitals */
+.board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ font-family:'Rajdhani', var(--font-chromeLabel); font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
