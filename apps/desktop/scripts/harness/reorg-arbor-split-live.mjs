@@ -92,7 +92,7 @@ await withHarness(async (app) => {
 
   // AS7 (Fable, Dec 24): the corner mark lies over the docked half's corner
   const mark = () => app.evalJs("(() => { const m = document.querySelector('.brand-mark'); if (!m) return null; const c = getComputedStyle(m); return { drawn: c.visibility !== 'hidden' && c.display !== 'none' && Number(c.opacity) > 0.05 }; })()");
-  const whileOpen = await mark();
+  const whileOpen = await mark(); { const fs = await import('node:fs'); const at = (process.env.RUNNER_TEMP || '.') + '/suite/arbor-mark-dec24'; fs.mkdirSync(at, { recursive: true }); await app.emulateDpr(1, 1920, 1000); await sleep(1500); fs.writeFileSync(at + '/split-open.png', Buffer.from(await app.screenshot(), 'base64')); }
   await app.evalJs("window.wrizoSplit.close(); null"); await sleep(1600);
   const whenShut = await mark();
   ok('AS7 the corner mark is not drawn while a split is open, and stands again when it closes', !!whileOpen && whileOpen.drawn === false && !!whenShut && whenShut.drawn === true, { whileOpen, whenShut });
