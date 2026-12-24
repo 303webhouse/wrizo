@@ -16,7 +16,7 @@ import { CONTINUITY_MAX_TOKENS, CONTINUITY_SYSTEM, continuityMessage, readContin
 
 /** THE SWITCH. false = the route does not exist. It turns on in the same change as the notice's Continuity Check paragraph and its new date, when the screen is there to press. Not an environment value: a config
  *  change is proposed, never shipped (AGENTS.md). */
-export const CONTINUITY_ON = false;
+export const CONTINUITY_ON = true;
 
 export function makeContinuityRouter(opts: { on: boolean; ask?: StudioAsk }): Router {
   const router = Router();

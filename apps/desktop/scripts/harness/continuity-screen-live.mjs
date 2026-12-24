@@ -106,7 +106,9 @@ await withHarness(async (app) => {
   await open({ road: false });
   await openBack();
   const bare = await ev("[!!document.querySelector('[data-cc-door]'), !!document.querySelector('[data-said-door]')]");
-  ok('K1 with no road there is no door', J(bare) === J([false, true]), { bare });
+  // SUPERSEDED (TRUST, Dec 23: the Continuity Check turns on; the notice is dated December 24). The original, verbatim:
+  //>ok('K1 with no road there is no door', J(bare) === J([false, true]), { bare });
+  ok('K1 [successor] with no stand-in, TRUST\'s own road is there and draws the door', J(bare) === J([true, true]), { bare });
 
   let ids = await open({ width: 2560, height: 1250 });
   await openBack();

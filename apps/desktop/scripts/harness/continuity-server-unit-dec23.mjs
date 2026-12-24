@@ -57,7 +57,9 @@ const calls = [];
 let reply = () => ({ text: JSON.stringify({ pairs: [] }), stop: 'end_turn' });
 const on = L.makeContinuityRouter({ on: true, ask: async (system, user, max) => { calls.push({ system, user, max }); return reply(); } });
 
-ok('C1 it is off as shipped, and off it has no door at all', L.CONTINUITY_ON === false && handlerOf(L.makeContinuityRouter({ on: false })) === null && !!handlerOf(on), [L.CONTINUITY_ON]);
+// SUPERSEDED (TRUST, Dec 23: switched on in the change that carries the notice; Fable, 11:13 pm). The original, verbatim:
+//>ok('C1 it is off as shipped, and off it has no door at all', L.CONTINUITY_ON === false && handlerOf(L.makeContinuityRouter({ on: false })) === null && !!handlerOf(on), [L.CONTINUITY_ON]);
+ok('C1 [successor] it is on as shipped, with the notice, and off it has no door at all', L.CONTINUITY_ON === true && handlerOf(L.makeContinuityRouter({ on: false })) === null && !!handlerOf(on), [L.CONTINUITY_ON]);
 const bad = [{}, { page: PAGE }, { page: PAGE, cards: [] }, { page: [], cards: CARDS }, { page: PAGE, cards: CARDS, notes: 'x' }, { page: [{ id: 's1', text: 'x', title: 't' }], cards: CARDS },
   { page: PAGE, cards: Array(201).fill('a card') }, { page: PAGE, cards: ['x'.repeat(2001)] }, { page: [{ id: 's1', text: 'y'.repeat(120001) }], cards: CARDS }, { page: PAGE, cards: [{ title: 'a', text: 'b' }] }];
 const refused = []; for (const b of bad) refused.push((await press(on, b)).status);

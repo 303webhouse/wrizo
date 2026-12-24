@@ -1,4 +1,5 @@
 import type { JournalEntry, Project } from '../types';
+import { joinPairs } from './carryKept';
 import { bothRight, bringBack, type Kept, type Pair } from './continuityRead';
 import { flushNow, getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from './persistence';
 
@@ -34,6 +35,9 @@ function press(pageId: string, act: (kept: readonly Kept[]) => Kept[]): Kept[] {
   flushNow();
   return next;
 }
+
+/** These pairs, joined into what the Page already holds: the newer press wins, and nothing it had is lost. */
+export const keepPairs = (pageId: string, pairs: readonly Kept[]): Kept[] => press(pageId, (kept) => joinPairs(kept, pairs));
 
 /** She pressed Both Right on this pair. */
 export const pressBothRight = (pageId: string, pair: Pair, now: string = new Date().toISOString()): Kept[] => press(pageId, (kept) => bothRight(kept, pair, now));
