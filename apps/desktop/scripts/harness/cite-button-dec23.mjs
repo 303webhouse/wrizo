@@ -25,10 +25,15 @@ try {
     const textOf = async (id) => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); return js(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).text ?? null)`); };
     // a save follows her act by a moment: wait for the words the check names, then say what is there
     const until = async (want) => { for (let i = 0; i < 24; i += 1) { if ((await textOf('cb')) === want) break; await sleep(250); } return textOf('cb'); };
+    let tapped = null;
     const press = async (sel) => {
       const at = await js(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
       if (!at) return false;
-      await app.mouseMove(at[0], at[1]); await sleep(150); await app.mouseDown(at[0], at[1]); await app.mouseUp(at[0], at[1]); await sleep(900);
+      await app.mouseMove(at[0], at[1]); await sleep(400);
+      await js("(() => { window.__clicks = []; if (!window.__tap) { window.__tap = 1; document.addEventListener('click', (e) => window.__clicks.push(String(e.target.className && e.target.className.baseVal === undefined ? e.target.className : e.target.tagName) + (getSelection().isCollapsed ? '' : ' (selection)')), true); } return null; })()");
+      const under = await js(`(() => { const e = document.elementFromPoint(${at[0]}, ${at[1]}); return e ? e.tagName + '.' + (e.getAttribute('class') || '') : null; })()`);
+      await app.mouseDown(at[0], at[1]); await app.mouseUp(at[0], at[1]); await sleep(900);
+      tapped = { at: at.map(Math.round), under, clicks: await js('window.__clicks') };
       return true;
     };
     const caretTo = (n) => js(`(() => { const ed = ${LIVE}; ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let at = 0, t; while ((t = w.nextNode())) { if (at + t.data.length >= ${n}) { getSelection().setBaseAndExtent(t, ${n} - at, t, ${n} - at); return true; } at += t.data.length; } return false; })()`);
@@ -70,13 +75,16 @@ try {
     const undone = await until(ONE);
     ok('C5 one Undo takes it out', undone === ONE, undone);
     ok('C6 the page has not moved', (await js(PAGE)) === before, [before, await js(PAGE)]);
+    // a key on the page shuts the Back menu, so she opens it again before she presses in it
+    if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await js("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(900); }
     await press('[data-source-card="c-moss"] [data-cite-open]');
     const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); const p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage'), m = document.querySelector('.desk-frame-stage--prose .mode-page') || document.querySelector('.mode-pagecol'); return { here: location.hash, dock: !!d, words: !!d && d.textContent.includes('Small Boats in Winter'), kept: localStorage.getItem('wrizo-link-dock'), docked: p && p.dataset.docked, room: s && m ? Math.round(s.getBoundingClientRect().right - m.getBoundingClientRect().right) : null }; })()");
-    ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, dock);
+    ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, { ...dock, tapped });
     await open('cb', 'journal');
     await press('[data-source-card="c-moss"] [data-cite-do]');
     const off = await js("(() => { const b = document.querySelector('[data-source-card=\"c-moss\"] [data-cite-do]'); return b ? b.getAttribute('aria-disabled') : null; })()");
-    ok('C8 in Free Write the button is off and nothing is written', off === 'true' && (await textOf('cb')) === ONE, [off, await textOf('cb')]);
+    // Free Write draws no Back menu list at all, or a button that is off: either way nothing is written
+    ok('C8 in Free Write there is no way to cite: no button, or one that is off, and nothing is written', (off === null || off === 'true') && (await textOf('cb')) === ONE, [off, await textOf('cb')]);
     await app.emulateDpr(1, 1366, 768);
     await open('cb');
     const small = await js("(() => { const root = document.querySelector('[data-cite-sources]'); const b = root && root.querySelector('[data-cite-do]'); if (!b) return null; const box = root.getBoundingClientRect(); const over = [...root.querySelectorAll('*')].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1); }).map((n) => n.className).slice(0, 4); return { name: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), over }; })()");
@@ -86,7 +94,7 @@ try {
     ok('C10 a page with no sources of its own and no style guide has no such list', none === false, none);
     await js("window.wrizoDocSettings.set('cb', { menuType: 'paper' }); window.wrizoFlushNow(); null");
     await open('cb');
-    const paper = await js("(() => { const p = document.querySelector('[data-links-pane]'); if (!p) return null; const at = (n) => n ? [...p.querySelectorAll('*')].indexOf(n) : -1; const c = p.querySelector('[data-cite-sources]'), n = p.querySelector('[data-notes-here]'), g = p.querySelector('[data-source-group=\"boards\"]'); return { tab: (document.getElementById('wz-tutor-tab-links') || {}).textContent, order: [at(c), at(n), at(g)], notes: n ? n.querySelector('[data-notes-here-head]').textContent : null, old: !!p.querySelector('[data-back-assets-head]') }; })()");
+    const paper = await js("(() => { const p = document.querySelector('[data-links-pane]'); if (!p) return null; const at = (n) => n ? [...p.querySelectorAll('*')].indexOf(n) : -1; const c = p.querySelector('[data-cite-sources]'), n = p.querySelector('[data-notes-here]'), g = p.querySelector('[data-source-group=\"boards\"]') || [...p.querySelectorAll('.wz-sources .wz-graft-gh')].find((x) => /^Boards/.test(x.textContent)); return { tab: (document.getElementById('wz-tutor-tab-links') || {}).textContent, order: [at(c), at(n), at(g)], notes: n ? n.querySelector('[data-notes-here-head]').textContent : null, old: !!p.querySelector('[data-back-assets-head]') }; })()");
     ok('C11 on a Paper the tab says Sources: Cited and Not Cited Yet, then Notes, then Boards, and no second list by that name', !!paper && paper.tab === 'Sources' && paper.order[0] >= 0 && paper.order[1] > paper.order[0] && paper.order[2] > paper.order[1] && /^Notes/.test(paper.notes || '') && paper.old === false, paper);
     await js("window.wrizoCreateJournalPage({ id: 'cbn', source: 'page', origin: 'loose', projectId: localStorage.getItem('cite-doc'), createdAt: '2026-04-01T00:00:09.000Z', text: 'A claim[^1].\\n\\n[^1]: A note of hers.' }); window.wrizoFlushNow(); null");
     await open('cbn');
@@ -98,7 +106,10 @@ try {
     const bare = await js("(() => { const c = document.querySelector('[data-cite-sources]'); return c ? { none: (c.querySelector('[data-cite-none]') || {}).textContent || null, lists: c.querySelectorAll('[data-cite-list]').length, imp: !!c.querySelector('[data-cite-import]') } : null; })()");
     ok('C13 a paper with no sources says so in one line, with Import, and no empty heads', !!bare && bare.none === 'No sources yet.' && bare.lists === 0 && bare.imp, bare);
     await press('[data-cite-new]'); await sleep(600);
-    const added = await js("(() => { window.wrizoFlushNow(); const rows = document.querySelectorAll('[data-cite-list=\"not\"] [data-source-card]').length; const cards = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).filter((e) => e.pageType === 'board').flatMap((e) => e.boxes || []).filter((b) => b.cardKind === 'source' && !(b.text || '').trim()).length; return { rows, cards, dock: !!document.querySelector('.wz-link-dock') }; })()");
+    const added = await js("(() => { window.wrizoFlushNow(); const cards = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).filter((e) => e.pageType === 'board').flatMap((e) => e.boxes || []).filter((b) => b.cardKind === 'source' && !(b.text || '').trim()).length; return { cards, dock: !!document.querySelector('.wz-link-dock') }; })()");
+    // the dock stands where the list was: closed, the list shows the new one
+    await js("document.querySelector('.wz-link-dock-close')?.click(); null"); await sleep(700);
+    added.rows = await js("document.querySelectorAll('[data-cite-list=\"not\"] [data-source-card]').length");
     ok('C14 + makes an empty Source Card and opens it for her to fill', !!added && added.rows === 1 && added.cards === 1 && added.dock, added);
   }, {});
 } catch (e) { console.log('CITE-BUTTON VERIFY: FAIL - it stopped: ' + (e && e.message)); process.exit(1); }

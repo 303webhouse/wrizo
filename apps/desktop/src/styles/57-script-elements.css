@@ -101,6 +101,7 @@
 .wz-rn-done{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px; background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
 .wz-rn-done p{ margin:0; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .wz-rn-done span{ color:var(--text-mid); font-size:var(--sz-btn-words); }
+.wz-rn-done[data-rename-card] span{ color:var(--text-hi); font-size:var(--sz-menu-row-words); }
 .wz-rn-said{ margin:0; padding:0 8px; color:var(--text-mid); }
 .wz-name-row[data-made]{ box-shadow:inset 3px 0 0 var(--brass); background:color-mix(in srgb, var(--text-hi) 6%, transparent); }
 /* the places on the page, underlined by the browser's highlight layer: no word, line or caret moves. The app's day green on her paper, its night green on a dark page. */

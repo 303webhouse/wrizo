@@ -8,7 +8,7 @@
 //   H5  "Save this talk" to the Plan: one text card on the Page's own Plan Board holds the exchange, her words and the Tutor's, in order; nothing else on the board changed
 //   H6  "Save this talk" to Sources: a new Source (a Board, so the Tutor's words are never page text, which the server counts toward her totals) holds the exchange on one card and is linked to this Page
 //   H7  one press of the delete on a kept ask takes it and its reply out of the record, and nothing else
-//   H8  with No AI on, kept feedback is still readable and deletable (the tab stays, with no composer); with none kept the tab is gone
+//   H8  with No AI on, kept feedback is still readable and deletable (the tab stays, with no composer); with none kept the tab still stays for her Marks (Dec 23), with no composer
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/ai-history-dec2.mjs
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -144,7 +144,10 @@ async function perTheme(app, theme, name) {
   await sleep(1000);
   const t7 = await read(app, THREAD('ah-p'));
   const tabsAfter = await read(app, TABS);
-  ok('H8: with No AI on, kept feedback stays readable (the tab stays, no composer) and a Page with none kept has no tab' + tag, tabsOn.includes('tutor') && noAiLog.kept === 2 && noAiLog.composer === 0 && noAiLog.del === 1 && !tabsAfter.includes('tutor'), { tabsOn, noAiLog, tabsAfter });
+// PARKED 2026-12-23 (Fable, Dec 23 12:53 pm: Marks live in the Feedback tab, so with No AI on the tab stays and holds her Marks, and nothing in it asks the AI). The line as it stood, verbatim; live successor below:
+//   ok('H8: with No AI on, kept feedback stays readable (the tab stays, no composer) and a Page with none kept has no tab' + tag, tabsOn.includes('tutor') && noAiLog.kept === 2 && noAiLog.composer === 0 && noAiLog.del === 1 && !tabsAfter.includes('tutor'), { tabsOn, noAiLog, tabsAfter });
+  const composerAfter = await read(app, "document.querySelectorAll('.wz-tutor-convo-input').length");
+  ok('H8: with No AI on, kept feedback stays readable and deletable (the tab stays, no composer), and a Page with none kept keeps the tab for her Marks, still with no composer' + tag, tabsOn.includes('tutor') && noAiLog.kept === 2 && noAiLog.composer === 0 && noAiLog.del === 1 && tabsAfter.includes('tutor') && composerAfter === 0, { tabsOn, noAiLog, tabsAfter, composerAfter });
   ok('H7: one press of delete on a kept ask takes it and its reply out of the record, and nothing else' + tag, t7.length === 0 && (await read(app, `!!(${STORED('ah-p')})`)) === true && (await read(app, `(${STORED('ah-p')}).text.startsWith('The train was late')`)) === true, { t7 });
   // leave No AI OFF in the page's own memory as well as in storage: the reload that starts the next theme flushes the page's memory back over the cleared storage, so a stored 'on' would ride into it
   await app.evalJs("localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: false, at: new Date(Date.now() + 600000).toISOString() } })); null");
