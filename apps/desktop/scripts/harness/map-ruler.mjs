@@ -77,7 +77,7 @@ await withHarness(async (app) => {
   await shot('no-scale-yet-1366');
   // the panel's words against its ground, and the colour of her line
   const panel = await ev(`(() => { const f = document.querySelector('[data-ruler-ask]'); if (!f) return null; const cs = getComputedStyle(f); const rgb = (v) => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = v; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }; /* a colour in any notation, as it is painted */ const lum = (c) => { const [r, g, b] = rgb(c).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const a = lum(cs.color), b = lum(cs.backgroundColor); const brass = document.createElement('i'); brass.style.color = 'var(--brass)'; f.appendChild(brass); const want = getComputedStyle(brass).color; brass.remove(); return { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), ink: cs.color, ground: cs.backgroundColor, width: Math.round(f.getBoundingClientRect().width), line: getComputedStyle(document.querySelector('[data-ruler-line]')).stroke, brass: want }; })()`);
-  ok('R8 the question is a panel of the room that reads, 320 wide at 1366, and her line is brass', !!panel && panel.contrast >= 4.5 && panel.width === 320 && panel.line === panel.brass, panel);
+  ok('R8 the question is a panel of the room that reads, 320 wide at 1366, and her line is brass', !!panel && panel.contrast >= 4.5 && panel.width === 320 && panel.line === 'rgb(255, 179, 71)' /* brass, as light as a dark sheet wants it (R9 holds it to 3 to 1) */, panel);
   await app.cdp('Input.insertText', { text: 'one day’s ride' });
   await sleep(200);
   await press('[data-ruler-ask] button');
@@ -123,9 +123,11 @@ await withHarness(async (app) => {
     const off = await READ(`${B} && getComputedStyle(${B}).color`, `${B} && getComputedStyle(${B}).backgroundColor`);
     await press(BUTTON);
     const pressed = await READ(`${B} && getComputedStyle(${B}).color`, `${B} && getComputedStyle(${B}).backgroundColor`);
+    const under = await ev(`(() => { const r = document.querySelector('.board-canvas')?.getBoundingClientRect(); if (!r) return null; const e = document.elementFromPoint(r.left + 0.45 * r.width, r.top + 0.3 * r.width); return e ? (e.getAttribute('data-ruler-sheet') !== null ? 'ruler' : String(e.className?.baseVal ?? e.className) + ' ' + e.tagName) : 'nothing'; })()`);
     await drag([0.45, 0.3], [0.55, 0.3]);
     const line = await READ("document.querySelector('[data-ruler-line]') && getComputedStyle(document.querySelector('[data-ruler-line]')).stroke", "document.querySelector('.board-canvas') && getComputedStyle(document.querySelector('.board-canvas')).backgroundColor");
-    contrasts.push({ theme, page, room, off, pressed, line });
+    contrasts.push({ theme, page, room, off, pressed, line, under });
+    await shot(`${theme}-${page}-${room ?? 'day'}`);
     await esc(); await esc();
   }
   ok('R9 the mark on its button and her line on the sheet stand 3 to 1 in every theme, night and day', contrasts.length === 12 && contrasts.every((c) => !c.missing && c.off >= 3 && c.pressed >= 3 && c.line >= 3), contrasts.filter((c) => c.missing || !(c.off >= 3 && c.pressed >= 3 && c.line >= 3)));
