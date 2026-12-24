@@ -33,7 +33,8 @@ const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches':
 // N3 (NOMAD, Dec 22): the foot of a turned Card is store/cardShape.ts's to say; loaded for real, in a theme that is not Nomad (nothing is turned here)
 const Turned = load(read('../../src/store/cardShape.ts'), { '../nomad/flag': { isNomad: () => false } });
 const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb, './cardShape': Turned });
-const Ink = load(read('../../src/store/ink.ts'));
+// (the L114 pair, Fable, Dec 24: a line may be a river, a road or a border, store/mapLines.ts; the real one)
+const Ink = load(read('../../src/store/ink.ts'), { './mapLines': load(read('../../src/store/mapLines.ts')) });
 const Shape = load(read('../../src/store/inkShape.ts'), { './ink': Ink });
 const P = load(read('../../src/store/visualPresets.ts') || 'export {};', { './inkSheet': Sheet, './inkShape': Shape, './boxTombstones': Tomb, './cardShape': Turned });
 

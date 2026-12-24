@@ -11,6 +11,10 @@
 //   WG7  it is small: under 900 tokens (3600 characters) a theme
 //   WG8  it names nothing a writer cannot reach today: not Nomad, not Fugue (Workshop shows for everyone since Dec 5, so it left this list)
 //        PARKED: WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
+//   WG13 a typed ask in Nomad sends the neutral prompt (it has no voice of its own) and then Nomad's guide (Dec 24)
+//   WG14 each guide names what came with the Map and the World: by each theme's own words (Fable, Dec 24, 2:41 am: "a writer who asks how to make a map is told it is not on file")
+//   WG15 it says what the menus are now (Fable, Dec 24): the Journal is Notes, the tabs differ by a Page's type, the gathered tab is Notes, Sources or Story Bible, and a Page may have more than one Plan
+//   WG16 it names the Special Parts' Table of Contents, the Characters, Timeline and Map Sections, and Keep (Fable, Dec 24, 7:22 am)
 //   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
 //   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
 //   WG12 each guide says what Workshop is, by its own word, between Revise and Publish, and says nothing of circles (Fable, Dec 5, 7:11 pm)
@@ -52,9 +56,32 @@ ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => 
   && !guide.arbor.includes('Corridor') && !guide.machina.includes('Corridor')
   && guide.arbor.includes('called The Tutor here') && guide.flux.includes('called The Operator here') && guide.machina.includes('called The Consultant here'),
   'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; each theme names the aid its own way');
-ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
+// SUCCESSOR (TUTOR-B, Dec 24): the feature Where Did I Say That? carries an I of its own, which is not the aid speaking; its name is set aside before the reading. The old lines, verbatim:
+// PARKED: ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
+// PARKED:   'WG4 each guide carries its one rule and never says "I" or "we"');
+ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g.split('Where Did I Say That?').join(''))),
   'WG4 each guide carries its one rule and never says "I" or "we"');
-ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
+{
+  const { liveWords } = await import(pathToFileURL(path.join(SCRIPTS, 'lexicon-live.mjs')).href);
+  const words = liveWords();
+  const NAMED = ['boardKindMap', 'worldRoom', 'terrainDoor', 'drawDoor', 'diceSil', 'whereSaid', 'ccName', 'figuresHead', 'citeDo', 'exportTitle', 'marksComment', 'diceRoll'];
+  const missing = Object.entries(G.THEMES).flatMap(([voice, theme]) => NAMED.filter((id) => !guide[voice] || !guide[voice].includes(words.term(id, theme))).map((id) => `${voice}:${id}`));
+  ok(missing.length === 0, 'WG14 each guide names the Map, the World room, both terrain doors, Silhouettes, Where Did I Say That?, the Continuity Check, Figures, Cite, Export and Comment', missing.slice(0, 12).join(' '));
+}
+ok(Object.values(guide).every((g) => !g.includes('Journal') && g.includes('- Notes: her notes.') && g.includes('a paper has Style, Figures, Sections; a script Elements, Names, Scenes') && g.includes('Story Bible on a script') && g.includes('(Structure on a script)') && g.includes('New Plan adds another')),
+  'WG15 each guide says Notes and not Journal, the tabs by type, the gathered tab by type, and that a Plan can be added', Object.entries(guide).filter(([, g]) => g.includes('Journal') || !g.includes('New Plan adds another')).map(([k]) => k).join(' '));
+{
+  const types = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'reorg', 'pageTypes.ts'), 'utf8').split('\r\n').join('\n');
+  const from = "plan: 'Structure', gathered: 'Story Bible'", to = "plan: 'Outline', gathered: 'Story Bible'";
+  let differs = false;
+  try { differs = G.renderSection(G.buildGuide({ 'reorg/pageTypes.ts': types.split(from).join(to) })) !== section; } catch { differs = true; }
+  ok(types.includes(from) && differs, 'WG2 a tab\'s word changed in the app\'s table of Page types changes the guide, so the committed one fails WG1');
+}
+ok(Object.values(guide).every((g) => g.includes('Table of Contents') && g.includes('as Sections made from her Boards: Characters, Timeline, Map.') && g.includes('Keep puts the person rolled on a person\'s card.')),
+  'WG16 each guide names the Table of Contents, the Characters, Timeline and Map Sections, and Keep');
+// SUCCESSOR (TUTOR-B, Dec 24; Fable, 7:22 am: "raise it to 4,200"): the app has more to name. The old line, verbatim:
+// PARKED: ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
+ok(Object.values(guide).every((g) => g.length <= 4200), 'WG7 each theme\'s guide is at most 4200 characters (about 1,050 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
 
 {
   // SUCCESSOR (Dec 5; Fable, 7:11 pm): Workshop shows for everyone now, so it is no longer out of reach; the guide may name it (WG12). The old lines, verbatim:
@@ -74,7 +101,9 @@ ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide
   const QUIET = 'Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.';
   ok(Object.values(guide).every((g) => g.includes(QUIET)), 'WG9 each guide says to keep quiet about the app unless she asks about it', Object.entries(guide).filter(([, g]) => !g.includes(QUIET)).map(([k]) => k).join(' '));
   const committed = src.split(QUIET).length - 1;
-  ok(committed === 3, 'WG9 and the committed guide holds that line once for each of the three themes', `${committed} found`);
+  // SUCCESSOR (TUTOR-B, Dec 24): Nomad has a guide of its own now, so there are four. The old line, verbatim:
+  // PARKED: ok(committed === 3, 'WG9 and the committed guide holds that line once for each of the three themes', `${committed} found`);
+  ok(committed === Object.keys(G.THEMES).length, 'WG9 and the committed guide holds that line once for each theme', `${committed} found`);
 }
 
 ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- Minimal') && l.includes('Themes'))), 'WG10 each guide says where Minimal is: a switch in Themes');
@@ -83,14 +112,18 @@ ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- M
   // WG12: the line stands in THE MODES, after Revise and before Publish, in each theme's own words
   const LINE = '- Workshop: where readers will read her Page.';
   const bad = Object.entries(guide).filter(([, g]) => { const l = g.split('\n'); const i = l.indexOf(LINE); return i < 0 || !l[i - 1].startsWith('- Revise:') || !l[i + 1].startsWith('- Publish:') || /\bcircles?\b/i.test(g); }).map(([k]) => k);
-  ok(bad.length === 0 && src.split(LINE).length - 1 === 3, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
+  // SUCCESSOR (TUTOR-B, Dec 24): four themes. The old line, verbatim:
+  // PARKED: ok(bad.length === 0 && src.split(LINE).length - 1 === 3, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
+  ok(bad.length === 0 && src.split(LINE).length - 1 === Object.keys(G.THEMES).length, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
 }
 
 {
   // WG11 (Fable, Dec 4, 1:26 am): the top Search looks only through her writing (reorg/search/searchFind.ts), so the guide must not send her there for a setting or a how.
   const LINE = 'If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.';
   const bad = Object.entries(guide).filter(([, g]) => !g.includes(LINE) || /suggest the app's search/i.test(g)).map(([k]) => k);
-  ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === 3, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
+  // SUCCESSOR (TUTOR-B, Dec 24): four themes. The old line, verbatim:
+  // PARKED: ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === 3, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
+  ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === Object.keys(G.THEMES).length, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
 }
 
 // ---- the real route, a stand-in model ----
@@ -124,6 +157,8 @@ const none = await sentFor(chat, { messages: ask });
 ok(none === P.buildSystemPrompt({ hat: 'tutor', voice: null, task: 'ask' }) && !none.includes('WRIZO · THE APP'), 'WG5 with no known theme the prompt is exactly as before: no guide');
 const walk = await sentFor(chat, { messages: ask, theme: 'flux', walk: { structure: 'Three-Act Structure', step: 'Climax', kind: 'stories', note: '' } });
 ok(walk === P.buildSystemPrompt({ hat: 'tutor', voice: 'flux', task: 'walk' }), 'WG5 the Guide\'s walk gets exactly its own prompt, no guide', `${walk.length} chars`);
+const nomad = await sentFor(chat, { messages: ask, theme: 'nomad' });
+ok(!!guide.nomad && nomad === P.buildSystemPrompt({ hat: 'tutor', voice: null, task: 'ask' }) + `\n\n${guide.nomad}`, 'WG13 a typed ask in Nomad sends the neutral prompt, then Nomad\'s guide', `${nomad.length} chars`);
 const spr = await sentFor(sprint, {});
 ok(spr.length > 0 && !spr.includes('WRIZO · THE APP'), 'WG6 the writing prompt does not carry the guide', `${spr.length} chars`);
 srv.cleanup();

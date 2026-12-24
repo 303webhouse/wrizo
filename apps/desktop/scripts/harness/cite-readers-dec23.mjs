@@ -39,7 +39,10 @@ try {
     await publish();
     const chi = await file();
     ok('A4 in Chicago the file has the cite as a note, numbered with hers in the order they stand', chi.includes('R. Alder, Tide and Ledger (2019), 41.') && chi.indexOf('Tide and Ledger (2019)') < chi.indexOf('They gave one date.') && !chi.includes('[@'), chi);
-    const feet = await js("[...document.querySelectorAll('.reorg-pub-words .md-fn-def .md-fn-n')].map((n) => getComputedStyle(n, '::before').content.replace(/[\"\\s\\u2060]/g, ''))");
+    // PARKED (the L114 pair, Fable, Dec 24: Publish sets a note at its page's foot, drawn from attributes, POLISH's publishPages.ts; her own note lines stay under it, hidden, with their own labels). The line as it stood, verbatim:
+    //> const feet = await js("[...document.querySelectorAll('.reorg-pub-words .md-fn-def .md-fn-n')].map((n) => getComputedStyle(n, '::before').content.replace(/[\"\\s\\u2060]/g, ''))");
+    await app.waitFor("!!document.querySelector('.reorg-pub .wz-pub-note')", { label: 'the notes at the foot', timeout: 10000 }).catch(() => {});
+    const feet = await js("[...document.querySelectorAll('.reorg-pub .wz-pub-note')].map((n) => n.dataset.n)");
     ok('A6 in Publish the notes at the foot stand in the order they are numbered, hers and the cites together', J(feet) === J(['1', '2']), feet);
     ok('A5 her words are untouched', (await js("(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'cr-apa') || {}).text")) === ONE);
   });

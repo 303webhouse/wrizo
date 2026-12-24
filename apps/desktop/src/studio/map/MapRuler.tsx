@@ -52,6 +52,8 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
     if (!at || !within) return;
     const m = menu?.parentElement?.getAttribute('data-open') === 'true' ? menu.getBoundingClientRect() : null, box = within.getBoundingClientRect(), mine = at.getBoundingClientRect();
     const next = m && m.bottom > mine.top + 2 && m.right > box.left + 132 ? Math.round(m.right - box.left) + 8 : 132;
+    // 2D, 3D and Look stand beside the ruler: when it moves past a menu they move with it, or it would lie under them (VISUAL-B's walk, Dec 24)
+    (within as HTMLElement).style.setProperty('--map-foot-shift', `${next - 132}px`);
     if (next !== left) setLeft(next);
   });
   // the panel is the room's, in the room's face and sizes

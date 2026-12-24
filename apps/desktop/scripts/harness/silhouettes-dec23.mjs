@@ -263,7 +263,8 @@ const MUTANTS = [
   ['Roll Again is never quiet', mutT("KINDS.every((k) => keep[k] !== undefined)", "false"), 'F', /^R5\b/],
   ['the line is not evened out', mutT('for (const need of NEEDS) {', 'for (const need of []) {'), 'F', /^R6a\b/],
   ['a line is evened out even where it was already enough', mutT('if (people.some(need)) continue;', ''), 'rest', /^R6c\b/],
-  ['the seed is not the seed', mutT("const keep = locksFor(world, locks, s), rnd = dice(seed)", "const keep = locksFor(world, locks, s), rnd = dice(Date.now() + Math.random())"), 'rest', /^D1\b/],
+  //> ['the seed is not the seed', mutT("const keep = locksFor(world, locks, s), rnd = dice(seed)", "const keep = locksFor(world, locks, s), rnd = dice(Date.now() + Math.random())"), 'rest', /^D1\b/],   (dice() takes its seed as a whole number, so two throws in one millisecond matched and the mutant passed by the clock)
+  ['the seed is not the seed', mutT("const keep = locksFor(world, locks, s), rnd = dice(seed)", "const keep = locksFor(world, locks, s), rnd = dice(Math.random() * 4294967296)"), 'rest', /^D1\b/],
   ['the last line may stand again', mutT("const p = deal(s, rnd, world, keep, people, used, last, turn) ?? deal", "const p = deal(s, rnd, world, keep, people, used, [], turn) ?? deal"), 'rest', /^D2\b/],
   ['a person takes no room', mutD("export const roomOf = (p: Person, s: ShapeSet = SHAPES): number => { const [l, , r] = roomBox(p, s); return r1(r - l); };", "export const roomOf = (p: Person, s: ShapeSet = SHAPES): number => 0;"), 'rest', /^W1\b|^L1\b/],
   ['a build does not bend the clothes', mutD("fy(v) + over * k", "v + over * k"), 'rest', /^W2\b/],

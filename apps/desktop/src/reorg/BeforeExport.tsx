@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
@@ -6,6 +7,9 @@ import { beforeExport } from './beforeExportRules';
 import { publicationAttach, publicationFacts, publicationSignature, unattachedPlanRows } from './publishing';
 import { useAttached, usePickOff } from './publishPick';
 import { paintScaleOf } from '../store/paintScale';
+import { WorldSentence } from './ExportBefore';
+import { fromWorld, type FromWorld } from './exportWorld';
+import { toWorldSection } from './worldDoor';
 
 // BEFORE YOU EXPORT (reorg-plan-v2, INK queue item 4; the stage menus, F4; Nick, Nov 20, 1:20 pm: FINALIZE keeps the Back menu, and Before You Export stays there). A tab of the Back menu that exists only while the
 // publishing sheet is open (Tutor.tsx). It READS what the sheet is showing (the Parts, and which are ticked out: publishPick.ts) and says, in plain lines, what would stop the export (no Part ticked) and what is
@@ -33,7 +37,11 @@ export function BeforeExport({ entry, onShowPlan }: { entry: JournalEntry; onSho
   // the Plan rows with no Part: read again whenever the store changes (her first word in a row's Part makes one), as a number so the snapshot is stable
   const unattached = useSyncExternalStore(subscribe, () => unattachedPlanRows(entry.id));
   const r = beforeExport(parts, off, attached, unattached);
-  const clear = r.blocks.length === 0 && r.notes.length === 0;
+  // what comes from her World, by the window's own reading (exportWorld.ts) of the Sections going out; as a string, so the snapshot is stable
+  const said = useSyncExternalStore(subscribe, () => JSON.stringify(fromWorld((parts.length > 1 ? parts.filter((p) => !off.has(p.id)) : parts).map((p) => p.id))));
+  const world = r.blocks.length > 0 ? null : (JSON.parse(said) as FromWorld | null);
+  const navigate = useNavigate();
+  const clear = r.blocks.length === 0 && r.notes.length === 0 && !world;
   return (
     <section className="reorg-bx" data-back-export aria-label={t('reorgBxLabel')}>
       {r.blocks.map((b) => (
@@ -51,6 +59,8 @@ export function BeforeExport({ entry, onShowPlan }: { entry: JournalEntry; onSho
       )))}
       {/* SOURCES GOING OUT is a line she can press, as the others are (Fable, Dec 21): it opens the Sources, where each is ticked */}
       {r.attached > 0 && <button type="button" className="reorg-bx-note" data-bx-attached={r.attached} onClick={() => window.dispatchEvent(new Event('wz-show-sources'))}>{fill(r.attached === 1 ? t('reorgBxAttachedOne') : t('reorgBxAttachedMany'), { n: r.attached })}</button>}
+      {/* HER WORLD (picture 12): the window's line, each count a press to that Section's own tools */}
+      {world && <p className="reorg-bx-world" data-bx-note="world"><WorldSentence world={world} onWorld={(id) => toWorldSection(id, entry.id, navigate)} /></p>}
       {clear && <p className="reorg-bx-clear" data-bx-clear>{t('reorgBxClear')}</p>}
     </section>
   );

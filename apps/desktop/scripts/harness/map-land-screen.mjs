@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 
-const FILES = ['studio/land/land', 'studio/land/lines', 'studio/map/draw', 'studio/map/paint'];
+const FILES = ['studio/land/land', 'studio/land/lines', 'studio/land/cover', 'studio/map/draw', 'studio/map/paint'];   // cover: what grows on a land, which the drawing takes
 const code = (rel) => ts.transpileModule(fs.readFileSync(new URL(`../../src/${rel}.ts`, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
 // every module written out as a function of its own, so the page evaluates nothing made from a string
 const PUT = `(() => {

@@ -31,7 +31,7 @@ const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermId }[] =
 const fill = (s: string, vals: Record<string, string>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(v), s);
 
 /** The Page the rail stands on while this screen is open: the one she pressed the row on, else the one she last left, else her latest Page. Null when she has none (the screen then keeps the old, unframed look). */
-function standIn(fromId: string | undefined): JournalEntry | null {
+export function standIn(fromId: string | undefined): JournalEntry | null {
   const named = fromId ? getJournalEntry(fromId) : null;
   if (named && !named.deletedAt) return named;
   const left = getWayBack()?.entryId;
@@ -45,7 +45,7 @@ function standIn(fromId: string | undefined): JournalEntry | null {
 const nothing = (): void => {};
 
 /** Today's rail and its pop-outs round the screen (a tag's view does the same): a DeskFrame mounts, so the old DeskRail does not. */
-function Framed({ entry, children }: { entry: JournalEntry; children: ReactNode }) {
+export function Framed({ entry, children }: { entry: JournalEntry; children: ReactNode }) {
   const navigate = useNavigate();
   const project = entry.projectId ? getProject(entry.projectId) ?? null : null;
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: '', memberships: [], onOpenPortToBoard: nothing, onOpenPin: nothing }, project, navigate });

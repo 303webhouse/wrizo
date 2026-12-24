@@ -27,6 +27,8 @@ interface Props {
   off: ReadonlySet<string>;
   plan: boolean;
   attached: number;
+  /** her Comments: whether this Doc has any, how many go out, and her tick (Word alone carries them) */
+  comments: { any: boolean; going: number; on: boolean; pick: (on: boolean) => void };
   choosing: boolean;
   setChoosing: (on: boolean) => void;
   applyAll: boolean;
@@ -38,7 +40,7 @@ interface Props {
   onWrote: () => void;
 }
 
-export function ExportSettings({ entryId, doc, way, off, plan, attached, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote }: Props) {
+export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote }: Props) {
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
@@ -101,6 +103,14 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, choosin
               <AppSwitch name="includePlan" label={t('exportPlan')} labelClass="wz-page-setup-label" on={plan} onPick={(on) => { setIncludePlan(entryId, on); setDocSetting(entryId, { export: { includePlan: on } }); }} />
             </div></div>
           </div>
+          {/* HER COMMENTS (Fable, Dec 23): Word's own comments, each at her words. The other four kinds of file have none, so they show no line. */}
+          {way === 'docx' && comments.any && (
+            <div className="wz-export-setup" data-export-comments="">
+              <div className="wz-page-setup"><div className="wz-page-setup-row">
+                <AppSwitch name="exportComments" label={<>{t('exportComments')} <span className="wz-export-n" data-export-comments-n="">{comments.going}</span></>} labelClass="wz-page-setup-label" on={comments.on} onPick={comments.pick} />
+              </div></div>
+            </div>
+          )}
           {/* a Page of no made Doc has no Sources to send (docSettings), so none are offered */}
           {hasMadeDoc(entryId) && (
             <>

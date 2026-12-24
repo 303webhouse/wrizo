@@ -37,6 +37,9 @@ const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
 const cache = {};
 // the two files only a bundler can read, stood in for: the other lanes' looks, and the inlined worker
 const others = {};
+// and each look's hand for her rivers, roads and borders, which lives with the pen (NOMAD, Dec 24; sand-lines-unit.mjs holds it)
+// PARKED - SUPERSEDED (MAPS, Dec 24: taken by its name alone, the stand-in for the looks' `./lines` also took land/cover's own `./lines`, so her land's growing found no linesOf). The original, verbatim; its successor follows:
+//   const STOOD = { './lines': {}, './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
 const STOOD = { './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
 const load = (name) => {
   if (cache[name]) return cache[name].exports;
@@ -45,6 +48,7 @@ const load = (name) => {
   const at = name.split('/').slice(0, -1);
   new Function('require', 'module', 'exports', out)((p) => {
     if (STOOD[p]) return STOOD[p];
+    if (p === './lines' && at.join('/') === 'map/looks') return {};   // the looks' own lines.ts, and only that one: their hands, which live with the pen
     if (!p.startsWith('.')) throw new Error(`a drawing file imports ${p}`);
     const parts = [...at];
     for (const s of p.split('/')) { if (s === '..') parts.pop(); else if (s !== '.') parts.push(s); }
@@ -270,7 +274,9 @@ for (const name of NAMES) {
   ok(answers()[7]?.m.id === 14 && !answers()[7].m.failed && worn === had, 'L9 a ground handed back to it is not worn again', `${worn - had} worn`);
   globalThis.self.onmessage({ data: { id: 15, list: true } });
   const listed = sent.at(-1)?.m.looks;
-  ok(!!listed && ['ink', 'sand', 'arbor'].every((k) => listed.includes(k)) && !listed.includes('machina'), 'L9 it says which looks it can draw', JSON.stringify(listed));
+  // PARKED - SUPERSEDED (MAPS, Dec 24; Fable, 6:14 am: Machina's map stands up too, a picture from the worker, card.ts). The original, verbatim, no longer runs; its successor follows:
+  //   ok(!!listed && ['ink', 'sand', 'arbor'].every((k) => listed.includes(k)) && !listed.includes('machina'), 'L9 it says which looks it can draw', JSON.stringify(listed));
+  ok(!!listed && ['ink', 'sand', 'arbor', 'machina'].every((k) => listed.includes(k)), 'L9 it says which looks it can draw, Machina\'s standing one among them', JSON.stringify(listed));
   const bare = D.drawsOf({});
   ok(bare.ink && !bare.sand && !bare.arbor && !bare.flux, 'M9b a look whose file is not there is not offered');
   globalThis.self.onmessage({ data: { ...job, id: 16, look: 'flux' } });
@@ -373,6 +379,16 @@ for (const name of NAMES) {
   const bare = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(`:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='${look}']){ background:${c.paper}; }`)).map(([look]) => look);
   ok(bare(css).length === 0, 'L17 the lane beside a map takes its look\'s paper', bare(css).join(', '));
   ok(bare(css.split(":root:root .board-canvas-wrap").join('.gone')).length === Object.keys(LOOK_COLOURS).length, 'M17 a lane left in the Board\'s own paper is caught');
+}
+
+// ---- L18 ----
+// her own ink takes that paper's ink with it, on her ink's own layers only (MAPS, Dec 24): without it a dark room drew light ink on a light paper, and a light page dark ink on Flux's night sheet
+{
+  const css = src('map/looks/map-looks.css'), { LOOK_COLOURS } = load('map/looks/names');
+  const rule = (look, c) => `.board-canvas:has(> canvas[data-map-look='${look}']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:${c.ink}; }`;
+  const theme = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(rule(look, c))).map(([look]) => look);
+  ok(theme(css).length === 0, 'L18 her drawing on a look takes that look\'s ink', theme(css).join(', '));
+  ok(theme(css.split(' > :is(.wz-board-ink-sheet, .wz-board-own-ink)').join('')).length === Object.keys(LOOK_COLOURS).length, 'M18 an ink given to the whole sheet, her Cards with it, is caught');
 }
 
 // ---- L14 ----

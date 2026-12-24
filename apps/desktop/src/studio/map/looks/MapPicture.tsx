@@ -2,7 +2,9 @@
 // changes at once. A picture may be clear at its edges, so the layer paints no sheet under it"). The picture comes from the worker (door.ts). A change of the land shows the lines again until the new picture is
 // ready; a change of look, view or size keeps the old picture until then. If it cannot be drawn, the lines stay. It takes no press and says nothing to a reader of the screen.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { printedOn } from './cardSheet';
 import { painter, sizeFor, type Painter, type Picture } from './door';
+import { turned } from './hexLines';
 import type { Colours, Drawn, LookName } from './names';
 import { plainLand } from './plain';
 import './map-looks.css';
@@ -60,18 +62,21 @@ export default function MapPicture({ held, cover, look, view, night, w, h, width
   }, [held, cover, look, view, night, colourKey, w, h]);
   // another land's picture is never shown: her lines stand meanwhile
   return <>{laid.filter((p) => p.held === held).map((p) => (
-    <Shown key={p.n} laid={p} width={width} onCover={onCover} onShown={() => setLaid((was) => was.filter((q) => q.n >= p.n))} />
+    <Shown key={p.n} laid={p} at={w} night={night} width={width} onCover={onCover} onShown={() => setLaid((was) => was.filter((q) => q.n >= p.n))} />
   ))}</>;
 }
 
-function Shown({ laid, width, onCover, onShown }: { laid: Laid; width: number; onCover: (held: string, clear: boolean) => void; onShown: () => void }) {
+function Shown({ laid, at, night, width, onCover, onShown }: { laid: Laid; at: number; night: boolean; width: number; onCover: (held: string, clear: boolean) => void; onShown: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     const c = canvas.current!, source = laid.plain ?? laid.image!;
     c.width = source.width; c.height = source.height;
     if (laid.plain) c.getContext('2d')!.drawImage(laid.plain, 0, 0); else c.getContext('2d')!.putImageData(laid.image!, 0, 0);
+    // Machina's model carries no print of its own: her map's edge, grid, letters and north go on it from the code that draws her lines
+    if (!laid.plain && laid.look === 'machina') { const ctx = c.getContext('2d')!; ctx.setTransform(c.width / at, 0, 0, c.width / at, 0, 0); printedOn(ctx, at, at / 1.6, night); ctx.setTransform(1, 0, 0, 1, 0, 0); }
     // a picture clear at its edges would let the lines' sheet show round it: then the lines go as it comes, not after
     const clear = !laid.plain && laid.image!.data[3] < 255;
+    if (laid.look === 'hex') turned();   // her rivers keep to the sides lying flat and to her own path standing up: they are painted again
     const done = () => { c.dataset.shown = 'true'; onCover(laid.held, clear); onShown(); };
     if (laid.plain || still() || !c.animate) { done(); return undefined; }
     if (clear) onCover(laid.held, clear);

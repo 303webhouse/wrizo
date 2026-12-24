@@ -1,0 +1,33 @@
+default 4: cancelled lines 106/110 | NO RESULT LINE
+     FAIL flux-v2.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FLUX-V2 VERIFY: FAIL - 1/162 failed
+     unfinished 4 walk-title-dec23.mjs,web-hand-unit.mjs,width-gate.mjs,zoom-plan-unit.mjs
+default 1: cancelled lines 104/111 | NO RESULT LINE
+     unfinished 7 wirein-caret-lag.mjs,wirein-note-foot.mjs,wirein-tunnel-ramp.mjs,world-pack-unit-dec24.mjs,writing-r2.mjs,writing-r3.mjs,wrizo-guide-unit.mjs
+default 10: failure lines 111/111 | NOT CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+     FAIL flux-icons-dec4.mjs :: FLUX-ICONS-DEC4 VERIFY: FAIL (18/21 checks)
+     FAIL silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: FAIL - 1/24 failed
+default 12: success lines 111/111 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+default 7: cancelled lines 107/111 | NO RESULT LINE
+     unfinished 4 where-said-live.mjs,words-on-her-paper-dec23.mjs,world-pack-pages-unit-dec24.mjs,zz-rhizome-rects-pages.mjs
+default 3: success lines 110/110 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+default 8: cancelled lines 106/111 | NO RESULT LINE
+     FAIL card-table-live.mjs :: CARD-TABLE-LIVE VERIFY: FAIL - 2/18 failed
+     FAIL visual-2-keys.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; VISUAL-2-KEYS VERIFY: FAIL - 2/42 failed
+     unfinished 5 wa-red-62.mjs,walk-open-select.mjs,wirein-tunnel-climb.mjs,words-presets-dec4.mjs,world-map-foot-dec24.mjs
+default 6: cancelled lines 107/111 | NO RESULT LINE
+     unfinished 4 wa-red-popout.mjs,workshop-feedback-dec5.mjs,world-beside-zoom-dec24.mjs,world-map-whole-dec24.mjs
+default 11: cancelled lines 108/111 | NO RESULT LINE
+     FAIL reorg-rails.mjs :: ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; REORG-RAILS VERIFY: FAIL - 5/54 failed
+     unfinished 3 wirein-open-line.mjs,wirein-tunnel-stop.mjs,world-card-words-dec24.mjs
+default 9: cancelled lines 104/111 | NO RESULT LINE
+     unfinished 7 wa-red-78.mjs,wa-red-79.mjs,walk-machina-dec23.mjs,wirein-tunnel-pace.mjs,workshop-gate-dec2.mjs,world-ages-unit.mjs,world-pack-live-dec24.mjs
+default 2: cancelled lines 105/110 | NO RESULT LINE
+     unfinished 5 wirein-signal-follows.mjs,words-card-dec3.mjs,world-room-unit.mjs,world-tags.mjs,write-quiet.mjs
+default 5: cancelled lines 108/111 | NO RESULT LINE
+     FAIL marks-tip0-dec23.mjs :: MARKS-TIP0-DEC23 VERIFY: FAIL - 1/75 failed
+     FAIL nomad-land-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAND VERIFY: FAIL (1 of 6)
+     FAIL size-s0-dec18.mjs :: SIZE-S0-DEC18 VERIFY: FAIL (1 of 27)
+     FAIL walk-settings-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WALK-SETTINGS-DEC23 VERIFY: FAIL (1 of 6)
+     unfinished 3 world-kinds-dec24-live.mjs,world-room.mjs,writing-r1.mjs
+RED 10 default:flux-v2.mjs default:flux-icons-dec4.mjs default:silhouettes-tray-live-dec23.mjs default:card-table-live.mjs default:visual-2-keys.mjs default:reorg-rails.mjs default:marks-tip0-dec23.mjs default:nomad-land-dec23.mjs default:size-s0-dec18.mjs default:walk-settings-dec23.mjs
+UNFINISHED 42 default:walk-title-dec23.mjs default:web-hand-unit.mjs default:width-gate.mjs default:zoom-plan-unit.mjs default:wirein-caret-lag.mjs default:wirein-note-foot.mjs default:wirein-tunnel-ramp.mjs default:world-pack-unit-dec24.mjs default:writing-r2.mjs default:writing-r3.mjs default:wrizo-guide-unit.mjs default:where-said-live.mjs default:words-on-her-paper-dec23.mjs default:world-pack-pages-unit-dec24.mjs default:zz-rhizome-rects-pages.mjs default:wa-red-62.mjs default:walk-open-select.mjs default:wirein-tunnel-climb.mjs default:words-presets-dec4.mjs default:world-map-foot-dec24.mjs default:wa-red-popout.mjs default:workshop-feedback-dec5.mjs default:world-beside-zoom-dec24.mjs default:world-map-whole-dec24.mjs default:wirein-open-line.mjs default:wirein-tunnel-stop.mjs default:world-card-words-dec24.mjs default:wa-red-78.mjs default:wa-red-79.mjs default:walk-machina-dec23.mjs default:wirein-tunnel-pace.mjs default:workshop-gate-dec2.mjs default:world-ages-unit.mjs default:world-pack-live-dec24.mjs default:wirein-signal-follows.mjs default:words-card-dec3.mjs default:world-room-unit.mjs default:world-tags.mjs default:write-quiet.mjs default:world-kinds-dec24-live.mjs default:world-room.mjs default:writing-r1.mjs

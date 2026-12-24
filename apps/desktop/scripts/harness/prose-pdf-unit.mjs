@@ -120,7 +120,11 @@ try {
   ok('F1: a PDF of US Letter pages with Courier Prime embedded', all?.header === '%PDF-1.7' && all.pages.length > 0 && all.pages.every((p) => p.box === '0 0 612 792') && /CourierPrime/.test(all.raw) && /\/FontFile2 /.test(all.raw), { header: all?.header, boxes: all?.pages?.map((p) => p.box) });
   const got = bodyRows(all).map((r) => r.text.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const want = ['The Long Day', 'The Plan', '1 The wait', '1.1 The boat', 'Morning', 'The ferry is late.1 She waits.i', '1 Again.', 'Evening', 'Nobody comes.', 'i The last note.', 'Assets', 'Ferry notes', 'Salt and rope.'];
-  ok('F2: her words in the export\'s order', JSON.stringify(got) === JSON.stringify(want), { got });
+  // PARKED (SUPERSEDED, Dec 24, Fable Dec 23 11:56 pm: the PDF's footnotes stand at the foot of the page that cites them, not at their Section's end). The old line, verbatim:
+  // ok('F2: her words in the export\'s order', JSON.stringify(got) === JSON.stringify(want), { got });
+  // The successor: the same words in the same order, footnote 1 at the foot of its page (prose-pdf-footnotes-unit-dec24.mjs reads where it stands)
+  const wantFoot = [...want.filter((w) => w !== '1 Again.'), '1 Again.'];
+  ok('F2: her words in the export\'s order, a footnote at its page\'s foot', JSON.stringify(got) === JSON.stringify(wantFoot), { got });
 
   const m = make(null, [part('m', '', 'plain **bold** *italic* ***both*** __under__ ~~gone~~ x^2^ H~2~O')]);
   const t = m.pages[0].texts, line = m.pages[0].lines;
