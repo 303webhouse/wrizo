@@ -66,7 +66,7 @@ interface Face { font?: string; points?: number }
 const seg = (text: string, face: Face, more: Omit<Seg, 'text' | 'font' | 'points'> = {}): Seg => ({ text, ...(face.font ? { font: face.font } : {}), ...(face.points != null ? { points: face.points } : {}), ...more });
 
 /** One line's words (its structure already taken off): the marks the reader accepts become the stretch's look, every marker and escape backslash is gone. A note's private marker becomes its raised number. */
-function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Seg[] {
+export function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Seg[] {
   const marks = readMarks(rest);
   const opens = new Map<number, MarkRun>(), closes = new Map<number, MarkRun>();
   for (const r of marks) { opens.set(r.open, r); closes.set(r.close, r); }

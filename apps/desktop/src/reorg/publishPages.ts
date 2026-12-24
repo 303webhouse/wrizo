@@ -4,13 +4,15 @@
 // HER WORDS FIRST: the view opens as it did; the pages are counted in idle slices after it has painted and laid in at once. A seam holds no text, so a selection is her words.
 import { useEffect, type RefObject } from 'react';
 import { framed, framesOf, holds, seamAt, shows } from '../components/usePageBreaks';
-import { paginate, setShownPages, type RunPart } from '../store/pageBreaks';
+import { pageAt, paginate, setShownPages, type RunPart } from '../store/pageBreaks';
 import { LetterPage, chainKey, docRun, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { WORD_FACE } from '../store/pageGeometry';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import type { PageSetup } from '../store/proseDoc';
 import { readFigures } from '../store/figures';
 import { figureBlocks } from '../store/pageFigures';
+import { endUnits, noteRule, sectionNotes, type PageNote } from '../store/pageNotes';
+import { inline } from '../store/proseDoc';
 import type { Seam } from '../store/seams';
 import type { PubDoc } from './publishing';
 
@@ -71,6 +73,28 @@ function block(...halves: HTMLElement[]): HTMLElement {
 }
 const footOf = (s: Seam): HTMLElement => half('foot', s.foot, s.footNum, s.footRight);
 const headOf = (s: Seam): HTMLElement => half('head', s.head, s.headNum, true);
+// HER NOTES, AS THE FILE SETS THEM: a footnote at its page's foot, the endnotes after the last words. Their words are drawn from attributes, so a selection is still her words.
+const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
+function notes(kind: 'notes' | 'ends', list: ReadonlyArray<{ k: string; text: string }>): HTMLElement {
+  const e = document.createElement('span');
+  e.className = `wz-pub-${kind}`;
+  e.contentEditable = 'false';
+  e.setAttribute('data-pub-page', '');
+  for (const n of list) {
+    const line = document.createElement('span');
+    line.className = 'wz-pub-note';
+    line.setAttribute('data-n', n.k);
+    for (const s of inline(n.text, {}, new Map())) {
+      const run = document.createElement('span');
+      run.setAttribute('data-t', s.text);
+      if (s.bold) run.setAttribute('data-b', '');
+      if (s.italic) run.setAttribute('data-i', '');
+      line.append(run);
+    }
+    e.append(line);
+  }
+  return e;
+}
 const unseen = (): HTMLElement => { const e = document.createElement('span'); e.className = 'wz-pub-mark'; e.setAttribute('data-pub-page', ''); return e; };
 
 export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: string, doc: PubDoc | null, off: ReadonlySet<string>): void {
@@ -83,7 +107,7 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
     let dead = false, timer = 0, first = 0, resizeT = 0, countRaf = 0, turn = 0, width = scroll.clientWidth;
     let marks: HTMLElement[] = [], total = 0;   // where each page after the first begins, in order
     const sectionOf = (id: string) => root.querySelector<HTMLElement>(`[data-pub-part="${CSS.escape(id)}"]`);
-    const clear = () => { root.querySelectorAll('[data-pub-page]').forEach((e) => e.remove()); marks = []; total = 0; };
+    const clear = () => { root.querySelectorAll('[data-pub-page]').forEach((e) => e.remove()); root.classList.remove('wz-pub-noted'); marks = []; total = 0; };
     const later = () => new Promise<void>((r) => { timer = window.setTimeout(r, 0); });
     // the page being read: the one that holds the middle of the reading window
     const count = () => {
@@ -131,11 +155,23 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       }
       clear();
       const blocks = texts.map((t) => readFigures(t));
+      // the notes, numbered as they go out: footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (store/proseDoc.ts numbered)
+      const noted = list.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face) : null));
+      let fn = 0, en = 0;
+      const numbered = noted.map((s) => new Map<PageNote, string>((s?.notes ?? []).map((n) => [n, n.end ? roman(++en) : String(++fn)])));
+      if (noted.some(Boolean)) {
+        root.classList.add('wz-pub-noted');
+        list.forEach((p, i) => sectionOf(p.id)?.querySelectorAll<HTMLElement>('sup.wz-pub-ref').forEach((ref) => {
+          for (const [n, k] of numbered[i]!) if (n.label === ref.getAttribute('data-note')) ref.setAttribute('data-n', k);
+        }));
+      }
       // a figure is as tall as the file sets it, and whole (store/pageFigures.ts): the same measure as Revise's
       const parts: RunPart[] = list.map((p, i) => {
         const its = laid[i], f = frames[i]!;
-        return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points))) : [], H: f.H, newPage: f.newPage };
+        return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
       });
+      const tail = parts.map((x) => x.units.length > 0).lastIndexOf(true);
+      if (tail >= 0) parts[tail] = { ...parts[tail]!, units: [...parts[tail]!.units, ...endUnits(noted, texts[tail]!.length)] };
       const paged = paginate(parts);
 
       // ---- lay them in: every place is read first, then everything is put in from the last to the first
@@ -144,6 +180,19 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       const column = root.querySelector<HTMLElement>('.reorg-pub-words');
       if (column) root.style.setProperty('--pub-inch', `${column.clientWidth / 6.5}px`);
       let above: { section: HTMLElement; setup: PageSetup } | null = null;
+      // each footnote's page: the page its citing line stands on
+      const feet = new Map<number, { k: string; text: string }[]>();
+      written.forEach((i) => {
+        const own = paged.parts[i]!, lines = texts[i]!.split('\n');
+        for (const [note, k] of numbered[i]!) {
+          if (note.end || note.line < 0) continue;
+          let at = note.col;
+          for (let l = 0; l < note.line && l < lines.length; l += 1) at += lines[l]!.length + 1;
+          const page = own.before + pageAt(own.breaks, at);
+          feet.set(page, [...(feet.get(page) ?? []), { k, text: note.text }]);
+        }
+      });
+      const atFoot = (page: number): HTMLElement[] => { const list = feet.get(page); return list ? [notes('notes', list)] : []; };
       written.forEach((i, n) => {
         const p = list[i]!, own = paged.parts[i]!, section = sectionOf(p.id);
         if (!section) return;
@@ -155,9 +204,9 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
         }
         if (above && own.startsPage) {
           const from: { section: HTMLElement; setup: PageSetup } = above;
-          if (shows(from.setup) || shows(p.setup)) {
+          if (shows(from.setup) || shows(p.setup) || feet.has(own.before)) {
             const s = seamAt(0, 0, from.setup, p.setup, own.before);
-            const foot = block(footOf(s), half('edge')), head = block(headOf(s));
+            const foot = block(...atFoot(own.before), footOf(s), half('edge')), head = block(headOf(s));
             puts.push(() => { from.section.append(foot); section.prepend(head); });
             starts.push(head);
           } else { const m = unseen(); puts.push(() => section.prepend(m)); starts.push(m); }
@@ -170,11 +219,19 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
             // (a table longer than a page breaks between its rows: the count goes on, and no seam is drawn in the drawing)
             const fig = figures.findIndex((f) => f.start <= b && b < f.end), within = fig >= 0 && b > figures[fig]!.start;
             const near = b + drift - figures.filter((f) => f.end <= b).reduce((n, f) => n + (f.end - f.start), 0);
-            const v = fig >= 0 && drawn[fig] ? -1 : inView(p.text, at.view, b, near);
+            // a page that ends among the endnotes ends after her words
+            const after = !!noted[i] && b >= p.text.split('\n').slice(0, noted[i]!.lines).join('\n').length ? words.querySelector('.wz-pub-defs') : null;
+            const v = after || (fig >= 0 && drawn[fig]) ? -1 : inView(p.text, at.view, b, near);
             if (v >= 0 && p.text !== at.view) drift += v - near;
-            const el = shows(p.setup) && !within ? (() => { const s = seamAt(b, 0, p.setup, p.setup, own.before + k + 1); const x = block(footOf(s), half('edge'), headOf(s)); x.setAttribute('data-brk', String(b)); return x; })() : unseen();
+            const page = own.before + k + 1;
+            const el = (shows(p.setup) || feet.has(page)) && !within ? (() => {
+              const s = seamAt(b, 0, p.setup, p.setup, page);
+              const x = block(...atFoot(page), ...(shows(p.setup) ? [footOf(s), half('edge'), headOf(s)] : [half('edge')]));
+              x.setAttribute('data-brk', String(b));
+              return x;
+            })() : unseen();
             starts.push(el);
-            return { el, place: v < 0 ? ([drawn[fig]!, 0] as [Node, number]) : (at.lineStart(v) as [Node, number]) };
+            return { el, place: after ? ([after, 0] as [Node, number]) : v < 0 ? ([drawn[fig]!, 0] as [Node, number]) : (at.lineStart(v) as [Node, number]) };
           });
           puts.push(() => {
             for (let k = found.length - 1; k >= 0; k -= 1) {
@@ -187,9 +244,13 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
             }
           });
         }
-        if (n === written.length - 1 && shows(p.setup)) {
-          const el = block(footOf(seamAt(0, 0, p.setup, p.setup, paged.total)));
-          puts.push(() => section.append(el));
+        if (n === written.length - 1) {
+          const trail = written.flatMap((w) => [...numbered[w]!].filter(([note]) => note.end || note.line < 0).map(([note, k]) => ({ k, text: note.text })));
+          if (trail.length) { const el = notes('ends', trail); puts.push(() => section.append(el)); }
+          if (shows(p.setup) || feet.has(paged.total)) {
+            const el = block(...atFoot(paged.total), ...(shows(p.setup) ? [footOf(seamAt(0, 0, p.setup, p.setup, paged.total))] : []));
+            puts.push(() => section.append(el));
+          }
         }
         above = { section, setup: p.setup };
       });

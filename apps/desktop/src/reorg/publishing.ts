@@ -76,6 +76,14 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
 const guideFor = (id: string): Guide => GUIDES[styleGuideOf(id) ?? ''] ?? 'None';
 const NONE: { figures: OutFigure[] } = { figures: [] };
+// The reading page keeps her characters (its page breaks are found in them): her note lines and each [^label] in her words are wrapped, so that the pages can set the notes where the file sets them
+// (reorg/publishPages.ts). With no pages laid they read as they always did.
+function viewOf(printed: string, draw: (text: string) => string, noted: boolean): string {
+  const read = noted ? readNotes(printed) : null;
+  if (!read || !read.notes.length) return draw(printed);
+  const words = draw(writeMarkers(read.body, read.notes.map((n) => n.label), noteMarker)).replace(/\u0001([\w-]+)\u0002/g, '<sup class="wz-pub-ref" data-note="$1">[^$1]</sup>');
+  return `${words}<span class="wz-pub-defs">${decorateMarkdownForCard(printed.slice(read.body.length), null)}</span>`;
+}
 const figureWords = (): FigureWords => ({ picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
 
 // a Title Page is the page's own dialect (centred lines), so Word reads it as prose does
@@ -139,7 +147,7 @@ export function readPublication(entryId: string): PubDoc | null {
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: !prose ? esc(files.txt) : lifted.figures.length === 0 ? decorateMarkdownForCard(printed, null) : putFigures(decorateMarkdownForCard(liftFigures(printed, guideFor(e.id), from, figureWords()).text, null), lifted.figures, 'html', inlineHtml),
+      view: !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
       empty: builds ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),

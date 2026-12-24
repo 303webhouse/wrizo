@@ -59,5 +59,19 @@
 .reorg-pub :is(.wz-pub-foot, .wz-pub-head)::after{ content:attr(data-b); display:block; }
 .reorg-pub :is(.wz-pub-foot, .wz-pub-head)[data-right]::after{ text-align:right; }
 .reorg-pub .wz-pub-edge{ height:1px; background:currentColor; opacity:.28; margin:calc(var(--pub-inch, 96px) * .3) calc(var(--wz-page-pad-x, 38px) * -.6); }
+/* her notes as the file sets them (reorg/publishPages.ts): a footnote at its page's foot under the short rule, the endnotes after the last words. Their words are drawn from attributes, as the seams' are.
+   While they are set, her note lines are not drawn and each mark in her words shows its number; with no pages laid the words read as they always did. */
+.reorg-pub :is(.wz-pub-notes, .wz-pub-ends){ display:block; white-space:normal; text-align:left; user-select:none; cursor:default; font-weight:400; font-style:normal; letter-spacing:0; text-indent:0; text-decoration:none; line-height:1.35; font-size:calc(var(--pub-inch, 96px) * 10 / 72); }
+.reorg-pub .wz-pub-notes{ padding-top:calc(var(--pub-inch, 96px) * .22); }
+.reorg-pub .wz-pub-notes::before{ content:''; display:block; width:calc(var(--pub-inch, 96px) * 2); border-top:1px solid; opacity:.4; margin-bottom:calc(var(--pub-inch, 96px) * .08); }
+.reorg-pub .wz-pub-ends{ margin-top:calc(var(--pub-inch, 96px) * .3); }
+.reorg-pub .wz-pub-note{ display:block; white-space:pre-wrap; overflow-wrap:break-word; }
+.reorg-pub .wz-pub-note::before{ content:attr(data-n) ' '; font-size:.8em; vertical-align:super; }
+.reorg-pub .wz-pub-note > span::before{ content:attr(data-t); }
+.reorg-pub .wz-pub-note > span[data-b]::before{ font-weight:700; }
+.reorg-pub .wz-pub-note > span[data-i]::before{ font-style:italic; }
+.reorg-pub.wz-pub-noted .wz-pub-defs{ display:none; }
+.reorg-pub.wz-pub-noted sup.wz-pub-ref{ font-size:0; }
+.reorg-pub.wz-pub-noted sup.wz-pub-ref::before{ content:attr(data-n); font-size:calc(var(--pub-inch, 96px) * 9 / 72); }
 /* the line in Draft's Page Settings that says where the edges show: the menu's own size (a note's 10 is under the floor) */
 :root [data-drawn]:not(#_) .wz-page-setup-note[data-seam-hint]{ font-size:var(--drawn-words); line-height:1.4; }

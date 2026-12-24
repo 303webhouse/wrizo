@@ -3,13 +3,13 @@
 import { liftFigures, type OutFigure } from './figureOut';
 import { readFigures, type Figure } from './figures';
 import { guideOf } from './citePrinter';
-import type { Guide } from './figureCaptions';
 import type { LineUnit } from './pageBreaks';
 import { PT_PX, dressKey, type Dress, type Laid } from './pageMeasure';
 
 /** A figure's block by its lines (first and last, both inside it) and the height it takes on the page, in the copy's px. */
 export interface FigBlock { from: number; to: number; h: number }
 
+type Guide = Parameters<typeof liftFigures>[1];
 const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
 const FINE = 8;                        // measured large and read back divided, as the copy is (store/pageMeasure.ts)
 const CELL_SIDE_PT = 5.4;              // Word's own margin at each side of a cell (108 twips)
