@@ -2876,6 +2876,7 @@ export const CANONICAL_CHROME = {
   mobileDrawingThere: 'Drawings are on the computer.',
   mobileSectionThere: 'This Section is drawn on the computer.',
   mobileLandThere: 'The land is drawn on the computer.',
+  mobileKeptThere: 'Kept from Silhouettes. The drawing shows on a computer.',
   mobileNoResults: 'Nothing found.',
   mobileNotKept: 'This phone could not keep your note. It is still here.',
   mobileSignIn: 'Sign In',

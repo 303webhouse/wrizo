@@ -1158,7 +1158,7 @@ export type DeskTermId =
   | 'mobileDone'
   | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'boardPictureSignIn' | 'boardPictureTooLarge' | 'boardPictureFull' | 'boardPictureOnly' | 'boardPictureFailed' | 'boardPictureTooMany'
-  | 'mobileCommentsThere' | 'mobileHighlightsThere' | 'mobileMarksThere' | 'mobileDrawingThere' | 'mobileSectionThere' | 'mobileLandThere'   // what the phone says is on the computer (mobile/phonePage.ts)
+  | 'mobileCommentsThere' | 'mobileHighlightsThere' | 'mobileMarksThere' | 'mobileDrawingThere' | 'mobileSectionThere' | 'mobileLandThere' | 'mobileKeptThere'   // what the phone says is on the computer (mobile/phonePage.ts)
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'
