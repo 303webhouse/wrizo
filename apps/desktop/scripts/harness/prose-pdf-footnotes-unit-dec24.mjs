@@ -10,6 +10,7 @@
 //   N8  a file with no note is laid as it was
 //   N9  a note cited in a figure's cell: the figure still moves whole, and its note goes with it
 //   N10 a long table breaks before the row whose note would not fit, and says its column names again
+//   N11 a tall picture whose caption cites a note stays with its caption, drawn a little smaller, above the note
 // Run: node scripts/harness/prose-pdf-footnotes-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,7 +26,7 @@ const run = (src, mods) => {
   return module.exports;
 };
 const checks = [];
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const done = () => {
   for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${JSON.stringify(c.detail).slice(0, 900)}]`}`);
@@ -126,11 +127,11 @@ ok('N4 no line of her words runs into a note', all.length === 5 && all.every((o)
 }
 {
   // 23 paragraphs, then a table of three rows: it fits under them, but not with the three lines of the note its last row cites
-  const table = { kind: 'table', above: [[{ t: 'Table 1. Tides' }]], below: [], head: ['Day', 'High'], rows: [['One', 'Two'], ['Three', 'Four'], ['Five', `Six${ref('1')}`]], right: [false, false], part: 1, alt: '', words: { picture: 'Picture', missing: 'Missing' } };
+  const table = { kind: 'table', above: [[{ t: 'Table 1. Tides' }]], below: [], head: ['Day', 'High'], rows: [['One', 'Two'], ['Three', 'Four'], ['Five', `Sixteen${ref('1')}`]], right: [false, false], part: 1, alt: '', words: { picture: 'Picture', missing: 'Missing' } };
   const p = { ...part('a', '', `${paras(23)}\n\nx${ref('1')}`, [note('1', 'A note long enough to take three lines of the foot of its page, so that the table above it would have no room left to stand in, and must go on to the next page whole.')]), src: `${paras(23)}\n\n\u00030\u0004`, figures: [table] };
   const out = make([p]);
   const w = out ? out.pages.map(words) : [];
-  const onTwo = ['Table 1. Tides', 'Day', 'One', 'Three', 'Five'];
+  const onTwo = ['Table 1. Tides', 'Day', 'One', 'Three', 'FiveSixteen1'];   // the widest cell holds its raised number on its own line
   ok('N9 a note cited in a figure\'s cell: the figure still moves whole, and its note goes with it', !!out && out.pages.length === 2 && w[0].length === 23 && onTwo.every((t) => w[1].some((x) => x.startsWith(t))) && sep(out.pages[0]).length === 0 && sep(out.pages[1]).length === 1 && w[1].at(-3).startsWith('1 A note long'), { w: w.map((x) => [x.length, x.slice(-9)]) });
 }
 {
@@ -139,5 +140,12 @@ ok('N4 no line of her words runs into a note', all.length === 5 && all.every((o)
   const out = make([{ ...part('a', '', `x${ref('1')}`, [note('1', 'Low water.')]), src: '\u00030\u0004', figures: [table] }]);
   const w = out ? out.pages.map(words) : [];
   ok('N10 a long table breaks before the row whose note would not fit, and says its column names again', !!out && out.pages.length === 2 && w[0].at(-1).startsWith('r49') && w[1][0].startsWith('Day') && w[1][1].startsWith('r50') && w[1].at(-1) === '1 Low water.' && sep(out.pages[0]).length === 0 && sep(out.pages[1]).length === 1, { w: w.map((x) => [x.length, x.slice(0, 3), x.slice(-3)]) });
+}
+{
+  // a portrait picture at the full measure would be taller than its page; its caption cites a note of two lines, which takes the foot
+  const picture = { kind: 'picture', above: [], below: [], head: [], rows: [], right: [], art: { jpeg: new Uint8Array([255, 216, 255, 217]), w: 600, h: 1200 }, part: 1, alt: '', words: { picture: 'Picture', missing: 'Missing' } };
+  const out = make([{ ...part('a', '', `x${ref('1')}`, [note('1', 'Taken from the water on the morning the ferry did not run, by the keeper of the landing.')]), src: '\u00030\u0004', figures: [{ ...picture, above: [[{ t: `Figure 1. The landing${ref('1')}`, i: true }]] }] }]);
+  const p = out?.pages[0], image = p?.images?.[0], rule = p && sep(p)[0];
+  ok('N11 a tall picture whose caption cites a note stays with its caption, drawn a little smaller, above the note', !!out && out.pages.length === 1 && !!image && !!rule && image.y > rule.y && image.h > 400 && Math.abs(image.w / image.h - 0.5) < 0.01 && words(p)[0].startsWith('Figure 1. The landing') && words(p).at(-1) === 'the landing.', { pages: out?.pages.length, image: image && { y: image.y, h: image.h, w: image.w }, rule, w: p && words(p) });
 }
 done();

@@ -65,6 +65,9 @@ export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: numbe
 interface Face { font?: string; points?: number }
 const seg = (text: string, face: Face, more: Omit<Seg, 'text' | 'font' | 'points'> = {}): Seg => ({ text, ...(face.font ? { font: face.font } : {}), ...(face.points != null ? { points: face.points } : {}), ...more });
 
+/** A note's private marker, where a line of words holds one. */
+const NOTE_HELD = /(\u0001[\w-]+\u0002)/;
+
 /** One line's words (its structure already taken off): the marks the reader accepts become the stretch's look, every marker and escape backslash is gone. A note's private marker becomes its raised number. */
 function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Seg[] {
   const marks = readMarks(rest);
@@ -108,9 +111,12 @@ function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Se
   return out;
 }
 
-// a figure's words as the file takes them: the caption's own bold and italic, and in each cell her marks and her notes, read as her other words are
+// a figure's words as the file takes them: the caption's own bold and italic (letter for letter, but a note it cites is cited), and in each cell her marks and her notes, read as her other words are
 function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>): LaidFigure {
-  const said = (lines: OutFigure['above']) => lines.map((l) => l.map((s) => seg(s.t, face, { ...(s.b ? { bold: true } : {}), ...(s.i ? { italic: true } : {}) })));
+  const said = (lines: OutFigure['above']) => lines.map((l) => l.flatMap((s) => {
+    const look = { ...(s.b ? { bold: true } : {}), ...(s.i ? { italic: true } : {}) };
+    return s.t.split(NOTE_HELD).filter(Boolean).map((bit) => (NOTE_HELD.test(bit) ? inline(bit, face, labels)[0] ?? seg('', face, look) : seg(bit, face, look)));
+  }));
   const cells = (r: readonly string[]) => r.map((c) => inline(c, face, labels));
   const art: LaidArt | undefined = f.art ? { jpeg: f.art.jpeg, pw: f.art.w, ph: f.art.h, part: f.part, alt: f.alt } : undefined;
   // a picture that could not be had is its caption and one line that says so; a chart that could not be drawn keeps its numbers as a table

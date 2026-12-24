@@ -80,7 +80,7 @@ const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
 function setFigure(f: NonNullable<Block['figure']>, g: Geo): Set {
   const room = g.right - g.left, chars = Math.floor(room / CHAR_PT + 0.01);
   const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
-  const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text].length, 0);
+  const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...(s.note ? noteMark(s.note) : s.text)].length, 0);
   let gutter = 3;
   while (gutter > 1 && chars - gutter * (n - 1) < n * 6) gutter -= 1;
   const widths = Array.from({ length: n }, (_, k) => Math.max(1, ...[f.head, ...f.rows].map((r) => long(r[k]))));
@@ -234,11 +234,16 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][]): Pag
       if (y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) && (page().runs.length || page().images)) turn();
       const rule = (at_: number) => page().rules.push({ x1: s.left, x2: s.left + t.width, y: at_ });
       const flow = (l: Line) => put(l, 1);
+      const opens = !(page().runs.length || page().images);   // the figure is the first thing on its page
       t.above.forEach(flow);
       if (t.image) {
-        const lines = imageLines(t.image.h, geo);
+        let image = t.image;
+        // a figure that opens its page stays with its caption: a picture that would not clear the notes under it is drawn that much smaller
+        const most = (Math.floor((y - floor(geo)) / geo.pitch) + 1) * geo.pitch - 6.01;
+        if (opens && most > 0 && image.h > most) image = { ...image, w: (image.w * most) / image.h, h: most };
+        const lines = imageLines(image.h, geo);
         if (y - (lines - 1) * geo.pitch < floor(geo) && (page().runs.length || page().images)) turn();
-        (page().images ??= []).push({ x: s.left, y: y + 9 - t.image.h, ...t.image });
+        (page().images ??= []).push({ x: s.left, y: y + 9 - image.h, ...image });
         y -= lines * geo.pitch;
       }
       if (t.head.length + t.rows.length) {
