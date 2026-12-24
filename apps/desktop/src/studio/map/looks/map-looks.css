@@ -57,5 +57,7 @@
 .board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
 /* under a look the sheet takes that look's paper, so that no white shows round a torn or a clear edge (Fable, Dec 23, 9:16 pm): looks/names.ts's LOOK_COLOURS, held to them by map-looks-unit L13 */
 :root:root .board-canvas:has(> canvas[data-map-look='ink']){ background:#F5EFE1 !important; }
+:root:root .board-canvas:has(> canvas[data-map-look='chart']){ background:#F6F4EA !important; }
+:root:root .board-canvas:has(> canvas[data-map-look='hex']){ background:#F5F1E4 !important; }
 :root:root .board-canvas:has(> canvas[data-map-look='arbor']){ background:#EADCBB !important; }
 :root:root .board-canvas:has(> canvas[data-map-look='flux']){ background:#0B1B2A !important; }
