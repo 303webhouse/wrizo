@@ -63,11 +63,7 @@
 :is([data-theme='machina']) .wz-world-host .reorg-top-back.wz-world-pages{ border-color:transparent; background:none; letter-spacing:.14em; text-transform:uppercase; }
 /* AN OPENED CARD TAKES THE PANEL WHOLE (picture 06a), in the panel's own colours; its head is the panel's. The pop-up is drawn at the body's root, so it is found from there.
    No menu and no Card covers the Map: the Card's styling drawer would open off its left edge, so here the Card has neither grip nor drawer (the keys still style) */
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --card-stock:var(--ink-800); --ink-on-card:var(--text-hi); --ink-on-card-low:var(--text-mid); --card-hairline:var(--ink-border); height:var(--wz-seat-h); max-height:var(--wz-seat-h); overflow-y:auto; align-content:start; border:0; box-shadow:none; background:var(--ink-800); }
 /* the pop-up's own head goes, but it keeps its (empty) line of the face's grid, or her fields would climb into it above the portrait; and the words take their own height, so the fields follow them */
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside :is(.board-popup-dock-grip, .board-popup-dock){ display:none; }
 /* a place not shown keeps its panel (the grip must not make the Map again) */
 :is([data-theme='machina']) .wz-world-mapcell{ display:flex; flex:1 1 auto; min-width:0; min-height:0; }
 :is([data-theme='machina']) .wz-world-cell[hidden], :is([data-theme='machina']) .wz-world-mapcell[hidden]{ display:none; }
@@ -78,6 +74,3 @@
 /* the World's row in the Sources list: the list's head, its beside button at its end */
 :is([data-theme='machina']) .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 /* a Card's boxes run to the panel's edge (Fable, Dec 23, 6:49 pm: Also Called stood 81 px wide in a panel of 540) */
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] dd{ min-width:0; }
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; }
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] .wz-cf-empty{ display:flex; flex:1 1 auto; }

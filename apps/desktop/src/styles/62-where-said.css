@@ -70,6 +70,4 @@
 .wz-name-said:hover, .wz-name-said:focus-visible{ background:color-mix(in srgb, var(--text-hi) 10%, transparent); outline:none; }
 /* at a narrow menu (every laptop, and Nomad at any size) a row's marks took the counts' place under the pointer, so the number could never be pressed: they keep to the Sections column, as on a row with an offer (57-script-elements.css) (Fable, Dec 23) */
 @container wz-names (max-width:439.98px){
-  .wz-name-row:has(.wz-name-said) .wz-name-marks{ grid-column:3 / 4; }
-  .wz-name-row:hover .wz-name-speeches:has(.wz-name-said), .wz-name-row:focus-within .wz-name-speeches:has(.wz-name-said){ visibility:visible; }
 }
