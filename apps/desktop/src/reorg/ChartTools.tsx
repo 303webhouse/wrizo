@@ -132,6 +132,8 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
     <button key={value} type="button" className="wz-figs-dot" data-chart-dot={value} aria-pressed={on} aria-label={label} title={label} style={{ background: style }} onMouseDown={holdFocus} onClick={press} />
   );
   const eight = draft.kind === 'pie';
+  const page = liveEditor();
+  const pageInk = page ? getComputedStyle(page).color : 'currentColor';
   const own = draft.colour && draft.colour !== 'ink' && !CHART_COLOURS.includes(draft.colour) ? draft.colour : null;
 
   return (
@@ -158,7 +160,8 @@ export function ChartTools({ nth, at, onBack, onMade }: { nth: number | null; at
       <div className="wz-figs-dots" role="group" aria-label={t('chartColours')}>
         {eight && dot('set', t('chartAllEight'), `conic-gradient(${CHART_COLOURS.map((c, i) => `${c} ${i * 45}deg ${(i + 1) * 45}deg`).join(',')})`, !draft.colour, () => change({ colour: null }))}
         {CHART_COLOURS.map((c, i) => dot(c, t(COLOUR_WORDS[i]!), c, draft.colour === c || (!draft.colour && !eight && i === 0), () => change({ colour: c })))}
-        {dot('ink', t('chartInk'), 'currentColor', draft.colour === 'ink', () => change({ colour: 'ink' }))}
+        {/* the Ink dot is her page's own ink (the themes note: on a dark page, its light one) */}
+        {dot('ink', t('chartInk'), pageInk, draft.colour === 'ink', () => change({ colour: 'ink' }))}
         {dot('own', t('chartOwnColour'), own ?? 'transparent', !!own, () => picker.current?.click())}
         <input ref={picker} type="color" hidden data-chart-own="" value={own ?? CHART_COLOURS[0]} onChange={(e) => change({ colour: e.target.value.toUpperCase() })} />
       </div>
