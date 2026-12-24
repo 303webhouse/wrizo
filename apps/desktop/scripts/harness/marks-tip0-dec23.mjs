@@ -60,7 +60,10 @@ const CENSUS = {
   'reorg/exportMemory.ts': [1, 'wholePageSettings spreads the Page\'s settings'],
   'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
   'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
-  'store/carryPageSettings.ts': [2, 'the one carry itself'],
+  // SUCCESSOR (TRUST's Both Right, Dec 23; MOBILE-B read both writers: each spreads the settings it was given, so neither can drop `marks`). The former line, verbatim:
+  //> 'store/carryPageSettings.ts': [2, 'the one carry itself'],
+  'store/carryPageSettings.ts': [3, 'the one carry itself; the third line is Both Right\'s carry, run on what the others leave and spreading it (store/carryKept.ts)'],
+  'store/continuityKept.ts': [1, 'spreads the Page\'s settings, sets continuityKept (Both Right, on a Page that stands alone)'],
   'store/grafts.ts': [1, 'spreads the entry\'s settings, sets hiddenPlanCards'],
   'store/partMarks.ts': [2, 'sets or removes `marks` and nothing else'],
   'store/persistence/journal.ts': [3, 'saveJournalEntry\'s guard (the carry) and two NEW pages born with their own settings'],
