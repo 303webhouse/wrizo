@@ -57,7 +57,8 @@
 .wz-said-looks{ position:sticky; bottom:-16px; margin:auto -14px -16px; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.4; }
 
 /* on a Card's own box (picture 11): the row at its foot, and her lines under it */
-.wz-said-oncard{ --said-fill:var(--drawn-fill, color-mix(in srgb, currentColor 8%, transparent)); margin-top:12px; }
+/* the Card is paper: its own ink, never the menu's */
+.wz-said-oncard{ --said-fill:color-mix(in srgb, currentColor 8%, transparent); --said-lit:color-mix(in srgb, currentColor 13%, transparent); --said-quiet:color-mix(in srgb, currentColor 72%, transparent); color:inherit; margin-top:12px; }
 .wz-said-oncard .wz-said-door{ color:inherit; }
 .wz-said-oncard .wz-said-door:disabled{ cursor:default; }
 .wz-said-oncard .wz-said-grouphead, .wz-said-oncard .wz-said-line{ color:inherit; }
