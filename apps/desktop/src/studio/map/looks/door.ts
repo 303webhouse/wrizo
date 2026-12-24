@@ -1,76 +1,67 @@
-// THE DOOR TO HER MAP'S LOOKS (MAPS; Fable's part of Dec 23). The Board calls this when a map has a look she picked; load it with `await import('./looks/door')`, so that nothing of the looks comes before. The
-// picture is drawn in a worker, kept, and can be told to stop. It draws no names, roads or marks: those are hers and lie over it, in the look's own ink (LOOK_COLOURS).
-import { hold, type Land } from '../../land/land';
-import { isLook, type Keep, type LookName } from './names';
+// THE DOOR TO HER MAP'S LOOKS (MAPS; Fable, Dec 23, 7:47 pm). Each map on the screen has its own painter: one worker, started at its first picture and ended when the map goes. So a second Board, or a second size,
+// never waits for the first: a painter's new wish drops the one still being drawn. If the worker cannot start or fails, the answer is "no picture" and the map keeps its lines. Nothing of the looks loads before this.
+import InlineWorker from './worker.ts?worker&inline';
+import type { Choices } from './names';
 import type { Done, Job } from './worker';
 
-export { LOOKS, LOOK_COLOURS, isLook, type Keep, type LookName } from './names';
-
-/** the most points a picture is drawn at; past it the picture is drawn smaller and laid larger (about a second of drawing) */
-const MOST = 2200000;
-
-export interface LookOpts { view?: '3d'; keep?: Keep[]; sharp?: number }
-interface Waiting { job: Job; yes(p: HTMLCanvasElement): void; no(err: Error): void }
-
-let worker: Worker | null = null, next = 0;
-const waiting = new Map<number, Waiting>();
-const pictures = new Map<string, HTMLCanvasElement>();
-
-function start(): Worker {
-  const it = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-  it.onmessage = (e: MessageEvent<Done>) => {
-    const { id, w, h, pixels, failed } = e.data, one = waiting.get(id);
-    if (!one) return;
-    waiting.delete(id);
-    if (failed || !pixels) { one.no(new Error(failed || 'no picture')); return; }
-    const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = h;
-    canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(pixels), w, h), 0, 0);
-    one.yes(canvas);
-  };
-  it.onerror = (e) => {
-    for (const one of waiting.values()) one.no(new Error(e.message || 'the drawing stopped'));
-    waiting.clear();
-    it.terminate();
-    if (worker === it) worker = null;
-  };
-  return it;
+/** the most points a picture is drawn at; past it the picture is drawn smaller and laid larger, so that drawing stays near a second */
+const MOST = 2000000;
+/** the size a picture is drawn at, for a map laid `w` by `h` on a screen `sharp` times as fine */
+export function sizeFor(w: number, h: number, sharp: number): { w: number; h: number } {
+  const s = Math.min(Math.max(1, sharp), Math.sqrt(MOST / (w * h)));
+  return { w: Math.round(w * s), h: Math.round(h * s) };
 }
 
-/** the job is not wanted any more: a fresh worker takes whatever is still waiting, so nothing waits behind a picture nobody will see */
-function drop(id: number): void {
-  if (!waiting.delete(id) || !worker) return;
-  worker.terminate();
-  worker = null;
-  if (!waiting.size) return;
-  worker = start();
-  for (const one of waiting.values()) worker.postMessage(one.job);
+export interface Wish extends Choices { held: string; w: number; h: number; look: string }
+/** a finished picture, and how long the worker took over it (0 for one kept from before) */
+export interface Picture { image: ImageData; ms: number }
+export interface Painter {
+  /** the picture, or null: dropped for a newer wish, or it could not be drawn */
+  paint(wish: Wish): Promise<Picture | null>;
+  end(): void;
 }
 
-const stopped = (): Error => Object.assign(new Error('stopped'), { name: 'AbortError' });
+// the last few finished pictures, so that 2D and 3D, or a Board opened again, come back at once
+const pictures = new Map<string, Picture>();
+const keyOf = (w: Wish): string => `${w.look} ${w.w}x${w.h} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.colours ? JSON.stringify(w.colours) : ''} ${w.keep ? JSON.stringify(w.keep) : ''} ${w.held}`;
 
-/**
- * The picture of a land in a look, `w` by `h` as laid on the sheet, `sharp` times as fine where the screen is. `keep` is in the same points as `w` and `h`. Null for a look this copy does not draw.
- */
-export function lookPicture(name: string | undefined, land: Land, w: number, h: number, look: LookOpts = {}, stop?: AbortSignal): Promise<HTMLCanvasElement> | null {
-  if (!isLook(name) || !(w > 0) || !(h > 0)) return null;
-  const scale = Math.min(Math.max(1, look.sharp ?? 1), Math.sqrt(MOST / (w * h))), W = Math.round(w * scale), H = Math.round(h * scale);
-  const keep = look.keep?.map((b) => ({ x0: b.x0 * scale, y0: b.y0 * scale, x1: b.x1 * scale, y1: b.y1 * scale }));
-  const key = `${name} ${W}x${H} ${look.view ?? ''} ${keep ? keep.map((b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round).join(',')).join(';') : ''} ${hold(land)}`;
-  const had = pictures.get(key);
-  if (had) return Promise.resolve(had);
-  if (stop?.aborted) return Promise.reject(stopped());
-  const id = (next += 1), job: Job = { id, name: name as LookName, land: { ...land, z: land.z.slice() }, w: W, h: H, opts: { ...(look.view ? { view: look.view } : {}), ...(keep ? { keep } : {}) } };
-  return new Promise<HTMLCanvasElement>((yes, no) => {
-    const quit = () => { drop(id); no(stopped()); };
-    const done = () => stop?.removeEventListener('abort', quit);
-    waiting.set(id, {
-      job,
-      yes: (picture) => { done(); if (pictures.size >= 3) pictures.delete(pictures.keys().next().value!); pictures.set(key, picture); yes(picture); },
-      no: (err) => { done(); no(err); },
-    });
-    stop?.addEventListener('abort', quit);
-    if (!worker) worker = start();
-    worker.postMessage(job);
-  });
+export function painter(make: () => Worker = () => new InlineWorker()): Painter {
+  let worker: Worker | null = null, next = 0;
+  let now: { id: number; key: string; w: number; h: number; done: (p: Picture | null) => void } | null = null;
+  const settle = (p: Picture | null) => { const it = now; now = null; it?.done(p); };
+  const stop = () => { worker?.terminate(); worker = null; settle(null); };
+  const start = (): Worker => {
+    const it = make();
+    it.onmessage = (e: MessageEvent<Done>) => {
+      const { id, pixels, failed, ms } = e.data;
+      if (!now || id !== now.id) return;
+      if (failed || !pixels) { settle(null); return; }
+      const image = new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, now.w, now.h);
+      if (pictures.size >= 3) pictures.delete(pictures.keys().next().value!);
+      pictures.set(now.key, { image, ms: 0 });
+      settle({ image, ms: ms ?? 0 });
+    };
+    it.onerror = stop;
+    return it;
+  };
+  return {
+    paint(wish) {
+      if (now) stop();   // nothing waits behind a picture nobody wants any more
+      const key = keyOf(wish), had = pictures.get(key);
+      if (had) return Promise.resolve(had);
+      return new Promise<Picture | null>((done) => {
+        const id = (next += 1);
+        try {
+          worker ??= start();
+          now = { id, key, w: wish.w, h: wish.h, done };
+          const job: Job = { id, ...wish };
+          worker.postMessage(job);
+        } catch {
+          worker?.terminate(); worker = null; now = null;
+          done(null);
+        }
+      });
+    },
+    end: stop,
+  };
 }

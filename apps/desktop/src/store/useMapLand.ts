@@ -16,9 +16,10 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
   const record = landRecord(liveBoxes(boxes).find((b) => b.kind === 'board-meta')?.land);
   /** Keep this land (`held`: New Land's own text). False when the Board already has exactly it. */
   const keep = async (held: string): Promise<boolean> => {
-    const [{ keepLand }, { read }] = await Promise.all([import('../studio/map/record'), import('../studio/land/land')]);
-    const land = read(held);
-    const act = land && keepLand(boxesRef.current, { land }, new Date().toISOString(), generateId);
+    const [{ keepLand, landOn }, { read }] = await Promise.all([import('../studio/map/record'), import('../studio/land/land')]);
+    const land = read(held), was = landOn(boxesRef.current);
+    // a new land keeps her map's look and its 2D or 3D
+    const act = land && keepLand(boxesRef.current, { land, look: was?.look, view: was?.view }, new Date().toISOString(), generateId);
     if (!act) return false;
     const { boxes: next, undo } = act;
     kept(undo);
@@ -33,5 +34,5 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     };
     return () => { delete door.wrizoKeepLand; };
   });
-  return { held: record?.held ?? '', view: record?.view, keep };
+  return { held: record?.held ?? '', view: record?.view, look: record?.look, keep };
 }

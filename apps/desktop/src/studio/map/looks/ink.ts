@@ -5,11 +5,8 @@
 import { chance } from '../../land/land';
 import { clip, levels, noiseOf, rise, soften, spread, type Field } from '../field';
 import { slopes, type Ground } from '../ground';
-import { brush, evenly, hazy, over, raised, rgb, seen, sheet, wash, wave, wobble, type Img } from './pen';
-
-/** what her names and lines are drawn in, on this look's paper */
-export const INKWASH_COLOURS = { paper: '#F5EFE1', ink: '#2B2320', halo: '#F5EFE1' } as const;
-export interface Keep { x0: number; y0: number; x1: number; y1: number }
+import type { Choices, Keep } from './names';
+import { brush, bytes, evenly, hazy, over, raised, rgb, seen, sheet, wash, wave, wobble, type Img } from './pen';
 
 const PAPER = rgb('#F5EFE1'), INK = rgb('#2B2320'), WARM = rgb('#E3C48C'), SHADE = rgb('#8D959E'), DEEP = rgb('#6F7986'), GREY = rgb('#7E8593'), COOL = rgb('#6E7A8A'), LOW = rgb('#D8CB93'), WATER = rgb('#8FB0B4'), RIM = rgb('#6F979F');
 /** how much of a hill's height the raised view shows */
@@ -367,3 +364,6 @@ export function inkwash(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img 
   over(img, rule, INK, 0.92);
   return img;
 }
+
+/** the look, as the worker asks for it: her land's ground and what she chose, in; the picture's bytes out */
+export const inkPicture = (g: Ground, c: Choices): Uint8ClampedArray => bytes(inkwash(g, c));

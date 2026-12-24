@@ -517,7 +517,7 @@ export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag:
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
-              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} /></Suspense> : null}
+              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} look={land.look} /></Suspense> : null}
               {drawn.map((box) => { const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind}
                   data-selected={selected === box.id ? 'true' : undefined} data-grows={grows ? '' : undefined} {...look.marks}
