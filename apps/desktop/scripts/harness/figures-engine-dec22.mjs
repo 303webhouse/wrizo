@@ -202,7 +202,9 @@ async function checks(src) {
     walk(SRC);
     //> PARKED (SCRIPT, Dec 23; Fable 7:35 pm: the screens exist and figures go out, through a second door): ok('U2: NOTHING READS IT BUT THE DOOR (store/forEgress.ts): no screen, no export, no count, until the screens exist', J(readers) === J(['store\\forEgress.ts']) || J(readers) === J(['store/forEgress.ts']), readers);
     const doors = readers.map((p) => p.split('\\').join('/')).sort();
-    ok('U2: ITS TWO DOORS, the AI\'s (store/forEgress.ts) and the files\' (store/figureOut.ts), and nothing else reads it', J(doors) === J(['store/figureOut.ts', 'store/forEgress.ts']), readers);
+    //> PARKED (POLISH, Dec 23; Fable 8:48 pm: publishPages.ts is a new reader, it counts where each figure's block starts and ends so a figure stands whole on its page):
+    //> ok('U2: ITS TWO DOORS, the AI\'s (store/forEgress.ts) and the files\' (store/figureOut.ts), and nothing else reads it', J(doors) === J(['store/figureOut.ts', 'store/forEgress.ts']), readers);
+    ok('U2: ITS TWO DOORS, the AI\'s (store/forEgress.ts) and the files\' (store/figureOut.ts), and Publish\'s page count (reorg/publishPages.ts), and nothing else reads it', J(doors) === J(['reorg/publishPages.ts', 'store/figureOut.ts', 'store/forEgress.ts']), readers);
   });
   return out;
 }
