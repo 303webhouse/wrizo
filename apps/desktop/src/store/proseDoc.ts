@@ -82,6 +82,8 @@ export interface Block {
   /** the first and the last paragraph of her Index's words, where Word's own index opens and closes (Word only) */
   fieldStart?: boolean;
   fieldEnd?: boolean;
+  /** her Index's marks with no place (its See lines): in this paragraph, after its words or before the field it opens */
+  loose?: 'after' | 'before';
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string }
@@ -268,7 +270,12 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     if (words.length === 0 && !name && foot.length === 0) continue;
     const from = body.length, group = open(p);
     if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face));
-    if (p.wordIndex && words.length > 0) { words[0].fieldStart = true; words[words.length - 1].fieldEnd = true; }
+    if (p.wordIndex && words.length > 0) {
+      // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
+      const above = body[body.length - 1];
+      if (above && !above.figure) above.loose = 'after'; else words[0].loose = 'before';
+      words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
+    }
     body.push(...words, ...foot);
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
   }

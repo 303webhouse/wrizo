@@ -26,7 +26,8 @@ function xe(m: XeMark): string {
   const said = m.see ? instr(` XE "${name}" \\t "`) + instr(m.see.lead, true) + instr(` ${m.see.to}" `) : instr(m.none ? ` XE "${name}" \\t "" ` : ` XE "${name}" `);
   return fieldChar('begin') + said + fieldChar('end');
 }
-const indexOpen = (): string => (index ? index.loose.map(xe).join('') : '') + fieldChar('begin') + instr(' INDEX \\h "A" \\c "2" ') + fieldChar('separate');
+const indexLoose = (): string => (index ? index.loose.map(xe).join('') : '');
+const indexOpen = (): string => fieldChar('begin') + instr(' INDEX \\h "A" \\c "2" ') + fieldChar('separate');
 
 // ---- runs and paragraphs
 function run(s: Seg): string {
@@ -71,7 +72,7 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   if (sect) p.push(sect);
   const label = b.num && real === null ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }) : '';
   const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
-  return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${index && b.fieldStart ? indexOpen() : ''}${runs}${index && b.fieldEnd ? fieldChar('end') : ''}</w:p>`;
+  return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${b.loose === 'before' ? indexLoose() : ''}${index && b.fieldStart ? indexOpen() : ''}${runs}${index && b.fieldEnd ? fieldChar('end') : ''}${b.loose === 'after' ? indexLoose() : ''}</w:p>`;
 }
 
 // ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
