@@ -25,10 +25,11 @@ function row(preset: VisualPreset, nameTerm: DeskTermId, makesTerm: DeskTermId, 
 }
 
 export const VISUAL_PRESETS: readonly VisualRow[] = [
+  // the Map stands first, and its press makes New Board's Map Board (components/BoardEditor.tsx): nothing of visualPieces' Map is dealt, which only draws the card's small picture (Fable, Dec 24)
+  row('map', 'visualMapName', 'visualMapMakes', { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, 'visualMapPrompt'),
   row('thumbnail', 'visualThumbName', 'visualThumbMakes', { line: 'visualThumbLine', does: 'visualThumbDoes', eg: 'visualThumbEg' }, 'visualThumbPrompt'),
   row('comic', 'visualComicName', 'visualComicMakes', { line: 'visualComicLine', does: 'visualComicDoes', eg: 'visualComicEg', must: 'visualComicMust' }),
   row('storyboard', 'visualStoryName', 'visualStoryMakes', { line: 'visualStoryLine', does: 'visualStoryDoes', eg: 'visualStoryEg' }, 'visualStoryPrompt'),
-  row('map', 'visualMapName', 'visualMapMakes', { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, 'visualMapPrompt'),
 ];
 
 export const visualRowOf = (id: string): VisualRow | undefined => VISUAL_PRESETS.find((v) => v.id === id);
