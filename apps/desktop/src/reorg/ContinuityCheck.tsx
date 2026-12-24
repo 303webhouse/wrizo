@@ -3,7 +3,7 @@
 //   After: her own lines in pairs under a kind, paper for the Page and card for a Card, each the way to its place. Both Right takes a pair away for good (with its own way back). A line she changes takes its pair away
 //   by itself, two seconds after she stops. The pairs wait while she visits a Card, and go when she opens another Page.
 //   WHAT IS READ AND WHAT MAY COME BACK is store/continuityRead.ts (planRead, guardAnswer); the road and what is kept are TRUST's (store/continuityRoad.ts). PAGE IS PRIMARY: it lives in the Back menu and moves nothing.
-import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { TutorAgree } from '../components/TutorAgree';
@@ -119,32 +119,42 @@ function CheckView({ entryId }: { entryId: string }) {
   }, [entryId, untitled, asked?.docId]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const [margin, setMargin] = useState<{ top: number; left: number; word: string }[]>([]);
-  // her found lines on the page: the thin green line, the pressed one on a tint, the kind in the margin
+  const finds = useRef(0);
+  // her found lines on the page: the thin green line, the pressed one on a tint, the kind in the margin. Her lines are LOOKED UP ONCE for these pairs and these words (after she types, the two seconds above give
+  // new ones); a scroll only reads where they stand, so it costs the same on a long Page as on a short one
   useEffect(() => {
     const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
     const off = () => { lit?.delete(HERE); lit?.delete(OTHER); };
     if (!asked || !lit || !Lit) { setMargin([]); return off; }
     let frame = 0;
-    const paint = () => {
+    let found: { range: Range; word: string }[] = [];
+    const find = () => {
       const editor = document.querySelector<HTMLElement>('.forward-only-editor');
       if (!editor) return;
       const words = editorPlainText(editor);
-      const here: Range[] = [], other: Range[] = [], marks: { top: number; left: number; word: string }[] = [];
-      const right = editor.getBoundingClientRect().right;
+      const here: Range[] = [], other: Range[] = [];
+      found = [];
       shown.forEach((pair, i) => pair.places.forEach((p, j) => {
         if (p.in !== 'page' || p.section !== entryId) return;
         const at = words.indexOf(p.line);
         const range = at < 0 ? null : rangeFromPlainOffsets(editor, at, at + p.line.length);
         if (!range) return;
         (cc.lit === `${i} ${j}` ? here : other).push(range);
-        marks.push({ top: range.getBoundingClientRect().top, left: right - 48, word: t(KIND_WORDS[pair.kind]) });
+        found.push({ range, word: t(KIND_WORDS[pair.kind]) });
       }));
       lit.set(HERE, new Lit(...here));
       lit.set(OTHER, new Lit(...other));
-      setMargin(marks);
+      finds.current += 1;
     };
-    frame = requestAnimationFrame(paint);
-    const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); };
+    const place = () => {
+      const editor = document.querySelector<HTMLElement>('.forward-only-editor');
+      if (!editor) return;
+      if (found.some((f) => f.range.collapsed || !f.range.startContainer.isConnected)) find();   // the editor laid her words out anew: the old places are gone
+      const left = editor.getBoundingClientRect().right - 48;
+      setMargin(found.map((f) => ({ top: f.range.getBoundingClientRect().top, left, word: f.word })));
+    };
+    frame = requestAnimationFrame(() => { find(); place(); });
+    const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(place); };
     window.addEventListener('scroll', again, true);
     window.addEventListener('resize', again);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); off(); };
@@ -272,7 +282,7 @@ function CheckView({ entryId }: { entryId: string }) {
           <button type="button" className="wz-cc-btn" data-cc-again="" onMouseDown={holdFocus} onClick={() => void send()}>{t('ccAgain')}</button>
         </div>
         <TutorAgree asked={agreeAsked} onAgree={() => void send()} />
-        {createPortal(<div className="wz-cc-margin" aria-hidden="true">{margin.map((m, i) => <span key={i} data-cc-margin="" style={{ top: m.top, left: m.left }}>{m.word}</span>)}</div>, document.body)}
+        {createPortal(<div className="wz-cc-margin" aria-hidden="true" data-cc-finds={finds.current}>{margin.map((m, i) => <span key={i} data-cc-margin="" style={{ top: m.top, left: m.left }}>{m.word}</span>)}</div>, document.body)}
       </div>
     );
   }
