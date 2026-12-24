@@ -7,6 +7,8 @@
 export interface PdfRun { x: number; y: number; text: string; size?: number; fonts?: readonly number[] }
 /** A thin level line (an underline, a strike), from `x1` to `x2` at `y`. */
 export interface PdfRule { x1: number; x2: number; y: number }
+/** A JPEG set on a page: its lower left corner and size in points, and its own size in pixels. */
+export interface PdfImage { x: number; y: number; w: number; h: number; jpeg: Uint8Array; pw: number; ph: number }
 
 export interface PdfFont {
   /** the TrueType file as it is embedded */
@@ -117,7 +119,7 @@ export function missingGlyphs(fonts: PdfFont[], texts: string[]): string[] {
 }
 
 /** The file. Every character must be in one of the fonts (see missingGlyphs). */
-export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = []): Uint8Array<ArrayBuffer> {
+export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = [], images: PdfImage[][] = []): Uint8Array<ArrayBuffer> {
   const objects: Uint8Array[] = [];          // object n is objects[n - 1]
   const reserve = (): number => objects.push(new Uint8Array(0));
   const set = (n: number, body: string) => { objects[n - 1] = ascii(body); };
@@ -131,8 +133,14 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
   const catalog = reserve(), tree = reserve();
   const used = fonts.map(() => new Map<number, number>());   // per font: glyph number to code point
 
+  const placed: string[] = [];   // each page's own images, by name; a page with none says nothing of them
   const contents = pages.map((runs, page) => {
     let ops = '';
+    placed[page] = (images[page] ?? []).map((im, k) => {
+      const at = addStream(im.jpeg, ` /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`);
+      ops += `q ${im.w.toFixed(2)} 0 0 ${im.h.toFixed(2)} ${im.x.toFixed(2)} ${im.y.toFixed(2)} cm /Im${k + 1} Do Q\n`;
+      return `/Im${k + 1} ${at} 0 R`;
+    }).join(' ');
     for (const run of runs) {
       const chars = [...run.text];
       const size = run.size ?? 12;
@@ -178,7 +186,7 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
     return `/F${i + 1} ${top} 0 R`;
   }).filter(Boolean).join(' ');
 
-  const kids = contents.map((c) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${resources} >> >> /Contents ${c} 0 R >>`));
+  const kids = contents.map((c, page) => add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << ${resources} >>${placed[page] ? ` /XObject << ${placed[page]} >>` : ''} >> /Contents ${c} 0 R >>`));
   set(catalog, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
   set(tree, `<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] >>`);
 

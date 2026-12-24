@@ -32,8 +32,8 @@ const SLICE_ROWS = 50;
 interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
 /** Whether the file takes this Section at all: words, or a name of its own. */
-const holds = (p: DocPart, text: string): boolean => text.trim() !== '' || p.name !== '';
-function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
+export const holds = (p: DocPart, text: string): boolean => text.trim() !== '' || p.name !== '';
+export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
   let prev: PageSetup | null = null;
@@ -47,7 +47,7 @@ function framesOf(title: string | null, parts: readonly DocPart[], texts: readon
     return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing) };
   });
 }
-function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame): LineUnit[] {
+export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame): LineUnit[] {
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   const out = paragraphUnits(laid.lines, laid.units, PARA_GAP_PT * PT_PX).map((u) => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing) }));
   if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
@@ -55,10 +55,10 @@ function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame)
 }
 
 // PAGE NUMBERS S2: what a setup puts at a page's edges, as the Word file does (store/proseDocx.ts edge): her line centred, then the number where she put it
-const shows = (s: PageSetup): boolean => s.pageNumbers.on || (s.headers.on && !!s.headers.text) || (s.footers.on && !!s.footers.text);
+export const shows = (s: PageSetup): boolean => s.pageNumbers.on || (s.headers.on && !!s.headers.text) || (s.footers.on && !!s.footers.text);
 // her ink stands where it was drawn, not on the words: a seam or an end would move the words out from under it, so an inked page has neither
 const inked = (id: string | null, ed: HTMLElement): boolean => !!id && pageShowsInk(getJournalEntry(id), ed.closest('.wz-ink-sheet')?.getBoundingClientRect().width);
-function seamAt(brk: number, at: number, above: PageSetup, below: PageSetup, page: number): Seam {
+export function seamAt(brk: number, at: number, above: PageSetup, below: PageSetup, page: number): Seam {
   return {
     brk, at,
     foot: above.footers.on ? above.footers.text : '', footNum: above.pageNumbers.on && above.pageNumbers.placement !== 'top-right' ? String(page) : '', footRight: above.pageNumbers.placement === 'bottom-right',

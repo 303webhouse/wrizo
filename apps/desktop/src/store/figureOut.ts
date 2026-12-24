@@ -1,0 +1,143 @@
+// FIGURES IN WHAT GOES OUT (Figures tip 7; figures-build-brief-dec23.md; Fable, Dec 23, 7:35 pm). Pure: no store, no React, no screen.
+// Her words keep each figure as its block lines (store/figures.ts). On the way out each block is lifted from a Section's words and a private marker line holds its place:
+// Markdown, plain text, the web page and Publish's reading page are written here and put back where the marker stands; Word and the PDF take the figure as one block of
+// their own (store/proseDoc.ts). A picture's file and a chart's image are fetched and drawn by store/figureArt.ts, which hangs them on the figure as `art`.
+// THE NUMBERS ARE THE SCREEN'S: counted through the whole piece, a Section she leaves out included, so her own "see Table 3" still names Table 3.
+import { colsOf, readFigures, type Figure } from './figures';
+import { captionLines, type CaptionLine, type Guide } from './figureCaptions';
+import { drawChart } from './chartDraw';
+
+/** A picture or a drawn chart as a file takes it: its JPEG, and its size in pixels. */
+export interface Art { jpeg: Uint8Array; w: number; h: number }
+/** The two things a file may have to say of a picture. */
+export interface FigureWords { picture: string; missing: string }
+export interface OutFigure {
+  kind: 'table' | 'chart' | 'picture';
+  above: CaptionLine[];
+  below: CaptionLine[];
+  /** the column names; empty when the figure has none to show */
+  head: string[];
+  rows: string[][];
+  /** a column of numbers stands to the right */
+  right: boolean[];
+  /** a picture's file, by id */
+  id?: string;
+  /** how much of the text's width it takes */
+  part: number;
+  /** a chart: its own drawing, for the web page and for the image */
+  svg?: string;
+  alt: string;
+  words: FigureWords;
+  /** its image once fetched or drawn; null when it could not be had; absent until asked for */
+  art?: Art | null;
+}
+export interface FigureCounters { figure: number; table: number }
+
+export const figureMarker = (i: number): string => `\u0003${i}\u0004`;
+const MARKER = /\u0003(\d+)\u0004/g;
+export const stripMarkers = (s: string): string => s.replace(MARKER, '');
+
+const PART: Record<string, number> = { full: 1, 'two-thirds': 2 / 3, half: 0.5 };
+const NUMBER = /^\s*[-−+]?[$€£]?\d[\d,]*(\.\d+)?\s*%?\s*$/;
+function rightOf(rows: readonly string[][], columns: number): boolean[] {
+  return Array.from({ length: columns }, (_, k) => {
+    const filled = rows.map((r) => r[k] ?? '').filter((c) => c.trim() !== '');
+    return filled.length > 0 && filled.every((c) => NUMBER.test(c));
+  });
+}
+const attrOf = (f: Figure, key: string): string => (f.attrs ?? []).find(([k]) => k === key)?.[1] ?? '';
+
+function outOf(f: Figure, guide: Guide, number: number, words: FigureWords): OutFigure {
+  const lines = captionLines(guide, { kind: f.kind === 'table' ? 'table' : 'figure', number, caption: f.caption, note: attrOf(f, 'note') });
+  const base = { kind: f.kind, above: lines.above, below: lines.below, alt: attrOf(f, 'alt') || f.caption, part: 1, words };
+  if (f.kind === 'table') {
+    const head = f.header ?? [], rows = (f.rows ?? []) as string[][];
+    return { ...base, head, rows, right: rightOf(rows, head.length) };
+  }
+  if (f.kind === 'chart') {
+    const data = (f.rows ?? []) as { label: string; value: number; text: string }[];
+    const names = colsOf(f);
+    const drawing = drawChart({ kind: f.chart!, rows: data, xName: names?.[0], yName: names?.[1], colours: attrOf(f, 'colour') || undefined }, { width: 624, height: 360, fontSize: 13, target: 'print' });
+    return { ...base, head: names ? [names[0], names[1]] : [], rows: data.map((r) => [r.label, r.text]), right: [false, true], svg: drawing.svg, alt: attrOf(f, 'alt') || drawing.alt };
+  }
+  return { ...base, id: f.id, part: PART[attrOf(f, 'fit') || 'full'] ?? 1, head: [], rows: [], right: [] };
+}
+
+/** A Section's words with each figure lifted out and its marker line in its place (a blank line either side, so it never joins a paragraph), and the figures, numbered on from `counters`. */
+export function liftFigures(text: string, guide: Guide, counters: FigureCounters, words: FigureWords): { text: string; figures: OutFigure[] } {
+  const found = readFigures(text);
+  if (found.length === 0) return { text, figures: [] };
+  const figures: OutFigure[] = [];
+  let out = '', pos = 0;
+  found.forEach((f, i) => {
+    figures.push(outOf(f, guide, f.kind === 'table' ? (counters.table += 1) : (counters.figure += 1), words));
+    const before = out + text.slice(pos, f.start);
+    const gap = before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+    out = before + gap + figureMarker(i);
+    pos = f.end;
+    const after = text.slice(pos);
+    if (after !== '' && !after.startsWith('\n\n')) out += after.startsWith('\n') ? '\n' : '\n\n';
+  });
+  return { text: out + text.slice(pos), figures };
+}
+
+// ---- the written formats
+const escH = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const mdSpan = (s: CaptionLine[number]): string => (s.b && s.i ? `***${s.t}***` : s.b ? `**${s.t}**` : s.i ? `*${s.t}*` : s.t);
+const mdLines = (lines: CaptionLine[]): string => lines.map((l) => l.map(mdSpan).join('')).join('\n\n');
+const plainLines = (lines: CaptionLine[]): string => lines.map((l) => l.map((s) => s.t).join('')).join('\n');
+const htmlLines = (lines: CaptionLine[], cls: string): string => lines.map((l) => `<p class="${cls}">${l.map((s) => { let t = escH(s.t); if (s.i) t = `<em>${t}</em>`; if (s.b) t = `<strong>${t}</strong>`; return t; }).join('')}</p>`).join('\n');
+/** Markdown and plain text hold no image: a picture is named where it stood, by its Description. */
+const named = (f: OutFigure): string => (f.kind === 'picture' ? `[${f.words.picture}${f.alt ? `: ${f.alt}` : ''}]` : '');
+
+export function figureMd(f: OutFigure): string {
+  const cell = (c: string) => c.replace(/\|/g, '\\|');
+  const row = (r: string[]) => `| ${r.map(cell).join(' | ')} |`;
+  const columns = f.head.length || (f.rows[0]?.length ?? 0);
+  const head = f.head.length ? f.head : Array.from({ length: columns }, () => '');
+  const table = columns ? [row(head), `| ${Array.from({ length: columns }, (_, k) => (f.right[k] ? '---:' : '---')).join(' | ')} |`, ...f.rows.map(row)].join('\n') : '';
+  return [mdLines(f.above), named(f), table, mdLines(f.below)].filter(Boolean).join('\n\n');
+}
+
+export function figureTxt(f: OutFigure): string {
+  const all = [...(f.head.length ? [f.head] : []), ...f.rows];
+  const wide = (s: string) => [...s].length;
+  const widths = all.reduce<number[]>((w, r) => { r.forEach((c, k) => { w[k] = Math.max(w[k] ?? 0, wide(c)); }); return w; }, []);
+  const pad = (c: string, k: number) => { const room = ' '.repeat(Math.max(0, widths[k] - wide(c))); return f.right[k] ? room + c : c + room; };
+  const table = all.map((r) => r.map(pad).join('   ').replace(/\s+$/, '')).join('\n');
+  return [plainLines(f.above), named(f), table, plainLines(f.below)].filter(Boolean).join('\n\n');
+}
+
+const base64 = (bytes: Uint8Array): string => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
+/** A figure's image as an address a screen or a web page can hold. */
+export const jpegUrl = (bytes: Uint8Array): string => `data:image/jpeg;base64,${base64(bytes)}`;
+
+/** `inline` is the web writer's own reader of a line's marks (reorg/publishingHtml.ts inlineHtml), so a cell's bold is bold here too. A picture whose image is not asked for yet is an empty frame naming its file. */
+export function figureHtml(f: OutFigure, inline: (s: string) => string): string {
+  const cell = (tag: 'th' | 'td', c: string, k: number) => `<${tag}${f.right[k] ? ' class="num"' : ''}>${inline(c)}</${tag}>`;
+  const wide = f.part < 1 ? ` style="width:${Math.round(f.part * 100)}%"` : '';
+  const body = f.kind === 'picture'
+    ? f.art === null ? `<p class="fignote"><em>${escH(f.words.missing)}</em></p>`
+      : f.art ? `<img src="${jpegUrl(f.art.jpeg)}" alt="${escH(f.alt)}"${wide}>`
+        : `<img data-fig-file="${escH(f.id ?? '')}" data-fig-missing="${escH(f.words.missing)}" alt="${escH(f.alt)}"${wide}>`
+    : f.svg
+      ? `<div role="img" aria-label="${escH(f.alt)}">${f.svg}</div>`
+      : f.head.length || f.rows.length
+        ? `<table>${f.head.length ? `\n<thead><tr>${f.head.map((c, k) => cell('th', c, k)).join('')}</tr></thead>` : ''}\n<tbody>\n${f.rows.map((r) => `<tr>${r.map((c, k) => cell('td', c, k)).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`
+        : '';
+  return ['<figure class="wz-fig">', htmlLines(f.above, 'figcap'), body, htmlLines(f.below, 'fignote'), '</figure>'].filter(Boolean).join('\n');
+}
+
+/** The rules a web page with a figure needs, and only such a page wears: rules above and below the column names and at the foot, as the guides set a table. */
+export const FIGURE_CSS = 'figure.wz-fig{margin:1.2em 0}figure.wz-fig p{margin:.2em 0}figure.wz-fig table{border-collapse:collapse;margin:.4em 0}figure.wz-fig th,figure.wz-fig td{padding:.2em .9em;text-align:left;vertical-align:top}figure.wz-fig .num{text-align:right}figure.wz-fig thead tr{border-top:1px solid;border-bottom:1px solid}figure.wz-fig tbody tr:last-child{border-bottom:1px solid}figure.wz-fig img,figure.wz-fig svg{display:block;max-width:100%;height:auto}';
+
+/** Put the figures back into a written format: the marker line (in the web page, the paragraph that holds only the marker) becomes the figure's own lines. */
+export function putFigures(written: string, figures: readonly OutFigure[], format: 'md' | 'txt' | 'html', inline: (s: string) => string): string {
+  if (figures.length === 0) return written;
+  const laid = (i: string): string => { const f = figures[Number(i)]; return !f ? '' : format === 'md' ? figureMd(f) : format === 'txt' ? figureTxt(f) : figureHtml(f, inline); };
+  const whole = format === 'html' ? written.replace(/<p[^>]*>\u0003(\d+)\u0004<\/p>/g, (_m, i: string) => laid(i)) : written;
+  return whole.replace(MARKER, (_m, i: string) => laid(i));
+}
+
+/** The web page a file holds, given the figure rules only when it holds a figure (every other page is written as before). */
+export const withFigureStyle = (page: string): string => (page.includes('<figure class="wz-fig">') ? page.replace('</style>', () => `${FIGURE_CSS}</style>`) : page);
