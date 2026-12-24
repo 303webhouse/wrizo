@@ -1,7 +1,7 @@
 import { countDoc, startPages } from './countDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
-import { isIndexSection } from '../store/bookIndex';
-import { indexPrint, indexWords } from './indexActs';
+import { indexLines, isIndexSection } from '../store/bookIndex';
+import { indexOf, indexPrint, indexWords } from './indexActs';
 import { wordIndexFor } from './indexWord';
 import type { WordIndexPlan } from '../store/wordIndex';
 import { namedKindOf } from '../store/boardKind';
@@ -128,14 +128,17 @@ const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && 
 
 /** What Before You Export reads (reorg/beforeExportRules.ts): each Part of the Doc in its order, with its number, its heading and whether it has no words. Light: no markup is built. */
 export function publicationFacts(entryId: string): BxPart[] {
-  const { rows } = publicationList(entryId);
+  const { docId, rows } = publicationList(entryId);
+  const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   // a Contents that fills itself has its rows to send: it is not a Section with no words
   const named = rows.map((r) => ({ id: r.id, name: getJournalEntry(r.id)?.pageSettings?.name?.trim() ?? '', level: r.level }));
   return rows.map((r) => {
     const e = getJournalEntry(r.id);
     const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
+    // her Index and a list that builds itself (her Sources, her world) store no words of their own: what they build is what goes out
+    const built = !!e && (docId && isIndexSection(e) ? indexLines(indexOf(docId)).length > 0 : buildsItself(e) && !!withBuilt(e, cited).text);
     // her Map Section is its picture: never a Section with no words
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !built && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
   });
 }
 
