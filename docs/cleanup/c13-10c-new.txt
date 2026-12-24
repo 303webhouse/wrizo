@@ -3464,3 +3464,4 @@ worldNamedHere=Named in This Page
 worldYourLabels=Your Labels
 worldLookOver=What you drew shows as it is. Look it over for notes to yourself.
 worldDrawing=Drawing your map…
+worldMapToday=Map as It Stands Today

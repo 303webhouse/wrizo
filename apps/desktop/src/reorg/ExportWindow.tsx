@@ -99,8 +99,10 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (!doc || way === 'pdf') return '';
     const off2 = pickOff(entryId);
     // its first Section as the whole file makes it: a list that builds itself lists what goes out with it, so it is built here from all of that, never from itself alone (which lists nothing, and showed a blank page)
-    const one = chosenParts(doc.parts, doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id)).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
     const web = way === 'docx' || way === 'html';
+    const all = chosenParts(doc.parts, doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id));
+    // (her Map writes nothing where words alone go: the beginning shown there is the first Section that does)
+    const one = (web ? all : all.filter((p) => !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim()))).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
     const text = publicationText(doc.title, one, web ? 'html' : way, null, planNow()).content;
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);

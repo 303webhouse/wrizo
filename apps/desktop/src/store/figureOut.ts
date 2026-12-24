@@ -6,14 +6,19 @@
 import { colsOf, readFigures, type Figure } from './figures';
 import { captionLines, type CaptionLine, type Guide } from './figureCaptions';
 import { drawChart } from './chartDraw';
+import type { MapWish } from './worldMap';
 
 /** A picture or a drawn chart as a file takes it: its JPEG, and its size in pixels. */
 export interface Art { jpeg: Uint8Array; w: number; h: number }
 /** The two things a file may have to say of a picture. */
 export interface FigureWords { picture: string; missing: string }
 export interface OutFigure {
-  /** 'portrait': a person of a Characters page with their picture (the words are `said`, the picture `id`) */
-  kind: 'table' | 'chart' | 'picture' | 'portrait';
+  /** 'portrait': a person of a Characters page with their picture (the words are `said`, the picture `id`); 'map': a Map Section's picture (`map`), alone */
+  kind: 'table' | 'chart' | 'picture' | 'portrait' | 'map';
+  /** a Map: what its picture is drawn from, and her text block in inches (store/worldMapOut.ts) */
+  map?: { wish: MapWish; textW: number; textH: number };
+  /** it stands alone on its page (a Map turned on its side), drawn this big, in inches: worked out here so the writers read it and load nothing of this file */
+  sheet?: { w: number; h: number };
   /** a portrait: the person's lines as the page writes them, and the same with every mark taken out */
   said?: string;
   plain?: string;
@@ -109,6 +114,7 @@ export function castFigures(people: readonly Faced[] | null, words: FigureWords,
 }
 
 export function figureMd(f: OutFigure): string {
+  if (f.kind === 'map') return '';   // words only: her Map is a picture
   if (f.kind === 'portrait') return f.said ?? '';
   const cell = (c: string) => c.replace(/\|/g, '\\|');
   const row = (r: string[]) => `| ${r.map(cell).join(' | ')} |`;
@@ -119,6 +125,7 @@ export function figureMd(f: OutFigure): string {
 }
 
 export function figureTxt(f: OutFigure): string {
+  if (f.kind === 'map') return '';
   if (f.kind === 'portrait') return f.plain ?? '';
   const all = [...(f.head.length ? [f.head] : []), ...f.rows];
   const wide = (s: string) => [...s].length;
@@ -134,6 +141,13 @@ export const jpegUrl = (bytes: Uint8Array): string => `data:image/jpeg;base64,${
 
 /** `inline` is the web writer's own reader of a line's marks (reorg/publishingHtml.ts inlineHtml), so a cell's bold is bold here too. A picture whose image is not asked for yet is an empty frame naming its file. */
 export function figureHtml(f: OutFigure, inline: (s: string) => string): string {
+  if (f.kind === 'map') {
+    // her Map as her Page shows it, as wide as her words; turned, on its side and alone on a printed page. Its description says its title and no more
+    const size = f.map ? ` width="${Math.round((f.sheet ? f.sheet.w : f.map.textW) * 96)}"` : '';   // for a place that reads no style (a paste)
+    const pic = f.art === null ? `<p class="fignote"><em>${escH(f.words.missing)}</em></p>`
+      : f.art ? `<img src="${jpegUrl(f.art.jpeg)}" alt="${escH(f.alt)}"${size}>` : `<img data-fig-map="${escH(f.id ?? '')}" data-fig-missing="${escH(f.words.missing)}" alt="${escH(f.alt)}"${size}>`;
+    return `<figure class="wz-fig wz-map${f.sheet ? ' wz-map-turned' : ''}">${pic}</figure>`;
+  }
   if (f.kind === 'portrait') {
     // her picture beside the person's lines; one without keeps the place, empty (components/CastBody.tsx). One not asked for yet is a frame naming its file, for the screen to fill
     const size = 'width="72" height="96"';   // the page's 4.5 x 6 em, for a place that reads no style (a paste)
@@ -168,8 +182,23 @@ export function putFigures(written: string, figures: readonly OutFigure[], forma
 /** The rows of people with portraits, as the page sets them (styles/29-plan-sources.css); a page with them takes these, a page with figures the rules above. */
 export const CAST_CSS = 'figure.wz-cast-entry{display:flex;align-items:center;gap:1.2em;margin:0 0 1em}.wz-cast-picture{flex:0 0 4.5em;height:6em}.wz-cast-picture img{display:block;width:100%;height:100%;object-fit:cover}.wz-cast-words{flex:1 1 auto;min-width:0}';
 
+/** Her Map in the web page: across the words' width; turned, never taller than a printed page, and on a page of its own when printed. */
+export const MAP_CSS = 'figure.wz-map{margin:1.2em 0}figure.wz-map img{display:block;width:100%;height:auto}figure.wz-map-turned{break-before:page;break-after:page}figure.wz-map-turned img{width:auto;max-width:100%;max-height:9in;margin:0 auto}';
+
+// HER MAP'S SHAPE AND ROOM, the one rule the page count, Word, the PDF and the web page read
+/** The picture's height over its width, as MAPS's page picture is cut `inches` long (studio/map/looks/pagePlan.ts pageSize, which the unit check holds this to): turned, its width over its height. */
+export function mapShape(inches: number): number {
+  const w = Math.max(300, Math.round((inches || 6.5) * 300)), cut = Math.round((15 * w) / 1200);
+  return (Math.round((w + 2 * cut) / 1.6) - 2 * cut) / w;
+}
+/** Turned it stands alone on a page, on its side: as tall as the text block will take, and never wider than her words. `ratio`: its width over its height. */
+export function turnedRoom(textW: number, textH: number, ratio: number): { w: number; h: number } {
+  const h = Math.min(textH * 0.98, textW / ratio);
+  return { w: h * ratio, h };
+}
+
 /** The web page a file holds, given the figure rules only when it holds a figure (every other page is written as before). */
 export const withFigureStyle = (page: string): string => {
-  const rules = `${page.includes('<figure class="wz-fig">') ? FIGURE_CSS : ''}${page.includes('<figure class="wz-fig wz-cast-entry">') ? CAST_CSS : ''}`;
+  const rules = `${page.includes('<figure class="wz-fig">') ? FIGURE_CSS : ''}${page.includes('<figure class="wz-fig wz-cast-entry">') ? CAST_CSS : ''}${page.includes('<figure class="wz-fig wz-map') ? MAP_CSS : ''}`;
   return rules ? page.replace('</style>', () => `${rules}</style>`) : page;
 };
