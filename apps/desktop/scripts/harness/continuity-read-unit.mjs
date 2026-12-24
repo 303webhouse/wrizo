@@ -10,6 +10,12 @@
 //   C8  any sentence that isn't hers is dropped: what comes back is a kind and two places, never a word of the answer's own; an answer that is not the shape drops whole
 //   C9  reading writes nothing
 //   C10 200 Cards of 2,000 characters and a 50,000-word Page are planned and guarded quickly (the middle of five runs under 250 ms)
+// SUCCESSORS (Fable, Dec 23, 7:24 pm; continuity-build-brief-dec23.md): the kinds are STUDIO's six; a pair holds two or three places, at least one on the Page and at least one in a Card; a pair is { kind, places }.
+//   C11 the kinds are Kin, Age, Date, Place, Name, Rule, however the answer writes their capitals, and no other
+//   C12 a link field goes as the name of what it points to; one whose Card is gone to the Trash stays out
+//   C13 Both Right is remembered: the pair stays away until one of its lines changes, each has its own way back, and what is kept is her lines' places and letters and when she pressed
+//   C14 two devices: joined pair by pair, the newer press wins, whichever way round
+//   C15 a pair whose line she has changed is no longer shown, and one she only moved within its Section still is
 //
 // Run:  node apps/desktop/scripts/harness/continuity-read-unit.mjs
 import { createRequire } from 'node:module';
@@ -26,7 +32,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 11;
+const WANT = 16;
 if (!fs.existsSync(path.join(SRC, 'store', 'continuityRead.ts'))) {
   console.log('FAIL  src/store/continuityRead.ts does not exist yet\n\nCONTINUITY-READ-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
@@ -79,52 +85,99 @@ run('C5: the count shown is exactly what goes', () => {
   const sent = m.sentOf ? m.sentOf(plan) : plan.items.map((i) => i.text);
   return [plan.sent === plan.items.length && plan.sent === sent.length && plan.sent === 200 && J(sent) === J(plan.items.map((i) => i.text)), J([plan.sent, plan.items.length, sent.length])];
 });
+// SUCCESSORS of C6, C7, C7b and C8 (the shape of a pair changed). The former lines, verbatim:
+//> const guardBoards = [board('a', P('m', 'Maren Oake', { age: '34' }), card('h', 'Harbour\nThe harbour is shut in winter.'))];
+//> const guardPage = page('Maren Oake is thirty-four. Later she says she is fifty.');
+//> run('C6: the guard keeps a pair whose lines are both found letter for letter, with places and a kind', () => {
+//>   const plan = m.planRead(guardBoards, guardPage);
+//>   const got = m.guardAnswer({ pairs: [{ kind: KIND, a: 'Maren Oake is thirty-four.', b: 'Age: 34', why: 'She cannot be both.' }] }, plan, guardPage);
+//>   const a = got[0] && got[0].a, b = got[0] && got[0].b;
+//>   return [got.length === 1 && got[0].kind === KIND && !!a && a.in === 'page' && a.section === 's1' && a.at === 0 && a.end === 'Maren Oake is thirty-four.'.length && !!b && b.in === 'card' && b.card === 'm', J(got)];
+//> });
+//> run('C7: the guard drops what it cannot place', () => {
+//>   const plan = m.planRead(guardBoards, guardPage);
+//>   const g = (pairs) => m.guardAnswer({ pairs }, plan, guardPage).length;
+//>   const good = { kind: KIND, a: 'Maren Oake is thirty-four.', b: 'she says she is fifty.' };
+//>   const counts = [
+//>     g([good]),
+//>     g([{ ...good, kind: 'mood' }]),
+//>     g([{ ...good, a: 'Maren Oake is thirty-five.' }]),
+//>     g([{ ...good, a: 'maren oake is thirty-four.' }]),
+//>     g([{ ...good, a: 'Maren Oake is thirty-four.', b: 'Maren Oake is thirty-four.' }]),
+//>     g([{ ...good, b: 'A line from nowhere at all.' }]),
+//>   ];
+//>   return [J(counts) === J([1, 0, 0, 0, 0, 0]), J(counts)];
+//> });
+//> run('C7b: a line found only in a Card that was not sent, or beyond the 2,000, is dropped', () => {
+//>   const cards = Array.from({ length: 205 }, (_, i) => card(`c${i}`, `Name${i}\nA fact about number ${i} of them all.`));
+//>   const tail = 'x '.repeat(1100) + 'The hidden sentence lives out here.';
+//>   const boards = [board('a', card('z', 'Zed\n' + tail), ...cards)];
+//>   const pg = page('Name3 is here.');
+//>   const plan = m.planRead(boards, pg);
+//>   const unsent = m.guardAnswer({ pairs: [{ kind: KIND, a: 'A fact about number 3 of them all.', b: 'A fact about number 204 of them all.' }] }, plan, pg).length;
+//>   const sentOne = m.guardAnswer({ pairs: [{ kind: KIND, a: 'A fact about number 3 of them all.', b: 'A fact about number 4 of them all.' }] }, plan, pg).length;
+//>   const beyond = m.guardAnswer({ pairs: [{ kind: KIND, a: 'A fact about number 3 of them all.', b: 'The hidden sentence lives out here.' }] }, plan, pg).length;
+//>   return [unsent === 0 && sentOne === 1 && beyond === 0 && ids(plan).length === 200, J([unsent, sentOne, beyond, ids(plan).length])];
+//> });
+//> run('C8: nothing that is not hers comes back; an answer of the wrong shape drops whole', () => {
+//>   const plan = m.planRead(guardBoards, guardPage);
+//>   const got = m.guardAnswer({ pairs: [{ kind: KIND, a: 'Maren Oake is thirty-four.', b: 'she says she is fifty.', why: 'SECRET EXPLANATION', note: 'also this' }], summary: 'MORE' }, plan, guardPage);
+//>   const shapes = [null, undefined, 'text', 7, [], {}, { pairs: 'x' }, { pairs: [null, 3, 'x', { kind: KIND }] }].map((a) => m.guardAnswer(a, plan, guardPage).length);
+//>   const leaked = J(got).includes('SECRET') || J(got).includes('also this') || J(got).includes('MORE');
+//>   return [got.length === 1 && !leaked && J(Object.keys(got[0]).sort()) === J(['a', 'b', 'kind']) && J(shapes) === J([0, 0, 0, 0, 0, 0, 0, 0]), J([Object.keys(got[0] || {}), shapes, leaked])];
+//> });
 const guardBoards = [board('a', P('m', 'Maren Oake', { age: '34' }), card('h', 'Harbour\nThe harbour is shut in winter.'))];
 const guardPage = page('Maren Oake is thirty-four. Later she says she is fifty.');
-run('C6: the guard keeps a pair whose lines are both found letter for letter, with places and a kind', () => {
+const where = (pair) => pair.places.map((p) => (p.in === 'page' ? `page ${p.section} ${p.at}` : `card ${p.card}`));
+const g = (lines, plan, pg, kind = 'age') => m.guardAnswer({ pairs: [{ kind, lines }] }, plan, pg);
+run('C6: the guard keeps a pair of one line on the Page and one in a Card, both letter for letter, with places and a kind', () => {
   const plan = m.planRead(guardBoards, guardPage);
-  const got = m.guardAnswer({ pairs: [{ kind: KIND, a: 'Maren Oake is thirty-four.', b: 'Age: 34', why: 'She cannot be both.' }] }, plan, guardPage);
-  const a = got[0] && got[0].a, b = got[0] && got[0].b;
-  return [got.length === 1 && got[0].kind === KIND && !!a && a.in === 'page' && a.section === 's1' && a.at === 0 && a.end === 'Maren Oake is thirty-four.'.length && !!b && b.in === 'card' && b.card === 'm', J(got)];
+  const got = g(['Maren Oake is thirty-four.', 'Age: 34'], plan, guardPage);
+  const a = got[0] && got[0].places[0], b = got[0] && got[0].places[1];
+  return [got.length === 1 && got[0].kind === 'age' && !!a && a.in === 'page' && a.section === 's1' && a.at === 0 && a.end === 26 && a.line === 'Maren Oake is thirty-four.' && !!b && b.in === 'card' && b.card === 'm' && b.line === 'Age: 34', J(got)];
 });
-run('C7: the guard drops what it cannot place', () => {
+run('C7: the guard drops what it cannot place, and a pair without a line on the Page or without one in a Card', () => {
   const plan = m.planRead(guardBoards, guardPage);
-  const g = (pairs) => m.guardAnswer({ pairs }, plan, guardPage).length;
-  const good = { kind: KIND, a: 'Maren Oake is thirty-four.', b: 'she says she is fifty.' };
+  const good = ['Maren Oake is thirty-four.', 'Age: 34'];
   const counts = [
-    g([good]),
-    g([{ ...good, kind: 'mood' }]),
-    g([{ ...good, a: 'Maren Oake is thirty-five.' }]),
-    g([{ ...good, a: 'maren oake is thirty-four.' }]),
-    g([{ ...good, a: 'Maren Oake is thirty-four.', b: 'Maren Oake is thirty-four.' }]),
-    g([{ ...good, b: 'A line from nowhere at all.' }]),
+    g(good, plan, guardPage).length,
+    g(good, plan, guardPage, 'mood').length,
+    g(['Maren Oake is thirty-five.', 'Age: 34'], plan, guardPage).length,
+    g(['maren oake is thirty-four.', 'Age: 34'], plan, guardPage).length,
+    g(['Age: 34', 'Age: 34'], plan, guardPage).length,
+    g(['Maren Oake is thirty-four.', 'A line from nowhere at all.'], plan, guardPage).length,
+    g(['Maren Oake is thirty-four.', 'she says she is fifty.'], plan, guardPage).length,   // two lines of the Page and none of a Card
+    g(['Age: 34', 'The harbour is shut in winter.'], plan, guardPage).length,             // two lines of Cards and none of the Page
+    g(['Maren Oake is thirty-four.'], plan, guardPage).length,
+    g(['Maren Oake is thirty-four.', 'she says she is fifty.', 'Age: 34', 'The harbour is shut in winter.'], plan, guardPage).length,
   ];
-  return [J(counts) === J([1, 0, 0, 0, 0, 0]), J(counts)];
+  const three = g(['Maren Oake is thirty-four.', 'she says she is fifty.', 'Age: 34'], plan, guardPage);
+  return [J(counts) === J([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]) && three.length === 1 && three[0].places.length === 3, J([counts, three.map(where)])];
 });
 run('C7b: a line found only in a Card that was not sent, or beyond the 2,000, is dropped', () => {
   const cards = Array.from({ length: 205 }, (_, i) => card(`c${i}`, `Name${i}\nA fact about number ${i} of them all.`));
   const tail = 'x '.repeat(1100) + 'The hidden sentence lives out here.';
   const boards = [board('a', card('z', 'Zed\n' + tail), ...cards)];
-  const pg = page('Name3 is here.');
+  const pg = page('Name3 is here, and a fact of the Page.');
   const plan = m.planRead(boards, pg);
-  const unsent = m.guardAnswer({ pairs: [{ kind: KIND, a: 'A fact about number 3 of them all.', b: 'A fact about number 204 of them all.' }] }, plan, pg).length;
-  const sentOne = m.guardAnswer({ pairs: [{ kind: KIND, a: 'A fact about number 3 of them all.', b: 'A fact about number 4 of them all.' }] }, plan, pg).length;
-  const beyond = m.guardAnswer({ pairs: [{ kind: KIND, a: 'A fact about number 3 of them all.', b: 'The hidden sentence lives out here.' }] }, plan, pg).length;
+  const unsent = g(['a fact of the Page.', 'A fact about number 204 of them all.'], plan, pg).length;
+  const sentOne = g(['a fact of the Page.', 'A fact about number 4 of them all.'], plan, pg).length;
+  const beyond = g(['a fact of the Page.', 'The hidden sentence lives out here.'], plan, pg).length;
   return [unsent === 0 && sentOne === 1 && beyond === 0 && ids(plan).length === 200, J([unsent, sentOne, beyond, ids(plan).length])];
 });
 run('C8: nothing that is not hers comes back; an answer of the wrong shape drops whole', () => {
   const plan = m.planRead(guardBoards, guardPage);
-  const got = m.guardAnswer({ pairs: [{ kind: KIND, a: 'Maren Oake is thirty-four.', b: 'she says she is fifty.', why: 'SECRET EXPLANATION', note: 'also this' }], summary: 'MORE' }, plan, guardPage);
-  const shapes = [null, undefined, 'text', 7, [], {}, { pairs: 'x' }, { pairs: [null, 3, 'x', { kind: KIND }] }].map((a) => m.guardAnswer(a, plan, guardPage).length);
+  const got = m.guardAnswer({ pairs: [{ kind: 'age', lines: ['Maren Oake is thirty-four.', 'Age: 34'], why: 'SECRET EXPLANATION', note: 'also this' }], summary: 'MORE' }, plan, guardPage);
+  const shapes = [null, undefined, 'text', 7, [], {}, { pairs: 'x' }, { pairs: [null, 3, 'x', { kind: 'age' }, { kind: 'age', lines: 'x' }] }].map((a) => m.guardAnswer(a, plan, guardPage).length);
   const leaked = J(got).includes('SECRET') || J(got).includes('also this') || J(got).includes('MORE');
-  return [got.length === 1 && !leaked && J(Object.keys(got[0]).sort()) === J(['a', 'b', 'kind']) && J(shapes) === J([0, 0, 0, 0, 0, 0, 0, 0]), J([Object.keys(got[0] || {}), shapes, leaked])];
+  return [got.length === 1 && !leaked && J(Object.keys(got[0]).sort()) === J(['kind', 'places']) && J(shapes) === J([0, 0, 0, 0, 0, 0, 0, 0]), J([Object.keys(got[0] || {}), shapes, leaked])];
 });
 run('C9: reading writes nothing', () => {
   const boards = [board('a', P('m', 'Maren Oake', { age: '34' }), card('h', 'Harbour'))];
   const pg = page('Maren Oake is thirty-four.');
   const before = J([boards, pg]);
   const plan = m.planRead(boards, pg);
-  m.guardAnswer({ pairs: [{ kind: KIND, a: 'Maren Oake is thirty-four.', b: 'Age: 34' }] }, plan, pg);
+  g(['Maren Oake is thirty-four.', 'Age: 34'], plan, pg);
   return [J([boards, pg]) === before, ''];
 });
 run('C10: 200 Cards of 2,000 characters and a 50,000-word Page are planned and guarded quickly', () => {
@@ -136,11 +189,61 @@ run('C10: 200 Cards of 2,000 characters and a 50,000-word Page are planned and g
   for (let i = 0; i < 5; i += 1) {
     const from = performance.now();
     const plan = m.planRead(boards, pg);
-    m.guardAnswer({ pairs: [{ kind: KIND, a: 'Fact3 is true and the harbour waits.', b: 'Fact77 is true and the harbour waits.' }] }, plan, pg);
+    g(['quiet quiet quiet', 'Fact77 is true and the harbour waits.'], plan, pg);
     times.push(performance.now() - from);
   }
   const mid = times.sort((a, b) => a - b)[2];
   return [mid < 250, `${Math.round(mid)} ms`];
+});
+
+run('C11: the kinds are STUDIO\'s six, however the answer writes their capitals, and no other', () => {
+  const plan = m.planRead(guardBoards, guardPage);
+  const lines = ['Maren Oake is thirty-four.', 'Age: 34'];
+  const got = ['Kin', 'AGE', 'date', 'Place', 'name', 'Rule', 'appearance', 'event', 'relationship', ''].map((k) => g(lines, plan, guardPage, k)[0]?.kind ?? null);
+  return [J(m.KINDS) === J(['kin', 'age', 'date', 'place', 'name', 'rule']) && J(got) === J(['kin', 'age', 'date', 'place', 'name', 'rule', null, null, null, null]), J([m.KINDS, got])];
+});
+run('C12: a link field goes as the name of what it points to; one gone to the Trash stays out', () => {
+  const links = { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'home', name: 'Home', type: 'link' }, { id: 'boat', name: 'Boat', type: 'link' }, { id: 'born', name: 'Born In', type: 'link' }] } };
+  const boards = [
+    { id: 'a', name: 'People', boxes: [card('m', 'Maren', { cardKind: 'person', fields: { home: { e: 'b', b: 'q' }, boat: { e: 'b', b: 'gone' }, born: { e: 'page-1' } } }), links] },
+    { id: 'b', name: 'Places', boxes: [card('q', 'The Quay\nStone.'), { ...card('gone', 'Curlew'), deletedAt: T }] },
+  ];
+  const plain = m.planRead(boards, page('x')).items.find((i) => i.card === 'm');
+  const told = m.planRead(boards, page('x'), (v) => (v.e === 'page-1' ? 'Chapter One' : null)).items.find((i) => i.card === 'm');
+  return [!!plain && plain.text === 'Maren\nHome: The Quay' && !!told && told.text === 'Maren\nHome: The Quay\nBorn In: Chapter One', J([plain && plain.text, told && told.text])];
+});
+const NOW = '2026-12-23T12:00:00.000Z', LATER = '2026-12-23T13:00:00.000Z', LAST = '2026-12-23T14:00:00.000Z';
+run('C13: Both Right is remembered until a line changes, each has its own way back, and only places, letters and the time are kept', () => {
+  const plan = m.planRead(guardBoards, guardPage);
+  const [pair] = g(['Maren Oake is thirty-four.', 'Age: 34'], plan, guardPage);
+  const [other] = g(['she says she is fifty.', 'Age: 34'], plan, guardPage);
+  const kept = m.bothRight([], pair, NOW);
+  const shown = m.notCleared([pair, other], kept);
+  // the same two lines, found again after she has written above them: still cleared; a letter changed: back
+  const moved = page('New first words. Maren Oake is thirty-four. Later she says she is fifty.');
+  const again = g(['Maren Oake is thirty-four.', 'Age: 34'], m.planRead(guardBoards, moved), moved);
+  const changed = page('Maren Oake is thirty-three. Later she says she is fifty.');
+  const anew = g(['Maren Oake is thirty-three.', 'Age: 34'], m.planRead(guardBoards, changed), changed);
+  const back = m.bringBack(kept, kept[0].key, LATER);
+  const keys = Object.keys(kept[0]).sort(), line = kept[0].lines[0];
+  return [shown.length === 1 && m.notCleared(again, kept).length === 0 && m.notCleared(anew, kept).length === 1 && m.notCleared([pair], back).length === 1 && kept.length === 1 && back.length === 1
+    && J(keys) === J(['at', 'cleared', 'key', 'kind', 'lines']) && kept[0].at === NOW && kept[0].cleared === true && back[0].cleared === false && line.line === 'Maren Oake is thirty-four.' && !('at' in line) && !('end' in line), J([shown.length, keys, kept[0]])];
+});
+run('C14: two devices: joined pair by pair, the newer press wins, whichever way round', () => {
+  const plan = m.planRead(guardBoards, guardPage);
+  const [p1] = g(['Maren Oake is thirty-four.', 'Age: 34'], plan, guardPage), [p2] = g(['she says she is fifty.', 'Age: 34'], plan, guardPage);
+  const one = m.bothRight([], p1, NOW);
+  const here = m.bringBack(one, one[0].key, LAST), there = m.bothRight(m.bothRight(one, p1, LATER), p2, LATER);
+  const ab = m.joinKept(here, there), ba = m.joinKept(there, here);
+  const tie = m.joinKept(m.bothRight([], p1, NOW), m.bringBack(one, one[0].key, NOW));
+  return [J(ab) === J(ba) && ab.length === 2 && m.notCleared([p1], ab).length === 1 && m.notCleared([p2], ab).length === 0 && tie.length === 1 && tie[0].cleared === false && J(m.joinKept(ab, ab)) === J(ab), J([ab.map((k) => [k.cleared, k.at]), tie.map((k) => k.cleared)])];
+});
+run('C15: a pair whose line she has changed is shown no longer; one only moved in its Section still is, at its new place', () => {
+  const plan = m.planRead(guardBoards, guardPage);
+  const pairs = [...g(['Maren Oake is thirty-four.', 'Age: 34'], plan, guardPage), ...g(['she says she is fifty.', 'Age: 34'], plan, guardPage)];
+  const now = page('Then: Maren Oake is thirty-four. Later she says she is forty.');
+  const left = m.stillFound(pairs, m.planRead(guardBoards, now), now);
+  return [left.length === 1 && left[0].places[0].at === 6 && left[0].places[0].line === 'Maren Oake is thirty-four.', J(left.map(where))];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
