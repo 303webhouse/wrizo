@@ -1,14 +1,15 @@
 import { listNumbers, readEscapes, readLead, readMarks, closeMark, type MarkRun, type NumberKind } from './markRuns';
 import { chosenParts, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
 import { faceForSlug } from './fontRoster';
+import type { OutFigure } from './figureOut';
 
 // HER PROSE AS A DOCUMENT (D7): the one walk Word and the PDF both read (store/proseDocx.ts writes XML from it, store/prosePdf.ts sets it on pages), laid out as the other formats lay it
 // (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its footnotes at its end, the endnotes after the last, then what she attached.
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup> };
-export type DocxAsset = PubAsset & { plain?: boolean };
+export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[] };
+export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
 // A key she never wrote is the app's own default (types/page.ts PAGE_SETTINGS_FALLBACK, which a harness line keeps this table equal to). Pure: this file must not import the store.
@@ -55,7 +56,11 @@ export interface Block {
   /** which setup group of the document it sits in (DocWithNotes.pages); absent: the first, and the only one when no Section differs from the one before */
   sec?: number;
   lines: Seg[][];
+  /** a figure: one block of its own, its caption, column names, cells and note (Figures tip 7a) */
+  figure?: LaidFigure;
 }
+export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt }
+export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string }
 
 interface Face { font?: string; points?: number }
 const seg = (text: string, face: Face, more: Omit<Seg, 'text' | 'font' | 'points'> = {}): Seg => ({ text, ...(face.font ? { font: face.font } : {}), ...(face.points != null ? { points: face.points } : {}), ...more });
@@ -103,8 +108,18 @@ function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Se
   return out;
 }
 
+// a figure's words as the file takes them: the caption's own bold and italic, and in each cell her marks and her notes, read as her other words are
+function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>): LaidFigure {
+  const said = (lines: OutFigure['above']) => lines.map((l) => l.map((s) => seg(s.t, face, { ...(s.b ? { bold: true } : {}), ...(s.i ? { italic: true } : {}) })));
+  const cells = (r: readonly string[]) => r.map((c) => inline(c, face, labels));
+  const art: LaidArt | undefined = f.art ? { jpeg: f.art.jpeg, pw: f.art.w, ph: f.art.h, part: f.part, alt: f.alt } : undefined;
+  // a picture that could not be had is its caption and one line that says so; a chart that could not be drawn keeps its numbers as a table
+  const gone: Seg[][] = f.kind === 'picture' && !art ? [[seg(f.words.missing, face, { italic: true })]] : [];
+  return { above: said(f.above), head: art ? [] : cells(f.head), rows: art ? [] : f.rows.map(cells), below: [...gone, ...said(f.below)], right: f.right, ...(art ? { art } : {}) };
+}
+
 // the page's text block by block, as the web export reads it (reorg/publishingHtml.ts): a blank line ends a paragraph, lines of one look are one paragraph
-function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>): Block[] {
+function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = []): Block[] {
   const blocks: Array<{ key: string; block: Block; rests: string[] }> = [];
   let gap = true;
   const all = text.split('\n');
@@ -112,6 +127,8 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>): Blo
   let run = 0;   // the run of numbered lines a line is in (a line that is not numbered ends it)
   for (let at = 0; at < all.length; at++) {
     const line = all[at];
+    const held = /^\u0003(\d+)\u0004$/.exec(line.trim()), figure = held ? figures[Number(held[1])] : undefined;
+    if (figure) { blocks.push({ key: 'figure', block: { lines: [], figure: laidFigure(figure, face, labels) }, rests: [] }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
@@ -207,7 +224,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   for (const p of chosen) {
     const face = { font: p.face, points: p.size };
     const n = numbered(p, counters, real);
-    const words = p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels);
+    const words = p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures);
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
@@ -231,7 +248,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     body.push(head(attach.label, base));
     for (const a of attach.items as DocxAsset[]) {
       body.push(head(a.title, base + 1));
-      body.push(...(a.plain ? literal(a.txt, {}) : prose((a.src ?? a.md).replace(/\s+$/, ''), {}, new Map())));
+      body.push(...(a.plain ? literal(a.txt, {}) : prose((a.src ?? a.md).replace(/\s+$/, ''), {}, new Map(), a.figures)));
     }
   }
   if (!pages.length) pages.push(pageSetupOf(chosen[0].page));

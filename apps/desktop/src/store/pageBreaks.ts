@@ -170,6 +170,15 @@ export function setPageBreaks(next: Omit<PageBreakState, 'version'> & { version?
   state = { ...next, version };
   listeners.forEach((l) => l());
 }
+// PUBLISH COUNTS WHAT GOES OUT: while the publishing view is up, its own pair stands over the page's (reorg/publishPages.ts)
+export interface ShownPages { id: string; page: number; total: number }
+let shown: ShownPages | null = null;
+export function getShownPages(): ShownPages | null { return shown; }
+export function setShownPages(next: ShownPages | null): void {
+  if (next?.id === shown?.id && next?.page === shown?.page && next?.total === shown?.total) return;
+  shown = next;
+  listeners.forEach((l) => l());
+}
 export function clearPageBreaks(id: string | null): void { if (state.id === id) { state = { ...EMPTY, version: state.version + 1 }; listeners.forEach((l) => l()); } }
 export function subscribePageBreaks(l: () => void): () => void { listeners.add(l); return () => { listeners.delete(l); }; }
 
