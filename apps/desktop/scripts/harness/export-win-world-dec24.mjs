@@ -7,7 +7,8 @@
 //   L5  on the Section itself, with the menu shut, the press opens the Sections tab there
 //   L6  "1 Card Has Changed" goes to the Section that holds the Card
 //   L7  a Section ticked out takes its count with it, and with neither there is no line
-//   L8  in every room (Machina, Arbor, Flux, Nomad night and day) the line stands, and its green words read at 4.5 to 1 against the window
+//   L8  in every room (Machina, Arbor and Nomad by night and by day, Flux) the line stands, and its green words read at 4.5 to 1 against the window
+//   L9  the file's own page shows the file's beginning when its first Section builds itself: the title, "Characters" and the people in it
 //   L0  every page and control was reached
 // Run: node scripts/harness/export-win-world-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -87,6 +88,8 @@ await withHarness(async (app) => {
   const said = await line();
   await frame('export-world-window-machina-2560');
   ok('L1 the window says what comes from her World', said === LINE, said);
+  const page = await ev("document.querySelector('[data-export-window] [data-export-sheet]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
+  ok('L9 the file\'s own page shows its beginning when the first Section builds itself', !!page && ['Draft One', 'Characters', 'Harbourmaster of Varn.', 'Jory'].every((w) => page.includes(w)) && !page.includes('poisoned'), page && page.slice(0, 300));
   const made = await ev("[[...document.querySelectorAll('[data-export-window] [data-bx-world]')].map((b) => [b.tagName, b.getAttribute('data-bx-world')]), !!document.querySelector('[data-export-window] [data-export-go]')]");
   ok('L2 each of the three is a press, and the export button stands', J(made) === J([[['BUTTON', 'people'], ['BUTTON', 'events'], ['BUTTON', 'changed']], true]), made);
 
@@ -127,18 +130,18 @@ await withHarness(async (app) => {
     const [a, z] = [lum(ink), lum(back)].sort((x, y) => y - x);
     return Math.round(((a + 0.05) / (z + 0.05)) * 100) / 100; })()`);
   const rooms = [];
-  for (const [theme, tone] of [['machina', 'dark'], ['plateau', 'dark'], ['flux', 'dark'], ['nomad', 'dark'], ['nomad', 'light']]) {
+  for (const [theme, tone] of [['machina', 'dark'], ['machina', 'light'], ['plateau', 'dark'], ['plateau', 'light'], ['flux', 'dark'], ['nomad', 'dark'], ['nomad', 'light']]) {
     await ev(`localStorage.setItem('wrizo-theme-preview', '1'); localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: ${J(tone)}, fade: 'on' })); null`);
     await ev("location.hash = '#/'; null"); await sleep(400);
     await fresh();
-    await ev("window.machina2Clock?.('23:00'); null");
+    await ev(`window.machina2Clock?.('${tone === 'light' ? '12:00' : '23:00'}'); null`);
     await goto('ch-1');
     await ev(`document.documentElement.setAttribute('data-room', ${J(tone)}); null`); await sleep(400);
     await open();
-    rooms.push({ room: `${theme} ${tone}`, theme: await ev("document.documentElement.getAttribute('data-theme')"), line: await line(), ratio: await reads() });
+    rooms.push({ room: `${theme} ${tone}`, theme: await ev("document.documentElement.getAttribute('data-theme')"), by: await ev("document.documentElement.getAttribute('data-arbor2-room') ?? null"), line: await line(), ratio: await reads() });
     await frame(`export-world-window-${theme}-${tone}-2560`);
   }
-  ok('L8 in every room the line stands, and its green words read at 4.5 to 1', rooms.every((r) => r.line === LINE && r.ratio >= 4.5 && r.room.startsWith(r.theme)), rooms);
+  ok('L8 in every room the line stands, and its green words read at 4.5 to 1', rooms.every((r) => r.line === LINE && r.ratio >= 4.5 && r.room.startsWith(r.theme) && (r.theme !== 'plateau' || r.by === (r.room.endsWith('light') ? 'day' : 'night'))), rooms);
   ok('L0 every page and control was reached', unreached.length === 0, unreached);
 });
 
