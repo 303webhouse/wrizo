@@ -60,7 +60,7 @@ if (PARKED) {
       // the Shelf's row. What a finger sees is read first, on a screen only a finger works (the browser's own touch setting), then the row as every other screen draws it.
       // It was, until Dec 23, 7:20 pm: the rules sat in (hover: hover), false on a runner, and were lifted out of it by hand (Fable, Dec 23, 2:28 pm: "change every one of them at once").
       await rail('reorg-unfiled');
-      const finger = (on) => app.cdp('Emulation.setEmulatedMedia', { features: on ? [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] : [] });
+      const finger = async (on) => { await app.cdp('Emulation.setTouchEmulationEnabled', on ? { enabled: true, maxTouchPoints: 5 } : { enabled: false }); await app.cdp('Emulation.setEmulatedMedia', { features: on ? [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] : [] }); };   // the touch switch is what the two questions answer to
       await finger(true); await sleep(300);
       o.finger = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; return { touch: matchMedia('(hover: none) and (pointer: coarse)').matches, seen: [...li.querySelectorAll('[data-row-more], [data-unfiled-file], [data-unfiled-trash]')].filter((b) => +getComputedStyle(b).opacity > .9).length }; })()`);
       await finger(false);
