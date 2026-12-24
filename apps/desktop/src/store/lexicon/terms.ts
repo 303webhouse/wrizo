@@ -1228,6 +1228,12 @@ export type DeskTermId =
   | 'exportMakesTxt' | 'exportCarriesDocx' | 'exportCarriesPdf' | 'exportCarriesHtml' | 'exportCarriesMd' | 'exportCarriesTxt'
   | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'
   | 'exportLooksPdf' | 'exportLooksHtml' | 'exportLooksMd' | 'exportLooksTxt'
+  | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPageWords' | 'exportPdfPage'
+  | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
+  | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'
+  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
+  | 'exportMakesFdx' | 'exportCarriesPdfPage' | 'exportCarriesPdfScript' | 'exportCarriesFountain' | 'exportCarriesFdx' | 'exportLeavesPdfPage'
+  | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)

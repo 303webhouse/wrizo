@@ -1,5 +1,5 @@
 // IT MAKES (the Wrizors' export-02): resting on a way out she has not chosen says what it is, what it carries, what it leaves out and what it looks like.
-// Each line is read from the writers (store/proseDocx.ts, store/prosePdf.ts, publishingText.ts, publishingHtml.ts): a line that stops being true is a fault.
+// Each line is read from the writers (store/proseDocx.ts, store/prosePdf.ts, publishingText.ts, publishingHtml.ts, store/scriptPdf.ts, store/scriptExport.ts): a line that stops being true is a fault.
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { FileArt, type ArtKind } from './exportArt';
@@ -10,6 +10,10 @@ const MAKES: Record<ArtKind, { title: DeskTermId; carries: DeskTermId; leaves: D
   html: { title: 'exportMakesHtml', carries: 'exportCarriesHtml', leaves: 'exportLeavesHtml', looks: 'exportLooksHtml' },
   md: { title: 'exportMakesMd', carries: 'exportCarriesMd', leaves: 'exportLeavesMd', looks: 'exportLooksMd' },
   txt: { title: 'exportMakesTxt', carries: 'exportCarriesTxt', leaves: 'exportLeavesTxt', looks: 'exportLooksTxt' },
+  'pdf-page': { title: 'exportMakesPdfPage', carries: 'exportCarriesPdfPage', leaves: 'exportLeavesPdfPage', looks: 'exportLooksScriptPdf' },
+  'pdf-script': { title: 'exportMakesPdfScript', carries: 'exportCarriesPdfScript', leaves: 'exportLeavesPdfScript', looks: 'exportLooksScriptPdf' },
+  fountain: { title: 'exportMakesFountain', carries: 'exportCarriesFountain', leaves: 'exportLeavesFountain', looks: 'exportLooksFountain' },
+  fdx: { title: 'exportMakesFdx', carries: 'exportCarriesFdx', leaves: 'exportLeavesFdx', looks: 'exportLooksFdx' },
 };
 
 export function ExportMakes({ kind, id }: { kind: ArtKind; id: string }) {

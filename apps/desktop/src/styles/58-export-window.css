@@ -49,6 +49,12 @@
 .wz-export-parts li[data-drop='after']{ box-shadow:inset 0 -2px 0 var(--brass); }
 .wz-export-parts label{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; min-height:var(--sz-menu-row-h); cursor:pointer; }
 .wz-export-parts label span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* a screenplay's rows say what goes out and are not ticked: a mark where one goes, why where one does not */
+.wz-export-goes{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:none; }
+.wz-export-goes .wz-export-glyph{ width:16px; height:16px; stroke-width:2.4; }
+.wz-export-rowname{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-export-left{ flex:none; color:var(--text-mid); font-size:var(--sz-menu-label); white-space:nowrap; }
+.wz-export-parts li:focus-visible{ outline:1px solid var(--brass); outline-offset:1px; }
 .wz-export-grip{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:var(--sz-menu-row-h); flex:none; padding:0; background:none; border:0; color:var(--text-mid); cursor:grab; }
 .wz-export-grip .wz-export-glyph{ stroke-width:2; }
 .wz-export-own{ flex:none; padding:1px 10px; border:1px solid var(--ink-border); border-radius:999px; font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
@@ -81,6 +87,13 @@
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
 .wz-export-plain{ margin:0; font-family:'Courier Prime', ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+/* a .fdx's paragraphs, set by their types as a script reads */
+.wz-export-fdx{ font-family:'Courier Prime', ui-monospace, monospace; }
+.wz-export-fdx p[data-type='Scene Heading']{ font-weight:700; }
+.wz-export-fdx p[data-type='Character']{ margin:0 0 0 38%; }
+.wz-export-fdx p[data-type='Parenthetical']{ margin:0 25% 0 30%; }
+.wz-export-fdx p[data-type='Dialogue']{ margin:0 20% .7em 20%; }
+.wz-export-fdx p[data-type='Transition']{ text-align:right; }
 .wz-export-none{ display:flex; align-items:center; justify-content:center; padding:0 10%; text-align:center; background:#e6e6e3; color:#555; }
 .wz-export-pager{ display:flex; align-items:center; gap:14px; color:var(--text-mid); }
 .wz-export-before, .wz-export-said{ margin:0; min-height:18px; }
@@ -144,3 +157,5 @@
 /* Publish's way in: the arrow before the word */
 .reorg-pub-btn[data-pub-window]{ display:inline-flex; align-items:center; gap:6px; }
 .reorg-pub-btn[data-pub-window] .wz-export-glyph{ width:13px; height:13px; }
+.sprint-modal .publish-export-window{ display:inline-flex; align-items:center; gap:6px; }
+.sprint-modal .publish-export-window .wz-export-glyph{ width:13px; height:13px; }

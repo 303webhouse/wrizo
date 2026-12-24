@@ -2,10 +2,10 @@
 // Nothing under it moves or unmounts: it closes to the same page, mode, caret and scroll. Its settings are the Text tab's own Page Settings (components/cascade/PagePanel.tsx PageSetupZone, the same writes), so the
 // page and the file cannot disagree. The files are written by the writers the Publish sheet already uses (reorg/publishing.ts); the ticks of what goes out are that sheet's (publishPick.ts). Machina first.
 // Its parts: ExportSettings.tsx (the middle column), ExportBefore.tsx, ExportMakes.tsx (It Makes), exportArt.tsx (the pictures), exportDoor.ts (the ways in).
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { subscribe, flushNow, getJournalEntry, getProject, saveProject } from '../store/persistence';
+import { subscribe } from '../store/persistence';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { publicationText } from './publishingText';
@@ -14,15 +14,15 @@ import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { beforeExport } from './beforeExportRules';
-import { partsOfDoc, renamePart } from './partsSeam';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
-import { BackIcon, CopyIcon, DownIcon, FileArt, type ArtKind } from './exportArt';
+import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
+import { ExportCard, ExportHead, MAKES_ID, PdfSheet, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 
-type Way = ArtKind;
+type Way = ProseKind;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
   { id: 'docx', ext: '.docx', name: 'exportWord', for: 'exportWordFor', go: 'exportGoDocx' },
   { id: 'pdf', ext: '.pdf', name: 'exportPdf', for: 'exportPdfFor', go: 'exportGoPdf' },
@@ -34,20 +34,6 @@ const isWay = (v: WayOut | undefined): v is Way => WAYS.some((w) => w.id === v);
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
-const REST_MS = 350;     // It Makes waits this long for the pointer to rest
-const MAKES_ID = 'wz-export-makes';
-
-/** One laid page as the PDF holds it: each run at its own place on a 612 x 792 sheet. */
-function PdfSheet({ page }: { page: PdfPage }) {
-  return (
-    <svg className="wz-export-sheet" data-export-sheet="pdf" viewBox="0 0 612 792" role="img" aria-hidden="true">
-      <rect width="612" height="792" fill="#fbfbf8" />
-      {/* a run's first font says its face, two to a face (store/prosePdf.ts): plain, bold, italic, both */}
-      {page.runs.map((r, i) => { const face = Math.floor((r.fonts?.[0] ?? 0) / 2); return <text key={i} x={r.x} y={792 - r.y} fontSize={r.size ?? 12} fontWeight={face % 2 ? 700 : 400} fontStyle={face > 1 ? 'italic' : 'normal'} xmlSpace="preserve">{r.text}</text>; })}
-      {page.rules.map((r, i) => <line key={`r${i}`} x1={r.x1} x2={r.x2} y1={792 - r.y} y2={792 - r.y} />)}
-    </svg>
-  );
-}
 
 export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: () => void }) {
   const { t } = useDeskLexicon();
@@ -68,39 +54,18 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [planList, setPlanList] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
-  const [rest, setRest] = useState<{ way: Way; top: number; left: number } | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const plate = useRef<HTMLDivElement>(null);
   const tick = useRef<HTMLButtonElement>(null);
-  const restTimer = useRef<number | undefined>(undefined);
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const mine = !picking(entryId);   // opened over the Publish sheet, her ticks there are these ticks
     if (mine) openPick(entryId, includePlanOf(entryId), attachedOf(entryId));
-    const was = document.activeElement as HTMLElement | null;
-    // her caret, when it stood in what had the focus (the Ctrl + Shift + E way in comes from the middle of a sentence): put back where it was
-    const sel = window.getSelection();
-    const caret = was && sel && sel.rangeCount && was.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
-    ref.current?.focus({ preventScroll: true });
-    return () => {
-      window.clearTimeout(restTimer.current);
-      window.clearTimeout(copiedTimer.current);
-      if (mine) closePick(entryId);
-      if (!was || !was.isConnected) return;
-      was.focus({ preventScroll: true });
-      if (caret && caret.startContainer.isConnected && caret.endContainer.isConnected) { const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(caret); }
-    };
+    return () => { window.clearTimeout(copiedTimer.current); if (mine) closePick(entryId); };
   }, [entryId]);
-  // the It Makes plate stays inside the window
-  useLayoutEffect(() => {
-    const p = plate.current, win = ref.current;
-    if (!p || !win || !rest) return;
-    const most = win.clientHeight - p.offsetHeight - 12;
-    p.style.top = `${Math.max(12, Math.min(rest.top, most))}px`;
-    p.style.left = `${Math.max(12, Math.min(rest.left, win.clientWidth - p.offsetWidth - 12))}px`;
-  }, [rest]);
+  useHeldFocus(ref, entryId);
+  const { rest, plate, restOn, unrest } = useRestPlate(ref, way);
 
   const many = !!doc && doc.parts.length > 1;
   const chosen = doc ? doc.parts.filter((p) => !off.has(p.id)) : [];
@@ -139,18 +104,6 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // the head's page count: the PDF's own pages; for Word the count at the page's foot, said only while everything goes out and nothing is added
   const count = way === 'pdf' ? pages?.length ?? 0 : way === 'docx' && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
 
-  const unrest = () => { window.clearTimeout(restTimer.current); setRest(null); };
-  // resting on a way she has not chosen says what it makes; the plate stands beside the cards, at her card's height
-  const restOn = (w: Way, card: HTMLElement, delay: number) => {
-    window.clearTimeout(restTimer.current);
-    if (w === way) { setRest(null); return; }
-    restTimer.current = window.setTimeout(() => {
-      const win = ref.current, grid = card.parentElement;
-      if (!win || !grid || !card.isConnected) return;
-      const a = card.getBoundingClientRect(), g = grid.getBoundingClientRect(), b = win.getBoundingClientRect();
-      setRest({ way: w, top: Math.round(a.top - b.top), left: Math.round(g.right - b.left) + 12 });
-    }, delay);
-  };
   const choose = (w: Way) => {
     unrest();
     setWay(w);
@@ -185,14 +138,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const keepName = () => { rememberExport(entryId, { name }, own); };
   // "Rename the Page to This": the one place the typed name becomes the Page's (a made Doc's set title; a lone Page's own name)
   const rename = () => {
-    if (!typed) return;
-    flushNow();
-    const latest = getJournalEntry(entryId);
-    if (!latest) return;
-    const parts = partsOfDoc(latest);
-    if (parts.doc.set) { const set = getProject(parts.doc.set.id); if (set) saveProject({ ...set, title: typed }); }
-    else renamePart(entryId, typed);
-    flushNow();
+    if (!typed || !renameToTyped(entryId, typed)) return;
     rememberExport(entryId, { name: null }, typed);
     setName('');
     bump();
@@ -215,12 +161,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     const typing = tag === 'INPUT' && (e.target as HTMLInputElement).type === 'text' || tag === 'TEXTAREA';
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (panel) { setPanel(null); ref.current?.focus({ preventScroll: true }); } else onClose(); return; }
     e.stopPropagation();
-    if (e.key === 'Tab') {   // it goes round inside the window, as in the app's other windows, never to the page under it
-      const stops = Array.from(ref.current?.querySelectorAll<HTMLElement>('button, input, select, textarea, [tabindex="0"]') ?? []).filter((el) => !el.hasAttribute('disabled') && el.tabIndex >= 0 && el.getClientRects().length > 0);
-      const at = document.activeElement, from = stops[0], to = stops[stops.length - 1];
-      if (from && to && (e.shiftKey ? at === from || at === ref.current : at === to)) { e.preventDefault(); (e.shiftKey ? to : from).focus(); }
-      return;
-    }
+    if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[1-5]$/.test(e.key)) { e.preventDefault(); choose(WAYS[Number(e.key) - 1].id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
@@ -230,29 +171,14 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   return createPortal(
     <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div ref={ref} className="wz-export" data-export-window="" data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
-        <header className="wz-export-head">
-          <button type="button" className="wz-export-icon" data-export-back="" aria-label={t('reorgPubBack')} title={t('reorgPubBack')} onClick={onClose}><BackIcon /></button>
-          <span className="wz-export-title">{t('exportTitle')}</span><span aria-hidden="true">·</span><b data-export-doc="">{own || t('reorgUntitled')}</b>
-          <span className="wz-export-sum" data-export-sum="">{fill(t(count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })}</span>
-          <span className="wz-export-keys">{t('exportKeys')}</span>
-          <button type="button" className="wz-export-icon wz-export-close" data-export-close="" aria-label={t('exportClose')} title={t('exportClose')} onClick={onClose}>×</button>
-        </header>
+        <ExportHead name={own || t('reorgUntitled')} sum={fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })} keys={t('exportKeys')} onClose={onClose} />
         <div className="wz-export-cols">
           <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
             <h3>{t('exportWaysOut')}</h3>
             <div className="wz-export-cards">
               {WAYS.map((w, i) => (
-                <div key={w.id} className={`wz-export-card${way === w.id ? ' is-on' : ''}`} data-export-way={w.id}
-                  onMouseEnter={(e) => restOn(w.id, e.currentTarget, REST_MS)} onMouseLeave={unrest}>
-                  <button type="button" className="wz-export-pick" aria-pressed={way === w.id} aria-describedby={rest?.way === w.id ? MAKES_ID : undefined} onClick={() => choose(w.id)}
-                    onFocus={(e) => { const card = e.currentTarget.parentElement; if (card && e.currentTarget.matches(':focus-visible')) restOn(w.id, card, 0); }} onBlur={unrest}>
-                    <FileArt kind={w.id} />
-                    <span className="wz-export-name">{t(w.name)} <i>{w.ext}</i></span>
-                    <span className="wz-export-for">{t(w.for)}</span>
-                  </button>
-                  <span className="wz-export-num" aria-hidden="true">{i + 1}</span>
-                  <button type="button" className="wz-export-icon wz-export-quick" data-export-quick={w.id} aria-label={fill(t('exportNow'), { name: t(w.name) })} title={fill(t('exportNow'), { name: t(w.name) })} onClick={() => quick(w.id)}><DownIcon /></button>
-                </div>
+                <ExportCard key={w.id} kind={w.id} n={i + 1} on={way === w.id} described={rest?.way === w.id} name={<>{t(w.name)} <i>{w.ext}</i></>} line={t(w.for)}
+                  quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => quick(w.id)} restOn={(card, delay) => restOn(w.id, card, delay)} unrest={unrest} />
               ))}
               <div className="wz-export-copies">
                 <button type="button" className="wz-export-btn" data-export-copy="text" onClick={() => { void copy('text'); }}><CopyIcon />{t(copied === 'text' ? 'exportCopied' : 'exportCopyText')}</button>
@@ -303,7 +229,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
           </section>
         </div>
-        {rest && rest.way !== way && <div ref={plate} className="wz-export-rest"><ExportMakes kind={rest.way} id={MAKES_ID} /></div>}
+        {rest && <div ref={plate} className="wz-export-rest"><ExportMakes kind={rest.way} id={MAKES_ID} /></div>}
       </div>
     </div>,
     document.body,

@@ -1,16 +1,17 @@
 // THE EXPORT WINDOW'S MIDDLE COLUMN (the Wrizors' export-01 to 05): what goes out, the Page's own settings, and what the chosen way does with them.
 // Its writes are the app's own and no new one: a tick is the Publish sheet's pick (publishPick.ts), a move is the Sections list's (parts.ts movePart),
 // and Margins, Line Spacing, Page Numbers, Header and Footer are Page Settings' (components/cascade/PagePanel.tsx). Folds are this window's alone.
-import { useMemo, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { useMemo } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry } from '../store/persistence';
+import { getJournalEntry } from '../store/persistence';
 import { PageSetupZone } from '../components/cascade/PagePanel';
 import { AppSwitch } from '../components/settings/Seg';
 import { ExportAttach } from './ExportAttach';
-import { FileArt, GripIcon, type ArtKind } from './exportArt';
+import { FileArt, type ProseKind } from './exportArt';
+import { ExportSectionList } from './ExportSectionList';
+import { ExportFold } from './exportShell';
 import { hasMadeDoc, setDocSetting } from './docSettings';
 import { departedKeys } from './pageSetupScope';
-import { movePart, runOf } from './parts';
 import { setIncludePlan, togglePick } from './publishPick';
 import { attachables, type PubDoc } from './publishing';
 
@@ -18,12 +19,11 @@ import { attachables, type PubDoc } from './publishing';
 export type Panel = null | { kind: 'about' } | { kind: 'section'; id: string };
 
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
-const ROW_DRAG = 'application/x-wz-export-section';
 
 interface Props {
   entryId: string;
   doc: PubDoc;
-  way: ArtKind;
+  way: ProseKind;
   off: ReadonlySet<string>;
   plan: boolean;
   attached: number;
@@ -42,7 +42,6 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, choosin
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
-  const [over, setOver] = useState<{ id: string; after: boolean } | null>(null);
   // the Sections that keep settings of their own (a screenplay or a Board has its own fixed page and keeps none)
   const own = useMemo(() => new Set(many ? doc.parts.filter((p) => {
     const e = getJournalEntry(p.id);
@@ -50,50 +49,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, choosin
   }).map((p) => p.id) : []), [doc, many]);
   const headingOf = (id: string): string => doc.parts.find((p) => p.id === id)?.heading || t('reorgUntitled');
 
-  // A MOVE IS THE SECTIONS LIST'S MOVE: the Doc's own order, which every reader of the Doc shares. A Section carries its subsections with it.
-  const moveTo = (id: string, to: number) => { flushNow(); if (doc.docId && movePart(doc.docId, id, to)) { flushNow(); onWrote(); } };
-  const runAt = (id: string): [number, number] => runOf(doc.parts.map((p) => p.level), doc.parts.findIndex((p) => p.id === id));
-  const step = (id: string, by: -1 | 1) => {
-    const [s, end] = runAt(id);
-    if (by < 0 ? s === 0 : end >= doc.parts.length) return;
-    moveTo(id, s + by);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-export-grip="${id}"]`)?.focus({ preventScroll: true }));
-  };
-  const onGripKey = (id: string) => (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    e.stopPropagation();
-    step(id, e.key === 'ArrowUp' ? -1 : 1);
-  };
-  const dropOn = (from: string, target: string, after: boolean) => {
-    if (from === target) return;
-    const [s, end] = runAt(from);
-    const rest = doc.parts.filter((_, k) => k < s || k >= end);
-    const at = rest.findIndex((p) => p.id === target);
-    if (at >= 0) moveTo(from, at + (after ? 1 : 0));   // onto its own subsection: nothing moves
-  };
-  const half = (e: DragEvent) => { const r = e.currentTarget.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
-  const onDragOver = (id: string) => (e: DragEvent) => {
-    if (!e.dataTransfer.types.includes(ROW_DRAG)) return;
-    e.preventDefault();
-    const after = half(e);
-    if (!over || over.id !== id || over.after !== after) setOver({ id, after });
-  };
-  const onDrop = (id: string) => (e: DragEvent) => {
-    const from = e.dataTransfer.getData(ROW_DRAG);
-    setOver(null);
-    if (!from) return;
-    e.preventDefault();
-    dropOn(from, id, half(e));
-  };
-
-  const fold = (id: string, title: string, note?: string) => (
-    <h3 className="wz-export-fold">
-      <button type="button" data-export-fold={id} aria-expanded={!closed.has(id)} onClick={() => toggleFold(id)}>
-        <span>{title}</span>{note ? <span className="wz-export-fold-note" data-export-count="">{note}</span> : null}<i aria-hidden="true">{closed.has(id) ? '▸' : '▾'}</i>
-      </button>
-    </h3>
-  );
+  const fold = (id: string, title: string, note?: string) => <ExportFold id={id} title={title} note={note} shut={closed.has(id)} onToggle={() => toggleFold(id)} />;
   const back = (
     <button type="button" className="wz-export-backline" data-export-panel-back="" onClick={() => setPanel(null)}>‹ {t('exportBack')}</button>
   );
@@ -130,22 +86,14 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, choosin
       {!closed.has('out') && (
         <>
           {many && (
-            <ul className="wz-export-parts" onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}>
-              {doc.parts.map((p) => (
-                <li key={p.id} data-export-row={p.id} data-drop={over?.id === p.id ? (over.after ? 'after' : 'before') : undefined}
-                  onDragOver={canMove ? onDragOver(p.id) : undefined} onDrop={canMove ? onDrop(p.id) : undefined}>
-                  {canMove && (
-                    <button type="button" className="wz-export-grip" data-export-grip={p.id} draggable
-                      aria-label={fill(t('exportMoveSection'), { name: p.heading || t('reorgUntitled') })} title={fill(t('exportMoveSection'), { name: p.heading || t('reorgUntitled') })}
-                      onDragStart={(e) => { e.dataTransfer.setData(ROW_DRAG, p.id); e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => setOver(null)} onKeyDown={onGripKey(p.id)}>
-                      <GripIcon />
-                    </button>
-                  )}
+            <ExportSectionList doc={doc} canMove={() => canMove} onWrote={onWrote}>
+              {(p) => (
+                <>
                   <label data-export-part={p.id}><input type="checkbox" checked={!off.has(p.id)} onChange={() => togglePick(entryId, p.id)} /><span>{p.heading || t('reorgUntitled')}</span></label>
                   {own.has(p.id) && <span className="wz-export-own" data-export-own={p.id}>{t('exportOwn')}</span>}
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+            </ExportSectionList>
           )}
           {/* the same switch, in the same row, as Page Numbers below (Fable, Dec 23) */}
           <div className="wz-export-setup" data-export-plan="">

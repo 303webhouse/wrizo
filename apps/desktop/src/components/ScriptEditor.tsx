@@ -26,6 +26,8 @@ import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
 import { useActionToast } from './ActionToast';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
+import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
+import { DownIcon } from '../reorg/exportArt';
 import { scriptFile } from '../store/scriptExport';
 import { useSessionLog } from './useSessionLog';
 import { useWayBack } from './useWayBack';
@@ -264,6 +266,11 @@ export function ScriptEditor({ id }: { id: string }) {
   const splitRef = useRef<NonNullable<PartsHost['splitHere']>>(() => ({ ok: false, why: 'text' }));
   const newSceneRef = useRef<() => void>(() => {});
   const [partsHost] = useState<PartsHost>(() => ({ flush: () => flushRef.current(), splitHere: () => splitRef.current(), newScene: () => newSceneRef.current() }));
+  // THE EXPORT WINDOW (Machina; reorg/ExportScript.tsx): Publish's one Export, Export on This Page and Ctrl + Shift + E open it; her unsaved lines are saved first
+  const exportHere = barTheme === 'machina' && reorgTop;
+  const [exporting, setExporting] = useState(false);
+  useEffect(() => { setExporting(false); }, [id]);
+  useExportDoor(id, exportHere, () => { flushRef.current(); setExporting(true); });
   // a join of the Section she was on arrives here, on the one above, as route state (reorg/PartsList.tsx). It runs once this page is up, when the page it deletes is gone; the state is spent first, so a reload never joins again
   const joinFrom = reorgTop ? (location.state as Record<string, unknown> | null)?.[REORG_JOIN_STATE] : undefined;
   useEffect(() => {
@@ -1253,10 +1260,15 @@ export function ScriptEditor({ id }: { id: string }) {
                 <button type="button" className="btn-quiet publish-download-page-txt" onClick={() => downloadThisPage('txt')}>{dt('publishDownloadPageTxt')}</button>
                 {project && <button type="button" className="btn-quiet publish-download-binder" onClick={downloadBinder}>{dt('publishDownloadBinder')}</button>}
                 <button type="button" className="btn-quiet publish-download-everything" onClick={downloadEverything}>{dt('publishDownloadEverything')}</button>
-                <button type="button" className="btn-quiet publish-pdf-page" onClick={() => downloadPdf('page')}>{dt('publishPdfPage')}</button>
-                {project && !isAutoSet(project) && <button type="button" className="btn-quiet publish-pdf-script" onClick={() => downloadPdf('script')}>{dt('publishPdfScript')}</button>}
-                <button type="button" className="btn-quiet publish-fountain" onClick={() => downloadScript('fountain')}>{dt('publishFountain')}</button>
-                <button type="button" className="btn-quiet publish-fdx" onClick={() => downloadScript('fdx')}>{dt('publishFdx')}</button>
+                {/* Machina: the four ways of a screenplay are the Export window's cards; the other themes keep their row (EXPORT, Dec 23) */}
+                {exportHere
+                  ? <button type="button" className="btn-quiet publish-export-window" data-script-export="" title={dt('exportOpenTip')} onClick={() => { flushRef.current(); setExporting(true); }}><DownIcon />{dt('exportTitle')}</button>
+                  : <>
+                    <button type="button" className="btn-quiet publish-pdf-page" onClick={() => downloadPdf('page')}>{dt('publishPdfPage')}</button>
+                    {project && !isAutoSet(project) && <button type="button" className="btn-quiet publish-pdf-script" onClick={() => downloadPdf('script')}>{dt('publishPdfScript')}</button>}
+                    <button type="button" className="btn-quiet publish-fountain" onClick={() => downloadScript('fountain')}>{dt('publishFountain')}</button>
+                    <button type="button" className="btn-quiet publish-fdx" onClick={() => downloadScript('fdx')}>{dt('publishFdx')}</button>
+                  </>}
               </div>
               {/* AB2 S5 — copy-out comes home to Publish; "the existing
                   copy-script-text rendering" is Copy Formatted verbatim. */}
@@ -1272,6 +1284,8 @@ export function ScriptEditor({ id }: { id: string }) {
             </div>
           </div>
         )}
+
+        {exporting && <ExportWindowDoor entryId={id} onClose={() => setExporting(false)} />}
 
         {structureConfirm && (
           <div className="sprint-modal-backdrop structure-confirm-modal" onClick={() => setStructureConfirm(false)}>
@@ -1316,6 +1330,7 @@ export function ScriptEditor({ id }: { id: string }) {
       {/* Draft law only (S1) — no ModeSwitcher/ModeStage on this surface; the
           Screenplay Room's forward-only mode (script Free-write) is S4. */}
       {scriptSheet}
+      {exporting && <ExportWindowDoor entryId={id} onClose={() => setExporting(false)} />}
     </div>
   );
 }

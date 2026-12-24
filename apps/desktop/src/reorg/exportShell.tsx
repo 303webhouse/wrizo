@@ -1,0 +1,127 @@
+// WHAT THE TWO EXPORT WINDOWS SHARE (a prose Page's, ExportWindow.tsx; a screenplay's, ExportScript.tsx): her focus and caret, Tab going round, It Makes at rest,
+// the head, a way's card, one laid PDF sheet, and "Rename the Page to This".
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { flushNow, getJournalEntry, getProject, saveProject } from '../store/persistence';
+import { partsOfDoc, renamePart } from './partsSeam';
+import { BackIcon, DownIcon, FileArt, type ArtKind } from './exportArt';
+import type { PdfPage } from '../store/prosePdf';
+
+export const MAKES_ID = 'wz-export-makes';
+const REST_MS = 350;     // It Makes waits this long for the pointer to rest
+
+/** The window takes the focus as it opens and gives it back as it goes: to what had it, with her caret when it stood there (Ctrl + Shift + E comes from the middle of a sentence). */
+export function useHeldFocus(ref: RefObject<HTMLElement | null>, key: string): void {
+  useEffect(() => {
+    const was = document.activeElement as HTMLElement | null;
+    const sel = window.getSelection();
+    const caret = was && sel && sel.rangeCount && was.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+    ref.current?.focus({ preventScroll: true });
+    return () => {
+      if (!was || !was.isConnected) return;
+      was.focus({ preventScroll: true });
+      if (caret && caret.startContainer.isConnected && caret.endContainer.isConnected) { const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(caret); }
+    };
+  }, [ref, key]);
+}
+
+/** Tab goes round inside the window, as in the app's other windows, never to the page under it. */
+export function tabRound(e: KeyboardEvent, root: HTMLElement | null): void {
+  const stops = Array.from(root?.querySelectorAll<HTMLElement>('button, input, select, textarea, [tabindex="0"]') ?? []).filter((el) => !el.hasAttribute('disabled') && el.tabIndex >= 0 && el.getClientRects().length > 0);
+  const at = document.activeElement, from = stops[0], to = stops[stops.length - 1];
+  if (from && to && (e.shiftKey ? at === from || at === root : at === to)) { e.preventDefault(); (e.shiftKey ? to : from).focus(); }
+}
+
+/** IT MAKES (the Wrizors' export-02): resting on a way she has not chosen shows what it makes, beside the cards, at her card's height, inside the window. */
+export function useRestPlate<W extends string>(win: RefObject<HTMLElement | null>, chosen: W) {
+  const [rest, setRest] = useState<{ way: W; top: number; left: number } | null>(null);
+  const plate = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useLayoutEffect(() => {
+    const p = plate.current, w = win.current;
+    if (!p || !w || !rest) return;
+    const most = w.clientHeight - p.offsetHeight - 12;
+    p.style.top = `${Math.max(12, Math.min(rest.top, most))}px`;
+    p.style.left = `${Math.max(12, Math.min(rest.left, w.clientWidth - p.offsetWidth - 12))}px`;
+  }, [rest, win]);
+  const unrest = () => { window.clearTimeout(timer.current); setRest(null); };
+  const restOn = (w: W, card: HTMLElement, delay = REST_MS) => {
+    window.clearTimeout(timer.current);
+    if (w === chosen) { setRest(null); return; }
+    timer.current = window.setTimeout(() => {
+      const root = win.current, grid = card.parentElement;
+      if (!root || !grid || !card.isConnected) return;
+      const a = card.getBoundingClientRect(), g = grid.getBoundingClientRect(), b = root.getBoundingClientRect();
+      setRest({ way: w, top: Math.round(a.top - b.top), left: Math.round(g.right - b.left) + 12 });
+    }, delay);
+  };
+  return { rest: rest && rest.way !== chosen ? rest : null, plate, restOn, unrest };
+}
+
+/** The head: Back, "Export · her Page" and what it holds, the keys, Close. */
+export function ExportHead({ name, sum, keys, onClose }: { name: string; sum: string; keys: string; onClose: () => void }) {
+  const { t } = useDeskLexicon();
+  return (
+    <header className="wz-export-head">
+      <button type="button" className="wz-export-icon" data-export-back="" aria-label={t('reorgPubBack')} title={t('reorgPubBack')} onClick={onClose}><BackIcon /></button>
+      <span className="wz-export-title">{t('exportTitle')}</span><span aria-hidden="true">·</span><b data-export-doc="">{name}</b>
+      <span className="wz-export-sum" data-export-sum="">{sum}</span>
+      <span className="wz-export-keys">{keys}</span>
+      <button type="button" className="wz-export-icon wz-export-close" data-export-close="" aria-label={t('exportClose')} title={t('exportClose')} onClick={onClose}>×</button>
+    </header>
+  );
+}
+
+interface CardProps { kind: ArtKind; n: number; on: boolean; described: boolean; name: ReactNode; line: ReactNode; quick: string; onPick: () => void; onQuick: () => void; restOn: (card: HTMLElement, delay?: number) => void; unrest: () => void }
+
+/** A fold's head in the middle column: its name, what it says about itself, and its mark. */
+export function ExportFold({ id, title, note, shut, onToggle }: { id: string; title: string; note?: string; shut: boolean; onToggle: () => void }) {
+  return (
+    <h3 className="wz-export-fold">
+      <button type="button" data-export-fold={id} aria-expanded={!shut} onClick={onToggle}>
+        <span>{title}</span>{note ? <span className="wz-export-fold-note" data-export-count="">{note}</span> : null}<i aria-hidden="true">{shut ? '▸' : '▾'}</i>
+      </button>
+    </h3>
+  );
+}
+
+/** One way out: its picture and name (a press chooses it), its number key, and the arrow that exports it at once. */
+export function ExportCard({ kind, n, on, described, name, line, quick, onPick, onQuick, restOn, unrest }: CardProps) {
+  return (
+    <div className={`wz-export-card${on ? ' is-on' : ''}`} data-export-way={kind} onMouseEnter={(e) => restOn(e.currentTarget)} onMouseLeave={unrest}>
+      <button type="button" className="wz-export-pick" aria-pressed={on} aria-describedby={described ? MAKES_ID : undefined} onClick={onPick}
+        onFocus={(e) => { const card = e.currentTarget.parentElement; if (card && e.currentTarget.matches(':focus-visible')) restOn(card, 0); }} onBlur={unrest}>
+        <FileArt kind={kind} />
+        <span className="wz-export-name">{name}</span>
+        <span className="wz-export-for">{line}</span>
+      </button>
+      <span className="wz-export-num" aria-hidden="true">{n}</span>
+      <button type="button" className="wz-export-icon wz-export-quick" data-export-quick={kind} aria-label={quick} title={quick} onClick={onQuick}><DownIcon /></button>
+    </div>
+  );
+}
+
+/** One laid page as the PDF holds it: each run at its own place on a 612 x 792 sheet. */
+export function PdfSheet({ page }: { page: PdfPage }) {
+  return (
+    <svg className="wz-export-sheet" data-export-sheet="pdf" viewBox="0 0 612 792" role="img" aria-hidden="true">
+      <rect width="612" height="792" fill="#fbfbf8" />
+      {/* a run's first font says its face, two to a face (store/prosePdf.ts): plain, bold, italic, both */}
+      {page.runs.map((r, i) => { const face = Math.floor((r.fonts?.[0] ?? 0) / 2); return <text key={i} x={r.x} y={792 - r.y} fontSize={r.size ?? 12} fontWeight={face % 2 ? 700 : 400} fontStyle={face > 1 ? 'italic' : 'normal'} xmlSpace="preserve">{r.text}</text>; })}
+      {page.rules.map((r, i) => <line key={`r${i}`} x1={r.x1} x2={r.x2} y1={792 - r.y} y2={792 - r.y} />)}
+    </svg>
+  );
+}
+
+/** "Rename the Page to This": the one place a typed file name becomes the Page's own (a made Doc's set title; a lone Page's own name). False: no such Page. */
+export function renameToTyped(entryId: string, typed: string): boolean {
+  flushNow();
+  const latest = getJournalEntry(entryId);
+  if (!latest) return false;
+  const parts = partsOfDoc(latest);
+  if (parts.doc.set) { const set = getProject(parts.doc.set.id); if (set) saveProject({ ...set, title: typed }); }
+  else renamePart(entryId, typed);
+  flushNow();
+  return true;
+}

@@ -1,7 +1,8 @@
 // THE WAYS INTO THE EXPORT WINDOW (Nick, Dec 21, his default 3): Publish's Export button (reorg/PublishView.tsx), Export on This Page in the Pages menu
-// (reorg/panels/DocsPanel.tsx), and Ctrl + Shift + E. The window is mounted by the Page's own editor (pages/PageEditor.tsx), which saves what she typed first.
+// (reorg/panels/DocsPanel.tsx), and Ctrl + Shift + E. The window is mounted by the Page's own editor (pages/PageEditor.tsx; a screenplay's, components/ScriptEditor.tsx), which saves what she typed first.
 // Nothing here runs on her typing: the listener reads a chord and stops at once on any other key.
 import { createElement, useEffect, useRef, useState, type ComponentType } from 'react';
+import { getJournalEntry } from '../store/persistence';
 
 export const EXPORT_OPEN = 'wz-export-open';
 
@@ -15,7 +16,7 @@ export const isExportChord = (e: KeyboardEvent): boolean => {
   return k === 'e' || (e.code === 'KeyE' && !/^[a-z]$/.test(k));
 };
 
-/** The Page's editor answers both ways in while `on` (a prose Page, a theme that has the window). Over an open window neither does anything. */
+/** The Page's editor answers both ways in while `on` (a theme that has the window). Over an open window neither does anything. */
 export function useExportDoor(entryId: string, on: boolean, open: () => void): void {
   const run = useRef(open);
   run.current = open;
@@ -39,7 +40,8 @@ export function ExportWindowDoor(props: WindowProps) {
   close.current = props.onClose;
   useEffect(() => {
     let live = true;
-    void import('./ExportWindow').then((m) => { if (live) setWin(() => m.ExportWindow); }).catch(() => { if (live) close.current(); });
+    const got = getJournalEntry(props.entryId)?.pageType === 'script' ? import('./ExportScript').then((m) => m.ExportScript) : import('./ExportWindow').then((m) => m.ExportWindow);
+    void got.then((W) => { if (live) setWin(() => W); }).catch(() => { if (live) close.current(); });
     return () => { live = false; };
   }, []);
   return Win ? createElement(Win, props) : null;

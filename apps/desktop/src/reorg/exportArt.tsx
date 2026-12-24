@@ -2,8 +2,10 @@
 // They take the card's ink (currentColor); the label's box takes the window's ground, as drawn, so it sits over the sheet's own lines.
 import type { ReactNode } from 'react';
 
-export type ArtKind = 'docx' | 'pdf' | 'html' | 'md' | 'txt';
-const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', md: 'MD', txt: 'TXT' };
+export type ProseKind = 'docx' | 'pdf' | 'html' | 'md' | 'txt';
+export type ScriptKind = 'pdf-page' | 'pdf-script' | 'fountain' | 'fdx';
+export type ArtKind = ProseKind | ScriptKind;
+const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX' };
 
 export function FileArt({ kind }: { kind: ArtKind }) {
   const word = LABEL[kind];
@@ -16,6 +18,10 @@ export function FileArt({ kind }: { kind: ArtKind }) {
     body = <>{sheet}<text x="13" y="33" fontFamily="monospace" fontSize="15" fontWeight="700" fill="currentColor" stroke="none">#</text>{line(28, 26, 50)}{line(40)}{line(46, 14, 42)}</>;
   } else if (kind === 'txt') {
     body = <>{sheet}{line(26)}{line(32)}{line(38)}{line(44, 14, 40)}</>;
+  } else if (kind === 'pdf-script') {
+    body = <><path d="M12 0h40l14 14v54h-6" />{sheet}{line(26)}{line(33, 24, 46)}{line(40, 24, 44)}</>;
+  } else if (kind === 'fountain') {
+    body = <>{sheet}<text x="13" y="30" fontSize="10" fontWeight="700" fill="currentColor" stroke="none">INT.</text>{line(37, 24, 46)}{line(43, 20, 50)}</>;
   } else {
     body = <>{sheet}{line(26)}{line(33)}{line(40, 14, 44)}</>;
   }
