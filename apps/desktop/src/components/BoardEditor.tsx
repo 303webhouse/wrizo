@@ -952,6 +952,11 @@ export function BoardEditor({ id }: { id: string }) {
 
   // A DEAL LANDS AT THE BOARD'S LEFT, which the open Front menu covers on a Board whose menus open inward: the menu shuts, so she sees what she dealt
   const showDealt = () => { if (document.querySelector('.desk-frame-stage--board[data-menus-inward]')) closeDrawer('tools'); };
+  // dealt UNDER her Cards it may be out of sight: the Board's own view (never the page around it) is brought to the set's highest Card
+  const showFrom = (boxId: string) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const wrap = wrapRef.current, el = canvasRef.current?.querySelector(`.board-box[data-box-id="${boxId}"]`);
+    if (wrap && el) wrap.scrollTop += el.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 24;
+  }));
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
@@ -966,7 +971,7 @@ export function BoardEditor({ id }: { id: string }) {
       actionToast.show(t(placing ? (added ? 'placesPresetDone' : 'placesPresetHeld') : (added ? 'peoplePresetDone' : 'peoplePresetHeld')));
       return;
     }
-    const result = materializeDeck(deck, answers, boxesRef.current);
+    const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     showDealt();
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
@@ -977,6 +982,7 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(prev => { const next = [...prev, ...dealtBoxes]; return presetBorn ? withHomeView(next, doorHome('preset').homeView, generateId) : next; });
     armStartHere(id, result.firstCardId, result.dealtIds);
     setStartHereCardId(result.firstCardId);
+    if (result.underTop) showFrom(result.underTop);
     // TOOLS #9 - Q3's landing, if the librarian made this deal: "everything" shows the board as Open; the Walk landings show it in the Walk (a Preset is born in it already; an existing board is shown in it only
     // if it offers the Walk), and "a little" also opens the first step's "?" once. This is the writer's own "last shown as" (store/boardMode.ts), never the board's home view - nothing new is stored.
     const landing = landingRef.current;

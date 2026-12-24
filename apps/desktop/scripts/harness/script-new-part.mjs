@@ -32,6 +32,9 @@ const idOf = (hash) => { const m = /\/page\/([^?]+)/.exec(hash || ''); return m 
 await withHarness(async (app) => {
   // a real press, only on something the pointer can actually reach
   const press = async (sel) => {
+    // SUCCESSOR (CHAT 1, Dec 23; the row's doors lie over the row and take no press until it is under the pointer): the pointer arrives first, then the reach is read
+    const to = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+    if (to) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: to.x, y: to.y, buttons: 0, pointerType: 'mouse' }); await sleep(200); }
     const p = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const h = document.elementFromPoint(x, y); return { x, y, hit: !!h && (h === e || e.contains(h)) }; })()`);
     if (!p || !p.hit) return false;
     await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y, buttons: 0, pointerType: 'mouse' });

@@ -68,6 +68,7 @@ export function ContextMenuHost() {
       ref={ref}
       className="wz-ctx"
       role="menu"
+      aria-label={menu.label}
       style={{ left: pos?.left ?? menu.x, top: pos?.top ?? menu.y, visibility: pos ? 'visible' : 'hidden' }}
       onContextMenu={(e) => e.preventDefault()}
     >

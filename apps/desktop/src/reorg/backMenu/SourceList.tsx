@@ -51,13 +51,15 @@ interface Props {
   plus?: ReactNode;
   /** The sorts, under the head. */
   sortRow?: ReactNode;
+  /** A Paper's (Fable, Dec 23): her sources stand above as Cited and Not Cited Yet, so this is the Boards and what else is linked, with no head of its own. */
+  bare?: boolean;
 }
 
 const GROUP_WORD: Record<SourceKind, DeskTermId> = { boards: 'graftGroupBoards', cards: 'graftGroupCards', documents: 'reorgSourcesDocuments', images: 'reorgSourcesImages', linked: 'reorgSourcesLinked' };
 // the accessor itself can throw (a private window, blocked storage): the groups then just start closed
 const deviceStore = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 
-export function SourceList({ sections, tags, t, kindWord, besideOffered, besideNote, onBeside, onOpenBoard, actsFor, colourOf, onColour, plus, sortRow }: Props): ReactNode {
+export function SourceList({ sections, tags, t, kindWord, besideOffered, besideNote, onBeside, onOpenBoard, actsFor, colourOf, onColour, plus, sortRow, bare }: Props): ReactNode {
   // a Section row's link badge (assetsFocus.ts) opens the groups holding that Section's sources: at mount when the press drew this tab, or while drawn. Not remembered: only her own press is
   const [open, setOpen] = useState<ReadonlySet<SourceKind>>(() => readOpenKinds(deviceStore()));
   const [ask, setAsk] = useState<AssetsFocus | null>(() => pendingAssetsFocus());
@@ -212,11 +214,20 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
   return (
     <div ref={rootRef} className="wz-sources" data-sources="" data-back-assets="">
       <InkTip root={rootRef} />
-      <div className="wz-back-assets-headrow">
-        <div className="wz-graft-gh wz-back-assets-head" data-back-assets-head="">{t('reorgAssetsHead').replace('{n}', String(sourceCount(sections)))}</div>
-        {plus}
-      </div>
-      {sortRow}
+      {bare ? (
+        <div className="wz-back-assets-headrow">
+          {!sections.some((s) => s.kind === 'boards') && <div className="wz-graft-gh">{t('graftGroupBoards')} <span className="wz-head-count">0</span></div>}
+          {plus}
+        </div>
+      ) : (
+        <>
+          <div className="wz-back-assets-headrow">
+            <div className="wz-graft-gh wz-back-assets-head" data-back-assets-head="">{t('reorgAssetsHead').replace(/\s*\(\{n\}\)$/, '')} <span className="wz-head-count">{sourceCount(sections)}</span></div>
+            {plus}
+          </div>
+          {sourceCount(sections) > 1 && sortRow /* nothing to sort, no sorts (the drawing) */}
+        </>
+      )}
       {sections.map((s) => {
         const on = open.has(s.kind) || shownByAsk.has(s.kind);
         return (

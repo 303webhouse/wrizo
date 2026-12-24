@@ -212,11 +212,14 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgReplaceAll: 'Replace all {n} in this Page',
   reorgReplacedMany: 'Replaced {n} in this Page: “{q}” is now “{with}”.',
   plainTrackerSwitch: { f: 'Use the theme\'s meter' },
-  reorgDefaults: 'Page defaults · every page',
+  reorgDefaults: 'Page Defaults · Every Page',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
+  // the row menu's two acts that name a Project (VISUAL-B, Dec 23)
+  rowActAdd: 'Add to This Project',
+  rowActFile: 'Add to a Project…',
   // the Export window (SCRIPT, Dec 23)
   exportWeb: { a: 'Web Page', f: 'Web Page', m: 'Web Page' },
   exportSectionsOf: { a: '{n} of {m} Sections', f: '{n} of {m} Sections', m: '{n} of {m} Sections' },
@@ -277,7 +280,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgPartTrashOnly: 'This is the only Section. To trash the whole Page, use Trash in Pages.',
   reorgSchemeLine: { a: 'Changes every Section\'s colours.', f: 'Changes every Section\'s colours in this Page.', m: 'Changes every Section\'s colours.' },
   reorgColourThisPart: { a: 'This Section', f: 'This section', m: 'This Section' },
-  ctxDeleteBoard: 'Delete board',
+  ctxDeleteBoard: 'Delete Board',
   purgedElsewhere: 'This page was deleted for good on another device.',
   samePageElsewhere: { f: 'PAGE OPEN IN ANOTHER WINDOW', m: 'This page is open in another window.' },
   linksRemoveTitle: 'Remove source?',
@@ -316,7 +319,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   openPagesMore: 'More for this Page',
   openPagesPlace: 'Place on this board',
   sectionsHeading: 'Sections',
-  sectionsNewBoard: { a: 'New Board', f: 'New Board' },
+  sectionsNewBoard: { a: 'New Board', f: 'New Board', m: 'New Board' },
   sectionsEmptyBoards: 'No boards here yet.',
   placeRootName: 'My Project',
   sectionsMoved: 'Moved to the Journal.',
@@ -555,6 +558,14 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   myPresetSumColours: '{n} Section colours',
   myPresetSumColourOne: '1 Section colour',
   myPresetNone: "No presets yet. Save one from a Page's Plan tab.",
+  // THE WALK'S WORDS (VISUAL-B; Fable, Dec 23: rows 10, 11 and 21): a row and a door are in Title Case, and Import asks about a Project, which is what it lists
+  sectionsNewSet: { a: '＋ New Set', f: '＋ New Cartridge', m: '＋ New Folder' },
+  reorgPubBack: 'Back to Writing',
+  settingsPrivacy: 'Privacy Notice',
+  settingsRailNames: 'Rail Names',
+  settingsFadeMenus: 'Fade the Menus While I Type',
+  importPickTitle: 'Which project?',
+  importPickNone: 'No projects yet — begin a project first.',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")
