@@ -66,7 +66,7 @@ await withHarness(async (app) => {
     await sleep(900);
   };
   const openWindow = async () => {
-    await app.mouseMove(683, 400); await app.mouseMove(743, 430); await sleep(700);   // Nomad's bars are away while a page is open: a move brings them back
+    if (await ev("document.documentElement.dataset.theme === 'nomad' && !!document.querySelector('.nomad-here')")) await press('.nomad-here', 900);   // Nomad's rail opens by the cairn (nomad-rail-break-live)
     await press('[data-reorg-rail] [data-category="reorg-projects"]');
     if (!(await until("!!document.querySelector('[data-import-notes]')", 'the row', 8000))) unreached.push('row');
     await press('[data-import-notes]');
