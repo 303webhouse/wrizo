@@ -55,3 +55,13 @@
 /* what was looked for stands at the menu's foot, over its line; a short list is held open so the foot is the foot */
 .wz-said[data-said='card']{ min-height:calc(100vh - 240px); }
 .wz-said-looks{ position:sticky; bottom:-16px; margin:auto -14px -16px; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.4; }
+
+/* on a Card's own box (picture 11): the row at its foot, and her lines under it */
+.wz-said-oncard{ --said-fill:var(--drawn-fill, color-mix(in srgb, currentColor 8%, transparent)); margin-top:12px; }
+.wz-said-oncard .wz-said-door{ color:inherit; }
+.wz-said-oncard .wz-said-door:disabled{ cursor:default; }
+.wz-said-oncard .wz-said-grouphead, .wz-said-oncard .wz-said-line{ color:inherit; }
+
+/* the Names tab's Mentions number is a door to her lines */
+.wz-name-said{ position:static; padding:0 4px; background:none; border:1px solid transparent; color:inherit; font:inherit; cursor:pointer; }
+.wz-name-said:hover, .wz-name-said:focus-visible{ background:color-mix(in srgb, var(--text-hi) 10%, transparent); outline:none; }

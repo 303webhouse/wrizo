@@ -32,6 +32,12 @@ export function saidOffered(entryId: string): boolean {
   return [...list.docs.flatMap((d) => d.boards), ...list.boards.map((b) => b.board)].some((b) => kindedCards({ id: b.id, name: '', boxes: liveBoxes(b.boxes) }).some((c) => c.kind !== 'house'));
 }
 
+/** Whether this Card is a Person's or a Place's. */
+export function saidKind(boards: readonly BibleBoard[], boardId: string, cardId: string): boolean {
+  const board = boards.find((b) => b.id === boardId);
+  return !!board && kindedCards(board).some((c) => c.card.id === cardId && c.kind !== 'house');
+}
+
 /** The picture on a Card (its picture field), as Story Bible reads it: a file of the same Board. */
 export function saidPicture(boards: readonly BibleBoard[], boardId: string, cardId: string): string | undefined {
   const boxes = boards.find((b) => b.id === boardId)?.boxes ?? [];
@@ -52,7 +58,8 @@ export function saidScope(entryId: string, untitled: string): SaidScope | null {
   const editor = document.querySelector<HTMLElement>('.forward-only-editor');
   const shown = editor ? editorPlainText(editor) : '';
   const docs = (list?.docs ?? []).map((d) => d.parts[0]).filter(Boolean);
-  if (!docs.some((first) => partsOfDoc(first).doc.id === here.doc.id)) docs.push(entry);
+  // the Page she is on, where the Project's list leaves it out (a Page with nothing listed yet); a Board is not a Page
+  if (entry.pageType !== 'board' && !docs.some((first) => partsOfDoc(first).doc.id === here.doc.id)) docs.push(entry);
   const pages = docs.map((first): SaidPage => {
     const doc = partsOfDoc(first);
     return {

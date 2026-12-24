@@ -245,6 +245,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // a press on a line of Where Did I Say That? brought her here: the menu opens on the list again; a Page opened any other way starts with it shut
   useEffect(() => { if (back && saidCarried(entry.id)) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } else shutSaid(); }, [back, entry.id]);
+  // the Names tab's Mentions number asks for that name's lines: the menu opens on them
+  const summoned = useRef(said.summon);
+  useEffect(() => { if (said.summon === summoned.current) return; summoned.current = said.summon; if (back) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } }, [back, said.summon]);
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
   // search menu) and the drawer stands open; closing it gives the menu back as it was (open on its tab, or shut). The search outlives a page,
   // so a page that opens while it is open opens this drawer on it. With the switch off `back` is false and none of this runs.

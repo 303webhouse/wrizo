@@ -14,6 +14,8 @@
 //   D12 the count is the Names tab's: a first name alone is not counted until it is in Also Called
 //   D13 300,000 words open in under 300 ms at the processor slowed four times
 //   D14 her Card's picture stands where it has one
+//   D15 a Person's own Card carries the row with its count; her lines open under it, and a press goes to the Page with the list on that name
+//   D16 the Names tab's Mentions number opens that name's lines
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-said-<theme>-<width>-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/where-said-live.mjs   (on the runner; a box turn on this machine)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -26,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 17;
+const WANT = 19;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -62,7 +64,7 @@ await withHarness(async (app) => {
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-said-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
   let n = 0;
-  const open = async ({ theme = 'machina', width, height, noAi = false, big = false }) => {
+  const open = async ({ theme = 'machina', width, height, noAi = false, big = false, story = false }) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -73,6 +75,7 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: ${J(ids.one)}, text: ${J(ONE)}, projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${big ? 'Array.from({ length: 3000 }, (_, i) => (i % 30 === 0 ? "Maren counted the hulls at the Harbour. " : "") + "the tide came in under the quay and went out again ".repeat(10) + ".").join("\\n\\n")' : J(SEVEN)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.board)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(BOXES)} });
+      ${story ? "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });" : ''}
       for (const id of [${J(ids.one)}, ${J(ids.seven)}]) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
       W.wrizoFlushNow(); return null; })()`);
     await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
@@ -181,6 +184,32 @@ await withHarness(async (app) => {
     const worn = await ev("document.documentElement.getAttribute('data-theme')");
     ok(`D11 [${label} ${width}] the list and a name stand, no name cut short`, worn === theme && rows.length === 2 && groups.length === 2 && cutList.length === 0 && cutName.length === 0, { worn, rows, groups: groups.length, cutList, cutName });
   }
+  // D15: the row at the foot of Jory's own Card
+  ids = await open({ width: 1366, height: 768 });
+  await openList();
+  await openName('Jory Oake');
+  await press('[data-said-card]', 2200);
+  const onCard = await ev("document.querySelector('[data-said-oncard-row]')?.textContent ?? null");
+  await press('[data-said-oncard-row]', 700);
+  await ev("Array.from(document.querySelectorAll('[data-said-oncard] [data-said-line]')).forEach((b) => b.setAttribute('data-w', b.textContent)); null");
+  const under = await ev("Array.from(document.querySelectorAll('[data-said-oncard] [data-said-line]')).map((l) => l.textContent)");
+  await frame('machina-1366-card');
+  await press('[data-said-oncard] [data-said-line][data-w="Jory Oake was late."]', 2000);
+  await until("!!document.querySelector('[data-said=\"card\"]')", 'the list on the other Page', 10000);
+  await sleep(800);
+  const landed = await ev("[location.hash, document.querySelector('[data-said-who]')?.textContent ?? null]"), caretAt = await ev(BEFORE);
+  ok('D15 a Person\'s own Card carries the row; her lines open under it, and a press goes to the Page with the list on that name',
+    onCard === 'Where Did I Say That?3 Lines ▸' && under.length === 3 && landed[0].includes(ids.one) && landed[1] === 'Jory Oake' && typeof caretAt === 'string' && caretAt.endsWith('had been. '), { onCard, under, landed, caretAt });
+
+  // D16: the Names tab's number
+  ids = await open({ width: 1366, height: 768, story: true });
+  if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 1100);
+  await press('#wz-sliver-tab-names', 700);
+  await until("!!document.querySelector('[data-story-names] [data-said-mentions]')", 'the names', 10000);
+  await press('[data-name-row="Jory Oake"] [data-said-mentions]', 1500);
+  const door = await ev("[document.querySelector('[data-said-who]')?.textContent ?? null, document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') ?? null]");
+  ok('D16 the Names tab\'s Mentions number opens that name\'s lines', J(door) === J(['Jory Oake', 'true']), { door });
+
   // D12: "Maren" alone is not counted; with "Maren" in Also Called it is, as the Names tab counts
   ids = await open({ width: 1366, height: 768 });
   await openList();
