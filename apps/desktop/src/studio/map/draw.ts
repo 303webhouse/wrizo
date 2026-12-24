@@ -201,7 +201,8 @@ export function drawLand(land: Land, w: number, h: number, look: Look = {}): Dra
   // one look so far: every choice is drawn as Machina's 2D, and kept as she chose it
   const { ink: INK, thin: THIN, thick: THICK, blue: BLUE, paper: PAPER, water: WATER } = look.night ? BY_NIGHT : BY_DAY;
   const scale = w / 1600, pen = Math.max(0.8, scale);
-  const { coasts, lakes, rivers } = linesOf(land);
+  // a land she drew has none of the app's streams, here as in every look: her River brush makes hers (Fable, Dec 24, 1:06 am)
+  const { coasts, lakes, rivers } = linesOf(land, { streams: land.shape !== 'drawn' });
   const at = (p: Pt): Pt => [p[0] * w, p[1] * h];
   const onSheet = (p: Pt): Pt => at(swayed(p[0] / FINE, p[1] / FINE));
   const fromFine = (p: Pt): Pt => [(p[0] / (FW - 1)) * w, (p[1] / (FH - 1)) * h];
