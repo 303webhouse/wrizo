@@ -18,7 +18,7 @@ import { titleOfText } from '../reorg/backMenu/planOps';
 import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
 import { PhoneLand } from './PhoneLand';
 import { commentAt, paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
-import { keepTheDrawing, personName, PhonePerson } from './PhonePerson';
+import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
 import { showWanted } from './wantLine';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
@@ -594,13 +594,13 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
 function Card({ t, words, board, box }: { t: T; words: Words; board: string; box: string }): ReactNode {
   const b = getJournalEntries().find((e) => e.id === board);
   const c = cardsOf(liveBoxes(b?.boxes)).find((x) => x.id === box);
-  const person = b && c?.kind === 'text' ? personName(board, liveBoxes(b.boxes), box) : null;
-  if (b && c && person) {
+  const own = b && c?.kind === 'text' ? ownPage(board, liveBoxes(b.boxes), box) : null;
+  if (b && c && own) {
     return (
       <>
-        <Head t={t} title={person} sub={boardName(b, words.untitled)} />
+        <Head t={t} title={own.name} sub={boardName(b, words.untitled)} />
         <div className="mc-body mc-boardroom">
-          <div className="mc-card mc-card-open mc-person-card" style={cardEdge(board, box)}><PhonePerson key={box} t={t} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
+          <div className="mc-card mc-card-open mc-person-card" style={cardEdge(board, box)}><PhonePerson key={box} t={t} kind={own.kind} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
         </div>
       </>
     );

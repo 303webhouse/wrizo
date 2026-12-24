@@ -1,9 +1,12 @@
+// A PLACE'S OWN PAGE TOO (next-wave-3-brief-dec24.md, part 7: "the same shape: its picture or its spot on the map, its facts, every line that names it").
 // HER PEOPLE ON THE PHONE (MOBILE-B; Fable, Dec 24, 1:59 pm: "A person's Card on a People Board opens as a page of its own: the figure (drawn from the kept names, the drawing loaded only then), their facts, their
 // family, and every line about them in the Pages that are already on the phone, each a press from its Page. To read, not to change."). The figure first; the lines are read after the page stands, so a long book never
 // holds the rest back. Every reader is the desk's own: the family chart's, and Where Did I Say That?'s. Nothing is written.
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Box } from '../types';
-import { getJournalEntries, subscribe } from '../store/persistence';
+import { getJournalEntries, getJournalEntry, subscribe } from '../store/persistence';
+import { nameKey } from '../store/cardNames';
+import { placeSign } from '../store/placeSigns';
 import { liveBoxes } from '../store/boxTombstones';
 import { firstPlainLine } from '../store/entryText';
 import { kindedCards } from '../store/storyBible';
@@ -16,13 +19,29 @@ import { KeptFigure } from '../reorg/KeptFigure';
 import type { DeskTermId } from '../store/deskLexicon';
 import { cardFacts } from './phonePage';
 import { PRINTS_OTHERWISE, shown } from './phoneMarks';
+import { PhoneLand } from './PhoneLand';
 import { wantLine } from './wantLine';
 
 type T = (term: DeskTermId) => string;
 
-/** A Card's name where it is a Person's, else null (it then opens as a Card). */
-export function personName(boardId: string, boxes: Box[], cardId: string): string | null {
-  return kindedCards({ id: boardId, name: '', boxes }).find((c) => c.card.id === cardId && c.kind === 'person')?.name ?? null;
+/** The name and kind of a Card that has a page of its own (a Person or a Place), else null: it opens as a Card. */
+export function ownPage(boardId: string, boxes: Box[], cardId: string): { name: string; kind: 'person' | 'place' } | null {
+  const c = kindedCards({ id: boardId, name: '', boxes }).find((x) => x.card.id === cardId);
+  return c && (c.kind === 'person' || c.kind === 'place') ? { name: c.name, kind: c.kind } : null;
+}
+
+/** Where a Place stands on a map: on its own Board's land, else on a land in the same Project that holds a Place of the same name. */
+function spotOf(boardId: string, boxes: Box[], card: Box, name: string): { live: Box[]; id: string } | null {
+  if (placeSign(boxes, card)) return { live: boxes, id: card.id };
+  const project = getJournalEntry(boardId)?.projectId;
+  if (!project) return null;
+  for (const e of getJournalEntries()) {
+    if (e.id === boardId || e.pageType !== 'board' || e.projectId !== project || e.deletedAt || e.purgedAt) continue;
+    const there = liveBoxes(e.boxes);
+    const hit = there.find((b) => nameKey(firstPlainLine(b.text ?? '')) === nameKey(name) && placeSign(there, b));
+    if (hit) return { live: there, id: hit.id };
+  }
+  return null;
 }
 
 // The drawing is fetched once, quietly, when the phone first holds a kept person, so it is there with no signal (public/m/sw.js keeps a built file the first time it passes).
@@ -82,7 +101,7 @@ function Sentence({ line }: { line: Line }): ReactNode {
 /** Where she was on a person's page before she pressed a line, so Back puts her there. */
 const left = new Map<string, number>();
 
-export function PhonePerson({ t, boardId, boxes, card, untitled, photo, open }: { t: T; boardId: string; boxes: Box[]; card: Box; untitled: string; photo: (file: string) => ReactNode; open: (...to: string[]) => void }): ReactNode {
+export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, open }: { t: T; kind: 'person' | 'place'; boardId: string; boxes: Box[]; card: Box; untitled: string; photo: (file: string) => ReactNode; open: (...to: string[]) => void }): ReactNode {
   const [said, setSaid] = useState<Said | null>(null);
   useEffect(() => {
     setSaid(null);
@@ -101,12 +120,13 @@ export function PhonePerson({ t, boardId, boxes, card, untitled, photo, open }: 
 
   const facts = cardFacts(boxes, card, untitled);
   const portrait = facts.find((f) => isPictureField(f.id));
-  const kin = kinOf(boardId, boxes, card.id);
+  const kin = kind === 'person' ? kinOf(boardId, boxes, card.id) : [];
   const tied = new Set(kin.map((k) => k.id));
   // a tie the Family part names is not said twice; one it cannot name stays a fact
   const rest = facts.filter((f) => !isPictureField(f.id) && !(FAMILY_FIELDS.has(f.id) && tied.has((card.fields?.[f.id] as { b?: string } | undefined)?.b ?? '')));
   const [name = '', ...more] = (card.text ?? '').split('\n');
   const words = more.join('\n').trim();
+  const spot = kind === 'place' ? spotOf(boardId, boxes, card, firstPlainLine(name)) : null;
   const initial = <span className="mc-kept" aria-hidden="true">{[...firstPlainLine(name)][0]?.toUpperCase() ?? ''}</span>;
   return (
     <div className="mc-person" data-mc-person="">
@@ -115,6 +135,7 @@ export function PhonePerson({ t, boardId, boxes, card, untitled, photo, open }: 
           {portrait?.kept !== undefined ? <KeptFigure value={card.fields?.[portrait.id]} fallback={initial} /> : photo(portrait?.file ?? card.file ?? '')}
         </div>
       )}
+      {spot && <PhoneLand t={t} boxes={spot.live} only={spot.id} />}
       {words && <p className="mc-person-words">{words}</p>}
       {rest.length > 0 && <dl className="mc-facts">{rest.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? photo(f.file) : f.text}</dd></div>)}</dl>}
       {kin.length > 0 && (

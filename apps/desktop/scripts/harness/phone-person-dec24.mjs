@@ -4,7 +4,7 @@
 //   P2  the family by name
 //   P3  the lines, in reading order, counted
 //   P4  a press on a line opens its Section at the sentence; Back returns
-//   P5  a relative opens as a person; a Place Card opens as before
+//   P5  a relative opens as a person; a House Card opens as before (a Place has its own page since)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-person-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/phone-person-dec24.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
@@ -122,9 +122,11 @@ try {
     ok('P4 a press on a line opens that Section at the sentence, lit; Back returns to her', at.hash === '#/doc/s-two/read/s-two' && (at.words || '').includes('Maren Oake') && at.seen === true && back === 'Maren Oake', { at, back });
     await js("Array.from(document.querySelectorAll('[data-mc-kin] button'))[0]?.click(); null"); await sleep(1200);
     const next = await title();
-    await goto('#/card/b-people/harbour', "document.querySelector('.mc-card-open')");
-    const place = await title();
-    ok('P5 a name in the family opens that person; a Place Card opens as a Card, as before', next === 'Hesper Oake' && place === 'Card', { next, place });
+    //> ok('P5 a name in the family opens that person; a Place Card opens as a Card, as before', next === 'Hesper Oake' && place === 'Card', { next, place });
+    // SUCCESSOR (MOBILE-B; next-wave-3-brief-dec24.md, part 7: a Place opens as a page of its own too): the House's Card is the one that opens as a Card
+    await goto('#/card/b-people/oake', "document.querySelector('.mc-card-open')");
+    const house = await title();
+    ok('P5 a name in the family opens that person; a House Card opens as a Card, as before', next === 'Hesper Oake' && house === 'Card', { next, house });
   });
 } finally { server.close(); }
 
