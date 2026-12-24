@@ -34,7 +34,7 @@ import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from
 export type ArrivalAuthState = 'loading' | 'anon' | 'authed';
 type Stage = 'doors' | 'signin' | 'account' | 'forgot' | 'reset';
 
-export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser, road?: Road) => boolean }) {
+export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser, road?: Road) => Promise<boolean> }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   // TRUST T5 - PASSWORD RESET. The emailed link opens `#/?reset=TOKEN`: the token is read ONCE here (only a token of the shape the server makes counts) and the address is cleaned at once, so it is not left in the address bar or the history.
@@ -325,10 +325,10 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
       // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
       // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told. The one question about words written signed out is answered (or put away with Esc) BEFORE she leaves for /m/: whenKeptWordsSettled
-      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!onAuthed(res.user)) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
+      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!(await onAuthed(res.user))) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
       if (res.ok && res.user) {
         const kept = intakeFlow ? readIntake() : null;
-        if (onAuthed(res.user, intakeFlow ? 'intake' : undefined)) {
+        if (await onAuthed(res.user, intakeFlow ? 'intake' : undefined)) {
           // her words went in as a new Page on her Shelf (not after a reload: then the one question stands, and says what it says): one line, once
           if (kept && cache.journalEntries.some((e) => e.id === kept.id)) raiseShelfNote();
           await openWhenLoaded(true);
@@ -385,11 +385,11 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       if (res.ok && res.user && intakeFlow) {
         // the intake's road: her words go in as her first Page, unasked, on the page that took her first word (store/deviceWords.ts); after a reload it is the ordinary Create Account and the one question stands
         const kept = readIntake();
-        if (!onAuthed(res.user, 'intake')) setError(t('authNoRoom'));
+        if (!(await onAuthed(res.user, 'intake'))) setError(t('authNoRoom'));
         else if (kept && cache.journalEntries.some((e) => e.id === kept.id)) { setFirstRunComplete(true); navigate('/page/' + kept.id, { state: { warmStart: true } }); }
         else { markRegistered(res.user.id); openAsAuthed(); }
       }
-      else if (res.ok && res.user) { markRegistered(res.user.id); if (onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
+      else if (res.ok && res.user) { markRegistered(res.user.id); if (await onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
       // the server's own 18+ refusal answers 400 { error: 'adult_required' }: shown as the lexicon's line (never the raw code), and the existing error effect puts focus on the tick, as for the browser's own refusal [Fable Nov 19, 12:45 am]
       else setError(res.error === 'adult_required' ? t('authAdultRequired') : (res.error || t('authCreateFailed')));
     } finally {

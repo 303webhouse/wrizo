@@ -1,4 +1,4 @@
-import { noteSyncBase, setBoardBase } from './syncBase';
+import { noteSyncBase, setBoardBase, useBaseRows } from './syncBase';
 import { cloneJson } from './cloneJson';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { reportFlushFailed, reportFlushOk, reportStorageUsage, reportStorageUsageFraction } from '../storageHealth';
@@ -364,8 +364,14 @@ function meetStored(name: CollectionName, known: ReadonlyMap<string, string | un
 }
 
 if (channel) channel.onmessage = (e: MessageEvent): void => {
-  const msg = e.data as { name?: CollectionName; rows?: string[]; dels?: string[] } | null;
-  if (!msg || !msg.name || !(msg.name in KEYS) || isSignedOutHere() || claimedElsewhere) return;
+  const msg = e.data as { name?: CollectionName | Side; rows?: string[]; dels?: string[] } | null;
+  if (!msg || !msg.name) return;
+  if (isSide(msg.name)) {
+    for (const json of msg.rows ?? []) { const r = JSON.parse(json) as SideRow; side[msg.name].set(r.id, r); }
+    for (const id of msg.dels ?? []) side[msg.name].delete(id);
+    return;
+  }
+  if (!(msg.name in KEYS) || isSignedOutHere() || claimedElsewhere) return;
   const name = msg.name, rows = Array.isArray(msg.rows) ? msg.rows : [];
   if (rows.length && preFlush) preFlush(name, `[${rows.join(',')}]`);
   // (`held` names only records this window has: one it did not take in is never taken for one it removed)
@@ -521,6 +527,7 @@ const filling = Object.fromEntries(COLLECTIONS.map((n) => [n, cache[n] as unknow
 async function load(): Promise<void> {
   try {
     await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent() });
+    await loadSides();
     for (const name of COLLECTIONS) {
       const rows = await idbGetAll<Row>(STORES, name);
       const list = filling[name] as Row[];
@@ -536,6 +543,7 @@ async function load(): Promise<void> {
     // the database will not answer. Before the move is finished the old keys still hold everything: go on with them. After it, never an empty app (Fable): the caller says so.
     if (getMigrationState() === 'done') throw error;
     idbOn = false;
+    useBaseRows(null);
     unwatch();
     for (const name of COLLECTIONS) { const list = lists()[name]; list.length = 0; list.push(...hydrate<unknown>(KEYS[name])); noteOnDisk(name); }
     return;
@@ -543,6 +551,11 @@ async function load(): Promise<void> {
   unwatch();
   // REPLAY: what the journal still holds was never confirmed. The newer copy wins (the stale tab's Reload journals this way too: persistence/reload.ts); what it adds is written by the flush below and then cleared.
   for (const [collection, bucket] of Object.entries(journalReadAll())) {
+    if (isSide(collection)) {
+      const puts = Object.values(bucket).flatMap((e) => ('record' in e ? [e.record as SideRow] : [])), dels = Object.entries(bucket).flatMap(([id, e]) => ('deleted' in e ? [id] : []));
+      void sideWrite(collection, puts, dels);
+      continue;
+    }
     if (!(collection in KEYS)) continue;
     const name = collection as CollectionName, list = cache[name] as Row[];
     for (const [id, entry] of Object.entries(bucket)) {
@@ -575,14 +588,77 @@ function unwatch(): void {
 }
 if (typeof window !== 'undefined') (window as unknown as { wrizoEarlyReads?: string[] }).wrizoEarlyReads = early;
 
+if (idbOn) useBaseRows({ get: (id) => sideGet('syncBases', id), all: () => sideRows('syncBases'), write: (puts, dels) => { void sideWrite('syncBases', puts, dels); } });
+
 /** Resolves once the cache holds what this device keeps. The app draws nothing before it (main.tsx). */
 export const storageReady: Promise<void> = idbOn ? (watch(), load()) : Promise.resolve();
 
-/** Sign-out: the device database is emptied with everything else (persistence/syncApply.ts clearWorkingStore). */
+/** Sign-out: the device database is emptied with everything else (persistence/syncApply.ts clearWorkingStore) - all but what was set aside for another writer. */
 export function forgetDeviceStore(): void {
   epoch += 1;
   for (const name of COLLECTIONS) { held[name].clear(); committed[name].clear(); showCommitted(name); }
+  side.syncBases.clear();
   journalClearAll();
   clearMigrationState();
-  if (idbOn) for (const store of STORES) void idbClear(STORES, store).catch(() => {});
+  if (idbOn) for (const store of STORES) if (store !== 'aside') void idbClear(STORES, store).catch(() => {});
+}
+
+// ---- the two that moved with the collections (Fable, Dec 24): the sync base and what is set aside -------------------
+// Read at once from memory, written a row at a time, and told to the other windows. The callers keep their own rules (persistence/syncBase.ts, store/deviceWords.ts).
+
+export type Side = 'syncBases' | 'aside';
+export type SideRow = { id: string; updatedAt: string } & Record<string, unknown>;
+const side: Record<Side, Map<string, SideRow>> = { syncBases: new Map(), aside: new Map() };
+const isSide = (name: string): name is Side => name === 'syncBases' || name === 'aside';
+
+export const sideRows = (s: Side): SideRow[] => [...side[s].values()];
+export const sideGet = (s: Side, id: string): SideRow | undefined => side[s].get(id);
+
+/** True once the database holds it. A sync base is journaled too (it is written just before the edit it belongs to); what is set aside is never cleared elsewhere until this answers. */
+export function sideWrite(s: Side, puts: SideRow[], dels: string[] = []): Promise<boolean> {
+  for (const r of puts) side[s].set(r.id, r);
+  for (const id of dels) side[s].delete(id);
+  const token = journalToken(), journaled = s === 'syncBases';
+  if (journaled) { for (const r of puts) journalPut(s, r, token); for (const id of dels) journalDelete(s, id, token); }
+  return idbCommit(STORES, s, puts, dels).then(() => {
+    if (journaled) { for (const r of puts) journalClearId(s, r.id, token); for (const id of dels) journalClearId(s, id, token); }
+    channel?.postMessage({ name: s, rows: puts.map((r) => JSON.stringify(r)), dels });
+    return true;
+  }, () => { if (!journaled) for (const r of puts) side[s].delete(r.id); reportFlushFailed('journalEntries'); return false; });
+}
+
+/** Every collection as the database holds it now (another window may have written what this one has not heard). */
+export async function storedNow(): Promise<Record<CollectionName, Array<{ id: string; updatedAt: string }>>> {
+  const out = {} as Record<CollectionName, Array<{ id: string; updatedAt: string }>>;
+  for (const name of COLLECTIONS) out[name] = await idbGetAll<Row>(STORES, name);
+  return out;
+}
+
+// the old small-store keys of the two: moved on one boot, removed on the next, once the database has shown it holds them
+const SIDE_MOVED = 'wrizo-side-moved-v1';
+const BASE_PREFIX = 'wrizo-sync-base:';
+const BASE_INDEX = 'wrizo-sync-base-index-v1';
+const ASIDE_KEY = 'wrizo-set-aside-v1';
+const oldBaseKeys = (): string[] => { const out: string[] = []; for (let i = 0; i < localStorage.length; i += 1) { const k = localStorage.key(i); if (k && k.startsWith(BASE_PREFIX)) out.push(k); } return out; };
+
+async function loadSides(): Promise<void> {
+  for (const s of ['syncBases', 'aside'] as const) for (const r of await idbGetAll<SideRow>(STORES, s)) side[s].set(r.id, r);
+  const state = localStorage.getItem(SIDE_MOVED);
+  if (state === 'done') return;
+  if (state === 'pending') {
+    for (const k of oldBaseKeys()) localStorage.removeItem(k);
+    localStorage.removeItem(BASE_INDEX); localStorage.removeItem(ASIDE_KEY);
+    localStorage.setItem(SIDE_MOVED, 'done');
+    return;
+  }
+  const at = new Date(0).toISOString();
+  const bases = oldBaseKeys().map((k, i): SideRow => ({ id: k.slice(BASE_PREFIX.length), text: localStorage.getItem(k) ?? '', updatedAt: new Date(i).toISOString() }));
+  let aside: SideRow[] = [];
+  try {
+    const list = JSON.parse(localStorage.getItem(ASIDE_KEY) ?? '[]') as Array<{ key: string; at?: string }>;
+    if (Array.isArray(list)) aside = list.filter((a) => a && typeof a.key === 'string').map((a) => ({ ...a, id: a.key, updatedAt: a.at ?? at }));
+  } catch { /* unreadable: it stays where it is (the old reader keeps it under another name) */ }
+  if (bases.length) { await idbCommit(STORES, 'syncBases', bases); for (const r of bases) side.syncBases.set(r.id, r); }
+  if (aside.length) { await idbCommit(STORES, 'aside', aside); for (const r of aside) side.aside.set(r.id, r); }
+  localStorage.setItem(SIDE_MOVED, 'pending');
 }

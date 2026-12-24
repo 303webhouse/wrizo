@@ -192,7 +192,9 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   const createFn = arr.slice(arr.indexOf('const handleCreate'), arr.indexOf('return (', arr.indexOf('const handleCreate')));
   // SUPERSEDED (TRUST piece D: onAuthed answers whether the device could take her) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
   if (false) ok('(E2) so does a successful account creation', /onAuthed\(res\.user\); openAsAuthed\(\);/.test(createFn), '');
-  ok('(E2) [piece D successor] so does a successful account creation (when the device could take her)', /if \(onAuthed\(res\.user, 'register'\)\) openAsAuthed\(\); else setError\(t\('authNoRoom'\)\);/.test(createFn), '');
+  // PARKED (storage step 2: the set-aside waits for the database, so onAuthed answers later and is awaited). The line as it stood, verbatim:
+  //> ok('(E2) [piece D successor] so does a successful account creation (when the device could take her)', /if \(onAuthed\(res\.user, 'register'\)\) openAsAuthed\(\); else setError\(t\('authNoRoom'\)\);/.test(createFn), '');
+  ok('(E2) [storage step 2 successor] so does a successful account creation (when the device could take her)', /if \(await onAuthed\(res\.user, 'register'\)\) openAsAuthed\(\); else setError\(t\('authNoRoom'\)\);/.test(createFn), '');
   const openFn = arr.slice(arr.indexOf('const openAsAuthed'), arr.indexOf('const handleOpen'));
   ok('(E3) that target is the resume target, else Write — the same one Open uses',
     /getResumeTarget\(\)/.test(openFn) && /navigate\(target\.route/.test(openFn) && /handleWrite\(\)/.test(openFn), '');

@@ -11,6 +11,12 @@ import type { JournalEntry } from '../../types';
 // ONE KEY PER PAGE, and storage is the only copy (nothing is held in memory). Every window of the app on this computer shares one localStorage, and a map each window kept in memory and wrote WHOLE would overwrite what another window
 // wrote, and could not drop a base another window had written (it did not know the page): a base left behind that no longer matched the last sync made the next merge show a false "both kept". So each page has its own key, each call reads and
 // writes only that key, and the small index (page ids and their sizes, oldest first, for the bound) is read again before it is changed. A write is one page's text, never the whole store.
+// ON INDEXEDDB (storage step 2) the bases are rows of the device database, under the same bounds; persistence/core.ts holds them and hands them in here (this file imports nothing of it: two checks read it alone)
+type Row = { id: string; updatedAt: string } & Record<string, unknown>;
+export interface BaseRows { get(id: string): Row | undefined; all(): Row[]; write(puts: Row[], dels?: string[]): void }
+let db: BaseRows | null = null;
+export function useBaseRows(rows: BaseRows | null): void { db = rows; }
+
 const PAGE = 'wrizo-sync-base:';
 const INDEX = 'wrizo-sync-base-index-v1';
 const MAX_ENTRIES = 100;
@@ -31,7 +37,17 @@ function writeIndex(ix: Index): void {
   try { localStorage.setItem(INDEX, JSON.stringify(ix)); } catch { /* the bound is best effort */ }
 }
 
+function writeRow(id: string, text: string): void {
+  if (text.length > MAX_CHARS) { dropSyncBase(id); return; }
+  const rows = (db as BaseRows).all().filter((r) => r.id !== id).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  let chars = rows.reduce((n, r) => n + String(r.text).length, 0) + text.length;
+  const gone: string[] = [];
+  while (rows.length && (rows.length + 1 > MAX_ENTRIES || chars > MAX_CHARS)) { const old = rows.shift() as Row; chars -= String(old.text).length; gone.push(old.id); }
+  (db as BaseRows).write([{ id, text, updatedAt: new Date().toISOString() }], gone);
+}
+
 function write(id: string, text: string): void {
+  if (db) { writeRow(id, text); return; }
   try {
     if (text.length > MAX_CHARS) { dropSyncBase(id); return; }   // one page past the whole bound keeps no base: the old rule
     localStorage.setItem(PAGE + id, text);
@@ -50,7 +66,8 @@ function write(id: string, text: string): void {
 /** The page just went dirty: keep the text it had before this edit, unless a base is already kept (the older one is the one that matters). */
 export function noteSyncBase(id: string, text: unknown): void {
   if (typeof text !== 'string') return;
-  try { if (localStorage.getItem(PAGE + id) !== null) return; } catch { return; }
+  if (db) { if (db.get(id)) return; }
+  else { try { if (localStorage.getItem(PAGE + id) !== null) return; } catch { return; } }
   write(id, text);
 }
 
@@ -58,11 +75,13 @@ export function noteSyncBase(id: string, text: unknown): void {
 export function setSyncBase(id: string, text: string): void { write(id, text); }
 
 export function getSyncBase(id: string): string | null {
+  if (db) { const r = db.get(id); return r ? String(r.text) : null; }
   try { return localStorage.getItem(PAGE + id); } catch { return null; }
 }
 
 /** Dropped whoever wrote it: this window may never have seen the page's base (another window of the app wrote it), and it is still removed. */
 export function dropSyncBase(id: string): void {
+  if (db) { const gone = [id, id + '#board'].filter((k) => (db as BaseRows).get(k)); if (gone.length) db.write([], gone); return; }
   try {
     const ids = [id, id + '#board'];   // a Board's Card marks go with its text base (boardBase.ts)
     for (const k of ids) localStorage.removeItem(PAGE + k);
@@ -73,6 +92,7 @@ export function dropSyncBase(id: string): void {
 
 /** Sign-out: nothing of the writer's stays on the device. Every base key goes, listed or not. */
 export function clearSyncBases(): void {
+  if (db) { const all = db.all().map((r) => r.id); if (all.length) db.write([], all); }
   try {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i += 1) { const k = localStorage.key(i); if (k && k.startsWith(PAGE)) keys.push(k); }
@@ -82,7 +102,7 @@ export function clearSyncBases(): void {
 }
 
 /** Test/inspection seam. */
-export function syncBaseIds(): string[] { return readIndex().map((e) => e[0]); }
+export function syncBaseIds(): string[] { return db ? db.all().sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).map((r) => r.id) : readIndex().map((e) => e[0]); }
 
 // A BOARD'S MERGE BASE. A Board is one record with its Cards inside it, so merging two devices' copies needs what the Board was when this device last synced it: otherwise "a Card she took off here" and "a Card the other device just
 // made" look the same. Kept beside the Page's text base, above ( device-local, never sent, dropped when the Board is clean, cleared at sign-out) and as MARKS only, a short hash per Card and per field: none of her words.
