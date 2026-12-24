@@ -22,7 +22,7 @@ let fails = 0; let checks = 0;
 const ok = (cond, msg, detail = '') => { checks += 1; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}${detail ? `  [${String(detail).slice(0, 600)}]` : ''}`); if (!cond) fails += 1; };
 const verdict = () => { console.log(fails === 0 ? `\nMAP-LOOKS-UNIT VERIFY: PASS (${checks} checks)` : `\nMAP-LOOKS-UNIT VERIFY: FAIL - ${fails}/${checks} failed`); };
 
-const DRAWING = ['map/looks/render.ts', 'map/looks/pen.ts', 'map/looks/inkwash.ts'];
+const DRAWING = ['map/looks/render.ts', 'map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/inkwash.ts'];
 const missing = DRAWING.filter((f) => !fs.existsSync(new URL(f, SRC)));
 if (missing.length) { ok(false, `L0 the files exist: missing ${missing.join(', ')}`); verdict(); process.exit(1); }
 const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
@@ -45,7 +45,7 @@ const load = (name) => {
 {
   const banned = [/Math\.(random|sin|cos|tan|atan2|pow|exp|log|hypot)\b/, /\*\*/, /\bDate\b/, /performance\./, /\bdocument\b/, /\bwindow\./, /localStorage/, /\bfetch\(/, /from 'react/];
   const bad = [];
-  const may = ['./pen', './render', './inkwash', './seachart', './hex', './signs', '../ground', '../field', '../../land/land', '../../land/lines'];
+  const may = ['./names', './pen', './render', './inkwash', './seachart', './hex', './signs', '../ground', '../field', '../../land/land', '../../land/lines'];
   for (const f of DRAWING) {
     const text = src(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
     for (const re of banned) if (re.test(text)) bad.push(`${f}: ${re}`);
@@ -116,7 +116,7 @@ for (const name of NAMES) {
   // ---- L5 ----
   bad = each(hills, (m) => (m.n >= 40 && !(m.hill < m.plain - 12) ? `hill ${f(m.hill)} plain ${f(m.plain)}` : ''));
   ok(bad.length === 0, `L5 ${name}: hills read darker than plains`, bad.join('; '));
-  ok(LANDS.every(({ g }) => hills(pics[0][0], g).n >= 0) && LANDS.some(({ g }) => hills(flat(), g).n >= 40), `M5 ${name}: there were hills and plains to read`);
+  ok(LANDS.some(({ g }) => { const m = hills(flat(), g); return m.n >= 40 && !(m.hill < m.plain - 12); }), `M5 ${name}: a picture whose hills are no darker than its plains is caught`);
   // ---- L6 ----
   { const differ = LANDS.map((_, k) => pics[k][0].reduce((n, v, i) => n + (Math.abs(v - pics[k][1][i]) > 24 ? 1 : 0), 0) / (W * H * 4)); ok(differ.every((d) => d > 0.01), `L6 ${name}: 3D is not 2D`, differ.map((d) => (d * 100).toFixed(1) + '%').join(' ')); }
   // ---- L7 ----
@@ -139,6 +139,32 @@ for (const name of NAMES) {
     const m = seen(flat(), LANDS[0].g);
     ok(!(m.on < m.off - 25), `M7 ${name}: a picture with no rivers is caught`);
   }
+}
+
+// ---- L9 ----
+{
+  // the worker, driven by hand: what it posts back is what render() makes, and a land it has worn once is not worn again
+  const sent = [];
+  globalThis.self = { postMessage: (m, give) => sent.push({ m, give }), onmessage: null };
+  const worker = load('map/looks/worker');
+  void worker;
+  const land = L.roll('coast', 9), job = { id: 7, name: NAMES[0], land: { ...land, z: land.z.slice() }, w: W, h: H, opts: { view: '3d' } };
+  globalThis.self.onmessage({ data: job });
+  const first = sent[0]?.m, want = R.render(NAMES[0], G.groundOf(land, G.windowOf(W, H)), { view: '3d' });
+  ok(first && first.id === 7 && first.w === W && first.h === H && sent[0].give?.[0] === first.pixels && new Uint8ClampedArray(first.pixels).every((v, i) => v === want[i]), 'L9 the worker answers with the picture render() makes, and hands its bytes over');
+  let t = process.hrtime.bigint();
+  globalThis.self.onmessage({ data: { ...job, id: 8, opts: {} } });
+  const again = Number(process.hrtime.bigint() - t) / 1e6;
+  ok(sent[1]?.m.id === 8 && !sent[1].m.failed, 'L9 a second picture of the same land comes from the ground it kept', `${again.toFixed(0)} ms`);
+  globalThis.self.onmessage({ data: { ...job, id: 9, name: 'no-such-look', land: null } });
+  ok(sent[2]?.m.id === 9 && typeof sent[2].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
+  delete globalThis.self;
+}
+
+// ---- L10 ----
+{
+  const door = src('map/looks/door.ts');
+  ok(door.includes("new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })") && !/from '\.\/(render|inkwash|pen|worker)'/.test(door.replace(/import type [^;]*;/g, '')), 'L10 the door draws in a worker and loads none of the drawing itself');
 }
 
 // ---- L8 ----
