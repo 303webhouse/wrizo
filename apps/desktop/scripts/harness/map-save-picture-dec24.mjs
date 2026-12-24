@@ -4,7 +4,7 @@
 //   V3  her places (sign and name), her scale's words, her own strokes and the Board's north mark are in it; a plain Card is not
 //   V4  keys typed while it is painted arrive at once; the page is never held for long
 //   V5  nothing is written
-//   V6  2D or 3D as the map stands, and in the look she is in: Ink and Wash, the Sea Chart, Hex flat and standing, the theme's own, Arbor with its title
+//   V6  2D or 3D as the map stands, and in the look she is in: Ink and Wash, the Sea Chart, Hex flat and standing, Machina flat and standing, Flux, Nomad, Arbor with its title
 // The pictures themselves go to $RUNNER_TEMP/suite/map-save-picture-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-save-picture-dec24.mjs
 // Verdict: `MAP-SAVE-PICTURE-DEC24 VERIFY: PASS|FAIL`.
 import fs from 'node:fs';
@@ -71,7 +71,8 @@ await withHarness(async (app) => {
   await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'sp-map', pageType: 'board', text: 'Harbour Road', boxes: ${J([META, ...PLACES, SCALE, NOTE])}, projectId: set.id, createdAt: '${AT}', origin: 'project', source: 'page' }); window.wrizoPatchEntry('sp-map', { strokes: ${J(STROKES)} }); return true; })()`);
   await sleep(400); await go();
-  await soft("typeof window.wrizoKeepLand === 'function'"); await ev("window.wrizoKeepLand('coast', 5)"); await sleep(1500); await ev('window.wrizoFlushNow(); null');
+  await soft("typeof window.wrizoKeepLand === 'function'"); await ev("window.wrizoKeepLand('coast', 5)");
+  await soft("(() => { window.wrizoFlushNow(); return !!JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'sp-map').boxes.find((b) => b.kind === 'board-meta')?.land; })()", 12000);
   const day = await ev("(() => { const d = new Date(), two = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; })()");
   // the same land and name with nothing of hers on it, for comparing
   const held = await ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'sp-map').boxes.find((b) => b.kind === 'board-meta')");
@@ -80,6 +81,7 @@ await withHarness(async (app) => {
 
   // ---- V1 to V5: Ink and Wash at 2560 ----
   await go(); await pick('ink'); await pictured('ink');
+  await sleep(2600);   // past the Board's own save of the look she chose
   const before = await stored();
   // V4: a box of our own takes the keys while the picture is painted; the longest the page was held is read from its frames
   await ev(`(() => { const t = document.createElement('textarea'); t.id = 'sp-keys'; t.style.cssText = 'position:fixed;right:8px;bottom:8px;width:120px;height:30px;z-index:99999'; document.body.appendChild(t);
@@ -98,6 +100,7 @@ await withHarness(async (app) => {
   await ev("document.getElementById('sp-keys')?.remove(); null");
   const ink = await ev(READ(0, 'ink'));
   if (ink) fs.writeFileSync(path.join(OUT, 'ink.png'), Buffer.from(await ev(BASE64(0)), 'base64'));
+  await sleep(2600);   // and past any save the press could have set off
   const after = await stored();
 
   // the bare map in the same look, reached without a reload, so that both pictures stand in one page to be compared
@@ -105,21 +108,36 @@ await withHarness(async (app) => {
   await pick('ink'); await pictured('ink');
   const bare = await save();
   const bareRead = bare.came ? await ev(READ(bare.at, 'bare')) : null;
-  const v3 = ink && bareRead ? { town: await ev(DIFF('ink', 'bare', 0.4, 0.2, 260, 200)), village: await ev(DIFF('ink', 'bare', 0.62, 0.42, 220, 170)), scale: await ev(DIFF('ink', 'bare', 0.14, 0.58, 220, 60)),
+  const bareWas = [await ev('location.hash'), !!held?.land, bare.button, bare.came, bare.said, await ev("!!document.querySelector('[data-map-looks]')")];
+  const v3 = ink && bareRead && held?.land ? { town: await ev(DIFF('ink', 'bare', 0.4, 0.2, 260, 200)), village: await ev(DIFF('ink', 'bare', 0.62, 0.42, 220, 170)), scale: await ev(DIFF('ink', 'bare', 0.14, 0.58, 220, 60)),
     north: await ev(DIFF('ink', 'bare', 0.5, 0.012, 30, 34)), road: await ev(DIFF('ink', 'bare', 0.41, 0.295, 300, 70)), ring: await ev(DIFF('ink', 'bare', 0.84, 0.5, 110, 110)), note: await ev(DIFF('ink', 'bare', 0.81, 0.105, 260, 90)) } : null;
 
   // ---- V6: each look, as the map stands ----
-  const looks = [];
+  const looks = [], land = {};
+  const photo = async (tag) => { if (await ev("!!document.querySelector('[data-map-strip]')")) { await ev("document.querySelector('[data-map-look-door]')?.click(); null"); await sleep(500); } fs.writeFileSync(path.join(OUT, `${tag}-screen.png`), Buffer.from(await app.screenshot(), 'base64')); };
+  // the land canvas the Board itself shows, as one number
+  const shownLand = () => ev("(() => { const c = document.querySelector('canvas[data-map-land]'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (Math.imul(h, 31) + d[i] + 7 * d[i + 1] + 13 * d[i + 2] + 17 * d[i + 3]) | 0; return h; })()");
   await go();
-  for (const [look, v] of [['chart', '2d'], ['hex', '2d'], ['hex', '3d'], ['theme', '2d']]) {
+  for (const [look, v] of [['chart', '2d'], ['hex', '2d'], ['hex', '3d'], ['theme', '2d'], ['theme', '3d']]) {
     await pick(look); await view(v); await pictured(look === 'theme' ? 'machina' : look);
     const s = await save(), tag = `${look}-${v}`;
     const r = s.came ? await ev(READ(s.at, tag)) : null;
     if (r) fs.writeFileSync(path.join(OUT, `${tag}.png`), Buffer.from(await ev(BASE64(s.at)), 'base64'));
     looks.push({ tag, r });
+    if (look === 'theme') { land[v] = await shownLand(); await photo(tag); }
   }
   await view('2d');
-  const flatStood = await ev("(() => { const A = window.__dots?.['hex-2d'], B = window.__dots?.['hex-3d']; if (!A || !B) return null; let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 24) n += 1; return n; })()");
+  const stood = (a, b) => ev(`(() => { const A = window.__dots?.['${a}'], B = window.__dots?.['${b}']; if (!A || !B) return null; let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 24) n += 1; return n; })()`);
+  const flatStood = await stood('hex-2d', 'hex-3d'), themeStood = await stood('theme-2d', 'theme-3d');
+  // the other rooms' own looks
+  for (const [theme, look] of [['flux', 'flux'], ['nomad', 'nomad']]) {
+    await ev(`window.wrizoTheme.set('${theme}'); null`); await sleep(400); await go(); await pick('theme'); await view('2d'); await pictured(look);
+    const s = await save(), tag = `${look}-2d`;
+    const r = s.came ? await ev(READ(s.at, tag)) : null;
+    if (r) fs.writeFileSync(path.join(OUT, `${tag}.png`), Buffer.from(await ev(BASE64(s.at)), 'base64'));
+    looks.push({ tag, r });
+    await photo(tag);
+  }
 
   // ---- the same button at 1366, and Arbor's own look with its title ----
   await app.emulateDpr(1, 1366, 768);
@@ -132,10 +150,10 @@ await withHarness(async (app) => {
   const full = [ink, ...looks.map((l) => l.r), arbor];
   ok('V1 the strip ends with Save as Picture, a mark over the words; pressed it says Saving…, then itself again (2560 and 1366)', v1?.says === 'Save as Picture' && v1.last && v1.mark && keys?.during === 'Saving…' && keys?.after === 'Save as Picture' && narrow.button?.says === 'Save as Picture' && narrow.button.shown && narrow.said?.includes('Saving…'), J([v1, keys?.during, keys?.after, narrow.button, narrow.said]));
   ok('V2 her Map\'s name and the day, 3000 × 1875, a PNG saying 300 dots to the inch', full.every((r) => r && r.name === `Harbour Road ${day}.png` && r.type === 'image/png' && r.w === 3000 && r.h === 1875 && J(r.ppm) === J([11811, 11811, 1]) && J(r.head) === J(['IHDR', 'pHYs'])), J(full));
-  ok('V3 her places, her scale\'s words, her strokes and the north mark are in it; her plain Card is not', v3 && v3.town > 800 && v3.village > 500 && v3.scale > 200 && v3.road > 500 && v3.ring > 300 && v3.north > 60 && v3.note === 0, J(v3));
+  ok('V3 her places, her scale\'s words, her strokes and the north mark are in it; her plain Card is not', v3 && v3.town > 800 && v3.village > 500 && v3.scale > 200 && v3.road > 500 && v3.ring > 300 && v3.north > 60 && v3.note === 0, J([v3, bareWas]));
   ok('V4 keys typed while it is painted arrive at once, and the page is never held for long', keys?.typed?.text === 'still writing' && keys.typed.pics === 0 && keys.typed.says === 'Saving…' && keys.gap < 700, J(keys));
   ok('V5 nothing is written', after === before && before.includes('burn this letter'), J([after === before, before.length]));
-  ok('V6 Sea Chart, Hex flat and standing and the theme\'s own look each save; standing is not the flat picture; Arbor saves at 1366', looks.every((l) => l.r) && flatStood > 100000 && !!arbor, J([looks.map((l) => [l.tag, !!l.r]), flatStood, !!arbor]));
+  ok('V6 Sea Chart, Hex and Machina flat and standing, Flux and Nomad each save; Hex standing is not flat, and Machina stands only where the screen does; Arbor saves at 1366', looks.length === 7 && looks.every((l) => l.r) && flatStood > 100000 && typeof land['2d'] === 'number' && (land['2d'] === land['3d']) === (themeStood === 0) && !!arbor, J([looks.map((l) => [l.tag, !!l.r]), flatStood, themeStood, land, !!arbor]));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 1400)}]`}`);
