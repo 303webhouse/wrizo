@@ -3,6 +3,7 @@
 //   SZ2  Arbor: the same
 //   SZ3  Flux: the same
 //   SZ4  Nomad, by night and by day: the same
+//   SZ5  a Section's name in the list is that size too, in each theme
 //   SZ0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-sizes-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['SZ1', 'SZ2', 'SZ3', 'SZ4', 'SZ0'];
+const NAMES = ['SZ1', 'SZ2', 'SZ3', 'SZ4', 'SZ5', 'SZ0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -51,21 +52,26 @@ await withHarness(async (app) => {
       const src = w.querySelector('[data-export-choose]')?.closest('.wz-export-row')?.querySelector(':scope > span:first-child');
       const plan = w.querySelector('[data-export-plan] .wz-page-setup-label');
       const margins = [...w.querySelectorAll('[data-export-setup] .wz-page-setup-label')].find((e) => /margins/i.test(e.textContent));
-      return { sources: px(src), plan: px(plan), margins: px(margins), words: [src?.textContent, plan?.textContent, margins?.textContent] }; })()`);
+      const name = w.querySelector('[data-export-part] > span');
+      return { sources: px(src), plan: px(plan), margins: px(margins), name: px(name), words: [src?.textContent, plan?.textContent, margins?.textContent, name?.textContent] }; })()`);
     if (shot) await frame(shot);
     for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await sleep(500);
     return got;
   };
   const one = (g) => !!g && !!g.sources && g.sources === g.plan && g.plan === g.margins;
+  const named = [];
 
   for (const [name, theme, label] of [['SZ1', 'machina', 'Machina'], ['SZ2', 'plateau', 'Arbor'], ['SZ3', 'flux', 'Flux']]) {
     const g = await sizes(theme, 'dark', `export-sizes-${theme}-2560`);
+    named.push({ theme, g });
     ok(`${name} ${label}: "Sources" is the size of "Include Plan" and "Margins"`, one(g), g);
   }
   const night = await sizes('nomad', 'dark', 'export-sizes-nomad-night-2560');
   const day = await sizes('nomad', 'light', 'export-sizes-nomad-day-2560');
   ok('SZ4 Nomad, by night and by day: "Sources" is the size of "Include Plan" and "Margins"', one(night) && one(day), { night, day });
+  named.push({ theme: 'nomad night', g: night }, { theme: 'nomad day', g: day });
+  ok('SZ5 a Section\'s name in the list is that size too, in each theme', named.length === 5 && named.every(({ g }) => !!g && !!g.name && g.name === g.plan), named.map(({ theme, g }) => ({ theme, name: g?.name, plan: g?.plan })));
   ok('SZ0 every page opened and every control was reached', shut.length === 0, { shut });
 });
 
