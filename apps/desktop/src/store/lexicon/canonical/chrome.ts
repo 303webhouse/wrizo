@@ -2995,6 +2995,7 @@ export const CANONICAL_CHROME = {
   worldAddEvent: "Add an Event",
   worldOtherBoard: "Show Another Board",
   worldBackNext: "{name} is back here next time.",
+  worldBuiltIn: 'Built In',
   storyBibleScene: "1 Scene",
   storyBibleScenes: "{n} Scenes",
   storyBibleMore: "More in {project}",
