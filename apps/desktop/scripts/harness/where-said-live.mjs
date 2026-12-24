@@ -222,8 +222,7 @@ await withHarness(async (app) => {
   const aim = await ev(`(() => { const e = document.querySelector('[data-name-row="Jory Oake"] [data-said-mentions]'); if (!e) return { button: null, row: document.querySelector('[data-name-row="Jory Oake"]')?.outerHTML.slice(0, 400) ?? null }; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: hit ? hit.tagName + '.' + hit.className : null }; })()`);
   await press('[data-name-row="Jory Oake"] [data-said-mentions]', 1500);
   const door = await ev("[document.querySelector('[data-said-who]')?.textContent ?? null, document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') ?? null]");
-  const state = await ev("({ tab: document.querySelector('.wz-tutor-panel')?.getAttribute('data-back-tab') ?? null, front: document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') ?? null, said: document.querySelector('[data-said]')?.getAttribute('data-said') ?? null, door: !!document.querySelector('[data-said-door]'), names: !!document.querySelector('[data-story-names]') })");
-  ok('D16 the Names tab\'s Mentions number opens that name\'s lines', J(door) === J(['Jory Oake', 'true']), { door, aim, state });
+  ok('D16 the Names tab\'s Mentions number opens that name\'s lines', J(door) === J(['Jory Oake', 'true']), { door, aim });
 
   // D17: a Page on the Shelf, and its own Board
   ids = await open({ width: 1366, height: 768, shelf: true });
@@ -258,24 +257,11 @@ await withHarness(async (app) => {
   // the menu's own cost on so long a Page: a lens opened (a plain redraw of Feedback), timed the same way
   const own = await ev(`new Promise((done) => { const head = document.querySelector('.wz-lens-head'); if (!head) { done(null); return; } const t0 = performance.now(); head.click(); const look = () => { if (document.querySelector('.wz-lens-prompts')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await sleep(1200);
-  // which piece of Feedback's leaving costs a restyle of the whole page: each taken out and put back, and the list's own put in, with a layout forced after each
-  const probe = await ev(`(() => { const body = document.querySelector('.wz-tutor-body'); if (!body) return null; const force = () => { const t = performance.now(); void document.querySelector('.forward-only-editor').offsetHeight; void getComputedStyle(document.querySelector('.forward-only-editor')).color; return Math.round(performance.now() - t); }; force(); const out = [];
-    for (const el of Array.from(body.children)) { const next = el.nextSibling; el.remove(); const off = force(); body.insertBefore(el, next); const on = force(); out.push([el.tagName.toLowerCase() + '.' + String(el.className || '').split(' ')[0], off, on]); }
-    const d = document.createElement('div'); d.className = 'wz-said'; d.innerHTML = '<input type="search" class="wz-said-find"><ul class="wz-said-rows"><li><button class="wz-said-row">x</button></li></ul>'; body.appendChild(d); out.push(['+list', force()]); d.remove(); out.push(['-list', force()]);
-    return out; })()`);
-  await sleep(600);
-  // where the time goes: the browser's own counts either side of the press, and the page's width
-  await app.cdp('Performance.enable');
-  const counts = async () => Object.fromEntries((await app.cdp('Performance.getMetrics')).metrics.filter((x) => ['ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'TaskDuration', 'LayoutCount'].includes(x.name)).map((x) => [x.name, x.value]));
-  const widthOf = () => ev("Math.round(document.querySelector('.forward-only-editor').getBoundingClientRect().width)");
-  const cBefore = await counts(), wide0 = await widthOf();
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
-  const cAfter = await counts(), wide1 = await widthOf();
-  const spent = Object.fromEntries(Object.keys(cAfter).map((k) => [k, k === 'LayoutCount' ? cAfter[k] - cBefore[k] : Math.round((cAfter[k] - cBefore[k]) * 1000)]));
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
   const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
-  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own, spent, width: [wide0, wide1], probe });
+  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
