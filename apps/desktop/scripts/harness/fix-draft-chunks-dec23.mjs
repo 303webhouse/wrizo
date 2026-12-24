@@ -8,6 +8,7 @@
 //   A4  the chunked page really is chunked, and the shadow check of the rows (window.__wzVerifyRows) finds nothing
 //   A5  what is saved is what she sees
 //   H   (Fable's (h), 2:19 pm) across a chunk's edge: Backspace at its first letter, Delete at its last, a cut across two chunks, a paste over the join, and an Undo of each
+//   F   (Fable's (f)) no line of hers stands anywhere else: every line's box is where it was, to half a pixel, at every 200th step
 //   I   (Fable's (i)) no key makes or evens a chunk: it happens at her pause, and the caret stays where it was
 // Each run also prints a hash of the whole run of states, so the same file run on the tree WITHOUT the change (where the hook means nothing) says what today's Draft did, letter for letter.
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/fix-draft-chunks-dec23.mjs
@@ -82,7 +83,12 @@ await withHarness(async (app) => {
     const r = rand(seed);
     const int = (n) => Math.floor(r() * n);
     const word = () => WORDS[int(WORDS.length)];
-    const states = [], copies = [], inner = [];
+    const states = [], copies = [], inner = [], lines = [], trail = [];
+    // every line's box on the page, measured from the editor's own corner
+    const boxes = () => ev(`(() => { const ed = document.querySelector('${ED}'); const e = ed.getBoundingClientRect(); const R = document.createRange(); const out = ['editor ' + e.width.toFixed(1) + 'x' + e.height.toFixed(1)];
+      for (const row of ed.querySelectorAll('.wz-row')) { R.selectNodeContents(row); const q = row.getBoundingClientRect(); out.push((q.left - e.left).toFixed(1) + ',' + (q.top - e.top).toFixed(1) + ',' + q.width.toFixed(1) + ',' + q.height.toFixed(1) + ' | ' + [...R.getClientRects()].map((z) => (z.left - e.left).toFixed(1) + ',' + (z.top - e.top).toFixed(1) + ',' + z.width.toFixed(1)).join(' ')); }
+      return out; })()`);
+    lines.push(await boxes());
     const chunks = await ev(`document.querySelectorAll('${ED} .wz-chunk').length`);
     let state = await ev('window.__wzState()');
     const lineStart = (t, p) => t.lastIndexOf('\n', p - 1) + 1;
@@ -141,10 +147,13 @@ await withHarness(async (app) => {
         // the row is named by its place in her words and brought to the middle first, so the press never hangs on where the last step left the scroll
         const which = r(), across = r();
         const at = await ev(`new Promise((res) => { const rows = [...document.querySelectorAll('${ED} .wz-row')]; const row = rows[Math.floor(${which} * rows.length)]; if (!row) return res(null); row.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(() => { const q = row.getBoundingClientRect(); res({ x: Math.round(q.left + 2 + ${across} * Math.min(q.width - 4, 500)), y: Math.round(q.top + Math.min(q.height - 2, 10)) }); })); })`);
+        if (at) what += ` at ${at.x},${at.y}`;
         if (at) for (let c = 1; c <= times; c++) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: c }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: c }); }
       } else { what = 'caret moved'; await put(somewhere()); }
       state = await ev('window.__wzState()');
-      states.push(`${what}\u0001${state.a},${state.f}\u0001${state.text}`);
+      states.push(`${what.replace(/ at .*/, '')}\u0001${state.a},${state.f}\u0001${state.text}`);
+      trail.push(`${i} ${what} ${state.a},${state.f} ${state.text.length} ${crypto.createHash('sha1').update(state.text).digest('hex').slice(0, 8)}`);
+      if (i % 200 === 199) lines.push(await boxes());
       if (i % 40 === 39) {
         const [a, b] = range();
         await put(a, b);
@@ -161,7 +170,7 @@ await withHarness(async (app) => {
     const saved = await ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${id}') || {}).text`);
     const mism = await ev('(window.__wzRowsMismatches || []).slice(0, 3)');
     state = await ev('window.__wzState()');
-    return { states, copies, inner, saved, chunks, mism, edges, pause, text: state.text };
+    return { states, copies, inner, saved, chunks, mism, edges, pause, lines, trail, text: state.text };
   };
 
   const all = [];
@@ -179,6 +188,10 @@ await withHarness(async (app) => {
     ok(`A4 seed ${seed}: the chunked page opens in chunks (${chunked.chunks}), and the rows' shadow check finds nothing`, chunked.chunks > 3 && flat.chunks === 0 && !chunked.mism.length && !flat.mism.length, { chunks: chunked.chunks, mism: chunked.mism });
     const e = first(flat.edges, chunked.edges);
     ok(`H seed ${seed}: ${flat.edges.length} readings across a chunk's edge are today's`, e < 0, e < 0 ? '' : { at: short(flat.edges[e])[0], flat: short(flat.edges[e])[1], chunked: short(chunked.edges[e])[1] });
+    let off = null;
+    for (let k = 0; k < Math.min(flat.lines.length, chunked.lines.length) && !off; k++) { const x = flat.lines[k], y = chunked.lines[k]; for (let j = 0; j < Math.max(x.length, y.length); j++) { const p = (x[j] ?? '').split(/[ ,|x]+/).map(Number), q = (y[j] ?? '').split(/[ ,|x]+/).map(Number); if (p.length !== q.length || p.some((v, n) => Math.abs(v - q[n]) > 0.5)) { off = { at: k * 200, row: j - 1, flat: (x[j] ?? '').slice(0, 160), chunked: (y[j] ?? '').slice(0, 160) }; break; } } }
+    ok(`F seed ${seed}: no line stands anywhere else with chunks (${flat.lines.length} measurings)`, !off, off);
+    fs.writeFileSync(path.join(dir, `trail-${seed}.txt`), flat.trail.map((l, k) => `${l}\t||\t${chunked.trail[k] ?? ''}`).join('\n'));
     ok(`I seed ${seed}: no key evened a chunk (${chunked.pause.before} rows before her pause, ${chunked.pause.after} after), and the pause moved nothing of hers`, chunked.pause.before >= 20 && chunked.pause.after <= 6 && chunked.pause.same, chunked.pause);
     ok(`A5 seed ${seed}: what is saved is what she sees`, chunked.saved === chunked.text && flat.saved === flat.text, { saved: chunked.saved?.length, seen: chunked.text.length });
     const hash = (x) => crypto.createHash('sha1').update(x.states.join('\u0002') + x.edges.join('\u0002') + x.copies.join('\u0002') + x.inner.join('\u0002')).digest('hex').slice(0, 16);
