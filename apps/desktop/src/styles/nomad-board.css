@@ -268,7 +268,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'] .wz-beginning:is(:hover, :focus-visible){ border-color:transparent; background:var(--nomad-tone-over); color:var(--nomad-act-word); }
 /* the two trays of a Map: their lines are written on the elements themselves */
 :root[data-nomad][data-theme='nomad'] :is([data-terrain-tray], [data-draw-tray]){ border-color:transparent !important; }
-:root[data-nomad][data-theme='nomad'] :is([data-terrain-more], [data-terrain-keep], [data-draw-random]){ border-color:transparent !important; border-radius:999px !important; background:var(--nomad-tone-over) !important; }
+:root[data-nomad][data-theme='nomad'] :is([data-terrain-more], [data-terrain-keep], [data-draw-random]){ border-color:transparent !important; border-radius:999px !important; background:var(--nomad-tone) !important; }
 :root[data-nomad][data-theme='nomad'] [data-terrain-land][aria-pressed='false']{ outline-color:transparent !important; }
 /* what stands before an export, and her folder's own tree: a fill of the theme's, not a box and not a grey */
 :root[data-nomad][data-theme='nomad'] :is(.reorg-bx-world, .reorg-bx-note, .wz-export-bx){ border-color:transparent; background:var(--nomad-tone); }
@@ -277,5 +277,7 @@
 @media (max-width:1599px){
   :root[data-nomad][data-theme='nomad'] .wz-export-how :is(.wz-export-parts li, .wz-export-parts label, .wz-export-row){ min-height:34px; }
   :root[data-nomad][data-theme='nomad'] .wz-export-how .wz-export-grip{ height:34px; }
-  :root[data-nomad][data-theme='nomad'] .wz-export h3.wz-export-fold{ margin-top:14px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export h3.wz-export-fold{ margin-top:10px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-head{ height:62px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-cols{ padding-top:18px; padding-bottom:12px; }
 }

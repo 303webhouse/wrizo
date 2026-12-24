@@ -29,7 +29,7 @@ function groundOf(el: HTMLElement): string {
 export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef: RefObject<HTMLElement | null> }) {
   const cell = useCell();
   const box = useRef<HTMLInputElement>(null);
-  const [at, setAt] = useState<{ left: number; top: number; width: number; height: number; ground: string; font: string; size: number } | null>(null);
+  const [at, setAt] = useState<{ left: number; top: number; width: number; height: number; ground: string; ink: string; font: string; size: number } | null>(null);
   const [value, setValue] = useState('');
   const cellKey = cell && cell.editing ? `${cell.nth}:${cell.r}:${cell.c}` : '';
   const live = useRef(cell);
@@ -47,8 +47,8 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
     setAt((p) => {
       // the page may be drawn enlarged (a zoom, or a scale), and this box stands on the window: its words are written at the size the cell's are seen at
       const near = editor as HTMLElement & { currentCSSZoom?: number }, zoom = near.currentCSSZoom || 1, scale = near.offsetWidth > 0 ? near.getBoundingClientRect().width / (near.offsetWidth * zoom) : 1;
-      const n = { left: Math.round(rect.left), top: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height), ground: groundOf(editor), font: cs.font, size: Math.round(parseFloat(cs.fontSize) * zoom * (scale > 0.2 && scale < 5 ? scale : 1) * 10) / 10 };
-      return p && p.left === n.left && p.top === n.top && p.width === n.width && p.height === n.height && p.ground === n.ground && p.font === n.font && p.size === n.size ? p : n;
+      const n = { left: Math.round(rect.left), top: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height), ground: groundOf(editor), ink: cs.color, font: cs.font, size: Math.round(parseFloat(cs.fontSize) * zoom * (scale > 0.2 && scale < 5 ? scale : 1) * 10) / 10 };
+      return p && p.left === n.left && p.top === n.top && p.width === n.width && p.height === n.height && p.ground === n.ground && p.ink === n.ink && p.font === n.font && p.size === n.size ? p : n;
     });
   }, [editorRef]);
   useLayoutEffect(() => {
@@ -134,7 +134,7 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
   if (!cell || !cell.editing || !at) return null;
   return createPortal(
     <input ref={box} className="wz-fig-cell-in" data-figure-cell-in="" aria-label="Cell" value={value}
-      style={{ position: 'fixed', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, font: at.font, fontSize: at.size, zIndex: 60 }}
+      style={{ position: 'fixed', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, color: at.ink, font: at.font, fontSize: at.size, zIndex: 60 }}
       onChange={(e) => type(e.target.value)} onKeyDown={key} onPaste={paste}
       onBlur={() => { const cur = live.current; if (cur && cur.editing) setCell({ ...cur, editing: false }); }} />,
     document.body,
