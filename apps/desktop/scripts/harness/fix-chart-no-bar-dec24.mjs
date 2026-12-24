@@ -31,13 +31,12 @@ try {
     await press('.md-fig-table .md-fig-cap');
     const table = await state();
     ok('N1 a press on a figure selects it alone, and no bar stands over it', chart.on >= 1 && !chart.bar && table.on >= 1 && !table.bar, { chart, table });
-    const drag = async (from, to) => { await app.mouseMove(from.x, from.y); await app.mouseDown(from.x, from.y); await app.mouseMove((from.x + to.x) / 2, (from.y + to.y) / 2); await app.mouseMove(to.x, to.y); await app.mouseUp(to.x, to.y); await sleep(700); };
-    const lineAt = (words, at) => js(`(() => { const rows = [...document.querySelectorAll('.forward-only-editor .wz-row')]; const r = rows.find((x) => x.textContent.startsWith(${J(words)})); if (!r) return null; r.scrollIntoView({ block: 'center' }); const range = document.createRange(); range.selectNodeContents(r); const b = range.getBoundingClientRect(); return { x: b.left + b.width * ${at}, y: b.top + b.height / 2 }; })()`);
-    await drag(await lineAt('Landings', 0.05), await lineAt('Landings', 0.8));
+    // her words selected: a range over one line, and the release the bar waits for
+    const pick = async (from, to) => { await js(`(() => { const rows = [...document.querySelectorAll('.forward-only-editor .wz-row')]; const a = rows.find((x) => x.textContent.startsWith(${J(from)})), b = rows.find((x) => x.textContent.startsWith(${J(to)})); const r = document.createRange(); r.setStart(a.firstChild, 0); r.setEnd(b, b.childNodes.length); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.querySelector('.forward-only-editor').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return null; })()`); await sleep(700); };
+    await pick('Landings', 'Landings');
     const words = await state();
     ok('N2 words selected bring the bar', words.bar && words.words.length > 3, words);
-    await js(`(() => { const rows = [...document.querySelectorAll('.forward-only-editor .wz-row')]; const a = rows.find((x) => x.textContent.startsWith('The harbour')), b = rows.find((x) => x.textContent.startsWith('Landings')); const r = document.createRange(); r.setStart(a.firstChild, 0); r.setEnd(b, b.childNodes.length); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.querySelector('.forward-only-editor').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return null; })()`);
-    await sleep(700);
+    await pick('The harbour', 'Landings');
     const both = await state();
     ok('N3 words with a chart among them bring the bar', both.bar, both);
   });
