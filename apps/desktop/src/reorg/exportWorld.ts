@@ -8,14 +8,14 @@ import { mapCast } from '../store/worldMap';
 import { buildsOf, buildsWorld, listsWho, worldCast, worldTimeline } from '../store/worldSections';
 import { changed } from '../store/worldTimeline';
 
-export type WorldCount = 'people' | 'places' | 'events' | 'changed' | 'map';
-export interface FromWorld { people: number; places: number; events: number; changed: number; map: number; at: Partial<Record<WorldCount, string>> }
+export type WorldCount = 'people' | 'places' | 'words' | 'events' | 'changed' | 'map';
+export interface FromWorld { people: number; places: number; words: number; events: number; changed: number; map: number; at: Partial<Record<WorldCount, string>> }
 
 const named = (name: string): string => name.trim().toLocaleLowerCase();   // a place counts once, on the Map and in the list (one with no name counts as itself)
 
 /** `ids`: the Sections going out, in the Doc's order (only their words say who is named). Null: nothing from her world goes. */
 export function fromWorld(ids: readonly string[]): FromWorld | null {
-  const people = new Set<string>(), events = new Set<string>(), other = new Set<string>(), places = new Set<string>(), at: FromWorld['at'] = {};
+  const people = new Set<string>(), events = new Set<string>(), other = new Set<string>(), places = new Set<string>(), words = new Set<string>(), at: FromWorld['at'] = {};
   let maps = 0;
   for (const id of ids) {
     const e = getJournalEntry(id);
@@ -31,7 +31,9 @@ export function fromWorld(ids: readonly string[]): FromWorld | null {
     if (who) {
       for (const r of worldCast(e, ids)) {
         if (!r.on) continue;
-        if (who === 'person') { people.add(r.card); at.people ??= id; } else { places.add(named(r.name) || r.card); at.places ??= id; }
+        if (who === 'person') { people.add(r.card); at.people ??= id; }
+        else if (who === 'place') { places.add(named(r.name) || r.card); at.places ??= id; }
+        else { words.add(r.card); at.words ??= id; }
         if (r.changed.length) { other.add(r.card); at.changed ??= id; }
       }
       continue;
@@ -45,5 +47,5 @@ export function fromWorld(ids: readonly string[]): FromWorld | null {
     for (const r of tl.rows) { events.add(r.card); at.events ??= id; }
     for (const [card, c] of Object.entries(changed(tl.builds, tl.events))) if (c.fields || c.gone) { other.add(card); at.changed ??= id; }
   }
-  return people.size || places.size || events.size || other.size || maps ? { people: people.size, places: places.size, events: events.size, changed: other.size, map: maps, at } : null;
+  return people.size || places.size || words.size || events.size || other.size || maps ? { people: people.size, places: places.size, words: words.size, events: events.size, changed: other.size, map: maps, at } : null;
 }

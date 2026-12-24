@@ -138,6 +138,7 @@ export const WORLD_SEARCH: Readonly<Record<string, readonly string[]>> = {
   rules: ['rules', 'magic', 'system', 'law', 'machine', 'world'],
   canon: ['canon', 'fan', 'fanfiction', 'source', 'world'],
   factions: ['factions', 'faction', 'politics', 'guild', 'allies', 'rivals', 'world'],
+  words: ['words', 'word', 'glossary', 'language', 'slang', 'world'],
 };
 export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "visual-thumbnail": ["thumbnails", "page roughs", "page layouts", "pacing"],

@@ -253,7 +253,7 @@ export function cardForms(boards: readonly BibleBoard[], boardId: string, cardId
   if (!here) return null;
   const { lists, parts } = nameLists(boards);
   const key = nameKey(here.name);
-  const listed = lists.person.has(key) || lists.place.has(key);
+  const listed = lists.person.has(key) || lists.place.has(key) || lists.word.has(key);
   const twins = listed ? named.filter((c) => nameKey(c.name) === key && (c === here || c.card.cardKind === here.card.cardKind)) : [here];
   const own = [...new Set(twins.flatMap((c) => [c.name, ...c.also]))];
   const mine = parts.get(key) ?? [];

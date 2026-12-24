@@ -15,7 +15,7 @@ export function WorldSentence({ world, onWorld }: { world: FromWorld; onWorld?: 
   const counted = (k: WorldCount, one: DeskTermId, more: DeskTermId) => (
     <button type="button" data-bx-world={k} onClick={() => onWorld?.(world.at[k]!)}>{t(world[k] === 1 ? one : more).replace('{n}', world[k].toLocaleString('en-US'))}</button>
   );
-  const listed = ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['places', 'worldPlacesOne', 'worldPlacesMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0);
+  const listed = ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['places', 'worldPlacesOne', 'worldPlacesMany'], ['words', 'worldWordsOne', 'worldWordsMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0);
   return (
     <>
       <b>{t('worldFrom')}:</b>{' '}
