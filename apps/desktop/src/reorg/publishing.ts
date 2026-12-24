@@ -7,7 +7,7 @@ import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { firstLine } from '../store/entryText';
-import { wordCount } from '../store/wordCount';
+import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { triggerDownload } from '../store/download';
 import { copyText } from '../store/clipboard';
@@ -161,7 +161,7 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
     const lifted = faced ?? (prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
-    const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
+    const words = builds ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
     const web = prose ? markdownToHtml(files.src) : '';
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
