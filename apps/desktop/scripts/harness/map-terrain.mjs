@@ -3,10 +3,12 @@
 //   T2  pressed: five lands, one of each shape, the first on the sheet, and nothing saved
 //   T3  pointing at another tries it on and leaving puts the first back; pressing makes it the one; still nothing saved
 //   T4  Randomize brings five others, the arrow the five before
-//   T5  Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
+//   T5b Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
 //   T6  the tray stands within the Board's window at 1366, clear of an open side menu, and in the middle when the menu is shut
 //   T7  the small lands take the sheet's tone
-//   T8  once a land is kept the offers are gone, and the dice tray's Terrain tab is the way back
+//   T10 Keep puts the eleven in her hand, and Undo of the first land puts them away again
+//   T9  the five small lands are drawn in the look in force: Flux's, Arbor's and Nomad's pictures in their themes (Fable, Dec 24, 12:40 am)
+//   T8b once a land is kept the offers are gone, the eleven stand, and the dice tray's Terrain tab is the way back to them and to the five
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-terrain. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-terrain.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,10 +36,11 @@ await withHarness(async (app) => {
     // every 97th pixel as it is: a dark page's colours are close together, so none is rounded off
     if (c && c.width) { const g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < g.length; i += 4 * 97) seen += g[i].toString(16); }
     return { door: !!document.querySelector('[data-beginning=terrain]'), offers: [...document.querySelectorAll('.wz-beginnings [data-beginning]')].map((b) => b.dataset.beginning), tray: !!document.querySelector('[data-terrain-tray]'), lands: [...document.querySelectorAll('[data-terrain-land]')].map((b) => [b.dataset.terrainLand, b.getAttribute('aria-pressed')]), tag: document.querySelector('[data-terrain-tag]')?.textContent ?? null, stored: meta?.land?.held ?? null, sheet: seen }; })()`);
-  const board = async (kind) => {
+  const board = async (kind, theme) => {
     await app.emulateDpr(1, 1366, 768);
     await ev("location.hash = '#/'; null"); await sleep(300);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    if (theme) await ev(`localStorage.setItem('wrizo-theme', ${J(theme)}); null`);
     await ev('window.__was = 1; null');
     await app.reload();
     await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
@@ -89,24 +92,41 @@ await withHarness(async (app) => {
   await press('[data-terrain-keep]', 600);
   await until("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mt-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held || '').length > 100", 'kept', 8000);
   await sleep(900);
+  // Keep brings the eleven, and the Board gives their column room, so the sheet is drawn again, narrower, while they stand (the brief, part D)
   const kept = await state();
   await shot('kept-1366');
+  {
+    const narrow = await ev("document.querySelector('.board-canvas > [data-map-land]')?.width ?? 0");
+    await press('[data-draw-close]', 900);
+    const wide = await state();
+    console.log(`INFO  the sheet with the eleven out ${narrow} wide, put away ${await ev("document.querySelector('.board-canvas > [data-map-land]')?.width ?? 0")}; its pixels then the ones shown: ${wide.sheet === shown}`);
+  }
   const undid = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
   await sleep(1500);
   const undone = await state();
-  ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
+  // SUCCESSOR (TUTOR-B, Dec 24; Fable, 4:13 am: "give T5 a successor that reads the kept land and not its pixels"): the eleven open beside the sheet now, and it is drawn again, narrower. The old line, verbatim:
+  // PARKED: ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
+  // one of each shape stands in the five, so the kept land's shape names which of them she picked
+  const picked_ = (back.lands.find((l) => l[1] === 'true') ?? [])[0], keptShape = (() => { try { return JSON.parse(kept.stored).shape; } catch { return null; } })();
+  ok('T5b Keep saves the land she picked; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && !!picked_ && keptShape === picked_ && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, picked: picked_, keptShape, tray: kept.tray, undid, after: undone.stored });
 
-  // a land is kept (again): nothing is offered over it, and the dice tray's Terrain tab is the way in
-  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 900);
+  // a land is kept (again): nothing is offered over it, the eleven brushes stand, and the dice tray's Terrain tab is the way back to them
+  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1500);
   const offersOverKept = (await state()).offers;
+  const afterKeep = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  await press('[data-draw-close]', 900);
   await press('[data-dice-mark]', 900);
   const tab = await rect('[data-dice-tool="terrain"]');
-  await press('[data-dice-tool="terrain"]', 1500);
+  await press('[data-dice-tool="terrain"]', 1800);
+  const eleven = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  await press('[data-draw-random]', 1500);
   const again = await state();
-  ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
+  // SUPERSEDED (Fable's brief, part D: "After Keep on a random land the same eleven stand where the five lands stood"): the tab brought the five straight back. Parked verbatim:
+  // ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
+  ok('T8b after Keep the eleven stand; the Terrain tab brings them back and their Randomize Terrain the five; nothing is offered over a land', afterKeep === 11 && !!tab && eleven === 11 && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { afterKeep, tab: !!tab, eleven, tray: again.tray, offersOverKept });
   await press('[data-terrain-close]', 600);
 
-  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500);
+  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500); await press('[data-draw-random]', 1500);
   const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
   const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
   ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
@@ -115,6 +135,27 @@ await withHarness(async (app) => {
   await press('[data-terrain-more]', 1500);
   const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
   ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  // the brushes still in her hand: the first land taken back takes them with it
+  await board('map');
+  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1800);
+  const inHand = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  await ev(`(() => { [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width)?.click(); return null; })()`);
+  await sleep(1500);
+  const bare = await state(), stood = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  ok('T10 Keep puts the eleven in her hand; Undo of that first land puts them away and offers the two doors again', inHand === 11 && stood === 0 && bare.stored === '' && bare.offers[0] === 'terrain' && bare.offers[1] === 'draw', { inHand, stood, stored: bare.stored.length, offers: bare.offers });
+
+  const looks = {};
+  for (const [theme, look] of [['flux', 'flux'], ['plateau', 'arbor'], ['nomad', 'sand']]) {
+    await board('map', theme);
+    // Arbor's room is chosen and read back, so no check depends on the hour it runs
+    if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
+    // the door is clicked as it stands: Nomad's open menu lies over the offers' first door at 1366, and the real press is T1b and T2's own
+    await ev("document.querySelector('[data-beginning=terrain]')?.click(); null");
+    await until(`[...document.querySelectorAll('[data-terrain-small]')].filter((c) => c.dataset.of === ${J(look)}).length === 5`, `five small ${look}`, 40000);
+    await shot(`small-${look}`);
+    looks[look] = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-room'), of: [...document.querySelectorAll('[data-terrain-small]')].map((c) => c.dataset.of || '') })`);
+  }
+  ok('T9 the five small lands are drawn in the look in force, in Flux, Arbor and Nomad', ['flux', 'arbor', 'sand'].every((l) => looks[l].of.length === 5 && looks[l].of.every((o) => o === l)) && looks.arbor.room === 'dark', looks);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);

@@ -56,7 +56,9 @@ function suite(css) {
   const t = (name, fn) => { try { R[name] = fn(); } catch (e) { R[name] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   t('SCOPED', () => {
     // the one exception (arbor-keyflip): the two bare ::highlight(wz-search) / ::highlight(wz-search-cur) consumers carry no scope, because an ancestor in front of a ::highlight() costs the keystroke; their colours come from the root's own custom properties (HIGHLIGHT below), and a theme with its own scoped rule (Machina, Flux) wins by specificity
-    const BARE_HL = /^::highlight\(wz-search(-cur)?\)$/;
+    // SUCCESSOR (Fable, Dec 24, 12:04 am: Search's lights are plain names, one pair a page tone; reorg/search/searchLight.ts). The former line, verbatim:
+    //> const BARE_HL = /^::highlight\(wz-search(-cur)?\)$/;
+    const BARE_HL = /^::highlight\(wz-search(-cur)?-(olive|honey)\)$/;
     const bad = rs.filter((x) => !topSplit(x.sel).every((p) => p.startsWith(AR) || BARE_HL.test(p))).map((x) => x.sel.slice(0, 80));
     return { pass: rs.length > 20 && bad.length === 0, detail: J({ rules: rs.length, bad: bad.slice(0, 4) }) };
   });
@@ -133,8 +135,12 @@ function suite(css) {
     // [successor] the same, with the dark page's letters black, for the found word and for the one she is on
     const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*#3A4322/.test(x.body) && /--wz-search-hl-ink:\s*#F6F1E4/.test(x.body) && /--wz-search-edge:\s*#241912/.test(x.body))
       && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#000000/.test(x.body) && /--wz-search-hl-cur-ink:\s*#000000/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
-    const hit = rs.some((x) => x.sel === '::highlight(wz-search)' && /background-color:\s*var\(--wz-search-hl, transparent\)/.test(x.body));
-    const cur = rs.some((x) => x.sel === '::highlight(wz-search-cur)' && /background-color:\s*var\(--wz-search-hl-cur, transparent\)/.test(x.body));
+    // SUCCESSOR (Fable, Dec 24, 12:04 am: Search's lights are plain names, one pair a theme and page tone; reorg/search/searchLight.ts). The former lines, verbatim:
+    //> const hit = rs.some((x) => x.sel === '::highlight(wz-search)' && /background-color:\s*var\(--wz-search-hl, transparent\)/.test(x.body));
+    //> const cur = rs.some((x) => x.sel === '::highlight(wz-search-cur)' && /background-color:\s*var\(--wz-search-hl-cur, transparent\)/.test(x.body));
+    const plain = (name, bg) => rs.some((x) => x.sel === `::highlight(${name})` && x.body.includes(`background-color:${bg}`) && !x.body.includes('var('));
+    const hit = plain('wz-search-olive', '#3A4322') && plain('wz-search-honey', '#C9A46B');
+    const cur = plain('wz-search-cur-olive', '#3A4322') && plain('wz-search-cur-honey', '#C9A46B');
     const none = !rs.some((x) => /[^\s]\s+::highlight\(|\S::highlight\(/.test(x.sel));
     return { pass: vars && hit && cur && none, detail: J({ vars, hit, cur, none }) };
   });
@@ -185,8 +191,12 @@ const MUT = [
   ['a canvas group head lets its buttons squeeze the name again', 'ROOM', (t) => t.replace(".wz-back-boardhead > .wz-back-boardname{ flex:1 1 calc(100% - 64px);", () => ".wz-back-boardhead > .wz-back-boardname{ flex:1 1 auto;")],
   ['the Free Write tabs lose the zoomed edge', 'FREEWRITE', (t) => t.replace('left:var(--arbor2-drawer-zx, 100%)', () => 'left:var(--arbor2-drawer-r, 0px)')],
   ['the Free Write panel is not capped', 'FREEWRITE', (t) => t.replace('max-height:38%', () => 'max-height:100%')],
-  ['the highlight is scoped by an ancestor again', 'HIGHLIGHT', (t) => t.replace('\n::highlight(wz-search){', () => `\n${AR} ::highlight(wz-search){`)],
-  ['the highlight loses its custom property', 'HIGHLIGHT', (t) => t.replace('var(--wz-search-hl-cur, transparent)', () => 'rgba(201, 164, 107, .7)')],
+  // SUCCESSOR (Fable, Dec 24, 12:04 am: Search's lights are plain names, one pair a page tone; reorg/search/searchLight.ts). The former line, verbatim:
+  //> ['the highlight is scoped by an ancestor again', 'HIGHLIGHT', (t) => t.replace('\n::highlight(wz-search){', () => `\n${AR} ::highlight(wz-search){`)],
+  ['the highlight is scoped by an ancestor again', 'HIGHLIGHT', (t) => t.replace('\n::highlight(wz-search-olive){', () => `\n${AR} ::highlight(wz-search-olive){`)],
+  // SUCCESSOR (Fable, Dec 24, 12:04 am: Search's lights are plain names, one pair a page tone; reorg/search/searchLight.ts). The former line, verbatim:
+  //> ['the highlight loses its custom property', 'HIGHLIGHT', (t) => t.replace('var(--wz-search-hl-cur, transparent)', () => 'rgba(201, 164, 107, .7)')],
+  ['a highlight reads a custom property again', 'HIGHLIGHT', (t) => t.replace('::highlight(wz-search-cur-olive){ background-color:#3A4322', () => '::highlight(wz-search-cur-olive){ background-color:var(--wz-search-hl-cur)')],
   ['a locked tab is not greyed', 'LOCKED', (t) => t.replace('opacity:.45; filter:saturate(.35);', () => 'opacity:1; filter:saturate(.35);')],
   // PARKED (with the OPENER line above). The two originals, verbatim:
   // ['the open Tutor opener goes brass again', 'OPENER', (t) => t.replace(/(wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\{ background:)#6B7A3A; border-color:#6B7A3A/, (m, a) => a + 'var(--brass); border-color:var(--brass)')],

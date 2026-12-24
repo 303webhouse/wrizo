@@ -53,16 +53,23 @@ const CENSUS = {
   'mobile/addNote.ts': [1, 'a NEW note is born with its own settings: no marks yet'],
   'nomad/keep.ts': [1, 'spreads the entry\'s settings, sets nomadSky'],
   'store/builtSources.ts': [1, 'withBuilt spreads the base; the copy goes out and is not saved'],
-  'pages/PageEditor.tsx': [2, 'patchPageSettings spreads the base; the other removes one key by rest'],
+  // SUCCESSORS (Fable, Dec 24, L114's join: each new writer read, each spreads the Page's own settings whole). The former lines, verbatim:
+  //> 'pages/PageEditor.tsx': [2, 'patchPageSettings spreads the base; the other removes one key by rest'],
+  //> 'reorg/docKindActs.ts': [1, 'base is the Page\'s settings spread over the floor'],
+  //> 'store/carryPageSettings.ts': [3, 'the one carry itself; the third line is Both Right\'s carry, run on what the others leave and spreading it (store/carryKept.ts)'],
+  'pages/PageEditor.tsx': [3, 'patchPageSettings spreads the base; one removes one key by rest; takeOver spreads the settings and marks a World Section as hers (TRUST)'],
+  'reorg/TimelineShows.tsx': [1, 'spreads the Section\'s settings, sets builds (what she let in to her Timeline)'],
+  'reorg/WhatShows.tsx': [1, 'spreads the Section\'s settings, sets builds (what she let in to her Characters)'],
+  'store/notesImport.ts': [1, 'a NEW Page made from a note: spreads its own settings, sets its name'],
   'reorg/backMenu/myPresetMake.ts': [1, 'spreads the Page\'s settings, then the preset\'s own fields'],
-  'reorg/docKindActs.ts': [1, 'base is the Page\'s settings spread over the floor'],
+  'reorg/docKindActs.ts': [2, 'base is the Page\'s settings spread over the floor; and a NEW World Section, its settings spread, builds set'],
   'reorg/docSettings.ts': [3, 'base is the Page\'s settings spread over the floor (each of the three)'],
   'reorg/exportMemory.ts': [1, 'wholePageSettings spreads the Page\'s settings'],
   'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
   'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
   // SUCCESSOR (TRUST's Both Right, Dec 23; MOBILE-B read both writers: each spreads the settings it was given, so neither can drop `marks`). The former line, verbatim:
   //> 'store/carryPageSettings.ts': [2, 'the one carry itself'],
-  'store/carryPageSettings.ts': [3, 'the one carry itself; the third line is Both Right\'s carry, run on what the others leave and spreading it (store/carryKept.ts)'],
+  'store/carryPageSettings.ts': [4, 'the one carry itself; the third line is Both Right\'s carry, the fourth a World Section\'s, each run on what the others leave and spreading it (store/carryKept.ts, store/carryBuilds.ts)'],
   'store/continuityKept.ts': [1, 'spreads the Page\'s settings, sets continuityKept (Both Right, on a Page that stands alone)'],
   'store/grafts.ts': [1, 'spreads the entry\'s settings, sets hiddenPlanCards'],
   'store/partMarks.ts': [2, 'sets or removes `marks` and nothing else'],
@@ -203,7 +210,7 @@ async function checks(over = {}, srcOver = {}) {
     ok('C1 every file that writes `pageSettings` is listed, with its count and why it cannot drop `marks`', extra.length === 0 && wrong.length === 0, { extra, wrong: wrong.map((k) => `${k} ${got[k]}/${want[k]}`) });
     const syncApply = files['store/persistence/syncApply.ts'] ?? '', journal = files['store/persistence/journal.ts'] ?? '';
     ok('C2 the four places two devices meet in syncApply and the one in saveJournalEntry all run the one carry', (syncApply.match(/carryPageSettings\(/g) ?? []).length === 4 && /carryPageSettings\(next, stored\)/.test(journal), [(syncApply.match(/carryPageSettings\(/g) ?? []).length]);
-    ok('C3 saveJournalEntry\'s guard runs the carry on a Page that holds marks (a writer that rebuilds its settings cannot drop them)', /stored\?\.pageSettings\?\.marks\)\s*\{\s*const sky = carryPageSettings\(next, stored\)/.test(journal));
+    ok('C3 saveJournalEntry\'s guard runs the carry on a Page that holds marks (a writer that rebuilds its settings cannot drop them)', /stored\?\.pageSettings\?\.marks(?: \|\| stored\?\.pageSettings\?\.\w+)*\)\s*\{\s*const sky = carryPageSettings\(next, stored\)/.test(journal));   // (Dec 24: others may stand after it in the guard; before, `marks` was the last)
     const carry = files['store/carryPageSettings.ts'] ?? '';
     ok('C4 carryPageSettings runs the marks carry after the other two', /import \{ carryMarks \}/.test(carry) && /carryMarks\(/.test(carry));
     ok('C5 "Set as my default" never takes a Page\'s marks (its road names none: the strip is carryMarks.ts\'s withoutMarks, and the egress census keeps the roads clean)', /return withoutMarks\(dress as PageSettings\)/.test(files['store/pageDefaults.ts'] ?? '') && !/\bmarks\b/.test((files['store/pageDefaults.ts'] ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
@@ -294,7 +301,9 @@ const MUTANTS = [
   ['a split gives the tail every mark', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right: [...left, ...right] };') }, null, /^P1\b/],
   ['an empty list leaves an empty key behind', { 'partMarks.ts': mut('store/partMarks.ts', 'if (!base || had === undefined) return base;\n    const { marks, ...rest } = base; void marks;\n    return rest as unknown as S;', 'return { ...(base ?? {}), marks: [] } as unknown as S;') }, null, /^P8\b/],
   ['a new writer of pageSettings appears unlisted', {}, { 'reorg/newWriter.ts': 'export const w = (e) => { e.pageSettings = { margins: 1 }; };\n' }, /^C1\b/],
-  ['saveJournalEntry\'s guard forgets marks', {}, { 'store/persistence/journal.ts': mut('store/persistence/journal.ts', ' || stored?.pageSettings?.marks) {', ') {') }, /^C3\b/],
+  // SUCCESSOR (Fable, Dec 24: a World Section's own settings stand after her marks in the guard). The old line, verbatim:
+  //> ['saveJournalEntry\'s guard forgets marks', {}, { 'store/persistence/journal.ts': mut('store/persistence/journal.ts', ' || stored?.pageSettings?.marks) {', ') {') }, /^C3\b/],
+  ['saveJournalEntry\'s guard forgets marks', {}, { 'store/persistence/journal.ts': mut('store/persistence/journal.ts', ' || stored?.pageSettings?.marks || stored?.pageSettings?.builds) {', ' || stored?.pageSettings?.builds) {') }, /^C3\b/],
   ['a place two devices meet stops running the carry', {}, { 'store/persistence/syncApply.ts': mut('store/persistence/syncApply.ts', 'const sky = carryPageSettings(inc, loc);', 'const sky = null;') }, /^C2\b/],
   ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutMarks(dress as PageSettings);', 'return dress as PageSettings;') }, /^C5\b/],
   ['a split-off Part inherits the marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'kind, marks, ...rest }', 'kind, ...rest }') }, /^C6\b/],

@@ -48,7 +48,7 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
   useEffect(() => {
     const c = canvas.current, w = Math.round(at), h = Math.round(at / 1.6);
     if (!c || w <= 0 || night === null) return;
-    const sharp = Math.min(2, window.devicePixelRatio || 1), how = { ...(view ? { view } : {}), night };
+    const sharp = Math.min(2, window.devicePixelRatio || 1), how = { ...(view ? { view } : {}), night, ...(growth === undefined ? {} : { cover: growth }) };
     if (live) {
       // under the brush: drawn straight onto the sheet, in Machina's lines; a look of her own comes back when she lifts
       c.width = Math.round(w * sharp); c.height = Math.round(h * sharp);
@@ -63,7 +63,7 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
       c.getContext('2d')!.drawImage(picture, 0, 0);
     }
     c.dataset.painted = String((painted.current += 1));
-  }, [held, live, at, view, night]);
+  }, [held, live, at, view, night, growth]);
   return (
     <>
       <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />

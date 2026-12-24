@@ -81,6 +81,8 @@ export function joinCuts(root: ParentNode): void {
 
 /** Put one seam into `row` before its character `col` (the row's own text, the end guard not counted). */
 function insertAt(row: HTMLElement, col: number, seam: HTMLElement): void {
+  // a figure's row is one block (store/figureDraw.ts): its seam stands above the whole of it, never inside the drawing
+  if (col <= 0 && row.querySelector(':scope > .md-fig')) { row.insertBefore(seam, row.firstChild); return; }
   const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
   let acc = 0;
   for (let n = w.nextNode(); n; n = w.nextNode()) {

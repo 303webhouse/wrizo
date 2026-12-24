@@ -208,8 +208,16 @@
 /* C10 (Nick, Dec 2; Fable, Dec 3): the found word is solid and edged - brass on the dark page, deep brass on the light page; the list's mark above follows the room (its panel) */
 :root[data-theme='machina']{ --wz-search-hl:#E8C45C; --wz-search-hl-ink:#1C1C1C; --wz-search-hl-cur:#E8C45C; --wz-search-hl-cur-ink:#1C1C1C; --wz-search-edge:#FFFFFF; }
 :root[data-theme='machina'][data-page='light']{ --wz-search-hl:#7A5400; --wz-search-hl-ink:#FFFFFF; --wz-search-hl-cur:#7A5400; --wz-search-hl-cur-ink:#FFFFFF; --wz-search-edge:#1C1C1C; }
-::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); color:var(--wz-search-hl-ink, currentColor); text-decoration:underline 2px var(--wz-search-edge, transparent); }
-::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); color:var(--wz-search-hl-cur-ink); text-decoration:underline 4px var(--wz-search-edge, transparent); }
+/* SEARCH'S NAMES, one pair a theme and page tone, each with its plain colour (MOBILE-B; Fable, Dec 24: a rule that reads var() costs 17 elements on every first key). The variables above stay the record; highlight-rules-unit holds the two the same. reorg/search/searchLight.ts picks the pair. Machina's and Nomad's: */
+::highlight(wz-search-brass){ background-color:#E8C45C; color:#1C1C1C; text-decoration:underline 2px #FFFFFF; }
+::highlight(wz-search-cur-brass){ background-color:#E8C45C; color:#1C1C1C; text-decoration:underline 4px #FFFFFF; }
+::highlight(wz-search-bronze){ background-color:#7A5400; color:#FFFFFF; text-decoration:underline 2px #1C1C1C; }
+::highlight(wz-search-cur-bronze){ background-color:#7A5400; color:#FFFFFF; text-decoration:underline 4px #1C1C1C; }
+/* Flux's two (its colours are declared in 24-reorg-flux.css, the variables highlight-rules-unit holds these to) */
+::highlight(wz-search-glow){ background-color:#00C2FF; color:#04141A; text-decoration:underline 2px #E8F6FA; }
+::highlight(wz-search-cur-glow){ background-color:#00C2FF; color:#04141A; text-decoration:underline 4px #E8F6FA; }
+::highlight(wz-search-deep){ background-color:#005A7D; color:#FFFFFF; text-decoration:underline 2px #042632; }
+::highlight(wz-search-cur-deep){ background-color:#005A7D; color:#FFFFFF; text-decoration:underline 4px #042632; }
 /* AN ASSET ONTO A PART (reorg/assetConnect.ts): a Part row under an asset drag wears a dashed edge (a shape, never colour alone; not brass, which
    marks the Part she is on); the line below the list says what happened, inside the drawer, so the page never moves. */
 [data-theme='machina'] .reorg-parts-row.is-drop{ outline:1px dashed var(--text-hi); outline-offset:-3px; }

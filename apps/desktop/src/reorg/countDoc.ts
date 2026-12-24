@@ -1,0 +1,67 @@
+// THE COUNT OF WHAT GOES OUT (page numbers S3, then Contents; Fable, Dec 23): the chosen Sections laid as the Word file sets them and walked into pages, one Section to a slice after her words are up. Publish
+// draws its pages from it; a Contents takes each Section's page from it (Publish and the Word file; the PDF sets its own face and reads its own pages).
+import { framed, framesOf, holds } from '../components/usePageBreaks';
+import { pageAt, paginate, type PartPages, type RunPart } from '../store/pageBreaks';
+import { LetterPage, chainKey, docRun, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { WORD_FACE } from '../store/pageGeometry';
+import { ensureFaceLoaded } from '../store/fontRoster';
+import { readFigures, type Figure } from '../store/figures';
+import { figureBlocks } from '../store/pageFigures';
+import { endUnits, noteRule, sectionNotes, type SectionNotes } from '../store/pageNotes';
+import { buildsContents, contentsRows } from '../store/builtSources';
+import { getJournalEntry } from '../store/persistence';
+
+const SLICE_ROWS = 50;
+const KEEP = 64;
+const kept = new Map<string, Laid>();   // Sections as last laid, by chain, dress and words: a tick or a second opening lays nothing again
+
+export interface DocCount { list: DocPart[]; texts: string[]; figures: Figure[][]; noted: (SectionNotes | null)[]; parts: RunPart[]; paged: { parts: PartPages[]; total: number } }
+
+/** Count the Sections `ids` of `entryId`'s Doc, in that order. Null: nothing to lay with (no editor up), a Section that is gone, or `stale` said stop. */
+export async function countDoc(entryId: string, ids: readonly string[], stale: () => boolean = () => false): Promise<DocCount | null> {
+  const ed = document.querySelector<HTMLElement>('.forward-only-editor');
+  const chain = ed && liveChain(ed);
+  if (!chain || !ids.length) return null;
+  const sections = docRun(entryId);
+  const list = ids.map((id) => sections.parts.find((s) => s.id === id)).filter((s): s is DocPart => !!s);
+  if (list.length !== ids.length) return null;
+  const later = () => new Promise<void>((r) => { window.setTimeout(r, 0); });
+  const key = chainKey(chain);
+  await Promise.all([...new Set([WORD_FACE, ...list.map((p) => p.face)])].map((f) => ensureFaceLoaded(f).then(() => document.fonts.load(`16px ${familyOf(f)}`)).catch(() => undefined)));
+  if (stale()) return null;
+  // a Contents lists what goes out after it, a line each
+  const texts = list.map((p) => { const e = getJournalEntry(p.id); return e && buildsContents(e) ? contentsRows(p.id, list).map((r) => r.name).join('\n') : p.text; });
+  const frames = framesOf(sections.title, list, texts);
+  const laid: (Laid | null)[] = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const p = list[i]!;
+    if (!holds(p, texts[i]!)) { laid.push(null); continue; }
+    const dress = dressOf(p.setup, p.face, p.points), k = `${key}|${dressKey(dress)}\u0000${texts[i]}`;
+    let got = kept.get(k);
+    if (!got) {
+      const page = new LetterPage(chain, key, dress);
+      try {
+        page.setLines(texts[i]!.split('\n'));
+        while (!page.measureSome(SLICE_ROWS)) { await later(); if (stale()) return null; }
+        got = page.laid() ?? { lines: [], units: [] };
+      } finally { page.destroy(); }
+      kept.set(k, got);
+      if (kept.size > KEEP) kept.delete(kept.keys().next().value!);
+    }
+    laid.push(got);
+    await later(); if (stale()) return null;
+  }
+  const figures = texts.map((t) => readFigures(t));
+  const noted = list.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face) : null));
+  // a figure is as tall as the file sets it, and whole (store/pageFigures.ts), and a footnote takes its page's foot (store/pageNotes.ts): the same measures as Revise's
+  const parts: RunPart[] = list.map((p, i) => {
+    const its = laid[i], f = frames[i]!;
+    return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
+  });
+  const tail = parts.map((x) => x.units.length > 0).lastIndexOf(true);
+  if (tail >= 0) parts[tail] = { ...parts[tail]!, units: [...parts[tail]!.units, ...endUnits(noted, texts[tail]!.length)] };
+  return { list, texts, figures, noted, parts, paged: paginate(parts) };
+}
+
+/** The page each Section starts on, counting from the file's first page. */
+export const startPages = (c: DocCount): Map<string, number> => new Map(c.list.map((p, i) => [p.id, c.paged.parts[i]!.before + pageAt(c.paged.parts[i]!.breaks, 0)]));

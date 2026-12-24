@@ -567,7 +567,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
               ); })}
-              {ownInk.length > 0 && <BoardOwnInk strokes={ownInk} width={W} height={H} />}
+              {ownInk.length > 0 && <BoardOwnInk strokes={ownInk} width={W} height={H} look={lookInForce(tryLook ?? land?.look, theme)} />}
             </div>
           )}
         </div>

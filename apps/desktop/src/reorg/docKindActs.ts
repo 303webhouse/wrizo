@@ -6,6 +6,7 @@ import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
 import { ensureDoc, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
 import { setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
+import { buildsOf } from '../store/worldSections';
 import {
   PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, quickPreset, specialName, specialOf, specialTemplate,
   type DocStyle, type PageSetupPatch, type Preset, type SpecialKind,
@@ -71,6 +72,41 @@ export function addSpecialPart(entryId: string, kind: SpecialKind): SpecialResul
   if (!id) return { ok: false, reason: 'no-doc' };
   const setup = pageSetupFor(style);
   if (setup) patchSetup(id, setup);
+  return { ok: true, id, made: true };
+}
+
+/** A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts): one of each kind a Doc, at the front after the Special Parts that lead it (the brief: "after the Title Page and Contents"); the Timeline at the
+ *  back, before the sources. It is made with no words: what it shows is worked out from the Board and from what the other Sections say. */
+export function addWorldSection(entryId: string, kind: 'characters' | 'timeline', boardId: string, name: string): SpecialResult {
+  if (!getJournalEntry(entryId)) return { ok: false, reason: 'unknown' };
+  const doc = ensureDoc(entryId);
+  if (!doc.ok) return { ok: false, reason: 'no-doc' };
+  const parts = partsOfDoc(doc.docId);
+  const have = parts.find((p) => buildsOf(getJournalEntry(p.id))?.kind === kind);
+  if (have) return { ok: true, id: have.id, made: false };
+  let afterId: string | null = null;
+  for (const p of parts) {
+    const s = specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template });
+    // characters: after the Special Parts that lead; the timeline: after every Part before the first sources
+    if (kind === 'characters' ? s && s !== 'sources' && s !== 'appendix' : s !== 'sources') afterId = p.id; else break;
+  }
+  const id = newPart(doc.docId, { afterId, name, template: null, level: 0 });
+  if (!id) return { ok: false, reason: 'no-doc' };
+  const setup = pageSetupFor(styleOf(entryId));
+  if (setup) patchSetup(id, setup);
+  const made = getJournalEntry(id);
+  if (made) saveJournalEntry({ ...made, pageSettings: { ...PAGE_SETTINGS_FALLBACK, ...made.pageSettings, builds: { kind, board: { id: boardId, at: new Date().toISOString() } } } });
+  return { ok: true, id, made: true };
+}
+
+/** THE BIO, AS A SECTION OF ITS OWN (the brief: "A copy of that Page's words, without her comments and marks"), after the Characters Section; an ordinary Section from then on, with nothing linking it back. */
+export function addBioSection(castId: string, bioId: string, name: string): SpecialResult {
+  const bio = getJournalEntry(bioId), doc = ensureDoc(castId);
+  if (!bio || !doc.ok) return { ok: false, reason: 'unknown' };
+  const id = newPart(doc.docId, { afterId: castId, name, template: null, level: 0 });
+  if (!id) return { ok: false, reason: 'no-doc' };
+  const made = getJournalEntry(id);
+  if (made) saveJournalEntry({ ...made, text: bio.text ?? '' });   // her words alone: comments and highlights are kept beside a Page's words, never in them
   return { ok: true, id, made: true };
 }
 

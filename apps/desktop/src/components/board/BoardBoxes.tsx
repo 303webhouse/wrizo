@@ -9,6 +9,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
+import { whenLent } from '../../store/mapLines';
 import { notecardExcerpt } from './geometry';
 import { chipHtml } from './tagChips';
 import { useTagPress } from './useTagPress';
@@ -21,7 +22,7 @@ import { useTickPress } from './useTickPress';
 // re-normalized at port time so sheetW = the box's own pixel width). -------
 /** VISUAL 1a.3 - a Board's OWN drawing (the row's strokes, normalised by the Board's width as its cards are), painted for a reader that does not draw: the Board beside a page. Layout px,
  *  so a transform that zooms the canvas magnifies the lines as it magnifies the cards. Takes no pointer. */
-export function BoardOwnInk({ strokes, width, height }: { strokes: Stroke[]; width: number; height: number }) {
+export function BoardOwnInk({ strokes, width, height, look }: { strokes: Stroke[]; width: number; height: number; /** the look on its land, for her rivers, roads and borders */ look?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -33,12 +34,19 @@ export function BoardOwnInk({ strokes, width, height }: { strokes: Stroke[]; wid
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const dark = darkSheetInk(canvas);
-    const paint = () => { for (const s of strokes) renderStroke(ctx, s, width, inkColor(), undefined, dark); };
+    const paint = () => { const dark = darkSheetInk(canvas); for (const s of strokes) renderStroke(ctx, s, width, inkColor(), undefined, dark, look); };
     paint();
     // lettering painted before the page face arrived is painted once more
     if (strokes.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, width, height); paint(); });
-  }, [strokes, width, height]);
+    // a look's picture brings her ink's colour with it (map-looks.css): painted again when one is laid on the Board or taken off (MAPS)
+    const again = () => { ctx.clearRect(0, 0, width, height); paint(); }, papered = new MutationObserver(again);
+    if (canvas.parentElement) papered.observe(canvas.parentElement, { childList: true });
+    // a map's lines are in the look's own hand: painted again when it arrives, and when Nomad's room turns
+    if (!strokes.some((s) => s.line)) return () => papered.disconnect();
+    const off = whenLent(again), mo = new MutationObserver(again);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-room'] });
+    return () => { papered.disconnect(); off(); mo.disconnect(); };
+  }, [strokes, width, height, look]);
   return <canvas ref={ref} aria-hidden="true" className="wz-board-own-ink" style={{ position: 'absolute', top: 0, left: 0, width, height, zIndex: 99999, pointerEvents: 'none' }} />;
 }
 
@@ -123,8 +131,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait,
 }: {
+  portrait?: React.ReactNode;   // her Portrait, a House's mark or a kept person at the Card's left (reorg/boardFace.tsx); absent, the Card is as it always was
   fromPage?: string | null;   // a Place Card's Page (Studio): drawn as a chip under her words by CSS, as `prompt` is, so it is never her text
   onTag?: (tag: string) => void;   // a press on a chip opens that tag's view; absent where a chip is no door
   onTick?: (line: number) => void;   // T6: a press on a tick box turns that line's mark over; absent where the Board cannot be edited
@@ -180,6 +189,15 @@ export function BoardTextBox({
         <div className="board-pin-badge">{t('boardPortedBadge')}</div>
         <div className="board-pin-title">{title || t('boardThreadUntitled')}</div>
         {excerpt && <div className="board-pin-excerpt">{excerpt}</div>}
+      </div>
+    );
+  }
+  if (portrait) {
+    // the face at the left and her words beside it; textContent stays her stored words (the face holds no text), and the whole Card is measured, so it grows to hold both
+    return (
+      <div ref={faceRef} className="board-text board-face-card" data-talk-card={talk ? '' : undefined} style={typeStyle} data-prompt={prompt ?? undefined} data-studio-from={fromPage ?? undefined} data-marked={textMarks?.length ? '' : undefined}>
+        {portrait}
+        <div className="board-face-words" dangerouslySetInnerHTML={words()} />
       </div>
     );
   }

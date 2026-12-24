@@ -148,7 +148,9 @@ const migrateSrc = srcR('apps/server/src/migrate.ts') || '';
 // TRUST (Dec 3): `shape` (a line's two ends: its path and look; Fable accepted no new words) and `letter` (her words in a balloon; the sentence says them) are VISUAL's, allowed before they land. PARKED, the old line verbatim:
 //   const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press'];
 // SUCCESSOR:
-const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter'];
+// SUPERSEDED (Fable, Dec 24, L114: a line on her map may be a river, a road or a border, Nick's yes of Dec 23; it says how the line is drawn, so it is part of "each line's path and look"). The former line, verbatim:
+//   const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter'];
+const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter', 'line'];
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 

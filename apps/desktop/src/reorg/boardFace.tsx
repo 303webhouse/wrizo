@@ -1,0 +1,42 @@
+import type { Box } from '../types';
+import { liveBoxes } from '../store/boxTombstones';
+import { rowsOfCard } from '../store/cardKinds';
+import { isPictureField } from '../store/peoplePickers';
+import { isKept, keptOf } from '../store/keptPerson';
+import { sizeAt } from '../store/sizeAt';
+import { useFileUrl } from '../store/useFileUrl';
+import { faceKind } from './CardFields';
+import { KeptFigure } from './KeptFigure';
+
+// THE FACE ON A BOARD'S CARD (PRESETS-B; Fable, Dec 24, 1:51 am: "yes, faces on Board Cards, pictures and kept persons alike"). Only where the Portrait holds something: a Person's picture or kept person, a House's
+// mark. A Card whose Portrait holds nothing is drawn as it always was. A Card too narrow to give the words 140 px beside the face shows none. Drawn only: opening a Board saves nothing.
+export interface BoardFace { kind: 'person' | 'house'; file?: string; kept?: unknown }
+
+export function boardFaces(boxes: readonly Box[], boardId: string): Map<string, BoardFace> {
+  const live = liveBoxes(boxes as Box[]), out = new Map<string, BoardFace>();
+  for (const card of live) {
+    // only a Card with something in a picture field is looked at further: this is read again as she drags, over every Card of the Board
+    if (card.kind !== 'text' || !card.cardKind || !Object.entries(card.fields ?? {}).some(([id, v]) => isPictureField(id) && v && typeof v === 'object')) continue;
+    const kind = faceKind(live, card);
+    if (kind !== 'person' && kind !== 'house') continue;
+    const value = rowsOfCard(live, card).find((r) => isPictureField(r.id))?.value;
+    if (!value || typeof value !== 'object') continue;
+    if (isKept(value)) { if (kind === 'person' && keptOf(value)) out.set(card.id, { kind, kept: value }); continue; }
+    const file = value.e === boardId ? live.find((x) => x.id === value.b)?.file : undefined;
+    if (file) out.set(card.id, { kind, file });
+  }
+  return out;
+}
+
+const WORDS_LEAST = 140, GAP = 10;
+/** is this Card wide enough (px) for the face and 140 px of words beside it */
+export const faceFits = (cardW: number, padX: number, winW: number): boolean => cardW - 2 * padX - 2 - GAP - sizeAt(winW, 42, 72) >= WORDS_LEAST;
+
+export function BoardFaceMark({ face }: { face: BoardFace }) {
+  const url = useFileUrl(face.file);
+  return (
+    <span className="wz-bc-face" data-bc-face={face.kind} aria-hidden="true">
+      {face.kept ? <KeptFigure value={face.kept} /> : url ? <img src={url} alt="" draggable={false} /> : null}
+    </span>
+  );
+}

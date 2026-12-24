@@ -1,4 +1,5 @@
-import { buildsItself, citedBy, withBuilt } from '../store/builtSources';
+import { countDoc, startPages } from './countDoc';
+import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
@@ -22,11 +23,13 @@ import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
 import type { PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers } from './footnotes';
-import { liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
+import { castFigures, liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
+import { castEntries } from '../store/worldSections';
 import { readyArt } from '../store/figureArt';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
 import { stripLine } from '../store/markRuns';
+import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
@@ -60,6 +63,8 @@ export interface PubViewPart extends PubPart {
   figures?: readonly OutFigure[];
   /** its web markup with the figures' places still held, to be laid again once their images are had */
   webHeld?: string;
+  /** a Section that builds itself, built again from what is chosen: its figures and held markup with it (Characters with portraits), or the ones it had would stand against the new words */
+  builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string; figures?: readonly OutFigure[]; webHeld?: string } | null;
 }
 
 export interface PubDoc {
@@ -70,12 +75,22 @@ export interface PubDoc {
   /** what the file is called */
   name: string;
   parts: PubViewPart[];
+  /** her Comments' words, by the number each one's ends carry in the parts (only in a Doc read for the Word file with her Comments) */
+  comments?: string[];
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
 const guideFor = (id: string): Guide => GUIDES[styleGuideOf(id) ?? ''] ?? 'None';
 const NONE: { figures: OutFigure[] } = { figures: [] };
+// The reading page keeps her characters (its page breaks are found in them): her note lines and each [^label] in her words are wrapped, so that the pages can set the notes where the file sets them
+// (reorg/publishPages.ts). With no pages laid they read as they always did.
+function viewOf(printed: string, draw: (text: string) => string, noted: boolean): string {
+  const read = noted ? readNotes(printed) : null;
+  if (!read || !read.notes.length) return draw(printed);
+  const words = draw(writeMarkers(read.body, read.notes.map((n) => n.label), noteMarker)).replace(/\u0001([\w-]+)\u0002/g, '<sup class="wz-pub-ref" data-note="$1">[^$1]</sup>');
+  return `${words}<span class="wz-pub-defs">${decorateMarkdownForCard(printed.slice(read.body.length), null)}</span>`;
+}
 const figureWords = (): FigureWords => ({ picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
 
 // a Title Page is the page's own dialect (centred lines), so Word reads it as prose does
@@ -99,14 +114,18 @@ const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && 
 
 /** What Before You Export reads (reorg/beforeExportRules.ts): each Part of the Doc in its order, with its number, its heading and whether it has no words. Light: no markup is built. */
 export function publicationFacts(entryId: string): BxPart[] {
-  return publicationList(entryId).rows.map((r) => {
+  const { rows } = publicationList(entryId);
+  // a Contents that fills itself has its rows to send: it is not a Section with no words
+  const named = rows.map((r) => ({ id: r.id, name: getJournalEntry(r.id)?.pageSettings?.name?.trim() ?? '', level: r.level }));
+  return rows.map((r) => {
     const e = getJournalEntry(r.id);
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || isEmptyPart(e, wordCount(exportPageFiles(e).txt)) };
+    const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
   });
 }
 
-/** The Doc this page is a Part of, read from the store (the caller flushes the open page's typing first). Null: no such page. */
-export function readPublication(entryId: string): PubDoc | null {
+/** The Doc this page is a Part of, read from the store (the caller flushes the open page's typing first). Null: no such page. With `said`, her Comments go with the words, for the Word file alone: their ends are written into a copy of each Part's words and their own words are gathered there (store/commentAnchors.ts). */
+export function readPublication(entryId: string, said?: string[]): PubDoc | null {
   const e0 = getJournalEntry(entryId);
   if (!e0) return null;
   const set = e0.projectId ? getProject(e0.projectId) : null;
@@ -121,7 +140,8 @@ export function readPublication(entryId: string): PubDoc | null {
     const hers = getJournalEntry(r.id);
     if (!hers) return;
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
-    const builds = buildsItself(hers), e = builds ? withBuilt(hers, cited) : hers;
+    const builds = buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : hers;
+    const e = said && !builds ? withComments(made0, said) : made0;
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !e.pageSettings?.template);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
@@ -130,7 +150,15 @@ export function readPublication(entryId: string): PubDoc | null {
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
     const body = nb && nb.notes.length > 0 ? writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) : out;
     const from = { ...counters };   // Publish's reading page counts the same figures again, from the same number
-    const lifted = prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE };
+    // Characters with portraits go out person by person, each with their picture (TRUST's castEntries); chosen again, the same person is the same figure, so a picture already fetched stays
+    const faces = new Map<string, OutFigure>();
+    const facedFor = (ids?: readonly string[]) => {
+      const made = builds ? castFigures(castEntries(hers, ids), figureWords(), stripLine) : null;
+      if (made) made.figures = made.figures.map((f) => { const key = `${f.id ?? ''}\n${f.said}`; return faces.get(key) ?? (faces.set(key, f), f); });
+      return made;
+    };
+    const faced = facedFor();
+    const lifted = faced ?? (prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
@@ -139,18 +167,51 @@ export function readPublication(entryId: string): PubDoc | null {
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: !prose ? esc(files.txt) : lifted.figures.length === 0 ? decorateMarkdownForCard(printed, null) : putFigures(decorateMarkdownForCard(liftFigures(printed, guideFor(e.id), from, figureWords()).text, null), lifted.figures, 'html', inlineHtml),
+      view: faced ? putFigures(decorateMarkdownForCard(faced.text, null), faced.figures, 'html', inlineHtml) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
       empty: builds ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
+      ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),
-      ...(builds ? { builds: (chosen: readonly string[]) => { const made = withBuilt(hers, chosen); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
+      ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
+        const made = withBuilt(hers, chosen, ids);
+        if (!made.text) return null;
+        const cast = facedFor(ids), f = exportPageFiles(cast ? { ...made, text: cast.text } : made), held = markdownToHtml(f.src);
+        if (!cast) return { md: f.md, txt: f.txt, src: f.src, html: held, figures: undefined, webHeld: undefined };
+        const put = (s: string, how: 'md' | 'txt' | 'html') => putFigures(s, cast.figures, how, inlineHtml);
+        return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
+      } } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
     });
   });
+  // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
+  const named = parts.map((p) => ({ id: p.id, name: p.name, level: p.level }));
+  for (const p of parts) {
+    if (!p.contents) continue;
+    const toc = contentsRows(p.id, named);
+    if (!toc.length) continue;
+    p.empty = false;
+    p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
+  }
   const title = made && set ? set.title : null;
-  return { docId: made && set ? set.id : null, title, name: title ?? parts[0]?.heading ?? '', parts };
+  return { docId: made && set ? set.id : null, title, name: title ?? parts[0]?.heading ?? '', parts, ...(said ? { comments: said } : {}) };
+}
+
+/** A Page with her Comments' ends written into a copy of its words; a screenplay or a Board has none to carry. */
+const withComments = (e: JournalEntry, said: string[]): JournalEntry =>
+  e.pageType === 'script' || e.pageType === 'board' ? e : { ...e, text: anchorComments(e, (note) => said.push(note) - 1) };
+
+/** Her Comments on what this Doc can send: `any` at all (the window shows its line only then), and how many go with what is ticked: the Parts she has not left out, and the pages she attached. */
+export function commentsOf(entryId: string, doc: PubDoc, off: ReadonlySet<string>, attached: ReadonlySet<string>): { any: boolean; going: number } {
+  const on = (e: JournalEntry | null | undefined): number => (!e || e.pageType === 'script' || e.pageType === 'board' || buildsItself(e) ? 0 : commentCount(e));
+  let any = false, going = 0;
+  for (const p of doc.parts) { const n = on(getJournalEntry(p.id)); any ||= n > 0; if (!off.has(p.id)) going += n; }
+  for (const a of docAssetsOf(entryId)) {
+    if (a.boxId || !attached.has(attachKey(a))) continue;
+    const n = on(getJournalEntry(a.entryId)); any ||= n > 0; going += n;
+  }
+  return { any, going };
 }
 
 /** The open page's own Plan as the file carries it (item 5a): the rows of the board its Plan tab shows, hidden cards left out, in her order and indents. Null: no board, or nothing on it. Read at the moment of export, so a row she moved while the sheet was open is as she left it. */
@@ -176,9 +237,10 @@ function assetSrc(a: { entryId: string; boxId?: string }, untitled: string): { s
   return { src: e, title: (e.pageSettings?.name ?? '').trim() || firstLine(e.text ?? '').trim() || untitled };
 }
 
-function assetOut(a: { entryId: string; boxId?: string }, untitled: string): DocxAsset | null {
-  const s = assetSrc(a, untitled);
-  if (!s) return null;
+function assetOut(a: { entryId: string; boxId?: string }, untitled: string, said?: string[]): DocxAsset | null {
+  const found = assetSrc(a, untitled);
+  if (!found) return null;
+  const s = said && !a.boxId ? { ...found, src: withComments(found.src, said) } : found;
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
   const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
   const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
@@ -198,12 +260,12 @@ export function attachables(entryId: string, untitled: string): Array<{ key: str
 
 /** The assets she ticked, as the file carries them (item 5b; stage menus A4: attached only if she chooses, never by default): the Doc's OWN assets (docSettings `assets`, reorg/docSettings.ts) whose key is in `picked`, in the order they joined
  *  the Doc. Null: none ticked, none left, or a loose page (it has no Doc-level assets). Read at the moment of export. */
-export function publicationAttach(entryId: string, label: string, untitled: string, picked: ReadonlySet<string>): PubAttach | null {
+export function publicationAttach(entryId: string, label: string, untitled: string, picked: ReadonlySet<string>, said?: string[]): PubAttach | null {
   if (picked.size === 0) return null;
   const items: PubAsset[] = [];
   for (const a of docAssetsOf(entryId)) {
     if (!picked.has(attachKey(a))) continue;
-    const out = assetOut(a, untitled);
+    const out = assetOut(a, untitled, said);
     if (out) items.push(out);
   }
   return items.length === 0 ? null : { label, items };
@@ -282,7 +344,10 @@ async function withArt(doc: PubDoc, ids: readonly string[] | null, attach: PubAt
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
   await withArt(doc, ids, attach);
-  const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach);
+  // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
+  const chosen = chosenParts(doc.parts, ids);
+  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id)) : null;
+  const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach, doc.comments, counted ? startPages(counted) : undefined);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 

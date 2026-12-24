@@ -12,7 +12,11 @@ export interface Art { jpeg: Uint8Array; w: number; h: number }
 /** The two things a file may have to say of a picture. */
 export interface FigureWords { picture: string; missing: string }
 export interface OutFigure {
-  kind: 'table' | 'chart' | 'picture';
+  /** 'portrait': a person of a Characters page with their picture (the words are `said`, the picture `id`) */
+  kind: 'table' | 'chart' | 'picture' | 'portrait';
+  /** a portrait: the person's lines as the page writes them, and the same with every mark taken out */
+  said?: string;
+  plain?: string;
   above: CaptionLine[];
   below: CaptionLine[];
   /** the column names; empty when the figure has none to show */
@@ -90,7 +94,22 @@ const htmlLines = (lines: CaptionLine[], cls: string): string => lines.map((l) =
 /** Markdown and plain text hold no image: a picture is named where it stood, by its Description. */
 const named = (f: OutFigure): string => (f.kind === 'picture' ? `[${f.words.picture}${f.alt ? `: ${f.alt}` : ''}]` : '');
 
+/** A person of a Characters page: their lines, and their picture's file where they have one (store/cast.ts castEntries). */
+export interface Faced { text: string; portrait: string | null }
+
+/** CHARACTERS WITH PORTRAITS IN HER FILES (EXPORT; Fable, Dec 24): a marker for each person, a blank line apart, and each person as a figure of their own, so that every file sets the picture beside the
+ *  words as the page does. It takes no figure number. Null: no portrait among them, and the page goes out as its words, as before. */
+export function castFigures(people: readonly Faced[] | null, words: FigureWords, strip: (line: string) => string): { text: string; figures: OutFigure[] } | null {
+  if (!people?.some((p) => p.portrait)) return null;
+  const figures = people.map((p): OutFigure => {
+    const plain = p.text.split('\n').map((l) => strip(l)).join('\n');
+    return { kind: 'portrait', above: [], below: [], head: [], rows: [], right: [], part: 1, alt: plain.split('\n')[0]!.trim(), words, said: p.text, plain, ...(p.portrait ? { id: p.portrait.replace(/^file:/, '') } : {}) };
+  });
+  return { text: figures.map((_, i) => figureMarker(i)).join('\n\n'), figures };
+}
+
 export function figureMd(f: OutFigure): string {
+  if (f.kind === 'portrait') return f.said ?? '';
   const cell = (c: string) => c.replace(/\|/g, '\\|');
   const row = (r: string[]) => `| ${r.map(cell).join(' | ')} |`;
   const columns = f.head.length || (f.rows[0]?.length ?? 0);
@@ -100,6 +119,7 @@ export function figureMd(f: OutFigure): string {
 }
 
 export function figureTxt(f: OutFigure): string {
+  if (f.kind === 'portrait') return f.plain ?? '';
   const all = [...(f.head.length ? [f.head] : []), ...f.rows];
   const wide = (s: string) => [...s].length;
   const widths = all.reduce<number[]>((w, r) => { r.forEach((c, k) => { w[k] = Math.max(w[k] ?? 0, wide(c)); }); return w; }, []);
@@ -114,6 +134,12 @@ export const jpegUrl = (bytes: Uint8Array): string => `data:image/jpeg;base64,${
 
 /** `inline` is the web writer's own reader of a line's marks (reorg/publishingHtml.ts inlineHtml), so a cell's bold is bold here too. A picture whose image is not asked for yet is an empty frame naming its file. */
 export function figureHtml(f: OutFigure, inline: (s: string) => string): string {
+  if (f.kind === 'portrait') {
+    // her picture beside the person's lines; one without keeps the place, empty (components/CastBody.tsx). One not asked for yet is a frame naming its file, for the screen to fill
+    const size = 'width="72" height="96"';   // the page's 4.5 x 6 em, for a place that reads no style (a paste)
+    const pic = !f.id || f.art === null ? '' : f.art ? `<img src="${jpegUrl(f.art.jpeg)}" alt="${escH(f.alt)}" ${size}>` : `<img data-fig-file="${escH(f.id)}" data-fig-missing="" alt="${escH(f.alt)}" ${size}>`;
+    return `<figure class="wz-fig wz-cast-entry"><div class="wz-cast-picture">${pic}</div><div class="wz-cast-words">${(f.said ?? '').split('\n').map((l) => `<div>${inline(l)}</div>`).join('')}</div></figure>`;
+  }
   const cell = (tag: 'th' | 'td', c: string, k: number) => `<${tag}${f.right[k] ? ' class="num"' : ''}>${inline(c)}</${tag}>`;
   const wide = f.part < 1 ? ` style="width:${Math.round(f.part * 100)}%"` : '';
   const body = f.kind === 'picture'
@@ -139,5 +165,11 @@ export function putFigures(written: string, figures: readonly OutFigure[], forma
   return whole.replace(MARKER, (_m, i: string) => laid(i));
 }
 
+/** The rows of people with portraits, as the page sets them (styles/29-plan-sources.css); a page with them takes these, a page with figures the rules above. */
+export const CAST_CSS = 'figure.wz-cast-entry{display:flex;align-items:center;gap:1.2em;margin:0 0 1em}.wz-cast-picture{flex:0 0 4.5em;height:6em}.wz-cast-picture img{display:block;width:100%;height:100%;object-fit:cover}.wz-cast-words{flex:1 1 auto;min-width:0}';
+
 /** The web page a file holds, given the figure rules only when it holds a figure (every other page is written as before). */
-export const withFigureStyle = (page: string): string => (page.includes('<figure class="wz-fig">') ? page.replace('</style>', () => `${FIGURE_CSS}</style>`) : page);
+export const withFigureStyle = (page: string): string => {
+  const rules = `${page.includes('<figure class="wz-fig">') ? FIGURE_CSS : ''}${page.includes('<figure class="wz-fig wz-cast-entry">') ? CAST_CSS : ''}`;
+  return rules ? page.replace('</style>', () => `${rules}</style>`) : page;
+};

@@ -42,13 +42,23 @@
 .forward-only-editor .md-fig-quiet{ font-size:.85em; color:color-mix(in srgb, currentColor 65%, transparent); font-style:normal; user-select:none; }
 .forward-only-editor .md-fig-quiet::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
 .forward-only-editor .md-fig-quiet--table::before{ content:attr(data-w) ' ' attr(data-no) '. ' attr(data-t); }
-.forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; }
 .forward-only-editor .md-fig-th{ font-weight:600; }
 .forward-only-editor .md-fig-td{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .forward-only-editor .md-fig-td::before{ content:attr(data-t); }
-.forward-only-editor .md-fig-rule, .forward-only-editor .md-fig-foot{ position:relative; }
-.forward-only-editor .md-fig-rule::after{ content:''; position:absolute; left:0; right:0; top:50%; border-top:2px solid color-mix(in srgb, currentColor 55%, transparent); }
-.forward-only-editor .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); }
+/* A TABLE AS A BOOK SETS IT (Fable, Dec 24, 12:40 am, from NOMAD's walk): one rule under the head row and one at the foot, and no band of its own for either. The line of dashes and the closing fence stand at no height (the drawing's lines for them too), the rule below shares their height out; PARKED 2026-12-24 (INK): the head row's 1px line, a 1lh band with a 2px rule at its middle, and a 1lh band with a rule at its top, as they stood:
+   .md-fig-tr{ border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }  .md-fig-rule::after{ content:''; position:absolute; left:0; right:0; top:50%; border-top:2px solid color-mix(in srgb, currentColor 55%, transparent); }  .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); } */
+.forward-only-editor .md-fig-table .md-fig-th{ border-bottom:2px solid color-mix(in srgb, currentColor 55%, transparent); }
+.forward-only-editor .md-fig-table .md-fig-tr:has(+ .md-fig-foot){ border-bottom:1px solid color-mix(in srgb, currentColor 40%, transparent); }
+.forward-only-editor .md-fig-table .md-fig-rule, .forward-only-editor .md-fig-table .md-fig-foot{ height:0; }
+/* A TABLE FILLS ITS BLOCK (Fable, Dec 24): a line of the page can't stand lower than a line, so the dashes and the closing fence keep theirs under the drawing, and the drawing shares the whole height among the lines that are seen: one for the caption, up to 1.45 for each row.
+   PARKED 2026-12-24 (INK's rule of the same night, which took the two rows' height and not their lines', so two empty lines stood under every table): .wz-row:has(> .md-fig-zero){ height:0; min-height:0; overflow:hidden; } */
+.forward-only-editor .md-fig-table > .md-fig-art{ display:flex; flex-direction:column; height:calc(var(--n) * 1lh); }
+.forward-only-editor .md-fig-table .md-fig-cap{ flex:none; }
+.forward-only-editor .md-fig-table .md-fig-tr{ flex:1 1 0; height:auto; max-height:1.45lh; align-items:center; }
+.forward-only-editor .md-fig-table .md-fig-facts{ height:0; }
+.forward-only-editor .md-fig-foot{ position:relative; }
+.forward-only-editor .md-fig-chart .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); }
 .forward-only-editor .md-fig-bar{ display:grid; grid-template-columns:30% minmax(0, 1fr) 4em; align-items:center; gap:0 .6em; }
 .forward-only-editor .md-fig-bar::before{ content:attr(data-t); overflow:hidden; text-overflow:ellipsis; }
 .forward-only-editor .md-fig-bar::after{ content:attr(data-v); text-align:right; }
