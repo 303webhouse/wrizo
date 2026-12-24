@@ -193,7 +193,10 @@ function place(side: Side, at: Point, box: FloatBox, way: 'low' | 'high' | 'besi
 // stands; when it fits only the other way, it opens that way; when it fits neither, it opens BESIDE the point: its near side edge at the ring, toward the side with more room in its margin (never over
 // her words), standing wherever it fits between the top bar and the foot, BESIDE_CLEAR from each. Only where the window cannot hold it is it cut (mend I's fade and bar). Measured once the menu is open
 // (what it holds: its height as drawn plus what its scroller hides); once beside, it stays there until her next press. A margin narrower than BESIDE_MIN beside the point keeps the rule. nomad-n2-beside J4-J6
-const BESIDE_CLEAR = 16, BESIDE_MIN = 200;
+// PARKED, NOT DELETED (Dec 23): const BESIDE_CLEAR = 16, BESIDE_MIN = 200;   (Nick's Decision 4: under 200 px beside the point it opens the roomier way)
+// AS WIDE AS A MENU MAY BE AT LEAST (Fable, Dec 23, 10:04 am: the menu that "now and then comes up 151 wide at 1366"). With 200 to 239 beside its point it stood there, squeezed, and whether it had them turned on whether the rail had folded away
+// when it was measured. Since a long tab takes the column over its point (overBox), there is a better place for it. nomad-menu-width-dec23.mjs
+const BESIDE_CLEAR = 16, BESIDE_MIN = FLOAT_MIN;
 const PANEL_OF: Record<Side, string> = { left: '.wz-sliver-panel', right: '.wz-tutor-panel' };
 const lastAt: Partial<Record<Side, Point>> = {};
 /** Between the top bar's foot and the corner signs' top, BESIDE_CLEAR from each. */

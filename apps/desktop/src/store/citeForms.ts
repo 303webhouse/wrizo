@@ -41,12 +41,13 @@ function chicago(r: Reference, page: string, later: boolean): string {
   const press = [r.publisher, r.year].filter(Boolean).join(', '), imprint = press ? ` (${press})` : '';
   if (r.kind === 'article') {
     const number = [r.volume, r.issue ? `${r.volume ? 'no.' : ', no.'} ${r.issue}` : ''].filter(Boolean).join(r.volume ? ', ' : '');
-    const where = `*${r.container}*${number ? (r.volume ? ` ${number}` : number) : ''}${r.year ? ` (${r.year})` : ''}`, pages = page || r.pages;
-    return end(`${lead}${titled(r, r.title, ',')} ${[`${where}${pages ? `: ${pages}` : ''}`, address(r)].filter(Boolean).join(', ')}`);
+    // with no journal named, nothing stands for it and the title takes no comma
+    const where = `${r.container ? `*${r.container}*` : ''}${number ? (r.volume && r.container ? ` ${number}` : number) : ''}${r.year ? `${r.container || number ? ' ' : ''}(${r.year})` : ''}`, pages = page || r.pages;
+    return end(`${lead}${titled(r, r.title, r.container ? ',' : '')} ${[`${where}${pages ? `: ${pages}` : ''}`, address(r)].filter(Boolean).join(', ')}`);
   }
   if (r.kind === 'chapter') {
     const eds = r.editors.length && r.authors.length ? `, ed. ${listed(r.editors.map(full), 'and')}` : '';
-    return end(`${lead}${titled(r, r.title, ',')} in *${r.container}*${eds}${imprint}${page ? `, ${page}` : ''}`);
+    return end(`${lead}${titled(r, r.title, r.container ? ',' : '')}${r.container ? ` in *${r.container}*` : ''}${eds}${imprint}${page ? `, ${page}` : ''}`);
   }
   if (r.kind === 'web') {   // no published example was to hand for a web page: it follows the article's order
     const month = MONTHS[Number(r.month) - 1], when = month ? `${month}${r.day ? ` ${r.day}` : ''}, ${r.year}` : r.year;
@@ -54,6 +55,9 @@ function chicago(r: Reference, page: string, later: boolean): string {
   }
   return end(`${lead}*${r.title}*${imprint}${page ? `, ${page}` : ''}`);
 }
+
+/** The name as it stands in her own sentence (family names; with none, the title cut short). */
+export const citeName = (r: Reference): string => { const names = named(r).map((a) => a.family); return names.length ? listed(names, 'and') : brief(r.title); };
 
 /** What the cite reads as. `later`: a Chicago note for a source already cited (the short form). */
 export function citeOf(r: Reference, ask: CiteAsk): string {

@@ -181,7 +181,17 @@ async function checks(src) {
   const readers = [];
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && p !== FILE && /from '[^']*store\/marks'|from '\.\/marks'|from '\.\.\/store\/marks'|pageSettings\??\.marks|\.marks\b.*pageSettings/.test(lf(fs.readFileSync(p, 'utf8')))) readers.push(path.relative(SRC, p)); });
   walk(SRC);
-  ok('P3: NOTHING WRITES A MARK until its screens exist: no other file in src reads the module or `pageSettings.marks`', readers.length === 0, readers);
+  // TIP 0 (INK, Dec 23; Fable's brief of 8:30 am): the files that may READ the engine or `pageSettings.marks` are the five tip 0 gave a door (the Undo step's types, the join of two devices, a Section's split and join, saveJournalEntry's guard, the key's type); nothing else, and NOTHING MAKES A MARK until the screens exist: none of them calls makeMark or addMark.
+  const TIP0 = ['store/carryMarks.ts', 'store/markActs.ts', 'store/partMarks.ts', 'store/persistence/journal.ts', 'types/page.ts'];
+  // PARKED (tip 0's line, Dec 23, verbatim; tip 1 gives the marks their screens, so the allow-list grows by the three files that press and draw):
+  //   const strangers = readers.filter((r) => !TIP0.includes(r.split(path.sep).join('/')));
+  //   const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8'))));
+  //   ok('P3: NOTHING MAKES A MARK until its screens exist: only tip 0\'s five files read the module or `pageSettings.marks`, and none of them calls makeMark or addMark', strangers.length === 0 && makers.length === 0, { strangers, makers }); void readers;
+  // SUCCESSOR (tip 1, Dec 23): the readers are tip 0's five and tip 1's three (the list of her presses, the drawing, the open Page's state); the ONE place a mark is made is `paint` in store/markOps.ts (a press she made), and nothing else calls makeMark or addMark.
+  const TIP1 = ['store/markOps.ts', 'store/markDraw.ts', 'store/markState.ts'];
+  const strangers = readers.filter((r) => ![...TIP0, ...TIP1].includes(r.split(path.sep).join('/')));
+  const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8')))).map((r) => r.split(path.sep).join('/'));
+  ok('P3: a mark is made in ONE place, a press she makes (store/markOps.ts paint): only tip 0\'s five files and tip 1\'s three (markOps, markDraw, markState) read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && makers.length === 1 && makers[0] === 'store/markOps.ts', { strangers, makers }); void readers;
 
 
   // X  THE SIX

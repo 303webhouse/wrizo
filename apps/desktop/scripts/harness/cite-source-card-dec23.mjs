@@ -34,7 +34,9 @@ try {
     const e = await addList('sc-bib', BIB);
     const book = e && e.cards.find((c) => c.text.startsWith('Dock rules')), art = e && e.cards.find((c) => c.text.startsWith('Tides'));
     ok('S1 an imported file makes Source Cards, each detail in its box, and the Board knows the kind and its twelve boxes', !!e && e.cards.length === 2 && !!book && book.kind === 'source' && q(book.fields) === q({ 'src-type': 'Book', 'src-authors': 'Vale, Mira', 'src-year': '2020', 'src-title': 'Dock rules', 'src-publisher': 'Quay Press' }) && !!art && art.fields['src-volume'] === '12(3)' && art.fields['src-pages'] === '41–58' && !!e.def && e.def.name === 'Source' && e.def.fields.length === 12, e);
-    ok('S2 the Section and the Card read as they did before', !!e && e.text === 'Cole, B. (2019). Tides. *Harbour Studies*, *12*(3), 41–58.\nVale, M. (2020). *Dock rules*. Quay Press.' && !!book && book.text.split('\n')[1] === 'Vale, Mira' , e && [e.text, book && book.text]);
+    // PARKED (Fable, Dec 23, 7:22 am: a filled Source Card's words are its title and nothing else). The old line, verbatim:
+    // ok('S2 the Section and the Card read as they did before', !!e && e.text === 'Cole, B. (2019). Tides. *Harbour Studies*, *12*(3), 41–58.\nVale, M. (2020). *Dock rules*. Quay Press.' && !!book && book.text.split('\n')[1] === 'Vale, Mira' , e && [e.text, book && book.text]);
+    ok('S2 the Section reads as before; a filled Source Card says its title and nothing else', !!e && e.text === 'Cole, B. (2019). Tides. *Harbour Studies*, *12*(3), 41–58.\nVale, M. (2020). *Dock rules*. Quay Press.' && !!book && book.text === 'Dock rules' , e && [e.text, book && book.text]);
     const l = await addList('sc-list', LIST);
     ok('S3 a pasted plain list becomes Source Cards with empty boxes: her lines as typed, nothing guessed', !!l && l.cards.length === 2 && l.cards.every((c) => c.kind === 'source' && c.fields === null) && q(l.cards.map((c) => c.text).sort()) === q(LIST.split('\n').sort()), l);
     await open(e && e.board, "!!document.querySelector('[data-box-id]')");

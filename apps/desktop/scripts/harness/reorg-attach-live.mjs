@@ -14,6 +14,7 @@
 //   AT7  an asset that is gone is not offered and not attached (the card tombstoned on its board); a page ticked earlier is still ticked on the next opening; and with the switch off, or in a theme where the reorg is not drawn, no list stands
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-attach-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { outOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -72,7 +73,9 @@ const addAssets = async (app) => {
 const sheet = async (app, on) => { await app.evalJs(on ? press('.reorg-top .desk-mode-tab[data-mode-key="publish"]') : press('[data-pub-back]')); await sleep(500); };
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
 const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(450); };
-const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(press('[data-pub-export="md"]')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
+// PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
+// const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(press('[data-pub-export="md"]')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
+const exportMd = async (app) => { await app.evalJs(CATCH); await app.evalJs('window.__pbBlobs.length = 0; null'); await app.evalJs(outOf('md')); await sleep(300); const b = await app.evalJs('window.__pbBlobs'); return b.length === 1 ? b[0].text : b; };
 const tickBy = (key) => press(`[data-attach="${key}"] input[type=checkbox]`);
 const K_NOTE = 'at-note|', K_BOARD = 'at-board|', K_CARD = 'at-board|c1';
 
@@ -163,11 +166,19 @@ await withHarness(async (app) => {
   await app.evalJs(tickBy(K_NOTE)); await sleep(200); await app.evalJs(tickBy(K_BOARD)); await sleep(250); await flushed();
   const ex3 = await app.evalJs(EXP);
   const dump = JSON.stringify(ex3);
+  // PARKED (SCRIPT, Dec 23; going out through the Export window also remembers the way out, export.last, as Nick asked), the old lines verbatim:
+  // ok('AT5 the ticks are REMEMBERED per Doc: ticking stores exactly { export: { attach: [...] } } in the list\'s order on the Doc\'s record (assets untouched) and no entry changes (no new key); closing the sheet and opening it again finds them ticked; unticking the last leaves no attach key (never [] and never null)',
+  // JSON.stringify(ex1) === JSON.stringify({ export: { attach: [K_NOTE] }, assets: 3 }) && JSON.stringify(ex2) === JSON.stringify({ export: { attach: [K_NOTE, K_BOARD] }, assets: 3 })
+  // && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
+  // && Array.isArray(reopened) && reopened.map((r) => r.on).join(',') === 'true,true,false'
+  // && ex3.export === 'absent' && ex3.assets === 3 && !dump.includes('null') && !dump.includes('[]'),
+  // { ex1, ex2, ex3, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), reopened });
+  const noLast = (d) => { const c = JSON.parse(JSON.stringify(d || {})); if (c.export) { delete c.export.last; if (!Object.keys(c.export).length) delete c.export; } return c; };
   ok('AT5 the ticks are REMEMBERED per Doc: ticking stores exactly { export: { attach: [...] } } in the list\'s order on the Doc\'s record (assets untouched) and no entry changes (no new key); closing the sheet and opening it again finds them ticked; unticking the last leaves no attach key (never [] and never null)',
-    JSON.stringify(ex1) === JSON.stringify({ export: { attach: [K_NOTE] }, assets: 3 }) && JSON.stringify(ex2) === JSON.stringify({ export: { attach: [K_NOTE, K_BOARD] }, assets: 3 })
+    JSON.stringify(noLast(ex1)) === JSON.stringify({ export: { attach: [K_NOTE] }, assets: 3 }) && JSON.stringify(noLast(ex2)) === JSON.stringify({ export: { attach: [K_NOTE, K_BOARD] }, assets: 3 })
     && JSON.stringify(s0[0]) === JSON.stringify(s1[0]) && JSON.stringify(k0) === JSON.stringify(k1)
     && Array.isArray(reopened) && reopened.map((r) => r.on).join(',') === 'true,true,false'
-    && ex3.export === 'absent' && ex3.assets === 3 && !dump.includes('null') && !dump.includes('[]'),
+    && (ex3.export === 'absent' || noLast(ex3).export === undefined) && ex3.assets === 3 && !dump.includes('null') && !dump.includes('[]'),
     { ex1, ex2, ex3, entriesSame: JSON.stringify(s0[0]) === JSON.stringify(s1[0]), keysSame: JSON.stringify(k0) === JSON.stringify(k1), reopened });
 
   const after = await app.evalJs(PAGE);

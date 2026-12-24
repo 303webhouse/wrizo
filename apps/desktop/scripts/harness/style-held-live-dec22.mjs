@@ -113,6 +113,20 @@ try {
       await click('[data-text-fold="pagesetup"]', 800);
       const page = await ev(ZONE('pagesetup'));
       const paperSizes = await ev(SIZES);
+      const foot = await ev(`(() => { const z = document.querySelector('[data-text-fold-body="pagesetup"] .wz-page-setup'); if (!z) return null; const a = z.querySelector('[data-setup-apply]'), f = z.querySelector('[data-switch=footers]'), d = [...z.querySelectorAll('button')].find((b) => /default/i.test(b.textContent)); if (!a || !f || !d) return null;
+        const r = (e) => e.getBoundingClientRect(); return { underFooters: r(a).top >= r(f).bottom - 1, overDefault: r(d).top >= r(a).bottom - 1, atRight: Math.round(r(z).right - r(d).right), own: Math.round(r(d).width) < Math.round(r(z).width * 0.8) }; })()`);
+      ok(`N2 ${T} "Apply to All Sections" stands under Headers and Footers, and "Make Default" is a button of its own width at the right`, !!foot && foot.underFooters && foot.overDefault && foot.atRight <= 2 && foot.own, foot);
+      // Fable, Dec 23, 8:15: a long Section name must not break "SECTION SETTINGS"; and the rule over Page Settings, the heading with its "?", stopped short of the others
+      const heads = await ev(`(() => { const btn = (k) => document.querySelector('[data-text-fold="' + k + '"]'); const a = btn('pagesetup'), z = btn('sectionsetup'); if (!a || !z) return null;
+        const word = z.querySelector('.reorg-text-fold-word'), name = z.querySelector('.reorg-text-fold-after'); if (!word || !name) return null;
+        const kept = name.textContent; name.textContent = 'Results, and everything the harbour ledgers say about them in the winter months';
+        const cut = name.scrollWidth > name.clientWidth, one = word.getClientRects().length === 1 && word.getBoundingClientRect().height < parseFloat(getComputedStyle(word).fontSize) * 2;
+        name.textContent = kept;
+        const ruled = (e) => { const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) > 0 && !/rgba\(.*, 0\)|transparent/.test(c.borderTopColor); };
+        const lineRight = (b) => { const h = b.closest('.reorg-text-fold-head'); if (h && getComputedStyle(h).boxShadow !== 'none') return Math.round(h.getBoundingClientRect().right); return ruled(b) ? Math.round(b.getBoundingClientRect().right) : null; };
+        return { one, cut, height: Math.round(word.getBoundingClientRect().height), page: lineRight(a), section: lineRight(z) }; })()`);
+      ok(`N3 ${T} with a long Section name "Section Settings" stays on one line and the name gives way`, !!heads && heads.one && heads.cut, heads);
+      ok(`N4 ${T} the rule over Page Settings runs as far as the rule over Section Settings`, !!heads && heads.page === heads.section, heads);
       ok(`S6 ${T} Page Settings does not repeat the three rows; the rest stay`, !!page && !page.margins && !page.spacing && !page.numbers && page.headers && page.footers && page.apply && page.def, page);
       // SUPERSEDED (Fable, Dec 22, 8:58 pm; picture menus-2-12: Section Settings has its own "Set by APA" line and Change). As it stood:
       // await click('[data-text-fold="sectionsetup"]', 800);

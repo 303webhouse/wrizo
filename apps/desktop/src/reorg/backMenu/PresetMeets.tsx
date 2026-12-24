@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useDeskLexicon } from '../../store/deskLexicon';
+import { useScriptT } from './scriptPlanWords';
 import type { Meeting } from './planPresetMeet';
 
 // THE ONE QUESTION A PRESET ASKS OF A PLAN THAT HAS ROWS (step 4 S3; mockup B6): Add to This Plan · New Plan · Replace, each with a small picture of the result. It is a view only: nothing is written until she
@@ -15,8 +15,8 @@ const Bars = ({ hers, theirs }: { hers: number; theirs: number }) => (
   </span>
 );
 
-export function PresetMeets({ preset, plan, have, adding, onPick, onClose }: { preset: string; plan: string; have: number; adding: number; onPick: (choice: Meeting) => void; onClose: () => void }) {
-  const { t } = useDeskLexicon();
+export function PresetMeets({ script = false, preset, plan, have, adding, onPick, onClose }: { /** a screenplay's Structure: its own words */ script?: boolean; preset: string; plan: string; have: number; adding: number; onPick: (choice: Meeting) => void; onClose: () => void }) {
+  const t = useScriptT(script);
   const [choice, setChoice] = useState<Meeting>('add');
   const go = useRef<HTMLButtonElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);

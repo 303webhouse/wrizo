@@ -21,3 +21,50 @@
    its menu (that sheet's rows 1 to 3). */
 :root[data-flux3][data-theme='flux'] .reorg-parts-list > li[data-part-li] > .reorg-scene-fold{ grid-row:4; grid-column:1 / -1; }
 :root[data-flux3][data-theme='flux'] .reorg-parts-list > li[data-part-li] > .reorg-scenes{ grid-row:5; grid-column:1 / -1; }
+/* the page a scene starts on (Fable, Dec 23; the Wrizors' menus-r2 02): at the row's end, a size under the name, never cut */
+.reorg-scene-page{ flex:none; padding:0 4px; font-size:11px; color:var(--text-mid); font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
+/* A SCREENPLAY'S SCENES TAB (Fable, Dec 23; the Wrizors' menus-r2 02): the head counts scenes; each Section is an act, its name and its count of scenes; each scene a row at the menu's row size with its number,
+   heading and page; the one her caret is in marked; New Scene and New Act at the foot, Arrange under them. A prose Page's Sections list is not touched. */
+.reorg-parts[data-script-scenes]{ display:flex; flex-direction:column; }
+.reorg-parts[data-script-scenes] .reorg-parts-list{ order:1; }
+.reorg-parts[data-script-scenes] .reorg-scenes-foot{ order:2; display:flex; flex-wrap:wrap; gap:8px; padding:12px 0 8px; }
+.reorg-parts[data-script-scenes] .reorg-parts-structure{ order:3; }
+.reorg-parts[data-script-scenes] .wz-notes{ order:4; }
+.reorg-parts[data-script-scenes] .reorg-parts-live{ order:5; }
+.reorg-parts[data-script-scenes] [data-scenes-total]{ margin-left:8px; font-variant-numeric:tabular-nums; }
+.reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-num{ display:none; }
+.reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-name{ flex:0 1 auto; text-transform:uppercase; letter-spacing:.1em; font-size:var(--sz-floor); }
+.reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-words{ margin:0 auto 0 10px; }
+/* one act: its row, its menu button and its fold go together (Fable, Dec 23); a Title Page's row stays */
+.reorg-parts[data-one-act] .reorg-parts-list > li[data-part-li]:not(:has([data-not-act])) :is(.reorg-parts-row, .reorg-parts-more, .reorg-scene-fold):not(#_){ display:none; }
+.reorg-parts[data-script-scenes] .reorg-scenes{ padding:0 0 6px; }
+.reorg-parts[data-script-scenes] .reorg-scenes > li{ min-height:var(--sz-menu-row-h); gap:8px; padding:0 4px; }
+.reorg-parts[data-script-scenes] .reorg-scene-num{ flex:none; width:3ch; color:var(--text-mid); font-size:var(--sz-menu-row-words); font-variant-numeric:tabular-nums; cursor:default; }
+.reorg-parts[data-script-scenes] .reorg-scene{ min-height:var(--sz-menu-row-h); padding:2px 0; font-size:var(--sz-menu-row-words); color:var(--text-hi); }
+.reorg-parts[data-script-scenes] .reorg-scene-page{ font-size:var(--sz-floor); }
+.reorg-parts[data-script-scenes] .reorg-scenes > li[data-here]{ box-shadow:inset 3px 0 0 var(--brass); background:color-mix(in srgb, var(--text-hi) 7%, transparent); }
+.reorg-parts[data-script-scenes] .reorg-scenes > li[data-here] .reorg-scene{ font-weight:600; }
+/* the fold stands on the act's row, beside its menu, as drawn: the count is already said on the row */
+.reorg-parts[data-script-scenes] .reorg-parts-list [data-part-li]{ position:relative; }
+.reorg-parts[data-script-scenes] .reorg-parts-list .reorg-scene-fold{ position:absolute; top:2px; right:34px; width:24px; min-width:0; height:24px; flex:none; margin:0; padding:0; text-align:center; font-size:var(--sz-floor); }
+/* Flux lays a Section's row on a grid and puts the fold on its fourth line: an act's fold is back on the first */
+:root[data-flux3][data-theme='flux'] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-scene-fold{ grid-row:1; }
+.reorg-parts[data-script-scenes] .reorg-scene-fold-n{ display:none; }
+/* the act's row stops short of the fold, wherever a theme sets the count in it (Flux and Nomad set it at the row's far end) */
+:root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list > li[data-part-li] > .reorg-parts-row{ padding-right:40px; }
+/* Nomad holds the menus' row size at 12 for its old menus: the tab is as large as its Names rows (Fable, Dec 23) */
+:root[data-theme='nomad'] .reorg-parts[data-script-scenes] :is(.reorg-scene, .reorg-scene-num, .reorg-parts-name):not(#_){ font-size:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); }
+/* a Title Page's row stands at the head and is no act: its name as written, no count. And a script with no heading yet says so */
+.reorg-parts[data-script-scenes] .reorg-parts-list [data-not-act] .reorg-parts-name{ text-transform:none; letter-spacing:normal; font-size:var(--sz-menu-row-words); }
+.reorg-parts[data-script-scenes] .reorg-scenes-none{ margin:0; padding:8px 4px; color:var(--text-mid); font-size:var(--sz-menu-row-words); }
+/* A NARROW MENU (Fable, Dec 23: Nomad at 1366 cut the act's name and the headings): the count gives way first, showing its number alone (its words stay for the pop-up and a screen reader), and a heading goes on to
+   a second line rather than being cut, its number and page on the first. Nomad wraps its headings at every size. */
+.reorg-parts[data-script-scenes]{ container:wz-scenes / inline-size; }
+:root[data-theme='nomad'] .reorg-parts[data-script-scenes] .reorg-scenes > li:not(#_){ align-items:baseline; }
+:root[data-theme='nomad'] .reorg-parts[data-script-scenes] .reorg-scene:not(#_){ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+@container wz-scenes (max-width:279.98px){
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-scenes > li:not(#_){ align-items:baseline; }
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-scene:not(#_){ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-words[data-n]:not(#_){ font-size:0; }
+  :root[data-theme] .reorg-parts[data-script-scenes] .reorg-parts-list .reorg-parts-words[data-n]:not(#_)::after{ content:attr(data-n); font-size:var(--sz-floor); }
+}

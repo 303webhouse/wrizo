@@ -57,6 +57,9 @@ const CASES = [
   ['C8 Chicago, an article in full', glass, { style: 'chicago' }, 'Jennifer Glass and Philip Levchak, "Red States, Blue States, and Divorce," *American Journal of Sociology* 119, no. 4 (2014): 1002-46, https://doi.org/10.1086/674703.'],
   ['C9 Chicago, an article again', glass, { style: 'chicago', page: '1002-46', later: true }, 'Glass and Levchak, "Red States, Blue States, and Divorce," 1002-46.'],
 ];
+// a source whose Card has no journal or book named: nothing stands where it would, and no comma is left behind (no published example; a gap in the Card is not a form)
+CASES.push(['N1 Chicago, an article with no journal named', ref({ kind: 'article', authors: who('Brandt|K.'), title: 'Two Clocks', year: '2021' }), { style: 'chicago', page: '88' }, 'K. Brandt, "Two Clocks" (2021): 88.'],
+  ['N2 Chicago, a chapter with no book named', ref({ kind: 'chapter', authors: who('Jones|Colin'), title: 'Nobles', publisher: 'Routledge', year: '1998' }), { style: 'chicago', page: '56' }, 'Colin Jones, "Nobles" (Routledge, 1998), 56.']);
 const EXPECTED = CASES.length;
 try {
   const C = load('store/citeForms.ts');

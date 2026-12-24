@@ -166,8 +166,10 @@ await withHarness(async (app) => {
   console.log('NOTE W1 body-row watchers: ' + J({ before: watch0, open: watchOpen, shut: watchShut }));
 
   const names = new Set(all.map((r) => r.name));
-  ok('R0 premise: Nomad by day and night at 2560 and 1366, a Page in a Project, both menus opened from their doors at each, the Front menu beside its door at 1366 (frame 9)',
-    worn[0] === 'nomad' && seen.front === 4 && seen.back === 4 && ['rail', 'modes', 'cairn', 'front tab', 'part', 'back tab'].every((n) => names.has(n)) && beside === 'beside', J({ worn, seen, names: [...names], beside }));
+  // THE MENU STANDS BESIDE ITS DOOR ONLY WITH 240 PX THERE, AND TAKES THE COLUMN OTHERWISE (Fable, Dec 23, 10:42 am: "240 for 200: yes"): here it was `beside === 'beside'`, and in R5 below
+  const stood = beside === 'beside' || beside === 'over';
+  ok('R0 premise: Nomad by day and night at 2560 and 1366, a Page in a Project, both menus opened from their doors at each, the Front menu beside its door at 1366, or over it (frame 9)',
+    worn[0] === 'nomad' && seen.front === 4 && seen.back === 4 && ['rail', 'modes', 'cairn', 'front tab', 'part', 'back tab'].every((n) => names.has(n)) && stood, J({ worn, seen, names: [...names], beside }));
   const one = all.filter((r) => r.drawn.length !== 1);
   ok('R1 one ring: every chosen glyph (the rail, the modes\' corner sign, the cairn, both menus\' tabs, the part shown) wears one ring, not two', all.length > 0 && one.length === 0, J(one.map((r) => ({ at: r.where, glyph: r.name, rings: r.drawn.map((d) => `${d.by} ${d.size}`) }))));
   const off = all.filter((r) => !r.glyph || r.drawn.some((d) => !d.disc || Math.abs(d.disc.cx - r.glyph.cx) > 0.5 || Math.abs(d.disc.cy - r.glyph.cy) > 0.5));
@@ -180,7 +182,7 @@ await withHarness(async (app) => {
   const fit = !!parts && !parts.sideways && parts.parts.length >= 2 && parts.parts.every((p) => Math.abs(p.w - 44) <= 0.5 && Math.abs(p.h - 44) <= 0.5 && p.x >= parts.menu[0] - 0.5 && p.x + p.w <= parts.menu[1] + 0.5);
   // and it wraps only when it must: a menu that holds every part side by side (8 kept for a bar) shows them in one row
   const oneRow = !!parts && (parts.menu[1] - parts.menu[0] - 8 < parts.parts.length * 44 || parts.parts.every((p) => p.y === parts.parts[0].y));
-  ok('R5 1366, beside (frame 9): the parts row holds every part at its own 44 px inside the menu (gap and side padding give way first, then it wraps, and only when it must)', beside === 'beside' && fit && oneRow, J({ at: beside, oneRow, parts }));
+  ok('R5 1366, beside or over (frame 9): the parts row holds every part at its own 44 px inside the menu (gap and side padding give way first, then it wraps, and only when it must)', stood && fit && oneRow, J({ at: beside, oneRow, parts }));
   ok('W1 the watcher: no observer of the whole body\'s rows stays connected once both menus are shut', Number.isFinite(watch0) && Number.isFinite(watchShut) && watchShut <= watch0, J({ before: watch0, open: watchOpen, shut: watchShut }));
 });
 

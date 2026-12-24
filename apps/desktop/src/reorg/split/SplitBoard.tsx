@@ -19,7 +19,9 @@ import { BoardCardPopup } from '../../components/board/BoardCardPopup';
 import { OutlineProjection, StoryboardProjection } from '../../components/BoardProjection';
 import { useActionToast } from '../../components/ActionToast';
 import { dropLook, lookKept, type SplitLook } from './fullTrip';
-import { drawnShape, drawnTurn, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
+import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
+import { cardSizeVars } from '../../store/boardCardSize';
+import { useTheme } from '../../store/theme';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 
@@ -50,6 +52,9 @@ const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 4;
 const ZOOM_STEP = 1.25;       // a button press or a key
 const WHEEL_RATE = 0.002;     // Ctrl+wheel: the scale changes by e^(-deltaY * rate)
+// THE LEAST WIDTH THIS BOARD IS LAID OUT AT (Fable, Dec 23, 10:42 am: "Beside a Page on a laptop, lay the Board out no narrower than 1000. It opens at full size on her first Cards; she pans and zooms as today; Fit shows the whole of it").
+// A laptop's side is about 417 wide, and a Card in it was 71: a word or two to a line. A Card keeps its place as a share of the width, so nothing saved changes. A side of 1000 or more is as it was.
+const LEAST_W = 1000;
 const TEXT_SAVE_MS = 600;     // the card editor's words reach the board this long after the last keystroke (and at once on close)
 const UNDO_MAX = 50;
 const DRAWN = new Set<Box['kind']>(['text', 'ink', 'page-pin']);
@@ -61,7 +66,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v
 type Gesture =
   | { kind: 'pan'; id: number; x0: number; y0: number; px: number; py: number; moved: boolean }
   | { kind: 'move'; id: number; x0: number; y0: number; ids: string[]; moved: boolean }
-  | { kind: 'resize'; id: number; x0: number; y0: number; box: string; moved: boolean };
+  | { kind: 'resize'; id: number; x0: number; y0: number; box: string; from: Box; moved: boolean };
 type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; x: number; y: number; w: number; h: number } | null;
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
@@ -88,7 +93,10 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
   const rootRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [side, setSide] = useState(0);              // how wide the view is
+  const width = side > 0 ? Math.max(side, LEAST_W) : 0;   // and the Board in it
+  const openedRef = useRef(!!was);                   // where it opens is worked out once; a look she comes back to is hers
+  const theme = useTheme();
   const gestureRef = useRef<Gesture | null>(null);
   const [panning, setPanning] = useState(false);
   const [ghost, setGhost] = useState<Ghost>(null);
@@ -191,11 +199,57 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
     if (px > b.h * width + MEASURE_TOLERANCE_PX) write(storedLive().map((x) => (x.id === boxId ? { ...x, h: Math.min(px / width, BOARD_MAX_Y - x.y) } : x)));
   });
 
+  // A CARD HERE SHOWS ALL ITS WORDS (Fable, Dec 23, 10:04 am: "a Card there grows on the screen to show its words, as on the open Board, and nothing is saved"). This Board is about half as wide as in its own window and its words are the
+  // same size, so a Card fitted to them there was cut here. A Card of words has its saved height as its least (60-board-cards.css lets it grow to its words, no measuring); a circle, a triangle and a hexagon in Nomad keep their
+  // proportions, so how wide they must be is worked out here, once for each change of words, face, size or width. Kept on the screen alone: only an act of hers writes, as before.
+  // IT GROWS INTO THE ROOM UNDER IT AND NO FURTHER (seen at 1366, where a Card is 71 px wide here and a long one stood word over word on the Card below): what still does not fit fades at its foot (data-cut), so she sees there is more.
+  // split-cards-grow-dec23.mjs
+  const [shown, setShown] = useState<{ wide: Record<string, number>; foot: number }>({ wide: {}, foot: 0 });
+  const shapeSigs = useRef(new Map<string, string>());
+  useEffect(() => {   // a face that arrives late makes the words another size: the shapes are worked out again
+    const again = () => { shapeSigs.current.clear(); bump(); };
+    document.fonts?.addEventListener('loadingdone', again);
+    return () => document.fonts?.removeEventListener('loadingdone', again);
+  }, []);
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || width <= 0 || view !== 'open' || gestureRef.current) return;
+    const wide = { ...shown.wide };
+    let foot = 0, changed = false;
+    for (const el of canvas.querySelectorAll<HTMLElement>(':scope > .board-box')) {
+      const boxId = el.getAttribute('data-split-box') ?? '', b = el.dataset.kind === 'text' ? storedLive().find((x) => x.id === boxId) : undefined;
+      const shape = b && drawnShape(b), aspect = shape && SHAPE_ASPECT[shape], face = el.querySelector<HTMLElement>(':scope > .board-text');
+      const sig = b && shape && aspect && face ? [shape, b.text, b.fontFace?.name, b.fontSize, b.w, width, theme].join('\u0000') : '';
+      if (sig !== (shapeSigs.current.get(boxId) ?? '')) {
+        shapeSigs.current.set(boxId, sig);
+        const px = b && shape && face && sig ? shapeWidthPx(face, shape, b.w * width, width) : 0, was = wide[boxId] ?? 0;
+        if (b && px > b.w * width + MEASURE_TOLERANCE_PX) wide[boxId] = px / width; else delete wide[boxId];
+        if (Math.abs((wide[boxId] ?? 0) - was) * width > 1) changed = true;
+      }
+      foot = Math.max(foot, el.offsetTop + el.offsetHeight);
+      if (el.dataset.grows !== undefined && face) el.toggleAttribute('data-cut', face.scrollHeight - face.clientHeight > MEASURE_TOLERANCE_PX);
+    }
+    if (changed || Math.abs(foot - shown.foot) > 1) setShown({ wide, foot });
+  });
+
   // the canvas is as wide as the split's side (scale 1); a grip move re-measures it
   useLayoutEffect(() => {
     const w = wrapRef.current;
     if (!w) return;
-    const measure = () => setWidth(w.clientWidth);
+    const measure = () => {
+      const s = w.clientWidth, wide = Math.max(s, LEAST_W);
+      if (s > 0 && !openedRef.current) {
+        openedRef.current = true;
+        if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
+          const cards = storedLive().filter((b) => DRAWN.has(b.kind)), top = cards.reduce<Box | null>((m, b) => (!m || b.y < m.y ? b : m), null);
+          if (top) {
+            const first = cards.filter((b) => b.y < top.y + top.h).reduce((m, b) => (b.x < m.x ? b : m), top);
+            setCam({ s: 1, x: (first.x + first.w) * wide > s ? -clamp(first.x * wide - 12, 0, wide - s) : 0, y: top.y * wide > w.clientHeight * 0.6 ? -(top.y * wide - 12) : 0 });
+          }
+        }
+      }
+      setSide(s);
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(w);
@@ -214,7 +268,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
     if (!w) return;
     zoomAt(camRef.current.s * factor, w.clientWidth / 2, w.clientHeight / 2);
   };
-  const fit = () => setCam({ s: 1, x: 0, y: 0 });
+  const fit = () => setCam({ s: width > 0 ? clampScale(side / width) : 1, x: 0, y: 0 });   // the whole of its width; 1 where the side is as wide as the Board
 
   // the wheel is listened to on the canvas's own element, not passive, so a Ctrl+wheel zooms the canvas and never the window
   useEffect(() => {
@@ -241,10 +295,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
     dy = clamp(dy, Math.max(...all.map((b) => -roomOf(b).y)), Math.min(...all.map((b) => BOARD_MAX_Y - lowestEdge(b))));
     return { dx, dy };
   };
-  const resizeTo = (boxId: string, dxPx: number, dyPx: number) => {
+  /** A Card as it stands here: her saved one, at the height (a shape's width too) it has grown to on the screen. A resize starts from it, so the corner stays under her hand. */
+  const asShown = (b: Box): Box => {
+    const el = canvasRef.current?.querySelector<HTMLElement>(`[data-split-box="${CSS.escape(b.id)}"]`);
+    return !el || W <= 0 || b.kind !== 'text' ? b : { ...b, w: Math.max(b.w, shown.wide[b.id] ?? 0), h: Math.max(b.h, el.offsetHeight / W) };
+  };
+  const resizeTo = (b: Box, dxPx: number, dyPx: number) => {
     const s = camRef.current.s;
-    const b = storedLive().find((x) => x.id === boxId);
-    if (!b) return null;
     if (drawnTurn(b) || drawnShape(b)) { const r = resizedAsDrawn(b, dxPx / (W * s), dyPx / (W * s), null); return { x: r.x, y: r.y, w: r.w, h: r.h }; }   // NOMAD N3: in its own axes, its far corner held
     return { x: b.x, y: b.y, w: clamp(b.w + dxPx / (W * s), MIN_TEXT_W, 1 - b.x), h: clamp(b.h + dyPx / (W * s), MIN_TEXT_H, BOARD_MAX_Y - b.y) };
   };
@@ -264,7 +321,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
       if (!b) return;
       setSelected(boxId);
       const group = b.groupId ? groupMembers(all, b.groupId).map((x) => x.id) : [boxId];
-      gestureRef.current = target.closest('[data-split-resize]') ? { kind: 'resize', box: boxId, ...start } : { kind: 'move', ids: group, ...start };
+      gestureRef.current = target.closest('[data-split-resize]') ? { kind: 'resize', box: boxId, from: asShown(b), ...start } : { kind: 'move', ids: group, ...start };
     } else {
       gestureRef.current = { kind: 'pan', px: camRef.current.x, py: camRef.current.y, ...start };
       setPanning(true);
@@ -281,7 +338,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
     g.moved = true;
     if (g.kind === 'pan') setCam((c) => ({ ...c, x: g.px + dxPx, y: g.py + dyPx }));
     else if (g.kind === 'move') setGhost({ kind: 'move', ids: g.ids, ...moveDelta(g.ids, dxPx, dyPx) });
-    else { const r = resizeTo(g.box, dxPx, dyPx); if (r) setGhost({ kind: 'resize', box: g.box, ...r }); }
+    else setGhost({ kind: 'resize', box: g.box, ...resizeTo(g.from, dxPx, dyPx) });
   };
   const onPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
     const g = gestureRef.current;
@@ -300,8 +357,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
       pushUndo({ before, ids: g.ids, did: ['x', 'y'] });
       write(before.map((b) => (g.ids.includes(b.id) ? { ...b, x: b.x + dx, y: b.y + dy } : b)));
     } else {
-      const r = resizeTo(g.box, dxPx, dyPx);
-      if (!r) return;
+      const r = resizeTo(g.from, dxPx, dyPx);
       pushUndo({ before, ids: [g.box], did: before.some((b) => b.id === g.box && drawnTurn(b)) ? ['x', 'y', 'w', 'h'] : ['w', 'h'] });   // a turned Card is moved as it grows
       write(before.map((b) => (b.id === g.box ? { ...b, x: r.x, y: r.y, w: r.w, h: r.h } : b)));
     }
@@ -411,14 +467,18 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
   const drawn = boxes.filter((b) => DRAWN.has(b.kind)).concat(fresh ? [fresh] : []).map((b) => {
     let x = b;
     if (pending && pending.id === b.id) x = withCardText(x, pending.text);
+    const shape = drawnShape(b), aspect = shape && SHAPE_ASPECT[shape];
+    if (aspect && shown.wide[b.id]) x = keptOnBoard({ ...x, w: shown.wide[b.id], h: shown.wide[b.id] * aspect }, BOARD_MAX_Y);
     if (ghost && ghost.kind === 'move' && ghost.ids.includes(b.id)) x = { ...x, x: b.x + ghost.dx, y: b.y + ghost.dy };
     if (ghost && ghost.kind === 'resize' && ghost.box === b.id) x = { ...x, x: ghost.x, y: ghost.y, w: ghost.w, h: ghost.h };
     return x;
   });
+  /** How tall a Card may stand here: to 8 px over the next Card under it, never less than her own height for it. */
+  const roomUnder = (b: Box): number => Math.max(b.h * W, Math.min(...drawn.filter((q) => q.id !== b.id && q.x < b.x + b.w && b.x < q.x + q.w && q.y >= b.y + b.h - 0.002).map((q) => (q.y - b.y) * W - 8), Infinity));
   // VISUAL 1a.3: the Board's own drawing is shown here too (read only), and the canvas reaches its lowest line
   const ownInk = cur.strokes ?? [];
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
-  const H = Math.max(W * 0.6, inkFoot, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
+  const H = Math.max(W * 0.6, inkFoot, shown.foot, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
       const e = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
@@ -451,12 +511,12 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
           {drawn.length === 0 && ownInk.length === 0 && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
-            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas=""
-              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})` }}>
-              {drawn.map((box) => { const look = cardLook(box); return (
+            <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
+              style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
+              {drawn.map((box) => { const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind}
-                  data-selected={selected === box.id ? 'true' : undefined} {...look.marks}
-                  style={{ position: 'absolute', left: box.x * W, top: box.y * W, width: box.w * W, height: box.h * W, zIndex: box.z, ...look.style }}>
+                  data-selected={selected === box.id ? 'true' : undefined} data-grows={grows ? '' : undefined} {...look.marks}
+                  style={{ position: 'absolute', left: box.x * W, top: box.y * W, width: box.w * W, height: grows ? undefined : box.h * W, minHeight: grows ? box.h * W : undefined, maxHeight: grows ? roomUnder(box) : undefined, zIndex: box.z, ...look.style }}>
                   {look.shape && <CardLines shape={look.shape} w={box.w * W} h={box.h * W} />}
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />

@@ -77,6 +77,8 @@ export function caretRow(sel: Selection | null, within: Element | null): HTMLEle
     if (!kids.length) return null;
     return kids[Math.max(0, Math.min(sel.anchorOffset, kids.length - 1))] as HTMLElement;
   }
+  // Free Write's caret stands INSIDE the word she is on now, not beside it (FIX, Dec 23): the editor's own child that holds it is her row, as it was. Without this Flux's block stayed behind when the page rose after Enter
+  if (within.matches('.forward-only-editor')) for (let kid: Element | null = ae; kid; kid = kid.parentElement) if (kid.parentElement === within) return kid as HTMLElement;
   return null;
 }
 
@@ -459,7 +461,7 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
     const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(band); };
     // PAGE BREAKS: the page-break marks' own layer (store/pageMarks.ts) is not the text - its redraw (which follows a resting scroll) must not
     // schedule a glide, or the glide's scroll redraws the marks and the page never rests
-    const notMarks = (r: MutationRecord) => !((r.target instanceof Element ? r.target : r.target.parentElement)?.closest('.wz-pb-marks'));
+    const notMarks = (r: MutationRecord) => !((r.target instanceof Element ? r.target : r.target.parentElement)?.closest('.wz-pb-marks, .wz-seam'));
     const mo = new MutationObserver((recs) => { if (recs.some(notMarks)) schedule(); });
     mo.observe(container, { childList: true, subtree: true, characterData: true });
     container.addEventListener('input', schedule);

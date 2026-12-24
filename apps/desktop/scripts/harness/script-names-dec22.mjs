@@ -128,7 +128,9 @@ await withHarness(async (app) => {
   const jory = await marks('JORY');
   await hover('[data-name-row="QUAY"] [data-name]');
   const quay = await marks('QUAY');
-  ok('NM5 under the pointer: MARA has the next place and her Card, JORY only the next place (no Card by that name), QUAY her Card ("The Quay"); no Rename mark anywhere', J(mara?.marks) === J(['next', 'card']) && J(jory?.marks) === J(['next']) && J(quay?.marks) === J(['next', 'card']) && (await ev("document.querySelectorAll('[data-mark=\"rename\"]').length")) === 0, { mara, jory, quay });
+  // PARKED (SCRIPT, Dec 23; Rename Everywhere works now and its mark stands in every row), the old line verbatim:
+  // ok('NM5 under the pointer: MARA has the next place and her Card, JORY only the next place (no Card by that name), QUAY her Card ("The Quay"); no Rename mark anywhere', J(mara?.marks) === J(['next', 'card']) && J(jory?.marks) === J(['next']) && J(quay?.marks) === J(['next', 'card']) && (await ev("document.querySelectorAll('[data-mark=\"rename\"]').length")) === 0, { mara, jory, quay });
+  ok('NM5 under the pointer: MARA has the next place, her Card and Rename Everywhere, JORY no Card (none by that name), QUAY her Card ("The Quay"); the Rename mark is in every row', J(mara?.marks) === J(['next', 'card', 'rename']) && J(jory?.marks) === J(['next', 'rename']) && J(quay?.marks) === J(['next', 'card', 'rename']) && (await ev("document.querySelectorAll('[data-mark=\"rename\"]').length === document.querySelectorAll('[data-name-row]').length")), { mara, jory, quay });
   await onLine(9);
   await namesTab();
   await hover('[data-name-row="MARA"] [data-name]');
@@ -145,7 +147,9 @@ await withHarness(async (app) => {
   const rest = await marks('MARA');
   await hover('[data-name-row="MARA"] [data-name]');
   const over = await marks('MARA');
-  ok('NM7 at 1366 the marks take the counts\' place: counts at rest, marks and no counts under the pointer', rest?.counts === 2 && rest.marks.length === 0 && over?.counts === 0 && over.marks.length === 2, { rest, over });
+  // PARKED (SCRIPT, Dec 23; a third mark, Rename Everywhere), the old line verbatim:
+  // ok('NM7 at 1366 the marks take the counts\' place: counts at rest, marks and no counts under the pointer', rest?.counts === 2 && rest.marks.length === 0 && over?.counts === 0 && over.marks.length === 2, { rest, over });
+  ok('NM7 at 1366 the marks take the counts\' place: counts at rest, marks and no counts under the pointer', rest?.counts === 2 && rest.marks.length === 0 && over?.counts === 0 && over.marks.length === 3, { rest, over });
 
   // ---- NM8 ----
   await open({ rows: [['scene', ''], ['action', 'Nothing has a name yet.']] });

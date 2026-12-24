@@ -7,12 +7,14 @@ import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
 import { INDENT_CH } from '../store/scriptMetrics';
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
+import { setSceneHere } from '../store/scriptHere';
 import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
 import { namedCards } from '../store/cardNames';
 import { routeForEntry } from '../store/routeForEntry';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
+import { underlineOnSheet } from '../reorg/ScriptRename';
 import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
@@ -197,6 +199,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const namesRef = useRef<NamesHost>(null as unknown as NamesHost);
   const namesHost = useMemo<NamesHost>(() => ({
     sections: () => namesRef.current.sections(), here: () => namesRef.current.here(), go: (place) => namesRef.current.go(place), cards: () => namesRef.current.cards(), openCard: (board, card) => namesRef.current.openCard(board, card),
+    script: () => namesRef.current.script(), underline: (places) => namesRef.current.underline(places),
   }), []);
   // her tags are read from the stored Page at each draw, and adding one draws nothing by itself: this does
   const [, setTagsShown] = useState(0);
@@ -259,7 +262,8 @@ export function ScriptEditor({ id }: { id: string }) {
   // SCRIPT batch 3, item 15: what the Sections tab borrows from the open page, as PageEditor lends it for prose: her typing saved first, and Split here at her caret
   const flushRef = useRef<() => void>(() => {});
   const splitRef = useRef<NonNullable<PartsHost['splitHere']>>(() => ({ ok: false, why: 'text' }));
-  const [partsHost] = useState<PartsHost>(() => ({ flush: () => flushRef.current(), splitHere: () => splitRef.current() }));
+  const newSceneRef = useRef<() => void>(() => {});
+  const [partsHost] = useState<PartsHost>(() => ({ flush: () => flushRef.current(), splitHere: () => splitRef.current(), newScene: () => newSceneRef.current() }));
   // a join of the Section she was on arrives here, on the one above, as route state (reorg/PartsList.tsx). It runs once this page is up, when the page it deletes is gone; the state is spent first, so a reload never joins again
   const joinFrom = reorgTop ? (location.state as Record<string, unknown> | null)?.[REORG_JOIN_STATE] : undefined;
   useEffect(() => {
@@ -294,6 +298,24 @@ export function ScriptEditor({ id }: { id: string }) {
     take();
     return subscribe(take);
   }, [id]);
+
+  // THE TOP BAR'S SCENE (Fable, Dec 23): the scene her caret is in, counted through the whole script; a blank heading is not yet a scene. The lines above the first are its opening.
+  const headings = (list: readonly ScriptEl[]) => list.reduce((n, el) => n + (el.t === 'scene' && el.text.trim() ? 1 : 0), 0);
+  const scenesBefore = headings(rest.earlier), scenesHere = headings(elements);
+  const scenesInAll = scenesBefore + scenesHere + headings(rest.later);
+  const sceneAt = scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
+
+  // THE SCENES TAB (menus-r2 02): it marks the scene her caret is in, and its New Scene opens one at this Section's end
+  let sceneHere: string | null = null;
+  for (let i = Math.min(activeIndex, elements.length - 1); i >= 0; i -= 1) if (elements[i].t === 'scene') { sceneHere = elements[i].id; break; }
+  useEffect(() => { setSceneHere(id, sceneHere); }, [id, sceneHere]);
+  newSceneRef.current = () => {
+    const list = elementsRef.current;
+    const blank = list.length > 0 && !list[list.length - 1].text.trim();   // a waiting blank line becomes the heading
+    const added = newElement('scene');
+    setElements((prev) => (blank ? prev.map((e, i) => (i === prev.length - 1 ? { ...e, t: 'scene' as const } : e)) : [...prev, added]));
+    moveActive(blank ? list.length - 1 : list.length, 'start');
+  };
 
   // Document index by element id. The projection preserves document order, so a
   // running counter would also work — but it would be a counter whose
@@ -959,6 +981,9 @@ export function ScriptEditor({ id }: { id: string }) {
       navigate(`/page/${place.section}`);
     },
     cards: () => (oneScript ? namedCards(getBinderPages(project!.id).filter((e) => e.pageType === 'board')) : []),
+    script: () => (oneScript ? project!.id : id),
+    // Rename Everywhere's places on this Section, underlined on its sheet (reorg/ScriptRename.tsx): the words are not touched
+    underline: (places) => underlineOnSheet(places.filter((p) => p.section === id).flatMap((p) => { const index = docIndexById.get(p.id); return index === undefined ? [] : [{ index, start: p.edit.start, end: p.edit.start + p.edit.removed }]; })),
     // her Card, on its Board: the Board's own Back brings her here again (the trip keeps her line and scroll; nothing opens beside her)
     openCard: (board, card) => {
       const entry = getJournalEntry(board);
@@ -1145,7 +1170,7 @@ export function ScriptEditor({ id }: { id: string }) {
         {/* the nav row recedes with the rest of the framed chrome [ScriptEditor §15] */}
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
-            <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
+            <TopRail kind="script" entry={initialEntry} scene={sceneAt} beforeWrite={() => { flushScriptNow(); flushNow(); }}
               stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />

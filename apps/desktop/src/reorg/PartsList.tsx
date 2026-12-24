@@ -1,6 +1,8 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
 import { styleGuideOf } from './docSettings';
+import { citesIn } from '../store/citeMarks';
+import { citeNoteWords, sourceCards } from '../store/citePrinter';
 import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -35,6 +37,9 @@ import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
 import { adoptOpenScript, goOpenScript, wantJump } from './search/openScript';
 import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
+import { scenePages } from '../store/scriptWhole';
+import { addSpecialPart } from './docKindActs';
+import { useSceneHere } from '../store/scriptHere';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
 import { SLOT_WORD, slotLetter } from './colourSlots';
@@ -74,6 +79,8 @@ export interface PartsHost {
   flush: () => void;
   /** `moved`: a screenplay's split cuts at a scene, and says the slugline the new Part starts with */
   splitHere?: () => { ok: true; token: SplitToken; moved?: string } | { ok: false; why: 'caret' | 'text' };
+  /** a screenplay: a blank scene heading at the open Section's end, with her caret in it */
+  newScene?: () => void;
 }
 
 // THE TEAM B RESTYLE (slice 1, Nov 20): a Part's colour is a SLOT (Fable's ruling; INK's PART_COLORS), named by Machina's tags (Outline, Pale, Blue,
@@ -112,6 +119,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const scheme = useDocScheme(entry.id);
   const openPicker = (id: string, el: Element) => { const r = el.getBoundingClientRect(); setOpenMenu(null); setPicker({ id, at: { left: Math.round(r.left), top: Math.round(r.bottom + 4) } }); };
   const [said, setSaid] = useState<string | null>(null);
+  const sceneHere = useSceneHere(entry.id);
   const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | { kind: 'scene'; token: SceneMove } | { kind: 'notes'; texts: NoteTexts } | null>(null);
   const [notesOpen, setNotesOpen] = useState(true);
   const listRef = useRef<HTMLElement>(null);
@@ -438,14 +446,22 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   };
 
   // THE FOOTNOTES FOLD (TRUST, Dec 22; menus-r2-09): every note of every Section, in the order their marks stand; one switch turns them all; a press goes to one. Nothing new is saved: labels in her words.
+  // where the guide is Chicago, each cite is a note too (Fable, Dec 23, 5:02 am, option C): its words stand here in order with hers, in full the first time and short after. They are not edited here
+  const sources = menus && parts.length && layoutStyleFor(styleGuideOf(parts[0].id) ?? 'none') === 'chicago' ? sourceCards() : null;
+  const cited = new Set<string>();
   const notes = !menus ? [] : parts.filter((p) => p.kind !== 'script').flatMap((p) => {
     const r = readNotes(getJournalEntry(p.id)?.text ?? '');
-    const order = markersIn(r.body);
-    const at = (label: string) => { const i = order.indexOf(label); return i < 0 ? order.length : i; };
     const face = pageTypeStyle(getJournalEntry(p.id)?.pageSettings?.face, undefined).fontFamily;   // her note reads in its Section's own face, as on the page
-    return [...r.notes].sort((a, b) => at(a.label) - at(b.label)).map((n) => ({ part: p.id, face, ...n }));
+    const at = (label: string) => { const m = new RegExp(String.raw`(?<!\\)\[\^${label}\]`).exec(r.body); return m ? m.index : r.body.length; };
+    const hers = r.notes.map((n) => ({ part: p.id, face, ...n, at: at(n.label), cite: false }));
+    const theirs = sources ? citesIn(r.body).map((c, k) => {
+      const later = cited.has(c.id);
+      cited.add(c.id);
+      return { part: p.id, face, label: `@${k}`, endnote: false, text: citeNoteWords(sources, c.id, c.page, later, t), at: c.start, cite: true };
+    }) : [];
+    return [...hers, ...theirs].sort((x, y) => x.at - y.at);
   });
-  const allFoot = notes.every((n) => !n.endnote), allEnd = notes.length > 0 && notes.every((n) => n.endnote);
+  const own = notes.filter((n) => !n.cite), allFoot = own.every((n) => !n.endnote), allEnd = own.length > 0 && own.every((n) => n.endnote);
   const switchTo = (to: NoteKind) => {
     save();   // her unsaved words reach the store first
     const texts = switchSections(parts.filter((p) => p.kind !== 'script').map((p) => p.id), to);
@@ -455,6 +471,17 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
 
   // SCRIPT batch 3, item 14: the scenes of each screenplay Section, under its row, in the Front menu's tab (the top rail's drop stays the plain list)
   const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sectionScenes(p.id)] as const) : []);
+  // the page each scene starts on, in the whole script (the PDF's pages)
+  const atPage = scenes.size ? scenePages(latest.id) : null;
+  const pageOf = (scene: string): string => { const n = atPage?.get(scene); return n ? fill(t('reorgScenePage'), { n }) : ''; };
+  // A SCREENPLAY'S SCENES TAB (the Wrizors' menus-r2 02; Fable, Dec 23): the head counts scenes, each Section reads as an act with its count, every scene has its number through the whole script
+  const scriptList = !!stage && latest.pageType === 'script';
+  const numbers = new Map<string, number>();
+  for (const p of parts) for (const r of scenes.get(p.id) ?? []) numbers.set(r.id, numbers.size + 1);
+  const scenesWords = (n: number) => (n ? fill(t(n === 1 ? 'storyBibleScene' : 'storyBibleScenes'), { n }) : t('scriptNoScenes'));
+  // her Title Page's door at the tab's foot, only while the script has none (Fable, Dec 23): the same act Special Sections does
+  const hasTitle = scriptList && parts.some((p) => getJournalEntry(p.id)?.pageSettings?.template === 'title');
+  const addTitle = () => { save(); addSpecialPart(latest.id, 'title'); flushNow(); };
   const scripts = parts.filter((p) => p.kind === 'script');
   const opened = scenes.size ? openedScenes() : null;
   const unfolded = (sectionId: string): boolean => folds.get(sectionId) ?? (sectionId === latest.id || !!opened?.has(sectionId));
@@ -499,13 +526,13 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const [hs, he] = hp ? run(here - 1) : [0, 0];
   const hcap = here <= 1 ? 0 : Math.min(MAX_PART_LEVEL, parts[here - 2].level + 1);
   return (
-    <section ref={listRef} className="reorg-parts" data-reorg-parts aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
+    <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
       {/* TWO DOORS (Fable, Dec 22; picture 09): Presets on the heading; Special Sections beside New Section. The box that stood above the heading is gone (./DocKindMenu.tsx) */}
       <div className="reorg-parts-headrow">
-        <div className="reorg-parts-head">{fill(t('reorgPartsHead'), { n: parts.length })}</div>
+        {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} <span data-scenes-total="">{numbers.size}</span></div> : <div className="reorg-parts-head">{fill(t('reorgPartsHead'), { n: parts.length })}</div>}
         {menus && <DocKindMenu door="presets" entry={latest} docId={docId} host={docMenu} beforeWrite={save} />}
       </div>
-      {tools && (
+      {tools && !scriptList && (
         <div className="reorg-parts-tools" data-parts-tools>
           {canNew && (
             <button type="button" className="reorg-parts-tool" data-parts-new onClick={fresh}>
@@ -516,7 +543,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
         </div>
       )}
       {/* Revise has no New Section: Special Sections stands on a row of its own */}
-      {menus && !tools && <div className="reorg-parts-tools"><DocKindMenu door="special" entry={latest} docId={docId} host={docMenu} beforeWrite={save} /></div>}
+      {menus && !tools && !scriptList && <div className="reorg-parts-tools"><DocKindMenu door="special" entry={latest} docId={docId} host={docMenu} beforeWrite={save} /></div>}
       {menus && hp && !mineNow && (
         <div className="reorg-parts-structure" data-parts-structure="">
           <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}
@@ -560,6 +587,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           <button type="button" className="reorg-parts-undo" data-trash-undo="" onClick={putBack}>{t('reorgPartPutBack')}</button>
         </div>
       )}
+      {scriptList && numbers.size === 0 && parts.length === 1 && <p className="reorg-scenes-none" data-scenes-none="">{t('scriptNoScenes')}</p>}
       <ol className="reorg-parts-list" data-parts-drag={canDrag ? '' : undefined}>
         {parts.map((p, i) => {
           const on = p.n === here;
@@ -584,7 +612,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   <span className="reorg-parts-words">{fill(t('reorgWordsMany'), { n: 0 })}</span>
                 </div>
               ) : (
-              <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} aria-current={on ? 'true' : undefined}
+              <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} data-not-act={scriptList && p.kind !== 'script' ? '' : undefined} aria-current={on ? 'true' : undefined}
                 data-here-bar={on && scheme === 'default' && !p.hex && (!p.color || isPartColor(p.color)) ? 'brass' : undefined} data-tint={on && p.hex ? 'hex' : on && p.color ? p.color : undefined}
                 style={p.hex ? (customVars(p.hex) as CSSProperties) : undefined}
                 onDoubleClick={(e) => { const tile = (e.target as Element).closest?.('.reorg-parts-tag'); if (tile) { e.preventDefault(); openPicker(p.id, tile); } }}
@@ -596,7 +624,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-num">{p.n}</span>
                 <span className="reorg-parts-tag" data-part-tag data-colour={p.color ?? undefined} data-colour-hex={p.hex ?? undefined} aria-hidden="true">{p.color ? slotLetter(p.color) : ''}</span>
                 <span className="reorg-parts-name">{shown}</span>
-                <span className="reorg-parts-words">{fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
+                <span className="reorg-parts-words" data-n={scriptList && p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={scriptList && p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{scriptList ? (p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : '') : fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
               )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
@@ -647,18 +675,25 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 // a line of its own under the row, never on it: at 1366 the drawer is so narrow that anything else on the row takes the Section's name away
                 <button type="button" className="reorg-scene-fold" data-scene-fold={p.id} aria-expanded={unfolded(p.id) ? 'true' : 'false'}
                   aria-label={fill(t('reorgScenesOf'), { name: shown })} title={fill(t('reorgScenesOf'), { name: shown })} onClick={() => fold(p.id)}>
-                  <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'} {scenes.get(p.id)!.length}</span>
+                  <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'}<span className="reorg-scene-fold-n"> {scenes.get(p.id)!.length}</span></span>
                 </button>
               )}
-              {(scenes.get(p.id)?.length ?? 0) > 0 && unfolded(p.id) && (() => {
+              {(scenes.get(p.id)?.length ?? 0) > 0 && (unfolded(p.id) || (scriptList && scripts.length === 1)) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
                 return <SceneList sectionId={p.id} rows={scenes.get(p.id)!} label={fill(t('reorgScenesOf'), { name: shown })} untitled={t('reorgUntitled')} grip={t('reorgRowGrip')} canMove={menus}
-                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} onMove={sceneMove} />;
+                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} pageOf={pageOf} numberOf={scriptList ? (id) => numbers.get(id) ?? 0 : undefined} here={scriptList ? sceneHere : null} onMove={sceneMove} />;
               })()}
             </li>
           );
         })}
       </ol>
+      {scriptList && tools && (
+        <div className="reorg-scenes-foot" data-scenes-foot="">
+          {host?.newScene && <button type="button" className="reorg-parts-tool" data-scene-new="" onMouseDown={(e) => e.preventDefault()} onClick={() => host.newScene?.()}><span aria-hidden="true">+</span> {t('scriptNewScene')}</button>}
+          {canNew && <button type="button" className="reorg-parts-tool" data-parts-new onClick={fresh}><span aria-hidden="true">+</span> {t('scriptNewAct')}</button>}
+          {!hasTitle && <button type="button" className="reorg-parts-tool" data-scenes-title="" onClick={addTitle}><span aria-hidden="true">+</span> {t('scriptNewTitle')}</button>}
+        </div>
+      )}
       {notes.length > 0 && (
         <div className="wz-notes" data-notes="">
           <button type="button" className="wz-notes-fold" data-notes-fold="" aria-expanded={notesOpen ? 'true' : 'false'} onClick={() => setNotesOpen((o) => !o)}>
@@ -666,10 +701,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           </button>
           {notesOpen && (
             <>
-              <div className="wz-notes-switch mode-seg" role="group">
+              {own.length > 0 && <div className="wz-notes-switch mode-seg" role="group">
                 <button type="button" className={`reorg-parts-tool${allFoot ? ' on' : ''}`} data-notes-to="footnote" aria-pressed={allFoot} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('footnote')}>{t('reorgNotesFoot')}</button>
                 <button type="button" className={`reorg-parts-tool${allEnd ? ' on' : ''}`} data-notes-to="endnote" aria-pressed={allEnd} onMouseDown={(e) => e.preventDefault()} onClick={() => switchTo('endnote')}>{t('reorgNotesEnd')}</button>
-              </div>
+              </div>}
               <ol className="wz-notes-list">
                 {notes.map((n, i) => (
                   <li key={`${n.part}:${n.label}`}>
