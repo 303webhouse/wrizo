@@ -78,6 +78,7 @@
 :root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-scale{ min-width:4.5ch; align-self:center; text-align:center; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(12px + 2px * var(--wt, 0)); color:var(--arb-quiet); }
 :root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-wrap{ box-sizing:border-box; border:2px solid var(--arb-edge); background:var(--paper); }
 :root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-wrap:has([data-map-land]){ border-color:transparent; background:transparent; }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-wrap:has([data-map-land]) .wz-split-board-canvas{ border-color:transparent; background:transparent; box-shadow:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-world-draw{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:3; padding:20px 30px; border:1px solid var(--arb-card-edge); border-radius:3px; background:var(--arb-card); color:var(--arb-card-ink); box-shadow:0 2px 8px rgba(0,0,0,.25); font-family:var(--font-chromeLabel, var(--font-ui)); font-size:14px; cursor:pointer; }
 /* ---- ▾, the note under it, and the way back ---- */
 :root[data-arbor2][data-theme='plateau'] .wz-world-menu{ position:absolute; left:0; top:42px; z-index:30; display:flex; flex-direction:column; min-width:220px; max-width:100%; max-height:260px; overflow-y:auto; border:2px solid var(--arb-edge); background:var(--arb-panel); box-shadow:0 6px 18px rgba(0,0,0,.35); }
