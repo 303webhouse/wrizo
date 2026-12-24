@@ -220,6 +220,8 @@ function rawReads(srcDir, mutate = {}) {
 }
 // The accounted-for raw reads: each is a read that must see EVERYTHING stored (a read-modify-write that preserves tombstones, a board-meta lookup, the system boards, the persistence layer's own seam).
 const RAW_BASELINE = {
+  // TRUST, Dec 24: a Card she trashed whose line she let in stays on her Characters page, and its row says so (Fable, 2:02 am): stashedBoxes reads the trashed ones for their names alone
+  'store/worldSections.ts': 1,
   // persistence.ts (30): the write boundary and the three acts (they must see everything stored), the Trash listing and one tombstone read, read-modify-write paths that SPREAD the stored boxes (so they carry
   // tombstones; each takes its geometry / membership decisions from liveBoxes), board-meta lookups, the system-board reconcile (no tombstones live on a system board), the sync merge, the seeding write, and the seams.
   // PARKED 2026-12-05 (POLISH, the outside writes: Fable's guard, 4:57 am). The entry as it stood, verbatim:
@@ -271,7 +273,8 @@ const RAW_BASELINE = {
   // goes to What's Missing?) all go through liveBoxes.
   'reorg/backMenu/StudioFeedback.tsx': 1,
   // THE TWO PICKERS (PRESETS-B, B2, Dec 22): another Board's places. `b.boxes` is the list the editor hands it, already through liveBoxes (BoardEditor, the Card's facts); no stored entry is read here.
-  'store/referenceActs.ts': 1,         // Cite 6 (TRUST, Dec 23): a blank Source Card is added to her Board's OWN stored list, which is written back whole, deleted marks and all; what is counted goes through liveBoxes
+  //> 'store/referenceActs.ts': 1,         // Cite 6 (TRUST, Dec 23): a blank Source Card is added to her Board's OWN stored list, which is written back whole, deleted marks and all; what is counted goes through liveBoxes
+  'store/referenceActs.ts': 2,         // and a dropped link's Card beside it (MOBILE-B, Dec 24, addSourceCard): the same write of her Board's OWN stored list, whole; its place is worked out through liveBoxes
   'store/peoplePickers.ts': 1,
   // THE PEOPLE CHART (PRESETS-B, Dec 22): the Board's stored list, for a deleted parent's gap alone ("In the Trash" against "Gone"); every Card it draws comes from the editor's live list.
   'reorg/PeopleChartView.tsx': 1,

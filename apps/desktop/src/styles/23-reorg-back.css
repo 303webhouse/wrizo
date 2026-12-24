@@ -17,6 +17,13 @@
 .reorg-bx-clear{ margin:0; font-family:var(--font-ui); font-size:12px; color:var(--text-low); }
 .reorg-bx-note{ box-sizing:border-box; text-align:left; background:none; border:1px solid var(--ink-border-strong); padding:6px 8px; color:var(--text-mid); font-family:var(--font-ui); font-size:13px; line-height:1.45; cursor:pointer; }
 .reorg-bx-note:hover, .reorg-bx-note:focus-visible{ color:var(--text-hi); outline:none; }
+/* her World's line, as the window says it (58-export-window.css): a sentence, each count in it a press of its own */
+.reorg-bx-world{ box-sizing:border-box; margin:0; border:1px solid var(--ink-border-strong); padding:6px 8px; color:var(--text-mid); font-family:var(--font-ui); font-size:13px; line-height:1.9; }
+.reorg-bx-world b{ color:var(--text-hi); font-weight:600; }
+.reorg-bx-world button{ margin:0 -3px; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }
+.reorg-bx-world button:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
+.reorg-bx-world [data-bx-world='changed']{ color:var(--accent-green); }
+:root[data-theme='flux'] .reorg-bx-world [data-bx-world='changed']{ color:var(--sage); }
 .reorg-plan-include{ display:flex; align-items:center; gap:8px; font-family:var(--font-ui); font-size:13px; color:var(--text-mid); cursor:pointer; }
 .reorg-plan-include input:disabled + span{ color:var(--text-low); }
 .wz-back-plan-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }

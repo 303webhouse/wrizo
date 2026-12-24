@@ -86,6 +86,7 @@ import './reorg/story/storyGate';
 import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 // the World room (tip 1) is fetched on the first visit and not before: it loads nothing on the Page's side (the brief, section 2)
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
+const ImportNotes = lazy(() => import('./pages/ImportNotes'));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
@@ -578,6 +579,7 @@ export function App() {
         <Route path="/project/:id" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/import" element={<ImportDraft />} />
         <Route path="/import" element={<ImportDraft />} />
+        <Route path="/import-notes" element={<Suspense fallback={null}><ImportNotes /></Suspense>} />
         <Route path="/project/:id/sprint" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/wizard" element={<LegacyProjectRedirect />} />
         <Route path="/project/:id/beat" element={<LegacyProjectRedirect />} />

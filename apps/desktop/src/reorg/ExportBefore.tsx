@@ -1,13 +1,31 @@
 // BEFORE YOU EXPORT, IN THE WINDOW (the Wrizors' export-07 and 08): the Back menu tab's own rules (beforeExportRules.ts), each line a count she can press to go to it.
-// It reads; it never writes. A stopped export says why here, and the window's one button becomes the fix.
+// It reads; it never writes. A stopped export says why here, and the window's one button becomes the fix. Her world has one line (picture 12; exportWorld.ts): each count in it is its own press.
+import { Fragment } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/lexicon/terms';
 import type { BxResult } from './beforeExportRules';
+import type { FromWorld, WorldCount } from './exportWorld';
 import { TickIcon } from './exportArt';
 
 interface Line { key: 'planRows' | 'emptyParts' | 'sources'; n: number; words: DeskTermId; press?: () => void }
 
-export function ExportBefore({ r, many, rows, onPlan, onPart, onSources }: { r: BxResult; many: boolean; /** the Plan's rows by name, listed here when the drawer cannot open */ rows: string[] | null; onPlan: () => void; onPart: (id: string) => void; onSources: () => void }) {
+/** "From Your World: 6 People, 4 Events. 1 Card Has Changed.", each count a press of its own: the window's words, and the Back menu's (BeforeExport.tsx). */
+export function WorldSentence({ world, onWorld }: { world: FromWorld; onWorld?: (sectionId: string) => void }) {
+  const { t } = useDeskLexicon();
+  const counted = (k: WorldCount, one: DeskTermId, more: DeskTermId) => (
+    <button type="button" data-bx-world={k} onClick={() => onWorld?.(world.at[k]!)}>{t(world[k] === 1 ? one : more).replace('{n}', world[k].toLocaleString('en-US'))}</button>
+  );
+  const listed = ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0);
+  return (
+    <>
+      <b>{t('worldFrom')}:</b>{' '}
+      {listed.map(([k, one, more], i) => <Fragment key={k}>{counted(k, one, more)}{i < listed.length - 1 ? ', ' : '.'}</Fragment>)}
+      {world.changed > 0 && <>{' '}{counted('changed', 'exportBxCardOne', 'exportBxCardMany')}.</>}
+    </>
+  );
+}
+
+export function ExportBefore({ r, many, rows, world, onPlan, onPart, onSources, onWorld }: { r: BxResult; many: boolean; /** the Plan's rows by name, listed here when the drawer cannot open */ rows: string[] | null; /** what comes from her World; absent or null: nothing (a screenplay has none) */ world?: FromWorld | null; onPlan: () => void; onPart: (id: string) => void; onSources: () => void; onWorld?: (sectionId: string) => void }) {
   const { t } = useDeskLexicon();
   if (r.blocked) {
     return (
@@ -22,7 +40,7 @@ export function ExportBefore({ r, many, rows, onPlan, onPart, onSources }: { r: 
     // a Page of one Section has no list to go to, so its line is said and not pressed
     : { key: 'emptyParts', n: n.count, words: n.count === 1 ? 'exportBxEmptyOne' : 'exportBxEmptyMany', press: many ? () => onPart(n.partIds[0]) : undefined }));
   if (r.attached > 0) lines.push({ key: 'sources', n: r.attached, words: r.attached === 1 ? 'exportBxSourceOne' : 'exportBxSourceMany', press: onSources });
-  if (lines.length === 0) {
+  if (lines.length === 0 && !world) {
     return <p className="wz-export-before wz-export-before--clear" data-export-before=""><TickIcon />{t('exportNothingFlag')}</p>;
   }
   const body = (l: Line) => <><b>{l.n}</b><span>{t(l.words)}</span></>;
@@ -33,6 +51,7 @@ export function ExportBefore({ r, many, rows, onPlan, onPart, onSources }: { r: 
         ? <button key={l.key} type="button" data-bx-line={l.key} aria-expanded={l.key === 'planRows' && rows ? true : undefined} onClick={l.press}>{body(l)}<i aria-hidden="true">›</i></button>
         : <p key={l.key} data-bx-line={l.key}>{body(l)}</p>))}
       {rows && <ul data-bx-rows="">{rows.map((title, i) => <li key={i}>{title}</li>)}</ul>}
+      {world && <p className="wz-export-bx-world" data-bx-line="world"><WorldSentence world={world} onWorld={onWorld} /></p>}
     </section>
   );
 }

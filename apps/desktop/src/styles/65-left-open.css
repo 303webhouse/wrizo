@@ -11,3 +11,13 @@
 .wz-said-oncard[data-left-open] > .wz-said-door{ margin-top:0; }
 .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:8px; }
 .board-popup--face > .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:-6px; }
+/* A PERSON KEPT FROM THE TRAY stands on paper wherever her Portrait does (reorg/KeptFigure.tsx) */
+svg.wz-kept[data-kept]{ background:#F7F3E8; fill:#14171A; }
+.wz-cf-face-open > svg.wz-kept, .wz-world-portrait > svg.wz-kept, .wz-sb-pic > svg.wz-kept, .wz-said-tile > svg.wz-kept, .wz-cf-kept > svg.wz-kept{ display:block; width:100%; height:100%; }
+.wz-cf-kept{ display:inline-block; flex:none; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); }
+/* A FACE ON A BOARD'S CARD (reorg/boardFace.tsx; Fable, Dec 24, 1:51 am): 72 by 96, a House's mark 72 square, 42 by 56 on a laptop; her words beside it */
+.board-text.board-face-card{ display:flex; align-items:flex-start; gap:10px; }
+.board-face-card > .board-face-words{ flex:1 1 0; min-width:0; }
+.wz-bc-face{ flex:none; display:block; overflow:hidden; width:calc(42px + 30px * var(--wz-t, 0)); height:calc(56px + 40px * var(--wz-t, 0)); }
+.wz-bc-face[data-bc-face='house']{ height:calc(42px + 30px * var(--wz-t, 0)); }
+.wz-bc-face > img, .wz-bc-face > svg.wz-kept{ display:block; width:100%; height:100%; object-fit:cover; object-position:top; }

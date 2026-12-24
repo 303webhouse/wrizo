@@ -20,6 +20,8 @@ export interface LineUnit {
   lead?: number;
   /** The part of one line's pitch below the letters that the line spacing adds: a page's LAST line may hang it into the margin (Word and LibreOffice need only the line itself to fit). */
   hang?: number;
+  /** The room the footnotes cited on each of its lines take at that page's foot (store/pageNotes.ts); absent: none. */
+  notes?: number[];
 }
 
 // the text height of a page on normal margins: 11 page-inches less the file's inch at the top and the bottom, at scale 1. A Doc's own setup gives its own (store/pageGeometry.ts pageBody) [pageBreaks §2]
@@ -29,10 +31,12 @@ export const PAGE_TEXT_H = LETTER_IN_BASE * 9;
 // break is the first character of the first line that does not fit. Nothing is decided from a deep pixel position, so a page 160 sheets down
 // breaks where page 2 would (the probe's 50k one-line drift came from chaining viewport rects). `used0` is what already stands on the page it
 // starts on (a Section that flows on from the one before); `used` is what stands on its last page [pageBreaks §3]
-export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {
+// A FOOTNOTE TAKES ITS PAGE'S FOOT: a line that cites one needs room for both on one page; the first footnote of a page needs the rule above it too (`sep`; `noted0`: the page it starts on has its rule).
+export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0, sep = 0, noted0 = false): { breaks: number[]; used: number; noted: boolean } {
   const br: number[] = [];
   const EPS = 1e-6;
   let used = used0;
+  let noted = noted0;
   let i = 0;
   let j = 0;   // the first line of units[i] not yet placed
   while (i < units.length) {
@@ -40,21 +44,25 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): 
     const n = Math.max(1, u.n);
     const p = u.h / n;
     const extra = j === 0 ? (u.lead ?? 0) + (used > 0 ? u.before ?? 0 : 0) : 0;
-    const remain = extra + (n - j) * p;
+    const cited = (k: number): number => { let s = 0; if (u.notes) for (let t = j; t < j + k; t += 1) s += u.notes[t] ?? 0; return s; };
+    const foot = (k: number): number => { const f = cited(k); return f > 0 && !noted ? f + sep : f; };
+    const remain = extra + (n - j) * p + foot(n - j);
     const over = u.hang ?? 0;
-    if (used + remain - over <= H + EPS) { used += remain; i++; j = 0; continue; }
+    if (used + remain - over <= H + EPS) { used += remain; noted ||= cited(n - j) > 0; i++; j = 0; continue; }
     let k = p > 0 ? Math.floor((H - used - extra + over) / p + EPS) : 0;
+    if (u.notes) { k = Math.max(0, Math.min(k, n - j)); while (k > 0 && used + extra + k * p + foot(k) - over > H + EPS) k -= 1; }
     // Word's widow and orphan control (on unless a file says otherwise, and ours says nothing): never one line of a paragraph alone at a page's foot or at its head
     const left = n - j;
     if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; }
     if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor((H + over) / p + EPS))) : 0;   // at a page's top something must be taken: a line taller than a page still takes one
     const line = j + k;
-    if (line >= n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; continue; }   // a guard: cannot happen while k < n - j
+    if (line >= n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; noted = false; continue; }   // a guard: cannot happen while k < n - j
     br.push(u.base + (u.starts[line] ?? 0));
     used = 0;
+    noted = false;
     j = line;
   }
-  return { breaks: br, used };
+  return { breaks: br, used, noted };
 }
 /** The breaks of one run of lines that starts a page. */
 export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] { return walkRun(units, H).breaks; }
@@ -71,12 +79,13 @@ export function paragraphUnits(lines: readonly string[], units: readonly LineUni
     if (line.trim() === '') { blank = true; cur = null; return; }
     const own = OWN_PARAGRAPH.test(line);
     if (cur && joins && !own) {
+      if (cur.notes || u.notes) cur.notes = [...(cur.notes ?? Array<number>(cur.n).fill(0)), ...(u.notes ?? Array<number>(Math.max(1, u.n)).fill(0))];
       cur.h += u.h;
       cur.n += Math.max(1, u.n);
       for (const s of u.starts) cur.starts.push(u.base - cur.base + s);
       return;
     }
-    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}) };
+    cur = { h: u.h, n: Math.max(1, u.n), starts: [...u.starts], base: u.base, ...(blank && out.length ? { before: gap } : {}), ...(u.notes ? { notes: [...u.notes] } : {}) };
     out.push(cur);
     blank = false; joins = !own;
   });
@@ -84,7 +93,7 @@ export function paragraphUnits(lines: readonly string[], units: readonly LineUni
 }
 
 /** Would a caret at clean offset `at` stand on another page with `more` lines written there, under its own? The walk itself answers, so each of its rules holds. Arithmetic, no layout. */
-export function wouldTurn(units: LineUnit[], at: number, more: number, H: number, used0 = 0): boolean {
+export function wouldTurn(units: LineUnit[], at: number, more: number, H: number, used0 = 0, sep = 0): boolean {
   let k = -1;
   while (k + 1 < units.length && units[k + 1]!.base <= at) k += 1;
   const u = units[k];
@@ -92,12 +101,12 @@ export function wouldTurn(units: LineUnit[], at: number, more: number, H: number
   const own = u.starts.filter((s) => u.base + s <= at).length;   // its lines down to the caret's
   const starts = [...u.starts.slice(0, own), ...Array<number>(more).fill(at - u.base), ...u.starts.slice(own)];
   const grown = units.slice();
-  grown[k] = { ...u, starts, n: u.n + more, h: (u.h / u.n) * (u.n + more) };
-  return pageAt(walkRun(grown, H, used0).breaks, at) !== pageAt(walkRun(units, H, used0).breaks, at);
+  grown[k] = { ...u, starts, n: u.n + more, h: (u.h / u.n) * (u.n + more), ...(u.notes ? { notes: [...u.notes.slice(0, own), ...Array<number>(more).fill(0), ...u.notes.slice(own)] } : {}) };
+  return pageAt(walkRun(grown, H, used0, sep).breaks, at) !== pageAt(walkRun(units, H, used0, sep).breaks, at);
 }
 
 /** One Section of a Doc as the file sets it: its lines, its page's text height, and whether its setup differs from the one before (the file then starts a new page; Sections that print alike flow on). */
-export interface RunPart { units: LineUnit[]; H: number; newPage: boolean }
+export interface RunPart { units: LineUnit[]; H: number; newPage: boolean; /** the room of the rule above a page's footnotes */ sep?: number }
 export interface PartPages {
   /** Its own breaks, as offsets in its text. */
   breaks: number[];
@@ -110,13 +119,14 @@ export interface PartPages {
 }
 /** Every Section's pages, counted straight on; a Section with nothing in it takes none. */
 export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total: number } {
-  let page = 0, used = 0, any = false;
+  let page = 0, used = 0, any = false, noted = false;
   const out = parts.map((part) => {
     if (!part.units.length) return { breaks: [], before: page, startsPage: false, used0: used };
-    if (any && part.newPage) { page += 1; used = 0; }
+    if (any && part.newPage) { page += 1; used = 0; noted = false; }
     any = true;
     const used0 = used;
-    const r = walkRun(part.units, part.H, used0);
+    const r = walkRun(part.units, part.H, used0, part.sep, noted);
+    noted = r.noted;
     const at = { breaks: r.breaks, before: page, startsPage: used0 === 0, used0 };
     page += r.breaks.length; used = r.used;
     return at;

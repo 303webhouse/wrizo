@@ -6,7 +6,7 @@
 // nothing in it reads the window, so a resize or the Typewriter zoom never moves a break. It is hidden, inert and aria-hidden; nothing in it
 // is ever stored [pageMeasure §1]
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
-import { withBuilt } from './builtSources';
+import { buildsContents, buildsItself, contentsRows, withBuilt } from './builtSources';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
@@ -358,19 +358,20 @@ export function docSections(id: string): JournalEntry[] {
 }
 
 /** The Doc as the file takes it: its title over the first page (a set she made), and each Section's setup, face, size, name and depth. */
-export interface DocPart { id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number }
+export interface DocPart { id: string; text: string; setup: PageSetup; face: string; points: number; name: string; level: number; /** its words are built for it: what she sees there is empty (store/builtSources.ts) */ built?: boolean }
 export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   const entries = docSections(id);
   const e = entries.find((x) => x.id === id);
   const set = e?.projectId ? getProject(e.projectId) : null;
-  return {
-    title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null,
-    parts: entries.map((x) => ({
-      // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
-      id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
-      points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
-    })),
-  };
+  const parts: DocPart[] = entries.map((x) => ({
+    // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
+    id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
+    points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
+    ...(buildsItself(x) || buildsContents(x) ? { built: true } : {}),
+  }));
+  // a Contents takes the lines of the names after it
+  entries.forEach((x, i) => { if (buildsContents(x)) parts[i] = { ...parts[i]!, text: contentsRows(x.id, parts).map((r) => r.name).join('\n') }; });
+  return { title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null, parts };
 }
 
 // a Section that is not open, laid in a copy of the open page's chain in ITS OWN dress, kept in memory by text, chain and dress (never stored). Only the newest are kept (`cap`: the last 64 laid, or the

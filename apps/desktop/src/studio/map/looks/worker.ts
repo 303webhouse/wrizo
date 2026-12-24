@@ -5,13 +5,15 @@
 import { emptyCover, grow, readCover, streamsLeft, MARSH, WOODS } from '../../land/cover';
 import { read, type Land } from '../../land/land';
 import { groundOf, reliefOf, windowOf, type GroundOpts, type Relief } from '../ground';
+import { arborPicture } from './arbor';
 import { drawsOf, type Draw } from './draws';
 import type { Choices } from './names';
 import { others } from './others';
+import { planPage, type PageAsk, type PagePlan } from './pagePlan';
 
-export interface Job extends Choices { id: number; held: string; w: number; h: number; look: string; cover?: string; relief?: Relief; list?: true }
-/** a picture; or, before it, the ground it was worn from, for the door to keep; or the looks there are */
-export interface Done { id: number; pixels?: Uint8ClampedArray; failed?: string; ms?: number; relief?: Relief; looks?: string[] }
+export interface Job extends Choices { id: number; held: string; w: number; h: number; look: string; cover?: string; relief?: Relief; list?: true; page?: PageAsk }
+/** a picture (for her Page, with where its words stand); or, before it, the ground it was worn from, for the door to keep; or the looks there are */
+export interface Done { id: number; pixels?: Uint8ClampedArray; failed?: string; ms?: number; relief?: Relief; looks?: string[]; plan?: PagePlan }
 
 const DRAWS: Partial<Record<string, Draw>> = drawsOf(others);
 let kept: { held: string; relief: Relief } | null = null;
@@ -33,7 +35,7 @@ function growing(land: Land, cover: string | undefined, relief: Relief): Growing
 const port = self as unknown as { postMessage(m: Done, give?: ArrayBufferLike[]): void };
 
 self.onmessage = (e: MessageEvent<Job>) => {
-  const { id, held, w, h, look, view, night, colours, keep, cover, relief, list } = e.data;
+  const { id, held, w, h, look, view, night, colours, keep, cover, relief, list, page } = e.data;
   if (list) { port.postMessage({ id, looks: Object.keys(DRAWS) }); return; }
   try {
     const t0 = performance.now(), draw = DRAWS[look], land = read(held);
@@ -42,8 +44,11 @@ self.onmessage = (e: MessageEvent<Job>) => {
     if (relief) kept = { held, relief };
     if (kept?.held !== held) { kept = { held, relief: reliefOf(land) }; port.postMessage({ id, relief: kept.relief }); }
     if (grown?.held !== held || grown.cover !== cover) grown = { held, cover, is: growing(land, cover, kept.relief) };
-    const pixels = draw(groundOf(land, windowOf(w, h), { relief: kept.relief, ...grown.is }), { view, night, colours, keep });
-    port.postMessage({ id, pixels, ms: Math.round(performance.now() - t0) }, [pixels.buffer]);
+    const ground = groundOf(land, windowOf(w, h), { relief: kept.relief, ...grown.is });
+    // her Page: Arbor's drawing with every colour off, its lines weighed for the size it prints at, and where her names and the title stand on it
+    const pixels = page ? arborPicture({ ...ground, u: page.u }, { raised: false, page: true }) : draw(ground, { view, night, colours, keep });
+    const plan = page ? planPage(page, land, kept.relief.lines, ground.win) : undefined;
+    port.postMessage({ id, pixels, plan, ms: Math.round(performance.now() - t0) }, [pixels.buffer]);
   } catch (err) {
     port.postMessage({ id, failed: String(err) });
   }

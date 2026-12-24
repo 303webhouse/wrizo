@@ -16,6 +16,7 @@ import { readNotes } from './footnotes';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { startBoardTrip } from './split/fullTrip';
+import { lightPressed } from './search/searchLight';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const AFTER_MS = 2000;
@@ -149,11 +150,7 @@ function land(editor: HTMLElement, place: StoryPlace): void {
   const range = rangeFromPlainOffsets(editor, place.at, place.end);
   if (!range) return;
   range.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
-  const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight;
-  if (!lit || !Lit) return;
-  const CUR = 'wz-search-cur', mine = new Lit(range), was = lit.get(CUR);
-  lit.set(CUR, mine);
-  window.setTimeout(() => { if (lit.get(CUR) !== mine) return; if (was) lit.set(CUR, was); else lit.delete(CUR); }, 2200);
+  lightPressed(range);
 }
 
 /** A place in another Section: once that Section is the one on the screen (its words up to the place), and its own mount has settled her caret. */

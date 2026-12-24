@@ -32,7 +32,7 @@ import { useProjectName } from './ReorgRail';
 import { openScriptPlace } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
 import { SaidTile } from './SaidTile';
-import { docIdOf, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
+import { docIdOf, saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid } from './whereSaidState';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -270,7 +270,7 @@ function CheckView({ entryId }: { entryId: string }) {
               const told = p.in === 'page' ? { name: '', where: sectionName(p.section), line: citePrinted(p.line) } : cardPlace(p);
               return (
                 <button key={j} type="button" className={`wz-cc-strip wz-cc-${p.in}`} data-cc-place="" aria-current={cc.lit === `${i} ${j}` ? 'true' : undefined} onMouseDown={holdFocus} onClick={() => go(i, j, p)}>
-                  {p.in === 'page' ? <span className="wz-said-tile" aria-hidden="true"><PageMark /></span> : <SaidTile name={told.name} file={saidPicture(read.scope.boards, p.board, p.card)} />}
+                  {p.in === 'page' ? <span className="wz-said-tile" aria-hidden="true"><PageMark /></span> : <SaidTile name={told.name} file={saidPicture(read.scope.boards, p.board, p.card)} kept={saidKept(read.scope.boards, p.board, p.card)} />}
                   <span className="wz-cc-words"><span className="wz-cc-where" data-cc-where="">{told.where}</span><span className="wz-cc-line" data-cc-line="">{told.line}</span></span>
                   <span className="wz-said-chev" aria-hidden="true">›</span>
                 </button>

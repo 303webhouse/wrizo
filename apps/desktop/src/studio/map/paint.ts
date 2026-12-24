@@ -20,7 +20,7 @@ export function paint(ctx: CanvasRenderingContext2D, drawing: Drawing): void {
     } else if (layer.what === 'fill') {
       // streams lie over one another where they join, so each is filled as it is; every other fill cuts its holes
       if (layer.name === 'streams') for (const one of layer.paths ?? []) { trace(ctx, [one], true); ctx.fill(); }
-      else { trace(ctx, layer.paths ?? [], true); ctx.fill('evenodd'); }
+      else { trace(ctx, layer.paths ?? [], true); ctx.fill(layer.name === 'trees' ? 'nonzero' : 'evenodd'); }
     } else { trace(ctx, layer.paths ?? [], false); ctx.stroke(); }
     ctx.restore();
   }
@@ -29,7 +29,7 @@ export function paint(ctx: CanvasRenderingContext2D, drawing: Drawing): void {
 const pictures = new Map<string, HTMLCanvasElement>();
 /** the picture of a land at this size and sharpness: drawn once, then handed back as it is */
 export function pictureOf(land: Land, w: number, h: number, look: Look = {}, sharp = 1): HTMLCanvasElement {
-  const key = `${w}x${h}@${sharp} ${look.name ?? ''} ${look.view ?? ''} ${look.night ? 'night' : ''} ${hold(land)}`;
+  const key = `${w}x${h}@${sharp} ${look.name ?? ''} ${look.view ?? ''} ${look.night ? 'night' : ''} ${look.cover === undefined ? '' : `=${look.cover}`} ${hold(land)}`;
   const had = pictures.get(key);
   if (had) return had;
   const canvas = document.createElement('canvas');

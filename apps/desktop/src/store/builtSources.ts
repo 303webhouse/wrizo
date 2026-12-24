@@ -5,13 +5,30 @@ import { guideOf, sourceCards } from './citePrinter';
 import { getJournalEntries, getProject, isAutoSet } from './persistence';
 import { layOut, layoutStyleFor, sortKey } from './references';
 import { referenceOf } from './sourceKind';
+import { buildsWorld, worldText } from './worldSections';
 
 // A SOURCES SECTION THAT BUILDS ITSELF (TRUST; Fable, Dec 23: tip 0 and its eight lines). A Sources Section with nothing of hers in it IS the list of what the Page cites, in its guide's form and order. It is
 // worked out when it goes out; nothing is written into the Section and nothing of it is counted. Her own words in it always win. No new saved field.
 
 export function buildsItself(e: JournalEntry): boolean {
-  if ((e.text ?? '').trim() || e.pageType === 'board' || e.pageType === 'script') return false;
+  return buildsWorld(e) || listsSources(e);
+}
+/** A Sources Section with nothing of hers in it (a Section from her world answers for itself: store/worldSections.ts). */
+function listsSources(e: JournalEntry): boolean {
+  if ((e.text ?? '').trim() || e.pageType === 'board' || e.pageType === 'script' || e.pageSettings?.builds) return false;
   return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'sources';
+}
+
+// A CONTENTS THAT FILLS ITSELF (Fable, Dec 23, 11:56 pm; Nick's, Nov: built from the Sections' names, drawn and never typed). A Table of Contents Section with nothing of hers in it lists every named Section
+// after it, with the page each starts on where the file has pages. Her own words in it stand as she wrote them.
+export function buildsContents(e: JournalEntry): boolean {
+  if ((e.text ?? '').trim() || e.pageType === 'board' || e.pageType === 'script') return false;
+  return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'toc';
+}
+export interface ContentsRow { id: string; name: string; level: number }
+export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow>): ContentsRow[] {
+  const at = sections.findIndex((s) => s.id === id);
+  return at < 0 ? [] : sections.slice(at + 1).flatMap((s) => (s.name.trim() ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []));
 }
 
 /** The sources her words cite. */
@@ -28,8 +45,9 @@ export function sourceList(pageId: string, cited: readonly string[]): string {
 }
 
 /** The entry as it goes out: a Section that builds itself carries its list, under the bibliography's own lens; any other entry is itself. `cited`: what the Sections going out cite (absent: every other one). */
-export function withBuilt(e: JournalEntry, cited?: readonly string[]): JournalEntry {
-  if (!buildsItself(e)) return e;
+export function withBuilt(e: JournalEntry, cited?: readonly string[], ids?: readonly string[]): JournalEntry {
+  if (buildsWorld(e)) return { ...e, text: worldText(e, ids) };   // the names the Sections going out say (store/worldSections.ts)
+  if (!listsSources(e)) return e;
   return { ...e, text: sourceList(e.id, cited ?? citedInDoc(e)), pageSettings: { ...(e.pageSettings ?? {}), template: 'bibliography' } as JournalEntry['pageSettings'] };
 }
 

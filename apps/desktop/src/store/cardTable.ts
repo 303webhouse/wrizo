@@ -1,6 +1,7 @@
 import type { Box, CardValue } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn, fieldsOfKind } from './cardKinds';
+import { isKept } from './keptPerson';
 
 // THE TABLE OF A BOARD'S CARDS (PRESETS-B; Fable, Dec 10, 7:31 am; mockup G22b). Pure, and it only reads: one row for each text Card, the columns Name, Kind and the chosen kind's fields.
 // What she sorts and filters by is held by the screen and saved nowhere.
@@ -44,6 +45,7 @@ export function tableOf(boxes: Box[], view: TableView, read: TableReading): Tabl
   const cell = (value: CardValue | undefined): TableCell | null => {
     if (value === undefined || value === null) return null;
     if (typeof value === 'string') return { text: value, key: value };
+    if (isKept(value)) return null;   // a kept person is a picture of her, not words and not a link: no cell, no key, nothing to sort or filter by (store/keptPerson.ts)
     const target = read.link(value);
     return { text: target.name, key: `${value.e}/${value.b ?? ''}`, link: value, ...(target.gone ? { gone: true } : null) };
   };

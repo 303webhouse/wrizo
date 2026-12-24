@@ -47,9 +47,15 @@ const CHUNK_AT = 400, CHUNK = 128;
 declare global { interface Window { __wzChunk?: { at: number; size: number } | null } }
 const isChunk = (n: Node | null | undefined): n is HTMLElement => !!n && n.nodeType === 1 && (n as HTMLElement).classList.contains('wz-chunk');
 const isRow = (n: Node | null | undefined): n is HTMLElement => !!n && n.nodeType === 1 && (n as HTMLElement).classList.contains('wz-row');
-/** The editor's rows in order, chunked or not. */
-export const ROW_SELECTOR = ':scope > .wz-row, :scope > .wz-chunk > .wz-row';
-export const rowsIn = (el: Element): HTMLElement[] => Array.from(el.querySelectorAll<HTMLElement>(ROW_SELECTOR));
+/** The rows in order, chunked or not, of the editor (or of one chunk). Its children and a chunk's, and nothing below them: a selector goes through every word of a Free Write page, which has no rows, at each key that asks (Fable, Dec 24). */
+export function rowsIn(el: Element): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  for (let c = el.firstElementChild; c; c = c.nextElementSibling) {
+    if (isRow(c)) out.push(c);
+    else if (isChunk(c)) for (let r = c.firstElementChild; r; r = r.nextElementSibling) if (isRow(r)) out.push(r);
+  }
+  return out;
+}
 /** Whether `n` holds rows: the editor itself, or one of its chunks. */
 export const holdsRows = (el: Element, n: Node | null | undefined): boolean => !!n && (n === el || (isChunk(n) && n.parentNode === el));
 // the next thing in the text after `n`, a row or a separator, stepping into and out of chunks

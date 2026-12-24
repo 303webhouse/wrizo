@@ -10,6 +10,8 @@ import { WORLDS, type Kind, type Person } from './throw';
 import { blackOf } from './colours';
 import { say } from './draw';
 import { tryOn } from './tried';
+import type { DiceKeep } from '../dice/host';
+import { keepValue } from './kept';
 import { EDGE, HIGH, hit, KIND_WORD, PARTS, sheetInner, sheetOf, thumbSvg, WORLD_WORD } from './view';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -31,10 +33,11 @@ const Pic = ({ p, kind, id }: { p: Person; kind: Kind; id: string }) => <span cl
 const isKind = (o: Open): o is Kind => !COLOUR_OPENS.includes(o);
 
 /** `from` is a state to begin in (the checks draw the tray as it stands once she has pressed one); the app gives none: the tray opens with a throw of twelve */
-export default function PeopleTray({ t, active, onShut, from, listShown = false }: { t: (term: DeskTermId) => string; active: boolean; onShut: () => void; from?: TrayState; listShown?: boolean }) {
+export default function PeopleTray({ t, active, onShut, from, listShown = false, keep, keptShown = false }: { t: (term: DeskTermId) => string; active: boolean; onShut: () => void; from?: TrayState; listShown?: boolean; keep?: DiceKeep; keptShown?: boolean }) {
   const [s, setS] = useState<TrayState>(() => from ?? trayStart(Math.floor(Math.random() * 0x100000000)));
   const act = (a: TrayAction) => setS((cur) => reduce(cur, a));
   const [worldsOpen, setWorldsOpen] = useState(listShown);
+  const [kept, setKept] = useState<{ key: string; undo: () => void } | null>(() => (keptShown ? { key: '*', undo: () => {} } : null));      // Keep pressed: the person kept, and the one Undo of it (`keptShown` is for the checks)
   const [listAt, setListAt] = useState<{ left: number; bottom: number; maxH: number } | null>(null);      // where the list stands on the screen: over the bar, rising as far as it needs      // (the list of worlds shut: `listShown` is for the checks)
   const st = useMemo(() => standing(s), [s]);
   const people = st.people;
@@ -166,6 +169,13 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false 
     <div className="wz-dice-end wz-ppl-end" hidden={!active} onKeyDown={(e) => { escape(e); }}>
       <button type="button" className="wz-dice-shut" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
       <button type="button" className="wz-ppl-back" data-ppl-back="" disabled={!s.before.length} aria-label={t('diceSilBefore')} title={t('diceSilBefore')} onMouseDown={holdFocus} onClick={() => act({ t: 'back' })}><Back /></button>
+      {keep && (kept && (kept.key === '*' || kept.key === JSON.stringify(me)) ? (
+        <span className="wz-dice-done wz-ppl-kept" data-ppl-kept="">{t('diceSilKept')}<span aria-hidden="true"> · </span>
+          <button type="button" data-ppl-undo="" onMouseDown={holdFocus} onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button>
+        </span>
+      ) : (
+        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), undo: keep.press(keepValue(me)) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
+      ))}
       <button type="button" className="wz-dice-go" data-ppl-roll="" disabled={quiet(s)} onMouseDown={holdFocus} onClick={() => act({ t: 'roll' })}><span>{t('diceAgain')}</span></button>
     </div>
   </>);
