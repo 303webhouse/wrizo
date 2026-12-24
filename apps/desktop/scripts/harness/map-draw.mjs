@@ -215,13 +215,15 @@ await withHarness(async (app) => {
   await sleep(500);
   const lum = `(r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255`;
   const dragged = await ev(`(() => { const L = ${lum}; const c = document.querySelector('[data-draw-line]'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const at = []; let sum = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const p = i / 4; at.push([(p % c.width) / c.width, Math.floor(p / c.width) / c.height]); sum += L(d[i], d[i + 1], d[i + 2]); }
+    const box = c.getBoundingClientRect();
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const p = i / 4; at.push([box.left + (((p % c.width) + 0.5) * box.width) / c.width, box.top + ((Math.floor(p / c.width) + 0.5) * box.height) / c.height]); sum += L(d[i], d[i + 1], d[i + 2]); }
     window.__pv = at; return { n: at.length, lum: at.length ? sum / at.length : null }; })()`);
   await app.mouseUp(pts[2][0], pts[2][1]);
   await sleep(3000);
-  const kept_ = await ev(`(() => { const L = ${lum}; const c = document.querySelector('.wz-board-ink-sheet canvas'); if (!c) return { n: 0 }; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let sum = 0, n = 0;
-    for (const [x, y] of window.__pv) { const i = (Math.min(c.height - 1, Math.round(y * c.height)) * c.width + Math.min(c.width - 1, Math.round(x * c.width))) * 4; if (d[i + 3] > 200) { sum += L(d[i], d[i + 1], d[i + 2]); n += 1; } }
-    return { n, lum: n ? sum / n : null }; })()`);
+  // her ink is on the pen's own sheet, which is as tall as the whole Board: each dot is found by where it stands on the screen, on whichever of the sheet's layers holds it
+  const kept_ = await ev(`(() => { const L = ${lum}; const layers = [...document.querySelectorAll('.wz-board-ink-sheet canvas')].filter((c) => c.width).map((c) => ({ c, box: c.getBoundingClientRect(), d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data })); let sum = 0, n = 0;
+    for (const [x, y] of window.__pv) for (const { c, box, d } of layers) { const cx = Math.floor(((x - box.left) * c.width) / box.width), cy = Math.floor(((y - box.top) * c.height) / box.height); if (cx < 0 || cy < 0 || cx >= c.width || cy >= c.height) continue; const i = (cy * c.width + cx) * 4; if (d[i + 3] > 200) { sum += L(d[i], d[i + 1], d[i + 2]); n += 1; break; } }
+    return { n, lum: n ? sum / n : null, layers: layers.map((l) => [l.c.width, l.c.height]) }; })()`);
   await shot('flux-road-1366');
   ok('D13 the road she is dragging shows in the ink it will have, on Flux\'s own paper', dragged.n > 20 && kept_.n > 5 && Math.abs(dragged.lum - kept_.lum) < 0.2 && dragged.lum > 0.7, { dragged, kept: kept_ });
 });
