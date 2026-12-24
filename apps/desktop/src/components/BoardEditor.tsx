@@ -2094,7 +2094,7 @@ export function BoardEditor({ id }: { id: string }) {
               leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
             {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
             {canUndo ? <button type="button" className="btn-quiet" onClick={undo}>Undo</button>
-              : reorgTop && startsPages && <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet" data-top-strut>{'\u00a0'}</button>}{/* where the second Start Pages button stood until Dec 23, unseen and with no width: it held the row as high as Undo makes it, so the Board stood still at her first change */}
+              : reorgTop && !isSystemBoard && <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet" data-top-strut>{'\u00a0'}</button>}{/* Undo's place, unseen and with no width: the row is as high before her first change as after it, so the Board stands still (Fable, Dec 23, 6:02 pm: "A Board that stands still is worth 4 px"; in Machina a Board with Pages went down 4 px, in Nomad 1 at 2560) */}
             {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
           </div>
         </div>
