@@ -14,12 +14,21 @@ interface Props {
   ask: boolean;
   t: (term: DeskTermId) => string;
   onKeep: (page: string, sentence: boolean) => void;
+  /** The page as she types it, to be drawn in the cite before anything is written. */
+  onPreview: (page: string) => void;
   /** `back`: her caret goes back to the page, right after the cite. */
   onClose: (back: boolean) => void;
 }
 
-export function CiteBox({ anchor, page, sentence, ask, t, onKeep, onClose }: Props) {
+export function CiteBox({ anchor, page, sentence, ask, t, onKeep, onPreview, onClose }: Props) {
   const [value, setValue] = useState(page);
+  // laid again as the page scrolls under it, and on a resize
+  const [, setLay] = useState(0);
+  useEffect(() => {
+    const again = () => setLay((n) => n + 1);
+    window.addEventListener('scroll', again, true); window.addEventListener('resize', again);
+    return () => { window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); };
+  }, []);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -45,16 +54,16 @@ export function CiteBox({ anchor, page, sentence, ask, t, onKeep, onClose }: Pro
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', typing, true); };
   });
   const name = (inSentence: boolean, word: DeskTermId) => (
-    <button type="button" data-cite-name={inSentence ? 'sentence' : 'brackets'} aria-pressed={sentence === inSentence ? 'true' : 'false'} onMouseDown={(e) => e.preventDefault()} onClick={() => keep(inSentence)}>{t(word)}</button>
+    <button type="button" className="drawn-btn" data-cite-name={inSentence ? 'sentence' : 'brackets'} aria-pressed={sentence === inSentence ? 'true' : 'false'} onMouseDown={(e) => e.preventDefault()} onClick={() => keep(inSentence)}>{t(word)}</button>
   );
   return createPortal(
-    <div ref={boxRef} className="wz-cite-box" data-cite-box="" role="dialog" aria-label={t('citeDo')} style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
+    <div ref={boxRef} className="wz-cite-box wz-tutor-zone" data-cite-box="" data-drawn="" role="dialog" aria-label={t('citeDo')} style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(true); }
         else if (e.key === 'Enter' && e.target === inputRef.current) { e.preventDefault(); keep(); onClose(true); }
       }}>
       <label className="wz-cite-box-row"><span>{t('citeBoxPage')}</span>
-        <input ref={inputRef} type="text" inputMode="numeric" data-cite-page="" value={value} onChange={(e) => setValue(e.target.value)} />
+        <input ref={inputRef} type="text" className="drawn-box" data-cite-page="" value={value} onChange={(e) => { setValue(e.target.value); onPreview(e.target.value); }} />
       </label>
       <div className="wz-cite-box-row" role="group" aria-label={t('citeBoxName')}><span>{t('citeBoxName')}</span>{name(false, 'citeBoxBrackets')}{name(true, 'citeBoxSentence')}</div>
     </div>,

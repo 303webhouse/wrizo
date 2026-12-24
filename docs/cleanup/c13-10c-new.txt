@@ -2876,3 +2876,7 @@ citeBoxPage=Page
 citeBoxName=Name
 citeBoxBrackets=In Brackets
 citeBoxSentence=In the Sentence
+citeNotes=Notes
+citeNone=No sources yet.
+citeNotInNote=Not inside a note
+citeAdd=Add a Source

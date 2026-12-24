@@ -412,6 +412,7 @@ export const CANONICAL_DECKS = {
   // THE SOURCES TAB'S CITE LISTS (reorg/backMenu/CiteSources.tsx)
   citeCited: 'Cited', citeNotCited: 'Not Cited Yet', citeDo: 'Cite', citeCheck: 'Check This: {field}', citeDraftOnly: 'Cite works in Draft', citeOpenCard: 'Open Card', citeImport: 'Import',
   citeBoxPage: 'Page', citeBoxName: 'Name', citeBoxBrackets: 'In Brackets', citeBoxSentence: 'In the Sentence',
+  citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add a Source',
   sourceKind: "Source",
   sourceFieldType: "Type",
   sourceFieldAuthors: "Authors (Last, First)",

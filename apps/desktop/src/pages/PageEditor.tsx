@@ -409,7 +409,16 @@ function PageEditorView({ id }: { id: string }) {
   // the small box under a cite (components/CiteBox.tsx): which cite, and whether it asked for her keys
   const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean } | null>(null);
   useEffect(() => { setCiteBox(null); }, [id]);
-  useEffect(() => { setCiteInsert((cardId) => citeAtRef.current(cardId)); return () => setCiteInsert(null); }, []);
+  // whether her caret is on a note's own line, as the page last saw it: a press in a menu takes the selection away and must not change the answer
+  const noteLineRef = useRef(false);
+  const citeOnNote = () => {
+    const el = editorRef.current, sel = el && getSelectionOffsets(el);
+    if (sel) { const at = Math.max(sel.start, sel.end); noteLineRef.current = textRef.current.startsWith('[^', textRef.current.lastIndexOf('\n', at - 1) + 1); }
+    return noteLineRef.current;
+  };
+  const citeOnNoteRef = useRef(citeOnNote);
+  citeOnNoteRef.current = citeOnNote;
+  useEffect(() => { setCiteInsert((cardId) => citeAtRef.current(cardId), () => citeOnNoteRef.current()); return () => setCiteInsert(null); }, []);
   // TOOLS #14-r3: the size box's HELD highlight (see holdSizeSelection below). A hook, so it lives up here with the others, above the vanished-page early return - r2 put it below that return (hooks-order-ast red)
   const heldSelRef = useRef<{ start: number; end: number } | null>(null);
   // ITEM 122 — the Draft rail's active state. Read from the DOM caret rather
@@ -1166,7 +1175,7 @@ function PageEditorView({ id }: { id: string }) {
       )}
       {citeBox && citesIn(textRef.current)[citeBox.n] && (
         <CiteBox key={citeBox.n} anchor={() => citeEl(citeBox.n)} page={citesIn(textRef.current)[citeBox.n].page} sentence={citesIn(textRef.current)[citeBox.n].sentence} ask={citeBox.ask} t={dt}
-          onKeep={(p, inSentence) => keepCite(citeBox.n, p, inSentence)} onClose={(back) => closeCiteBox(back)} />
+          onKeep={(p, inSentence) => keepCite(citeBox.n, p, inSentence)} onPreview={(p) => previewCite(citeBox.n, p)} onClose={(back) => closeCiteBox(back)} />
       )}
     </div>
   );
@@ -1357,9 +1366,17 @@ function PageEditorView({ id }: { id: string }) {
     setText(r.text);
     if (!writeRows(el, r.text, r.caret, null)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, null));
   };
+  // as she types the page, the cite shows it: drawn only, written when she keeps it
+  const previewCite = (n: number, page: string) => {
+    const el = citeEl(n) as HTMLElement | null, drawn = el?.querySelector<HTMLElement>('.md-cite-t'), c = citesIn(textRef.current)[n];
+    if (!el || !drawn || !c || el.dataset.kind === 'note') return;
+    const out = citePrinterFor(id, dt)(c.id, page.trim().replace(/^pp?\.\s*/i, ''), c.sentence);
+    if (out !== null) drawn.dataset.t = out;
+  };
   const closeCiteBox = (back: boolean) => {
     const el = editorRef.current, c = citeBox && citesIn(textRef.current)[citeBox.n];
     setCiteBox(null);
+    if (el) printCites(el);   // a previewed page she did not keep goes back
     if (back && el && c) { el.focus(); setCaretOffset(el, c.end); }
   };
   const applyRailFormat = (action: FormatAction) => {
