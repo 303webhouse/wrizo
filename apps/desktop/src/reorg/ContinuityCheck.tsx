@@ -24,6 +24,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { getTutorDisclosureSeen } from '../store/tutorDisclosure';
 import { wordCount } from '../store/wordCount';
 import { ccNow, setCc, useCc, useCcOpen, type Asked } from './continuityState';
+import { lightGreen, unlightGreen } from './greenLight';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
@@ -36,7 +37,6 @@ import { carrySaid } from './whereSaidState';
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const AFTER_MS = 2000;
 const KIND_WORDS: Record<Kind, DeskTermId> = { kin: 'ccKin', age: 'ccAge', date: 'ccDate', place: 'ccPlace', name: 'ccNameKind', rule: 'ccRule' };
-const HERE = 'wz-cc-here', OTHER = 'wz-cc-other';
 // a kind word in the margin: its height, and about what a letter of it takes (11px capitals, spaced)
 const WORD_H = 14, WORD_W = 9;
 
@@ -127,9 +127,7 @@ function CheckView({ entryId }: { entryId: string }) {
   // her found lines on the page: the thin green line, the pressed one on a tint, the kind in the margin. Her lines are LOOKED UP ONCE for these pairs and these words (after she types, the two seconds above give
   // new ones); a scroll only reads where they stand, so it costs the same on a long Page as on a short one
   useEffect(() => {
-    const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
-    const off = () => { lit?.delete(HERE); lit?.delete(OTHER); };
-    if (!asked || !lit || !Lit) { setMargin([]); return off; }
+    if (!asked) { setMargin([]); return undefined; }
     let frame = 0;
     let found: { range: Range; word: string }[] = [];
     const find = () => {
@@ -146,8 +144,7 @@ function CheckView({ entryId }: { entryId: string }) {
         (cc.lit === `${i} ${j}` ? here : other).push(range);
         found.push({ range, word: t(KIND_WORDS[pair.kind]) });
       }));
-      lit.set(HERE, new Lit(...here));
-      lit.set(OTHER, new Lit(...other));
+      lightGreen(here, other);   // the app's one green light on a line of hers (greenLight.ts)
       finds.current += 1;
     };
     // THE KIND STANDS WHERE A COMMENT'S NUMBER STANDS (components/MarkNumbers.tsx): in the sheet's right margin at its line's height, never on her words, drawn only while the line can be seen; under the number
@@ -177,7 +174,7 @@ function CheckView({ entryId }: { entryId: string }) {
     window.addEventListener('scroll', again, true);
     window.addEventListener('resize', again);
     const unmark = markSubscribe(entryId, (cause) => { if (cause !== 'text') again(); });
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); unmark(); off(); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); unmark(); unlightGreen(); };
   }, [asked, kept, cc.lit, entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!read) return null;

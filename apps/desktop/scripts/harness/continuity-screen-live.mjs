@@ -143,7 +143,9 @@ await withHarness(async (app) => {
       && /Asked/.test(head || '') && /2 Pairs/.test(head || '') && /Chapter Seven and 3 Cards, read by AI\./.test(foot || '') && /It can miss things\./.test(foot || ''), { strips, head, foot });
 
   await press('[data-cc-pair] [data-cc-place]', 1200);
-  const lit = await ev("({ here: Array.from(CSS.highlights.get('wz-cc-here') || []).map((r) => r.toString()), other: Array.from(CSS.highlights.get('wz-cc-other') || []).map((r) => r.toString()), margin: Array.from(document.querySelectorAll('[data-cc-margin]')).map((m) => m.textContent) })");
+  // SUCCESSOR (Fable, Dec 23, 11:46 pm: the lights wear the app's own names through reorg/greenLight.ts, a pair for a dark page). The former line, verbatim:
+  //> const lit = await ev("({ here: Array.from(CSS.highlights.get('wz-cc-here') || []).map((r) => r.toString()), other: Array.from(CSS.highlights.get('wz-cc-other') || []).map((r) => r.toString()), margin: Array.from(document.querySelectorAll('[data-cc-margin]')).map((m) => m.textContent) })");
+  const lit = await ev("({ here: ['wz-said-here', 'wz-said-here-pale'].flatMap((n) => Array.from(CSS.highlights.get(n) || []).map((r) => r.toString())), other: ['wz-said-other', 'wz-said-other-pale'].flatMap((n) => Array.from(CSS.highlights.get(n) || []).map((r) => r.toString())), margin: Array.from(document.querySelectorAll('[data-cc-margin]')).map((m) => m.textContent) })");
   await frame('2560-lit');
   ok('K5 a press on a Page line lights it on the page, the kind in the margin', J(lit.here) === J([LINE_KIN]) && J(lit.other) === J([LINE_NAME]) && J(lit.margin) === J(['Kin', 'Name']), lit);
 
@@ -251,7 +253,9 @@ await withHarness(async (app) => {
   await openBack();
   await press('[data-cc-door]', 900);
   await check();
-  const where = () => ev("(() => { const m = document.querySelector('[data-cc-margin]'); const r = Array.from(CSS.highlights.get('wz-cc-other') || [])[0]; return m && r ? { mark: Math.round(m.getBoundingClientRect().top), line: Math.round(r.getBoundingClientRect().top), finds: document.querySelector('.wz-cc-margin').dataset.ccFinds } : null; })()");
+  // SUCCESSOR (Fable, Dec 23, 11:46 pm: the lights wear the app's own names through reorg/greenLight.ts, a pair for a dark page). The former line, verbatim:
+  //> const where = () => ev("(() => { const m = document.querySelector('[data-cc-margin]'); const r = Array.from(CSS.highlights.get('wz-cc-other') || [])[0]; return m && r ? { mark: Math.round(m.getBoundingClientRect().top), line: Math.round(r.getBoundingClientRect().top), finds: document.querySelector('.wz-cc-margin').dataset.ccFinds } : null; })()");
+  const where = () => ev("(() => { const m = document.querySelector('[data-cc-margin]'); const r = ['wz-said-other', 'wz-said-other-pale'].flatMap((n) => Array.from(CSS.highlights.get(n) || []))[0]; return m && r ? { mark: Math.round(m.getBoundingClientRect().top), line: Math.round(r.getBoundingClientRect().top), finds: document.querySelector('.wz-cc-margin').dataset.ccFinds } : null; })()");
   const was = await where();
   const scrolled = await ev("(() => { let e = document.querySelector('.forward-only-editor'); while (e && !(e.scrollHeight > e.clientHeight + 100 && /(auto|scroll)/.test(getComputedStyle(e).overflowY))) e = e.parentElement; const box = e || document.scrollingElement; const top = box.scrollTop; for (let i = 1; i <= 8; i += 1) box.scrollTop = top + i * 10; return [box.className || box.tagName, box.scrollTop - top]; })()");
   await sleep(800);

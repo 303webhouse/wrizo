@@ -113,7 +113,3 @@
 .wz-cc-margin{ position:fixed; left:0; top:0; width:0; height:0; z-index:40; pointer-events:none; }
 .wz-cc-margin span{ position:fixed; font-family:var(--font-ui); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#2E7D4F; }
 :root[data-page='dark'] .wz-cc-margin span{ color:#7fb069; }
-::highlight(wz-cc-here){ background-color:rgba(46, 125, 79, .26); text-decoration:underline 2px #2E7D4F; }
-::highlight(wz-cc-other){ text-decoration:underline 1.5px #2E7D4F; }
-:root[data-page='dark'] ::highlight(wz-cc-here){ background-color:rgba(127, 176, 105, .30); text-decoration:underline 2px #7fb069; }
-:root[data-page='dark'] ::highlight(wz-cc-other){ text-decoration:underline 1.5px #7fb069; }
