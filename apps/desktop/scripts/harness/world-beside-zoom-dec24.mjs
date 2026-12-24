@@ -32,8 +32,10 @@ await withHarness(async (app) => {
       for (const [id, text, boxes] of ${J(BOARDS)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
       window.wrizoFlushNow(); return true; })()`);
     await ev("location.hash = '#/page/wz-page'; null");
-    await soft("!!document.querySelector('[data-world-door]')"); await soft("!document.querySelector('.wz-splash')"); await sleep(600);
+    await soft("!!document.querySelector('[data-world-door]') && !!document.querySelector('.forward-only-editor')"); await soft("!document.querySelector('.wz-splash')"); await sleep(600);
+    await ev(`document.querySelector('[data-mode-key="draft"]')?.click(); null`); await sleep(700);   // a Free Write Page takes no split
     await press('[data-world-door]', 2200);
+    const marks = await ev("[...document.querySelectorAll('[data-world-split]')].map((e) => e.dataset.worldSplit).join(',')");
     await press('[data-world-split="all"]', 600);
     const stood = await soft("!!document.querySelector('.wz-split-asset [data-world] [data-map-looks]') && !!document.querySelector('.wz-split-asset .wz-split-board-bar')");
     await sleep(1800);
@@ -42,7 +44,7 @@ await withHarness(async (app) => {
       const meet = [...w.querySelectorAll('.wz-world-head button, .wz-world-head h2, [data-map-looks] button')].filter((e) => e.getBoundingClientRect().width > 0 && !bar.contains(e)).filter((e) => { const r = R(e); return r.l < B.r && r.r > B.l && r.t < B.b && r.b > B.t; }).map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 12));
       const plus = [...bar.querySelectorAll('button')].pop(), p = plus && R(plus), top = p && document.elementFromPoint((p.l + p.r) / 2, (p.t + p.b) / 2);
       return { tier: w.getAttribute('data-tier'), theme: document.documentElement.getAttribute('data-theme'), inside: B.l >= W.l - 1 && B.r <= W.r + 1 && B.t >= W.t - 1 && B.b <= W.b + 1, meet, presses: !!top && (top === plus || plus.contains(top)), bar: B, wrap: W }; })()`);
-    ok(`Z${n} ${theme}: beside her Page at 1366 the zoom stands in the Map's corner, on none of 2D, 3D, Look or the names, and takes a press`, stood && m && m.theme === theme && m.tier === 'narrow' && m.inside && m.meet.length === 0 && m.presses, J({ stood, m }));
+    ok(`Z${n} ${theme}: beside her Page at 1366 the zoom stands in the Map's corner, on none of 2D, 3D, Look or the names, and takes a press`, stood && m && m.theme === theme && m.tier === 'narrow' && m.inside && m.meet.length === 0 && m.presses, J({ stood, marks, m }));
   }
 });
 
