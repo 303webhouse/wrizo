@@ -1,0 +1,43 @@
+import type { JournalEntry } from '../types';
+import { liveBoxes } from './boxTombstones';
+import { castLines, castOf, type CastChoices, type CastRow } from './cast';
+import { getJournalEntries, getJournalEntry } from './persistence';
+
+// A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
+// presses are all it keeps (pageSettings.builds, joined across devices by store/carryBuilds.ts), and its page is worked out when she opens it and when it goes out. Her own words in it always win.
+
+export type WorldKind = 'characters' | 'timeline' | 'map';
+export interface Builds {
+  kind: WorldKind;
+  board: { id: string; at: string };
+  /** whom she let in or took off, by Card; absent: the Page decides */
+  cards?: CastChoices;
+  /** Edit It Yourself: what showed became her words */
+  own?: { v: boolean; at: string };
+}
+type Sec = Pick<JournalEntry, 'id' | 'text' | 'pageSettings'> & Partial<Pick<JournalEntry, 'projectId' | 'pageType'>>;
+
+export const buildsOf = (e: Partial<Pick<JournalEntry, 'pageSettings'>> | null | undefined): Builds | null => {
+  const b = e?.pageSettings?.builds as Builds | undefined;
+  return b && typeof b.kind === 'string' && !!b.board?.id ? b : null;
+};
+/** It builds itself now: the characters kind (the others come with their tips), no words of hers in it, and she has not taken it over. */
+export const buildsWorld = (e: Partial<Sec>): boolean => { const b = buildsOf(e); return !!b && b.kind === 'characters' && !b.own?.v && !(e.text ?? '').trim(); };
+
+/** The Sections whose words say who is here: the Doc's own, in its order, that go out (`ids` absent: all of them). One that builds itself never counts as saying anything, nor does a script or a board. */
+function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[] {
+  const want = ids ? new Set(ids) : null;
+  return getJournalEntries()
+    .filter((x) => !!e.projectId && x.projectId === e.projectId && x.id !== e.id && x.pageType !== 'board' && x.pageType !== 'script' && !buildsOf(x) && (!want || want.has(x.id)))
+    .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0) || (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
+    .map((x) => ({ id: x.id, text: x.text ?? '' }));
+}
+
+/** Who the Section lists, by its Board; nothing where the Board is gone. */
+export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
+  const b = buildsOf(e), board = b ? getJournalEntry(b.board.id) : null;
+  if (!b || !board) return [];
+  return castOf({ id: board.id, name: '', boxes: liveBoxes(board.boxes) }, saying(e, ids), b.cards);
+}
+/** The words the Section stands as: each name on its own line, centred, as in a playbill. */
+export const worldText = (e: Sec, ids?: readonly string[]): string => castLines(worldCast(e, ids)).map((n) => `>< ${n}`).join('\n');

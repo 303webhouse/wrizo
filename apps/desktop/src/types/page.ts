@@ -111,6 +111,9 @@ export interface PageSettings {
   ownGone?: Record<string, string>;
   // THE EXPORT WINDOW'S MEMORY ON A LOOSE PAGE (Nick, Dec 21; reorg/exportMemory.ts; a made Doc keeps the same two in docSettings.export): her last way out and a file name she typed. Absent until she chooses. Never dress.
   export?: { last?: string; name?: string };
+  // A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts, joined across devices by store/carryBuilds.ts): which Board it reads and her presses, never the words it shows. Nick's yes of Dec 23,
+  // 4:08 pm. Absent on every other Page. A fact about THIS Section, never dress: store/pageDefaults.ts strips it from the per-user default.
+  builds?: { kind: 'characters' | 'timeline' | 'map'; board: { id: string; at: string }; cards?: Record<string, { who?: { in: boolean; at: string } } | undefined>; own?: { v: boolean; at: string } };
   // HER MARKS (Marks tip 0, Dec 23; store/marks.ts, joined across devices by store/carryMarks.ts): her highlights and the remarks on them, kept BESIDE the words, by id. Absent until she makes one. A fact about THESE words, never dress: pageDefaults strips it, a split Part does not inherit it.
   marks?: Stored[];
 }

@@ -415,6 +415,9 @@ export const CANONICAL_DECKS = {
   citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add a Source',
   // A SOURCES SECTION THAT BUILDS ITSELF (components/BuiltList.tsx)
   refsBuildsItself: 'Builds Itself', refsEditYourself: 'Edit It Yourself', refsUndo: 'Undo', refsBuildAsk: 'Replace your words here with the list that builds itself?',
+  // A SECTION FROM HER WORLD (store/worldSections.ts; Dec 24)
+  worldFrom: 'From Your World', worldCharacters: 'Characters', worldPeopleOne: '{n} Person', worldPeopleMany: '{n} People', worldNoneNamed: 'No one from your People Board is named in this Page yet.',
+  worldBuildAsk: 'Replace your words here with the names that build themselves?',
   sourceKind: "Source",
   sourceFieldType: "Type",
   sourceFieldAuthors: "Authors (Last, First)",

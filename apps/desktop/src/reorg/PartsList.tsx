@@ -1,5 +1,6 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
+import { buildsWorld } from '../store/worldSections';
 import { styleGuideOf } from './docSettings';
 import { citesIn } from '../store/citeMarks';
 import { citeNoteWords, sourceCards } from '../store/citePrinter';
@@ -633,6 +634,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 {/* a script's list says each script's scenes (SCRIPT); any other list its words, short in a narrow menu (NOMAD) */}
                 {scriptList
                   ? <span className="reorg-parts-words" data-n={p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : ''}</span>
+                  : buildsWorld(getJournalEntry(p.id) ?? {}) ? <span className="reorg-parts-words reorg-parts-builds" data-builds="">{t('refsBuildsItself')}</span>   // a Section from her world has no words of hers to count
                   : <PartWords n={p.words} said={fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })} />}
               </button>
               )}

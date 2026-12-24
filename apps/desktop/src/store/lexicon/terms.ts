@@ -989,7 +989,7 @@ export type DeskTermId =
   | 'templApaStudent' | 'templApaPro' | 'templChicago' | 'templMla' | 'templShow'
   | 'templFTitle' | 'templFSubtitle' | 'templFAuthor' | 'templFName' | 'templFAffiliation'
   | 'templFCourse' | 'templFInstructor' | 'templFDate' | 'templFOrganization' | 'templFNote'
-  | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
+  | 'worldFrom' | 'worldCharacters' | 'worldPeopleOne' | 'worldPeopleMany' | 'worldNoneNamed' | 'worldBuildAsk' | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
   | 'refsNone' | 'refsAsTyped' | 'refsCheck' | 'refsAdd' | 'refsCancel'
   | 'refsBoard' | 'refsFAuthors' | 'refsFYear' | 'refsFTitle' | 'refsFContainer'
   | 'refsFPublisher' | 'refsTooBig'
