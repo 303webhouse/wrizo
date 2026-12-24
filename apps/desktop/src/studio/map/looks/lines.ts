@@ -2,5 +2,11 @@
 // a Page never has it. MAPS, VISUAL-B: yours go here.
 import { lendHand } from '../../../store/mapLines';
 import { sandLine } from './sandLines';
+import { inkLine } from './inkLines';
+import { chartLine } from './chartLines';
+import { hexLine } from './hexLines';
 
 lendHand('sand', sandLine);
+lendHand('ink', inkLine);
+lendHand('chart', chartLine);
+lendHand('hex', hexLine);

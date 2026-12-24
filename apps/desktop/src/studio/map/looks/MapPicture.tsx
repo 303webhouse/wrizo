@@ -3,6 +3,7 @@
 // ready; a change of look, view or size keeps the old picture until then. If it cannot be drawn, the lines stay. It takes no press and says nothing to a reader of the screen.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { painter, sizeFor, type Painter, type Picture } from './door';
+import { turned } from './hexLines';
 import type { Colours, Drawn, LookName } from './names';
 import { plainLand } from './plain';
 import './map-looks.css';
@@ -72,6 +73,7 @@ function Shown({ laid, width, onCover, onShown }: { laid: Laid; width: number; o
     if (laid.plain) c.getContext('2d')!.drawImage(laid.plain, 0, 0); else c.getContext('2d')!.putImageData(laid.image!, 0, 0);
     // a picture clear at its edges would let the lines' sheet show round it: then the lines go as it comes, not after
     const clear = !laid.plain && laid.image!.data[3] < 255;
+    if (laid.look === 'hex') turned();   // her rivers keep to the sides lying flat and to her own path standing up: they are painted again
     const done = () => { c.dataset.shown = 'true'; onCover(laid.held, clear); onShown(); };
     if (laid.plain || still() || !c.animate) { done(); return undefined; }
     if (clear) onCover(laid.held, clear);
