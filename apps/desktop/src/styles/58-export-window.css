@@ -42,6 +42,8 @@
 .wz-export-num{ position:absolute; top:10px; right:calc(var(--sz-btn-h) + 20px); line-height:var(--sz-btn-h); color:var(--text-mid); font-size:var(--sz-menu-label); }
 .wz-export-quick{ position:absolute; top:10px; right:10px; }
 .wz-export-copies{ display:flex; flex-direction:column; justify-content:center; gap:14px; }
+/* six ways: the two copies take the row under the cards, side by side (EXPORT, Dec 24) */
+.wz-export-cards--page .wz-export-copies{ grid-column:1 / -1; flex-direction:row; justify-content:flex-start; }
 .wz-export-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; height:var(--sz-btn-h); padding:0 16px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-btn-words); white-space:nowrap; cursor:pointer; }
 /* what goes out and how: folds, the Sections with their grips and ticks, the Page's own settings, what the way does with them */
 /* (the h3 named here: a bare class loses to `.wz-export h3` above, and the head then sits on the row before it) */
@@ -95,6 +97,20 @@
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
 .wz-export-plain{ margin:0; font-family:'Courier Prime', ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+/* the e-book shows itself on a reader held in the hand: narrower than paper, its corners round, its parts set as the file's own style sheet sets them (store/epubFile.ts) */
+.wz-export-sheet.wz-export-book{ aspect-ratio:10 / 16; border-radius:18px; padding:9% 9% 7%; }
+.wz-export-book figure{ margin:0 0 .9em; }
+.wz-export-book img{ display:block; max-width:100%; height:auto; margin:0 auto; }
+.wz-export-book .cast{ clear:both; margin:0 0 .9em; }
+.wz-export-book .face{ float:left; width:4.5em; height:6em; margin:0 1em .25em 0; object-fit:cover; }
+.wz-export-book .contents{ list-style:none; padding-left:0; }
+.wz-export-book table{ border-collapse:collapse; margin:.3em 0; }
+.wz-export-book :is(th, td){ padding:.2em .6em; text-align:left; vertical-align:top; }
+.wz-export-book :is(thead tr, tbody tr:last-child){ border-bottom:1px solid; }
+.wz-export-book thead tr{ border-top:1px solid; }
+.wz-export-book .num{ text-align:right; }
+.wz-export-book .tp-words{ text-align:right; }
+.wz-export-book .tp-mid{ text-align:center; }
 /* a .fdx's paragraphs, set by their types as a script reads */
 .wz-export-fdx{ font-family:'Courier Prime', ui-monospace, monospace; }
 .wz-export-fdx p[data-type='Scene Heading']{ font-weight:700; }

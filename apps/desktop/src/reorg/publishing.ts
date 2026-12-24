@@ -31,6 +31,7 @@ import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
 import { stripLine } from '../store/markRuns';
+import { parseTitlePage, type TitleSheetFields } from '../store/titlePage';
 import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
@@ -55,6 +56,8 @@ export interface PubViewPart extends PubPart {
   view: string;
   /** no words and no ink: the view says so in a line, the file says nothing */
   empty: boolean;
+  /** a Title Page's five fields, which the e-book sets as its title page (reorg/publishEpub.ts) */
+  sheet?: TitleSheetFields;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
   plain?: boolean;
   face?: string;
@@ -168,6 +171,7 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
     const map = chart ? mapFigure(hers, figureWords()) : null;
     if (map) holdMap(map);
     const tree = family ? treeFigure(hers, figureWords()) : null;
+    const sheet = isTitlePage(e) ? parseTitlePage(e.text ?? '') : null;
     const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
@@ -182,6 +186,7 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
+      ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
         const made = withBuilt(hers, chosen, ids);
@@ -389,6 +394,17 @@ export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: r
   const f = publicationFile(doc, format, ids, plan, attach);
   // a name she typed in the Export window goes before the ending the file already has
   return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
+}
+
+/** An e-book (.epub): the same Sections, Plan and attachments, a Section a file (reorg/publishEpub.ts, loaded when she asks for it). False when nothing was chosen or the download could not start. */
+export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string): Promise<boolean> {
+  try {
+    const { epubBytes } = await import('./publishEpub');
+    const bytes = await epubBytes(doc, ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length));
+    return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.epub`, new Uint8Array(bytes), 'application/epub+zip');
+  } catch {
+    return false;   // a picture that could not be drawn is left out with its line; anything worse saves nothing and says so
+  }
 }
 
 /** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */

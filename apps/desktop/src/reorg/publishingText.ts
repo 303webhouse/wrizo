@@ -61,8 +61,9 @@ export const noteMarker = (label: string): string => NOTE_OPEN + label + NOTE_CL
 const NOTE_MARKER = /\u0001([\w-]+)\u0002/g;
 const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
 
-/** One Part's words with its markers numbered, and its notes as lines: `foot` for its own end, `end` for the Doc's end. `counters` run across the Parts; `first` remembers which labels already carry an id (web). */
-function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; en: number }, first: Set<string>): { body: string; foot: string[]; end: string[] } {
+/** (also the e-book's, reorg/publishEpub.ts, so that one book and her other files number her notes alike)
+ *  One Part's words with its markers numbered, and its notes as lines: `foot` for its own end, `end` for the Doc's end. `counters` run across the Parts; `first` remembers which labels already carry an id (web). */
+export function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; en: number }, first: Set<string>): { body: string; foot: string[]; end: string[] } {
   const raw = format === 'md' ? p.md : format === 'html' ? p.html : p.txt;
   const notes = p.notes ?? [];
   if (notes.length === 0) return { body: raw, foot: [], end: [] };
@@ -143,7 +144,7 @@ export interface PubPlan { label: string; rows: PubPlanRow[] }
 export interface PubAsset { title: string; md: string; txt: string; html: string; /** N-2: the words as the page keeps them (Word and the PDF read this; absent: `md`) */ src?: string }
 export interface PubAttach { label: string; items: PubAsset[] }
 
-function planBlock(plan: PubPlan, format: PubFormat): string {
+export function planBlock(plan: PubPlan, format: PubFormat): string {
   const rows = plan.rows;
   if (format === 'md') return rows.map((r) => `${'  '.repeat(r.depth)}- ${r.number} ${r.title}`).join('\n');
   if (format === 'html') return '<ul>\n' + rows.map((r) => `<li style="margin-left:${r.depth * 1.5}em">${esc(`${r.number} ${r.title}`)}</li>`).join('\n') + '\n</ul>';

@@ -153,10 +153,10 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
           )}
         </>
       )}
-      {(way === 'html' || way === 'md' || way === 'txt') && (
+      {(way === 'html' || way === 'epub' || way === 'md' || way === 'txt') && (
         <>
-          {fold('way', t(way === 'html' ? 'exportWeb' : way === 'md' ? 'exportMd' : 'exportTxt'))}
-          {!closed.has('way') && <p className="wz-export-note" data-export-note={way}>{t(way === 'html' ? 'exportNoteWeb' : way === 'md' ? 'exportNoteMd' : 'exportNoteTxt')}</p>}
+          {fold('way', t(way === 'html' ? 'exportWeb' : way === 'epub' ? 'exportEpub' : way === 'md' ? 'exportMd' : 'exportTxt'))}
+          {!closed.has('way') && <p className="wz-export-note" data-export-note={way}>{t(way === 'html' ? 'exportNoteWeb' : way === 'epub' ? 'exportNoteEpub' : way === 'md' ? 'exportNoteMd' : 'exportNoteTxt')}</p>}
         </>
       )}
     </>
