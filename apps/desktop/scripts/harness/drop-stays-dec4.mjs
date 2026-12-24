@@ -68,7 +68,10 @@ async function drag(app, p, data) {
   for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data });
 }
 
-const LISTEN = "if (!window.__dropLog) { window.__dropLog = []; for (const t of ['dragover', 'drop']) addEventListener(t, (e) => window.__dropLog.push([t, e.defaultPrevented, e.dataTransfer?.dropEffect ?? null, [...(e.dataTransfer?.types ?? [])].join(' ')])); } window.__dropLog.length = 0; null";
+// PARKED, NOT DELETED (Fable, Dec 24: from L111 the Page itself takes a dropped file and answers it with one line, store/figurePlace.ts, and stops the event there; the window's own listener never hears it). The line as it stood, verbatim:
+//> const LISTEN = "if (!window.__dropLog) { window.__dropLog = []; for (const t of ['dragover', 'drop']) addEventListener(t, (e) => window.__dropLog.push([t, e.defaultPrevented, e.dataTransfer?.dropEffect ?? null, [...(e.dataTransfer?.types ?? [])].join(' ')])); } window.__dropLog.length = 0; null";
+// Live successor: a drop is caught on its way down and read once it has ended, so it is seen wherever a part of Wrizo stopped it. The dragover is read as before.
+const LISTEN = "if (!window.__dropLog) { window.__dropLog = []; const row = (e) => [e.type, e.defaultPrevented, e.dataTransfer?.dropEffect ?? null, [...(e.dataTransfer?.types ?? [])].join(' ')]; addEventListener('dragover', (e) => window.__dropLog.push(row(e))); addEventListener('drop', (e) => { const was = row(e); setTimeout(() => window.__dropLog.push([was[0], e.defaultPrevented, was[2], was[3]]), 0); }, true); } window.__dropLog.length = 0; null";
 
 /** Drop it, and say how the browser's own events ended there. */
 async function held(app, name, where, p, data) {
