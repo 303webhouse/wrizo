@@ -25,7 +25,7 @@
 :is([data-theme='machina']) .wz-world-body{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(7px + 7px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(9px + 5px * var(--wt, 0)); background:var(--ink-800); }
 :is([data-theme='machina']) .wz-world-row{ box-sizing:border-box; display:flex; flex:0 0 auto; align-items:flex-start; gap:12px; width:100%; padding:calc(9px + 7px * var(--wt, 0)) 12px; border:1px solid transparent; background:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); color:var(--text-hi); font:inherit; text-align:left; cursor:pointer; }
 :is([data-theme='machina']) .wz-world-row:hover{ border-color:var(--ink-border); }
-:is([data-theme='machina']) .wz-world-row[aria-pressed='true']{ border-color:var(--accent-rest); }
+:is([data-theme='machina']) .wz-world-row[data-world-lit]{ border-color:var(--accent-rest); }
 :is([data-theme='machina']) .wz-world-portrait{ display:flex; flex:0 0 calc(46px + 26px * var(--wt, 0)); align-items:center; justify-content:center; width:calc(46px + 26px * var(--wt, 0)); height:calc(62px + 34px * var(--wt, 0)); overflow:hidden; background:var(--ink-900); color:var(--text-mid); font-family:var(--font-chromeLabel, monospace); font-size:20px; }
 :is([data-theme='machina']) .wz-world-portrait > img{ width:100%; height:100%; object-fit:cover; }
 :is([data-theme='machina']) .wz-world-words{ display:flex; flex:1 1 auto; flex-direction:column; gap:3px; min-width:0; overflow-wrap:anywhere; }
@@ -81,3 +81,17 @@
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] dd{ min-width:0; }
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; }
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] .wz-cf-empty{ display:flex; flex:1 1 auto; }
+/* a row is the card; her press on it opens it, and each tag is a press of its own */
+:is([data-theme='machina']) .wz-world-open{ display:flex; flex:1 1 auto; align-items:flex-start; gap:12px; min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:is([data-theme='machina']) .wz-world-tags{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 6px; max-width:45%; }
+:is([data-theme='machina']) .wz-world-tag{ padding:0; border:0; border-bottom:2px solid transparent; background:none; color:inherit; font:inherit; cursor:pointer; }
+:is([data-theme='machina']) .wz-world-tag:hover{ color:var(--text-hi); }
+:is([data-theme='machina']) .wz-world-tag[aria-pressed='true']{ color:var(--choice); border-bottom-color:var(--choice); }
+/* one tag pressed: what does not carry it stands back */
+:is([data-theme='machina']) .wz-world-row[data-world-off]{ opacity:.3; }
+:is([data-theme='machina']) .wz-world .board-box[data-quiet]{ opacity:.3; }
+:is([data-theme='machina']) .wz-world-tagoff{ padding:2px 4px; border:0; background:none; color:var(--choice); font-family:var(--font-chromeLabel, monospace); font-size:calc(13px + 2px * var(--wt, 0)); cursor:pointer; }
+/* how old someone was: grey, at the end of its When, under Built In */
+:is([data-theme='machina']) .wz-world-when-words{ display:flex; justify-content:space-between; gap:8px; }
+:is([data-theme='machina']) .wz-world-age{ flex:0 0 auto; color:var(--text-mid); }
+:is([data-theme='machina']) .wz-world-builtin{ padding:1px 6px; border:1px solid var(--ink-border); background:none; color:var(--text-mid); font-family:var(--font-chromeLabel, monospace); font-size:11px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }

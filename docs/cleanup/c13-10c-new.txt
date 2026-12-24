@@ -2934,3 +2934,4 @@ worldAddPerson=Add a Person
 worldAddEvent=Add an Event
 worldOtherBoard=Show Another Board
 worldBackNext={name} is back here next time.
+worldBuiltIn=Built In
