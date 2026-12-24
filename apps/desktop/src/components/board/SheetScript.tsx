@@ -70,7 +70,7 @@ export function SheetSection({ part }: { part: JournalEntry }) {
   return (
     <aside className="wz-sheet-script" aria-label={name} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}>
       <span className="eyebrow">{name}</span>
-      <div className="wz-sheet-script-text" tabIndex={0} key={part.id}>
+      <div className={`wz-sheet-script-text${script ? '' : ' prose'}`} tabIndex={0} key={part.id}>
         {script ? scriptElements(part).map((el, i) => <div key={i} className="script-el" data-type={el.t} style={{ ...elementStyleStatic(el.t), cursor: 'auto' }}>{el.text}</div>)
           : plainLines(stripCites(part.text)).map((l, i) => <p key={i}>{l}</p>)}
       </div>

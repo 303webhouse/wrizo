@@ -8,4 +8,6 @@
 :root[data-theme='flux'] .wz-sheet-changed{ --sheet-changed:var(--flux-glow, #00C2FF); }
 :root[data-theme='nomad'] .wz-sheet-changed{ --sheet-changed:var(--nomad-ground); --sheet-changed-ring:var(--nomad-ink); }
 /* a screenplay's words or prose beside the Sheet, read only */
+.wz-sheet-script > .eyebrow{ padding:10px 14px 8px; border-bottom:1px solid var(--card-hairline); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-sheet-script-text.prose{ font-family:var(--font-prose); font-size:15px; line-height:1.55; }
 .wz-sheet-script-text p{ margin:0 0 .9em; white-space:pre-wrap; }
