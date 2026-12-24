@@ -20,10 +20,15 @@ try {
     const shows = () => js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => t.dataset.t)`);
     // a save follows her act by a moment: wait for the words the check names, then say what is there
     const until = async (want) => { for (let i = 0; i < 24; i += 1) { if ((await textOf()) === want) break; await sleep(250); } return textOf(); };
+    let tapped = null;
     const press = async (sel) => {
       const at = await js(`(() => { const b = [...document.querySelectorAll(${J(sel)})].find((x) => !x.closest('.wz-letter-measure')); if (!b) return null; const r = b.getClientRects()[0] || b.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 12), r.top + r.height / 2]; })()`);
       if (!at) return false;
-      await app.mouseMove(at[0], at[1]); await sleep(150); await app.mouseDown(at[0], at[1]); await app.mouseUp(at[0], at[1]); await sleep(900);
+      await app.mouseMove(at[0], at[1]); await sleep(400);
+      await js("(() => { window.__clicks = []; if (!window.__tap) { window.__tap = 1; document.addEventListener('click', (e) => window.__clicks.push(String(e.target.className && e.target.className.baseVal === undefined ? e.target.className : e.target.tagName) + (getSelection().isCollapsed ? '' : ' (selection)')), true); } return null; })()");
+      const under = await js(`(() => { const e = document.elementFromPoint(${at[0]}, ${at[1]}); return e ? e.tagName + '.' + (e.getAttribute('class') || '') : null; })()`);
+      await app.mouseDown(at[0], at[1]); await app.mouseUp(at[0], at[1]); await sleep(900);
+      tapped = { at: at.map(Math.round), under, clicks: await js('window.__clicks') };
       return true;
     };
     const cite = async () => {
@@ -60,7 +65,7 @@ try {
     ok('B3 Enter leaves her caret right after the cite', (await until(typed)) === typed, await textOf());
     await press('.forward-only-editor .md-cite-t');
     const again = await js(BOX), dock = await js("!!document.querySelector('.wz-link-dock')");
-    ok('B4 a press on a cite opens its Card, and the box with its page in it, without taking her keys', dock && !!again && again.page === '88' && !again.held, { dock, again });
+    ok('B4 a press on a cite opens its Card, and the box with its page in it, without taking her keys', dock && !!again && again.page === '88' && !again.held, { dock, again, tapped });
     await press('[data-cite-box] [data-cite-name="sentence"]');
     const named = typed.replace('[@c-moss|p. 88]', '[@c-moss|p. 88|sentence]');
     ok('B5 In the Sentence keeps her name there', (await until(named)) === named && J(await shows()) === J(['Moss (2016, p. 88)']), [await textOf(), await shows()]);
