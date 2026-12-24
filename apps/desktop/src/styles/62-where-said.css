@@ -35,7 +35,8 @@
 
 .wz-said-grouphead{ position:static; display:flex; align-items:baseline; gap:8px; width:100%; min-height:calc(28px + 8px * var(--wz-t, 0)); margin-top:4px; padding:4px 6px 0; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; text-align:left; cursor:pointer; }
 .wz-said-grouphead:hover, .wz-said-grouphead:focus-visible{ background:var(--said-fill); outline:none; }
-.wz-said-pagename{ flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* a group's name is whole: cut from its end it lost the Section, the half that tells two groups apart (the walk, Dec 24) */
+.wz-said-pagename{ flex:0 1 auto; min-width:0; overflow-wrap:anywhere; }
 .wz-said-thispage{ flex:none; white-space:nowrap; color:var(--said-line); letter-spacing:0; text-transform:none; }
 .wz-said-grouphead .wz-said-chev{ margin-left:auto; color:var(--said-quiet); }
 .wz-said-more{ margin-top:8px; align-items:center; }
