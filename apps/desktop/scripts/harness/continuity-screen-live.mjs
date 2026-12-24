@@ -16,6 +16,7 @@
 //   K13 her page's words stand where they stood with the check open
 //   K14 as the pictures have it: the Page's mark can be seen on its white row; a Card's strip carries its picture, or its letter where it has none
 //   K15 the foot stands at the menu's foot, before she presses and after
+//   K17 [theme] what she reads is readable (4.5 or better) on the Page's paper and on a Card, with the Page's tone light and dark
 //   K16 a Page longer than one press can read (the road's own cap), or with no words, is said before anything is sent
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-continuity-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/continuity-screen-live.mjs   (on the runner; a box turn on this machine)
@@ -29,7 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 16;
+const WANT = 20;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -67,7 +68,7 @@ await withHarness(async (app) => {
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-continuity-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
   let n = 0;
-  const open = async ({ width = 1366, height = 768, noAi = false, road = true, cards = true, answer = ANSWER, words = SEVEN } = {}) => {
+  const open = async ({ width = 1366, height = 768, noAi = false, road = true, cards = true, answer = ANSWER, words = SEVEN, theme = null } = {}) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -82,7 +83,7 @@ await withHarness(async (app) => {
       ${cards ? '' : "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });"}
       for (const id of [${J(ids.one)}, ${J(ids.seven)}]) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
       W.wrizoFlushNow(); return null; })()`);
-    await ev(`history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
+    await ev(`${theme ? `window.wrizoTheme.set(${J(theme)}); ` : ''}history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
     await fresh();
     await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000);
     await sleep(1500);
@@ -90,7 +91,13 @@ await withHarness(async (app) => {
     return ids;
   };
   const openBack = async () => {
-    if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press('.wz-tutor-grip', 1100);
+    if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) {
+      // Nomad's menus open from its signs or Ctrl+]: the grip isn't drawn there
+      if (await ev("document.documentElement.getAttribute('data-theme') === 'nomad'")) {
+        for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: ']', code: 'BracketRight', windowsVirtualKeyCode: 221, modifiers: 2 });
+        await sleep(1100);
+      } else await press('.wz-tutor-grip', 1100);
+    }
     await press('#wz-tutor-tab-tutor', 700);
   };
   const calls = () => ev("window.wrizoContinuityRoad ? window.wrizoContinuityRoad.calls.length : -1");
@@ -186,6 +193,32 @@ await withHarness(async (app) => {
   await press('[data-cc-door]', 900);
   const bareSay = await ev(TEXT('[data-cc-nocards]'));
   ok('K11 no Cards, said, and nothing is sent', /No Cards yet in The Salt Road\./.test(bareSay || '') && /Nothing was sent\./.test(bareSay || '') && await ev("!document.querySelector('[data-cc-check]')") && await calls() === 0, { bareSay });
+
+  // K17: every word of hers in the strips, against what stands behind it
+  const READ = `(() => {
+    const rgb = (c) => { const m = c.match(/[0-9.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number); return c.startsWith('color(') ? [v[0] * 255, v[1] * 255, v[2] * 255, v[3] ?? 1] : [v[0], v[1], v[2], v[3] ?? 1]; };
+    const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+    const ground = (el) => { const stack = []; for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } } let g = [128, 128, 128, 1]; for (const c of stack.reverse()) g = over(c, g); return g; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    return Array.from(document.querySelectorAll('[data-cc-line], [data-cc-where]')).map((el) => { const g = ground(el), t = over(rgb(getComputedStyle(el).color), g); const a = lum(t) + 0.05, b = lum(g) + 0.05; return [el.closest('.wz-cc-page') ? 'page' : 'card', el.hasAttribute('data-cc-line') ? 'line' : 'where', Math.round((Math.max(a, b) / Math.min(a, b)) * 100) / 100]; });
+  })()`;
+  for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
+    await open({ width: 2560, height: 1250, theme });
+    await openBack();
+    await press('[data-cc-door]', 900);
+    await check();
+    const low = [];
+    let seen = 0;
+    for (const tone of [null, 'light', 'dark']) {
+      if (tone) { await ev(`document.documentElement.setAttribute('data-page', ${J(tone)}); null`); await sleep(500); }
+      const all = await ev(READ);
+      seen += all.length;
+      for (const [where, what, ratio] of all) if (ratio < 4.5) low.push([tone ?? 'as it comes', where, what, ratio]);
+      if (tone === 'dark') await frame(`${theme}-dark-page`);
+    }
+    const worn = await ev("document.documentElement.getAttribute('data-theme')");
+    ok(`K17 [${theme}] what she reads is readable on the Page's paper and on a Card, with the Page's tone light and dark`, worn === theme && seen >= 30 && low.length === 0, { worn, seen, low: low.slice(0, 8) });
+  }
 
   const said = [];
   for (const words of ['the tide came in under the quay and went out again. '.repeat(2400), '   ']) {
