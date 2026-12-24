@@ -173,10 +173,13 @@ const DELIBERATE = new Map([
     + 'reloads, because the scenario under test IS a row vanishing under a mounted surface and the app '
     + 'has no seam for "another device deleted this". Item 129 migrated this file\'s SEEDING and kept '
     + 'this deliberately.'],
+  ['scripts/harness/fix-storage-idb-dec24.mjs',
+    'the raw write here IS the scenario, not a seed: storage step 2 moves an OLD device whose words sit under the old keys, written by a build that no longer exists. '
+    + 'No seam of today\'s app writes those keys any more (they go to IndexedDB), so only a raw write can make the device the walk has to move; M1 to M3 then read that nothing is lost.'],
 ]);
 
 const BASELINE = new Set([
-  'scripts/harness/bm1.mjs', 'scripts/harness/item85c.mjs',
+  'scripts/harness/bm1.mjs', 'scripts/harness/item85c.mjs', 'scripts/harness/fix-storage-idb-dec24.mjs',
 ]);
 
 // --- run ---------------------------------------------------------------------
