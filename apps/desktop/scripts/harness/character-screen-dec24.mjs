@@ -14,6 +14,9 @@
 //   D1  the Card's small mark at the portrait opens the screen
 //   D2  in the World, a press on the figure opens the screen; on the name, the Card as ever
 //   D3  Silhouettes opens the tray where the Cast stands, what she points at is tried on the large figure, Keep keeps it; Picture is the Portrait's own picker
+//   S1  beside her Page (Split Screen) a press on a figure in the World opens them in one column: the Cast 90 high, no Back mark; a line of that Page puts her caret there; the Cast turns it; an event and Full
+//       Screen go where they say, and Back brings her to her Page with the column beside it
+//   C14 at 1920 and 1707 the middle keeps its room: the name on one line, no line's words outside it, nothing over anything
 //   C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C12 nothing under 14 px at 2560, 11.5 at 1366
 //   C13 nothing is written by opening, turning and closing
@@ -35,7 +38,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'C11', 'C12', 'C13', 'C0'];
+const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'S1', 'C14', 'C11', 'C12', 'C13', 'C0'];
 const checks = [], unreached = [], costs = {};
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -76,7 +79,7 @@ await withHarness(async (app) => {
   const hash = () => ev('location.hash');
   const go = async (route) => { await ev(`location.hash = ${J(route)}; null`); await sleep(120); };
   const open = async (id, board = 'cs-cast') => { await go(`#/who/${board}/${id}`); await soft(`!!${who(id)}`, `the screen for ${id}`); await soft(`!!${who(id)}?.querySelector('[data-who-figure]')`, `the figure of ${id}`); await sleep(500); };
-  const press = async (sel, label) => { const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`); if (!hit) { unreached.push(label ?? sel); return false; } await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(350); return true; };
+  const press = async (sel, label) => { const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, top = document.elementFromPoint(x, y); return { x, y, covered: !(top && (e === top || e.contains(top) || e.closest('g')?.contains(top))) }; })()`); if (!hit) { unreached.push(label ?? sel); return false; } if (hit.covered) unreached.push(`${label ?? sel} (covered)`); await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(350); return true; };
   const boxesNow = (board) => ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(board)})?.boxes ?? [])`);
   const saved = () => ev(`JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.updatedAt, e.text, e.boxes]))`);
   let drawer = null;
@@ -85,6 +88,7 @@ await withHarness(async (app) => {
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoFiles && !!window.wrizoThemePrefs", 'the seams', 30000);
+    await ev("const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); null");
     const added = await ev("(async () => { const k = document.createElement('canvas'); k.width = 300; k.height = 600; const g = k.getContext('2d'); g.fillStyle = '#C5CBD3'; g.fillRect(0, 0, 300, 600); g.fillStyle = '#3A424B'; g.fillRect(40, 20, 220, 560); const blob = await new Promise((res) => k.toBlob(res, 'image/png')); return window.wrizoFiles.addFile(new File([blob], 'odren.png', { type: 'image/png' })); })()");
     drawer = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
       window.wrizoCreateJournalPage({ id: 'cs-p1', text: ${J(PAGE1)}, createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
@@ -256,6 +260,39 @@ await withHarness(async (app) => {
   await press('[data-who="maren"] [data-who-pic]', 'the Picture mark again');
   await press('[data-who-pick] .wz-who-clear', 'Clear'); await sleep(900);
 
+  // S1: beside her Page, in one column
+  await go('#/'); await sleep(300); await go('#/page/cs-p1');
+  await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 'the Page', 15000); await sleep(900);
+  await ev("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(700);
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(800); }
+  await ev("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(800);
+  await press('[data-world-beside]', 'the World beside her Page');
+  await soft("!!document.querySelector('.wz-split-asset [data-world-card=\"maren\"] .wz-world-portrait')", 'her people beside', 15000); await sleep(1200);
+  await press('.wz-split-asset [data-world-card="maren"] .wz-world-portrait', 'the figure beside');
+  await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"] [data-who-figure]')", 'the column'); await sleep(900);
+  const col = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who]'); if (!w) return null; const cast = w.querySelector('[data-who-castline]').getBoundingClientRect(), side = w.getBoundingClientRect(), fig = w.querySelector('[data-who-fig]').getBoundingClientRect();
+    return { cast: Math.round(cast.height), oneColumn: fig.width > side.width - 24, back: !!w.querySelector('[data-who-back]'), hash: location.hash, people: w.querySelectorAll('[data-who-cast]').length }; })()`);
+  await press('.wz-split-who .wz-said-line', 'a line of this Page');
+  const caret = await ev("(() => { const e = document.querySelector('.forward-only-editor'), r = getSelection(); return { inPage: !!e && !!r.anchorNode && e.contains(r.anchorNode), hash: location.hash, still: !!document.querySelector('.wz-split-who') }; })()");
+  await press('.wz-split-who [data-who-cast="jory"] .wz-who-castname', 'Jory in the column');
+  const turned = await soft("!!document.querySelector('.wz-split-who [data-who=\"jory\"]')", 'the column turns');
+  await press('.wz-split-who [data-who-cast="maren"] .wz-who-castname', 'Maren in the column'); await sleep(600);
+  const whoNow = () => ev("document.querySelector('.wz-split-who [data-who]')?.getAttribute('data-who') ?? null");
+  const atMaren = await whoNow();
+  await press('.wz-split-who [data-who-year="flood"]', 'the flood from the column');
+  const toBoard = await hash();
+  await soft("!!document.querySelector('[role=\"dialog\"]')", 'the event Card from the column'); await app.key('Escape'); await sleep(500);
+  await press('[data-back-box]', 'Back from the Timeline');
+  const again1 = await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"]')", 'the column again'); await sleep(900);
+  await press('.wz-split-who [data-split-full]', 'Full Screen');
+  const full = await soft("!!document.querySelector('[data-who] [data-who-back]')", 'the whole screen'); await sleep(700);
+  await press('[data-who-back]', 'Back from the whole screen');
+  const again2 = await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"]')", 'the column after Full Screen');
+  ok('S1 one column beside her Page: it turns, goes where it says, and Back brings the column back', !!col && col.cast === 90 && col.oneColumn && !col.back && /#\/page\/cs-p1/.test(col.hash) && col.people === ORDER.length
+    && caret.inPage && caret.still && /#\/page\/cs-p1/.test(caret.hash) && turned && atMaren === 'maren' && /#\/page\/cs-time/.test(toBoard) && again1 && full && again2, { col, caret, turned, atMaren, toBoard, again1, full, again2, now: await whoNow() });
+  await frame('character-beside-2560');
+  await press('.wz-split-who [data-split-close]', 'Close');
+
   // C6: typed words stand on the Card, on the Board and after a reload
   await open('maren');
   const typeInto = async (sel, text) => { await ev(`(() => { const e = document.querySelector(${J(sel)}); e.focus(); const n = e.value.length; e.setSelectionRange(n, n); return true; })()`); await app.type(text); await sleep(120); };
@@ -269,6 +306,18 @@ await withHarness(async (app) => {
   const again = await ev(`(() => { const w = ${who('maren')}; return { name: w.querySelector('[data-who-name]').value, bio: w.querySelector('[data-who-bio]').value, born: w.querySelector('[data-card-field="born"] input').value }; })()`);
   const wantText = `Maren Oakex\n${WORDS}............ Again.`;
   ok('C6 words typed here stand on the Card, on the Board and after a reload', on?.text === wantText && on?.fields?.born === 'Ledger 3919' && again.name === 'Maren Oakex' && again.bio === `${WORDS}............ Again.` && again.born === 'Ledger 3919', { text: on?.text, born: on?.fields?.born, again });
+
+  // C14: the commonest desks
+  const desks = [];
+  for (const [w, h] of [[1920, 970], [1707, 830]]) {
+    await boot(w, h); await open('maren'); await sleep(400);
+    desks.push(await ev(`(() => { const x = ${who('maren')}, mid = x.querySelector('.wz-who-mid').getBoundingClientRect(), name = x.querySelector('[data-who-name]'), s = getComputedStyle(name);
+      const rect = (sel) => x.querySelector(sel).getBoundingClientRect(), fig = rect('[data-who-fig]'), right = rect('.wz-who-right'), cast = rect('[data-who-castline]');
+      return { w: innerWidth, mid: Math.round(mid.width), nameLines: Math.round(name.getBoundingClientRect().height / parseFloat(s.lineHeight)), wide: [...x.querySelectorAll('.wz-cf-row > dd')].filter((d) => d.scrollWidth > d.clientWidth + 2).length,
+        apart: fig.right <= mid.left && mid.right <= right.left && right.right <= innerWidth && cast.bottom <= innerHeight && fig.bottom <= cast.top && mid.bottom <= cast.top + 1, lines: rect('.wz-cf-facts').left - name.getBoundingClientRect().left }; })()`));
+    await frame(`character-desk-${w}`);
+  }
+  ok('C14 at 1920 and 1707 the middle keeps its room, and nothing stands over anything', desks.length === 2 && desks.every((d) => d && d.mid >= 400 && d.nameLines === 1 && !d.wide && d.apart && Math.abs(d.lines) < 2), desks);
 
   // C11, C12: every word, night and day, at both sizes
   const rooms = [];

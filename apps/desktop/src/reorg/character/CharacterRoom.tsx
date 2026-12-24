@@ -13,7 +13,14 @@ import { useWorldTrip } from '../world/worldTrip';
 import { TopRail } from '../TopRail';
 import CharacterScreen from './CharacterScreen';
 import { placeOf } from './characterData';
-import { cameFrom, characterOn, characterPath } from './door';
+import { cameFrom, characterOn, characterPath, fromCharacter, turnBeside } from './door';
+import { closeSplit, openSplit } from '../split/splitStore';
+
+/** The screen in one column beside her Page (Split Screen): the Cast and the Family turn it in place. */
+export function CharacterBeside({ boardId, cardId, pageId }: { boardId: string; cardId: string; pageId: string }) {
+  if (!placeOf(boardId, cardId)) return null;
+  return <CharacterScreen key={boardId} boardId={boardId} cardId={cardId} beside={pageId} onBack={closeSplit} onTurn={(to) => openSplit(pageId, { entryId: fromCharacter(boardId, to) })} />;
+}
 
 export default function CharacterRoom() {
   const { board = '', card = '' } = useParams();
@@ -32,7 +39,7 @@ function Room({ boardId, cardId }: { boardId: string; cardId: string }) {
   const project = entry.projectId ? getProject(entry.projectId) ?? undefined : undefined;
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: firstLine(entry.text), memberships: [], onOpenPortToBoard: () => {}, onOpenPin: () => {} }, project, navigate });
   const name = boardName(place.card.text ?? '', '');
-  const back = () => navigate(cameFrom() ?? (place.drawerId ? `/world/${place.drawerId}` : `/page/${boardId}`));
+  const back = () => { turnBeside(fromCharacter(boardId, cardId)); navigate(cameFrom() ?? (place.drawerId ? `/world/${place.drawerId}` : `/page/${boardId}`)); };
   // Pages → : the Page she came to the World from, her caret where it was (the World room's own way back)
   const trip = useWorldTrip(), page = trip && trip.drawerId === place.drawerId ? getJournalEntry(trip.pageId) : null;
   const toPage = page && !page.deletedAt ? page : null;

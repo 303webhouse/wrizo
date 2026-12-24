@@ -6,7 +6,8 @@ import { useTheme } from '../../store/theme';
 import { flushNow, generateId, getDrawer, getJournalEntry, getProject, subscribe } from '../../store/persistence';
 import { registerFlush } from '../../store/flushRegistry';
 import { liveBoxes } from '../../store/boxTombstones';
-import { characterOn, characterPath, goingIn } from '../character/door';
+import { characterOn, characterPath, fromCharacter, goingIn } from '../character/door';
+import { openSplit, splitPageNow } from '../split/splitStore';
 import { askReturn, getWayBack } from '../../store/wayBack';
 import { routeForEntry } from '../../store/routeForEntry';
 import { withCardText } from '../../store/textMarks';
@@ -383,9 +384,12 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
         <div key={r.card} className="wz-world-row wz-world-person" data-world-off={off('people', r.card)} data-world-lit={open?.card === r.card || agedRow?.card === r.card ? '' : undefined} data-world-aged={agedRow?.card === r.card ? '' : undefined}>
           <button type="button" className="wz-world-open" data-world-card={r.card} aria-pressed={open?.card === r.card} onClick={(e) => {
             // a press on the figure opens their whole screen (reorg/character/); on the name or the words, the Card, as ever
-            const fig = !inSplit && characterOn(theme) && (e.target as Element).closest('.wz-world-portrait');
-            if (!fig) { press('people', peopleBoard!.id, r.card); return; }
-            flushRef.current(); goingIn(`/world/${drawerId}`, fig); navigate(characterPath(peopleBoard!.id, r.card));
+            const fig = characterOn(theme) && (e.target as Element).closest('.wz-world-portrait');
+            const at = inSplit ? splitPageNow() : null;
+            if (!fig || (inSplit && !at)) { press('people', peopleBoard!.id, r.card); return; }
+            flushRef.current();
+            if (at) { openSplit(at, { entryId: fromCharacter(peopleBoard!.id, r.card) }); return; }   // beside her Page: in one column there
+            goingIn(`/world/${drawerId}`, fig); navigate(characterPath(peopleBoard!.id, r.card));
           }}>
             <Portrait file={r.picture} kept={r.kept} name={r.name} />
             <span className="wz-world-words">
