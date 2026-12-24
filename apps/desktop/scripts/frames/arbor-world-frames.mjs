@@ -31,7 +31,7 @@ async function world(app, ctx, empty) {
     window.wrizoFlushNow(); return true; })()`);
   await app.evalJs("history.replaceState(null, '', '/?reorg=1&plans=1#/page/w-page'); null");
   await app.reload();
-  await app.waitFor("!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
+  await app.waitFor(ctx.stay ? "!!document.querySelector('.forward-only-editor, .desk-frame-strip')" : "!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
   await sleep(900);
