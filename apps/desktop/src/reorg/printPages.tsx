@@ -56,7 +56,7 @@ export function PrintWith({ pages, disabled, children }: { pages: (() => Promise
     void pages().then((p) => { if (p?.length && !shut.current) setJob(p); else busy.current = false; }, () => { busy.current = false; });
   };
   return (
-    <div className={pages ? 'wz-export-gorow' : 'wz-export-gorow wz-export-gorow--one'}>
+    <div className={pages ? 'wz-export-gorow' : 'wz-export-goone'}>
       {children}
       {pages && <button type="button" className="wz-export-icon wz-export-print" data-export-print="" aria-label={t('exportPrint')} title={t('exportPrint')} disabled={disabled} onClick={go}><PrintIcon /></button>}
       {job && createPortal(<div ref={layer} className="wz-print-pages" data-print-pages="">{job.map((p, i) => <PdfSheet key={i} page={p} print />)}</div>, document.body)}

@@ -72,7 +72,7 @@ await withHarness(async (app) => {
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom) }; };
     const pager = w.querySelector('[data-export-pager] span')?.textContent ?? '';
     return { way: w.getAttribute('data-way'), prints: w.querySelectorAll('[data-export-print]').length, label: p?.getAttribute('aria-label') ?? null, title: p?.getAttribute('title') ?? null, icon: !!p?.querySelector('svg'),
-      go: box(go), print: box(p), win: box(w), pager, of: +(/of (\\d+)/.exec(pager)?.[1] ?? 0), sheets: w.querySelectorAll('[data-export-sheet="pdf"]').length }; })()`);
+      go: box(go), print: box(p), win: box(w), col: box(w.querySelector('.wz-export-see')), pager, of: +(/of (\\d+)/.exec(pager)?.[1] ?? 0), sheets: w.querySelectorAll('[data-export-sheet="pdf"]').length }; })()`);
   const preview = (label) => until("document.querySelectorAll('[data-export-window] [data-export-preview] [data-export-sheet=\"pdf\"] text').length > 0", label, 30000);
   const choose = (w, wait = 700) => press(`[data-export-way="${w}"] .wz-export-pick`, wait);
   const openWindow = async () => { await app.keyCombo('e', { shift: true }); await sleep(900); if (!(await until("!!document.querySelector('[data-export-window]')", 'the window', 10000))) shut.push('window'); };
@@ -110,7 +110,7 @@ await withHarness(async (app) => {
   await preview('the PDF pages');
   const pdf = await see();
   ok('PR1', word?.prints === 0 && pdf?.prints === 1 && pdf.label === 'Print' && pdf.title === 'Print' && pdf.icon && pdf.print.x >= pdf.go.r && Math.abs(pdf.print.y - pdf.go.y) <= 1 && Math.abs(pdf.print.h - pdf.go.h) <= 1
-    && Math.abs((pdf.print.r - pdf.go.x) - word.go.w) <= 2, { word: { prints: word?.prints, go: word?.go }, pdf });
+    && Math.abs((pdf.print.r - pdf.go.x) - word.go.w) <= 2 && word.go.w > word.col.w * 0.9, { word: { prints: word?.prints, go: word?.go, col: word?.col }, pdf });
   await frame('print-2560-page');
 
   // PR2, PR3 - pressed

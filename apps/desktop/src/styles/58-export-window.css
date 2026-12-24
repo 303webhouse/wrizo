@@ -353,7 +353,7 @@
 
 /* Print (reorg/printPages.tsx): the printer beside the PDF's Export; the pages in a layer of their own that only the printer sees, black on white whatever the room */
 .wz-export-gorow{ display:flex; gap:10px; align-self:stretch; }
-.wz-export-gorow--one{ display:contents; }
+.wz-export-goone{ display:contents; }   /* every other way: the button stands where it did, as wide as it was */
 .wz-export-gorow .wz-export-go{ flex:1; width:auto; }
 .wz-export-gorow .wz-export-print{ width:56px; height:auto; align-self:stretch; }
 .wz-print-pages{ position:fixed; left:-12000px; top:0; visibility:hidden; }
