@@ -53,7 +53,7 @@ const PUT_CARET = `(() => { const ed = document.querySelector('.forward-only-edi
   while ((n = w.nextNode())) { if (n.textContent.includes('Line 40 ')) { hit = n; break; } } if (!hit) return false;
   const at = hit.textContent.indexOf('Line 40 ') + 4; const r = document.createRange(); r.setStart(hit, at); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`;
 const HEAD = `(() => { const a = document.querySelector('.wz-split-asset'); if (!a) return null; const f = a.querySelector('.wz-split-head [data-split-full]'); const c = a.querySelector('.wz-split-head [data-split-close]');
-  return { asset: a.getAttribute('data-split-asset'), box: a.getAttribute('data-split-box'), full: f ? f.textContent.trim() : null, close: !!c, board: !!a.querySelector('[data-split-board]') }; })()`;
+  return { asset: a.getAttribute('data-split-asset'), box: a.getAttribute('data-split-box'), full: f && f.querySelector('svg') ? f.getAttribute('aria-label') : null, close: !!c, board: !!a.querySelector('[data-split-board]') }; })()`;
 const LAYER = `(() => { const l = document.querySelector('[data-split-fullscreen]'); if (!l) return null; const r = l.getBoundingClientRect(); const sh = l.querySelector('[data-split-full-shade]');
   const p = l.querySelector('.wz-split-full-panel'); const back = l.querySelector('[data-split-full-back]');
   return { of: l.getAttribute('data-split-fullscreen'), rect: [r.left, r.top, r.width, r.height].map(Math.round), win: [innerWidth, innerHeight], shade: sh ? Number(getComputedStyle(sh).opacity) : null,
@@ -160,7 +160,8 @@ await withHarness(async (app) => {
   // ---- BOARD -----------------------------------------------------------------------------------------------------------------------------
   await beside(app, { entryId: 'wb-b' });
   heads.board = await app.evalJs(HEAD);
-  ok('F0 the split\'s head draws "Full Screen" beside Close for a Doc, a Block and a Board',
+  // PARKED, NOT DELETED (Fable, Dec 23, 1:11 pm: "Full Screen and Close are icons at the right end"): it read the word, heads[k].full === 'Full Screen'. The icon's name is read now, and that it is drawn
+  ok('F0 the split\'s head draws Full Screen beside Close, an icon named "Full Screen", for a Doc, a Block and a Board',
     ['doc', 'block', 'board'].every((k) => heads[k] && heads[k].full === 'Full Screen' && heads[k].close) && heads.board.board, heads);
 
   // CARD: the card editor in the split's Board has no Full Screen of its own

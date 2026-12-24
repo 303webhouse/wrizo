@@ -3,6 +3,8 @@
 //   K2  with her ink on it, Revise has no seam
 //   K3  her ink stands against the same words in Revise as in Draft
 //   K4  her last stroke taken back, the seams come back at her pause
+//   K5  ink rubbed out only in part keeps them away
+//   K6  ink wholly rubbed out counts as none: the seams come back at her pause
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,6 +57,12 @@ try {
       await app.typeKeys('a'); await sleep(1800);
       const back = await read();
       ok(`K4 ${T} her last stroke taken back, the seams come back at her pause`, back.seams >= 2 && back.seams === back.breaks, back);
+      // a rub is a stroke of its own: the eraser's path over the first half of her line, then over all of it
+      const rub = async (points) => { await ev(`(() => { window.wrizoPatchEntry('pn-a', { strokes: ${q([STROKE])}.concat([{ points: ${JSON.stringify(points)}, eraser: true }]) }); window.wrizoFlushNow(); return true; })()`); await app.typeKeys('a'); await sleep(1800); return read(); };
+      const part = await rub([STROKE.points[0], { x: 0.3, y: 0.403 }]);
+      ok(`K5 ${T} ink rubbed out only in part keeps the seams away`, part.breaks >= 2 && part.seams === 0, part);
+      const whole = await rub(STROKE.points);
+      ok(`K6 ${T} ink wholly rubbed out counts as none: the seams come back at her pause`, whole.seams >= 2 && whole.seams === whole.breaks, whole);
     }
   });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); fails += 1; }

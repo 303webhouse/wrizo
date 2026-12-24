@@ -132,3 +132,7 @@
 .wz-sb-input:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 .wz-sb-empty, .wz-sb-said{ margin:0; padding:0 8px; line-height:1.5; color:var(--text-mid); }
 @container wz-sb (max-width:439.98px){ .wz-sb-words{ -webkit-line-clamp:1; } }
+
+/* A SCRIPT'S PUBLISH WINDOW (Fable, Dec 23: bare words, two to a line, where a Page's is a row of buttons): its doors wear the Page's own buttons (.reorg-pub-btn, each theme's). Those are inked for the paper;
+   here they stand on a card, so the card's own inks and ground stand in for the paper's; the card is wide enough for them to stand in rows. */
+.sprint-modal[data-script-publish]{ max-width:560px; --ink-on-paper:var(--text-hi); --ink-on-paper-low:var(--text-mid); --paper:var(--ink-900); --paper-dim:var(--ink-800); }

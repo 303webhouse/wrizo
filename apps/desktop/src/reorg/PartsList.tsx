@@ -99,6 +99,12 @@ function offersTemplates(p: { id: string; name: string }): boolean {
   return special === 'title' ? titleOffers(style).length > 0 : special === 'sources' && !!layoutStyleFor(style);
 }
 
+/** A Section's words, "93 words": in Nomad's small menu the number alone (nomad-walk.css), so its name has the room; said whole to a screen reader and under the pointer. */
+function PartWords({ n, said }: { n: number; said: string }) {
+  const i = said.indexOf(String(n));
+  return i !== 0 ? <span className="reorg-parts-words">{said}</span> : <span className="reorg-parts-words" aria-label={said} title={said}>{n}<span className="reorg-parts-words-w">{said.slice(String(n).length)}</span></span>;
+}
+
 export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost }) {
   const { t } = useDeskLexicon();
   const storyOn = useStoryOn();
@@ -609,7 +615,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     value={draftName ?? p.name} placeholder={t('reorgUntitled')} aria-label={fill(t('reorgTopRename'), { name: t('reorgUntitled') })}
                     onChange={(e) => setDraftName(e.target.value)} onBlur={(e) => settleName(e.target.value, false)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settleName(e.currentTarget.value, true); } }} />
-                  <span className="reorg-parts-words">{fill(t('reorgWordsMany'), { n: 0 })}</span>
+                  <PartWords n={0} said={fill(t('reorgWordsMany'), { n: 0 })} />
                 </div>
               ) : (
               <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} data-not-act={scriptList && p.kind !== 'script' ? '' : undefined} aria-current={on ? 'true' : undefined}
@@ -624,7 +630,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-num">{p.n}</span>
                 <span className="reorg-parts-tag" data-part-tag data-colour={p.color ?? undefined} data-colour-hex={p.hex ?? undefined} aria-hidden="true">{p.color ? slotLetter(p.color) : ''}</span>
                 <span className="reorg-parts-name">{shown}</span>
-                <span className="reorg-parts-words" data-n={scriptList && p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={scriptList && p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{scriptList ? (p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : '') : fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
+                {scriptList
+                  ? <span className="reorg-parts-words" data-n={p.kind === 'script' ? scenes.get(p.id)?.length ?? 0 : undefined} title={p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : undefined}>{p.kind === 'script' ? scenesWords(scenes.get(p.id)?.length ?? 0) : ''}</span>
+                  : <PartWords n={p.words} said={fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })} />}
               </button>
               )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
