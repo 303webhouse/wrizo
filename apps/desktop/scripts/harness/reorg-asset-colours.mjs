@@ -325,7 +325,7 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, w, h); await sleep(900);
     const lines = await app.evalJs(`[...document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')].map((row) => {
       const name = row.querySelector('.wz-links-label, .wz-back-boardname'); const rg = document.createRange(); rg.selectNodeContents(name); const n = rg.getBoundingClientRect();
-      const hit = [...row.querySelectorAll('button')].map((b) => ({ b, r: b.getBoundingClientRect() })).filter(({ r }) => r.width > 2 && Math.min(r.right, n.right) - Math.max(r.left, n.left) > 1 && Math.min(r.bottom, n.bottom) - Math.max(r.top, n.top) > 1); const over = hit.length;
+      const hit = [...row.querySelectorAll('button')].map((b) => ({ b, r: b.getBoundingClientRect() })).filter(({ b, r }) => { let o = 1; for (let x = b; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o > 0.2 && getComputedStyle(b).visibility !== 'hidden'; }).filter(({ r }) => r.width > 2 && Math.min(r.right, n.right) - Math.max(r.left, n.left) > 1 && Math.min(r.bottom, n.bottom) - Math.max(r.top, n.top) > 1); const over = hit.length;
       return { head: row.classList.contains('wz-back-boardhead'), text: name.textContent.trim(), has: name.clientWidth, needs: name.scrollWidth, over, hit: hit.map(({ b, r }) => b.className + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(',')), text_at: [n.left, n.top, n.right, n.bottom].map(Math.round).join(',') };
     })`);
     fs.mkdirSync(FRAMES, { recursive: true });
