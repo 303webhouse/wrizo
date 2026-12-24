@@ -9,6 +9,22 @@ import { TickIcon } from './exportArt';
 
 interface Line { key: 'planRows' | 'emptyParts' | 'sources'; n: number; words: DeskTermId; press?: () => void }
 
+/** "From Your World: 6 People, 4 Events. 1 Card Has Changed.", each count a press of its own: the window's words, and the Back menu's (BeforeExport.tsx). */
+export function WorldSentence({ world, onWorld }: { world: FromWorld; onWorld?: (sectionId: string) => void }) {
+  const { t } = useDeskLexicon();
+  const counted = (k: WorldCount, one: DeskTermId, more: DeskTermId) => (
+    <button type="button" data-bx-world={k} onClick={() => onWorld?.(world.at[k]!)}>{t(world[k] === 1 ? one : more).replace('{n}', world[k].toLocaleString('en-US'))}</button>
+  );
+  const listed = ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0);
+  return (
+    <>
+      <b>{t('worldFrom')}:</b>{' '}
+      {listed.map(([k, one, more], i) => <Fragment key={k}>{counted(k, one, more)}{i < listed.length - 1 ? ', ' : '.'}</Fragment>)}
+      {world.changed > 0 && <>{' '}{counted('changed', 'exportBxCardOne', 'exportBxCardMany')}.</>}
+    </>
+  );
+}
+
 export function ExportBefore({ r, many, rows, world, onPlan, onPart, onSources, onWorld }: { r: BxResult; many: boolean; /** the Plan's rows by name, listed here when the drawer cannot open */ rows: string[] | null; /** what comes from her World; absent or null: nothing (a screenplay has none) */ world?: FromWorld | null; onPlan: () => void; onPart: (id: string) => void; onSources: () => void; onWorld?: (sectionId: string) => void }) {
   const { t } = useDeskLexicon();
   if (r.blocked) {
@@ -28,11 +44,6 @@ export function ExportBefore({ r, many, rows, world, onPlan, onPart, onSources, 
     return <p className="wz-export-before wz-export-before--clear" data-export-before=""><TickIcon />{t('exportNothingFlag')}</p>;
   }
   const body = (l: Line) => <><b>{l.n}</b><span>{t(l.words)}</span></>;
-  // "From Your World: 6 People, 4 Events. 1 Card Has Changed."
-  const counted = (k: WorldCount, one: DeskTermId, more: DeskTermId) => (
-    <button type="button" data-bx-world={k} onClick={() => onWorld?.(world!.at[k]!)}>{t(world![k] === 1 ? one : more).replace('{n}', world![k].toLocaleString('en-US'))}</button>
-  );
-  const listed = world ? ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0) : [];
   return (
     <section className="wz-export-before wz-export-bx" data-export-before="" aria-label={t('exportFlags').replace('{n}', String(lines.length))}>
       <div className="wz-export-bx-head"><span>{t('exportBxHead')}</span><span>{t('exportBxNothingStops')}</span></div>
@@ -40,13 +51,7 @@ export function ExportBefore({ r, many, rows, world, onPlan, onPart, onSources, 
         ? <button key={l.key} type="button" data-bx-line={l.key} aria-expanded={l.key === 'planRows' && rows ? true : undefined} onClick={l.press}>{body(l)}<i aria-hidden="true">›</i></button>
         : <p key={l.key} data-bx-line={l.key}>{body(l)}</p>))}
       {rows && <ul data-bx-rows="">{rows.map((title, i) => <li key={i}>{title}</li>)}</ul>}
-      {world && (
-        <p className="wz-export-bx-world" data-bx-line="world">
-          <b>{t('worldFrom')}:</b>{' '}
-          {listed.map(([k, one, more], i) => <Fragment key={k}>{counted(k, one, more)}{i < listed.length - 1 ? ', ' : '.'}</Fragment>)}
-          {world.changed > 0 && <>{' '}{counted('changed', 'exportBxCardOne', 'exportBxCardMany')}.</>}
-        </p>
-      )}
+      {world && <p className="wz-export-bx-world" data-bx-line="world"><WorldSentence world={world} onWorld={onWorld} /></p>}
     </section>
   );
 }
