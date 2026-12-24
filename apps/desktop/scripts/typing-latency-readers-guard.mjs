@@ -126,6 +126,40 @@ const pageEditorHookReads = found.filter((r) => r.file.startsWith('pages/pageEdi
 ok('THE PATHS (10i): the hooks lifted out of PageEditorView (pages/pageEditor/: the save, the gate\'s count, the typewriter) read no innerText/textContent at all - and the sweep read them',
   pageEditorHooks.includes('pages/pageEditor/usePageAutosave.ts') && pageEditorHookReads.length === 0, JSON.stringify({ read: pageEditorHooks, reads: pageEditorHookReads }));
 
+// FREE WRITE'S HOST, READ BY ITS CHILDREN (MOBILE-B; Fable, Dec 24, 8:58 am). A long Page holds her finished lines in chunks (components/freeWriteChunks.ts), so "the editor's own child" is not always her run: every
+// place that takes the editor's children, in a file that touches Free Write's host, is named here with how it meets a chunk. A new one fails until it is.
+const HOST_READ = /\.(children|childNodes|lastElementChild|firstElementChild|previousElementSibling|nextElementSibling)\b/;
+const HOSTS = /forward-only-editor|fo-run|fo-word|freeWrite/;
+const HOST_CLASSIFIED = [
+  ['components/ForwardOnlyEditor.tsx', "const word = el.lastElementChild && el.lastElementChild.classList.contains('fo-word')", 'the caret anchor: the word is the host\'s own last child, after any chunk'],
+  ['components/ForwardOnlyEditor.tsx', 'sel.anchorOffset === tip.childNodes.length', 'the caret anchor: inside the word span'],
+  ['components/ForwardOnlyEditor.tsx', 'const wordEl = host.lastElementChild && host.lastElementChild.classList.contains', 'the append writer: the word after the last run'],
+  ['components/ForwardOnlyEditor.tsx', 'const lastRunEl = wordEl && wordEl.previousElementSibling', 'the append writer: the last run stands after the last chunk (what follows it is at least a chunk)'],
+  ['components/ForwardOnlyEditor.tsx', 'wordWritten.current = { el: host.lastElementChild', 'the gate\'s full write: the word'],
+  ['components/ForwardOnlyEditor.tsx', 'const el = host && host.lastElementChild && host.lastElementChild.classList.contains', 'the word writer'],
+  ['components/ForwardOnlyEditor.tsx', 'const host = hostRef.current, last = host?.lastElementChild;', 'the sealing at her pause: the word'],
+  ['components/freeWriteChunks.ts', 'export const hostRuns = ', 'opens a chunk out into its runs'],
+  ['components/freeWriteHost.ts', 'const only = el.childNodes.length === 1', 'the word span\'s own text node'],
+  ['components/useTypewriterFade.ts', "if (ae.matches?.('.fo-chunk')) return", 'caretRow: a caret on a chunk\'s edge takes the run inside it'],
+  ['components/useTypewriterFade.ts', 'const chunkAt = ae.childNodes[sel.anchorOffset]', 'caretRow: Draft\'s chunks (wz-chunk)'],
+  ['components/useTypewriterFade.ts', 'const last = ed.lastElementChild as HTMLElement | null;', 'the coarse fallback: the word'],
+  ['components/FluxBlockCaret.tsx', 'a.childNodes[sel.anchorOffset - 1]', 'the text before the caret: a walk that goes into a chunk like any element'],
+  ['flux3/FluxJackedIn.tsx', 'c.childNodes[at.startOffset - 1]', 'caretBox: what stands before an edge; the walk steps into a chunk'],
+  ['components/script/elements.tsx', 'node.childNodes.forEach', 'a screenplay line, not Free Write'],
+  ['components/script/elements.tsx', "const body = tail && tail.nodeType === 1 && tail.classList.contains('fo-run')", 'a screenplay line, not Free Write'],
+  ['store/draftDecoration.ts', 'const guardText = el.lastElementChild?.firstChild', 'Draft\'s end guard, not Free Write'],
+];
+const hostReads = [];
+for (const f of files) {
+  const text = readFileSync(f, 'utf8');
+  if (!HOSTS.test(text)) continue;
+  text.replace(/\r\n/g, '\n').split('\n').forEach((line, i) => { if (!isComment(line) && HOST_READ.test(line)) hostReads.push({ file: relative(SRC, f).replace(/\\/g, '/'), line: i + 1, text: line.trim() }); });
+}
+const hostClass = (r) => HOST_CLASSIFIED.find(([file, sub]) => file === r.file && r.text.includes(sub));
+ok('FREE WRITE: every read of the host by its children is named, with how it meets a chunk', hostReads.length > 0 && hostReads.every(hostClass), JSON.stringify(hostReads.filter((r) => !hostClass(r))));
+ok('FREE WRITE: every name in that list still exists', HOST_CLASSIFIED.every(([file, sub]) => hostReads.some((r) => r.file === file && r.text.includes(sub))), JSON.stringify(HOST_CLASSIFIED.filter(([file, sub]) => !hostReads.some((r) => r.file === file && r.text.includes(sub))).map(([f, x]) => `${f}: ${x}`)));
+ok('FREE WRITE LIVENESS: a new child read is caught', !hostClass({ file: 'components/Tutor.tsx', text: 'const rows = editor.children;' }) && HOST_READ.test('const rows = editor.children;'), '');
+
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail && !c.pass ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
 console.log(passed === checks.length ? `\nTYPING-LATENCY READERS VERIFY: PASS (${checks.length} checks, ${found.length} reads classified)` : `\nTYPING-LATENCY READERS VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
