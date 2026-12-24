@@ -202,7 +202,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
 {
   resetFakeIndexedDB();
   installFakeEnv();
-  const P = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
+  const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
   await P.storageReady;
   const W = globalThis.window;
 
@@ -266,7 +266,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   ok('RACE GUARD: commit A\'s OWN (stale) completion does NOT erase commit B\'s still-pending journal entry', journalRaceEntry()?.record?.text === 'second version', JSON.stringify(journalRaceEntry()));
   // The "crash": B's commit never lands (never released) — a fresh module instance's own read must recover v2
   // from the journal, not regress to v1 (which DID commit, via A) or lose the edit outright.
-  const Preboot = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
+  const Preboot = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
   await Preboot.storageReady;
   ok('RACE GUARD, CRASH BEFORE B LANDS: a reboot recovers the NEWER value from the journal, never the stale committed one', Preboot.getJournalEntry('race')?.text === 'second version', JSON.stringify(Preboot.getJournalEntry('race')));
   pauseAllCommits(false);
@@ -279,7 +279,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
 {
   resetFakeIndexedDB();
   installFakeEnv();
-  const P1 = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
+  const P1 = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
   await P1.storageReady;
   pauseAllCommits(true); // every commit from here on queues and never fires until released — simulating a crash
   P1.saveDraft('lost', 'never committed to IndexedDB before the crash');
@@ -288,12 +288,14 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   ok('BEFORE THE "CRASH": the journal already holds the record — this is the one thing that makes recovery possible', journalHasIt?.record?.text === 'never committed to IndexedDB before the crash', JSON.stringify(journalHasIt));
   // The "crash": a FRESH module instance (a reboot) — never released the paused commit, so IndexedDB's own backing
   // store genuinely never received the row (fakeIndexedDB.mjs's own atomicity — see its header).
-  const P2 = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
+  const P2 = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
   await P2.storageReady;
   ok('AFTER REBOOT, REPLAYED: the record is back in the live cache, read the normal synchronous way', P2.getDraft('lost')?.text === 'never committed to IndexedDB before the crash', JSON.stringify(P2.getDraft('lost')));
-  ok('AFTER REBOOT: the OLD journal was cleared once replayed (it does not grow forever across reboots)', Object.keys(JSON.parse(wajRaw() || '{}')).length === 0 || !JSON.parse(wajRaw() || '{}').drafts?.lost, wajRaw());
+  // PORTED: the entry is cleared when its re-commit lands, not before (a crash between would lose the edit). TOOLS' line asked it at storageReady:
+  //> ok('AFTER REBOOT: the OLD journal was cleared once replayed (it does not grow forever across reboots)', Object.keys(JSON.parse(wajRaw() || '{}')).length === 0 || !JSON.parse(wajRaw() || '{}').drafts?.lost, wajRaw());
   pauseAllCommits(false);
   await sleep(AFTER_COMMIT);
+  ok('AFTER REBOOT: once the replayed record is committed again, the journal is empty (it does not grow across reboots)', !waj().drafts?.lost, JSON.stringify(waj()));
   const landedNow = await P2.idbGetAll(['drafts'], 'drafts');
   ok('AND THE REPLAYED RECORD RE-QUEUED ITSELF FOR A FRESH COMMIT (the normal flush cycle, not a special replay-only write path)', landedNow.some((d) => d.id === 'lost'), JSON.stringify(landedNow));
 }
@@ -304,7 +306,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
 {
   resetFakeIndexedDB();
   installFakeEnv({ withIdb: false });
-  const P = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
+  const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
   await P.storageReady;
   const W = globalThis.window;
   W.wrizoCreateJournalPage(PAGE('legacy1'));
@@ -324,11 +326,11 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // own fuller run hit it) made that comparison a false match.
   await (async () => {
     const persSrc = src('store/persistence/core.ts');
-    const anchor = "if (lastQueuedSeq[name].get(r.id) !== myPutSeq.get(r.id)) continue; // a newer edit already superseded this one";
+    const anchor = "for (const [r] of puts) journalClearId(name, r.id, token);";
     if (!persSrc.includes(anchor)) { ok('FALSIFICATION M1: the mutation LANDED', false, 'anchor text not found'); return; }
-    const mutate = swap(anchor, '// race guard removed by the mutation');
+    const mutate = swap(anchor, 'for (const [r] of puts) journalClearId(name, r.id);');
     resetFakeIndexedDB(); installFakeEnv();
-    const P = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], { 'store/persistence/core.ts': mutate });
+    const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], { 'store/persistence/core.ts': mutate });
     await P.storageReady;
     pauseAllCommits(true);
     globalThis.window.wrizoCreateJournalPage(PAGE('m1', 'v1'));
@@ -336,7 +338,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
     await drainMicrotasks();
     releaseNext(); // settle ONLY the stale commit A
     await sleep(AFTER_COMMIT);
-    const Preboot = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], { 'store/persistence/core.ts': mutate });
+    const Preboot = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], { 'store/persistence/core.ts': mutate });
     await Preboot.storageReady; // B's commit was NEVER released — this is the crash
     ok('FALSIFICATION M1 the race guard removed — must go RED (a stale completion erases the newer edit\'s journal entry; a crash before B lands loses it for good)', Preboot.getJournalEntry('m1')?.text !== 'v2', JSON.stringify(Preboot.getJournalEntry('m1')));
     pauseAllCommits(false); releasePaused();
@@ -345,11 +347,11 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // M2 — flush() stops writing the journal before the async commit: must go red (the sync contract breaks).
   await (async () => {
     const persSrc = src('store/persistence/core.ts');
-    const anchor = 'for (const r of puts) journalPut(name, r);\n  for (const id of delIds) journalDelete(name, id);';
+    const anchor = 'for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }';
     if (!persSrc.includes(anchor)) { ok('FALSIFICATION M2: the mutation LANDED', false, 'anchor text not found'); return; }
     resetFakeIndexedDB(); installFakeEnv();
-    const P = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], {
-      'store/persistence/core.ts': swap(anchor, '// journal writes removed by the mutation'),
+    const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], {
+      'store/persistence/core.ts': swap(anchor, 'for (const [r, json] of puts) { known.set(r.id, json); }'),
     });
     await P.storageReady;
     globalThis.window.wrizoCreateJournalPage(PAGE('m2'));
@@ -360,11 +362,11 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // M3 — the hard-delete tombstone path removed: clearDraft() would leave the row in IndexedDB.
   await (async () => {
     const persSrc = src('store/persistence/core.ts');
-    const anchor = '  pendingLocal.drafts.delete(id);\n  pendingDeletes.drafts.add(id);';
+    const anchor = 'const dels = [...known.keys()].filter((id) => !live.has(id));';
     if (!persSrc.includes(anchor)) { ok('FALSIFICATION M3: the mutation LANDED', false, 'anchor text not found'); return; }
     resetFakeIndexedDB(); installFakeEnv();
-    const P = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], {
-      'store/persistence/core.ts': swap(anchor, '  // tombstone bookkeeping removed by the mutation'),
+    const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], {
+      'store/persistence/core.ts': swap(anchor, 'const dels: string[] = [];'),
     });
     await P.storageReady;
     P.saveDraft('m3', 'x');
@@ -380,10 +382,10 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // M4 — migration's signed-in/out asymmetry collapsed to always-clear-immediately.
   await (async () => {
     const migSrc = src('store/storageMigration.ts');
-    const anchor = 'const clearedKeys = plan.signedIn ? clearLegacyKeys(Object.values(plan.legacyKeys)) : [];';
+    const anchor = 'const atOnce = plan.signedIn && !plan.unsent;';
     if (!migSrc.includes(anchor)) { ok('FALSIFICATION M4: the mutation LANDED', false, 'anchor text not found'); return; }
     resetFakeIndexedDB(); installFakeEnv();
-    const M = await load(['idbStore', 'storageMigration'], { 'store/storageMigration.ts': swap(anchor, 'const clearedKeys = clearLegacyKeys(Object.values(plan.legacyKeys));') });
+    const M = await load(['idbStore', 'storageMigration'], { 'store/storageMigration.ts': swap(anchor, 'const atOnce = true;') });
     globalThis.localStorage.setItem('legacy-key', JSON.stringify([{ id: 'x', updatedAt: '1' }]));
     const r = await M.migrateLegacyStorageOnce({ storeNames: ['journalEntries'], legacyKeys: { journalEntries: 'legacy-key' }, signedIn: false });
     ok('FALSIFICATION M4 the signed-out asymmetry removed — must go RED (a signed-out writer\'s only other copy is cleared after ONE pass, with no server floor under it)', r.clearedKeys.includes('legacy-key'), JSON.stringify(r));
@@ -392,16 +394,16 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // M5 — migration verification weakened to "did it throw" instead of counting ids back out.
   await (async () => {
     const migSrc = src('store/storageMigration.ts');
-    const anchor = "if (!records.every((r) => landedIds.has(r.id))) {";
+    const anchor = "if (!(await landed(plan, collection, records))) return { state, migratedCollections, clearedKeys: [] };";
     if (!migSrc.includes(anchor)) { ok('FALSIFICATION M5: the mutation LANDED', false, 'anchor text not found'); return; }
     resetFakeIndexedDB(); installFakeEnv();
-    const M = await load(['idbStore', 'storageMigration'], { 'store/storageMigration.ts': swap(anchor, 'if (false) {') });
+    const M = await load(['idbStore', 'storageMigration'], { 'store/storageMigration.ts': swap(anchor, '') });
     globalThis.localStorage.setItem('legacy-key', JSON.stringify([{ id: 'y', updatedAt: '1' }]));
     const brokenIdb = await load(['idbStore'], { 'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;') });
     void brokenIdb;
     // Reload storageMigration against the mutated verification AND a no-op idbCommit together.
     const M2 = await load(['idbStore', 'storageMigration'], {
-      'store/storageMigration.ts': swap(anchor, 'if (false) {'),
+      'store/storageMigration.ts': swap(anchor, ''),
       'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;'),
     });
     const r = await M2.migrateLegacyStorageOnce({ storeNames: ['journalEntries'], legacyKeys: { journalEntries: 'legacy-key' }, signedIn: true });
