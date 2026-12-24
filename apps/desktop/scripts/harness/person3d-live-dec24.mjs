@@ -8,6 +8,7 @@
 //   P7  kept: after a reload the person stands on the screen, still, with no sliders; their small picture stands in the Cast, the others their initials
 //   P8  Save as Picture gives a PNG; leaving the screen takes the canvas with it
 //   P9  in Nomad the window stands with the screen's own words, whole
+//   P11 (Fable, Dec 24, 3:48 pm) the one she is making waits for her (the cube again, the next person); the first of the six is hers; the tabs bring the picture near; a slider is gray until she moves it, and its word twice puts it back; Keep
 //   P10 (Fable, Dec 24, 2:53 pm) at Half the head stands near the top; at rest it is drawn twice as fine; the marks at the foot are solid; in Nomad the floor's shadow shows only with the feet, and the cut fades
 // THE REAL APP, a real mouse; Chrome's software renderer draws (WS_WEBGL). Run: node scripts/harness/person3d-live-dec24.mjs (from apps/desktop; a box turn, or Actions). Frames go to WS_FRAMES, or beside a hosted run's logs.
 import fs from 'node:fs';
@@ -66,7 +67,7 @@ await withHarness(async (app) => {
   const stands = await ev(`(() => { const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
     return { fig: box('.wz-who-fig'), stage: box('[data-p3-stage]'), panel: box('[data-p3-panel]'), side: box('[data-who-p3-side]'), said: !!document.querySelector('.wz-who-said'), tabs: [...document.querySelectorAll('[data-p3-tab]')].map((e) => e.textContent), figure: !!document.querySelector('[data-who-figure]') }; })()`);
   await frame('machina-ink-1366');
-  ok('P2 the person stands where the figure stood, the six tabs in the right column over the lines, and nothing is written', drawn && first.on > 0.05 && first.on < 0.9 && JSON.stringify(stands.tabs) === JSON.stringify(['People', 'Body', 'Face', 'Hair', 'Clothes', 'Mood']) && !stands.figure && !stands.said && !!stands.panel && !!stands.side && stands.stage[0] === stands.fig[0] && (await saved()) === was, { drawn, first, stands });
+  ok('P2 the person stands where the figure stood, the six tabs in the right column over the lines, and nothing is written', drawn && first.on > 0.05 && first.on < 0.9 && JSON.stringify(stands.tabs) === JSON.stringify(['People', 'Body', 'Clothes', 'Face', 'Hair', 'Mood']) && !stands.figure && !stands.said && !!stands.panel && !!stands.side && stands.stage[0] === stands.fig[0] && (await saved()) === was, { drawn, first, stands });
 
   const sums = new Set([first?.sum]);
   for (const k of ['painted', 'stone']) { await press(`[data-p3-looks="${k}"]`); sums.add((await settled())?.sum); await frame(`machina-${k}-1366`); }
@@ -120,6 +121,35 @@ await withHarness(async (app) => {
   await open('jory');
   const gone = await ev(`({ canvas: document.querySelectorAll('[data-p3-canvas]').length, figure: document.querySelector('[data-who-figure]')?.getAttribute('data-who-figure') ?? null })`);
   ok('P8 Save as Picture gives a PNG; another person\'s screen has no canvas left over', file.length === 1 && file[0].head === 'data:image/png;base64,' && file[0].size > 5000 && file[0].name === 'Maren Oake.png' && gone.canvas === 0 && gone.figure === 'initial', { file, gone });
+
+  // the one she is making, on the next person's Card
+  await press('[data-who-p3]');
+  await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'Jory drawn', 60000);
+  const state = () => ev(`(() => { const w = document.querySelector('[data-p3-slider="p3Weight"]'); return { seen: document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-seen-view'), weight: w?.value ?? null, moved: w?.hasAttribute('data-moved') ?? null, keep: document.querySelector('[data-p3-use]')?.textContent ?? null }; })()`);
+  await press('[data-p3-tab="face"]'); const face = await state();
+  const skin = await ev("!!document.querySelector('[data-p3-panel] .wz-p3-swatches')");
+  await press('[data-p3-tab="body"]'); const rest = await state();
+  await ev(`(() => { const i = document.querySelector('[data-p3-slider="p3Weight"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '0.9'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  await sleep(600);
+  const shaped = await state();
+  await press('[data-who-p3]', 900);
+  await press('[data-who-p3]', 900); await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'opened again', 60000);
+  await press('[data-p3-tab="body"]'); const again = await state();
+  await open('maren'); await open('jory'); await press('[data-who-p3]');
+  await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'Jory again', 60000);
+  await press('[data-p3-tab="body"]'); const back = await state();
+  const word = await ev(`(() => { const r = document.querySelector('[data-p3-slider="p3Weight"]').previousElementSibling.getBoundingClientRect(); return { x: r.left + 8, y: r.top + r.height / 2 }; })()`);
+  for (const n of [1, 2]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: word.x, y: word.y, button: 'left', buttons: 1, clickCount: n, pointerType: 'mouse' }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: word.x, y: word.y, button: 'left', buttons: 0, clickCount: n, pointerType: 'mouse' }); }
+  await sleep(600);
+  const put = await state();
+  await press('[data-p3-seen="half"]'); await press('[data-p3-tab="face"]'); const stays = await ev("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-seen-view')");
+  await press('[data-p3-tab="people"]'); await press('[data-p3-anyone]', 500);
+  await soft("document.querySelectorAll('[data-p3-one] img').length >= 3", 'six again', 60000);
+  const own = await ev("document.querySelector('[data-p3-one]')?.getAttribute('aria-pressed')");
+  ok('P11 the one she is making waits for her; the first of the six is hers; the tabs bring the picture near until she picks; a slider is gray until moved and its word puts it back; Keep',
+    face.seen === 'head' && skin && rest.seen === 'whole' && rest.moved === false && rest.keep === 'Keep' && shaped.moved === true && shaped.weight === '0.9' && again.weight === '0.9' && again.moved === true && back.weight === '0.9' && put.weight === rest.weight && put.moved === false && stays === 'half' && own === 'true',
+    { face, rest, shaped, again, back, put, stays, own });
+  await press('[data-who-p3]', 600);
 
   await boot(2560, 1250, 'machina');
   await open('maren'); await press('[data-who-p3]');

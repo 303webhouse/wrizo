@@ -239,7 +239,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
       <section className="wz-who-fig" ref={figRef as never} data-who-fig="">
         {stage.stage && <i className="wz-who-stage" aria-hidden="true" />}
         {in3d
-          ? <Suspense fallback={null}><PersonWindow key={cardId} t={t} open={p3 && !beside} value={stood ?? fresh()} name={me.name} panel={panel} closer={theme === 'nomad' ? 1.25 : 1} onUse={keep.press} /></Suspense>
+          ? <Suspense fallback={null}><PersonWindow key={cardId} t={t} who={`${boardId}:${cardId}`} open={p3 && !beside} value={stood ?? fresh()} name={me.name} panel={panel} closer={theme === 'nomad' ? 1.25 : 1} onUse={keep.press} /></Suspense>
           : <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />}
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">

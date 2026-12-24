@@ -3121,7 +3121,7 @@ export const CANONICAL_CHROME = {
   p3Clothes: 'Clothes',
   p3Mood: 'Mood',
   p3Anyone: 'Random Person',
-  p3Use: 'Use as Portrait',
+  p3Use: 'Keep',
   p3Save: 'Save as Picture',
   p3Wait: 'Drawing them…',
   p3No: 'This computer cannot draw in 3D.',

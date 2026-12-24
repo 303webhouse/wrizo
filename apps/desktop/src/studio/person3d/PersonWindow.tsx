@@ -10,7 +10,16 @@ import { openView, type PersonView } from './open';
 import { DETAIL_TERM, TERMS } from './words';
 
 type Tab = 'people' | 'body' | 'face' | 'hair' | 'clothes' | 'mood';
-const TABS: readonly Tab[] = ['people', 'body', 'face', 'hair', 'clothes', 'mood'];
+// far to near, so the picture comes in once (the Wrizors; Fable, Dec 24, 3:48 pm)
+const TABS: readonly Tab[] = ['people', 'body', 'clothes', 'face', 'hair', 'mood'];
+// THE PICTURE COMES AS NEAR AS THE TAB NEEDS; once she has picked a view herself it stays
+const NEAR: Record<Tab, 'head' | 'half' | 'whole'> = { people: 'half', body: 'whole', clothes: 'whole', face: 'head', hair: 'head', mood: 'head' };
+// THE ONE SHE WAS MAKING WAITS FOR HER until she leaves the app: in memory only, by Card. `moved`: the sliders her own hand has moved, with where each stood before
+interface Waiting { s: PersonState; moved: Record<string, number> }
+const waiting = new Map<string, Waiting>();
+const copy = (s: PersonState): PersonState => ({ ...s, eth: [...s.eth] as [number, number, number], d: { ...s.d } });
+// the sliders that count up from nothing rest at their foot; every other rests in its middle
+const FROM_NOTHING: readonly string[] = ['p3Freckles', 'p3Tusks', 'p3Curl', 'p3Tuck', 'p3Gray'];
 type Seen = 'head' | 'half' | 'whole';
 type Part = 'all' | 'skin' | 'body';
 
@@ -28,8 +37,10 @@ const LOOK_MARK: Record<Look, ReactNode> = {
 
 const Die = () => svg(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1" fill="currentColor" /><circle cx="15" cy="15" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>);
 
-export default function PersonWindow({ t, open, value, name, panel, closer = 1, onUse }: {
+export default function PersonWindow({ t, who, open, value, name, panel, closer = 1, onUse }: {
   t: (k: DeskTermId) => string;
+  /** whose Card: the person she is shaping waits under it */
+  who: string;
   /** false: the person kept on the Card stands still, and there are no sliders */
   open: boolean;
   /** who stands first: the Card's kept person, or a fresh one */
@@ -42,7 +53,10 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
   /** keep them on the Card; answers with the one Undo of it */
   onUse: (v: CardValue) => () => void;
 }) {
-  const state = useRef<PersonState>(value);
+  const state = useRef<PersonState>(open && waiting.has(who) ? copy(waiting.get(who)!.s) : copy(value));
+  const moved = useRef<Record<string, number>>({ ...(waiting.get(who)?.moved ?? {}) });
+  const hers = useRef(false);   // she has picked a view herself
+  const keepWaiting = () => { if (open) waiting.set(who, { s: copy(state.current), moved: { ...moved.current } }); };
   const [, setTold] = useState(0);                        // the sliders are drawn from `state`
   const [tab, setTab] = useState<Tab>('people');
   const [seen, setSeen] = useState<Seen>(open ? 'half' : 'whole');
@@ -57,7 +71,7 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
   const closerRef = useRef(closer);
   closerRef.current = closer;
   // RANDOM PERSON LAYS OUT SIX (Fable, Dec 24, 2:53 pm), drawn one after another on a small canvas of their own; three where six would take more than a second and a half
-  const [laid, setLaid] = useState<{ s: PersonState; url: string }[]>([]);
+  const [laid, setLaid] = useState<{ s: PersonState; url: string; moved?: Record<string, number> }[]>([]);
   const small = useRef<{ view: PersonView; canvas: HTMLCanvasElement } | null>(null);
   const round = useRef(0);
 
@@ -82,6 +96,7 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
   // while a slider moves only what it changes is worked out, and the rest when it comes to rest
   const change = (part: Part, patch: (s: PersonState) => void) => {
     patch(state.current);
+    keepWaiting();
     setTold((n) => n + 1);
     asked.current = asked.current === 'all' ? 'all' : part;
     window.clearTimeout(rest.current);
@@ -129,7 +144,15 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
 
   // the Card's person changed by another road (Undo, another device) while nothing is being tried: they stand
   useEffect(() => { if (!open) { state.current = value; setTold((n) => n + 1); asked.current = 'all'; draw(); } }, [open, JSON.stringify(toNumbers(value))]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const s: Seen = open ? 'half' : 'whole'; setSeen(s); stand(s); }, [open, stand]);
+  useEffect(() => {
+    const s: Seen = open ? (hers.current ? seenRef.current : NEAR[tab]) : 'whole';
+    // opened again on the Card: the one she was making stands, not the one kept
+    if (open && waiting.has(who)) { state.current = copy(waiting.get(who)!.s); moved.current = { ...waiting.get(who)!.moved }; asked.current = 'all'; setTold((n) => n + 1); }
+    setSeen(s);
+    stand(s);
+  }, [open, stand]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // a new tab brings the picture as near as it needs, unless she has picked a view herself
+  const turnTo = (k: Tab) => { setTab(k); if (!hers.current) { const s = NEAR[k]; setSeen(s); stand(s); } };
 
   const lay = async () => {
     const turn = ++round.current;
@@ -146,21 +169,31 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
       await new Promise((r) => window.setTimeout(r, 0));   // each is seen as it is ready
       const own = small.current;
       if (turn !== round.current || !own) return;
-      const who = anyone(Math.random, state.current.picture);
-      own.view.make(who, 'all'); own.view.dress(who.picture); own.view.fine(true); own.view.look('half', { angle: 0.36 }); own.view.draw();
+      // THE FIRST IS ALWAYS HER OWN, so a press on another never loses the one she was shaping (as the tray keeps hers first)
+      const one = i === 0 ? copy(state.current) : anyone(Math.random, state.current.picture);
+      const mine = i === 0 ? { ...moved.current } : undefined;
+      own.view.make(one, 'all'); own.view.dress(one.picture); own.view.fine(true); own.view.look('half', { angle: 0.36 }); own.view.draw();
       const url = own.canvas.toDataURL('image/png');
-      setLaid((was) => [...was, { s: who, url }]);
+      setLaid((was) => [...was, { s: one, url, moved: mine }]);
       if (i === 2 && performance.now() - began > 750) many = 3;
     }
   };
 
   const s = state.current;
   const key = JSON.stringify(toNumbers(s));
-  const slider = (term: DeskTermId, get: number, set: (p: PersonState, v: number) => void, lo = 0, hi = 1, part: Part = 'skin') => (
-    <label key={term} className="wz-p3-row"><span>{t(term)}</span>
-      <input type="range" min={lo} max={hi} step={0.01} value={get} data-p3-slider={term} aria-label={t(term)} onChange={(e) => change(part, (p) => set(p, Number(e.target.value)))} />
-    </label>
-  );
+  // A SLIDER IS GRAY UNTIL SHE MOVES IT, and then fills in her orange from where it rests; a double press on its word puts it back
+  const slider = (term: DeskTermId, get: number, set: (p: PersonState, v: number) => void, lo = 0, hi = 1, part: Part = 'skin') => {
+    const rest = FROM_NOTHING.includes(term) ? lo : (lo + hi) / 2, at = (v: number) => `${Math.round(((v - lo) / (hi - lo)) * 1000) / 10}%`;
+    const mine = term in moved.current;
+    const [a, b] = mine ? [Math.min(rest, get), Math.max(rest, get)] : [rest, rest];
+    const back = () => { if (!(term in moved.current)) return; const was = moved.current[term]; delete moved.current[term]; change(part, (p) => set(p, was)); };
+    return (
+      <label key={term} className="wz-p3-row"><span onDoubleClick={back}>{t(term)}</span>
+        <input type="range" min={lo} max={hi} step={0.01} value={get} data-p3-slider={term} data-moved={mine ? '' : undefined} aria-label={t(term)} style={{ '--a': at(a), '--b': at(b) } as React.CSSProperties}
+          onChange={(e) => { if (!(term in moved.current)) moved.current[term] = get; change(part, (p) => set(p, Number(e.target.value))); }} />
+      </label>
+    );
+  };
   const swatches = (term: DeskTermId, list: readonly string[], get: string, set: (p: PersonState, v: string) => void) => (
     <div key={term} className="wz-p3-group" role="group" aria-label={t(term)}><h3>{t(term)}</h3><div className="wz-p3-swatches">
       {list.map((c, i) => <button key={c} type="button" className="wz-p3-swatch" style={{ background: c }} aria-label={`${t(term)} ${i + 1}`} title={`${t(term)} ${i + 1}`} aria-pressed={get === c} onClick={() => change('all', (p) => set(p, c))} />)}
@@ -173,21 +206,21 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
   );
   const details = (group: string, part: Part) => DETAILS.map(([n, g, both], i) => (g === group ? slider(DETAIL_TERM[n], s.d[i] || 0, (p, v) => { p.d[i] = v; }, both ? -1 : 0, 1, part) : null));
   // somebody else altogether, in the look she is seeing them in
-  const whole = (next: PersonState) => change('all', (p) => { Object.assign(p, next, { picture: p.picture }); if (next.grey === undefined) delete p.grey; });
+  const whole = (next: PersonState, mine: Record<string, number> = {}) => { moved.current = { ...mine }; change('all', (p) => { Object.assign(p, copy(next), { picture: p.picture }); if (next.grey === undefined) delete p.grey; }); };
 
   const tabs: Record<Tab, () => ReactNode> = {
     people: () => <>
       <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => { void lay(); }}><Die /><span>{t('p3Anyone')}</span></button>
       <div className="wz-p3-laid" data-p3-laid="">
-        {laid.map((one, i) => <button key={one.url.slice(-24) + i} type="button" data-p3-one={i} aria-label={`${t('p3Anyone')} ${i + 1}`} aria-pressed={JSON.stringify(toNumbers({ ...one.s, picture: s.picture })) === key} onClick={() => whole(one.s)}><img src={one.url} alt="" width={180} height={240} draggable={false} /></button>)}
+        {laid.map((one, i) => <button key={one.url.slice(-24) + i} type="button" data-p3-one={i} aria-label={`${t('p3Anyone')} ${i + 1}`} aria-pressed={JSON.stringify(toNumbers({ ...one.s, picture: s.picture })) === key} onClick={() => whole(one.s, one.moved)}><img src={one.url} alt="" width={180} height={240} draggable={false} /></button>)}
       </div>
     </>,
     body: () => <>
       {slider('p3Sex', s.sex, (p, v) => { p.sex = v; }, 0, 1, 'body')}{slider('p3Age', s.age, (p, v) => { p.age = v; }, 0, 1, 'body')}{slider('p3Height', s.height, (p, v) => { p.height = v; }, 0, 1, 'body')}
       {slider('p3Weight', s.weight, (p, v) => { p.weight = v; }, 0, 1, 'body')}{slider('p3Muscle', s.muscle, (p, v) => { p.muscle = v; }, 0, 1, 'body')}{details('Body', 'body')}
-      {swatches('p3Skin', SKINS, s.skin, (p, c) => { p.skin = c; })}{slider('p3Freckles', s.freckles, (p, v) => { p.freckles = v; })}{slider('p3Flush', s.flush, (p, v) => { p.flush = v; })}
     </>,
     face: () => <>
+      {swatches('p3Skin', SKINS, s.skin, (p, c) => { p.skin = c; })}{slider('p3Freckles', s.freckles, (p, v) => { p.freckles = v; })}{slider('p3Flush', s.flush, (p, v) => { p.flush = v; })}
       {(['Face', 'Brow', 'Eyes', 'Nose', 'Mouth', 'Jaw', 'Ears'] as const).map((g) => <div key={g} className="wz-p3-group"><h3>{t(TERMS.group[g])}</h3>{details(g, 'skin')}</div>)}
       {swatches('p3EyeColor', EYES, s.eye, (p, c) => { p.eye = c; })}
       <div className="wz-p3-group"><h3>{t('p3Start')}</h3>{(['p3One', 'p3Two', 'p3Three'] as const).map((k, i) => slider(k, s.eth[i], (p, v) => { const e = [...p.eth] as [number, number, number]; e[i] = v; p.eth = e; }, 0.01, 1))}</div>
@@ -228,7 +261,7 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
         {ready !== 'here' && <p className="wz-p3-say" role="status">{t(ready === 'no' ? 'p3No' : 'p3Wait')}</p>}
         {open && ready === 'here' && (
           <>
-            <span className="wz-p3-seen">{(['head', 'half', 'whole'] as const).map((k) => <button key={k} type="button" className="wz-who-tool" data-p3-seen={k} aria-label={t(TERMS.seen[k])} title={t(TERMS.seen[k])} aria-pressed={seen === k} onClick={() => { setSeen(k); stand(k); }}>{SEEN_MARK[k]}</button>)}</span>
+            <span className="wz-p3-seen">{(['head', 'half', 'whole'] as const).map((k) => <button key={k} type="button" className="wz-who-tool" data-p3-seen={k} aria-label={t(TERMS.seen[k])} title={t(TERMS.seen[k])} aria-pressed={seen === k} onClick={() => { hers.current = true; setSeen(k); stand(k); }}>{SEEN_MARK[k]}</button>)}</span>
             <span className="wz-p3-looks">{LOOKS.map((k) => <button key={k} type="button" className="wz-who-tool" data-p3-looks={k} aria-label={t(TERMS.look[k])} title={t(TERMS.look[k])} aria-pressed={s.picture === k} onClick={() => change('all', (p) => { p.picture = k; })}>{LOOK_MARK[k]}</button>)}</span>
           </>
         )}
@@ -236,7 +269,7 @@ export default function PersonWindow({ t, open, value, name, panel, closer = 1, 
       {open && panel && createPortal(
         <div className="wz-p3-panel" data-p3-panel="">
           <div className="wz-p3-tabs" role="tablist" aria-label={t('p3Open')}>
-            {TABS.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-p3-tab={k} onClick={() => setTab(k)}>{t(TERMS.tab[k])}</button>)}
+            {TABS.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-p3-tab={k} onClick={() => turnTo(k)}>{t(TERMS.tab[k])}</button>)}
           </div>
           <div className="wz-p3-body" role="tabpanel" aria-label={t(TERMS.tab[tab])}>{tabs[tab]()}</div>
           <div className="wz-p3-acts">
