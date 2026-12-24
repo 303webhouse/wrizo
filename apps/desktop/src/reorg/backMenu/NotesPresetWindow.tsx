@@ -116,7 +116,7 @@ export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { roa
     const answer = await road.ask(notes).catch(() => ({ ok: false as const, why: 'error' as const }));
     if (!live.current.alive) return;   // closed while it was out: what comes back goes nowhere
     setAsking(false);
-    if (answer.ok === false) { setSaid(t(({ offline: 'notesOffline', limit: 'notesLimit', off: 'notesOff', error: 'notesTryLater' } as const)[answer.why])); return; }
+    if (answer.ok === false) { setSaid(t(({ offline: 'notesOffline', limit: 'notesLimit', off: 'notesOff', error: 'notesTryLater', signedout: 'notesSignedOut' } as const)[answer.why])); return; }
     const came = answer.rows;
     setAsked(true);
     setRows((was) => {

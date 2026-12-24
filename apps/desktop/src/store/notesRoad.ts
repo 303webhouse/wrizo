@@ -6,13 +6,14 @@ import { getTutorDisclosureSeen } from './tutorDisclosure';
 // (server notesPresetDrops.ts). The door stays out of the picker until Nick's yes, and the server's own door is shut until then (NOTES_PRESET_ON).
 
 export interface NotesRowIn { name: string; level: 1 | 2 | 3; question?: string }
-export type NotesAnswer = { ok: true; rows: NotesRowIn[] } | { ok: false; why: 'offline' | 'limit' | 'off' | 'error' };
+export type NotesAnswer = { ok: true; rows: NotesRowIn[] } | { ok: false; why: 'offline' | 'limit' | 'off' | 'error' | 'signedout' };
 
 export async function presetFromNotes(notes: string): Promise<NotesAnswer> {
   // held here as well as in the window, so that nothing is ever sent without both
   if (noAiOn() || !getTutorDisclosureSeen()) return { ok: false, why: 'off' };
   try {
     const res = await fetch('/api/tutor/notes-preset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ notes }) });
+    if (res.status === 401) return { ok: false, why: 'signedout' };
     if (res.status === 429) return { ok: false, why: 'limit' };
     if (!res.ok) return { ok: false, why: 'error' };
     const data = (await res.json()) as { configured?: boolean; rows?: unknown };

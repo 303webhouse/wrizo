@@ -3177,3 +3177,4 @@ notesSideHead=From Your Material Only
 notesSideOwn=From your material only. It cannot open a book or watch a video.
 notesSideAsks=Questions only. No line for your Page.
 notesSideNoAi=No AI? Build it row by row.
+notesSignedOut=Sign in to use From My Notes.
