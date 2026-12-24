@@ -34,7 +34,9 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (SCRIPT, Dec 23, Figures tip 7: store/figureArt.ts. It paints a chart's drawing, which holds her labels, into an image for the file she asked for, and GETs her own picture's file. It sends nothing anywhere.
 // It reads no Page text, no pageSettings and no entry, so it is blind by this list's rule.)
 // (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
+// (TRUST, Dec 24: store/notesRoad.ts, From My Notes' road. It carries the words of the notes box, at her press, after "I Agree", never with No AI on; it reads no Page, no settings and no entry.)
 const BLIND = [
+  'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
   'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
