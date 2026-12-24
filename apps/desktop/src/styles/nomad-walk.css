@@ -219,6 +219,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-dictate-mic:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
 :root[data-nomad][data-theme='nomad'] .wz-dictate[data-dictate='on'] .wz-dictate-mic{ border-color:var(--nomad-act); color:var(--nomad-act-word); }
 :root[data-nomad][data-theme='nomad'] .wz-dictate-ask{ border-color:transparent; }
+/* on a laptop the night's horizon runs behind this row: what it hears stands on a breath of the ground's own colour */
+:root[data-nomad][data-theme='nomad'] .wz-dictate-hearing{ padding:1px 6px; border-radius:6px; background:color-mix(in srgb, var(--nomad-ground) 78%, transparent); }
 :root[data-nomad][data-theme='nomad'] .wz-dictate-ask button{ border-color:transparent; border-radius:999px; background:var(--nomad-tone-over); }
 /* Build Index: its label is a bare label, its buttons are capsules (on her Page too), its fields are fills; a found word in the act's tint, and Undo not green */
 :root[data-nomad][data-theme='nomad'] .wz-index-doc{ padding:4px 0; border-color:transparent; }
