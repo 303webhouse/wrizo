@@ -1,0 +1,62 @@
+// STUDIO'S DICE IN THE WORLD ROOM (PRESETS-B; Fable, Dec 23, 5:02 pm: "it is live on every Board, and belongs in the room too, under the Map"). The tray asks its place for two writes (studio/dice/host.ts, TUTOR-B's).
+// Here "the Board" is the Map's: a pressed name goes into the open Card when it has no words yet, else it is a new Card on the Map (the Map's Board is made by that press if the Project has none); a rolled word goes into
+// the open Card's empty field of that name. Nothing of hers is written over, each Undo takes back its own press only, and nothing is saved by rolling.
+import type { DeskTermId } from '../../store/lexicon/terms';
+import { generateId } from '../../store/persistence';
+import { kindsOn, rowsOfCard, withCardValue } from '../../store/cardKinds';
+import { withCardText } from '../../store/textMarks';
+import { lowestEdge } from '../../store/cardShape';
+import { NEW_CARD_H } from '../../components/board/geometry';
+import { freeSpot } from '../../studio/dice/freeSpot';
+import type { DiceCard, DiceHost } from '../../studio/dice/host';
+import { boardBoxes, makeBoard, writeBoard } from './worldData';
+import type { Box } from '../../types';
+
+const NAMED_W = 0.2;   // the width a name's Card has on a Board (components/board/useDiceHost.ts)
+
+export function worldDiceHost({ drawerId, mapBoard, open, t, wrote }: {
+  drawerId: string;
+  mapBoard: string | null;
+  /** the opened Card, if it is written already: the Board it is on, and the Card */
+  open: { board: string; box: Box } | null;
+  t: (term: DeskTermId) => string;
+  /** a press changed the open Card under its editor: the editor is made again, or its next keystroke would write the old words back */
+  wrote: () => void;
+}): DiceHost {
+  // on a Person Card, Role, Manner and Want are only to read, as on a Board (Fable, Dec 22, 8:18 pm)
+  const person = !!open?.box.cardKind && (open.box.cardKind === 'person' || kindsOn(boardBoxes(open.board)).some((k) => k.id === open.box.cardKind && k.name.trim().toLowerCase() === 'person'));
+  const card: DiceCard | null = open ? {
+    id: open.box.id,
+    empty: !(open.box.text ?? '').trim(),
+    fields: open.box.cardKind ? rowsOfCard(boardBoxes(open.board), open.box).filter((r) => r.type === 'text' && !!r.name && !(person && /^(role|manner|want)$/i.test(r.name.trim()))).map((r) => ({ id: r.id, name: r.name as string, empty: !r.value })) : [],
+  } : null;
+
+  const name = (word: string) => {
+    if (open && card?.empty) {
+      const { board } = open, into = card.id;
+      writeBoard(board, (was) => was.map((b) => (b.id === into && !(b.text ?? '').trim() ? withCardText(b, word) : b)));
+      wrote();
+      return () => { writeBoard(board, (was) => was.map((b) => (b.id === into && b.text === word ? withCardText(b, '') : b))); wrote(); };
+    }
+    const board = mapBoard ?? makeBoard(drawerId, 'map', t);
+    if (!board) return () => {};
+    const boxes = boardBoxes(board);
+    const cards = boxes.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta');
+    const spot = freeSpot({ x: 0, y: 0, w: 1, h: 0.6 }, cards.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), NAMED_W, NEW_CARD_H)
+      ?? { x: 0.05, y: cards.reduce((m, b) => Math.max(m, lowestEdge(b)), 0) + 0.05 };
+    const made: Box = { id: generateId(), kind: 'text', x: spot.x, y: spot.y, w: NAMED_W, h: NEW_CARD_H, z: boxes.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: word, updatedAt: new Date().toISOString() };
+    writeBoard(board, (was) => [...was, made]);
+    return () => writeBoard(board, (was) => was.filter((b) => !(b.id === made.id && b.text === word && !b.fields && !b.cardKind)));
+  };
+
+  const fill = (field: string, word: string) => {
+    const at = card?.fields.find((f) => f.empty && f.name.trim().toLowerCase() === field.toLowerCase());
+    if (!open || !card || !at) return null;
+    const { board } = open, into = card.id, fieldId = at.id;
+    writeBoard(board, (was) => withCardValue(was, into, fieldId, word));
+    wrote();
+    return () => { writeBoard(board, (was) => (was.find((b) => b.id === into)?.fields?.[fieldId] === word ? withCardValue(was, into, fieldId, null) : was)); wrote(); };
+  };
+
+  return { card, name, fill, t };
+}
