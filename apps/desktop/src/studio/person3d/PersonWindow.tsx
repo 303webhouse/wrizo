@@ -28,7 +28,7 @@ const LOOK_MARK: Record<Look, ReactNode> = {
 
 const Die = () => svg(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1" fill="currentColor" /><circle cx="15" cy="15" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>);
 
-export default function PersonWindow({ t, open, value, name, panel, onUse }: {
+export default function PersonWindow({ t, open, value, name, panel, closer = 1, onUse }: {
   t: (k: DeskTermId) => string;
   /** false: the person kept on the Card stands still, and there are no sliders */
   open: boolean;
@@ -37,6 +37,8 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
   name: string;
   /** where the sliders stand: the screen's right column, while the window is open */
   panel: HTMLElement | null;
+  /** how much nearer the camera stands (Nomad's moon asks for a larger person) */
+  closer?: number;
   /** keep them on the Card; answers with the one Undo of it */
   onUse: (v: CardValue) => () => void;
 }) {
@@ -51,10 +53,17 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
   const seenRef = useRef(seen);
   seenRef.current = seen;
   const asked = useRef<Part | null>(null);
-  const frame = useRef(0), rest = useRef(0);
+  const frame = useRef(0), rest = useRef(0), still = useRef(0);
+  const closerRef = useRef(closer);
+  closerRef.current = closer;
+  // RANDOM PERSON LAYS OUT SIX (Fable, Dec 24, 2:53 pm), drawn one after another on a small canvas of their own; three where six would take more than a second and a half
+  const [laid, setLaid] = useState<{ s: PersonState; url: string }[]>([]);
+  const small = useRef<{ view: PersonView; canvas: HTMLCanvasElement } | null>(null);
+  const round = useRef(0);
 
-  // one picture at the next frame: whatever was asked for last, then drawn once
+  // one picture at the next frame: whatever was asked for last, then drawn once; when nothing has moved for a moment, once more, twice as fine
   const draw = useCallback(() => {
+    window.clearTimeout(still.current);
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
@@ -62,11 +71,14 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
       if (!v) return;
       const part = asked.current;
       asked.current = null;
-      if (part) { v.make(state.current, part); v.dress(state.current.picture); }
+      v.fine(false);
+      if (part) { v.make(state.current, part); v.dress(state.current.picture); if (part !== 'skin') v.look(seenRef.current, { keep: true, closer: closerRef.current }); }
       v.draw();
+      window.clearTimeout(still.current);
+      still.current = window.setTimeout(() => { if (view.current !== v) return; v.fine(true); v.draw(); }, 300);
     });
   }, []);
-  const stand = useCallback((which: Seen) => { view.current?.look(which, { angle: 0.36 }); draw(); }, [draw]);
+  const stand = useCallback((which: Seen) => { view.current?.look(which, { angle: 0.36, closer: closerRef.current }); draw(); }, [draw]);
   // while a slider moves only what it changes is worked out, and the rest when it comes to rest
   const change = (part: Part, patch: (s: PersonState) => void) => {
     patch(state.current);
@@ -85,14 +97,14 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
     canvas.setAttribute('data-p3-canvas', '');
     at.appendChild(canvas);
     let gone = false, watch: ResizeObserver | null = null;
-    const fit = () => { const v = view.current; if (!v) return; v.size(at.clientWidth, at.clientHeight); v.look(seenRef.current, { angle: 0.36 }); draw(); };
+    const fit = () => { const v = view.current; if (!v) return; v.size(at.clientWidth, at.clientHeight); v.look(seenRef.current, { angle: 0.36, closer: closerRef.current }); draw(); };
     openView(canvas, state.current).then((v) => {
       if (gone) { v.dispose(); return; }
       view.current = v;
       v.size(at.clientWidth, at.clientHeight);
       v.make(state.current, 'all');
       v.dress(state.current.picture);
-      v.look(seenRef.current, { angle: 0.36 });
+      v.look(seenRef.current, { angle: 0.36, closer: closerRef.current });
       v.orbit.addEventListener('change', draw);
       watch = new ResizeObserver(fit);
       watch.observe(at);
@@ -103,10 +115,14 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
       gone = true;
       watch?.disconnect();
       window.clearTimeout(rest.current);
+      window.clearTimeout(still.current);
       cancelAnimationFrame(frame.current);
       frame.current = 0;
       view.current?.dispose();
       view.current = null;
+      round.current += 1;
+      small.current?.view.dispose();
+      small.current = null;
       canvas.remove();
     };
   }, [draw]);
@@ -114,6 +130,29 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
   // the Card's person changed by another road (Undo, another device) while nothing is being tried: they stand
   useEffect(() => { if (!open) { state.current = value; setTold((n) => n + 1); asked.current = 'all'; draw(); } }, [open, JSON.stringify(toNumbers(value))]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const s: Seen = open ? 'half' : 'whole'; setSeen(s); stand(s); }, [open, stand]);
+
+  const lay = async () => {
+    const turn = ++round.current;
+    setLaid([]);
+    if (!small.current) {
+      const canvas = document.createElement('canvas');
+      const made = await openView(canvas, state.current).catch(() => null);
+      if (!made) return;
+      made.size(180, 240);
+      small.current = { view: made, canvas };
+    }
+    const began = performance.now();
+    for (let i = 0, many = 6; i < many; i++) {
+      await new Promise((r) => window.setTimeout(r, 0));   // each is seen as it is ready
+      const own = small.current;
+      if (turn !== round.current || !own) return;
+      const who = anyone(Math.random, state.current.picture);
+      own.view.make(who, 'all'); own.view.dress(who.picture); own.view.fine(true); own.view.look('half', { angle: 0.36 }); own.view.draw();
+      const url = own.canvas.toDataURL('image/png');
+      setLaid((was) => [...was, { s: who, url }]);
+      if (i === 2 && performance.now() - began > 750) many = 3;
+    }
+  };
 
   const s = state.current;
   const key = JSON.stringify(toNumbers(s));
@@ -137,7 +176,12 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
   const whole = (next: PersonState) => change('all', (p) => { Object.assign(p, next, { picture: p.picture }); if (next.grey === undefined) delete p.grey; });
 
   const tabs: Record<Tab, () => ReactNode> = {
-    people: () => <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => whole(anyone(Math.random, s.picture))}><Die /><span>{t('p3Anyone')}</span></button>,
+    people: () => <>
+      <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => { void lay(); }}><Die /><span>{t('p3Anyone')}</span></button>
+      <div className="wz-p3-laid" data-p3-laid="">
+        {laid.map((one, i) => <button key={one.url.slice(-24) + i} type="button" data-p3-one={i} aria-label={`${t('p3Anyone')} ${i + 1}`} aria-pressed={JSON.stringify(toNumbers({ ...one.s, picture: s.picture })) === key} onClick={() => whole(one.s)}><img src={one.url} alt="" width={180} height={240} draggable={false} /></button>)}
+      </div>
+    </>,
     body: () => <>
       {slider('p3Sex', s.sex, (p, v) => { p.sex = v; }, 0, 1, 'body')}{slider('p3Age', s.age, (p, v) => { p.age = v; }, 0, 1, 'body')}{slider('p3Height', s.height, (p, v) => { p.height = v; }, 0, 1, 'body')}
       {slider('p3Weight', s.weight, (p, v) => { p.weight = v; }, 0, 1, 'body')}{slider('p3Muscle', s.muscle, (p, v) => { p.muscle = v; }, 0, 1, 'body')}{details('Body', 'body')}
@@ -169,6 +213,7 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
   const save = () => {
     const v = view.current, canvas = host.current?.querySelector('canvas');
     if (!v || !canvas) return;
+    v.fine(true);
     v.draw();
     const a = document.createElement('a');
     a.download = `${(name.trim() || 'person').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60)}.png`;
@@ -178,7 +223,7 @@ export default function PersonWindow({ t, open, value, name, panel, onUse }: {
 
   return (
     <>
-      <div className={`wz-p3-stage${open ? '' : ' still'}`} data-p3-stage={ready} data-p3-look={s.picture}>
+      <div className={`wz-p3-stage${open ? '' : ' still'}`} data-p3-stage={ready} data-p3-look={s.picture} data-p3-seen-view={seen}>
         <div ref={host} className="wz-p3-host" role="img" aria-label={name} />
         {ready !== 'here' && <p className="wz-p3-say" role="status">{t(ready === 'no' ? 'p3No' : 'p3Wait')}</p>}
         {open && ready === 'here' && (

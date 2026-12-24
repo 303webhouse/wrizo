@@ -2,7 +2,8 @@
 // the orange line under their feet. A picture stands as a sheet at a grown person's height, an initial as tall as the letter. More than fit: it scrolls sideways and keeps the one she is on in sight.
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
-import { isKept } from '../../store/keptPerson';
+import { figureNumbers, isKept } from '../../store/keptPerson';
+import { SMALL, useSmall } from '../../studio/person3d/small';
 import type { PersonRow } from '../../store/worldRoom';
 import { GROUND, initialOf, useEngine, type Engine } from './figures';
 
@@ -11,6 +12,9 @@ const SHEET = { w: 420, h: 600 }, LETTER = 300;
 // drawn once for each person: a letter typed above costs the Cast nothing
 const Stand = memo(function Stand({ row, x, width, engine, on, names, name, s, big, onTurn }: { row: PersonRow; x: number; width: number; engine: Engine | null; on: boolean; names: number; name: number; s: number; big: boolean; onTurn: (card: string) => void }) {
   const url = useFileUrl(row.picture);
+  // a person kept in 3D: their small picture where the 3D piece is loaded, else the initial (studio/person3d/small.ts)
+  const three = useSmall(row.picture ? null : figureNumbers(row.kept), 'whole');
+  const threeH = three ? three.tall * 33 * 1.13 : 0, threeW = (threeH * SMALL.whole[0]) / SMALL.whole[1];
   const p = engine && !row.picture && isKept(row.kept) ? engine.personOfKept(row.kept) : null;
   const room = p && engine ? engine.roomBox(p) : null, mid = x + width / 2;
   const drawing = useMemo(() => (p && engine ? { __html: engine.svg(p, `cast-${row.card.replace(/[^a-zA-Z0-9]/g, '')}`) } : null), [engine, row.kept, row.picture, row.card]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -20,6 +24,7 @@ const Stand = memo(function Stand({ row, x, width, engine, on, names, name, s, b
       onClick={() => onTurn(row.card)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTurn(row.card); } }}>
       <rect x={x - 10} y={GROUND - 640} width={width + 20} height={640 + names / s} fill="transparent" />
       {drawing && room ? <g transform={`translate(${mid - (room[0] + room[2]) / 2} 0)`} dangerouslySetInnerHTML={drawing} />
+        : three ? <image href={three.url} x={mid - threeW / 2} y={GROUND - threeH * (1 - 0.0575)} width={threeW} height={threeH} data-who-three="" />
         : row.picture ? <><rect x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} className="wz-who-sheet" />{url && <image href={url} x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} preserveAspectRatio="xMidYMax meet" />}</>
           : <text x={mid} y={GROUND} textAnchor="middle" className="wz-who-letter">{initialOf(row.name)}</text>}
       {on && <rect x={mid - wide / 2} y={GROUND + 3 / s} width={wide} height={4 / s} className="wz-who-onbar" />}
@@ -35,7 +40,7 @@ export default function CastLine({ cast, on, w, h, big, names, name, onTurn }: {
     let x = 0;
     const list = cast.map((row) => {
       const p = engine && !row.picture && isKept(row.kept) ? engine.personOfKept(row.kept) : null, room = p && engine ? engine.roomBox(p) : null;
-      const width = Math.max(room ? room[2] - room[0] : row.picture ? SHEET.w : LETTER, (row.name.length * name * 0.53) / s);
+      const width = Math.max(room ? room[2] - room[0] : row.picture ? SHEET.w : figureNumbers(row.kept) ? 230 : LETTER, (row.name.length * name * 0.53) / s);
       const a = { row, x, width };
       x += width + gap;
       return a;

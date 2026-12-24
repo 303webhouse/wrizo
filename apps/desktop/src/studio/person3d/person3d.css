@@ -1,5 +1,10 @@
 /* PEOPLE IN 3D (INK; Nick, Dec 24): the person where the figure stands, the sliders in the right column. The screen's own colors (--who-*, the theme's); orange for her acts, green for the app's. */
-.wz-p3-stage{ position:absolute; inset:0; }
+.wz-p3-stage{ position:absolute; inset:0; z-index:1; }
+/* the floor's shadow and rings lie behind the person, and only when the feet are in sight */
+.wz-who-fig:has(> .wz-p3-stage:not([data-p3-seen-view='whole'])) > .wz-who-stage{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who-fig:has(> .wz-p3-stage:not([data-p3-seen-view='whole']))::after{ display:none; }
+/* in Nomad no sheet is round them: where they are cut, the last of them fades away */
+:root[data-nomad][data-theme='nomad'] .wz-p3-stage:not([data-p3-seen-view='whole']) .wz-p3-host{ -webkit-mask-image:linear-gradient(#000 calc(100% - 90px), transparent); mask-image:linear-gradient(#000 calc(100% - 90px), transparent); }
 .wz-p3-host{ position:absolute; inset:0; }
 .wz-p3-canvas{ display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
 .wz-p3-canvas:active{ cursor:grabbing; }
@@ -9,6 +14,18 @@
 .wz-p3-seen{ left:14px; }
 .wz-p3-looks{ right:14px; }
 .wz-p3-seen > .wz-who-tool, .wz-p3-looks > .wz-who-tool{ position:static; }
+/* the two rows at the foot stand over the person: the head marks' plate, made solid on the sheet's own paper, in every look */
+.wz-p3-stage, .wz-p3-panel{ --p3-paper:var(--who-paper, #F7F3E8); --p3-tint:rgba(34,38,42,.07); --p3-on:rgba(34,38,42,.16); }
+:root[data-theme='plateau'] :is(.wz-p3-stage, .wz-p3-panel){ --p3-paper:var(--who-paper, #F1E7D0); --p3-tint:rgba(74,50,22,.10); --p3-on:rgba(74,50,22,.22); }
+:root[data-theme='flux'] :is(.wz-p3-stage, .wz-p3-panel){ --p3-paper:#0B1A28; --p3-tint:transparent; --p3-on:#12405A; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-p3-stage, .wz-p3-panel){ --p3-paper:var(--nomad-ground); --p3-tint:color-mix(in srgb, var(--nomad-ground) 34%, var(--nomad-tone-over)); --p3-on:var(--nomad-lit); }
+:root[data-theme] .wz-p3-stage :is(.wz-p3-seen, .wz-p3-looks) > .wz-who-tool{ background:linear-gradient(var(--p3-tint), var(--p3-tint)), var(--p3-paper); }
+:root[data-theme] .wz-p3-stage :is(.wz-p3-seen, .wz-p3-looks) > .wz-who-tool:is(:hover, [aria-pressed='true']){ background:linear-gradient(var(--p3-on), var(--p3-on)), var(--p3-paper); }
+/* Random Person's six */
+.wz-p3-laid{ display:grid; grid-template-columns:repeat(3, minmax(0, 180px)); gap:10px; margin-top:12px; }
+.wz-p3-laid button{ padding:0; border:2px solid transparent; background:var(--p3-paper); cursor:pointer; }
+.wz-p3-laid button:hover, .wz-p3-laid button[aria-pressed='true']{ border-color:var(--orange, #FF9900); }
+.wz-p3-laid img{ display:block; width:100%; height:auto; aspect-ratio:3 / 4; }
 /* the marks stand over the drawing */
 .wz-who-fig > .wz-who-tool, .wz-who-fig > .wz-who-tools{ z-index:2; }
 .wz-who-right.wz-p3-side{ display:flex; flex-direction:column; min-height:0; }

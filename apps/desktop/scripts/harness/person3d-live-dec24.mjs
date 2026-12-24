@@ -2,12 +2,13 @@
 //   P1  the screen of somebody with no such person fetches nothing of 3D; the third mark stands
 //   P2  In 3D…: the person is drawn where the figure stands, the six tabs in the right column, and nothing is written
 //   P3  the three looks and Head, Half and Whole each draw a different picture
-//   P4  a Body slider and a Hair style each change the picture; Random Person gives another
+//   P4  a Body slider and a Hair style each change the picture; Random Person lays out six small ones (three on a slow machine), and a press on one stands them on the sheet
 //   P5  her hand on the picture turns the person
 //   P6  Use as Portrait writes a version and one list of whole numbers on the Card, and nothing else; Undo puts back what stood there
-//   P7  kept: after a reload the person stands on the screen, still, with no sliders; the Cast has the initial
+//   P7  kept: after a reload the person stands on the screen, still, with no sliders; their small picture stands in the Cast, the others their initials
 //   P8  Save as Picture gives a PNG; leaving the screen takes the canvas with it
 //   P9  in Nomad the window stands with the screen's own words, whole
+//   P10 (Fable, Dec 24, 2:53 pm) at Half the head stands near the top; at rest it is drawn twice as fine; the marks at the foot are solid; in Nomad the floor's shadow shows only with the feet, and the cut fades
 // THE REAL APP, a real mouse; Chrome's software renderer draws (WS_WEBGL). Run: node scripts/harness/person3d-live-dec24.mjs (from apps/desktop; a box turn, or Actions). Frames go to WS_FRAMES, or beside a hosted run's logs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,7 @@ await withHarness(async (app) => {
     return true;
   };
   // the picture as it stands, small: how much of it is drawn, and one number for what it is
-  const picture = () => ev(`(() => { const c = document.querySelector('[data-p3-canvas]'); if (!c || !c.width) return null; const s = document.createElement('canvas'); s.width = 160; s.height = 200; const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 160, 200); const d = g.getImageData(0, 0, 160, 200).data; let on = 0, sum = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) on++; sum = (sum * 31 + (d[i] >> 3) + (d[i + 1] >> 3) * 33 + (d[i + 2] >> 3) * 1089 + (d[i + 3] >> 6) * 35937) % 1000000007; } return { on: on / 32000, sum, w: c.width, h: c.height }; })()`);
+  const picture = () => ev(`(() => { const c = document.querySelector('[data-p3-canvas]'); if (!c || !c.width) return null; const s = document.createElement('canvas'); s.width = 160; s.height = 200; const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 160, 200); const d = g.getImageData(0, 0, 160, 200).data; let on = 0, sum = 0, top = 1; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { on++; if (top === 1) top = Math.floor(i / 640) / 200; } sum = (sum * 31 + (d[i] >> 3) + (d[i + 1] >> 3) * 33 + (d[i + 2] >> 3) * 1089 + (d[i + 3] >> 6) * 35937) % 1000000007; } return { on: on / 32000, sum, w: c.width, h: c.height, top, fine: c.width / c.clientWidth }; })()`);
   const settled = async () => { let was = null; for (let i = 0; i < 40; i++) { await sleep(600); const now = await picture(); if (now && was && now.sum === was.sum && now.on > 0) return now; was = now; } return was; };
   const card = (id = 'maren') => ev(`(() => { const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'p3-cast'); const b = e?.boxes.find((x) => x.id === ${J(id)}); return { fields: b?.fields ?? null, text: b?.text ?? null }; })()`);
   const saved = () => ev(`(async () => { await new Promise((r) => setTimeout(r, 800)); window.wrizoFlushNow?.(); return JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text, e.boxes])); })()`);
@@ -79,9 +80,14 @@ await withHarness(async (app) => {
   await ev(`(() => { const i = document.querySelector('[data-p3-slider="p3Weight"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '1'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   const heavier = await settled();
   await press('[data-p3-tab="hair"]'); await press('[data-p3-chip="bun"]'); const bunned = await settled();
-  await press('[data-p3-tab="people"]'); await press('[data-p3-anyone]'); const other = await settled();
+  await press('[data-p3-tab="people"]'); await press('[data-p3-anyone]', 500);
+  await soft("document.querySelectorAll('[data-p3-one] img').length >= 3", 'the small ones', 60000); await sleep(8000);
+  const six = await ev(`({ n: document.querySelectorAll('[data-p3-one] img').length, urls: new Set([...document.querySelectorAll('[data-p3-one] img')].map((i) => i.src)).size })`);
+  await frame('machina-six-1366');
+  const untouched = await settled();
+  await press('[data-p3-one="1"]'); const other = await settled();
   await frame('machina-random-1366');
-  ok('P4 a Body slider and a Hair style each change the picture, and Random Person gives another', !!at && heavier.sum !== at.sum && bunned.sum !== heavier.sum && other.sum !== bunned.sum, { at: at?.sum, heavier: heavier?.sum, bunned: bunned?.sum, other: other?.sum });
+  ok('P4 a Body slider and a Hair style each change the picture; Random Person lays out small ones without moving the person, and a press on one stands them there', !!at && heavier.sum !== at.sum && bunned.sum !== heavier.sum && (six.n === 6 || six.n === 3) && six.urls === six.n && untouched.sum === bunned.sum && other.sum !== bunned.sum, { at: at?.sum, heavier: heavier?.sum, bunned: bunned?.sum, six, other: other?.sum });
 
   const mid = await ev(`(() => { const r = document.querySelector('[data-p3-canvas]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   await app.mouseDown(mid.x, mid.y); for (const d of [30, 70, 120]) { await app.mouseMove(mid.x + d, mid.y); await sleep(100); } await app.mouseUp(mid.x + 120, mid.y);
@@ -102,9 +108,10 @@ await withHarness(async (app) => {
   await open('maren');
   const still = await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'the kept person drawn', 60000);
   const stoodPic = still ? await settled() : null;
-  const standing = await ev(`({ panel: !!document.querySelector('[data-p3-panel]'), said: !!document.querySelector('.wz-who-said'), cls: document.querySelector('[data-p3-stage]')?.className, castLetter: document.querySelector('[data-who-cast="maren"] .wz-who-letter')?.textContent ?? null })`);
+  await soft("!!document.querySelector('[data-who-cast=\"maren\"] [data-who-three]')", 'the small picture in the Cast', 30000);
+  const standing = await ev(`({ panel: !!document.querySelector('[data-p3-panel]'), said: !!document.querySelector('.wz-who-said'), cls: document.querySelector('[data-p3-stage]')?.className, cast: document.querySelector('[data-who-cast="maren"] [data-who-three]')?.getAttribute('href')?.slice(0, 22) ?? null, other: document.querySelector('[data-who-cast="jory"] .wz-who-letter')?.textContent ?? null })`);
   await frame('machina-kept-1366');
-  ok('P7 kept: after a reload the person stands, still, with the lines and Timeline at the right; the Cast has the initial', !!keptAgain?.p3 && still && stoodPic.on > 0.05 && !standing.panel && standing.said && standing.cls.includes('still') && standing.castLetter === 'M', { still, standing });
+  ok('P7 kept: after a reload the person stands, still, with the lines and Timeline at the right; their small picture stands in the Cast', !!keptAgain?.p3 && still && stoodPic.on > 0.05 && !standing.panel && standing.said && standing.cls.includes('still') && standing.cast === 'data:image/png;base64,' && standing.other === 'J', { still, standing });
 
   await press('[data-who-p3]'); await soft("!!document.querySelector('[data-p3-save]:not(:disabled)')", 'the window again', 30000); await settled();
   await ev("window.__saved = []; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__saved.push({ name: this.download, head: this.href.slice(0, 22), size: this.href.length }); return; } return click.call(this); }; null");
@@ -123,6 +130,11 @@ await withHarness(async (app) => {
   if (there) { await press('[data-p3-anyone]'); await settled(); await frame('nomad-ink-2560'); await press('[data-p3-looks="painted"]'); await settled(); await frame('nomad-painted-2560'); }
   const nomad = await ev(`(() => { const p = document.querySelector('[data-p3-panel]'); const r = p?.getBoundingClientRect(); const c = (e) => getComputedStyle(e).color; return { theme: document.documentElement.getAttribute('data-theme'), inside: !!r && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, tabs: document.querySelectorAll('[data-p3-tab]').length, ink: p ? c(p) : null }; })()`);
   ok('P9 in Nomad the window stands whole', there && nomad.theme === 'nomad' && nomad.inside && nomad.tabs === 6, nomad);
+  const look = async () => ({ pic: await settled(), css: await ev(`(() => { const fig = document.querySelector('.wz-who-fig'), host = document.querySelector('.wz-p3-host'); const bg = [...document.querySelectorAll('.wz-p3-seen > .wz-who-tool, .wz-p3-looks > .wz-who-tool')].map((e) => getComputedStyle(e)); return { shadow: getComputedStyle(fig, '::after').display !== 'none', mask: (getComputedStyle(host).maskImage || getComputedStyle(host).webkitMaskImage || 'none') !== 'none', solid: bg.length === 6 && bg.every((s) => s.backgroundColor !== 'rgba(0, 0, 0, 0)' && !/, 0(\\.\\d+)?\\)$/.test(s.backgroundColor)) }; })()`) });
+  await press('[data-p3-seen="half"]'); const half = await look(); await frame('nomad-half-2560');
+  await press('[data-p3-seen="whole"]'); const whole = await look(); await frame('nomad-whole-2560');
+  await press('[data-p3-seen="head"]'); const head = await look(); await frame('nomad-head-2560');
+  ok('P10 at Half the head stands near the top; at rest twice as fine; the foot marks solid; the floor only with the feet, and the cut fades', half.pic.top <= 0.16 && half.pic.fine >= 1.9 && half.css.solid && !half.css.shadow && half.css.mask && whole.css.shadow && !whole.css.mask && !head.css.shadow && head.css.mask, { half, whole: whole.css, head: head.css });
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 

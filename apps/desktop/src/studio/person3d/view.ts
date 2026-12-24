@@ -242,8 +242,11 @@ export class PersonView {
   }
   /** where the camera stands: 'whole', 'half' or 'head' */
   look(v = 'whole', o = {}) {
-    const { cam, orbit, ground: G, top } = this, h = top - G, C = this.headC; const asp = this.r.domElement.width / this.r.domElement.height; cam.aspect = asp;
-    const tgt = v === 'head' ? new THREE.Vector3(C[0], C[1] - .15, C[2] + .1) : v === 'half' ? new THREE.Vector3(C[0], G + h * .73, 0) : new THREE.Vector3(0, G + h * .5, 0); const need = o.need || (v === 'head' ? 3.5 : v === 'half' ? h * .60 : h * 1.13); if (o.need) tgt.y = G + o.need * .455; const f = cam.fov * Math.PI / 360; let d = need / 2 / Math.tan(f); const wide = (v === 'whole' ? 8.4 : v === 'half' ? 6.2 : 3.2); d = Math.max(d, wide / 2 / Math.tan(f) / asp); const a = o.angle ?? .42, e = o.high ?? .05; cam.position.set(tgt.x + Math.sin(a) * Math.cos(e) * d, tgt.y + Math.sin(e) * d, tgt.z + Math.cos(a) * Math.cos(e) * d); orbit.target.copy(tgt); cam.near = Math.max(.5, d - 14); cam.far = d + 30; cam.updateProjectionMatrix(); orbit.update(); this.view = v; this.light(); return this;
+    const { cam, orbit, ground: G, top } = this, h = top - G, C = this.headC, near = o.closer || 1;
+    // the same person drawn again keeps the side her hand had turned to them
+    if (o.keep && this.view) { const d0 = cam.position.clone().sub(orbit.target); o = { ...o, angle: Math.atan2(d0.x, d0.z), high: Math.asin(d0.y / (d0.length() || 1)) }; }
+    const asp = this.r.domElement.width / this.r.domElement.height; cam.aspect = asp;
+    const tgt = v === 'head' ? new THREE.Vector3(C[0], C[1] - .15, C[2] + .1) : v === 'half' ? new THREE.Vector3(C[0], G + h * .73, 0) : new THREE.Vector3(0, G + h * .5, 0); const need = o.need || (v === 'head' ? 3.5 : v === 'half' ? h * .60 : h * 1.13) / near; if (o.need) tgt.y = G + o.need * .455; else if (near !== 1 && v === 'half') tgt.y = G + h * 1.03 - need / 2; const f = cam.fov * Math.PI / 360; let d = need / 2 / Math.tan(f); const wide = (v === 'whole' ? 8.4 : v === 'half' ? 6.2 : 3.2) / near; d = Math.max(d, wide / 2 / Math.tan(f) / asp); const a = o.angle ?? .42, e = o.high ?? .05; cam.position.set(tgt.x + Math.sin(a) * Math.cos(e) * d, tgt.y + Math.sin(e) * d, tgt.z + Math.cos(a) * Math.cos(e) * d); orbit.target.copy(tgt); cam.near = Math.max(.5, d - 14); cam.far = d + 30; cam.updateProjectionMatrix(); orbit.update(); this.view = v; this.light(); return this;
   }
   light() { const { key, rim, ground: G, top } = this, h = top - G; const v = this.view, C = this.headC; const cen = v === 'head' ? new THREE.Vector3(C[0], C[1] - .3, C[2]) : new THREE.Vector3(0, G + h * .5, 0); const off = new THREE.Vector3(10, 13, 14); key.position.copy(cen).add(off); key.target.position.copy(cen); const w = v === 'head' ? 3.4 : h * .62; Object.assign(key.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 2, far: 50 }); key.shadow.camera.updateProjectionMatrix(); rim.target.position.copy(cen); key.updateMatrixWorld(); key.target.updateMatrixWorld(); }
   draw() {
@@ -251,7 +254,10 @@ export class PersonView {
     this.group.traverse((m) => { const u = m.material && m.material.userData && m.material.userData.u; if (u && u.uK) { u.uK.value.copy(K); u.uR.value.copy(R); u.uKc.value.copy(this.key.color).multiplyScalar(this.key.intensity); u.uRc.value.copy(this.rim.color).multiplyScalar(this.rim.intensity); } });
     if (this.picture === 'ink') { this.inked(); this.r.setClearColor(0x000000, 0); } else this.r.render(this.scene, this.cam);
   }
-  size(w, h) { this.r.setSize(Math.max(1, w), Math.max(1, h), false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  size(w, h) { this.w = Math.max(1, w); this.h = Math.max(1, h); this.r.setSize(this.w, this.h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  tall() { return this.top - this.ground; }
+  /** while her hand is on it, one to one; when nothing moves, twice as fine and the page scales it down (never past six million dots) */
+  fine(on) { const base = Math.min(2, window.devicePixelRatio || 1); const k = on ? Math.max(base, Math.min(base * 2, Math.sqrt(6e6 / Math.max(1, this.w * this.h)))) : base; if (Math.abs(this.r.getPixelRatio() - k) > .01) this.r.setPixelRatio(k); }
   /** everything on the graphics card is given back */
   dispose() {
     this.orbit.dispose(); this.scene.traverse((x) => { if (x.geometry) x.geometry.dispose(); const m = x.material; if (m) for (const q of Array.isArray(m) ? m : [m]) q.dispose(); });
