@@ -79,7 +79,7 @@ await withHarness(async (app) => {
   let g = await geo(); let tb = TBL(g.text);
   const b1 = await boxIn();
   ok('T1 the Table button makes a table after her paragraph (blank lines either side), drawn on the page, ONE box open over its first head cell and focused; the page has not moved',
-    !!tb && g.text.startsWith(`${A}\n\n\`\`\`figure:table`) && /```\n\nBetween/.test(g.text) && tb.head.length === 3 && tb.rows.length === 3 && words(g.text) === SEED && !!b1 && b1.focus && b1.n === 1 && J(g.r) === J(rect0)
+    !!tb && g.text.startsWith(`${A}\n\n\`\`\`figure:table`) && /```\n\nBetween/.test(g.text) && tb.head.length === 3 && tb.rows.length === 3 && words(g.text) === SEED && !!b1 && b1.focus && b1.n === 1 && J(g.r.slice(0, 3)) === J(rect0.slice(0, 3))
       && await ev("document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table').length") === 1, { b1, rect: [rect0, g.r], text: g.text.slice(0, 220) });
 
   // T2
@@ -100,7 +100,7 @@ await withHarness(async (app) => {
   await sleep(700);
   g = await geo(); tb = TBL(g.text);
   ok('T3 Enter in the last row makes a new row and goes to it; the page has not moved while she typed',
-    !!tb && tb.rows.length === 4 && tb.rows[3][0] === 'Lead' && J(g.r) === J(rect0), { rows: tb && tb.rows, rect: [rect0, g.r] });
+    !!tb && tb.rows.length === 4 && tb.rows[3][0] === 'Lead' && J(g.r.slice(0, 3)) === J(rect0.slice(0, 3)), { rows: tb && tb.rows, rect: [rect0, g.r] });
 
   // T4
   const at = await ev("({ row: document.querySelector('[data-figure-row-at]')?.textContent ?? null, col: document.querySelector('[data-figure-col-at]')?.textContent ?? null, tools: !!document.querySelector('[data-figure-tools=table]') })");

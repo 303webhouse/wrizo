@@ -33,6 +33,8 @@ export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { e
   const cellKey = cell && cell.editing ? `${cell.nth}:${cell.r}:${cell.c}` : '';
   const live = useRef(cell);
   live.current = cell;
+  // Enter goes to the next row at the column she began the run at (as a spreadsheet does): the column of the last cell she came to by a press or by Enter, not by Tab
+  const runStart = useRef(0), viaTab = useRef(false);
 
   // where the cell is on the screen now, and again whenever the page draws the table again (each key of hers does)
   const place = useCallback(() => {
@@ -62,6 +64,8 @@ export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { e
   useEffect(() => {
     if (!cellKey || !editorRef.current) return;
     const cur = live.current as NonNullable<typeof cell>;
+    if (!viaTab.current) runStart.current = Math.max(0, cur.c);
+    viaTab.current = false;
     const f = tableOf(editorPlainText(editorRef.current), cur.nth);
     const words = f ? (cur.r === -1 ? f.header?.[cur.c] : (f.rows as string[][] | undefined)?.[cur.r]?.[cur.c]) ?? '' : '';
     setValue(words);
@@ -93,14 +97,16 @@ export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { e
     if (e.key === 'Tab') {
       e.preventDefault();
       const next = e.shiftKey ? (cur.c > 0 ? [cur.r, cur.c - 1] : cur.r > -1 ? [cur.r - 1, d.cols - 1] : null) : (cur.c < d.cols - 1 ? [cur.r, cur.c + 1] : cur.r < d.rows - 1 ? [cur.r + 1, 0] : 'new');
-      if (next === 'new') { if (change((text, start) => tableRows(text, start, 'add', d.rows), 'atomic')) go(d.rows, 0); }
+      viaTab.current = true;
+      if (next === 'new') { if (change((text, start) => tableRows(text, start, 'add', d.rows), 'atomic')) go(d.rows, 0); else viaTab.current = false; }
       else if (next) go(next[0], next[1]);
+      else viaTab.current = false;
       return;
     }
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (cur.r < d.rows - 1) go(cur.r + 1, cur.c);
-      else if (change((text, start) => tableRows(text, start, 'add', d.rows), 'atomic')) go(d.rows, cur.c);
+      if (cur.r < d.rows - 1) go(cur.r + 1, runStart.current);
+      else if (change((text, start) => tableRows(text, start, 'add', d.rows), 'atomic')) go(d.rows, runStart.current);
     }
   };
   const paste = (e: ClipboardEvent<HTMLInputElement>) => {

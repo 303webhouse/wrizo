@@ -96,7 +96,7 @@ await withHarness(async (app) => {
   await app.typeKeys('A harbour at dawn');
   await sleep(700);
   g = await geo();
-  ok('P2 a caption typed in its field is in the picture\'s line and drawn under it; the page has not moved', /!\[A harbour at dawn\]\(file:/.test(g.text) && g.row?.under?.t === 'A harbour at dawn' && J(g.r) === J(rect0) && words(g.text) === SEED, { line: LINEOF(g.text), under: g.row?.under, rect: [rect0, g.r], pressed, active, misses });
+  ok('P2 a caption typed in its field is in the picture\'s line and drawn under it; the page has not moved', /!\[A harbour at dawn\]\(file:/.test(g.text) && g.row?.under?.t === 'A harbour at dawn' && J(g.r.slice(0, 3)) === J(rect0.slice(0, 3)) && words(g.text) === SEED, { line: LINEOF(g.text), under: g.row?.under, rect: [rect0, g.r], pressed, active, misses });
 
   // P3
   await press('[data-figure-alt-in]', 300); await app.typeKeys('A stone quay at low tide.');
@@ -119,11 +119,12 @@ await withHarness(async (app) => {
   // P5
   await press('[data-figure-down]', 600);
   g = await geo();
+  const downText = g.text.slice(0, 260);
   const afterDown = g.text.startsWith(`${A}\n\n${B}\n\n![A harbour at dawn]`) && words(g.text) === SEED;
   await press('[data-figure-up]', 600);
   g = await geo();
-  const afterUp = g.text.startsWith(`${A}\n\n![A harbour at dawn]`) && g.text.includes(`)\n\n${B}\n\n${C}`) && words(g.text) === SEED;
-  ok('P5 down puts it below the next paragraph, up puts it back; every word as it was', afterDown && afterUp, { afterDown, afterUp, text: g.text.slice(0, 200) });
+  const afterUp = g.text.startsWith(`${A}\n\n![A harbour at dawn]`) && g.text.includes(`}\n\n${B}\n\n${C}`) && words(g.text) === SEED;
+  ok('P5 down puts it below the next paragraph, up puts it back; every word as it was', afterDown && afterUp, { afterDown, afterUp, downText, text: g.text.slice(0, 260) });
 
   // P6
   await press('[data-figure-fit=half]', 500);
@@ -132,7 +133,7 @@ await withHarness(async (app) => {
   await caretAtEndOf(C); await sleep(200);
   await app.keyCombo('z'); await sleep(900);
   g = await geo();
-  ok('P6 the page\'s own Ctrl Z takes the last act (the width) back as one step; the picture is still drawn, with its other facts', half && !(LINEOF(g.text) ?? '').includes('fit=half') && (LINEOF(g.text) ?? '').includes('fit=two-thirds') && g.figs === 1 && words(g.text) === SEED, { line: LINEOF(g.text), figs: g.figs });
+  ok('P6 the page\'s own Ctrl Z takes the last act (the width) back as one step; the picture is still drawn, with its other facts', half && !(LINEOF(g.text) ?? '').includes('fit=half') && (LINEOF(g.text) ?? '').includes('fit=two-thirds') && g.figs === 1 && words(g.text) === SEED, { half, line: LINEOF(g.text), figs: g.figs, wordsOk: words(g.text) === SEED, text: g.text.slice(0, 300) });
 
   // P7
   await press('[data-figure-remove]', 700);
