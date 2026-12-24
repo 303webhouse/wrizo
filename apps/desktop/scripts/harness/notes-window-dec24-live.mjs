@@ -95,6 +95,7 @@ await withHarness(async (app) => {
 
   const got = await win();
   await shot('notes-proposed-1366');
+  await app.emulateDpr(1, 2560, 1250); await sleep(900); await shot('notes-proposed-2560'); await app.emulateDpr(1, 1366, 768); await sleep(900);
   const dashed = got.rows.every((r) => r.proposed && r.dashed === 'dashed');
   await press(`${rowAt(2)} [data-pe-text]`, 400);
   const touched = await win();
