@@ -411,6 +411,47 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   })();
 }
 
+// ===========================================================================================================
+// 8 · TWO WINDOWS (#76, row by row; FIX, Dec 24): each window tells the other over a BroadcastChannel; a write not yet heard is met inside the write. Last, so earlier sections' windows stay quiet.
+// ===========================================================================================================
+{
+  resetFakeIndexedDB();
+  installFakeEnv();
+  Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} });   // a window the other window's merge is registered on, as a browser's is
+  const A = await load(['persistence', 'persistence/core']);
+  await A.storageReady;
+  const page = A.createJournalPage({ id: 'tw', text: 'one\ntwo\nthree', origin: 'loose' });
+  A.flushNow();
+  await sleep(AFTER_COMMIT);
+  const B = await load(['persistence', 'persistence/core']);
+  await B.storageReady;
+  A.saveJournalEntry({ ...A.getJournalEntry(page.id), text: 'one\ntwo\nthree\nfour from A' });
+  A.flushNow();
+  await sleep(AFTER_COMMIT * 2);
+  ok('TWO WINDOWS: what one commits, the other has at once', B.getJournalEntry(page.id)?.text === 'one\ntwo\nthree\nfour from A', B.getJournalEntry(page.id)?.text);
+  // a write not yet heard: with no channel at all, the second window meets the first's words inside its own write and keeps both
+  resetFakeIndexedDB();
+  installFakeEnv();
+  Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} });
+  const Channel = globalThis.BroadcastChannel;
+  delete globalThis.BroadcastChannel;
+  const C = await load(['persistence', 'persistence/core']);
+  await C.storageReady;
+  C.createJournalPage({ id: 'tw2', text: 'one\ntwo\nthree', origin: 'loose' });
+  C.flushNow(); await sleep(AFTER_COMMIT);
+  const D = await load(['persistence', 'persistence/core']);
+  await D.storageReady;
+  C.saveJournalEntry({ ...C.getJournalEntry('tw2'), text: 'one from C\ntwo\nthree' });
+  C.flushNow(); await sleep(AFTER_COMMIT);
+  D.saveJournalEntry({ ...D.getJournalEntry('tw2'), text: 'one\ntwo\nthree from D' });
+  D.flushNow(); await sleep(AFTER_COMMIT * 2);
+  const I = await load(['idbStore']);
+  const row = (await I.idbGetAll(['journalEntries'], 'journalEntries')).find((r) => r.id === 'tw2');
+  const both = (s) => !!s && s.includes('one from C') && s.includes('three from D');
+  ok('TWO WINDOWS, A WRITE NOT YET HEARD: the store and the writing window keep both changes', both(row?.text) && both(D.getJournalEntry('tw2')?.text), JSON.stringify([row?.text, D.getJournalEntry('tw2')?.text]));
+  globalThis.BroadcastChannel = Channel;
+}
+
 const parkedChecks = [];
 if (process.env.HARNESS_PARKED === '1') {
   // Parks nothing: this file is new and falsifies no prior assertion (step 1's own suite is untouched by this ticket).

@@ -343,6 +343,44 @@ function showCommitted(name: CollectionName): void {
   m[KEYS[name]] = list.length ? `[${list.join(',')}]` : undefined;
 }
 
+// ANOTHER WINDOW (#76, row by row; Fable, Dec 24). IndexedDB raises no `storage` event: each window tells the others what it has committed over a BroadcastChannel, and they take it in by the same rules as before
+// (persistence/syncApply.ts applyOtherWindowWrite, the hook preFlush). A write that has not been heard yet is met inside the write itself: the stored row is read first, and merged when it is not the one we knew.
+const channel: BroadcastChannel | null = idbOn && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('wrizo-store') : null;
+(channel as unknown as { unref?: () => void } | null)?.unref?.();
+
+function meetStored(name: CollectionName, known: ReadonlyMap<string, string | undefined>, stored: Row | undefined, mine: Row): Row {
+  const before = known.get(mine.id);
+  if (!stored || before === undefined || !preFlush) return mine;
+  const theirs = JSON.stringify(stored);
+  if (theirs === before || theirs === JSON.stringify(mine)) return mine;
+  const was = JSON.parse(before) as Row & { text?: string };
+  onDisk[name].set(mine.id, was.updatedAt);   // ours counts as not yet written, so the two are merged, never one over the other
+  if (name === 'journalEntries' && typeof was.text === 'string') onDiskText.set(mine.id, was.text);
+  preFlush(name, `[${theirs}]`);
+  const merged = (filling[name] as Row[]).find((r) => r.id === mine.id);
+  if (!merged) return mine;
+  held[name].set(merged.id, JSON.stringify(merged));
+  return JSON.parse(JSON.stringify(merged)) as Row;
+}
+
+if (channel) channel.onmessage = (e: MessageEvent): void => {
+  const msg = e.data as { name?: CollectionName; rows?: string[]; dels?: string[] } | null;
+  if (!msg || !msg.name || !(msg.name in KEYS) || isSignedOutHere() || claimedElsewhere) return;
+  const name = msg.name, rows = Array.isArray(msg.rows) ? msg.rows : [];
+  if (rows.length && preFlush) preFlush(name, `[${rows.join(',')}]`);
+  // (`held` names only records this window has: one it did not take in is never taken for one it removed)
+  const have = new Set((cache[name] as Row[]).map((r) => r.id));
+  for (const json of rows) { const r = JSON.parse(json) as Row; if (have.has(r.id)) held[name].set(r.id, json); if (mirror()) committed[name].set(r.id, json); }
+  for (const id of msg.dels ?? []) {
+    const list = cache[name] as Row[], i = list.findIndex((r) => r.id === id);
+    held[name].delete(id); committed[name].delete(id);
+    if (i >= 0 && !isUnflushed(name, list[i])) { list.splice(i, 1); onDisk[name].delete(id); notify(); }
+  }
+  showCommitted(name);
+  // where ours differs from what the store now holds, ours goes back to it (the newer of the two, or the merge)
+  if ((cache[name] as Row[]).some((r) => held[name].get(r.id) !== JSON.stringify(r))) scheduleFlush(name);
+};
+
 function flushRows(name: CollectionName): void {
   const known = held[name], live = new Set<string>(), puts: Array<[Row, string]> = [];
   for (const r of cache[name] as Row[]) {
@@ -355,11 +393,14 @@ function flushRows(name: CollectionName): void {
   if (puts.length === 0 && dels.length === 0) { persistDirty(); return; }
   // THE JOURNAL FIRST, synchronously: by the time flush() returns, what changed is safe, whatever the commit below does
   const token = journalToken(), at = epoch;
+  const before = new Map(puts.map(([r]) => [r.id, known.get(r.id)]));   // what this window last knew the store to hold
   for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }
   for (const id of dels) { journalDelete(name, id, token); known.delete(id); }
   noteOnDisk(name);   // #76: what this window changed is now kept
-  void idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels).then(() => {
+  const written: string[] = [];
+  void idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; }).then(() => {
     if (at !== epoch) return;
+    channel?.postMessage({ name, rows: written, dels });
     for (const [r] of puts) journalClearId(name, r.id, token);
     for (const id of dels) journalClearId(name, id, token);
     reportFlushOk(name);
