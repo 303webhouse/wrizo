@@ -138,6 +138,7 @@ await withHarness(async (app) => {
   if (!(await ev("!!document.querySelector('#wz-tutor-tab-links') && document.querySelector('.wz-tutor-grip')?.dataset.open === 'true'"))) await press('.wz-tutor-grip', 900);
   await press('#wz-tutor-tab-links', 900);
   await until("!!document.querySelector('[data-story-bible] [data-sb-head]')", 'Story Bible');
+  await press('[data-sb-fold="more"] .wz-sb-fold', 700);   // those this script does not name stand folded
   const facts = await ev(ROWS);
   const listed = [...facts.people, ...facts.more].map((r) => r[0]);
   ok('E a Person on another Page\'s Board, and one on the Project\'s own Board, are listed', listed.includes('Dob') && listed.includes('Bo Ferrow') && listed.includes('Mara'), listed);
