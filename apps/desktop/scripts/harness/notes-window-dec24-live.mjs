@@ -118,7 +118,7 @@ await withHarness(async (app) => {
   const after = await stored();
   const list = await ev("window.wrizoMyPresets ? window.wrizoMyPresets.list() : null");
   const chosen = await ev("document.querySelector('.wz-mine-card[data-on=\"true\"] .wz-mine-name, [data-mine-card][aria-pressed=\"true\"]')?.textContent.trim() ?? document.querySelector('[data-mine-main], .wz-mine-main')?.textContent.includes('Mystery, Fair Play')");
-  const saved = (list || []).find((p) => p.name === 'Mystery, Fair Play');
+  const saved = (list || []).map((x) => x.preset).find((p) => p.name === 'Mystery, Fair Play');
   ok('N6: nothing is written before Save and her notes are nowhere in storage; Save puts rows of both kinds into My Presets under her name',
     !notYet.includes('Ordinary Before the Crime') && !notYet.includes('Zyxq-marker') && !after.includes('Zyxq-marker') && !(await ev("!!document.querySelector('[data-notes-window]')")) && !!saved && J(saved.rows.map((r) => [r.name, r.level])) === J(FIRST.map((r, i) => [r.name, [0, 1, 0, 1][i]])) && saved.rows[0].ask === FIRST[0].ask && after !== before,
     { saved: saved && saved.rows.map((r) => [r.name, r.level, r.ask ?? null]), chosen });
