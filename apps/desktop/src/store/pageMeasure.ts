@@ -15,6 +15,7 @@ import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordS
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
+import { numberFigures } from './figureNumbers';
 import { printCites } from './citeMarks';
 import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from './persistence';
 import { compareSections } from './place';
@@ -221,7 +222,7 @@ export class LetterPage {
   }
 
   /** Note marks are measured as they print: as their numbers, never their labels (noteMarks.ts). Counted from this Section's own start. */
-  private number(): void { if (this.lines.some((l) => l.includes('[^') || l.includes('[@'))) { printCites(this.host); numberNotes(this.host, { fn: 0, en: 0 }); } }   // no mark, no walk
+  private number(): void { if (this.lines.some((l) => l.includes('[^') || l.includes('[@'))) { printCites(this.host); numberNotes(this.host, { fn: 0, en: 0 }); } if (this.lines.some((l) => l.startsWith('![') || l.startsWith('```figure:'))) numberFigures(this.host, { f: 0, t: 0 }); }   // no mark, no walk; a figure's caption has its number (store/figureNumbers.ts)
 
   private redraw(i: number): void {
     const html = rowMarkupFor(this.lines, i);

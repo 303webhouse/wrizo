@@ -9,6 +9,7 @@ import { applyFormat, formatShortcutAction, type FormatAction } from '../store/d
 import { enterInList, shiftList, startList } from '../store/listKeys';
 import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { numberNotes, tipMark, type NoteBase } from '../store/noteMarks';
+import { holdsFigure, numberFigures, type FigureBase } from '../store/figureNumbers';
 import { printCites } from '../store/citeMarks';
 import { reorgFor } from '../reorg/flag';
 import { getTheme } from '../store/theme';
@@ -131,6 +132,8 @@ interface Props {
   onLensKey?: (e: KeyboardEvent) => boolean;
   // how many notes stand in the Sections before this page's, so its drawn numbers run on (store/noteMarks.ts); absent = none
   noteBase?: NoteBase;
+  /** how many figures and tables the Sections above this one hold: this page's figure numbers run on from them (store/figureNumbers.ts) */
+  figBase?: FigureBase;
   // THE INTAKE'S GATE (piece E; pages/Intake.tsx): forward-only mode only. `take` says how much of what is arriving may land; once `shut` is true nothing lands, nothing strikes and nothing composes;
   // `noPaste` makes paste and drop do nothing, her own copied words too. A host without it is unchanged.
   gate?: ForwardGate;
@@ -144,7 +147,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -184,6 +187,18 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     return () => seen.disconnect();
   }, []);
   useLayoutEffect(() => { if (hostRef.current) numberNotes(hostRef.current, noteBaseRef.current); }, [noteBase?.fn, noteBase?.en]);
+  // THE FIGURES' NUMBERS (store/figureNumbers.ts, Fable's 9:42 pm order): an attribute on each caption, set after the page's words are set and after a row that holds a figure is drawn again; a page with no figure does no work here
+  const figBaseRef = useRef<FigureBase>({ f: 0, t: 0 });
+  figBaseRef.current = figBase ?? { f: 0, t: 0 };
+  useLayoutEffect(() => {
+    const node = hostRef.current;
+    if (!node) return;
+    numberFigures(node, figBaseRef.current);
+    const seen = new MutationObserver((changes) => { if (changes.some((c) => c.type === 'childList' && (Array.from(c.addedNodes).some(holdsFigure) || Array.from(c.removedNodes).some(holdsFigure)))) numberFigures(node, figBaseRef.current); });
+    seen.observe(node, { childList: true, subtree: true });
+    return () => seen.disconnect();
+  }, []);
+  useLayoutEffect(() => { if (hostRef.current) numberFigures(hostRef.current, figBaseRef.current); }, [figBase?.f, figBase?.t]);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const onForwardRef = useRef(onForward);

@@ -733,7 +733,7 @@ function PageEditorView({ id }: { id: string }) {
   }, [joinFrom]);
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
-  // how many figures and tables the Sections above this one hold: the page's own numbers (CSS counters, styles/63-figures.css) start after them; worked out, never saved
+  // how many figures and tables the Sections above this one hold: the page's own numbers (store/figureNumbers.ts: an attribute on each caption) start after them; worked out, never saved
   const [figuresBefore, setFiguresBefore] = useState<{ f: number; t: number }>({ f: 0, t: 0 });
   const rebased = useRef<string | null>(null);
   // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
@@ -1098,7 +1098,7 @@ function PageEditorView({ id }: { id: string }) {
          header and item121-s0-survey.md §3. */
       ref={el => { warmWrapRef.current = el; inkSheetRef.current = el; }}
       className="wz-ink-sheet"
-      style={{ position: 'relative', width: '100%', minHeight: '100%', ...(figuresBefore.f || figuresBefore.t ? ({ '--fig0': figuresBefore.f, '--tbl0': figuresBefore.t } as React.CSSProperties) : null) }}
+      style={{ position: 'relative', width: '100%', minHeight: '100%' }}
     >
       {layoutPick ? (
         <TemplateSheet
@@ -1126,6 +1126,7 @@ function PageEditorView({ id }: { id: string }) {
         key={`${id}-${mode}-${remount}`}
         ref={editorRef}
         noteBase={notesBefore}
+        figBase={figuresBefore}
         insertMarkerRef={insertMarkerRef}
         initialText={modeSeed}
         mode={mode}
