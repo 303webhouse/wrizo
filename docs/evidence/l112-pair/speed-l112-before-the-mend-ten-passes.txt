@@ -1,0 +1,52 @@
+machine speed (fixed loop, ms; lower is faster): l111-p1 136  l111-p2 137  l111-p3 135  l111-p4 142  l112-p1 170  l112-p2 142  l112-p3 142  l112-p4 162
+mode words kind | L111 passes mid | L112 passes mid | verdict against L111 own spread | p95 mid
+draft 20000 enter | 22.5/22.9/22.1/23.1 mid 22.7 | 22.8/22.5/22.3/23.7 mid 22.6 | within/below | 28.1 -> 37.5
+draft 20000 letter | 22.1/23.5/24.2/24.2 mid 23.9 | 22.5/22.6/22.1/22.5 mid 22.5 | within/below | 36.5 -> 37.5
+draft 20000 space | 22.3/21.9/21.6/21.7 mid 21.8 | 22/22.2/21/20.9 mid 21.5 | within/below | 27.1 -> 25.1
+draft 50000 enter | 37.4/38.6/38.8/36.8 mid 38.0 | 36.8/33.9/36.6/38.9 mid 36.7 | within/below | 41.5 -> 50.0
+draft 50000 letter | 38.7/38.7/38.4/39 mid 38.7 | 37.2/36.7/34.1/36.2 mid 36.5 | within/below | 55.0 -> 49.4
+draft 50000 space | 35.3/38.4/37/32.6 mid 36.1 | 29.7/31.7/28.6/24.5 mid 29.1 | within/below | 46.7 -> 38.2
+figs 20000 enter | 35.5/36.4/35.3/36.3 mid 35.9 | 33.6/22.6/22.9/33.3 mid 28.1 | within/below | 39.1 -> 40.3
+figs 20000 letter | 24.6/24.8/24.7/27 mid 24.8 | 26.3/25.2/23.6/24.7 mid 24.9 | within/below | 39.0 -> 38.7
+figs 20000 space | 21.3/21.7/21.8/22.6 mid 21.8 | 21.4/21.5/21.4/21.9 mid 21.4 | within/below | 28.2 -> 29.4
+figs 50000 enter | 36.4/35.8/39.6/41.6 mid 38.0 | 39.8/39.1/34.4/37.3 mid 38.2 | within/below | 47.4 -> 51.2
+figs 50000 letter | 38.5/39.1/38.7/42.5 mid 38.9 | 42.2/37.7/37/38.1 mid 37.9 | within/below | 64.2 -> 56.5
+figs 50000 space | 30.7/32.6/35.8/33.8 mid 33.2 | 36.3/32.3/25.2/32.3 mid 32.3 | within/below | 40.3 -> 39.5
+free 20000 enter | 19.6/21.5/21.2/20 mid 20.6 | 20.9/21/19.8/21.4 mid 20.9 | within/below | 22.7 -> 31.8
+free 20000 letter | 22.2/22.4/21.7/22.3 mid 22.2 | 21.3/21.4/22/22.7 mid 21.7 | within/below | 29.4 -> 33.4
+free 20000 space | 21.9/21.6/22/21.7 mid 21.8 | 21.1/20.6/22/21.9 mid 21.5 | within/below | 23.0 -> 23.7
+free 50000 enter | 23.3/24.5/29/28.2 mid 26.4 | 37.5/37.8/24.1/37.5 mid 37.5 | SLOWER than L111 spread | 38.4 -> 42.5
+free 50000 letter | 23.2/24/22.7/26.3 mid 23.6 | 36.2/33.3/25.7/33.2 mid 33.2 | SLOWER than L111 spread | 36.5 -> 42.0
+free 50000 space | 22/21.6/21.4/21.6 mid 21.6 | 24.5/22.5/22/25.8 mid 23.5 | SLOWER than L111 spread | 23.2 -> 35.0
+revise 20000 enter | 21.9/22.5/22.1/23.4 mid 22.3 | 25.6/22.4/21.8/22.6 mid 22.5 | within/below | 37.7 -> 30.5
+revise 20000 letter | 22.1/22.3/22.3/22.7 mid 22.3 | 22.8/21.7/22.1/22.1 mid 22.1 | within/below | 37.8 -> 39.1
+revise 20000 space | 22.2/21.6/22/22.4 mid 22.1 | 22.1/21.3/22/21.6 mid 21.8 | within/below | 22.9 -> 22.8
+revise 50000 enter | 33.6/32.7/38.7/36.7 mid 35.2 | 37.4/33.3/34.1/36.7 mid 35.4 | within/below | 41.7 -> 45.7
+revise 50000 letter | 38.6/38.7/38.8/45.8 mid 38.8 | 38.9/36.4/34/37.5 mid 37.0 | within/below | 60.2 -> 50.6
+revise 50000 space | 38.1/35.3/38.3/33.6 mid 36.7 | 33.3/32.9/26.4/29.8 mid 31.4 | within/below | 40.2 -> 41.7
+
+FAST MACHINES ONLY (fixed loop at or under 142 ms) | L111 mid (n) | L112 mid (n) | difference
+draft 20000 enter | 22.7 (4) | 22.4 (2) | -0.3
+draft 20000 letter | 23.9 (4) | 22.4 (2) | -1.5
+draft 20000 space | 21.8 (4) | 21.6 (2) | -0.2
+draft 50000 enter | 38.0 (4) | 35.2 (2) | -2.8
+draft 50000 letter | 38.7 (4) | 35.4 (2) | -3.3
+draft 50000 space | 36.1 (4) | 30.1 (2) | -6.0
+figs 20000 enter | 35.9 (4) | 22.8 (2) | -13.1
+figs 20000 letter | 24.8 (4) | 24.4 (2) | -0.4
+figs 20000 space | 21.8 (4) | 21.4 (2) | -0.3
+figs 50000 enter | 38.0 (4) | 36.8 (2) | -1.2
+figs 50000 letter | 38.9 (4) | 37.4 (2) | -1.6
+figs 50000 space | 33.2 (4) | 28.8 (2) | -4.5
+free 20000 enter | 20.6 (4) | 20.4 (2) | -0.2
+free 20000 letter | 22.2 (4) | 21.7 (2) | -0.6
+free 20000 space | 21.8 (4) | 21.3 (2) | -0.5
+free 50000 enter | 26.4 (4) | 30.9 (2) | +4.6
+free 50000 letter | 23.6 (4) | 29.5 (2) | +5.9
+free 50000 space | 21.6 (4) | 22.2 (2) | +0.6
+revise 20000 enter | 22.3 (4) | 22.1 (2) | -0.2
+revise 20000 letter | 22.3 (4) | 21.9 (2) | -0.4
+revise 20000 space | 22.1 (4) | 21.6 (2) | -0.5
+revise 50000 enter | 35.2 (4) | 33.7 (2) | -1.5
+revise 50000 letter | 38.8 (4) | 35.2 (2) | -3.5
+revise 50000 space | 36.7 (4) | 29.6 (2) | -7.1
