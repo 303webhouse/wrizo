@@ -35,12 +35,19 @@ function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[]
     .map((x) => ({ id: x.id, text: x.text ?? '' }));
 }
 
+// the last answer, so a page drawn again asks no second search of her words: a world of 200 over a long book is real work (the brief's own measure)
+let last: { key: string; rows: CastRow[] } | null = null;
 /** Who the Section lists, by its Board; nothing where the Board is gone. */
 export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
   const b = buildsOf(e), board = b ? getJournalEntry(b.board.id) : null;
   if (!b || !board) return [];
-  const rows = castOf({ id: board.id, name: '', boxes: liveBoxes(board.boxes) }, saying(e, ids), b.cards);
-  return b.order?.by === 'az' ? rows.sort((x, y) => x.shown.localeCompare(y.shown)) : rows;
+  const boxes = liveBoxes(board.boxes), sections = saying(e, ids);
+  const key = JSON.stringify([e.id, b, boxes, sections]);
+  if (last?.key === key) return last.rows;
+  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards);
+  if (b.order?.by === 'az') rows.sort((x, y) => x.shown.localeCompare(y.shown));
+  last = { key, rows };
+  return rows;
 }
 /** The words the Section stands as: each name on its own line, centred, as in a playbill. */
 export const worldText = (e: Sec, ids?: readonly string[]): string => castLines(worldCast(e, ids)).map((n) => `>< ${n}`).join('\n');
