@@ -1,6 +1,8 @@
 import { buildsItself, citedBy, withBuilt } from '../store/builtSources';
 import { isIndexSection } from '../store/bookIndex';
 import { indexPrint, indexWords } from './indexActs';
+import { wordIndexFor } from './indexWord';
+import type { WordIndexPlan } from '../store/wordIndex';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
@@ -56,6 +58,8 @@ export interface PubViewPart extends PubPart {
   /** her Index (reorg/indexActs.ts): the Doc it reads, and its words with the pages as laid (the PDF's) */
   index?: string;
   indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
+  /** Word only: her Index is written as Word's own (store/wordIndex.ts) */
+  wordIndex?: boolean;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
   plain?: boolean;
   face?: string;
@@ -126,16 +130,17 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   rows.forEach((r, i) => {
-    const stored = getJournalEntry(r.id);
-    if (!stored) return;
-    const hers = mark ? { ...stored, text: mark(r.id, stored.text ?? '') } : stored;
+    const hers = getJournalEntry(r.id);
+    if (!hers) return;
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
     // HER INDEX (store/bookIndex.ts): a Section that builds itself too. Here its entries stand with no page: the pages are a whole layout, worked out only where they are shown or go out
     const index = made && set && isIndexSection(hers) ? set.id : null;
     const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers })) });
     const builds = !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
     const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
-    const e = said && !builds && !index ? withComments(made0, said) : made0;
+    const carried = said && !builds && !index ? withComments(made0, said) : made0;
+    // her Index's marks go in last, into a copy: her Comments are anchored on her own words first (the marks' places are counted without the Comments' ends, store/wordIndex.ts)
+    const e = mark ? { ...carried, text: mark(r.id, carried.text ?? '') } : carried;
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
@@ -313,12 +318,28 @@ async function withArt(doc: PubDoc, ids: readonly string[] | null, attach: PubAt
 
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
-  await withArt(doc, ids, attach);
-  const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach, doc.comments);
+  const own = wordsOwnIndex(doc, ids), out = own?.doc ?? doc;
+  await withArt(out, ids, attach);
+  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, own?.plan ?? null);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 
-// HER INDEX IN THE PDF carries the pages as laid; the other files carry the entries alone (Word's own index marks are still to come)
+// HER INDEX IN THE WORD FILE is Word's own (reorg/indexWord.ts): where it goes out, the Sections are read once more, a mark after each mention, and its words are wrapped in Word's INDEX field. Her
+// Comments keep the numbers the first read gave them (the Sections are read in the same order), and `comments` stays that read's list, with what she attached
+const indexGoing = (doc: PubDoc, ids: readonly string[] | null) => doc.parts.find((p) => p.index && (ids === null || ids.includes(p.id)));
+/** Will Word ask to number her Index as this file opens? The window says so before she exports. */
+export function wordWillAsk(doc: PubDoc, ids: readonly string[] | null): boolean {
+  const at = indexGoing(doc, ids);
+  return !!at && !!wordIndexFor(at.index!, ids);
+}
+function wordsOwnIndex(doc: PubDoc, ids: readonly string[] | null): { doc: PubDoc; plan: WordIndexPlan } | null {
+  const at = indexGoing(doc, ids);
+  const made = at ? wordIndexFor(at.index!, ids) : null;
+  const again = made ? readPublication(at!.id, doc.comments ? [] : undefined, made.mark) : null;
+  return again ? { doc: { ...doc, parts: again.parts.map((p) => (p.id === at!.id ? { ...p, wordIndex: true } : p)) }, plan: made!.plan } : null;
+}
+
+// HER INDEX IN THE PDF carries the pages as laid; the web page and the two plain files carry the entries alone
 function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonly PubViewPart[] {
   return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan) } : p));
 }

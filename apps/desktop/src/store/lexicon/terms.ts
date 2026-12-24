@@ -1261,5 +1261,7 @@ export type DeskTermId =
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   // her Index (reorg/IndexWindow.tsx)
   | 'idxTitle' | 'idxSheetTitle' | 'idxWordOne' | 'idxWordMany' | 'idxClose' | 'idxFromCards' | 'idxAddWord' | 'idxAddHint' | 'idxAdd' | 'idxCancel' | 'idxEntryOne' | 'idxEntryMany' | 'idxMentionOne' | 'idxMentionMany' | 'idxNotSaid' | 'idxRename' | 'idxJoin' | 'idxUnder' | 'idxSee' | 'idxOut' | 'idxJoinWith' | 'idxUnderWhich' | 'idxSeeWhich' | 'idxChoose' | 'idxUnderNone' | 'idxJoined' | 'idxPutUnder' | 'idxOnItsOwn' | 'idxTookOut' | 'idxSeeAlsoLine' | 'idxEmpty' | 'idxUndo' | 'idxListNote' | 'idxPagesNote' | 'idxAll' | 'idxDrop' | 'idxDropped' | 'idxOpen' | 'idxNoCardNames' | 'idxEdit' | 'idxPrintSee' | 'idxPrintSeeAlso'
+  // her Index in a Word file (reorg/ExportWindow.tsx)
+  | 'exportIndexAsks'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

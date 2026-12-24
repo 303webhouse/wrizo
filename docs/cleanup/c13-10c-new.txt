@@ -3248,3 +3248,4 @@ idxNoCardNames=No name from your Cards stands in these words.
 idxEdit=Edit Index
 idxPrintSee=See
 idxPrintSeeAlso=See also
+exportIndexAsks=Word asks about updating fields as the file opens. Yes fills in your Index’s page numbers.

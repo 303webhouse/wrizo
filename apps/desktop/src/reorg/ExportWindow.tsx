@@ -11,7 +11,7 @@ import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, publicationText } from './publishingText';
-import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadPublication, copyPublication, commentsOf } from './publishing';
+import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadPublication, copyPublication, commentsOf } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
@@ -82,6 +82,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   // what Before You Export reads, worked out once for what is drawn: a list that builds itself and her world are a real search of her words
   const facts = useMemo(() => publicationFacts(entryId), [entryId, doc]);   // eslint-disable-line react-hooks/exhaustive-deps
   const world = useMemo(() => (doc ? fromWorld(chosen.map((p) => p.id)) : null), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const asks = useMemo(() => way === 'docx' && !!doc && wordWillAsk(doc, ids), [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
@@ -229,6 +230,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
               </div>
             )}
+            {asks && !none && !before.blocked && <p className="wz-export-note" data-export-asks="">{t('exportIndexAsks')}</p>}
             <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">

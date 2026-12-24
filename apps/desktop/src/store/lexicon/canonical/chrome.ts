@@ -3010,6 +3010,7 @@ export const CANONICAL_CHROME = {
   exportFlags: "Before You Export · {n} to Check",
   exportStop: "No Part Is Ticked To Go Out",
   exportTickAll: "Tick Every Part",
+  exportIndexAsks: 'Word asks about updating fields as the file opens. Yes fills in your Index’s page numbers.',
   exportName: "Name",
   exportGoDocx: "Export Word",
   exportGoPdf: "Export PDF",
