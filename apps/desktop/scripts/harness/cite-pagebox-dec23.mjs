@@ -80,6 +80,8 @@ try {
     await js("window.wrizoCreateJournalPage({ id: 'pbl', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:09.000Z', text: 'A claim [@c-moss].' + '\\n\\nMore words on another line.'.repeat(80) }); window.wrizoDocSettings.set('pbl', { styleGuide: 'apa' }); localStorage.setItem('wrizo-mode-page-pbl', 'drafting'); location.hash = '#/page/pbl'; window.wrizoFlushNow(); null");
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor .md-cite') && !document.querySelector('.wz-splash')", { label: 'the long page', timeout: 25000 }); await sleep(900);
+    // the Page opens where she left off, at its end: up to the cite before she presses it
+    await js("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
     await press('.forward-only-editor .md-cite-t');
     const seen = () => js("(() => { const b = document.querySelector('[data-cite-box]'), s = document.querySelector('.mode-scroll'); return b ? [getComputedStyle(b).visibility, s ? Math.round(s.scrollTop) : null] : null; })()");
     const at0 = await seen(); await js("document.querySelector('.mode-scroll').scrollTop = 900; null"); await sleep(500);
