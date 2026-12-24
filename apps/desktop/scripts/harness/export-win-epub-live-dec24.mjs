@@ -1,6 +1,6 @@
 // EXPORT: AN E-BOOK (.epub), ON THE SCREEN (Fable, Dec 24: "To Read on a Phone or Kindle").
 //   E1  This Page's window offers six ways, the e-book between Web Page and Markdown; key 4 chooses it, and one line says what the reader's device sets
-//   E2  all six cards and both copies stand with no scroll, at 2560 and at 1366, in the four rooms
+//   E2  all six cards and both copies stand with no scroll, at 2560 and at 1366, in the four rooms; each row's two names on one line, each picture clear of its card's top
 //   E3  the preview is the book's own first chapter: her Title Page
 //   E4  Export writes an .epub under the file's Name
 //   E5  the package opens: mimetype first, every part well-formed XML, the manifest whole, the chapters in What Goes In's order, the title the Name, the author her Title Page's
@@ -88,7 +88,7 @@ await withHarness(async (app) => {
     return { bytes: Buffer.from(got || '', 'base64'), name: await ev('window.__names[window.__names.length - 1] ?? ""') };
   };
   const text = (sel) => ev(`(document.querySelector(${J(sel)})?.textContent ?? '').replace(/\\s+/g, ' ').trim()`);
-  const fits = () => ev(`(() => { const s = document.querySelector('[data-export-window] .wz-export-ways'); if (!s) return null; const all = [...s.querySelectorAll('[data-export-way].wz-export-card, [data-export-copy]')]; const inside = all.every((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth; }); return { n: all.length, inside, scroll: s.scrollHeight - s.clientHeight, cut: [...s.querySelectorAll('.wz-export-card .wz-export-pick')].filter((b) => b.scrollHeight > b.clientHeight + 1).length }; })()`);
+  const fits = () => ev(`(() => { const s = document.querySelector('[data-export-window] .wz-export-ways'); if (!s) return null; const all = [...s.querySelectorAll('[data-export-way].wz-export-card, [data-export-copy]')]; const inside = all.every((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth; }); const cards = [...s.querySelectorAll('.wz-export-card')]; const top = (e) => e.getBoundingClientRect().top; const level = [0, 2, 4].map((i) => Math.round(Math.abs(top(cards[i].querySelector('.wz-export-name')) - top(cards[i + 1].querySelector('.wz-export-name'))))); const clear = Math.round(Math.min(...cards.map((c) => top(c.querySelector('[data-export-art]')) - Math.max(top(c), c.querySelector('[data-export-code]')?.getBoundingClientRect().bottom ?? 0)))); return { n: all.length, inside, level, clear, scroll: s.scrollHeight - s.clientHeight, cut: [...s.querySelectorAll('.wz-export-card .wz-export-pick')].filter((b) => b.scrollHeight > b.clientHeight + 1).length }; })()`);
 
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
@@ -131,7 +131,7 @@ await withHarness(async (app) => {
       await frame(`export-epub-${theme === 'plateau' ? 'arbor' : theme}-${w}`);
     }
   }
-  ok('E2', Object.values(sizes).length === 8 && Object.values(sizes).every((f) => f && f.n === 8 && f.inside && f.scroll <= 1 && f.cut === 0), sizes);
+  ok('E2', Object.values(sizes).length === 8 && Object.values(sizes).every((f) => f && f.n === 8 && f.inside && f.scroll <= 1 && f.cut === 0 && f.level.every((d) => d <= 1) && f.clear >= 4), sizes);
 
   // E4 to E9 - the book
   await escape();
@@ -165,7 +165,7 @@ await withHarness(async (app) => {
   const parsed = await ev(`(() => { const d = new DOMParser().parseFromString(${J(one)}, 'application/xhtml+xml'); const q = (s) => d.querySelector(s); const li = q('ul li'); return { strong: q('strong')?.textContent, em: q('em')?.textContent, u: q('u')?.textContent, quote: q('blockquote')?.textContent.trim(), dash: li?.parentElement.getAttribute('style'), verse: [...d.querySelectorAll('p')].some((p) => p.querySelector('br') && /Roses are red/.test(p.textContent)), table: [...d.querySelectorAll('table td')].map((c) => c.textContent), caption: [...d.querySelectorAll('.figcap')].map((p) => p.textContent), imgs: [...d.querySelectorAll('img')].map((i) => [i.getAttribute('src'), i.getAttribute('alt')]) }; })()`);
   const pictures = (parsed?.imgs ?? []).map(([src]) => zip.find((e) => e.name === `EPUB/${src}`)?.data);
   ok('E7', !!parsed && parsed.strong === 'not' && parsed.em === 'tide' && parsed.u === 'out' && parsed.quote === 'A quote from the harbor log.' && parsed.dash === 'list-style-type:"– "' && parsed.verse
-    && J(parsed.table) === J(['Monday', '3', 'Friday', '5']) && parsed.caption.includes('Table 1') && parsed.imgs.length === 1 && pictures.every((p) => p && p[0] === 0xff && p[1] === 0xd8), parsed);
+    && J(parsed.table) === J(['Monday', '3', 'Friday', '5']) && parsed.caption.includes('Table 1. The tides') && parsed.imgs.length === 1 && pictures.every((p) => p && p[0] === 0xff && p[1] === 0xd8), parsed);
 
   const notes = await ev(`(() => { const OPS = 'http://www.idpf.org/2007/ops'; const read = (s) => { const d = new DOMParser().parseFromString(s, 'application/xhtml+xml'); return { refs: [...d.querySelectorAll('a')].filter((a) => a.getAttributeNS(OPS, 'type') === 'noteref').map((a) => [a.getAttribute('href'), a.textContent]), asides: [...d.querySelectorAll('aside')].filter((a) => a.getAttributeNS(OPS, 'type') === 'footnote').map((a) => [a.id, a.textContent.trim()]), ends: [...d.querySelectorAll('section')].filter((s) => s.getAttributeNS(OPS, 'type') === 'endnotes').flatMap((s) => [...s.querySelectorAll('div')]).map((x) => [x.id, x.querySelector('a:last-of-type')?.getAttribute('href')]) }; }; return { one: read(${J(one)}), two: read(${J(file(spine[2]))}), last: read(${J(file(spine[4]))}) }; })()`);
   const lastName = spine[4]?.slice(5) ?? '';

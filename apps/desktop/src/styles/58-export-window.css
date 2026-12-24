@@ -205,6 +205,14 @@
   .wz-export-keys{ display:none; }
   .wz-export-head .wz-export-sum{ margin-right:auto; }
 }
+/* The e-book's line under its name takes two lines in Machina, and in Flux on a laptop: every card of This Page's window keeps room for two there, so a row's names stay level; on a laptop the cards stand taller for it */
+:root[data-theme='machina'] .wz-export-cards--page .wz-export-for{ min-height:2lh; }
+@media (max-width:1500px){
+  .wz-export-cards--page .wz-export-for{ min-height:2lh; }
+}
+@media (max-height:900px){
+  .wz-export-cards--page .wz-export-card{ height:140px; }
+}
 /* Make Default stands at the right, its own width, as in Page Settings (Fable, Dec 23) */
 .wz-export-setup .wz-page-setup .wz-cascade-action{ display:block; width:fit-content; margin-left:auto; }
 /* Publish's way in: the arrow before the word */
