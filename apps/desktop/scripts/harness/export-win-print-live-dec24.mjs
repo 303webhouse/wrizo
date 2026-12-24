@@ -49,10 +49,11 @@ await withHarness(async (app) => {
     return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
   };
   // the computer's print window stood in for: it notes what the page holds, and says nothing more until the check says it is done
-  const spy = () => ev(`window.__prints = []; window.__dl = []; window.__blobs = [];
+  const spy = () => ev(`(() => { window.__prints = []; window.__dl = []; window.__blobs = [];
+    if (window.__spied) return null; window.__spied = 1;   // once a page: a screen changed is the same page
     window.print = () => { window.__prints.push({ printing: document.body.classList.contains('wz-printing'), sheets: document.querySelectorAll('body > .wz-print-pages > svg').length, paper: [...document.head.querySelectorAll('style')].some((s) => s.textContent.includes('size:letter')) }); };
     HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); };
-    const keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; null`);
+    const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; return null; })()`);
   const done = () => ev("window.dispatchEvent(new Event('afterprint')); null").then(() => sleep(400));
   const printNow = async (label) => {
     const n = await ev('window.__prints.length');
