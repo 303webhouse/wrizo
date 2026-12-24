@@ -134,7 +134,10 @@ async function openDrawer(app) {
   await sleep(600);
 }
 const NORM = () => `(() => { const ids = ${q(ids)}; return (h) => { let s = h || ''; for (const [k, v] of Object.entries(ids)) if (v) s = s.split(v).join('{' + k + '}'); const seen = new Map(); return s.replace(/:r[0-9a-z]+:/g, (m) => { if (!seen.has(m)) seen.set(m, ':useid' + (seen.size + 1) + ':'); return seen.get(m); }); }; })()`;
-const DRAWER = () => `${NORM()}(document.querySelector('.wz-sliver')?.outerHTML ?? null)`;
+// SUPERSEDED (Fable, Dec 24; MOBILE-B's mend of Dec 23, machina2/drawerEdge.ts): the width of the drawer's own scroll strip (--machina2-drawer-gl) is written on the drawer's panel now, not on <html>, so the panel carries a style of its own that the goldens cannot have. It is no
+// part of what is drawn in it: that one property is taken off before the drawer is read, and nothing else. The line as it stood, verbatim:
+// const DRAWER = () => `${NORM()}(document.querySelector('.wz-sliver')?.outerHTML ?? null)`;
+const DRAWER = () => `${NORM()}((() => { const d = document.querySelector('.wz-sliver'); if (!d) return null; const c = d.cloneNode(true); for (const e of [c, ...c.querySelectorAll('[style*="-gl:"]')]) { for (const p of [...e.style]) if (/^--.*-gl$/.test(p)) e.style.removeProperty(p); if (!e.getAttribute('style')) e.removeAttribute('style'); } return c.outerHTML; })())`;
 const TABS = "[...document.querySelectorAll('.wz-sliver [role=\"tab\"]')].map((b) => ({ id: (b.id || '').replace('wz-sliver-tab-', ''), word: (b.textContent || '').trim(), on: b.getAttribute('aria-selected') === 'true' }))";
 // the drawer's sections by their headings (the same reading in both switch states), and whether Page setup is there
 const SECTIONS = "(() => { const body = document.querySelector('.wz-sliver .wz-sliver-body'); if (!body) return null; return [...body.querySelectorAll(':scope > .wz-sliver-section, :scope > div > .wz-sliver-section')].map((s) => (s.querySelector('.wz-sliver-h')?.textContent || s.className).trim()); })()";

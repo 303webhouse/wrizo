@@ -11,3 +11,5 @@
 .wz-said-oncard[data-left-open] > .wz-said-door{ margin-top:0; }
 .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:8px; }
 .board-popup--face > .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:-6px; }
+/* the Card pop-up gives every button in it a plain press's 28 px (45-card-fields.css); these rows are as high as the Card's own fields: 36 at 2560, 28 at 1366 (Fable, Dec 24; size-plans-dec22) */
+.board-popup--fields .wz-said-oncard > .wz-said-door{ min-height:calc(28px + 8px * var(--wz-t, 0)); }

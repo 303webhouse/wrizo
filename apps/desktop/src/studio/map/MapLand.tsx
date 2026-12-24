@@ -72,7 +72,7 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
       ) : null}
       {!live && name === 'arbor' && night !== null && land ? (
         // it comes with the picture: over the lines that stand while that is drawn, there would be two borders, two norths and her map's letters under the title (Fable, Dec 23, 11:25 pm)
-        <div style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
+        <div data-map-frame="" style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
       ) : null}
     </>
   );
