@@ -140,7 +140,9 @@ await withHarness(async (app) => {
 //>   await frame('machina-2560-there');
 //>   ok('D4 a press on a line of another Page takes her there, with Back to the Page she left, and the list still open on the name',
 //>     away[0].includes(ids.one) && away[1] === 'Jory Oake' && away[2] && typeof there === 'string' && there.endsWith('Jory Oake'), { away, there });
-  const LIT = "(() => { const h = CSS.highlights; const words = (n) => (h.get(n) ? Array.from(h.get(n)).map((r) => r.toString()) : []); return [words('wz-said-here'), words('wz-said-other'), String(getSelection())]; })()";
+// (Dec 23, 11:50 pm) the green has a pair of names for a dark page too (reorg/greenLight.ts): the lit words are read under either
+//> const LIT = "(() => { const h = CSS.highlights; const words = (n) => (h.get(n) ? Array.from(h.get(n)).map((r) => r.toString()) : []); return [words('wz-said-here'), words('wz-said-other'), String(getSelection())]; })()";
+  const LIT = "(() => { const h = CSS.highlights; const words = (n) => (h.get(n) ? Array.from(h.get(n)).map((r) => r.toString()) : []); const both = (n) => [...words(n), ...words(n + '-pale')]; return [both('wz-said-here'), both('wz-said-other'), String(getSelection())]; })()";
   await pressLine('Jory came along.');
   const here = await ev(BEFORE), lit = await ev(LIT);
   await frame('machina-2560-pressed');
