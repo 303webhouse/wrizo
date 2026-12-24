@@ -47,6 +47,8 @@
 .wz-map-strip button[aria-disabled='true']{ cursor:default; color:var(--text-mid); }
 .wz-map-strip button[aria-disabled='true'] canvas{ filter:grayscale(1); opacity:.4; outline-color:transparent; }
 .wz-map-strip-note{ max-width:clamp(100px, 5.36vw, 137px); white-space:normal; font-size:11px; }
+/* by night Flux's own sample is dark on the dark strip: a thin line of its own glow round it (Fable, Dec 24, 12:40 am) */
+.wz-map-strip[data-dark] canvas[data-drawn^='flux ']{ box-shadow:0 0 0 1px var(--flux-glow, #00C2FF); }
 
 /* a look with its own paper keeps it by day and by night: her names and places on it take its ink, with a little of its land round them. On Arbor's dark slopes a soft halo
    left a dark name on dark ground: it is a firm edge of the land's own colour now, a tenth of the letters' height, and soft only beyond it (Fable, Dec 23, 10:50 pm) */

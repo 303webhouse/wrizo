@@ -47,7 +47,8 @@ await withHarness(async (app) => {
   const strip = () => q(`(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const R = (e) => e.getBoundingClientRect(); const map = s.parentElement, items = [...s.querySelectorAll('[data-map-pick]')];
     return { keys: items.map((b) => b.dataset.mapPick), checked: items.filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.dataset.mapPick), names: items.map((b) => b.textContent.trim()),
       drawn: items.map((b) => { const c = b.querySelector('canvas'); if (!c.dataset.drawn) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let k = 0; k < d.length; k += 4 * 13) seen.add((d[k] >> 4) * 256 + (d[k + 1] >> 4) * 16 + (d[k + 2] >> 4)); return seen.size; }),
-      small: Math.round(R(items[0].querySelector('canvas')).width), top: Math.round(R(s).top - R(map).top), height: Math.round(R(s).height), wide: Math.round(R(map).width - R(s).width) }; })()`);
+      small: Math.round(R(items[0].querySelector('canvas')).width), top: Math.round(R(s).top - R(map).top), height: Math.round(R(s).height), wide: Math.round(R(map).width - R(s).width),
+      left: Math.round(R(s).left - R(map).left), right: Math.round(R(map).right - R(s).right), menu: (() => { const parts = [...document.querySelectorAll('.wz-sliver[data-open="true"] :is(.wz-sliver-panel, .wz-sliver-grip)')]; return parts.length ? Math.max(0, Math.round(Math.max(...parts.map((e) => R(e).right)) - R(map).left)) : 0; })() }; })()`);   // the open menu with the tab that shuts it
   const drawn = () => until("[...document.querySelectorAll('[data-map-strip] canvas')].length > 1 && [...document.querySelectorAll('[data-map-strip] canvas')].every((c) => c.dataset.drawn)", 'the small pictures', 30000);
 
   const T = '2026-04-01T00:00:00.000Z';
@@ -99,8 +100,11 @@ await withHarness(async (app) => {
   const opened = await drawn();
   const s = await strip();
   await shot('machina-strip-1366');
-  ok('S3: the strip over the top of the map - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
-    opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.wide >= 0 && s.wide <= 4 && s.height >= 100 && s.height <= 140, s);
+  // PARKED - SUPERSEDED (Fable, Dec 24, 12:40 am: the strip gives way to an open menu, so with the Map's own menu open it no longer spans the whole map). The original, verbatim, no longer runs; its successor follows:
+  //   ok('S3: the strip over the top of the map - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
+  //     opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.wide >= 0 && s.wide <= 4 && s.height >= 100 && s.height <= 140, s);
+  ok('S3 [successor]: the strip over the top of the map, beside the open menu to the map\'s far edge - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
+    opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.right >= 0 && s.right <= 4 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, s);
 
   const before = await stored('ms-board');
   await point('[data-map-pick="ink"]');
@@ -186,6 +190,7 @@ await withHarness(async (app) => {
 
 let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
-if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+// PARKED - SUPERSEDED (S3 above is parked now). The original, verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (1 record) - S3 as first written, kept above its successor; it no longer runs');
 console.log(fails === 0 ? `\nMAP-LOOKS-STRIP VERIFY: PASS (${checks.length} checks)` : `\nMAP-LOOKS-STRIP VERIFY: FAIL - ${fails}/${checks.length} failed`);
 process.exit(fails === 0 && checks.length === 9 ? 0 : 1);
