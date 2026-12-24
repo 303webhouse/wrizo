@@ -7,6 +7,8 @@
 //   K5  a long page counts the same, and one key on it is still one line looked at
 //   K6  over thousands of edited texts with figures' lines in them, the server and the desktop never differ
 //   K7  Export adds her figures' words to the words it lifted them from; the Continuity Check asks the same counter
+//   K8  an opener left above a whole block is words, and the lines between are not lost (K6 found it)
+//   K9  the Goal's own count (Machina's Run, Nomad's meter) leaves the marks out too
 // Run: node scripts/harness/figures-count-dec24.mjs   (from apps/desktop; needs no box turn)
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -25,7 +27,7 @@ let failed = 0, total = 0;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail === undefined || pass ? '' : '  ' + detail}`); };
 
 try {
-  const desk = await load("export * from './store/wordCount';", join(DESKTOP, 'src'));
+  const desk = await load("export * from './store/wordCount'; export { countGoalWords } from './store/writingGoal';", join(DESKTOP, 'src'));
   const serv = await load("export { wordCount } from './wordCount';", join(SERVER, 'src'));
   const both = (text) => [desk.wordCount(text), serv.wordCount(text)];
   const says = (text, n) => { const [d, s] = both(text); return d === n && s === n; };
@@ -80,6 +82,11 @@ try {
   const read = (f) => readFileSync(join(DESKTOP, 'src', f), 'utf8');
   const lifted = desk.wordsInFigures ? desk.wordsInFigures(t) : null;
   ok('K7 Export adds her figures\' words to the words it lifted them from, and the Continuity Check asks the same counter', lifted === HERS.table && /wordCount\(files\.bare\)[^;\n]*wordsInFigures\(e\.text/.test(read('reorg/publishing.ts')) && /import \{ wordCount \} from '\.\.\/store\/wordCount'/.test(read('reorg/ContinuityCheck.tsx')), JSON.stringify({ lifted }));
+
+  const stray = [para, '```figure:chart pie', 'one two three', CHART].join('\n');
+  ok('K8 an opener left above a whole block is words, and the lines between are not lost', says(stray, 1000 + 2 + 3 + HERS.chart), JSON.stringify({ got: both(stray), want: 1000 + 2 + 3 + HERS.chart }));
+  const goal = desk.countGoalWords(t);
+  ok('K9 the Goal\'s own count leaves the marks out too', goal === 3 + HERS.table + 2, JSON.stringify({ goal, want: 3 + HERS.table + 2 }));
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; total += 1; }
 
 console.log(`\nFIGURES-COUNT-DEC24 VERIFY: ${failed ? 'FAIL' : 'PASS'} - ${total - failed}/${total}`);

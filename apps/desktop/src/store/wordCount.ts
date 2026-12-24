@@ -21,11 +21,13 @@ const wholePage = (text: string): number => words(withoutListMarkers(wordsOnly(w
 // printed under it) is counted; the fences, the pipes, the file's name and its size are not. Only the app's own forms (store/figures.ts): a pasted pipe table is words, as before. A page with no figure pays two searches for a figure's opening
 // (readFigures' own first line) when it is short, and one look at the first letter of the changed line when it is long. The server's twin: server/src/wordCount.ts (scripts/harness/figures-count-dec24.mjs holds the two equal).
 const inHers = (s: string): number => words(stripMarkers(withoutFontMarks(s)));
-function herWords(f: Figure): number {
+function hersOf(f: Figure): string[] {
   const rows = (f.rows ?? []) as (string[] | { label: string; text: string })[];
-  const hers = [f.caption, ...(f.header ?? []), ...rows.flatMap((r) => (Array.isArray(r) ? r : [r.label, r.text])), ...(colsOf(f) ?? []), f.attrs.find(([k]) => k === 'note')?.[1] ?? ''];
-  return hers.reduce((n, s) => n + inHers(s), 0);
+  return [f.caption, ...(f.header ?? []), ...rows.flatMap((r) => (Array.isArray(r) ? r : [r.label, r.text])), ...(colsOf(f) ?? []), f.attrs.find(([k]) => k === 'note')?.[1] ?? ''];
 }
+const herWords = (f: Figure): number => hersOf(f).reduce((n, s) => n + inHers(s), 0);
+/** A text with each figure's block replaced by her words in it, on one line. The Goal counts by its own rule (a lone mark is not a word there) and reads this, so it leaves a figure's marks out too. */
+export const withFigureWords = (text: string): string => readFigures(text).reverse().reduce((out, f) => out.slice(0, f.start) + hersOf(f).join(' ') + out.slice(f.end), text);
 /** The words she wrote inside the figures of a text (Export lifts the figures out of its words before it counts them, and adds these). */
 export const wordsInFigures = (text: string): number => readFigures(text).reduce((n, f) => n + herWords(f), 0);
 // what a figure changes in a count that took its lines as prose
@@ -74,7 +76,7 @@ function byLine(text: string): number {
     if (!may[i]) continue;
     const end = raw[i].charCodeAt(0) === 96 ? raw.indexOf('```', i + 1) : i;
     const f = end < 0 ? undefined : readFigures(raw.slice(i, end + 1).join('\n'))[0];
-    if (!f) continue;
+    if (!f || f.start !== 0) continue;   // a figure found further in is its own line's to take, not this one's (an opener above a whole block is words)
     total += herWords(f);
     for (; i < end; i += 1) total -= n[i];
     total -= n[end];

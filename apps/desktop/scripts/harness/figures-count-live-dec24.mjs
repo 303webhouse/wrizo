@@ -33,7 +33,9 @@ try {
     await until("!!document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]') && !document.querySelector('.wz-splash')", 'the page', 60000);
     await sleep(1500);
     await app.mouseMove(600, 300); await sleep(600);
-    const onPage = await said('body');
+    // Machina's foot is its Run: "21 / 250", the number alone
+    const run = await ev("(() => { const e = document.querySelector('.machina-run-count'); const m = e && /^(\\d+)\\s*\\/\\s*\\d+$/.exec(e.textContent.trim()); return m ? [{ n: Number(m[1]), in: 'machina-run-count', text: e.textContent.trim() }] : []; })()");
+    const onPage = [...(await said('body') || []), ...run];
     ok('F1 the page says 21 words: her cells and captions, none of the marks', !!onPage && onPage.length > 0 && onPage.every((w) => w.n === 21), onPage);
 
     await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 1500);
