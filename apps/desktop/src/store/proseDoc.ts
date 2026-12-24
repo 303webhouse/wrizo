@@ -4,7 +4,7 @@ import { faceForSlug } from './fontRoster';
 import type { OutFigure } from './figureOut';
 
 // HER PROSE AS A DOCUMENT (D7): the one walk Word and the PDF both read (store/proseDocx.ts writes XML from it, store/prosePdf.ts sets it on pages), laid out as the other formats lay it
-// (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its footnotes at its end, the endnotes after the last, then what she attached.
+// (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its notes, then what she attached. Both files set a footnote at the foot of the page that cites it.
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
@@ -165,6 +165,8 @@ function literal(text: string, face: Face): Block[] {
 
 // footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (reorg/publishingText.ts layNotes' own rule)
 const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
+/** How a real note's reference prints: footnotes 1, 2, 3, endnotes i, ii, iii. */
+export const noteMark = (n: NonNullable<Seg['note']>): string => (n.kind === 'endnote' ? roman(n.id) : String(n.id));
 /** A note as its citations read it: its number as printed, and (where notes are real) the reference its first citation becomes. */
 interface Cite { k: string; ref?: { kind: NoteKind; id: number }; used?: boolean }
 function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boolean): { labels: Map<string, Cite>; foot: Array<{ k: string; note: PubNote }>; end: Array<{ k: string; note: PubNote }>; loose: PubNote[] } {
@@ -187,20 +189,14 @@ function numbered(p: DocxPart, counters: { fn: number; en: number }, real: boole
 const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
 
 /** The document with its notes kept apart, as Word keeps them: `footnotes[i]` and `endnotes[i]` are the words of note i + 1, and the citing stretch in `blocks` carries that number. */
-export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[] }
+export interface DocWithNotes { blocks: Block[]; footnotes: Seg[][]; endnotes: Seg[][]; /** the page setups of the document, in order: a new one wherever a Section differs from the one before; the title and the Plan are the first's, the notes and the attachments the last's */ pages: PageSetup[]; /** the first block after her Sections (what she attached starts there) */ tail: number }
 
 /** The document for the Sections chosen (`ids` null: every one), in the Page's own order, its notes laid as paragraphs (the PDF). Nothing chosen: null. The arguments are Publish's own. */
 export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
   return walk(title, parts, ids, plan, attach, false)?.blocks ?? null;
 }
 
-/** The document and its page setups, notes laid as paragraphs (the PDF): `pages[b.sec ?? 0]` is the setup of block `b`. */
-export function proseLayout(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): { blocks: Block[]; pages: PageSetup[] } | null {
-  const doc = walk(title, parts, ids, plan, attach, false);
-  return doc ? { blocks: doc.blocks, pages: doc.pages } : null;
-}
-
-/** The same document with her footnotes and endnotes as real notes (Word). */
+/** The same document with her footnotes and endnotes as real notes (Word and the PDF): `pages[b.sec ?? 0]` is the setup of block `b`. */
 export function proseDocWithNotes(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): DocWithNotes | null {
   return walk(title, parts, ids, plan, attach, true);
 }
@@ -255,5 +251,5 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   // the title and the Plan go with the first Section's setup, the notes and the attachments with the last's; one setup throughout carries no mark at all
   const last = pages.length - 1;
   body.forEach((b, i) => { if (pages.length === 1) delete b.sec; else if (b.sec === undefined) { b.sec = i >= tail ? last : 0; } });
-  return { blocks: body, footnotes, endnotes, pages };
+  return { blocks: body, footnotes, endnotes, pages, tail };
 }
