@@ -10,7 +10,7 @@ import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { publicationText } from './publishingText';
-import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadPublication, copyPublication } from './publishing';
+import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadPublication, copyPublication, commentsOf } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
@@ -49,6 +49,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [way, setWay] = useState<Way>(() => { const last = exportMemoryOf(entryId).last; return isWay(last) ? last : 'docx'; });
   const [name, setName] = useState(() => exportMemoryOf(entryId).name ?? '');
   const [applyAll, setApplyAll] = useState(false);
+  const [withHers, setWithHers] = useState(() => exportMemoryOf(entryId).comments === true);   // her Comments go with a Word file: off until she turns it on
   const [choosing, setChoosing] = useState(false);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());   // folds she shut: this window's alone
   const [panel, setPanel] = useState<Panel>(null);
@@ -72,10 +73,11 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const chosen = doc ? doc.parts.filter((p) => !off.has(p.id)) : [];
   const none = many && chosen.length === 0;
   const ids = many ? chosen.map((p) => p.id) : null;
+  const offKey = [...off].join(' '), attachKey = [...attached].join(' ');
+  const hers = useMemo(() => (doc ? commentsOf(entryId, doc, off, attached) : { any: false, going: 0 }), [entryId, doc, offKey, attachKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
-  const offKey = [...off].join(' '), attachKey = [...attached].join(' ');
   useEffect(() => {
     let live = true;
     if (way !== 'pdf' || !doc || none) { setPages(null); return undefined; }
@@ -117,7 +119,11 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (before.blocked) return;
     const named = typed ? fileNameBase(typed, own, typed) : undefined;
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = await downloadWord(doc, ids, planNow(), attachNow(), named);
+    if (w === 'docx') {
+      // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
+      const said: string[] = [], marked = withHers ? readPublication(entryId, said) : null;
+      done = await downloadWord(marked ?? doc, ids, planNow(), marked ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named);
+    }
     else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
     else done = await downloadPublication(doc, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
@@ -190,7 +196,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             </div>
           </section>
           <section className="wz-export-how" data-drawn="">
-            <ExportSettings entryId={entryId} doc={doc} way={way} off={off} plan={plan} attached={attached.size} choosing={choosing} setChoosing={setChoosing}
+            <ExportSettings entryId={entryId} doc={doc} way={way} off={off} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
               applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }} />
           </section>
           <section className="wz-export-see">

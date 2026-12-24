@@ -69,6 +69,7 @@
 .wz-export-row{ display:flex; align-items:center; gap:12px; min-height:var(--sz-menu-row-h); }
 .wz-export-row > span:first-child{ margin-right:auto; }
 .wz-export-attached{ color:var(--text-mid); white-space:nowrap; }
+.wz-export-n{ margin-left:6px; color:var(--text-mid); }
 .wz-export-ownline{ margin-top:6px; padding-top:6px; border-top:1px solid var(--ink-border); color:var(--text-mid); }
 .wz-export-note{ margin:4px 0 0; color:var(--text-mid); line-height:1.6; }
 .wz-export-q{ font-size:var(--sz-menu-row-words); }

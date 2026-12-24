@@ -33,9 +33,19 @@ export function pageSetupOf(p?: Partial<PageSetup> | null): PageSetup {
 }
 export const sameSetup = (a: PageSetup, b: PageSetup): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** A stretch of one look. `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
+// HER COMMENTS (EXPORT): each of a Comment's two ends comes in her words as two characters (store/commentAnchors.ts): one of these, then a private-use character that is the Comment's number. Only the Word
+// writer is given words that carry them; it turns each into Word's own comment mark.
+export const CM_OPEN = '\u000E', CM_CLOSE = '\u0010';
+const CM_FIRST = 0xe000;
+export const commentTag = (k: number, end: boolean): string => (end ? CM_CLOSE : CM_OPEN) + String.fromCharCode(CM_FIRST + k);
+export const CM_TAGS = /[\u000E\u0010][\uE000-\uF8FF]/g;
+const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
+
+/** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
+export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
 type NoteKind = 'footnote' | 'endnote';
+/** One end of one of her Comments: a stretch with no words of its own. */
+export interface CommentEnd { k: number; end: boolean }
 /** One paragraph: its lines (joined by a break), and what it is. */
 export interface Block {
   heading?: number;
@@ -64,6 +74,7 @@ export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: numbe
 
 interface Face { font?: string; points?: number }
 const seg = (text: string, face: Face, more: Omit<Seg, 'text' | 'font' | 'points'> = {}): Seg => ({ text, ...(face.font ? { font: face.font } : {}), ...(face.points != null ? { points: face.points } : {}), ...more });
+const commentEnd = (tag: string): CommentEnd => ({ k: tag.charCodeAt(1) - CM_FIRST, end: tag[0] === CM_CLOSE });
 
 /** One line's words (its structure already taken off): the marks the reader accepts become the stretch's look, every marker and escape backslash is gone. A note's private marker becomes its raised number. */
 function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Seg[] {
@@ -89,6 +100,7 @@ function inline(rest: string, face: Face, labels: ReadonlyMap<string, Cite>): Se
     if (c) { flush(); const at = on.indexOf(c); if (at >= 0) on.splice(at, 1); i += closeMark(c).length; continue; }
     const o = opens.get(i);
     if (o) { flush(); on.push(o); i += o.mark.length; continue; }
+    if (rest[i] === CM_OPEN || rest[i] === CM_CLOSE) { flush(); out.push({ ...look(), text: '', cm: commentEnd(rest.slice(i, i + 2)) }); i += 2; continue; }
     if (rest[i] === '\u0001') {
       const end = rest.indexOf('\u0002', i);
       if (end > i) {
@@ -160,7 +172,8 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
 // text that is not prose: its characters exactly as they are, a blank line between paragraphs
 function literal(text: string, face: Face): Block[] {
   const t = text.replace(/\r/g, '').replace(/\s+$/, '');
-  return t ? t.split(/\n{2,}/).map((p) => ({ lines: [[seg(p, face)]] })) : [];
+  const words = (p: string): Seg[] => (CM_SPLIT.test(p) ? p.split(CM_SPLIT).filter(Boolean).map((x) => (CM_SPLIT.test(x) ? seg('', face, { cm: commentEnd(x) }) : seg(x, face))) : [seg(p, face)]);
+  return t ? t.split(/\n{2,}/).map((p) => ({ lines: [words(p)] })) : [];
 }
 
 // footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (reorg/publishingText.ts layNotes' own rule)
