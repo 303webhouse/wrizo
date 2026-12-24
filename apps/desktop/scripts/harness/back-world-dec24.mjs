@@ -55,6 +55,8 @@ await withHarness(async (app) => {
   const PUBLISH = '.reorg-top .desk-mode-strip [data-mode-key="publish"]';
   // Publish up, the Back menu open on Before You Export (its own tab in Machina; folded into the Tutor's tab in Arbor and Flux)
   const back = async () => {
+    // Nomad folds its mode strip: her pointer on the mode that is on opens it (as the themes walk does)
+    if (await ev("document.documentElement.hasAttribute('data-nomad-folds')")) { const p = await at('.reorg-top .desk-mode-strip .desk-mode-tab[aria-selected="true"]'); if (p) { await app.mouseMove(p.x, p.y); await sleep(600); } }
     if (!(await ev("!!document.querySelector('[data-reorg-pub]')"))) await press(PUBLISH, 900);
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 800);
     for (const tab of ['export', 'tutor']) if (!(await ev("!!document.querySelector('[data-back-export]')"))) await ev(`document.getElementById('wz-tutor-tab-${tab}')?.click(); null`), await sleep(600);
