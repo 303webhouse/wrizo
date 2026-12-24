@@ -75,6 +75,8 @@
 :is([data-theme='machina']) .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0; }
 :is([data-theme='machina']) .wz-split-world .wz-world-rule{ left:0; right:0; }
 :is([data-theme='machina']) .wz-split-world .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+/* beside her Page at 1366 the head line holds the three names, 2D, 3D and Look, so the zoom stands on the Map itself, in its corner, as Nomad's does (VISUAL-B; Fable, Dec 24, 12:55 am; world-beside-zoom-dec24.mjs) */
+:is([data-theme='machina']) .wz-split-world .wz-world[data-tier='narrow'] .wz-split-board-bar{ right:6px; top:6px; z-index:3; height:32px; padding:0 4px; background:color-mix(in srgb, var(--ink-900) 88%, transparent); }
 /* the World's row in the Sources list: the list's head, its beside button at its end */
 :is([data-theme='machina']) .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 /* a Card's boxes run to the panel's edge (Fable, Dec 23, 6:49 pm: Also Called stood 81 px wide in a panel of 540) */

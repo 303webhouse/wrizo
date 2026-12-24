@@ -101,4 +101,6 @@
 /* BESIDE HER PAGE (the brief, 3a): no rail and no edge of its own, the split's side is the width it is given */
 :root[data-theme='flux'] .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0; }
 :root[data-theme='flux'] .wz-split-world .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+/* beside her Page at 1366 the head line holds the three names, 2D, 3D and Look, so the zoom stands on the Map itself, in its corner, as Nomad's does (VISUAL-B; Fable, Dec 24, 12:55 am; world-beside-zoom-dec24.mjs) */
+:root[data-theme='flux'] .wz-split-world .wz-world[data-tier='narrow'] .wz-split-board-bar{ right:6px; top:6px; z-index:3; height:32px; padding:0 4px; background:color-mix(in srgb, var(--ink-900) 90%, transparent); }
 :root[data-theme='flux'] .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
