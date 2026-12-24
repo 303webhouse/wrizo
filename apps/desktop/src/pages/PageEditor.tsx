@@ -1121,7 +1121,9 @@ function PageEditorView({ id }: { id: string }) {
           onBlur={() => { setFocused(false); flush(); }}
         />
       ) : built ? (
-        <BuiltList text={listNow()} t={dt} onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
+        <BuiltList text={listNow()} t={dt} onImport={refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+          type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
+          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
           onEdit={() => { setBuiltUndo(null); writeSection(listNow()); }} />
       ) : titleSheet ? (
         <TitlePageSheet
@@ -1174,9 +1176,9 @@ function PageEditorView({ id }: { id: string }) {
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
       {/* her own words in a Sources Section: the one quiet way back to the list that builds itself, asked first (store/builtSources.ts) */}
       {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
-        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true })}>{dt('refsBuildsItself')}</button></div>
+        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
       )}
-      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && !built && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -1320,7 +1322,7 @@ function PageEditorView({ id }: { id: string }) {
   const offered = specialHere === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
-  const offersRefs = specialHere === 'sources' && !!refStyle;
+  const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
   const writeSection = (next: string) => {
     if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
     onTextChange(next);

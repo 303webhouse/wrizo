@@ -1671,6 +1671,7 @@ export const CANONICAL_CHROME = {
   deleteDialogConfirm: 'Delete',
   deleteDialogConfirmTrash: 'Trash',
   deleteDialogConfirmRemove: 'Remove',
+  deleteDialogConfirmReplace: 'Replace',
   deleteDialogDontAsk: "Don't ask me again",
   // DELETE FOR GOOD (docs/plans/delete-for-good.md): Trash's Empty Trash, its question, the quiet line when a page open here was deleted
   // for good on another device (Q3), and the in-app typed confirmation that opens the account-wide paths (change 1)
