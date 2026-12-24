@@ -74,7 +74,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
   };
 
   return (
-    <div ref={tray} className="wz-dice-tray" data-dice-tray="" hidden={!open} style={{ zIndex: zTop, ...(covered.left ? { left: covered.left + 10 } : {}), ...(covered.right ? { right: covered.right + 10 } : {}) }} role="group" aria-label={t('diceDice')} onKeyDown={onKey}>
+    <div ref={tray} className="wz-dice-tray" data-dice-tray="" data-dice-active={tool} hidden={!open} style={{ zIndex: zTop, ...(covered.left ? { left: covered.left + 10 } : {}), ...(covered.right ? { right: covered.right + 10 } : {}) }} role="group" aria-label={t('diceDice')} onKeyDown={onKey}>
       <div className="wz-dice-tools">
         {TOOLS.map(({ id, word }) => {
           const Icon = ICONS[id];

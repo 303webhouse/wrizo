@@ -1,11 +1,17 @@
 // SILHOUETTES: THE TRAY'S STATE, WITHOUT ITS LOOKS (INK, Dec 23; silhouettes brief, section 3 and the 9:05 pm box). PURE: one reducer, so the tray's screen is only a drawing of it and the checks can press everything without a browser.
 // She points at a person (the open Card's Portrait tries it on: tried.ts), presses one (it is the one; its seven parts are shown, each with a padlock), locks a part (Roll Again keeps it and throws the rest), presses a world (a locked part with no place in it is let go),
-// presses a part's picture to pick among all the shapes of that part on the person she has, and goes back one throw with the arrow. Keep is not here: it saves something new and waits for Nick (S1).
+// presses a part's picture (or a colour's swatch) to see the person she has once for each shape (or colour) of it, in the place of the twelve; a press on one takes it and leaves the choices open (a shape she picked by hand locks itself),
+// and the picture pressed again, Escape or Roll Again brings the twelve back with her first among them; and goes back one throw with the arrow. Keep is not here: it saves something new and waits for Nick (S1).
 import { isQuiet, letGo, locksFor, throwTwelve, fits, KINDS, WORLDS, type Kind, type Locks, type Person, type Worlds } from './throw';
 import { SHAPES } from './shapes';
 import { PALETTES } from './palettes';
-import { blackOf, paintLine, pressed, type Palettes, type Press } from './colours';
+import { blackOf, paintLine, pressed, setNameOf, setsFor, worldsOf, type Palettes, type Press } from './colours';
 import type { ShapeSet } from './types';
+
+/** what her small pictures and swatches open: the seven parts, and the three colours (`set` the clothes' colours, `skin`, `tint` the hair's) */
+export type Open = Kind | 'set' | 'skin' | 'tint';
+export const COLOUR_OPENS: readonly Open[] = ['set', 'skin', 'tint'];
+const isKind = (o: Open): o is Kind => !COLOUR_OPENS.includes(o);
 
 export interface TrayState {
   /** the twelve on the sheet */
@@ -22,8 +28,8 @@ export interface TrayState {
   chosen: number | null;
   /** where she is pointing, by hand or by key, or null */
   pointed: number | null;
-  /** the part whose shapes are open to pick from, or null */
-  opened: Kind | null;
+  /** what is open on the sheet in the place of the twelve: a part (its shapes), or a colour (the clothes' set, the skin, the hair), or null */
+  opened: Open | null;
   /** In Color or In Black: black is the start, colour is a press. Every person on the sheet has her colours thrown with her; they show only when this is on */
   colour: boolean;
   /** how many throws so far: the next seed is made from it and the start */
@@ -37,7 +43,9 @@ export type TrayAction =
   | { t: 'lock'; kind: Kind }
   | { t: 'world'; letter: string }
   | { t: 'back' }
-  | { t: 'open'; kind: Kind | null }
+  | { t: 'open'; kind: Open }
+  | { t: 'shut' }
+  | { t: 'anyworld' }
   | { t: 'pick'; kind: Kind; id: string }
   | { t: 'ink' }
   | { t: 'paint'; press: Press }
@@ -58,10 +66,43 @@ function thrown(s: TrayState, keep: Locks, last: Person[], shapes: ShapeSet, pal
 }
 /** Roll Again goes quiet when every part is locked (and a world has not just let one go) */
 export const quiet = (s: TrayState, shapes: ShapeSet = SHAPES): boolean => isQuiet(worldsArg(s), s.locks, shapes);
-/** the person the open Card's Portrait tries on: the one she points at, and nobody once she points away */
-export const triedOf = (s: TrayState): Person | null => { const p = s.pointed !== null ? s.line[s.pointed] ?? null : null; return p && !s.colour ? blackOf(p) : p; };
-/** the sheet as she sees it: in black, nobody has her colours */
+/** the person the open Card's Portrait tries on: the one she points at (in the twelve, or in the choices when they are open), and nobody once she points away */
+export const triedOf = (s: TrayState, shapes: ShapeSet = SHAPES, pal: Palettes = PALETTES): Person | null => { const p = s.pointed !== null ? standing(s, shapes, pal).people[s.pointed] ?? null : null; return p; };
+/** the twelve as she sees them: in black, nobody has her colours */
 export const shown = (s: TrayState): Person[] => (s.colour ? s.line : s.line.map(blackOf));
+
+/** the choices of the open part or colour: the person she has, once for each (whole), the one she has marked, and where "the worlds she pressed" end and "the rest" begin */
+export interface Choices { people: Person[]; ids: string[]; /** the one she has now, or -1 */ now: number; /** where the rest begin (a thin line stands there), or -1 */ split: number }
+export function choicesOf(s: TrayState, shapes: ShapeSet = SHAPES, pal: Palettes = PALETTES): Choices | null {
+  if (s.opened === null || s.chosen === null) return null;
+  const me = s.line[s.chosen], w = worldsArg(s), dress = (p: Person) => (s.colour ? p : blackOf(p));
+  let ids: string[], make: (id: string) => Person, nowId: string, split = -1;
+  if (isKind(s.opened)) {
+    const kind = s.opened, all = options(me, kind, w, shapes), none = all.includes('none'), real = all.filter((id) => id !== 'none');
+    const mine = w ? real.filter((id) => fits({ ...me, [kind]: id }, w, shapes, false)) : real, rest = w ? real.filter((id) => !mine.includes(id)) : [];
+    ids = [...(none ? ['none'] : []), ...mine, ...rest]; split = w && mine.length && rest.length ? (none ? 1 : 0) + mine.length : -1;
+    make = (id) => ({ ...me, [kind]: id } as Person); nowId = me[kind];
+  } else if (s.opened === 'set') {
+    const first = setsFor(pal, worldsOf(me, w, shapes)), at = (q: typeof pal.sets[number]) => String(pal.sets.indexOf(q));
+    ids = [...first.map(at), ...pal.sets.filter((q) => !first.includes(q)).map(at)]; split = first.length < pal.sets.length ? first.length : -1;
+    make = (id) => pressed(me, { set: +id }, pal); nowId = String(pal.sets.findIndex((q) => q.name === setNameOf(me, pal)));
+  } else {
+    const list = s.opened === 'skin' ? [...pal.skin, ...(shapes.faces[me.face]?.beast ? pal.beings : [])] : pal.hair;
+    ids = list; make = (id) => pressed(me, s.opened === 'skin' ? { skin: id } : { hair: id }, pal); nowId = (s.opened === 'skin' ? me.colours?.skin : me.colours?.hair) ?? '';
+  }
+  return { people: ids.map((id) => dress(make(id))), ids, now: ids.indexOf(nowId), split };
+}
+/** what stands on the sheet: the choices when they are open, else the twelve */
+export function standing(s: TrayState, shapes: ShapeSet = SHAPES, pal: Palettes = PALETTES): { people: Person[]; bar: number | null; split: number; choices: Choices | null } {
+  const c = choicesOf(s, shapes, pal);
+  return c ? { people: c.people, bar: c.now >= 0 ? c.now : null, split: c.split, choices: c } : { people: shown(s), bar: s.chosen, split: -1, choices: null };
+}
+/** the twelve come back with her first among them (she is the one she pressed, with every pick of hers) */
+const shut = (s: TrayState): TrayState => {
+  if (s.opened === null) return s;
+  if (s.chosen === null) return { ...s, opened: null, pointed: null };
+  return { ...s, line: [s.line[s.chosen], ...s.line.filter((_, i) => i !== s.chosen)], chosen: 0, pointed: null, opened: null };
+};
 /** the shapes she may pick for one part of a person: every shape of that kind that still goes with the other six in the worlds pressed (`none` where a part may be none) */
 export function options(p: Person, kind: Kind, worlds: Worlds, shapes: ShapeSet = SHAPES): string[] {
   const names = kind === 'build' ? Object.keys(shapes.builds) : Object.keys(shapes[({ face: 'faces', hair: 'hair', beard: 'beards', hat: 'hats', clothes: 'clothes', item: 'items' } as const)[kind]] as object);
@@ -75,10 +116,18 @@ export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, p
       if (quiet(s, shapes)) return s;
       const keep = locksFor(worldsArg(s), s.locks, shapes);
       const line = thrown(s, keep, s.line, shapes, pal);
+      if (s.opened !== null && s.chosen !== null) return { ...s, before: [...s.before, s.line], line: [s.line[s.chosen], ...line.slice(0, line.length - 1)], locks: keep, released: [], chosen: 0, pointed: null, opened: null, count: s.count + 1 };      // choices open: Roll Again brings the twelve back, she herself first, and the rest thrown
       return { ...s, before: [...s.before, s.line], line, locks: keep, released: [], chosen: null, pointed: null, opened: null, count: s.count + 1 };
     }
     case 'point': return s.pointed === a.i ? s : { ...s, pointed: a.i };
-    case 'press': return a.i < 0 || a.i >= s.line.length ? s : { ...s, chosen: a.i, pointed: a.i, opened: null };
+    case 'press': {
+      if (s.opened !== null) {                             // a press on a choice takes it and leaves the choices open
+        const c = choicesOf(s, shapes, pal); if (!c || a.i < 0 || a.i >= c.ids.length) return s;
+        const id = c.ids[a.i], now = { ...s, pointed: a.i };
+        return isKind(s.opened) ? reduce(now, { t: 'pick', kind: s.opened, id }, shapes, pal) : reduce(now, { t: 'paint', press: s.opened === 'set' ? { set: +id } : s.opened === 'skin' ? { skin: id } : { hair: id } }, shapes, pal);
+      }
+      return a.i < 0 || a.i >= s.line.length ? s : { ...s, chosen: a.i, pointed: a.i, opened: null };
+    }
     case 'lock': {
       if (s.chosen === null) return s;                    // a padlock belongs to the picture of a part of the one she pressed
       const next = { ...s.locks };
@@ -97,24 +146,33 @@ export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, p
       const line = s.before[s.before.length - 1];
       return { ...s, line, before: s.before.slice(0, -1), chosen: null, pointed: null, opened: null };
     }
-    case 'open': return s.chosen === null ? s : { ...s, opened: s.opened === a.kind ? null : a.kind };
+    case 'open': {
+      if (s.chosen === null || (!isKind(a.kind) && !s.colour)) return s;        // a colour is opened only in colour
+      return s.opened === a.kind ? shut(s) : { ...s, opened: a.kind, pointed: null };
+    }
+    case 'shut': return shut(s);
+    case 'anyworld': {
+      if (!s.worlds) return s;
+      return { ...s, worlds: '', locks: locksFor(null, s.locks, shapes), released: [] };
+    }
     case 'pick': {
       if (s.chosen === null) return s;
       const now = s.line[s.chosen], next = { ...now, [a.kind]: a.id } as Person;
       if (!options(now, a.kind, worldsArg(s), shapes).includes(a.id)) return s;
       const line = s.line.map((p, i) => (i === s.chosen ? { ...next, colours: p.colours } : p));
-      return { ...s, line, locks: s.locks[a.kind] !== undefined ? { ...s.locks, [a.kind]: a.id } : s.locks, opened: null };     // a part she has locked and then picked is locked to the new one
+      return { ...s, line, locks: { ...s.locks, [a.kind]: a.id }, released: s.released.filter((k) => k !== a.kind) };     // what she picks by hand locks itself (or her first roll would throw it away), and the choices stay open
     }
     case 'arrow': {
       if (!s.line.length) return s;
-      const at = s.pointed === null ? (a.by > 0 ? 0 : s.line.length - 1) : Math.max(0, Math.min(s.line.length - 1, s.pointed + a.by));
+      const n = s.opened !== null && s.chosen !== null ? choicesOf(s, shapes, pal)?.ids.length ?? s.line.length : s.line.length;
+      const at = s.pointed === null ? (a.by > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, s.pointed + a.by));
       return { ...s, pointed: at };
     }
-    case 'ink': return { ...s, colour: !s.colour };
+    case 'ink': return { ...s, colour: !s.colour, opened: s.colour && s.opened !== null && !isKind(s.opened) ? null : s.opened };        // In Black closes the colours' choices: there are none to see
     case 'paint': {
       if (s.chosen === null) return s;                    // a colour belongs to the one she pressed
       const line = s.line.map((p, i) => (i === s.chosen ? pressed(p, a.press, pal) : p));
-      return { ...s, line, colour: true };
+      return { ...s, line, colour: true };                // the choices, if open, stay open
     }
     case 'enter': return s.pointed === null ? s : reduce(s, { t: 'press', i: s.pointed }, shapes, pal);
   }

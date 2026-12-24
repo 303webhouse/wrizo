@@ -62,36 +62,49 @@
 /* a Card opened while the tray is up stands at the Board's right and ends above the tray (Fable, Dec 22, 8:58 pm) */
 .board-popup-backdrop.board-popup-backdrop.wz-pc-beside.wz-card-aside{ bottom:var(--pc-bottom); padding-bottom:0; }
 
-/* SILHOUETTES (INK, Dec 23): the tray's fifth tool, plain until the Wrizors' pictures stand for it. A sheet of paper with twelve people on one ground line, one scale; the pressed one has a brass bar under her feet. The line slides in in .45 s,
-   and not in Minimal (data-distraction-free) or when the computer asks for less motion. Shape names are never drawn: they are for a screen reader only (.wz-ppl-sr). */
-.wz-dice-body[hidden], .wz-dice-end[hidden]{ display:none; }
-.wz-ppl{ flex-direction:column; flex-wrap:nowrap; align-items:stretch; align-content:stretch; gap:8px; }
-.wz-ppl-sheet{ position:relative; display:flex; justify-content:center; height:clamp(120px, 24vh, 210px); background:#FCFBF8; overflow:hidden; cursor:pointer; }
-.wz-ppl-sheet:focus-visible{ outline:1px solid var(--text-hi); outline-offset:2px; }
-.wz-ppl-line{ display:block; width:100%; height:100%; animation:wz-ppl-in .45s ease-out both; }
+/* SILHOUETTES (INK, Dec 23): the tray's fifth tool, arranged as Fable's 11:13 pm (the Wrizors may better it): a sheet of paper over the bar, twelve people on one ground line, one scale. The sheet is 286 tall with an edge of 18 and the bar 64; at 1366: 172, 11 and 44.
+   The pressed one has a brass bar under her feet. The line slides in in .45 s, and not in Minimal (data-distraction-free) or when the computer asks for less motion. Shape names are never drawn: they are for a screen reader only (.wz-ppl-sr). */
+.wz-dice-body[hidden], .wz-dice-end[hidden], .wz-ppl-sheetwrap[hidden]{ display:none; }
+.wz-dice-tray[data-dice-active='people']{ flex-wrap:wrap; --ppl-h:286px; --ppl-edge:18px; --ppl-pic:44px; }
+@media (max-width:1400px){ .wz-dice-tray[data-dice-active='people']{ --ppl-h:172px; --ppl-edge:11px; --ppl-pic:30px; } }
+.wz-ppl-sheetwrap{ order:-1; flex:1 0 100%; position:relative; box-sizing:border-box; padding:var(--ppl-edge, 18px); background:#FCFBF8; }
+.wz-ppl-sheet{ display:flex; height:var(--ppl-h, 286px); overflow-x:auto; overflow-y:hidden; cursor:pointer; background:#FCFBF8; }
+.wz-ppl-sheet:focus-visible{ outline:1px solid #14171A; outline-offset:4px; }
+.wz-ppl-line{ display:block; flex:1 1 100%; height:100%; width:100%; animation:wz-ppl-in .45s ease-out both; }
+.wz-ppl-line.wz-ppl-wide{ flex:none; height:var(--ppl-h, 286px); animation:none; }
 @keyframes wz-ppl-in{ from{ transform:translateX(28px); opacity:0; } to{ transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce){ .wz-ppl-line{ animation:none; } }
 :root[data-distraction-free] .wz-ppl-line{ animation:none; }
 .wz-ppl-ground{ stroke:#14171A; stroke-opacity:.35; stroke-width:2; }
+.wz-ppl-split{ stroke:#14171A; stroke-opacity:.35; stroke-width:2; }
 .wz-ppl-bar{ fill:var(--brass); }
 .wz-ppl-point{ fill:#14171A; fill-opacity:.35; }
 .wz-ppl-tag{ position:absolute; left:8px; top:8px; background:#FCFBF8; }
 .wz-ppl-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.wz-ppl-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
-.wz-ppl-worlds{ display:flex; flex-wrap:wrap; gap:6px; }
-.wz-ppl-tray .wz-ppl-world, .wz-dice-tray .wz-ppl-world, .wz-dice-tray .wz-ppl-ink{ min-height:var(--sz-press-min); padding:2px 10px; background:var(--dice-fill); border:0; border-radius:2px; color:var(--text-mid); }
-.wz-dice-tray .wz-ppl-world:hover, .wz-dice-tray .wz-ppl-ink:hover{ color:var(--text-hi); background:var(--dice-fill-lit); }
-.wz-dice-tray .wz-ppl-world[aria-pressed='true'], .wz-dice-tray .wz-ppl-ink[aria-pressed='true']{ color:var(--text-hi); box-shadow:inset 0 -2px 0 var(--accent-green); }
-.wz-ppl-row-parts .wz-ppl-ink{ margin-left:auto; }
+.wz-ppl{ flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:flex-start; gap:12px 18px; min-height:calc(var(--ppl-pic, 44px) + 20px); }
+.wz-ppl-worldbox{ position:relative; flex:none; }
+.wz-dice-tray .wz-ppl-worldbtn{ min-height:var(--sz-press-min); padding:2px 12px; background:var(--dice-fill); border:0; border-radius:2px; color:var(--text-hi); white-space:nowrap; }
+.wz-dice-tray .wz-ppl-worldbtn:hover, .wz-dice-tray .wz-ppl-worldbtn[aria-expanded='true']{ background:var(--dice-fill-lit); }
+.wz-ppl-worldlist{ position:absolute; left:0; bottom:calc(100% + 8px); z-index:2; display:flex; flex-direction:column; min-width:220px; max-height:calc(var(--ppl-h, 286px) - 8px); overflow-y:auto; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); border-radius:2px; }
+.wz-dice-tray .wz-ppl-world{ min-height:var(--sz-press-min); padding:2px 12px; text-align:left; white-space:nowrap; background:none; border:0; border-radius:0; color:var(--text-mid); }
+.wz-dice-tray .wz-ppl-world:hover{ color:var(--text-hi); background:var(--dice-fill-lit); }
+.wz-dice-tray .wz-ppl-world[aria-selected='true']{ color:var(--text-hi); box-shadow:inset 3px 0 0 var(--accent-green); }
+.wz-ppl-parts{ display:flex; align-items:center; gap:10px; flex:none; }
 .wz-ppl-part{ display:inline-flex; align-items:center; gap:2px; }
-.wz-dice-tray .wz-ppl-partpic, .wz-dice-tray .wz-ppl-shape{ display:flex; align-items:center; justify-content:center; width:46px; height:52px; padding:2px; background:#FCFBF8; border:0; border-radius:2px; color:#14171A; }
-.wz-dice-tray .wz-ppl-partpic[aria-pressed='true'], .wz-dice-tray .wz-ppl-shape[aria-pressed='true']{ box-shadow:0 0 0 2px var(--brass); }
+.wz-dice-tray .wz-ppl-partpic{ display:flex; align-items:center; justify-content:center; width:var(--ppl-pic, 44px); height:var(--ppl-pic, 44px); padding:2px; box-sizing:border-box; background:#FCFBF8; border:0; border-radius:2px; color:#14171A; }
+.wz-dice-tray .wz-ppl-partpic:disabled{ opacity:.55; cursor:default; }
+.wz-dice-tray .wz-ppl-partpic[aria-pressed='true']{ box-shadow:0 0 0 2px var(--brass); }
 .wz-ppl-pic{ display:block; width:100%; height:100%; }
 .wz-ppl-pic > svg{ width:100%; height:100%; display:block; }
-.wz-ppl-none{ font-size:var(--sz-floor); letter-spacing:.08em; text-transform:uppercase; }
-.wz-ppl-shapes{ display:flex; flex-wrap:wrap; gap:6px; }
-.wz-ppl-swatches{ display:inline-flex; flex-wrap:wrap; gap:4px; margin-right:12px; }
-.wz-dice-tray .wz-ppl-sw{ width:18px; height:18px; padding:0; border:1px solid var(--ink-border-strong); border-radius:2px; }
-.wz-dice-tray .wz-ppl-sw[aria-pressed='true']{ box-shadow:0 0 0 2px var(--text-hi); }
+.wz-ppl-dash{ display:block; width:40%; height:2px; background:#14171A; opacity:.45; }
+.wz-dice-tray .wz-ppl-lock{ width:16px; height:var(--ppl-pic, 44px); }
+.wz-ppl-colours{ display:flex; align-items:center; gap:8px; flex:none; }
+.wz-dice-tray .wz-ppl-ink, .wz-dice-tray .wz-ppl-sw{ display:flex; align-items:center; justify-content:center; width:var(--sz-press-min); height:var(--sz-press-min); padding:0; background:var(--dice-fill); border:0; border-radius:50%; color:var(--text-mid); }
+.wz-dice-tray .wz-ppl-sw{ border-radius:2px; }
+.wz-dice-tray .wz-ppl-ink:hover, .wz-dice-tray .wz-ppl-sw:hover{ background:var(--dice-fill-lit); }
+.wz-dice-tray .wz-ppl-ink[aria-pressed='true'], .wz-dice-tray .wz-ppl-sw[aria-pressed='true']{ box-shadow:inset 0 -2px 0 var(--accent-green); }
+.wz-dice-tray .wz-ppl-sw:disabled{ opacity:.55; cursor:default; }
+.wz-ppl-swatches{ display:inline-flex; gap:6px; }
 .wz-dice-tray .wz-ppl-back{ display:flex; align-items:center; justify-content:center; width:var(--sz-press-min); height:var(--sz-press-min); padding:0; background:none; border:1px solid var(--ink-border-strong); border-radius:2px; color:var(--text-mid); }
 .wz-dice-tray .wz-ppl-back:disabled{ opacity:var(--off-word); cursor:default; }
+.wz-ppl-end{ flex-direction:row; align-items:center; }

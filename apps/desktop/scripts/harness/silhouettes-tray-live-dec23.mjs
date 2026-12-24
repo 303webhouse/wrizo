@@ -2,10 +2,11 @@
 //   L1  the tool's files are not loaded until its mark is first pressed; then they are (a Page opened cold loads none of it)
 //   L2  the Board neither moves, resizes nor remounts as the tool opens, is used and shuts; the open tray stays inside the Board's frame and clear of the zoom bar (1366 and 2560)
 //   L3  twelve people stand on one sheet, inside the tray, on one ground line; the Rolled tag stands on it; nobody is pressed and no part has a picture
-//   L4  a press on a person (a real pointer, on her) is the one: a brass bar stands under her feet and only hers; her parts have small pictures, each with a padlock
-//   L5  a part locked holds through Roll Again while the others change; the arrow brings the twelve before back; a world pressed is pressed
+//   L4  a press on a person (a real pointer, on her) is the one: a brass bar stands under her feet and only hers; her seven parts have small pictures, each with a padlock
+//   L5  a part locked holds through Roll Again while the others change; the arrow brings the twelve before back; the worlds are one button and a list: a world pressed is selected, Any World lets them go
 //   L6  the keys: the sheet is one stop (Tab reaches it once), the arrows move a quiet bar, Home and End go to the ends, Enter presses
-//   L7  In Color shows her colours and the colour rows; In Black takes them away again; a press on a clothes colour changes her and nobody else
+//   L7  In Color shows her colours and its three swatches; a swatch opens its colours on the sheet; a press takes one and the choices stay open; the swatch again brings the twelve back with her first; In Color again takes the colours away
+//   L11 a part's picture opens its shapes on the sheet (the person once for each); a press takes one, the choices stay open and the part locks itself; Escape brings the twelve back with her first; the line is sideways to scroll
 //   L8  the line slides in .45 s, and not in Minimal
 //   L9  nothing here is sent: no request of its own is made by any press, and nothing is written to the browser's storage
 //   L10 Escape shuts the tray (and Backspace and Delete never reach the Board's selected Card); back at the Board the tool's last roll is there again at the next press
@@ -41,6 +42,7 @@ async function run(app, width, height) {
   const sheetKey = () => ev(`(() => [...document.querySelectorAll('${SHEET} [data-person]')].map((g) => g.innerHTML.length + ':' + g.getAttribute('transform')).join('|'))()`);
   const bars = () => ev(`(() => ({ bar: [...document.querySelectorAll('${SHEET} .wz-ppl-bar')].map((r) => Math.round(r.getBoundingClientRect().left)), point: [...document.querySelectorAll('${SHEET} .wz-ppl-point')].map((r) => Math.round(r.getBoundingClientRect().left)), feet: [...document.querySelectorAll('${SHEET} [data-person]')].map((g) => Math.round(g.getBoundingClientRect().left)) }))()`);
   const parts = () => ev("[...document.querySelectorAll('[data-ppl-part]')].map((p) => p.getAttribute('data-ppl-part') + (p.querySelector('[data-ppl-lock]') ? ':lock' : ''))");
+  const countP = () => ev(`document.querySelectorAll('${SHEET} [data-person]').length`);
   const SPY = `(() => { window.__calls = []; const note = (url, body) => window.__calls.push({ url: String(url), body: typeof body === 'string' ? body : '' });
     const f = window.fetch; window.fetch = (u, o) => { note(u?.url ?? u, o?.body); return f(u, o); };
     const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return open.apply(this, arguments); }; XMLHttpRequest.prototype.send = function (b) { note(this.__u, b); return send.apply(this, arguments); };
@@ -86,13 +88,13 @@ async function run(app, width, height) {
   const ground = await ev(`document.querySelectorAll('${SHEET} .wz-ppl-ground').length`);
   const inside = await ev(`(() => { const s = document.querySelector(${J(SHEET)}).getBoundingClientRect(); return [...document.querySelectorAll('${SHEET} [data-person]')].every((g) => { const r = g.getBoundingClientRect(); return r.left >= s.left - 2 && r.right <= s.right + 2 && r.top >= s.top - 2 && r.bottom <= s.bottom + 2; }); })()`);
   const tag = await ev("!!document.querySelector('[data-ppl-rolled]') && getComputedStyle(document.querySelector('[data-ppl-rolled]')).display !== 'none'");
-  ok('L3 twelve people on one sheet, all inside it, on one ground line, with the Rolled tag; nobody pressed, no part has a picture', persons === 12 && ground === 1 && inside === true && tag === true && (await bars()).bar.length === 0 && (await parts()).length === 0, { persons, ground, inside, tag, sheet });
+  ok('L3 twelve people on one sheet, all inside it, on one ground line, with the Rolled tag; nobody pressed, and the seven small pictures stand empty and cannot be pressed', persons === 12 && ground === 1 && inside === true && tag === true && (await bars()).bar.length === 0 && (await parts()).length === 7 && (await ev("[...document.querySelectorAll('[data-ppl-pic]')].every((b) => b.disabled)")) === true, { persons, ground, inside, tag, sheet });
 
   // L4
   const b4 = await bars();
   await pressPerson(3);
   const b5 = await bars(), p5 = await parts();
-  ok('L4 a press on her feet is a press on her: one brass bar stands under her and only hers, and her parts have small pictures with a padlock each (Head, Hair, Build, Clothes at least)', b5.bar.length === 1 && Math.abs(b5.bar[0] - b5.feet[3]) <= 6 && p5.length >= 4 && p5.every((q) => q.endsWith(':lock')) && ['face', 'hair', 'build', 'clothes'].every((k) => p5.some((q) => q.startsWith(k + ':'))), { b4, b5, p5 });
+  ok('L4 a press on her feet is a press on her: one brass bar stands under her and only hers, and her seven parts have small pictures (Face, Hair, Beard, Hat, Body, Clothes, In Hand) with a padlock each', b5.bar.length === 1 && Math.abs(b5.bar[0] - b5.feet[3]) <= 6 && p5.length === 7 && p5.every((q) => q.endsWith(':lock')) && J(p5.map((q) => q.split(':')[0])) === J(['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item']), { b4, b5, p5 });
 
   // L5
   const hairBefore = await ev("document.querySelector('[data-ppl-part=\"hair\"] .wz-ppl-pic')?.innerHTML.length ?? -1");
@@ -103,10 +105,17 @@ async function run(app, width, height) {
   const line1 = await sheetKey();
   await press('[data-ppl-back]', 600);
   const line2 = await sheetKey();
+  const listShut = await ev("!document.querySelector('[data-ppl-any]')");
+  await press('[data-ppl-worldbtn]', 300);
+  const listUp = await ev("[...document.querySelectorAll('[role=option][data-ppl-any], [role=option][data-ppl-world]')].length");
   await press('[data-ppl-world="w"]', 250);
-  const world = await ev("document.querySelector('[data-ppl-world=\"w\"]')?.getAttribute('aria-pressed')");
-  ok('L5 a padlock pressed is shut and Roll Again throws a different line; the arrow back brings the line before back; a world pressed is pressed', locked === 'true' && line1 !== line0 && line2 === line0 && world === 'true' && hairBefore !== 0, { locked, same01: line0 === line1, back: line2 === line0, world });
-  await press('[data-ppl-world="w"]', 250);
+  const world = await ev("document.querySelector('[data-ppl-world=\"w\"]')?.getAttribute('aria-selected')");
+  const label = await ev("document.querySelector('[data-ppl-worldbtn]')?.textContent.trim()");
+  await press('[data-ppl-any]', 250);
+  const anyBack = await ev("document.querySelector('[data-ppl-any]')?.getAttribute('aria-selected') === 'true' && !document.querySelector('[data-ppl-world][aria-selected=\"true\"]')");
+  await app.key('Escape'); await sleep(250);
+  const listGone = await ev("!document.querySelector('[data-ppl-any]')"), stillOpen = await trayOpen();
+  ok('L5 a padlock pressed is shut and Roll Again throws a different line; the arrow back brings the line before back; the worlds are one button with a list that is shut until pressed (Any World and thirteen rows), a world pressed is selected and named on the button, Any World lets it go, and Escape shuts the list and not the tray', locked === 'true' && line1 !== line0 && line2 === line0 && listShut === true && listUp === 14 && world === 'true' && /Western/.test(label ?? '') && anyBack === true && listGone === true && stillOpen === true && hairBefore !== -2, { locked, same01: line0 === line1, back: line2 === line0, listShut, listUp, world, label, anyBack, listGone, stillOpen });
 
   // L6
   await ev(`document.querySelector(${J(SHEET)}).blur(); null`);
@@ -125,19 +134,23 @@ async function run(app, width, height) {
   } else ok('L6 the sheet is one stop (Tab reaches it)', false, { stops });
 
   // L7
-  const look0 = await sheetKey();
   await pressPerson(5);
   const before = await ev(`[...document.querySelectorAll('${SHEET} [data-person]')].map((g) => g.innerHTML)`);
+  const swBlack = await ev("document.querySelectorAll('[data-ppl-swatch]').length");
   await press('[data-ppl-ink]', 400);
-  const rows = await ev("[...document.querySelectorAll('[data-ppl-paints] [data-ppl-set]')].length");
+  const sw3 = await ev("[...document.querySelectorAll('[data-ppl-swatch]')].map((b) => b.getAttribute('data-ppl-swatch'))");
   const colourLine = await ev(`[...document.querySelectorAll('${SHEET} [data-person]')].map((g) => g.innerHTML)`);
-  const first = await ev("document.querySelector('[data-ppl-paints] [data-ppl-set]:not([aria-pressed=\"true\"])')?.getAttribute('data-ppl-set') ?? null");
-  await press('[data-ppl-paints] [data-ppl-set]:not([aria-pressed="true"])', 400);
-  const painted = await ev(`[...document.querySelectorAll('${SHEET} [data-person]')].map((g) => g.innerHTML)`);
-  const changed = painted.map((h, i) => h !== colourLine[i]).map((c, i) => (c ? i : -1)).filter((i) => i >= 0);
+  await press('[data-ppl-swatch="set"]', 500);
+  const nSets = await countP(), chosenKind = await ev(`document.querySelector('${SHEET}')?.getAttribute('data-ppl-choices')`), wide = await ev(`!!document.querySelector('${SHEET} .wz-ppl-wide')`);
+  const barAt = await bars(), meAt = barAt.bar.length;
+  const mineBefore = await ev(`document.querySelector('${SHEET} .wz-ppl-bar') ? 1 : 0`);
+  await pressPerson(2, 450);
+  const after1 = await countP(), still = await ev(`document.querySelector('${SHEET}')?.getAttribute('data-ppl-choices')`), barMoved = await bars();
+  await press('[data-ppl-swatch="set"]', 500);
+  const back12 = await countP(), first = await bars(), noChoices = await ev(`!document.querySelector('${SHEET}')?.hasAttribute('data-ppl-choices')`);
   await press('[data-ppl-ink]', 400);
   const black = await ev(`[...document.querySelectorAll('${SHEET} [data-person]')].map((g) => g.innerHTML)`);
-  ok('L7 In Color changes the drawing and shows the colour rows; a clothes colour pressed changes her (the fifth person) and nobody else; In Black takes the colours away and puts the first drawing back', colourLine.some((h, i) => h !== before[i]) && rows >= 3 && J(changed) === J([5]) && J(black) === J(before) && !!first, { rows, changed, first });
+  ok('L7 In Black has no swatches; In Color shows the colours and three swatches (set, skin, tint); a swatch opens its colours on the sheet (the sheet scrolls sideways, her own under the bar); a press takes one and the choices stay open; the swatch again brings the twelve back with her first under the bar; In Color again takes the colours away', swBlack === 0 && J(sw3) === J(['set', 'skin', 'tint']) && colourLine.some((h, i) => h !== before[i]) && nSets >= 10 && chosenKind === 'set' && wide === true && meAt === 1 && after1 === nSets && still === 'set' && barMoved.bar.length === 1 && back12 === 12 && noChoices === true && first.bar.length === 1 && Math.abs(first.bar[0] - first.feet[0]) <= 6 && black.length === 12 && black.some((h, i) => h !== colourLine[i]), { swBlack, sw3, nSets, chosenKind, wide, meAt, after1, still, back12, first, mineBefore });
 
   // L8
   const anim = await ev(`getComputedStyle(document.querySelector('${SHEET} .wz-ppl-line')).animationDuration`);
@@ -145,6 +158,18 @@ async function run(app, width, height) {
   const quietAnim = await ev(`getComputedStyle(document.querySelector('${SHEET} .wz-ppl-line')).animationName`);
   await ev("document.documentElement.removeAttribute('data-distraction-free'); null");
   ok('L8 the line slides in in .45 s, and does not in Minimal', anim === '0.45s' && quietAnim === 'none', { anim, quietAnim });
+
+  // L11
+  await pressPerson(6, 400);
+  await press('[data-ppl-pic="hat"]', 500);
+  const hatN = await countP(), hatKind = await ev(`document.querySelector('${SHEET}')?.getAttribute('data-ppl-choices')`);
+  const scrolls = await ev(`(() => { const e = document.querySelector('${SHEET}'); return e.scrollWidth >= e.clientWidth && getComputedStyle(e).overflowX === 'auto'; })()`);
+  const lockBefore = await ev("document.querySelector('[data-ppl-lock=\"hat\"]')?.getAttribute('aria-pressed')");
+  await pressPerson(Math.min(3, hatN - 1), 450);
+  const lockAfter = await ev("document.querySelector('[data-ppl-lock=\"hat\"]')?.getAttribute('aria-pressed')"), stays = await ev(`document.querySelector('${SHEET}')?.getAttribute('data-ppl-choices')`), hatN2 = await countP();
+  await app.key('Escape'); await sleep(450);
+  const twelve = await countP(), f2 = await bars(), shutTray = await trayOpen();
+  ok('L11 a part\'s picture opens its shapes on the sheet (the person once for each, more than twelve, the sheet scrolls sideways); a press takes one, the choices stay open and the part\'s padlock closes by itself; Escape brings the twelve back with her first under the bar, and does not shut the tray', hatN > 3 && hatKind === 'hat' && scrolls === true && stays === 'hat' && hatN2 === hatN && lockAfter === 'true' && twelve === 12 && f2.bar.length === 1 && Math.abs(f2.bar[0] - f2.feet[0]) <= 6 && shutTray === true, { hatN, hatKind, scrolls, lockBefore, lockAfter, stays, hatN2, twelve, f2, shutTray });
 
   // L9
   const calls = await ev('window.__calls.slice()');

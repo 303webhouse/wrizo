@@ -5,15 +5,13 @@ import type { Kind, Person } from './throw';
 import type { DeskTermId } from '../../store/lexicon/terms';
 
 export const GROUND = 690, HIGH = 720, EDGE = 4, GAP = 24;
+const r1 = (n: number): number => Math.round(n * 10) / 10;
 export const KIND_WORD: Record<Kind, DeskTermId> = { face: 'diceSilFace', hair: 'diceSilHair', beard: 'diceSilBeard', hat: 'diceSilHat', build: 'diceSilBuild', clothes: 'diceSilClothes', item: 'diceSilItem' };
 /** the thirteen worlds, in the order of the letters, each with its word */
 export const WORLD_WORD: Record<string, DeskTermId> = { f: 'diceWorldF', a: 'diceWorldA', m: 'diceWorldM', h: 'diceWorldH', w: 'diceWorldW', n: 'diceWorldN', g: 'diceWorldG', p: 'diceWorldP', c: 'diceWorldC', r: 'diceWorldR', k: 'diceWorldK', t: 'diceWorldT', s: 'diceWorldS' };
 
-/** the small pictures she gets for the one she pressed: Head, Hair, Build and Clothes always; Beard, Hat and Item when she has one (or has locked it) */
-export function visibleKinds(p: Person, locked: ReadonlyArray<Kind>): Kind[] {
-  const always: Kind[] = ['face', 'hair', 'build', 'clothes'], maybe: Kind[] = ['beard', 'hat', 'item'];
-  return [...always, ...maybe.filter((k) => p[k] !== 'none' || locked.includes(k))];
-}
+/** the seven small pictures of the person she has, in the order of the Wrizors' bar: Face, Hair, Beard, Hat, Body, Clothes, In Hand (a part she does not have is an empty picture with a short dash, and can be locked empty) */
+export const PARTS: ReadonlyArray<Kind> = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'];
 
 /** the box of the sheet and each person's place in it (canvas units): the svg is `width` wide and HIGH high, EDGE of ink to spare at each side */
 export function sheetOf(people: Person[]): { x: number[]; from: number[]; to: number[]; width: number; box: string } {
@@ -27,9 +25,10 @@ export function hit(from: number[], to: number[], x: number): number | null {
   return from.length - 1;
 }
 /** the sheet's own svg content: the people, the ground line, the bar under the pressed one and a quiet one under the pointed */
-export function sheetInner(people: Person[], at: ReturnType<typeof sheetOf>, chosen: number | null, pointed: number | null): string {
+export function sheetInner(people: Person[], at: ReturnType<typeof sheetOf>, chosen: number | null, pointed: number | null, split = -1): string {
   const bar = (i: number | null, cls: string, h: number) => (i === null || i >= people.length ? '' : `<rect class="${cls}" x="${at.from[i]}" y="${GROUND + 8}" width="${Math.max(0, at.to[i] - at.from[i])}" height="${h}"/>`);
-  return `<line class="wz-ppl-ground" x1="${-EDGE}" x2="${at.width + EDGE}" y1="${GROUND}" y2="${GROUND}"/>`
+  const cut = split > 0 && split < people.length ? `<line class="wz-ppl-split" x1="${r1((at.to[split - 1] + at.from[split]) / 2)}" x2="${r1((at.to[split - 1] + at.from[split]) / 2)}" y1="40" y2="${GROUND}"/>` : '';      // where the worlds she pressed end and the rest begin
+  return `<line class="wz-ppl-ground" x1="${-EDGE}" x2="${at.width + EDGE}" y1="${GROUND}" y2="${GROUND}"/>${cut}`
     + people.map((p, i) => `<g data-person="${i}" transform="translate(${at.x[i]} 0)">${svg(p, `p${i}`)}</g>`).join('')
     + (pointed !== chosen ? bar(pointed, 'wz-ppl-point', 4) : '') + bar(chosen, 'wz-ppl-bar', 8);
 }
