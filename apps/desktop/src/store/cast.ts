@@ -72,7 +72,8 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
     const mentions = found.flatMap((list, i) => list.filter((m) => mine.has(m.key)).map((m) => ({ ...m, section: sections[i].id })));
     const written = (k: string): string => [p.name, ...others, ...words].find((form) => nameKey(form) === k) ?? p.name;
     const full = mentions.some((m) => m.key === key);
-    const shown = !mentions.length || full ? p.name : capital(written(mentions[0].key));
+    // a Glossary lists the word as her Card has it, however the Page last said it
+    const shown = who === 'word' || !mentions.length || full ? p.name : capital(written(mentions[0].key));
     const said = [...new Set(mentions.map((m) => m.key))].filter((k) => others.some((o) => nameKey(o) === k)).map((k) => capital(written(k)));
     const card = people.get(p.card), choice = choices[p.card];
     const show = Object.fromEntries(PARTS.map((k) => [k, !!choice?.show?.[k]?.on])) as Record<Part, boolean>;
