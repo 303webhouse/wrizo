@@ -1,7 +1,7 @@
 // GRAY, NOT WRITTEN (PRESETS-B; Fable, Dec 24, 9:38 am, the first ten minutes' item 5: "a new Worldbuilding Project's Timeline arrives with one Event Card, empty, with your gray 'What happened here?'"; the same
 // for any of ours that puts numbered words on a Card). Machina; the Projects guide, real clicks.
 //   E1  Worldbuilding: the Timeline Board has one Card, an Event, with no words of the app's on it and the gray question
-//   E2  Memoir: its Timeline and Memory Map Cards are empty with their gray questions; no Card of the new Project says "(1)"
+//   E2  Investigation: its Source Map, Timeline and Fact Check Cards are empty with their gray questions; no Card of the new Project says "(1)"
 //   E3  on the Board the Card shows the gray question
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/gray-events-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
@@ -31,10 +31,10 @@ await withHarness(async (app) => {
     await soft("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
   };
-  const make = async (type) => {
+  const make = async (...path) => {
     if (!(await ev("!!document.querySelector('.wz-reorg-projects')"))) await click('[data-reorg-rail] [data-category=reorg-projects]', 800);
     await click('[data-new=project]', 800);
-    await click(`[data-guide] [data-guide-option=${type}]`, 600);
+    for (const id of path) await click(`[data-guide] [data-guide-option=${id}]`, 600);
     await click('[data-guide] [data-guide-start]', 2200);
     return (await all()).filter((e) => e.pageType === 'board' && e.projectId && !(e.boxes ?? []).some((b) => b.kind === 'board-meta' && b.systemKind));
   };
@@ -55,10 +55,10 @@ await withHarness(async (app) => {
   const face = await ev("(() => { const t = document.querySelector('.board-canvas .board-text[data-prompt]'); return t ? { prompt: t.getAttribute('data-prompt'), words: t.textContent.trim() } : null; })()");
 
   await boot();
-  const memoir = await make('memoir');
-  const made = memoir.flatMap((b) => cards(b));
-  ok('E2: Memoir’s numbered Cards are empty with their gray questions; no Card of the new Project says "(1)"',
-    made.length >= 4 && made.every((c) => !/\(\d+\)/.test(c.text)) && made.filter((c) => c.text === '' && !!c.prompt).length >= 4, { boards: memoir.map((b) => [b.text, cards(b).map((c) => c.text || `gray: ${c.prompt}`)]) });
+  const inquiry = await make('research', 'reporting');
+  const made = inquiry.flatMap((b) => cards(b));
+  ok('E2: Investigation’s numbered Cards are empty with their gray questions; no Card of the new Project says "(1)"',
+    made.length >= 6 && made.every((c) => !/\(\d+\)/.test(c.text)) && made.filter((c) => c.text === '' && !!c.prompt).length >= 6, { boards: inquiry.map((b) => [b.text, cards(b).map((c) => (c.text || `gray: ${c.prompt}`).slice(0, 40))]) });
   ok('E3: on the Board the Card shows the gray question', face?.prompt === 'What happened here?' && face.words === '', face);
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 
