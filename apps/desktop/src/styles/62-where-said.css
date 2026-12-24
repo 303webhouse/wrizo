@@ -100,8 +100,7 @@
 .wz-cc-line{ font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.35; overflow-wrap:anywhere; }
 .wz-cc-old{ display:flex; align-items:center; gap:8px; }
 .wz-cc-oldline{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--said-quiet); }
-/* the foot stands at the menu's foot, over its line; a short answer is held open so the foot is the foot (as "Looks for..." does) */
-.wz-cc[data-cc='before'], .wz-cc[data-cc='result']{ min-height:calc(100vh - 240px); }
+/* the foot stands at the menu's foot, over its line; a short answer is held open to it (reorg/ContinuityCheck.tsx measures the room: `toFoot`) */
 .wz-cc-foot{ position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:auto -14px 0; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.35; }
 .wz-cc-foot p{ margin:0; }
 /* the kind in the page's margin, beside her line */

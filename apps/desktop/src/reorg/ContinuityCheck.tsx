@@ -3,7 +3,7 @@
 //   After: her own lines in pairs under a kind, paper for the Page and card for a Card, each the way to its place. Both Right takes a pair away for good (with its own way back). A line she changes takes its pair away
 //   by itself, two seconds after she stops. The pairs wait while she visits a Card, and go when she opens another Page.
 //   WHAT IS READ AND WHAT MAY COME BACK is store/continuityRead.ts (planRead, guardAnswer); the road and what is kept are TRUST's (store/continuityRoad.ts). PAGE IS PRIMARY: it lives in the Back menu and moves nothing.
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { TutorAgree } from '../components/TutorAgree';
@@ -52,6 +52,14 @@ const Pairs = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden
 const PageMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M4 2h5l3 3v9H4z" /><path d="M9 2v3h3" /></svg>);
 const CardMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2 3.5h12v9H2zM4.5 6.5h7M4.5 9.5h4.5" /></svg>);
 
+/** Holds a short answer open to the menu's own foot, so the foot's line stands there: the room is measured, since each theme's menu begins at its own height. */
+function toFoot(el: HTMLDivElement | null): void {
+  const panel = el?.closest<HTMLElement>('.wz-tutor-panel');
+  if (!el || !panel || !el.parentElement) return;
+  const top = el.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+  el.style.minHeight = `${Math.max(0, Math.floor(panel.clientHeight - top - (parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0)))}px`;
+}
+
 /** The door in Feedback, above Where Did I Say That?: drawn only where there is a road and AI is on. */
 export function ContinuityDoor({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
@@ -80,6 +88,9 @@ function CheckView({ entryId }: { entryId: string }) {
   const [read, setRead] = useState<Read | null>(null);
   const [agreeAsked, setAgreeAsked] = useState(false);
   const [kept, setKept] = useState<Kept[]>([]);
+  const [, again] = useState(0);
+  useEffect(() => { const sized = () => again((n) => n + 1); window.addEventListener('resize', sized); return () => window.removeEventListener('resize', sized); }, []);
+  const held = useCallback((el: HTMLDivElement | null) => toFoot(el), [read, cc.asked, cc.busy, cc.keptOpen, kept, agreeAsked]);   // eslint-disable-line react-hooks/exhaustive-deps
   // what would go is read when the check opens (and on another Section): never on a key
   useEffect(() => {
     const now = readNow(entryId, untitled);
@@ -217,7 +228,7 @@ function CheckView({ entryId }: { entryId: string }) {
     const { sent, total, cutShort } = asked.plan;
     const readLine = sent < total ? fill(t('ccReadLarge'), { page: asked.pageName, a: sent, z: total, c: cutShort }) : sent === 1 ? fill(t('ccReadOne'), { page: asked.pageName }) : fill(t('ccRead'), { page: asked.pageName, n: sent });
     return (
-      <div className="wz-said wz-cc" data-cc="result">
+      <div className="wz-said wz-cc" data-cc="result" ref={held}>
         {head(<><span className="wz-cc-asked">{t('ccAsked')}</span><span className="wz-cc-count">{shown.length === 1 ? t('ccPairOne') : fill(t('ccPairs'), { n: shown.length })}</span></>)}
         {why}
         {shown.length === 0 && <p className="wz-cc-say" data-cc-none="">{t('ccNone')}</p>}
@@ -279,7 +290,7 @@ function CheckView({ entryId }: { entryId: string }) {
   const boardRows = read.scope.boards.map((b) => ({ b, sent: plan.items.filter((i) => i.board === b.id).length, all: large ? planRead([b], []).total : 0 })).filter((r) => r.sent > 0);
   const cutCards = plan.items.filter((i) => i.cut);
   return (
-    <div className="wz-said wz-cc" data-cc="before">
+    <div className="wz-said wz-cc" data-cc="before" ref={held}>
       {head(null)}
       <p className="wz-cc-say">{t('ccFinds')}</p>
       <div className="wz-cc-label">{t('ccSends')}</div>
