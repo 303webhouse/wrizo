@@ -3,7 +3,7 @@
 //   T2  pressed: five lands, one of each shape, the first on the sheet, and nothing saved
 //   T3  pointing at another tries it on and leaving puts the first back; pressing makes it the one; still nothing saved
 //   T4  Randomize brings five others, the arrow the five before
-//   T5  Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
+//   T5b Keep saves exactly the land shown, the tray and the door go, and one Undo takes it back
 //   T6  the tray stands within the Board's window at 1366, clear of an open side menu, and in the middle when the menu is shut
 //   T7  the small lands take the sheet's tone
 //   T10 Keep puts the eleven in her hand, and Undo of the first land puts them away again
@@ -92,14 +92,23 @@ await withHarness(async (app) => {
   await press('[data-terrain-keep]', 600);
   await until("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mt-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held || '').length > 100", 'kept', 8000);
   await sleep(900);
-  // Keep brings the eleven, and the Board gives their column room, so the map is narrower while they stand (the brief, part D): put away, the sheet is read at the width it was shown at
-  await press('[data-draw-close]', 900);
+  // Keep brings the eleven, and the Board gives their column room, so the sheet is drawn again, narrower, while they stand (the brief, part D)
   const kept = await state();
   await shot('kept-1366');
+  {
+    const narrow = await ev("document.querySelector('.board-canvas > [data-map-land]')?.width ?? 0");
+    await press('[data-draw-close]', 900);
+    const wide = await state();
+    console.log(`INFO  the sheet with the eleven out ${narrow} wide, put away ${await ev("document.querySelector('.board-canvas > [data-map-land]')?.width ?? 0")}; its pixels then the ones shown: ${wide.sheet === shown}`);
+  }
   const undid = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
   await sleep(1500);
   const undone = await state();
-  ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
+  // SUCCESSOR (TUTOR-B, Dec 24; Fable, 4:13 am: "give T5 a successor that reads the kept land and not its pixels"): the eleven open beside the sheet now, and it is drawn again, narrower. The old line, verbatim:
+  // PARKED: ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
+  // one of each shape stands in the five, so the kept land's shape names which of them she picked
+  const picked_ = (back.lands.find((l) => l[1] === 'true') ?? [])[0], keptShape = (() => { try { return JSON.parse(kept.stored).shape; } catch { return null; } })();
+  ok('T5b Keep saves the land she picked; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && !!picked_ && keptShape === picked_ && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, picked: picked_, keptShape, tray: kept.tray, undid, after: undone.stored });
 
   // a land is kept (again): nothing is offered over it, the eleven brushes stand, and the dice tray's Terrain tab is the way back to them
   await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1500);
