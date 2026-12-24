@@ -279,7 +279,12 @@ await withHarness(async (app) => {
       if (e.name === 'UpdateLayoutTree' && (e.args?.elementCount ?? 0) > 200) recalc.push([e.args.elementCount, Math.round((e.dur ?? 0) / 1000)]);
       if (/InvalidationTracking/.test(e.name)) count([e.name.replace('InvalidationTracking', ''), d.reason ?? '', d.nodeName ?? '', d.extraData ?? d.changedClass ?? d.changedAttribute ?? d.changedPseudo ?? d.selectorPart ?? ''].join('|'));
     }
-    return { recalc: recalc.slice(0, 6), top: [...tally].sort((a, b) => b[1] - a[1]).slice(0, 14) };
+    // the big one: everything noted against a high element, and what was scheduled, between the press and that recalc
+    const big = events.find((e) => e.name === 'UpdateLayoutTree' && (e.args?.elementCount ?? 0) > 5000);
+    const HIGH = /^(#document|HTML|BODY)|desk-frame|mode-|app-|DIV id='root'/;
+    const high = events.filter((e) => /InvalidationTracking/.test(e.name) && HIGH.test((e.args?.data ?? {}).nodeName ?? '')).map((e) => { const d = e.args.data; return [e.name.replace('InvalidationTracking', ''), d.nodeName, d.reason ?? '', d.changedClass ?? d.changedAttribute ?? d.changedPseudo ?? d.invalidatedSelectorId ?? d.extraData ?? '', d.stackTrace?.[0]?.functionName ?? ''].join('|'); });
+    const reasons = new Map(); for (const [k, n] of tally) { const r = k.split('|').slice(0, 2).join('|'); reasons.set(r, (reasons.get(r) || 0) + n); }
+    return { recalc: recalc.slice(0, 6), stack: (big?.args?.beginData?.stackTrace ?? []).slice(0, 4).map((f) => `${f.functionName}@${String(f.url).split('/').pop()}:${f.lineNumber}`), high: [...new Set(high)].slice(0, 16), reasons: [...reasons].slice(0, 30) };
   })();
   const spent = Object.fromEntries(Object.keys(cAfter).map((k) => [k, k === 'LayoutCount' ? cAfter[k] - cBefore[k] : Math.round((cAfter[k] - cBefore[k]) * 1000)]));
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
