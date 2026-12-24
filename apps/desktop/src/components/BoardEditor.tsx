@@ -84,6 +84,7 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
+import { lookInForce } from '../studio/map/looks/names';
 import { cardSizeVars } from '../store/boardCardSize';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
@@ -1082,7 +1083,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
-  const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
+  const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => setTerrainOpen(true) } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
@@ -1545,7 +1546,7 @@ export function BoardEditor({ id }: { id: string }) {
               tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}
               style={{ position: 'absolute', ...signBox(sign, box, pageWidthPx, boardZoomNow), zIndex: box.z }}>
-              <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} /></Suspense>
+              <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} look={lookInForce(mapLand.tried ?? mapLand.look, theme)} view={mapLand.view} /></Suspense>
               <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
             </div>
           );

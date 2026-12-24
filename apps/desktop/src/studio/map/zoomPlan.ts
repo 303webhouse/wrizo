@@ -10,7 +10,7 @@
 export const STEPS = [100, 80, 64, 51, 41] as const;
 export type Step = (typeof STEPS)[number];
 const SCALE: Record<Step, number> = { 100: 1, 80: 0.8, 64: 0.64, 51: 0.512, 41: 0.4096 };
-export type Look = 'machina' | 'arbor';
+export type Look = 'machina' | 'arbor' | 'flux';
 
 export interface ZoomPlace { id: string; x: number; y: number; width: number; size?: string | null; made: number }
 /** A name that stands: where it is written (`x`, `y` on the picture at this step, held at `anchor`), which of the sides it took, and the room it has (`box`: left, top, right, bottom). */
@@ -25,10 +25,12 @@ type Mark = [number, number, number];
 const MARKS: Record<Look, Record<Size, Mark>> = {
   machina: { none: [6, 6, 6], hamlet: [8, 4, 4], village: [8, 8, 8], town: [12, 8, 8], city: [15, 15, 15], tower: [9, 9, 9], bridge: [13, 5, 5], ruin: [8, 8, 8] },
   arbor: { none: [4, 4, 4], hamlet: [8, 18, 3], village: [17, 29, 3], town: [26, 31, 3], city: [41, 32, 3], tower: [9, 35, 3], bridge: [23, 9, 3], ruin: [18, 26, 3] },
+  // Flux's small wire buildings and points of light (VISUAL-B; studio/map/flux/Sign.tsx)
+  flux: { none: [8, 12, 8], hamlet: [14, 15, 8], village: [19, 22, 8], town: [30, 35, 8], city: [29, 30, 10], tower: [7, 35, 5], bridge: [20, 10, 8], ruin: [16, 15, 6] },
 };
 const DOT: Mark = [3.2, 3.2, 3.2];
-const FONT: Record<Look, number> = { machina: 16, arbor: 22 };
-const grown = (look: Look, s: number): number => (look === 'machina' ? Math.max(s, 0.75) : 1.12 * Math.max(s, 0.55));
+const FONT: Record<Look, number> = { machina: 16, arbor: 22, flux: 19 };
+const grown = (look: Look, s: number): number => (look === 'arbor' ? 1.12 * Math.max(s, 0.55) : Math.max(s, 0.75));
 
 type Box = [number, number, number, number];
 const CELL = 64;
@@ -48,7 +50,8 @@ function shelf<T extends { box: Box }>() {
 }
 
 /** `across` (PRESETS-B; part F, the coast): whether a name's box, in map units, lies across what it should keep off. Such a side is taken only when no other has room */
-export interface ZoomView { look?: Look; frame?: { w: number; h: number }; font?: number; across?: (box: [number, number, number, number], place: ZoomPlace) => boolean }
+/** `scale`: the screen's own, where a look's signs are drawn larger or smaller with the screen, as their names are (VISUAL-B) */
+export interface ZoomView { look?: Look; frame?: { w: number; h: number }; font?: number; scale?: number; across?: (box: [number, number, number, number], place: ZoomPlace) => boolean }
 
 /** The plan at a step (in per cent). A step between two of the five takes the one below. `frame` is the picture's size at 100. */
 export function zoomPlan(places: readonly ZoomPlace[], step: number, view: ZoomView = {}): ZoomPlan {
@@ -64,7 +67,7 @@ export function zoomPlan(places: readonly ZoomPlace[], step: number, view: ZoomV
   for (const at of STEPS) {
     const s = SCALE[at];
     const keeps = (size: Size): boolean => (s > 0.7 ? true : s > 0.55 ? RANK[size] <= Math.max(2, top) : RANK[size] <= Math.max(1, top));
-    const k = (frame.w * s) / 1600, u = grown(look, s);
+    const k = (frame.w * s) / 1600, u = grown(look, s) * (view.scale ?? 1);
     const marks = shelf<{ box: Box; id: string }>(), taken = shelf<{ box: Box }>();
     const sign = new Map<string, Box>();
     for (const { p, size } of list) {
