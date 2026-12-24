@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { Box } from '../../types';
 import { InkTip } from '../../components/ink/InkTip';
 import { generateId } from '../../store/persistence';
-import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
-import { COLOUR_SLOTS, SLOT_WORD } from '../colourSlots';
-import { cleanName, colorSlot } from '../parts';
+import { cleanName } from '../parts';
 import { useRowDrag } from '../useRowDrag';
-import { indentPlanRow, movePlanRow, outdentPlanRow, placePlanRow, planRows } from './planOps';
+import { arrowOp, dragOp, movedRows, withRowAfter, withoutRow, type PresetDraftRow } from './presetRows';
+import { ASK, Glyph, PLUS, PresetColour, PresetRowItem, TRASH, wall } from './PresetRowParts';
 import { GUIDE_TERM } from './SaveAsPreset';
 import { HINT_MAX, NAME_MAX, presetBar, savePreset, updatePreset, type MyPreset, type PresetShape, type SectionForm } from './myPresets';
 
@@ -17,30 +16,15 @@ import { HINT_MAX, NAME_MAX, presetBar, savePreset, updatePreset, type MyPreset,
 // held here: NOTHING is saved until "Save to My Presets", and Cancel drops it. Escape closes only a copy she has not changed, so a stray key never throws away her typing. The rows move by THE PLAN'S OWN RULES
 // (planOps.ts, run over stand-in cards that are never saved): the grip drags, sideways nests, Alt+arrows move and nest. A preset's words are hers, written for the preset: the paste wall stands in every field.
 
-interface Row { id: string; name: string; level: number; ask?: string; colour?: string; sectionKey?: string }
+type Row = PresetDraftRow;
 interface Part { key: string; name: string; level: number; colour?: string; form?: SectionForm }
 interface Draft { name: string; rows: Row[]; parts: Part[] }
 type Picking = { kind: 'row' | 'part'; id: string };
-
-const NONE: ReadonlySet<string> = new Set();
-const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 
 function draftOf(preset: MyPreset | null): Draft {
   const parts: Part[] = (preset?.sections ?? []).map((s) => ({ key: generateId(), name: s.name ?? '', level: s.level, colour: s.colour, form: s.form }));
   const rows: Row[] = (preset?.rows ?? []).map((r) => ({ id: generateId(), name: r.name, level: r.level, ask: r.ask, colour: r.colour, sectionKey: r.section === undefined ? undefined : parts[r.section]?.key }));
   return { name: preset?.name ?? '', rows, parts };
-}
-
-/** The rows as stand-in cards for the Plan's own moves: their order and their nesting, nothing more. */
-function standIns(rows: Row[]): Box[] {
-  const above: string[] = [];
-  return rows.map((r, i) => {
-    const level = Math.max(0, Math.min(r.level, above.length));
-    const parentId = level ? above[level - 1] : undefined;
-    above.length = level;
-    above.push(r.id);
-    return { id: r.id, kind: 'text', x: 0, y: 0, w: 0.3, h: 0.12, z: i + 1, text: r.name, seq: i, ...(parentId ? { parentId } : {}) } as Box;
-  });
 }
 
 /** What the copy would save: unnamed rows left out, levels closed up after them, the grey question only when it says something. */
@@ -60,10 +44,6 @@ function shapeOf(d: Draft, from: MyPreset | null): PresetShape {
   return { sections, ...(from?.setup ? { setup: from.setup } : {}), ...(from?.style ? { style: from.style } : {}), ...(from?.type ? { type: from.type } : {}), rows };
 }
 
-const Glyph = ({ d }: { d: string }) => <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1"><path d={d} /></svg>;
-const PLUS = 'M7 2.5v9M2.5 7h9';
-const TRASH = 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4';
-const ASK = 'M7 1.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM5.5 5.5c0-2 3-2 3 0c0 1.2-1.5 1.2-1.5 2.5M7 9.8v.4';
 const PART = 'M3 1.5h8v11H3zM3 5h8M3 9h8';
 
 export function PresetEditor({ id, preset, onSaved, onClose }: { id: string | null; preset: MyPreset | null; onSaved: (id: string) => void; onClose: () => void }) {
@@ -114,41 +94,20 @@ export function PresetEditor({ id, preset, onSaved, onClose }: { id: string | nu
   const onRow = (rowId: string, what: string): string => `[data-pe-row="${rowId}"] ${what}`;
 
   /** One of the Plan's moves over her rows. A refused move changes nothing. */
-  const move = (op: (cards: Box[]) => Box[]): void => change((d) => {
-    const cards = standIns(d.rows);
-    const next = op(cards);
-    if (next === cards) return d;
-    const byId = new Map(d.rows.map((r) => [r.id, r]));
-    return { ...d, rows: planRows(next, NONE).flatMap((p) => { const r = byId.get(p.boxId); return r ? [{ ...r, level: p.depth }] : []; }) };
-  });
-  const drag = useRowDrag(list, 'data-pe-row', (to) => {
-    if (to.to !== to.from) move((cards) => placePlanRow(cards, to.from, to.to, to.after));
-    else if (Math.abs(to.dx) > 24) move((cards) => (to.dx > 0 ? indentPlanRow : outdentPlanRow)(cards, to.from));
-  });
+  const move = (op: (cards: Box[]) => Box[]): void => change((d) => { const rows = movedRows(d.rows, op); return rows === d.rows ? d : { ...d, rows }; });
+  const drag = useRowDrag(list, 'data-pe-row', (to) => { const op = dragOp(to); if (op) move(op); });
 
-  /** A new empty row: after `afterId` and the rows under it, as its sibling; else at the foot, at the top level. */
   const addRow = (afterId?: string): void => {
     const fresh = generateId();
-    change((d) => {
-      const at = afterId ? d.rows.findIndex((r) => r.id === afterId) : -1;
-      if (at < 0) return { ...d, rows: [...d.rows, { id: fresh, name: '', level: 0 }] };
-      const level = d.rows[at].level;
-      let end = at + 1;
-      while (end < d.rows.length && d.rows[end].level > level) end += 1;
-      return { ...d, rows: [...d.rows.slice(0, end), { id: fresh, name: '', level }, ...d.rows.slice(end)] };
-    });
+    change((d) => ({ ...d, rows: withRowAfter(d.rows, fresh, afterId) }));
     setCurrent(fresh);
     focusNext.current = onRow(fresh, '[data-pe-text]');
   };
   const removeRow = (rowId: string): void => {
-    const at = draft.rows.findIndex((r) => r.id === rowId);
-    if (at < 0) return;
-    const { level, name } = draft.rows[at];
-    let end = at + 1;
-    while (end < draft.rows.length && draft.rows[end].level > level) end += 1;
-    // the rows under it come up a level and stay
-    const rows = [...draft.rows.slice(0, at), ...draft.rows.slice(at + 1, end).map((r) => ({ ...r, level: r.level - 1 })), ...draft.rows.slice(end)];
-    setDraft({ ...draft, rows });
+    const row = draft.rows.find((r) => r.id === rowId);
+    if (!row) return;
+    const { name } = row;
+    setDraft({ ...draft, rows: withoutRow(draft.rows, rowId) });
     setGone({ line: t('myPresetRemoved').replace('{name}', () => cleanName(name) || t('reorgUntitled')), was: draft });
     focusNext.current = '[data-pe-undo]';
   };
@@ -178,8 +137,7 @@ export function PresetEditor({ id, preset, onSaved, onClose }: { id: string | nu
     e.preventDefault();
     e.stopPropagation();
     focusNext.current = onRow(rowId, target.hasAttribute('data-pe-grip') ? '[data-pe-grip]' : target.hasAttribute('data-pe-ask') ? '[data-pe-ask]' : '[data-pe-text]');
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') move((cards) => movePlanRow(cards, rowId, e.key === 'ArrowUp' ? -1 : 1));
-    else move((cards) => (e.key === 'ArrowRight' ? indentPlanRow : outdentPlanRow)(cards, rowId));
+    move(arrowOp(e.key, rowId));
   };
 
   const shape = shapeOf(draft, preset);
@@ -190,30 +148,15 @@ export function PresetEditor({ id, preset, onSaved, onClose }: { id: string | nu
     else if ('why' in done && done.why === 'full') setFull(true);
   };
 
-  const swatches = (here: Picking, colour: string | undefined, name: string) => {
-    const open = picking?.kind === here.kind && picking.id === here.id;
-    const slot = colorSlot(colour);
-    const label = t('myPresetColourOf').replace('{name}', () => name);
-    const pick = (next: string | undefined): void => {
-      if (here.kind === 'row') patchRow(here.id, { colour: next }); else patchPart(here.id, { colour: next });
-      setPicking(null);
-      focusNext.current = here.kind === 'row' ? onRow(here.id, '[data-pe-colour]') : `[data-pe-section="${here.id}"] [data-pe-section-colour]`;
-    };
-    return (
-      <span className="wz-pe-colour">
-        <button type="button" className="wz-pe-square" {...(here.kind === 'row' ? { 'data-pe-colour': slot ?? colour ?? '' } : { 'data-pe-section-colour': slot ?? colour ?? '' })}
-          style={{ background: colour ? presetBar(colour) : 'transparent' }} aria-label={label} data-tip={label} aria-expanded={open} onClick={() => setPicking(open ? null : here)} />
-        {open && (
-          <span className="wz-pe-swatches" role="group" aria-label={label}>
-            {([undefined, ...COLOUR_SLOTS] as const).map((s) => (
-              <button key={s ?? 'none'} type="button" className="reorg-part-swatch" data-colour={s} data-part-colour={s ?? 'none'} data-pe-swatch={s ?? 'none'} aria-pressed={slot === (s ?? null) && (!!s || !colour)}
-                aria-label={t(s ? SLOT_WORD[s] : 'reorgColourNone')} data-tip={t(s ? SLOT_WORD[s] : 'reorgColourNone')} onClick={() => pick(s)} />
-            ))}
-          </span>
-        )}
-      </span>
-    );
-  };
+  const swatches = (here: Picking, colour: string | undefined, name: string) => (
+    <PresetColour mark={here.kind === 'row' ? 'data-pe-colour' : 'data-pe-section-colour'} colour={colour} label={t('myPresetColourOf').replace('{name}', () => name)}
+      open={picking?.kind === here.kind && picking.id === here.id} onToggle={() => setPicking(picking?.kind === here.kind && picking.id === here.id ? null : here)}
+      onPick={(next) => {
+        if (here.kind === 'row') patchRow(here.id, { colour: next }); else patchPart(here.id, { colour: next });
+        setPicking(null);
+        focusNext.current = here.kind === 'row' ? onRow(here.id, '[data-pe-colour]') : `[data-pe-section="${here.id}"] [data-pe-section-colour]`;
+      }} />
+  );
   const named = (word: DeskTermId, name: string): string => t(word).replace('{name}', () => name);
   const colours = new Set(draft.parts.map((p) => p.colour).filter(Boolean)).size;
   const chips = [
@@ -237,28 +180,11 @@ export function PresetEditor({ id, preset, onSaved, onClose }: { id: string | nu
         <div className="wz-pe-body">
           <div className="wz-pe-main">
             <ul ref={list} className="wz-pe-rows">
-              {draft.rows.map((r, i) => {
-                const called = cleanName(r.name) || t('reorgUntitled');
-                return (
-                  <li key={r.id} className="wz-pe-row" data-pe-row={r.id} data-current={current === r.id ? '' : undefined} style={{ marginLeft: r.level * 22 }} {...drag.marks(r.id)} onKeyDown={rowKey(r.id)} onFocus={() => setCurrent(r.id)}>
-                    <span className="wz-pe-line">
-                      <button type="button" className="wz-pe-grip" data-pe-grip="" aria-label={`${t('reorgRowGrip')}: ${i + 1}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.id)}>⠿</button>
-                      {swatches({ kind: 'row', id: r.id }, r.colour, called)}
-                      <input className="wz-pe-text" data-pe-text="" type="text" maxLength={NAME_MAX} autoComplete="off" value={r.name} placeholder={t('myPresetRowName')} aria-label={t('myPresetRowName')}
-                        onChange={(e) => patchRow(r.id, { name: e.target.value })} onPaste={wall} onDrop={wall} />
-                      <span className="wz-pe-level" data-pe-level="">{t('myPresetLevel').replace('{n}', String(r.level + 1))}</span>
-                      <button type="button" className="wz-pe-icon" data-pe-remove="" aria-label={named('myPresetRemove', called)} data-tip={named('myPresetRemove', called)} onClick={() => removeRow(r.id)}><Glyph d={TRASH} /></button>
-                    </span>
-                    {r.ask !== undefined && (
-                      <span className="wz-pe-asking">
-                        <Glyph d={ASK} />
-                        <input className="wz-pe-ask" data-pe-ask="" type="text" maxLength={HINT_MAX} autoComplete="off" value={r.ask} placeholder={t('myPresetAskName')} aria-label={t('myPresetAskName')}
-                          onChange={(e) => patchRow(r.id, { ask: e.target.value })} onPaste={wall} onDrop={wall} />
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
+              {draft.rows.map((r, i) => (
+                <PresetRowItem key={r.id} row={r} at={i} current={current === r.id} called={cleanName(r.name) || t('reorgUntitled')} marks={drag.marks(r.id)} grip={drag.start(r.id)}
+                  colourSquare={swatches({ kind: 'row', id: r.id }, r.colour, cleanName(r.name) || t('reorgUntitled'))} onKey={rowKey(r.id)} onFocus={() => setCurrent(r.id)}
+                  onPatch={(patch) => patchRow(r.id, patch)} onRemove={() => removeRow(r.id)} />
+              ))}
             </ul>
             <div className="wz-pe-adds">
               <button type="button" className="wz-pfs-btn wz-pe-add" data-pe-add-row="" onClick={() => addRow()}><Glyph d={PLUS} />{t('myPresetAddRow')}</button>
