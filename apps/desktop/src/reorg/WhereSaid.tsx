@@ -150,7 +150,8 @@ export function WhereSaidOnCard({ boardId, cardId }: { boardId: string; cardId: 
   );
 }
 
-export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string }) {
+// a named function, not one inside memo(): the hooks scanner starts afresh at each function, and on a Windows checkout would else read the returns above as this one's
+function SaidView({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const projectName = useProjectName();
@@ -294,4 +295,5 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
       </>)}
     </div>
   );
-});
+}
+export const WhereSaid = memo(SaidView);

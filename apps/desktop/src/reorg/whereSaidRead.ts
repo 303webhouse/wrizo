@@ -41,9 +41,9 @@ export function saidKind(boards: readonly BibleBoard[], boardId: string, cardId:
 
 /** The picture on a Card (its picture field), as Story Bible reads it: a file of the same Board. */
 export function saidPicture(boards: readonly BibleBoard[], boardId: string, cardId: string): string | undefined {
-  const boxes = boards.find((b) => b.id === boardId)?.boxes ?? [];
+  const boxes = liveBoxes(boards.find((b) => b.id === boardId)?.boxes);
   const card = boxes.find((b) => b.id === cardId);
-  const value = card ? rowsOfCard([...boxes], card).find((r) => isPictureField(r.id))?.value : undefined;
+  const value = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value : undefined;
   return value && typeof value === 'object' && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
 }
 
