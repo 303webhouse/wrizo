@@ -39,7 +39,7 @@ try {
   // OP1: two hundred people, nine named
   const many = Array.from({ length: 200 }, (_, i) => person(`p${i}`, `Person Num${i}`, `A secret ${i}.`));
   const nine = [person('maren', 'Maren Oake'), person('jory', 'Jory'), person('hull', 'The Hull-Counter'), person('hesper', 'Hesper'), person('dob', 'Dob'), person('ilse', 'Brother Ilse'), person('wen', 'Abbot Wen'), person('pip', 'Pip'), person('sela', 'Sela Oake')];
-  const got = say([...many, ...nine], ['Maren found the tide book. "Move it," said Jory. The hull-counter watched.', 'Hesper and Dob rowed. Brother Ilse prayed.', 'Abbot Wen wrote. Pip ran to Sela Oake.']);
+  const got = say([...many, ...nine], ['Maren found the tide book. "Move it," said Jory. The Hull-Counter watched.', 'Hesper and Dob rowed. Brother Ilse prayed.', 'Abbot Wen wrote. Pip ran to Sela Oake.']);
   ok('C1 (OP1) nine names of two hundred and nine, each as the Page writes it, in the order they first appear', J(got) === J(['Maren', 'Jory', 'The Hull-Counter', 'Hesper', 'Dob', 'Brother Ilse', 'Abbot Wen', 'Pip', 'Sela Oake']), got);
   const two = say([person('maren', 'Maren', 'Harbourmaster of Varn. She drowned Tam.')], ['Maren waited.']);
   ok('C2 (OP2) her Card\'s line stays hers: the name and nothing else', J(two) === J(['Maren']), two);
