@@ -88,6 +88,7 @@ await withHarness(async (app) => {
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoFiles && !!window.wrizoThemePrefs", 'the seams', 30000);
+    await ev("const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); null");
     const added = await ev("(async () => { const k = document.createElement('canvas'); k.width = 300; k.height = 600; const g = k.getContext('2d'); g.fillStyle = '#C5CBD3'; g.fillRect(0, 0, 300, 600); g.fillStyle = '#3A424B'; g.fillRect(40, 20, 220, 560); const blob = await new Promise((res) => k.toBlob(res, 'image/png')); return window.wrizoFiles.addFile(new File([blob], 'odren.png', { type: 'image/png' })); })()");
     drawer = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
       window.wrizoCreateJournalPage({ id: 'cs-p1', text: ${J(PAGE1)}, createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
