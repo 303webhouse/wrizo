@@ -505,7 +505,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
   // a Map Board's kept land lies under her Cards here as on the Board itself (studio/map)
   const land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
-  const onLand = land?.held ? planPlaces(boxes, W, cam.s) : null;
+  const onLand = land?.held ? planPlaces(boxes, W, cam.s, lookInForce(tryLook ?? land?.look, theme)) : null;
   const H = Math.max(W * 0.6, inkFoot, shown.foot, land?.held ? W / 1.6 : 0, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {

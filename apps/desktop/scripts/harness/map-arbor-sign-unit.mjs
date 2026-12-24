@@ -6,7 +6,8 @@
 //   S4  the same name always draws the same town, and another name another
 //   S5  the sign says nothing to a reader (the Card's box names it)
 //   S6  PlaceSign draws Arbor's hand when the map wears Arbor, and Machina's otherwise
-//   S7  Arbor's names are set as the recipe has them, 22 at a 2560 screen, and stand clear of the larger drawing
+//   S7  Arbor's names are set as the recipe has them, 22 at a 2560 screen, where the plan puts them
+//   S8  the plan reckons each look's own signs and letters: a name stands 6 clear of the drawing, in Arbor and in Flux (Fable, Dec 23, 10:55 pm)
 //   F1  Flux's hand: a lit diamond in 2D and one on a stem in 3D; small buildings of lit wire by her Size line (hamlet 2, village 4, town 6, city 9)
 //   F2  PlaceSign draws Flux's hand when the map wears Flux, its names 19 at a 2560 screen
 //   M*  each of these goes red on a sign spoiled on purpose
@@ -43,9 +44,21 @@ const world = (spoil) => {
   };
   const Sign = run(SIGN, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); throw new Error(`the sign imports ${p}`); });
   const Flux = run(FLUX, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); throw new Error(`Flux's sign imports ${p}`); });
+  const plan = run('studio/map/zoomPlan.ts', (p) => { throw new Error(`the plan imports ${p}`); });
+  const card = { id: 'v', kind: 'text', x: 0.3, y: 0.3, w: 0.1, h: 0.05, z: 1, text: 'Varn', cardKind: 'studio-place', fields: { size: 'city' } };
+  const signs = run('store/placeSigns.ts', (p) => {
+    if (p.endsWith('cardKinds')) return { kindsOn: () => [{ id: 'studio-place', name: 'Place', fields: [{ id: 'size', name: 'Size' }] }] };
+    if (p.endsWith('boardLand')) return { landRecord: (l) => l ?? null };
+    if (p.endsWith('boxTombstones')) return { liveBoxes: (b) => b };
+    if (p.endsWith('entryText')) return { plainLines: (t) => t.split('\n') };
+    if (p.endsWith('cardTags')) return { tagsIn: () => [] };
+    if (p.endsWith('zoomPlan')) return plan;
+    throw new Error(`placeSigns imports ${p}`);
+  });
   const stand = { signHalf: (k) => (k === 'city' ? 19.5 : k === 'town' || k === 'bridge' ? 15.5 : k === 'tower' || k === 'ruin' ? 10 : k === 'village' || k === 'hamlet' ? 9 : 6), signScale: () => 1, signShapes: () => [{ what: 'square', x: -4, y: -4, w: 8, h: 8 }] };
-  const Place = run(PLACE, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); if (p.endsWith('placeSigns')) return stand; if (p.endsWith('arbor/Sign')) return Sign; if (p.endsWith('flux/Sign')) return Flux; throw new Error(`PlaceSign imports ${p}`); });
-  return { Sign: Sign.default, Place: Place.default, Flux: Flux.default };
+  const Place = run(PLACE, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); if (p.endsWith('placeSigns')) return stand; if (p.endsWith('arbor/Sign')) return Sign; if (p.endsWith('flux/Sign')) return Flux; if (p.endsWith('zoomPlan')) return plan; throw new Error(`PlaceSign imports ${p}`); });
+  const stands = (kind, hand) => { const meta = { id: 'm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, land: { held: '{}' } }; const got = signs.planPlaces([meta, { ...card, fields: { size: kind } }], 1600, 1, hand).get('v')?.name; return got && got.anchor === 'start' ? got.dx : null; };
+  return { Sign: Sign.default, Place: Place.default, Flux: Flux.default, halves: Sign.ARBOR_HALF, stands };
 };
 
 const draw = (w, props) => renderToStaticMarkup(React.createElement(w.Sign, { name: 'Varn', half: 15.5, k: 1, ...props }));
@@ -62,7 +75,9 @@ const measure = (w) => {
   const blocks = Object.fromEntries(['hamlet', 'village', 'town', 'city'].map((kind) => [kind, count(fx(kind, '3d'), 'fill="#0B2436"')]));
   const fplace = renderToStaticMarkup(React.createElement(w.Place, { place: { sign: { kind: 'town', name: 'Varn' }, dot: false, name: { dx: 20, dy: 0, anchor: 'start' } }, zoom: 1, look: 'flux', view: '3d' }));
   const flux = { flat: fx('plain'), raised: fx('plain', '3d'), blocks, fplace };
-  return { flux, named, houses, flat, raised, same: strip(a) === strip(b), other: strip(a) !== strip(c), hidden: [flat, raised, a].every((s) => /<svg[^>]*aria-hidden="true"/.test(s)), arbor: place('arbor'), machina: place('machina') };
+  const kinds = ['hamlet', 'village', 'town', 'city', 'tower', 'bridge', 'ruin'];
+  const room = Object.fromEntries(kinds.map((kind) => [kind, [w.stands(kind, 'arbor'), w.halves?.[kind], w.stands(kind, 'flux'), w.stands(kind, 'machina')]]));
+  return { room, flux, named, houses, flat, raised, same: strip(a) === strip(b), other: strip(a) !== strip(c), hidden: [flat, raised, a].every((s) => /<svg[^>]*aria-hidden="true"/.test(s)), arbor: place('arbor'), machina: place('machina') };
 };
 const Q = {
   s1: (m) => !/radialGradient/.test(m.flat) && count(m.flat, '<circle') === 2 && /radialGradient/.test(m.raised),
@@ -71,7 +86,8 @@ const Q = {
   s4: (m) => m.same && m.other,
   s5: (m) => m.hidden,
   s6: (m) => /data-sign-hand="arbor"/.test(m.arbor) && !/data-sign-hand/.test(m.machina) && /wz-place-sign/.test(m.machina),
-  s7: (m) => m.named[1] === '16 at 20' && m.named[0].startsWith('22 at ') && parseFloat(m.named[0].split(' at ')[1]) > 25,
+  s7: (m) => m.named[1] === '16 at 20' && m.named[0] === '22 at 20',
+  s8: (m) => Object.values(m.room).every(([arbor, half, flux, machina]) => arbor !== null && half > 0 && arbor >= half + 5.5 && flux !== null && machina !== null) && m.room.city[2] >= 34 && m.room.ruin[2] >= 21 && m.room.city[3] < m.room.city[0],
 };
 const r0 = null;
 Q.f1 = (m) => /M-7 0L0 -7/.test(m.flux.flat) && !/V-30/.test(m.flux.flat) && /V-30/.test(m.flux.raised) && m.flux.blocks.hamlet === 2 && m.flux.blocks.village === 4 && m.flux.blocks.town === 6 && m.flux.blocks.city === 9;
@@ -83,7 +99,8 @@ ok(Q.s3(r), 'S3 a tower stands from village up, none in a hamlet', JSON.stringif
 ok(Q.s4(r), 'S4 the same name draws the same town, another name another', `same ${r.same}, other ${r.other}`);
 ok(Q.s5(r), 'S5 the sign says nothing to a reader', '');
 ok(Q.s6(r), 'S6 PlaceSign draws Arbor\'s hand when the map wears Arbor, Machina\'s otherwise', '');
-ok(Q.s7(r), 'S7 Arbor\'s names are 22 at a 2560 screen and stand clear of its larger drawing; Machina\'s are as they were', r.named.join(' | '));
+ok(Q.s7(r), 'S7 Arbor\'s names are 22 at a 2560 screen, where the plan puts them; Machina\'s are as they were', r.named.join(' | '));
+ok(Q.s8(r), 'S8 the plan reckons each look\'s signs: a name stands clear of the drawing in Arbor and in Flux, and Machina\'s is as it was', JSON.stringify(r.room));
 
 ok(Q.f1(r), 'F1 Flux: a lit diamond in 2D, on a stem in 3D, and lit wire buildings by her Size line', JSON.stringify(r.flux.blocks));
 ok(Q.f2(r), 'F2 PlaceSign draws Flux\'s hand when the map wears Flux, its names 19 at a 2560 screen', '');
@@ -98,6 +115,7 @@ const mutants = [
   ['M5 the sign read aloud', 's5', { file: SIGN, from: 'aria-hidden="true" style={{ overflow', to: 'style={{ overflow' }],
   ['M6 the look not heeded', 's6', { file: PLACE, from: "const arbor = look === 'arbor'", to: "const arbor = look === 'nothing'" }],
   ['M7 Arbor named like the rest', 's7', { file: PLACE, from: 'lettering = arbor ? 22 : flux ? 19 : 16', to: 'lettering = 16' }],
+  ['M10 the plan not told the look', 's8', { file: 'store/placeSigns.ts', from: "const look = hand === 'arbor' || hand === 'flux' ? hand : 'machina';", to: "const look = 'machina';" }],
 ];
 for (const [name, key, spoil] of mutants) {
   let red = false, why = '';

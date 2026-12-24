@@ -12,13 +12,12 @@ export interface FluxSignProps {
   /** half the sign's own width, as the Board lays it, and the screen's scale over the zoom */
   half: number;
   k: number;
+  /** how much the drawing shrinks with the map, zoomed out */
+  shrink?: number;
 }
 
 const HI = '#A9ECFF', WIRE = '#7FE3FF', DARK = '#0B1624';
 const f = (v: number): string => v.toFixed(1);
-
-/** how far to each side the drawing reaches at k = 1, so its name can stand clear of it */
-export const fluxReach = (kind: SignKind): number => (kind === 'city' ? 34 : kind === 'town' ? 32 : kind === 'bridge' ? 20 : kind === 'village' ? 20 : kind === 'hamlet' ? 15 : 9);
 
 const glow = (r: number) => <circle r={r} fill={HI} fillOpacity={0.5} style={{ filter: 'blur(2.4px)' }} />;
 /** where, and nothing about what */
@@ -52,7 +51,7 @@ const BLOCKS: Partial<Record<SignKind, [number, number, number, number][]>> = {
   tower: [[0, -2, 8, 30]],
 };
 
-export default function FluxSign({ kind, view, dot, half, k }: FluxSignProps) {
+export default function FluxSign({ kind, view, dot, half, k, shrink = 1 }: FluxSignProps) {
   const side = half * 2 * k;
   let drawing: ReactNode;
   if (dot || kind === 'plain') drawing = point(view, !!dot);
@@ -61,7 +60,7 @@ export default function FluxSign({ kind, view, dot, half, k }: FluxSignProps) {
   else drawing = (BLOCKS[kind] ?? []).map((b, i) => block(b[0], b[1], b[2], b[3], i));
   return (
     <svg className="wz-place-sign wz-place-sign--flux" data-sign-hand="flux" viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} width={side} height={side} aria-hidden="true" style={{ overflow: 'visible' }}>
-      <g style={kind === 'plain' || dot ? undefined : { filter: 'drop-shadow(0 0 2.5px #2AB8F0)' }}>{drawing}</g>
+      <g transform={dot || shrink === 1 ? undefined : `scale(${shrink.toFixed(3)})`} style={kind === 'plain' || dot ? undefined : { filter: 'drop-shadow(0 0 2.5px #2AB8F0)' }}>{drawing}</g>
     </svg>
   );
 }

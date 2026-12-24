@@ -14,13 +14,13 @@ export interface ArborSignProps {
   /** half the sign's own width, as the Board lays it, and the screen's scale over the zoom */
   half: number;
   k: number;
+  /** how much the drawing shrinks with the map, zoomed out */
+  shrink?: number;
 }
 
 const f = (v: number): string => v.toFixed(1);
-/** Arbor's hand is larger than Machina's squares, as the Wrizors drew it (pins a little over, towns about half again) */
-const HAND = 1.3;
-/** how far to each side the drawing reaches at k = 1, so its name can stand clear of it (`half`: the sign's own box, as the Board lays it) */
-export const arborReach = (kind: SignKind, half: number): number => (kind === 'plain' ? 9 : kind === 'tower' ? 8 : kind === 'bridge' || kind === 'ruin' ? half + 3 : half + 4) * HAND;
+/** half the width each sign is drawn, at a 2560 screen: the Wrizors' own, which the names' plan reckons with (studio/map/zoomPlan.ts, Arbor's marks) */
+export const ARBOR_HALF: Partial<Record<SignKind, number>> = { hamlet: 9, village: 19, town: 29, city: 46, tower: 10, bridge: 26, ruin: 20 };
 /** the same numbers for the same name, on every device */
 function dice(name: string): () => number {
   let h = 2166136261;
@@ -90,7 +90,7 @@ function town(P: Hand, kind: SignKind, name: string): { wide: number; drawing: R
   });
   const drawing = <>
     {bits.sort((a, b) => a.depth - b.depth).map((b) => b.node)}
-    <path d={[0, 1, 2, 3].map((i) => `M${f(wide * 0.46 + i * 1.7)} ${f(base - (3.4 - i * 0.7))}l3.4 ${f(3.6 - i * 0.5)}`).join('')} stroke={P.ink} strokeWidth={0.7} strokeLinecap="round" />
+    <path d={[0, 1, 2, 3].map((i) => `M${f(wide * 0.36 + i * 1.7)} ${f(base - (3.4 - i * 0.7))}l3.4 ${f(3.6 - i * 0.5)}`).join('')} stroke={P.ink} strokeWidth={0.7} strokeLinecap="round" />
     <circle r={2.7} fill={P.cream} stroke={P.ink} strokeWidth={1.4} /><circle r={0.9} fill={P.ink} />
   </>;
   return { wide, drawing };
@@ -110,18 +110,18 @@ const ruin = (P: Hand) => <g stroke={P.ink} strokeWidth={0.95} strokeLinejoin="r
   <circle r={2.7} fill={P.cream} strokeWidth={1.4} />
 </g>;
 
-export default function ArborSign({ kind, name, view, dot, half, k }: ArborSignProps) {
-  const id = `wzpin${useId().replace(/[^a-zA-Z0-9]/g, '')}`, P = view === '3d' ? RAISED : FLAT, side = half * 2 * k;
+export default function ArborSign({ kind, name, view, dot, half, k, shrink = 1 }: ArborSignProps) {
+  const id = `wzpin${useId().replace(/[^a-zA-Z0-9]/g, '')}`, P = view === '3d' ? RAISED : FLAT, side = half * 2 * k, wide = ARBOR_HALF[kind] ?? 0;
   let drawing: ReactNode, scale = 1;
   if (dot) drawing = ring(P, 3.8);
-  else if (kind === 'plain') drawing = view === '3d' ? <Pin id={id} /> : ring(P);
-  else if (kind === 'tower') drawing = <>{tower(P, 0, -5, 5.4, 25, false, 't')}<path d="M-1.7 -5V-9.2a1.7 1.7 0 0 1 3.4 0V-5Z" fill={P.ink} /><circle r={2.7} fill={P.cream} stroke={P.ink} strokeWidth={1.4} /></>;
-  else if (kind === 'bridge') { drawing = bridge(P); scale = (half * 2 + 6) / 46; }
-  else if (kind === 'ruin') { drawing = ruin(P); scale = (half * 2 + 6) / 30; }
-  else { const t = town(P, kind, name); drawing = t.drawing; scale = (half * 2 + 8) / Math.max(t.wide, 16); }
+  else if (kind === 'plain') { drawing = view === '3d' ? <Pin id={id} /> : ring(P); scale = view === '3d' ? 1.12 : 1.1; }
+  else if (kind === 'tower') { drawing = <>{tower(P, 0, -5, 5.4, 25, false, 't')}<path d="M-1.7 -5V-9.2a1.7 1.7 0 0 1 3.4 0V-5Z" fill={P.ink} /><circle r={2.7} fill={P.cream} stroke={P.ink} strokeWidth={1.4} /></>; scale = wide / 7.2; }
+  else if (kind === 'bridge') { drawing = bridge(P); scale = wide / 23.5; }
+  else if (kind === 'ruin') { drawing = ruin(P); scale = wide / 17.5; }
+  else { const t = town(P, kind, name); drawing = t.drawing; scale = wide / (t.wide / 2 + 2); }
   return (
     <svg className="wz-place-sign wz-place-sign--arbor" data-sign-hand="arbor" viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} width={side} height={side} aria-hidden="true" style={{ overflow: 'visible' }}>
-      <g transform={`scale(${(scale * (dot ? 1 : HAND)).toFixed(3)})`}>{drawing}</g>
+      <g transform={`scale(${(scale * (dot ? 1 : shrink)).toFixed(3)})`}>{drawing}</g>
     </svg>
   );
 }
