@@ -103,7 +103,8 @@ import { usePlace } from '../store/usePlace';
 import { sectionsOf } from '../store/place';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
-import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
+import { VISUAL_PRESETS, visualArrival, visualRowOf, visualRowsFor, type VisualRow } from '../decks/visual';
+import { dealParts, herScenes, herSections, missingParts, PART_SHEETS } from '../store/dealPages';
 import { PEOPLE_PRESET, PLACES_PRESET } from '../decks/people';
 import { withPeopleKinds, withPlaces, hasPlaceCard } from '../store/peopleKinds';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
@@ -975,8 +976,25 @@ export function BoardEditor({ id }: { id: string }) {
     requestBoardInk(born.id);
     navigate(routeForEntry(born), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
   };
+  // DEAL FROM HER PAGES (store/dealPages.ts): her Project's Sections, or her screenplay's scenes, and those of them with no Sheet on this Board yet
+  const herPages = (scenes: boolean) => {
+    const drawer = project?.drawerId;
+    const parts = drawer ? (scenes ? herScenes : herSections)(drawer, t('reorgUntitled')) : [];
+    return { parts, missing: missingParts(parts, boxesRef.current, scenes) };
+  };
   const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
     if (row.preset === 'map') { arriveMap(); return; }
+    if (answers.sure === 'no') return;
+    if (answers.pages === 'hers' || answers.frames === 'hers') {
+      const made = dealParts(herPages(row.preset === 'storyboard').missing, PART_SHEETS[row.preset], boxesRef.current, boardStrokes, new Date().toISOString(), generateId);
+      if (!made.length) return;
+      const next = [...boxesRef.current, ...made];
+      boxesRef.current = next;
+      setBoxes(next);
+      landingRef.current = null;
+      setBoardMode('open');
+      return;
+    }
     const { boxes: newBoxes, strokes: newStrokes } = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
     const next = [...boxesRef.current, ...newBoxes];
     boxesRef.current = next;
@@ -1958,7 +1976,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} places={places} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

@@ -130,8 +130,9 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   };
 
   const advance = (deck: DeckDefinition, index: number, answers: DeckAnswers) => {
-    if (index + 1 < deck.questions.length) {
-      setStep({ kind: 'question', deck, index: index + 1, answers, note: null });
+    const next = deck.questions.findIndex((q, i) => i > index && (!q.onlyIf || q.onlyIf.options.includes(answers[q.onlyIf.question])));
+    if (next > 0) {
+      setStep({ kind: 'question', deck, index: next, answers, note: null });
       return;
     }
     onDeal(deck, answers);
@@ -186,8 +187,8 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
                 <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
               </div>
               <div className="deck-wizard-body">
-                <div className="deck-wizard-question">{t(question.promptTerm)}</div>
-                <div className="deck-wizard-options" role="group" aria-label={t(question.promptTerm)}>
+                <div className="deck-wizard-question">{question.prompt ?? t(question.promptTerm)}</div>
+                <div className="deck-wizard-options" role="group" aria-label={question.prompt ?? t(question.promptTerm)}>
                   {question.options.map(option => (
                     <button
                       key={option.id}
@@ -197,7 +198,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
                       aria-pressed={answers[question.id] === option.id}
                       onClick={() => pickOption(deck, index, answers, question.id, option.id, option.noteTerm)}
                     >
-                      {t(option.labelTerm)}
+                      {option.label ?? t(option.labelTerm)}
                     </button>
                   ))}
                 </div>
