@@ -30,13 +30,33 @@ export function addBlankSource(pageId: string, boardId: string | null, name: str
   return { boardId: board.id, boxId: card.id };
 }
 
-export function addReferenceBoard(pageId: string, cards: readonly { text: string; ref: Reference | null }[], name: string, say: (k: DeskTermId) => string): string | null {
+/** What a sources Card is made from: its words, the reference that came with it (a Source Card's boxes), or a picture's own file, which leaves it a Photo Card and no source. */
+export interface NewSourceCard { text: string; ref: Reference | null; file?: string; w?: number; h?: number }
+
+/** One more Card on her sources Board, under what stands there. */
+export function addSourceCard(boardId: string, card: NewSourceCard, say: (k: DeskTermId) => string): string | null {
+  const board = getJournalEntry(boardId);
+  if (!board || board.pageType !== 'board') return null;
+  const standing = liveBoxes(board.boxes);
+  const box: Box = { id: generateId(), kind: 'text', x: colX(0, COLS), y: standing.reduce((m, b) => Math.max(m, b.y + b.h), 0) + 0.02, w: card.w ?? colWidth(COLS), h: card.h ?? CARD_H, z: standing.reduce((m, b) => Math.max(m, b.z), 0) + 1, text: card.text, ...(card.file ? { file: card.file } : {}), updatedAt: new Date().toISOString() };
+  let boxes: Box[] = [...(board.boxes ?? []), box];
+  if (!card.file) {
+    boxes = withCardKind(withSourceKind(boxes, say, new Date().toISOString()), box.id, SOURCE_KIND_ID);
+    for (const [field, value] of Object.entries(card.ref ? sourceValues(card.ref) : {})) boxes = withCardValue(boxes, box.id, field, value);
+  }
+  saveJournalEntry({ ...board, boxes });
+  flushNow();
+  return box.id;
+}
+
+export function addReferenceBoard(pageId: string, cards: readonly NewSourceCard[], name: string, say: (k: DeskTermId) => string): string | null {
   const page = getJournalEntry(pageId);
   if (!page || !cards.length) return null;
-  const made: Box[] = cards.map((c, i) => ({ id: generateId(), kind: 'text', x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: colWidth(COLS), h: CARD_H, z: i + 1, text: c.ref ? c.text.split('\n')[0] : c.text }));   // filled boxes say the rest: the words are the title (Fable, Dec 23, 7:22 am)
+  const made: Box[] = cards.map((c, i) => ({ id: generateId(), kind: 'text', x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: c.w ?? colWidth(COLS), h: c.h ?? CARD_H, z: i + 1, text: c.ref ? c.text.split('\n')[0] : c.text, ...(c.file ? { file: c.file } : {}) }));   // filled boxes say the rest: the words are the title (Fable, Dec 23, 7:22 am)
   // each is a Source Card: what the file gave goes in its boxes; a line she pasted has none, and nothing is guessed into them (store/sourceKind.ts)
   let boxes = withSourceKind(made, say, new Date().toISOString());
   cards.forEach((c, i) => {
+    if (c.file) return;
     boxes = withCardKind(boxes, made[i].id, SOURCE_KIND_ID);
     for (const [field, value] of Object.entries(c.ref ? sourceValues(c.ref) : {})) boxes = withCardValue(boxes, made[i].id, field, value);
   });
