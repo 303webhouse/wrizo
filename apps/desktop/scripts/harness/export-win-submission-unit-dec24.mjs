@@ -8,6 +8,7 @@
 //   U7  a book's PDF: no number on the Title Page, chapter one a third of the way down and numbered 1
 //   U8  the Word file: its page, its spacing, its head, its two parts for a book
 //   U9  the Word file in Courier Prime, with the face a computer without it uses
+//   U10 a book's Front Matter, Back Matter, Dedication and Epigraph print their words on a page of their own, never their Section's name
 //   C1  the ordinary Word file's parts are byte for byte what they were
 //   C2  the ordinary PDF is byte for byte what it was
 // Run: node scripts/harness/export-win-submission-unit-dec24.mjs (from apps/desktop)
@@ -20,7 +21,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), DESKTOP = path.resolv
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const SRC = path.join(DESKTOP, 'src');
 const checks = [];
-const NAMES = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'C1', 'C2'];
+const NAMES = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'C1', 'C2'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: JSON.stringify(detail) });
 const done = () => {
   for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
@@ -136,6 +137,12 @@ const run = async () => {
   const bflat = bm.doc.blocks.map((b) => `${b.sec}${b.fresh ? '*' : ''}${b.place ? `(${b.place})` : ''}${text(b).slice(0, 14)}`);
   ok('U4', bm.doc.blocks[0].sec === 0 && bm.doc.blocks[1].sec === 0 && bm.doc.blocks.slice(2).every((b) => b.sec === 1)
     && bm.doc.blocks.filter((b) => b.fresh).map(text).join('|') === 'Chapter 1|Chapter 2' && bm.doc.blocks.filter((b) => text(b) === 'Chapter 1').length === 1, { bflat });
+
+  // U10
+  const fm = N.manuscript([part('f', 'Front Matter', '>< For my mother.'), part('d', 'Dedication', 'To the harbour.'), ...BOOK, part('z', 'Back Matter', 'She still walks the flats.')], null, { ...front, book: true });
+  const named = fm.doc.blocks.map(text), fresh = fm.doc.blocks.filter((b) => b.fresh).map(text);
+  ok('U10', !named.some((s) => /^(front matter|back matter|dedication|epigraph)$/i.test(s)) && JSON.stringify(fresh) === JSON.stringify(['For my mother.', 'To the harbour.', 'Chapter 1', 'Chapter 2', 'She still walks the flats.'])
+    && fm.doc.blocks.filter((b) => b.fresh).every((b) => b.place === 'chapter'), { fresh, named: named.slice(0, 8) });
 
   // U5, U6
   const tinos = await N.tinosPdfFonts();

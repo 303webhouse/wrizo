@@ -62,6 +62,9 @@ function paragraphs(b: Block): Block[] {
 /** The manuscript's one page setup (a book has it twice: its Title Page's, and its chapters'). */
 const SETUP: PageSetup = { margins: 'normal', lineSpacing: 2, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 
+/** A book's Sections a manuscript never names (a Novel begins with "Front Matter"): their words stand on a page of their own. */
+const UNNAMED = /^(?:front matter|back matter|dedication|epigraph)$/i;
+
 /** The manuscript for the Sections chosen (`ids` null: every one). `parts` are the ones that go as words: her Title Page and any screenplay or Board are already left out.
  *  Null when nothing of hers is left to send. */
 export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | null, front: Front): Manuscript | null {
@@ -99,7 +102,7 @@ export function manuscript(parts: readonly DocxPart[], ids: readonly string[] | 
       if (front.book) {
         // a chapter starts a page of its own, its name a third of the way down (her own heading that says the same is not said twice)
         const same = !!made[0].heading && said(made[0].lines[0] ?? []).toLowerCase() === name.toLowerCase();
-        if (name && !same) {
+        if (name && !same && !UNNAMED.test(name)) {
           body.push({ heading: 1, align: 'center', lead: 'next', place: 'chapter', fresh: true, lines: [[{ text: name }]] });
           made[0] = { ...made[0], place: 'gap' };
         } else made[0] = { ...made[0], place: 'chapter', fresh: true };

@@ -152,6 +152,7 @@
 .wz-export-file i{ font-style:normal; color:var(--text-mid); }
 /* As a Submission's two lines, her name and address for this one file: drawn as the file's Name box is, the whole box hers to type in */
 .wz-export-who{ margin-top:8px; }
+.wz-export-who > span:first-child{ flex:none; min-width:13em; white-space:nowrap; }   /* both fields start at one edge, and neither label breaks */
 .wz-export-who input{ flex:1 1 auto; width:100%; field-sizing:fixed; }
 .wz-export-rename{ align-self:flex-start; }
 .wz-export-go{ flex:none; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--text-hi); font:inherit; font-size:calc(var(--sz-btn-words) + 2px); font-weight:700; cursor:pointer; }
