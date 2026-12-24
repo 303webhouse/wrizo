@@ -89,7 +89,12 @@ const measure = (w) => {
     if (isle.height[i] < 14 && under > 30) { above.up.push(light(isleUp, i)); above.flat.push(light(isleFlat, i)); }
   }
   const woods = new Uint8Array(L.W * L.H);
-  for (let y = 30; y < 50; y += 1) for (let x = 20; x < 44; x += 1) woods[y * L.W + x] = 255;
+  // SUPERSEDED (Fable, Dec 23, the L111 join: TUTOR-B's and MOBILE-B's land.ts rolls another coast from the same number, and these squares lay half in its sea). The former line, verbatim:
+  //> for (let y = 30; y < 50; y += 1) for (let x = 20; x < 44; x += 1) woods[y * L.W + x] = 255;
+  // the wood stands where the land is driest: of every patch of 24 by 20 squares the one with the most dry ground
+  let patch = [0, 0], most = -1;
+  for (let py = 2; py + 20 < L.H - 2; py += 2) for (let px = 2; px + 24 < L.W - 2; px += 2) { let dry = 0; for (let y = py; y < py + 20; y += 1) for (let x = px; x < px + 24; x += 1) if (land.z[y * L.W + x] > L.SEA + 4) dry += 1; if (dry > most) { most = dry; patch = [px, py]; } }
+  for (let y = patch[1]; y < patch[1] + 20; y += 1) for (let x = patch[0]; x < patch[0] + 24; x += 1) woods[y * L.W + x] = 255;
   const wooded = G.groundOf(land, G.windowOf(W, H), { woods }), grown = F.flux(wooded, {});
   let wood = 0, inWood = 0;
   for (let i = 0; i < W * H; i += 1) if (wooded.woods[i] > 0.9) { wood += 1; if (Math.abs(light(grown, i) - light(flat, i)) > 40) inWood += 1; }
