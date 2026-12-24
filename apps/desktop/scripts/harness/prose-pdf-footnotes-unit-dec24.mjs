@@ -11,6 +11,9 @@
 //   N9  a note cited in a figure's cell: the figure still moves whole, and its note goes with it
 //   N10 a long table breaks before the row whose note would not fit, and says its column names again
 //   N11 a tall picture whose caption cites a note stays with its caption, drawn a little smaller, above the note
+//   N12 a note longer than its page under a caption: the picture stands clear of the note that runs on, never drawn over it and never shrunk to a sliver
+//   N13 at double spacing a picture stays above the foot margin and above a page's notes, whatever its height
+//   N14 behind a note that runs on, a heading stays with the line after it
 // Run: node scripts/harness/prose-pdf-footnotes-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,7 +29,7 @@ const run = (src, mods) => {
   return module.exports;
 };
 const checks = [];
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const done = () => {
   for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${JSON.stringify(c.detail).slice(0, 900)}]`}`);
@@ -147,5 +150,36 @@ ok('N4 no line of her words runs into a note', all.length === 5 && all.every((o)
   const out = make([{ ...part('a', '', `x${ref('1')}`, [note('1', 'Taken from the water on the morning the ferry did not run, by the keeper of the landing.')]), src: '\u00030\u0004', figures: [{ ...picture, above: [[{ t: `Figure 1. The landing${ref('1')}`, i: true }]] }] }]);
   const p = out?.pages[0], image = p?.images?.[0], rule = p && sep(p)[0];
   ok('N11 a tall picture whose caption cites a note stays with its caption, drawn a little smaller, above the note', !!out && out.pages.length === 1 && !!image && !!rule && image.y > rule.y && image.h > 400 && Math.abs(image.w / image.h - 0.5) < 0.01 && words(p)[0].startsWith('Figure 1. The landing') && words(p).at(-1) === 'the landing.', { pages: out?.pages.length, image: image && { y: image.y, h: image.h, w: image.w }, rule, w: p && words(p) });
+}
+{
+  // the caption cites a note of 700 words: it takes its page and runs on, and the picture must wait for room clear of it
+  const long = Array.from({ length: 700 }, (_, i) => `w${i}`).join(' ');
+  const picture = { kind: 'picture', above: [[{ t: `Figure 1. The harbour${ref('1')}`, i: true }]], below: [], head: [], rows: [], right: [], art: { jpeg: new Uint8Array([255, 216, 255, 217]), w: 600, h: 900 }, part: 1, alt: '', words: { picture: 'Picture', missing: 'Missing' } };
+  const out = make([{ ...part('a', '', `x${ref('1')}`, [note('1', long)]), src: '\u00030\u0004', figures: [picture] }]);
+  const held = out ? out.pages.map((p) => ({ images: p.images ?? [], rules: p.rules })) : [];
+  const images = held.flatMap((h) => h.images.map((im) => ({ im, rules: h.rules })));
+  const noteWords = out ? out.pages.flatMap((p) => rows(p).filter((r) => r.size === 10 && r.y >= 71).map((r) => r.text)).join(' ').replace(/^1 /, '').split(/\s+/) : [];
+  ok('N12 a note longer than its page under a caption: the picture stands clear of the note that runs on', !!out && images.length === 1 && images.every(({ im, rules }) => rules.every((r) => im.y >= r.y + 3) && im.h > 400 && im.y >= 72) && JSON.stringify(noteWords) === JSON.stringify(long.split(' ')),
+    { pages: out?.pages.length, images: images.map(({ im, rules }) => ({ y: im.y, h: im.h, rules: rules.map((r) => r.y) })), n: noteWords.length });
+}
+{
+  const twice = { ...TODAY, lineSpacing: 2 };
+  const low = [];
+  for (let h = 420; h <= 640; h += 1) {
+    const picture = { kind: 'picture', above: [], below: [], head: [], rows: [], right: [], art: { jpeg: new Uint8Array([255, 216, 255, 217]), w: 468, h }, part: 1, alt: '', words: { picture: 'Picture', missing: 'Missing' } };
+    for (const cited of [false, true]) {
+      const out = make([{ ...part('a', '', cited ? `Cited.${ref('1')}` : 'Here.', cited ? [note('1', 'Low water.')] : [], twice), src: `${cited ? `Cited.${ref('1')}` : 'Here.'}\n\n\u00030\u0004`, figures: [picture] }]);
+      for (const p of out ? out.pages : []) for (const im of p.images ?? []) if (im.y < 72 || p.rules.some((r) => im.y < r.y + 3 && im.y + im.h > r.y - 3)) low.push({ h, cited, y: +im.y.toFixed(1), rules: p.rules.map((r) => r.y) });
+      if (!out) low.push({ h, cited, none: true });
+    }
+  }
+  ok('N13 at double spacing a picture stays above the foot margin and above its page\'s notes', low.length === 0, { n: low.length, first: low.slice(0, 4) });
+}
+{
+  const long = Array.from({ length: 2000 }, (_, i) => `w${i}`).join(' ');
+  const out = make([part('a', '', `Cited.${ref('1')}\n\n## Part two\n\nIts first line.`, [note('1', long)])]);
+  const w = out ? out.pages.map(words) : [];
+  const at = w.findIndex((p) => p.includes('Part two'));
+  ok('N14 behind a note that runs on, a heading stays with the line after it', at > 0 && w[at].includes('Its first line.'), { at, pages: w.map((p) => p.filter((t) => !/^w\d/.test(t)).slice(0, 4)) });
 }
 done();
