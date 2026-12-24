@@ -7,7 +7,7 @@ import { triggerDownload } from '../store/download';
 import { DOCX_MIME } from '../store/proseDocx';
 import { prosePdfFonts, tinosPdfFonts } from '../store/prosePdfFonts';
 import { rosterFace } from '../store/fontRoster';
-import type { PdfPage } from '../store/prosePdf';
+import type { PdfPage, ProsePdf } from '../store/prosePdf';
 import { chosenParts } from './publishingText';
 import { menuTypeOf, styleGuideOf } from './docSettings';
 import { fileBase, withArt, type PubDoc, type PubViewPart } from './publishing';
@@ -43,6 +43,18 @@ export async function submissionSheets(doc: PubDoc, ids: readonly string[] | nul
     const { submissionLayout } = await import('../store/submissionFiles');
     if (ask.face === 'times') void rosterFace('Times New Roman')?.load();
     return submissionLayout(m, await faces(ask.face));
+  } catch {
+    return null;
+  }
+}
+
+/** The manuscript's PDF as the download makes it, for Print: its pages, or the letters the face lacks. */
+export async function submissionPrint(doc: PubDoc, ids: readonly string[] | null, facts: Facts, ask: Ask): Promise<ProsePdf | null> {
+  try {
+    const m = await arrange(doc, ids, facts, ask);
+    if (!m) return null;
+    const files = await import('../store/submissionFiles');
+    return files.submissionPdf(m, await faces(ask.face));
   } catch {
     return null;
   }

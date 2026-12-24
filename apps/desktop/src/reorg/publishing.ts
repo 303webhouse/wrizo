@@ -40,7 +40,7 @@ import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
-import { prosePdf, type PdfPage } from '../store/prosePdf';
+import { prosePdf, type PdfPage, type ProsePdf } from '../store/prosePdf';
 import { prosePdfFonts } from '../store/prosePdfFonts';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
@@ -452,10 +452,14 @@ export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, p
 
 /** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */
 export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
+  const out = await publicationPrint(doc, ids, plan, attach);
+  return out && 'pages' in out ? out.pages : null;
+}
+/** The PDF as the download makes it, for the window's picture and for Print: its pages, or the letters the face lacks. */
+export async function publicationPrint(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<ProsePdf | null> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
-    return out && 'pages' in out ? out.pages : null;
+    return prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
   } catch {
     return null;
   }

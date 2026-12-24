@@ -44,6 +44,8 @@ const BLIND = [
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {
+  // (EXPORT, Dec 24, wave four: Print.) It takes laid pages from the PDF's writers and reads their letters only to load the faces.
+  'reorg/printPages.tsx': 'PRINT: the PDF\'s own pages, drawn for the computer\'s print window when she presses Print. The app sends and saves nothing; the printer or file she picks there is hers',
   // (Fable, Dec 24, the L115 join: two new roads, each read whole.)
   'components/MapBody.tsx': 'HER MAP ON HER PAGE: the picture drawn here, in her browser, from what the Map Section lets in (store/worldMap.ts: the land, her drawing, the names and labels she chose); its object URL is the img on her screen, let go when the next one comes. Nothing is sent and nothing is saved',
   'reorg/worldPackFiles.ts': 'THE WORLD PACK: her World\'s Boards as a file, at her press in the Export window, handed to the browser\'s own download. store/worldPack.ts and store/worldFolder.ts say what goes: her Cards\' words and fields, never a comment, a tag, a Card of the Tutor\'s words or a kept person\'s parts',

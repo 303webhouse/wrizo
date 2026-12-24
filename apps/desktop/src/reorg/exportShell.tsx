@@ -137,11 +137,11 @@ export function ExportCard({ kind, n, ext, on, described, name, line, quick, onP
   );
 }
 
-/** One laid page as the PDF holds it: each run at its own place on a 612 x 792 sheet. */
-export function PdfSheet({ page }: { page: PdfPage }) {
+/** One laid page as the PDF holds it: each run at its own place on a 612 x 792 sheet. `print`: the same page for the printer (reorg/printPages.tsx), plain white under no room's colours. */
+export function PdfSheet({ page, print }: { page: PdfPage; print?: boolean }) {
   return (
-    <svg className="wz-export-sheet" data-export-sheet="pdf" viewBox="0 0 612 792" role="img" aria-hidden="true">
-      <rect width="612" height="792" fill="#fbfbf8" />
+    <svg className={print ? 'wz-print-sheet' : 'wz-export-sheet'} data-export-sheet={print ? undefined : 'pdf'} data-print-sheet={print ? '' : undefined} viewBox="0 0 612 792" role="img" aria-hidden="true">
+      <rect width="612" height="792" fill={print ? '#fff' : '#fbfbf8'} />
       {/* a run's first font says its face, two to a face (store/prosePdf.ts): plain, bold, italic, both */}
       {page.runs.map((r, i) => { const face = Math.floor((r.fonts?.[0] ?? 0) / 2); return <text key={i} x={r.x} y={792 - r.y} fontSize={r.size ?? 12} fontWeight={face % 2 ? 700 : 400} fontStyle={face > 1 ? 'italic' : 'normal'} style={page.family ? { fontFamily: page.family, fontKerning: 'none' } : undefined} xmlSpace="preserve">{r.text}</text>; })}
       {page.images?.map((im, i) => <image key={`i${i}`} x={im.x} y={792 - im.y - im.h} width={im.w} height={im.h} href={jpegUrl(im.jpeg)} />)}

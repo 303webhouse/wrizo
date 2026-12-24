@@ -32,4 +32,15 @@ function faces(urls: readonly string[], face?: string): () => Promise<PdfFont[]>
 }
 
 export const prosePdfFonts = faces([r, rx, b, bx, i, ix, bi, bix]);
+
+/** For Print (reorg/printPages.tsx): the PDF's own Courier Prime under a name of its own, so a page prints in the very faces the file holds (the screen's faces have no italic). Once a session. */
+let printed: Promise<unknown> | null = null;
+export function printCourier(): Promise<unknown> {
+  printed ??= Promise.all([[rx, r], [bx, b], [ix, i], [bix, bi]].flatMap((urls, face) => urls.map((url) => {   // a later face is asked first: plain Latin, then Latin Extended
+    const f = new FontFace('wz-print-courier', `url("${url}")`, { weight: face % 2 ? '700' : '400', style: face > 1 ? 'italic' : 'normal' });
+    document.fonts.add(f);
+    return f.load();
+  }))).catch(() => { printed = null; });
+  return printed;
+}
 export const tinosPdfFonts = faces([tr, trx, tb, tbx, ti, tix, tbi, tbix], 'Tinos');

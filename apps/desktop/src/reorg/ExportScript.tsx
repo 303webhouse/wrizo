@@ -14,6 +14,7 @@ import { drawnFrames, framesByScene } from './scriptStoryboard';
 import { AppSwitch } from '../components/settings/Seg';
 import { triggerDownload } from '../store/download';
 import { publicationSignature, readPublication } from './publishing';
+import { PrintWith } from './printPages';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
@@ -167,6 +168,17 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
       }
     } catch { setSaid(t('publishDownloadFailed')); }
   };
+  // Print: the chosen PDF's own sheets, built as the download builds them
+  const printed = async (): Promise<PdfPage[] | null> => {
+    setSaid(null);
+    flushNow();
+    try {
+      const r = await scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', withBoard ? await drawnFrames(framesByScene(entryId)) : undefined);
+      if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
+      if (r.titleUnread) setSaid(t('exportPrintNoTitle'));
+      return r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] }));
+    } catch { setSaid(t('exportPrintFailed')); return null; }
+  };
   const quick = (w: Way) => { choose(w); void run(w); };
   const keepName = () => { rememberExport(entryId, { name }, own); };
   const rename = () => {
@@ -270,7 +282,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
               </span>
             </label>
             {typed && typed !== own && <button type="button" className="wz-export-btn wz-export-rename" data-export-rename="" onClick={rename}>{t('exportRename')}</button>}
-            <button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>
+            <PrintWith pages={isPdf(way) ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>
             <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
           </section>
         </div>

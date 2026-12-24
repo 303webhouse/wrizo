@@ -89,11 +89,15 @@ export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPag
 }
 
 export async function sheetsPdf(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<Uint8Array<ArrayBuffer> | { missing: string[] }> {
-  const fonts = await prosePdfFonts();
+  const out = await sheetsPrint(title, sheets, drawn);
+  if ('missing' in out) return out;
+  return writePdf(out.pages.map((p) => p.runs), await prosePdfFonts(), out.pages.map((p) => p.rules), out.pages.map((p) => p.images ?? []));
+}
+/** The pages of that PDF, for Print, or the letters the face lacks. */
+export async function sheetsPrint(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<{ pages: PdfPage[] } | { missing: string[] }> {
   const pages = pdfPagesOf(sheetPages(title, sheets), drawn);
-  const missing = missingGlyphs(fonts, pages.flatMap((p) => p.runs.map((r) => r.text)));
-  if (missing.length) return { missing };
-  return writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? []));
+  const missing = missingGlyphs(await prosePdfFonts(), pages.flatMap((p) => p.runs.map((r) => r.text)));
+  return missing.length ? { missing } : { pages };
 }
 
 // ---- Word: each page a table of its own, the number, the picture and her words in each cell ----

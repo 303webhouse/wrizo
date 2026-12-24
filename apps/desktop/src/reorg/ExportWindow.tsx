@@ -11,13 +11,14 @@ import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, publicationText } from './publishingText';
-import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf } from './publishing';
+import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationPrint, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, wordWillAsk, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
-import { downloadSubmission, submissionFacts, submissionParts, submissionSheets } from './submissionOut';
+import { downloadSubmission, submissionFacts, submissionParts, submissionPrint, submissionSheets } from './submissionOut';
+import { PrintWith } from './printPages';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportBefore } from './ExportBefore';
 import { fromWorld } from './exportWorld';
@@ -184,6 +185,15 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (done) rememberExport(entryId, { last: w }, own);
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
   };
+  // Print: the PDF way's own pages (the manuscript's, where it is on), built as the download builds them
+  const printed = async (): Promise<PdfPage[] | null> => {
+    setSaid(null);
+    const r = submit && manu?.offered ? await submissionPrint(doc, ids, manu, { ...mine, typed }) : await publicationPrint(doc, ids, planNow(), attachNow());
+    if (r && 'pages' in r) return r.pages;
+    const missing = r && 'missing' in r ? r.missing : null;
+    setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
+    return null;
+  };
   // nothing ticked: a press that would export goes to the fix instead
   const toFix = () => { requestAnimationFrame(() => tick.current?.focus()); };
   const quick = (w: Way) => { choose(w); if (before.blocked) { toFix(); return; } void run(w); };
@@ -314,7 +324,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             )}
             {before.blocked
               ? <button ref={tick} type="button" className="wz-export-go" data-export-tickall="" onClick={() => setPickOff(entryId, new Set())}>{t('exportTickAll')}</button>
-              : <button type="button" className="wz-export-go" data-export-go="" disabled={hollow} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>}
+              : <PrintWith pages={way === 'pdf' ? printed : null} disabled={hollow}><button type="button" className="wz-export-go" data-export-go="" disabled={hollow} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>}
             <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
           </section>
         </div>
