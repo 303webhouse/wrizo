@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 9;
+const EXPECTED = 11;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const cache = new Map();
@@ -58,6 +58,14 @@ try {
   ok('U8 only a voice that says it lives here is ever offered, the default too', J(here.map((v) => v.voiceURI)) === J(['a', 'b', 'c']) && V.narratorOf(here, 'en-GB', null).voiceURI === 'a' && V.localVoices([mixed[0]]).length === 0, here.map((v) => v.voiceURI));
   const three = V.castVoices(['MAREN', 'HESPER'], here, here[0], {}), one = V.castVoices(['MAREN', 'HESPER'], [here[0]], here[0], {}), picked = V.castVoices(['MAREN'], here, here[0], { MAREN: 'c' });
   ok('U9 two characters, two voices, the narrator a third; with one voice each comes back higher or lower; her own pick holds', J([...three.values()].map((c) => [c.voice.voiceURI, c.pitch])) === J([['b', 1], ['c', 1]]) && J([...one.values()].map((c) => [c.voice.voiceURI, c.pitch])) === J([['a', 1.2], ['a', 0.85]]) && picked.get('MAREN').voice.voiceURI === 'c', [[...three.values()].map((c) => [c.voice.voiceURI, c.pitch]), [...one.values()].map((c) => [c.voice.voiceURI, c.pitch])]);
+  // Fable, Dec 24, 3:08 pm: a character speaks the script's language, and a Mac's joke voices are hers to pick and nobody else's
+  const many = [voice('en1', true), voice('it', true, { lang: 'it-IT' }), voice('en2', true, { lang: 'en-GB' }), voice('de', true, { lang: 'de-DE' })];
+  const tongue = V.castVoices(['MAREN', 'HESPER'], many, many[0], {}), lone = V.castVoices(['MAREN'], [many[0], many[1]], many[0], {});
+  ok('U10 a character speaks the narrator\'s language: another language\'s voice is never given out, and with no other of hers it is the narrator at another pitch; her own pick holds', J([...tongue.values()].map((x) => [x.voice.voiceURI, x.pitch])) === J([['en2', 1], ['en2', 1.2]]) && J([...lone.values()].map((x) => [x.voice.voiceURI, x.pitch])) === J([['en1', 1.2]]) && V.castVoices(['MAREN'], many, many[0], { MAREN: 'it' }).get('MAREN').voice.voiceURI === 'it', [[...tongue.values()].map((x) => [x.voice.voiceURI, x.pitch]), [...lone.values()].map((x) => [x.voice.voiceURI, x.pitch])]);
+  const jest = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos', 'Good News', 'Jester', 'Organ', 'Superstar', 'Trinoids', 'Whisper', 'Wobble', 'Zarvox'].map((name) => voice(name, true));
+  const mac = [jest[0], voice('Samantha', true), ...jest.slice(1), voice('Daniel', true)];
+  const jokes = V.castVoices(['MAREN', 'HESPER', 'OUDE'], mac, mac[1], {});
+  ok('U11 the Mac\'s joke voices are never given out and never the default; she may still pick one', [...jokes.values()].every((x) => x.voice.voiceURI === 'Daniel') && V.narratorOf(mac, 'en-US', null).voiceURI === 'Samantha' && V.narratorOf([...jest, voice('Daniel', true)], 'en-US', null).voiceURI === 'Daniel' && V.narratorOf(mac, 'en-US', 'Zarvox').voiceURI === 'Zarvox', [[...jokes.values()].map((x) => x.voice.voiceURI), V.narratorOf(mac, 'en-US', null)?.voiceURI]);
 } catch (e) { ok('U0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `READ-ALOUD-UNIT VERIFY: PASS - ${n}/${EXPECTED}` : `READ-ALOUD-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
