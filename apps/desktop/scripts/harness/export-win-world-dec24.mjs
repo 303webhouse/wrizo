@@ -7,6 +7,7 @@
 //   L5  on the Section itself, with the menu shut, the press opens the Sections tab there
 //   L6  "1 Card Has Changed" goes to the Section that holds the Card
 //   L7  a Section ticked out takes its count with it, and with neither there is no line
+//   L8  in every room (Machina, Arbor, Flux, Nomad night and day) the line stands, and its green words read at 4.5 to 1 against the window
 //   L0  every page and control was reached
 // Run: node scripts/harness/export-win-world-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -116,6 +117,28 @@ await withHarness(async (app) => {
   await press('[data-export-window] [data-export-part="cast"] input');
   const none = await ev("[!!document.querySelector('[data-export-window] [data-bx-line=\"world\"]'), !!document.querySelector('[data-export-window] [data-export-before]')]");
   ok('L7 a Section ticked out takes its count with it, and with neither there is no line', less === 'From Your World: 3 People. 1 Card Has Changed.' && J(none) === J([false, true]), [less, none]);
+  // her words in every room: the line, and the green words against what stands behind them
+  const reads = () => ev(`(() => { const b = document.querySelector('[data-export-window] [data-bx-world="changed"]'); if (!b) return null;
+    const rgb = (c) => { const n = (c.match(/-?[\\d.]+/g) || []).map(Number); return c.startsWith('color(') ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : [n[0], n[1], n[2], n[3] ?? 1]; };
+    const stack = []; for (let e = b; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c[3] > 0) stack.unshift(c); if (c[3] >= 1) break; }
+    const over = (top, under) => under.map((v, i) => (i < 3 ? top[i] * top[3] + v * (1 - top[3]) : 1));
+    const back = stack.reduce((u, t) => over(t, u), [255, 255, 255, 1]), ink = over(rgb(getComputedStyle(b).color), back);
+    const lum = (c) => { const f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const [a, z] = [lum(ink), lum(back)].sort((x, y) => y - x);
+    return Math.round(((a + 0.05) / (z + 0.05)) * 100) / 100; })()`);
+  const rooms = [];
+  for (const [theme, tone] of [['machina', 'dark'], ['plateau', 'dark'], ['flux', 'dark'], ['nomad', 'dark'], ['nomad', 'light']]) {
+    await ev(`localStorage.setItem('wrizo-theme-preview', '1'); localStorage.setItem('wrizo-theme', ${J(theme)}); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: ${J(tone)}, fade: 'on' })); null`);
+    await ev("location.hash = '#/'; null"); await sleep(400);
+    await fresh();
+    await ev("window.machina2Clock?.('23:00'); null");
+    await goto('ch-1');
+    await ev(`document.documentElement.setAttribute('data-room', ${J(tone)}); null`); await sleep(400);
+    await open();
+    rooms.push({ room: `${theme} ${tone}`, theme: await ev("document.documentElement.getAttribute('data-theme')"), line: await line(), ratio: await reads() });
+    await frame(`export-world-window-${theme}-${tone}-2560`);
+  }
+  ok('L8 in every room the line stands, and its green words read at 4.5 to 1', rooms.every((r) => r.line === LINE && r.ratio >= 4.5 && r.room.startsWith(r.theme)), rooms);
   ok('L0 every page and control was reached', unreached.length === 0, unreached);
 });
 
