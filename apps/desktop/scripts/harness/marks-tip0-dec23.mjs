@@ -283,7 +283,9 @@ const MUTANTS = [
   ['the carry keeps the older of two stamps', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text), now));', 'return byId(pruneMarks(mergeMarks(b, a, text), now).map((m) => (a.find((x) => x.id === m.id) ?? m)));') }, null, /^D1\b|^D5\b/],
   ['the carry never drops an old delete', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text), now));', 'return byId(mergeMarks(a, b, text));') }, null, /^D10\b/],
   ['the carry returns a list even when nothing changed (a save every time, a loop)', { 'carryMarks.ts': mut('store/carryMarks.ts', 'if (JSON.stringify(byId(had)) === JSON.stringify(merged)) return null;', '') }, null, /^D3\b/],
-  ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'return marks ?? left;', 'return left;') }, null, /^D1\b|^D6\b|^D9\b/],
+  // SUCCESSOR (TRUST's Both Right carry rides after the marks' in carryPageSettings, Dec 23: the mutant is planted where the marks' carry is now taken). The former line, verbatim:
+  //> ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'return marks ?? left;', 'return left;') }, null, /^D1\b|^D6\b|^D9\b/],
+  ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const soFar = marks ?? left;', 'const soFar = left;') }, null, /^D1\b|^D6\b|^D9\b/],
   ['the carry overwrites the kept goals', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other);', 'const marks = carryMarks(winner, other);') }, null, /^D9\b/],
   ['a join drops the lower Section\'s marks', { 'partMarks.ts': mut('store/partMarks.ts', 'return joinMarks(above, keep, back, joiner);', 'return [...aboveMarks];') }, null, /^P3\b|^P4\b|^P5\b/],
   ['a split gives the tail every mark', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right: [...left, ...right] };') }, null, /^P1\b/],
