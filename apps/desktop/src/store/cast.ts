@@ -81,8 +81,8 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
       changed: away ? [] : PARTS.filter((k) => k !== 'portrait' && show[k] && !!held[k] && facts[k] !== (held[k]!.was ?? held[k]!.mine)),
       trashed: away,
     };
-  // a Card in the Trash stays only for what she let in (a name the Page merely says goes with its Card)
-  }).filter((r) => !r.trashed || (r.on && (choices[r.card]?.who?.in === true || PARTS.some((k) => r.show[k]))));
+  // a Card in the Trash stays only for what is held of it, or because she let the person in (a name the Page merely says goes with its Card; a picture is never held)
+  }).filter((r) => !r.trashed || (r.on && (choices[r.card]?.who?.in === true || PARTS.some((k) => k !== 'portrait' && r.show[k] && !!r.held[k]?.mine.trim()))));
   const order = (r: CastRow): [number, number] => (r.first ? [sections.findIndex((s) => s.id === r.first!.section), r.first.at] : [Infinity, 0]);
   return rows.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || a.name.localeCompare(b.name); });
 }

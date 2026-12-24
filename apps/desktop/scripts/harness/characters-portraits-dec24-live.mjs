@@ -40,8 +40,9 @@ try {
     ok('W2 the picture stands left of the words', got.length === 3 && got[0].left && got[1].left, got);
     await press('.wz-sliver [data-shows-press="line"]');
     await js(`window.wrizoPatchEntry('ppl', { boxes: ${J(cards.map((c) => (c.id === 'maren' ? { ...c, deletedAt: '2026-12-24T03:00:00.000Z' } : c)))} }); window.wrizoFlushNow(); null`); await sleep(1500);
-    const after = await js(ENTRIES);
-    ok('W3 her Card in the Trash: the line stays on the page, with no picture', !!after[0] && after[0].card === 'maren' && after[0].text.includes('Harbourmaster of Varn.') && !after[0].img, after);
+    // with nobody left who has a picture the page is words again, so the line is read from the page, not from a picture's row
+    const after = await js("(() => { const b = document.querySelector('[data-built-list]'); return b ? [[...b.querySelectorAll('.wz-row')].map((r) => r.textContent.trim()), b.querySelectorAll('img').length] : null; })()");
+    ok('W3 her Card in the Trash: the line stays on the page, with no picture', !!after && after[0].includes('Harbourmaster of Varn.') && after[0][0] === 'Maren' && after[1] === 0, after);
     const said = await js("(document.querySelector('.wz-sliver [data-shows-card=\"maren\"] [data-shows-trashed]') || {}).textContent || null");
     ok('W4 and What Shows says so', said === 'This Card is in the Trash', said);
     const kept = await js("(window.wrizoFlushNow(), JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'cast'))");
