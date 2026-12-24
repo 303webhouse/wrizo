@@ -379,6 +379,16 @@ for (const name of NAMES) {
   ok(bare(css.split(":root:root .board-canvas-wrap").join('.gone')).length === Object.keys(LOOK_COLOURS).length, 'M17 a lane left in the Board\'s own paper is caught');
 }
 
+// ---- L18 ----
+// her own ink takes that paper's ink with it, on her ink's own layers only (MAPS, Dec 24): without it a dark room drew light ink on a light paper, and a light page dark ink on Flux's night sheet
+{
+  const css = src('map/looks/map-looks.css'), { LOOK_COLOURS } = load('map/looks/names');
+  const rule = (look, c) => `.board-canvas:has(> canvas[data-map-look='${look}']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:${c.ink}; }`;
+  const theme = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(rule(look, c))).map(([look]) => look);
+  ok(theme(css).length === 0, 'L18 her drawing on a look takes that look\'s ink', theme(css).join(', '));
+  ok(theme(css.split(' > :is(.wz-board-ink-sheet, .wz-board-own-ink)').join('')).length === Object.keys(LOOK_COLOURS).length, 'M18 an ink given to the whole sheet, her Cards with it, is caught');
+}
+
 // ---- L14 ----
 // the Sea Chart's hills close round a hollow or a flat top: the ground goes on up to a crest, and no ring stands with a bare middle (Fable, Dec 23, 9:22 pm). On grounds made by hand, a point to a map unit
 {

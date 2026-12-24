@@ -75,6 +75,13 @@
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='hex']){ background:#F5F1E4; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='arbor']){ background:#EADCBB; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']){ background:#0B1B2A; }
+/* HER OWN INK takes its paper's ink too (LOOK_COLOURS): without it a dark room drew light ink on these light papers, and a light page dark ink on Flux's night sheet (MAPS, Dec 24).
+   Her ink's own layers only: her Cards keep their ink. */
+.board-canvas:has(> canvas[data-map-look='ink']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#2B2320; }
+.board-canvas:has(> canvas[data-map-look='chart']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#1F2428; }
+.board-canvas:has(> canvas[data-map-look='hex']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#2C2A24; }
+.board-canvas:has(> canvas[data-map-look='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
+.board-canvas:has(> canvas[data-map-look='flux']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#FFFFFF; }
 /* UNDER FLUX'S LOOK the line at the Board's foot and the hint at its head take the look's paper (VISUAL-B; Fable, Dec 23, 10:55 pm: they stood white on the dark sheet) */
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux3-tele{ background:#0B1B2A; border-top-color:#1F5878; color:#7FB8D8; }
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) :is(.flux3-tele b, .flux3-tele-lvl, .flux3-tele-you){ color:#A9ECFF; }

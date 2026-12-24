@@ -38,11 +38,14 @@ export function BoardOwnInk({ strokes, width, height, look }: { strokes: Stroke[
     paint();
     // lettering painted before the page face arrived is painted once more
     if (strokes.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, width, height); paint(); });
+    // a look's picture brings her ink's colour with it (map-looks.css): painted again when one is laid on the Board or taken off (MAPS)
+    const again = () => { ctx.clearRect(0, 0, width, height); paint(); }, papered = new MutationObserver(again);
+    if (canvas.parentElement) papered.observe(canvas.parentElement, { childList: true });
     // a map's lines are in the look's own hand: painted again when it arrives, and when Nomad's room turns
-    if (!strokes.some((s) => s.line)) return undefined;
-    const again = () => { ctx.clearRect(0, 0, width, height); paint(); }, off = whenLent(again), mo = new MutationObserver(again);
+    if (!strokes.some((s) => s.line)) return () => papered.disconnect();
+    const off = whenLent(again), mo = new MutationObserver(again);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-room'] });
-    return () => { off(); mo.disconnect(); };
+    return () => { papered.disconnect(); off(); mo.disconnect(); };
   }, [strokes, width, height, look]);
   return <canvas ref={ref} aria-hidden="true" className="wz-board-own-ink" style={{ position: 'absolute', top: 0, left: 0, width, height, zIndex: 99999, pointerEvents: 'none' }} />;
 }
