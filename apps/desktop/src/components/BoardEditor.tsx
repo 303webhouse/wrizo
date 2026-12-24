@@ -9,7 +9,7 @@ import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { getResumeTarget } from '../store/resume';
-import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -85,7 +85,8 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
-import { cardSizeVars } from '../store/boardCardSize';
+import { cardSizes, cardSizeVars } from '../store/boardCardSize';
+import { BoardFaceMark, boardFaces, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
@@ -132,6 +133,7 @@ import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
+import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -1082,6 +1084,14 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  // a Card already open when the tray comes up moves beside it too, and keeps its whole height (its Silhouettes row asks for the tray)
+  useEffect(() => {
+    if (!diceOpen || !popupBoxId || asideRef.current.at) return undefined;
+    let tries = 0, frame = 0;
+    const look = () => { const at = cardAside(wrapRef.current); if (at) { asideRef.current = { id: popupBoxId, at }; setRewrites((n) => n + 1); } else if ((tries += 1) < 90) frame = requestAnimationFrame(look); };
+    frame = requestAnimationFrame(look);   // the tray is fetched on its first press: it is looked for until it stands
+    return () => cancelAnimationFrame(frame);
+  }, [diceOpen, popupBoxId]);
   const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
@@ -1089,7 +1099,10 @@ export function BoardEditor({ id }: { id: string }) {
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
-  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => setTerrainOpen(true) } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
+  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => setTerrainOpen(true) } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
+
+  // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
+  const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
 
   if (!initialEntry) return null;
 
@@ -1598,6 +1611,11 @@ export function BoardEditor({ id }: { id: string }) {
                   prompt={greyToShow(box)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                   onTag={openTag}
+                  portrait={(() => {
+                    const face = faces.get(box.id), shape = drawnShape(box);
+                    if (!face || box.file || box.sourceEntryId || (shape && SHAPE_ASPECT[shape]) || !faceFits(box.w * pageWidthPx, cardSizes(theme, pageWidthPx).padX, window.innerWidth)) return undefined;
+                    return <BoardFaceMark face={face} />;
+                  })()}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
@@ -1777,7 +1795,8 @@ export function BoardEditor({ id }: { id: string }) {
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
         facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
-          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} /></>,
+          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} />
+          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}

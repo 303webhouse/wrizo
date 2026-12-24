@@ -5,9 +5,10 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { kindsOn } from '../../store/cardKinds';
 import { firstPlainLine } from '../../store/entryText';
 import { isPictureField } from '../../store/peoplePickers';
+import { isKept } from '../../store/keptPerson';
 
 export type WebKind = 'person' | 'place' | 'house' | 'event' | 'other';
-export interface WebCard { id: string; name: string; kind: WebKind; /** her own name for the kind, or the app's */ kindName: string; ties: number; /** a file: her picture, portrait or crest */ picture?: string }
+export interface WebCard { id: string; name: string; kind: WebKind; /** her own name for the kind, or the app's */ kindName: string; ties: number; /** a file: her picture, portrait, crest or Sign */ picture?: string; /** her Portrait as saved, when it is a person kept from the tray (store/keptPerson.ts) */ kept?: unknown }
 export interface Web { cards: WebCard[]; ties: [string, string][] }
 
 export function webKind(id: string | undefined, name: string): WebKind {
@@ -30,13 +31,16 @@ export function webOf(boxes: readonly Box[], boardId: string): Web {
   const pairs = new Map<string, [string, string]>();
   const tie = (a: string, b: string) => { if (a !== b && all.has(a) && all.has(b)) pairs.set(a < b ? `${a}\n${b}` : `${b}\n${a}`, a < b ? [a, b] : [b, a]); };
   const faces = new Map<string, string>(), lent = new Set<string>();   // a Card that only lends its picture is no dot of its own
+  const people = new Map<string, unknown>();   // a person kept from the Silhouettes tray stands in her Card's Portrait: a face, though nothing is linked
   for (const box of live) if (box.kind === 'connection' && box.connA && box.connB) tie(box.connA, box.connB);
   for (const card of all.values()) {
     if (card.file) faces.set(card.id, card.file);
     for (const [field, v] of Object.entries(card.fields ?? {})) {
+      const face = isPictureField(field) || field === 'sign';   // a Faction's Sign is a face, as a House's crest is (Fable, Dec 24, 4:13 am)
+      if (face && isKept(v)) { people.set(card.id, v); continue; }
       const end = linked(v);
       if (!end) continue;
-      if (isPictureField(field)) { if (end.file) { faces.set(card.id, end.file); if (end.id !== card.id) lent.add(end.id); } continue; }
+      if (face) { if (end.file) { faces.set(card.id, end.file); if (end.id !== card.id) lent.add(end.id); } continue; }
       tie(card.id, end.id);
     }
   }
@@ -46,8 +50,8 @@ export function webOf(boxes: readonly Box[], boardId: string): Web {
   for (const card of all.values()) {
     const name = firstPlainLine(card.text ?? '') ?? '', ties = count.get(card.id) ?? 0;
     if (!ties && (!name || lent.has(card.id))) continue;
-    const kindName = card.cardKind ? names.get(card.cardKind) ?? '' : '', picture = faces.get(card.id);
-    cards.push({ id: card.id, name, kind: webKind(card.cardKind, kindName), kindName, ties, ...(picture ? { picture } : {}) });
+    const kindName = card.cardKind ? names.get(card.cardKind) ?? '' : '', picture = faces.get(card.id), kept = people.get(card.id);
+    cards.push({ id: card.id, name, kind: webKind(card.cardKind, kindName), kindName, ties, ...(picture ? { picture } : {}), ...(kept ? { kept } : {}) });
   }
   return { cards, ties: [...pairs.values()] };
 }

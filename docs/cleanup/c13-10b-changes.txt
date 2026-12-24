@@ -107,7 +107,7 @@
 + // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
 + export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
 + export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
-+ export type CardValue = string | { e: string; b?: string };   // text, or a link: the Board or Page, and the Card on it
++ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown> };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty and `sil` her seven parts (store/keptPerson.ts)
 +   cardKind?: string;
 +   fields?: Record<string, CardValue>;
 +   cardKindDef?: CardKindDef;   // kind 'connection' with no ends
@@ -139,3 +139,4 @@
 + export interface BoardLand { held: string; look?: string; view?: '3d'; at: string }
 +   // on a Map Board's board-meta: the land she kept, a field of its own with its own time
 +   land?: BoardLand;
+# KEEP (INK, Dec 24): the CardValue line above (docs line 110) gained an optional `sil`: a kept person in a Person's Portrait (store/keptPerson.ts), additive inside the board's `boxes` jsonb; an older copy keeps it whole and shows the initial.

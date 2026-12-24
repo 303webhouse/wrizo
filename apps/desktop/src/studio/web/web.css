@@ -18,6 +18,8 @@
 .wz-web-disc{ fill:var(--web-kind); }
 .wz-web-core{ fill:var(--web-panel); }
 .wz-web-facering{ fill:var(--web-panel); stroke:var(--web-kind); stroke-width:2.5; }
+.wz-web-paper{ fill:#F3ECDD; }   /* a kept person is drawn on paper wherever she stands */
+.wz-web-initial{ fill:#3A2F22; font-weight:700; font-size:.9em; }
 .wz-web-wreath{ fill:none; stroke:var(--web-kind); stroke-width:1.6; stroke-dasharray:4 3; }
 .wz-web-open{ fill:none; stroke:var(--web-lit); stroke-width:2.2; }
 .wz-web-name{ fill:var(--web-ink); font-weight:500; pointer-events:none; }

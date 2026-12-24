@@ -29,6 +29,9 @@ import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
 import { worldDiceHost } from './worldDice';
+import { LeftOpenRow } from '../LeftOpenRow';
+import { KeptFigure } from '../KeptFigure';
+import { WhereSaidOnCard } from '../WhereSaid';
 import { useWorldTrip, worldTrip } from './worldTrip';
 
 // THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
@@ -129,7 +132,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 
 /** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
 interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
-interface Seat { top: number; right: number; width: number; height: number }
+interface Seat { top: number; right: number; width: number; bottom: number }
 
 const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
 
@@ -219,14 +222,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     const at = table?.querySelector<HTMLElement>(`[data-world-panel="${seatSlot}"] [data-world-body]`);
     if (!at) return;
     const r = at.getBoundingClientRect();
-    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), height: Math.round(r.height) });
+    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), bottom: Math.round(window.innerHeight - r.bottom) });   // its foot goes to the pop-up too, so the Card fills the body with nothing written on the page's root
   };
   useLayoutEffect(() => { if (open) seatAt(); }, [open?.card, tier, width, seatSlot]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // the pop-up is drawn at the body's root: its height is handed to it there
-  useLayoutEffect(() => {
-    if (open && seat) document.body.style.setProperty('--wz-seat-h', `${seat.height}px`);
-    return () => { document.body.style.removeProperty('--wz-seat-h'); };
-  }, [open?.card, seat]);
 
   // ---- the opened Card's words: held for a moment, written on close, on the timer, on leaving and on the sign-out flush ----
   const openRef = useRef(open);
@@ -326,7 +324,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   const kindName = !open || !openBox ? '' : open.draft ? t(open.slot === 'timeline' ? 'eventKind' : 'peopleKindPerson') : kindsOn(openBoxes).find((k) => k.id === openBox.cardKind)?.name ?? t(NAMES[open.slot]);
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
-  const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
+  const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
 
   // the pressed tag stands by the Map's name; where the Map is not shown, by the name that is
   const chipIn: Side = tier === 'narrow' && shown !== 'map' ? side : 'map';
@@ -376,7 +374,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
       {people.map((r) => (
         <div key={r.card} className="wz-world-row wz-world-person" data-world-off={off('people', r.card)} data-world-lit={open?.card === r.card || agedRow?.card === r.card ? '' : undefined} data-world-aged={agedRow?.card === r.card ? '' : undefined}>
           <button type="button" className="wz-world-open" data-world-card={r.card} aria-pressed={open?.card === r.card} onClick={() => press('people', peopleBoard!.id, r.card)}>
-            <Portrait file={r.picture} name={r.name} />
+            <Portrait file={r.picture} kept={r.kept} name={r.name} />
             <span className="wz-world-words">
               {r.house && <span className="wz-world-house">{r.house.crest && <Crest file={r.house.crest} />}{r.house.name}</span>}
               <span className="wz-world-name">{plain(r.name) || t('reorgUntitled')}</span>
@@ -469,9 +467,11 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           {...(!open.draft && open.board ? {
             where: boardName(getJournalEntry(open.board)?.text ?? '', ''),
             face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }} boardId={open.board} /> : undefined,
-            facts: <CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
+            facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
               pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
-              boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />,
+              boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
+              <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />
+              <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} /></>,
           } : {})}
           fontFace={openBox.fontFace} fontSize={openBox.fontSize}
           onCommit={(text) => onTextRef.current(text)}
@@ -491,9 +491,9 @@ const Tags = ({ tags, on, press }: { tags: string[]; on: string | null; press: (
 // the name an age is said of: the first of a name, unless the first word is only "The" or "A"
 const calledBy = (name: string): string => { const at = name.indexOf(' '), first = name.slice(0, at); return at > 0 && !/^(the|a|an)$/i.test(first) ? first : name; };
 
-function Portrait({ file, name }: { file?: string; name: string }) {
+function Portrait({ file, name, kept }: { file?: string; name: string; kept?: unknown }) {
   const url = useFileUrl(file);
-  return <span className="wz-world-portrait" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</span>;
+  return <span className="wz-world-portrait" aria-hidden="true"><KeptFigure value={kept} fallback={url ? <img src={url} alt="" draggable={false} /> : (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
 }
 function Crest({ file }: { file: string }) {
   const url = useFileUrl(file);

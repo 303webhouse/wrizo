@@ -1,6 +1,6 @@
 // web-view-dec24.mjs - THE WEB, ONE MORE VIEW OF A BOARD (VISUAL-B; links-web-index-brief-dec24.md, A; studio/web/). In Machina at 2560, then Arbor and Flux at 1366, on the drawing's own people:
 //   V1  a Board with two Cards or more offers the Web by its own icon; a Map does not
-//   V2  every Card a dot and every tie drawn; most names stand, none on another or on a dot (Machina, Arbor, Flux)
+//   V2  every Card a dot and every tie drawn; most names stand, none on another or on a dot; a person kept from the tray stands in her dot (Machina, Arbor, Flux)
 //   V3  a press lights a dot and its ties and quiets the rest; the panel says its name, its ties and the Pages that name it; Escape lets go
 //   V4  Show Only These leaves the dot and what it is tied to, Show All brings them back; Open Card opens the Card
 //   V5  a dragged dot moves, and nothing is written: the Board is as it was
@@ -17,7 +17,7 @@ const card = (id, text, cardKind) => ({ id, kind: 'text', x: 0.05 + (i % 5) * 0.
 const def = (id, name) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id, name, fields: [] } });
 const tie = (a, b) => ({ id: `t-${a}-${b}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, connA: a, connB: b });
 const PEOPLE = [def('person', 'Person'), def('place', 'Place'), def('house', 'Faction'), def('event', 'Event'),
-  card('ilse', 'Ilse Varro', 'person'), card('odren', 'Ser Odren', 'person'), card('hessa', 'Hessa Varro', 'person'), card('warden', 'The Warden', 'person'), card('hask', 'Hask', 'person'), card('tamar', 'Tamar Quell', 'person'),
+  card('ilse', 'Ilse Varro', 'person'), { ...card('odren', 'Ser Odren', 'person'), fields: { portrait: { e: '', sil: { v: 1, face: 'old', hair: 'bob', beard: 'none', hat: 'beret', build: 'petite', clothes: 'skirt', item: 'none', flip: true } } } }, card('hessa', 'Hessa Varro', 'person'), card('warden', 'The Warden', 'person'), card('hask', 'Hask', 'person'), card('tamar', 'Tamar Quell', 'person'),
   card('brey', 'Widow Brey', 'person'), card('fen', 'Old Fen', 'person'), card('corrow', 'Corrow', 'place'), card('gate', 'The Drowned Gate', 'place'), card('reach', 'The Grey Reach', 'place'), card('guild', 'The Salt Guild', 'house'),
   card('burning', 'The Burning of Corrow', 'event'), card('crown', 'The Salt Crown'), card('rites', 'Diver’s Rope Rites'),
   tie('ilse', 'hessa'), tie('ilse', 'odren'), tie('ilse', 'crown'), tie('ilse', 'corrow'), tie('ilse', 'warden'), tie('hessa', 'crown'), tie('hessa', 'rites'), tie('odren', 'guild'), tie('odren', 'corrow'), tie('odren', 'burning'),
@@ -50,7 +50,7 @@ await withHarness(async (app) => {
     for (const n of names) { for (const m of names) if (n.id < m.id && n.l < m.r - 1 && m.l < n.r - 1 && n.t < m.b - 2 && m.t < n.b - 2) on += 1; for (const d of dots) if (d.id !== n.id && d.x > n.l + 1 && d.x < n.r - 1 && d.y > n.t + 1 && d.y < n.b - 1) on += 1; }
     const s = document.querySelector('[data-web-sheet]'), tie = document.querySelector('.wz-web-tie');
     return { dots: dots.length, names: names.length, on, tie: (tie?.getAttribute('d') || '').length, quiet: document.querySelectorAll('.wz-web-mark.wz-web-quiet').length, lit: (document.querySelector('.wz-web-tie-lit')?.getAttribute('d') || '').length,
-      panel: document.querySelector('[data-web-panel]')?.innerText.replace(/\\s+/g, ' ') ?? null, empty: document.querySelector('[data-web-empty]')?.innerText ?? null, sheet: !!s, inside: s ? dots.every((d) => { const r = R(s); return d.x > r.l && d.x < r.r && d.y > r.t && d.y < r.b; }) : false }; })()`);
+      panel: document.querySelector('[data-web-panel]')?.innerText.replace(/\\s+/g, ' ') ?? null, empty: document.querySelector('[data-web-empty]')?.innerText ?? null, sheet: !!s, kept: !!document.querySelector('[data-web-face="kept"] .wz-kept'), inside: s ? dots.every((d) => { const r = R(s); return d.x > r.l && d.x < r.r && d.y > r.t && d.y < r.b; }) : false }; })()`);
   const stored = () => ev("JSON.stringify(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'wv-board').boxes)");
 
   await open('machina', 'wv-board', 2560, 1250);
@@ -63,7 +63,7 @@ await withHarness(async (app) => {
   for (const [theme, w, h] of [['machina', 2560, 1250], ['plateau', 1366, 768], ['flux', 1366, 768]]) {
     await open(theme, 'wv-board', w, h); const went = await toWeb(); themes.push({ theme, went, worn: await ev("document.documentElement.getAttribute('data-theme')"), ...(await read()) });
   }
-  ok('V2 every Card a dot and every tie drawn; names stand on nothing (Machina, Arbor, Flux)', themes.every((t) => t.went && t.worn === t.theme && t.dots === 15 && t.tie > 200 && t.names >= 12 && t.on === 0 && t.inside && !t.panel), J(themes.map((t) => [t.theme, t.dots, t.names, t.on, t.tie, t.inside])));
+  ok('V2 every Card a dot and every tie drawn; names stand on nothing (Machina, Arbor, Flux)', themes.every((t) => t.went && t.worn === t.theme && t.dots === 15 && t.tie > 200 && t.names >= 12 && t.on === 0 && t.inside && !t.panel && t.kept), J(themes.map((t) => [t.theme, t.dots, t.names, t.on, t.tie, t.inside, t.kept])));
 
   await open('machina', 'wv-board', 2560, 1250); await toWeb();
   await press('[data-web-dot="ilse"]'); const lit = await read();
