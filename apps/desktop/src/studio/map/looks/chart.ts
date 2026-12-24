@@ -3,7 +3,7 @@
 // steps and the land stands over it, in soft light. It says no depths: a number there would be the app making something up. Pure, as ink.ts is: no screen, no clock, no dice but land.ts's, only plus, minus, times,
 // divide and square root. It draws no names, roads or marks: those are hers and lie on top; `keep` gives the boxes her names take, and the drawing keeps clear of them.
 import { chance } from '../../land/land';
-import { clip, fade, grain, levels, noiseOf, rise, soften, spread, type Field } from '../field';
+import { apart, clip, fade, grain, levels, noiseOf, rise, soften, spread, type Field } from '../field';
 import { slopes, type Ground } from '../ground';
 import type { Choices, Keep } from './names';
 import { brush, bytes, evenly, rgb, wave, type Img, type Ink } from './pen';
@@ -54,6 +54,55 @@ function past(a: Field, steep: Field, level: number): Field {
 function sun(z: Field, w: number, h: number, up: number, flat: number): Field {
   const { gx, gy } = slopes(z, w, h), out = new Float32Array(w * h), s = -flat * Math.SQRT1_2;
   for (let i = 0; i < out.length; i += 1) out[i] = ((up - gx[i] * s - gy[i] * s) / Math.sqrt(gx[i] * gx[i] + gy[i] * gy[i] + 1) - up) / (1 - up);
+  return out;
+}
+
+/**
+ * WHERE HILLS CLOSE ROUND A HOLLOW OR A FLAT TOP, THE GROUND GOES ON UP TO A CREST (Fable, Dec 23, 9:22 pm: on a small island the hills stood as a ring with a flat, bare middle, and read as a crater). A
+ * place is inside such a ring when high ground stands off from it in six directions of the eight, and it is itself flat or well below that ground. There the land is raised to their height and on, the further
+ * from the ring's inner side the higher, so it is hatched and lit as a crest. In map units, as the ground's own heights are
+ */
+export function crested(g: Ground): Field {
+  const { w, h, k } = g.win, u = g.u, H = g.height, q = Math.max(2, Math.round(4 * u)), cw = Math.ceil(w / q), ch = Math.ceil(h / q), m = cw * ch;
+  const z = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i += 1) z[i] = H[i] * k;
+  const { gx, gy } = slopes(soften(z, w, h, 2.4 * u, z), w, h), top = new Float32Array(m), at = new Int32Array(m);
+  for (let cy = 0; cy < ch; cy += 1) for (let cx = 0; cx < cw; cx += 1) { const c = cy * cw + cx; at[c] = Math.min(h - 1, cy * q + (q >> 1)) * w + Math.min(w - 1, cx * q + (q >> 1)); top[c] = H[at[c]]; }
+  const WAYS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], reach = Math.round((56 * u) / q), HILL = 34;
+  const inside = new Uint8Array(m), outside = new Uint8Array(m), level = new Float32Array(m);
+  for (let cy = 0; cy < ch; cy += 1) for (let cx = 0; cx < cw; cx += 1) {
+    const c = cy * cw + cx, i = at[c];
+    if (!(g.sea[i] < -4 * u)) continue;
+    let hits = 0, sum = 0;
+    for (const [dx, dy] of WAYS) {
+      const far = dx && dy ? Math.round(reach * Math.SQRT1_2) : reach;
+      let most = 0;
+      for (let t = 2; t <= far; t += 1) {
+        const x = cx + dx * t, y = cy + dy * t;
+        if (x < 0 || y < 0 || x >= cw || y >= ch) break;
+        if (top[y * cw + x] > most) most = top[y * cw + x];
+      }
+      if (most > HILL) { hits += 1; sum += most; }
+    }
+    if (hits < 5) continue;
+    const to = Math.min(70, sum / hits), flat = Math.sqrt(gx[i] * gx[i] + gy[i] * gy[i]) < 0.42;
+    if (flat ? top[c] > HILL * 0.5 || top[c] < to - 12 : top[c] < to - 16) { inside[c] = 1; level[c] = to; }
+  }
+  for (let c = 0; c < m; c += 1) outside[c] = inside[c] ? 0 : 1;
+  const deep = apart(outside, cw, ch), lift = new Float32Array(m);
+  for (let c = 0; c < m; c += 1) if (inside[c]) lift[c] = Math.max(0, level[c] - top[c]) + (0.62 / k) * Math.min(deep[c] * q, 26 * u);
+  soften(lift, cw, ch, 1.4, lift);
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y += 1) {
+    const fy = clip((y - (q >> 1)) / q, 0, ch - 1), y0 = Math.floor(fy), y1 = Math.min(ch - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < w; x += 1) {
+      const fx = clip((x - (q >> 1)) / q, 0, cw - 1), x0 = Math.floor(fx), x1 = Math.min(cw - 1, x0 + 1), tx = fx - x0;
+      const a = lift[y0 * cw + x0] + (lift[y0 * cw + x1] - lift[y0 * cw + x0]) * tx, b = lift[y1 * cw + x0] + (lift[y1 * cw + x1] - lift[y1 * cw + x0]) * tx;
+      out[y * w + x] = a + (b - a) * ty;
+    }
+  }
+  soften(out, w, h, q * 0.7, out);   // or the small squares it was reckoned on would show in the light
+  for (let i = 0; i < w * h; i += 1) out[i] = H[i] > 0 ? H[i] + out[i] : 0;
   return out;
 }
 
@@ -178,6 +227,7 @@ export function chart(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img {
     dep[i] = far > 0 ? 1 - fade(far / 118) : 0;
   }
   soften(dep, w, h, 3 * u, dep);
+  const high = crested(g);
   const steep = new Float32Array(n);
   { const { gx, gy } = slopes(dep, w, h); for (let i = 0; i < n; i += 1) steep[i] = Math.sqrt(gx[i] * gx[i] + gy[i] * gy[i]); }
   const down = CUT.map((c) => past(dep, steep, c));
@@ -215,7 +265,7 @@ export function chart(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img {
     for (let i = 0; i < n; i += 1) rise6[i] = clip(-D[i], 0, 6 * u);
     soften(rise6, w, h, 1.2 * u, rise6);
     const zl = new Float32Array(n);
-    for (let i = 0; i < n; i += 1) zl[i] = g.height[i] * k * 0.62 + rise6[i] * 0.9;
+    for (let i = 0; i < n; i += 1) zl[i] = high[i] * k * 0.62 + rise6[i] * 0.9;
     const tone = sun(zl, w, h, 0.6428, 0.766);
     for (let i = 0; i < n; i += 1) {
       if (!(land[i] > 0)) continue;
@@ -261,7 +311,7 @@ export function chart(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img {
   // the hills: short strokes downhill, set in rows along the land's own levels, plain near the coast and fainter the further in
   {
     const z = new Float32Array(n);
-    for (let i = 0; i < n; i += 1) z[i] = g.height[i] * k;
+    for (let i = 0; i < n; i += 1) z[i] = high[i] * k;
     soften(z, w, h, 1.4 * u, z);
     const zs = soften(z, w, h, 1.6 * u), { gx, gy } = slopes(zs, w, h), sl = slopes(z, w, h);
     const gap = Math.max(1.6, 4.4 * u), base6 = gap * 1.6, thin = Math.max(1.5, 2.9 * u), cols = Math.ceil(w / thin) + 1, taken = new Int32Array(cols * (Math.ceil(h / thin) + 1)).fill(-1);
